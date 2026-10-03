@@ -233,3 +233,11 @@ Belief Update / ROI / Goal: Goal: v2 grounding on the branch. Belief: none new. 
 Open Questions: rotator tie-order fix (task chip).
 Next Step: user picks Phase B or wiring.
 ---
+📝 SESSION LOG ENTRY
+Date: 2026-10-03 12:00
+Topic: rotate_session_log.py — never overwrite an existing archive
+Decision/Output: rotate() overwrote a same-date-range archive via write_text (observed 2026-10-02_to_2026-10-02). Added _free_archive_path (stem.md, stem-2.md, stem-3.md ...) + _write_archive_exclusive (open mode "x", retries on FileExistsError so concurrent sessions cannot clobber). --dry-run prints the resolved name. Test test_rotate_twice_same_date_range_never_overwrites_archive (tmp dir, two rotations into one range, both archives keep their entries); red on old rotator, green on new. tests/test_session_log.py 6 passed. Governance --all: 11 red = 6 known + 5 worktree-only (archive_manifests CRLF hash pins, epistemic Certain, active_models r4, measurement_result_log x2) — all 52 pass in base checkout. Work done on branch fix/rotate-session-log-no-overwrite (worktree; base-checkout edits blocked by hook, reverted).
+Belief Update / ROI / Goal: Goal: never-delete rule enforced mechanically in the rotator. Belief: none new. Knowledge ROI: low. Action: merge branch into semanticos_impl.
+Open Questions: session-log-part2-2026-10-02_to_2026-10-02.md was a manual workaround — leave as-is (renaming = churn).
+Next Step: user merges/cherry-picks fix/rotate-session-log-no-overwrite.
+---
