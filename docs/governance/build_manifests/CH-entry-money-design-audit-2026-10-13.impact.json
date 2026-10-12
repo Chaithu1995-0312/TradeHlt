@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-entry-money-design-audit-2026-10-13",
+  "objective": "Source-verify the user's proposed state/entry/SL/TP/capital equations against the current shared source and all six HTML artifacts; persist a design discussion and numerical arithmetic checks without changing trading behavior.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/entry-money-design-audit-2026-10-13.md",
+    "docs/analysis/entry-money-design-audit-2026-10-13.provenance.json",
+    "docs/governance/build_manifests/CH-entry-money-design-audit-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-entry-money-design-audit-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Current shared source is uncommitted and differs from the frozen July replay. Report snapshots exact file hashes; it makes no new replay/parity/economic claim."
+    },
+    {
+      "blocking": false,
+      "question": "30%-of-allocation sizing and fill-time corrections require an explicit design choice; this change documents differences only."
+    }
+  ],
+  "rollback_boundary": "Revert this documentation-only commit. No shared src/config/HTML files modified."
+}

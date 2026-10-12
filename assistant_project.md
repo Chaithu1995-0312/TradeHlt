@@ -626,3 +626,13 @@ Belief Update / ROI / Goal: Goal: establish a complete rule-qualified chart coun
 Open Questions: This is a forensic CRT component review, not an optimal-profit count or full fusion/backtest acceptance. One overlapping startup state differs at July 6 20:30; both histories agree from the 20:45 reset onward.
 Next Step: Review whether the configured rejection of all visible setups matches intended trading design before changing resolver authority.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Link CRT states to entry, SL, TP and account costs
+Decision/Output: Audited all six HTML artifacts and current shared source. Saved source-linked equations and hashes. Verified ₹1,000 risk gives 0.02 lots/₹840 exposure; proposed ₹3,000 gives 0.07/₹2,940 at a hypothetical $5 stop. Identified delayed approval with stale entry, raw targets versus journal-adjusted stop, SHORT spread credit, zero-size backtest records, unwired allocation settings and seven broken account-HTML links.
+Belief Update / ROI / Goal: Goal: prevent state-to-money drift before resolver migration. Belief: state agreement and zero-entry chart reviews cannot certify execution or costs. Knowledge ROI: high; source arithmetic distinguishes current behavior from proposed policy.
+Open Questions: Choose causal entry timing, a common stop/fill basis and account-risk versus allocation-risk policy; specify margin and all-cost limits.
+Next Step: Resolve these design choices before behavioral implementation; verify nonempty LONG and SHORT trade paths.
+---
