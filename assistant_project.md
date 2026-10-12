@@ -656,3 +656,13 @@ Belief Update / ROI / Goal: Stop selection and setup age materially affect resul
 Open Questions: Fresh-period validation; permissible setup age; actual commission, swap and margin/leverage; larger-account 30%-allocation risk remains an assumption.
 Next Step: Fix the timing/invalidation design, then validate it on a fresh period before production changes.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Timing, invalidation and execution-cost design review.
+Decision/Output: Saved source-linked design and causal breach/cost trace; corrected interpretation of two late wins. Previous median cost1.418 USD/oz versus historical declared0.35 stop/0.26 limit-style TP. Both late setups breached both anchors before retest. 24 canonical tests passed; two skipped for missing calibration manifest. No production changes.
+Belief Update / ROI / Goal: Net-RR math is sound; cost calibration and persistent invalidation require stronger evidence than favorable counterfactual returns.
+Open Questions: Current broker fills, actual TP/market-exit behavior, quote basis, carry and live calibration; historical demo manifest absent.
+Next Step: Review the proposed lifecycle rules, capture execution costs, then perform a new integrated replay on a fresh period.
+---

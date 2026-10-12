@@ -2,6 +2,8 @@
 
 **Finding:** On this previously inspected month, the sweep stop produced stronger modeled outcomes than the displacement stop. This is a descriptive result under the declared costs/exits, not a proven profitable strategy. The frozen production replay opened **zero trades**. Every row below is a hypothetical counterfactual.
 
+**Follow-up validity audit:** Both late-entry episodes had already closed beyond the sweep-based invalidation before RETEST, under both frozen and current ATR. Their later hypothetical wins therefore require allowing setup revival after that breach. See [timing, invalidation and cost review](timing-invalidation-cost-review-2026-10-13.md); do not interpret those two wins as evidence of a surviving setup. The original counterfactual numbers below are preserved.
+
 This executes the six-candidate comparison in [the account/entry design](entry-money-design-audit-2026-10-13.md). It does not count screenshot ideal trades, change engine/resolver decisions, remove a gate or promote a strategy.
 
 ## Accounts and primary results
