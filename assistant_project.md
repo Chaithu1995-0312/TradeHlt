@@ -586,3 +586,43 @@ Belief Update / ROI / Goal: Goal: ground migration in matched candles. Belief: r
 Open Questions: Semantic adjudication and full migration parity remain pending; legacy trace comparator differs only on artifact creation time, and no fills were exercised.
 Next Step: Review the replay's First difference case, then extend rule adjudication and compatibility coverage.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Sweep agreement clarification
+Decision/Output: At July 7 04:30 broker time, engine=SWEEP and resolver=DISPLACEMENT; both report SWEEP on 639 month candles. State-label agreement alone does not verify identical sweep detection.
+Belief Update / ROI / Goal: Goal: distinguish state agreement from event identity. ROI: clarification without runtime changes.
+Open Questions: Whether both identify the same sweep event and reference level remains unverified.
+Next Step: Compare sweep onset and reference levels.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Screenshot versus configured engine/resolver windows
+Decision/Output: Replayed unchanged resolver through July 7 with zero saved-label mismatches. Both found the 03:15 sweep against frozen 14-bar range 4158.84–4168.49, built at 01:45 from July 6 21:30 through July 7 01:45. Both receive engine HTF IDs (16-bar count clock); resolver standalone default is four. At 04:30, bullish body 9.50, ratio 0.9481, range 10.02 and sweep age five satisfy resolver size/age checks, but close 4142.20 fails accepted MKT-E04/SP-002 against sweep extreme 4152.06. Actual resolver entry is funnel_displacement; saved predicate_match is a post-transition projection, correcting the earlier founding-branch attribution.
+Belief Update / ROI / Goal: Goal: match chart narration to actual reference windows. Belief: this specific disagreement is a missing sweep-extreme clearance check, not different active range geometry. ROI: high; evidence now supports engine non-promotion under the accepted displacement contract.
+Open Questions: Other month disagreements and full future-invariance remain unadjudicated; current shared-checkout config changes were not substituted for the replay-pinned configuration.
+Next Step: Preserve sweep identity/reference and require canonical directional impulse in the resolver compatibility design; no runtime edits made.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Trade count from the displayed screenshot
+Decision/Output: The highlighted 03:15 sweep has zero confirmed CRT entries through the 04:30 candle: its bullish rebound closes below sweep extreme 4152.06, so required displacement is absent. One sweep setup is observed; a total ideal-trade count across all 96 visible candles has not been established.
+Belief Update / ROI / Goal: Goal: count qualifying entries without hindsight. A visible swing or resolver label alone does not establish an entry.
+Open Questions: Whole-chart opportunity count requires chronological checks of displacement, expansion, retest and entry conditions.
+Next Step: Review all visible candles sequentially before claiming a whole-chart ideal-trade total.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Full visible screenshot trade qualification
+Decision/Output: Reviewed all 96 M15 candles from July 6 03:45 through July 7 04:30 with canonical CRT code and prefix-only visible features. Five new sweeps plus one carried-in episode; zero confirmed displacements, expansions, retests or configured CRT entries. All 96 OHLCV rows match the registered input; a second aligned warmup produces identical visible decisions. Saved the full ledger and provenance.
+Belief Update / ROI / Goal: Goal: establish a complete rule-qualified chart count before migration. Belief: current body-size, direction, reference-clearance and count-reset rules explain the zero-entry result despite visible price swings. ROI: high; startup candles are now explicitly covered.
+Open Questions: This is a forensic CRT component review, not an optimal-profit count or full fusion/backtest acceptance. One overlapping startup state differs at July 6 20:30; both histories agree from the 20:45 reset onward.
+Next Step: Review whether the configured rejection of all visible setups matches intended trading design before changing resolver authority.
+---

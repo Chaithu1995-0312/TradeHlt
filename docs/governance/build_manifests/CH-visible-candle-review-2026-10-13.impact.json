@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-visible-candle-review-2026-10-13",
+  "objective": "Review all 96 visible M15 candles through July 7 04:30 using canonical CRT rules and available earlier forensic MT5 candles; report qualifying structural paths and configured entries with explicit warmup and reset-clock provenance. No runtime or configuration edits.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/evidence/tradingview-visible-candle-review-2026-10-13/.gitattributes",
+    "docs/analysis/evidence/tradingview-visible-candle-review-2026-10-13/README.md",
+    "docs/analysis/evidence/tradingview-visible-candle-review-2026-10-13/candle-review.csv",
+    "docs/analysis/evidence/tradingview-visible-candle-review-2026-10-13/candle-review.json",
+    "docs/analysis/evidence/tradingview-visible-candle-review-2026-10-13/review-provenance.json",
+    "docs/analysis/evidence/tradingview-visible-candle-review-2026-10-13/review-summary.json",
+    "docs/governance/build_manifests/CH-visible-candle-review-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-visible-candle-review-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Earlier forensic context was not part of the original registered backtest. Review is a separately pinned component replay, not a replacement production backtest or an optimal P&L oracle."
+    },
+    {
+      "blocking": false,
+      "question": "Whole-visible-window count is not claimable until every visible candle has usable prefix-only features and chronological engine processing; any incomplete row remains NOT_CHECKABLE."
+    }
+  ],
+  "rollback_boundary": "Revert only this documentation/evidence commit; no src, production config, dataset registry, or model changes."
+}
