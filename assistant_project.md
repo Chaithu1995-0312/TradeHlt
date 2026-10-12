@@ -636,3 +636,13 @@ Belief Update / ROI / Goal: Goal: prevent state-to-money drift before resolver m
 Open Questions: Choose causal entry timing, a common stop/fill basis and account-risk versus allocation-risk policy; specify margin and all-cost limits.
 Next Step: Resolve these design choices before behavioral implementation; verify nonempty LONG and SHORT trade paths.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Two account options and entry-stop-profit mathematics
+Decision/Output: Added both capital/allocation scenarios, 1.5R gross/net distinction, cost-aware sizing and entry boundaries to the design audit. At a hypothetical $5 stop, allocation-risk gross sizes are 0.71/0.07 lots; with mean cost allowance 1.80, sizes become 0.52/0.05 and a $12 full-exit target gives planned net 1.5R. Verified LONG/SHORT entry boundaries with exact arithmetic; separated partial exits, margin and profit recovery.
+Belief Update / ROI / Goal: Goal: design one coherent account-entry-stop-target contract. Belief: RR is an admission constraint; profitability also depends on win rate, fills, costs and stop frequency. Knowledge ROI: high; 1.5R does not recover the whole allocation when only 30% is risked.
+Open Questions: Larger-account 30% allocation risk is a comparison assumption; allocation as margin versus notional, broker costs/leverage and historical profitable timing remain unresolved.
+Next Step: Compare causal entry/structural-stop candidates sequentially using corrected cost accounting before activating a strategy.
+---

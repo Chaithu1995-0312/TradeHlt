@@ -218,3 +218,173 @@ Original journal assignment nodes were also executed with flat raw price 4,000, 
 9. Require nonempty LONG and SHORT trade examples, plus build rejection, minimum-size rejection, TP1/runner stop and TP2 cases. A zero-entry chart or state-label agreement cannot verify money-path parity.
 
 No trading code, active settings or existing HTML files were changed by this audit. The documentation checks validate the report integration; they do not certify trade correctness or profitability.
+
+
+## 7. Two account options, minimum 1.5R and strategy design
+
+Added 2026-10-13 in response to the user's request to calculate both account options and connect entry/stop choices to profitability.
+
+### What is fixed and what is a hypothesis
+
+- Option A: account K=₹1,000,000, allocation I=₹100,000.
+- Option B: account K=₹100,000, allocation I=₹10,000.
+- The user explicitly supplied 30%-of-allocation SL risk for Option B. For comparison, Option A below also assumes 30%; the existing 1%-of-account alternative is calculated separately. This is an assumption, not a production change.
+- Minimum planned reward/loss ratio m=1.5 is the requested design constraint. Evaluate both gross and net; do not label a 1.5 gross target as 1.5 net.
+- Illustration: LONG reference entry E=4,000, structurally selected stop S=3,995, distance R=5, contract C=100, conversion F=84, step/min=0.01, max=10.
+- These are hypothetical prices. They are not an entry recommendation or an observed profitable setup.
+- Allocation is initially treated as the basis for a loss budget. Notional and margin feasibility are separate checks.
+- Production sizing still uses its existing account-risk path. No claim that this appendix changes it.
+
+### 7.1 What 1.5R recovers
+
+Risk budget B=0.30I gives planned gross profit mB=0.45I at a full 1.5R exit before lot rounding/costs.
+
+Therefore 1.5R means 150% of the amount risked, or 45% of the allocation when 30% of allocation is risked. It does not mean 150% of allocation, nor recovery of an already-lost entire allocation.
+
+If “investment comes back” means:
+- Recover one previous equal stop loss: one 1.5R winner exceeds one 1R loser by 0.5R before costs, provided both use the same money risk basis.
+- Earn profit equal to the whole allocation: without costs/rounding the required multiple is I/B=1/0.30=3.3333R. Using the actual floored lots in the illustration, the multiples are about 3.3535R for A and 3.4014R for B.
+- Release reserved margin: margin release and trading P&L are different account movements; profit does not need to equal reserved margin for the broker to release margin when a position closes. Broker margin terms still need verification.
+
+Gross-only full-exit illustration:
+
+| Account option | Capital | Allocation | 30% budget | Lots | Stop loss | 1.5R profit | Profit / allocation |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | ₹1,000,000 | ₹100,000 | ₹30,000 | 0.71 | ₹29,820 | ₹44,730 | 44.73% |
+| B | ₹100,000 | ₹10,000 | ₹3,000 | 0.07 | ₹2,940 | ₹4,410 | 44.10% |
+
+For the existing 1%-of-account alternative, A has ₹10,000 budget, 0.23 lots, ₹9,660 gross loss and ₹14,490 gross target profit; B has ₹1,000 budget, 0.02 lots, ₹840 gross loss and ₹1,260 gross target profit.
+
+### 7.2 Link actual loss allowance, size and target
+
+Let d=+1 for LONG, -1 for SHORT, R=d(E-S)>0, Q=d(T-E)>0, and V=CFL (INR earned/lost per unit of quoted price movement at L lots).
+
+Let K_loss and K_win be total execution/fee costs for their respective full-trade outcomes, counted exactly once. Then:
+
+Loss_net = VR + K_loss;
+Profit_net = VQ - K_win;
+RR_net = (VQ-K_win)/(VR+K_loss).
+
+Required target for minimum net ratio m:
+
+Q ≥ mR + (mK_loss + K_win)/V;
+T = E + dQ.
+
+The stop comes from the chosen structural invalidation rule. Position size is then reduced to fit the money budget; do not move a stop closer merely to manufacture 1.5R. This ordering is consistent with [CME's position-sizing guidance](https://www.cmegroup.com/education/courses/trade-and-risk-management/proper-position-size).
+
+If costs can be expressed as price-unit allowances c_loss and c_win per unit held (K_loss=Vc_loss; K_win=Vc_win):
+
+L_raw = B / [CF(R+c_loss)];
+Q_min = m(R+c_loss)+c_win.
+
+Floor L_raw to the existing broker step, cap at lot_max, reject below lot_min. Also cap by available margin if that constraint is supplied. The existing shared sizing helper can evaluate this design arithmetic with effective distance R+c_loss; the production caller does not currently add this cost allowance.
+
+This is a planning model. If E is already a filled entry or T/S are already filled exits, exclude the costs already embedded in those prices. Fixed per-order charges or nonlinear fees need their actual money-cost functions rather than this linear shortcut.
+
+A stop is an execution trigger rather than a guaranteed exact fill; the [SEC order bulletin](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-15) documents that distinction for stock orders. Actual broker XAUUSD fill rules need instrument-specific verification; this source does not establish them.
+
+### 7.3 Costs change both account calculations
+
+For a transparent illustration using the repository declarations:
+- Fixed reference price 4,000 gives full spread 0.0002×4,000=0.80.
+- Assume ATR=10 at both entry and exit.
+- Uniform slippage from 0 to 0.1ATR has mean 0.50 per side.
+- Mean planning round-trip cost c=0.80+0.50+0.50=1.80 price units.
+- Commission/swap are set to zero only for this illustration because no verified broker charges were supplied.
+- This uses directionally adverse spread for both directions, not the current SHORT spread-credit defect.
+- The constant-spread, constant-ATR assumption is an illustration, not an exact historical cost simulation.
+
+With R=5 and m=1.5:
+
+Q_min = 1.5(5+1.8)+1.8 = 12.
+For a LONG at 4,000, stop=3,995 and target=4,012.
+For the symmetric SHORT, entry=4,000, stop=4,005 and target=3,988.
+
+| Option / budget policy | Loss budget | Cost-aware lots | Net stop loss under this allowance | Net full-target profit | Net RR |
+|---|---:|---:|---:|---:|---:|
+| A, 30% allocation | ₹30,000 | 0.52 | ₹29,702.40 | ₹44,553.60 | 1.5 |
+| B, 30% allocation | ₹3,000 | 0.05 | ₹2,856.00 | ₹4,284.00 | 1.5 |
+| A, existing 1% account | ₹10,000 | 0.17 | ₹9,710.40 | ₹14,565.60 | 1.5 |
+| B, existing 1% account | ₹1,000 | 0.01 | ₹571.20 | ₹856.80 | 1.5 |
+
+The mean allowance is not a maximum-loss guarantee. Under the same fixed ATR/spread example, using each configured slippage bound instead of the mean gives c=0.80+1+1=2.80 and Q_min=14.50. Allocation-risk lots become A=0.45 / B=0.04, with planned losses ₹29,484 / ₹2,620.80 and full-target profits ₹44,226 / ₹3,931.20. This is only a bound inside the stated constant-ATR simulation, not a bound on real gap losses.
+
+Keeping the gross-only 0.07 lots and $7.50 target while adding mean cost 1.80 instead would produce net loss ₹3,998.40 and target profit ₹3,351.60: net RR≈0.8382 and loss above the ₹3,000 budget. That is why adding a nominal 1.5R target alone does not solve the account linkage.
+
+### 7.4 Entry timing as a price boundary
+
+For a fixed structural target T, stop S, cost allowances c_loss/c_win and minimum m:
+
+(1+m)dE ≤ dT + mdS -c_win -mc_loss.
+
+For LONG:
+E ≤ [T+mS-c_win-mc_loss]/(1+m).
+
+For SHORT:
+E ≥ [T+mS+c_win+mc_loss]/(1+m).
+
+Assume a LONG stop at 3,995, target at 4,010, and c_loss=c_win=1.80. Minimum net 1.5R requires E≤3,999.20. Without costs it permits E≤4,001.
+
+| Hypothetical entry | Gross RR | Net RR with cost 1.80 | Pass minimum net 1.5? |
+|---|---:|---:|---|
+| 3,998 | 4.000 | 2.125 | Yes |
+| 4,000 | 2.000 | 1.206 | No |
+| 4,002 | 1.143 | 0.705 | No |
+| 4,005 | 0.500 | 0.271 | No |
+
+The symmetric SHORT stop 4,005 / target 3,990 requires E≥4,000.80. Exact rational arithmetic verifies both boundaries.
+
+This calculates a geometry/cost admission boundary. It does not establish which bar is the most profitable entry: earlier entry can fail confirmation more often, and a better-priced limit order may never fill. Actual timing must use the first executable price after the signal becomes available; never approve later and assign an earlier candle's close as a fill.
+
+### 7.5 Is the stop cutting off a valid strategy?
+
+Predeclare two stop hypotheses and compare them on the SAME signal episodes:
+1. Stored displacement extreme ±0.2ATR.
+2. Stored sweep extreme ±0.2ATR.
+
+Use the ATR available when the order is planned, record it, and distinguish initial fixed stop from the later runner trail. Neither hypothesis is established as the correct semantic invalidation solely by its historical profit.
+
+For each entry/stop candidate, record:
+- Signal available_at, actual order/fill time, structural target and invalidation.
+- Whether target or stop occurs first; unfilled orders and expiries.
+- Maximum adverse/favourable excursion before expiry, in both price and money units.
+- Whether a stopped episode subsequently reaches its original target within the SAME predeclared horizon. Treat this as a diagnosis of stop/entry interaction, not permission to erase the stop loss.
+- Actual loss versus budget; net P&L; total costs; margin usage; drawdown and trade count.
+
+A concrete exploratory comparison is 3 causal entry rules × 2 stop anchors = 6 candidates: displacement-confirmation entry, retest-confirmation entry and soft-approval entry, each at an executable quote after the relevant close. Keep the market signals, cost convention, account rules and chronological dataset fixed. Report all candidates, then validate a selected candidate on an untouched later period. This appendix does not claim that comparison has run or that any candidate is profitable.
+
+### 7.6 Profitability requires outcomes, not RR alone
+
+For net average winner W and net average loser D:
+
+Expectancy = pW -(1-p)D;
+positive expectancy requires p > D/(W+D).
+
+For exact 1.5R NET winners and 1R NET losers with no other outcomes, break-even is 40% wins. For a gross $7.50 winner / $5 loser and cost $1.80 on either outcome, net winner=$5.70, net loser=$6.80, so break-even rises to 6.8/(5.7+6.8)=54.4%. These thresholds are algebra, not measured win rates.
+
+A shorter stop may improve the displayed RR while increasing stop frequency. A later entry may improve confirmation while reducing the available reward. Compare the combined net expectancy and account path.
+
+### 7.7 Partial exits change what minimum 1.5R means
+
+With 50% taken at TP1=1.5R:
+- Banked full-position profit at TP1 is 0.75R.
+- If the runner reaches TP2=2R, total gross profit is 0.5×1.5+0.5×2=1.75R.
+- If the runner stops at the current halfway-to-TP1 trail (0.75R), total gross profit is 0.5×1.5+0.5×0.75=1.125R.
+
+Thus a minimum TP1 label of 1.5R is not a minimum realised whole-position return of 1.5R.
+
+With the mean-cost example c/R=0.36 and TP1=1.5R, a full TP1+TP2 outcome needs TP2≥3.3R to provide whole-trade net RR≥1.5. This does not make the earlier runner-stop outcome meet that minimum. Report planned target RR, banked profit and realised whole-trade RR separately.
+
+### 7.8 Allocation, margin and notional feasibility
+
+At price 4,000, the gross-only Option B size 0.07 lots has notional:
+4,000×100×0.07×84=₹2,352,000.
+
+If allocation ₹10,000 is a strict NOTIONAL cap, raw capacity is only ₹10,000/(4,000×100×84)=0.0002976 lots, below the declared 0.01 minimum. Both account options fail a strict notional cap at the illustrative price (A allows only 0.002976 lots). The 30%-allocation risk examples therefore do not fit that interpretation.
+
+If allocation is instead a margin budget with hypothetical leverage λ:
+L_margin = Iλ/(ECF).
+
+Option B's 0.07 lots would require λ≥235.2; Option A's 0.71 lots requires λ≥238.56 under this simple linear margin model. The mean-cost sizes 0.05/0.52 require λ≥168/174.72 respectively. These are required ratios from the illustration, not claims about the broker's offered leverage. Tiered margin, free margin and equity constraints need broker inputs.
+
+Design conclusion: account option, loss-budget basis, net RR basis, structural stop, causal entry, cost allowance and margin cap must travel together as one candidate record. The calculations are now explicit; historical profitability and broker feasibility remain to be established.

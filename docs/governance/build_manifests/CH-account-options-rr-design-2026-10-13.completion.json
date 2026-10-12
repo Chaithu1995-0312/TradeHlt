@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-account-options-rr-design-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/entry-money-design-audit-2026-10-13.md",
+    "docs/analysis/account-options-rr-design-2026-10-13.calculations.json",
+    "docs/governance/build_manifests/CH-account-options-rr-design-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-account-options-rr-design-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "completed_scope": "Both account options and 1%-account alternatives calculated; cost-aware target/size and causal entry boundaries derived; exact rational LONG/SHORT checks passed; partial-exit and margin feasibility gaps documented.",
+  "validation": [
+    "Pre-change documentation baseline: 17 passed, one pre-existing stale-findings warning.",
+    "Shared original sizing functions executed for all 12 account/budget/cost combinations.",
+    "Exact Fraction arithmetic checks net-RR entry boundary in LONG and SHORT, cost-adjusted break-even and partial-exit outcomes."
+  ],
+  "limits": [
+    "Illustrative prices and fixed ATR/spread; no measured strategy returns or new historical replay.",
+    "30% risk on larger allocation is an assumption pending clarification; not activated.",
+    "No runtime/config or existing HTML changes."
+  ],
+  "commit_policy": "Explicit named paths only; previously user-authorized no-verify; no push."
+}
