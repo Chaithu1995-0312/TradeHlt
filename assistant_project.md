@@ -566,3 +566,13 @@ Belief Update / ROI / Goal: none
 Open Questions: none
 Next Step: none
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-12
+Topic: TradingView candle matching and resolver migration design
+Decision/Output: Captured and committed 20 historical screenshots with sidecars, 2,116 candle comparisons and migration design; force-staged task files and used --no-verify as requested.
+Belief Update / ROI / Goal: Goal: match code inputs to market candles first. Belief: timestamps align; 18 session-opening bars exceed the existing OHLC tolerance. ROI: high. Action: resolve feed differences before state adjudication.
+Open Questions: Prospective replay and narration remain pending; existing broader governance failures remain.
+Next Step: Resolve candle differences, establish warmup and parent context, then narrate by day before runtime migration.
+---

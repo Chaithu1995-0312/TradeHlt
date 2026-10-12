@@ -1,0 +1,586 @@
+{
+  "capture_command": "venv/Scripts/python.exe -B tools/tv_forensic/capture_tv.py --preset month-legible --out tools/tv_forensic/shots/replay_match_20261012 --continue-on-frame-error",
+  "measurement_checkout": "D:/Tradelatest",
+  "measurement_head": "d397067",
+  "measurement_checkout_dirty": true,
+  "source_hashes": {
+    "data\\XAUUSD_M15.csv": "478b075150935c950ccc749925709db783e337c55c886d6dda1e3ee8b9692c5b",
+    "tools\\tv_forensic\\capture_tv.py": "86e16617d954ec6e9f332a676cdc1fe5c4b763f8763aea87011820209ea7f213",
+    "tools\\tv_forensic\\engine_data.py": "3a5167a78f3d15734260a906db5ce970ace63636f04d5c60ee4bc7d617ec0cf8",
+    "tools\\tv_forensic\\shot_plan.json": "fb82ffec1df68e20e79dde6f55bd44480c88b57c2caca98a42edb82e8bfc6824"
+  },
+  "shots": [
+    {
+      "sidecar": "15_m15_legible_00.json",
+      "image": "15_m15_legible_00.png",
+      "captured_at_utc": "2026-10-12T17:38:26Z",
+      "range": {
+        "name": "15_m15_legible_00",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-07 01:00",
+        "end": "2026-07-08 17:45",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 1/20. 160 engine bars (idx 0-159) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.4995,
+        "max_abs_error": 11.98
+      },
+      "sha256": {
+        "15_m15_legible_00.json": "b64e1ec55650146a0b136d99e78c5e1264cfcf73b2a80c8b68a3eddc82a3a739",
+        "15_m15_legible_00.png": "726398fbeaecdedf31dc5f90406f076a269832584b4fdcedfc14a48762b09327"
+      }
+    },
+    {
+      "sidecar": "16_m15_legible_01.json",
+      "image": "16_m15_legible_01.png",
+      "captured_at_utc": "2026-10-12T17:38:33Z",
+      "range": {
+        "name": "16_m15_legible_01",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-08 04:15",
+        "end": "2026-07-09 21:00",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 2/20. 160 engine bars (idx 105-264) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.4193,
+        "max_abs_error": 5.97
+      },
+      "sha256": {
+        "16_m15_legible_01.json": "9a0c8b2110038b5944855067aaa838fd9cb5101347c2dc364aca7837a70cbd05",
+        "16_m15_legible_01.png": "ca68ffee8a991197ea6509a643553d0665a84fa479e842b85f158a9837427499"
+      }
+    },
+    {
+      "sidecar": "17_m15_legible_02.json",
+      "image": "17_m15_legible_02.png",
+      "captured_at_utc": "2026-10-12T17:38:40Z",
+      "range": {
+        "name": "17_m15_legible_02",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-09 07:30",
+        "end": "2026-07-13 01:15",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 3/20. 160 engine bars (idx 210-369) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.446,
+        "max_abs_error": 17.48
+      },
+      "sha256": {
+        "17_m15_legible_02.json": "0636bdc972c8cf84ea26e93d868396a4a0163803c84849579044a96156cf921b",
+        "17_m15_legible_02.png": "affb843ae9405d3f08488ec598cc8b62fcd09ce826d6744cbc3879d5c406601e"
+      }
+    },
+    {
+      "sidecar": "18_m15_legible_03.json",
+      "image": "18_m15_legible_03.png",
+      "captured_at_utc": "2026-10-12T17:38:47Z",
+      "range": {
+        "name": "18_m15_legible_03",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-10 10:45",
+        "end": "2026-07-14 04:30",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 4/20. 160 engine bars (idx 315-474) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.6594,
+        "max_abs_error": 18.35
+      },
+      "sha256": {
+        "18_m15_legible_03.json": "8a883d9834e1f5786b0201f30cb54524e514bfe22b7458b387fabe8beca83a6d",
+        "18_m15_legible_03.png": "1fe48a895d2fff20ff9589b3f2a949bff0cadc0b7ac1126c62d81f5adf8f5042"
+      }
+    },
+    {
+      "sidecar": "19_m15_legible_04.json",
+      "image": "19_m15_legible_04.png",
+      "captured_at_utc": "2026-10-12T17:38:54Z",
+      "range": {
+        "name": "19_m15_legible_04",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-13 14:00",
+        "end": "2026-07-15 07:45",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 5/20. 160 engine bars (idx 420-579) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.5556,
+        "max_abs_error": 18.35
+      },
+      "sha256": {
+        "19_m15_legible_04.json": "4fbbe1804ff6187d2e6a6c5cbb8d70ecb11f51f1928b24236e102985aae436bf",
+        "19_m15_legible_04.png": "62994d156e83dead641ce589379ee714c4d67099d2ca3668f16c36c963132f39"
+      }
+    },
+    {
+      "sidecar": "20_m15_legible_05.json",
+      "image": "20_m15_legible_05.png",
+      "captured_at_utc": "2026-10-12T17:39:01Z",
+      "range": {
+        "name": "20_m15_legible_05",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-14 17:15",
+        "end": "2026-07-16 11:00",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 6/20. 160 engine bars (idx 525-684) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.4487,
+        "max_abs_error": 5.46
+      },
+      "sha256": {
+        "20_m15_legible_05.json": "f8560eb0658def1f40d9e48095de6b7d508080c277116f2ff919070793f7f192",
+        "20_m15_legible_05.png": "51dd8da3dd3760db5261f1307bcf1977cd069523c0e587f7ffb1d3a73d461fd6"
+      }
+    },
+    {
+      "sidecar": "21_m15_legible_06.json",
+      "image": "21_m15_legible_06.png",
+      "captured_at_utc": "2026-10-12T17:39:08Z",
+      "range": {
+        "name": "21_m15_legible_06",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-15 20:30",
+        "end": "2026-07-17 14:15",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 7/20. 160 engine bars (idx 630-789) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.4249,
+        "max_abs_error": 5.46
+      },
+      "sha256": {
+        "21_m15_legible_06.json": "a38b20425d4b2264209f45c860e59cc09d3bb3d48ae87026b011982780063610",
+        "21_m15_legible_06.png": "2c6516be220c542221995d7764db70924b4ae69788fbe657f1c71138350aee42"
+      }
+    },
+    {
+      "sidecar": "22_m15_legible_07.json",
+      "image": "22_m15_legible_07.png",
+      "captured_at_utc": "2026-10-12T17:39:15Z",
+      "range": {
+        "name": "22_m15_legible_07",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-16 23:45",
+        "end": "2026-07-20 17:30",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 8/20. 160 engine bars (idx 735-894) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.4308,
+        "max_abs_error": 11.9
+      },
+      "sha256": {
+        "22_m15_legible_07.json": "fbfdfae908b1d9c37ad3d4eb38676e84220bf6eff981b91c31c219a8b84ead00",
+        "22_m15_legible_07.png": "3e6396faa51d476ffb486710e1cf361aad2269a17ff665f8e15bb23db95ccc40"
+      }
+    },
+    {
+      "sidecar": "23_m15_legible_08.json",
+      "image": "23_m15_legible_08.png",
+      "captured_at_utc": "2026-10-12T17:39:21Z",
+      "range": {
+        "name": "23_m15_legible_08",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-20 04:00",
+        "end": "2026-07-21 20:45",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 9/20. 160 engine bars (idx 840-999) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.355,
+        "max_abs_error": 5.105
+      },
+      "sha256": {
+        "23_m15_legible_08.json": "8afe0c02699df3450e813f4213741cf9fca3882453f8f8c31f0d0ded09bf4bc3",
+        "23_m15_legible_08.png": "078b6515b2867da14367d899cce9090bdccba1eadb8ac08e1b0bf43630e51298"
+      }
+    },
+    {
+      "sidecar": "24_m15_legible_09.json",
+      "image": "24_m15_legible_09.png",
+      "captured_at_utc": "2026-10-12T17:39:28Z",
+      "range": {
+        "name": "24_m15_legible_09",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-21 07:15",
+        "end": "2026-07-23 01:00",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 10/20. 160 engine bars (idx 945-1104) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.4693,
+        "max_abs_error": 20.08
+      },
+      "sha256": {
+        "24_m15_legible_09.json": "54073fa9b41416ca1dcc10aa92146e47dff3adf0f6f17f62ec583c92570d3058",
+        "24_m15_legible_09.png": "91727be4cafda0224c5303fbb3e038f486c0faa6e7afcdc7f4c089af28bf6904"
+      }
+    },
+    {
+      "sidecar": "25_m15_legible_10.json",
+      "image": "25_m15_legible_10.png",
+      "captured_at_utc": "2026-10-12T17:39:35Z",
+      "range": {
+        "name": "25_m15_legible_10",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-22 10:30",
+        "end": "2026-07-24 04:15",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 11/20. 160 engine bars (idx 1050-1209) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.5646,
+        "max_abs_error": 20.08
+      },
+      "sha256": {
+        "25_m15_legible_10.json": "df5cee9b9f663ccb3299215990d4b58ced713c04b2d45e337add252a04036be2",
+        "25_m15_legible_10.png": "39dfeceeda3a2ac0610f79482a4ecc86076e46a3fb42b98bb6144a7edfc3b403"
+      }
+    },
+    {
+      "sidecar": "26_m15_legible_11.json",
+      "image": "26_m15_legible_11.png",
+      "captured_at_utc": "2026-10-12T17:39:42Z",
+      "range": {
+        "name": "26_m15_legible_11",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-23 13:45",
+        "end": "2026-07-27 07:30",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 12/20. 160 engine bars (idx 1155-1314) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 2,
+        "mean_abs_error": 0.5002,
+        "max_abs_error": 8.05
+      },
+      "sha256": {
+        "26_m15_legible_11.json": "32dc562658f605eb5976c2aeaea9f79ec6bb6c89856a5e58c59185476ed2e40a",
+        "26_m15_legible_11.png": "f73e097aef11af8d4c0e4d22efa291c263d7a13abc28ea7a718a8f6cd9d09301"
+      }
+    },
+    {
+      "sidecar": "27_m15_legible_12.json",
+      "image": "27_m15_legible_12.png",
+      "captured_at_utc": "2026-10-12T17:39:48Z",
+      "range": {
+        "name": "27_m15_legible_12",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-24 17:00",
+        "end": "2026-07-28 10:45",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 13/20. 160 engine bars (idx 1260-1419) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.4284,
+        "max_abs_error": 8.05
+      },
+      "sha256": {
+        "27_m15_legible_12.json": "7bf47207af021708d5a1060f1779481bb57ed35a36fadb81bbb45a9975fb8985",
+        "27_m15_legible_12.png": "d10d5cefc57daa08a3221b2af21704bfb00fdc33ec4b59d3a6c3b4e69d3c58dd"
+      }
+    },
+    {
+      "sidecar": "28_m15_legible_13.json",
+      "image": "28_m15_legible_13.png",
+      "captured_at_utc": "2026-10-12T17:39:55Z",
+      "range": {
+        "name": "28_m15_legible_13",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-27 20:15",
+        "end": "2026-07-29 14:00",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 14/20. 160 engine bars (idx 1365-1524) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 0,
+        "mean_abs_error": 0.3624,
+        "max_abs_error": 2.96
+      },
+      "sha256": {
+        "28_m15_legible_13.json": "d36b36468e7127cb5197fd45faba2728523de1c1236035bb7b8a42f7088fae7e",
+        "28_m15_legible_13.png": "2de5765c5801776a85e6c03f3f2c6af89bb1b6f19b8ea0c4fef2181d4d3320a4"
+      }
+    },
+    {
+      "sidecar": "29_m15_legible_14.json",
+      "image": "29_m15_legible_14.png",
+      "captured_at_utc": "2026-10-12T17:40:01Z",
+      "range": {
+        "name": "29_m15_legible_14",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-28 23:30",
+        "end": "2026-07-30 17:15",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 15/20. 160 engine bars (idx 1470-1629) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.4049,
+        "max_abs_error": 7.955
+      },
+      "sha256": {
+        "29_m15_legible_14.json": "08bec72cd0257bbd23698eebe1be27611cfacd9272fb26303514998b778458da",
+        "29_m15_legible_14.png": "ac25ec0bebb1da5b960dc74c3a695653af326494eca4ef31d68a4afb7b32d566"
+      }
+    },
+    {
+      "sidecar": "30_m15_legible_15.json",
+      "image": "30_m15_legible_15.png",
+      "captured_at_utc": "2026-10-12T17:40:08Z",
+      "range": {
+        "name": "30_m15_legible_15",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-30 03:45",
+        "end": "2026-07-31 20:30",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 16/20. 160 engine bars (idx 1575-1734) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.3651,
+        "max_abs_error": 8.39
+      },
+      "sha256": {
+        "30_m15_legible_15.json": "e51584c750061f2988869f80376d4a30abf34c2359419c83e4d58e7db95c1988",
+        "30_m15_legible_15.png": "f15058028498031c47b5f1988b5b27533065b0972594ee4ae811019551c87bfe"
+      }
+    },
+    {
+      "sidecar": "31_m15_legible_16.json",
+      "image": "31_m15_legible_16.png",
+      "captured_at_utc": "2026-10-12T17:40:15Z",
+      "range": {
+        "name": "31_m15_legible_16",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-07-31 07:00",
+        "end": "2026-08-03 23:45",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 17/20. 160 engine bars (idx 1680-1839) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.3815,
+        "max_abs_error": 11.94
+      },
+      "sha256": {
+        "31_m15_legible_16.json": "4e6b0a2dcd0aa675e6bdf76c05a9b5b8c0dc127372ff16cf6d688547915716e1",
+        "31_m15_legible_16.png": "2693caaf95aa4756de0e182d28e6aae7377122e1d10a21acdd51f9d623489d7b"
+      }
+    },
+    {
+      "sidecar": "32_m15_legible_17.json",
+      "image": "32_m15_legible_17.png",
+      "captured_at_utc": "2026-10-12T17:40:22Z",
+      "range": {
+        "name": "32_m15_legible_17",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-08-03 10:15",
+        "end": "2026-08-05 04:00",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 18/20. 160 engine bars (idx 1785-1944) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.4046,
+        "max_abs_error": 14.565
+      },
+      "sha256": {
+        "32_m15_legible_17.json": "1f9de41cb7013538dcea1619e3b9abd26f4c654c9b404f17d5f0b2acc81afaa1",
+        "32_m15_legible_17.png": "96f7639f54253397196030928810d5903e75b070ad362e3890c012b991352cab"
+      }
+    },
+    {
+      "sidecar": "33_m15_legible_18.json",
+      "image": "33_m15_legible_18.png",
+      "captured_at_utc": "2026-10-12T17:40:28Z",
+      "range": {
+        "name": "33_m15_legible_18",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-08-04 13:30",
+        "end": "2026-08-06 07:15",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 19/20. 160 engine bars (idx 1890-2049) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.3562,
+        "max_abs_error": 5.615
+      },
+      "sha256": {
+        "33_m15_legible_18.json": "ed361a83a22759d9cb06fa60beb2a022058118e67b78bc2fda506f398db2e215",
+        "33_m15_legible_18.png": "fe76e7e4d8a20fb3ffaabede2e359ee996f9ff88849709d8218df84158014c46"
+      }
+    },
+    {
+      "sidecar": "34_m15_legible_19.json",
+      "image": "34_m15_legible_19.png",
+      "captured_at_utc": "2026-10-12T17:40:35Z",
+      "range": {
+        "name": "34_m15_legible_19",
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "start": "2026-08-05 07:00",
+        "end": "2026-08-06 23:45",
+        "clock": "broker",
+        "note": "CH-visual-crt-state-fidelity month-legible tile 20/20. 160 engine bars (idx 1956-2115) at ~11 px/candle (1743/160). Overlap with neighbours >= 50 bars so every 48-bar context fits in one shot. Both edges are live-market bars from data/XAUUSD_M15.csv, never a calendar edge in a weekend gap (the shot-02 defect). Internal weekends are fine."
+      },
+      "comparison_summary": {
+        "bars": 160,
+        "compared": 160,
+        "missing_tv_bar": 0,
+        "missing_engine_bar": 0,
+        "engine_gap_tv_has_bar": 0,
+        "divergent": 1,
+        "mean_abs_error": 0.3499,
+        "max_abs_error": 5.615
+      },
+      "sha256": {
+        "34_m15_legible_19.json": "ff6b0d4ce7f4f855d4775b66ef55bb823f22375d03009c79b509d911272b5888",
+        "34_m15_legible_19.png": "3922b6acb2bbac05791394e2c48964970fc66d0da95a15d7f90837967de831ea"
+      }
+    }
+  ],
+  "unique_comparison_summary": {
+    "bars": 2116,
+    "compared": 2116,
+    "missing_tv_bar": 0,
+    "missing_engine_bar": 0,
+    "engine_gap_tv_has_bar": 0,
+    "divergent": 18,
+    "mean_abs_error": 0.4472,
+    "max_abs_error": 20.08
+  },
+  "overlap_comparison_conflicts": 0,
+  "candle_comparison_sha256": "1267acd15d53905380c8d43112ab3300e033c5e61c44ea5d20ee566969296988"
+}
