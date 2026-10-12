@@ -1,0 +1,13 @@
+{
+  "checks_passed": [
+    "92 unique candle cutoffs",
+    "Each M15 frame ends at the chosen cutoff",
+    "All closed H4 periods end by the chosen cutoff",
+    "All 184 SVG price scales use only their visible prefix data",
+    "2116 trace snapshot OHLC rows exactly match captured engine corpus",
+    "Monthly comparison totals reconcile",
+    "10 narration checkpoints present",
+    "Browser Previous/Next/Play/Pause/First difference controls exercised"
+  ],
+  "source_and_config_scope": "No task src/config edits; existing broader governance failures are not repaired"
+}

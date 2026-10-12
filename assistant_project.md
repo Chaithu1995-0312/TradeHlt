@@ -576,3 +576,13 @@ Belief Update / ROI / Goal: Goal: match code inputs to market candles first. Bel
 Open Questions: Prospective replay and narration remain pending; existing broader governance failures remain.
 Next Step: Resolve candle differences, establish warmup and parent context, then narrate by day before runtime migration.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: July candle replay and first engine/resolver disagreement
+Decision/Output: Verified all 2,116 saved candles against a fresh MT5 read; prepared 92 July 7 replay cutoffs with closed H4 context and ten narrated checkpoints. Current engine/resolver states differ on 650 of 2,116 month candles; first five differ at 04:30–05:30. No runtime/config edits.
+Belief Update / ROI / Goal: Goal: ground migration in matched candles. Belief: remembered sweep level and sticky state behavior are concrete compatibility obligations. ROI: high. Action: review these contracts before changing decision authority.
+Open Questions: Semantic adjudication and full migration parity remain pending; legacy trace comparator differs only on artifact creation time, and no fills were exercised.
+Next Step: Review the replay's First difference case, then extend rule adjudication and compatibility coverage.
+---

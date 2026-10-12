@@ -1,0 +1,29 @@
+{
+  "legacy_checker_passed": false,
+  "remaining_summary_differences": {
+    "artifact_timestamp": {
+      "off": "2026-10-12T18:13:52.871448+00:00",
+      "on": "2026-10-12T18:14:30.729784+00:00"
+    }
+  },
+  "additional_metadata_excluded": [
+    "artifact_timestamp"
+  ],
+  "rationale": "Wall-clock artifact creation timestamp; not a candle or decision timestamp. Existing legacy checker does not list this newer metadata key.",
+  "decision_artifact_equivalence": true,
+  "events_and_telemetry_equal_after_existing_run_metadata_exclusions": {
+    "events.jsonl": true,
+    "crt_telemetry.jsonl": true
+  },
+  "trade_files_exist": [
+    false,
+    false
+  ],
+  "fill_parity_established": false,
+  "raw_summary_sha256": {
+    "off": "d14d413512a67b32180c1d383f333e7eebaaa72b79a4fee6dc37f3ae1822676c",
+    "on": "68951d7435d22ca05031fdf3853e7f635698db58bcc69dbe9cfa1628e3ad09f8"
+  },
+  "normalized_summary_sha256": "7c9a408f736b4e1593286d5cf17ffebf4a2734fff0928ae1fe931365ff629a10",
+  "scope": "Observation-only diagnostic audit; no migration acceptance or production promotion."
+}

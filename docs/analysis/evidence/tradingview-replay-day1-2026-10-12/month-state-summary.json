@@ -1,0 +1,208 @@
+{
+  "bars": 2116,
+  "agree": 1466,
+  "different": 650,
+  "daily": [
+    {
+      "day": "2026-07-07",
+      "bars": 92,
+      "agree": 87,
+      "different": 5
+    },
+    {
+      "day": "2026-07-08",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-09",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-10",
+      "bars": 92,
+      "agree": 87,
+      "different": 5
+    },
+    {
+      "day": "2026-07-13",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-14",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-15",
+      "bars": 92,
+      "agree": 33,
+      "different": 59
+    },
+    {
+      "day": "2026-07-16",
+      "bars": 92,
+      "agree": 84,
+      "different": 8
+    },
+    {
+      "day": "2026-07-17",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-20",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-21",
+      "bars": 92,
+      "agree": 65,
+      "different": 27
+    },
+    {
+      "day": "2026-07-22",
+      "bars": 92,
+      "agree": 0,
+      "different": 92
+    },
+    {
+      "day": "2026-07-23",
+      "bars": 92,
+      "agree": 0,
+      "different": 92
+    },
+    {
+      "day": "2026-07-24",
+      "bars": 92,
+      "agree": 42,
+      "different": 50
+    },
+    {
+      "day": "2026-07-27",
+      "bars": 92,
+      "agree": 75,
+      "different": 17
+    },
+    {
+      "day": "2026-07-28",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-29",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-30",
+      "bars": 92,
+      "agree": 92,
+      "different": 0
+    },
+    {
+      "day": "2026-07-31",
+      "bars": 92,
+      "agree": 82,
+      "different": 10
+    },
+    {
+      "day": "2026-08-03",
+      "bars": 92,
+      "agree": 83,
+      "different": 9
+    },
+    {
+      "day": "2026-08-04",
+      "bars": 92,
+      "agree": 0,
+      "different": 92
+    },
+    {
+      "day": "2026-08-05",
+      "bars": 92,
+      "agree": 0,
+      "different": 92
+    },
+    {
+      "day": "2026-08-06",
+      "bars": 92,
+      "agree": 0,
+      "different": 92
+    }
+  ],
+  "state_pairs": [
+    {
+      "engine": "SWEEP",
+      "resolver": "SWEEP",
+      "bars": 639
+    },
+    {
+      "engine": "RANGE",
+      "resolver": "RANGE",
+      "bars": 805
+    },
+    {
+      "engine": "SWEEP",
+      "resolver": "DISPLACEMENT",
+      "bars": 18
+    },
+    {
+      "engine": "DISPLACEMENT",
+      "resolver": "DISPLACEMENT",
+      "bars": 22
+    },
+    {
+      "engine": "RANGE",
+      "resolver": "DISPLACEMENT",
+      "bars": 46
+    },
+    {
+      "engine": "EXPANSION",
+      "resolver": "DISPLACEMENT",
+      "bars": 60
+    },
+    {
+      "engine": "EXPANSION",
+      "resolver": "RANGE",
+      "bars": 336
+    },
+    {
+      "engine": "EXPANSION",
+      "resolver": "SWEEP",
+      "bars": 185
+    },
+    {
+      "engine": "RETEST",
+      "resolver": "SWEEP",
+      "bars": 1
+    },
+    {
+      "engine": "RANGE",
+      "resolver": "SWEEP",
+      "bars": 2
+    },
+    {
+      "engine": "RETEST",
+      "resolver": "RANGE",
+      "bars": 1
+    },
+    {
+      "engine": "SWEEP",
+      "resolver": "RANGE",
+      "bars": 1
+    }
+  ],
+  "meaning": "Descriptive diagnostic on shared input. Agreement does not establish correctness; this is not a completed migration acceptance gate."
+}

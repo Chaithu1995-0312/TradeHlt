@@ -1,0 +1,136 @@
+{
+  "instrument": "XAUUSD",
+  "total_candles": 2300,
+  "gap_resets": 4,
+  "total_setups": 0,
+  "approved_trades": 0,
+  "rejected_trades": 0,
+  "approval_rate": 0.0,
+  "win_rate": 0.0,
+  "avg_rr_net": 0.0,
+  "total_pnl_rr_raw": 0.0,
+  "total_pnl_rr_net": 0.0,
+  "max_drawdown_rr": 0.0,
+  "max_drawdown_pct": 0.0,
+  "max_win_streak": 0,
+  "max_loss_streak": 0,
+  "tp1_hits": 0,
+  "tp2_hits": 0,
+  "avg_trade_duration": 0.0,
+  "rejection_reasons": {},
+  "state_distribution": {
+    "RANGE": 857,
+    "SWEEP": 669,
+    "DISPLACEMENT": 22,
+    "EXPANSION": 672,
+    "RETEST": 2
+  },
+  "monthly_pnl": {},
+  "capital_curve": {
+    "initial_capital": 100000.0,
+    "final_capital": 100000.0,
+    "total_return_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "current_drawdown_pct": 0.0,
+    "peak_capital": 100000.0,
+    "equity_curve_len": 1
+  },
+  "distribution": {
+    "goal_report": {
+      "enabled": true,
+      "enforced": false,
+      "goal_id": "G001",
+      "decision": "FAIL",
+      "criteria": [
+        {
+          "name": "trades_per_month_min",
+          "comparator": ">=",
+          "target": 20.0,
+          "actual": 0.0,
+          "gap": -20.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "trades_per_month_max",
+          "comparator": "<=",
+          "target": 80.0,
+          "actual": 0.0,
+          "gap": 80.0,
+          "status": "PASS"
+        },
+        {
+          "name": "avg_rr_min",
+          "comparator": ">=",
+          "target": 2.0,
+          "actual": 0.0,
+          "gap": -2.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "win_rate_min",
+          "comparator": ">=",
+          "target": 0.35,
+          "actual": 0.0,
+          "gap": -0.35,
+          "status": "FAIL"
+        },
+        {
+          "name": "max_drawdown_pct_max",
+          "comparator": "<=",
+          "target": 0.1,
+          "actual": 0.0,
+          "gap": 0.1,
+          "status": "PASS"
+        },
+        {
+          "name": "expectancy_r_min",
+          "comparator": ">=",
+          "target": 0.2,
+          "actual": 0.0,
+          "gap": -0.2,
+          "status": "FAIL"
+        }
+      ]
+    },
+    "feature_drift": {
+      "n_samples": 0,
+      "n_total": 0,
+      "n_drift_detected": 0,
+      "status": "insufficient_data (need 30)"
+    }
+  },
+  "total_return_pct": 0.0,
+  "annualized_return_pct": 0.0,
+  "profit_factor": 999.0,
+  "return_to_max_dd": 0.0,
+  "trades_per_month": 0.0,
+  "gross_win_rr": 0,
+  "gross_loss_rr": 0,
+  "funnel_counts": {
+    "RANGE": 857,
+    "SWEEP": 669,
+    "DISPLACEMENT": 22,
+    "EXPANSION": 672,
+    "RETEST": 2
+  },
+  "config_version": "v2_htfcrt_2026_08",
+  "htf_candles_per_range": 16,
+  "htf_clock_basis": "count",
+  "htf_reset_exempt_sweep": false,
+  "sl_anchor": "displacement",
+  "session_window_basis": "broker_static",
+  "target_policy": "fixed_r",
+  "trade_ttl_candles": null,
+  "entry_semantics": "approval_bar_legacy",
+  "retest_stop_guard": false,
+  "corpus_start": "2026-07-06 01:00:00",
+  "corpus_end": "2026-08-07 23:45:00",
+  "run_id": "run_20261012_181350",
+  "cost_model_id": "backtest_g1g2_v2",
+  "cost_model_params_hash": "8239f7adde53080c",
+  "risk_denominator_id": "entry_fill_to_sl__v1",
+  "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+  "dataset_hash": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+  "artifact_timestamp": "2026-10-12T18:13:52.871448+00:00",
+  "identity_status": "VERIFIED"
+}

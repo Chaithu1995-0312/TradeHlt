@@ -1,0 +1,34 @@
+{
+  "captured_at_utc": "2026-10-12T18:10:34.619878+00:00",
+  "terminal_server": "ICMarketsSC-Demo",
+  "time_semantic": "Raw MT5 broker-server labels; not relabelled UTC. July clock measured UTC+3 by the TradingView capture.",
+  "requested_raw_server_labels": [
+    "2026-06-29",
+    "2026-08-07"
+  ],
+  "files": {
+    "mt5-refetch-M15.csv": {
+      "rows": 2645,
+      "sha256": "4df71803e312ab033d7af2427a372042d6ad7a711274fc2ec0bb105aee6d5986"
+    },
+    "mt5-refetch-H4.csv": {
+      "rows": 174,
+      "sha256": "b2683b371c561fd6eec1ebb0897160226b9a8162ddd279ac9c1339bff15918b3"
+    }
+  },
+  "saved_corpus_refetch": {
+    "saved_path": "D:/Tradelatest/data/XAUUSD_M15.csv",
+    "saved_sha256": "478b075150935c950ccc749925709db783e337c55c886d6dda1e3ee8b9692c5b",
+    "rows_compared": 2116,
+    "exact_ohlc_matches": 2116,
+    "warmup_rows_before_saved_first": 529,
+    "runtime_use": "Fresh refetch is forensic evidence only; the runtime trace uses the pre-existing registered July corpus."
+  },
+  "visible_snapshot_epoch_coverage": {
+    "tv_unique_epochs": 2116,
+    "engine_unique_epochs": 2116,
+    "extra_tv_epochs": [],
+    "missing_tv_epochs": [],
+    "scope": "Only previously captured visible bars; does not establish complete provider session equivalence outside those viewports."
+  }
+}
