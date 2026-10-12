@@ -1,0 +1,36 @@
+{
+  "change_id": "CH-entry-stop-comparison-2026-10-13",
+  "objective": "Execute the requested descriptive three-entry by two-stop replay on frozen candles with both allocation risk options; preserve source-linked evidence, costs, causal fills and all rejected candidates. No production activation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/entry-stop-comparison-2026-10-13.md",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/comparison-spec.json",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/signals.json",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/candidates.csv",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/trades.csv",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/summary.json",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/provenance.json",
+    "docs/governance/build_manifests/CH-entry-stop-comparison-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-entry-stop-comparison-2026-10-13.completion.json",
+    "assistant_project.md",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/calculation-transcript.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Actual commission, swap and margin/leverage unavailable: modeled-cost replay only; no broker profitability or funding claim."
+    },
+    {
+      "blocking": false,
+      "question": "30% allocation risk for account A is explicit assumption; observed month is not untouched validation."
+    }
+  ],
+  "rollback_boundary": "Revert only this analysis/documentation commit."
+}

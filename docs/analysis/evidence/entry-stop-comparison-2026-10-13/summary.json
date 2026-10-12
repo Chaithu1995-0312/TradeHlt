@@ -1,0 +1,617 @@
+{
+  "economic_claims_allowed": false,
+  "production_trades": 0,
+  "episodes": 13,
+  "combinations": [
+    {
+      "cost_scenario": "expected",
+      "entry_kind": "displacement_confirmation",
+      "stop_anchor": "displacement",
+      "episodes": 13,
+      "stage_present": 13,
+      "candidate_statuses": {
+        "OPPORTUNITY": 13
+      },
+      "accounts": {
+        "A": {
+          "filled": 13,
+          "statuses": {
+            "FILLED": 13
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 1,
+            "SL_HIT": 7
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 3,
+          "net_pnl_inr": 12928.07,
+          "modeled_cost_inr": 43530.35,
+          "ending_equity_inr": 1012928.07,
+          "max_realized_drawdown_inr": 132973.56,
+          "max_planned_loss_inr": 29910.18,
+          "loss_exceeds_budget": 1,
+          "gapped_stops": 1
+        },
+        "B": {
+          "filled": 13,
+          "statuses": {
+            "FILLED": 13
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 1,
+            "SL_HIT": 7
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 3,
+          "net_pnl_inr": 639.61,
+          "modeled_cost_inr": 3543.0,
+          "ending_equity_inr": 100639.61,
+          "max_realized_drawdown_inr": 11710.31,
+          "max_planned_loss_inr": 2957.86,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 1
+        }
+      }
+    },
+    {
+      "cost_scenario": "expected",
+      "entry_kind": "displacement_confirmation",
+      "stop_anchor": "sweep_extreme",
+      "episodes": 13,
+      "stage_present": 13,
+      "candidate_statuses": {
+        "OPPORTUNITY": 13
+      },
+      "accounts": {
+        "A": {
+          "filled": 12,
+          "statuses": {
+            "FILLED": 12,
+            "OVERLAP_SKIPPED": 1
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 3,
+            "SL_HIT": 4
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 106069.47,
+          "modeled_cost_inr": 27040.34,
+          "ending_equity_inr": 1106069.47,
+          "max_realized_drawdown_inr": 87134.3,
+          "max_planned_loss_inr": 29979.88,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 12,
+          "statuses": {
+            "FILLED": 12,
+            "OVERLAP_SKIPPED": 1
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 3,
+            "SL_HIT": 4
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 8810.11,
+          "modeled_cost_inr": 2199.11,
+          "ending_equity_inr": 108810.11,
+          "max_realized_drawdown_inr": 6462.3,
+          "max_planned_loss_inr": 2988.7,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "expected",
+      "entry_kind": "retest_confirmation",
+      "stop_anchor": "displacement",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "INVALID_STOP_SIDE": 1,
+        "OPPORTUNITY": 1
+      },
+      "accounts": {
+        "A": {
+          "filled": 1,
+          "statuses": {
+            "FILLED": 1
+          },
+          "outcomes": {
+            "SL_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": -29977.0,
+          "modeled_cost_inr": 11948.02,
+          "ending_equity_inr": 970023.0,
+          "max_realized_drawdown_inr": 29977.0,
+          "max_planned_loss_inr": 29977.0,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 1,
+          "statuses": {
+            "FILLED": 1
+          },
+          "outcomes": {
+            "SL_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": -2901.0,
+          "modeled_cost_inr": 1156.26,
+          "ending_equity_inr": 97099.0,
+          "max_realized_drawdown_inr": 2901.0,
+          "max_planned_loss_inr": 2901.0,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "expected",
+      "entry_kind": "retest_confirmation",
+      "stop_anchor": "sweep_extreme",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "OPPORTUNITY": 2
+      },
+      "accounts": {
+        "A": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 1,
+            "TP_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": 14717.1,
+          "modeled_cost_inr": 11287.93,
+          "ending_equity_inr": 1014717.1,
+          "max_realized_drawdown_inr": 29583.7,
+          "max_planned_loss_inr": 29583.7,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 1,
+            "TP_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": 1738.2,
+          "modeled_cost_inr": 971.28,
+          "ending_equity_inr": 101738.2,
+          "max_realized_drawdown_inr": 2415.0,
+          "max_planned_loss_inr": 2768.8,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "expected",
+      "entry_kind": "soft_score_approval_before_session_filter",
+      "stop_anchor": "displacement",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "OPPORTUNITY": 2
+      },
+      "accounts": {
+        "A": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 2,
+          "net_pnl_inr": -59272.75,
+          "modeled_cost_inr": 26462.19,
+          "ending_equity_inr": 940727.25,
+          "max_realized_drawdown_inr": 59272.75,
+          "max_planned_loss_inr": 29771.75,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 2,
+          "net_pnl_inr": -5291.19,
+          "modeled_cost_inr": 2412.64,
+          "ending_equity_inr": 94708.81,
+          "max_realized_drawdown_inr": 5291.19,
+          "max_planned_loss_inr": 2791.1,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "expected",
+      "entry_kind": "soft_score_approval_before_session_filter",
+      "stop_anchor": "sweep_extreme",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "OPPORTUNITY": 2
+      },
+      "accounts": {
+        "A": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "TP_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 88907.81,
+          "modeled_cost_inr": 9663.7,
+          "ending_equity_inr": 1088907.81,
+          "max_realized_drawdown_inr": 0,
+          "max_planned_loss_inr": 29716.66,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "TP_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 7524.02,
+          "modeled_cost_inr": 847.0,
+          "ending_equity_inr": 107524.02,
+          "max_realized_drawdown_inr": 0,
+          "max_planned_loss_inr": 2814.78,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "max_configured",
+      "entry_kind": "displacement_confirmation",
+      "stop_anchor": "displacement",
+      "episodes": 13,
+      "stage_present": 13,
+      "candidate_statuses": {
+        "OPPORTUNITY": 13
+      },
+      "accounts": {
+        "A": {
+          "filled": 13,
+          "statuses": {
+            "FILLED": 13
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 1,
+            "SL_HIT": 7
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 3,
+          "net_pnl_inr": 10208.43,
+          "modeled_cost_inr": 59018.45,
+          "ending_equity_inr": 1010208.43,
+          "max_realized_drawdown_inr": 134931.88,
+          "max_planned_loss_inr": 29918.27,
+          "loss_exceeds_budget": 1,
+          "gapped_stops": 1
+        },
+        "B": {
+          "filled": 13,
+          "statuses": {
+            "FILLED": 13
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 1,
+            "SL_HIT": 7
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 3,
+          "net_pnl_inr": -684.38,
+          "modeled_cost_inr": 4656.85,
+          "ending_equity_inr": 99315.62,
+          "max_realized_drawdown_inr": 11291.57,
+          "max_planned_loss_inr": 2981.32,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 1
+        }
+      }
+    },
+    {
+      "cost_scenario": "max_configured",
+      "entry_kind": "displacement_confirmation",
+      "stop_anchor": "sweep_extreme",
+      "episodes": 13,
+      "stage_present": 13,
+      "candidate_statuses": {
+        "OPPORTUNITY": 13
+      },
+      "accounts": {
+        "A": {
+          "filled": 12,
+          "statuses": {
+            "FILLED": 12,
+            "OVERLAP_SKIPPED": 1
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 3,
+            "SL_HIT": 4
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 99868.43,
+          "modeled_cost_inr": 37037.74,
+          "ending_equity_inr": 1099868.43,
+          "max_realized_drawdown_inr": 88482.96,
+          "max_planned_loss_inr": 29963.58,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 12,
+          "statuses": {
+            "FILLED": 12,
+            "OVERLAP_SKIPPED": 1
+          },
+          "outcomes": {
+            "TP_HIT": 5,
+            "TIMEOUT": 3,
+            "SL_HIT": 4
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 7383.54,
+          "modeled_cost_inr": 2790.91,
+          "ending_equity_inr": 107383.54,
+          "max_realized_drawdown_inr": 5979.98,
+          "max_planned_loss_inr": 2771.64,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "max_configured",
+      "entry_kind": "retest_confirmation",
+      "stop_anchor": "displacement",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "INVALID_STOP_SIDE": 1,
+        "OPPORTUNITY": 1
+      },
+      "accounts": {
+        "A": {
+          "filled": 1,
+          "statuses": {
+            "FILLED": 1
+          },
+          "outcomes": {
+            "SL_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": -29852.42,
+          "modeled_cost_inr": 14731.34,
+          "ending_equity_inr": 970147.58,
+          "max_realized_drawdown_inr": 29852.42,
+          "max_planned_loss_inr": 29852.42,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 1,
+          "statuses": {
+            "FILLED": 1
+          },
+          "outcomes": {
+            "SL_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": -2679.06,
+          "modeled_cost_inr": 1322.04,
+          "ending_equity_inr": 97320.94,
+          "max_realized_drawdown_inr": 2679.06,
+          "max_planned_loss_inr": 2679.06,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "max_configured",
+      "entry_kind": "retest_confirmation",
+      "stop_anchor": "sweep_extreme",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "OPPORTUNITY": 2
+      },
+      "accounts": {
+        "A": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 1,
+            "TP_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": 14922.22,
+          "modeled_cost_inr": 15330.02,
+          "ending_equity_inr": 1014922.22,
+          "max_realized_drawdown_inr": 29327.33,
+          "max_planned_loss_inr": 29499.7,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 1,
+            "TP_HIT": 1
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 1,
+          "net_pnl_inr": 1696.83,
+          "modeled_cost_inr": 1465.58,
+          "ending_equity_inr": 101696.83,
+          "max_realized_drawdown_inr": 2728.12,
+          "max_planned_loss_inr": 2949.97,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "max_configured",
+      "entry_kind": "soft_score_approval_before_session_filter",
+      "stop_anchor": "displacement",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "OPPORTUNITY": 2
+      },
+      "accounts": {
+        "A": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 2,
+          "net_pnl_inr": -59646.26,
+          "modeled_cost_inr": 34963.26,
+          "ending_equity_inr": 940353.74,
+          "max_realized_drawdown_inr": 59646.26,
+          "max_planned_loss_inr": 29952.32,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "SL_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 2,
+          "net_pnl_inr": -5796.55,
+          "modeled_cost_inr": 3439.74,
+          "ending_equity_inr": 94203.45,
+          "max_realized_drawdown_inr": 5796.55,
+          "max_planned_loss_inr": 2995.23,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    },
+    {
+      "cost_scenario": "max_configured",
+      "entry_kind": "soft_score_approval_before_session_filter",
+      "stop_anchor": "sweep_extreme",
+      "episodes": 13,
+      "stage_present": 2,
+      "candidate_statuses": {
+        "NO_STAGE": 11,
+        "OPPORTUNITY": 2
+      },
+      "accounts": {
+        "A": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "TP_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 88169.04,
+          "modeled_cost_inr": 13340.2,
+          "ending_equity_inr": 1088169.04,
+          "max_realized_drawdown_inr": 0,
+          "max_planned_loss_inr": 29757.79,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        },
+        "B": {
+          "filled": 2,
+          "statuses": {
+            "FILLED": 2
+          },
+          "outcomes": {
+            "TP_HIT": 2
+          },
+          "ambiguous": 0,
+          "stop_then_target_later": 0,
+          "net_pnl_inr": 7006.54,
+          "modeled_cost_inr": 1058.14,
+          "ending_equity_inr": 107006.54,
+          "max_realized_drawdown_inr": 0,
+          "max_planned_loss_inr": 2349.3,
+          "loss_exceeds_budget": 0,
+          "gapped_stops": 0
+        }
+      }
+    }
+  ]
+}

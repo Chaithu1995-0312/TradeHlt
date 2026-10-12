@@ -646,3 +646,13 @@ Belief Update / ROI / Goal: Goal: design one coherent account-entry-stop-target 
 Open Questions: Larger-account 30% allocation risk is a comparison assumption; allocation as margin versus notional, broker costs/leverage and historical profitable timing remain unresolved.
 Next Step: Compare causal entry/structural-stop candidates sequentially using corrected cost accounting before activating a strategy.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Compare three entry timings and two stop anchors on the frozen replay.
+Decision/Output: Saved all six hypothetical candidates for both accounts, linked entry/SL/1.5 net-RR target prices, costs, skips, gap loss and stop-then-target diagnostics. Sweep stops had stronger modeled results; production remained at zero trades. 39 canonical tests and 24 ledger reconciliations passed; documentation checks passed with the existing warning. No trading code/config changes.
+Belief Update / ROI / Goal: Stop selection and setup age materially affect results; two late-stage trades and one inspected month cannot establish profitability. Mean-to-upper-bound slippage flips the smaller account's early displacement-stop result negative.
+Open Questions: Fresh-period validation; permissible setup age; actual commission, swap and margin/leverage; larger-account 30%-allocation risk remains an assumption.
+Next Step: Fix the timing/invalidation design, then validate it on a fresh period before production changes.
+---
