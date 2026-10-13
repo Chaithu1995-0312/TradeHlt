@@ -796,3 +796,13 @@ Belief Update / ROI / Goal: Goal: trustworthy measurement. Belief: SBR conforman
 Open Questions: Future corpus/clock admission and actual forward profitability.
 Next Step: Run frozen forward validation after data and clock admission.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 18:51 IST
+Topic: Frozen forward validation readiness
+Decision/Output: Forward replay not run: its period starts October14 broker time, after today. No forward corpus/clock admission found. Existing measurement seal still passes; frozen dates preserved.
+Belief Update / ROI / Goal: Goal: valid forward evidence. Belief: measurement is ready, future data is unavailable. Knowledge ROI: prevents historical substitution. Action: retain UNTESTED.
+Open Questions: Future data availability and per-file clock admission.
+Next Step: Admit the declared forward corpus and run after the fixed period and liquidation grace.
+---
