@@ -1,0 +1,57 @@
+{
+  "change_id": "CH-admission-stop-comparison-2026-10-13",
+  "objective": "User-authorized exploratory comparison of baseline, pre-entry wick veto, minimum stop admission at 1/1.5 approval ATR, and pre-fill stop widening at 1/1.5 approval ATR. Full native replay, fixed structural target, identical costs/gates. No winner selection or production activation.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "src/config_layer/reviewed_lifecycle.py",
+    "tests/test_reviewed_lifecycle.py",
+    "configs/research/admission_stop_comparison_20261013.json",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/current-findings.md",
+    "docs/reference/config-reference.md",
+    "docs/architecture/signal-flow.md",
+    "docs/analysis/admission-stop-comparison-2026-10-13.md",
+    "docs/analysis/evidence/admission-stop-comparison-2026-10-13/summary.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-admission-stop-comparison-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-admission-stop-comparison-2026-10-13.completion.json",
+    "docs/governance/build_manifests/CH-trade-stop-review-qna-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-trade-stop-review-qna-2026-10-13.completion.json",
+    "data/findings.jsonl"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_reviewed_lifecycle.py",
+    "tests/test_entry_chain.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_component_cost_model.py",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Period already inspected: comparative diagnostics only, no out-of-sample evidence. Actual broker execution/carry unavailable; declared proxies reused."
+    }
+  ],
+  "rollback_boundary": "Revert comparison additions together; default profile and production config unchanged.",
+  "prebuild_authorities": [
+    "SEM-039 ReviewedExecution; canonical stop_price, RangeDetector.compute_atr, size_trade_lots, existing quote economics",
+    "TRS-03 close invalidation remains raw frozen sweep; TRS-05 executable stop is separate research parameter",
+    "Native BacktestRunner and approved corpus SHA/clock; no local feature math"
+  ],
+  "authorization": "Compare prospective admission and stop variants across a declared period before selecting one"
+}

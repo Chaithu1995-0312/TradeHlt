@@ -716,3 +716,23 @@ Belief Update / ROI / Goal: Goal: validate causal execution. Belief: nonzero fil
 Open Questions: Actual broker costs remain unmeasured; broader governance debt remains.
 Next Step: Evaluate additional periods before production activation.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 12:26 IST
+Topic: Review of tight-stop trade diagnosis
+Decision/Output: Verified approval low4183.64 below SL4184.01071, entry-bar low4179.41, and last-closed ATR14=5.34286. Gross RR21.45; modeled net RR17.55. Full proxy friction0.35/oz; fill-to-stop net loss0.97929/oz. A1ATR stop still touches the entry candle;1.5ATR survives that candle only. Strategy policy unchanged.
+Belief Update / ROI / Goal: Goal: distinguish mechanism from hindsight. Belief: close-valid setup and intrabar executable stop need separate admission checks; one loss cannot select an ATR multiplier. Knowledge ROI: high. Action: preserve fixed-target, net-risk comparisons.
+Open Questions: Optimal stop/admission policy and actual broker friction remain unestablished.
+Next Step: Compare prospective admission and stop variants across a declared period before selecting one.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 13:10 IST
+Topic: Declared admission and stop comparison
+Decision/Output: Ran six rules across three accounts plus two repeats on the declared Sep28–Oct12 interval. Baseline/1ATR/1.5ATR widening all lost; wick and ATR admission filters produced zero fills. Baseline net losses were ₹987.12/₹926.16/₹687.48; 1.5ATR delayed the stop to the11:15 candle. Native cashflow, baseline parity and repeats reconcile. No variant selected or activated.
+Belief Update / ROI / Goal: Goal: compare entry admission, executable stops and costs without hindsight selection. Belief: reduced cash loss reflects lot-floor risk utilization; delayed stop-out is not an edge. Knowledge ROI: high.
+Open Questions: Performance across unseen independent setups and actual broker execution friction remain unestablished.
+Next Step: Predeclare an unseen holdout before policy selection.
+---

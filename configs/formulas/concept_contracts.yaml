@@ -905,7 +905,8 @@ concepts:
     authority: {evidence: [REPO], sources: [src/config_layer/crt_engine_v2.py], lineage: [F-072]}
     divergences:
       - {surface: "other stop constructions in the active config", current: "strategy_engine.s01..s10.sl_atr_mult, inout.exit.sl_atr_buffer_mult, sl_tp_comparison.legacy_sl_atr_mult build stops by other rules", contract: "one stop concept; other constructions are separate representations (unmapped in slice 2)", disposition: RECORDED}
-    version: 1
+      - {surface: "reviewed_next_quote comparison", current: "Optional SEM-039 pre-fill ATR stop floor uses the last closed approval ATR and executable entry; structural thesis invalidation and target remain frozen. Alternative admission-only floor and pre-entry wick veto are compared separately", contract: "Accepted stop uses structural anchor plus ATR buffer; widening is a declared comparison hypothesis", disposition: RECORDED, decided_in: "User2026-10-13", resolution: "Compare declared variants without selecting or activating one"}
+    version: 2
 
   TRS-06:
     canonical_name: target

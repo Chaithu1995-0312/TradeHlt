@@ -34,9 +34,23 @@ class ReviewedExecution:
     def __init__(self, declaration: dict):
         required = {"min_net_rr", "quote_basis", "market_exit_slippage",
                     "carry_reserve", "carry_reserve_basis", "swap_triple_weekday", "cost"}
-        if set(declaration) != required:
+        if set(declaration) not in (required, required | {"comparison"}):
             raise ValueError(f"reviewed_execution requires exactly {sorted(required)}")
         self.declaration = declaration
+        self.comparison = declaration.get("comparison")
+        if self.comparison is not None:
+            if set(self.comparison) != {"stop_policy", "atr_multiple", "wick_policy"}:
+                raise ValueError("comparison requires stop_policy, atr_multiple, wick_policy")
+            mode = self.comparison["stop_policy"]
+            k = float(self.comparison["atr_multiple"])
+            if (mode not in {"structural", "reject_below_atr", "widen_to_atr"}
+                    or not math.isfinite(k) or k < 0
+                    or (mode == "structural" and k != 0)
+                    or (mode != "structural" and k <= 0)
+                    or self.comparison["wick_policy"] not in {"diagnostic", "reject_pre_entry"}):
+                raise ValueError("invalid comparison declaration")
+        self.approval_atr = None
+        self.pre_entry_wick_breached = False
         self.cost = ComponentCostModel(**declaration["cost"])
         self.cost._require_usable()
         self.min_rr = float(declaration["min_net_rr"])
@@ -78,6 +92,8 @@ class ReviewedExecution:
 
     def capture(self, engine, candle):
         state = engine.state
+        self.approval_atr = None
+        self.pre_entry_wick_breached = False
         if state.displacement_candle is None or state.sweep_event is None:
             raise RuntimeError("reviewed setup needs an actual sweep and displacement")
         stop = engine.executor.stop_price(state)  # canonical sweep buffer math, frozen NOW
@@ -130,6 +146,7 @@ class ReviewedExecution:
             return reason
         extreme = candle.low if d == 1 else candle.high
         if d * (extreme - self.setup.stop) <= 0:
+            self.pre_entry_wick_breached = True
             self.record(engine, candle, "WICK_BREACH", "diagnostic_only")
         return None
 
@@ -152,6 +169,17 @@ class ReviewedExecution:
         reward = d * (target - entry)
         if risk <= 0 or reward <= 0:
             return None, "inverted_geometry"
+        # SEM-039 execution comparison: raw thesis level is never changed.
+        # Approval ATR is frozen; only the executable stop may widen before fill.
+        if self.comparison and self.comparison["stop_policy"] != "structural":
+            if self.approval_atr is None or not math.isfinite(self.approval_atr) or self.approval_atr <= 0:
+                return None, "approval_atr_unavailable"
+            minimum = float(self.comparison["atr_multiple"]) * self.approval_atr
+            if self.comparison["stop_policy"] == "reject_below_atr" and risk < minimum:
+                return None, "structural_stop_below_atr_floor"
+            if self.comparison["stop_policy"] == "widen_to_atr":
+                risk = max(risk, minimum)
+                stop = entry - d * risk
         fees = 2 * abs(self.cost.commission)
         loss = risk + self.cost.stop_slippage + fees + self.carry_reserve
         profit = reward - self.market_slip - fees - self.carry_reserve
@@ -160,9 +188,20 @@ class ReviewedExecution:
                     stop=stop, target=target, ordinary_loss=loss, target_profit=profit,
                     planned_net_rr=rr, entry_slippage=self.cost.entry_slippage,
                     commission_round_trip=fees, carry_reserve=self.carry_reserve)
+        if self.comparison:
+            plan.update(comparison=self.comparison.copy(), approval_atr=self.approval_atr,
+                        structural_stop=self.setup.stop,
+                        pre_entry_wick_breached=self.pre_entry_wick_breached)
         return (plan, None) if rr >= self.min_rr else (plan, "net_rr_below_min")
 
     def submit(self, engine, candle, trade, score, shadow_context, shadow_body):
+        self.approval_atr = engine.state.atr_abs  # canonical ATR of this CLOSED candle
+        if (self.comparison and self.comparison["wick_policy"] == "reject_pre_entry"
+                and self.pre_entry_wick_breached):
+            reason = "pre_entry_structural_wick_breach"
+            self.record(engine, candle, "REJECTED", reason)
+            self.cancel(engine, candle, reason)
+            return False
         plan, reason = self.plan(candle.close, trade.direction)
         if reason:
             self.record(engine, candle, "REJECTED", reason, plan=plan)

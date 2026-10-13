@@ -305,3 +305,82 @@ def test_data_gap_cancels_old_identity_and_requires_new_founding():
     assert engine.reviewed_execution.setup is None
     assert engine.state.pending_displacement_candle is None
     assert engine.state.current_state == CRTState.RANGE
+
+
+# Predeclared comparison policies; these fixtures establish causality, not an edge.
+def comparison_engine(mode="structural", k=0., wick="diagnostic"):
+    engine = policy_engine()
+    declaration = dict(PROFILE, comparison=dict(stop_policy=mode, atr_multiple=k, wick_policy=wick))
+    engine.reviewed_execution = ReviewedExecution(declaration)
+    engine.reviewed_execution.capture(engine, engine.state.displacement_candle)
+    return engine
+
+
+@pytest.mark.parametrize("mode,k", [("reject_below_atr", 10.), ("widen_to_atr", 10.)])
+def test_comparison_rejection_cannot_move_structural_target(mode, k):
+    engine = comparison_engine(mode, k)
+    policy = engine.reviewed_execution
+    policy.approval_atr = 2.
+    saved = policy.setup
+    plan, reason = policy.plan(94., saved.direction)
+    assert reason == ("structural_stop_below_atr_floor" if mode == "reject_below_atr" else "net_rr_below_min")
+    assert policy.setup == saved
+    if plan:
+        assert plan["target"] == saved.target
+
+
+def test_wick_veto_uses_closed_history_and_does_not_change_close_invalidation():
+    engine = comparison_engine(wick="reject_pre_entry")
+    _step(engine, _c(0, 92., 93., 87., 92.5))
+    assert engine.reviewed_execution.pre_entry_wick_breached
+    assert engine.reviewed_execution.setup is not None
+    result = _step(engine, _c(1, *_BENIGN))
+    assert engine.state.active_trade is None
+    assert any(x["reason"] == "pre_entry_structural_wick_breach" for x in engine.reviewed_execution.audit)
+
+
+def test_widened_fill_is_fixed_and_independent_of_future_hlc_and_atr():
+    plans = []
+    for values in [(94., 95., 93., 94.), (94., 130., 70., 72.)]:
+        engine = comparison_engine("widen_to_atr", 1.5)
+        submit(engine)
+        atr = engine.reviewed_execution.approval_atr
+        original = engine.reviewed_execution.setup
+        engine.state.atr_abs = 999.  # Cannot drift after the approval.
+        (trade, _), reason = fill(engine, _c(2, *values))
+        assert reason is None
+        assert trade.sl_price == pytest.approx(trade.entry_price - max(trade.entry_price-original.stop, 1.5*atr))
+        assert trade.execution["approval_atr"] == atr
+        assert engine.reviewed_execution.setup == original
+        plans.append((trade.entry_price, trade.sl_price, trade.execution["lots"], trade.execution["planned_net_rr"]))
+    assert plans[0] == plans[1]
+
+
+def test_widening_cannot_rescue_quote_beyond_structural_stop():
+    engine = comparison_engine("widen_to_atr", 1.5)
+    engine.reviewed_execution.approval_atr = 2.
+    assert engine.reviewed_execution.plan(87., Direction.LONG)[1] == "quote_beyond_stop"
+
+
+def test_floor_rechecked_after_adverse_quote_drift():
+    engine = comparison_engine("reject_below_atr", 1.)
+    policy = engine.reviewed_execution
+    policy.approval_atr = 2.
+    assert policy.plan(94., Direction.LONG)[1] is None
+    assert policy.plan(89., Direction.LONG)[1] == "structural_stop_below_atr_floor"
+
+
+def test_short_stop_floor_has_correct_direction():
+    engine = comparison_engine("widen_to_atr", 1.5)
+    policy = engine.reviewed_execution
+    policy.approval_atr = 2.
+    policy.setup = replace(policy.setup, direction=Direction.SHORT, stop=100., target=70.)
+    plan, reason = policy.plan(99., Direction.SHORT)
+    assert reason is None
+    assert plan["stop"] == pytest.approx(plan["entry"] + 3.)
+
+
+@pytest.mark.parametrize("comparison", [dict(stop_policy="widen_to_atr", atr_multiple=0, wick_policy="diagnostic"), dict(stop_policy="structural", atr_multiple=1, wick_policy="diagnostic"), dict(stop_policy="reject_below_atr", atr_multiple=float("nan"), wick_policy="diagnostic"), dict(stop_policy="structural", atr_multiple=0, wick_policy="unknown")])
+def test_invalid_comparison_declarations_fail_closed(comparison):
+    with pytest.raises(ValueError):
+        ReviewedExecution(dict(PROFILE, comparison=comparison))

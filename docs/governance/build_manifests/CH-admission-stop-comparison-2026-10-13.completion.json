@@ -1,0 +1,100 @@
+{
+  "change_id": "CH-admission-stop-comparison-2026-10-13",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "src/config_layer/reviewed_lifecycle.py",
+    "tests/test_reviewed_lifecycle.py",
+    "configs/research/admission_stop_comparison_20261013.json",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/current-findings.md",
+    "docs/reference/config-reference.md",
+    "docs/architecture/signal-flow.md",
+    "docs/analysis/admission-stop-comparison-2026-10-13.md",
+    "docs/analysis/evidence/admission-stop-comparison-2026-10-13/summary.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-admission-stop-comparison-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-admission-stop-comparison-2026-10-13.completion.json",
+    "docs/governance/build_manifests/CH-trade-stop-review-qna-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-trade-stop-review-qna-2026-10-13.completion.json",
+    "data/findings.jsonl"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_reviewed_lifecycle.py",
+    "tests/test_entry_chain.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_component_cost_model.py",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "1b853049772e+5cf2fd7e9936",
+    "required_checks": [
+      "tests/test_construction_protocol.py",
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_geometry_census.py",
+      "tests/test_semantic_grounding.py",
+      "tests/test_semantic_registry.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n147 passed, 8 warnings in 691.99s (0:11:31)"
+  },
+  "validation_problems": [],
+  "final_surface_check": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "1b853049772e+2d1943172797",
+    "required_checks": [
+      "tests/test_construction_protocol.py",
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_geometry_census.py",
+      "tests/test_semantic_grounding.py",
+      "tests/test_semantic_registry.py",
+      "tests/test_topic_docs.py"
+    ]
+  },
+  "broad_governance_floor": {
+    "passed": 840,
+    "failed": 11,
+    "skipped": 4,
+    "warnings": 35,
+    "duration_seconds": 1489.52,
+    "failures": [
+      "tests/governance/test_archive_manifests.py::test_repository_archive_ledger_is_clean",
+      "tests/governance/test_schema_version_registry.py::test_schema_version_symbol_census_is_fully_accounted_for",
+      "tests/test_session_log.py::test_session_log_entry_count_is_bounded",
+      "tests/test_model_paths_literals.py::test_no_new_unauthorized_models_path_literals",
+      "tests/test_model_paths_literals.py::test_debt_is_exact_match_ratchet",
+      "tests/test_model_paths_literals.py::test_scanner_cli_exits_zero",
+      "tests/test_script_registry.py::test_grandfather_paths_match_stubs",
+      "tests/test_script_registry.py::test_grandfather_ratchet_live_universe",
+      "tests/test_measurement_result_log.py::test_every_scanned_instance_is_f083_honest",
+      "tests/test_measurement_result_log.py::test_unrun_needs_no_result_line",
+      "tests/test_corpus_read_lint.py::test_floor_is_green"
+    ],
+    "disposition": "Matches categories previously recorded in reviewed-lifecycle report. Unrelated inputs unchanged; session-log cap already exceeded at HEAD. Whole floor is RED."
+  }
+}
