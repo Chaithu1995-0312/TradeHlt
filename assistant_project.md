@@ -666,3 +666,13 @@ Belief Update / ROI / Goal: Net-RR math is sound; cost calibration and persisten
 Open Questions: Current broker fills, actual TP/market-exit behavior, quote basis, carry and live calibration; historical demo manifest absent.
 Next Step: Review the proposed lifecycle rules, capture execution costs, then perform a new integrated replay on a fresh period.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Fresh execution-cost capture and integrated replay.
+Decision/Output: Captured broker costs; replayed 1009 evaluation candles: 27 sweeps, 2 retests, zero fills. Saved approved clock, frozen input, parity and invalidation evidence.
+Belief Update / ROI / Goal: Historical demo fill proxies and zero trades cannot establish current strategy profitability.
+Open Questions: Actual market/SL costs and reviewed lifecycle implementation.
+Next Step: Implement the reviewed lifecycle and validate a replay with nonzero fills.
+---

@@ -1,0 +1,20 @@
+{
+  "scope": "Capture current read-only broker evidence and run the existing integrated BacktestRunner; report reviewed timing/invalidation design coverage separately. No production redesign claimed.",
+  "evaluation_start_broker": "2026-09-28T00:00:00",
+  "evaluation_last_bar_open_broker": "2026-10-12T23:00:00",
+  "startup_start_broker": "2026-09-21T00:00:00",
+  "timeframe_minutes": 15,
+  "config_version": "v2_htfcrt_2026_08",
+  "config_sha256": "3e4606692a68d6a38159231f745dd9c3ceb4cb88ddedad90bb9987cb9245de51",
+  "source_head": "121fc82",
+  "cost_capture": "results/research/fresh_integrated_20261013/cost_capture",
+  "arms": [
+    "existing active configuration, observation off",
+    "same decisions, construction trace on"
+  ],
+  "cost_policy": "Never infer missing slippage or commission as zero. Broker fill prices include spread/slippage already; only explicit commission and carry charged additionally. Historical model stays proxy if current capture insufficient.",
+  "minimum_reviewed_net_rr": 1.5,
+  "approved_design_implemented": false,
+  "approval_pending": "New corpus hash-bound human clock review; do not bypass gate.",
+  "created_utc": "2026-10-12T20:44:11.696408+00:00"
+}

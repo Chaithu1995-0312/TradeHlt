@@ -485,3 +485,7 @@ User must select Option A/B/C/D before any byte move or R3 **APPROVED** admissio
 | Mechanical pin | `tests/test_ohlcv_corpus_freeze.py` |
 | Decision integrity | `tests/test_corpus_authority_decisions.py` |
 | Load-time admission | R3 v1: `src/data_ingestion/dataset_registry.py` `admit_csv_path` (bound datasets). Phase-1 module remains the XAUUSD hash/range enforcer. Unbound = path_passthrough. |
+
+## Fresh-period research binding — 2026-10-13
+
+[XAUUSD_MT5_FRESH_20260921_20261012](datasets/XAUUSD_MT5_FRESH_20260921_20261012.json) binds 1469 native M15 candles, September 21 through October 12 23:00 broker-label open. September 28 onward is the predeclared evaluation period; 460 prior candles provide startup context. The user approved the broker-server clock. This is a hash-bound UNRESOLVED research input, not economic approval or replacement of any existing dataset. See [capture and replay report](../analysis/fresh-integrated-replay-2026-10-13.md).

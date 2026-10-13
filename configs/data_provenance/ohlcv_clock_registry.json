@@ -9591,6 +9591,16 @@
         }
       },
       "notes": ""
+    },
+    {
+      "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+      "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "timezone": "MT5_SERVER_NY_DST",
+      "user_reviewed": true,
+      "reviewed_by": "user-approved-broker-server-clock-2026-10-13",
+      "reviewed_at": "2026-10-13T03:44:46.378129+00:00",
+      "detector": null,
+      "notes": "Explicit user reply: Approve broker-server clock. Same native MT5 fetcher family as earlier replay; detected live server-UTC offset+10800s. Frozen1469 closed candles verified unchanged on confirmation. No UTC relabeling or production session filter change."
     }
   ]
 }
