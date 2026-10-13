@@ -886,3 +886,13 @@ Belief Update / ROI / Goal: Goal: invent a causal higher-frame hypothesis. Belie
 Open Questions: Independent validation, SHORT rule weakness, small samples, actual historical funding and risk reserves.29repeated portfolio trade instances exceed ordinary budgets after funding/gaps.
 Next Step: Review recorded ranges and specify a separate prospective HTF hypothesis with funding treatment before validation.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 01:42 IST
+Topic: LONG versus SHORT contribution and 1:5 reward target
+Decision/Output: H8 Account A LONG:2wins/1loss, net INR56,757.64; SHORT:2wins/3losses, net INR2,108.16. Average winning cash is similar. Existing study uses1.5netRR both directions;5R is a possible new target, not a tested result.
+Belief Update / ROI / Goal: Goal: explain low SHORT net and larger reward ratios. Belief: observed loss frequency explains the difference; direction does not prescribe RR. Action: retain current results and distinguish hypothetical5R arithmetic.
+Open Questions: Actual reach-before-stop and funding at farther targets remain unmeasured.
+Next Step: Predeclare a fixed RR comparison before replaying altered targets.
+---
