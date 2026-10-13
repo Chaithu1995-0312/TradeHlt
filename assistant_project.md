@@ -856,3 +856,13 @@ Belief Update / ROI / Goal: Goal: verify target geometry. Belief: direction expl
 Open Questions: None for this check.
 Next Step: Read targets alongside trade direction.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 22:17 IST
+Topic: LONG scenario clarification
+Decision/Output: Confirmed frozen replay is SHORT-only; LONG remains untested. Explained LONG Ask-entry/Bid-exit geometry and an illustrative1.5netRR target, excluding overnight funding.
+Belief Update / ROI / Goal: Goal: distinguish directions. Belief: SHORT results cannot establish LONG performance. Action: keep any LONG hypothesis separate.
+Open Questions: LONG entry/structural-stop specification and funding treatment before validation.
+Next Step: Freeze a separate LONG hypothesis before implementation or replay.
+---
