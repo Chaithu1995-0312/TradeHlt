@@ -1,0 +1,49 @@
+{
+  "change_id": "CH-sbr-july-august-historical-2026-10-13",
+  "objective": "Record a user-selected July-August historical replay using existing sealed strategy sources. New descriptive evidence only; no implementation, frozen declarations or production changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-historical-data-inventory-log-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-historical-data-inventory-log-2026-10-13.completion.json",
+    "docs/analysis/sbr-july-august-2026-historical.md",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/declaration.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/summary.json",
+    "docs/governance/build_manifests/CH-sbr-july-august-historical-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-july-august-historical-2026-10-13.completion.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/00_SBR_BASE_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/01_SBR_BASE_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/02_SBR_BASE_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/03_SBR_SPREAD_011_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/04_SBR_SPREAD_011_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/05_SBR_SPREAD_011_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/06_SBR_JOINT_TAIL_PROXY_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/07_SBR_JOINT_TAIL_PROXY_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/08_SBR_JOINT_TAIL_PROXY_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/09_NO_TOUCH_CONTROL_BASE_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/10_NO_TOUCH_CONTROL_BASE_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/11_NO_TOUCH_CONTROL_BASE_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/12_NO_TOUCH_CONTROL_SPREAD_011_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/13_NO_TOUCH_CONTROL_SPREAD_011_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/14_NO_TOUCH_CONTROL_SPREAD_011_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/15_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/16_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/17_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/18_SBR_BASE_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/19_NO_TOUCH_CONTROL_BASE_baseline.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Historical prior exposure and actual historical swap/slippage are unknown; model-conditional descriptive evidence only. No post-cutoff quotes are present; unresolved positions will be reported."
+    }
+  ],
+  "rollback_boundary": "Remove this new diagnostic evidence and its log/manifests together; preserve frozen forward and measurement evidence."
+}

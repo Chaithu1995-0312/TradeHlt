@@ -806,3 +806,23 @@ Belief Update / ROI / Goal: Goal: valid forward evidence. Belief: measurement is
 Open Questions: Future data availability and per-file clock admission.
 Next Step: Admit the declared forward corpus and run after the fixed period and liquidation grace.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 20:12 IST
+Topic: Historical data inventory
+Decision/Output: Verified historical gold, forex and crypto CSVs in D:/Tradelatest/data. Gold M15 has 47,275 rows from May2024 to May2026; additional dated periods exist. No replay run.
+Belief Update / ROI / Goal: Goal: locate usable history. Belief: historical data exists; admission and prior exposure still need separate checks. Knowledge ROI: avoids unnecessary fetching. Action: preserve frozen forward dates.
+Open Questions: Which historical period to evaluate separately.
+Next Step: Select and admit a historical replay period if requested.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 20:33 IST
+Topic: XAUUSD July-August historical replay
+Decision/Output: Completed 18 comparisons and two identical repeats over 2,100 scored M15 candles. BASE SBR net: baseline -INR2,220.05; A -INR114,868.18; B -INR9,754.99. All positions resolved; no ordinary risk-budget breach.
+Belief Update / ROI / Goal: Goal: measure the frozen rules on selected history. Belief: this small historical sample lost money; no edge established. Knowledge ROI: nonzero fills expose entry/exit outcomes. Action: retain rules and forward dates.
+Open Questions: Whether results generalize; actual historical execution costs remain unknown.
+Next Step: Review the recorded entry/SL/TP and exit traces before proposing a separately declared revision.
+---
