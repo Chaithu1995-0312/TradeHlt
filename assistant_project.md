@@ -866,3 +866,13 @@ Belief Update / ROI / Goal: Goal: distinguish directions. Belief: SHORT results 
 Open Questions: LONG entry/structural-stop specification and funding treatment before validation.
 Next Step: Freeze a separate LONG hypothesis before implementation or replay.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 22:33 IST
+Topic: Sequential SHORT and LONG strategy intent
+Decision/Output: User proposes a two-direction sequence. Outlined exit-to-flat then separately confirmed opposite setup, with direction-specific SL/TP, shared account budgets and costs on each execution leg. No implementation or freeze changes.
+Belief Update / ROI / Goal: Goal: model market-driven direction changes. Belief: SHORT invalidation alone does not establish LONG admission. Action: clarify reversal policy.
+Open Questions: Fresh opposite setup versus immediate reversal on invalidation; user preference pending.
+Next Step: Resolve reversal policy before specifying and freezing a new two-direction hypothesis.
+---
