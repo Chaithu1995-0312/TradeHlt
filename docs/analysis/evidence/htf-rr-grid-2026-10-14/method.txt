@@ -52,7 +52,7 @@ def compare(old,new,path=''):
 def run(m):
  labels=[];policies={c:policy_from(ROOT,s) for c,s in SCENARIOS.items()}
  for r in rows:
-  row=deepcopy(r);ei=LOOK[r['entry_at']];pol=policies[r['cost']]
+  row=deepcopy(r);row['source_commit']=binding['source_commit'];row['input_fingerprint']=binding['candidate_rows_sha256'];ei=LOOK[r['entry_at']];pol=policies[r['cost']]
   plan=plan_candidate(row,BARS[ei].open,m,pol,ei)
   row.update(target=plan['target'],planned_net_rr=plan['planned_net_rr'])
   row.update(walk(row,row['target'],BARS,ei,pol))

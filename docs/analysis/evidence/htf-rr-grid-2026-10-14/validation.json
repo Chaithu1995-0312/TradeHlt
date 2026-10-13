@@ -37,5 +37,7 @@
       "key": "htf_fixed_rr.net_ordinary_r",
       "status": "GROUNDED"
     }
-  ]
+  ],
+  "final_source_guard_check": "46focusedtestsPASS",
+  "attested_source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd"
 }
