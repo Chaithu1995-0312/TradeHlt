@@ -896,3 +896,13 @@ Belief Update / ROI / Goal: Goal: explain low SHORT net and larger reward ratios
 Open Questions: Actual reach-before-stop and funding at farther targets remain unmeasured.
 Next Step: Predeclare a fixed RR comparison before replaying altered targets.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 01:49 IST
+Topic: Existing RR and outcome oracle capability check
+Decision/Output: Confirmed planned-RR metrics oracle, LONG/SHORT multi-target outcome oracle and exit sweep.45focused oracle tests passed; metrics oracle matches90saved HTF books. Standard close-entry/entry-bar exclusion/partials/trail/cost and R-denominator conventions differ from current HTF study.
+Belief Update / ROI / Goal: Goal: reuse verified RR measurement. Belief: existing oracle is useful with an explicit matching measurement basis; it does not select a live optimal TP. Action: document reuse boundaries.
+Open Questions: Adapter alignment for next-quote entry, entry-bar and opening-gap exits, single target, net-risk denominator and funding before a5R replay.
+Next Step: Predeclare RR grid and matching oracle basis before comparing altered targets.
+---
