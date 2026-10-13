@@ -16,9 +16,12 @@
     "model_path": "results/model_export_format.json",
     "min_atr": 0.0003,
     "allowed_sessions": [
+      "asia",
       "london",
       "new_york",
-      "overlap"
+      "overlap",
+      "off_session",
+      "closed"
     ],
     "feature_cluster_similarity_cluster_threshold": 0.25,
     "feature_cluster_similarity_registry_path": "models/zone_registry_v4_2026_07.json",

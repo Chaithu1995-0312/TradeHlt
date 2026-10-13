@@ -676,3 +676,13 @@ Belief Update / ROI / Goal: Historical demo fill proxies and zero trades cannot 
 Open Questions: Actual market/SL costs and reviewed lifecycle implementation.
 Next Step: Implement the reviewed lifecycle and validate a replay with nonzero fills.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Allow all sessions while preserving timing analysis.
+Decision/Output: Updated the shared session configuration; the same frozen replay changed from zero to two simulated trades. Session labels and feature values remained unchanged.
+Belief Update / ROI / Goal: Session eligibility can be removed without losing time labels; two legacy-ledger trades do not establish profitability.
+Open Questions: Legacy fill/stop accounting and the reviewed lifecycle rules.
+Next Step: Audit execution accounting and implement the reviewed lifecycle.
+---

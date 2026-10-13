@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-session-analysis-config-2026-10-13",
+  "objective": "User-authorized session policy: admit every recognized session through both existing CRT and adapter whitelists; retain session classification for analysis; replay the identical frozen period. Reuse the existing canonical allowed_sessions config, no new detector, formula, source branch or clock change.",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "configs/production/v2_htfcrt_2026_08.json",
+    "docs/reference/config-reference.md",
+    "docs/current-findings.md",
+    "docs/analysis/session-analysis-config-2026-10-13.md",
+    "docs/analysis/evidence/session-analysis-config-2026-10-13/summary.json",
+    "docs/governance/build_manifests/CH-session-analysis-config-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-session-analysis-config-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_active_models_registry.py",
+    "tests/test_config_reachability.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Actual broker market-entry/protective-stop slippage and approved lifecycle redesign remain outside this config-only change; replay costs retain their declared model."
+    }
+  ],
+  "rollback_boundary": "Restore the previous allowed_sessions list from git commit56365bd. No production deployment or shared original checkout modification.",
+  "authorization": "User explicitly requested that session must not filter trades and asked to add configuration.",
+  "prebuild_authorities": [
+    "features.session_classifier.SessionOrdinal + OFF_SESSION alias; FM-052 unchanged",
+    "production_config.resolve_allowed_sessions; CRTEngine session membership; TrapValidatorEngine canonical-session whitelist",
+    "Production active config v2_htfcrt_2026_08; shared engine_runner.allowed_sessions global list"
+  ]
+}

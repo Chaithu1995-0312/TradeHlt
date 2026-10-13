@@ -68,6 +68,8 @@ Consumed by `src/core/engine_runner.py`.
 | `rr_fusion`                | dict     | `{enabled: false, model_path: "models/rr_model.json", threshold: 0.5}` |
 | `dual_engine`              | dict     | See below                                                   |
 
+**Session analysis policy (user-authorized 2026-10-13):** The active config admits all recognized sessions through the existing engine_runner.allowed_sessions setting: ["asia", "london", "new_york", "overlap", "off_session", "closed"]. Both the CRT membership gate and downstream adapter allow these labels. Session/window classification and trade-journal session/hour fields remain available for grouping outcomes. Unknown session ordinals remain schema errors. To reinstate a time whitelist, restrict this list. allowed_sessions_overrides can still narrow an individual instrument; the active override map is empty. This changes eligibility, not the session clock or existing session-dependent score components. See [replay evidence](../analysis/session-analysis-config-2026-10-13.md).
+
 ✅ **Runtime status**: Confirmed consumed by `src/core/engine_runner.py`. Notable: `fusion_use_evaluate=false` means the `FusionEngine.evaluate()` path is never invoked in production; `fusion_compare_evaluate=true` calls it only for shadow logging.
 
 ### `engine_runner.dual_engine`
