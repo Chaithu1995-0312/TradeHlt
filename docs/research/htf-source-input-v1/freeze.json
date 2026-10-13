@@ -1,0 +1,18 @@
+{
+  "freeze_id": "FREEZE-HTF-XAUUSD-SOURCE-INPUT-V1",
+  "status": "FROZEN_INPUT_IDENTITY_ONLY",
+  "binding_fingerprint": "3e30358072eeb2097a2ad511161335598ceee51c05603315d28543982c4e15fc",
+  "frozen_files": {
+    "docs/research/htf-source-input-v1/binding.json": "cd6a77a7b8ee2e262b6204915bb28cf3487f02f52ddf9f88a362ddf4214aa0f3",
+    "docs/research/htf-source-input-v1/verify.txt": "91855c42a86a7958691a3971c952472f382f8fa2a80bc96260f0b70a0051751d",
+    "docs/research/htf-source-input-v1/probes.txt": "d004f6fb4b089899079deecee9db5e209cd3423eaf7e6209b4ff1057ae4f6c33",
+    "docs/research/htf-source-input-v1/admission-matrix.json": "9ab28dd1692b5754e305bed086dc619f05a320754352652b958263e22d9e7d9c",
+    "docs/research/htf-source-input-v1/README.md": "8f4b6cd98849c36cb68755af8d8ac0793a612905354272e68b148d5b6a002db1",
+    "docs/research/htf-source-input-v1/validation.json": "ab75476f406706caeb7313a46047dcc6225057282880bc3ce4b840a646c2101d"
+  },
+  "original_RR_freeze_sha256": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
+  "oracle_adapter_implemented": false,
+  "market_comparison_run": false,
+  "economic_claims_allowed": false,
+  "amendment_rule": "Immutable companion after use; new source or adapter requires separately versioned attestation, never rewritten historical RR inputs"
+}

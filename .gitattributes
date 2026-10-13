@@ -17,3 +17,6 @@ docs/research/htf-rr-grid-v1/* text eol=lf
 
 # Feature decode evidence byte identities.
 docs/analysis/evidence/all-frame-feature-decode-2026-10-14/* text eol=lf
+
+# Frozen HTF source/input companion byte identities.
+docs/research/htf-source-input-v1/* text eol=lf

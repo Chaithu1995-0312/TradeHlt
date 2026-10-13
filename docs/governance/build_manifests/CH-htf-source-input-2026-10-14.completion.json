@@ -1,0 +1,49 @@
+{
+  "change_id": "CH-htf-source-input-2026-10-14",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md",
+    ".gitattributes",
+    "docs/research/htf-source-input-v1/binding.json",
+    "docs/research/htf-source-input-v1/verify.txt",
+    "docs/research/htf-source-input-v1/admission-matrix.json",
+    "docs/research/htf-source-input-v1/validation.json",
+    "docs/research/htf-source-input-v1/README.md",
+    "docs/research/htf-source-input-v1/freeze.json",
+    "docs/research/htf-source-input-v1/probes.txt",
+    "docs/governance/build_manifests/CH-htf-source-input-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-source-input-2026-10-14.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "scope": "Frozen RR source/input companion only; not oracle implementation, native repair or schema9 promotion",
+  "source_pins": 152,
+  "reconstructed_candidates": 666,
+  "admission_decisions": 3330,
+  "identity_checks": 31,
+  "rejection_cases": 28,
+  "companion_freeze_sha256": "926afdf9f558672029f025d6da10afd02a2c142036f4eac17aa1fbbdc2c005e4",
+  "original_RR_freeze": "UNCHANGED",
+  "oracle_adapter_implemented": false,
+  "market_grid": "NOT_RUN",
+  "economic_claims_allowed": false,
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "d3394da94387+425559d7d71e",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.98s"
+  },
+  "validation_problems": []
+}

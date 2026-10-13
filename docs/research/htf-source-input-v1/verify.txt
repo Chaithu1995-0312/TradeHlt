@@ -1,0 +1,120 @@
+"""Frozen HTF source/input admission. Research companion; no exit walk, model loading or production mutation."""
+import ast,copy,hashlib,json,math,subprocess,sys,platform,importlib.metadata
+from pathlib import Path
+from datetime import datetime,timedelta
+from types import SimpleNamespace as NS
+ROOT=Path.cwd().resolve()
+sys.path.insert(0,str(ROOT/'src'))
+from identity.hashes import canonical_json_hash,feature_order_hash
+EXPECTED_BINDING_FINGERPRINT='3e30358072eeb2097a2ad511161335598ceee51c05603315d28543982c4e15fc'
+BINDING_REL='docs/research/htf-source-input-v1/binding.json'
+RR_FREEZE='docs/research/htf-rr-grid-v1/freeze.json'
+RR_FREEZE_SHA='9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd'
+def require(ok,message):
+ if not ok:raise ValueError(message)
+def raw_hash(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def normalized_hash(raw):return hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest()
+def read_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
+def verify_sources(root,binding):
+ root=Path(root).resolve()
+ for name,h in binding['source_sha256_lf'].items():
+  p=(root/name).resolve()
+  require(p.is_relative_to(root),'source escapes root: '+name)
+  require(p.is_file(),'source missing: '+name)
+  require(normalized_hash(p.read_bytes())==h,'source drift: '+name)
+ commit=binding['source_commit']
+ for name,h in binding['source_sha256_lf'].items():
+  raw=subprocess.check_output(['git','show',commit+':'+name],cwd=root)
+  require(normalized_hash(raw)==h,'uncommitted/source revision mismatch: '+name)
+ require(raw_hash(root/RR_FREEZE)==RR_FREEZE_SHA,'original RR freeze changed')
+ frozen=read_json(root/RR_FREEZE)
+ for name,h in frozen['frozen_files'].items():require(raw_hash(root/name)==h,'frozen RR file changed: '+name)
+ require(raw_hash(root/binding['data']['path'])==binding['data']['sha256'],'corpus bytes changed')
+def verify_origins(root,modules):
+ root=Path(root).resolve()
+ expected={}
+ for name,module in modules.items():
+  p=getattr(module,'__file__',None)
+  if not p or not name.startswith(('features','config_layer','core','structure','semantics','data_ingestion','runtime','research','identity','engines','utils','governance','analytics')):continue
+  path=Path(p).resolve()
+  require(path.is_relative_to(root/'src'),'foreign module origin: '+name)
+  if path.suffix=='.py':expected[str(path.relative_to(root)).replace('\\','/')]=normalized_hash(path.read_bytes())
+ return expected
+def verify_rows(rows,binding):
+ require(len(rows)==binding['candidate_count'],'candidate count changed')
+ require(canonical_json_hash(rows)==binding['candidate_rows_sha256'],'candidate inputs changed/reordered')
+ require(len({r['id'] for r in rows})==len(rows),'duplicate candidate')
+ numeric=binding['numeric_features'];flags=binding['boolean_features'];optional=binding['optional_features']
+ for r in rows:
+  require(set(r)==set(binding['record_keys']),'record shape/future field changed')
+  f=r['features'];require(set(f)==set(numeric+flags+optional),'feature shape changed')
+  require(r['timeframe'] in ('H4','H8') and r['direction'] in ('LONG','SHORT'),'frame/side changed')
+  require(r['cost'] in ('BASE','SPREAD_011','JOINT_TAIL_PROXY'),'cost identity changed')
+  require(all(type(f[k]) in (int,float) and math.isfinite(f[k]) for k in numeric),'nonfinite/nonnumeric feature')
+  require(all(type(f[k]) is bool for k in flags),'boolean encoding changed')
+  require(all(f[k] is None or (type(f[k]) in (int,float) and math.isfinite(f[k])) for k in optional),'optional reference encoding changed')
+  if not f['previous_adjacent']:require(all(f[k] is None for k in optional),'missing previous context filled')
+  at=datetime.fromisoformat(r['entry_at']);available=datetime.fromisoformat(r['signal_available_at']);signal=datetime.fromisoformat(r['signal_at'])
+  require(signal<available<=at,'input not available before quote')
+ return True
+def reconstruct(root,binding):
+ # These imports occur only AFTER source hashes and the locked artifact have passed.
+ from runtime.backtest_v2 import CandleLoader
+ from data_ingestion.corpus_gate import admit_corpus
+ from data_ingestion.ohlcv_schema import require_reviewed_clock
+ from features.parent_candle import ParentCandleBuilder,_aggregate
+ from features import candle_math as cm
+ from features.formula_registry import compute_composition,compute_derived,load_ontology
+ from structure.predicates import swept_high,swept_low
+ from config_layer.crt_engine_v2 import Direction,ExecutionEngine,RangeDetector
+ from config_layer.reviewed_lifecycle import ReviewedExecution,FrozenSetup
+ from semantics.trading.target import fixed_r_target
+ from semantics.types import Bias
+ root=Path(root).resolve();p=root/binding['data']['path']
+ clock=require_reviewed_clock(p)
+ for k,v in binding['clock'].items():require(getattr(clock,k)==v,'clock identity changed: '+k)
+ print('DATA',str(p),'EXPECTED_ROWS',binding['data']['rows'],flush=True)
+ admission=admit_corpus(p,'XAUUSD',enforce=True,write_report=False)
+ require(admission.bound and not admission.rewritten,'bound corpus substituted')
+ bars=list(CandleLoader(str(p),'XAUUSD').stream())
+ require(len(bars)==binding['data']['rows'],'row count changed')
+ method=root/binding['producer_method'];tree=ast.parse(method.read_text(encoding='utf-8'))
+ functions={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+ # Reuse exact original producer AST; do not execute discovery fitting, exits or portfolio loops.
+ loop=next(n for n in tree.body if isinstance(n,ast.For) and ast.unparse(n.target)=='(tf, rows)' and ast.unparse(n.iter)=='PARENTS.items()')
+ labels_loop=copy.deepcopy(next(n for n in tree.body if isinstance(n,ast.For) and ast.unparse(n.target)=='signal' and ast.unparse(n.iter)=='SIGNALS'))
+ inner=labels_loop.body[1] if isinstance(labels_loop.body[1],ast.For) else next(n for n in labels_loop.body if isinstance(n,ast.For))
+ cost_loop=next(n for n in inner.body if isinstance(n,ast.For))
+ cut=next(i for i,n in enumerate(cost_loop.body) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='result' for t in n.targets))
+ cost_loop.body=cost_loop.body[:cut]+ast.parse("LABELS.append({k:row[k] for k in RECORD_KEYS})").body
+ selected={(r['tf'],r['side']):dict(feature=r['feature'],operator=r['op'],threshold=r['cut']) for r in binding['selected_rules']}
+ plan=read_json(root/binding['cost_plan']);scenarios={s['id']:s for s in plan['cost_scenarios']}
+ ns=dict(json=json,ROOT=root,NS=NS,datetime=datetime,timedelta=timedelta,BAR=timedelta(minutes=15),BARS=bars,LOOK={b.timestamp:i for i,b in enumerate(bars)},START=datetime.fromisoformat(binding['data']['start']),END=datetime.fromisoformat(binding['data']['end_exclusive']),ONTO=load_ontology(),ParentCandleBuilder=ParentCandleBuilder,_aggregate=_aggregate,RangeDetector=RangeDetector,cm=cm,compute_composition=compute_composition,compute_derived=compute_derived,swept_high=swept_high,swept_low=swept_low,SCENARIOS=scenarios,PROFILE=read_json(root/binding['lifecycle_profile']),ReviewedExecution=ReviewedExecution,Direction=Direction,FrozenSetup=FrozenSetup,fixed_r_target=fixed_r_target,Bias=Bias,SELECTED=selected,RECORD_KEYS=binding['record_keys'],STOPPER=ExecutionEngine(NS(sl_atr_buffer=.2),sl_anchor='displacement',target_policy='fixed_r'))
+ for name in ['aggregate','features','policy','qualifies']:
+  module=ast.fix_missing_locations(ast.Module(body=[functions[name]],type_ignores=[]));exec(compile(module,str(method),'exec'),ns)
+ ns['PARENTS']=ns['aggregate'](bars);ns['SIGNALS']=[]
+ exec(compile(ast.fix_missing_locations(ast.Module(body=[loop],type_ignores=[])),str(method),'exec'),ns)
+ ns['LABELS']=[]
+ exec(compile(ast.fix_missing_locations(ast.Module(body=[labels_loop],type_ignores=[])),str(method),'exec'),ns)
+ rows=ns['LABELS'];verify_rows(rows,binding)
+ matrix=[dict(id=r['id'],timeframe=r['timeframe'],direction=r['direction'],cost=r['cost'],arms={arm:bool(ns['qualifies'](r,arm)) for arm in binding['arms']}) for r in rows]
+ require(not any('walk' in ast.unparse(n) for n in cost_loop.body),'exit walker entered input reconstruction')
+ return rows,matrix,clock,verify_origins(root,dict(sys.modules))
+def verify(root=ROOT,binding=None,rebuild=True):
+ root=Path(root).resolve()
+ lock=read_json(root/BINDING_REL) if binding is None else binding
+ require(canonical_json_hash(lock)==EXPECTED_BINDING_FINGERPRINT,'trusted binding fingerprint changed')
+ observed={'python':platform.python_version(),'numpy':importlib.metadata.version('numpy'),'pandas':importlib.metadata.version('pandas')}
+ require(observed==lock['runtime_enforced'],'numeric runtime version changed')
+ verify_sources(root,lock)
+ require(raw_hash(root/lock['admission_matrix_file'])==lock['admission_matrix_raw_sha256'],'admission matrix bytes changed')
+ universe=read_json(root/lock['candidate_file'])
+ verify_rows(universe['entries'],lock)
+ if rebuild:
+  rows,matrix,clock,origins=reconstruct(root,lock)
+  require(matrix==read_json(root/lock['admission_matrix_file'])['rows'],'admission matrix drift')
+  require(set(origins)<=set(lock['source_sha256_lf']),'unpinned executable module loaded')
+ else:rows=universe['entries'];matrix=None;origins={}
+ return dict(status='INPUT_BINDING_PASS' if rebuild else 'HASH_ONLY_NOT_REPLAY_ADMISSION',candidate_count=len(rows),candidate_rows_sha256=canonical_json_hash(rows),source_commit=lock['source_commit'],reconstructed=bool(rebuild),admission_gate_count=len(rows)*len(lock['arms']) if rebuild else None,runtime_origin_count=len(origins),oracle_adapter_implemented=False,economic_claims_allowed=False)
+if __name__=='__main__':
+ print(json.dumps(verify(),indent=2))

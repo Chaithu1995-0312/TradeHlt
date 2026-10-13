@@ -926,3 +926,13 @@ Belief Update / ROI / Goal: Existing LONG patterns merit investigation; overlapp
 Open Questions:31 added vector slots unmeasured as schema9.0; macro warmup unavailable; native trend/ATR/sizing gaps and unresolved trades remain.
 Next Step: Resolve source/input identity and validate the frozen oracle basis before RR or forward strategy selection.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 03:17 IST
+Topic: Frozen RR source/input identity
+Decision/Output: Bound 152 committed source/configuration pins and 122 module origins. Rebuilt all 666 inputs and 3,330 fixed admission decisions exactly.31 identity checks passed, including28 rejection cases.
+Belief Update / ROI / Goal: Goal: prevent source/input drift. Frozen RR uses its recorded geometry inputs; full vectors and native S1-S10 are separate paths. Entry, SL, costs and target grid remain unchanged.
+Open Questions: Oracle lifecycle implementation/parity and separate schema9/native-strategy admission remain pending.
+Next Step: Implement and source-bind the oracle adapter, then reproduce all90 original1.5R books before altered-target outcomes.
+---
