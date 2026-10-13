@@ -846,3 +846,13 @@ Belief Update / ROI / Goal: Goal: make the replay account model explicit. Belief
 Open Questions: Account A30% allocation risk remains a comparison assumption; margin/leverage constraints are not modeled.
 Next Step: Retain this distinction in any future account-model specification.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 22:12 IST
+Topic: TP direction check
+Decision/Output: All137 recorded trade instances are SHORT and satisfy TP < entry < SL. Entry < TP applies to LONG trades. No inversion found.
+Belief Update / ROI / Goal: Goal: verify target geometry. Belief: direction explains the ordering. Action: clarify; no rule changes.
+Open Questions: None for this check.
+Next Step: Read targets alongside trade direction.
+---
