@@ -28,7 +28,7 @@ DECIDERS = ("engine", "resolver")
 #: RETEST bar's close but only opened on the NEXT bar, after soft-confirmation approves, and the
 #: approval bar is never walked for SL/TP. `resting_order` = the order fills at the retest close
 #: and every soft-confirmation bar is walked; an unconfirmed setup is flattened at that bar's close.
-ENTRY_SEMANTICS = ("approval_bar_legacy", "resting_order")
+ENTRY_SEMANTICS = ("approval_bar_legacy", "resting_order", "reviewed_next_quote")
 #: §3.2 key 1 / K23 F3 allowed values (existing, mirrors BacktestConfig.from_prod_config).
 SL_ANCHORS = ("displacement", "sweep_extreme")
 #: §3.2 key 6 / K23 F2 allowed values (existing).

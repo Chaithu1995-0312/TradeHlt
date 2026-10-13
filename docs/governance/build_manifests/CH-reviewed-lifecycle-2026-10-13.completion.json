@@ -1,0 +1,81 @@
+{
+  "change_id": "CH-reviewed-lifecycle-2026-10-13",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "src/config_layer/setup.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/reviewed_lifecycle.py",
+    "src/core/execution_costs.py",
+    "src/research/costs.py",
+    "src/runtime/backtest_v2.py",
+    "src/identity/tokens.py",
+    "tests/test_reviewed_lifecycle.py",
+    "configs/research/reviewed_lifecycle_20261013.json",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/crt_engine.yaml",
+    "tests/test_semantic_registry.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "docs/reference/config-reference.md",
+    "docs/memory/runtime-memory.md",
+    "docs/topics/crt-spine.md",
+    "docs/analysis/reviewed-lifecycle-replay-2026-10-13.md",
+    "docs/analysis/evidence/reviewed-lifecycle-replay-2026-10-13/summary.json",
+    "docs/governance/build_manifests/CH-reviewed-lifecycle-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-reviewed-lifecycle-2026-10-13.completion.json",
+    "assistant_project.md",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication_summary.json",
+    "active_models.yaml",
+    "docs/architecture/entry-exit-map.md",
+    "data/findings.jsonl"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_topic_docs.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_reviewed_lifecycle.py",
+    "tests/test_entry_chain.py",
+    "tests/test_component_cost_model.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "limits": [
+    "Explicit opt-in; active production setup unchanged",
+    "OHLC Bid/Ask and historical cost proxies; actual fills UNKNOWN",
+    "Broad governance floor not green; remaining debt disclosed in report"
+  ],
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "5f26e23b79f4+609ccec81312",
+    "required_checks": [
+      "tests/test_construction_protocol.py",
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_geometry_census.py",
+      "tests/test_semantic_grounding.py",
+      "tests/test_semantic_registry.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n147 passed, 8 warnings in 195.72s (0:03:15)"
+  },
+  "validation_problems": []
+}

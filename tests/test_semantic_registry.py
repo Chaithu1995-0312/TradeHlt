@@ -277,3 +277,11 @@ def test_sem_020_requires_an_explicit_mfe_basis(ont):
     invariants = " ".join(node["epistemic"]["known_invariants"])
     assert "FLATTERS" in invariants, (
         "the direction of the truncation bias is the point; a basis note without it is decorative")
+
+
+def test_reviewed_execution_is_explicit_hypothesis(ont):
+    node = ont["execution_behaviours"]["reviewed_frozen_sweep_execution"]
+    assert node["id"] == "SEM-039"
+    assert node["knowledge_status"] == "MATHEMATICALLY_DEFINED"
+    assert node["status"] == "opt_in_hypothesis"
+    assert "TRS-03" in node["description"]

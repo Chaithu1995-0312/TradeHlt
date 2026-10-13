@@ -260,3 +260,10 @@ events), 0 unexplained disagreements among the claims exercised, C5/C6 decided o
 targets, exit reason and bar all AGREE; entry bar EXPECTED per the recorded `approval_bar_legacy` divergence).
 R1-A and R1-B therefore survive semantic conformance testing on two corpora. That is not a trading truth, and they
 stay PROVISIONAL until the user promotes them.
+
+## Reviewed lifecycle comparison (2026-10-13)
+| Id | Decision |
+|---|---|
+| R2-A | User approved implementation of the timing/invalidation review. SEM-039 is an explicit opt-in frozen buffered sweep / close-breach hypothesis, divergent from accepted TRS-03 displacement-move retracement. No accepted retracement contract is silently replaced. |
+| R2-B | reviewed_next_quote records the approval close's availability and fills the next executable quote. Modeled spread/slip live in executable fills; commission and signed carry are booked separately once. DEX-03/ TRS-04 divergences record the distinct basis. Trade.execution maps the fill/provenance bundle. |
+| R2-C | Full position exits at the frozen structural target or fixed executable stop. No partial/trailing schedule and no post-fill journal widening in this mode. Native BacktestRunner owns its pending-fill driver; no live bridge implementation or activation is claimed. |

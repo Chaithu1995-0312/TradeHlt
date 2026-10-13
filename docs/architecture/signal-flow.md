@@ -324,3 +324,6 @@ the spine only at Step 6.
 
 If a future change makes this doc disagree with any of those six, the other doc
 wins — fix this file, never the other way around.
+
+## Reviewed CRT replay execution (2026-10-13)
+The opt-in setup.entry_semantics=reviewed_next_quote path is CRTEngine closed-bar confirmation → ORDER_READY → existing Phase5/drift/EngineRunner admission → pending order → next modeled executable quote → fill rechecks → EXECUTION → fixed-stop/full-structural-target exit → component-proxy journal. ReviewedExecution (src/config_layer/reviewed_lifecycle.py, SEM-039) owns frozen invalidation, expiry precedence and quote economics. ExecutionEngine.stop_price, core.execution_costs.ComponentCostModel and core.position_sizing.size_trade_lots remain shared authorities. Legacy approval_bar_legacy is unchanged; the active production setup remains legacy. See [replay evidence](../analysis/reviewed-lifecycle-replay-2026-10-13.md).

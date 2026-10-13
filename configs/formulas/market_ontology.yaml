@@ -4748,6 +4748,69 @@ execution_behaviours:
       falsification_conditions:
         - "This node's own comparator crashing on any real pair of distinct bases present in a corpus (verified never to happen on the golden fixture and the synthetic test corpus; NOT yet verified against a real multi-run results/ directory -- tracked in the follow-up backlog alongside I8's identical gap)."
 
+  reviewed_frozen_sweep_execution:
+    id: SEM-039
+    canonical_name: REVIEWED_FROZEN_SWEEP_EXECUTION
+    aliases:
+    - reviewed_next_quote
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Opt-in user-reviewed execution hypothesis; not accepted TRS-03 retracement semantics.
+    observed_behaviour: Implemented separately from legacy approval_bar_legacy. Market validity is not established
+      by implementation parity.
+    mathematical_definition: Freeze structural sweep stop and opposite range target at displacement. A closed breach
+      or enabled expiry kills the setup before retest/order. Approval becomes available at bar close; fill on next
+      quote only, conditional on validity, gates, geometry and net ordinary RR >= configured minimum1.5.
+    units: price units per unit traded per side (USD/oz for XAUUSD)
+    formula: ordinary_loss = direction*(entry_fill-stop) + stop_exit_slip + 2*commission + carry_reserve; target_profit
+      = direction*(target-entry_fill) - market_exit_slip - 2*commission - carry_reserve; net_rr = target_profit/ordinary_loss;
+      net_move = direction*(exit_fill-entry_fill) - 2*commission + signed_swap; lots = canonical size_trade_lots(risk_budget,
+      ordinary_loss)
+    dependencies:
+    - SEM-015
+    - SEM-016
+    required_inputs:
+    - frozen_sweep_stop
+    - frozen_opposite_range_target
+    - closed_bar
+    - next_quote
+    - component_costs
+    - risk_budget
+    produced_outputs:
+    - setup_status
+    - order_status
+    - ordinary_loss
+    - target_profit
+    - planned_net_rr
+    - fill
+    - net_move
+    producers:
+    - src/config_layer/reviewed_lifecycle.py
+    - src/core/execution_costs.py
+    consumers:
+    - src/config_layer/crt_engine_v2.py
+    - src/runtime/backtest_v2.py
+    transitions: []
+    validation_rules:
+    - Legacy mode unchanged; no future candle HLC used to admit next-open fill.
+    - Expiry before admission; closed invalidation is permanent; no shadow resurrection.
+    - One filled stop for engine, journal and sizing; full position at structural target; SL wins same-bar ambiguity.
+    - Bid OHLC proxy with modeled Ask; gaps and slippage booked once; costs and carry source explicit; missing actual
+      cost UNKNOWN.
+    confidence: Certain
+    evidence:
+    - docs/analysis/timing-invalidation-cost-review-2026-10-13.md section5/6
+    - 'User approval2026-10-13: Implement the reviewed lifecycle and validate a replay with nonzero fills.'
+    origin: User-reviewed lifecycle implementation2026-10-13
+    status: opt_in_hypothesis
+    version: 1
+    owner: execution
+    traceability:
+      manifest: docs/governance/build_manifests/CH-reviewed-lifecycle-2026-10-13.impact.json
+    notes: NetRR is conditional on declared execution/carry allowance, not a gap guarantee. Captured current demo
+      rates and historical entry STOP fills are proxies for historical market/protective exits. Accepted TRS-03 remains
+      unchanged.
+
 risk_behaviours:
 
   structural_rr_floor:

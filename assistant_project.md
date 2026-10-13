@@ -686,3 +686,33 @@ Belief Update / ROI / Goal: Session eligibility can be removed without losing ti
 Open Questions: Legacy fill/stop accounting and the reviewed lifecycle rules.
 Next Step: Audit execution accounting and implement the reviewed lifecycle.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: Spread measurement window.
+Decision/Output: Verified the $0.09/oz median uses 14 days of quote updates, September 29 to October 13 at 02:07:22 IST. Spread duration was not measured.
+Belief Update / ROI / Goal: A price gap and its sampling window are separate quantities.
+Open Questions: How long individual spread values persist.
+Next Step: Measure persistence only if needed.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13
+Topic: ATR14 across the spread-capture window.
+Decision/Output: Calculated 920 closed M15 ATR14 observations: median $6.61/oz, mean $6.97, range $3.20–$18.69, last $3.20.
+Belief Update / ROI / Goal: ATR14 uses fourteen candles; the 14 days define the observation window.
+Open Questions: None.
+Next Step: Use each decision bar's ATR for trade calculations.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 11:17 IST
+Topic: Reviewed lifecycle implementation and nonzero-fill replay
+Decision/Output: Added opt-in frozen invalidation, expiry precedence, next-quote entry, fixed SL/structural TP and single-charge net costs; preserved data-gap and admission guards. Fresh replay: one fill, one SL, baseline net −₹987.12; both account options reconciled.
+Belief Update / ROI / Goal: Goal: validate causal execution. Belief: nonzero fills establish reachability, not profitability. Knowledge ROI: high. Action: retain evidence and legacy comparison.
+Open Questions: Actual broker costs remain unmeasured; broader governance debt remains.
+Next Step: Evaluate additional periods before production activation.
+---

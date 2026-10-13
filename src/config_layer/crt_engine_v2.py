@@ -227,6 +227,7 @@ class Trade:
     # be open, so an engine-state read would silently no-op after any reset — an inertness
     # bug indistinguishable from "measured and found ineffective" (cf. F-083, F-085).
     displacement_origin: Optional[float] = None
+    execution: Optional[dict] = None  # SEM-039 filled-price/cost linkage; absent in legacy
 
     @property
     def risk_reward_tp1(self) -> float:
@@ -2560,7 +2561,8 @@ class ExecutionEngine:
         return "reversal"
 
     def build_trade(
-        self, state: EngineState, risk_engine: Optional[UltronRiskEngine] = None
+        self, state: EngineState, risk_engine: Optional[UltronRiskEngine] = None,
+        *, entry_price_override: Optional[float] = None,
     ) -> Optional[Trade]:
         self.last_build_attempt = None
         if state.active_range is None or state.sweep_event is None:
@@ -2572,7 +2574,7 @@ class ExecutionEngine:
         direction = state.direction
 
         atr = state.atr_abs
-        entry = state.retest_candle.close
+        entry = state.retest_candle.close if entry_price_override is None else entry_price_override
 
         # ── SL anchored to displacement candle extreme ────────────────────────
         # The displacement candle is the structural event that created the move.
@@ -2947,7 +2949,8 @@ class CRTEngine:
                  trade_ttl_candles: Optional[int],
                  decider: str,
                  entry_semantics: str,
-                 retest_stop_guard: bool):
+                 retest_stop_guard: bool,
+                 reviewed_execution=None):
         # EPIC-84 (no defaults): every behaviour argument is required and declared. None stays a
         # declared value where it means "off" (exchange_session_windows=None: static windows;
         # trade_ttl_candles=None: no time-stop). Production callers use CRTEngine.from_setup.
@@ -3024,7 +3027,7 @@ class CRTEngine:
         #   retest_stop_guard False = today. True = an EXPANSION whose bar CLOSE reaches the stop a
         #     trade built on that bar would use (ExecutionEngine.stop_price) ends the setup, so a
         #     RETEST can only be founded on a setup whose stop has never been breached.
-        if entry_semantics not in ("approval_bar_legacy", "resting_order"):
+        if entry_semantics not in ("approval_bar_legacy", "resting_order", "reviewed_next_quote"):
             raise ValueError(
                 "entry_semantics must be 'approval_bar_legacy' or 'resting_order', "
                 f"got {entry_semantics!r}"
@@ -3039,6 +3042,13 @@ class CRTEngine:
                 "entry_semantics='resting_order' is not supported with decider='resolver' "
                 "(mode C founds its RETEST outside the engine's RETEST commit)"
             )
+        self.reviewed_execution = reviewed_execution
+        if entry_semantics == 'reviewed_next_quote':
+            if (reviewed_execution is None or sl_anchor != 'sweep_extreme'
+                    or target_policy != 'structural_tp2' or decider != 'engine' or retest_stop_guard):
+                raise ValueError('reviewed_next_quote requires explicit policy, sweep_extreme, structural_tp2, engine decider and retest_stop_guard=False')
+        elif reviewed_execution is not None:
+            raise ValueError('reviewed_execution only belongs to reviewed_next_quote')
         self.entry_semantics = entry_semantics
         self._retest_stop_guard = retest_stop_guard
         # Mode C only: {bar timestamp (isoformat) -> founding row}. None until set_founding_map.
@@ -3119,6 +3129,11 @@ class CRTEngine:
         Build the Setup with ``Setup.from_prod_config(version)``; the CRTConfig with
         ``ConfigBuilder.from_production(instrument, version)``.
         """
+        reviewed = None
+        if setup.entry_semantics == "reviewed_next_quote":
+            from config_layer.reviewed_lifecycle import ReviewedExecution
+            from config_layer.production_config import get_prod_section
+            reviewed = ReviewedExecution(get_prod_section("setup", version=setup.version)["reviewed_execution"])
         return cls(config, sweep_tracer, intrabar_exits,
                    htf_reset_exempt_sweep=setup.htf_reset_exempt_sweep,
                    sl_anchor=setup.sl_anchor,
@@ -3127,7 +3142,8 @@ class CRTEngine:
                    trade_ttl_candles=setup.trade_ttl_candles,
                    decider=setup.decider,
                    entry_semantics=setup.entry_semantics,
-                   retest_stop_guard=setup.retest_stop_guard)
+                   retest_stop_guard=setup.retest_stop_guard,
+                   reviewed_execution=reviewed)
 
     @property
     def intrabar_exits(self) -> bool:
@@ -3644,8 +3660,20 @@ class CRTEngine:
             "action":       "NONE",
         }
 
+        # SEM-039 checks CLOSED validity/expiry before retest, approval or clock handling.
+        if self.reviewed_execution is not None:
+            _reviewed_reason = self.reviewed_execution.pre_bar(self, candle)
+            if _reviewed_reason:
+                action.update(action="REVIEWED_SETUP_ENDED", reason=_reviewed_reason,
+                              state_after=self.state.current_state.name)
+                return self._baseline_trace_finish(action)
+
         # ── Reset check ───────────────────────────────────────
-        should_reset, reset_reason = self.reset_lg.should_reset(self.state, candle, htf_candle_id)
+        if self.reviewed_execution is not None and self.reviewed_execution.setup is not None:
+            # Deliberate TRS-03 divergence: this hypothesis owns its frozen invalidation.
+            should_reset, reset_reason = False, ""
+        else:
+            should_reset, reset_reason = self.reset_lg.should_reset(self.state, candle, htf_candle_id)
         if should_reset:
             if self.state.active_trade and self.state.active_trade.status == "OPEN":
                 self.log.warning("Active trade aborted on reset.")
@@ -3685,8 +3713,10 @@ class CRTEngine:
             # the rule needs the bar's CLOSE specifically, while update_trade takes a single
             # scalar trigger price. Keeping update_trade's signature stable also matters
             # because the research parity floors bind to it.
-            _kill = self._displacement_origin_kill(_t, candle)
-            if _kill and self.config.displacement_origin_kill_precedence == "absolute":
+            _kill = self._displacement_origin_kill(_t, candle) if self.reviewed_execution is None else False
+            if self.reviewed_execution is not None:
+                result = self.reviewed_execution.manage(self, candle)
+            elif _kill and self.config.displacement_origin_kill_precedence == "absolute":
                 result = self.executor.close_structural(_t, candle.close)
             else:
                 result = self.executor.update_trade(_t, _trigger_price)
@@ -3705,7 +3735,8 @@ class CRTEngine:
             # byte-identical to before this key existed (§6.4 parity requirement). §10 Q3c:
             # TIMEOUT_MARK_TO_CLOSE — books at the bar's own close, never a trail.
             if (
-                result == "UNCHANGED"
+                self.reviewed_execution is None
+                and result == "UNCHANGED"
                 and self.trade_ttl_candles is not None
                 and (self.state.current_candle_index - _t.open_candle_index)
                     >= self.trade_ttl_candles
@@ -3912,6 +3943,8 @@ class CRTEngine:
             # [PATCH 2] Age check happens inside try_sweep_to_displacement
             if self.sm.try_sweep_to_displacement(self.state, candle, self.ev_log):
                 action["action"] = "DISPLACEMENT_CONFIRMED"
+                if self.reviewed_execution is not None:
+                    self.reviewed_execution.capture(self, candle)
             elif (
                 self.state.sweep_event and
                 (self.state.current_candle_index - self.state.sweep_event.candle_index)
@@ -4303,9 +4336,29 @@ class CRTEngine:
                     # trade, no event and no reset, and the summary reported 0 rejected. `build_trade`
                     # reads no `current_state`, so for a successful build the event order and every
                     # value are unchanged (STATE_TRANSITION, then TRADE_OPENED).
-                    trade = self.executor.build_trade(self.state, self.risk)
+                    if self.reviewed_execution is not None:
+                        _saved_atr = self.state.atr_abs
+                        self.state.atr_abs = self.reviewed_execution.setup.atr
+                        try:
+                            trade = self.executor.build_trade(self.state, self.risk, entry_price_override=candle.close)
+                        finally:
+                            self.state.atr_abs = _saved_atr
+                    else:
+                        trade = self.executor.build_trade(self.state, self.risk)
                     if trade is None:
+                        if self.reviewed_execution is not None:
+                            self.reviewed_execution.record(
+                                self, candle, "REJECTED", self.executor.last_build_attempt.reason)
+                            self.reviewed_execution.setup = None
                         self._reject_failed_build(candle, _effective_S, action)
+                        return self._baseline_trace_finish(action)
+                    if self.reviewed_execution is not None:
+                        _ready = self.reviewed_execution.submit(
+                            self, candle, trade, _effective_S, _shadow_ctx, _shadow_disp_br)
+                        action.update(action="ORDER_READY" if _ready else "TRADE_BUILD_REJECTED",
+                                      reason="await_next_quote" if _ready else "reviewed_admission",
+                                      live_metrics=self.get_live_metrics(),
+                                      state_after=self.state.current_state.name)
                         return self._baseline_trace_finish(action)
                     self.sm.try_retest_to_execution(self.state, candle, self.ev_log)
 

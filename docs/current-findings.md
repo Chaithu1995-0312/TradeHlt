@@ -1934,3 +1934,17 @@ _(none yet — when a finding above is overturned, flip its Status here and add 
 | **Carry-HARVEST payoff (hold perp to earn funding ± basis convergence)** | crypto-6 · perp basket · 12bps/leg · H∈{1d,3d,1w} · cash+5 controls (Program 6b) | FALSIFIED-IN-SCOPE | F-034 (0 PROMOTE; funding income real but ~1–6 bps < ~24 bps turnover ⇒ net-negative before price drag; lowest-turnover H=672 still REJECTs). Distinct from F-033 (cashflow not signal). A low-turnover/netting cash-and-carry is a separate untested construction (new thesis, not a tweak) |
 | **Weekly liquidity-sweep ontology (ICT/CRT Mon+Tue accumulation → Wed-Fri sweep → reversal)** | FX-5 majors · M15 · intrabar_fixed+12bps · IS+70/30 OOS+BH (Program 8) | FALSIFIED-IN-SCOPE | F-042 (0 PROMOTE across 6 scopes; REJECT at the absolute-expectancy gate despite beating controls; Direction×Vol 3×3 diagnostic shows no exploitable cell beyond one small-N DOJI/EXPANSION positive). FIRST test of a weekly-CALENDAR ontology (distinct from Program 1's next-bar/M15-local frame and Program 2's intraday structural-asymmetry frame) |
 | Non-directional targets (range/persistence, other) | — | UNTOUCHED-FRONTIER (deferred) | per Program-1 closure §"EXHAUSTED ≠ WRONG"; objective ≠ directional speculation |
+
+### F-114 · Reviewed frozen-sweep next-quote replay produces one fill and one loss with the configured gap guard preserved
+- Type:          ARCHITECTURE
+- Family:        — (execution implementation validation, not a promotable market edge)
+- Contract:      SEM-039 reviewed_fixed_structural / next_open_bidask_proxy / reviewed_component_proxy_v1 / net_ordinary_loss_price
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-13
+- Revalidate-by: 2027-01-11
+- Evidence:      docs/analysis/reviewed-lifecycle-replay-2026-10-13.md; docs/analysis/evidence/reviewed-lifecycle-replay-2026-10-13/summary.json
+- Supersedes:    —
+- Reversal:      Nonzero fills verify execution reachability; they do not establish profitability. The eligible new setup stopped out within its fill candle.
+- Owner:         user
+- Scope:         Native BacktestRunner on 1469 admitted Sep21–Oct12 XAUUSD M15 candles, 1009 evaluation bars. Ten full-corpus formations: six closed invalidations, two configured gap resets, one native structural-target build rejection and one fill. The78-bar engine warmup is distinct from the460 preceding context candles. Stop, net-risk lot sizing and INR cashflow reconcile. Repeat with construction/bar observations matches; legacy trades/events match prior5f26e23 after explicit metadata exclusions. No source feature math change, live order or production activation. Current demo costs and OHLC Bid/Ask fills remain declared proxies.

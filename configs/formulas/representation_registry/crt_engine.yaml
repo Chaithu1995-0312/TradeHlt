@@ -114,6 +114,13 @@ representations:
     divergence_ref: "DEX-01 Trade.risk_pct"
     absence: "n/a"
 
+  Trade.execution:
+    concept_id: DEX-03
+    encoding: "SEM-039 fill and component-proxy provenance bundle, with entry/exit quotes"
+    parameterization: {entry_semantics: reviewed_next_quote}
+    divergence_ref: "DEX-03 reviewed_next_quote SEM-039 fill"
+    absence: "None for legacy or an unfilled order"
+
   Trade.opened_at:
     concept_id: DEX-03
     encoding: "datetime of the fill bar"

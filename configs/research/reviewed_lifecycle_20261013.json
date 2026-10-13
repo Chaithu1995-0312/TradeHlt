@@ -1,0 +1,20 @@
+{
+  "min_net_rr": 1.5,
+  "quote_basis": "OHLC_BID_PROXY",
+  "market_exit_slippage": 0.09,
+  "carry_reserve": 0.0,
+  "carry_reserve_basis": "ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE",
+  "swap_triple_weekday": 2,
+  "cost": {
+    "half_spread": 0.045,
+    "commission": 0.04,
+    "entry_slippage": 0.09,
+    "stop_slippage": 0.09,
+    "swap_long_per_night": -0.5759,
+    "swap_short_per_night": 0.39793,
+    "instrument": "XAUUSD",
+    "source": "October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy",
+    "status": "MEASURED",
+    "entry_slippage_basis": "PROXY_FROM_STOP"
+  }
+}

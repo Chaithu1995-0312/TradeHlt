@@ -84,3 +84,6 @@ Index historical replay and live hook harnesses that exercise (or wrap) the deci
 ## Last generation timestamp
 
 2026-09-05
+
+## Reviewed lifecycle replay (2026-10-13)
+BacktestRunner can drive setup.entry_semantics=reviewed_next_quote with an explicit setup.reviewed_execution profile. It preserves existing setup/scoring/downstream admission, queues ORDER_READY and fills before pushing the next candle into HTF/parent consumers. The policy checks validity/expiry before retest, then rechecks prior closed context and next-quote geometry/economics. Engine exit and journal share the filled stop. Component cost authority is core.execution_costs; research.costs reexports it unchanged. The active config remains legacy. Evidence/configuration: [reviewed lifecycle replay](../analysis/reviewed-lifecycle-replay-2026-10-13.md).

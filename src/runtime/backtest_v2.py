@@ -426,7 +426,7 @@ class BacktestConfig:
         if decider not in ("engine", "resolver"):
             raise ValueError(f"BacktestConfig: setup.decider={decider!r} must be 'engine' or 'resolver'.")
         entry_semantics = _setup("entry_semantics")
-        if entry_semantics not in ("approval_bar_legacy", "resting_order"):
+        if entry_semantics not in ("approval_bar_legacy", "resting_order", "reviewed_next_quote"):
             raise ValueError(
                 f"BacktestConfig: setup.entry_semantics={entry_semantics!r} must be "
                 "'approval_bar_legacy' or 'resting_order'."
@@ -587,6 +587,7 @@ class TradeRecord:
     # ── [CH-cost-model-identity-stamp] ───────────────────────────────────
     # Cost/denominator identity on the trade record. Which cost model and which
     # R-denominator produced pnl_rr_net. Pure additive metadata; no PnL change.
+    execution: Optional[dict] = None  # SEM-039 only; never fabricated for legacy
     cost_model_id:          str   = ""
     cost_model_params_hash: str   = ""
     risk_denominator_id:    str   = ""
@@ -1380,8 +1381,13 @@ class TradeJournal:
         # entry_slip draw. Deterministic given slippage_seed; this changes the RNG
         # draw sequence (and thus the ledger) — see backtest-trust-audit-2026-06-10.
         feature_map = {name: feature_vector[i] for i, name in enumerate(CANONICAL_FEATURES)}
-        e_slip = self.slip.entry_slip(atr, trade.direction)
-        entry_fill = trade.entry_price + e_slip + spread_half
+        _reviewed_trade = trade.execution is not None
+        if _reviewed_trade:
+            e_slip = trade.execution["entry_slippage"]
+            entry_fill = trade.entry_price
+        else:
+            e_slip = self.slip.entry_slip(atr, trade.direction)
+            entry_fill = trade.entry_price + e_slip + spread_half
 
         # [FIX-SL] Dynamic SL: if slippage eats into the SL distance so that
         # abs(entry_fill - sl_price) < sl_atr_buffer * ATR, extend the SL outward from
@@ -1390,7 +1396,7 @@ class TradeJournal:
         # the resolved CRTConfig) instead of duplicating it as a 0.2 literal.
         _min_sl_dist = self.sl_atr_buffer * atr
         _raw_sl_dist = abs(entry_fill - trade.sl_price)
-        if atr > 0 and _raw_sl_dist < _min_sl_dist:
+        if not _reviewed_trade and atr > 0 and _raw_sl_dist < _min_sl_dist:
             effective_sl = (
                 entry_fill - _min_sl_dist
                 if trade.direction == Direction.LONG
@@ -1408,14 +1414,14 @@ class TradeJournal:
             _sl_was_refloored = False
 
         # [G3] Position size from capital curve using effective (fill-adjusted) SL
-        size = self.cap.position_size(entry_fill, effective_sl, self.pip_size)
+        size = trade.execution["lots"] if _reviewed_trade else self.cap.position_size(entry_fill, effective_sl, self.pip_size)
 
         lm = live_metrics or {}
         self.open_trade = TradeRecord(
             trade_id              = trade.id,
             instrument            = self.instrument,
             direction             = trade.direction.value,
-            entry_price_raw       = trade.entry_price,
+            entry_price_raw       = trade.execution["bid"] if _reviewed_trade else trade.entry_price,
             sl_price              = effective_sl,  # fill-adjusted; used for RR calc
             tp1_price             = trade.tp1_price,
             tp2_price             = trade.tp2_price,
@@ -1456,6 +1462,15 @@ class TradeJournal:
         self.open_trade.fill_model_id    = ENGINE_FILL_MODEL_ID
         self.open_trade.tie_break        = self.tie_break
         self.open_trade.sl_refloored     = _sl_was_refloored
+        if _reviewed_trade:
+            from config_layer.reviewed_lifecycle import WALK_ID, FILL_ID
+            self.open_trade.execution = trade.execution
+            self.open_trade.walk_kernel = WALK_ID
+            self.open_trade.fill_model_id = FILL_ID
+            self.open_trade.risk_denominator_id = "net_ordinary_loss_price"
+            self.open_trade.tie_break = "production"
+            self.open_trade.reference_level = "sweep_extreme"
+            assert self.open_trade.sl_price == trade.sl_price
 
     def on_trade_closed(
         self, trade: Trade, exit_price_raw: float,
@@ -1469,8 +1484,35 @@ class TradeJournal:
         direction = Direction.LONG if rec.direction == "LONG" else Direction.SHORT
 
         # [G1+G2] Realistic exit fill
-        x_slip = self.slip.exit_slip(atr, direction)
-        exit_fill = exit_price_raw + x_slip - spread_half
+        _policy = getattr(self, "reviewed_execution", None)
+        _reviewed_trade = trade.execution is not None
+        _fees_carry = 0.0
+        if _reviewed_trade:
+            if _policy is None:
+                raise RuntimeError("reviewed trade without its execution cost policy")
+            _exit = trade.execution.get("exit")
+            if _exit is None:
+                # Market close: end-of-data/gap/administrative exits pay market slippage.
+                exit_fill, _reference, x_slip = _policy.exit_fill(trade, exit_price_raw, "MARKET_CLOSE")
+                _exit = dict(kind="MARKET_CLOSE", reference=_reference, fill=exit_fill, slippage=x_slip)
+                trade.execution["exit"] = _exit
+            else:
+                exit_fill, x_slip = _exit["fill"], _exit["slippage"]
+                exit_price_raw = _exit["reference"] - (
+                    2 * _policy.cost.half_spread if direction == Direction.SHORT else 0)
+            _nights, _swap = _policy.carry(rec.opened_at, candle.timestamp, direction)
+            _fees_carry = 2 * abs(_policy.cost.commission) - _swap
+            trade.execution.update(swap_weighted_nights=_nights, swap_signed_price=_swap,
+                                   swap_basis="CURRENT_RATE_BROKER_MIDNIGHT_PROXY",
+                                   actual_swap_charged=None,
+                                   commission_price=2 * abs(_policy.cost.commission))
+            rec.execution = trade.execution
+            if trade.status in ("OPEN", "TP1"):
+                trade.status = "STOPPED" if "GAP" in exit_reason else "TIMEOUT"
+                trade.closed_at = candle.timestamp
+        else:
+            x_slip = self.slip.exit_slip(atr, direction)
+            exit_fill = exit_price_raw + x_slip - spread_half
 
         rec.exit_price_fill = exit_fill
         rec.exit_reason     = exit_reason
@@ -1483,10 +1525,15 @@ class TradeJournal:
         price_move_net = (exit_fill - rec.entry_price_fill) if direction == Direction.LONG \
                          else (rec.entry_price_fill - exit_fill)
 
+        if _reviewed_trade:
+            price_move_net -= _fees_carry
+            trade.execution["net_move_price"] = price_move_net
+            trade.execution["gross_move_price"] = price_move_raw
+            trade.execution["realized_net_r"] = price_move_net / trade.execution["ordinary_loss"]
         rec.pnl_pips_raw  = price_move_raw / self.pip_size
         rec.pnl_pips_net  = price_move_net / self.pip_size
 
-        risk_pips = abs(rec.entry_price_fill - rec.sl_price) / self.pip_size
+        risk_pips = (trade.execution["ordinary_loss"] if _reviewed_trade else abs(rec.entry_price_fill - rec.sl_price)) / self.pip_size
         rec.pnl_rr_raw = (price_move_raw / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
         rec.pnl_rr_net = (price_move_net / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
 
@@ -1494,6 +1541,9 @@ class TradeJournal:
         rec.slippage_pips = abs(rec.entry_price_fill - rec.entry_price_raw - spread_half) / self.pip_size \
                             + abs(x_slip) / self.pip_size
         rec.spread_pips   = (spread_half * 2) / self.pip_size
+        if _reviewed_trade:
+            rec.slippage_pips = (trade.execution["entry_slippage"] + x_slip) / self.pip_size
+            rec.spread_pips = 2 * _policy.cost.half_spread / self.pip_size
 
         # [Metrics V2 — Layer A→close] derive path efficiency from observed MFE/MAE.
         # Everything stays on the RAW (entry_price_raw) basis the MFE was tracked on,
@@ -1516,7 +1566,7 @@ class TradeJournal:
         # [G3] Apply to capital curve
         pnl_per_unit = (exit_fill - rec.entry_price_fill) if direction == Direction.LONG \
                        else (rec.entry_price_fill - exit_fill)
-        self.cap.apply_trade(pnl_per_unit, rec.position_size)
+        self.cap.apply_trade(price_move_net if _reviewed_trade else pnl_per_unit, rec.position_size)
         rec.capital_after = self.cap.current_capital
 
         self.closed.append(rec)
@@ -1620,6 +1670,8 @@ class TradeJournal:
             # positional reader sees zero shifts; by-header readers pick them up by name.
             row["candidate_id"]        = r.candidate_id
             row["execution_intent_id"] = r.execution_intent_id
+            if r.execution is not None:
+                row["execution_trace"] = json.dumps(r.execution, sort_keys=True)
             rows.append(row)
         return rows
 
@@ -2297,6 +2349,10 @@ class ReportWriter:
             d["cost_model_id"]           = cost_model_id
             d["cost_model_params_hash"]  = cost_model_params_hash
             d["risk_denominator_id"]     = risk_denominator_id
+        if m.entry_semantics == "reviewed_next_quote":
+            d.update(walk_kernel="reviewed_fixed_structural", fill_model_id="next_open_bidask_proxy",
+                     quote_basis="OHLC_BID_PROXY", net_basis="DECLARED_COMPONENT_PROXY",
+                     actual_broker_costs="UNKNOWN", exit_schedule="FULL_STRUCTURAL_TARGET_FIXED_STOP")
         # ── [EFAP run-identity] full identity record on the summary carrier ──
         if run_identity:
             for _k in ("run_id", "config_version", "config_hash", "dataset_hash",
@@ -3194,6 +3250,15 @@ class BacktestRunner:
             output_dir: str = "results") -> BacktestMetrics:
         self.log.info("Production config version: %s", PROD_VERSION)
 
+        from config_layer.reviewed_lifecycle import ReviewedExecution, MODE as _REVIEWED_MODE
+        _reviewed = None
+        if self.cfg.entry_semantics == _REVIEWED_MODE:
+            from config_layer.production_config import get_prod_section as _reviewed_section
+            _reviewed = ReviewedExecution(_reviewed_section("setup")["reviewed_execution"])
+            self.cfg.cost_model_id = "reviewed_component_proxy_v1"
+            self.cfg.cost_model_params_hash = _reviewed.params_hash
+
+
         # [CH-run-identity-range-folder-manifest] recorded (not collapsed) ids from the
         # config-dump mint below — surfaced on run_manifest.json so the F-101 family is
         # traceable instead of re-derived by clock arithmetic.
@@ -3251,6 +3316,7 @@ class BacktestRunner:
             decider=self.cfg.decider,                                 # [STORY-83.11]
             entry_semantics=self.cfg.entry_semantics,                 # [entry-chain 2026-10-01]
             retest_stop_guard=self.cfg.retest_stop_guard,             # [entry-chain 2026-10-01]
+            reviewed_execution=_reviewed,
         )
         if self.cfg.decider == "resolver":
             # [STORY-83.11b] Mode C: the resolver's founding sidecar for THIS corpus. Fail-closed
@@ -3314,7 +3380,7 @@ class BacktestRunner:
             sl_atr_buffer=self.crt_cfg.sl_atr_buffer,
             cost_model_id=self.cfg.cost_model_id,
             cost_model_params_hash=self.cfg.cost_model_params_hash,
-            risk_denominator_id=BACKTEST_RISK_DENOM_ID,
+            risk_denominator_id=("net_ordinary_loss_price" if _reviewed is not None else BACKTEST_RISK_DENOM_ID),
             intrabar_exits=engine.intrabar_exits,
             sl_anchor=engine.executor.sl_anchor,                      # [K23 F3]
         )
@@ -3557,6 +3623,7 @@ class BacktestRunner:
         _walk_first_ts: Optional[str] = None
         _walk_last_ts:   str = ""
 
+        journal.reviewed_execution = _reviewed
         prev_candle: Optional[Candle] = None
         # [Phase 0b] HTF window position tracking (1-based within candles_per_range window)
         _htf_pos:       int = 0
@@ -3582,6 +3649,54 @@ class BacktestRunner:
                     f"trades={len(journal.closed)} cap={cap.current_capital:,.0f} "
                     f"dd={cap.drawdown_pct:.1%}"
                 )
+
+            if _reviewed is not None:
+                _tlog_mark = len(engine.state.transition_log) if _construction_trace is not None else 0
+                _trace_state_before = engine.state.current_state.name
+                # Existing data-gap reset remains an admission/termination guard.
+                gap_fired, gap_reason = gap_det.check(candle)
+                if gap_fired and _reviewed.pending is not None:
+                    _reviewed.cancel(engine, candle, gap_reason, "CANCELLED")
+            if _reviewed is not None and _reviewed.pending is not None:
+                _quote_parent, _quote_objective = _reviewed.context_at_quote(parent_feed, candle)
+                _filled, _cancel_reason = _reviewed.fill(
+                    engine, candle, _quote_parent, _quote_objective, cap)
+                if _filled is not None:
+                    _filled_trade, _fill_kwargs = _filled
+                    _reviewed_strategy = _fill_kwargs.pop("_strategy_id", "")
+                    journal.on_trade_opened(_filled_trade, candle, candle_idx, **_fill_kwargs)
+                    _filled_trade.execution["fill_session"] = engine._session_name_at(candle)
+                    journal.open_trade.candidate_id = _filled_trade.execution["candidate_id"]
+                    _last_sweep_type = str(getattr(engine.state.sweep_event, "sweep_type", "") or "")
+                    _last_strategy_id = _reviewed_strategy
+                    self._trade_logger.log_entry(
+                        trade_id=_filled_trade.id, instrument=self.cfg.instrument,
+                        direction=_filled_trade.direction.value, session=journal.open_trade.session,
+                        regime="", features=journal.open_trade.features, fusion_result={},
+                        risk_pct=_filled_trade.risk_pct, entry_price=_filled_trade.entry_price,
+                        sl_price=_filled_trade.sl_price, tp1_price=_filled_trade.tp1_price,
+                        tp2_price=_filled_trade.tp2_price, opened_at=candle.timestamp,
+                        provenance={"execution_policy": _reviewed.declaration,
+                                    "cost_params_hash": _reviewed.params_hash})
+                    from journal.trade_identity_v1_0 import TradeIdentityV1
+                    journal.open_trade.execution_intent_id = TradeIdentityV1.new(
+                        alert_id=_filled_trade.id).trade_id
+                    self._episode_summarizer.on_trade_opened(
+                        trade_id=_filled_trade.id, entry_price=_filled_trade.entry_price,
+                        sl_price=_filled_trade.sl_price, tp2_price=_filled_trade.tp2_price,
+                        direction=_filled_trade.direction.value, candle_ts=candle.timestamp,
+                        features=journal.open_trade.features)
+                    if _layer_trace is not None:
+                        _layer_trace.emit(
+                            trace_id=str(_filled_trade.execution["decision_trace_id"]),
+                            bar_idx=candle_idx-1, bar_ts=candle.timestamp,
+                            layer="L8", module="config_layer.reviewed_lifecycle",
+                            status="PASS", trade_id=_filled_trade.id, output_hash=_filled_trade.id,
+                            note="next_quote_fill; previous_closed_decision")
+                    state_path = []
+                else:
+                    journal.on_rejected(_cancel_reason, candle_idx, candle.timestamp, state_path)
+                    state_path = []
 
             htf.push(candle)
             if parent_feed is not None:
@@ -3656,14 +3771,16 @@ class BacktestRunner:
             # `_trace_state_before` is captured here rather than reusing `prev_state`, which is
             # read AFTER the reset and therefore already shows the post-reset state.
             # Observation only; `prev_state` and everything downstream are untouched.
-            _tlog_mark = (
-                len(engine.state.transition_log)
-                if _construction_trace is not None else 0
-            )
-            _trace_state_before = engine.state.current_state.name
+            if _reviewed is None:
+                _tlog_mark = (
+                    len(engine.state.transition_log)
+                    if _construction_trace is not None else 0
+                )
+                _trace_state_before = engine.state.current_state.name
 
             # ── [G4] Gap detection ─────────────────────────────────
-            gap_fired, gap_reason = gap_det.check(candle)
+            if _reviewed is None:
+                gap_fired, gap_reason = gap_det.check(candle)
             if gap_fired:
                 gap_resets += 1
                 if journal.open_trade and engine.state.active_trade:
@@ -3685,7 +3802,10 @@ class BacktestRunner:
                             )
                         except Exception:
                             pass
-                engine.sm.reset_to_range(engine.state, gap_reason, candle, engine.ev_log)
+                if _reviewed is not None and _reviewed.setup is not None:
+                    _reviewed.cancel(engine, candle, gap_reason, "GAP_RESET")
+                else:
+                    engine.sm.reset_to_range(engine.state, gap_reason, candle, engine.ev_log)
                 state_path = []
 
             # ── Spread ─────────────────────────────────────────────
@@ -3862,7 +3982,7 @@ class BacktestRunner:
             elif action == "SHADOW_LEAK":
                 _shadow_leak_count += 1
 
-            if "TRADE_OPENED" in action and engine.state.active_trade:
+            if ("TRADE_OPENED" in action and engine.state.active_trade) or action == "ORDER_READY":
                 # ── layer_trace: capture the CRT-committed trade for L8 ──
                 # Captured HERE (as CRTEngine.process_candle built it, before any bookkeeping),
                 # but the L8 row itself is emitted only AFTER the post-commit gates below
@@ -3870,7 +3990,7 @@ class BacktestRunner:
                 # here, pre-veto, gave a vetoed trade an L8 row with no trades.csv row
                 # (k23 run lt_20260924_194133: 28 L8 vs 27 trades, CRT-0024 vetoed by
                 # EngineRunner invalid_session:4.0), breaking identity-chain I5/I6.
-                _lt_at = engine.state.active_trade
+                _lt_at = (_reviewed.pending["trade"] if action == "ORDER_READY" else engine.state.active_trade)
                 _lt_trade_id = getattr(_lt_at, "id", None)
                 last_risk_score = engine.state.risk_score.final \
                                   if engine.state.risk_score else 0.0
@@ -4138,6 +4258,10 @@ class BacktestRunner:
                     except Exception as _er_exc:
                         # Fail-soft: log but allow trade through
                         self.log.debug(f"EngineRunner gate exception (allow): {_er_exc}")
+                        if _reviewed is not None:
+                            _engine_vetoed = True
+                            journal.on_rejected("engine_runner_exception", candle_idx,
+                                                candle.timestamp, state_path, last_risk_score)
                         # ── layer_trace H2: EngineRunner errored, trade allowed through ──
                         # `_engine_vetoed` stays False on this path (see the caller's `if not
                         # _p5_rejected and not _drift_vetoed and not _engine_vetoed:` below) —
@@ -4151,6 +4275,22 @@ class BacktestRunner:
                                 trade_id=_lt_trade_id,
                                 note=f"fail-soft: {type(_er_exc).__name__}: {_er_exc} — trade allowed through unvetoed",
                             )
+
+                if action == "ORDER_READY":
+                    if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
+                        _reviewed.pending["journal_kwargs"] = dict(
+                            risk_score=last_risk_score, state_path=state_path[:],
+                            htf_id=htf.current_htf_id, session=last_session,
+                            atr=engine.state.atr_abs, spread_half=0.0,
+                            feature_vector=feature_vector, live_metrics=result.get("live_metrics", {}),
+                            shadow_used=_is_shadow_trade,
+                            _strategy_id=str((_er_result or {}).get("top_strategy_id", "")))
+                        _reviewed.pending["trace_id"] = _lt_trace_id
+                        _reviewed.record(engine, candle, "ADMITTED", "downstream_gates_passed")
+                    else:
+                        _reviewed.cancel(engine, candle, "downstream_gate_rejected", "REJECTED")
+                    prev_candle = candle
+                    continue
 
                 # ── layer_trace: post-commit outcome (L5 veto row for drift/P5, then L8) ──
                 # Drift and Phase-5 vetoes previously left NO trace row at all. They veto before
@@ -4470,6 +4610,12 @@ class BacktestRunner:
         if _gate_hooks is not None:
             engine.baseline_trace = None
 
+        if _reviewed is not None and _reviewed.pending is not None and prev_candle is not None:
+            _reviewed.cancel(engine, prev_candle, "end_of_data_unfilled", "UNFILLED")
+        elif (_reviewed is not None and _reviewed.setup is not None
+              and prev_candle is not None
+              and not (engine.state.active_trade and engine.state.active_trade.status in ("OPEN", "TP1"))):
+            _reviewed.record(engine, prev_candle, "UNRESOLVED", "end_of_data_active_setup")
         flushed_events.extend(engine.dump_event_log())
 
         # Force-close at end
@@ -4508,6 +4654,8 @@ class BacktestRunner:
             except Exception as _bc_exc:  # noqa: BLE001
                 self.log.warning("BarClockBridge close failed (non-fatal): %s", _bc_exc)
 
+        if _reviewed is not None:
+            self._reviewed_audit = _reviewed.audit
         m = met_eng.compute(
             journal, cap, candle_idx, state_counts, gap_resets,
             htf_candles_per_range=self.cfg.htf_candles_per_range,   # [G3]
@@ -4564,11 +4712,16 @@ class BacktestRunner:
         # docstring), and it must run before any artifact write below.
         writer.finalize_folder(_walk_first_ts, _walk_last_ts)
 
+        if _reviewed is not None:
+            # Explicit basis/cost assumptions accompany both zero-fill and filled runs.
+            (writer.output_dir / "reviewed_lifecycle_audit.json").write_text(
+                json.dumps({"policy": _reviewed.declaration, "params_hash": _reviewed.params_hash,
+                            "audit": _reviewed.audit}, indent=2, default=str), encoding="utf-8")
         paths = writer.write_all(
             m, journal, flushed_events, run_id=_canonical_run_id,
             cost_model_id=self.cfg.cost_model_id,
             cost_model_params_hash=self.cfg.cost_model_params_hash,
-            risk_denominator_id=BACKTEST_RISK_DENOM_ID,
+            risk_denominator_id=("net_ordinary_loss_price" if _reviewed is not None else BACKTEST_RISK_DENOM_ID),
             run_identity=_identity,
         )
         try:
