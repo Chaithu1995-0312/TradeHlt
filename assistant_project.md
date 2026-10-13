@@ -876,3 +876,13 @@ Belief Update / ROI / Goal: Goal: model market-driven direction changes. Belief:
 Open Questions: Fresh opposite setup versus immediate reversal on invalidation; user preference pending.
 Next Step: Resolve reversal policy before specifying and freezing a new two-direction hypothesis.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 01:35 IST
+Topic: H4/H8 LONG-SHORT feature discovery on July-August history
+Decision/Output: Measured666 overlapping candidate labels,56declared feature rules and90sequential portfolio cells over July16-Aug7. Found33/79profitable H4 LONG labels and15/29H8. H8 selected-feature BASE books: A +INR58,865.80; B +INR3,771.49, both settled. Recorded winner/loser feature ranges.
+Belief Update / ROI / Goal: Goal: invent a causal higher-frame hypothesis. Belief: profitable examples and same-sample prototypes exist; no validated edge. Knowledge ROI: separates feature discovery from executable sequences. Action: retain full losses/censoring and frozen SBR.
+Open Questions: Independent validation, SHORT rule weakness, small samples, actual historical funding and risk reserves.29repeated portfolio trade instances exceed ordinary budgets after funding/gaps.
+Next Step: Review recorded ranges and specify a separate prospective HTF hypothesis with funding treatment before validation.
+---

@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-htf-range-discovery-2026-10-14",
+  "objective": "Record exploratory H4/H8 LONG/SHORT candidate labels, pre-entry feature ranges, bounded discovery and single-position research portfolio outputs using existing canonical arithmetic. No production/SBR source or frozen declaration changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/analysis/htf-range-discovery-2026-10-14.md",
+    "docs/analysis/evidence/htf-range-discovery-2026-10-14/declaration.json",
+    "docs/analysis/evidence/htf-range-discovery-2026-10-14/method.txt",
+    "docs/analysis/evidence/htf-range-discovery-2026-10-14/results.json",
+    "docs/analysis/evidence/htf-range-discovery-2026-10-14/feature-ranges.json",
+    "docs/analysis/evidence/htf-range-discovery-2026-10-14/validation.json",
+    "docs/governance/build_manifests/CH-htf-range-discovery-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-range-discovery-2026-10-14.completion.json",
+    ".gitattributes"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Actual historical cost/funding and tick ordering unknown. Higher-frame small exposed sample; results are label discovery and resubstitution only, not statistical validation. H8 formed by adjacent complete H4 canonical aggregation in research."
+    }
+  ],
+  "rollback_boundary": "Revert only this new research record, scoped evidence attributes and its log/manifests; preserve original frozen SBR."
+}
