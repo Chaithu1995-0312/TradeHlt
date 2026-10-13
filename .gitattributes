@@ -5,3 +5,6 @@ docs/research/short-break-retest-v1/*.md text eol=lf
 # SBR executed measurement artifacts have byte-bound result-log hashes.
 docs/analysis/evidence/sbr-measurement-2026-10-13/*.json text eol=lf
 configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json text eol=lf
+
+# Preserve historical replay declaration/evidence byte hashes.
+docs/analysis/evidence/sbr-july-august-2026-historical/*.json text eol=lf

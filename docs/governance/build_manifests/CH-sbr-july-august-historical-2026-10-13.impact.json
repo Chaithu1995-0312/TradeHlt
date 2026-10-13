@@ -1,6 +1,6 @@
 {
   "change_id": "CH-sbr-july-august-historical-2026-10-13",
-  "objective": "Record a user-selected July-August historical replay using existing sealed strategy sources. New descriptive evidence only; no implementation, frozen declarations or production changes.",
+  "objective": "Record a user-selected July-August historical replay using existing sealed strategy sources. New descriptive evidence only; no implementation, frozen declarations or production changes. Preserve new evidence JSON as LF so its byte hashes survive Windows checkouts.",
   "change_classes": [
     "DOCUMENTATION_ONLY"
   ],
@@ -32,7 +32,8 @@
     "docs/analysis/evidence/sbr-july-august-2026-historical/16_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_A.json",
     "docs/analysis/evidence/sbr-july-august-2026-historical/17_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_B.json",
     "docs/analysis/evidence/sbr-july-august-2026-historical/18_SBR_BASE_baseline.json",
-    "docs/analysis/evidence/sbr-july-august-2026-historical/19_NO_TOUCH_CONTROL_BASE_baseline.json"
+    "docs/analysis/evidence/sbr-july-august-2026-historical/19_NO_TOUCH_CONTROL_BASE_baseline.json",
+    ".gitattributes"
   ],
   "required_checks_ack": [
     "tests/test_current_findings.py",

@@ -31,7 +31,8 @@
     "docs/analysis/evidence/sbr-july-august-2026-historical/16_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_A.json",
     "docs/analysis/evidence/sbr-july-august-2026-historical/17_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_B.json",
     "docs/analysis/evidence/sbr-july-august-2026-historical/18_SBR_BASE_baseline.json",
-    "docs/analysis/evidence/sbr-july-august-2026-historical/19_NO_TOUCH_CONTROL_BASE_baseline.json"
+    "docs/analysis/evidence/sbr-july-august-2026-historical/19_NO_TOUCH_CONTROL_BASE_baseline.json",
+    ".gitattributes"
   ],
   "checks_executed": [
     "tests/test_current_findings.py",
@@ -49,13 +50,13 @@
   "validation_result": {
     "undeclared_changed_files": [],
     "script_declared": [],
-    "repo_state_hash_now": "1efce1633480+db70043db3e3",
+    "repo_state_hash_now": "351f38efd121+ee6a2f115cc3",
     "required_checks": [
       "tests/test_current_findings.py",
       "tests/test_doc_citations.py",
       "tests/test_topic_docs.py"
     ],
-    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.16s"
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.19s"
   },
   "validation_problems": []
 }
