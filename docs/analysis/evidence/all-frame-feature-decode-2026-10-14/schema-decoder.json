@@ -1,0 +1,2457 @@
+{
+  "schema_version": "6.0",
+  "dimension": 48,
+  "warmup_bars": 78,
+  "active_config": {
+    "_comment": "src/features/feature_pipeline.py indicator periods. CLAUDE.md Section 6.5 exception 2026-07-18 (BEHAVIORAL, config-driven) -- scoped to rolling-window/span PERIOD NUMBERS only; geometric primitives (body_size/wick_size/body_ratio/candle_body/upper_wick/lower_wick) remain STRUCTURAL/immutable. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).",
+    "rsi_period": 14,
+    "atr_period": 14,
+    "ma_periods": [
+      20,
+      50,
+      200
+    ],
+    "bb_period": 20,
+    "bb_std": 2.0,
+    "macd_fast": 12,
+    "macd_slow": 26,
+    "macd_signal": 9,
+    "trend_strength_window": 10,
+    "ema_fast_span": 9,
+    "ema_slow_span": 21,
+    "_comment_tier3": "TIER 3 BEHAVIORAL (2026-07-19 Phase A) -- tunable without redefining any registered identity; every target feature below has NO FM id. Values equal the prior hardcoded literals byte-for-byte.",
+    "volume_ma_window": 20,
+    "volume_spike_fixed_fallback": 1.5,
+    "rsi_overbought": 70,
+    "rsi_oversold": 30,
+    "range_size_window": 20,
+    "displacement_strong_body_mult": 0.6,
+    "retest_lookback": 10,
+    "retest_atr_band_mult": 1.0,
+    "double_sweep_window": 5,
+    "volume_spike_adaptive_window": 50,
+    "volume_spike_min_samples": 20,
+    "volume_spike_percentile": 75,
+    "_comment_tier2": "TIER 2 TUNABLE STRUCTURAL (2026-07-19 Phase A) -- config-driven, BUT each shapes a REGISTERED identity: changing one redefines that feature, requires the ontology formula to be re-synced, and invalidates trained artifacts. Not a free sweep knob. swing_window is deliberately EXCLUDED from Phase A (see Phase B).",
+    "disp_strength_clip_low": 0.0,
+    "disp_strength_clip_high": 3.0,
+    "retest_depth_clip_low": 0.0,
+    "retest_depth_clip_high": 1.0,
+    "liquidity_decay_coeff": -0.5,
+    "liquidity_nan_sentinel": 10.0,
+    "volatility_percentile_window": 200,
+    "volatility_tercile_low": 0.33,
+    "volatility_tercile_high": 0.66,
+    "zscore_window": 50,
+    "_comment_session_windows": "FM-052 v4.0 (2026-07-22, SCHEMA-V4-VECTOR-MIGRATION). REPLACES session_asia_end_hour/session_london_end_hour, which defined a 3-value hour PARTITION (0 if h<8 else 1 if h<16 else 2). Those keys are REMOVED rather than reused: silently redefining a key's meaning is the config-illusion class F-056 closed. Half-open [start, end) UTC hours, matching the old `hour < end` convention. OVERLAP (=LONDON n NEWYORK) and CLOSED (=no window) are DERIVED and deliberately NOT configurable. These are the FEATURE's windows (real market sessions); the FILTER's narrow trading bands live in CRTConfig.session_windows and are a different concept - see src/features/session_classifier.py.",
+    "session_windows_utc": {
+      "ASIA": [
+        0,
+        9
+      ],
+      "LONDON": [
+        7,
+        16
+      ],
+      "NEWYORK": [
+        12,
+        21
+      ]
+    },
+    "_comment_swing": "PHASE B (2026-07-19) TUNABLE STRUCTURAL, HIGHEST BLAST RADIUS. swing_window sets BOTH the pivot half-window (rolling width 2k+1) AND the FC1-A causal publication delay (available_at = t+k) -- it determines WHEN a feature becomes knowable, not just how it is sized. It defines lookback on FM-045/046, and 6 governance/certification scripts record it as a provenance fact. Changing it invalidates every artifact certified against the old value and requires re-certification, not just a re-run.",
+    "swing_window": 2,
+    "_comment_normalization_basis": "FM-030/031 IDENTITY SELECTOR (2026-07-22, program FM-030-031-DIMENSIONAL-MIX-MIGRATION). Not a period -- it chooses WHICH registered identity ema_spread/momentum_score emit. 'atr_relative' = FM-022/FM-023, numerator / atr; because atr is close-relative (atr_14_raw/close) and the numerator is absolute price, the emitted value scales with price level (legacy == corrected * close). This is the DEFAULT and is byte-identical to the pre-2026-07-22 pipeline -- the XAUUSD freeze-pin vector SHA is its parity proof. 'atr_absolute' = FM-030/FM-031, numerator / (atr * close), scale-invariant. F-061 measured the legacy arm's decision-surface cost on crypto (detect_regime ~constant 'trend', breakout score pinned at 1.0, tanh(momentum) saturated); the corrected arm is measured via configs/production/v2_multi_dimfix_shadow_2026_07.json and carries NO production authority (CLAUDE.md 6.5).",
+    "normalization_basis": "atr_relative",
+    "_comment_session_timestamp_basis": "F-066 (2026-08-01, blind-label investigation). Selects which clock hour_of_day/session (FM-052) derive from. 'broker_local' = the DEFAULT, byte-identical to every pipeline run before this key existed: uses the raw timestamp column as-is. For this MT5-sourced corpus that raw timestamp is actually broker-server time (EET/EEST, tracking America/New_York DST), NOT UTC, despite session_windows_utc's name -- measured 53.36 pct of XAUUSD bars carry the wrong session label under this basis (two independent cross-instrument tests: BTCUSDT cross-correlation, NFP-release alignment; see docs/research/preregistration-blind-label-descriptive-fidelity.md). 'utc_corrected' = derives from features/broker_clock.py's true-UTC conversion, making session/hour_of_day match what session_windows_utc already claims. This key stays 'broker_local' here; flipping to 'utc_corrected' is a separate, explicitly-gated decision (feature-vector SHA changes on ~53 pct of bars, freeze-pin re-certification required) -- NOT made by this config edit.",
+    "session_timestamp_basis": "broker_local",
+    "sweep_semantics": "latest_unconsumed",
+    "_comment_smc_max_window": "CH-htfcrt-parent-candle-smc-v1 (2026-08-15). Trailing-candle-buffer bound for compute_smc_features's OB/FVG/breaker/mitigation scanners -- a performance/scope bound, not a registered identity parameter. Reuses swing_window above for the causal swing half-window k (no duplicate key).",
+    "smc_max_window": 100
+  },
+  "features": [
+    {
+      "slot": 0,
+      "key": "open",
+      "ontology": [
+        {
+          "section": "source_inputs",
+          "name": "open",
+          "id": "FM-085",
+          "formula": "identity \u2014 raw bar-open price as ingested from the broker/data feed; no transform",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 0,
+            "produced_by": "feature_pipeline.FeaturePipeline",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "open",
+            "vector_index": 0
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:open",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "no representation shard declares 'feature_pipeline:open'",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 1,
+      "key": "high",
+      "ontology": [
+        {
+          "section": "source_inputs",
+          "name": "high",
+          "id": "FM-086",
+          "formula": "identity \u2014 raw bar-high price as ingested from the broker/data feed; no transform",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 0,
+            "produced_by": "feature_pipeline.FeaturePipeline",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "high",
+            "vector_index": 1
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:high",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "no representation shard declares 'feature_pipeline:high'",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 2,
+      "key": "low",
+      "ontology": [
+        {
+          "section": "source_inputs",
+          "name": "low",
+          "id": "FM-087",
+          "formula": "identity \u2014 raw bar-low price as ingested from the broker/data feed; no transform",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 0,
+            "produced_by": "feature_pipeline.FeaturePipeline",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "low",
+            "vector_index": 2
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:low",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "no representation shard declares 'feature_pipeline:low'",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 3,
+      "key": "close",
+      "ontology": [
+        {
+          "section": "source_inputs",
+          "name": "close",
+          "id": "FM-088",
+          "formula": "identity \u2014 raw bar-close price as ingested from the broker/data feed; no transform",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 0,
+            "produced_by": "feature_pipeline.FeaturePipeline",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "close",
+            "vector_index": 3
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:close",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "no representation shard declares 'feature_pipeline:close'",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 4,
+      "key": "volume",
+      "ontology": [
+        {
+          "section": "source_inputs",
+          "name": "volume",
+          "id": "FM-089",
+          "formula": "identity \u2014 raw bar volume as ingested from the broker/data feed; no transform",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 0,
+            "produced_by": "feature_pipeline.FeaturePipeline",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "volume",
+            "vector_index": 4
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:volume",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "no representation shard declares 'feature_pipeline:volume'",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 5,
+      "key": "volume_ratio",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "volume_ratio",
+          "id": "FM-062",
+          "formula": "volume / SMA(volume, <feature_pipeline.volume_ma_window>); 1.0 where the moving average is <= 0  # default 20",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 20,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_volume_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "volume_ratio",
+            "vector_index": 5
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:volume_ratio",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:volume_ratio is unmapped: participation measurement \u2014 no slice-1 concept",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 6,
+      "key": "double_sweep",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "double_sweep",
+          "id": "FM-060",
+          "formula": "any(liquidity_sweep > 0) and any(liquidity_sweep < 0) over rolling(<feature_pipeline.double_sweep_window>, min_periods=1) -> int8 {0, 1}  # default 5",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 5,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "feature_pipeline.compute_canonical_structure_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "double_sweep",
+            "vector_index": 6
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:double_sweep",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:double_sweep",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:double_sweep",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-C04",
+          "parameterization": {
+            "k": "feature_pipeline.swing_window",
+            "window": "feature_pipeline.double_sweep_window"
+          },
+          "encoding": "bool_int8",
+          "absence": "0 also when no swing reference exists yet (divergence, I-7)",
+          "divergence_ref": null,
+          "consumers": [
+            "src/analytics/sl_tp_comparator.py",
+            "src/bitnet/defaults.py",
+            "src/bitnet/encoders.py",
+            "src/config_layer/crt_engine_v2.py",
+            "src/config_layer/execution_planner.py",
+            "src/core/collector.py",
+            "src/core/feature_store.py",
+            "src/core/gate_intelligence.py",
+            "src/engines/crt_engine.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/features/level_lifecycle.py",
+            "src/governance/strategy_backtest.py",
+            "src/regime/market_state_cluster_engine.py",
+            "src/research/evidence/atlases.py",
+            "src/research/k23_table/heuristics.py",
+            "src/research/model_runners/adapters/crt_structure_rule_score.py",
+            "src/research/model_runners/contracts.py",
+            "src/research/synthetic/stories/liquidity_reversal.py",
+            "src/research/synthetic/story_builder.py",
+            "src/runtime/live_engine_hook.py",
+            "src/strategies/s08_ml_ensemble.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/uat/uat_runner.py",
+            "src/utils/pattern_hasher.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 7,
+      "key": "ema_fast",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "ema_fast",
+          "id": "FM-043",
+          "formula": "close.ewm(span=<feature_pipeline.ema_fast_span>, adjust=False).mean()  # default 9",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 9,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_canonical_ema_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "ema_fast",
+            "vector_index": 7
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:ema_fast",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:ema_fast is unmapped: indicator measurement \u2014 no slice-1 concept",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 8,
+      "key": "ema_slow",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "ema_slow",
+          "id": "FM-044",
+          "formula": "close.ewm(span=<feature_pipeline.ema_slow_span>, adjust=False).mean()  # default 21",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 21,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_canonical_ema_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "ema_slow",
+            "vector_index": 8
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:ema_slow",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:ema_slow is unmapped: indicator measurement \u2014 no slice-1 concept",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 9,
+      "key": "ema_spread",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "ema_spread",
+          "id": "FM-022",
+          "formula": "(ema_fast - ema_slow) / atr if atr>0 else nan   # emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-030 instead",
+          "unit": null,
+          "lifecycle": "parity_verified",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_canonical_ema_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "ema_spread",
+            "vector_index": 9
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:ema_spread",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:ema_spread is unmapped: measurement; FM-022 dimensional mix (F-061)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 10,
+      "key": "trend_bias",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "trend_bias",
+          "id": "FM-054",
+          "formula": "sign(ema_fast - ema_slow) -> float32 {-1, 0, +1}",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "feature_pipeline.compute_canonical_trend_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "trend_bias",
+            "vector_index": 10
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:trend_bias",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:trend_bias",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:trend_bias",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-C03",
+          "parameterization": {
+            "ema_fast_span": "feature_pipeline.ema_fast_span",
+            "ema_slow_span": "feature_pipeline.ema_slow_span"
+          },
+          "encoding": "signed_int {-1,0,1}",
+          "absence": "warmup rows dropped by the pipeline",
+          "divergence_ref": null,
+          "consumers": [
+            "src/core/engine_runner.py",
+            "src/core/model_registry.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/crt_state_resolver.py",
+            "src/features/dataset_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/features/feature_schema.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/research/episode_propositions.py",
+            "src/research/evidence/asymmetry_contract.py",
+            "src/research/evidence/atlases.py",
+            "src/research/evidence/magnitude_prior.py",
+            "src/research/evidence/mother_range_prior.py",
+            "src/research/evidence/queries.py",
+            "src/research/evidence/rnet_overlay.py",
+            "src/research/evidence/visual_crt_prior.py",
+            "src/research/ic002_entry_evolution/schema.py",
+            "src/research/model_runners/adapters/dual_engine.py",
+            "src/research/model_runners/contracts.py",
+            "src/research/probes/phase1_replay.py",
+            "src/runtime/backtest_v2.py",
+            "src/runtime/bar_structure_snapshot.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s01_crt_wrapper.py",
+            "src/strategies/s02_mean_reversion.py",
+            "src/strategies/s03_breakout.py",
+            "src/strategies/s04_stat_arb.py",
+            "src/strategies/s07_news_sentiment.py",
+            "src/strategies/s08_ml_ensemble.py",
+            "src/strategies/s09_pattern_recog.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 11,
+      "key": "trend_strength_z",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "trend_strength_z",
+          "id": "FM-064",
+          "formula": "rolling(<feature_pipeline.zscore_window>) z-score of SMA(<feature_pipeline.trend_strength_window>) of diff(SMA(<feature_pipeline.ma_periods[0]>) of close)  # defaults 50, 10, 20",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "feature_pipeline.compute_normalization",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "trend_strength_z",
+            "vector_index": 11
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:trend_strength_z",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:trend_strength_z is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 12,
+      "key": "momentum_score",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "momentum_score",
+          "id": "FM-023",
+          "formula": "close_delta / atr if atr>0 else nan   # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-031 instead",
+          "unit": null,
+          "lifecycle": "parity_verified",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "feature_pipeline.compute_canonical_ema_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "momentum_score",
+            "vector_index": 12
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:momentum_score",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:momentum_score is unmapped: measurement; FM-023 dimensional mix (F-061)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 13,
+      "key": "atr",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "atr",
+          "id": "FM-041",
+          "formula": "SMA(<feature_pipeline.atr_period>) of true_range, close-relative: atr_14_raw / close (atr_14_raw = true_range.rolling(<feature_pipeline.atr_period>).mean())  # default 14",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 14,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "feature_pipeline.compute_canonical_volatility_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "atr",
+            "vector_index": 13
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:atr",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:atr is unmapped: measurement (close-relative, FM-041)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 14,
+      "key": "volatility_ratio",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "volatility_ratio",
+          "id": "FM-024",
+          "formula": "(high - low) / (atr * close) if atr>0 and close>0 else 1.0",
+          "unit": null,
+          "lifecycle": "parity_verified",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_canonical_volatility_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "volatility_ratio",
+            "vector_index": 14
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:volatility_ratio",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:volatility_ratio is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 15,
+      "key": "rsi_14",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "rsi_14",
+          "id": "FM-042",
+          "formula": "100 - 100/(1+RS); RS = SMA(<feature_pipeline.rsi_period>) gain / (SMA(<feature_pipeline.rsi_period>) loss + 1e-9); clipped [0,100]  # default period 14",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 14,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_indicators",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "rsi_14",
+            "vector_index": 15
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:rsi_14",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:rsi_14 is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 16,
+      "key": "macd_line",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "macd_line",
+          "id": "FM-047",
+          "formula": "close.ewm(span=<feature_pipeline.macd_fast>, adjust=False).mean() - close.ewm(span=<feature_pipeline.macd_slow>, adjust=False).mean()  # defaults 12, 26",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 26,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_indicators",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "macd_line",
+            "vector_index": 16
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:macd_line",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:macd_line is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 17,
+      "key": "macd_signal",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "macd_signal",
+          "id": "FM-048",
+          "formula": "macd_line.ewm(span=<feature_pipeline.macd_signal>, adjust=False).mean()  # default 9",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 9,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "feature_pipeline.compute_indicators",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "macd_signal",
+            "vector_index": 17
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:macd_signal",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:macd_signal is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 18,
+      "key": "macd_hist_raw",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "macd_hist_raw",
+          "id": "FM-049",
+          "formula": "macd_line - macd_signal",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_indicators",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "macd_hist_raw",
+            "vector_index": 18
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:macd_hist_raw",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:macd_hist_raw is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 19,
+      "key": "macd_hist_z",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "macd_hist_z",
+          "id": "FM-053",
+          "formula": "rolling(<feature_pipeline.zscore_window>) z-score of macd_hist_raw  # default 50",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "feature_pipeline.compute_normalization",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "macd_hist_z",
+            "vector_index": 19
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:macd_hist_z",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:macd_hist_z is unmapped: measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 20,
+      "key": "sweep_detected",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "sweep_detected",
+          "id": "FM-059",
+          "formula": "liquidity_sweep != 0 -> int8 {0, 1}",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "feature_pipeline.compute_canonical_structure_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "sweep_detected",
+            "vector_index": 20
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:sweep_detected",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:sweep_detected",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:sweep_detected",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-E01",
+          "parameterization": {
+            "founding": "swing_pivot",
+            "tie": "inclusive"
+          },
+          "encoding": "bool_int8 (abs of liquidity_sweep)",
+          "absence": "0 also when no swing reference exists yet (divergence, I-7)",
+          "divergence_ref": "MKT-E01 FM-058 tie",
+          "consumers": [
+            "src/analytics/sl_tp_comparator.py",
+            "src/config_layer/crt_engine_v2.py",
+            "src/config_layer/execution_planner.py",
+            "src/core/collector.py",
+            "src/core/engine_runner.py",
+            "src/core/gate_intelligence.py",
+            "src/engines/crt_engine.py",
+            "src/features/bar_feature_frame.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/features/level_lifecycle.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/regime/market_state_cluster_engine.py",
+            "src/research/evidence/atlases.py",
+            "src/research/ic002_entry_evolution/schema.py",
+            "src/research/k23_table/heuristics.py",
+            "src/research/model_runners/adapters/crt_structure_rule_score.py",
+            "src/research/model_runners/adapters/dual_engine.py",
+            "src/research/model_runners/contracts.py",
+            "src/research/synthetic/stories/liquidity_reversal.py",
+            "src/research/synthetic/stories/range_rotation.py",
+            "src/research/synthetic/story_builder.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s01_crt_wrapper.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/training/bar_semantic_tracker.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 21,
+      "key": "liquidity_sweep",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "liquidity_sweep",
+          "id": "FM-058",
+          "formula": "+1 if high > ref_high and close <= ref_high; -1 if low < ref_low and close >= ref_low; else 0 -> int8   # ref_* = prev(last_swing_*_price)",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_structure_liquidity",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "liquidity_sweep",
+            "vector_index": 21
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:liquidity_sweep",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:liquidity_sweep",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:liquidity_sweep",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-E01",
+          "parameterization": {
+            "founding": "swing_pivot",
+            "tie": "inclusive"
+          },
+          "encoding": "signed_side_int {-1 LOWER swept, 0, +1 UPPER swept}; UPPER-first projection when both sides are swept on one bar (declared lossy encoding, MKT-E01 divergence \"feature_pipeline.liquidity_sweep two-sided bar\")",
+          "absence": "0 also when no swing reference exists yet (divergence, I-7)",
+          "divergence_ref": "MKT-E01 FM-058 tie",
+          "consumers": [
+            "src/config_layer/execution_planner.py",
+            "src/core/feature_store.py",
+            "src/core/model_registry.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/features/level_lifecycle.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/disagreement.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/research/evidence/atlases.py",
+            "src/research/rc003_distinct_object/driver.py",
+            "src/research/sujan_crt/score.py",
+            "src/research/synthetic/stories/liquidity_reversal.py",
+            "src/research/synthetic/stories/range_rotation.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 22,
+      "key": "break_of_structure",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "break_of_structure",
+          "id": "FM-057",
+          "formula": "+1 if close > prev(last_swing_high_price); -1 if close < prev(last_swing_low_price); else 0 -> int8",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_structure_liquidity",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "break_of_structure",
+            "vector_index": 22
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:break_of_structure",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:break_of_structure",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:break_of_structure",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-C01",
+          "parameterization": {
+            "k": "feature_pipeline.swing_window"
+          },
+          "encoding": "signed_int {-1 BELOW_LAST_SWING_LOW, 0 INSIDE, +1 ABOVE_LAST_SWING_HIGH}",
+          "absence": "0 also when no swing exists (UNDEFINED conflated with INSIDE, I-7)",
+          "divergence_ref": "MKT-C01 FM-057 slot",
+          "consumers": [
+            "src/core/model_registry.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/regime/market_state_cluster_engine.py",
+            "src/research/evidence/atlases.py",
+            "src/research/ic002_entry_evolution/schema.py",
+            "src/research/k23_table/heuristics.py",
+            "src/research/rc003_distinct_object/driver.py",
+            "src/research/synthetic/stories/breakout.py",
+            "src/research/synthetic/stories/range_rotation.py",
+            "src/runtime/backtest_v2.py",
+            "src/runtime/bar_structure_snapshot.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s01_crt_wrapper.py",
+            "src/strategies/s03_breakout.py",
+            "src/strategies/s07_news_sentiment.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 23,
+      "key": "swing_high",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "swing_high",
+          "id": "FM-045",
+          "formula": "causal DELAYED publication of a centered rolling-max swing high over width 2k+1 (FC1-A: math at t, published with k-bar delay, available_at = t+k); k = <feature_pipeline.swing_window>  # default 2",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 2,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_structure_liquidity",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "swing_high",
+            "vector_index": 23
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:swing_high",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:swing_high",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:swing_high",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-L01",
+          "parameterization": {
+            "founding": "swing_pivot",
+            "k": "feature_pipeline.swing_window"
+          },
+          "encoding": "formation_flag (1 on the bar the UPPER swing level becomes available)",
+          "absence": "0 = no level formed this bar",
+          "divergence_ref": null,
+          "consumers": [
+            "src/core/feature_store.py",
+            "src/core/model_registry.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/governance/strategy_backtest.py",
+            "src/research/evidence/catalog.py",
+            "src/research/synthetic/stories/breakout.py",
+            "src/research/synthetic/stories/range_rotation.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s03_breakout.py",
+            "src/strategies/s05_grid.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 24,
+      "key": "swing_low",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "swing_low",
+          "id": "FM-046",
+          "formula": "causal DELAYED publication of a centered rolling-min swing low over width 2k+1 (FC1-A); k = <feature_pipeline.swing_window>  # default 2",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 2,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_structure_liquidity",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "swing_low",
+            "vector_index": 24
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:swing_low",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:swing_low",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:swing_low",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-L01",
+          "parameterization": {
+            "founding": "swing_pivot",
+            "k": "feature_pipeline.swing_window"
+          },
+          "encoding": "formation_flag (1 on the bar the LOWER swing level becomes available)",
+          "absence": "0 = no level formed this bar",
+          "divergence_ref": null,
+          "consumers": [
+            "src/core/feature_store.py",
+            "src/core/model_registry.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/governance/strategy_backtest.py",
+            "src/research/evidence/catalog.py",
+            "src/research/synthetic/stories/range_rotation.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s03_breakout.py",
+            "src/strategies/s05_grid.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 25,
+      "key": "higher_high",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "higher_high",
+          "id": "FM-055",
+          "formula": "high > prev(last_swing_high_price) -> int8 {0, 1}; NaN reference compares False",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_structure_liquidity",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "higher_high",
+            "vector_index": 25
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:higher_high",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:higher_high",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:higher_high",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-E08",
+          "parameterization": {
+            "founding": "swing_pivot"
+          },
+          "encoding": "bool_int8 (UPPER side)",
+          "absence": "0 also when no swing reference exists yet (divergence, I-7)",
+          "divergence_ref": null,
+          "consumers": [
+            "src/core/model_registry.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/research/evidence/atlases.py",
+            "src/research/ic002_entry_evolution/schema.py",
+            "src/research/k23_table/heuristics.py",
+            "src/research/synthetic/stories/breakout.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s03_breakout.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 26,
+      "key": "lower_low",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "lower_low",
+          "id": "FM-056",
+          "formula": "low < prev(last_swing_low_price) -> int8 {0, 1}; NaN reference compares False",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_structure_liquidity",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "lower_low",
+            "vector_index": 26
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:lower_low",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:lower_low",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:lower_low",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-E08",
+          "parameterization": {
+            "founding": "swing_pivot"
+          },
+          "encoding": "bool_int8 (LOWER side)",
+          "absence": "0 also when no swing reference exists yet (divergence, I-7)",
+          "divergence_ref": null,
+          "consumers": [
+            "src/core/model_registry.py",
+            "src/features/causal_structure.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/research/evidence/atlases.py",
+            "src/research/ic002_entry_evolution/schema.py",
+            "src/research/k23_table/heuristics.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py",
+            "src/strategies/s03_breakout.py",
+            "src/strategies/s10_trap_strategy.py",
+            "src/uat/uat_runner.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 27,
+      "key": "body_size",
+      "ontology": [
+        {
+          "section": "primitives",
+          "name": "body_size",
+          "id": "FM-001",
+          "formula": "abs(close - open)",
+          "unit": null,
+          "lifecycle": "consumable",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "candle_math.body_size",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "body_size",
+            "vector_index": 27
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:body_size",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:body_size is unmapped: bar anatomy measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 28,
+      "key": "candle_range",
+      "ontology": [
+        {
+          "section": "primitives",
+          "name": "candle_range",
+          "id": "FM-002",
+          "formula": "high - low",
+          "unit": null,
+          "lifecycle": "consumable",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "candle_math.candle_range",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "candle_range",
+            "vector_index": 28
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:candle_range",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:candle_range is unmapped: bar anatomy measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 29,
+      "key": "body_ratio",
+      "ontology": [
+        {
+          "section": "feature_compositions",
+          "name": "body_ratio",
+          "id": "FM-010",
+          "formula": null,
+          "unit": null,
+          "lifecycle": "consumable",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "candle_math.body_ratio",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "body_ratio",
+            "vector_index": 29
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:body_ratio",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:body_ratio is unmapped: bar anatomy measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 30,
+      "key": "volatility_regime",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "volatility_regime",
+          "id": "FM-050",
+          "formula": "tercile(atr_14.rolling(<feature_pipeline.volatility_percentile_window>, min_periods=1).rank(pct=True)); atr_14 = SMA(14) of true_range (ABSOLUTE); cuts at <feature_pipeline.volatility_tercile_low>/<feature_pipeline.volatility_tercile_high> -> int8 {0,1,2}  # defaults 200, 0.33/0.66",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 200,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "feature_pipeline.compute_volatility_regime",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "volatility_regime",
+            "vector_index": 30
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:volatility_regime",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:volatility_regime is unmapped: categorical measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 31,
+      "key": "session",
+      "ontology": [
+        {
+          "section": "temporal_context",
+          "name": "session",
+          "id": "FM-052",
+          "formula": "window model over <feature_pipeline.session_windows_utc>, half-open [start, end): OVERLAP if in LONDON and NEWYORK; else NEWYORK; else LONDON; else ASIA; else CLOSED -> int8  # defaults ASIA [0,9) LONDON [7,16) NEWYORK [12,21)",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "features.session_classifier.classify_session_feature",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "session",
+            "vector_index": 31
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:session",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:session",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:session",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-C06",
+          "parameterization": {
+            "session_timestamp_basis": "feature_pipeline.session_timestamp_basis"
+          },
+          "encoding": "session_ordinal",
+          "absence": "n/a",
+          "divergence_ref": null,
+          "consumers": [
+            "src/config_layer/crt_engine_v2.py",
+            "src/config_layer/execution_planner.py",
+            "src/config_layer/insight_reporter.py",
+            "src/config_layer/llm_narrative.py",
+            "src/control_plane/dashboard_api.py",
+            "src/control_plane/registry.py",
+            "src/core/feature_store.py",
+            "src/engines/live_engine.py",
+            "src/engines/trap_validator_engine.py",
+            "src/features/crt_feature_builder.py",
+            "src/features/dataset_builder.py",
+            "src/features/feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/features/feature_schema.py",
+            "src/features/market_context.py",
+            "src/governance/portfolio_validation.py",
+            "src/governance/strategy_backtest.py",
+            "src/msip/interpretation_config.py",
+            "src/msip/market_state_vector.py",
+            "src/replay/timing_advisor.py",
+            "src/research/adapters/spine_signal_source.py",
+            "src/research/episodes/projectors/spine.py",
+            "src/research/evidence/asymmetry_contract.py",
+            "src/research/evidence/atlases.py",
+            "src/research/evidence/queries.py",
+            "src/research/zone_mapping/historical_zone_mapper.py",
+            "src/runtime/backtest_v2.py",
+            "src/runtime/bar_structure_snapshot.py",
+            "src/runtime/crt_baseline_trace.py",
+            "src/runtime/live_engine_hook.py",
+            "src/scanner/spine_adapter.py",
+            "src/strategies/s01_crt_wrapper.py",
+            "src/training/stage1_dataset_builder.py",
+            "src/uat/uat_runner.py",
+            "src/utils/pattern_hasher.py",
+            "src/utils/trade_logger.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 32,
+      "key": "hour_of_day",
+      "ontology": [
+        {
+          "section": "temporal_context",
+          "name": "hour_of_day",
+          "id": "FM-051",
+          "formula": "timestamp.dt.hour -> int8",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 1,
+            "produced_by": "feature_pipeline.compute_context",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "hour_of_day",
+            "vector_index": 32
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:hour_of_day",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:hour_of_day is unmapped: clock measurement",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 33,
+      "key": "disp_strength",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "disp_strength",
+          "id": "FM-020",
+          "formula": "clip(body_size / (atr * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>) if atr>0 and close>0 else nan  # defaults 0.0, 3.0",
+          "unit": null,
+          "lifecycle": "parity_verified",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_canonical_temporal_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "disp_strength",
+            "vector_index": 33
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:disp_strength",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:disp_strength is unmapped: impulse measurement (MKT-E05 family)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 34,
+      "key": "retest_depth",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "retest_depth",
+          "id": "FM-021",
+          "formula": "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag==1 and atr>0 and close>0 else 0.0  # defaults 0.0, 1.0",
+          "unit": null,
+          "lifecycle": "parity_verified",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "feature_pipeline.compute_canonical_temporal_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "retest_depth",
+            "vector_index": 34
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:retest_depth",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:retest_depth is unmapped: measurement; retest semantics PROPOSED (OQ7); identity-bearing on sweep_semantics: latest_unconsumed = FM-021 (gate FM-061), e01_lifecycle = FM-095 (gate FM-094)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 35,
+      "key": "candles_since_sweep",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "candles_since_sweep",
+          "id": "FM-065",
+          "formula": "cumcount of bars since the last liquidity_sweep event (groupby (liquidity_sweep != 0).cumsum()); 0 before the first sweep. Falls back to a retest_flag-keyed grouping ONLY when liquidity_sweep is absent from the frame (feature_pipeline.py:988-991) \u2014 non-authoritative, unreachable in production per the certification ledger.",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 3,
+            "produced_by": "feature_pipeline.compute_canonical_temporal_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "candles_since_sweep",
+            "vector_index": 35
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:candles_since_sweep",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:candles_since_sweep is unmapped: count since MKT-E01{swing_pivot} \u2014 measurement concept not in slice 1",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 36,
+      "key": "liquidity_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "liquidity_distance",
+          "id": "FM-025",
+          "formula": "min over levels of abs(close - level) / (atr * close), clipped >= 0; nan if atr*close<=0 or no finite level",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "feature_pipeline.compute_liquidity_distance",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "liquidity_distance",
+            "vector_index": 36
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:liquidity_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:liquidity_distance is unmapped: distance to MKT-L01 \u2014 measurement concept not in slice 1",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 37,
+      "key": "liquidity_pressure_score",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "liquidity_pressure_score",
+          "id": "FM-026",
+          "formula": "clip(exp(<feature_pipeline.liquidity_decay_coeff> * liquidity_distance), 0.0, 1.0); nan distance -> treated as <feature_pipeline.liquidity_nan_sentinel>  # defaults -0.5, 10.0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 5,
+            "produced_by": "feature_pipeline.compute_liquidity_distance",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "liquidity_pressure_score",
+            "vector_index": 37
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:liquidity_pressure_score",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:liquidity_pressure_score is unmapped: transform of liquidity_distance",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 38,
+      "key": "volume_spike",
+      "ontology": [
+        {
+          "section": "rolling_indicators",
+          "name": "volume_spike",
+          "id": "FM-063",
+          "formula": "volume_ratio > rolling(<feature_pipeline.volume_spike_adaptive_window>, min_periods=<feature_pipeline.volume_spike_min_samples>).quantile(<feature_pipeline.volume_spike_percentile>/100); where that threshold is NaN fall back to <feature_pipeline.volume_spike_fixed_fallback> -> int8 {0, 1}  # defaults 50, 20, 75, 1.5",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": 50,
+          "lineage": {
+            "derivation_depth": 2,
+            "produced_by": "feature_pipeline.promote_volume_spike",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "volume_spike",
+            "vector_index": 38
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:volume_spike",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:volume_spike is unmapped: participation measurement (F-065)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 39,
+      "key": "order_block_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "order_block_distance",
+          "id": "FM-075",
+          "formula": "tanh(sign * (close - order_block_zone_edge) / atr); 0.0 if no active OB or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "order_block_distance",
+            "vector_index": 39
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:order_block_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:order_block_distance is unmapped: distance to MKT-Z03; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 40,
+      "key": "fvg_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "fvg_distance",
+          "id": "FM-076",
+          "formula": "tanh(sign * (close - fvg_zone_edge) / atr); 0.0 if no active FVG or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "fvg_distance",
+            "vector_index": 40
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:fvg_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:fvg_distance is unmapped: distance to MKT-Z02; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 41,
+      "key": "breaker_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "breaker_distance",
+          "id": "FM-077",
+          "formula": "tanh(sign * (close - breaker_zone_edge) / atr); 0.0 if no active breaker or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "breaker_distance",
+            "vector_index": 41
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:breaker_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:breaker_distance is unmapped: distance to MKT-Z04; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 42,
+      "key": "mitigation_block_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "mitigation_block_distance",
+          "id": "FM-078",
+          "formula": "tanh(sign * (close - mitigation_zone_edge) / atr); 0.0 if no live mitigation block or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "mitigation_block_distance",
+            "vector_index": 42
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:mitigation_block_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:mitigation_block_distance is unmapped: distance to MKT-Z05; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 43,
+      "key": "pdh_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "pdh_distance",
+          "id": "FM-079",
+          "formula": "tanh(-(close - prev_day_high) / atr); 0.0 if no closed D1 parent yet or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "pdh_distance",
+            "vector_index": 43
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:pdh_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:pdh_distance is unmapped: distance to MKT-L01{prior_day,UPPER}; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 44,
+      "key": "pdl_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "pdl_distance",
+          "id": "FM-080",
+          "formula": "tanh((close - prev_day_low) / atr); 0.0 if no closed D1 parent yet or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "pdl_distance",
+            "vector_index": 44
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:pdl_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:pdl_distance is unmapped: distance to MKT-L01{prior_day,LOWER}; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 45,
+      "key": "eqh_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "eqh_distance",
+          "id": "FM-081",
+          "formula": "tanh(-(close - eqh_level) / atr); 0.0 if no equal-highs cluster found or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "eqh_distance",
+            "vector_index": 45
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:eqh_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:eqh_distance is unmapped: distance to MKT-L01{equal_cluster,UPPER}; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 46,
+      "key": "eql_distance",
+      "ontology": [
+        {
+          "section": "derived_metrics",
+          "name": "eql_distance",
+          "id": "FM-082",
+          "formula": "tanh((close - eql_level) / atr); 0.0 if no equal-lows cluster found or atr<=0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 4,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "eql_distance",
+            "vector_index": 46
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:eql_distance",
+        "status": "UNKNOWN",
+        "authority": null,
+        "record_id": null,
+        "record_kind": null,
+        "evidence_class": null,
+        "artifacts": [],
+        "payload": {},
+        "caveats": [
+          "UNKNOWN is the honest answer \u2014 do not invent a record."
+        ],
+        "ungrounded_reason": "feature_pipeline:eql_distance is unmapped: distance to MKT-L01{equal_cluster,LOWER}; presence missing (I-7)",
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    },
+    {
+      "slot": 47,
+      "key": "change_of_character",
+      "ontology": [
+        {
+          "section": "structural_states",
+          "name": "change_of_character",
+          "id": "FM-083",
+          "formula": "break_of_structure if sign(break_of_structure) != sign(trend_bias) and both nonzero, else 0",
+          "unit": null,
+          "lifecycle": "registered",
+          "lookback": null,
+          "lineage": {
+            "derivation_depth": 5,
+            "produced_by": "features.feature_pipeline.compute_smc_features",
+            "consumed_by": [
+              "UNKNOWN"
+            ],
+            "vector_key": "change_of_character",
+            "vector_index": 47
+          }
+        }
+      ],
+      "semantic_grounding": {
+        "claim_kind": "REPRESENTATION",
+        "token": "feature_pipeline:change_of_character",
+        "status": "GROUNDED",
+        "authority": "representation_registry",
+        "record_id": "feature_pipeline:change_of_character",
+        "record_kind": "representation",
+        "evidence_class": "PROVEN",
+        "artifacts": [
+          "configs/formulas/representation_registry/feature_pipeline.yaml"
+        ],
+        "payload": {
+          "representation": "feature_pipeline:change_of_character",
+          "producer": "feature_pipeline",
+          "schema_version": "6.0",
+          "concept_id": "MKT-C07",
+          "parameterization": {},
+          "encoding": "signed_int {-1,0,1}",
+          "absence": "0 also when an input is undefined (I-7)",
+          "divergence_ref": "MKT-C07 name",
+          "consumers": [
+            "src/features/crt_feature_builder.py",
+            "src/features/feature_pipeline.py",
+            "src/research/clean_labels/builder.py",
+            "src/research/k23_table/heuristics.py",
+            "src/research/model_runners/schema_resolver.py",
+            "src/runtime/live_engine_hook.py",
+            "src/runtime/live_rail_feeder.py"
+          ],
+          "consumers_evidence_class": "HEURISTIC"
+        },
+        "caveats": [
+          "consumers are HEURISTIC (AST name match; a homonym can be a false consumer) \u2014 where to look, not proof."
+        ],
+        "ungrounded_reason": null,
+        "refusal_class": null,
+        "catalog_stream_status": null
+      }
+    }
+  ]
+}

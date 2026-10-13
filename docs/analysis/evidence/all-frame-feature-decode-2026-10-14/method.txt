@@ -1,0 +1,199 @@
+"""Decode existing feature schema and strategy code against exposed fixed1.5R zones. No new outcome walk."""
+import sys,json,hashlib,logging,ast,bisect
+from pathlib import Path
+from datetime import datetime,timedelta
+from collections import Counter,defaultdict
+import numpy as np
+import pandas as pd
+sys.path.insert(0,str(Path.cwd()/'src'))
+from runtime.backtest_v2 import CandleLoader
+from data_ingestion.corpus_gate import admit_corpus
+from data_ingestion.ohlcv_schema import require_reviewed_clock
+from features.parent_candle import ParentCandleBuilder,_aggregate
+from features.feature_pipeline import FeaturePipeline,required_warmup_rows
+from features.feature_schema import CANONICAL_FEATURES,SCHEMA_VERSION,_FM_ID_TO_NAME
+from features.formula_registry import load_ontology,compute_composition
+from features import candle_math as cm
+from config_layer.crt_engine_v2 import RangeDetector
+from governance.concept_grounding import MeaningPlane,ground_representation
+from strategies.strategy_orchestrator import _STRATEGY_CLASSES
+logging.disable(logging.CRITICAL)
+ROOT=Path.cwd();OUT=ROOT/'docs/analysis/evidence/all-frame-feature-decode-2026-10-14'
+D=json.loads((OUT/'declaration.json').read_text())
+assert not (OUT/'validation.json').exists(),'append-only outputs'
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+for p,h in D['source_sha256_lf'].items():
+ assert hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==h,p
+P=ROOT/D['corpus'];assert sha(P)==D['sha256']
+CLOCK=require_reviewed_clock(P);AD=admit_corpus(P,'XAUUSD',enforce=True,write_report=False)
+assert AD.bound and not AD.rewritten
+BARS=list(CandleLoader(str(P),'XAUUSD').stream());assert len(BARS)==D['expected_rows']
+print('CORPUS',str(P),'ROWS',len(BARS),flush=True)
+CONFIG=json.loads((ROOT/'configs/production/v2_htfcrt_2026_08.json').read_text())
+FP=CONFIG['feature_pipeline'];WARMUP=required_warmup_rows(FP)
+OLD=json.loads((ROOT/'docs/analysis/evidence/htf-range-discovery-2026-10-14/results.json').read_text())
+LABELS=[r for r in OLD['labels'] if r['cost']=='BASE']
+assert len(LABELS)==222 and len({r['id'] for r in LABELS})==222
+ONTO=load_ontology();PLANE=MeaningPlane.load()
+def dump(name,x):
+ p=OUT/name;assert not p.exists(),name
+ p.write_bytes((json.dumps(x,indent=2,allow_nan=False,default=str)+'\n').encode())
+def stats(v):
+ a=np.asarray(v,dtype=float);a=a[np.isfinite(a)]
+ if len(a)==0:return {'n':0}
+ q=np.quantile(a,[0,.1,.25,.5,.75,.9,1])
+ out=dict(zip(['min','q10','q25','median','q75','q90','max'],map(float,q)));out['n']=len(a)
+ if len(set(a))<=10:out['frequencies']={str(k):int(v) for k,v in sorted(Counter(a).items())}
+ return out
+def frame(rows):
+ return pd.DataFrame([dict(timestamp=c.timestamp,open=c.open,high=c.high,low=c.low,close=c.close,volume=c.volume) for c,a in rows])
+present={b.timestamp for b in BARS};STEP=timedelta(minutes=15)
+FRAMES={'M15':[(b,b.timestamp+STEP) for b in BARS]}
+COVER={}
+for tf in ['H1','H4','D1','W1','MN1']:
+ builder=ParentCandleBuilder(tf);rows=[];discard=0
+ for b in BARS:
+  if builder.push(b):
+   c=builder.parent_candle
+   if tf in ['H1','H4']:
+    n=int(tf[1:])*4
+    if not all(c.timestamp+j*STEP in present for j in range(n)):
+     discard+=1;continue
+   rows.append((c,b.timestamp))
+ FRAMES[tf]=rows;COVER[tf]={'discarded_incomplete_hour_buckets':discard}
+h4=FRAMES['H4'];h8=[]
+for i,(c,a) in enumerate(h4):
+ if c.timestamp.hour%8==0 and i+1<len(h4) and h4[i+1][0].timestamp==c.timestamp+timedelta(hours=4):
+  nxt=h4[i+1];h8.append((_aggregate([c,nxt[0]],c.timestamp,len(h8)),nxt[1]))
+FRAMES['H8']=h8
+RAW={};VALID={};PROBES=[];GEOM={};NATIVE={}
+strategies_cfg_names=['s01_crt','s02_mean_reversion','s03_breakout','s04_stat_arb','s05_grid','s06_scalping','s07_news_sentiment','s08_ml_ensemble','s09_pattern_recog','s10_trap']
+for tf in D['frames']:
+ rows=FRAMES[tf];RAW[tf]=frame(rows);COVER.setdefault(tf,{})
+ geometry=[]
+ for i,(c,a) in enumerate(rows):
+  g={'timestamp':c.timestamp.isoformat(),'available_at':a.isoformat(),'open':c.open,'high':c.high,'low':c.low,'close':c.close,'body_size':cm.body_size(c.open,c.close),'candle_range':cm.candle_range(c.high,c.low)}
+  for k in ['body_ratio','upper_wick_ratio','lower_wick_ratio']:g[k]=compute_composition(k,c.open,c.high,c.low,c.close,ontology=ONTO)
+  g['atr_abs_14']=RangeDetector.compute_atr(None,[r[0] for r in rows[max(0,i-199):i+1]],14) if i>=14 else None
+  geometry.append(g)
+ GEOM[tf]=geometry
+ cover=COVER[tf];cover.update(observed_closed_bars=len(rows),warmup_bars=WARMUP,calendar_partial_warning=tf in ['D1','W1','MN1'],trailing_period_dropped=tf!='M15',first_bar=rows[0][0].timestamp.isoformat() if rows else None,last_bar=rows[-1][0].timestamp.isoformat() if rows else None,geometry_ranges={k:stats([g[k] for g in geometry if g[k] is not None]) for k in ['body_size','candle_range','body_ratio','upper_wick_ratio','lower_wick_ratio','atr_abs_14']})
+ if len(rows)<=WARMUP:
+  VALID[tf]=[];NATIVE[tf]={};cover.update(full_vectors=0,status='INSUFFICIENT_HISTORY_FOR_FULL_VECTOR')
+  print('FRAME',tf,len(rows),'FULL_VECTOR_UNAVAILABLE',flush=True);continue
+ enriched,vectors=FeaturePipeline(RAW[tf],cfg=FP).run()
+ assert vectors.shape==(len(enriched),48)
+ available={c.timestamp:a for c,a in rows}
+ values=[]
+ for _,r in enriched.iterrows():
+  ts=pd.Timestamp(r['timestamp']).to_pydatetime()
+  values.append({'timestamp':ts,'available_at':available[ts],'features':{k:float(r[k]) for k in CANONICAL_FEATURES}})
+ VALID[tf]=values;cover.update(full_vectors=len(values),status='MEASURED_CANONICAL',first_vector_available=values[0]['available_at'].isoformat(),last_vector_available=values[-1]['available_at'].isoformat())
+ instances={sid:cls('XAUUSD',tf,config=CONFIG['strategy_engine'][strategies_cfg_names[int(sid[1:])-1]]) for sid,cls in _STRATEGY_CLASSES.items()}
+ native={}
+ for item in values:
+  features=item['features'];candle={k:features[k] for k in ['open','high','low','close','volume']};candle['timestamp']=item['timestamp'].isoformat()
+  responses={}
+  for sid,obj in instances.items():
+   try:
+    result=obj.compute(dict(features),dict(candle))
+    responses[sid]={'signal':result.signal,'entry':result.entry,'sl':result.sl,'tp':result.tp,'confidence':result.confidence}
+   except Exception as e:responses[sid]={'signal':'ERROR','error':type(e).__name__+': '+str(e)}
+  native[item['timestamp']]=responses
+ NATIVE[tf]=native
+ for fraction in [.5,.85]:
+  n=max(WARMUP+2,int(len(rows)*fraction));n=min(n,len(rows))
+  pf,_=FeaturePipeline(RAW[tf].iloc[:n].copy(),cfg=FP).run()
+  last=pf.iloc[-1];ts=pd.Timestamp(last.timestamp).to_pydatetime()
+  ref=next(v['features'] for v in values if v['timestamp']==ts)
+  mismatches=[k for k in CANONICAL_FEATURES if not np.isclose(float(last[k]),ref[k],rtol=1e-6,atol=1e-7)]
+  PROBES.append({'frame':tf,'prefix_rows':n,'timestamp':ts.isoformat(),'mismatches':mismatches,'status':'PASS' if not mismatches else 'FAIL'})
+ print('FRAME',tf,'BARS',len(rows),'VECTORS',len(values),'PREFIX',PROBES[-2:],flush=True)
+assert all(p['status']=='PASS' for p in PROBES),'Prefix failures; quarantine result'
+
+SCHEMA=[]
+for index,key in enumerate(CANONICAL_FEATURES):
+ bindings=[]
+ for section,entries in ONTO.items():
+  if not isinstance(entries,dict):continue
+  for name,spec in entries.items():
+   if isinstance(spec,dict) and (spec.get('lineage') or {}).get('vector_key')==key:
+    bindings.append({'section':section,'name':name,'id':spec.get('id'),'formula':spec.get('formula'),'unit':spec.get('unit'),'lifecycle':spec.get('lifecycle'),'lookback':spec.get('lookback'),'lineage':spec.get('lineage')})
+ grounding=ground_representation(PLANE,'feature_pipeline:'+key).to_dict()
+ SCHEMA.append({'slot':index,'key':key,'ontology':bindings,'semantic_grounding':grounding})
+dump('schema-decoder.json',{'schema_version':SCHEMA_VERSION,'dimension':48,'warmup_bars':WARMUP,'active_config':CONFIG['feature_pipeline'],'features':SCHEMA})
+decode=[]
+for i,(sid,cls) in enumerate(_STRATEGY_CLASSES.items()):
+ import inspect
+ path=Path(inspect.getfile(cls));tree=ast.parse(path.read_text(encoding='utf-8'));reads={}
+ for node in ast.walk(tree):
+  if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='get' and isinstance(node.func.value,ast.Name) and node.func.value.id=='features' and node.args and isinstance(node.args[0],ast.Constant):
+   k=node.args[0].value
+   reads[k]=ast.unparse(node.args[1]) if len(node.args)>1 else 'None'
+ native_counts={}
+ for tf in D['frames']:
+  responses=[v[sid] for v in NATIVE[tf].values()]
+  native_counts[tf]={'outputs':dict(Counter(r['signal'] for r in responses)),'errors':dict(Counter(r['error'] for r in responses if r['signal']=='ERROR'))}
+ decode.append({'id':sid,'class':cls.__name__,'source':str(path.relative_to(ROOT)).replace('\\','/'),'config_key':strategies_cfg_names[i],'config':CONFIG['strategy_engine'][strategies_cfg_names[i]],'feature_reads_and_defaults':reads,'missing_from_canonical':sorted(set(reads)-set(CANONICAL_FEATURES)),'native_canonical_output_counts':native_counts,'basis':'Unmodified compute(), canonical-only values; no external model/zone/book features supplied. Native declared levels are NOT replayed and are not the original fixed1.5R trade geometry.'})
+dump('strategy-decode.json',{'scope':'All10 pinned existing strategy modules, no threshold search','strategies':decode})
+CONTEXTS=[]
+for lab in LABELS:
+ entry=datetime.fromisoformat(lab['entry_at'])
+ outcome='UNRESOLVED' if lab['status']!='SETTLED' else ('WIN' if lab['net_price']>0 else 'LOSS')
+ for tf in D['frames']:
+  values=VALID[tf];eligible=[x for x in values if x['available_at']<=entry]
+  geo=[g for g in GEOM[tf] if datetime.fromisoformat(g['available_at'])<=entry]
+  row={'label_id':lab['id'],'signal_frame':lab['timeframe'],'direction':lab['direction'],'entry_at':entry.isoformat(),'context_frame':tf,'outcome':outcome,'saved_label_net_r':lab.get('net_r'),'outcome_basis':'Previously saved BASE fixed1.5R; outcomes never supplied to feature/strategy computation'}
+  if eligible:
+   v=eligible[-1];assert v['available_at']<=entry
+   row.update(kind='VECTOR48',context_at=v['timestamp'].isoformat(),available_at=v['available_at'].isoformat(),context_age_minutes=(entry-v['available_at']).total_seconds()/60,features=v['features'],native_strategy_outputs=NATIVE[tf][v['timestamp']])
+  elif geo:
+   g=geo[-1];row.update(kind='GEOMETRY_ONLY',context_at=g['timestamp'],available_at=g['available_at'],features={k:v for k,v in g.items() if k not in ['timestamp','available_at']},reason='Full48 vector warmup unavailable at entry')
+  else:row.update(kind='UNAVAILABLE',reason='No closed context candle available before entry')
+  CONTEXTS.append(row)
+out=OUT/'entry-contexts.jsonl';assert not out.exists()
+out.write_bytes((''.join(json.dumps(r,allow_nan=False,default=str)+'\n' for r in CONTEXTS)).encode())
+ranges=[]
+groups=defaultdict(list)
+for row in CONTEXTS:
+ if row['kind']!='UNAVAILABLE':groups[(row['signal_frame'],row['direction'],row['context_frame'],row['kind'])].append(row)
+for (signal_tf,direction,ctx,kind),items in sorted(groups.items()):
+ fkeys=sorted(set.intersection(*(set(r['features']) for r in items)))
+ record={'signal_frame':signal_tf,'direction':direction,'context_frame':ctx,'kind':kind,'label_counts':dict(Counter(r['outcome'] for r in items)),'unique_context_bars':len({r['context_at'] for r in items}),'features':{}}
+ for key in fkeys:
+  ws=[r['features'][key] for r in items if r['outcome']=='WIN' and r['features'][key] is not None]
+  ls=[r['features'][key] for r in items if r['outcome']=='LOSS' and r['features'][key] is not None]
+  w,l=stats(ws),stats(ls);feature={'winners':w,'losers':l}
+  if w['n'] and l['n']:
+   feature['median_difference']=w['median']-l['median']
+   feature['full_range_overlap']=[max(w['min'],l['min']),min(w['max'],l['max'])] if max(w['min'],l['min'])<=min(w['max'],l['max']) else None
+  record['features'][key]=feature
+ ranges.append(record)
+dump('feature-ranges.json',{'basis':'Entry-time contexts on original BASE H4/H8 labels; overlapping/reused contexts, descriptive only','groups':ranges})
+matches=[]
+for signal_tf in ['H4','H8']:
+ for direction in ['LONG','SHORT']:
+  original=[r for r in LABELS if r['timeframe']==signal_tf and r['direction']==direction]
+  for pattern,key in [('EXISTING_PRIOR_BAR_BREAKOUT','long_breakout' if direction=='LONG' else 'short_breakout'),('EXISTING_PRIOR_BAR_SWEEP_RECLAIM','long_sweep_reclaim' if direction=='LONG' else 'short_sweep_reclaim')]:
+   subset=[r for r in original if r['features'][key]]
+   settled=[r for r in subset if r['status']=='SETTLED']
+   matches.append({'signal_frame':signal_tf,'direction':direction,'context_frame':signal_tf,'strategy':pattern,'n':len(subset),'settled':len(settled),'wins':sum(r['net_price']>0 for r in settled),'unresolved':len(subset)-len(settled),'mean_saved_net_r':float(np.mean([r['net_r'] for r in settled])) if settled else None,'label_ids':[r['id'] for r in subset],'basis':'Existing study arm on original labels; prior-bar level, not S3 swing breakout or S10 swing trap'})
+  for ctx in D['frames']:
+   population=[r for r in CONTEXTS if r['signal_frame']==signal_tf and r['direction']==direction and r['context_frame']==ctx and r['kind']=='VECTOR48']
+   for sid in _STRATEGY_CLASSES:
+    expected='BUY' if direction=='LONG' else 'SELL'
+    subset=[r for r in population if r['native_strategy_outputs'][sid]['signal']==expected]
+    settled=[r for r in subset if r['outcome']!='UNRESOLVED']
+    matches.append({'signal_frame':signal_tf,'direction':direction,'context_frame':ctx,'strategy':sid,'context_coverage':len(population),'n':len(subset),'settled':len(settled),'wins':sum(r['outcome']=='WIN' for r in settled),'unresolved':len(subset)-len(settled),'mean_saved_net_r':float(np.mean([r['saved_label_net_r'] for r in settled])) if settled else None,'label_ids':[r['label_id'] for r in subset],'basis':'Context direction coincidence only; original entry/stop/target differ from native strategy outputs. NOT native strategy returns.'})
+dump('strategy-matches.json',{'scope':'No new trade replay, no winner-picked thresholds','matches':matches})
+for tf in D['frames']:
+ COVER[tf]['entry_context_counts']=dict(Counter(r['kind'] for r in CONTEXTS if r['context_frame']==tf))
+ COVER[tf]['feature_windows_nominal_hours']={k:float(FP[k])*({'M15':.25,'H1':1,'H4':4,'H8':8,'D1':24}.get(tf,1)) for k in ['atr_period','rsi_period','swing_window','retest_lookback','double_sweep_window','range_size_window','zscore_window','smc_max_window'] } if tf not in ['W1','MN1'] else {'note':'Counts in observed weekly/monthly bars; not fixed hour durations'}
+dump('coverage.json',{'frames':COVER,'source_rows':len(BARS),'full_schema_warmup':WARMUP,'unsupported':'Finer-than-M15 candles absent; M30/H2/H12 etc not registered in pinned calendar authority. H8 remains the prior declared research-only aggregation.','geometry_bars':GEOM})
+assert len(CONTEXTS)==222*7
+assert all(datetime.fromisoformat(r['available_at'])<=datetime.fromisoformat(r['entry_at']) for r in CONTEXTS if r['kind']!='UNAVAILABLE')
+for p,h in D['source_sha256_lf'].items():
+ assert hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==h,p
+validation={'status':'PASS_DESCRIPTIVE_DECODE','schema_dimension':48,'source_pins_verified':len(D['source_sha256_lf']),'data_sha256':sha(P),'source_rows':len(BARS),'clock_reviewed':CLOCK.user_reviewed,'corpus_bound':AD.bound,'label_count':len(LABELS),'entry_context_records':len(CONTEXTS),'availability_assertions':'PASS','prefix_probes':PROBES,'strategy_inventory':len(decode),'strategy_new_outcomes':0,'thresholds_optimized':0,'frozen_RR_market_grid':'NOT_RUN','economic_claims_allowed':False,'artifact_sha256':{p.name:sha(p) for p in OUT.iterdir() if p.is_file()}}
+dump('validation.json',validation)
+print('DONE',json.dumps({'label_count':len(LABELS),'contexts':len(CONTEXTS),'prefix_probes':len(PROBES),'ranges':len(ranges),'matches':len(matches),'coverage':{tf:(v['observed_closed_bars'],v['full_vectors'],v['entry_context_counts']) for tf,v in COVER.items()}}),flush=True)

@@ -1,0 +1,71 @@
+{
+  "status": "PASS_DESCRIPTIVE_DECODE",
+  "schema_dimension": 48,
+  "source_pins_verified": 24,
+  "data_sha256": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+  "source_rows": 2300,
+  "clock_reviewed": true,
+  "corpus_bound": true,
+  "label_count": 222,
+  "entry_context_records": 1554,
+  "availability_assertions": "PASS",
+  "prefix_probes": [
+    {
+      "frame": "M15",
+      "prefix_rows": 1150,
+      "timestamp": "2026-07-22T12:15:00",
+      "mismatches": [],
+      "status": "PASS"
+    },
+    {
+      "frame": "M15",
+      "prefix_rows": 1955,
+      "timestamp": "2026-08-04T06:30:00",
+      "mismatches": [],
+      "status": "PASS"
+    },
+    {
+      "frame": "H1",
+      "prefix_rows": 287,
+      "timestamp": "2026-07-22T11:00:00",
+      "mismatches": [],
+      "status": "PASS"
+    },
+    {
+      "frame": "H1",
+      "prefix_rows": 487,
+      "timestamp": "2026-08-04T04:00:00",
+      "mismatches": [],
+      "status": "PASS"
+    },
+    {
+      "frame": "H4",
+      "prefix_rows": 80,
+      "timestamp": "2026-07-27T20:00:00",
+      "mismatches": [],
+      "status": "PASS"
+    },
+    {
+      "frame": "H4",
+      "prefix_rows": 105,
+      "timestamp": "2026-08-03T20:00:00",
+      "mismatches": [],
+      "status": "PASS"
+    }
+  ],
+  "strategy_inventory": 10,
+  "strategy_new_outcomes": 0,
+  "thresholds_optimized": 0,
+  "frozen_RR_market_grid": "NOT_RUN",
+  "economic_claims_allowed": false,
+  "artifact_sha256": {
+    "coverage.json": "6600d26ad067902b2b72f06b749ac5c86df83a6fd7630e4bcd3e84b077766eb8",
+    "declaration.json": "5c77c5400a1811cfab1b900581e09e32dfb1845ec268758e5fcb516b2e256dd2",
+    "entry-contexts.jsonl": "ef625ae1c33d1c0d26ea90fac1c945bf4ada7cf0190311c7792163fb5175ac83",
+    "feature-ranges.json": "d9cc8909f9da888f114cf877a807057b31e4de0172a926389e7965e9be6fabba",
+    "method.txt": "6e7baaad6becf3acf6d666e4d20549bc257afd03b30832e12c6221c39ded60be",
+    "schema-decoder.json": "8e2d72b86c42a6afab7f5b115901cc769e5995e22b2723a026054fa0671e24a9",
+    "strategy-decode.json": "02d603c1a54fb783522b197c3b4880ac3a926e421ed77f93247ee1d5e13bd287",
+    "strategy-matches.json": "14a8f61fa8b6618c24b82e47cb31d029cba00b446bd98ac1a9e1968fcc645441"
+  }
+}

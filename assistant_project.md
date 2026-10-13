@@ -916,3 +916,13 @@ Belief Update / ROI / Goal: Comparable outcomes require the same entry, stop, co
 Open Questions: Composed adapter registration, executable binding and lifecycle parity remain pending.
 Next Step: Validate the adapter and reproduce all 90 original 1.5R books before altered-target replay.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 02:38 IST
+Topic: Existing-code feature ranges and strategy decode
+Decision/Output: Calculated 48-feature entry contexts across seven intervals: 1,554 records from 222 saved labels. Decoded all10 strategy modules and statically inventoried shared schema9.0/79 slots. H4 LONG breakout:9/13 settled wins, +0.707R mean,2 unresolved.
+Belief Update / ROI / Goal: Existing LONG patterns merit investigation; overlapping exposed winners do not establish a strategy edge. No thresholds, entries, stops or targets changed.
+Open Questions:31 added vector slots unmeasured as schema9.0; macro warmup unavailable; native trend/ATR/sizing gaps and unresolved trades remain.
+Next Step: Resolve source/input identity and validate the frozen oracle basis before RR or forward strategy selection.
+---

@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-all-frame-feature-decode-2026-10-14",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md",
+    ".gitattributes",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/declaration.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/method.txt",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/coverage.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/schema-decoder.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/entry-contexts.jsonl",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/feature-ranges.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/strategy-decode.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/shared-schema-inventory.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/strategy-matches.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/validation.json",
+    "docs/analysis/all-frame-feature-decode-2026-10-14.md",
+    "docs/governance/build_manifests/CH-all-frame-feature-decode-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-all-frame-feature-decode-2026-10-14.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "scope": "Descriptive pinned48 measurement and static79 inventory only; not a complete current-schema study or strategy validation",
+  "context_records": 1554,
+  "independent_distribution_assertions": 1552,
+  "prefix_probes": 6,
+  "original_RR_freeze": "UNCHANGED",
+  "new_outcome_walks": 0,
+  "optimized_thresholds": 0,
+  "current_schema79_execution": "NOT_RUN",
+  "economic_claims_allowed": false,
+  "artifact_sha256": {
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/coverage.json": "6600d26ad067902b2b72f06b749ac5c86df83a6fd7630e4bcd3e84b077766eb8",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/declaration.json": "5c77c5400a1811cfab1b900581e09e32dfb1845ec268758e5fcb516b2e256dd2",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/entry-contexts.jsonl": "ef625ae1c33d1c0d26ea90fac1c945bf4ada7cf0190311c7792163fb5175ac83",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/feature-ranges.json": "d9cc8909f9da888f114cf877a807057b31e4de0172a926389e7965e9be6fabba",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/method.txt": "6e7baaad6becf3acf6d666e4d20549bc257afd03b30832e12c6221c39ded60be",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/schema-decoder.json": "8e2d72b86c42a6afab7f5b115901cc769e5995e22b2723a026054fa0671e24a9",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/shared-schema-inventory.json": "4a609c9d19221768c78ee0aa4206ff83ea8419541e5d7ed42200585a6f61f2b6",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/strategy-decode.json": "02d603c1a54fb783522b197c3b4880ac3a926e421ed77f93247ee1d5e13bd287",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/strategy-matches.json": "14a8f61fa8b6618c24b82e47cb31d029cba00b446bd98ac1a9e1968fcc645441",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/validation.json": "f14a3b4ed5cc7c788aa0a5a24a399250b916ec6725d58993eb3ab6e2d1538a54",
+    "docs/analysis/all-frame-feature-decode-2026-10-14.md": "a7d22cd63b0da3957e132ba0ab356c08b24fe44b32f5530c590afc6aaa2e1533"
+  },
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "efbe6225d1fa+647cfc27b052",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.06s"
+  },
+  "validation_problems": []
+}
