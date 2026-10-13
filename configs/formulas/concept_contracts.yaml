@@ -1174,3 +1174,25 @@ concepts:
       - {surface: "Trade.pnl (crt_engine_v2.py)", current: "price per unit, gross, blended by literal 0.5 weights", contract: "R, with basis and cost model in identity", disposition: RECORDED}
       - {surface: "F-110 ledger fix", current: "the TP1 partial was not booked in the ledger before 2026-10-01", contract: "every exit is part of the result", evidence: "F-110", disposition: RECORDED}
     version: 1
+
+  DEX-10:
+    canonical_name: short_break_retest_research_execution
+    layer: DECISION_EXECUTION
+    kind: EXECUTION_SPEC
+    status: ACCEPTED
+    definition: "The user-frozen SBR-XAUUSD-M15-V1 research policy, separate from the CRT episode and SEM-039 target."
+    identity: {reference: SEM-040, timeframe: M15_calendar_H4, clock: broker_server, availability_rule: "closed signal then next OPEN quote"}
+    parameterization:
+      arm: {domain: [SBR, NO_TOUCH_CONTROL], identity_bearing: true}
+      quote_basis: {domain: [OHLC_BID_PROXY], identity_bearing: true}
+      stop_atr_buffer: {domain: float, identity_bearing: true}
+      net_rr: {domain: float, identity_bearing: true}
+      tie_break: {domain: [stop_first], identity_bearing: true}
+    inputs: [DEX-01, DEX-08, TRS-07]
+    rule: "Exactly the immutable specification and validation plan: completed16-child H4 rejection; closed downside crossing; strictly later bearish retest (control removes touch alone); freeze stop at retest high+signal spread+0.2ATR14; next Bid-entry slip entry; TP Ask=entry-[1.5*(SL-entry+stop slip+fees+reserve)+market slip+fees+reserve]. Closed reclaim invalidates unfilled episode or queues next-quote exit. H4 rollover/gap expires unfilled episodes only. Ask-side full-position SL-first. Canonical INR lot sizing and cashflow, current-rate broker-midnight carry proxy."
+    units: {domain: execution_policy}
+    lifecycle: null
+    absence: "No position until an admitted next-quote fill; an unresolved position has no settled result."
+    authority: {evidence: [USER_DECISION], sources: [docs/research/short-break-retest-v1/specification.json, docs/research/short-break-retest-v1/validation-plan.json], lineage: [SEM-040]}
+    divergences: []
+    version: 1

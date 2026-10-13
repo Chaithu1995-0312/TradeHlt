@@ -87,3 +87,7 @@ Index historical replay and live hook harnesses that exercise (or wrap) the deci
 
 ## Reviewed lifecycle replay (2026-10-13)
 BacktestRunner can drive setup.entry_semantics=reviewed_next_quote with an explicit setup.reviewed_execution profile. It preserves existing setup/scoring/downstream admission, queues ORDER_READY and fills before pushing the next candle into HTF/parent consumers. The policy checks validity/expiry before retest, then rechecks prior closed context and next-quote geometry/economics. Engine exit and journal share the filled stop. Component cost authority is core.execution_costs; research.costs reexports it unchanged. The active config remains legacy. Evidence/configuration: [reviewed lifecycle replay](../analysis/reviewed-lifecycle-replay-2026-10-13.md).
+
+
+## Frozen SBR research adapter (2026-10-13)
+research.short_break_retest.ShortBreakRetest provides separate opening-quote and closed-candle events for SEM-040/DEX-10. research.short_break_retest_development is a corpus/date-pinned development CLI, not the native CRT BacktestRunner and not a forward measurement seal. It reuses canonical data admission, parent aggregation, simple ATR14, sizing, component costs, generic carry and INR cashflow. Exact frozen rules, bindings, zero-fill development evidence and pending E-MT gates: docs/analysis/short-break-retest-development-2026-10-13.md.

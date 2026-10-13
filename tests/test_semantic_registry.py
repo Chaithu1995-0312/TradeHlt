@@ -285,3 +285,12 @@ def test_reviewed_execution_is_explicit_hypothesis(ont):
     assert node["knowledge_status"] == "MATHEMATICALLY_DEFINED"
     assert node["status"] == "opt_in_hypothesis"
     assert "TRS-03" in node["description"]
+
+
+def test_short_break_retest_separate_research_hypothesis(ont):
+    node = ont["execution_behaviours"]["short_break_retest_execution"]
+    assert node["id"] == "SEM-040"
+    assert node["knowledge_status"] == "MATHEMATICALLY_DEFINED"
+    assert node["status"] == "opt_in_hypothesis"
+    assert "SEM-039" in node["description"]
+    assert node["producers"] == ["src/research/short_break_retest.py"]

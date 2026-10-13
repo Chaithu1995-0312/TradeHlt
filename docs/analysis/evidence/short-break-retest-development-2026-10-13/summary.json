@@ -1,0 +1,2129 @@
+{
+  "status": "DEVELOPMENT_ONLY_NO_EDGE_CLAIM",
+  "frozen_prereg": "docs/research/short-break-retest-v1/freeze.json",
+  "freeze_sha256": "25e957b78008ba2c1fbc55c7b6d20fd4ad54a659c8377951ea9f0666cfba146c",
+  "binding_sha256": "834b9d9f896c5b2d1301cce173dc028b91d15cc79237a5c382f486a32e60e34e",
+  "source_sha256": {
+    "src/research/short_break_retest.py": "0e4c6ed4ad6fe3c03823f366d5a55877e42f6a359fbd198d5a89b97643f16ab4",
+    "src/research/short_break_retest_development.py": "459a58868dacde33a6b8fc5b3a112aad579e8846a61550d394435cc6d3c83d79",
+    "src/features/parent_candle.py": "dc66dd1d2698ef60b2c6361b1f2b8f867ac59c57a866b2a27966cbc72f20827d",
+    "src/features/calendar_periods.py": "1a1a255115cb1c44b53d66cf597d571cf0d3697df599fc599dc7e7421901acaf",
+    "src/features/candle_math.py": "912ff1b41dd7f175eb76d6740dca64a9bc48339fb5b3d41a1b933e94dfde729c",
+    "src/config_layer/crt_engine_v2.py": "d6fa12469e3e154cd253fbc6f0414afc22d699432112909d164bd897e51c8955",
+    "src/config_layer/reviewed_lifecycle.py": "e4dfb1abf449f7401093778513680ec7346549a7864f1efe8f6578250bd27c90",
+    "src/core/execution_costs.py": "41e21ee614b853de6bb06489701132e6b78aa6bbcc34da339ecac7f77fa550b4",
+    "src/core/position_sizing.py": "79bb021ad3f06cc1538943002df3f2218620d4acbcf9b540524ffe108e77825e",
+    "src/runtime/backtest_v2.py": "1a8df694d8fac196bde8aa5cd540c9e71666f6b580dab9b2ba2896e72307d087",
+    "src/data_ingestion/corpus_gate.py": "97d5d928df138e10a4fdf9af7f709b4771871d7254cdac48253bd960e64f995d",
+    "src/data_ingestion/dataset_registry.py": "3c071f3593cdc44d5895b32a75e286709337cdb2648951c6714e4ac12c86d716",
+    "src/data_ingestion/dataset_integrity.py": "4ca3b52223ad368fa22f83b2c19e11d41a54c25d8b55a38aca272a637a4edd3e",
+    "src/data_ingestion/ohlcv_schema.py": "f42c4878c9238a528848dcebb4f4dd4c728379940dafe6ced0d9b3a76396c990",
+    "src/data_ingestion/clock_registry.py": "889f0faa63cae2cf329ac7a585a9e1c08a8fc493768c28a65879a1f63ae74d86"
+  },
+  "source_parent_commit": "fcea14f18eeba368a101a8d4a59755681bc99399",
+  "clock": {
+    "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "timezone": "MT5_SERVER_NY_DST",
+    "user_reviewed": true,
+    "reviewed_by": "user-approved-broker-server-clock-2026-10-13",
+    "reviewed_at": "2026-10-13T03:44:46.378129+00:00",
+    "detector": null,
+    "notes": "Explicit user reply: Approve broker-server clock. Same native MT5 fetcher family as earlier replay; detected live server-UTC offset+10800s. Frozen1469 closed candles verified unchanged on confirmation. No UTC relabeling or production session filter change."
+  },
+  "corpus_admission": {
+    "decision": "WARN",
+    "severity": "WARN",
+    "filepath": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\data\\mt5\\XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "instrument": "XAUUSD",
+    "validator_version": "1.0",
+    "evaluated_at": "2026-10-13T12:09:38.436252Z",
+    "hard_failures": [],
+    "warnings": [
+      "15 intra-session gap(s); 0 missing candle(s) (0.00%), largest 12 candle(s) -- within thresholds, reported only"
+    ],
+    "timeframe": "W2026-09-21-to-2026-10-12",
+    "market_type": "weekday",
+    "modal_delta_minutes": 15,
+    "rows": 1469,
+    "first_timestamp": "2026-09-21T01:00:00",
+    "last_timestamp": "2026-10-12T23:00:00",
+    "duplicates": 0,
+    "missing_pct": 0.0,
+    "largest_gap_candles": 12,
+    "largest_gap_span_minutes": 180,
+    "stats": {
+      "median_volume": 6100.0,
+      "zero_volume_pct": 0.0,
+      "median_range_pct": 0.00155032,
+      "largest_candle_pct": 0.01056939,
+      "median_close": 4176.68,
+      "min_close": 4072.03,
+      "max_close": 4380.63,
+      "modal_delta_minutes": 15
+    },
+    "file_hash": "sha256:ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+    "schema_hash": "d40e7c7d5b624ef6d27670255ad95a35",
+    "plausibility": {
+      "rows": 1469,
+      "lattice_phase_seconds": [
+        0
+      ],
+      "lattice_phase_constant": true,
+      "frozen_bars": 0,
+      "frozen_pct": 0.0,
+      "zero_volume_bars": 0,
+      "zero_volume_pct": 0.0,
+      "median_true_range": 6.58,
+      "gap_p99_tr": 0.0623,
+      "gap_max_tr": 2.9894,
+      "gap_over_3tr": 0
+    }
+  },
+  "corpus": {
+    "start": "2026-09-28 00:00:00",
+    "end_exclusive": "2026-10-13 00:00:00",
+    "corpus": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "exposure": "EXPOSED development only; all live2026-10-13 evidence also exposed; never count as OOS"
+  },
+  "rows": 1469,
+  "scored_rows": 1009,
+  "warmup_rows": 200,
+  "run_cells": [
+    {
+      "key": "SBR BASE baseline",
+      "file": "00_SBR_BASE_baseline.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "3447e6de062dfd4514b6762b6a7c2dab0f587f5efd728be09948e7e3db6c267a",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR BASE A",
+      "file": "01_SBR_BASE_A.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "cad99013c34e3e2025b0916b5ffa2bf3b8e3a6cc16a19d71a1e3424e38e3c923",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR BASE B",
+      "file": "02_SBR_BASE_B.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "a10c4ae68999aa050d5d4f7b9d9650fcecef3d194a2351aa080a8e9b81a138d4",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR SPREAD_011 baseline",
+      "file": "03_SBR_SPREAD_011_baseline.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "694e3f3be558b0b24cba14e27f2128bf07bf74d1b32a49fa4b2fd57427bec431",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.37000000000000005
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR SPREAD_011 A",
+      "file": "04_SBR_SPREAD_011_A.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "32fe45628187a336da8fe7b0d0c4db8da397e166ccae58d3e10a532de5935233",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.37000000000000005
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR SPREAD_011 B",
+      "file": "05_SBR_SPREAD_011_B.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "0c6392c1054900dc883e51f59e753d344e3469a1c72dada54900b8262e4cb733",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.37000000000000005
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR JOINT_TAIL_PROXY baseline",
+      "file": "06_SBR_JOINT_TAIL_PROXY_baseline.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "b97ababf62583e0eadb5cd0e9208e3ffe3b5fb0f2079cc52877961cb463ad3e0",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 1.12
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR JOINT_TAIL_PROXY A",
+      "file": "07_SBR_JOINT_TAIL_PROXY_A.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "3d12ea638edd680288a2d105661b359b1904e465739172992e357f80158bd3b1",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 1.12
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "SBR JOINT_TAIL_PROXY B",
+      "file": "08_SBR_JOINT_TAIL_PROXY_B.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "e3eeae90bf83a42828325b53ad09e4847b767b875d635536b0589a79a2ccc860",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 1.12
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL BASE baseline",
+      "file": "09_NO_TOUCH_CONTROL_BASE_baseline.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "8361fb1ab4f78394bcb2a5ee3fee234a3731a5ee583e6145dfab61cb891df0d5",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL BASE A",
+      "file": "10_NO_TOUCH_CONTROL_BASE_A.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "2fe348cc0b58c24f2c251bb5ab4371ca06f97192d80ad9fb8d9e0b292ba39e92",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL BASE B",
+      "file": "11_NO_TOUCH_CONTROL_BASE_B.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "8d1b88c88c1280ee3b94056cac59f1323ef74ab47c5c9913fddc161f8f473289",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL SPREAD_011 baseline",
+      "file": "12_NO_TOUCH_CONTROL_SPREAD_011_baseline.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "dc46c96645d5745755892d572c1867373762a02ae7fe3ce03890e113fe5174ee",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.37000000000000005
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL SPREAD_011 A",
+      "file": "13_NO_TOUCH_CONTROL_SPREAD_011_A.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "659f0facaeb3a9c420298dec0fb3ed973147d1988969f277b9f9fbdef6e96030",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.37000000000000005
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL SPREAD_011 B",
+      "file": "14_NO_TOUCH_CONTROL_SPREAD_011_B.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "936b755de961fd12b8a56f3f50c12d2aa9ec51aa3624aa18d7c6787fa7908806",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.37000000000000005
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL JOINT_TAIL_PROXY baseline",
+      "file": "15_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_baseline.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "0586f2673e5d677f1490192cac996f5f4bef52d42eca67070a57ecc6d2fea992",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 1.12
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL JOINT_TAIL_PROXY A",
+      "file": "16_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_A.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "5174389c46be6bc357ac5b9578ffe7cd7d86837bf7c8cfb6bfdb7b643c0c80b5",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 1.12
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    },
+    {
+      "key": "NO_TOUCH_CONTROL JOINT_TAIL_PROXY B",
+      "file": "17_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_B.json",
+      "repeat": false,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "4fa2e2d6d7d1cff49a0d3929ffca430604ff62f13420d104e98d220753e77f42",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 1.12
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null
+    }
+  ],
+  "repeats": [
+    {
+      "key": "SBR BASE baseline",
+      "file": "18_SBR_BASE_baseline.json",
+      "repeat": true,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "3447e6de062dfd4514b6762b6a7c2dab0f587f5efd728be09948e7e3db6c267a",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null,
+      "identical": true
+    },
+    {
+      "key": "NO_TOUCH_CONTROL BASE baseline",
+      "file": "19_NO_TOUCH_CONTROL_BASE_baseline.json",
+      "repeat": true,
+      "status": "PASS_EXECUTION_ACCOUNTING",
+      "fingerprint": "8361fb1ab4f78394bcb2a5ee3fee234a3731a5ee583e6145dfab61cb891df0d5",
+      "metrics": {
+        "fills": 0,
+        "candidates": 2,
+        "orders": 0,
+        "distinct_entry_days": 0,
+        "net_inr": 0,
+        "net_without_swap_credit_inr": 0,
+        "gross_inr": 0,
+        "commission_inr": 0,
+        "carry_inr": 0,
+        "mean_net_r": null,
+        "profit_factor": null,
+        "hit_rate": null,
+        "duration_basis": "intrabar exits carry bar-open labels; exact intrabar execution time UNKNOWN",
+        "mean_duration_minutes": null,
+        "mean_risk_utilization": null,
+        "realized_drawdown": 0.0,
+        "marked_close_drawdown": 0.0,
+        "gap_budget_overruns": 0,
+        "unresolved": 0,
+        "unfilled": 0,
+        "insolvency": false,
+        "equity_basis": "M15 close liquidation-cost marks; intrabar equity drawdown UNKNOWN"
+      },
+      "trades": [],
+      "audit": [
+        {
+          "at": "2026-09-29T21:00:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT",
+          "level": 4144.49,
+          "parent_at": "2026-09-29T16:00:00",
+          "break_at": "2026-09-29T20:45:00",
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        {
+          "at": "2026-09-29T21:15:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-09-29T16:00:00:2026-09-29T20:45:00:SHORT"
+        },
+        {
+          "at": "2026-10-02T13:15:00",
+          "event": "CANDIDATE",
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "level": 4177.53,
+          "parent_at": "2026-10-02T08:00:00",
+          "break_at": "2026-10-02T13:00:00",
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        {
+          "at": "2026-10-02T13:30:00",
+          "event": "RETEST_CHECK",
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT",
+          "open": 4171.79,
+          "high": 4174.4,
+          "low": 4165.93,
+          "close": 4174.12,
+          "touch": false,
+          "bearish": false,
+          "body": 2.3299999999999272,
+          "friction": 0.35000000000000003
+        },
+        {
+          "at": "2026-10-02T13:45:00",
+          "event": "CANCELLED",
+          "reason": "CLOSED_RECLAIM",
+          "setup_id": "XAUUSD:2026-10-02T08:00:00:2026-10-02T13:00:00:SHORT"
+        }
+      ],
+      "unresolved": null,
+      "unfilled": null,
+      "identical": true
+    }
+  ],
+  "failures": [],
+  "trust": {
+    "mt00": "UNRUN",
+    "mt01": "UNRUN",
+    "economic_claims_allowed": false
+  },
+  "forward_data": "NOT_READ",
+  "inference": "No forward inference from exposed development",
+  "complete_development_grid": true,
+  "independent_batch_formation_check": {
+    "method": "Batch per-calendar-H4 ParentCandleBuilder aggregation with exact16-label completeness, both parents ended before each decision; enumerate all scored closed-crossings separately from streaming runner",
+    "matches_all_cells": true,
+    "qualifying_parent_context_count": 3,
+    "break_count": 2,
+    "candles": [
+      {
+        "candidate": {
+          "break_at": "2026-09-29T20:45:00",
+          "parent_at": "2026-09-29T16:00:00",
+          "level": 4144.49,
+          "parent_ohlc": [
+            4151.12,
+            4175.19,
+            4144.49,
+            4145.71
+          ],
+          "previous_parent_high": 4161.31
+        },
+        "candles": [
+          {
+            "timestamp": "2026-09-29T20:30:00",
+            "open": 4148.32,
+            "high": 4149.0,
+            "low": 4143.79,
+            "close": 4145.12
+          },
+          {
+            "timestamp": "2026-09-29T20:45:00",
+            "open": 4145.12,
+            "high": 4147.62,
+            "low": 4142.32,
+            "close": 4144.11
+          },
+          {
+            "timestamp": "2026-09-29T21:00:00",
+            "open": 4144.11,
+            "high": 4167.89,
+            "low": 4144.11,
+            "close": 4166.35
+          },
+          {
+            "timestamp": "2026-09-29T21:15:00",
+            "open": 4166.32,
+            "high": 4170.15,
+            "low": 4162.64,
+            "close": 4166.05
+          },
+          {
+            "timestamp": "2026-09-29T21:30:00",
+            "open": 4166.06,
+            "high": 4175.84,
+            "low": 4160.27,
+            "close": 4170.53
+          },
+          {
+            "timestamp": "2026-09-29T21:45:00",
+            "open": 4170.47,
+            "high": 4172.52,
+            "low": 4164.66,
+            "close": 4170.92
+          }
+        ]
+      },
+      {
+        "candidate": {
+          "break_at": "2026-10-02T13:00:00",
+          "parent_at": "2026-10-02T08:00:00",
+          "level": 4177.53,
+          "parent_ohlc": [
+            4185.01,
+            4196.84,
+            4177.53,
+            4184.32
+          ],
+          "previous_parent_high": 4190.93
+        },
+        "candles": [
+          {
+            "timestamp": "2026-10-02T12:45:00",
+            "open": 4184.42,
+            "high": 4187.69,
+            "low": 4179.41,
+            "close": 4184.18
+          },
+          {
+            "timestamp": "2026-10-02T13:00:00",
+            "open": 4184.16,
+            "high": 4185.94,
+            "low": 4169.9,
+            "close": 4171.81
+          },
+          {
+            "timestamp": "2026-10-02T13:15:00",
+            "open": 4171.79,
+            "high": 4174.4,
+            "low": 4165.93,
+            "close": 4174.12
+          },
+          {
+            "timestamp": "2026-10-02T13:30:00",
+            "open": 4174.12,
+            "high": 4182.78,
+            "low": 4173.38,
+            "close": 4181.71
+          },
+          {
+            "timestamp": "2026-10-02T13:45:00",
+            "open": 4181.72,
+            "high": 4182.97,
+            "low": 4179.35,
+            "close": 4182.68
+          },
+          {
+            "timestamp": "2026-10-02T14:00:00",
+            "open": 4182.69,
+            "high": 4188.44,
+            "low": 4181.68,
+            "close": 4187.46
+          }
+        ]
+      }
+    ]
+  },
+  "accounting_scope": "No development fills; nonzero SL/TP/carry cashflow reachability is synthetic unit evidence only. No empirical trade accounting or profitability claim.",
+  "validation": {
+    "baseline_required_checks": "147 passed,8 warnings,286.06s before edits",
+    "strategy_and_semantic_tests": "90 passed,9.86s; includes18 full200-warmup synthetic fill cells",
+    "semantics_validate_all": [],
+    "measurement_seal": "UNRUN; E-MT-00 and27-class E-MT-01 remain required before forward execution",
+    "forward_outcome": "UNTESTED",
+    "economic_conclusion": "INSUFFICIENT development fills, no profitability inference",
+    "required_completion_checks": "148 passed,8 warnings,218.12s; no undeclared governed surfaces",
+    "broad_floor": "840 passed,4 skipped,11 failed,35 warnings; exact failure set matches recorded baseline",
+    "grounding": {
+      "SEM-040": "GROUNDED",
+      "DEX-10": "GROUNDED",
+      "short_break_retest:ShortBreakRetest": "GROUNDED"
+    }
+  }
+}

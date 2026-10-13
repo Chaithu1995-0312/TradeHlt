@@ -268,3 +268,7 @@ stay PROVISIONAL until the user promotes them.
 | R2-B | reviewed_next_quote records the approval close's availability and fills the next executable quote. Modeled spread/slip live in executable fills; commission and signed carry are booked separately once. DEX-03/ TRS-04 divergences record the distinct basis. Trade.execution maps the fill/provenance bundle. |
 | R2-C | Full position exits at the frozen structural target or fixed executable stop. No partial/trailing schedule and no post-fill journal widening in this mode. Native BacktestRunner owns its pending-fill driver; no live bridge implementation or activation is claimed. |
 | R2-D | User requested admission/stop comparison before selection. Optional SEM-039 comparison declares structural/reject-below-ATR/widen-to-ATR and diagnostic/pre-entry-wick-veto policies. Approval ATR is frozen; executable stop changes only before fill, raw thesis invalidation and structural target stay fixed. No winner selected or activated. |
+
+
+### SBR research policy (2026-10-13)
+DEX-10 and SEM-040 bind the user-frozen short break/retest specification separately from CRT and SEM-039. Acceptance defines this research policy, not market validity or economic authority. Source: docs/research/short-break-retest-v1/specification.json.
