@@ -1,0 +1,72 @@
+{
+  "plan_id": "HTF-RR-GRID-V1-VALIDATION",
+  "scope": "Fixed exposed-historical comparison only; newforwardvalidation requiresseparateuntouchedperiod",
+  "grid": [
+    1.5,
+    3,
+    5
+  ],
+  "run_order": "m1.5parityfirst; thenm3,m5 allcells regardlessoutcome. Once-only fullgrid, publishfails,zero fills,censors.",
+  "source_and_identity_gates": [
+    "Frozenfiles/source/data/clockhashesmatch",
+    "Canonicalcorpusadmissionpasses, warningsretained",
+    "666preentrycandidateIDsuniqueandfieldscontainnooutcomes",
+    "Actualadapteridentityregistrationsandnewsourcebindingcompletedbeforeexecution",
+    "No frozenoriginalSBR/declarationmodifications"
+  ],
+  "adapter_gates": [
+    "LONG/SHORT Ask/Bid entry andtrigger witnesses",
+    "ActualentrybarSL,TP,both-touchandno-event; entry_indextruthmaintained",
+    "LaterquoteTPgapbeforeintrabarSL, quoteSLgapbeforeTP, adversefillonce",
+    "Partial0/traildisabled, kernelandreferenceinerttrailnormalizationmatches",
+    "One-stepTIMEOUTcontinuesposition; endfileunresolved, no fabricatedliquidation",
+    "TargetnetordinaryR m exactatentry; native/raw/ordinaryR separatelyreported",
+    "Fullcostledgerdecomposition; no doubledspread/entryslip/exitfee",
+    "SignedfundingWednesdaytriple, removalofpositivecreditsonlysensitivity",
+    "Ordinarylotsfloor/riskguard andactualgap/fundingoverruns surfaced",
+    "Prefixcausality andimmutability ofsourcefeatures,parents,stop",
+    "Native/referencealllaterbartriggersagree, observablebands retained",
+    "All90m1.5savedbookseconomicparitybeforealteredRR"
+  ],
+  "tolerances": {
+    "price_abs": 1e-08,
+    "cash_inr_abs": 1e-06,
+    "lot_abs": 1e-12,
+    "planned_rr_abs": 1e-10,
+    "native_kernel_rounded_R_abs": 1e-06,
+    "event_time_and_reason": "exact under declared OPEN/intrabar label convention"
+  },
+  "paired_reports": [
+    "All1998ID/RRunits withsettled,rejected,unresolvedstatus",
+    "ReachTPbeforeSL,costfulfills,duration,carry,ordinary/rawR,ambiguity",
+    "Perdirection/frame/scenarioandinitialaccountfeasibility",
+    "Pairedm3-minus1.5,m5-minus1.5 onlywhenoutcomescoversameunits; common-settledsubsetdiagnosticonly"
+  ],
+  "portfolio_reports": [
+    "All270books, entries/rejections/skips/censors",
+    "NetINR,netordinaryR,PF,winrate,holdingduration,realizedDD,creditremovalsensitivity",
+    "SeparateLONG/SHORTandcombinedcontributions",
+    "Ordinaryplannedexposurevsbudgetandactualexcesscauses",
+    "AnyendMTMstrictlyseparatefromsettledcash"
+  ],
+  "controls": "FrozenallLONG/allSHORT, breakout/sweepreclaim andselectedfeaturepairs; no newentryrules orrefit",
+  "interpretation": {
+    "exposure": "July-Augustseenand56featurecutsearched; this cannotbeOOS",
+    "no_winner_claim": "Reportdescriptivegrid. No SUPPORTED/bestRR/productionclaimfromsame-samplemaximum.",
+    "censoring": "No fullpopulationrank ifanycomparedRRhasunresolvedoutcomes; settled-onlymeans andcommon-settledsubset aredescriptivediagnostics",
+    "size": "Insufficienttrades/days neverjustifiesdateextension",
+    "funding": "m isordinarynetRR beforeunreservedfuturecarry/gapexcess. Actualtargetnet maydiffer."
+  },
+  "multiple_testing": "Record56priorfeaturecuts,5arms*2frames*3RR=30strategycells and9account/costsettings each. All270portfolio cellsreported; no winnerselectionfollowedbysame-samplevalidation.",
+  "completion_conditions": {
+    "design": "Hashes,syntax,algebra,matrixarithmeticvalid; no runtimeclaims",
+    "comparison": "Onlyafterregistration/sourcebinding,alladaptergatesandm1.5parity; allattemptspersist",
+    "economic_validation": "Outofscope, no newforwardperiodauthorized"
+  },
+  "current_status": {
+    "design": "VALIDATED_DESIGN",
+    "adapter": "UNIMPLEMENTED",
+    "market_grid": "NOT_RUN",
+    "economic_claims_allowed": false
+  }
+}

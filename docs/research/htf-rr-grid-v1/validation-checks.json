@@ -1,0 +1,549 @@
+{
+  "status": "DESIGN_CHECKS_PASS",
+  "freeze_sha256": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
+  "json_syntax": "PASS",
+  "freeze_hashes": "PASS",
+  "source_pin_count": 19,
+  "entry_count": 666,
+  "entry_uniqueness": "PASS",
+  "entry_outcome_columns_absent": "PASS",
+  "universe_sha256": "823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a",
+  "planned_target_records": 1998,
+  "planned_portfolio_cells": 270,
+  "oracle_synthetic_compatibility": [
+    {
+      "direction": "long",
+      "raw_target_R": 1.5,
+      "native_R": 1.5,
+      "reference_R": 1.5,
+      "status": "PASS"
+    },
+    {
+      "direction": "long",
+      "raw_target_R": 3.0,
+      "native_R": 3.0,
+      "reference_R": 3.0,
+      "status": "PASS"
+    },
+    {
+      "direction": "long",
+      "raw_target_R": 5.0,
+      "native_R": 5.0,
+      "reference_R": 5.0,
+      "status": "PASS"
+    },
+    {
+      "direction": "short",
+      "raw_target_R": 1.5,
+      "native_R": 1.5,
+      "reference_R": 1.5,
+      "status": "PASS"
+    },
+    {
+      "direction": "short",
+      "raw_target_R": 3.0,
+      "native_R": 3.0,
+      "reference_R": 3.0,
+      "status": "PASS"
+    },
+    {
+      "direction": "short",
+      "raw_target_R": 5.0,
+      "native_R": 5.0,
+      "reference_R": 5.0,
+      "status": "PASS"
+    }
+  ],
+  "net_target_and_sizing_math": [
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 1.5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 1.5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 1.5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 3,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 3,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 3,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "BASE",
+      "RR": 5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 1.5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 1.5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 1.5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 3,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 3,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 3,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "SPREAD_011",
+      "RR": 5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 1.5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 1.500000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 1.5,
+      "account": "A",
+      "lots": 0.66,
+      "net_ordinary_R": 1.500000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 1.5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 1.500000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 3,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 3.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 3,
+      "account": "A",
+      "lots": 0.66,
+      "net_ordinary_R": 3.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 3,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 3.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 5.000000000000003,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 5,
+      "account": "A",
+      "lots": 0.66,
+      "net_ordinary_R": 5.000000000000003,
+      "status": "PASS"
+    },
+    {
+      "direction": "LONG",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 5.000000000000003,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 1.5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 1.5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 1.5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 3,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 3,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 3,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "BASE",
+      "RR": 5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 1.5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 1.5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 1.5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 1.499999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 3,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 3,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 3,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 3.000000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 5,
+      "account": "A",
+      "lots": 0.6900000000000001,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "SPREAD_011",
+      "RR": 5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 4.999999999999999,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 1.5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 1.500000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 1.5,
+      "account": "A",
+      "lots": 0.66,
+      "net_ordinary_R": 1.500000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 1.5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 1.500000000000001,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 3,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 3.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 3,
+      "account": "A",
+      "lots": 0.66,
+      "net_ordinary_R": 3.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 3,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 3.0000000000000004,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 5,
+      "account": "baseline",
+      "lots": 0.02,
+      "net_ordinary_R": 5.000000000000003,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 5,
+      "account": "A",
+      "lots": 0.66,
+      "net_ordinary_R": 5.000000000000003,
+      "status": "PASS"
+    },
+    {
+      "direction": "SHORT",
+      "cost": "JOINT_TAIL_PROXY",
+      "RR": 5,
+      "account": "B",
+      "lots": 0.06,
+      "net_ordinary_R": 5.000000000000003,
+      "status": "PASS"
+    }
+  ],
+  "adapter_registration": "UNRUN",
+  "entrybar_gap_cost_prefix_and_m15_parity_gates": "UNRUN",
+  "market_grid": "NOT_RUN",
+  "economic_claims_allowed": false
+}

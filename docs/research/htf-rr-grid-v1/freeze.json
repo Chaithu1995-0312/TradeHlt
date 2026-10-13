@@ -1,0 +1,18 @@
+{
+  "freeze_id": "FREEZE-HTF-XAUUSD-RR-GRID-V1",
+  "version": "1.0.0",
+  "status": "FROZEN_DESIGN_ONLY",
+  "source_parent_commit": "36b00be28894c9ad151a717972962dc0e5a2ef3d",
+  "frozen_files": {
+    "docs/research/htf-rr-grid-v1/specification.json": "2f03d2aedb671bda648da3c42758d1bea51de2b7afb35144693bed51d626e34e",
+    "docs/research/htf-rr-grid-v1/oracle-basis.json": "fd33c930f1bb4e0edfc858df4efcb04ab2b3ff28495c24f7abab36eafa97034a",
+    "docs/research/htf-rr-grid-v1/validation-plan.json": "5c2ea8cb704fdc219435dd4428fea8021abdf59722a168740e44d598ead2e141",
+    "docs/research/htf-rr-grid-v1/entry-universe.json": "124e78a1001fee7855996193f6d7851a196b26d5879a670bc6d063642b5c3e03",
+    "docs/research/htf-rr-grid-v1/README.md": "501f9521c850b204ce7af56c8406ef37171782178d369071e2e13c2de9d65414"
+  },
+  "serialization": "UTF-8 LF; scoped .gitattributes",
+  "adapter_implemented": false,
+  "market_comparison_run": false,
+  "economic_claims_allowed": false,
+  "amendment_rule": "Immutable v1. Any changed gate, target grid, period or cost requires separately hashed v2; no overwrites after use."
+}

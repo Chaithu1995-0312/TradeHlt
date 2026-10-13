@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-htf-rr-grid-freeze-2026-10-14",
+  "objective": "Freeze the historical RR1.5/3/5 grid and a matching oracle adapter contract before altered-target outcomes. Design/identity records only; no market replay, new adapter implementation or source/config changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    ".gitattributes",
+    "docs/research/htf-rr-grid-v1/specification.json",
+    "docs/research/htf-rr-grid-v1/oracle-basis.json",
+    "docs/research/htf-rr-grid-v1/validation-plan.json",
+    "docs/research/htf-rr-grid-v1/entry-universe.json",
+    "docs/research/htf-rr-grid-v1/README.md",
+    "docs/research/htf-rr-grid-v1/freeze.json",
+    "docs/research/htf-rr-grid-v1/validation-checks.json",
+    "docs/governance/build_manifests/CH-htf-rr-grid-freeze-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-rr-grid-freeze-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Adapter implementation, registration, measurement/source binding and market parity remain future gates, not requirements for completing this design declaration. Historical funding is a proxy; new profit claims remain disallowed."
+    }
+  ],
+  "rollback_boundary": "Preserve frozen package permanently after use; amendments require v2. Before use revert this design record and its log/manifests together."
+}

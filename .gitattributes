@@ -11,3 +11,6 @@ docs/analysis/evidence/sbr-july-august-2026-historical/*.json text eol=lf
 
 # Higher-timeframe discovery evidence byte identities.
 docs/analysis/evidence/htf-range-discovery-2026-10-14/* text eol=lf
+
+# Immutable HTF RR-grid declaration byte hashes.
+docs/research/htf-rr-grid-v1/* text eol=lf

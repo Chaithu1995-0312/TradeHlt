@@ -906,3 +906,13 @@ Belief Update / ROI / Goal: Goal: reuse verified RR measurement. Belief: existin
 Open Questions: Adapter alignment for next-quote entry, entry-bar and opening-gap exits, single target, net-risk denominator and funding before a5R replay.
 Next Step: Predeclare RR grid and matching oracle basis before comparing altered targets.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 02:14 IST
+Topic: RR grid and matching oracle basis
+Decision/Output: Froze 1.5R/3R/5R for H4/H8 LONG and SHORT: 1,998 paired records and 270 sequential books planned. Six oracle compatibility and 54 target/sizing checks passed. Market comparison NOT_RUN.
+Belief Update / ROI / Goal: Comparable outcomes require the same entry, stop, cost and R definitions. This freeze completes the design; it establishes no profitable edge.
+Open Questions: Composed adapter registration, executable binding and lifecycle parity remain pending.
+Next Step: Validate the adapter and reproduce all 90 original 1.5R books before altered-target replay.
+---
