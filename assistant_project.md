@@ -736,3 +736,33 @@ Belief Update / ROI / Goal: Goal: compare entry admission, executable stops and 
 Open Questions: Performance across unseen independent setups and actual broker execution friction remain unestablished.
 Next Step: Predeclare an unseen holdout before policy selection.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 14:24 IST
+Topic: Review of proposed bearish-candle trading rule
+Decision/Output: Verified0.35USD/oz full friction in the reviewed replay profile. Corrected SL units: at fixed lots, maximum fill-to-stop distance is INR budget/(lots*contract*FX) minus0.17USD/oz remaining costs, not budget plus friction. Existing reviewed admission requires netRR>=1.5. A future maximum achieved without SL is an outcome label, not an entry-time target.
+Belief Update / ROI / Goal: Goal: make the proposal causal and dimensionally consistent. Belief: past candle body exceeding costs does not establish a future edge. Knowledge ROI: high.
+Open Questions: Trade direction, stop anchor and entry-time target pool remain unspecified.
+Next Step: Resolve these design choices before implementing a new entry hypothesis.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 14:41 IST
+Topic: Strategy-advisor working agreement
+Decision/Output: Adopt architecture-first advice: verify direction, SL anchor, entry-time target, causality, units and execution costs before coding.
+Belief Update / ROI / Goal: Goal: produce clear, testable strategy specifications.
+Open Questions: Current strategy and dataset details.
+Next Step: Receive the strategy brief.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 15:13 IST
+Topic: Live-chart entry-design resolution
+Decision/Output: Captured live TradingView M15/H4 and completed MT5 candles. H4 exceeded4196.48 then closed below it; M15 closed4183.15 below the completed H4 low4183.56. Proposed conditional SHORT after a later bearish retest failure; otherwise NO_TRADE. Stop: modeled retest Ask high plus0.2ATR. Target: fixed1.5 netRR. No strategy implementation or orders.
+Belief Update / ROI / Goal: Goal: resolve direction and causal anchors from observable structure. Belief: chart context supports a conditional hypothesis, not a universal bearish-candle edge. Knowledge ROI: high.
+Open Questions: Unseen expectancy and actual execution friction.
+Next Step: Freeze the specification and predeclare validation before implementation.
+---

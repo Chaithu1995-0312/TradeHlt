@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-live-candle-design-review-2026-10-13",
+  "objective": "Resolve proposed entry-design choices using read-only live XAUUSD charts and closed broker candles; record a causal conditional specification. No strategy code/config changes, orders or production activation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/analysis/live-candle-design-review-2026-10-13.md",
+    "docs/analysis/evidence/live-candle-design-review-2026-10-13/snapshot.json",
+    "docs/analysis/evidence/live-candle-design-review-2026-10-13/tv-m15.png",
+    "docs/analysis/evidence/live-candle-design-review-2026-10-13/tv-h4.png",
+    "docs/governance/build_manifests/CH-live-candle-design-review-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-live-candle-design-review-2026-10-13.completion.json",
+    "docs/governance/build_manifests/CH-bearish-rule-review-qna-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-bearish-rule-review-qna-2026-10-13.completion.json",
+    "docs/governance/build_manifests/CH-strategy-advisor-agreement-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-strategy-advisor-agreement-2026-10-13.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "A live chart cannot establish strategy profitability or optimal direction. Provider/clock differences must be explicit; raw broker capture is not a new admitted backtest corpus."
+    }
+  ],
+  "rollback_boundary": "Remove this point-in-time design report, captures and its log/manifests together."
+}

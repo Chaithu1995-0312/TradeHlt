@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-strategy-advisor-agreement-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-strategy-advisor-agreement-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-strategy-advisor-agreement-2026-10-13.completion.json",
+    "docs/governance/build_manifests/CH-bearish-rule-review-qna-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-bearish-rule-review-qna-2026-10-13.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "3b19422cf23e+8a26d5712cff",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.34s"
+  },
+  "validation_problems": []
+}
