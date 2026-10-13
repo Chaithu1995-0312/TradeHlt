@@ -826,3 +826,13 @@ Belief Update / ROI / Goal: Goal: measure the frozen rules on selected history. 
 Open Questions: Whether results generalize; actual historical execution costs remain unknown.
 Next Step: Review the recorded entry/SL/TP and exit traces before proposing a separately declared revision.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 22:03 IST
+Topic: July-August entry/SL/TP and exit trace review
+Decision/Output: Checked137 trade instances across18 comparisons against candles: no mismatch in timing, anchors, sizing, net1.5R targets, first exits or cashflow. Baseline friction INR176.40; same-reference price movement still loses INR2,043.65 before friction.
+Belief Update / ROI / Goal: Goal: distinguish lifecycle defects from strategy weakness. Belief: reviewed execution follows the frozen rules; sampled continuation outcomes are poor. Knowledge ROI: separates costs from price outcomes. Action: preserve strategy and forward declarations.
+Open Questions: Tick ordering within exit candles and actual historical execution costs remain unknown; six primary fills cannot establish an edge.
+Next Step: Use this review to frame any separately preregistered hypothesis; no rule changes made.
+---
