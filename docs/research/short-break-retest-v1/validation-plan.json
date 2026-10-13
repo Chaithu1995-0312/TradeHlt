@@ -1,0 +1,150 @@
+{
+  "experiment_id": "E-SBR-XAUUSD-M15-V1",
+  "version": "1.0.0",
+  "status": "PREREGISTERED_UNRUN",
+  "specification": "specification.json",
+  "specification_sha256": "1b4cee3194929a7f15b4c9ff936ac78f1b8d019816175aea921475411366593c",
+  "created_utc": "2026-10-13T11:09:45.495306+00:00",
+  "scope": "Research validation only; no automatic production selection",
+  "development": {
+    "start": "2026-09-28 00:00:00",
+    "end_exclusive": "2026-10-13 00:00:00",
+    "corpus": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "exposure": "EXPOSED development only; all live2026-10-13 evidence also exposed; never count as OOS"
+  },
+  "forward": {
+    "start": "2026-10-14 00:00:00",
+    "end_exclusive": "2027-01-01 00:00:00",
+    "clock": "approved broker server calendar with US DST transitions",
+    "folds": [
+      {
+        "id": "F1",
+        "start": "2026-10-14 00:00:00",
+        "end_exclusive": "2026-11-16 00:00:00",
+        "liquidation_grace_end_exclusive": "2026-11-21 00:00:00"
+      },
+      {
+        "id": "F2",
+        "start": "2026-11-16 00:00:00",
+        "end_exclusive": "2027-01-01 00:00:00",
+        "liquidation_grace_end_exclusive": "2027-01-06 00:00:00"
+      }
+    ],
+    "startup": "preceding200 admitted M15 bars, no scored orders or carried positions; complete H4 and ATR history only",
+    "data_intake": "same connected MT5 XAUUSD source; uniquely named provider corpus, SHA/range registry binding and human-reviewed clock admission before load; no bare XAUUSD_M15 substitution",
+    "data_status": "FUTURE_NOT_FETCHED_OR_ADMITTED",
+    "fold_isolation": "reset capital/position/candidates per fold; warm past features only; no outcome crosses into fold2 inference",
+    "liquidation": "no new entries at/after fold end; close open position at first available executable OPEN quote at/after cutoff within5calendar days, paying market-exit costs; use no later HLC. Missing quote=>unresolved and no economic success.",
+    "scheduling": "declaration only; no automation, monitoring or promised future execution"
+  },
+  "arms": [
+    {
+      "id": "SBR",
+      "rule": "exact frozen specification"
+    },
+    {
+      "id": "NO_TOUCH_CONTROL",
+      "rule": "same H4 rejection, break, L, cancellation, costs, stop-anchor formula, net target and lifecycle; first later completed bearish candle with close<L and sufficient body, without requiring high>=L",
+      "purpose": "prespecified incremental test of the retest-touch requirement; no post-hoc winner selection"
+    }
+  ],
+  "cost_scenarios": [
+    {
+      "id": "BASE",
+      "spread": 0.09,
+      "entry_slip": 0.09,
+      "stop_slip": 0.09,
+      "market_exit_slip": 0.09,
+      "commission_per_side": 0.04,
+      "full_friction": 0.35,
+      "role": "PRIMARY"
+    },
+    {
+      "id": "SPREAD_011",
+      "spread": 0.11,
+      "entry_slip": 0.09,
+      "stop_slip": 0.09,
+      "market_exit_slip": 0.09,
+      "commission_per_side": 0.04,
+      "full_friction": 0.37,
+      "role": "REQUIRED_ROBUSTNESS"
+    },
+    {
+      "id": "JOINT_TAIL_PROXY",
+      "spread": 0.4,
+      "entry_slip": 0.32,
+      "stop_slip": 0.32,
+      "market_exit_slip": 0.32,
+      "commission_per_side": 0.04,
+      "full_friction": 1.12,
+      "role": "DIAGNOSTIC_ONLY; joint stress assumptions, not measured joint quantile"
+    }
+  ],
+  "account_ids": [
+    "baseline",
+    "A",
+    "B"
+  ],
+  "cell_count_per_window": 18,
+  "repeat": [
+    "SBR BASE baseline",
+    "NO_TOUCH_CONTROL BASE baseline"
+  ],
+  "run_policy": "full causal eligibility and sizing rerun in every cell, never selected-trade cost overlay; publish every attempted run including zero fills and failures",
+  "primary_population": "executed, settled SBR trades in baseline account under BASE costs; candidates/rejects in separate audit",
+  "inference": {
+    "unit": "trade net INR cash / planned ordinary stop exposure INR; population counts filled trades only",
+    "cluster": "broker entry-decision day; nonoverlap within arm is not independence",
+    "sample_floor": {
+      "total_fills": 100,
+      "distinct_entry_days": 30,
+      "per_fold_fills": 30,
+      "per_fold_entry_days": 10,
+      "applies_to": [
+        "SBR BASE baseline",
+        "SBR SPREAD_011 baseline"
+      ],
+      "note": "planning floor, not guaranteed statistical power; no extension to obtain100"
+    },
+    "resampling": "moving blocks of5 consecutive observed broker trading days; include zero-trade days;10000replicates; seed20261013; one-sided95% bounds",
+    "mean_net_r": "resample daily sum_net_R and fill_count, then ratio totals; zero-count replicates flagged; <9990 usable=>INSUFFICIENT",
+    "incremental": "same sampled days for SBR/control; mean daily sum_net_R difference includes zero-trade days",
+    "decision_time": "one final adjudication after fixed cutoff/liquidation grace; no outcome-based interim stopping",
+    "multiplicity": "one prespecified joint success claim;18fixed cells with no model/parameter/account selection; deflated Sharpe diagnostic only with18local trials and unknown wider historical search count"
+  },
+  "success_gate": [
+    "schema valid and executable bindings/registrations sealed before holdout outcomes",
+    "E-MT-00 PASS and all27 E-MT-01 classes covered with clean-green/mutant-red, no blocking failures",
+    "required sample floors met and no unresolved positions or unusable declared data",
+    "BASE SBR baseline pooled mean_net_R one-sided95% lower bound>0",
+    "BASE SBR-minus-control mean daily net_R difference one-sided95% lower bound>0",
+    "BASE SBR baseline mean_net_R>0 in each fixed fold",
+    "SPREAD_011 SBR baseline pooled and each-fold mean_net_R>0",
+    "BASE SBR baseline mean_net_R excluding swap credits>0; profit must not depend on unverified funding credits",
+    "no account insolvency or risk/accounting breaches"
+  ],
+  "outcomes": {
+    "UNTESTED": "implementation or data unavailable; no result yet",
+    "UNTRUSTED_PENDING_REPLICATION": "measurement trust or integrity fails",
+    "INSUFFICIENT": "too few trades/days, unresolved positions, wide intervals, mixed folds, or incremental/robustness conditions unmet; no harmful inference from zero fills",
+    "SUPPORTED": "only the conditional research claim if every gate passes; no G001 or production authority",
+    "HARMFUL": "only with trusted adequate sample and one-sided95% upper bound of BASE net expectancy<0"
+  },
+  "reports": [
+    "complete formation/order/rejection/fill/exit/censor audit",
+    "source/config/corpus/clock hashes and exact pipeline participation",
+    "netR, netINR, PF, trade-count, hit-rate, duration, carry, risk utilization, realized and marked-equity drawdown",
+    "session/hour as analysis only; no profitable-session filter",
+    "all3costs and all3accounts per fold and pooled, zero-swap sensitivity",
+    "all unchanged-pipeline repeat comparisons with only run/trace identifiers excluded",
+    "corresponding gross diagnostics, never substituted for net success"
+  ],
+  "anti_tuning": [
+    "no SL/TP/ATR/direction/cost/session/split changes after holdout outcomes",
+    "no window extension or replacement because results/fills disappoint",
+    "source implementation may be built later only using synthetic/exposed development data; preserve holdout blindness",
+    "if a holdout is exposed or a semantic bug changes decisions, mark this run invalid; version a revised spec and preregister replacement future data before observing it",
+    "freeze hashes retained forever; executable trust/binding records written separately with parent prereg hashes, never edit these frozen declarations"
+  ]
+}

@@ -355,3 +355,10 @@ execution without a priori closing complex regions.
    economic truth.
 4. **Do not** import F-001…F-0xx as region kills. Optional: list as **replication tickets**
    with fresh prereg only.
+
+
+## E-SBR-XAUUSD-M15-V1 — Frozen conditional SHORT break/retest
+
+Preregistered2026-10-13 at user request. **FROZEN_DESIGN / VALIDATION_UNRUN**, economic admissibility false; no production activation. [Frozen package](docs/research/short-break-retest-v1/README.md), [specification](docs/research/short-break-retest-v1/specification.json), [validation plan](docs/research/short-break-retest-v1/validation-plan.json), [byte-hash freeze](docs/research/short-break-retest-v1/freeze.json), [unsealed measurement prereg](docs/research/short-break-retest-v1/measurement-contract.json).
+
+Forward window:2026-10-14 through2026-12-31, broker DST-aware calendar; two fixed folds split2026-11-16. Previous Oct13 chart and all inspected historical data are development only. Two prespecified policies, three cost scenarios, three accounts; primary netR/paired-day incremental comparison, no cell selection. Minimum100fills/30entry days plus per-fold floors; too few trades=>INSUFFICIENT with no automatic extension. Eligibility/cashflow/causality, data-clock admission and measurement-trust gates required before any economic result can be adjudicated. Implementation and future data are not yet available. Exact criteria, liquidation grace, bootstrap and no-peeking/version rules are in the immutable plan.

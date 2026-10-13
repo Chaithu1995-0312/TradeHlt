@@ -766,3 +766,13 @@ Belief Update / ROI / Goal: Goal: resolve direction and causal anchors from obse
 Open Questions: Unseen expectancy and actual execution friction.
 Next Step: Freeze the specification and predeclare validation before implementation.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 16:53 IST
+Topic: Frozen SHORT specification and validation preregistration
+Decision/Output: Froze SBR-XAUUSD-M15-V1 with SHA-bound specification, plan and unsealed measurement prereg. Reserved Oct14–Dec31 forward data in two fixed folds; matched control, three cost scenarios and three accounts. Minimum100fills/30entry days plus fold floors; no automatic extension. Package schema, hashes,8tamper checks,45sizing fixtures and netRR algebra verified. No implementation, future data fetch or replay.
+Belief Update / ROI / Goal: Goal: prevent outcome-driven drift. Belief: prior charts/corpora are exposed development evidence; insufficient samples cannot select a policy. Knowledge ROI: high.
+Open Questions: Executable bindings, future corpus/clock admission and measurement-trust evidence remain pending.
+Next Step: Implement against the frozen contract using synthetic and exposed data before evaluating the reserved holdout.
+---

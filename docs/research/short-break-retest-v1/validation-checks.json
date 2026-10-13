@@ -1,0 +1,56 @@
+{
+  "checked_utc": "2026-10-13T11:23:00.066552+00:00",
+  "status": "PASS_PACKAGE_VALIDATION_ONLY",
+  "freeze_sha256": "25e957b78008ba2c1fbc55c7b6d20fd4ad54a659c8377951ea9f0666cfba146c",
+  "frozen_hashes_verified": true,
+  "source_provenance_verified": true,
+  "measurement_schema_valid": true,
+  "known_FC_references": true,
+  "surfaces_covered": 8,
+  "planned_defect_classes": 27,
+  "implemented_defect_probes": 0,
+  "future_start_after_freeze": true,
+  "folds_contiguous": true,
+  "cells_per_window": 18,
+  "LF_checkout_attributes_verified": true,
+  "symbolic_net_RR_identity": "PASS",
+  "canonical_sizing_fixture_vectors": 45,
+  "tamper_tests": [
+    {
+      "change": "direction",
+      "detected": true
+    },
+    {
+      "change": "ATR buffer",
+      "detected": true
+    },
+    {
+      "change": "netRR",
+      "detected": true
+    },
+    {
+      "change": "zero commission",
+      "detected": true
+    },
+    {
+      "change": "window",
+      "detected": true
+    },
+    {
+      "change": "sample floor",
+      "detected": true
+    },
+    {
+      "change": "cost",
+      "detected": true
+    },
+    {
+      "change": "control",
+      "detected": true
+    }
+  ],
+  "explicit_limits": [
+    "No implementation, replay, future candle fetch, performance estimate or E-MT-00/01 certification.",
+    "Executable binding, corpus fingerprint and human clock admission still required."
+  ]
+}

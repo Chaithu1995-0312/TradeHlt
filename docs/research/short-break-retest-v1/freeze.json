@@ -1,0 +1,48 @@
+{
+  "freeze_id": "FREEZE-SBR-XAUUSD-M15-V1",
+  "version": "1.0.0",
+  "frozen_utc": "2026-10-13T11:22:59.652950+00:00",
+  "status": "FROZEN_DESIGN_AND_PREREGISTRATION",
+  "economic_admissible": false,
+  "strategy_implemented": false,
+  "validation_run": false,
+  "serialization": "UTF-8 LF; scoped .gitattributes",
+  "frozen_files": {
+    "docs/research/short-break-retest-v1/specification.json": "1b4cee3194929a7f15b4c9ff936ac78f1b8d019816175aea921475411366593c",
+    "docs/research/short-break-retest-v1/validation-plan.json": "2a2754356100671e080ed89abc8d904b486989fe5cea745d3bfd055945a90f2e",
+    "docs/research/short-break-retest-v1/measurement-contract.json": "504f0974bff6475cfe86dd48f5d6d0ef046d725f8c1270360f932b5c93fed5cd",
+    "docs/research/short-break-retest-v1/README.md": "45a0d99cc284efab37e278425cff0cc823f53b7714a0f89305a47cbb2d40df08"
+  },
+  "source_authorities": {
+    "docs/analysis/live-candle-design-review-2026-10-13.md": {
+      "worktree_sha256": "3276fa6bae1bf044564f671e73bd253641dda3b08d43926a00ad015f3e604a92",
+      "git_blob_sha256": "08217d2a4ab6a6c08f17f026a9d5efd9db29c2cb3c6c2c2054b7723d48acae6e"
+    },
+    "configs/research/reviewed_lifecycle_20261013.json": {
+      "worktree_sha256": "90e31104cddd3925d7aa462710df93f9c91c1deabb2428de888ddbaab8da6b9a",
+      "git_blob_sha256": "b32cd8d36691d2f8aff286dfdf99753b0e3324119444c8035af30dc1a3921e33"
+    },
+    "docs/governance/measurement_contract.schema.json": {
+      "worktree_sha256": "24b35ea26fc74c1ad4f78c7ea6ca83b26eabf9267ed7368cfb1373b28e105213",
+      "git_blob_sha256": "b6f39020a3e06a719126b6adb2a02dfe484a9681557e0d32246988e4f35561c0"
+    },
+    "docs/governance/e_mt_01_adversarial_mutation_matrix.json": {
+      "worktree_sha256": "3fef90565fce8d787d071aa0074340821d6f18e9d5fd5554ca44d4fc05d0261e",
+      "git_blob_sha256": "1a3294ff946eb22ddd107d5718b6cd47238f120fbdbeedd7a37ea590b5ebda6c"
+    },
+    "src/features/parent_candle.py": {
+      "worktree_sha256": "a90dab45edc2b9d08b60896ff98dd8e310a21dd3143490b0c5d1a07d9768d484",
+      "git_blob_sha256": "dc66dd1d2698ef60b2c6361b1f2b8f867ac59c57a866b2a27966cbc72f20827d"
+    },
+    "src/config_layer/crt_engine_v2.py": {
+      "worktree_sha256": "eff54e03c468a5d68edd1198b23a5390962ec56d54376c1a3c2af298518c481b",
+      "git_blob_sha256": "d6fa12469e3e154cd253fbc6f0414afc22d699432112909d164bd897e51c8955"
+    },
+    "src/core/position_sizing.py": {
+      "worktree_sha256": "e9c228ca7b723c0cab0227956e75baa5cc6d3ffb10dfdbb7baf3eee891c26064",
+      "git_blob_sha256": "79bb021ad3f06cc1538943002df3f2218620d4acbcf9b540524ffe108e77825e"
+    }
+  },
+  "implementation_contract": "Separate executable seal must reference these prereg hashes before holdout outcomes. This immutable contract stays UNRUN.",
+  "amendment_rule": "Never edit used v1. New version and newly preregistered future data required before outcomes; no silent date extension or tuning."
+}

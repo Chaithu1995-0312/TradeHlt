@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-short-retest-freeze-prereg-2026-10-13",
+  "objective": "Freeze the user-approved conditional SHORT break/retest design and preregister future validation before outcomes; immutable research declarations, schema-valid unsealed measurement prereg, no strategy implementation, new data fetch, replay, orders or production edits. Scoped LF attributes preserve byte-hash integrity across checkouts.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/research/short-break-retest-v1/specification.json",
+    "docs/research/short-break-retest-v1/validation-plan.json",
+    "docs/research/short-break-retest-v1/measurement-contract.json",
+    "docs/research/short-break-retest-v1/freeze.json",
+    "docs/research/short-break-retest-v1/validation-checks.json",
+    "docs/research/short-break-retest-v1/README.md",
+    "preregistered_experiments.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-short-retest-freeze-prereg-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-short-retest-freeze-prereg-2026-10-13.completion.json",
+    ".gitattributes"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Implementation bindings, future corpus hashes/clock admission and E-MT-00/01 results do not yet exist. They block execution/economic claims, not the requested design freeze and preregistration."
+    }
+  ],
+  "rollback_boundary": "Revert the freeze/preregistration package and append-only index/log entries together. Never silently edit a used frozen version; issue a new version before inspecting replacement holdout outcomes."
+}
