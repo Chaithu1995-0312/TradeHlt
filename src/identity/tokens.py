@@ -24,6 +24,7 @@ GEOMETRY_KINDS = frozenset({
 })
 GEOMETRY_SCHEMAS = frozenset({"single_tp", "dual_tp_partial", "structural_no_tp"})
 WALK_KERNELS = frozenset({
+    "htf_quote_phase_v1",
     "forward_walk_intrabar_fixed", "multi_tp_walk", "backtest_ledger", "reviewed_fixed_structural", "detection_stream",
 })
 COST_MODEL_IDS = frozenset({

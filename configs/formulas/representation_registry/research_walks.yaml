@@ -21,4 +21,40 @@ representations:
     parameterization: {walk: multi_tp_walk, basis: gross, cost_model: none}
     absence: "n/a"
 
+
+  htf_fixed_rr.native_rr_gross:
+    concept_id: TRS-08
+    encoding: "float native_rr_gross; registered composed quote-phase adapter"
+    parameterization:
+      walk: htf_quote_phase_v1
+      basis: gross
+      cost_model: none
+      risk_normalization: raw_price_risk
+      walk_params: {partial_fraction: 0, trailing: disabled, entry_bar: reviewed, opening_quote_first: true, later_bar: native_plus_reference, timeout: continue, EOF: unresolved}
+    absence: "None for unresolved; native_rr_gross also absent when native oracle did not own the event"
+
+  htf_fixed_rr.net_raw_r:
+    concept_id: TRS-08
+    encoding: "float net_raw_r; registered composed quote-phase adapter"
+    parameterization:
+      walk: htf_quote_phase_v1
+      basis: net
+      cost_model: component
+      risk_normalization: raw_price_risk
+      cost_source: "ReviewedExecution frozen component scenarios and signed Wednesday-triple carry proxy"
+      walk_params: {partial_fraction: 0, trailing: disabled, entry_bar: reviewed, opening_quote_first: true, later_bar: native_plus_reference, timeout: continue, EOF: unresolved}
+    absence: "None for unresolved; native_rr_gross also absent when native oracle did not own the event"
+
+  htf_fixed_rr.net_ordinary_r:
+    concept_id: TRS-08
+    encoding: "float net_ordinary_r; registered composed quote-phase adapter"
+    parameterization:
+      walk: htf_quote_phase_v1
+      basis: net
+      cost_model: component
+      risk_normalization: ordinary_stop_loss
+      cost_source: "ReviewedExecution frozen component scenarios and signed Wednesday-triple carry proxy"
+      walk_params: {partial_fraction: 0, trailing: disabled, entry_bar: reviewed, opening_quote_first: true, later_bar: native_plus_reference, timeout: continue, EOF: unresolved}
+    absence: "None for unresolved; native_rr_gross also absent when native oracle did not own the event"
+
 unmapped: {}

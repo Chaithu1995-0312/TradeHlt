@@ -26,30 +26,30 @@
     "gitignored_policy": "gitignored files excluded from both universes",
     "worktree_policy": ".claude/worktrees are COPIES of this repo \u2014 excluded to avoid census inflation",
     "archive_policy": "archive/ = historical copies \u2014 excluded, disclosed here",
-    "tracked_py_files": 1950,
+    "tracked_py_files": 2037,
     "untracked_exec_py_files": 0,
     "untracked_other_py_files_disclosed_not_scanned": 0
   },
   "counts": {
-    "TOTAL_OCCURRENCES": 981,
+    "TOTAL_OCCURRENCES": 984,
     "TOTAL_DERIVATIONS": 249,
     "TOTAL_PRODUCERS": 234,
     "TOTAL_TRANSPORT_SITES": 244,
-    "TOTAL_CONSUMERS": 482,
+    "TOTAL_CONSUMERS": 485,
     "TOTAL_TEST_ORACLES": 15,
     "TOTAL_UNKNOWN": 6,
     "MANUALLY_ADMITTED_EXECUTORS": 2
   },
   "role_histogram": {
     "derivation": 232,
-    "consumer_read": 482,
+    "consumer_read": 485,
     "transport": 244,
     "unknown_write": 6,
     "test_oracle": 15,
     "executor_dispatch": 2
   },
   "reconciliation": {
-    "NAME_ONLY": 482,
+    "NAME_ONLY": 485,
     "EXPRESSION_ONLY": 186,
     "SINK_ONLY": 238,
     "NAME_AND_EXPRESSION": 0,

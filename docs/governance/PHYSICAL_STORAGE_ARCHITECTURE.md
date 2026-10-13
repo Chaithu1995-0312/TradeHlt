@@ -350,3 +350,7 @@ Phase 5 (replay / query) may only read objects that Identity Check marked `PRESE
 - **Does not claim:** any existing gitignored file is this store.
 
 No F-id registered.
+
+### HTF research walk vocabulary (2026-10-14)
+
+The additive htf_quote_phase_v1 walk token names a composed research measurement; existing L5 PK/equality and stored identities are unchanged. Fill/cost reuse next_open_bidask_proxy and reviewed_component_proxy_v1. Ordinary versus raw normalization is recorded by the composed representation contract; generic five-axis equality alone cannot compare those fields. No identity-store write or production wiring is introduced.

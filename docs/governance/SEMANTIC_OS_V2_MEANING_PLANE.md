@@ -272,3 +272,7 @@ stay PROVISIONAL until the user promotes them.
 
 ### SBR research policy (2026-10-13)
 DEX-10 and SEM-040 bind the user-frozen short break/retest specification separately from CRT and SEM-039. Acceptance defines this research policy, not market validity or economic authority. Source: docs/research/short-break-retest-v1/specification.json.
+
+### HTF quote-phase outcome extension (2026-10-14)
+
+The user-frozen RR contract extends TRS-08 to htf_quote_phase_v1 and explicit raw_price_risk/ordinary_stop_loss normalization. Legacy representations retain their recorded raw risk basis. Gross/native, net raw and net ordinary fields are distinct; entry/open events do not claim native-kernel ownership. This authorizes the historical research measurement only, not production or a profitable-edge claim. Source: docs/research/htf-rr-grid-v1/oracle-basis.json.

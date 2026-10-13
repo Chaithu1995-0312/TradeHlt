@@ -1,0 +1,41 @@
+{
+  "phase": "PRE_MARKET_ADAPTER_CHECKS",
+  "baseline": "246passed0failed",
+  "status": "PASS",
+  "returncode": 0,
+  "required_checks": [
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/research/test_htf_fixed_rr.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_identity_store.py",
+    "tests/test_measurement_basis.py",
+    "tests/test_reviewed_lifecycle.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_topic_docs.py"
+  ],
+  "output_tail": "........................................................................ [ 20%]\n........................................................................ [ 41%]\n........................................................................ [ 62%]\n........................................................................ [ 83%]\n.........................................................                [100%]\n============================== warnings summary ===============================\ntests/test_current_findings.py::test_nonterminal_findings_are_fresh\n  C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\tests\\test_current_findings.py:217: StaleFindingWarning: 25 stale finding(s) \u2014 re-verify and bump Revalidate-by, or mark SUPERSEDED/RETIRED: F-016 (revalidate-by 2026-09-09), F-017 (revalidate-by 2026-09-09), F-018 (revalidate-by 2026-09-10), F-019 (revalidate-by 2026-09-25), F-020 (revalidate-by 2026-09-10), F-021 (revalidate-by 2026-09-25), F-022 (revalidate-by 2026-09-11), F-023 (revalidate-by 2026-09-25), F-024 (revalidate-by 2026-09-11), F-025 (revalidate-by 2026-09-11), F-026 (revalidate-by 2026-09-11), F-027 (revalidate-by 2026-09-11), F-028 (revalidate-by 2026-09-12), F-029 (revalidate-by 2026-09-13), F-031 (revalidate-by 2026-09-15), F-030 (revalidate-by 2026-09-15), F-032 (revalidate-by 2026-09-16), F-033 (revalidate-by 2026-09-16), F-034 (revalidate-by 2026-09-16), F-035 (revalidate-by 2026-09-17), F-036 (revalidate-by 2026-09-22), F-039 (revalidate-by 2026-09-24), F-041 (revalidate-by 2026-09-25), F-051 (revalidate-by 2026-10-09), F-052 (revalidate-by 2026-10-09)\n    warnings.warn(\n\ntests/test_feature_math_lint.py::test_universe_reconciliation_with_census\ntests/test_geometry_census.py::test_geometry_census_is_fresh\ntests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\ntests/test_semantic_grounding.py::test_unknown_claim_kind_is_unanswerable\ntests/test_semantic_grounding.py::test_unknown_claim_kind_is_unanswerable\ntests/test_semantic_grounding.py::test_cli_ground_unknown_exits_nonzero\ntests/test_semantic_grounding.py::test_cli_ground_unknown_exits_nonzero\n  <unknown>:5: SyntaxWarning: invalid escape sequence '\\T'\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n345 passed, 8 warnings in 214.37s (0:03:34)\n",
+  "market_grid": "NOT_RUN",
+  "economic_claims_allowed": false,
+  "registered_outcomes": [
+    {
+      "key": "htf_fixed_rr.native_rr_gross",
+      "status": "GROUNDED"
+    },
+    {
+      "key": "htf_fixed_rr.net_raw_r",
+      "status": "GROUNDED"
+    },
+    {
+      "key": "htf_fixed_rr.net_ordinary_r",
+      "status": "GROUNDED"
+    }
+  ]
+}

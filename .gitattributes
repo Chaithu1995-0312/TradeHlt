@@ -20,3 +20,7 @@ docs/analysis/evidence/all-frame-feature-decode-2026-10-14/* text eol=lf
 
 # Frozen HTF source/input companion byte identities.
 docs/research/htf-source-input-v1/* text eol=lf
+
+# HTF RR adapter and replay evidence byte identities.
+docs/research/htf-rr-adapter-v1/* text eol=lf
+docs/analysis/evidence/htf-rr-grid-2026-10-14/* text eol=lf

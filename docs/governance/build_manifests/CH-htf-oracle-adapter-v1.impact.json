@@ -1,0 +1,62 @@
+{
+  "change_id": "CH-htf-oracle-adapter-v1",
+  "objective": "Implement reviewed research-only quote/entry-bar/later-oracle fixed-RR lifecycle, register composed outcome basis and source-bind it, reproduce666labels/all90original1.5Rbooks, then execute the declared1.5/3/5R grid. No new entry hypothesis, no production activation, all historical freezes preserved.",
+  "change_classes": [
+    "IDENTITY_STORE_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    ".gitattributes",
+    "src/research/oracle/htf_fixed_rr.py",
+    "tests/research/test_htf_fixed_rr.py",
+    "src/identity/tokens.py",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/research_walks.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/governance/PHYSICAL_STORAGE_ARCHITECTURE.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/research/htf-rr-adapter-v1/identity.json",
+    "docs/research/htf-rr-adapter-v1/source-binding.json",
+    "docs/research/htf-rr-adapter-v1/README.md",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/declaration.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/method.txt",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/validation.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/parity.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/paired.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/portfolios.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/summary.json",
+    "docs/analysis/htf-rr-grid-2026-10-14.md",
+    "docs/governance/build_manifests/CH-htf-oracle-adapter-v1.impact.json",
+    "docs/governance/build_manifests/CH-htf-oracle-adapter-v1.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/research/test_htf_fixed_rr.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_identity_store.py",
+    "tests/test_measurement_basis.py",
+    "tests/test_reviewed_lifecycle.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_topic_docs.py"
+  ],
+  "baseline": "246passed/0failed in273.78s before source changes",
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "New adapter requires new versioned source attestation because L5/meaning registration changes pinned vocabulary declarations; original numerical input authority stays unchanged. Historical funding remains proxy; unresolved outcomes prohibit full-population rankings."
+    }
+  ],
+  "rollback_boundary": "Revert adapter, tests and new registrations together. Preserve original immutable freezes and append-only result attempts."
+}
