@@ -836,3 +836,13 @@ Belief Update / ROI / Goal: Goal: distinguish lifecycle defects from strategy we
 Open Questions: Tick ordering within exit candles and actual historical execution costs remain unknown; six primary fills cannot establish an edge.
 Next Step: Use this review to frame any separately preregistered hypothesis; no rule changes made.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-13 22:09 IST
+Topic: Account allocation and execution cost model clarification
+Decision/Output: Confirmed A: INR10L capital/INR1L allocation/INR30k risk; B: INR1L capital/INR10k allocation/INR3k risk. BASE friction USD0.35/oz. Allocation is recorded but not enforced as margin/notional cap.
+Belief Update / ROI / Goal: Goal: make the replay account model explicit. Belief: loss-budget sizing is implemented; investment-cap enforcement remains absent. Knowledge ROI: separates allocation, risk and exposure. Action: explain without changing rules.
+Open Questions: Account A30% allocation risk remains a comparison assumption; margin/leverage constraints are not modeled.
+Next Step: Retain this distinction in any future account-model specification.
+---
