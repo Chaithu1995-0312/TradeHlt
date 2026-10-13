@@ -255,6 +255,11 @@ def admitted_inputs(root):
     doc = json.loads(raw)
     _require(doc["adapter_id"] == ADAPTER_ID and doc["binding_version"] == 2,
              "source attestation identity mismatch")
+    for artifact in ("driver", "declaration"):
+        path = (root/doc[artifact+"_file"]).resolve()
+        _require(path.is_relative_to(root), "attested artifact escapes root")
+        _require(hashlib.sha256(path.read_bytes()).hexdigest() == doc[artifact+"_sha256"],
+                 "attested replay artifact changed: "+artifact)
     folder = root/"docs/research/htf-source-input-v1"
     freeze_raw = (folder/"freeze.json").read_bytes()
     _require(hashlib.sha256(freeze_raw).hexdigest() ==
