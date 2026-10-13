@@ -1,3 +1,7 @@
 # Preserve byte-identical frozen research declarations across checkouts.
 docs/research/short-break-retest-v1/*.json text eol=lf
 docs/research/short-break-retest-v1/*.md text eol=lf
+
+# SBR executed measurement artifacts have byte-bound result-log hashes.
+docs/analysis/evidence/sbr-measurement-2026-10-13/*.json text eol=lf
+configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json text eol=lf
