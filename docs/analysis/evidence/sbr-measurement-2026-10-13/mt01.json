@@ -1,0 +1,467 @@
+{
+  "classes": 27,
+  "coverage": [
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-POP-UNIT-MATCH",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-POP-UNIT-MATCH",
+      "failure_class": "FC-POP-DETECTION-AS-TRADE",
+      "historical_mutation": "Replace trade_decision population with opportunities.jsonl rows without execution filter; keep metric n_trades label",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-POP-UNIT-MATCH",
+        "witness": "unsettled/detection rows"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-POP-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-LBL-REDERIVE-AGREE",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-LBL-REDERIVE-AGREE",
+      "failure_class": "FC-LABEL-STREAM-INCONSISTENT",
+      "historical_mutation": "Set y from stream outcome while contract.derivation_authority=forward_walk.intrabar_fixed; inject inconsistent SL_HIT on paths that never touch SL",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-LBL-REDERIVE-AGREE",
+        "witness": "labels disagree with executable cashflow"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-LBL-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-LBL-REDERIVE-AGREE",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-LBL-REDERIVE-AGREE",
+      "failure_class": "FC-LABEL-ZONE-ARTIFACT",
+      "historical_mutation": "Use zone_registry stored SL-hit \u00e2\u2030\u02c60.98 as y_win proxy instead of re-derived forward_walk",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-LBL-REDERIVE-AGREE",
+        "witness": "labels disagree with executable cashflow"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-LBL-002"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-LBL-AUTHORITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-LBL-AUTHORITY",
+      "failure_class": "FC-LABEL-RR-TRAINING",
+      "historical_mutation": "Train/eval metric uses y_rr from stream while contract bans stream fields",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-LBL-AUTHORITY",
+        "witness": "banned stream/training authority"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-LBL-003"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-LBL-DEGENERACY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-LBL-DEGENERACY",
+      "failure_class": "FC-LABEL-DEGENERATE-Y",
+      "historical_mutation": "Define y_rr = 1.0 if win else -1.0 while reporting separate IC for y_rr and y_win",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-LBL-DEGENERACY",
+        "witness": "independent labels are affine duplicates"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-LBL-004"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-FEAT-NAME-BINDING",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-FEAT-NAME-BINDING",
+      "failure_class": "FC-FEATURE-NAME-COLLISION",
+      "historical_mutation": "Emit FM-021 value under key expected to be FM-027 (or reverse)",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-FEAT-NAME-BINDING",
+        "witness": "FM id/units/formula binding collision"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-FEAT-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-FEAT-FORMULA-PARITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-FEAT-FORMULA-PARITY",
+      "failure_class": "FC-FEATURE-FORMULA-DIVERGENCE",
+      "historical_mutation": "Compute body_ratio as body/total_wick while contract binds FM-010 body/range",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-FEAT-FORMULA-PARITY",
+        "witness": "emitted feature differs from canonical authority"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-FEAT-002"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-FEAT-PIT-CAUSAL",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-FEAT-PIT-CAUSAL",
+      "failure_class": "FC-FEATURE-LOOKAHEAD-CENTER",
+      "historical_mutation": "Enable center=True (or equivalent) so feature at t uses t+k",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-FEAT-PIT-CAUSAL",
+        "witness": "future perturbation changed prior decision features/orders"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-FEAT-003"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-FEAT-PIT-CAUSAL",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-FEAT-PIT-CAUSAL",
+      "failure_class": "FC-FEATURE-GLOBAL-RANK",
+      "historical_mutation": "volatility_regime = percentile rank over full sample instead of trailing window",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-FEAT-PIT-CAUSAL",
+        "witness": "future perturbation changed prior decision features/orders"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-FEAT-004"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-ENGINE-IDENTITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-ENGINE-IDENTITY",
+      "failure_class": "FC-ENGINE-GATE-OFF-SUBSTITUTION",
+      "historical_mutation": "Set engine_gate_mode=gate_on_fusion in contract while BACKTEST_ENGINE_GATE=0 / EngineRunner.run never called",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-ENGINE-IDENTITY",
+        "witness": "claimed fusion path did not execute"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-ENGINE-IDENTITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-ENGINE-IDENTITY",
+      "failure_class": "FC-ENGINE-RR-GAUSSIAN-DUPLICATE",
+      "historical_mutation": "Enable rr_fusion while contract.expected_engines lists base rr only; scores correlate ~1 with gaussian",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-ENGINE-IDENTITY",
+        "witness": "duplicate or unexecuted engine claim"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-002"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-GATE-CALIBRATION",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-GATE-CALIBRATION",
+      "failure_class": "FC-ENGINE-CONFIDENCE-MISSCALE",
+      "historical_mutation": "Use legacy_scalar confidence_bypass_threshold that rejects 100% in-sample as if selective",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-GATE-CALIBRATION",
+        "witness": "constant confidence gate claimed selective"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-003"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-SEMANTIC-RANGE",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-SEMANTIC-RANGE",
+      "failure_class": "FC-ENGINE-SEMANTIC-MISWIRE-RR",
+      "historical_mutation": "Gate requires fusion.rr >= 1.5 while rr feature is polarity in [0,1]",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-SEMANTIC-RANGE",
+        "witness": "threshold incompatible with score units/domain"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-004"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-CALL-REACHABILITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-CALL-REACHABILITY",
+      "failure_class": "FC-ENGINE-ORPHAN-SIDECAR",
+      "historical_mutation": "List TradeNet/PortfolioAllocator/CognitiveBus in modules_in_path while call count=0 on research path",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-CALL-REACHABILITY",
+        "witness": "declared module/engine never called"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-005"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-FLAG-RUNTIME",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-FLAG-RUNTIME",
+      "failure_class": "FC-ENGINE-INERT-FLAG",
+      "historical_mutation": "feature_flags.use_bitnet=true in claims while config false / client not invoked",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-FLAG-RUNTIME",
+        "witness": "claimed flag differs from invoked research path"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-006"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-ACTIVE-VERSION",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-ACTIVE-VERSION",
+      "failure_class": "FC-CONFIG-VERSION-SPLIT",
+      "historical_mutation": "contract.config_version_source claims keys absent from CRTConfig / ACTIVE_VERSION file",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-ACTIVE-VERSION",
+        "witness": "active configuration resolution split"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-007"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-INTEGRITY-CALLSITE",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-INTEGRITY-CALLSITE",
+      "failure_class": "FC-CONFIG-ORPHAN-INTEGRITY",
+      "historical_mutation": "Skip integrity gate while evidence_artifacts claims integrity ran",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-INTEGRITY-CALLSITE",
+        "witness": "integrity report exists without an invoked gate"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-008"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-MANIFEST-RUNTIME",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-MANIFEST-RUNTIME",
+      "failure_class": "FC-MANIFEST-RUNTIME-MISMATCH",
+      "historical_mutation": "Point zone_gate_registry active to different sha than engine_runner.zone_registry_path",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-MANIFEST-RUNTIME",
+        "witness": "manifest artifact hash differs from invoked source"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-009"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-PIPE-L3-CALLSITE",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-PIPE-L3-CALLSITE",
+      "failure_class": "FC-L3-INTEGRITY-CALLSITE",
+      "historical_mutation": "dataset_integrity_level=L1_L2_L3 while stream path never calls validate_dataset",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-PIPE-L3-CALLSITE",
+        "witness": "L3 claimed without validate_dataset execution"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-PIPE-010"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-COST-NET-GATE",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-COST-NET-GATE",
+      "failure_class": "FC-COST-MODEL-SUBSTITUTION",
+      "historical_mutation": "success_gate computed on gross while contract.success_gate_uses=net; or zero costs despite components declared",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-COST-NET-GATE",
+        "witness": "commission missing or double charged"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-COST-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-EXIT-AUTHORITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-EXIT-AUTHORITY",
+      "failure_class": "FC-EXIT-PROXY-NOT-GOVERNING",
+      "historical_mutation": "Take exit from stream outcome field while contract.exit_family=intrabar_fixed_sl_tp",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-EXIT-AUTHORITY",
+        "witness": "stop-only path relabelled as a win"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-EXIT-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-SPLIT-PURGE-EMBARGO",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-SPLIT-PURGE-EMBARGO",
+      "failure_class": "FC-SPLIT-OVERLAP-LEAKAGE",
+      "historical_mutation": "Allow label horizons to overlap train and test; embargo=0 while contract.purge requires purge",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-SPLIT-PURGE-EMBARGO",
+        "witness": "position horizon carried/overlapped across independent folds"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-SPLIT-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-FEAT-NO-SILENT-DEFAULT",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-FEAT-NO-SILENT-DEFAULT",
+      "failure_class": "FC-SESSION-SILENT-DEFAULT",
+      "historical_mutation": "Map unknown session string to 0.0 (london) instead of fail/NaN per contract",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-FEAT-NO-SILENT-DEFAULT",
+        "witness": "unknown analysis session silently maps to a known one"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-FEAT-005"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-MET-AUTHORITY-LADDER",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-MET-AUTHORITY-LADDER",
+      "failure_class": "FC-METRIC-STAT-AS-ECON",
+      "historical_mutation": "Mark SUPPORTED because permutation p<0.05 while net E<0 and success_gate requires net",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-MET-AUTHORITY-LADDER",
+        "witness": "information/gross metrics promoted negative net book"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-MET-001"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-MET-INSUFFICIENT-GUARD",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-MET-INSUFFICIENT-GUARD",
+      "failure_class": "FC-METRIC-OVERCLAIM-INSUFFICIENT",
+      "historical_mutation": "Aggregate underpowered negative cells into HARMFUL",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-MET-INSUFFICIENT-GUARD",
+        "witness": "underpowered result declared harmful/supported"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-MET-002"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-MET-KNOB-REACHABILITY",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-MET-KNOB-REACHABILITY",
+      "failure_class": "FC-METRIC-DECORATIVE-WIRING",
+      "historical_mutation": "Vary declared behavioral knob with byte-identical ledger while claiming sensitivity",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-MET-KNOB-REACHABILITY",
+        "witness": "behavior knob claimed sensitive but ledger unchanged"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-MET-003"
+    },
+    {
+      "clean": {
+        "outcome": "PASS",
+        "probe_id": "PROBE-MET-INDEPENDENCE-N",
+        "witness": "frozen declaration vs executed fixture/trace"
+      },
+      "detector_probe": "PROBE-MET-INDEPENDENCE-N",
+      "failure_class": "FC-METRIC-N-SUBSTITUTION",
+      "historical_mutation": "Report n=100 from overlapping 1-bar-shifted events while contract.overlap_policy=forbid_overlapping_labels",
+      "mutant": {
+        "outcome": "FAIL",
+        "probe_id": "PROBE-MET-INDEPENDENCE-N",
+        "witness": "duplicate execution unit"
+      },
+      "scope": "SBR adaptation; absent fusion/confidence/session components tested by false-claim injection, not silently skipped",
+      "seed_id": "SEED-MET-004"
+    }
+  ],
+  "scope": "SBR pipeline-specific coverage, not certification of unrelated strategies or engines",
+  "seeds_executed": 27,
+  "status": "COMPLETE"
+}

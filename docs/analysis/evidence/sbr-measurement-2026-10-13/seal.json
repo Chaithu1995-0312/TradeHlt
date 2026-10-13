@@ -1,0 +1,19 @@
+{
+  "artifact_hashes": {
+    "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json": "049fb8359e54c9b0a8a920daea969d35563468990dfe083a7ee3786bbe929363",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/cashflow_rederive.json": "180b3f532529f9a0066e60872a5ed5a471f7d15d7ac6b68e95c5810ffbc52023",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/cost_exit_fixtures.json": "e846769e6d9426a54cf9ffb6dbc4111a58d07cad49eecbe3a904905ec148f1aa",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/feature_parity.json": "675d5bca2f6f943e9b79e5f5e7b562b4ed93be5dbcdd1e8a7a7dc1a0a8283d45",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json": "a019f4189e91f8af6e1756e3164e96d68794d61bba80ea1713fde30e4096d27b",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/mt00.json": "605d5ef9d12679178d1c65bda86b7926e1081d0e8960fcfde8893cf0357d5fe4",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json": "075ad8761491acc595bb3503cbf3f18c73f52e28640084a073aebefdfc7fd52a",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/population_fingerprint.json": "221e53cd889468fd50f4b0f587595c2aae1875a7bf4d9799c20c23cbb4afc29d",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/source_binding.json": "aa2ae3a9da8ba29c8a1189665e97793616bfa461f41594db5b41d3800b62ddaa",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json": "8d408bd8aa72c52dfa87dfeeef984cc8566b1aaf16b513a86608517746c1d7b7"
+  },
+  "economic_claims_allowed": false,
+  "forward_outcome": "UNTESTED",
+  "measurement_trust": "PASS/COMPLETE",
+  "reason": "Completes measurement machinery; no filled primary forward sample or economic verdict",
+  "status": "SEALED_CONFORMANCE"
+}

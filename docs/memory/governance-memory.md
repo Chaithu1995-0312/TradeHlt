@@ -91,3 +91,7 @@ Index how research artifacts become (or fail to become) production config/models
 ## Last generation timestamp
 
 2026-08-07
+
+
+## SBR measurement adapter (2026-10-13)
+research.measurement.sbr_seal executes the existing generic mt00 runner plus SBR-specific fingerprint, causal/cost/cashflow, runtime-participation and net-gate witnesses. sbr_probes activates all27 frozen failure classes with explicit SBR adaptations; sbr_validation implements the preregistered moving-day-block final gate. A separate MC-SBR executable instance and canonical append-only measurement result line bind source/report hashes. This is conformance only; future dataset/clock admissions and actual forward samples remain separate. Owner: docs/analysis/short-break-retest-measurement-2026-10-13.md.

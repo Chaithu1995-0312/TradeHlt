@@ -1,0 +1,32 @@
+{
+  "code_commit": "93d52427e3476f6b10e970856ed84ab4e843581b",
+  "freeze_sha256": "25e957b78008ba2c1fbc55c7b6d20fd4ad54a659c8377951ea9f0666cfba146c",
+  "hash_basis": "CRLF normalized to LF",
+  "matrix_sha256": "3fef90565fce8d787d071aa0074340821d6f18e9d5fd5554ca44d4fc05d0261e",
+  "schema_sha256": "24b35ea26fc74c1ad4f78c7ea6ca83b26eabf9267ed7368cfb1373b28e105213",
+  "source_sha256": {
+    "src/config_layer/crt_engine_v2.py": "d6fa12469e3e154cd253fbc6f0414afc22d699432112909d164bd897e51c8955",
+    "src/config_layer/reviewed_lifecycle.py": "e4dfb1abf449f7401093778513680ec7346549a7864f1efe8f6578250bd27c90",
+    "src/core/execution_costs.py": "41e21ee614b853de6bb06489701132e6b78aa6bbcc34da339ecac7f77fa550b4",
+    "src/core/position_sizing.py": "79bb021ad3f06cc1538943002df3f2218620d4acbcf9b540524ffe108e77825e",
+    "src/data_ingestion/clock_registry.py": "889f0faa63cae2cf329ac7a585a9e1c08a8fc493768c28a65879a1f63ae74d86",
+    "src/data_ingestion/corpus_gate.py": "97d5d928df138e10a4fdf9af7f709b4771871d7254cdac48253bd960e64f995d",
+    "src/data_ingestion/dataset_integrity.py": "4ca3b52223ad368fa22f83b2c19e11d41a54c25d8b55a38aca272a637a4edd3e",
+    "src/data_ingestion/dataset_registry.py": "3c071f3593cdc44d5895b32a75e286709337cdb2648951c6714e4ac12c86d716",
+    "src/data_ingestion/ohlcv_schema.py": "f42c4878c9238a528848dcebb4f4dd4c728379940dafe6ced0d9b3a76396c990",
+    "src/features/calendar_periods.py": "1a1a255115cb1c44b53d66cf597d571cf0d3697df599fc599dc7e7421901acaf",
+    "src/features/candle_math.py": "912ff1b41dd7f175eb76d6740dca64a9bc48339fb5b3d41a1b933e94dfde729c",
+    "src/features/parent_candle.py": "dc66dd1d2698ef60b2c6361b1f2b8f867ac59c57a866b2a27966cbc72f20827d",
+    "src/governance/measurement_result_log.py": "60475c0155e37ab94fddbd970d9fa0b78988de51dee0bec1bdf378b71d41246d",
+    "src/research/measurement/mt00.py": "fc83ca4a6cb355f930fc51b93d4a46612d91c67f49b050b718c6750ef6ddadca",
+    "src/research/measurement/sbr_fixtures.py": "f272cb669bc23e8969b2e92c84bc261827d9a95c298b25d03c94067b230c501a",
+    "src/research/measurement/sbr_probes.py": "294c48af5c9e5561c1f9ee930b035818544ffea481490f55d5054301c8cb1937",
+    "src/research/measurement/sbr_seal.py": "f8fc0d99453faa7c75eadebe8a70fbdd7b8d600001c00f23f7bbd0486e669d49",
+    "src/research/measurement/sbr_validation.py": "8fa2c06b1b0e4add29f2cf6fc4d00152b41f90ef786b95cb8b7629d22f105a03",
+    "src/research/short_break_retest.py": "0e4c6ed4ad6fe3c03823f366d5a55877e42f6a359fbd198d5a89b97643f16ab4",
+    "src/research/short_break_retest_development.py": "459a58868dacde33a6b8fc5b3a112aad579e8846a61550d394435cc6d3c83d79",
+    "src/runtime/backtest_v2.py": "1a8df694d8fac196bde8aa5cd540c9e71666f6b580dab9b2ba2896e72307d087"
+  },
+  "specification_sha256": "1b4cee3194929a7f15b4c9ff936ac78f1b8d019816175aea921475411366593c",
+  "validation_plan_sha256": "2a2754356100671e080ed89abc8d904b486989fe5cea745d3bfd055945a90f2e"
+}

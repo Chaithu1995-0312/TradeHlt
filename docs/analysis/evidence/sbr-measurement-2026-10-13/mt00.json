@@ -1,0 +1,422 @@
+{
+  "contract_id": "MC-SBR-XAUUSD-M15-EXEC-V1",
+  "failing_probes": [],
+  "generic_report": {
+    "authority": "research",
+    "contract_id": "MC-SBR-XAUUSD-M15-EXEC-V1",
+    "counts": {
+      "FAIL": 0,
+      "INCONCLUSIVE": 3,
+      "PASS": 13
+    },
+    "economic_claims_allowed": false,
+    "failing_probes": [],
+    "inconclusive_probes": [
+      "E1-05-FINGERPRINT-DIGEST-COMPOSITION",
+      "E2-02-OUT-OF-PATH-NOT-IMPORTED",
+      "E2-04-METRIC-GATE-TRACE"
+    ],
+    "note": "E-MT-00 clean-path only. mt00 PASS is ONE of four E4 clauses; E-MT-01 matrix coverage is a separate program and economic admissibility is not granted here.",
+    "probes": [
+      {
+        "detail": "instance schema_version '1.0.0' vs frozen const '1.0.0'",
+        "outcome": "PASS",
+        "probe_id": "E0-01-SCHEMA-VERSION",
+        "stage": "E0",
+        "witness": "1.0.0"
+      },
+      {
+        "detail": "all top-level required keys present",
+        "outcome": "PASS",
+        "probe_id": "E0-02-TOP-LEVEL-REQUIRED",
+        "stage": "E0",
+        "witness": ""
+      },
+      {
+        "detail": "all seven surfaces carry their required fields",
+        "outcome": "PASS",
+        "probe_id": "E0-03-SEVEN-SURFACES-POPULATED",
+        "stage": "E0",
+        "witness": ""
+      },
+      {
+        "detail": "authority.economic_admissible=False (must be false on a sealed, unrun contract)",
+        "outcome": "PASS",
+        "probe_id": "E0-04-NOT-PRE-SEALED-ADMISSIBLE",
+        "stage": "E0",
+        "witness": "False"
+      },
+      {
+        "detail": "8 substitutions covering ['costs', 'exits', 'features', 'labels', 'metrics', 'pipeline', 'population', 'splits']",
+        "outcome": "PASS",
+        "probe_id": "E0-05-PROHIBITED-SUBSTITUTIONS",
+        "stage": "E0",
+        "witness": ""
+      },
+      {
+        "detail": "contract_id 'MC-SBR-XAUUSD-M15-EXEC-V1' vs filename stem 'MC-SBR-XAUUSD-M15-EXEC-V1'",
+        "outcome": "PASS",
+        "probe_id": "E0-06-CONTRACT-ID-BINDS-FILE",
+        "stage": "E0",
+        "witness": "MC-SBR-XAUUSD-M15-EXEC-V1"
+      },
+      {
+        "detail": "evidence_artifacts.contract_path='configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json' vs actual 'configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json'",
+        "outcome": "PASS",
+        "probe_id": "E1-01-CONTRACT-SELF-REFERENCE",
+        "stage": "E1",
+        "witness": "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json"
+      },
+      {
+        "detail": "6 declared artifacts resolve and parse; 1 declared null (['data_snapshot_ids']); 0 non-path ([])",
+        "outcome": "PASS",
+        "probe_id": "E1-02-DECLARED-ARTIFACTS-RESOLVE",
+        "stage": "E1",
+        "witness": "cost_exit_fixture_path,feature_parity_path,label_rederive_path,metric_compute_path,population_fingerprint_path,split_manifest_path"
+      },
+      {
+        "detail": "fingerprint key list matches the contract's population_hash_inputs ['H4_reference_timestamp', 'account_id', 'break_timestamp', 'code_commit', 'corpus_sha256', 'cost_scenario_id', 'decision_available_at', 'fill_at', 'fold_id', 'side', 'specification_sha256', 'strategy_id', 'terminal_status', 'validation_plan_sha256']",
+        "outcome": "PASS",
+        "probe_id": "E1-03-POPULATION-FINGERPRINT",
+        "stage": "E1",
+        "witness": "82b0030d34d6be9b4818ab766338158901f763b710e14808416f3d8024f26e2e"
+      },
+      {
+        "detail": "the fingerprint's key LIST is checked against the contract (E1-03); whether the digest mixed each of those keys is not verifiable from the artifact and needs re-derivation",
+        "outcome": "INCONCLUSIVE",
+        "probe_id": "E1-05-FINGERPRINT-DIGEST-COMPOSITION",
+        "stage": "E1",
+        "witness": "82b0030d34d6be9b4818ab766338158901f763b710e14808416f3d8024f26e2e"
+      },
+      {
+        "detail": "mt01_matrix_coverage='UNRUN' and the coverage report is present \u2014 consistent either way while UNRUN",
+        "outcome": "PASS",
+        "probe_id": "E1-06-TRUST-REPORTS",
+        "stage": "E1",
+        "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json"
+      },
+      {
+        "detail": "scheme='single_holdout_chronologic', manifest carries 6 field(s)",
+        "outcome": "PASS",
+        "probe_id": "E1-04-SPLIT-MANIFEST",
+        "stage": "E1",
+        "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json"
+      },
+      {
+        "detail": "every module_in_path is on disk",
+        "outcome": "PASS",
+        "probe_id": "E2-01-DECLARED-MODULES-EXIST",
+        "stage": "E2",
+        "witness": ""
+      },
+      {
+        "detail": "0 structural out-of-path declarations hold; 2 are qualified or glob-shaped and assert BEHAVIOURAL inertness, which an import scan cannot decide: ['src/config_layer/crt_engine_v2.py (CRT setup/target methods; ATR only participates)', 'src/core/engine_runner.py (fusion/BitNet behavior unused)']",
+        "outcome": "INCONCLUSIVE",
+        "probe_id": "E2-02-OUT-OF-PATH-NOT-IMPORTED",
+        "stage": "E2",
+        "witness": ""
+      },
+      {
+        "detail": "pipeline_identity.dataset_integrity_level='L1_L2_L3'",
+        "outcome": "PASS",
+        "probe_id": "E2-03-DATASET-INTEGRITY-DECLARED",
+        "stage": "E2",
+        "witness": "L1_L2_L3"
+      },
+      {
+        "detail": "6 forbidden metric substitutions are declared; confirming the success gate consumed only declared metrics requires re-executing the experiment under trace, which this clean-path runner does not do",
+        "outcome": "INCONCLUSIVE",
+        "probe_id": "E2-04-METRIC-GATE-TRACE",
+        "stage": "E2",
+        "witness": "gross_as_success,body_exceeds_cost_as_edge,detections_as_trade_count"
+      }
+    ],
+    "schema": "mt00_report/1",
+    "status": "PARTIAL"
+  },
+  "inconclusive_probes": [],
+  "probes": [
+    {
+      "detail": "instance schema_version '1.0.0' vs frozen const '1.0.0'",
+      "outcome": "PASS",
+      "probe_id": "E0-01-SCHEMA-VERSION",
+      "stage": "E0",
+      "witness": "1.0.0"
+    },
+    {
+      "detail": "all top-level required keys present",
+      "outcome": "PASS",
+      "probe_id": "E0-02-TOP-LEVEL-REQUIRED",
+      "stage": "E0",
+      "witness": ""
+    },
+    {
+      "detail": "all seven surfaces carry their required fields",
+      "outcome": "PASS",
+      "probe_id": "E0-03-SEVEN-SURFACES-POPULATED",
+      "stage": "E0",
+      "witness": ""
+    },
+    {
+      "detail": "authority.economic_admissible=False (must be false on a sealed, unrun contract)",
+      "outcome": "PASS",
+      "probe_id": "E0-04-NOT-PRE-SEALED-ADMISSIBLE",
+      "stage": "E0",
+      "witness": "False"
+    },
+    {
+      "detail": "8 substitutions covering ['costs', 'exits', 'features', 'labels', 'metrics', 'pipeline', 'population', 'splits']",
+      "outcome": "PASS",
+      "probe_id": "E0-05-PROHIBITED-SUBSTITUTIONS",
+      "stage": "E0",
+      "witness": ""
+    },
+    {
+      "detail": "contract_id 'MC-SBR-XAUUSD-M15-EXEC-V1' vs filename stem 'MC-SBR-XAUUSD-M15-EXEC-V1'",
+      "outcome": "PASS",
+      "probe_id": "E0-06-CONTRACT-ID-BINDS-FILE",
+      "stage": "E0",
+      "witness": "MC-SBR-XAUUSD-M15-EXEC-V1"
+    },
+    {
+      "detail": "evidence_artifacts.contract_path='configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json' vs actual 'configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json'",
+      "outcome": "PASS",
+      "probe_id": "E1-01-CONTRACT-SELF-REFERENCE",
+      "stage": "E1",
+      "witness": "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json"
+    },
+    {
+      "detail": "6 declared artifacts resolve and parse; 1 declared null (['data_snapshot_ids']); 0 non-path ([])",
+      "outcome": "PASS",
+      "probe_id": "E1-02-DECLARED-ARTIFACTS-RESOLVE",
+      "stage": "E1",
+      "witness": "cost_exit_fixture_path,feature_parity_path,label_rederive_path,metric_compute_path,population_fingerprint_path,split_manifest_path"
+    },
+    {
+      "detail": "fingerprint key list matches the contract's population_hash_inputs ['H4_reference_timestamp', 'account_id', 'break_timestamp', 'code_commit', 'corpus_sha256', 'cost_scenario_id', 'decision_available_at', 'fill_at', 'fold_id', 'side', 'specification_sha256', 'strategy_id', 'terminal_status', 'validation_plan_sha256']",
+      "outcome": "PASS",
+      "probe_id": "E1-03-POPULATION-FINGERPRINT",
+      "stage": "E1",
+      "witness": "82b0030d34d6be9b4818ab766338158901f763b710e14808416f3d8024f26e2e"
+    },
+    {
+      "detail": "Resolved by SBR execution/re-derivation; original limit preserved in generic_report",
+      "outcome": "PASS",
+      "probe_id": "E1-05-FINGERPRINT-DIGEST-COMPOSITION",
+      "stage": "E1",
+      "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/population_fingerprint.json"
+    },
+    {
+      "detail": "mt01_matrix_coverage='UNRUN' and the coverage report is present \u2014 consistent either way while UNRUN",
+      "outcome": "PASS",
+      "probe_id": "E1-06-TRUST-REPORTS",
+      "stage": "E1",
+      "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json"
+    },
+    {
+      "detail": "scheme='single_holdout_chronologic', manifest carries 6 field(s)",
+      "outcome": "PASS",
+      "probe_id": "E1-04-SPLIT-MANIFEST",
+      "stage": "E1",
+      "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json"
+    },
+    {
+      "detail": "every module_in_path is on disk",
+      "outcome": "PASS",
+      "probe_id": "E2-01-DECLARED-MODULES-EXIST",
+      "stage": "E2",
+      "witness": ""
+    },
+    {
+      "detail": "Resolved by SBR execution/re-derivation; original limit preserved in generic_report",
+      "outcome": "PASS",
+      "probe_id": "E2-02-OUT-OF-PATH-NOT-IMPORTED",
+      "stage": "E2",
+      "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json"
+    },
+    {
+      "detail": "pipeline_identity.dataset_integrity_level='L1_L2_L3'",
+      "outcome": "PASS",
+      "probe_id": "E2-03-DATASET-INTEGRITY-DECLARED",
+      "stage": "E2",
+      "witness": "L1_L2_L3"
+    },
+    {
+      "detail": "Resolved by SBR execution/re-derivation; original limit preserved in generic_report",
+      "outcome": "PASS",
+      "probe_id": "E2-04-METRIC-GATE-TRACE",
+      "stage": "E2",
+      "witness": "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-COST-NET-GATE",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-EXIT-AUTHORITY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-FEAT-FORMULA-PARITY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-FEAT-NAME-BINDING",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-FEAT-NO-SILENT-DEFAULT",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-FEAT-PIT-CAUSAL",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-LBL-AUTHORITY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-LBL-DEGENERACY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-LBL-REDERIVE-AGREE",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-MET-AUTHORITY-LADDER",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-MET-INDEPENDENCE-N",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-MET-INSUFFICIENT-GUARD",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-MET-KNOB-REACHABILITY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-ACTIVE-VERSION",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-CALL-REACHABILITY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-ENGINE-IDENTITY",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-FLAG-RUNTIME",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-GATE-CALIBRATION",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-INTEGRITY-CALLSITE",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-L3-CALLSITE",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-MANIFEST-RUNTIME",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-PIPE-SEMANTIC-RANGE",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-POP-UNIT-MATCH",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    },
+    {
+      "detail": "frozen declaration vs executed fixture/trace",
+      "outcome": "PASS",
+      "probe_id": "PROBE-SPLIT-PURGE-EMBARGO",
+      "stage": "E2",
+      "witness": "executed SBR witness"
+    }
+  ],
+  "scope": "Executed SBR conformance, not a forward strategy outcome",
+  "status": "PASS"
+}

@@ -325,3 +325,7 @@ extend the doc that owns conclusions, do not build a parallel store). Every non-
 carries `Family:` and `Contract:`. A claim is comparable only to claims sharing its contract
 identity; `Contract: UNKNOWN` is permitted and honest, but carries **no comparability and settles
 nothing**.
+
+
+## 11. Experiment-specific operational addendum (2026-10-13)
+The opening readiness census is a historical snapshot, superseded for the SBR experiment by docs/analysis/short-break-retest-measurement-2026-10-13.md and its separate executable MC instance. SBR-specific clean/seed conformance does not certify unrelated engines, alter frozen sections1-8/schema/matrix, or supply any forward market outcome. The reserved SBR population remains unobserved; global economic readiness is not asserted. Executed status is carried by the per-instance report and canonical measurement result log.
