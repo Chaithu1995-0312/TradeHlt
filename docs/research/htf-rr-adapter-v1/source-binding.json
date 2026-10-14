@@ -252,7 +252,7 @@
         "tf": "H8"
       }
     ],
-    "source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
+    "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
     "source_hash_basis": "CRLF normalized to LF; data/frozen artifacts retain raw byte hashes",
     "source_sha256_lf": {
       "configs/data_provenance/ohlcv_clock_registry.json": "294cccd5f8b5589209565f0d54fbabe36a833de8385bd33d3ad5b1e90523ee04",
@@ -407,9 +407,14 @@
       "src/utils/registry_refresh.py": "7ceb23344778e95a78634ab131e818d08256b23e35db360879c22595580ab797",
       "src/utils/sweep_trace_logger.py": "7d9daa8cd4fca7882bef468b6d24fae16188c7061925d6b7114477668725c492",
       "src/utils/zone_schema_migrator.py": "c7cbbf05af112da479e6ab7c31fcd96add77f3514c1021c6be226125421c9392",
-      "src/research/oracle/htf_fixed_rr.py": "25dbb4e52a23562c04425ea75f219a9fb61ce62a13c1fb412b798c80675d4c2f",
+      "src/research/oracle/htf_fixed_rr.py": "4ff51406ecd600310146f6081b29837ddd13c65011265cd846a045f37eae9059",
       "configs/formulas/representation_registry/research_walks.yaml": "8f823c6a72e014e9f78b5193ab291f9862cd8b9006aa46c18b9703bacb58453c",
-      "docs/research/htf-rr-adapter-v1/identity.json": "15bc3986224c807890b3a11ead436fc4b7d89456da37c55eb2af6bf5ae39c7ab"
+      "docs/research/htf-rr-adapter-v1/identity.json": "15bc3986224c807890b3a11ead436fc4b7d89456da37c55eb2af6bf5ae39c7ab",
+      "src/governance/__init__.py": "babeaab4329e29f847a09042fce0dc973caa2a66c2ff496a6cc43599b7fd7f4e",
+      "src/governance/orchestrator.py": "c81fcbf641b9f09b4f2ea5c6282891ddc6aca313506bcfc79fed287f2473928a",
+      "src/governance/bitnet_governance_executor.py": "ba283e963e8f3db2fb7f65bc84a47e970c3aaceacea56a8d55aa564ede59a524",
+      "src/governance/reflection_buffer_advanced.py": "6c3ac8f65962eb0bbe21d6132a22026379a6ddcffc444e4c3626bef4c8e7368a",
+      "src/governance/shadow_promotion_gate.py": "a6d27ae2a74e40932d7c4c17627ac9e4ff54a914aa45840f9c73341fa081b814"
     },
     "target_grid": [
       1.5,
@@ -426,7 +431,15 @@
   "driver_file": "docs/analysis/evidence/htf-rr-grid-2026-10-14/method.txt",
   "driver_sha256": "5ab23e170572a212f7313ed1989d1dc6542e44d998887692fc51609874602986",
   "declaration_file": "docs/analysis/evidence/htf-rr-grid-2026-10-14/declaration.json",
-  "declaration_sha256": "c5d93962f90b4a0eabdbb8a06526cf017600d94e860296ee44490ac6cc47fe03",
+  "declaration_sha256": "5490b0b4ee2d4e86b594a6374573860a6df5e108e6038f7af0dd4c6da789e149",
   "status": "COMMITTED_SOURCE_REQUIRED_BEFORE_EXECUTION",
-  "economic_claims_allowed": false
+  "economic_claims_allowed": false,
+  "dependency_extensions": [
+    "src/governance/__init__.py",
+    "src/governance/orchestrator.py",
+    "src/governance/bitnet_governance_executor.py",
+    "src/governance/reflection_buffer_advanced.py",
+    "src/governance/shadow_promotion_gate.py"
+  ],
+  "loaded_source_check": "pinned paths and post-import normalized hashes"
 }

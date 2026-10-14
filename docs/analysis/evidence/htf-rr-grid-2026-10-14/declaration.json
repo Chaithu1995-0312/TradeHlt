@@ -3,7 +3,7 @@
   "frozen_specification": "docs/research/htf-rr-grid-v1/specification.json",
   "original_freeze_sha256": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
   "authorization": "Continue reviewed adapter, parity and declared RR grid",
-  "source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
+  "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
   "targets": [
     1.5,
     3,
