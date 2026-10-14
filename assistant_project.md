@@ -1026,3 +1026,13 @@ Belief Update / ROI / Goal: Larger targets extend holding, change entry availabi
 Open Questions: Future validation remains pending; unresolved trades have no final P&L.
 Next Step: Continue the frozen forward-validation preparation without changing targets.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 15:54 IST
+Topic: RR reachable before original SL
+Decision/Output: Measured nine historical H8 candidates. July 22 LONG reached 2.984652R, July 27 SHORT 2.708485R, and July 30 LONG 3.599544R through cutoff. All 27 original outcomes agree.
+Belief Update / ROI / Goal: Report observed reach and funding separately; hindsight peaks cannot become entry-time targets.
+Open Questions: July 30 remains censored; a causal variable-exit rule is not selected.
+Next Step: Define the causal exit rule before changing the strategy.
+---
