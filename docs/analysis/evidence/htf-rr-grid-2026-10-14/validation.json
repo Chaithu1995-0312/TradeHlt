@@ -39,7 +39,7 @@
     }
   ],
   "final_source_guard_check": "46focusedtestsPASS",
-  "attested_source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
+  "attested_source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
   "admission_attempts": [
     {
       "source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
@@ -53,6 +53,29 @@
         "src/governance/shadow_promotion_gate.py"
       ],
       "market_outcomes": 0
+    },
+    {
+      "status": "INPUT_BINDING_PASS",
+      "reconstructed": true,
+      "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+      "candidate_count": 666,
+      "admission_decisions": 3330,
+      "candidate_fingerprint": "823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a",
+      "source_pins": 160,
+      "market_outcomes": 0,
+      "economic_claims_allowed": false
     }
-  ]
+  ],
+  "source_binding_checks": {
+    "targets": [
+      "tests/research/test_htf_fixed_rr.py",
+      "tests/research/test_multi_tp_walk_parity.py",
+      "tests/test_measurement_basis.py",
+      "tests/test_reviewed_lifecycle.py"
+    ],
+    "result": "151passed",
+    "adapter_tests": 56,
+    "pre_edit_adapter_tests": 46
+  },
+  "source_admission": "PASS"
 }
