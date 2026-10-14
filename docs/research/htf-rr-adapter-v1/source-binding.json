@@ -441,5 +441,6 @@
     "src/governance/reflection_buffer_advanced.py",
     "src/governance/shadow_promotion_gate.py"
   ],
-  "loaded_source_check": "pinned paths and post-import normalized hashes"
+  "loaded_source_check": "pinned paths and post-import normalized hashes",
+  "driver_source_commit": "5d85a1e6e13b8b993e43eb5b8135f14ca33a03fd"
 }
