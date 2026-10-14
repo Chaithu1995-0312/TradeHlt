@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-htf-rr-trace-2026-10-14",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/htf-3r-5r-trace-2026-10-14.md",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/trace-3r-5r.json",
+    ".gitattributes",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-htf-rr-trace-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-rr-trace-2026-10-14.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "9ae5d2ae9370+120d43ce8a92",
+  "completion_status": "COMPLETE",
+  "scope": "Historical recorded trace extraction only; no outcome rerun, source changes or future-data access.",
+  "source_hash_and_ledger_audit": "PASS",
+  "actual_settled_trade_instances": 1137,
+  "books": 180,
+  "economic_claims_allowed": false,
+  "validation_detail": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "9ae5d2ae9370+120d43ce8a92",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.77s"
+  },
+  "validation_errors": []
+}

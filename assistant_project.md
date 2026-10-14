@@ -1016,3 +1016,13 @@ Belief Update / ROI / Goal: Preserve a genuinely future scored period and preven
 Open Questions: Future corpus/clock admission, period-specific runner and measurement seal are pending.
 Next Step: Bind the forward runner using synthetic/exposed data, then admit future data before one final replay.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 11:42 IST
+Topic: Recorded 3R and 5R traces
+Decision/Output: Traced 180 historical books and verified 1,137 settled trade records. July 22 LONG and July 27 SHORT stopped out; July 30 LONG reached 3R, with 5R unresolved.
+Belief Update / ROI / Goal: Larger targets extend holding, change entry availability and add funding exposure.
+Open Questions: Future validation remains pending; unresolved trades have no final P&L.
+Next Step: Continue the frozen forward-validation preparation without changing targets.
+---

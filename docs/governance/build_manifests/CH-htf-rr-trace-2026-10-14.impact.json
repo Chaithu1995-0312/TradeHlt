@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-htf-rr-trace-2026-10-14",
+  "objective": "Trace saved3R/5Routcomes and actual book participation, compare1.5Rwinner paths and position blocking, and explain recorded entry/SL/TP/exits/costs. Observational extraction only; no outcome rerun, new target selection, future-data access or source change.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/htf-3r-5r-trace-2026-10-14.md",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/trace-3r-5r.json",
+    ".gitattributes",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-htf-rr-trace-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-rr-trace-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "prebuild_sources": [
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/paired.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/portfolios.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/metrics-audit.json"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this trace rendering; original result evidence and future declaration remain immutable."
+}
