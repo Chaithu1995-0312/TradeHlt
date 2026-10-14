@@ -1,0 +1,321 @@
+{
+  "experiment_id": "HTF-XAUUSD-FORWARD-VALIDATION-V1",
+  "version": "1.0.0",
+  "status": "PREREGISTERED_DESIGN_NOT_EXECUTED",
+  "created_utc": "2026-10-14T05:48:22Z",
+  "authorization": "Declare separate untouched validation",
+  "scope": "Future conditional research validation of all unchanged HTF cells; no current data fetch, execution, winner selection, automation or production activation.",
+  "parent_grid": "docs/research/htf-rr-grid-v1/specification.json",
+  "parent_oracle_basis": "docs/research/htf-rr-grid-v1/oracle-basis.json",
+  "inherited_fields": [
+    "instrument",
+    "decision_timeframes",
+    "execution_timeframe",
+    "directions",
+    "aggregation",
+    "entry",
+    "stop",
+    "equations",
+    "costs",
+    "funding",
+    "accounts",
+    "frozen_gates"
+  ],
+  "inherited_value_rule": "Exact deep copy of these parent values, with dated source hashes. No scored candidate IDs/counts copied from the historical sample.",
+  "forward": {
+    "warmup_start": "2026-12-07T00:00:00",
+    "entry_start": "2027-01-07T00:00:00",
+    "entry_end_exclusive": "2027-04-01T00:00:00",
+    "exit_observation_end_exclusive": "2027-05-01T00:00:00",
+    "clock": "Human-reviewed broker-server calendar; require dynamic DST provenance, never a constant UTC+3 for the entire period.",
+    "disjoint_scoring_reason": "Original SBR scoring ends2027-01-01 and last exit-grace cutoff is2027-01-06exclusive. This entry window begins later; old reservations unchanged.",
+    "warmup_rule": "Warmup only; no pre-Jan7 entries, P&L labels, fitting or carried positions. At least15complete same-frame parents for ATR14; incomplete parents excluded. Access preceding reserved dates only after the SBR final grace cutoff; warmup never enters the scored denominator.",
+    "eligibility": "A scored signal must itself close and become available at/after entry_start, then have a first available M15 OPEN before entry_end_exclusive within the inherited120minute limit. Do not admit a pre-start setup merely because its quote occurs after start.",
+    "chronology": "One continuous book per cell across January-March; no monthly capital/position resets. All positions start flat; accounts start from their declared initial capital.",
+    "observation_tail": "April bars are used only to settle already admitted positions under the frozen SL/TP and costs. No new April entries or tuning; no April features used to choose January-March entries.",
+    "end_policy": "No forced liquidation or timeout. At May1exclusive, retain every open position as unresolved. No end sale or date extension to obtain exits.",
+    "reporting_blocks": [
+      {
+        "id": "B1",
+        "start": "2027-01-07T00:00:00",
+        "end_exclusive": "2027-02-01T00:00:00"
+      },
+      {
+        "id": "B2",
+        "start": "2027-02-01T00:00:00",
+        "end_exclusive": "2027-03-01T00:00:00"
+      },
+      {
+        "id": "B3",
+        "start": "2027-03-01T00:00:00",
+        "end_exclusive": "2027-04-01T00:00:00"
+      }
+    ],
+    "block_attribution": "Assign completed trade outcome to its entry-decision broker day/block. Blocks are descriptive stability partitions, not independent reset folds.",
+    "final_decision": "Once after all data through Apr30 are available/admitted, at or after2027-05-01. No interim performance-based decisions."
+  },
+  "matrix": {
+    "timeframes": [
+      "H4",
+      "H8"
+    ],
+    "rr": [
+      1.5,
+      3,
+      5
+    ],
+    "costs": [
+      "BASE",
+      "SPREAD_011",
+      "JOINT_TAIL_PROXY"
+    ],
+    "accounts": [
+      "baseline",
+      "A",
+      "B"
+    ],
+    "arms": [
+      "BREAKOUT_BOTH",
+      "SWEEP_RECLAIM_BOTH",
+      "ALL_LONG_CONTROL",
+      "ALL_SHORT_CONTROL",
+      "SELECTED_FEATURE"
+    ],
+    "strategy_hypotheses": 30,
+    "sequential_cells": 270,
+    "paired_candidates": "Future count is data-derived before exits; every causal candidate paired across3RR, including infeasible/rejected/unresolved cases.",
+    "no_new_rules": true
+  },
+  "data_intake": {
+    "status": "FUTURE_NOT_FETCHED_OR_ADMITTED",
+    "proposed_artifact": "data/mt5/XAUUSD_HTF_FWD_2026-12-07_to_2027-04-30.csv",
+    "path_is_not_admission": true,
+    "raw_sha256": null,
+    "rows": null,
+    "source": "Same MT5 XAUUSD M15 Bid-proxy feed as the declared study; no bare-file substitution or alternate provider selected after results.",
+    "admission": "Unique path/provider/range/raw SHA bound through existing dataset authority; canonical integrity/plausibility admission before load; human-reviewed clock tied to this file/hash.",
+    "blindness": "No future-period charts, candles, outcome labels or manual feature-range inspection now. Administrative availability/header/clock checks may precede one final replay; no price/outcome-based rule changes.",
+    "unavailable": "UNTESTED if required future data or execution binding is missing. Do not backfill with an already viewed historical period."
+  },
+  "execution_gate": {
+    "status": "PERIOD_SPECIFIC_RUNNER_AND_BINDING_PENDING",
+    "core_adapter": "src/research/oracle/htf_fixed_rr.py",
+    "core_source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+    "historical_checkpoint": "f6a5076",
+    "historical_binding": "docs/research/htf-rr-adapter-v1/source-binding.json",
+    "historical_binding_is_not_forward_admission": true,
+    "requirements": [
+      "New separate period-specific source/input/driver binding committed before any holdout outcome; do not weaken or overwrite historical admitted_inputs.",
+      "Reconstruct future inputs using unchanged canonical parent/ATR/feature/predicate authorities; preserve clock/availability, absent references and raw/ordinary R identities.",
+      "Sealed MC instance with declared population/features/labels/costs/exits/splits/metrics; clean probes and full adversarial matrix green before economic claims.",
+      "Build/test new orchestration only on synthetic or exposed development data; validate start/cutoff/tail boundaries, causal prefixes, entry bar, opening gaps, cost once, sizing, skips and EOF.",
+      "No native S1-S10 or schema9/79 substitution; these fixed admission rules use their recorded geometry inputs."
+    ],
+    "runtime_anchor": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.5",
+      "python": "3.12.14"
+    },
+    "data_metadata_extension": "New reviewed provider/range/corpus/clock metadata is bound in a separate future input companion before outcomes. Preserve historical records and old bindings; do not require fabricated future hashes now."
+  },
+  "interpretation": {
+    "historical_exposure": "July-August labels,56cut search,270RR-grid books and reviewed October studies are development evidence, never future validation.",
+    "cost_scope": "All performance is conditional on saved execution/funding proxies and FX84; actual future broker rates/spreads are not established by this declaration.",
+    "no_guaranteed_loss_cap": "Ordinary lot budget does not guarantee realized gap/funding loss. All actual excess and insolvency events must be reported.",
+    "scheduling": "Declaration only. No scheduled task, watcher, live execution or promised future run."
+  },
+  "immutability": "Freeze once. Never change timeframes/directions, cuts, entry/SL/TP, RR, costs, accounts, dates or decision gates after viewing holdout prices/outcomes. Contamination or a decision-changing bug invalidates affected evidence; revised rules require a new future declaration. Preserve all attempts.",
+  "economic_claims_allowed": false,
+  "forward_validation": "NOT_RUN",
+  "production_authority": false,
+  "inherited_rules": {
+    "instrument": "XAUUSD",
+    "decision_timeframes": [
+      "H4",
+      "H8"
+    ],
+    "execution_timeframe": "M15",
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "aggregation": {
+      "H4": "ParentCandleBuilder; exactly16M15 children",
+      "H8": "Canonical aggregate of2adjacent complete H4s at00/08/16broker anchors; research-only composition",
+      "warmup": "At least15complete same-frame parents for14TR; preceding history only",
+      "incomplete": "Exclude incomplete/gapped parent context; no synthetic fill"
+    },
+    "entry": {
+      "rule": "Freeze source pre-entry inventory and causal gates; closed HTF signals, first available M15 OPEN within120minutes of nominal parent close",
+      "LONG": "E=Bid_open+spread+entry_slip",
+      "SHORT": "E=Bid_open-entry_slip",
+      "availability": "Actual parent emission availability and actual M15 quote time retained; no signal-close fill",
+      "current_bar": "Quote admission seesOPEN only. Entry-candle HLC first consumed after fill for exit arithmetic."
+    },
+    "stop": {
+      "buffer_atr": 0.2,
+      "atr": "Canonical RangeDetector.compute_atr(period14), trailing complete same-frame parents; simpleTRmean",
+      "LONG": "SL_Bid=signal_low-0.2ATR",
+      "SHORT": "SL_Ask=signal_high+0.2ATR+spread",
+      "freeze": "Signal geometry unchanged across every RR; no widening, trailing, break-even, retest or reclaim exit"
+    },
+    "equations": {
+      "direction": "d=+1 LONG, -1 SHORT",
+      "raw_risk": "R=d*(E-SL)>0; raw filled-entry to trigger-side stop distance",
+      "stop_exit_cost": "cSL=stop_slip+2*commission_per_side+carry_reserve",
+      "ordinary_loss": "D=R+cSL",
+      "target_exit_cost": "cTP=market_exit_slip+2*commission_per_side+carry_reserve",
+      "target_distance": "Q_m=m*D+cTP",
+      "target": "TP_quote=E+d*Q_m, m in[1.5,3,5]",
+      "cash": "P_INR=[d*(exit_fill-E)-2*commission_per_side+signed_carry]*lots*100*84",
+      "primary_return": "net_ordinary_r=P_INR/(lots*100*84*D)",
+      "secondary_return": "net_raw_r=P_INR/(lots*100*84*R)",
+      "separation": "native_rr_gross is the kernel's raw trigger-distance grossR. Never alias these3values."
+    },
+    "costs": {
+      "source_plan": "docs/research/short-break-retest-v1/validation-plan.json",
+      "scenarios": [
+        "BASE",
+        "SPREAD_011",
+        "JOINT_TAIL_PROXY"
+      ],
+      "commission_per_side": 0.04,
+      "carry_reserve": 0,
+      "source_account_spec": "docs/research/short-break-retest-v1/specification.json",
+      "unchanged": true,
+      "placement": "Spread and entry slip in filled entry/trigger-side geometry; exit slip in exit fill; fees/carry once. Native cost_r is not applied again."
+    },
+    "funding": {
+      "model": "ReviewedExecution.carry signed broker-midnight proxy, Wednesday triple",
+      "long_per_oz_weighted_night": -0.5759,
+      "short_per_oz_weighted_night": 0.39793,
+      "reserve_basis": "Zero reserve preserves the exposed comparator; target multiples are ordinary netRR, not funding/gap guarantees",
+      "primary": "signed credits/debits once",
+      "robustness": "Remove positive credits, retain all debits; report actual ordinary-budget overrun causes",
+      "intrabar_clock": "Preserve stamped exit-bar OPEN for funding proxy, label intrabar timestamp uncertainty",
+      "historical_actual_rates": "UNKNOWN"
+    },
+    "accounts": {
+      "ids": [
+        "baseline",
+        "A",
+        "B"
+      ],
+      "baseline": {
+        "capital": 100000,
+        "risk_fraction": 0.01,
+        "compounding": true
+      },
+      "A": {
+        "capital": 1000000,
+        "allocation": 100000,
+        "risk_budget": 30000,
+        "compounding": false,
+        "allocation_risk_status": "30% comparison assumption"
+      },
+      "B": {
+        "capital": 100000,
+        "allocation": 10000,
+        "risk_budget": 3000,
+        "compounding": false
+      },
+      "contract_size": 100,
+      "usd_inr": 84,
+      "lot_step": 0.01,
+      "lot_min": 0.01,
+      "lot_max": 10,
+      "sizing": "Canonical size_trade_lots withD; floor; reject belowmin, never round up",
+      "allocation_gap": "No margin/leverage/notional cap modeled; allocation is not an enforcement rule"
+    },
+    "frozen_gates": {
+      "arms": [
+        "BREAKOUT_BOTH",
+        "SWEEP_RECLAIM_BOTH",
+        "ALL_LONG_CONTROL",
+        "ALL_SHORT_CONTROL",
+        "SELECTED_FEATURE"
+      ],
+      "previous_range": "Previous adjacent complete SAME-frame candle high/low; missing context stays absent",
+      "family_rules": "Exact source discovery declaration+method; body friction gate preserved",
+      "selected_rules": [
+        {
+          "tf": "H4",
+          "side": "LONG",
+          "feature": "body_ratio",
+          "op": ">=",
+          "cut": 0.66
+        },
+        {
+          "tf": "H4",
+          "side": "SHORT",
+          "feature": "body_strength",
+          "op": "<=",
+          "cut": 0.5
+        },
+        {
+          "tf": "H8",
+          "side": "LONG",
+          "feature": "lower_wick_ratio",
+          "op": ">=",
+          "cut": 0.2
+        },
+        {
+          "tf": "H8",
+          "side": "SHORT",
+          "feature": "body_ratio",
+          "op": "<=",
+          "cut": 0.33
+        }
+      ],
+      "selected_rule_status": "Fitted on exposed July-August data; weak SHORT gates retained as diagnostic controls, no refit"
+    }
+  },
+  "basis_identity": {
+    "adapter_id": "HTF-QUOTE-PHASE-FIXED-RR-V1",
+    "version": 1,
+    "walk_kernel": "htf_quote_phase_v1",
+    "fill_model_id": "next_open_bidask_proxy",
+    "cost_model_id": "reviewed_component_proxy_v1",
+    "reference_level": "signal_bar_extreme",
+    "tie_break": "production",
+    "concept": "TRS-08",
+    "concept_version": 2,
+    "normalizations": {
+      "native_rr_gross": "raw_price_risk; only when native owns event",
+      "net_raw_r": "raw_price_risk",
+      "net_ordinary_r": "ordinary_stop_loss"
+    },
+    "source": "src/research/oracle/htf_fixed_rr.py",
+    "original_RR_freeze_sha256": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
+    "source_binding": "docs/research/htf-rr-adapter-v1/source-binding.json",
+    "oracle_rules": "docs/research/htf-rr-grid-v1/oracle-basis.json",
+    "production_wired": false,
+    "economic_claims_allowed": false
+  },
+  "parent_artifact_sha256": {
+    "docs/research/htf-rr-grid-v1/specification.json": "2f03d2aedb671bda648da3c42758d1bea51de2b7afb35144693bed51d626e34e",
+    "docs/research/htf-rr-grid-v1/oracle-basis.json": "fd33c930f1bb4e0edfc858df4efcb04ab2b3ff28495c24f7abab36eafa97034a",
+    "docs/research/htf-rr-grid-v1/freeze.json": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
+    "docs/research/htf-source-input-v1/freeze.json": "926afdf9f558672029f025d6da10afd02a2c142036f4eac17aa1fbbdc2c005e4",
+    "docs/research/htf-rr-adapter-v1/source-binding.json": "71d901998da2a903061ad74989e74bf955d2d15cc2a038b94e1bb5ca3c0ea8d8",
+    "docs/research/short-break-retest-v1/specification.json": "1b4cee3194929a7f15b4c9ff936ac78f1b8d019816175aea921475411366593c",
+    "docs/research/short-break-retest-v1/validation-plan.json": "2a2754356100671e080ed89abc8d904b486989fe5cea745d3bfd055945a90f2e",
+    "docs/research/short-break-retest-v1/freeze.json": "25e957b78008ba2c1fbc55c7b6d20fd4ad54a659c8377951ea9f0666cfba146c",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/summary.json": "89e58ecdd795f4b52745e8db62d21240bf25dcc6ba7359d6b3a9061e73cd63d3"
+  },
+  "numerical_source_sha256_lf": {
+    "src/research/oracle/htf_fixed_rr.py": "4ff51406ecd600310146f6081b29837ddd13c65011265cd846a045f37eae9059",
+    "src/config_layer/reviewed_lifecycle.py": "e4dfb1abf449f7401093778513680ec7346549a7864f1efe8f6578250bd27c90",
+    "src/features/parent_candle.py": "dc66dd1d2698ef60b2c6361b1f2b8f867ac59c57a866b2a27966cbc72f20827d",
+    "src/config_layer/crt_engine_v2.py": "d6fa12469e3e154cd253fbc6f0414afc22d699432112909d164bd897e51c8955",
+    "src/core/position_sizing.py": "79bb021ad3f06cc1538943002df3f2218620d4acbcf9b540524ffe108e77825e",
+    "src/semantics/trading/target.py": "e62c105fe26f838e255b981c4fd0713dc032fb65218aaa207cc1c21124d89b94",
+    "src/research/oracle/multi_tp_walk.py": "1c18c43e2ed16b0b76df7d1fc748e27398b44a4e6867ddda6f54356704f27ded",
+    "src/research/oracle/reference_walker.py": "cd93c46e0fd25c03919e80e0efdf075d6c824a3da860b4d8fc48a64e55532192",
+    "src/structure/predicates.py": "a4020879fbf6436c7f0bf6df096a9f4fb2615611f13e90ab2e05cddf0733b3fa",
+    "src/features/candle_math.py": "912ff1b41dd7f175eb76d6740dca64a9bc48339fb5b3d41a1b933e94dfde729c",
+    "src/features/derived_math.py": "201ca7f7dd4f0ef715941901cf66b0b0d97cb936708183fce3be32a04accd2da",
+    "src/features/formula_registry.py": "4d922698f1aa29c59857aa9cd5071e0fa14f686d641ed116d6a840654a59280c",
+    "configs/research/reviewed_lifecycle_20261013.json": "b32cd8d36691d2f8aff286dfdf99753b0e3324119444c8035af30dc1a3921e33"
+  }
+}

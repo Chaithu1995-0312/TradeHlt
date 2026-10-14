@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-htf-forward-declaration-2026-10-14",
+  "objective": "Declare and byte-freeze a separate future HTF validation period, fixed inherited strategy/account/cost matrix, data-blindness/intake gates and final decision rules. Design only: no candle fetch, outcome inspection, execution, source modifications or production activation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/research/htf-forward-validation-v1/specification.json",
+    "docs/research/htf-forward-validation-v1/validation-plan.json",
+    "docs/research/htf-forward-validation-v1/README.md",
+    "docs/research/htf-forward-validation-v1/freeze.json",
+    "docs/research/htf-forward-validation-v1/validation-checks.json",
+    ".gitattributes",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-htf-forward-declaration-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-forward-declaration-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "prebuild_sources": [
+    "docs/research/htf-rr-grid-v1/specification.json",
+    "docs/research/htf-rr-grid-v1/oracle-basis.json",
+    "docs/research/htf-rr-adapter-v1/source-binding.json",
+    "docs/research/short-break-retest-v1/validation-plan.json",
+    "docs/governance/MEASUREMENT_CONTRACT.md"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Future corpus/clock, period-specific input/runner binding and measurement-trust seal do not yet exist. They block later execution/economic claims, not declaration."
+    }
+  ],
+  "rollback_boundary": "Revert new declaration package/line-ending scope as one batch; never modify prior freezes or spent historical evidence."
+}

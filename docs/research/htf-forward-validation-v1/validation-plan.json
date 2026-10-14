@@ -1,0 +1,64 @@
+{
+  "plan_id": "HTF-XAUUSD-FORWARD-V1-VALIDATION",
+  "status": "FROZEN_DESIGN_ONLY",
+  "primary_question": "Does any predeclared HTF cell show conditional positive net performance on genuinely future data, without selecting a winner from the exposed grid?",
+  "primary_account": "B",
+  "primary_account_reason": "User-specified100000capital/10000allocation/3000risk policy; A retains its comparison assumption and baseline1% remains a reference. This policy anchor is not selected from historical returns.",
+  "primary_population": "Filled and fully settled positions from the Jan7-Mar31 entry window in each of30(frame,RR,arm) AccountB BASE cells. Candidate labels are diagnostics, not independent trades.",
+  "statistical_family": {
+    "hypotheses": 30,
+    "family_alpha": 0.05,
+    "per_hypothesis_one_sided_alpha": 0.0016666666666666668,
+    "one_sided_lower_confidence": 0.9983333333333333,
+    "correction": "Bonferroni over all30fixed cells; no additional account/cost/direction/feature claim family.",
+    "reference": "https://itl.nist.gov/div898/handbook/prc/section4/prc473.htm",
+    "caveat": "This nominal family rule requires valid individual bounds; bootstrap finite-sample coverage and power are not guaranteed."
+  },
+  "metric": "Net INR / each trade's planned ordinary stop exposure INR; exactly net_ordinary_r. Gross R and perfectly informed MFE are never substitutes.",
+  "sample_floor": {
+    "total_fills": 30,
+    "distinct_entry_days": 20,
+    "per_reporting_block_fills": 5,
+    "per_reporting_block_entry_days": 5,
+    "applies_to": "AccountB BASE and SPREAD_011 for the cell under assessment",
+    "status": "Planning floor, not proof of adequate power; no date extension if it is missed."
+  },
+  "inference": {
+    "cluster": "Broker entry-decision day; include every observed eligible trading day, including zero-filled days.",
+    "resampling": "Moving blocks of5consecutive observed broker trading days, truncate last block to the original day count; use identical day draws for all cells.100000replicates, seed20261014.",
+    "estimator": "Resample daily sums of net_ordinary_r and filled-trade counts, then divide their totals. Never average daily means or count overlapping candidate labels as trades.",
+    "quantile": "One-sided lower percentile at alpha0.05/30 using fixed linear interpolation; fewer than99900nonzero-count replicates=>INSUFFICIENT. Treat broad/unstable bounds as insufficient, not a reason to retune.",
+    "block_stability": "Report pooled results and all3entry blocks; no claim of independence among blocks.",
+    "decision_time": "One final decision after fixed entry and exit-observation windows close and every gate passes; no interim P&L dashboards or repeated success testing.",
+    "lower_quantile_probability": 0.0016666666666666668,
+    "lower_percentile": 0.16666666666666669
+  },
+  "conditional_positive_gate": [
+    "All source/input/corpus/clock and measurement-trust gates pass; no semantic or accounting failures.",
+    "Required sample floors met in BASE and SPREAD_011; no unresolved admitted primary positions.",
+    "AccountB BASE pooled mean net_ordinary_r Bonferroni-adjusted one-sided lower bound>0; settled netINR>0.",
+    "AccountB BASE mean net_ordinary_r>0 in every fixed entry block.",
+    "AccountB SPREAD_011 pooled and each-block mean net_ordinary_r>0; pooled settled netINR>0.",
+    "AccountB BASE mean net_ordinary_r and pooled netINR remain>0 after removal of positive carry credits, retaining debits on the same trade list.",
+    "No account insolvency, ordinary-sizing/accounting breach or realized loss above its AccountB ordinary risk budget in the assessed BASE/SPREAD_011 cells."
+  ],
+  "role_of_other_cells": "Publish all270cells. AccountA, baseline, joint-tail and component LONG/SHORT views remain descriptive; they cannot rescue a failed primary cell or justify choosing another account after outcomes.",
+  "outcomes": {
+    "UNTESTED": "Data or forward runner/binding unavailable; declaration is not execution.",
+    "UNTRUSTED_PENDING_REPLICATION": "Hash/origin/clock/corpus, causality or measurement trust fails.",
+    "INSUFFICIENT": "Minimum counts/days, complete settlement or usable uncertainty estimates fail; zero fills do not establish economic failure.",
+    "CONDITIONALLY_SUPPORTED_RESEARCH": "For a named predeclared cell only, after every declared gate and trust seal; no automatic best-RR, live or production authority.",
+    "NOT_SUPPORTED": "Trusted adequately observed cell does not meet the positive gate. Not a proof that no strategy can work."
+  },
+  "reports": [
+    "All candidate eligibility/rejections, orders/entries/SL/TP/exits/censors, frozen feature inputs and source/corpus/clock identities.",
+    "All270books: filled/winning counts, netR/netINR, PF, costs/carry, durations, cash drawdown, ordinary/actual risk and occupancy skips.",
+    "Separate settled cash and any explicitly labeled unrealized mark/carry estimate; never fabricate a forced exit. No full-population RR rank with unresolved outcomes.",
+    "All30primary estimates/bounds/gates including zero fills, failed attempts and insufficient cells; joint correction and prior56cut search disclosed.",
+    "All3cost cases and3accounts; no-credit sensitivity is on the same trades, not a fresh compounding-book rerun.",
+    "Session/hour diagnostics only; no profitable-time filter.",
+    "Any future strategy selection or refinement uses a separately preregistered later replication; no promotion from a same-validation maximum."
+  ],
+  "economic_claims_allowed_now": false,
+  "automation_created": false
+}

@@ -1006,3 +1006,13 @@ Belief Update / ROI / Goal: Higher RR did not improve the discussed H8 selected 
 Open Questions: 93 candidate outcomes and 99 books remain unresolved; forward validation is not run.
 Next Step: Declare separate untouched validation before selecting or changing a strategy.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 11:23 IST
+Topic: Separate untouched HTF validation declared
+Decision/Output: Froze January 7-March 31, 2027 entries and April exit-only follow-up for all 270 unchanged books.13 design checks passed; no future candles read or outcomes run.
+Belief Update / ROI / Goal: Preserve a genuinely future scored period and prevent selection from exposed historical profits.
+Open Questions: Future corpus/clock admission, period-specific runner and measurement seal are pending.
+Next Step: Bind the forward runner using synthetic/exposed data, then admit future data before one final replay.
+---
