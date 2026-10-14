@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-htf-coding-llm-handoff-2026-10-14",
+  "objective": "Transfer conversation decisions, frozen strategy/account/cost constraints, verified implementation checkpoint and exact source-admission blocker to a receiving coding LLM. Preserve rejected attempt evidence; do not continue replay implementation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/implementation_plan/htf-rr-grid-coding-llm-handoff-2026-10-14.md",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/validation.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-htf-coding-llm-handoff-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-coding-llm-handoff-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Single documentation commit; source and original freezes remain at current checkpoint."
+}

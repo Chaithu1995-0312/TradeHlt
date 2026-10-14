@@ -39,5 +39,20 @@
     }
   ],
   "final_source_guard_check": "46focusedtestsPASS",
-  "attested_source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd"
+  "attested_source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
+  "admission_attempts": [
+    {
+      "source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
+      "status": "REJECTED_BEFORE_OUTCOMES",
+      "reason": "unpinned executable origins",
+      "missing_sources": [
+        "src/governance/__init__.py",
+        "src/governance/bitnet_governance_executor.py",
+        "src/governance/orchestrator.py",
+        "src/governance/reflection_buffer_advanced.py",
+        "src/governance/shadow_promotion_gate.py"
+      ],
+      "market_outcomes": 0
+    }
+  ]
 }
