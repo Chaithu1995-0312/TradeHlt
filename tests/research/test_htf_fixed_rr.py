@@ -171,3 +171,50 @@ def test_source_extension_preserves_frozen_input_contract():
     with pytest.raises(ValueError,match="input contract changed"):h.validate_source_extension(parent,bad)
     bad=deepcopy(new);bad["source_sha256_lf"]["src/features/candle_math.py"]="altered"
     with pytest.raises(ValueError,match="producer/source change"):h.validate_source_extension(parent,bad)
+
+
+@pytest.mark.parametrize("path", [
+    "src/governance/__init__.py",
+    "src/governance/orchestrator.py",
+    "src/governance/bitnet_governance_executor.py",
+    "src/governance/reflection_buffer_advanced.py",
+    "src/governance/shadow_promotion_gate.py",
+])
+def test_reviewed_governance_dependencies_can_be_source_bound(path):
+    parent = {"source_commit": "old", "source_sha256_lf": {}, "candidate_count": 666}
+    current = deepcopy(parent)
+    current["source_commit"] = "new"
+    current["source_sha256_lf"][path] = "committed-hash"
+    assert h.validate_source_extension(parent, current)
+
+
+def test_unreviewed_dependency_cannot_extend_source_inventory():
+    parent = {"source_commit": "old", "source_sha256_lf": {}, "candidate_count": 666}
+    current = deepcopy(parent)
+    current["source_sha256_lf"]["src/governance/promotion_manager.py"] = "other-hash"
+    with pytest.raises(ValueError, match="unapproved executable source extension"):
+        h.validate_source_extension(parent, current)
+
+
+def test_source_extension_cannot_remove_old_pin():
+    parent = {"source_commit": "old", "source_sha256_lf": {"src/features/candle_math.py": "a"}}
+    current = deepcopy(parent)
+    current["source_sha256_lf"].clear()
+    with pytest.raises(ValueError, match="parent source pin removed"):
+        h.validate_source_extension(parent, current)
+
+
+@pytest.mark.parametrize("pins,message", [
+    ({}, "unpinned loaded executable: src/governance/orchestrator.py"),
+    ({"src/governance/orchestrator.py": "before-import"}, "loaded executable hash drift: src/governance/orchestrator.py"),
+])
+def test_loaded_source_requires_exact_pin_and_post_import_hash(pins, message):
+    with pytest.raises(ValueError, match=message):
+        h._require_loaded_sources({"src/governance/orchestrator.py": "after-import"}, pins)
+
+
+def test_loaded_sources_accept_matching_bytes_and_unused_pins():
+    assert h._require_loaded_sources(
+        {"src/governance/orchestrator.py": "same"},
+        {"src/governance/orchestrator.py": "same", "src/features/candle_math.py": "unused"},
+    ) is None

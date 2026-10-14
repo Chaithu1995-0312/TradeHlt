@@ -237,9 +237,23 @@ def validate_source_extension(parent, current):
     _require(changed <= allowed_changes, "unapproved input producer/source change")
     allowed_additions = {"src/research/oracle/htf_fixed_rr.py",
                          "configs/formulas/representation_registry/research_walks.yaml",
-                         "docs/research/htf-rr-adapter-v1/identity.json"}
+                         "docs/research/htf-rr-adapter-v1/identity.json",
+                         # governance.__init__ imports orchestrator before measurement_basis.
+                         "src/governance/__init__.py",
+                         "src/governance/orchestrator.py",
+                         "src/governance/bitnet_governance_executor.py",
+                         "src/governance/reflection_buffer_advanced.py",
+                         "src/governance/shadow_promotion_gate.py"}
     _require(set(new)-set(old) <= allowed_additions, "unapproved executable source extension")
     return True
+
+
+def _require_loaded_sources(origins, pins):
+    """Check both path membership and post-import bytes; never broaden from observations."""
+    missing = sorted(set(origins) - set(pins))
+    _require(not missing, "unpinned loaded executable: " + ", ".join(missing))
+    changed = sorted(p for p, digest in origins.items() if digest != pins[p])
+    _require(not changed, "loaded executable hash drift: " + ", ".join(changed))
 
 
 def admitted_inputs(root):
@@ -282,7 +296,7 @@ def admitted_inputs(root):
     _require(namespace["raw_hash"](root/binding["admission_matrix_file"]) ==
              binding["admission_matrix_raw_sha256"], "admission matrix changed")
     rows, matrix, clock, origins = namespace["reconstruct"](root, binding)
-    _require(set(origins) <= set(binding["source_sha256_lf"]), "unpinned loaded executable")
+    _require_loaded_sources(origins, binding["source_sha256_lf"])
     _require(matrix == json.loads((root/binding["admission_matrix_file"]).read_text(encoding="utf-8"))["rows"],
              "admission rules changed")
     return rows, matrix, binding
