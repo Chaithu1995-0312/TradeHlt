@@ -429,9 +429,9 @@
   ],
   "input_population_unchanged": true,
   "driver_file": "docs/analysis/evidence/htf-rr-grid-2026-10-14/method.txt",
-  "driver_sha256": "5ab23e170572a212f7313ed1989d1dc6542e44d998887692fc51609874602986",
+  "driver_sha256": "beb8383aadbdd6ac197303bc8a3cb5fa6ebd061a4f9ecdcaefca2e28fbd39f1c",
   "declaration_file": "docs/analysis/evidence/htf-rr-grid-2026-10-14/declaration.json",
-  "declaration_sha256": "5490b0b4ee2d4e86b594a6374573860a6df5e108e6038f7af0dd4c6da789e149",
+  "declaration_sha256": "0285bb4c0d28a8b3695a9c1aad924eb9aa1c7d278999edf51b9b24c8082d664d",
   "status": "COMMITTED_SOURCE_REQUIRED_BEFORE_EXECUTION",
   "economic_claims_allowed": false,
   "dependency_extensions": [
@@ -442,5 +442,5 @@
     "src/governance/shadow_promotion_gate.py"
   ],
   "loaded_source_check": "pinned paths and post-import normalized hashes",
-  "driver_source_commit": "5d85a1e6e13b8b993e43eb5b8135f14ca33a03fd"
+  "driver_source_commit": "95e42f804208ac2fa72f09446b15b821b69c01b4"
 }
