@@ -1036,3 +1036,13 @@ Belief Update / ROI / Goal: Report observed reach and funding separately; hindsi
 Open Questions: July 30 remains censored; a causal variable-exit rule is not selected.
 Next Step: Define the causal exit rule before changing the strategy.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 18:56 IST
+Topic: July 22 / July 30 feature comparison HTML
+Decision/Output: Created a standalone HTML with 17 recorded H8 inputs per trade, canonical formulas, the 48-slot frozen schema and both ATR14 windows. Original producers reproduce both snapshots exactly.
+Belief Update / ROI / Goal: Keep signal timeframe, gaps and formula identities visible; 40 unrecorded vector slots remain explicitly absent.
+Open Questions: The historical replay did not record full feature vectors.
+Next Step: Use the comparison to discuss entry and exit design; retain the frozen validation.
+---

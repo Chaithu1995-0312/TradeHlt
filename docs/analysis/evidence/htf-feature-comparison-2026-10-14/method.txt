@@ -1,0 +1,89 @@
+"""Extract recorded H8 features and the frozen schema; never fill absent vector slots."""
+import ast,json,hashlib,sys,logging
+from pathlib import Path
+from datetime import timedelta
+ROOT=Path.cwd();sys.path.insert(0,str(ROOT/"src"))
+from research.oracle.htf_fixed_rr import admitted_inputs
+from runtime.backtest_v2 import CandleLoader
+from features.parent_candle import ParentCandleBuilder,_aggregate
+from features.formula_registry import compute_composition,compute_derived,load_ontology
+from features.registry import _ITERATED_SECTIONS
+from features.feature_schema import CANONICAL_FEATURES,SCHEMA_VERSION,SCHEMA_HASH
+from features import candle_math as cm
+from config_layer.crt_engine_v2 import RangeDetector
+from structure.predicates import swept_high,swept_low
+logging.disable(logging.CRITICAL)
+OUT=ROOT/"docs/analysis/evidence/htf-feature-comparison-2026-10-14"
+rows,matrix,binding=admitted_inputs(ROOT)
+bars=list(CandleLoader(str(ROOT/binding["data"]["path"]),"XAUUSD").stream())
+assert len(bars)==2300
+old=ROOT/"docs/analysis/evidence/htf-rr-grid-2026-10-14/paired.json"
+paired=json.loads(old.read_text(encoding="utf-8"))["rows"]
+reach_file=ROOT/"docs/analysis/evidence/htf-reachable-rr-2026-10-14/results.json"
+reach=json.loads(reach_file.read_text(encoding="utf-8"))
+onto=load_ontology()
+producer=ROOT/binding["producer_method"]
+tree=ast.parse(producer.read_text(encoding="utf-8"))
+ns=dict(BAR=timedelta(minutes=15),ParentCandleBuilder=ParentCandleBuilder,_aggregate=_aggregate,RangeDetector=RangeDetector,cm=cm,compute_composition=compute_composition,compute_derived=compute_derived,ONTO=onto,timedelta=timedelta,swept_high=swept_high,swept_low=swept_low)
+for node in tree.body:
+ if isinstance(node,ast.FunctionDef) and node.name in ("aggregate","features"):
+  exec(compile(ast.fix_missing_locations(ast.Module(body=[node],type_ignores=[])),str(producer),"exec"),ns)
+parents=ns["aggregate"](bars)["H8"]
+cases=[]
+for date in ("2026-07-22","2026-07-30"):
+ r=next(x for x in paired if x["entry_at"] == date + ("T16:00:00" if date == "2026-07-22" else "T01:00:00") and x["direction"]=="LONG" and x["cost"]=="BASE" and x["timeframe"]=="H8" and x["RR"]==3)
+ admitted=next(x for x in rows if x["id"]==r["id"])
+ assert admitted["features"]==r["features"] and admitted["signal_ohlc"]==r["signal_ohlc"]
+ i=next(i for i,(c,t) in enumerate(parents) if c.timestamp.isoformat()==r["signal_at"])
+ f=ns["features"](parents,i,8)
+ assert f==r["features"]
+ window=[]
+ for j in range(i-13,i+1):
+  c=parents[j][0];p=parents[j-1][0]
+  window.append(dict(open_at=c.timestamp.isoformat(),high=c.high,low=c.low,close=c.close,previous_close=p.close,previous_open_at=p.timestamp.isoformat(),adjacent=p.timestamp+timedelta(hours=8)==c.timestamp,true_range=RangeDetector.compute_atr(None,[p,c],1)))
+ assert RangeDetector.compute_atr(None,[p[0] for p in parents[max(0,i-199):i+1]],14)==f["atr_abs"]
+ rt=next(x for x in reach["records"] if x["id"]==r["id"])
+ cases.append(dict(id=r["id"],date=date,signal_at=r["signal_at"],nominal_close=(parents[i][0].timestamp+timedelta(hours=8)).isoformat(),available_at=r["signal_available_at"],entry_at=r["entry_at"],direction=r["direction"],ohlc=r["signal_ohlc"],features=f,previous_parent_at=parents[i-1][0].timestamp.isoformat(),previous_close=parents[i-1][0].close,entry=r["entry"],stop=r["stop"],rr3_target=r["target"],rr3_exit_at=r["exit_at"],rr3_exit_kind=r["exit_kind"],rr3_exit_fill=r["exit_fill"],reach=rt["confirmed_pre_stop"],censored=rt["observation_censored"],atr_window=window))
+records={
+ "body":("FM-001","abs(C - O)","USD/oz","candle_math.body_size"),
+ "candle_range":("FM-002","H - L","USD/oz","candle_math.candle_range"),
+ "atr_abs":("FM-074","mean of the last 14 TR; TR = max(H - L, abs(H - previous C), abs(L - previous C))","USD/oz","RangeDetector.compute_atr"),
+ "body_ratio":("FM-010","abs(C - O) / (H - L); 0 if range <= 0","ratio","compute_composition: body_ratio"),
+ "upper_wick_ratio":("FM-011","(H - max(O, C)) / (H - L)","ratio","compute_composition: upper_wick_ratio"),
+ "lower_wick_ratio":("FM-012","(min(O, C) - L) / (H - L)","ratio","compute_composition: lower_wick_ratio"),
+ "body_strength":("FM-020","clip(abs(C - O) / ATR_absolute, 0, 3)","ATR units","compute_derived: disp_strength"),
+ "momentum_atr":("FM-031","(C - previous retained parent C) / ATR_absolute","ATR units","compute_derived: momentum_score_atr"),
+ "bullish":("Study flag","C > O","boolean","producer features()"),
+ "bearish":("Study flag","C < O","boolean","producer features()"),
+ "previous_adjacent":("Study context","previous parent open + 8 hours = current parent open","boolean","producer features()"),
+ "previous_high":("Study context","previous H if previous_adjacent, otherwise absent","USD/oz","producer features()"),
+ "previous_low":("Study context","previous L if previous_adjacent, otherwise absent","USD/oz","producer features()"),
+ "long_breakout":("Study predicate","previous_adjacent AND C > previous H AND C > O","boolean","producer features()"),
+ "short_breakout":("Study predicate","previous_adjacent AND C < previous L AND C < O","boolean","producer features()"),
+ "long_sweep_reclaim":("SP-001 composition","previous_adjacent AND L < previous L AND C > previous L AND C > O","boolean","swept_low + producer features()"),
+ "short_sweep_reclaim":("SP-001 composition","previous_adjacent AND H > previous H AND C < previous H AND C < O","boolean","swept_high + producer features()")
+}
+formulas=[dict(key=k,identity=a,formula=b,unit=c,producer=e) for k,(a,b,c,e) in records.items()]
+assert all(set(c["features"])==set(records) for c in cases)
+catalogue=[]
+aliases={"body_size":"body","candle_range":"candle_range","body_ratio":"body_ratio","disp_strength":"body_strength"}
+for section in _ITERATED_SECTIONS:
+ for name,e in onto.get(section,{}).items():
+  lin=e.get("lineage") or {};key=lin.get("vector_key")
+  if not isinstance(key,str) or not key:continue
+  formula=e.get("formula") or ((str(e["numerator"])+" / "+str(e["denominator"])) if "numerator" in e and "denominator" in e else "See declared state/rule and its producer")
+  values=[]
+  for c in cases:
+   if key in c["ohlc"]:values.append(dict(status="Recorded signal OHLC",value=c["ohlc"][key]))
+   elif key in aliases:values.append(dict(status="Recorded exact formula equivalent",value=c["features"][aliases[key]]))
+   else:values.append(dict(status="Not recorded in HTF replay",value=None))
+  catalogue.append(dict(index=lin["vector_index"],key=key,name=name,id=e["id"],formula=formula,producer=e.get("impl") or lin.get("produced_by"),description=e.get("semantics",{}).get("description",""),unit=e.get("units",""),lifecycle=e.get("lifecycle",""),values=values))
+catalogue.sort(key=lambda x:x["index"])
+assert tuple(x["key"] for x in catalogue)==CANONICAL_FEATURES
+assert len(catalogue)==48 and sum(x["values"][0]["value"] is not None for x in catalogue)==8
+paths=["src/features/feature_schema.py","configs/formulas/market_ontology.yaml","src/features/candle_math.py","src/features/derived_math.py","src/config_layer/crt_engine_v2.py","src/structure/predicates.py",binding["producer_method"],"docs/research/htf-rr-adapter-v1/source-binding.json","docs/analysis/evidence/htf-rr-grid-2026-10-14/paired.json","docs/analysis/evidence/htf-reachable-rr-2026-10-14/results.json"]
+payload=dict(title="July 22 and July 30: H8 feature comparison",schema_version=SCHEMA_VERSION,schema_dimension=len(CANONICAL_FEATURES),schema_hash=SCHEMA_HASH,source_commit=binding["source_commit"],input_fingerprint=binding["candidate_rows_sha256"],data=binding["data"],recorded_feature_count=17,recorded_canonical_slot_count=8,case_count=2,cases=cases,formulas=formulas,catalogue=catalogue,source_sha256_lf={p:hashlib.sha256((ROOT/p).read_bytes().replace(b"\r\n",b"\n")).hexdigest() for p in paths},method_sha256=hashlib.sha256((OUT/"method.txt").read_bytes()).hexdigest(),notes=["Signal features are H8, execution is M15; timestamps use the admitted broker calendar.","Recorded H8 ATR is absolute; canonical vector atr FM-041 is relative and was not saved.","momentum_atr is FM-031; it must not be inserted into momentum_score FM-023.","Study sweep predicates use previous adjacent H8 high/low, not pipeline swing FM-058.","July 22 has no adjacent previous parent. Momentum still uses the previous retained parent close across the gap.","48-slot frozen schema v6.0; 8 direct/equivalent recorded values, 40 not recorded. No vector was fabricated.","Selected LONG gate is lower_wick_ratio >= 0.20; it does not require bullish, breakout or sweep-reclaim."],checks=["Source/input/clock admission passed","Both 17-feature dictionaries reconstructed exactly through original producers","Both 14-TR windows verified through RangeDetector.compute_atr","48 ordered vector keys match canonical schema; 8 recorded slots and 40 absent per case","No future candles, new target rules, or full-vector values computed"])
+OUT.mkdir(parents=True,exist_ok=True)
+(OUT/"data.json").write_text(json.dumps(payload,indent=2,allow_nan=False)+"\n",encoding="utf-8",newline="\n")
+print("FEATURE_EXTRACTION_PASS",len(cases),"cases",len(records),"recorded features",len(catalogue),"schema slots")
+for c in cases:print(c["date"],"SIGNAL",c["signal_at"],"PREVIOUS_PARENT",c["previous_parent_at"],"PREVIOUS_CLOSE",c["previous_close"],"ATR14",c["features"]["atr_abs"])

@@ -1,0 +1,1671 @@
+{
+  "title": "July 22 and July 30: H8 feature comparison",
+  "schema_version": "6.0",
+  "schema_dimension": 48,
+  "schema_hash": "d40e7c7d5b624ef6d27670255ad95a35",
+  "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+  "input_fingerprint": "823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a",
+  "data": {
+    "base_interval": "M15",
+    "end_exclusive": "2026-08-08T00:00:00",
+    "path": "data/mt5/XAUUSD_W2026-07-06-to-2026-08-07.csv",
+    "quote_basis": "OHLC_BID_PROXY",
+    "rows": 2300,
+    "sha256": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+    "start": "2026-07-16T00:00:00",
+    "timestamp_basis": "broker opening labels; actual close/availability separate"
+  },
+  "recorded_feature_count": 17,
+  "recorded_canonical_slot_count": 8,
+  "case_count": 2,
+  "cases": [
+    {
+      "id": "H8:2026-07-22T08:00:00:LONG:BASE",
+      "date": "2026-07-22",
+      "signal_at": "2026-07-22T08:00:00",
+      "nominal_close": "2026-07-22T16:00:00",
+      "available_at": "2026-07-22T16:00:00",
+      "entry_at": "2026-07-22T16:00:00",
+      "direction": "LONG",
+      "ohlc": {
+        "open": 4127.08,
+        "high": 4135.33,
+        "low": 4107.15,
+        "close": 4112.92
+      },
+      "features": {
+        "body": 14.159999999999854,
+        "candle_range": 28.18000000000029,
+        "atr_abs": 57.969285714285824,
+        "body_ratio": 0.5024840312278108,
+        "upper_wick_ratio": 0.29276082327891817,
+        "lower_wick_ratio": 0.204755145493271,
+        "body_strength": 0.24426728439937107,
+        "momentum_atr": 0.6092881698436381,
+        "bullish": false,
+        "bearish": true,
+        "previous_adjacent": false,
+        "previous_high": null,
+        "previous_low": null,
+        "long_breakout": false,
+        "short_breakout": false,
+        "long_sweep_reclaim": false,
+        "short_sweep_reclaim": false
+      },
+      "previous_parent_at": "2026-07-21T16:00:00",
+      "previous_close": 4077.6,
+      "entry": 4113.08,
+      "stop": 4095.5561428571423,
+      "rr3_target": 4166.331571428573,
+      "rr3_exit_at": "2026-07-23T10:30:00",
+      "rr3_exit_kind": "SL_HIT",
+      "rr3_exit_fill": 4095.466142857142,
+      "reach": {
+        "quote_price": 4166.06,
+        "bar_open": "2026-07-22T18:45:00",
+        "phase": "NON_STOP_OHLC",
+        "planned_net_rr": 2.9846516547308,
+        "positive_rr_ceiling": 2.9846516547308,
+        "planner_reason": null,
+        "first_touch_exit": {
+          "status": "SETTLED",
+          "exit_index": 1175,
+          "exit_at": "2026-07-22T18:45:00",
+          "exit_available_at": "2026-07-22T19:00:00",
+          "exit_kind": "TP_MARKET",
+          "exit_phase": "INTRABAR_OHLC",
+          "exit_reference": 4166.06,
+          "exit_fill": 4165.97,
+          "exit_slip": 0.09,
+          "carry_price": 0.0,
+          "weighted_nights": 0,
+          "net_price": 52.81000000000033,
+          "zero_credit_net_price": 52.81000000000033,
+          "ambiguous_candles": 0,
+          "net_r": 2.984651654730792,
+          "net_ordinary_r": 2.984651654730792,
+          "net_raw_r": 3.0136059412881346,
+          "native_rr_gross": 3.023307,
+          "raw_trigger_r": 3.0233070018830865,
+          "ordinary_r_band": null,
+          "event_owner": "multi_tp_walk+reference_walk",
+          "oracle_steps": 11,
+          "duration_bars": 12,
+          "ledger": {
+            "gross_after_slippage_price": 52.89000000000033,
+            "commission_price": 0.08,
+            "signed_carry_price": 0.0,
+            "net_price": 52.81000000000033
+          },
+          "adapter_id": "HTF-QUOTE-PHASE-FIXED-RR-V1",
+          "basis": {
+            "walk_kernel": "htf_quote_phase_v1",
+            "cost_model_id": "reviewed_component_proxy_v1",
+            "fill_model_id": "next_open_bidask_proxy",
+            "tie_break": "production",
+            "reference_level": "signal_bar_extreme",
+            "sl_refloored": null
+          },
+          "walk_params": {
+            "partial_fraction": 0,
+            "trail_fraction": null,
+            "reference_trail_fraction": 0,
+            "opening_quote_first": true,
+            "entry_bar_owner": "ReviewedExecution.manage",
+            "later_bar_owner": "multi_tp_walk+reference_walk",
+            "timeout_is_event": false,
+            "eof": "unresolved",
+            "funding": "signed_wed_triple"
+          }
+        }
+      },
+      "censored": false,
+      "atr_window": [
+        {
+          "open_at": "2026-07-13T16:00:00",
+          "high": 4067.58,
+          "low": 3986.59,
+          "close": 4000.77,
+          "previous_close": 4067.35,
+          "previous_open_at": "2026-07-13T08:00:00",
+          "adjacent": true,
+          "true_range": 80.98999999999978
+        },
+        {
+          "open_at": "2026-07-14T08:00:00",
+          "high": 4103.52,
+          "low": 4013.8,
+          "close": 4076.29,
+          "previous_close": 4000.77,
+          "previous_open_at": "2026-07-13T16:00:00",
+          "adjacent": false,
+          "true_range": 102.75000000000045
+        },
+        {
+          "open_at": "2026-07-14T16:00:00",
+          "high": 4100.47,
+          "low": 4042.85,
+          "close": 4052.72,
+          "previous_close": 4076.29,
+          "previous_open_at": "2026-07-14T08:00:00",
+          "adjacent": true,
+          "true_range": 57.620000000000346
+        },
+        {
+          "open_at": "2026-07-15T08:00:00",
+          "high": 4071.53,
+          "low": 4017.41,
+          "close": 4067.82,
+          "previous_close": 4052.72,
+          "previous_open_at": "2026-07-14T16:00:00",
+          "adjacent": false,
+          "true_range": 54.120000000000346
+        },
+        {
+          "open_at": "2026-07-15T16:00:00",
+          "high": 4081.45,
+          "low": 4026.93,
+          "close": 4060.32,
+          "previous_close": 4067.82,
+          "previous_open_at": "2026-07-15T08:00:00",
+          "adjacent": true,
+          "true_range": 54.51999999999998
+        },
+        {
+          "open_at": "2026-07-16T08:00:00",
+          "high": 4043.39,
+          "low": 3990.41,
+          "close": 3992.38,
+          "previous_close": 4060.32,
+          "previous_open_at": "2026-07-15T16:00:00",
+          "adjacent": false,
+          "true_range": 69.91000000000031
+        },
+        {
+          "open_at": "2026-07-16T16:00:00",
+          "high": 4016.85,
+          "low": 3969.34,
+          "close": 3976.39,
+          "previous_close": 3992.38,
+          "previous_open_at": "2026-07-16T08:00:00",
+          "adjacent": true,
+          "true_range": 47.50999999999976
+        },
+        {
+          "open_at": "2026-07-17T08:00:00",
+          "high": 4007.22,
+          "low": 3964.08,
+          "close": 3966.14,
+          "previous_close": 3976.39,
+          "previous_open_at": "2026-07-16T16:00:00",
+          "adjacent": false,
+          "true_range": 43.13999999999987
+        },
+        {
+          "open_at": "2026-07-17T16:00:00",
+          "high": 4023.86,
+          "low": 3959.69,
+          "close": 4018.17,
+          "previous_close": 3966.14,
+          "previous_open_at": "2026-07-17T08:00:00",
+          "adjacent": true,
+          "true_range": 64.17000000000007
+        },
+        {
+          "open_at": "2026-07-20T08:00:00",
+          "high": 4040.82,
+          "low": 4002.25,
+          "close": 4008.18,
+          "previous_close": 4018.17,
+          "previous_open_at": "2026-07-17T16:00:00",
+          "adjacent": false,
+          "true_range": 38.570000000000164
+        },
+        {
+          "open_at": "2026-07-20T16:00:00",
+          "high": 4019.51,
+          "low": 3998.33,
+          "close": 4007.46,
+          "previous_close": 4008.18,
+          "previous_open_at": "2026-07-20T08:00:00",
+          "adjacent": true,
+          "true_range": 21.18000000000029
+        },
+        {
+          "open_at": "2026-07-21T08:00:00",
+          "high": 4084.07,
+          "low": 4046.42,
+          "close": 4053.98,
+          "previous_close": 4007.46,
+          "previous_open_at": "2026-07-20T16:00:00",
+          "adjacent": false,
+          "true_range": 76.61000000000013
+        },
+        {
+          "open_at": "2026-07-21T16:00:00",
+          "high": 4087.31,
+          "low": 4044.56,
+          "close": 4077.6,
+          "previous_close": 4053.98,
+          "previous_open_at": "2026-07-21T08:00:00",
+          "adjacent": true,
+          "true_range": 42.75
+        },
+        {
+          "open_at": "2026-07-22T08:00:00",
+          "high": 4135.33,
+          "low": 4107.15,
+          "close": 4112.92,
+          "previous_close": 4077.6,
+          "previous_open_at": "2026-07-21T16:00:00",
+          "adjacent": false,
+          "true_range": 57.73000000000002
+        }
+      ]
+    },
+    {
+      "id": "H8:2026-07-29T16:00:00:LONG:BASE",
+      "date": "2026-07-30",
+      "signal_at": "2026-07-29T16:00:00",
+      "nominal_close": "2026-07-30T00:00:00",
+      "available_at": "2026-07-30T01:00:00",
+      "entry_at": "2026-07-30T01:00:00",
+      "direction": "LONG",
+      "ohlc": {
+        "open": 4022.67,
+        "high": 4116.6,
+        "low": 3995.97,
+        "close": 4066.15
+      },
+      "features": {
+        "body": 43.48000000000002,
+        "candle_range": 120.63000000000056,
+        "atr_abs": 53.067142857142926,
+        "body_ratio": 0.3604410179888901,
+        "upper_wick_ratio": 0.4182210063831554,
+        "lower_wick_ratio": 0.2213379756279545,
+        "body_strength": 0.8193393813766919,
+        "momentum_atr": 0.8193393813766919,
+        "bullish": true,
+        "bearish": false,
+        "previous_adjacent": true,
+        "previous_high": 4047.81,
+        "previous_low": 4009.19,
+        "long_breakout": true,
+        "short_breakout": false,
+        "long_sweep_reclaim": true,
+        "short_sweep_reclaim": false
+      },
+      "previous_parent_at": "2026-07-29T08:00:00",
+      "previous_close": 4022.67,
+      "entry": 4069.2000000000003,
+      "stop": 3985.3565714285714,
+      "rr3_target": 4321.410285714287,
+      "rr3_exit_at": "2026-08-07T14:00:00",
+      "rr3_exit_kind": "TP_MARKET",
+      "rr3_exit_fill": 4321.320285714287,
+      "reach": {
+        "quote_price": 4371.78,
+        "bar_open": "2026-08-07T15:45:00",
+        "phase": "NON_STOP_OHLC",
+        "planned_net_rr": 3.599543610375195,
+        "positive_rr_ceiling": 3.599543610375195,
+        "planner_reason": null,
+        "first_touch_exit": {
+          "status": "SETTLED",
+          "exit_index": 2267,
+          "exit_at": "2026-08-07T15:45:00",
+          "exit_available_at": "2026-08-07T16:00:00",
+          "exit_kind": "TP_MARKET",
+          "exit_phase": "INTRABAR_OHLC",
+          "exit_reference": 4371.78,
+          "exit_fill": 4371.69,
+          "exit_slip": 0.09,
+          "carry_price": -5.7589999999999995,
+          "weighted_nights": 10,
+          "net_price": 296.6509999999993,
+          "zero_credit_net_price": 296.6509999999993,
+          "ambiguous_candles": 0,
+          "net_r": 3.530995045009792,
+          "net_ordinary_r": 3.530995045009792,
+          "net_raw_r": 3.5381544511538325,
+          "native_rr_gross": 3.60887,
+          "raw_trigger_r": 3.6088695936643638,
+          "ordinary_r_band": null,
+          "event_owner": "multi_tp_walk+reference_walk",
+          "oracle_steps": 611,
+          "duration_bars": 612,
+          "ledger": {
+            "gross_after_slippage_price": 302.4899999999993,
+            "commission_price": 0.08,
+            "signed_carry_price": -5.7589999999999995,
+            "net_price": 296.6509999999993
+          },
+          "adapter_id": "HTF-QUOTE-PHASE-FIXED-RR-V1",
+          "basis": {
+            "walk_kernel": "htf_quote_phase_v1",
+            "cost_model_id": "reviewed_component_proxy_v1",
+            "fill_model_id": "next_open_bidask_proxy",
+            "tie_break": "production",
+            "reference_level": "signal_bar_extreme",
+            "sl_refloored": null
+          },
+          "walk_params": {
+            "partial_fraction": 0,
+            "trail_fraction": null,
+            "reference_trail_fraction": 0,
+            "opening_quote_first": true,
+            "entry_bar_owner": "ReviewedExecution.manage",
+            "later_bar_owner": "multi_tp_walk+reference_walk",
+            "timeout_is_event": false,
+            "eof": "unresolved",
+            "funding": "signed_wed_triple"
+          }
+        }
+      },
+      "censored": true,
+      "atr_window": [
+        {
+          "open_at": "2026-07-21T08:00:00",
+          "high": 4084.07,
+          "low": 4046.42,
+          "close": 4053.98,
+          "previous_close": 4007.46,
+          "previous_open_at": "2026-07-20T16:00:00",
+          "adjacent": false,
+          "true_range": 76.61000000000013
+        },
+        {
+          "open_at": "2026-07-21T16:00:00",
+          "high": 4087.31,
+          "low": 4044.56,
+          "close": 4077.6,
+          "previous_close": 4053.98,
+          "previous_open_at": "2026-07-21T08:00:00",
+          "adjacent": true,
+          "true_range": 42.75
+        },
+        {
+          "open_at": "2026-07-22T08:00:00",
+          "high": 4135.33,
+          "low": 4107.15,
+          "close": 4112.92,
+          "previous_close": 4077.6,
+          "previous_open_at": "2026-07-21T16:00:00",
+          "adjacent": false,
+          "true_range": 57.73000000000002
+        },
+        {
+          "open_at": "2026-07-22T16:00:00",
+          "high": 4166.06,
+          "low": 4112.67,
+          "close": 4129.87,
+          "previous_close": 4112.92,
+          "previous_open_at": "2026-07-22T08:00:00",
+          "adjacent": true,
+          "true_range": 53.39000000000033
+        },
+        {
+          "open_at": "2026-07-23T08:00:00",
+          "high": 4130.54,
+          "low": 4060.99,
+          "close": 4061.86,
+          "previous_close": 4129.87,
+          "previous_open_at": "2026-07-22T16:00:00",
+          "adjacent": false,
+          "true_range": 69.55000000000018
+        },
+        {
+          "open_at": "2026-07-23T16:00:00",
+          "high": 4067.49,
+          "low": 4040.13,
+          "close": 4049.29,
+          "previous_close": 4061.86,
+          "previous_open_at": "2026-07-23T08:00:00",
+          "adjacent": true,
+          "true_range": 27.359999999999673
+        },
+        {
+          "open_at": "2026-07-24T08:00:00",
+          "high": 4063.93,
+          "low": 4022.08,
+          "close": 4056.04,
+          "previous_close": 4049.29,
+          "previous_open_at": "2026-07-23T16:00:00",
+          "adjacent": false,
+          "true_range": 41.84999999999991
+        },
+        {
+          "open_at": "2026-07-24T16:00:00",
+          "high": 4082.17,
+          "low": 4044.64,
+          "close": 4052.79,
+          "previous_close": 4056.04,
+          "previous_open_at": "2026-07-24T08:00:00",
+          "adjacent": true,
+          "true_range": 37.5300000000002
+        },
+        {
+          "open_at": "2026-07-27T08:00:00",
+          "high": 4106.07,
+          "low": 4081.71,
+          "close": 4083.76,
+          "previous_close": 4052.79,
+          "previous_open_at": "2026-07-24T16:00:00",
+          "adjacent": false,
+          "true_range": 53.279999999999745
+        },
+        {
+          "open_at": "2026-07-27T16:00:00",
+          "high": 4093.96,
+          "low": 4065.36,
+          "close": 4076.53,
+          "previous_close": 4083.76,
+          "previous_open_at": "2026-07-27T08:00:00",
+          "adjacent": true,
+          "true_range": 28.59999999999991
+        },
+        {
+          "open_at": "2026-07-28T08:00:00",
+          "high": 4055.19,
+          "low": 4017.1,
+          "close": 4029.55,
+          "previous_close": 4076.53,
+          "previous_open_at": "2026-07-27T16:00:00",
+          "adjacent": false,
+          "true_range": 59.43000000000029
+        },
+        {
+          "open_at": "2026-07-28T16:00:00",
+          "high": 4047.09,
+          "low": 4011.48,
+          "close": 4028.5,
+          "previous_close": 4029.55,
+          "previous_open_at": "2026-07-28T08:00:00",
+          "adjacent": true,
+          "true_range": 35.61000000000013
+        },
+        {
+          "open_at": "2026-07-29T08:00:00",
+          "high": 4047.81,
+          "low": 4009.19,
+          "close": 4022.67,
+          "previous_close": 4028.5,
+          "previous_open_at": "2026-07-28T16:00:00",
+          "adjacent": false,
+          "true_range": 38.61999999999989
+        },
+        {
+          "open_at": "2026-07-29T16:00:00",
+          "high": 4116.6,
+          "low": 3995.97,
+          "close": 4066.15,
+          "previous_close": 4022.67,
+          "previous_open_at": "2026-07-29T08:00:00",
+          "adjacent": true,
+          "true_range": 120.63000000000056
+        }
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "key": "body",
+      "identity": "FM-001",
+      "formula": "abs(C - O)",
+      "unit": "USD/oz",
+      "producer": "candle_math.body_size"
+    },
+    {
+      "key": "candle_range",
+      "identity": "FM-002",
+      "formula": "H - L",
+      "unit": "USD/oz",
+      "producer": "candle_math.candle_range"
+    },
+    {
+      "key": "atr_abs",
+      "identity": "FM-074",
+      "formula": "mean of the last 14 TR; TR = max(H - L, abs(H - previous C), abs(L - previous C))",
+      "unit": "USD/oz",
+      "producer": "RangeDetector.compute_atr"
+    },
+    {
+      "key": "body_ratio",
+      "identity": "FM-010",
+      "formula": "abs(C - O) / (H - L); 0 if range <= 0",
+      "unit": "ratio",
+      "producer": "compute_composition: body_ratio"
+    },
+    {
+      "key": "upper_wick_ratio",
+      "identity": "FM-011",
+      "formula": "(H - max(O, C)) / (H - L)",
+      "unit": "ratio",
+      "producer": "compute_composition: upper_wick_ratio"
+    },
+    {
+      "key": "lower_wick_ratio",
+      "identity": "FM-012",
+      "formula": "(min(O, C) - L) / (H - L)",
+      "unit": "ratio",
+      "producer": "compute_composition: lower_wick_ratio"
+    },
+    {
+      "key": "body_strength",
+      "identity": "FM-020",
+      "formula": "clip(abs(C - O) / ATR_absolute, 0, 3)",
+      "unit": "ATR units",
+      "producer": "compute_derived: disp_strength"
+    },
+    {
+      "key": "momentum_atr",
+      "identity": "FM-031",
+      "formula": "(C - previous retained parent C) / ATR_absolute",
+      "unit": "ATR units",
+      "producer": "compute_derived: momentum_score_atr"
+    },
+    {
+      "key": "bullish",
+      "identity": "Study flag",
+      "formula": "C > O",
+      "unit": "boolean",
+      "producer": "producer features()"
+    },
+    {
+      "key": "bearish",
+      "identity": "Study flag",
+      "formula": "C < O",
+      "unit": "boolean",
+      "producer": "producer features()"
+    },
+    {
+      "key": "previous_adjacent",
+      "identity": "Study context",
+      "formula": "previous parent open + 8 hours = current parent open",
+      "unit": "boolean",
+      "producer": "producer features()"
+    },
+    {
+      "key": "previous_high",
+      "identity": "Study context",
+      "formula": "previous H if previous_adjacent, otherwise absent",
+      "unit": "USD/oz",
+      "producer": "producer features()"
+    },
+    {
+      "key": "previous_low",
+      "identity": "Study context",
+      "formula": "previous L if previous_adjacent, otherwise absent",
+      "unit": "USD/oz",
+      "producer": "producer features()"
+    },
+    {
+      "key": "long_breakout",
+      "identity": "Study predicate",
+      "formula": "previous_adjacent AND C > previous H AND C > O",
+      "unit": "boolean",
+      "producer": "producer features()"
+    },
+    {
+      "key": "short_breakout",
+      "identity": "Study predicate",
+      "formula": "previous_adjacent AND C < previous L AND C < O",
+      "unit": "boolean",
+      "producer": "producer features()"
+    },
+    {
+      "key": "long_sweep_reclaim",
+      "identity": "SP-001 composition",
+      "formula": "previous_adjacent AND L < previous L AND C > previous L AND C > O",
+      "unit": "boolean",
+      "producer": "swept_low + producer features()"
+    },
+    {
+      "key": "short_sweep_reclaim",
+      "identity": "SP-001 composition",
+      "formula": "previous_adjacent AND H > previous H AND C < previous H AND C < O",
+      "unit": "boolean",
+      "producer": "swept_high + producer features()"
+    }
+  ],
+  "catalogue": [
+    {
+      "index": 0,
+      "key": "open",
+      "name": "open",
+      "id": "FM-085",
+      "formula": "identity \u2014 raw bar-open price as ingested from the broker/data feed; no transform",
+      "producer": "feature_pipeline.FeaturePipeline",
+      "description": "The bar's opening trade price, as received from the data source.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4127.08
+        },
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4022.67
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "key": "high",
+      "name": "high",
+      "id": "FM-086",
+      "formula": "identity \u2014 raw bar-high price as ingested from the broker/data feed; no transform",
+      "producer": "feature_pipeline.FeaturePipeline",
+      "description": "The bar's highest traded price, as received from the data source.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4135.33
+        },
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4116.6
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "key": "low",
+      "name": "low",
+      "id": "FM-087",
+      "formula": "identity \u2014 raw bar-low price as ingested from the broker/data feed; no transform",
+      "producer": "feature_pipeline.FeaturePipeline",
+      "description": "The bar's lowest traded price, as received from the data source.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4107.15
+        },
+        {
+          "status": "Recorded signal OHLC",
+          "value": 3995.97
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "key": "close",
+      "name": "close",
+      "id": "FM-088",
+      "formula": "identity \u2014 raw bar-close price as ingested from the broker/data feed; no transform",
+      "producer": "feature_pipeline.FeaturePipeline",
+      "description": "The bar's final traded price, as received from the data source.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4112.92
+        },
+        {
+          "status": "Recorded signal OHLC",
+          "value": 4066.15
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "key": "volume",
+      "name": "volume",
+      "id": "FM-089",
+      "formula": "identity \u2014 raw bar volume as ingested from the broker/data feed; no transform",
+      "producer": "feature_pipeline.FeaturePipeline",
+      "description": "The bar's traded size, as received from the data source.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "key": "volume_ratio",
+      "name": "volume_ratio",
+      "id": "FM-062",
+      "formula": "volume / SMA(volume, <feature_pipeline.volume_ma_window>); 1.0 where the moving average is <= 0  # default 20",
+      "producer": "feature_pipeline.compute_volume_features",
+      "description": "This bar's volume as a multiple of its own trailing average.",
+      "unit": "dimensionless",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "key": "double_sweep",
+      "name": "double_sweep",
+      "id": "FM-060",
+      "formula": "any(liquidity_sweep > 0) and any(liquidity_sweep < 0) over rolling(<feature_pipeline.double_sweep_window>, min_periods=1) -> int8 {0, 1}  # default 5",
+      "producer": "feature_pipeline.compute_canonical_structure_features",
+      "description": "Both sweep directions observed within a short trailing window.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "key": "ema_fast",
+      "name": "ema_fast",
+      "id": "FM-043",
+      "formula": "close.ewm(span=<feature_pipeline.ema_fast_span>, adjust=False).mean()  # default 9",
+      "producer": "feature_pipeline.compute_canonical_ema_features",
+      "description": "Exponentially weighted moving average of close over the fast span.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "key": "ema_slow",
+      "name": "ema_slow",
+      "id": "FM-044",
+      "formula": "close.ewm(span=<feature_pipeline.ema_slow_span>, adjust=False).mean()  # default 21",
+      "producer": "feature_pipeline.compute_canonical_ema_features",
+      "description": "Exponentially weighted moving average of close over the slow span.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "key": "ema_spread",
+      "name": "ema_spread",
+      "id": "FM-022",
+      "formula": "(ema_fast - ema_slow) / atr if atr>0 else nan   # emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-030 instead",
+      "producer": "derived_math.ema_spread",
+      "description": "Separation between the fast and slow EMA, divided by close-relative ATR.",
+      "unit": "price_scaled",
+      "lifecycle": "parity_verified",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "key": "trend_bias",
+      "name": "trend_bias",
+      "id": "FM-054",
+      "formula": "sign(ema_fast - ema_slow) -> float32 {-1, 0, +1}",
+      "producer": "feature_pipeline.compute_canonical_trend_features",
+      "description": "Ternary direction of the fast EMA relative to the slow EMA.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "key": "trend_strength_z",
+      "name": "trend_strength_z",
+      "id": "FM-064",
+      "formula": "rolling(<feature_pipeline.zscore_window>) z-score of SMA(<feature_pipeline.trend_strength_window>) of diff(SMA(<feature_pipeline.ma_periods[0]>) of close)  # defaults 50, 10, 20",
+      "producer": "feature_pipeline.compute_normalization",
+      "description": "Rolling z-score of the 10-bar smoothed slope of the 20-bar moving average of close.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "key": "momentum_score",
+      "name": "momentum_score",
+      "id": "FM-023",
+      "formula": "close_delta / atr if atr>0 else nan   # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-031 instead",
+      "producer": "derived_math.momentum_score",
+      "description": "One-bar price change divided by close-relative ATR.",
+      "unit": "price_scaled",
+      "lifecycle": "parity_verified",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "key": "atr",
+      "name": "atr",
+      "id": "FM-041",
+      "formula": "SMA(<feature_pipeline.atr_period>) of true_range, close-relative: atr_14_raw / close (atr_14_raw = true_range.rolling(<feature_pipeline.atr_period>).mean())  # default 14",
+      "producer": "feature_pipeline.compute_canonical_volatility_features",
+      "description": "Simple moving average of true_range over the configured period, divided by close (close-relative, dimensionless).",
+      "unit": "dimensionless",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "key": "volatility_ratio",
+      "name": "volatility_ratio",
+      "id": "FM-024",
+      "formula": "(high - low) / (atr * close) if atr>0 and close>0 else 1.0",
+      "producer": "derived_math.volatility_ratio",
+      "description": "This bar's full range expressed in units of ATR-scaled price; 1.0 when undefined.",
+      "unit": "",
+      "lifecycle": "parity_verified",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "key": "rsi_14",
+      "name": "rsi_14",
+      "id": "FM-042",
+      "formula": "100 - 100/(1+RS); RS = SMA(<feature_pipeline.rsi_period>) gain / (SMA(<feature_pipeline.rsi_period>) loss + 1e-9); clipped [0,100]  # default period 14",
+      "producer": "feature_pipeline.compute_indicators",
+      "description": "Relative Strength Index on a [0, 100] scale, using SMA-averaged gains and losses.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "key": "macd_line",
+      "name": "macd_line",
+      "id": "FM-047",
+      "formula": "close.ewm(span=<feature_pipeline.macd_fast>, adjust=False).mean() - close.ewm(span=<feature_pipeline.macd_slow>, adjust=False).mean()  # defaults 12, 26",
+      "producer": "feature_pipeline.compute_indicators",
+      "description": "Difference between a fast and a slow EWM of close.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "key": "macd_signal",
+      "name": "macd_signal",
+      "id": "FM-048",
+      "formula": "macd_line.ewm(span=<feature_pipeline.macd_signal>, adjust=False).mean()  # default 9",
+      "producer": "feature_pipeline.compute_indicators",
+      "description": "EWM smoothing of macd_line over the signal span.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "key": "macd_hist_raw",
+      "name": "macd_hist_raw",
+      "id": "FM-049",
+      "formula": "macd_line - macd_signal",
+      "producer": "feature_pipeline.compute_indicators",
+      "description": "macd_line minus macd_signal \u2014 the raw MACD histogram, in absolute price units.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "key": "macd_hist_z",
+      "name": "macd_hist_z",
+      "id": "FM-053",
+      "formula": "rolling(<feature_pipeline.zscore_window>) z-score of macd_hist_raw  # default 50",
+      "producer": "feature_pipeline.compute_normalization",
+      "description": "Rolling z-score of macd_hist_raw over the configured window.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "key": "sweep_detected",
+      "name": "sweep_detected",
+      "id": "FM-059",
+      "formula": "liquidity_sweep != 0 -> int8 {0, 1}",
+      "producer": "feature_pipeline.compute_canonical_structure_features",
+      "description": "Direction-agnostic presence of a liquidity sweep on this bar.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "key": "liquidity_sweep",
+      "name": "liquidity_sweep",
+      "id": "FM-058",
+      "formula": "+1 if high > ref_high and close <= ref_high; -1 if low < ref_low and close >= ref_low; else 0 -> int8   # ref_* = prev(last_swing_*_price)",
+      "producer": "feature_pipeline.compute_structure_liquidity",
+      "description": "A stop-run: price traded THROUGH a structural reference but closed back inside it.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "key": "break_of_structure",
+      "name": "break_of_structure",
+      "id": "FM-057",
+      "formula": "+1 if close > prev(last_swing_high_price); -1 if close < prev(last_swing_low_price); else 0 -> int8",
+      "producer": "feature_pipeline.compute_structure_liquidity",
+      "description": "Directional break of structure, decided on the CLOSE rather than the extreme.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "key": "swing_high",
+      "name": "swing_high",
+      "id": "FM-045",
+      "formula": "causal DELAYED publication of a centered rolling-max swing high over width 2k+1 (FC1-A: math at t, published with k-bar delay, available_at = t+k); k = <feature_pipeline.swing_window>  # default 2",
+      "producer": "feature_pipeline.compute_structure_liquidity",
+      "description": "Flag marking that a local pivot high was confirmed, published k bars after the pivot itself.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "key": "swing_low",
+      "name": "swing_low",
+      "id": "FM-046",
+      "formula": "causal DELAYED publication of a centered rolling-min swing low over width 2k+1 (FC1-A); k = <feature_pipeline.swing_window>  # default 2",
+      "producer": "feature_pipeline.compute_structure_liquidity",
+      "description": "Flag marking that a local pivot low was confirmed, published k bars after the pivot itself.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "key": "higher_high",
+      "name": "higher_high",
+      "id": "FM-055",
+      "formula": "high > prev(last_swing_high_price) -> int8 {0, 1}; NaN reference compares False",
+      "producer": "feature_pipeline.compute_structure_liquidity",
+      "description": "Whether this bar's high exceeded the previous confirmed swing high.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "key": "lower_low",
+      "name": "lower_low",
+      "id": "FM-056",
+      "formula": "low < prev(last_swing_low_price) -> int8 {0, 1}; NaN reference compares False",
+      "producer": "feature_pipeline.compute_structure_liquidity",
+      "description": "Whether this bar's low undercut the previous confirmed swing low.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "key": "body_size",
+      "name": "body_size",
+      "id": "FM-001",
+      "formula": "abs(close - open)",
+      "producer": "candle_math.body_size",
+      "description": "Absolute distance between the candle's open and close.",
+      "unit": "",
+      "lifecycle": "consumable",
+      "values": [
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 14.159999999999854
+        },
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 43.48000000000002
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "key": "candle_range",
+      "name": "candle_range",
+      "id": "FM-002",
+      "formula": "high - low",
+      "producer": "candle_math.candle_range",
+      "description": "Full high-to-low extent of the bar.",
+      "unit": "",
+      "lifecycle": "consumable",
+      "values": [
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 28.18000000000029
+        },
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 120.63000000000056
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "key": "body_ratio",
+      "name": "body_ratio",
+      "id": "FM-010",
+      "formula": "body_size / candle_range",
+      "producer": "candle_math.body_ratio",
+      "description": "Fraction of the candle's full range occupied by its body, bounded [0, 1].",
+      "unit": "",
+      "lifecycle": "consumable",
+      "values": [
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 0.5024840312278108
+        },
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 0.3604410179888901
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "key": "volatility_regime",
+      "name": "volatility_regime",
+      "id": "FM-050",
+      "formula": "tercile(atr_14.rolling(<feature_pipeline.volatility_percentile_window>, min_periods=1).rank(pct=True)); atr_14 = SMA(14) of true_range (ABSOLUTE); cuts at <feature_pipeline.volatility_tercile_low>/<feature_pipeline.volatility_tercile_high> -> int8 {0,1,2}  # defaults 200, 0.33/0.66",
+      "producer": "feature_pipeline.compute_volatility_regime",
+      "description": "Tercile bucket of the current absolute ATR against its own trailing rolling percentile.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "key": "session",
+      "name": "session",
+      "id": "FM-052",
+      "formula": "window model over <feature_pipeline.session_windows_utc>, half-open [start, end): OVERLAP if in LONDON and NEWYORK; else NEWYORK; else LONDON; else ASIA; else CLOSED -> int8  # defaults ASIA [0,9) LONDON [7,16) NEWYORK [12,21)",
+      "producer": "features.session_classifier.classify_session_feature",
+      "description": "Which major trading session the bar falls in, under a 5-value window model that can express the London/New-York overlap and a no-session CLOSED state.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "key": "hour_of_day",
+      "name": "hour_of_day",
+      "id": "FM-051",
+      "formula": "timestamp.dt.hour -> int8",
+      "producer": "feature_pipeline.compute_context",
+      "description": "UTC hour of the bar's own timestamp, 0-23.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "key": "disp_strength",
+      "name": "disp_strength",
+      "id": "FM-020",
+      "formula": "clip(body_size / (atr * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>) if atr>0 and close>0 else nan  # defaults 0.0, 3.0",
+      "producer": "derived_math.disp_strength",
+      "description": "Candle body measured in units of ATR-scaled price, clipped to [0, 3].",
+      "unit": "",
+      "lifecycle": "parity_verified",
+      "values": [
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 0.24426728439937107
+        },
+        {
+          "status": "Recorded exact formula equivalent",
+          "value": 0.8193393813766919
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "key": "retest_depth",
+      "name": "retest_depth",
+      "id": "FM-021",
+      "formula": "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag==1 and atr>0 and close>0 else 0.0  # defaults 0.0, 1.0",
+      "producer": "derived_math.retest_depth",
+      "description": "How far price sits from the fast EMA, in ATR-scaled units, on bars where a retest is active; 0.0 otherwise.",
+      "unit": "",
+      "lifecycle": "parity_verified",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "key": "candles_since_sweep",
+      "name": "candles_since_sweep",
+      "id": "FM-065",
+      "formula": "cumcount of bars since the last liquidity_sweep event (groupby (liquidity_sweep != 0).cumsum()); 0 before the first sweep. Falls back to a retest_flag-keyed grouping ONLY when liquidity_sweep is absent from the frame (feature_pipeline.py:988-991) \u2014 non-authoritative, unreachable in production per the certification ledger.",
+      "producer": "feature_pipeline.compute_canonical_temporal_features",
+      "description": "Bars elapsed since the most recent liquidity_sweep event; 0 before any sweep has occurred.",
+      "unit": "bars",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "key": "liquidity_distance",
+      "name": "liquidity_distance",
+      "id": "FM-025",
+      "formula": "min over levels of abs(close - level) / (atr * close), clipped >= 0; nan if atr*close<=0 or no finite level",
+      "producer": "derived_math.liquidity_distance",
+      "description": "ATR-normalized distance from close to the NEAREST liquidity reference (last swing high, last swing low, or last BOS level).",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "key": "liquidity_pressure_score",
+      "name": "liquidity_pressure_score",
+      "id": "FM-026",
+      "formula": "clip(exp(<feature_pipeline.liquidity_decay_coeff> * liquidity_distance), 0.0, 1.0); nan distance -> treated as <feature_pipeline.liquidity_nan_sentinel>  # defaults -0.5, 10.0",
+      "producer": "derived_math.liquidity_pressure_score",
+      "description": "Exponential decay of liquidity_distance into a bounded [0, 1] proximity score.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "key": "volume_spike",
+      "name": "volume_spike",
+      "id": "FM-063",
+      "formula": "volume_ratio > rolling(<feature_pipeline.volume_spike_adaptive_window>, min_periods=<feature_pipeline.volume_spike_min_samples>).quantile(<feature_pipeline.volume_spike_percentile>/100); where that threshold is NaN fall back to <feature_pipeline.volume_spike_fixed_fallback> -> int8 {0, 1}  # defaults 50, 20, 75, 1.5",
+      "producer": "feature_pipeline.promote_volume_spike",
+      "description": "Whether volume_ratio exceeds an ADAPTIVE trailing percentile of its own distribution.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "key": "order_block_distance",
+      "name": "order_block_distance",
+      "id": "FM-075",
+      "formula": "tanh(sign * (close - order_block_zone_edge) / atr); 0.0 if no active OB or atr<=0",
+      "producer": "features.smc.order_block.order_block_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the nearest unmitigated order block's near edge.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "key": "fvg_distance",
+      "name": "fvg_distance",
+      "id": "FM-076",
+      "formula": "tanh(sign * (close - fvg_zone_edge) / atr); 0.0 if no active FVG or atr<=0",
+      "producer": "features.smc.fvg.fvg_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the nearest unfilled fair value gap's near edge.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "key": "breaker_distance",
+      "name": "breaker_distance",
+      "id": "FM-077",
+      "formula": "tanh(sign * (close - breaker_zone_edge) / atr); 0.0 if no active breaker or atr<=0",
+      "producer": "features.smc.breaker.breaker_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the nearest un-retested breaker block's near edge.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "key": "mitigation_block_distance",
+      "name": "mitigation_block_distance",
+      "id": "FM-078",
+      "formula": "tanh(sign * (close - mitigation_zone_edge) / atr); 0.0 if no live mitigation block or atr<=0",
+      "producer": "features.smc.mitigation.mitigation_block_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the nearest live mitigation block's near edge \u2014 the tighter candle-BODY-only zone nested inside an order block whose OUTER zone has already been touched once.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "key": "pdh_distance",
+      "name": "pdh_distance",
+      "id": "FM-079",
+      "formula": "tanh(-(close - prev_day_high) / atr); 0.0 if no closed D1 parent yet or atr<=0",
+      "producer": "features.smc.levels.pdh_pdl_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the most recently closed D1 parent candle's high (Previous Day High).",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "key": "pdl_distance",
+      "name": "pdl_distance",
+      "id": "FM-080",
+      "formula": "tanh((close - prev_day_low) / atr); 0.0 if no closed D1 parent yet or atr<=0",
+      "producer": "features.smc.levels.pdh_pdl_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the most recently closed D1 parent candle's low (Previous Day Low).",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "key": "eqh_distance",
+      "name": "eqh_distance",
+      "id": "FM-081",
+      "formula": "tanh(-(close - eqh_level) / atr); 0.0 if no equal-highs cluster found or atr<=0",
+      "producer": "features.smc.levels.eqh_eql_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the nearest equal-highs cluster (2+ confirmed swing highs within a small ATR-scaled tolerance).",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "key": "eql_distance",
+      "name": "eql_distance",
+      "id": "FM-082",
+      "formula": "tanh((close - eql_level) / atr); 0.0 if no equal-lows cluster found or atr<=0",
+      "producer": "features.smc.levels.eqh_eql_distance",
+      "description": "Signed, ATR-normalized, tanh-bounded distance from close to the nearest equal-lows cluster (2+ confirmed swing lows within a small ATR-scaled tolerance).",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "key": "change_of_character",
+      "name": "change_of_character",
+      "id": "FM-083",
+      "formula": "break_of_structure if sign(break_of_structure) != sign(trend_bias) and both nonzero, else 0",
+      "producer": "features.smc.choch.change_of_character",
+      "description": "A break-of-structure event that goes AGAINST the prevailing trend_bias \u2014 a potential reversal signal, distinct from ordinary trend-continuation BOS.",
+      "unit": "",
+      "lifecycle": "registered",
+      "values": [
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        },
+        {
+          "status": "Not recorded in HTF replay",
+          "value": null
+        }
+      ]
+    }
+  ],
+  "source_sha256_lf": {
+    "src/features/feature_schema.py": "1185c2a8735f27cb0bca8fbeff2cc42b83709afa59eed334b9d4ef550db74e93",
+    "configs/formulas/market_ontology.yaml": "83466b53f673f53cfe1007ad4b61a17c3a19bebd43f7d762c8a028b2a64d6f29",
+    "src/features/candle_math.py": "912ff1b41dd7f175eb76d6740dca64a9bc48339fb5b3d41a1b933e94dfde729c",
+    "src/features/derived_math.py": "201ca7f7dd4f0ef715941901cf66b0b0d97cb936708183fce3be32a04accd2da",
+    "src/config_layer/crt_engine_v2.py": "d6fa12469e3e154cd253fbc6f0414afc22d699432112909d164bd897e51c8955",
+    "src/structure/predicates.py": "a4020879fbf6436c7f0bf6df096a9f4fb2615611f13e90ab2e05cddf0733b3fa",
+    "docs/analysis/evidence/htf-range-discovery-2026-10-14/method.txt": "0e501a060567d157b668ca23afcb437a94ef3dae2ec3a241663cb21a451ab17e",
+    "docs/research/htf-rr-adapter-v1/source-binding.json": "71d901998da2a903061ad74989e74bf955d2d15cc2a038b94e1bb5ca3c0ea8d8",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/paired.json": "7d8ae2a75a378047cfd8a5f4e0e2fdd11c7e375e787e61517f9eaf2507b78897",
+    "docs/analysis/evidence/htf-reachable-rr-2026-10-14/results.json": "4077eb472611d15c81834cb24d86c6a200a1e3751c32354aaca7c12884505e8c"
+  },
+  "method_sha256": "f3be51ef828f0b8ac4cfa091d4c657bb81392f975e16265c055384191e153390",
+  "notes": [
+    "Signal features are H8, execution is M15; timestamps use the admitted broker calendar.",
+    "Recorded H8 ATR is absolute; canonical vector atr FM-041 is relative and was not saved.",
+    "momentum_atr is FM-031; it must not be inserted into momentum_score FM-023.",
+    "Study sweep predicates use previous adjacent H8 high/low, not pipeline swing FM-058.",
+    "July 22 has no adjacent previous parent. Momentum still uses the previous retained parent close across the gap.",
+    "48-slot frozen schema v6.0; 8 direct/equivalent recorded values, 40 not recorded. No vector was fabricated.",
+    "Selected LONG gate is lower_wick_ratio >= 0.20; it does not require bullish, breakout or sweep-reclaim."
+  ],
+  "checks": [
+    "Source/input/clock admission passed",
+    "Both 17-feature dictionaries reconstructed exactly through original producers",
+    "Both 14-TR windows verified through RangeDetector.compute_atr",
+    "48 ordered vector keys match canonical schema; 8 recorded slots and 40 absent per case",
+    "No future candles, new target rules, or full-vector values computed"
+  ]
+}
