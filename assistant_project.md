@@ -996,3 +996,13 @@ Belief Update / ROI / Goal: Preserve identical account parameters while fixing o
 Open Questions: Historical parity and grid still pending.
 Next Step: Re-attest corrected driver bytes and retry the frozen comparison.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 10:27 IST
+Topic: Frozen historical RR comparison completed
+Decision/Output: Parity passed for all 666 labels and 90 original books. Completed 1,998 outcomes and 270 books; audited 1,905 settled ledgers and 2,080 portfolio-trade instances.
+Belief Update / ROI / Goal: Higher RR did not improve the discussed H8 selected books; this exposed period cannot select a strategy.
+Open Questions: 93 candidate outcomes and 99 books remain unresolved; forward validation is not run.
+Next Step: Declare separate untouched validation before selecting or changing a strategy.
+---

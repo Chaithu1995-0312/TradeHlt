@@ -1,0 +1,113 @@
+import json,hashlib
+from pathlib import Path
+ROOT=Path.cwd();OUT=ROOT/"docs/analysis/evidence/htf-rr-grid-2026-10-14"
+read=lambda p:json.loads(Path(p).read_text(encoding="utf-8"))
+summary=read(OUT/"summary.json");books=read(OUT/"portfolios.json")["rows"];rows=read(OUT/"paired.json")["rows"];audit=read(OUT/"metrics-audit.json")
+am={tuple(a["key"]):a for a in audit["books"]}
+fmt=lambda x:"-" if x is None else f"{x:,.2f}"
+yes=lambda x:"Yes" if x else "No"
+lines=["# Frozen H4/H8 XAUUSD RR comparison — 14 October 2026","",
+"All 666 original labels and all 90 original 1.5R portfolio books passed parity. The declared 1.5R/3R/5R grid completed with 1,998 paired records and 270 sequential books. The trace audit passed. This is exposed historical research, not forward validation or a selected trading strategy.","",
+"## Period and unchanged rules","",
+"Corpus: data/mt5/XAUUSD_W2026-07-06-to-2026-08-07.csv, 2,300 M15 Bid-proxy bars. Scoring: July 16 00:00 through August 8 00:00 exclusive on the reviewed MT5 broker clock; last bar August 7 23:45. The existing clock/data admission and original freeze hashes passed before outcome replay.",
+"",
+"H4/H8 decisions retain the frozen five arms and selected feature cuts. Entry is the first available M15 OPEN after the closed parent is actually available. LONG uses modeled Ask plus entry slip; SHORT uses modeled Bid minus entry slip. Stops remain signal-candle low/high plus the original 0.2 parent ATR buffer and the appropriate Bid/Ask side. No entry/SL/feature refit, session filter, stop widening, forced alternation, partials, trail, terminal liquidation or period extension.",
+"",
+"## Account and cost basis","",
+"| Account | Capital INR | Allocation INR | Ordinary risk budget INR |",
+"|---|---:|---:|---:|",
+"| baseline | 100,000 | - | 1% current equity, compounding |",
+"| A | 1,000,000 | 100,000 | 30,000 fixed |",
+"| B | 100,000 | 10,000 | 3,000 fixed |",
+"",
+"A's 30% allocation risk is a comparison assumption. Allocation is not a margin/leverage/notional enforcement rule. All accounts use contract size 100 oz/lot, FX 84 INR/USD, lot step/minimum 0.01 and maximum 10. Canonical sizing floors legal lots and rejects below minimum.",
+"",
+"| Cost case | Spread USD/oz | Entry slip | Stop/market-exit slip | Round-trip commission |",
+"|---|---:|---:|---:|---:|",
+"| BASE | 0.09 | 0.09 | 0.09 | 0.08 |",
+"| SPREAD_011 | 0.11 | 0.09 | 0.09 | 0.08 |",
+"| JOINT_TAIL_PROXY | 0.40 | 0.32 | 0.32 | 0.08 |",
+"",
+"Historical actual execution costs are unknown. These saved proxies are unchanged; JOINT_TAIL_PROXY is a diagnostic stress case, not a measured joint quantile. Funding is signed: LONG -0.5759 and SHORT +0.39793 USD/oz per weighted night, broker-midnight Wednesday triple. The credit-removal sensitivity retains all debits and removes positive credits on the same recorded trades; it does not rerun baseline compounding sizes.",
+"",
+"For d=+1 LONG or -1 SHORT, R=d(E-SL)>0; ordinary loss D=R+stop_slip+round_trip_commission; Q(m)=mD+market_exit_slip+round_trip_commission; TP=E+dQ(m). Net INR=[d(exit_fill-E)-round_trip_commission+signed_carry]*lots*100*84. Spread/entry slip are embedded in entry/trigger geometry; exit slip is in the exit fill. Each cost is charged once. Reserve=0: m is ordinary net RR before unreserved carry or gap excess, not a guaranteed realized outcome.",
+"",
+"## Population and censoring","",
+"| Net RR | Settled candidate outcomes | Unresolved candidates | Books with an open position | Zero-settled-fill books |",
+"|---|---:|---:|---:|---:|"]
+for m in (1.5,3,5):
+ pop=[r for r in rows if r["RR"]==m];bb=[b for b in books if b["RR"]==m]
+ lines.append(f"| {m:g} | {sum(r['status']=='SETTLED' for r in pop)} | {sum(r['status']=='UNRESOLVED' for r in pop)} | {sum(b['unresolved'] is not None for b in bb)} | {sum(b['fills']==0 for b in bb)} |")
+lines+=["","There are 93 unresolved paired outcomes and 99 books with open positions across the complete grid. Paired records overlap and are not portfolio returns or independent trades. Books report settled cash only; no end mark or unrealized funding valuation was invented. Full-population RR ranking is prohibited. Common-settled comparisons in summary.json are descriptive subset diagnostics.","",
+"## H8 selected-feature accounts A and B, BASE costs","",
+"This table continues the previously discussed H8 sequence; it is not a choice of the best arm. The unchanged selected rules are LONG lower_wick_ratio>=0.2 and SHORT body_ratio<=0.33.",
+"",
+"| RR | Account | Settled / wins | LONG net INR | SHORT net INR | Combined settled INR | Open position |",
+"|---|---|---:|---:|---:|---:|---|"]
+for b in books:
+ if b["timeframe"]=="H8" and b["cost"]=="BASE" and b["arm"]=="SELECTED_FEATURE" and b["account"] in ("A","B"):
+  dc=b["direction_contributions"]
+  lines.append(f"| {b['RR']:g} | {b['account']} | {b['fills']} / {b['wins']} | {fmt(dc['LONG']['net_inr'])} | {fmt(dc['SHORT']['net_inr'])} | {fmt(b['net_inr'])} | {yes(b['unresolved'])} |")
+lines+=["","The larger target did not multiply the original income. At 3R these two books ended with negative settled cash. At 5R Account A had five settled losses and one still-open LONG; Account B had the same three settled losses as its 3R book. Different holding periods change which later signals can enter, so trade sequences must be recalculated.",
+"",
+"Open-position geometry is linked below."]
+# Use the saved record rather than an illustrative placeholder.
+u=next(b["unresolved"] for b in books if b["RR"]==5 and b["timeframe"]=="H8" and b["cost"]=="BASE" and b["account"]=="A" and b["arm"]=="SELECTED_FEATURE")
+ur=next(r for r in rows if r["RR"]==5 and r["id"]==u["label_id"])
+lines[-1]=f"Account A's unresolved 5R LONG entered {ur['entry_at']} at {ur['entry']:.5f}, SL {ur['stop']:.5f}, TP {ur['target']:.5f}, {u['lots']:.2f} lots. Its final P&L is unknown; it was retained open at EOF."
+lines+=["","## H8 selected-feature cost sensitivity","",
+"| RR | Cost | Account | Settled cash INR | No positive carry INR | Open |",
+"|---|---|---|---:|---:|---|"]
+for b in books:
+ if b["timeframe"]=="H8" and b["arm"]=="SELECTED_FEATURE" and b["account"] in ("A","B"):
+  lines.append(f"| {b['RR']:g} | {b['cost']} | {b['account']} | {fmt(b['net_inr'])} | {fmt(b['net_without_swap_credit_inr'])} | {yes(b['unresolved'])} |")
+lines+=["","Cost stress need not monotonically reduce a fixed-net-RR book: changed price geometry can alter fills, lot floors, target reach and occupancy. This comparison cannot establish whether the historical slippage assumptions were too harsh; historical quotes/fills are unavailable.","",
+"## All-frame candidate outcomes, BASE","",
+"These include the full frozen LONG/SHORT controls, not only the selected-feature trade lists. Mean R excludes censored candidates and cannot rank whole populations.",
+"",
+"| RR | Frame | Side | Wins / settled | Unresolved | Mean settled net ordinary R |",
+"|---|---|---|---:|---:|---:|"]
+for g in summary["paired_groups"]:
+ if g["cost"]=="BASE":
+  lines.append(f"| {g['RR']:g} | {g['timeframe']} | {g['direction']} | {g['wins']} / {g['settled']} | {g['unresolved']} | {g['mean_settled_net_ordinary_r']:.4f} |")
+lines+=["","## Trace and risk audit","",
+f"All {audit['settled_outcome_ledgers']:,} settled candidate ledgers and {audit['settled_portfolio_trade_instances']:,} settled portfolio-trade instances passed quote-side fill, cost/carry-once, target/risk normalization, timing, legal sizing, cash/capital and occupancy checks. Native/reference kernels checked 156,008 later-bar steps during execution.",
+"",
+f"Event ownership: {audit['event_owner_counts']['ReviewedExecution.manage+independent_literal']} entry-bar outcomes, {audit['event_owner_counts']['opening_quote_wrapper']} opening-quote outcomes and {audit['event_owner_counts']['multi_tp_walk+reference_walk']:,} later-bar outcomes. Native gross R is absent for entry/open events; raw R and ordinary net R remain distinct.",
+"",
+f"There were {audit['actual_budget_overrun_instances']} actual-loss budget-overrun instances across replicated books: {audit['overrun_causes']['negative_funding']} with negative funding and {audit['overrun_causes']['adverse_stop_gap']} with adverse stop gaps. These are repeated portfolio instances, not independent market events. Largest recorded excess: INR {max(r['excess_inr'] for r in audit['overruns']):,.2f} above its ordinary budget. All planned lot exposures stayed within their budgets; the zero-reserve plan does not cap actual gap/funding loss.",
+"",
+"The metrics audit reuses analytics.metrics_oracle for ordinary-net-R profit factor, win rate, mean R and capital drawdown. PF 999 is the existing no-loss sentinel; empty ledgers use 0. No annualized inference is reported. Occupancy skips, rejected eligible candidates and signals blocked after an unresolved position are recorded for every book.",
+"",
+"## Provenance and interpretation","",
+"Adapter source: ca1aeec9215ae51254f60dfee036916439c3757d. Corrected driver commit: 95e42f8; matching attestation commit: 1ed3813. The first replay attempt failed because the accounts list was treated as a mapping. Its traceback is retained in validation.json. The mapping correction restored the original producer's ID-keyed account shape without changing values.",
+"",
+"The initial five-dependency admission rejection is also retained. Original RR/source-input freezes and original SBR strategy/forward period are unchanged. The frozen designs retain their creation-time status; this report and current validation evidence record execution.",
+"",
+"This period was already exposed and 56 feature cuts were searched. No best RR, profitable edge, production activation or forward-validation claim follows. The next hypothesis/untouched validation period must be separately declared; no additional targets, features or dates were searched here.",
+"",
+"## Evidence","",
+"[Original parity](evidence/htf-rr-grid-2026-10-14/parity.json), [paired outcomes](evidence/htf-rr-grid-2026-10-14/paired.json), [all portfolio traces](evidence/htf-rr-grid-2026-10-14/portfolios.json), [summary](evidence/htf-rr-grid-2026-10-14/summary.json), [metrics and trace audit](evidence/htf-rr-grid-2026-10-14/metrics-audit.json), [validation/attempts](evidence/htf-rr-grid-2026-10-14/validation.json), [driver](evidence/htf-rr-grid-2026-10-14/method.txt), [audit method](evidence/htf-rr-grid-2026-10-14/audit.txt).",
+"",
+"## Complete 270-book table","",
+"Net values below contain settled trades only. PF is ordinary-net-R based; 'no loss' denotes the 999 sentinel. Hold is mean settled M15 bar count, not wall-clock time; closed-cash drawdown excludes open-position MTM. A zero-fill book is not an economic test.",
+"",
+"| RR | Frame | Cost | Account | Arm | Settled / wins | PF | Net INR | No credits INR | Closed DD % | Hold bars | Open | Risk overruns |",
+"|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|"]
+for b in books:
+ a=am[(b["RR"],b["timeframe"],b["cost"],b["account"],b["arm"])]
+ pf="no loss" if a["pf_no_losses_sentinel"] else f"{a['profit_factor_ordinary_r']:.3f}"
+ lines.append(f"| {b['RR']:g} | {b['timeframe']} | {b['cost']} | {b['account']} | {b['arm']} | {b['fills']} / {b['wins']} | {pf} | {fmt(b['net_inr'])} | {fmt(b['net_without_swap_credit_inr'])} | {100*b['realized_max_drawdown']:.2f} | {fmt(b['mean_hold_bars'])} | {yes(b['unresolved'])} | {b['actual_budget_overrun_count']} |")
+path=ROOT/"docs/analysis/htf-rr-grid-2026-10-14.md"
+path.write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
+p=ROOT/"docs/research/htf-rr-adapter-v1/README.md";s=p.read_text(encoding="utf-8")
+old="This completes adapter source admission only. New666-label/90-book1.5R replay parity and the predeclared1.5/3/5comparison remain NOT_RUN. The broader CH-htf-oracle-adapter-v1 impact manifest remains open. No economic, forward-validation or production claim follows from passing source admission."
+new="Historical comparison completed on October14,2026: all666original labels and90original1.5Rbooks passed parity; the frozen1.5/3/5grid produced1,998paired records and270books. All1,905settled candidate ledgers and2,080settled portfolio-trade instances passed the trace/metrics audit. There are93unresolved candidate outcomes and99books with open positions; full-population RR ranking remains prohibited. See docs/analysis/htf-rr-grid-2026-10-14.md and its evidence. Forward validation and economic/production claims remain out of scope. Construction completion for the broader adapter/grid change is recorded in its separate completion manifest."
+assert old in s or new in s
+p.write_text(s.replace(old,new),encoding="utf-8",newline="\n")
+v=read(OUT/"validation.json")
+v["trace_and_metrics_audit"]={k:audit[k] for k in ("status","settled_outcome_ledgers","settled_portfolio_trade_instances","portfolio_books","actual_budget_overrun_instances","overrun_causes")}
+v["artifact_sha256"]={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.iterdir() if p.is_file() and p.name!="validation.json"}
+v["report_sha256"]=hashlib.sha256(path.read_bytes()).hexdigest()
+(OUT/"validation.json").write_text(json.dumps(v,indent=2)+"\n",encoding="utf-8",newline="\n")
+print("REPORT",path,"BOOK_ROWS",len(books))

@@ -24,3 +24,6 @@ docs/research/htf-source-input-v1/* text eol=lf
 # HTF RR adapter and replay evidence byte identities.
 docs/research/htf-rr-adapter-v1/* text eol=lf
 docs/analysis/evidence/htf-rr-grid-2026-10-14/* text eol=lf
+
+# Preserve the historical RR report byte checksum across checkouts.
+docs/analysis/htf-rr-grid-2026-10-14.md text eol=lf

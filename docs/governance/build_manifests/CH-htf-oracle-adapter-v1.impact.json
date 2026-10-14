@@ -31,7 +31,10 @@
     "docs/analysis/evidence/htf-rr-grid-2026-10-14/summary.json",
     "docs/analysis/htf-rr-grid-2026-10-14.md",
     "docs/governance/build_manifests/CH-htf-oracle-adapter-v1.impact.json",
-    "docs/governance/build_manifests/CH-htf-oracle-adapter-v1.completion.json"
+    "docs/governance/build_manifests/CH-htf-oracle-adapter-v1.completion.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/audit.txt",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/metrics-audit.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/report-build.txt"
   ],
   "required_checks_ack": [
     "tests/governance/test_concept_contracts.py",
@@ -58,5 +61,6 @@
       "question": "New adapter requires new versioned source attestation because L5/meaning registration changes pinned vocabulary declarations; original numerical input authority stays unchanged. Historical funding remains proxy; unresolved outcomes prohibit full-population rankings."
     }
   ],
-  "rollback_boundary": "Revert adapter, tests and new registrations together. Preserve original immutable freezes and append-only result attempts."
+  "rollback_boundary": "Revert adapter, tests and new registrations together. Preserve original immutable freezes and append-only result attempts.",
+  "post_replay_scope": "Audit every saved cash/cost/position trace, reuse metrics oracle for all270books, recover occupancy/censor skip counts from frozen admission matrix; no RR selection or entry changes."
 }
