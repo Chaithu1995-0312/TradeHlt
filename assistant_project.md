@@ -986,3 +986,13 @@ Belief Update / ROI / Goal: Source admission is resolved without changing trade 
 Open Questions: Original1.5R replay parity and altered-target grid remain NOT_RUN.
 Next Step: Reproduce all666labels and90original books before the frozen3R/5R comparison.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-14 10:13 IST
+Topic: Historical RR driver account-shape correction
+Decision/Output: First execution stopped before parity: frozen accounts are a list, but the driver used .items(). Corrected to the original ID-keyed mapping; retained the failed attempt.
+Belief Update / ROI / Goal: Preserve identical account parameters while fixing orchestration.
+Open Questions: Historical parity and grid still pending.
+Next Step: Re-attest corrected driver bytes and retry the frozen comparison.
+---
