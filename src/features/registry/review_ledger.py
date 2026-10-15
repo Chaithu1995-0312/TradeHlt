@@ -25,8 +25,8 @@ ATLAS_PATH = _REPO / "HtmlArtifacts" / "canonical_feature_atlas.html"
 
 COLLECTION_STATUSES = ("SUBMITTED", "ENTRY_NOT_SUPPLIED")
 ROSTER_STATUSES = ("SUBMITTED", "PARTIAL_SUMMARY", "REVIEWER_NOT_SUBMITTED")
-SEMANTIC_STATUSES = ("CANONICAL_NAME", "ALIAS_OF_EXISTING", "DISTINCT_IDENTITY", "UNRESOLVED",
-                     "NOT_APPLICABLE")
+SEMANTIC_STATUSES = ("CANONICAL_NAME", "ALIAS_OF_EXISTING", "DISTINCT_IDENTITY", "CONTEXT_BOUND",
+                     "UNRESOLVED", "NOT_APPLICABLE")
 REVIEWERS = ("Gemini", "ChatGPT", "Grok", "DeepSeek")
 _ROUND1_MAPS = (("Gemini", "geminiByFm"), ("ChatGPT", "chatgptByFm"), ("Grok", "grokByFm"),
                 ("DeepSeek", "deepseekByFm"))
@@ -143,6 +143,24 @@ def _identity_names(ont: dict) -> dict[str, dict[str, set[str]]]:
     return out
 
 
+def _node_aliases(ont: dict) -> dict[str, set[str]]:
+    """{id: aliases} for every FM / SEM / UNK node that declares an `aliases` list."""
+    out: dict[str, set[str]] = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            i = node.get("id")
+            if isinstance(i, str) and re.match(r"^(FM|SEM|UNK)-\d+$", i):
+                out.setdefault(i, set()).update(str(a) for a in (node.get("aliases") or []))
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(ont)
+    return out
+
+
 def _declared_ids(ont: dict) -> set[str]:
     ids: set[str] = set()
 
@@ -181,6 +199,7 @@ def validate_review_ledger(ledger: dict | None = None, ontology: dict | None = N
                             "(not a declared known_name_overlap)")
 
     # 2. per-record schema + bindings
+    node_aliases = _node_aliases(ont)
     accepted: dict[str, set[str]] = {}
     seen: set[str] = set()
     for rec in led.get("records") or []:
@@ -221,25 +240,26 @@ def validate_review_ledger(ledger: dict | None = None, ontology: dict | None = N
         if sem == "DISTINCT_IDENTITY" and bound == rec.get("fm_id"):
             problems.append(f"{where}: DISTINCT_IDENTITY must bind to a different identity")
         if sem in ("ALIAS_OF_EXISTING", "DISTINCT_IDENTITY"):
-            if bound not in names:
-                problems.append(f"{where}: aliases are carried only by FM identities, not {bound}")
-                continue
-            if rec["normalized"] not in names[bound]["aliases"]:
+            if rec["normalized"] not in node_aliases.get(bound, set()):
                 problems.append(f"{where}: {rec['normalized']!r} missing from {bound} aliases")
             accepted.setdefault(rec["normalized"], set()).add(bound)
+        if sem == "CONTEXT_BOUND":
+            if not str(rec.get("alias_withheld") or "").strip() or not str(rec.get("rationale") or "").strip():
+                problems.append(f"{where}: CONTEXT_BOUND needs a rationale and an alias_withheld reason")
         if sem == "CANONICAL_NAME" and rec["normalized"] not in names.get(bound, {}).get("own", set()):
             problems.append(f"{where}: CANONICAL_NAME but {rec['normalized']!r} is not {bound}'s key")
 
-    # 3. one accepted name -> one identity; an UNRESOLVED name is never an alias anywhere
+    # 3. one accepted name -> one identity; an UNRESOLVED or withheld name is never an alias
     for n, ids in accepted.items():
         if len(ids) > 1:
             problems.append(f"accepted name {n!r} bound to several identities {sorted(ids)}")
     for rec in led.get("records") or []:
-        if rec.get("semantic") == "UNRESOLVED":
+        if rec.get("semantic") in ("UNRESOLVED", "CONTEXT_BOUND"):
             n = rec.get("normalized")
-            hit = sorted(fm for fm, r in names.items() if n in r["aliases"])
+            hit = sorted(i for i, al in node_aliases.items() if n in al)
             if hit:
-                problems.append(f"record {rec.get('id')}: unresolved name {n!r} is an alias of {hit}")
+                problems.append(f"record {rec.get('id')}: {rec['semantic'].lower()} name {n!r} "
+                                f"is an alias of {hit}")
 
     # 4. unkeyed material is preserved, never bound
     for u in led.get("unkeyed") or []:

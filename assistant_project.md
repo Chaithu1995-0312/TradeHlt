@@ -3018,3 +3018,23 @@ Belief Update / ROI / Goal: Goal: one name system with no silent meaning drift. 
 Open Questions: FM-126/127 formula text hides the tanh (documentation gap, not edited: formula text feeds certification hashes). Feature-layer freeze pin and test_feature_surface_query were already stale before this change.
 Next Step: Owner review of the 92 unresolved names; collect Gemini's round-4 CSV.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-16 IST
+Topic: Unresolved review names cut from 109 to 45 records; remainder mapped to the GPU study design
+Decision/Output: New ledger status CONTEXT_BOUND: when a reviewer's own submitted formula is the registered formula (exact, abbreviated, or hand-checked restatement), the row is bound to that FM and the name is withheld from every alias list (reason in alias_withheld). 61 rows. The three "unfilled FVG" names bound to the open concept UNK-008 (alias added there). Validator extended (aliases on UNK/SEM nodes; withheld names never aliased); floor 24/24; validate_registry / validate_semantic_registry []. Remaining 45 rows / 37 names have no formula or a differing one; split into GPU-design decisions (retraced share, swing/active level price, FVG fill rule, parameter-pinned names) and reviewer-vocabulary errors.
+Belief Update / ROI / Goal: Goal: the GPU barrier study needs unambiguous inputs. Belief: the reviewers' formulas carried most of the meaning; the real open questions are four quantity definitions the study itself must fix. Knowledge ROI: medium. Action: discuss those four before registering anything.
+Open Questions: FM-027 retraced share (FM-096 vs a clipped form); "active" level price (MKT-L01 LevelBook: nearest vs latest); UNK-008 FILLED rule; EMA/ATR parameter-pinned names as grid instances.
+Next Step: User decisions on the four, then register through the ontology.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-16 IST
+Topic: GPU-design decisions applied to the review ledger (CH-fm-review-gpu-pass-20261016)
+Decision/Output: User decisions: retraced-share names -> FM-096 (4 aliases; the 5th is CONTEXT_BOUND because DeepSeek ties the same name to FM-027 by formula); swing-price names on the FM-045/046 flag slots -> FM-066/067 (4 aliases); 'active swing high/low' -> new research identities FM-140/FM-141 nearest_active_swing_{high,low}_level = lowest ACTIVE upper / highest ACTIVE lower swing_pivot(k) level after the bar is stepped (MKT-L01 LevelBook, features.level_lifecycle.nearest_active_levels; NaN when none; active:false, no vector slot); UNK-008 FILLED rule left open (GPU study measures penetration depth first). Ledger: 30 unresolved records remain, all reviewer-vocabulary problems with no settling formula. Parity: brute-force recompute equal on a 400-bar synthetic series; XAUUSD last 3,922 bars: upper present 97.5%, lower 99.7%, upper>=close and lower<=close always, differs from FM-066 on 23% of bars, median distance 1.6-1.75 ATR.
+Belief Update / ROI / Goal: Goal: unambiguous inputs for the GPU barrier study. Belief: the live-level price is a separate quantity from the latest swing price on about a quarter of bars, so level studies must name which one they use. Knowledge ROI: medium. Action: GPU design references FM-066/067 vs FM-140/141 explicitly.
+Open Questions: UNK-008 FILLED rule (after the penetration-depth distribution is measured).
+Next Step: Continue the GPU study design (entry convention for completed-candle events is the pending question in the conversation record).
+---

@@ -57,6 +57,16 @@ def test_accepted_alias_missing_from_ontology_is_caught(ledger):
     assert any("missing from" in p for p in validate_review_ledger(led))
 
 
+def test_context_bound_name_planted_as_alias_is_caught(ledger):
+    led = copy.deepcopy(ledger)
+    ont = load_ontology()
+    rec = next(r for r in led["records"] if r["semantic"] == "CONTEXT_BOUND")
+    spec = next(s for sec in ("derived_metrics", "rolling_indicators", "structural_states", "primitives")
+                for s in (ont.get(sec) or {}).values() if isinstance(s, dict) and s.get("id") == rec["fm_id"])
+    spec["aliases"] = list(spec.get("aliases") or []) + [rec["normalized"]]
+    assert any("context_bound name" in p for p in validate_review_ledger(led, ont))
+
+
 def test_unresolved_without_blocker_is_caught(ledger):
     led = copy.deepcopy(ledger)
     rec = next(r for r in led["records"] if r["semantic"] == "UNRESOLVED")
@@ -137,13 +147,19 @@ def test_unkeyed_round4_material_is_preserved_unbound(ledger, atlas):
     ("R1-GPT-FM-075", "DISTINCT_IDENTITY", "FM-130"),      # signed ATR distance = un-squashed
     ("R2-GRK-FM-126", "DISTINCT_IDENTITY", "FM-138"),
     ("R1-GEM-FM-011", "CANONICAL_NAME", "FM-011"),        # known overlap with FM-103's vector key
-    ("R2-GPT-FM-024", "UNRESOLVED", None),                # same name proposed for FM-024 and FM-028
-    ("R2-GRK-FM-028", "UNRESOLVED", None),
-    ("R1-GEM-FM-045", "UNRESOLVED", None),                # price name on a flag slot
-    ("R1-GEM-FM-066", "UNRESOLVED", None),                # 'active' = MKT-E01 lifecycle word
-    ("R2-GEM-FM-022", "UNRESOLVED", None),                # basis word contradicts formula
-    ("R4-GRK-FM-027", "UNRESOLVED", None),                # retrace name on the kept-share formula
+    # same name proposed for FM-024 and FM-028: each reviewer's own formula settles its row,
+    # the name stays out of every alias list
+    ("R2-GPT-FM-024", "CONTEXT_BOUND", "FM-024"),
+    ("R2-GRK-FM-028", "CONTEXT_BOUND", "FM-028"),
+    ("R2-GEM-FM-022", "CONTEXT_BOUND", "FM-022"),         # basis word wrong, formula is FM-022's
+    ("R1-GRK-FM-098", "DISTINCT_IDENTITY", "UNK-008"),    # 'unfilled' FVG = the open UNK concept
+    # user decisions 2026-10-16
+    ("R1-GEM-FM-045", "DISTINCT_IDENTITY", "FM-066"),     # swing price name on the flag slot
+    ("R1-GEM-FM-066", "DISTINCT_IDENTITY", "FM-140"),     # 'active' swing = nearest live level
+    ("R1-GEM-FM-027", "DISTINCT_IDENTITY", "FM-096"),     # retraced share, not FM-027's kept share
+    ("R2-GEM-FM-027", "CONTEXT_BOUND", "FM-096"),         # same name bound to FM-027 by DeepSeek
     ("R1-GEM-FM-114", "UNRESOLVED", None),                # harami != inside bar
+    ("R4-GRK-FM-027", "CONTEXT_BOUND", "FM-027"),         # retrace name, but FM-027's own formula
 ])
 def test_semantic_pins(ledger, rid, semantic, bound):
     rec = _rec(ledger, rid)

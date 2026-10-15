@@ -1197,9 +1197,10 @@ One `records[]` row per (round, reviewer that submitted the round, FM id):
 | `exact_name` | verbatim wording (spaces, case, punctuation kept); `null` when not supplied |
 | `normalized` | lowercase alphanumeric runs joined by `_` — the alias form |
 | `submitted_formula` | verbatim formula text; `NOT_RECORDED` (round 1); `null` when none was given |
-| `semantic` | `CANONICAL_NAME` · `ALIAS_OF_EXISTING` · `DISTINCT_IDENTITY` · `UNRESOLVED` · `NOT_APPLICABLE` |
-| `bound_id` | the identity the name was accepted for; `null` when UNRESOLVED |
+| `semantic` | `CANONICAL_NAME` · `ALIAS_OF_EXISTING` · `DISTINCT_IDENTITY` · `CONTEXT_BOUND` · `UNRESOLVED` · `NOT_APPLICABLE` |
+| `bound_id` | the identity the name was accepted for (an FM, or an UNK concept node); `null` when UNRESOLVED |
 | `rationale` / `blocker` | why a name means another identity / the exact missing information |
+| `alias_withheld` | CONTEXT_BOUND only: the reviewer's own formula settles which identity the row names, but the wording is unsafe as a global alias (wrong basis word, a name owned by another pattern, ...) |
 | `related_ids` | non-binding pointers for UNRESOLVED rows |
 
 `ALIAS_OF_EXISTING` and `DISTINCT_IDENTITY` names are written to the bound identity's ontology

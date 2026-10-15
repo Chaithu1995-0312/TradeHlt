@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-fm-review-gpu-pass-20261016",
+  "objective": "Resolve the unresolved atlas review names where evidence or the user's GPU-study decisions settle them: bind rows whose own submitted formula is the registered formula (CONTEXT_BOUND, name withheld from aliases); bind 'unfilled FVG' names to UNK-008; per user decisions 2026-10-16 bind retraced-share names to FM-096 and swing-price names to FM-066/067, and register FM-140/FM-141 (nearest still-ACTIVE swing level price, MKT-L01 LevelBook) as research identities for the GPU barrier study. No vector slot, no runtime change.",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE",
+    "DERIVED_METRIC_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/fm_review_ledger.yaml",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/level_lifecycle.py",
+    "src/features/registry/review_ledger.py",
+    "tests/test_level_lifecycle.py",
+    "tests/governance/test_fm_review_ledger.py",
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "docs/reference/schemas.md",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_derived_math.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert this change's commit: ledger statuses return to UNRESOLVED, FM-140/141 entries and the 8 added aliases (FM-066/067/096) and the UNK-008 alias are removed, nearest_active_levels/_publish_swings/active_prices leave level_lifecycle.py (swing_level_sweeps behaviour unchanged)."
+}

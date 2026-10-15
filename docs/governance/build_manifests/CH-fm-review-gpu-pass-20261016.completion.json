@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-fm-review-gpu-pass-20261016",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE",
+    "DERIVED_METRIC_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/fm_review_ledger.yaml",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/level_lifecycle.py",
+    "src/features/registry/review_ledger.py",
+    "tests/test_level_lifecycle.py",
+    "tests/governance/test_fm_review_ledger.py",
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "docs/reference/schemas.md",
+    "docs/governance/build_manifests/CH-fm-review-gpu-pass-20261016.impact.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_level_lifecycle.py",
+    "tests/test_e01_sweep_semantics.py",
+    "tests/governance/test_fm_review_ledger.py",
+    "scripts/maintenance/check_governance_invariants.py --all"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": {
+    "validators": "validate_registry() == [], validate_semantic_registry() == [], validate_review_ledger() == []",
+    "ledger": "1,694 cells: 223 canonical, 1,218 alias, 39 distinct identity, 62 context-bound, 30 unresolved, 122 not supplied; 22 unkeyed round-4 items unresolved",
+    "fm140_141_parity": "nearest_active_levels equals an independent brute-force recompute on a seeded 400-bar series; swing_level_sweeps unchanged (test_e01_sweep_semantics, test_level_lifecycle green)",
+    "xauusd_probe": "last 3,922 M15 bars (corpus sha 4d73f5cebe33ec91, k=2): upper present 97.5%, lower 99.7%; upper >= close and lower <= close on every bar; differs from FM-066 on 23.0% of bars",
+    "runtime": "FM-140/141 active:false, no vector_key, no consumer; CANONICAL_FEATURES unchanged"
+  },
+  "completion_limit": "BLOCKED only by other sessions' uncommitted governed changes in the shared working tree, which this manifest does not declare."
+}

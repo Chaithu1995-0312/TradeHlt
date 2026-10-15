@@ -83,6 +83,10 @@ class LevelBook:
         self._active = keep
         return StepResult(tuple(swept), tuple(broken))
 
+    def active_prices(self, side: str) -> list:
+        """Prices of the levels on `side` that are ACTIVE after the last `step`."""
+        return [self.levels[j].price for j in self._active if self.levels[j].side == side]
+
 
 @dataclass
 class LiveSweepState:
@@ -142,11 +146,46 @@ def swing_level_sweeps(high: Sequence[float], low: Sequence[float], close: Seque
     up = np.zeros(n, dtype=np.int8)
     down = np.zeros(n, dtype=np.int8)
     for i in range(n):
-        if sh[i] == 1 and i - k >= 0:
-            book.add(h[i - k], UPPER, formed_at=i - k, available_at=i)
-        if sl[i] == 1 and i - k >= 0:
-            book.add(lo[i - k], LOWER, formed_at=i - k, available_at=i)
+        _publish_swings(book, i, h, lo, sh, sl, k)
         sides = book.step(i, h[i], lo[i], c[i]).sides(book)
         up[i] = UPPER in sides
         down[i] = LOWER in sides
     return up, down
+
+
+def _publish_swings(book: LevelBook, i: int, h, lo, sh, sl, k: int) -> None:
+    """Add the swing_pivot(k) levels published at bar i (FC1-A: pivot at i-k, available at i)."""
+    if sh[i] == 1 and i - k >= 0:
+        book.add(h[i - k], UPPER, formed_at=i - k, available_at=i)
+    if sl[i] == 1 and i - k >= 0:
+        book.add(lo[i - k], LOWER, formed_at=i - k, available_at=i)
+
+
+def nearest_active_levels(high: Sequence[float], low: Sequence[float], close: Sequence[float],
+                          swing_high: Sequence[float], swing_low: Sequence[float], *, k: int):
+    """FM-140 / FM-141: price of the nearest still-ACTIVE swing level on each side, per bar.
+
+    Same book as `swing_level_sweeps` (swing_pivot(k) levels, MKT-L01 lifecycle), read after bar i
+    is stepped, so a level swept or broken on bar i is already gone. An ACTIVE upper level is never
+    below the close (a close above it breaks it), so the nearest upper level is the lowest active
+    upper price; the nearest lower level is the highest active lower price. NaN when a side has no
+    active level. Returns float64 arrays (upper, lower).
+    """
+    h = np.asarray(high, dtype=float)
+    lo = np.asarray(low, dtype=float)
+    c = np.asarray(close, dtype=float)
+    sh = np.asarray(swing_high)
+    sl = np.asarray(swing_low)
+    n = len(c)
+    book = LevelBook()
+    upper = np.full(n, np.nan)
+    lower = np.full(n, np.nan)
+    for i in range(n):
+        _publish_swings(book, i, h, lo, sh, sl, k)
+        book.step(i, h[i], lo[i], c[i])
+        ups, downs = book.active_prices(UPPER), book.active_prices(LOWER)
+        if ups:
+            upper[i] = min(ups)
+        if downs:
+            lower[i] = max(downs)
+    return upper, lower

@@ -1225,7 +1225,7 @@ derived_metrics:
                             # legacy arm (setup.retrace_semantics=legacy_kept_fraction); never deleted.
   displacement_retrace_signed:
     id:          FM-096
-    aliases:     [displacement_retest_fraction, displacement_retest_position_raw, displacement_retest_ratio_unclipped, retest_displacement_ratio, retest_retracement_unclipped, signed_retrace_of_displacement_body, signed_unclipped_displacement_retracement_fraction, unclipped_displacement_retest_ratio, unclipped_share_of_displacement_retraced]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    aliases:     [displacement_retest_fraction, displacement_retest_position_raw, displacement_retest_ratio_unclipped, retest_displacement_ratio, retest_retracement_unclipped, signed_retrace_of_displacement_body, signed_unclipped_displacement_retracement_fraction, unclipped_displacement_retest_ratio, unclipped_share_of_displacement_retraced, displacement_retest_fill_ratio, retest_body_penetration_ratio, retest_fill_ratio, retest_retracement_fraction]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "(disp_close - retest_close) / (disp_close - disp_open); unclipped; disp body 0 -> 0.0"
@@ -3460,6 +3460,64 @@ rolling_indicators:
       consumed_by:      []
       vector_key:       []
       vector_index:     []
+  nearest_active_swing_high_level:
+    id:        FM-140
+    aliases:   [active_swing_high, active_swing_high_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    version:   1
+    lifecycle: research
+    computation_class: rolling_stateful
+    formula:   "Lowest price among the UPPER swing_pivot(k) levels still ACTIVE after bar i is stepped (MKT-L01: a level is ACTIVE from its available_at bar until it is SWEPT (GP-04 pierce-and-reject) or BROKEN (close strictly beyond)); NaN when none. Levels as FM-090: pivot at i-k published at i (FC1-A). k = <feature_pipeline.swing_window>"
+    config_key: feature_pipeline.swing_window
+    impl:      features.level_lifecycle.nearest_active_levels
+    depends_on: [high, low, close, swing_high, swing_low]
+    units:     price
+    active:    false
+    source_of_truth: features/level_lifecycle.py
+    taxonomy:
+      category:        Liquidity
+      knowledge_class: Statistical
+    semantics:
+      description:   "Price of the nearest high swing level that has not yet been swept or broken; NaN when there is none."
+      why_it_exists: "Model reviews named an 'active swing high' (canonical_feature_atlas rounds 1-4). FM-066 carries the latest confirmed swing regardless of its state; this is the level still in play, the input the GPU barrier study's level and sweep experiments need (user decision 2026-10-16). Research-only: no vector slot, no consumer."
+      interpretation:
+        high: "Not directional: the level price, compared with close to read the distance."
+        low:  "NaN means every swing high on this side has been swept or broken."
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by:      features.level_lifecycle.nearest_active_levels
+      consumed_by:      []
+      vector_key:       []
+      vector_index:     []
+  nearest_active_swing_low_level:
+    id:        FM-141
+    aliases:   [active_swing_low, active_swing_low_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    version:   1
+    lifecycle: research
+    computation_class: rolling_stateful
+    formula:   "Highest price among the LOWER swing_pivot(k) levels still ACTIVE after bar i is stepped (MKT-L01: a level is ACTIVE from its available_at bar until it is SWEPT (GP-04 pierce-and-reject) or BROKEN (close strictly beyond)); NaN when none. Levels as FM-090: pivot at i-k published at i (FC1-A). k = <feature_pipeline.swing_window>"
+    config_key: feature_pipeline.swing_window
+    impl:      features.level_lifecycle.nearest_active_levels
+    depends_on: [high, low, close, swing_high, swing_low]
+    units:     price
+    active:    false
+    source_of_truth: features/level_lifecycle.py
+    taxonomy:
+      category:        Liquidity
+      knowledge_class: Statistical
+    semantics:
+      description:   "Price of the nearest low swing level that has not yet been swept or broken; NaN when there is none."
+      why_it_exists: "Model reviews named an 'active swing low' (canonical_feature_atlas rounds 1-4). FM-067 carries the latest confirmed swing regardless of its state; this is the level still in play, the input the GPU barrier study's level and sweep experiments need (user decision 2026-10-16). Research-only: no vector slot, no consumer."
+      interpretation:
+        high: "Not directional: the level price, compared with close to read the distance."
+        low:  "NaN means every swing low on this side has been swept or broken."
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by:      features.level_lifecycle.nearest_active_levels
+      consumed_by:      []
+      vector_key:       []
+      vector_index:     []
   # ── FM-065/FM-070 resolution history (2026-07-24 → 2026-07-31) ─────────────────────────────
   # DISCOVERED BY REGISTRATION, then withdrawn on 2026-07-24. Registering the name turned
   # tests/test_feature_math_lint.py::test_floor_is_green RED on two sites:
@@ -3484,7 +3542,7 @@ rolling_indicators:
   # variable) is resolved the same way — see FM-064 above.
   last_swing_high_price:
     id:        FM-066
-    aliases:   [causal_published_last_swing_high_price, last_confirmed_swing_high_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    aliases:   [causal_published_last_swing_high_price, last_confirmed_swing_high_price, causal_swing_high_price, swing_high_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -3514,7 +3572,7 @@ rolling_indicators:
       vector_index:     []
   last_swing_low_price:
     id:        FM-067
-    aliases:   [causal_published_last_swing_low_price, last_confirmed_swing_low_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    aliases:   [causal_published_last_swing_low_price, last_confirmed_swing_low_price, causal_swing_low_price, swing_low_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -6305,7 +6363,7 @@ canonical_unknowns:
   unknown_fvg_unfilled:
     id:                     UNK-008
     canonical_name:         UNKNOWN_SMC__FVG_UNFILLED
-    aliases:                ["unfilled_fair_value_gap_exists", "unfilled_fvg_active"]
+    aliases:                ["unfilled_fair_value_gap_exists", "unfilled_fvg_active", "unfilled_fair_value_gap_present"]  # review names; provenance configs/formulas/fm_review_ledger.yaml
     semantic_category:      Unknown
     knowledge_status:       OBSERVED
     description:            "A fair value gap that price has not yet fully traded through. Named by two model reviews (Grok, DeepSeek) for slot 49. Not what fvg_present (FM-098) measures: there, one wick into the gap ends it."

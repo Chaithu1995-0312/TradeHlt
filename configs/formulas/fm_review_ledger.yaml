@@ -15,8 +15,10 @@ normalization: lowercase; runs of [a-z0-9] joined by '_' (features.registry.revi
 semantic_statuses:
   CANONICAL_NAME: normalized name equals the identity's own key or vector name
   ALIAS_OF_EXISTING: same quantity as the FM the reviewer bound it to; alias registered there
-  DISTINCT_IDENTITY: name means a different quantity that is already registered under bound_id; alias registered
-    there
+  DISTINCT_IDENTITY: name means a different quantity that is already registered under bound_id (an FM, or an UNK
+    concept node); alias registered there
+  CONTEXT_BOUND: the submitted formula settles the quantity (bound_id) but the name is unsafe as a global alias;
+    alias_withheld says why; no alias anywhere
   UNRESOLVED: wording and/or formula do not settle the quantity; blocker names the missing information; no alias
     anywhere
   NOT_APPLICABLE: cell not supplied by a reviewer who submitted that round
@@ -310,14 +312,10 @@ records:
   exact_name: retest_fill_ratio
   normalized: retest_fill_ratio
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-096
+  rationale: 'User decision 2026-10-16: names meaning the share of the displacement body GIVEN BACK (fill / depth
+    / penetration / retracement) bind to FM-096, the registered signed retrace; FM-027 holds the share KEPT (F-117).'
 - id: R1-GEM-FM-028
   round: 1
   reviewer: Gemini
@@ -416,13 +414,10 @@ records:
   exact_name: swing_high_price
   normalized: swing_high_price
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
-    or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-066
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-066
+  rationale: 'User decision 2026-10-16: a swing price name on the flag slot FM-045 binds to FM-066, the latest confirmed
+    swing price, carried forward until the next one confirms.'
 - id: R1-GEM-FM-046
   round: 1
   reviewer: Gemini
@@ -431,13 +426,10 @@ records:
   exact_name: swing_low_price
   normalized: swing_low_price
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
-    or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-067
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-067
+  rationale: 'User decision 2026-10-16: a swing price name on the flag slot FM-046 binds to FM-067, the latest confirmed
+    swing price, carried forward until the next one confirms.'
 - id: R1-GEM-FM-047
   round: 1
   reviewer: Gemini
@@ -636,12 +628,10 @@ records:
   exact_name: active_swing_high
   normalized: active_swing_high
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
-    the latest confirmed swing high regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-140
+  rationale: 'User decision 2026-10-16: ''active swing high'' = the nearest swing level not yet swept or broken
+    (MKT-L01 LevelBook), registered as FM-140 for the GPU level/sweep study.'
 - id: R1-GEM-FM-067
   round: 1
   reviewer: Gemini
@@ -650,12 +640,10 @@ records:
   exact_name: active_swing_low
   normalized: active_swing_low
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
-    the latest confirmed swing low regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-141
+  rationale: 'User decision 2026-10-16: ''active swing low'' = the nearest swing level not yet swept or broken (MKT-L01
+    LevelBook), registered as FM-141 for the GPU level/sweep study.'
 - id: R1-GEM-FM-068
   round: 1
   reviewer: Gemini
@@ -1538,14 +1526,10 @@ records:
   exact_name: displacement_retest_fill_ratio
   normalized: displacement_retest_fill_ratio
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-096
+  rationale: 'User decision 2026-10-16: names meaning the share of the displacement body GIVEN BACK (fill / depth
+    / penetration / retracement) bind to FM-096, the registered signed retrace; FM-027 holds the share KEPT (F-117).'
 - id: R1-GPT-FM-028
   round: 1
   reviewer: ChatGPT
@@ -1644,13 +1628,10 @@ records:
   exact_name: causal_swing_high_price
   normalized: causal_swing_high_price
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
-    or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-066
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-066
+  rationale: 'User decision 2026-10-16: a swing price name on the flag slot FM-045 binds to FM-066, the latest confirmed
+    swing price, carried forward until the next one confirms.'
 - id: R1-GPT-FM-046
   round: 1
   reviewer: ChatGPT
@@ -1659,13 +1640,10 @@ records:
   exact_name: causal_swing_low_price
   normalized: causal_swing_low_price
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
-    or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-067
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-067
+  rationale: 'User decision 2026-10-16: a swing price name on the flag slot FM-046 binds to FM-067, the latest confirmed
+    swing price, carried forward until the next one confirms.'
 - id: R1-GPT-FM-047
   round: 1
   reviewer: ChatGPT
@@ -1864,12 +1842,10 @@ records:
   exact_name: active_swing_high_price
   normalized: active_swing_high_price
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
-    the latest confirmed swing high regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-140
+  rationale: 'User decision 2026-10-16: ''active swing high'' = the nearest swing level not yet swept or broken
+    (MKT-L01 LevelBook), registered as FM-140 for the GPU level/sweep study.'
 - id: R1-GPT-FM-067
   round: 1
   reviewer: ChatGPT
@@ -1878,12 +1854,10 @@ records:
   exact_name: active_swing_low_price
   normalized: active_swing_low_price
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
-    the latest confirmed swing low regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-141
+  rationale: 'User decision 2026-10-16: ''active swing low'' = the nearest swing level not yet swept or broken (MKT-L01
+    LevelBook), registered as FM-141 for the GPU level/sweep study.'
 - id: R1-GPT-FM-068
   round: 1
   reviewer: ChatGPT
@@ -3403,12 +3377,10 @@ records:
   exact_name: unfilled_fair_value_gap_exists
   normalized: unfilled_fair_value_gap_exists
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Unfilled'' requires a fill threshold; the code ends an FVG on first touch (FM-098 = untouched), and
-    FILLED is only proposed (UNK-008 fvg_unfilled). Missing: the fill definition.'
-  related_ids:
-  - UNK-008
+  semantic: DISTINCT_IDENTITY
+  bound_id: UNK-008
+  rationale: '''Unfilled'' FVG is the registered open concept UNK-008 (UNKNOWN_SMC__FVG_UNFILLED): FM-098 ends a
+    gap on first touch, UNK-008 is the not-yet-filled gap whose FILLED rule is still undefined.'
 - id: R1-GRK-FM-099
   round: 1
   reviewer: Grok
@@ -4502,12 +4474,10 @@ records:
   exact_name: unfilled_fvg_active
   normalized: unfilled_fvg_active
   submitted_formula: NOT_RECORDED
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Unfilled'' requires a fill threshold; the code ends an FVG on first touch (FM-098 = untouched), and
-    FILLED is only proposed (UNK-008 fvg_unfilled). Missing: the fill definition.'
-  related_ids:
-  - UNK-008
+  semantic: DISTINCT_IDENTITY
+  bound_id: UNK-008
+  rationale: '''Unfilled'' FVG is the registered open concept UNK-008 (UNKNOWN_SMC__FVG_UNFILLED): FM-098 ends a
+    gap on first touch, UNK-008 is the not-yet-filled gap whose FILLED rule is still undefined.'
 - id: R1-DSK-FM-099
   round: 1
   reviewer: DeepSeek
@@ -4992,11 +4962,12 @@ records:
   exact_name: Retest Depth Ratio (Close-Relative)
   normalized: retest_depth_ratio_close_relative
   submitted_formula: '`clip(abs(close - ema_fast) / (atr * close), ...)`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041 close-relative
-    ATR basis, but FM-021 divides by absolute ATR (atr * close). Missing: the intended basis.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-021
+  rationale: The submitted formula is the registered formula with abs(...) and elided clip bounds of FM-021, so
+    this record names that quantity.
+  alias_withheld: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041
+    close-relative ATR basis, but FM-021 divides by absolute ATR (atr * close). Missing: the intended basis.'
 - id: R2-GEM-FM-022
   round: 2
   reviewer: Gemini
@@ -5005,12 +4976,11 @@ records:
   exact_name: EMA Spread (ATR Absolute Basis)
   normalized: ema_spread_atr_absolute_basis
   submitted_formula: '`(ema_fast - ema_slow) / atr`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name says ''ATR Absolute Basis'' (the FM-030 basis, atr*close) but the submitted formula divides by
-    close-relative atr (FM-022). Missing: which normalization basis is intended.'
-  related_ids:
-  - FM-030
+  semantic: CONTEXT_BOUND
+  bound_id: FM-022
+  rationale: The submitted formula is the abbreviated registered formula of FM-022, so this record names that quantity.
+  alias_withheld: 'Name says ''ATR Absolute Basis'' (the FM-030 basis, atr*close) but the submitted formula divides
+    by close-relative atr (FM-022). Missing: which normalization basis is intended.'
 - id: R2-GEM-FM-023
   round: 2
   reviewer: Gemini
@@ -5019,12 +4989,11 @@ records:
   exact_name: Close Price Delta (ATR Absolute Basis)
   normalized: close_price_delta_atr_absolute_basis
   submitted_formula: '`close_delta / atr`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name says ''ATR Absolute Basis'' (the FM-031 basis, atr*close) but the submitted formula divides by
-    close-relative atr (FM-023). Missing: which normalization basis is intended.'
-  related_ids:
-  - FM-031
+  semantic: CONTEXT_BOUND
+  bound_id: FM-023
+  rationale: The submitted formula is the abbreviated registered formula of FM-023, so this record names that quantity.
+  alias_withheld: 'Name says ''ATR Absolute Basis'' (the FM-031 basis, atr*close) but the submitted formula divides
+    by close-relative atr (FM-023). Missing: which normalization basis is intended.'
 - id: R2-GEM-FM-024
   round: 2
   reviewer: Gemini
@@ -5063,14 +5032,11 @@ records:
   exact_name: Displacement Retest Depth Ratio
   normalized: displacement_retest_depth_ratio
   submitted_formula: '`clip(|retest_close - disp_open| / span, 0.0, 1.0)`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: CONTEXT_BOUND
+  bound_id: FM-096
+  rationale: 'User decision 2026-10-16: names meaning the share of the displacement body GIVEN BACK (fill / depth
+    / penetration / retracement) bind to FM-096, the registered signed retrace; FM-027 holds the share KEPT (F-117).'
+  alias_withheld: DeepSeek R2 submitted the same name with FM-027's formula; the name cannot name both.
 - id: R2-GEM-FM-028
   round: 2
   reviewer: Gemini
@@ -5099,12 +5065,11 @@ records:
   exact_name: EMA Spread (Close-Relative Basis)
   normalized: ema_spread_close_relative_basis
   submitted_formula: '`(ema_fast - ema_slow) / (atr * close)`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-022; FM-030 divides by absolute
-    ATR (atr*close). Missing: which basis the name intends.'
-  related_ids:
-  - FM-022
+  semantic: CONTEXT_BOUND
+  bound_id: FM-030
+  rationale: The submitted formula is the abbreviated registered formula of FM-030, so this record names that quantity.
+  alias_withheld: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-022; FM-030 divides by
+    absolute ATR (atr*close). Missing: which basis the name intends.'
 - id: R2-GEM-FM-031
   round: 2
   reviewer: Gemini
@@ -5113,12 +5078,11 @@ records:
   exact_name: Close Price Delta (Close-Relative Basis)
   normalized: close_price_delta_close_relative_basis
   submitted_formula: '`close_delta / (atr * close)`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-023; FM-031 divides by absolute
-    ATR (atr*close). Missing: which basis the name intends.'
-  related_ids:
-  - FM-023
+  semantic: CONTEXT_BOUND
+  bound_id: FM-031
+  rationale: The submitted formula is the abbreviated registered formula of FM-031, so this record names that quantity.
+  alias_withheld: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-023; FM-031 divides by
+    absolute ATR (atr*close). Missing: which basis the name intends.'
 - id: R2-GEM-FM-040
   round: 2
   reviewer: Gemini
@@ -5185,13 +5149,10 @@ records:
   exact_name: Causal Swing High Price
   normalized: causal_swing_high_price
   submitted_formula: Causal centered rolling-max swing high
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
-    or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-066
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-066
+  rationale: 'User decision 2026-10-16: a swing price name on the flag slot FM-045 binds to FM-066, the latest confirmed
+    swing price, carried forward until the next one confirms.'
 - id: R2-GEM-FM-046
   round: 2
   reviewer: Gemini
@@ -5200,13 +5161,10 @@ records:
   exact_name: Causal Swing Low Price
   normalized: causal_swing_low_price
   submitted_formula: Causal centered rolling-min swing low
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
-    or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-067
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-067
+  rationale: 'User decision 2026-10-16: a swing price name on the flag slot FM-046 binds to FM-067, the latest confirmed
+    swing price, carried forward until the next one confirms.'
 - id: R2-GEM-FM-047
   round: 2
   reviewer: Gemini
@@ -5408,12 +5366,12 @@ records:
   exact_name: Active Swing High Level
   normalized: active_swing_high_level
   submitted_formula: Forward-fill causal swing high
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
+  semantic: CONTEXT_BOUND
+  bound_id: FM-066
+  rationale: The submitted formula is a prose statement of the registered forward-fill rule of FM-066, so this record
+    names that quantity.
+  alias_withheld: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
     the latest confirmed swing high regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
 - id: R2-GEM-FM-067
   round: 2
   reviewer: Gemini
@@ -5422,12 +5380,12 @@ records:
   exact_name: Active Swing Low Level
   normalized: active_swing_low_level
   submitted_formula: Forward-fill causal swing low
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
+  semantic: CONTEXT_BOUND
+  bound_id: FM-067
+  rationale: The submitted formula is a prose statement of the registered forward-fill rule of FM-067, so this record
+    names that quantity.
+  alias_withheld: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
     the latest confirmed swing low regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
 - id: R2-GEM-FM-068
   round: 2
   reviewer: Gemini
@@ -5456,14 +5414,13 @@ records:
   exact_name: Bars Elapsed Since Retest
   normalized: bars_elapsed_since_retest
   submitted_formula: '`current_candle_index - retest_index`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag (FM-061
-    / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
+  semantic: CONTEXT_BOUND
+  bound_id: FM-070
+  rationale: The submitted formula is the registered formula with retest_index for retest_candle_index of FM-070,
+    so this record names that quantity.
+  alias_withheld: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag
+    (FM-061 / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
     Missing: which retest event is counted.'
-  related_ids:
-  - FM-061
-  - FM-094
 - id: R2-GEM-FM-071
   round: 2
   reviewer: Gemini
@@ -6336,14 +6293,11 @@ records:
   exact_name: Displacement retest depth ratio
   normalized: displacement_retest_depth_ratio
   submitted_formula: '`clip(|retest_close - disp_open| / |disp_close - disp_open|, 0.0, 1.0); disp body 0 -> skip`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: CONTEXT_BOUND
+  bound_id: FM-096
+  rationale: 'User decision 2026-10-16: names meaning the share of the displacement body GIVEN BACK (fill / depth
+    / penetration / retracement) bind to FM-096, the registered signed retrace; FM-027 holds the share KEPT (F-117).'
+  alias_withheld: DeepSeek R2 submitted the same name with FM-027's formula; the name cannot name both.
 - id: R2-DSK-FM-028
   round: 2
   reviewer: DeepSeek
@@ -6773,11 +6727,11 @@ records:
   exact_name: Order-block proximity
   normalized: order_block_proximity
   submitted_formula: '`tanh(sign * (close - order_block_zone_edge) / atr); 0.0 if no active OB or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-075 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-075
+  rationale: The submitted formula is the exact registered formula of FM-075, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-075 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-076
   round: 2
   reviewer: DeepSeek
@@ -6786,11 +6740,11 @@ records:
   exact_name: Fair-value-gap proximity
   normalized: fair_value_gap_proximity
   submitted_formula: '`tanh(sign * (close - fvg_zone_edge) / atr); 0.0 if no active FVG or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-076 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-076
+  rationale: The submitted formula is the exact registered formula of FM-076, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-076 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-077
   round: 2
   reviewer: DeepSeek
@@ -6799,11 +6753,11 @@ records:
   exact_name: Breaker-block proximity
   normalized: breaker_block_proximity
   submitted_formula: '`tanh(sign * (close - breaker_zone_edge) / atr); 0.0 if no active breaker or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-077 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-077
+  rationale: The submitted formula is the exact registered formula of FM-077, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-077 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-078
   round: 2
   reviewer: DeepSeek
@@ -6812,11 +6766,11 @@ records:
   exact_name: Mitigation-block proximity
   normalized: mitigation_block_proximity
   submitted_formula: '`tanh(sign * (close - mitigation_zone_edge) / atr); 0.0 if no live mitigation block or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-078 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-078
+  rationale: The submitted formula is the exact registered formula of FM-078, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-078 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-079
   round: 2
   reviewer: DeepSeek
@@ -6825,11 +6779,11 @@ records:
   exact_name: Previous-day high proximity
   normalized: previous_day_high_proximity
   submitted_formula: '`tanh(-(close - prev_day_high) / atr); 0.0 if no closed D1 parent yet or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-079 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-079
+  rationale: The submitted formula is the exact registered formula of FM-079, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-079 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-080
   round: 2
   reviewer: DeepSeek
@@ -6838,11 +6792,11 @@ records:
   exact_name: Previous-day low proximity
   normalized: previous_day_low_proximity
   submitted_formula: '`tanh((close - prev_day_low) / atr); 0.0 if no closed D1 parent yet or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-080 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-080
+  rationale: The submitted formula is the exact registered formula of FM-080, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-080 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-081
   round: 2
   reviewer: DeepSeek
@@ -6851,11 +6805,11 @@ records:
   exact_name: Equal-highs proximity
   normalized: equal_highs_proximity
   submitted_formula: '`tanh(-(close - eqh_level) / atr); 0.0 if no equal-highs cluster found or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-081 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-081
+  rationale: The submitted formula is the exact registered formula of FM-081, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-081 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-082
   round: 2
   reviewer: DeepSeek
@@ -6864,11 +6818,11 @@ records:
   exact_name: Equal-lows proximity
   normalized: equal_lows_proximity
   submitted_formula: '`tanh((close - eql_level) / atr); 0.0 if no equal-lows cluster found or atr<=0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Proximity'' implies larger = nearer; FM-082 is a signed tanh distance (0 at the edge, sign = side,
-    magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-082
+  rationale: The submitted formula is the exact registered formula of FM-082, so this record names that quantity.
+  alias_withheld: '''Proximity'' implies larger = nearer; FM-082 is a signed tanh distance (0 at the edge, sign
+    = side, magnitude grows with distance). Missing: whether a monotone-in-nearness score is intended.'
 - id: R2-DSK-FM-083
   round: 2
   reviewer: DeepSeek
@@ -7113,12 +7067,11 @@ records:
   submitted_formula: '`1 if lower_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <=
     <feature_pipeline.candle_patterns.pin_body_max> and upper_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max>
     and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Hammer'' is the registered name of FM-107 (lower-wick probe at/below the prior k-bar low); FM-105
-    has no prior-low condition. Missing: which pattern is intended.'
-  related_ids:
-  - FM-107
+  semantic: CONTEXT_BOUND
+  bound_id: FM-105
+  rationale: The submitted formula is the exact registered formula of FM-105, so this record names that quantity.
+  alias_withheld: '''Hammer'' is the registered name of FM-107 (lower-wick probe at/below the prior k-bar low);
+    FM-105 has no prior-low condition. Missing: which pattern is intended.'
 - id: R2-DSK-FM-106
   round: 2
   reviewer: DeepSeek
@@ -7129,12 +7082,11 @@ records:
   submitted_formula: '`1 if upper_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <=
     <feature_pipeline.candle_patterns.pin_body_max> and lower_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max>
     and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Shooting star'' is the registered name of FM-108 (upper-wick probe at/above the prior k-bar high);
-    FM-106 has no prior-high condition. Missing: which pattern is intended.'
-  related_ids:
-  - FM-108
+  semantic: CONTEXT_BOUND
+  bound_id: FM-106
+  rationale: The submitted formula is the exact registered formula of FM-106, so this record names that quantity.
+  alias_withheld: '''Shooting star'' is the registered name of FM-108 (upper-wick probe at/above the prior k-bar
+    high); FM-106 has no prior-high condition. Missing: which pattern is intended.'
 - id: R2-DSK-FM-107
   round: 2
   reviewer: DeepSeek
@@ -7146,13 +7098,12 @@ records:
     and upper_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and low <= min(low[i-k..i-1])
     (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k>
     * atr_absolute and range > 0 else 0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Sweep'' denotes trade-through-and-close-back of a level (FM-058 / FM-090); FM-107 tests wick/body
+  semantic: CONTEXT_BOUND
+  bound_id: FM-107
+  rationale: The submitted formula is the exact registered formula of FM-107, so this record names that quantity.
+  alias_withheld: '''Sweep'' denotes trade-through-and-close-back of a level (FM-058 / FM-090); FM-107 tests wick/body
     multiples and an extreme beyond the prior k-bar low, with no close-back condition. Missing: whether close-back
     is required.'
-  related_ids:
-  - FM-058
 - id: R2-DSK-FM-108
   round: 2
   reviewer: DeepSeek
@@ -7164,13 +7115,12 @@ records:
     and lower_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and high >= max(high[i-k..i-1])
     (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k>
     * atr_absolute and range > 0 else 0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Sweep'' denotes trade-through-and-close-back of a level (FM-058 / FM-090); FM-108 tests wick/body
+  semantic: CONTEXT_BOUND
+  bound_id: FM-108
+  rationale: The submitted formula is the exact registered formula of FM-108, so this record names that quantity.
+  alias_withheld: '''Sweep'' denotes trade-through-and-close-back of a level (FM-058 / FM-090); FM-108 tests wick/body
     multiples and an extreme beyond the prior k-bar high, with no close-back condition. Missing: whether close-back
     is required.'
-  related_ids:
-  - FM-058
 - id: R2-DSK-FM-109
   round: 2
   reviewer: DeepSeek
@@ -7181,13 +7131,11 @@ records:
   submitted_formula: '`1 if body_ratio <= <feature_pipeline.candle_patterns.doji_body_max> and |upper_wick_ratio
     - lower_wick_ratio| <= <feature_pipeline.candle_patterns.doji_wick_asymmetry_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k>
     * atr_absolute and range > 0 else 0`'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Bare ''doji'' is the generic class (FM-110 dragonfly and FM-111 gravestone are dojis too); FM-109 additionally
-    requires balanced wicks and a size gate. Missing: which doji is meant.'
-  related_ids:
-  - FM-110
-  - FM-111
+  semantic: CONTEXT_BOUND
+  bound_id: FM-109
+  rationale: The submitted formula is the exact registered formula of FM-109, so this record names that quantity.
+  alias_withheld: 'Bare ''doji'' is the generic class (FM-110 dragonfly and FM-111 gravestone are dojis too); FM-109
+    additionally requires balanced wicks and a size gate. Missing: which doji is meant.'
 - id: R2-DSK-FM-110
   round: 2
   reviewer: DeepSeek
@@ -7699,12 +7647,12 @@ records:
   exact_name: absolute_retrace_from_displacement_open
   normalized: absolute_retrace_from_displacement_open
   submitted_formula: clip(abs(retest_close - disp_open) / abs(disp_close - disp_open), 0, 1)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Retrace from displacement open'' mixes two references: a retrace is measured back from disp_close
+  semantic: CONTEXT_BOUND
+  bound_id: FM-027
+  rationale: The submitted formula is the registered formula written with abs(...) of FM-027, so this record names
+    that quantity.
+  alias_withheld: '''Retrace from displacement open'' mixes two references: a retrace is measured back from disp_close
     (FM-096), while FM-027 measures distance from disp_open (kept share). Missing: the reference end.'
-  related_ids:
-  - FM-096
 - id: R2-GRK-FM-028
   round: 2
   reviewer: Grok
@@ -7713,13 +7661,12 @@ records:
   exact_name: candle_range_in_absolute_atr
   normalized: candle_range_in_absolute_atr
   submitted_formula: candle_range / atr_abs
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name describes both FM-024 ((high-low)/(atr*close), undefined -> 1.0, pipeline ATR) and FM-028 (candle_range/atr_abs,
-    undefined -> 0.0, CRT-engine ATR); proposed for both. Missing: which producer and undefined-value behaviour
-    is intended.'
-  related_ids:
-  - FM-024
+  semantic: CONTEXT_BOUND
+  bound_id: FM-028
+  rationale: The submitted formula is the abbreviated registered formula of FM-028, so this record names that quantity.
+  alias_withheld: 'Name describes both FM-024 ((high-low)/(atr*close), undefined -> 1.0, pipeline ATR) and FM-028
+    (candle_range/atr_abs, undefined -> 0.0, CRT-engine ATR); proposed for both. Missing: which producer and undefined-value
+    behaviour is intended.'
 - id: R2-GRK-FM-029
   round: 2
   reviewer: Grok
@@ -8428,11 +8375,12 @@ records:
   exact_name: bullish_swing_probe
   normalized: bullish_swing_probe
   submitted_formula: lower wick several times the body, and the low undercuts the prior lookback
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Swing'' implies a confirmed swing-pivot reference; FM-107 compares to the prior k-bar low extreme.
+  semantic: CONTEXT_BOUND
+  bound_id: FM-107
+  rationale: The submitted formula is a prose statement of the registered wick/body and prior-low rule of FM-107,
+    so this record names that quantity.
+  alias_withheld: '''Swing'' implies a confirmed swing-pivot reference; FM-107 compares to the prior k-bar low extreme.
     Missing: which reference is intended.'
-  related_ids: []
 - id: R2-GRK-FM-108
   round: 2
   reviewer: Grok
@@ -8441,11 +8389,12 @@ records:
   exact_name: bearish_swing_probe
   normalized: bearish_swing_probe
   submitted_formula: upper wick several times the body, and the high exceeds the prior lookback
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Swing'' implies a confirmed swing-pivot reference; FM-108 compares to the prior k-bar high extreme.
-    Missing: which reference is intended.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-108
+  rationale: The submitted formula is a prose statement of the registered wick/body and prior-high rule of FM-108,
+    so this record names that quantity.
+  alias_withheld: '''Swing'' implies a confirmed swing-pivot reference; FM-108 compares to the prior k-bar high
+    extreme. Missing: which reference is intended.'
 - id: R2-GRK-FM-109
   round: 2
   reviewer: Grok
@@ -8927,13 +8876,12 @@ records:
   normalized: candle_range_in_absolute_atr
   submitted_formula: (high - low) / (atr * close) if atr>0 and close>0 else 1.0
   review_note: The invalid-input fallback is 1.0; do not interpret every value of 1 as an observed one-ATR range.
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name describes both FM-024 ((high-low)/(atr*close), undefined -> 1.0, pipeline ATR) and FM-028 (candle_range/atr_abs,
-    undefined -> 0.0, CRT-engine ATR); proposed for both. Missing: which producer and undefined-value behaviour
-    is intended.'
-  related_ids:
-  - FM-028
+  semantic: CONTEXT_BOUND
+  bound_id: FM-024
+  rationale: The submitted formula is the exact registered formula of FM-024, so this record names that quantity.
+  alias_withheld: 'Name describes both FM-024 ((high-low)/(atr*close), undefined -> 1.0, pipeline ATR) and FM-028
+    (candle_range/atr_abs, undefined -> 0.0, CRT-engine ATR); proposed for both. Missing: which producer and undefined-value
+    behaviour is intended.'
 - id: R2-GPT-FM-025
   round: 2
   reviewer: ChatGPT
@@ -8985,13 +8933,12 @@ records:
     price units (state.atr_abs, now registered as FM-074 atr_absolute), NOT the close-relative FM-041 `atr`'
   review_note: 'Same ratio shape as FM-024 when denominators agree, but invalid-input fallbacks differ: 0 versus
     1. Preserve distinct FM identities.'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name describes both FM-024 ((high-low)/(atr*close), undefined -> 1.0, pipeline ATR) and FM-028 (candle_range/atr_abs,
-    undefined -> 0.0, CRT-engine ATR); proposed for both. Missing: which producer and undefined-value behaviour
-    is intended.'
-  related_ids:
-  - FM-024
+  semantic: CONTEXT_BOUND
+  bound_id: FM-028
+  rationale: The submitted formula is the exact registered formula of FM-028, so this record names that quantity.
+  alias_withheld: 'Name describes both FM-024 ((high-low)/(atr*close), undefined -> 1.0, pipeline ATR) and FM-028
+    (candle_range/atr_abs, undefined -> 0.0, CRT-engine ATR); proposed for both. Missing: which producer and undefined-value
+    behaviour is intended.'
 - id: R2-GPT-FM-029
   round: 2
   reviewer: ChatGPT
@@ -9773,12 +9720,10 @@ records:
   submitted_formula: 1.0 if an unfilled fair value gap exists as of the bar (find_active_fvg) else 0.0
   review_note: Descriptive name follows the recorded expression. Preserve its stated parameters, gates, timing,
     encodings and fallback behavior.
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Unfilled'' requires a fill threshold; the code ends an FVG on first touch (FM-098 = untouched), and
-    FILLED is only proposed (UNK-008 fvg_unfilled). Missing: the fill definition.'
-  related_ids:
-  - UNK-008
+  semantic: DISTINCT_IDENTITY
+  bound_id: UNK-008
+  rationale: '''Unfilled'' FVG is the registered open concept UNK-008 (UNKNOWN_SMC__FVG_UNFILLED): FM-098 ends a
+    gap on first touch, UNK-008 is the not-yet-filled gap whose FILLED rule is still undefined.'
 - id: R2-GPT-FM-099
   round: 2
   reviewer: ChatGPT
@@ -10689,12 +10634,11 @@ records:
   exact_name: New Swing High Flag
   normalized: new_swing_high_flag
   submitted_formula: high > prev(last_swing_high_price) -> int8 {0, 1}
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''New swing high flag'' can denote a newly confirmed pivot (FM-045) rather than a break of the prior
-    swing high. Missing: pivot formation vs break.'
-  related_ids:
-  - FM-045
+  semantic: CONTEXT_BOUND
+  bound_id: FM-055
+  rationale: The submitted formula is the abbreviated registered formula of FM-055, so this record names that quantity.
+  alias_withheld: '''New swing high flag'' can denote a newly confirmed pivot (FM-045) rather than a break of the
+    prior swing high. Missing: pivot formation vs break.'
 - id: R3-GEM-FM-056
   round: 3
   reviewer: Gemini
@@ -10703,12 +10647,11 @@ records:
   exact_name: New Swing Low Flag
   normalized: new_swing_low_flag
   submitted_formula: low < prev(last_swing_low_price) -> int8 {0, 1}
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''New swing low flag'' can denote a newly confirmed pivot (FM-046) rather than a break of the prior
-    swing low. Missing: pivot formation vs break.'
-  related_ids:
-  - FM-046
+  semantic: CONTEXT_BOUND
+  bound_id: FM-056
+  rationale: The submitted formula is the abbreviated registered formula of FM-056, so this record names that quantity.
+  alias_withheld: '''New swing low flag'' can denote a newly confirmed pivot (FM-046) rather than a break of the
+    prior swing low. Missing: pivot formation vs break.'
 - id: R3-GEM-FM-057
   round: 3
   reviewer: Gemini
@@ -10810,12 +10753,12 @@ records:
   exact_name: Active Swing High Price Level
   normalized: active_swing_high_price_level
   submitted_formula: forward-fill of high where centered swing-high pivot fired (shifted by k)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
+  semantic: CONTEXT_BOUND
+  bound_id: FM-066
+  rationale: The submitted formula is the registered forward-fill rule, restated of FM-066, so this record names
+    that quantity.
+  alias_withheld: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
     the latest confirmed swing high regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
 - id: R3-GEM-FM-067
   round: 3
   reviewer: Gemini
@@ -10824,12 +10767,12 @@ records:
   exact_name: Active Swing Low Price Level
   normalized: active_swing_low_price_level
   submitted_formula: forward-fill of low where centered swing-low pivot fired (shifted by k)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
+  semantic: CONTEXT_BOUND
+  bound_id: FM-067
+  rationale: The submitted formula is the registered forward-fill rule, restated of FM-067, so this record names
+    that quantity.
+  alias_withheld: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
     the latest confirmed swing low regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
 - id: R3-GEM-FM-068
   round: 3
   reviewer: Gemini
@@ -10858,14 +10801,12 @@ records:
   exact_name: Bars Since Retest
   normalized: bars_since_retest
   submitted_formula: current_candle_index - retest_candle_index
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag (FM-061
-    / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
+  semantic: CONTEXT_BOUND
+  bound_id: FM-070
+  rationale: The submitted formula is the exact registered formula of FM-070, so this record names that quantity.
+  alias_withheld: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag
+    (FM-061 / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
     Missing: which retest event is counted.'
-  related_ids:
-  - FM-061
-  - FM-094
 - id: R3-GEM-FM-071
   round: 3
   reviewer: Gemini
@@ -10894,12 +10835,12 @@ records:
   exact_name: Momentum Percentile Rank Binned Category
   normalized: momentum_percentile_rank_binned_category
   submitted_formula: bin(percentile_rank(|momentum_score| | series); band_edges)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name (and, where submitted, formula) does not state absolute value; FM-073 ranks |momentum_score|. A
-    signed-momentum percentile bin is a different quantity and no band edges were supplied. Missing: signed vs absolute,
-    and the band edges.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-073
+  rationale: The submitted formula is the abbreviated registered formula of FM-073, so this record names that quantity.
+  alias_withheld: 'Name (and, where submitted, formula) does not state absolute value; FM-073 ranks |momentum_score|.
+    A signed-momentum percentile bin is a different quantity and no band edges were supplied. Missing: signed vs
+    absolute, and the band edges.'
 - id: R3-GEM-FM-074
   round: 3
   reviewer: Gemini
@@ -11128,12 +11069,11 @@ records:
   exact_name: Retest Progression Ratio
   normalized: retest_progression_ratio
   submitted_formula: (disp_close - retest_close) / (disp_close - disp_open); unclipped
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'The same reviewer used ''Progression'' for FM-027 (kept share); FM-096 is the retraced share, the opposite
-    direction. Missing: which direction the name intends.'
-  related_ids:
-  - FM-027
+  semantic: CONTEXT_BOUND
+  bound_id: FM-096
+  rationale: The submitted formula is the abbreviated registered formula of FM-096, so this record names that quantity.
+  alias_withheld: 'The same reviewer used ''Progression'' for FM-027 (kept share); FM-096 is the retraced share,
+    the opposite direction. Missing: which direction the name intends.'
 - id: R3-GEM-FM-097
   round: 3
   reviewer: Gemini
@@ -11452,11 +11392,12 @@ records:
   exact_name: Setup Confirmation Arming Flag
   normalized: setup_confirmation_arming_flag
   submitted_formula: A setup armed on bar t-1 confirms on contiguous bar t (+1 long, -1 short)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name says ''arming''; FM-128 is the CONFIRMATION on bar t of a setup armed on bar t-1. Missing: whether
-    the arm (t-1) or the confirmation (t) is meant.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-128
+  rationale: The submitted formula is a restatement of the registered confirmation rule of FM-128, so this record
+    names that quantity.
+  alias_withheld: 'Name says ''arming''; FM-128 is the CONFIRMATION on bar t of a setup armed on bar t-1. Missing:
+    whether the arm (t-1) or the confirmation (t) is meant.'
 - id: R3-GEM-FM-129
   round: 3
   reviewer: Gemini
@@ -11709,11 +11650,11 @@ records:
   exact_name: candle_range_atr_close_relative
   normalized: candle_range_atr_close_relative
   submitted_formula: (high - low) / (atr * close) if atr>0 and close>0 else 1.0
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041 close-relative
-    ATR basis, but FM-024 divides by absolute ATR (atr * close). Missing: the intended basis.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-024
+  rationale: The submitted formula is the exact registered formula of FM-024, so this record names that quantity.
+  alias_withheld: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041
+    close-relative ATR basis, but FM-024 divides by absolute ATR (atr * close). Missing: the intended basis.'
 - id: R3-DSK-FM-025
   round: 3
   reviewer: DeepSeek
@@ -11723,11 +11664,11 @@ records:
   normalized: nearest_level_distance_atr_relative
   submitted_formula: min over levels of abs(close - level) / (atr * close), clipped >= 0; nan if atr*close<=0 or
     no finite level
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041 close-relative
-    ATR basis, but FM-025 divides by absolute ATR (atr * close). Missing: the intended basis.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-025
+  rationale: The submitted formula is the exact registered formula of FM-025, so this record names that quantity.
+  alias_withheld: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041
+    close-relative ATR basis, but FM-025 divides by absolute ATR (atr * close). Missing: the intended basis.'
 - id: R3-DSK-FM-026
   round: 3
   reviewer: DeepSeek
@@ -11779,11 +11720,11 @@ records:
   normalized: ema_spread_atr_close_relative
   submitted_formula: '(ema_fast - ema_slow) / (atr * close) if atr>0 and close>0 else nan # emitted only when <feature_pipeline.normalization_basis>
     == ''atr_absolute''; the default ''atr_relative'' selects FM-022 instead'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041 close-relative
-    ATR basis, but FM-030 divides by absolute ATR (atr * close). Missing: the intended basis.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-030
+  rationale: The submitted formula is the exact registered formula of FM-030, so this record names that quantity.
+  alias_withheld: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041
+    close-relative ATR basis, but FM-030 divides by absolute ATR (atr * close). Missing: the intended basis.'
 - id: R3-DSK-FM-031
   round: 3
   reviewer: DeepSeek
@@ -11794,11 +11735,11 @@ records:
   submitted_formula: 'close_delta / (atr * close) if atr>0 and close>0 else nan # close_delta = close.diff(); emitted
     only when <feature_pipeline.normalization_basis> == ''atr_absolute''; the default ''atr_relative'' selects FM-023
     instead'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041 close-relative
-    ATR basis, but FM-031 divides by absolute ATR (atr * close). Missing: the intended basis.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-031
+  rationale: The submitted formula is the exact registered formula of FM-031, so this record names that quantity.
+  alias_withheld: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041
+    close-relative ATR basis, but FM-031 divides by absolute ATR (atr * close). Missing: the intended basis.'
 - id: R3-DSK-FM-040
   round: 3
   reviewer: DeepSeek
@@ -11860,13 +11801,12 @@ records:
   normalized: swing_high_price_causal
   submitted_formula: 'causal DELAYED publication of a centered rolling-max swing high over width 2k+1 (FC1-A: math
     at t, published with k-bar delay, available_at = t+k); k = <feature_pipeline.swing_window> # default 2'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
+  semantic: CONTEXT_BOUND
+  bound_id: FM-045
+  rationale: The submitted formula is the exact registered formula of FM-045, so this record names that quantity.
+  alias_withheld: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed
+    swing is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
     or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-066
 - id: R3-DSK-FM-046
   round: 3
   reviewer: DeepSeek
@@ -11876,13 +11816,12 @@ records:
   normalized: swing_low_price_causal
   submitted_formula: 'causal DELAYED publication of a centered rolling-min swing low over width 2k+1 (FC1-A); k
     = <feature_pipeline.swing_window> # default 2'
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
+  semantic: CONTEXT_BOUND
+  bound_id: FM-046
+  rationale: The submitted formula is the exact registered formula of FM-046, so this record names that quantity.
+  alias_withheld: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed
+    swing is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
     or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-067
 - id: R3-DSK-FM-047
   round: 3
   reviewer: DeepSeek
@@ -12141,14 +12080,12 @@ records:
   exact_name: bars_since_retest
   normalized: bars_since_retest
   submitted_formula: current_candle_index - retest_candle_index
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag (FM-061
-    / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
+  semantic: CONTEXT_BOUND
+  bound_id: FM-070
+  rationale: The submitted formula is the exact registered formula of FM-070, so this record names that quantity.
+  alias_withheld: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag
+    (FM-061 / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
     Missing: which retest event is counted.'
-  related_ids:
-  - FM-061
-  - FM-094
 - id: R3-DSK-FM-071
   round: 3
   reviewer: DeepSeek
@@ -12565,13 +12502,11 @@ records:
   submitted_formula: 1 if body_ratio <= <feature_pipeline.candle_patterns.doji_body_max> and |upper_wick_ratio -
     lower_wick_ratio| <= <feature_pipeline.candle_patterns.doji_wick_asymmetry_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k>
     * atr_absolute and range > 0 else 0
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Bare ''doji'' is the generic class (FM-110 dragonfly and FM-111 gravestone are dojis too); FM-109 additionally
-    requires balanced wicks and a size gate. Missing: which doji is meant.'
-  related_ids:
-  - FM-110
-  - FM-111
+  semantic: CONTEXT_BOUND
+  bound_id: FM-109
+  rationale: The submitted formula is the exact registered formula of FM-109, so this record names that quantity.
+  alias_withheld: 'Bare ''doji'' is the generic class (FM-110 dragonfly and FM-111 gravestone are dojis too); FM-109
+    additionally requires balanced wicks and a size gate. Missing: which doji is meant.'
 - id: R3-DSK-FM-110
   round: 3
   reviewer: DeepSeek
@@ -13083,14 +13018,10 @@ records:
   exact_name: retest_retracement_fraction
   normalized: retest_retracement_fraction
   submitted_formula: null
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-096
+  rationale: 'User decision 2026-10-16: names meaning the share of the displacement body GIVEN BACK (fill / depth
+    / penetration / retracement) bind to FM-096, the registered signed retrace; FM-027 holds the share KEPT (F-117).'
 - id: R3-GRK-FM-028
   round: 3
   reviewer: Grok
@@ -14355,14 +14286,10 @@ records:
   normalized: retest_body_penetration_ratio
   submitted_formula: null
   capture_note: Explicit individual FM-ID/name pair in partial Gemini summary. No CSV or per-entry formula supplied.
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: DISTINCT_IDENTITY
+  bound_id: FM-096
+  rationale: 'User decision 2026-10-16: names meaning the share of the displacement body GIVEN BACK (fill / depth
+    / penetration / retracement) bind to FM-096, the registered signed retrace; FM-027 holds the share KEPT (F-117).'
 - id: R4-GEM-FM-028
   round: 4
   reviewer: Gemini
@@ -15452,11 +15379,11 @@ records:
   exact_name: candle_range_atr_close_relative
   normalized: candle_range_atr_close_relative
   submitted_formula: (high - low) / (atr * close) if atr>0 and close>0 else 1.0
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041 close-relative
-    ATR basis, but FM-024 divides by absolute ATR (atr * close). Missing: the intended basis.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-024
+  rationale: The submitted formula is the exact registered formula of FM-024, so this record names that quantity.
+  alias_withheld: 'Name carries a ''close-relative'' / ''atr-relative'' basis word; in this repo that is the FM-041
+    close-relative ATR basis, but FM-024 divides by absolute ATR (atr * close). Missing: the intended basis.'
 - id: R4-DSK-FM-025
   round: 4
   reviewer: DeepSeek
@@ -15485,14 +15412,14 @@ records:
   exact_name: retest_displacement_retrace_ratio
   normalized: retest_displacement_retrace_ratio
   submitted_formula: clip(abs(retest_close - disp_open) / abs(disp_close - disp_open), 0.0, 1.0)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: CONTEXT_BOUND
+  bound_id: FM-027
+  rationale: The submitted formula is the registered formula written with abs(...) of FM-027, so this record names
+    that quantity.
+  alias_withheld: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement);
+    FM-027''s formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096.
+    Missing: whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then
+    clipped/unsigned vs FM-096''s signed form is unstated).'
 - id: R4-DSK-FM-028
   round: 4
   reviewer: DeepSeek
@@ -15592,13 +15519,13 @@ records:
   normalized: swing_high_price_causal_delayed
   submitted_formula: causal delayed publication of centered rolling-max swing high over width 2k+1; available_at
     = t+k
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
+  semantic: CONTEXT_BOUND
+  bound_id: FM-045
+  rationale: The submitted formula is the registered publication rule, restated of FM-045, so this record names
+    that quantity.
+  alias_withheld: 'Name denotes a PRICE; FM-045 emits an int8 confirmation FLAG. The price of the latest confirmed
+    swing is FM-066 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-066)
     or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-066
 - id: R4-DSK-FM-046
   round: 4
   reviewer: DeepSeek
@@ -15608,13 +15535,13 @@ records:
   normalized: swing_low_price_causal_delayed
   submitted_formula: causal delayed publication of centered rolling-min swing low over width 2k+1; available_at
     = t+k
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed swing
-    is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
+  semantic: CONTEXT_BOUND
+  bound_id: FM-046
+  rationale: The submitted formula is the registered publication rule, restated of FM-046, so this record names
+    that quantity.
+  alias_withheld: 'Name denotes a PRICE; FM-046 emits an int8 confirmation FLAG. The price of the latest confirmed
+    swing is FM-067 (forward-filled between pivots). Missing: whether the price should persist between pivots (FM-067)
     or exist only on pivot bars (not registered).'
-  related_ids:
-  - FM-067
 - id: R4-DSK-FM-047
   round: 4
   reviewer: DeepSeek
@@ -15862,14 +15789,12 @@ records:
   exact_name: bars_since_retest
   normalized: bars_since_retest
   submitted_formula: current_candle_index - retest_candle_index
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag (FM-061
-    / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
+  semantic: CONTEXT_BOUND
+  bound_id: FM-070
+  rationale: The submitted formula is the exact registered formula of FM-070, so this record names that quantity.
+  alias_withheld: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag
+    (FM-061 / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
     Missing: which retest event is counted.'
-  related_ids:
-  - FM-061
-  - FM-094
 - id: R4-DSK-FM-071
   round: 4
   reviewer: DeepSeek
@@ -16008,12 +15933,12 @@ records:
   exact_name: trend_strength
   normalized: trend_strength
   submitted_formula: SMA(trend_strength_window) of diff(SMA(ma_periods[0]) of close)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Bare ''trend_strength'' was the pre-v6.0 vector name of the z-scored FM-064 (renamed trend_strength_z,
+  semantic: CONTEXT_BOUND
+  bound_id: FM-084
+  rationale: The submitted formula is the registered formula without the feature_pipeline prefixes of FM-084, so
+    this record names that quantity.
+  alias_withheld: 'Bare ''trend_strength'' was the pre-v6.0 vector name of the z-scored FM-064 (renamed trend_strength_z,
     F-107); binding it to the raw slope FM-084 would invert that history. Missing: raw slope vs z-score.'
-  related_ids:
-  - FM-064
 - id: R4-DSK-FM-085
   round: 4
   reviewer: DeepSeek
@@ -16272,13 +16197,12 @@ records:
   normalized: doji_flag
   submitted_formula: 1 if body_ratio <= doji_body_max and abs(upper_wick_ratio - lower_wick_ratio) <= doji_wick_asymmetry_max
     and range >= size_gate_atr_k * atr_absolute and range > 0 else 0
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Bare ''doji'' is the generic class (FM-110 dragonfly and FM-111 gravestone are dojis too); FM-109 additionally
-    requires balanced wicks and a size gate. Missing: which doji is meant.'
-  related_ids:
-  - FM-110
-  - FM-111
+  semantic: CONTEXT_BOUND
+  bound_id: FM-109
+  rationale: The submitted formula is the registered formula written with abs(...) of FM-109, so this record names
+    that quantity.
+  alias_withheld: 'Bare ''doji'' is the generic class (FM-110 dragonfly and FM-111 gravestone are dojis too); FM-109
+    additionally requires balanced wicks and a size gate. Missing: which doji is meant.'
 - id: R4-DSK-FM-110
   round: 4
   reviewer: DeepSeek
@@ -16629,12 +16553,11 @@ records:
   exact_name: Candle True Range / Span
   normalized: candle_true_range_span
   submitted_formula: high - low
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name says ''True Range'' (FM-040: max(high-low, |high-prev_close|, |low-prev_close|)) but the submitted
-    formula is high - low (FM-002). Missing: which of the two quantities is intended.'
-  related_ids:
-  - FM-040
+  semantic: CONTEXT_BOUND
+  bound_id: FM-002
+  rationale: The submitted formula is the exact registered formula of FM-002, so this record names that quantity.
+  alias_withheld: 'Name says ''True Range'' (FM-040: max(high-low, |high-prev_close|, |low-prev_close|)) but the
+    submitted formula is high - low (FM-002). Missing: which of the two quantities is intended.'
 - id: R4-GRK-FM-003
   round: 4
   reviewer: Grok
@@ -16783,14 +16706,14 @@ records:
   exact_name: Retest Penetration Ratio
   normalized: retest_penetration_ratio
   submitted_formula: clip(|retest_close - disp_open| / |disp_close - disp_open|, ...)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement); FM-027''s
-    formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096. Missing:
-    whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then clipped/unsigned
-    vs FM-096''s signed form is unstated).'
-  related_ids:
-  - FM-096
+  semantic: CONTEXT_BOUND
+  bound_id: FM-027
+  rationale: The submitted formula is the registered formula with elided clip bounds of FM-027, so this record names
+    that quantity.
+  alias_withheld: 'Name denotes the share of the displacement body RETRACED (depth/fill/penetration/retracement);
+    FM-027''s formula measures the share KEPT, measured from disp_open (F-117). The signed retraced share is FM-096.
+    Missing: whether the reviewer meant FM-027''s value (then the name is inverted) or a retrace quantity (then
+    clipped/unsigned vs FM-096''s signed form is unstated).'
 - id: R4-GRK-FM-028
   round: 4
   reviewer: Grok
@@ -16819,12 +16742,11 @@ records:
   exact_name: Close-Relative EMA Spread
   normalized: close_relative_ema_spread
   submitted_formula: (ema_fast - ema_slow) / (atr * close)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-022; FM-030 divides by absolute
-    ATR (atr*close). Missing: which basis the name intends.'
-  related_ids:
-  - FM-022
+  semantic: CONTEXT_BOUND
+  bound_id: FM-030
+  rationale: The submitted formula is the abbreviated registered formula of FM-030, so this record names that quantity.
+  alias_withheld: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-022; FM-030 divides by
+    absolute ATR (atr*close). Missing: which basis the name intends.'
 - id: R4-GRK-FM-031
   round: 4
   reviewer: Grok
@@ -16833,12 +16755,11 @@ records:
   exact_name: Close-Relative Price Delta
   normalized: close_relative_price_delta
   submitted_formula: close_delta / (atr * close)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-023; FM-031 divides by absolute
-    ATR (atr*close). Missing: which basis the name intends.'
-  related_ids:
-  - FM-023
+  semantic: CONTEXT_BOUND
+  bound_id: FM-031
+  rationale: The submitted formula is the abbreviated registered formula of FM-031, so this record names that quantity.
+  alias_withheld: '''Close-relative'' names the FM-041 close-relative ATR basis used by FM-023; FM-031 divides by
+    absolute ATR (atr*close). Missing: which basis the name intends.'
 - id: R4-GRK-FM-040
   round: 4
   reviewer: Grok
@@ -17017,13 +16938,12 @@ records:
   exact_name: Market Structure Shift (MSS) Direction
   normalized: market_structure_shift_mss_direction
   submitted_formula: +1 if close > prev(last_swing_high_price); -1 if close < ...
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Market Structure Shift (MSS)'' is a counter-trend shift in SMC usage (cf. FM-083 change of character);
-    FM-057 is any close-break of the prior swing, trend-agnostic. Missing: whether the trend-opposition condition
-    is intended.'
-  related_ids:
-  - FM-083
+  semantic: CONTEXT_BOUND
+  bound_id: FM-057
+  rationale: The submitted formula is the abbreviated registered formula of FM-057, so this record names that quantity.
+  alias_withheld: '''Market Structure Shift (MSS)'' is a counter-trend shift in SMC usage (cf. FM-083 change of
+    character); FM-057 is any close-break of the prior swing, trend-agnostic. Missing: whether the trend-opposition
+    condition is intended.'
 - id: R4-GRK-FM-058
   round: 4
   reviewer: Grok
@@ -17112,12 +17032,12 @@ records:
   exact_name: Active Swing High Level
   normalized: active_swing_high_level
   submitted_formula: forward-fill of high where centered swing-high pivot fired
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
+  semantic: CONTEXT_BOUND
+  bound_id: FM-066
+  rationale: The submitted formula is the registered forward-fill rule, shortened of FM-066, so this record names
+    that quantity.
+  alias_withheld: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-066 carries
     the latest confirmed swing high regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
 - id: R4-GRK-FM-067
   round: 4
   reviewer: Grok
@@ -17126,12 +17046,12 @@ records:
   exact_name: Active Swing Low Level
   normalized: active_swing_low_level
   submitted_formula: forward-fill of low where centered swing-low pivot fired
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
+  semantic: CONTEXT_BOUND
+  bound_id: FM-067
+  rationale: The submitted formula is the registered forward-fill rule, shortened of FM-067, so this record names
+    that quantity.
+  alias_withheld: '''Active'' in this repo''s MKT-E01 vocabulary means a level not yet swept or broken; FM-067 carries
     the latest confirmed swing low regardless of its state. Missing: whether the E01 ACTIVE filter is intended.'
-  related_ids:
-  - FM-090
 - id: R4-GRK-FM-068
   round: 4
   reviewer: Grok
@@ -17160,14 +17080,12 @@ records:
   exact_name: Bars Since Retest
   normalized: bars_since_retest
   submitted_formula: current_candle_index - retest_candle_index
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag (FM-061
-    / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
+  semantic: CONTEXT_BOUND
+  bound_id: FM-070
+  rationale: The submitted formula is the exact registered formula of FM-070, so this record names that quantity.
+  alias_withheld: '''Retest'' is ambiguous between the CRT-engine retest candle (FM-070) and the pipeline retest_flag
+    (FM-061 / FM-094); the schema renamed candles_since_retest -> candles_since_sweep (F-107) over this exact confusion.
     Missing: which retest event is counted.'
-  related_ids:
-  - FM-061
-  - FM-094
 - id: R4-GRK-FM-071
   round: 4
   reviewer: Grok
@@ -17196,12 +17114,12 @@ records:
   exact_name: Binned Momentum Percentile
   normalized: binned_momentum_percentile
   submitted_formula: bin(percentile_rank(|momentum_score| | series); band_edges)
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: 'Name (and, where submitted, formula) does not state absolute value; FM-073 ranks |momentum_score|. A
-    signed-momentum percentile bin is a different quantity and no band edges were supplied. Missing: signed vs absolute,
-    and the band edges.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-073
+  rationale: The submitted formula is the abbreviated registered formula of FM-073, so this record names that quantity.
+  alias_withheld: 'Name (and, where submitted, formula) does not state absolute value; FM-073 ranks |momentum_score|.
+    A signed-momentum percentile bin is a different quantity and no band edges were supplied. Missing: signed vs
+    absolute, and the band edges.'
 - id: R4-GRK-FM-074
   round: 4
   reviewer: Grok
@@ -17765,11 +17683,11 @@ records:
   exact_name: Risk-Reward Ratio Gate Check
   normalized: risk_reward_ratio_gate_check
   submitted_formula: abs(target - entry) / abs(entry - stop) >= multiple
-  semantic: UNRESOLVED
-  bound_id: null
-  blocker: '''Gate'' names the live min_rr_ratio gate, which FM-129 explicitly is not (card identity, multiple =
-    3). Missing: whether the live gate or the card bracket test is meant.'
-  related_ids: []
+  semantic: CONTEXT_BOUND
+  bound_id: FM-129
+  rationale: The submitted formula is the abbreviated registered formula of FM-129, so this record names that quantity.
+  alias_withheld: '''Gate'' names the live min_rr_ratio gate, which FM-129 explicitly is not (card identity, multiple
+    = 3). Missing: whether the live gate or the card bracket test is meant.'
 - id: R4-GRK-FM-130
   round: 4
   reviewer: Grok
