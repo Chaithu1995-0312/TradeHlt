@@ -15,6 +15,7 @@ from features.smc import levels as _smc_levels
 from features.smc import mitigation as _smc_mitigation
 from features.reward_bracket import reward_risk_clears
 from features.smc import order_block as _smc_order_block
+from features.smc import raw_distance as _smc_raw_distance
 from features.smc import rejection as _smc_rejection
 
 # Declared impl name (derived_metrics.<name>.impl in the ontology) -> explicit callable.
@@ -75,6 +76,8 @@ DERIVED: dict[str, Callable] = {
     "features.smc.rejection.rejection_bear_distance": _smc_rejection.rejection_bear_distance,
     # FM-129: card reward:risk bracket. Not the live min_rr_ratio gate.
     "features.reward_bracket.reward_risk_clears": reward_risk_clears,
+    # FM-130..139: the un-squashed ATR distance behind each SMC *_distance slot (atanh of the slot).
+    "features.smc.raw_distance.atr_distance_from_tanh": _smc_raw_distance.atr_distance_from_tanh,
 }
 
 

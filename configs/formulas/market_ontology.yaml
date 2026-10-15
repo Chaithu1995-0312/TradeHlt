@@ -1382,6 +1382,7 @@ derived_metrics:
     impl:        features.smc.order_block.order_block_distance
     depends_on:  [close, atr, order_block_zone_edge]
     active:      true
+    aliases:     [order_block_distance_score, tanh_signed_atr_distance_to_order_block, order_block_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/order_block.py
     taxonomy:
       category:        MarketStructure
@@ -1407,6 +1408,7 @@ derived_metrics:
     impl:        features.smc.fvg.fvg_distance
     depends_on:  [close, atr, fvg_zone_edge]
     active:      true
+    aliases:     [fvg_distance_score, tanh_signed_atr_distance_to_fvg, fvg_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/fvg.py
     taxonomy:
       category:        MarketStructure
@@ -1432,6 +1434,7 @@ derived_metrics:
     impl:        features.smc.breaker.breaker_distance
     depends_on:  [close, atr, breaker_zone_edge]
     active:      true
+    aliases:     [breaker_distance_score, tanh_signed_atr_distance_to_breaker, breaker_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/breaker.py
     taxonomy:
       category:        MarketStructure
@@ -1457,6 +1460,7 @@ derived_metrics:
     impl:        features.smc.mitigation.mitigation_block_distance
     depends_on:  [close, atr, mitigation_zone_edge]
     active:      true
+    aliases:     [mitigation_block_distance_score, tanh_signed_atr_distance_to_mitigation_block, mitigation_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/mitigation.py
     taxonomy:
       category:        MarketStructure
@@ -1482,6 +1486,7 @@ derived_metrics:
     impl:        features.smc.levels.pdh_pdl_distance
     depends_on:  [close, atr, prev_day_high]
     active:      true
+    aliases:     [prev_day_high_distance_score, tanh_atr_distance_to_prior_day_high, prev_day_high_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1507,6 +1512,7 @@ derived_metrics:
     impl:        features.smc.levels.pdh_pdl_distance
     depends_on:  [close, atr, prev_day_low]
     active:      true
+    aliases:     [prev_day_low_distance_score, tanh_atr_distance_to_prior_day_low, prev_day_low_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1532,6 +1538,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_distance
     depends_on:  [close, atr, eqh_level]
     active:      true
+    aliases:     [equal_highs_distance_score, tanh_atr_distance_to_equal_highs, equal_highs_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1557,6 +1564,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_distance
     depends_on:  [close, atr, eql_level]
     active:      true
+    aliases:     [equal_lows_distance_score, tanh_atr_distance_to_equal_lows, equal_lows_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1586,6 +1594,7 @@ derived_metrics:
     impl:        features.smc.order_block.order_block_present
     depends_on:  [open, high, low, close]
     active:      true
+    aliases:     [has_active_order_block, active_order_block_present, unmitigated_order_block_exists, unmitigated_order_block_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/order_block.py
     taxonomy:
       category:        MarketStructure
@@ -1611,6 +1620,7 @@ derived_metrics:
     impl:        features.smc.fvg.fvg_present
     depends_on:  [high, low]
     active:      true
+    aliases:     [has_active_fvg, active_fvg_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/fvg.py
     taxonomy:
       category:        MarketStructure
@@ -1636,6 +1646,7 @@ derived_metrics:
     impl:        features.smc.breaker.breaker_present
     depends_on:  [open, high, low, close]
     active:      true
+    aliases:     [has_active_breaker, active_breaker_present, unretested_breaker_exists, unretested_breaker_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/breaker.py
     taxonomy:
       category:        MarketStructure
@@ -1661,6 +1672,7 @@ derived_metrics:
     impl:        features.smc.mitigation.mitigation_block_present
     depends_on:  [open, high, low, close]
     active:      true
+    aliases:     [has_active_mitigation_block, active_mitigation_block_present, live_mitigation_block_exists, live_mitigation_block_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/mitigation.py
     taxonomy:
       category:        MarketStructure
@@ -1686,6 +1698,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_present
     depends_on:  [high, low, atr]
     active:      true
+    aliases:     [has_active_equal_highs, equal_highs_present, equal_highs_cluster_exists, equal_highs_cluster_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1711,6 +1724,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_present
     depends_on:  [high, low, atr]
     active:      true
+    aliases:     [has_active_equal_lows, equal_lows_present, equal_lows_cluster_exists, equal_lows_cluster_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -2190,6 +2204,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bull_present
     depends_on:  [open, high, low, close]
     active:      true
+    aliases:     [has_active_bullish_rejection_block, bullish_rejection_block_present, bullish_rejection_block_exists, bullish_rejection_wick_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2215,6 +2230,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bear_present
     depends_on:  [open, high, low, close]
     active:      true
+    aliases:     [has_active_bearish_rejection_block, bearish_rejection_block_present, bearish_rejection_block_exists, bearish_rejection_wick_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2240,6 +2256,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bull_distance
     depends_on:  [open, high, low, close, atr]
     active:      true
+    aliases:     [bullish_rejection_distance_score]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2265,6 +2282,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bear_distance
     depends_on:  [open, high, low, close, atr]
     active:      true
+    aliases:     [bearish_rejection_distance_score]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2307,6 +2325,326 @@ derived_metrics:
     lineage:
       derivation_depth: 1
       produced_by:      features.reward_bracket.reward_risk_clears
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  order_block_distance_raw_atr:
+    id:          FM-130
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(order_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when order_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [order_block_distance]
+    active:      false
+    aliases:     [order_block_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. order_block_distance (FM-075) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-075, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the nearest unmitigated order block's near edge."
+      why_it_exists: "order_block_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read order_block_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  fvg_distance_raw_atr:
+    id:          FM-131
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(fvg_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when fvg_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [fvg_distance]
+    active:      false
+    aliases:     [fvg_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. fvg_distance (FM-076) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-076, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the nearest untouched fair value gap's near edge."
+      why_it_exists: "fvg_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read fvg_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  breaker_distance_raw_atr:
+    id:          FM-132
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(breaker_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when breaker_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [breaker_distance]
+    active:      false
+    aliases:     [breaker_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. breaker_distance (FM-077) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-077, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the nearest un-retested breaker's near edge."
+      why_it_exists: "breaker_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read breaker_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  mitigation_block_distance_raw_atr:
+    id:          FM-133
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(mitigation_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when mitigation_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [mitigation_block_distance]
+    active:      false
+    aliases:     [mitigation_block_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. mitigation_block_distance (FM-078) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-078, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the nearest live mitigation block's near edge."
+      why_it_exists: "mitigation_block_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read mitigation_block_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  pdh_distance_raw_atr:
+    id:          FM-134
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(pdh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [pdh_distance]
+    active:      false
+    aliases:     [previous_day_high_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. pdh_distance (FM-079) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-079, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the previous closed day's high (positive = below it)."
+      why_it_exists: "pdh_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read the D1 history)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  pdl_distance_raw_atr:
+    id:          FM-135
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(pdl_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdl_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [pdl_distance]
+    active:      false
+    aliases:     [previous_day_low_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. pdl_distance (FM-080) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-080, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the previous closed day's low (positive = above it)."
+      why_it_exists: "pdl_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read the D1 history)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  eqh_distance_raw_atr:
+    id:          FM-136
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(eqh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eqh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [eqh_distance]
+    active:      false
+    aliases:     [equal_highs_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. eqh_distance (FM-081) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-081, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the most recent equal-highs cluster member (positive = below it)."
+      why_it_exists: "eqh_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read eqh_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  eql_distance_raw_atr:
+    id:          FM-137
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(eql_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eql_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [eql_distance]
+    active:      false
+    aliases:     [equal_lows_atr_distance]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. eql_distance (FM-082) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-082, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the most recent equal-lows cluster member (positive = above it)."
+      why_it_exists: "eql_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read eql_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  rejection_bull_distance_raw_atr:
+    id:          FM-138
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(rejection_bull_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bull_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [rejection_bull_distance]
+    active:      false
+    aliases:     [bullish_rejection_atr_distance, signed_atr_distance_to_bullish_rejection, bullish_rejection_signed_atr]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. rejection_bull_distance (FM-126) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-126, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the live bullish rejection block's body bottom."
+      why_it_exists: "rejection_bull_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read rejection_bull_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
+      consumed_by:      [UNKNOWN]
+      vector_key:       []
+      vector_index:     []
+  rejection_bear_distance_raw_atr:
+    id:          FM-139
+    version:     1
+    lifecycle:   registered
+    formula:     "atanh(clip(rejection_bear_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bear_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    impl:        features.smc.raw_distance.atr_distance_from_tanh
+    depends_on:  [rejection_bear_distance]
+    active:      false
+    aliases:     [bearish_rejection_atr_distance, signed_atr_distance_to_bearish_rejection, bearish_rejection_signed_atr]  # model-review names; READ-side only, never emitted
+    source_of_truth: features/smc/raw_distance.py
+    note: >
+      2026-10-15, user-requested. rejection_bear_distance (FM-127) stores tanh of this number. Model reviews that
+      named "signed ATR distance" without the tanh named THIS quantity, not FM-127, so it is its
+      own identity. Recovered from the stored slot by the inverse; no zone finder is re-run. Not a
+      vector slot (schema unchanged). Float32 storage caps the recovery near 8.66 ATR and loses
+      precision as |value| grows; a stored +/-1.0 only says "at least that far".
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "Signed distance in ATR units, before the tanh, from close to the live bearish rejection block's body top."
+      why_it_exists: "rejection_bear_distance squashes distance into (-1, 1); this is the linear ATR distance the model reviews named."
+      interpretation:
+        high: "Price is that many ATRs on the favorable side of the zone edge."
+        low:  "Price is that many ATRs through the edge; 0.0 means no zone or on the edge (read rejection_bear_present)."
+    states: []
+    lineage:
+      derivation_depth: 5
+      produced_by:      features.smc.raw_distance.atr_distance_from_tanh
       consumed_by:      [UNKNOWN]
       vector_key:       []
       vector_index:     []
@@ -3965,6 +4303,7 @@ structural_states:
     depends_on: [break_of_structure, trend_bias]
     bounds:    "{-1, 0, 1}"
     active:    true
+    aliases:     [counter_trend_bos, counter_trend_bos_signal, countertrend_break_of_structure, counter_ema_trend_bos]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
     note: >
       CH-htfcrt-parent-candle-smc-v1 (2026-08-15, user-authorized). market_ontology.yaml's own
       `structural_states` section header (see the boundary note above this section) excludes NEW
@@ -5871,6 +6210,42 @@ invariants:
     notes:                  "Both formulas are known and proven; this is a definitional invariant, not a contaminated measurement."
 
 canonical_unknowns:
+
+  unknown_fvg_unfilled:
+    id:                     UNK-008
+    canonical_name:         UNKNOWN_SMC__FVG_UNFILLED
+    aliases:                ["unfilled_fair_value_gap_exists", "unfilled_fvg_active"]
+    semantic_category:      Unknown
+    knowledge_status:       OBSERVED
+    description:            "A fair value gap that price has not yet fully traded through. Named by two model reviews (Grok, DeepSeek) for slot 49. Not what fvg_present (FM-098) measures: there, one wick into the gap ends it."
+    observed_behaviour:     "OBSERVATION: features.smc.fvg.find_active_fvg drops a gap on the first bar that overlaps it (_geometry.is_mitigated). No code tracks how much of the gap has been filled."
+    mathematical_definition: UNKNOWN
+    units:                  UNKNOWN
+    formula:                UNKNOWN
+    dependencies:           [FM-098]
+    required_inputs:        [UNKNOWN]
+    produced_outputs:       []
+    producers:              [UNKNOWN]
+    consumers:              [UNKNOWN]
+    transitions:            []
+    validation_rules:       []
+    confidence:             Certain
+    evidence:               ["src/features/smc/fvg.py find_active_fvg + _geometry.is_mitigated (any overlap = filled)", "configs/formulas/concept_contracts.yaml MKT-Z02 lifecycle proposed_states [FILLED], divergence 'one touch = mitigated/filled'", "HtmlArtifacts/canonical_feature_atlas.html grokByFm/deepseekByFm FM-098"]
+    origin:                 "SMC model-review name audit 2026-10-15 (user-requested registration of model names)"
+    status:                 open
+    version:                1
+    owner:                  feature-semantics
+    traceability:           "Graduate in place when the FVG lifecycle gains a FILLED state (MKT-Z02). Not derivable from schema columns: needs the gap edges and the deepest retrace into them."
+    notes:                  "Do not alias these names to fvg_present; that would hide the TOUCHED vs FILLED difference."
+    epistemic:
+      known_invariants:
+        - "fvg_present is 1 only while no bar has overlapped the gap since it formed."
+      unknown_mechanism: "Which fill rule (full traverse, close through, or a fill fraction) the model names mean."
+      candidate_hypotheses:
+        - "Unfilled = price has not traded through the far edge of the gap."
+      resolution_metric: "A FILLED transition accepted in MKT-Z02 with a finder that emits it."
+      falsification_conditions:
+        - "If the accepted FILLED rule equals one-touch, these names collapse to FM-098 aliases."
 
   # ── Capital Semantics Layer (proposed 2026-08-08) ──────────────────────────
   # Latent pre-OHLC layer. Explains why candles look the way they do; does NOT

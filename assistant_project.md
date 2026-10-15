@@ -2968,3 +2968,13 @@ Belief Update / ROI / Goal: Goal: decide whether the resolver should match the e
 Open Questions: none.
 Next Step: push semanticos_impl.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-15
+Topic: Register SMC model-review names (aliases + FM-130..139 raw ATR distance + UNK-008)
+Decision/Output: Checked the Gemini/ChatGPT/Grok/DeepSeek SMC names in HtmlArtifacts/canonical_feature_atlas.html against src/features/smc. Every *_distance slot is tanh(favorable_sign*(close-edge)/atr_price). market_ontology.yaml: read-side `aliases:` added to 19 nodes (FM-075..083, FM-097..102, FM-124..127). New derived_metrics FM-130..139 `<slot>_raw_atr` = atanh(clip(slot, 1-2**-24)), active:false, not vector slots; impl is the new src/features/smc/raw_distance.py, registered in registry/derived_registry.py. New canonical_unknowns UNK-008 fvg_unfilled: code ends an FVG on the first touch, and MKT-Z02 FILLED is only proposed, so these names are not aliased. validate_registry and validate_semantic_registry return 0 problems; no duplicate aliases. XAUUSD parity on the last 2500 bars: all 10 match an independent finder-based (close-edge)/atr, max relative error 3.1e-05 where |raw|<5. Tests: semantic_registry/feature_math_lint/feature_pipeline/feature_lineage 85 passed. Green floor: 8 failed, 876 passed; the 8 are other sessions' uncommitted work (session-log cap, truth_tier models literal, BRIDGE_SCHEMA_VERSION, tools/* corpus reads, higher_low/lower_high/sideways predicate supply). Feature-layer freeze: the ontology pin already differed before this edit (SEM-039/041 WIP), and the XAUUSD vector pin fails without any pipeline change from this work. Pins not updated. Nothing committed.
+Belief Update / ROI / Goal: Goal: one canonical identity per model-review name. Belief: about 80 of the names are exact aliases; ChatGPT's (and the rejection) "signed ATR distance" names are a different number (before the tanh); "unfilled FVG" has no implementation. Observation: pdh_distance is beyond 5 ATR on 67% of these bars (pdl 50%), so the tanh slot is near saturation for daily levels. Knowledge ROI: medium. Action: no runtime authority; the raw_atr nodes are inactive.
+Open Questions: Who signs off the feature-layer freeze pin waiver now that the ontology carries several sessions' edits? What is the source of the XAUUSD vector-pin drift?
+Next Step: The user decides whether to commit (only raw_distance.py, derived_registry.py, and this session's ontology hunks) and whether to fill the atlas findings block.
+---
