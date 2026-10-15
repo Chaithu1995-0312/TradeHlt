@@ -3008,3 +3008,13 @@ Belief Update / ROI / Goal: Goal: make the live trade object match the backtest'
 Open Questions: Activate crt_engine_stop? The shadow's state depends on its stream start (count HTF clock). Pre-existing reds not touched: replay cert (EPIC-84 params ConfigKeyMissingError), plumbing test pinned to v2_multi_2026_04, feeder 48-dim assert, session log cap 47>30, other sessions' lint ratchets.
 Next Step: User decision on activation; commit when asked.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-15 23:27 IST
+Topic: FM review rounds 1-4 adjudicated and registered (CH-fm-review-adjudication-20261015)
+Decision/Output: New ledger configs/formulas/fm_review_ledger.yaml: 1,694 cells (1,572 submitted, 122 not supplied) plus 22 unkeyed round-4 Gemini items, each with round, reviewer, verbatim name, verbatim formula, and adjudication. Results: 223 canonical names, 1,218 aliases of the reviewed FM, 22 names that mean a different registered quantity (un-squashed ATR distances, aliased on FM-130..139), 109 unresolved (92 distinct names) each with a named blocker. 807 read-side aliases added to 120 FM entries in market_ontology.yaml (alias lines only). No new FM/SEM identity was needed: no submission defined a new quantity with a usable formula. Validator features.registry.validate_review_ledger, floor tests/governance/test_fm_review_ledger.py (22 tests), atlas embeds the adjudication (browser check: no errors). validate_registry / validate_semantic_registry / ledger validator all [].
+Belief Update / ROI / Goal: Goal: one name system with no silent meaning drift. Belief: most reviewer disagreement is wording; the real splits are ATR basis words, flag-vs-price, kept-vs-retraced (FM-027), "active" (E01 meaning) and pattern names that belong to other FMs. Knowledge ROI: medium. Action: decide the FM-027 retrace naming cluster before any rename.
+Open Questions: FM-126/127 formula text hides the tanh (documentation gap, not edited: formula text feeds certification hashes). Feature-layer freeze pin and test_feature_surface_query were already stale before this change.
+Next Step: Owner review of the 92 unresolved names; collect Gemini's round-4 CSV.
+---

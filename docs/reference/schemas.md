@@ -1177,3 +1177,33 @@ byte-identity tests on both ledgers (`test_oracle_labeler.py`, `test_cost_model_
 `tests/research/test_exit_model_reconcile.py`, `tests/research/test_provenance_helpers.py`.
 See [`docs/memory/identity-chain-memory.md`](../memory/identity-chain-memory.md).
 
+## 9.21 FM review-name ledger — `configs/formulas/fm_review_ledger.yaml`
+
+Model-review names for every FM identity, collected in `HtmlArtifacts/canonical_feature_atlas.html`
+(rounds 1–4), with their adjudication. Generated once from the atlas; validated by
+`features.registry.validate_review_ledger`; floor `tests/governance/test_fm_review_ledger.py`.
+
+Top level: `rounds[]` (date, status, attribution, source, and a reviewer roster whose
+`collection` is `SUBMITTED` / `PARTIAL_SUMMARY` / `REVIEWER_NOT_SUBMITTED`), `known_name_overlaps[]`
+(pre-existing name shared by two identities, e.g. `upper_wick_ratio` FM-011 / FM-103),
+`records[]`, `unkeyed[]`.
+
+One `records[]` row per (round, reviewer that submitted the round, FM id):
+
+| Field | Meaning |
+|---|---|
+| `id` | `R<round>-<GEM\|GPT\|GRK\|DSK>-<FM id>` |
+| `collection` | `SUBMITTED` or `ENTRY_NOT_SUPPLIED` (kept apart from acceptance) |
+| `exact_name` | verbatim wording (spaces, case, punctuation kept); `null` when not supplied |
+| `normalized` | lowercase alphanumeric runs joined by `_` — the alias form |
+| `submitted_formula` | verbatim formula text; `NOT_RECORDED` (round 1); `null` when none was given |
+| `semantic` | `CANONICAL_NAME` · `ALIAS_OF_EXISTING` · `DISTINCT_IDENTITY` · `UNRESOLVED` · `NOT_APPLICABLE` |
+| `bound_id` | the identity the name was accepted for; `null` when UNRESOLVED |
+| `rationale` / `blocker` | why a name means another identity / the exact missing information |
+| `related_ids` | non-binding pointers for UNRESOLVED rows |
+
+`ALIAS_OF_EXISTING` and `DISTINCT_IDENTITY` names are written to the bound identity's ontology
+`aliases:` (read-side only). `unkeyed[]` holds round-4 material without an FM id (grouped ranges,
+"Other names", the unattached CSV): always UNRESOLVED and unbound. The atlas embeds a compact view
+(`<script id="fm-review-adjudication">`) that the floor checks against this file.
+

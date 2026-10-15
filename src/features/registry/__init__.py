@@ -21,6 +21,7 @@ from features.registry._loader import load_ontology, _ONTOLOGY_PATH
 from features.registry.primitive_registry import PRIMITIVES, PRIMITIVE_SHORTNAME
 from features.registry.composition_registry import compute_composition
 from features.registry.derived_registry import DERIVED, compute_derived
+from features.registry.review_ledger import validate_review_ledger
 
 # The aggregated executor: every declared impl name -> its explicit Python callable (NO eval).
 FORMULA_REGISTRY: dict[str, Callable] = {**PRIMITIVES, **DERIVED}
@@ -33,7 +34,7 @@ __all__ = [
     "FORMULA_REGISTRY", "compute_composition", "compute_derived",
     "validate_registry", "validate_semantic_registry",
     "load_structural_profiles", "validate_structural_profiles",
-    "validate_crt_threshold_refs",
+    "validate_crt_threshold_refs", "validate_review_ledger",
     "build_lineage_graph", "load_ontology", "_ONTOLOGY_PATH",
 ]
 

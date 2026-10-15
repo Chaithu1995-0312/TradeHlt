@@ -49,6 +49,7 @@ Index the canonical feature surface: schema identity, pipeline emission, geometr
 4. `normalization_basis` is config-gated (default byte-identical legacy). `session_timestamp_basis` is RETIRED (F-120): the corpus SSOT hands the pipeline canonical UTC (`docs/governance/CORPUS_CLOCK_CONTRACT.md`); day/week/HTF grids follow the market calendar (`features/market_calendar.py`).  
 5. Pipeline consumers in live vs backtest may differ (e.g. live_engine_hook feature map) — verify the call path.  
 6. **Features describe ONE bar of the frame given, and every window is a bar count tuned on M15.** `FeaturePipeline(df, timeframe="M15")` raises if the frame's measured bar size differs from the declared timeframe (`features.calendar_periods.BAR_MINUTES` / `modal_bar_minutes`); a non-M15 timeframe warns. Do not read M15 features at an H4 bar and call them H4 features: compute patterns on the H4 candles. One candle-merging authority: `research.resample` / `ParentCandleBuilder` (`docs/reference/conventions.md` §2.2, ratchet `tests/test_aggregation_authority.py`).
+7. **Reviewed names are not identities.** Model-review names for FM ids live in `configs/formulas/fm_review_ledger.yaml` (round, reviewer, verbatim wording, submitted formula, adjudication). Only accepted names become ontology `aliases:` (read-side, never emitted, never a vector slot); unclear names stay UNRESOLVED with a blocker. Validator `features.registry.validate_review_ledger`, floor `tests/governance/test_fm_review_ledger.py`.
 
 ## Reading order
 

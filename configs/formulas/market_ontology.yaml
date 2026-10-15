@@ -398,6 +398,7 @@ base_inputs:
 source_inputs:
   open:
     id:        FM-085
+    aliases:   [open_price, raw_open_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: source
@@ -423,6 +424,7 @@ source_inputs:
       vector_index:     0
   high:
     id:        FM-086
+    aliases:   [high_price, raw_high_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: source
@@ -448,6 +450,7 @@ source_inputs:
       vector_index:     1
   low:
     id:        FM-087
+    aliases:   [low_price, raw_low_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: source
@@ -473,6 +476,7 @@ source_inputs:
       vector_index:     2
   close:
     id:        FM-088
+    aliases:   [close_price, raw_close_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: source
@@ -498,6 +502,7 @@ source_inputs:
       vector_index:     3
   volume:
     id:        FM-089
+    aliases:   [raw_feed_volume, raw_volume]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: source
@@ -526,6 +531,7 @@ source_inputs:
 primitives:
   body_size:
     id:        FM-001
+    aliases:   [absolute_body_size, absolute_candle_body, absolute_candle_body_size, body_size_abs, candle_body_size, candle_body_size_abs]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: consumable
     formula:   "abs(close - open)"
@@ -556,7 +562,7 @@ primitives:
     depends_on: [high, low]
     # Exact equality — NOT a second formula identity. Pipeline CANONICAL_FEATURES
     # key remains `wick_size` for schema stability; resolves to this identity.
-    aliases:   [wick_size]                       # READ-side only (historical records); never emitted
+    aliases:   [wick_size, candle_high_low_range, candle_total_range, high_low_range, total_candle_range]  # READ-side only (historical records); never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     vector_key: candle_range                     # v4.0: the slot finally carries the honest name
     # ── B0/B1 wick_size misnomer governance (2026-07-12) — RESOLVED 2026-07-22 ──
     semantic_quantity: candle_range              # the REAL quantity: high - low (full range)
@@ -595,6 +601,7 @@ primitives:
       vector_index:     28
   upper_wick:
     id:        FM-003
+    aliases:   [upper_wick_length, upper_wick_size]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: parity_verified
     formula:   "high - max(open, close)"
@@ -618,6 +625,7 @@ primitives:
       vector_index:     []
   lower_wick:
     id:        FM-004
+    aliases:   [lower_wick_length, lower_wick_size]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: parity_verified
     formula:   "min(open, close) - low"
@@ -641,6 +649,7 @@ primitives:
       vector_index:     []
   total_wick:
     id:        FM-005
+    aliases:   [total_wick_length, total_wick_size]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: parity_verified
     formula:   "upper_wick + lower_wick"     # == candle_range - body_size
@@ -666,6 +675,7 @@ primitives:
 feature_compositions:
   body_ratio:
     id:          FM-010
+    aliases:     [body_over_candle_range, body_to_range_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   consumable
     numerator:   body_size
@@ -697,6 +707,7 @@ feature_compositions:
       vector_index:     29
   body_to_total_wick_ratio:
     id:          FM-013
+    aliases:     [body_over_total_wick, body_to_wick_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     numerator:   body_size
@@ -728,6 +739,7 @@ feature_compositions:
       vector_index:     []
   upper_wick_ratio:
     id:          FM-011
+    aliases:     [upper_wick_over_candle_range, upper_wick_to_range_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   research
     numerator:   upper_wick
@@ -754,6 +766,7 @@ feature_compositions:
       vector_index:     []
   lower_wick_ratio:
     id:          FM-012
+    aliases:     [lower_wick_over_candle_range, lower_wick_to_range_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   research
     numerator:   lower_wick
@@ -786,6 +799,7 @@ feature_compositions:
 derived_metrics:
   disp_strength:
     id:          FM-020
+    aliases:     [body_atr_close_clipped, body_atr_close_clipped_strength, clipped_body_in_absolute_atr, clipped_body_over_atr_close, clipped_displacement_strength, clipped_relative_body_strength, displacement_strength_clipped, normalized_body_strength, normalized_body_strength_clipped]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "clip(body_size / (atr * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>) if atr>0 and close>0 else nan  # defaults 0.0, 3.0"
@@ -818,6 +832,7 @@ derived_metrics:
       vector_index:     33
   retest_depth:
     id:          FM-021
+    aliases:     [clipped_retest_close_to_ema_over_atr_close, clipped_retest_depth_after_retest_flag, clipped_retest_depth_relative, ema_retest_depth_atr, ema_retest_depth_ratio, retest_depth_clipped, retest_depth_ratio_clipped, retest_distance_from_fast_ema_in_absolute_atr, retest_gated_clipped_ema_distance_in_absolute_atr]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag==1 and atr>0 and close>0 else 0.0  # defaults 0.0, 1.0"
@@ -855,6 +870,7 @@ derived_metrics:
   # CH-e01-lifecycle-retest-identity). Added FLAT + additive to this frozen runtime key (CLAUDE.md 6.6).
   retest_depth_e01:
     id:          FM-095
+    aliases:     [active_level_retest_distance_from_fast_ema, clipped_e01_retest_close_to_ema_over_atr_close, e01_retest_depth, e01_retest_depth_ratio, lifecycle_retest_depth_e01, lifecycle_retest_depth_ratio_e01, lifecycle_retest_gated_clipped_ema_distance_in_absolute_atr, retest_depth_e01_clipped]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag_e01==1 and atr>0 and close>0 else 0.0. Emitted at vector slot retest_depth only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-021."
@@ -892,6 +908,7 @@ derived_metrics:
       vector_index:     []
   ema_spread:
     id:          FM-022
+    aliases:     [atr_relative_ema_spread, ema_fast_slow_spread_normalized_by_atr, ema_spread_atr_ratio, ema_spread_atr_relative, ema_spread_over_atr, ema_spread_over_close_relative_atr, fast_slow_ema_spread_over_close_relative_atr]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "(ema_fast - ema_slow) / atr if atr>0 else nan   # emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-030 instead"
@@ -941,6 +958,7 @@ derived_metrics:
       vector_index:     9
   momentum_score:
     id:          FM-023
+    aliases:     [atr_relative_close_delta, bar_close_change_over_close_relative_atr, close_change_over_atr, close_change_over_close_relative_atr, close_delta_atr_ratio, close_delta_atr_relative, close_delta_normalized_by_atr, momentum_atr_relative]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "close_delta / atr if atr>0 else nan   # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-031 instead"
@@ -992,6 +1010,7 @@ derived_metrics:
   # Program: FM-030-031-DIMENSIONAL-MIX-MIGRATION (feature-layer freeze waiver, 2026-07-22).
   ema_spread_atr:
     id:          FM-030
+    aliases:     [ema_fast_slow_spread_normalized_by_atr_and_close, ema_spread_atr_absolute, ema_spread_atr_absolute_normalized, ema_spread_atr_close_ratio, ema_spread_in_absolute_atr, ema_spread_over_atr_close, fast_slow_ema_spread_in_absolute_atr]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "(ema_fast - ema_slow) / (atr * close) if atr>0 and close>0 else nan   # emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-022 instead"
@@ -1030,6 +1049,7 @@ derived_metrics:
       vector_index:     []
   momentum_score_atr:
     id:          FM-031
+    aliases:     [bar_close_change_in_absolute_atr, close_change_in_absolute_atr, close_change_over_atr_close, close_delta_atr_absolute, close_delta_atr_absolute_normalized, close_delta_atr_close_ratio, close_delta_normalized_by_atr_and_close, momentum_atr_absolute]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "close_delta / (atr * close) if atr>0 and close>0 else nan   # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-023 instead"
@@ -1066,6 +1086,7 @@ derived_metrics:
       vector_index:     []
   volatility_ratio:
     id:          FM-024
+    aliases:     [candle_range_over_atr_close, candle_range_over_atr_times_close, normalized_candle_range, normalized_candle_range_atr_close, range_atr_close_ratio, range_normalized_atr, range_normalized_by_atr_and_close]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   parity_verified
     formula:     "(high - low) / (atr * close) if atr>0 and close>0 else 1.0"   # (high-low) == candle_range
@@ -1092,6 +1113,7 @@ derived_metrics:
       vector_index:     14
   liquidity_distance:
     id:          FM-025
+    aliases:     [min_normalized_level_distance, minimum_distance_to_level_atr_normalized, minimum_normalized_level_distance, nearest_level_atr_distance, nearest_level_distance_atr_close, nearest_level_distance_in_absolute_atr, nearest_level_distance_normalized, nearest_level_distance_normalized_by_atr_and_close, nearest_level_distance_over_atr_close]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered      # scalar<->pipeline-column parity DEFERRED (structural level resolution)
     formula:     "min over levels of abs(close - level) / (atr * close), clipped >= 0; nan if atr*close<=0 or no finite level"
@@ -1123,6 +1145,7 @@ derived_metrics:
       vector_index:     36
   liquidity_pressure_score:
     id:          FM-026
+    aliases:     [exponential_decay_of_liquidity_distance, liquidity_decay_score, liquidity_decay_weight, liquidity_distance_decay, liquidity_distance_decay_score, liquidity_distance_exponential_decay, liquidity_distance_exponential_decay_score, liquidity_proximity_decay, liquidity_proximity_score]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered      # parity deferred (depends on liquidity_distance)
     formula:     "clip(exp(<feature_pipeline.liquidity_decay_coeff> * liquidity_distance), 0.0, 1.0); nan distance -> treated as <feature_pipeline.liquidity_nan_sentinel>  # defaults -0.5, 10.0"
@@ -1151,6 +1174,7 @@ derived_metrics:
       vector_index:     37
   displacement_retrace:
     id:          FM-027
+    aliases:     [clipped_absolute_retest_distance_from_displacement_open, clipped_share_of_displacement_kept, displacement_retest_position_clipped, retest_displacement_progression_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     2
     lifecycle:   registered      # F-050 remediation CH-001: the CROSS-CANDLE quantity historically
                                  # EMITTED under the name "retest_depth" by the CRT engine/scorer.
@@ -1201,6 +1225,7 @@ derived_metrics:
                             # legacy arm (setup.retrace_semantics=legacy_kept_fraction); never deleted.
   displacement_retrace_signed:
     id:          FM-096
+    aliases:     [displacement_retest_fraction, displacement_retest_position_raw, displacement_retest_ratio_unclipped, retest_displacement_ratio, retest_retracement_unclipped, signed_retrace_of_displacement_body, signed_unclipped_displacement_retracement_fraction, unclipped_displacement_retest_ratio, unclipped_share_of_displacement_retraced]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "(disp_close - retest_close) / (disp_close - disp_open); unclipped; disp body 0 -> 0.0"
@@ -1237,6 +1262,7 @@ derived_metrics:
       scope:            EPISODE
   displacement_atr_ratio:
     id:          FM-028
+    aliases:     [absolute_atr_normalized_candle_range, absolute_atr_range_ratio, candle_range_atr_absolute, candle_range_atr_absolute_normalized, candle_range_atr_absolute_ratio, candle_range_over_absolute_atr, candle_range_relative_to_absolute_atr, candle_range_to_absolute_atr, candle_range_to_atr_absolute, range_atr_absolute, range_to_atr_absolute]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     2
     lifecycle:   registered      # F-050 sibling (CH-001): range-ATR multiple emitted as "disp_str"/
                                  # "disp_strength" by CRT sites — distinct from FM-020 body/(atr*close).
@@ -1293,6 +1319,7 @@ derived_metrics:
       scope:            EPISODE
   disp_strength_atr_rescale:
     id:          FM-029
+    aliases:     [atr_normalized_displacement_strength, disp_strength_atr_ratio, disp_strength_atr_relative, disp_strength_over_atr, displacement_strength_atr, displacement_strength_atr_ratio, displacement_strength_atr_relative, displacement_strength_over_close_relative_atr, displacement_strength_relative_to_atr, normalized_displacement_strength]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered      # GD-004 closure 2026-07-11: the scoring_engine.py:31 local
                                  # `disp_strength = move/atr` — a THIRD identity, distinct from
@@ -1330,6 +1357,7 @@ derived_metrics:
       vector_index:     []
   candles_since_retest_state:
     id:        FM-070
+    aliases:   [bars_since_retest_candle]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     formula:   "current_candle_index - retest_candle_index"
@@ -1382,7 +1410,7 @@ derived_metrics:
     impl:        features.smc.order_block.order_block_distance
     depends_on:  [close, atr, order_block_zone_edge]
     active:      true
-    aliases:     [order_block_distance_score, tanh_signed_atr_distance_to_order_block, order_block_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [order_block_distance_score, tanh_signed_atr_distance_to_order_block, order_block_signed_tanh_atr, order_block_distance_score_normalized, order_block_distance_score_tanh, order_block_distance_score_tanh_normalized, order_block_distance_tanh, order_block_tanh_distance, tanh_signed_order_block_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/order_block.py
     taxonomy:
       category:        MarketStructure
@@ -1408,7 +1436,7 @@ derived_metrics:
     impl:        features.smc.fvg.fvg_distance
     depends_on:  [close, atr, fvg_zone_edge]
     active:      true
-    aliases:     [fvg_distance_score, tanh_signed_atr_distance_to_fvg, fvg_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [fvg_distance_score, tanh_signed_atr_distance_to_fvg, fvg_signed_tanh_atr, fair_value_gap_distance_score_normalized, fair_value_gap_distance_score_tanh, fair_value_gap_fvg_distance_score_tanh_normalized, fair_value_gap_tanh_distance, fvg_distance_tanh, tanh_signed_fvg_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/fvg.py
     taxonomy:
       category:        MarketStructure
@@ -1434,7 +1462,7 @@ derived_metrics:
     impl:        features.smc.breaker.breaker_distance
     depends_on:  [close, atr, breaker_zone_edge]
     active:      true
-    aliases:     [breaker_distance_score, tanh_signed_atr_distance_to_breaker, breaker_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [breaker_distance_score, tanh_signed_atr_distance_to_breaker, breaker_signed_tanh_atr, breaker_block_distance_score_normalized, breaker_block_distance_score_tanh, breaker_block_distance_score_tanh_normalized, breaker_distance_tanh, breaker_tanh_distance, tanh_signed_breaker_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/breaker.py
     taxonomy:
       category:        MarketStructure
@@ -1460,7 +1488,7 @@ derived_metrics:
     impl:        features.smc.mitigation.mitigation_block_distance
     depends_on:  [close, atr, mitigation_zone_edge]
     active:      true
-    aliases:     [mitigation_block_distance_score, tanh_signed_atr_distance_to_mitigation_block, mitigation_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [mitigation_block_distance_score, tanh_signed_atr_distance_to_mitigation_block, mitigation_signed_tanh_atr, mitigation_block_distance_score_normalized, mitigation_block_distance_score_tanh, mitigation_block_distance_score_tanh_normalized, mitigation_block_distance_tanh, mitigation_block_tanh_distance, mitigation_distance_tanh, tanh_signed_mitigation_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/mitigation.py
     taxonomy:
       category:        MarketStructure
@@ -1486,7 +1514,7 @@ derived_metrics:
     impl:        features.smc.levels.pdh_pdl_distance
     depends_on:  [close, atr, prev_day_high]
     active:      true
-    aliases:     [prev_day_high_distance_score, tanh_atr_distance_to_prior_day_high, prev_day_high_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [prev_day_high_distance_score, tanh_atr_distance_to_prior_day_high, prev_day_high_signed_tanh_atr, pdh_distance_tanh, prev_day_high_distance_tanh, previous_day_high_distance_score_normalized, previous_day_high_distance_score_tanh, previous_day_high_pdh_distance_score, previous_day_high_tanh_distance, tanh_prior_day_high_minus_close_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1512,7 +1540,7 @@ derived_metrics:
     impl:        features.smc.levels.pdh_pdl_distance
     depends_on:  [close, atr, prev_day_low]
     active:      true
-    aliases:     [prev_day_low_distance_score, tanh_atr_distance_to_prior_day_low, prev_day_low_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [prev_day_low_distance_score, tanh_atr_distance_to_prior_day_low, prev_day_low_signed_tanh_atr, pdl_distance_tanh, prev_day_low_distance_tanh, previous_day_low_distance_score_normalized, previous_day_low_distance_score_tanh, previous_day_low_pdl_distance_score, previous_day_low_tanh_distance, tanh_close_minus_prior_day_low_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1538,7 +1566,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_distance
     depends_on:  [close, atr, eqh_level]
     active:      true
-    aliases:     [equal_highs_distance_score, tanh_atr_distance_to_equal_highs, equal_highs_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [equal_highs_distance_score, tanh_atr_distance_to_equal_highs, equal_highs_signed_tanh_atr, eqh_distance_tanh, equal_high_distance_tanh, equal_highs_distance_score_normalized, equal_highs_distance_score_tanh, equal_highs_distance_tanh, equal_highs_eqh_distance_score, equal_highs_tanh_distance, tanh_equal_highs_minus_close_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1564,7 +1592,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_distance
     depends_on:  [close, atr, eql_level]
     active:      true
-    aliases:     [equal_lows_distance_score, tanh_atr_distance_to_equal_lows, equal_lows_signed_tanh_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [equal_lows_distance_score, tanh_atr_distance_to_equal_lows, equal_lows_signed_tanh_atr, eql_distance_tanh, equal_low_distance_tanh, equal_lows_distance_score_normalized, equal_lows_distance_score_tanh, equal_lows_distance_tanh, equal_lows_eql_distance_score, equal_lows_tanh_distance, tanh_close_minus_equal_lows_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1594,7 +1622,7 @@ derived_metrics:
     impl:        features.smc.order_block.order_block_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_order_block, active_order_block_present, unmitigated_order_block_exists, unmitigated_order_block_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_order_block, active_order_block_present, unmitigated_order_block_exists, unmitigated_order_block_active, active_order_block_existence, active_order_block_existence_flag, active_order_block_flag, active_order_block_indicator, order_block_active_flag, order_block_existence_flag, unmitigated_order_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/order_block.py
     taxonomy:
       category:        MarketStructure
@@ -1620,7 +1648,7 @@ derived_metrics:
     impl:        features.smc.fvg.fvg_present
     depends_on:  [high, low]
     active:      true
-    aliases:     [has_active_fvg, active_fvg_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_fvg, active_fvg_present, active_fair_value_gap_existence_flag, active_fair_value_gap_fvg_existence, active_fair_value_gap_indicator, active_fvg_flag, fair_value_gap_existence_flag, fair_value_gap_present, fvg_active_flag]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/fvg.py
     taxonomy:
       category:        MarketStructure
@@ -1646,7 +1674,7 @@ derived_metrics:
     impl:        features.smc.breaker.breaker_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_breaker, active_breaker_present, unretested_breaker_exists, unretested_breaker_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_breaker, active_breaker_present, unretested_breaker_exists, unretested_breaker_active, active_breaker_block_existence, active_breaker_block_existence_flag, active_breaker_block_indicator, active_breaker_flag, breaker_active_flag, breaker_existence_flag, unretested_breaker_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/breaker.py
     taxonomy:
       category:        MarketStructure
@@ -1672,7 +1700,7 @@ derived_metrics:
     impl:        features.smc.mitigation.mitigation_block_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_mitigation_block, active_mitigation_block_present, live_mitigation_block_exists, live_mitigation_block_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_mitigation_block, active_mitigation_block_present, live_mitigation_block_exists, live_mitigation_block_active, active_mitigation_block_existence, active_mitigation_block_existence_flag, active_mitigation_block_flag, active_mitigation_block_indicator, has_active_mitigation, live_mitigation_block_present, mitigation_block_active_flag, mitigation_block_existence_flag]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/mitigation.py
     taxonomy:
       category:        MarketStructure
@@ -1698,7 +1726,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_present
     depends_on:  [high, low, atr]
     active:      true
-    aliases:     [has_active_equal_highs, equal_highs_present, equal_highs_cluster_exists, equal_highs_cluster_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_equal_highs, equal_highs_present, equal_highs_cluster_exists, equal_highs_cluster_active, active_equal_highs_cluster_existence, active_equal_highs_cluster_existence_flag, active_equal_highs_indicator, equal_high_cluster_flag, equal_highs_cluster_existence_flag, equal_highs_cluster_flag, equal_highs_cluster_present, has_eqh_cluster]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1724,7 +1752,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_present
     depends_on:  [high, low, atr]
     active:      true
-    aliases:     [has_active_equal_lows, equal_lows_present, equal_lows_cluster_exists, equal_lows_cluster_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_equal_lows, equal_lows_present, equal_lows_cluster_exists, equal_lows_cluster_active, active_equal_lows_cluster_existence, active_equal_lows_cluster_existence_flag, active_equal_lows_indicator, equal_low_cluster_flag, equal_lows_cluster_existence_flag, equal_lows_cluster_flag, equal_lows_cluster_present, has_eql_cluster]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1748,6 +1776,7 @@ derived_metrics:
   # ATR is FM-074 atr_absolute (price units). Observations, not signals: no authority (§6.5).
   upper_wick_ratio:
     id:          FM-103
+    aliases:     [safe_upper_wick_ratio, upper_wick_over_range_else_zero, upper_wick_ratio_safe, upper_wick_share, validated_upper_wick_ratio, zero_range_safe_upper_wick_ratio, zero_safe_upper_wick_to_range_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "upper_wick / candle_range if candle_range > 0 else 0.0"
@@ -1773,6 +1802,7 @@ derived_metrics:
       vector_index:     54
   lower_wick_ratio:
     id:          FM-104
+    aliases:     [lower_wick_over_range_else_zero, lower_wick_ratio_safe, lower_wick_share, safe_lower_wick_ratio, validated_lower_wick_ratio, zero_range_safe_lower_wick_ratio, zero_safe_lower_wick_to_range_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "lower_wick / candle_range if candle_range > 0 else 0.0"
@@ -1798,6 +1828,7 @@ derived_metrics:
       vector_index:     55
   pin_lower:
     id:          FM-105
+    aliases:     [bullish_pin_bar, bullish_pin_bar_flag, bullish_pin_bar_pattern, bullish_pin_bar_pattern_flag, lower_wick_pin_bar, pattern_pin_bar_bullish, pin_bar_bullish, pin_bar_bullish_pattern_flag, size_gated_lower_wick_pin_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if lower_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <= <feature_pipeline.candle_patterns.pin_body_max> and upper_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1823,6 +1854,7 @@ derived_metrics:
       vector_index:     56
   pin_upper:
     id:          FM-106
+    aliases:     [bearish_pin_bar, bearish_pin_bar_flag, bearish_pin_bar_pattern, bearish_pin_bar_pattern_flag, pattern_pin_bar_bearish, pin_bar_bearish, pin_bar_bearish_pattern_flag, size_gated_upper_wick_pin_flag, upper_wick_pin_bar]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if upper_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <= <feature_pipeline.candle_patterns.pin_body_max> and lower_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1848,6 +1880,7 @@ derived_metrics:
       vector_index:     57
   hammer:
     id:          FM-107
+    aliases:     [bullish_probe, bullish_probe_bar_pattern_flag, bullish_probe_candle_pattern_flag, bullish_probe_flag, bullish_probe_of_prior_low, bullish_probe_pattern, lower_wick_probe_of_prior_low, pattern_probe_bullish, probe_bullish, probe_bullish_pattern_flag, size_gated_lower_wick_prior_low_reach_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if lower_wick >= <feature_pipeline.candle_patterns.probe_wick_body_multiple> * body_size and upper_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and low <= min(low[i-k..i-1]) (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1873,6 +1906,7 @@ derived_metrics:
       vector_index:     58
   shooting_star:
     id:          FM-108
+    aliases:     [bearish_probe, bearish_probe_bar_pattern_flag, bearish_probe_candle_pattern_flag, bearish_probe_flag, bearish_probe_of_prior_high, bearish_probe_pattern, pattern_probe_bearish, probe_bearish, probe_bearish_pattern_flag, size_gated_upper_wick_prior_high_reach_flag, upper_wick_probe_of_prior_high]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if upper_wick >= <feature_pipeline.candle_patterns.probe_wick_body_multiple> * body_size and lower_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and high >= max(high[i-k..i-1]) (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1898,6 +1932,7 @@ derived_metrics:
       vector_index:     59
   doji_material:
     id:          FM-109
+    aliases:     [balanced_doji, balanced_wick_doji, doji_balanced_size_gated, doji_standard_pattern_flag, size_gated_balanced_wick_doji_flag, standard_doji_pattern_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if body_ratio <= <feature_pipeline.candle_patterns.doji_body_max> and |upper_wick_ratio - lower_wick_ratio| <= <feature_pipeline.candle_patterns.doji_wick_asymmetry_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1923,6 +1958,7 @@ derived_metrics:
       vector_index:     60
   dragonfly_doji:
     id:          FM-110
+    aliases:     [doji_dragonfly, dragonfly_doji_flag, dragonfly_doji_pattern_flag, dragonfly_extreme_lower_wick_doji, extreme_lower_wick_doji_pattern_flag, long_lower_wick_doji, lower_extreme_doji_pattern, pattern_doji_extreme_lower, size_gated_long_lower_wick_doji_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if body_ratio <= <feature_pipeline.candle_patterns.doji_extreme_body_max> and lower_wick_ratio >= <feature_pipeline.candle_patterns.doji_extreme_wick_min> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1948,6 +1984,7 @@ derived_metrics:
       vector_index:     61
   gravestone_doji:
     id:          FM-111
+    aliases:     [doji_gravestone, extreme_upper_wick_doji_pattern_flag, gravestone_doji_flag, gravestone_doji_pattern_flag, gravestone_extreme_upper_wick_doji, long_upper_wick_doji, pattern_doji_extreme_upper, size_gated_long_upper_wick_doji_flag, upper_extreme_doji_pattern]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if body_ratio <= <feature_pipeline.candle_patterns.doji_extreme_body_max> and upper_wick_ratio >= <feature_pipeline.candle_patterns.doji_extreme_wick_min> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
@@ -1973,6 +2010,7 @@ derived_metrics:
       vector_index:     62
   engulfing_bull:
     id:          FM-112
+    aliases:     [bullish_engulfing, bullish_engulfing_bar, bullish_engulfing_flag, bullish_engulfing_pattern, bullish_engulfing_pattern_flag, contiguous_bullish_body_engulfing_flag, engulfing_bullish, pattern_engulfing_bullish]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if contiguous(i-1,i) and close[i-1] < open[i-1] and close > open and open <= close[i-1] and close >= open[i-1] and body_size > body_size[i-1] else 0"
@@ -1998,6 +2036,7 @@ derived_metrics:
       vector_index:     63
   engulfing_bear:
     id:          FM-113
+    aliases:     [bearish_engulfing, bearish_engulfing_bar, bearish_engulfing_flag, bearish_engulfing_pattern, bearish_engulfing_pattern_flag, contiguous_bearish_body_engulfing_flag, engulfing_bearish, pattern_engulfing_bearish]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if contiguous(i-1,i) and close[i-1] > open[i-1] and close < open and open >= close[i-1] and close <= open[i-1] and body_size > body_size[i-1] else 0"
@@ -2023,6 +2062,7 @@ derived_metrics:
       vector_index:     64
   inside_bar:
     id:          FM-114
+    aliases:     [contiguous_inclusive_inside_bar_flag, inside_bar_flag, inside_bar_pattern, inside_bar_pattern_flag, inside_prior_bar]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "1 if contiguous(i-1,i) and high <= high[i-1] and low >= low[i-1] else 0"
@@ -2048,6 +2088,7 @@ derived_metrics:
       vector_index:     65
   compression_ratio:
     id:          FM-115
+    aliases:     [candle_compression_ratio, candle_range_compression_ratio, capped_current_to_previous_range_ratio, range_compression_ratio, range_expansion_ratio, range_over_prior_range]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "candle_range / candle_range[i-1] clipped to [0, <feature_pipeline.candle_patterns.compression_ratio_cap>]; 1.0 when candle_range[i-1] == 0 or not contiguous"
@@ -2073,6 +2114,7 @@ derived_metrics:
       vector_index:     66
   rejection_intensity_signed:
     id:          FM-116
+    aliases:     [lower_minus_upper_wick_imbalance, lower_upper_wick_imbalance, lower_wick_minus_upper_wick, net_wick_asymmetry_balance_score, size_gated_lower_minus_upper_wick_share, wick_asymmetry, wick_asymmetry_balance_score, wick_asymmetry_score, wick_asymmetry_score_lower_vs_upper, wick_asymmetry_signed, wick_bias, wick_imbalance]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "clip(lower_wick_ratio - upper_wick_ratio, -1, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
@@ -2098,6 +2140,7 @@ derived_metrics:
       vector_index:     67
   rejection_intensity_lower:
     id:          FM-117
+    aliases:     [lower_wick_body_diff, lower_wick_body_dominance, lower_wick_body_excess, lower_wick_body_imbalance, lower_wick_dominance, lower_wick_dominance_score, lower_wick_minus_body, lower_wick_rejection_intensity, lower_wick_vs_body_balance_score, size_gated_positive_lower_wick_minus_body_share]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "clip(lower_wick_ratio - body_ratio, 0, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
@@ -2123,6 +2166,7 @@ derived_metrics:
       vector_index:     68
   engulfing_strength:
     id:          FM-118
+    aliases:     [capped_engulfing_body_multiple, engulfing_body_multiple, engulfing_body_over_prior_body, engulfing_body_strength, engulfing_body_strength_ratio, engulfing_strength_ratio]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "min(body_size / body_size[i-1], <feature_pipeline.candle_patterns.engulfing_strength_cap>) if engulfing_bull or engulfing_bear else 0.0"
@@ -2148,6 +2192,7 @@ derived_metrics:
       vector_index:     69
   rejection_intensity_upper:
     id:          FM-119
+    aliases:     [size_gated_positive_upper_wick_minus_body_share, upper_wick_body_diff, upper_wick_body_dominance, upper_wick_body_excess, upper_wick_body_imbalance, upper_wick_dominance, upper_wick_dominance_score, upper_wick_minus_body, upper_wick_rejection_intensity, upper_wick_vs_body_balance_score]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "clip(upper_wick_ratio - body_ratio, 0, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
@@ -2173,6 +2218,7 @@ derived_metrics:
       vector_index:     70
   morning_star:
     id:          FM-120
+    aliases:     [contiguous_bearish_small_bullish_body_sequence_flag, morning_star_candle_pattern_flag, morning_star_flag, morning_star_pattern, morning_star_pattern_flag, pattern_morning_star, three_bar_morning_star]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "close[i-2] < open[i-2] and body_ratio[i-2] >= <feature_pipeline.candle_patterns.morning_star_body_min> and body_ratio[i-1] <= <feature_pipeline.candle_patterns.morning_star_mid_max> and close[i] > open[i] and body_ratio[i] >= <feature_pipeline.candle_patterns.morning_star_body_min>, both joins contiguous; else 0. Middle color is free. No ATR gate. No trend argument. No evening star."
@@ -2204,7 +2250,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bull_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_bullish_rejection_block, bullish_rejection_block_present, bullish_rejection_block_exists, bullish_rejection_wick_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_bullish_rejection_block, bullish_rejection_block_present, bullish_rejection_block_exists, bullish_rejection_wick_active, active_bullish_rejection_block_existence, active_bullish_rejection_block_existence_flag, active_bullish_rejection_block_indicator, bullish_rejection_block_active_flag, bullish_rejection_block_existence_flag, bullish_rejection_block_flag, has_bullish_rejection_block, live_bullish_rejection_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2230,7 +2276,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bear_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_bearish_rejection_block, bearish_rejection_block_present, bearish_rejection_block_exists, bearish_rejection_wick_active]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [has_active_bearish_rejection_block, bearish_rejection_block_present, bearish_rejection_block_exists, bearish_rejection_wick_active, active_bearish_rejection_block_existence, active_bearish_rejection_block_existence_flag, active_bearish_rejection_block_indicator, bearish_rejection_block_active_flag, bearish_rejection_block_existence_flag, bearish_rejection_block_flag, has_bearish_rejection_block, live_bearish_rejection_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2256,7 +2302,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bull_distance
     depends_on:  [open, high, low, close, atr]
     active:      true
-    aliases:     [bullish_rejection_distance_score]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [bullish_rejection_distance_score, bullish_rejection_block_distance, bullish_rejection_block_distance_score, tanh_signed_bullish_rejection_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2282,7 +2328,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bear_distance
     depends_on:  [open, high, low, close, atr]
     active:      true
-    aliases:     [bearish_rejection_distance_score]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [bearish_rejection_distance_score, bearish_rejection_block_distance, bearish_rejection_block_distance_score, tanh_signed_bearish_rejection_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2302,6 +2348,7 @@ derived_metrics:
       vector_index:     78
   reward_risk_bracket:
     id:          FM-129
+    aliases:     [minimum_risk_reward_ratio_pass_flag, reward_at_least_three_times_risk, reward_over_risk_meets_multiple, reward_risk_multiple_pass_flag, risk_reward_meets_multiple, risk_reward_multiple_flag, risk_reward_multiple_test, risk_reward_ratio_threshold_flag, rr_multiple_ge_3]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     formula:     "abs(target - entry) / abs(entry - stop) >= multiple; false when abs(entry - stop) == 0. The card identity uses multiple = 3. The live gate min_rr_ratio stays 1.5 and is not this function."
@@ -2336,7 +2383,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [order_block_distance]
     active:      false
-    aliases:     [order_block_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [order_block_signed_atr_distance, atanh_clipped_order_block_distance, capped_atanh_order_block_distance, order_block_distance_artanh_transformed, order_block_distance_atanh, order_block_inverse_hyperbolic_tangent_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. order_block_distance (FM-075) stores tanh of this number. Model reviews that
@@ -2368,7 +2415,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [fvg_distance]
     active:      false
-    aliases:     [fvg_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [fvg_signed_atr_distance, atanh_clipped_fair_value_gap_distance, capped_atanh_fvg_distance, fair_value_gap_distance_artanh_transformed, fair_value_gap_distance_atanh, fair_value_gap_signed_atr_distance, fvg_distance_atanh, fvg_inverse_hyperbolic_tangent_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. fvg_distance (FM-076) stores tanh of this number. Model reviews that
@@ -2400,7 +2447,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [breaker_distance]
     active:      false
-    aliases:     [breaker_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [breaker_signed_atr_distance, atanh_clipped_breaker_distance, breaker_block_distance_artanh_transformed, breaker_block_inverse_hyperbolic_tangent_distance, breaker_distance_atanh, capped_atanh_breaker_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. breaker_distance (FM-077) stores tanh of this number. Model reviews that
@@ -2432,7 +2479,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [mitigation_block_distance]
     active:      false
-    aliases:     [mitigation_block_signed_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [mitigation_block_signed_atr_distance, atanh_clipped_mitigation_block_distance, capped_atanh_mitigation_block_distance, mitigation_block_distance_artanh_transformed, mitigation_block_distance_atanh, mitigation_block_inverse_hyperbolic_tangent_distance, mitigation_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. mitigation_block_distance (FM-078) stores tanh of this number. Model reviews that
@@ -2464,7 +2511,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [pdh_distance]
     active:      false
-    aliases:     [previous_day_high_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [previous_day_high_atr_distance, atanh_clipped_previous_day_high_distance, capped_atanh_prior_day_high_distance, pdh_distance_atanh, prev_day_high_distance_atanh, previous_day_high_distance_artanh_transformed, previous_day_high_distance_atanh, previous_day_high_inverse_hyperbolic_tangent_distance, previous_day_high_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. pdh_distance (FM-079) stores tanh of this number. Model reviews that
@@ -2496,7 +2543,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [pdl_distance]
     active:      false
-    aliases:     [previous_day_low_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [previous_day_low_atr_distance, atanh_clipped_previous_day_low_distance, capped_atanh_prior_day_low_distance, pdl_distance_atanh, prev_day_low_distance_atanh, previous_day_low_distance_artanh_transformed, previous_day_low_distance_atanh, previous_day_low_inverse_hyperbolic_tangent_distance, previous_day_low_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. pdl_distance (FM-080) stores tanh of this number. Model reviews that
@@ -2528,7 +2575,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [eqh_distance]
     active:      false
-    aliases:     [equal_highs_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [equal_highs_atr_distance, atanh_clipped_equal_highs_distance, capped_atanh_equal_highs_distance, eqh_distance_atanh, equal_high_distance_atanh, equal_highs_distance_artanh_transformed, equal_highs_distance_atanh, equal_highs_inverse_hyperbolic_tangent_distance, equal_highs_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. eqh_distance (FM-081) stores tanh of this number. Model reviews that
@@ -2560,7 +2607,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [eql_distance]
     active:      false
-    aliases:     [equal_lows_atr_distance]  # model-review names; READ-side only, never emitted
+    aliases:     [equal_lows_atr_distance, atanh_clipped_equal_lows_distance, capped_atanh_equal_lows_distance, eql_distance_atanh, equal_low_distance_atanh, equal_lows_distance_artanh_transformed, equal_lows_distance_atanh, equal_lows_inverse_hyperbolic_tangent_distance, equal_lows_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. eql_distance (FM-082) stores tanh of this number. Model reviews that
@@ -2592,7 +2639,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [rejection_bull_distance]
     active:      false
-    aliases:     [bullish_rejection_atr_distance, signed_atr_distance_to_bullish_rejection, bullish_rejection_signed_atr]  # model-review names; READ-side only, never emitted
+    aliases:     [bullish_rejection_atr_distance, signed_atr_distance_to_bullish_rejection, bullish_rejection_signed_atr, atanh_clipped_bullish_rejection_distance, bullish_rejection_block_inverse_hyperbolic_tangent_distance, bullish_rejection_block_signed_atr_distance, bullish_rejection_distance_artanh_transformed, bullish_rejection_distance_atanh, bullish_rejection_distance_signed_atr, bullish_rejection_raw_atr_distance, bullish_rejection_signed_atr_distance, capped_atanh_bullish_rejection_distance, rejection_bull_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. rejection_bull_distance (FM-126) stores tanh of this number. Model reviews that
@@ -2624,7 +2671,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [rejection_bear_distance]
     active:      false
-    aliases:     [bearish_rejection_atr_distance, signed_atr_distance_to_bearish_rejection, bearish_rejection_signed_atr]  # model-review names; READ-side only, never emitted
+    aliases:     [bearish_rejection_atr_distance, signed_atr_distance_to_bearish_rejection, bearish_rejection_signed_atr, atanh_clipped_bearish_rejection_distance, bearish_rejection_block_inverse_hyperbolic_tangent_distance, bearish_rejection_block_signed_atr_distance, bearish_rejection_distance_artanh_transformed, bearish_rejection_distance_atanh, bearish_rejection_distance_signed_atr, bearish_rejection_raw_atr_distance, bearish_rejection_signed_atr_distance, capped_atanh_bearish_rejection_distance, rejection_bear_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. rejection_bear_distance (FM-127) stores tanh of this number. Model reviews that
@@ -2664,6 +2711,7 @@ derived_metrics:
 rolling_indicators:
   true_range:
     id:        FM-040
+    aliases:   [true_range_tr]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2691,6 +2739,7 @@ rolling_indicators:
       vector_index:     []
   atr:
     id:        FM-041
+    aliases:   [atr_close_relative, atr_relative, average_true_range_close_relative, close_relative_atr, close_relative_atr_sma, close_relative_average_true_range_atr, close_relative_sma_true_range, sma_true_range_over_close]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2723,6 +2772,7 @@ rolling_indicators:
       vector_index:     13
   atr_absolute:
     id:        FM-074
+    aliases:   [absolute_atr, absolute_atr_sma, absolute_average_true_range_atr_absolute, absolute_sma_true_range, average_true_range_absolute_units, sma_true_range_price_units]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2766,6 +2816,7 @@ rolling_indicators:
     source_of_truth: "feature_pipeline.py:601 (df['atr_14_raw']) and crt_engine_v2.py:869-882 (EngineState.compute_atr -> state.atr_abs, real callers crt_engine_v2.py:1548/2201, crt_gaussian_scorer.py:208-211)"
   rsi_14:
     id:        FM-042
+    aliases:   [relative_strength_index, relative_strength_index_rsi, relative_strength_index_rsi_14, rsi, rsi_14_sma, sma_gain_loss_rsi]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2797,6 +2848,7 @@ rolling_indicators:
       vector_index:     15
   ema_fast:
     id:        FM-043
+    aliases:   [ema_fast_close, ema_fast_of_close, fast_close_ema, fast_ema, fast_exponential_moving_average_ema_fast]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2825,6 +2877,7 @@ rolling_indicators:
       vector_index:     7
   ema_slow:
     id:        FM-044
+    aliases:   [ema_slow_close, ema_slow_of_close, slow_close_ema, slow_ema, slow_exponential_moving_average_ema_slow]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2853,6 +2906,7 @@ rolling_indicators:
       vector_index:     8
   swing_high:
     id:        FM-045
+    aliases:   [causal_delayed_swing_high, causal_swing_high_delayed, delayed_confirmed_swing_high, delayed_swing_high, delayed_swing_high_flag, swing_high_causal, swing_high_pivot]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -2895,6 +2949,7 @@ rolling_indicators:
       vector_index:     23
   swing_low:
     id:        FM-046
+    aliases:   [causal_delayed_swing_low, causal_swing_low_delayed, delayed_confirmed_swing_low, delayed_swing_low, delayed_swing_low_flag, swing_low_causal, swing_low_pivot]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -2937,6 +2992,7 @@ rolling_indicators:
   # is built from this ontology), which is what enables re-derivation enforcement.
   macd_line:
     id:        FM-047
+    aliases:   [fast_slow_macd_ema_difference, moving_average_convergence_divergence_macd_line]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2969,6 +3025,7 @@ rolling_indicators:
       vector_index:     16
   macd_signal:
     id:        FM-048
+    aliases:   [macd_signal_ema, macd_signal_line]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -2998,6 +3055,7 @@ rolling_indicators:
       vector_index:     17
   macd_hist_raw:
     id:        FM-049
+    aliases:   [macd_histogram, macd_histogram_raw]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   2                 # v2 (2026-07-22): split; this entry is now the RAW difference only
     lifecycle: registered
     computation_class: rolling
@@ -3032,6 +3090,7 @@ rolling_indicators:
       vector_index:     18
   macd_hist_z:
     id:        FM-053
+    aliases:   [macd_hist_zscore, macd_histogram_z_score, macd_histogram_zscore, rolling_macd_histogram_zscore]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -3065,6 +3124,7 @@ rolling_indicators:
       vector_index:     19
   trend_strength_z:
     id:        FM-064
+    aliases:   [smoothed_sma_slope_rolling_zscore, trend_momentum_z_score, trend_slope_zscore, trend_strength_momentum_z_score, trend_strength_z_score, trend_strength_zscore, zscore_of_smoothed_ma_slope]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   2
     lifecycle: registered
     computation_class: rolling
@@ -3126,6 +3186,7 @@ rolling_indicators:
       vector_index:     11
   trend_strength_raw:
     id:        FM-084
+    aliases:   [raw_trend_momentum_score, raw_trend_strength, raw_trend_strength_sma_diff, smoothed_moving_average_slope, smoothed_sma_slope, trend_momentum_score, trend_slope, trend_strength_momentum_indicator]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -3165,6 +3226,7 @@ rolling_indicators:
       vector_index:     []
   volatility_regime:
     id:        FM-050
+    aliases:   [absolute_atr_rolling_percentile_tercile, absolute_atr_tercile, atr_absolute_tercile, atr_volatility_tercile, volatility_tercile, volatility_tercile_rank, volatility_tercile_regime, volatility_tercile_state]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -3232,6 +3294,7 @@ rolling_indicators:
   # base_input leaves would have been a false statement about the DAG.
   volume_ratio:
     id:        FM-062
+    aliases:   [relative_volume_ratio, volume_over_volume_average, volume_to_sma_ratio, volume_to_volume_sma, volume_to_volume_sma_ratio, volume_vs_average]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling
@@ -3261,6 +3324,7 @@ rolling_indicators:
       vector_index:     5
   volume_spike:
     id:        FM-063
+    aliases:   [adaptive_volume_ratio_spike_flag, adaptive_volume_spike_flag, volume_above_adaptive_quantile, volume_adaptive_spike, volume_spike_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -3305,6 +3369,7 @@ rolling_indicators:
       economic. Formula and FeaturePipeline emission unchanged.
   candles_since_sweep:
     id:        FM-065
+    aliases:   [bars_since_last_liquidity_sweep, bars_since_latest_swing_sweep, bars_since_liquidity_sweep, bars_since_signed_swing_sweep, bars_since_sweep]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   2
     lifecycle: registered
     computation_class: rolling_stateful
@@ -3366,6 +3431,7 @@ rolling_indicators:
   # FM-090..092 block in structural_states for the program note.
   candles_since_sweep_e01:
     id:        FM-093
+    aliases:   [bars_since_active_level_sweep, bars_since_e01_liquidity_sweep, bars_since_e01_sweep, bars_since_last_e01_sweep, bars_since_last_lifecycle_sweep_e01, bars_since_lifecycle_liquidity_sweep_e01, bars_since_lifecycle_sweep, bars_since_liquidity_sweep_e01, bars_since_sweep_e01]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -3418,6 +3484,7 @@ rolling_indicators:
   # variable) is resolved the same way — see FM-064 above.
   last_swing_high_price:
     id:        FM-066
+    aliases:   [causal_published_last_swing_high_price, last_confirmed_swing_high_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -3447,6 +3514,7 @@ rolling_indicators:
       vector_index:     []
   last_swing_low_price:
     id:        FM-067
+    aliases:   [causal_published_last_swing_low_price, last_confirmed_swing_low_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: rolling_stateful
@@ -3488,6 +3556,7 @@ rolling_indicators:
 temporal_context:
   hour_of_day:
     id:        FM-051
+    aliases:   [bar_hour, hour_of_timestamp, timestamp_hour]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: calendar
@@ -3515,6 +3584,7 @@ temporal_context:
       vector_index:     32
   session:
     id:        FM-052
+    aliases:   [session_label, session_state, session_window_code, trading_session, trading_session_bucket, trading_session_identifier, trading_session_indicator, trading_session_window_state, utc_session_window_code]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   2                 # v2 (2026-07-22): 3-value hour partition -> 5-value window model
     lifecycle: registered
     computation_class: calendar
@@ -3598,6 +3668,7 @@ temporal_context:
 structural_states:
   trend_bias:
     id:        FM-054
+    aliases:   [ema_spread_sign, ema_trend_bias_direction, ema_trend_direction, ema_trend_direction_sign, ema_trend_direction_state, ema_trend_sign, fast_slow_ema_sign, sign_of_ema_spread]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3636,6 +3707,7 @@ structural_states:
       vector_index:     10
   higher_high:
     id:        FM-055
+    aliases:   [bar_high_above_swing_high, break_above_swing_high, broke_swing_high, high_above_previous_confirmed_swing_high, high_above_prior_swing_high, high_broke_prior_swing_high, new_swing_high_break_flag, prior_swing_high_break_flag, swing_high_break, swing_high_break_flag, swing_high_breakout_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3670,6 +3742,7 @@ structural_states:
       vector_index:     25
   lower_low:
     id:        FM-056
+    aliases:   [bar_low_below_swing_low, break_below_swing_low, broke_swing_low, low_below_previous_confirmed_swing_low, low_below_prior_swing_low, low_broke_prior_swing_low, new_swing_low_break_flag, prior_swing_low_break_flag, swing_low_break, swing_low_break_flag, swing_low_breakdown_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3704,6 +3777,7 @@ structural_states:
       vector_index:     26
   break_of_structure:
     id:        FM-057
+    aliases:   [close_beyond_prior_swing, close_beyond_swing, close_break_of_structure, close_relative_to_prior_swing_range, market_structure_break, signed_close_break_of_previous_swing, structure_break_signed, swing_break_direction, swing_structure_break_direction]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3743,6 +3817,7 @@ structural_states:
       vector_index:     22
   liquidity_sweep:
     id:        FM-058
+    aliases:   [latest_swing_liquidity_sweep, liquidity_sweep_flag_signed, liquidity_sweep_signed, prior_swing_sweep_rejection_signal, signed_previous_swing_sweep, signed_swing_sweep, swing_liquidity_sweep_direction]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3782,6 +3857,7 @@ structural_states:
       vector_index:     21
   sweep_detected:
     id:        FM-059
+    aliases:   [any_liquidity_sweep_indicator, liquidity_sweep_flag, liquidity_sweep_indicator_binary, liquidity_sweep_indicator_flag, liquidity_sweep_present, previous_swing_sweep_present, sweep_occurred]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3816,6 +3892,7 @@ structural_states:
       vector_index:     20
   double_sweep:
     id:        FM-060
+    aliases:   [both_signed_sweep_values_in_window, both_sweep_signs_inside_window, double_liquidity_sweep, double_liquidity_sweep_flag, double_sweep_flag, double_sweep_window_flag, opposite_side_sweep_window_flag, two_sided_sweep_in_window]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -3865,6 +3942,7 @@ structural_states:
   # 2026-10-03 (541 E01 + 119 C04 disagreements on the XAUUSD one-month slice).
   liquidity_sweep_e01:
     id:          FM-090
+    aliases:     [active_level_liquidity_sweep, e01_lifecycle_liquidity_sweep_direction, e01_lifecycle_signed_sweep_signal, e01_lifecycle_sweep_direction, lifecycle_liquidity_sweep_direction_e01, lifecycle_sweep_indicator_e01, liquidity_sweep_e01_signed, signed_active_level_strict_sweep, signed_sweep_of_any_active_level]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     computation_class: structural_state
@@ -3913,6 +3991,7 @@ structural_states:
       vector_index:     []
   sweep_detected_e01:
     id:          FM-091
+    aliases:     [active_level_sweep_occurred, any_lifecycle_sweep_flag_e01, e01_lifecycle_sweep_flag, e01_lifecycle_sweep_present, lifecycle_liquidity_sweep_indicator_binary_e01, lifecycle_sweep_present, liquidity_sweep_e01_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     computation_class: structural_state
@@ -3951,6 +4030,7 @@ structural_states:
       vector_index:     []
   double_sweep_e01:
     id:          FM-092
+    aliases:     [both_active_level_sides_swept_inside_window, both_lifecycle_sweep_sides_in_window, double_sweep_e01_flag, e01_double_liquidity_sweep_flag, e01_double_sweep_flag, e01_lifecycle_double_sweep_flag, lifecycle_double_liquidity_sweep_flag_e01, lifecycle_double_sweep_flag_e01, two_sided_active_level_sweep]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:     1
     lifecycle:   registered
     computation_class: structural_state
@@ -3993,6 +4073,7 @@ structural_states:
       vector_index:     []
   retest_flag:
     id:        FM-061
+    aliases:   [recent_sweep_and_close_near_ema, recent_swing_sweep_and_close_near_fast_ema, retest_flag_with_ema_proximity, retest_near_fast_ema, sweep_retest_flag, sweep_retest_setup_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4035,6 +4116,7 @@ structural_states:
   # is a new identity (F-054 dependency_contract_hash), hence a new id rather than a silent re-meaning.
   retest_flag_e01:
     id:        FM-094
+    aliases:   [active_level_retest_near_fast_ema, e01_retest_flag, e01_sweep_retest_flag, e01_sweep_retest_setup_flag, lifecycle_sweep_retest_flag_e01, recent_active_level_sweep_and_close_near_ema, recent_lifecycle_sweep_and_close_near_fast_ema]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4087,6 +4169,7 @@ structural_states:
   # both: FM-042 rsi_14 stays a continuous measurement, and its interpretation is FM-068 rsi_state.
   rsi_state:
     id:        FM-068
+    aliases:   [rsi_extreme_sign, rsi_extreme_signal, rsi_overbought_oversold_sign, rsi_overbought_oversold_signal, rsi_overbought_oversold_state, rsi_signal, rsi_threshold_sign, rsi_zone_signed]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4127,6 +4210,7 @@ structural_states:
       vector_index:     []
   displacement_flag:
     id:        FM-069
+    aliases:   [body_dominance_with_positive_atr_flag, body_dominates_range, displacement_candle_flag, displacement_strong_body_flag, strong_body_bar, strong_body_displacement_flag, strong_displacement_body_flag, strong_displacement_candle_flag, strong_displacement_flag]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4168,6 +4252,7 @@ structural_states:
   # Spine does NOT consume these. PRODUCTION_BEHAVIOR_CHANGED=NO.
   body_commitment:
     id:        FM-071
+    aliases:   [binned_body_ratio, body_ratio_band, body_ratio_bin, body_ratio_binned_category, body_ratio_bucket, body_ratio_categorical_bin]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: research
     computation_class: structural_state
@@ -4210,6 +4295,7 @@ structural_states:
 
   atr_magnitude:
     id:        FM-072
+    aliases:   [atr_percentile_bin, atr_percentile_bucket, atr_percentile_categorical_bin, atr_percentile_rank_bin, atr_percentile_rank_binned_category, binned_relative_atr_percentile, close_relative_atr_percentile_band, relative_atr_percentile_band, relative_atr_series_percentile_band]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: research
     computation_class: structural_state
@@ -4253,6 +4339,7 @@ structural_states:
 
   momentum_magnitude:
     id:        FM-073
+    aliases:   [abs_momentum_percentile_bin, absolute_momentum_percentile_band, absolute_momentum_percentile_rank_bin, absolute_momentum_series_percentile_band, momentum_abs_percentile_bin]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: research
     computation_class: structural_state
@@ -4303,7 +4390,7 @@ structural_states:
     depends_on: [break_of_structure, trend_bias]
     bounds:    "{-1, 0, 1}"
     active:    true
-    aliases:     [counter_trend_bos, counter_trend_bos_signal, countertrend_break_of_structure, counter_ema_trend_bos]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted
+    aliases:     [counter_trend_bos, counter_trend_bos_signal, countertrend_break_of_structure, counter_ema_trend_bos, break_of_structure_against_trend, counter_trend_break_of_structure, counter_trend_break_of_structure_flag, counter_trend_break_of_structure_signal, countertrend_structure_break, signed_structure_break_opposing_ema_bias]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
     note: >
       CH-htfcrt-parent-candle-smc-v1 (2026-08-15, user-authorized). market_ontology.yaml's own
       `structural_states` section header (see the boundary note above this section) excludes NEW
@@ -4342,6 +4429,7 @@ structural_states:
       vector_index:     47
   higher_low:
     id:        FM-121
+    aliases:   [confirmed_higher_swing_low_state, higher_low_regime, higher_low_sequence, higher_low_structure_flag, higher_swing_low, higher_swing_low_confirmation_state, latest_swing_low_is_higher, persistent_higher_swing_low, rising_swing_low_sequence_flag, rising_swing_lows_flag, swing_low_rising]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4381,6 +4469,7 @@ structural_states:
       vector_index:     72
   lower_high:
     id:        FM-122
+    aliases:   [confirmed_lower_swing_high_state, falling_swing_high_sequence_flag, latest_swing_high_is_lower, lower_high_regime, lower_high_sequence, lower_high_structure_flag, lower_swing_high, lower_swing_high_confirmation_state, lowering_swing_highs_flag, persistent_lower_swing_high, swing_high_falling]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4417,6 +4506,7 @@ structural_states:
       vector_index:     73
   sideways:
     id:        FM-123
+    aliases:   [known_swing_pairs_without_joint_direction_flag, market_structure_sideways, market_structure_sideways_ranging_flag, sideways_market_regime, sideways_market_structure, sideways_market_structure_state, sideways_range_market_structure_flag, sideways_range_structure_flag, sideways_regime, sideways_structure, sideways_structure_flag, sideways_swing_structure, structure_not_trending, swing_pair_is_not_a_trend]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state
@@ -4454,6 +4544,7 @@ structural_states:
       vector_index:     74
   wait_for_next_candle:
     id:        FM-128
+    aliases:   [confirmed_setup_trigger_flag, next_bar_close_confirms_setup_side, next_bar_setup_confirmation, next_contiguous_bar_setup_confirmation_sign, setup_confirmation, setup_confirmation_direction, setup_confirmation_signal, setup_confirmation_signed, setup_confirmation_trigger]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   1
     lifecycle: registered
     computation_class: structural_state

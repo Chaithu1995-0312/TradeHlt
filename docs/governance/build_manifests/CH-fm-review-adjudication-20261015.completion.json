@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-fm-review-adjudication-20261015",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/fm_review_ledger.yaml",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/review_ledger.py",
+    "src/features/registry/__init__.py",
+    "tests/governance/test_fm_review_ledger.py",
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "docs/reference/schemas.md",
+    "docs/memory/feature-memory.md",
+    "docs/governance/build_manifests/CH-fm-review-adjudication-20261015.impact.json",
+    ".claude/launch.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_semantic_grounding.py",
+    "tests/governance/test_fm_review_ledger.py",
+    "scripts/maintenance/check_governance_invariants.py --all"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": {
+    "validators": "validate_registry() == [], validate_semantic_registry() == [], validate_review_ledger() == []",
+    "coverage": "1,572 submitted atlas cells == ledger SUBMITTED cells, each exactly once; 122 ENTRY_NOT_SUPPLIED cells; ChatGPT rounds 3-4 REVIEWER_NOT_SUBMITTED; 22 unkeyed round-4 Gemini items",
+    "ontology_diff": "alias lines only: 89 inserted, 31 extended; 0 other lines changed versus the pre-edit working copy",
+    "runtime": "CANONICAL_FEATURES is generated from lineage.vector_key, which no edit touched; no vector slot, formula, impl or config value changed",
+    "browser": "Atlas served locally: no console errors; adjudication status and blockers render in the review table and detail card",
+    "pre_existing_reds": "test_feature_layer_freeze (ontology pin matches neither HEAD nor the pre-edit file; XAUUSD vector pin stale since schema 9.0) and test_feature_surface_query (expects 48 slots, schema has 79) fail independently of this change"
+  },
+  "completion_limit": "BLOCKED only because the shared working tree carries other sessions' uncommitted governed changes (src/features/derived_math.py, feature_pipeline.py, formula_registry.py, concept_contracts.yaml, ...) that this manifest does not declare and must not claim."
+}

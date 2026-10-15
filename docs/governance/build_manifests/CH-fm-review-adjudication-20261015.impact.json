@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-fm-review-adjudication-20261015",
+  "objective": "Adjudicate every model-review name collected in the canonical feature atlas (rounds 1-4, all FM groups) and register the result: a provenance ledger with reviewer, round, verbatim wording and submitted formula per cell; accepted names as read-side ontology aliases on their FM identity; names meaning another registered quantity aliased on that identity; unclear names held UNRESOLVED with the missing information named. No new vector slot, no runtime behaviour change.",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/fm_review_ledger.yaml",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/review_ledger.py",
+    "src/features/registry/__init__.py",
+    "tests/governance/test_fm_review_ledger.py",
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "docs/reference/schemas.md",
+    "docs/memory/feature-memory.md",
+    ".claude/launch.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the alias lines carrying the fm_review_ledger provenance comment from market_ontology.yaml (31 pre-existing alias lists were extended in place: restore their prior lists), delete the ledger, review_ledger.py, its export line in registry/__init__.py, the floor test, the atlas fm-review-adjudication block and its render hooks, the schemas.md 9.21 section and the feature-memory contract 7. Concurrent uncommitted work in the same files (regimes SEM-039/040, FM-051/052 aliases, atlas round 3/4 data) is not part of this change."
+}
