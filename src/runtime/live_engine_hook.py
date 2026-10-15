@@ -203,6 +203,55 @@ def _tp_multiplier_reject(crt_cfg: dict, intent: str, execution_id: str) -> "dic
     }
 
 
+#: execution_planner.live_sl_anchor values (CH-live-sl-anchor, 2026-10-15).
+LIVE_SL_ANCHORS = ("current_bar", "crt_engine_stop")
+#: trade_data key the LiveRailFeeder fills when it runs a shadow CRT engine.
+_CRT_SHADOW_KEY = "crt_shadow_stop"
+
+
+def _live_sl_anchor_stop(exec_cfg: dict, trade_data: dict,
+                         trade_plan: dict) -> "tuple[float | None, dict | None]":
+    """Resolve the live stop's anchor. Returns (sl_override, reject).
+
+    `current_bar` (legacy) -> (None, None): compute_crt_levels anchors to this bar's low/high.
+    `crt_engine_stop` -> (stop, None) from the shadow CRT engine's `ExecutionEngine.stop_price`,
+    or (None, reject) naming why there is no stop: no shadow engine, no displacement setup,
+    the engine's direction differs from the plan's, or the stop is on the wrong side of entry.
+    The key is strict: a config without it raises (no silent default, §6.5).
+    """
+    anchor = _require_cfg(exec_cfg, "live_sl_anchor", "execution_planner")
+    if anchor not in LIVE_SL_ANCHORS:
+        raise ValueError(
+            f"execution_planner.live_sl_anchor={anchor!r} must be one of {LIVE_SL_ANCHORS}"
+        )
+    if anchor == "current_bar":
+        return None, None
+
+    def _reject(reason: str) -> "tuple[None, dict]":
+        return None, {
+            "decision":            "reject",
+            "risk_reason":         f"sl_anchor_unavailable:{reason}",
+            "execution_id":        trade_plan.get("execution_id", "UNKNOWN"),
+            "final_position_size": 0.0,
+            "portfolio_state":     {},
+        }
+
+    shadow = trade_data.get(_CRT_SHADOW_KEY)
+    if not isinstance(shadow, dict):
+        return _reject("no_crt_shadow")
+    direction = int(trade_plan["direction"])
+    slot = shadow.get(direction)
+    if not isinstance(slot, dict):
+        return _reject("invalid_direction")
+    stop = slot.get("stop")
+    if stop is None:
+        return _reject(str(slot.get("reason") or "unknown"))
+    entry = float(trade_plan["entry_price"])
+    if (direction == 1 and stop >= entry) or (direction == -1 and stop <= entry):
+        return _reject("inverted_sl")
+    return float(stop), None
+
+
 def _precision(symbol: str, exec_cfg: dict) -> int:
     """Return decimal precision for rounding prices for a given symbol.
 
@@ -1149,6 +1198,19 @@ class HookedLiveEngine(LiveEngine):
                 _tp_missing = [_tp_reject["risk_reason"]]
                 logger.error("LIVE_HOOK: rejecting trade -- %s", _tp_reject["risk_reason"])
                 ultron_result = _tp_reject
+        # Live SL anchor (CH-live-sl-anchor, 2026-10-15). `current_bar` = legacy: the stop sits
+        # beyond THIS bar's low/high. `crt_engine_stop` = the stop the backtest's ExecutionEngine
+        # would place now (`stop_price`: displacement candle or sweep wick + buffer x price ATR),
+        # read from the feeder's shadow CRT engine. No setup for the plan's direction -> REJECT
+        # with a named reason; never a fall-back to the bar anchor (one label, one policy).
+        _sl_override = None
+        if trade_plan.get("decision") == "execute" and not _tp_missing:
+            _sl_override, _sl_reject = _live_sl_anchor_stop(
+                engine_config["execution_planner"], trade_data, trade_plan)
+            if _sl_reject is not None:
+                _tp_missing = [_sl_reject["risk_reason"]]
+                logger.error("LIVE_HOOK: rejecting trade -- %s", _sl_reject["risk_reason"])
+                ultron_result = _sl_reject
         if trade_plan.get("decision") == "execute" and not _tp_missing:
             # ── CRT-style SL/TP (CRT engine is sole SL/TP authority) ─────────
             # ── T-16 (2026-07-23) RESOLVED by C3 (2026-07-29). The config illusion this
@@ -1180,6 +1242,7 @@ class HookedLiveEngine(LiveEngine):
                 sl_atr_buffer= float(_require_cfg(_crt_cfg, "sl_atr_buffer", "crt_engine")),
                 tp1_mult     = _tp1_mult,
                 tp2_mult     = _tp2_mult,
+                sl_override  = _sl_override,   # None on live_sl_anchor=current_bar (legacy)
             )
             _prec = _precision(trade_plan["symbol"], exec_planner_cfg)
             trade_plan["stop_loss"]        = round(_crt["sl"],  _prec)

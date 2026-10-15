@@ -43,7 +43,9 @@ def test_shipped_map_covers_the_engine_sources():
 def test_scanner_finds_the_known_reason_literals():
     found: list[str] = []
     unresolved: list[str] = []
-    for rel in ("src/config_layer/crt_engine_v2.py", "src/runtime/backtest_v2.py"):
+    # crt_bar_driver.py: the [G4] gap reset moved there with the shared CRT bar driver.
+    for rel in ("src/config_layer/crt_engine_v2.py", "src/runtime/backtest_v2.py",
+                "src/runtime/crt_bar_driver.py"):
         literals, missing = reset_reason_literals(ROOT / rel)
         found.extend(literals)
         unresolved.extend(missing)

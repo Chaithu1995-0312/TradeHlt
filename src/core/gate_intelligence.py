@@ -30,6 +30,8 @@ def compute_crt_levels(
     sl_atr_buffer: float = 0.2,
     tp1_mult: float = 1.0,
     tp2_mult: float = 2.0,
+    *,
+    sl_override: float | None = None,
 ) -> dict[str, float]:
     """
     Compute SL, TP1, TP2 using the CRT engine formula.
@@ -50,6 +52,10 @@ def compute_crt_levels(
     sl_atr_buffer : float — ATR multiplier for SL offset (default 0.2)
     tp1_mult      : float — TP1 R-multiple (default 1.0); use intent-specific values
     tp2_mult      : float — TP2 R-multiple (default 2.0); use intent-specific values
+    sl_override   : float | None — a stop placed by another authority (the live hook's
+                    `live_sl_anchor=crt_engine_stop`: the shadow CRT engine's
+                    `ExecutionEngine.stop_price`). When given, it replaces the low/high anchor
+                    and TP1/TP2 are still R-multiples of |entry − sl|. None = legacy.
 
     Returns
     -------
@@ -66,7 +72,9 @@ def compute_crt_levels(
             f"compute_crt_levels: direction must be 1 or -1, got {direction}"
         )
 
-    if direction == 1:
+    if sl_override is not None:
+        sl = float(sl_override)
+    elif direction == 1:
         sl = low - sl_atr_buffer * atr
     else:
         sl = high + sl_atr_buffer * atr

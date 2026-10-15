@@ -29,6 +29,8 @@ _PORTFOLIO_KEYS = (
     "open_positions",
 )
 _FRAG2_KEY = "positions"
+#: trade_data key carrying the shadow CRT engine's stop per direction (crt_engine_stop only).
+CRT_SHADOW_KEY = "crt_shadow_stop"
 
 # Hook `_req` names that are NOT hook-derived from OHLCV (those the feeder must supply).
 _HOOK_REQ_FROM_PIPELINE = (
@@ -94,7 +96,10 @@ class LiveRailFeeder:
     usable bar is index 78, the 79th push). Length == 78 is not enough.
     """
 
-    def __init__(self, *, symbol: str, timeframe: str) -> None:
+    def __init__(self, *, symbol: str, timeframe: str, crt_shadow=None) -> None:
+        """`crt_shadow`: a `runtime.crt_bar_driver.CRTShadowEngine`, only when
+        `execution_planner.live_sl_anchor == "crt_engine_stop"`. None (the default) leaves
+        the feeder exactly as before and emits no `crt_shadow` key."""
         if not symbol.strip():
             raise ValueError("LiveRailFeeder: empty symbol")
         if not timeframe.strip():
@@ -104,7 +109,9 @@ class LiveRailFeeder:
         self._bars: list[ClosedBar] = []
         self._warmup = int(required_warmup_rows())
         self._last_features: dict[str, float] | None = None
+        self._last_bar_features: dict[str, float] | None = None
         self._features_for_n = -1
+        self._crt_shadow = crt_shadow
 
     @property
     def warmup_rows(self) -> int:
@@ -119,6 +126,14 @@ class LiveRailFeeder:
         self._bars.append(bar)
         self._features_for_n = -1
         self._last_features = None
+        self._last_bar_features = None
+        if self._crt_shadow is not None:
+            # Every bar reaches the shadow engine, warmup included (its driver skips warmup
+            # itself). Its `bar_features` are this bar's pipeline row read through
+            # BarFeatureFrame, the backtest's own per-bar authority; None inside the pipeline
+            # warmup, exactly as the backtest's frame has no row there.
+            self._ensure_features()
+            self._crt_shadow.on_bar(bar.candle, self._last_bar_features)
 
     def ready(self) -> bool:
         self._ensure_features()
@@ -167,6 +182,12 @@ class LiveRailFeeder:
         out[_FRAG2_KEY] = portfolio_state[_FRAG2_KEY]
         for name, value in self._last_features.items():
             out[name] = value
+        if self._crt_shadow is not None:
+            # The stop the backtest's ExecutionEngine would place now, per trade direction,
+            # or the reason it cannot (consumed by the hook's live_sl_anchor=crt_engine_stop).
+            out[CRT_SHADOW_KEY] = {
+                d: dict(zip(("stop", "reason"), self._crt_shadow.stop_for(d))) for d in (1, -1)
+            }
         missing = [k for k in REQUIRED_LIVE_TRADE_DATA_KEYS if k not in out]
         if missing:
             raise KeyError(
@@ -196,6 +217,10 @@ class LiveRailFeeder:
         features = build_features(last_row)
         features[_HOOK_MACD_ALIAS] = float(features["macd_hist_z"])
         self._last_features = features
+        if self._crt_shadow is not None:
+            from features.bar_feature_frame import BarFeatureFrame
+            self._last_bar_features = BarFeatureFrame.from_enriched(
+                enriched, _vectors).for_candle(self._bars[-1].candle)
 
     def _bars_to_frame(self) -> pd.DataFrame:
         rows = []

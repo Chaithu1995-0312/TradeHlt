@@ -2978,3 +2978,33 @@ Belief Update / ROI / Goal: Goal: one canonical identity per model-review name. 
 Open Questions: Who signs off the feature-layer freeze pin waiver now that the ontology carries several sessions' edits? What is the source of the XAUUSD vector-pin drift?
 Next Step: The user decides whether to commit (only raw_distance.py, derived_registry.py, and this session's ontology hunks) and whether to fill the atlas findings block.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-15
+Topic: Entry/SL/TP investigation page (source-checked) published as artifact
+Decision/Output: Wrote HtmlArtifacts/entry_sl_tp_investigation.html and published it privately (https://claude.ai/artifact/2exkNTDsRCfVTbHni9GzzY). Source check found the backtest SL anchored to the displacement candle (crt_engine_v2.py:2534-2538, backtest.sl_anchor=displacement) while live SL is anchored to the CURRENT bar low/high (live_engine_hook.py:1174-1183 -> gate_intelligence.compute_crt_levels): same 0.2xATR$ buffer, different anchor, so R/TP/size differ. Also found: planner PULLBACK is direction-blind (momentum>0) vs engine direction-aware; CONTINUATION has no tp1_atr_multiplier_continuation key (latent reject, unreachable today per F-108). Three corrections to prior chat text: hook lives in src/runtime/; SMC/rejection aliases ARE registered at HEAD 5f8a06af; hour_of_day/session aliases exist only in the uncommitted working copy. Read-only; no src/config/test edits.
+Belief Update / ROI / Goal: Goal: make backtest and live trade objects comparable before trusting either. Belief: "same CRT formula" on both paths was an overclaim; the anchors differ. Knowledge ROI: high, because any live-vs-backtest comparison of R must first settle the anchor. Action: user decides the anchor alignment before any measurement.
+Open Questions: Align live SL anchor to displacement candle? Make planner pullback direction-aware? Declare or leave unreachable the CONTINUATION TP1 key? Resolver RESOLUTION to read real trade status?
+Next Step: User decision on SL anchor; the doc-impact decision (findings entry for the anchor divergence) is pending that decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-15
+Topic: Plan: config-gated live SL anchor aligned to the backtest displacement anchor
+Decision/Output: Plan only, no code. Live rail has no displacement candle (LiveRailFeeder runs FeaturePipeline only; no CRT state machine, F-103). User chose: shadow CRTEngine fed by the feeder (one SL authority = ExecutionEngine.stop_price), and fail-closed reject when no valid displacement setup exists for the trade direction. New strict key execution_planner.live_sl_anchor {current_bar (legacy default, byte-identical), crt_engine_stop}; outside params -> hash-neutral. HTFBuilder lives in backtest_v2.py:1177 and needs a shim extraction so live doesn't import the backtest module. Enabling the new arm makes live trade only inside a live CRT setup (displacement_candle is cleared on reset_to_range, crt_engine_v2.py:2083), and the import-graph fact behind F-103 changes.
+Belief Update / ROI / Goal: Goal: make live and backtest trades the same object before comparing R. Belief: aligning the anchor means bringing the CRT state machine onto the live rail; a formula tweak alone can't do it. Knowledge ROI: medium-high. Action: implement behind the flag, then prove parity on replay.
+Open Questions: Warm-start depth for the shadow engine (path dependence). Whether parent_crt bias is fed on live.
+Next Step: User approval, then implement per the plan.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-15
+Topic: CH-live-sl-anchor: config-gated live SL anchor + shared CRT bar driver
+Decision/Output: New src/runtime/crt_bar_driver.py (CRTBarDriver: HTF clock, ParentCRT push, warmup/init, [G4] gap reset, spread, process_candle; HTFBuilder/GapDetector moved here and re-exported from backtest_v2; SessionLabeler; CRTShadowEngine). BacktestRunner.run now drives its engine through it. New strict key execution_planner.live_sl_anchor = current_bar on v2_htfcrt_2026_08 (outside params, hash-neutral); crt_engine_stop makes LiveRailFeeder drive a shadow engine and the hook take ExecutionEngine.stop_price via compute_crt_levels(sl_override=); no setup -> reject sl_anchor_unavailable:*. Parity: full XAUUSD backtest before/after identical (events/telemetry/summary/report; trades differ only in run_id + execution_intent_id, minted per run), run twice incl. after the gap-callback restructure; live shadow == batch-fed driver on 200 real bars (tests/test_live_sl_anchor.py, slow) and on a 400-bar probe (0 state/feature mismatches). Docs: entry-exit-map citations, config-reference, live-execution topic, runtime-memory, F-103 dated note, terminal-reason scanner now covers crt_bar_driver.py. Not committed.
+Belief Update / ROI / Goal: Goal: make the live trade object match the backtest's before measuring live R. Belief: the incremental live pipeline reproduces the batch intent features exactly on the probed slices, so the backtest stop is reachable live without a second copy of the engine loop. Knowledge ROI: medium-high. Action: activation is a separate decision; enabling it limits live trades to bars inside a CRT setup (3 of 400 bars carried a stop in one probe).
+Open Questions: Activate crt_engine_stop? The shadow's state depends on its stream start (count HTF clock). Pre-existing reds not touched: replay cert (EPIC-84 params ConfigKeyMissingError), plumbing test pinned to v2_multi_2026_04, feeder 48-dim assert, session log cap 47>30, other sessions' lint ratchets.
+Next Step: User decision on activation; commit when asked.
+---

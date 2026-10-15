@@ -52,6 +52,7 @@ Index historical replay and live hook harnesses that exercise (or wrap) the deci
 4. Live capital path: EngineRunner → ExecutionPlanner → **UltronRiskGate** (not RegimeGovernor).  
 5. Config: `backtest` section + ACTIVE production version; programmatic `BacktestRunner` without CRTConfig can hit ConfigBuilder split-brain (F-057 — see findings).
 6. **`crt_construction_trace` is OBSERVATION ONLY** (CH-resolver-engine-envelope). Section absent on ACTIVE_VERSION `v2_htfcrt_2026_08`; present and default-off on non-active `v4_dual_construction_2026_09`. Emit runs AFTER `process_candle`. Schema v2.0.0 joins engine `S_t` (state + this-bar `transition_log` slice + `get_live_metrics()`) beside resolver `F_t | S_t` (`resolve_metadata()` — no rival state label). Injection stays `"none"` (F-069). Decision-neutrality of the v2 envelope: 3-arm A/B/C at `logs/dual_construction_v2/XAUUSD_dual_construction_run_summary.json`. Grants no G001.
+7. **Engine-state path = `runtime/crt_bar_driver.CRTBarDriver`** (2026-10-15). HTF reset clock, ParentCRT push, warmup/init, [G4] gap reset, spread and `process_candle` live there; `BacktestRunner.run` keeps only its journal/observation code around the driver calls (`HTFBuilder`/`GapDetector` re-exported from `backtest_v2`). Nothing after `process_candle` writes engine state. The live rail's optional shadow engine (`CRTShadowEngine`, `execution_planner.live_sl_anchor=crt_engine_stop`) uses the same driver.
 
 ## Reading order
 

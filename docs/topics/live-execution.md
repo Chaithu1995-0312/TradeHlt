@@ -4,7 +4,7 @@
 > an MT5 order + Telegram alert, and where the kill-switch / drift sit. This is the path behind
 > finding **F-010** (live PnL is UNVERIFIED — ExecutionPlanner + Ultron are exercised only here).
 >
-> Created: 2026-06-05 · Updated: 2026-09-03 · Status: living
+> Created: 2026-06-05 · Updated: 2026-10-15 · Status: living
 
 ## In plain language
 In replay, candles come from CSVs and nothing is ordered. **Live** is the other half: candle fetchers
@@ -62,4 +62,5 @@ unverified) and F-008 (drift not acted on) both live here.
 - **Risks:** 2026-06-05 — live PnL unverified (F-010): the planner + Ultron arm is only exercised here, so backtest ROI does not yet imply live ROI.
 - **Blockers:** 2026-06-05 — `live_engine_hook` uses module-level singletons (lazy `_get_*`), a known decoupling blocker (Trd-M3); complicates isolated testing.
 - **Need more info:** 2026-06-05 — inout execution pipeline archived 2026-05-02 (`archive/inout_legacy/`); only fetchers remain live. Confirm no caller still imports the archived controllers.
+- **2026-10-15 — live SL anchor (CH-live-sl-anchor):** the live stop sat beyond the CURRENT bar's low/high while the backtest's sits beyond the displacement candle (or sweep wick). New strict key `execution_planner.live_sl_anchor`: `current_bar` (legacy, active) or `crt_engine_stop`, where `LiveRailFeeder` drives a shadow `CRTEngine` through `runtime/crt_bar_driver.CRTBarDriver` (the same driver `BacktestRunner.run` now uses) and the hook takes `ExecutionEngine.stop_price`; no setup in the plan's direction → reject `sl_anchor_unavailable:*`. Parity: full XAUUSD backtest identical before/after the driver extraction (events/telemetry/summary; trades differ only in per-run minted ids); live shadow == batch-fed driver on 200 real bars (`tests/test_live_sl_anchor.py`, slow). Not activated; enabling it limits live trades to bars inside a CRT setup (3 of 400 bars carried a stop on one probe slice).
 - **2026-09-03 — spine citation pass:** named 15 previously unreferenced spine paths under Code covered (path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.).

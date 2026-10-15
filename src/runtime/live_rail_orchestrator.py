@@ -47,6 +47,24 @@ def _reject_record(kind: str, exc: BaseException) -> dict[str, Any]:
 _REPORT_PATH = Path("logs") / "live_rail.jsonl"
 
 
+def build_crt_shadow_if_configured(symbol: str):
+    """The feeder's shadow CRT engine when `execution_planner.live_sl_anchor` is
+    `crt_engine_stop`, else None (legacy `current_bar`: no shadow, feeder unchanged).
+    Strict read: a config without the key raises (§6.5)."""
+    from config_layer.strict_config import require as _req
+    from runtime.live_engine_hook import LIVE_SL_ANCHORS
+
+    anchor = _req(get_prod_section("execution_planner"), "live_sl_anchor",
+                  section_name="execution_planner", consumer="LiveRailOrchestrator")
+    if anchor not in LIVE_SL_ANCHORS:
+        raise ValueError(
+            f"execution_planner.live_sl_anchor={anchor!r} must be one of {LIVE_SL_ANCHORS}")
+    if anchor != "crt_engine_stop":
+        return None
+    from runtime.crt_bar_driver import CRTShadowEngine
+    return CRTShadowEngine.from_prod_config(symbol)
+
+
 @dataclass
 class LiveRailContext:
     """DI for the orchestrator. Not the documented-but-absent LiveEngineContext."""
@@ -131,7 +149,10 @@ class LiveRailOrchestrator:
             hook_submit_orders=cfg.hook_submit_orders,
             ultron_gate=ultron,
         )
-        feeder = LiveRailFeeder(symbol=cfg.symbol, timeframe=cfg.timeframe)
+        feeder = LiveRailFeeder(
+            symbol=cfg.symbol, timeframe=cfg.timeframe,
+            crt_shadow=build_crt_shadow_if_configured(cfg.symbol),
+        )
         ctx = LiveRailContext(
             cfg=cfg,
             port=port,

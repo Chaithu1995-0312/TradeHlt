@@ -68,6 +68,8 @@
     "ttl_reversal_sec": 180,
     "ttl_liq_sweep_sec": 300,
     "ttl_continuation_sec": 180,
+    "live_sl_anchor": "current_bar",
+    "_comment_live_sl_anchor": "CH-live-sl-anchor (2026-10-15, user-authorized). Anchor of the LIVE hook's stop. current_bar = legacy (beyond this bar's low/high + crt_engine.sl_atr_buffer x price ATR; byte-identical to before). crt_engine_stop = the stop the backtest's ExecutionEngine.stop_price would place now (displacement candle or sweep wick per backtest.sl_anchor), read from a shadow CRTEngine the LiveRailFeeder drives through runtime.crt_bar_driver.CRTBarDriver; a plan with no live CRT setup in its direction is REJECTED (sl_anchor_unavailable:*), never re-anchored. Switching to crt_engine_stop is a separate decision.",
     "risk_percent": 1.0,
     "reject_unknown_intent": true,
     "liq_sweep_semantics": "legacy_unsigned",

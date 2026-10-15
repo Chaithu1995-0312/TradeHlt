@@ -151,6 +151,7 @@ Consumed by `src/config_layer/execution_planner.py` (`ExecutionPlannerV1_2`).
 | `precision_default`           | int   | `8`        |
 | `default_account_balance`     | float | `10000.0`  |
 | `precision_overrides`         | dict  | `{XAUUSD:2, BTCUSDT:2, ETHUSDT:2, BTCUSD:2, ETHUSD:2}` |
+| `live_sl_anchor`              | str   | `"current_bar"` (active `v2_htfcrt_2026_08`, 2026-10-15) — **strict, no default**. Anchor of the LIVE hook's stop: `current_bar` = legacy (this bar's low/high ± `crt_engine.sl_atr_buffer` × price ATR); `crt_engine_stop` = the stop the backtest's `ExecutionEngine.stop_price` would place now, from a shadow `CRTEngine` driven by `runtime/crt_bar_driver.CRTBarDriver`; no setup in the plan's direction → reject `sl_anchor_unavailable:*`. Read by `live_engine_hook._live_sl_anchor_stop` and `live_rail_orchestrator.build_crt_shadow_if_configured`. |
 
 ⚠️ **Runtime status** *(as of 2026-06-07 12:52 UTC+5:30)*: `ExecutionPlannerV1_2` reads TTL keys (`ttl_*_sec`), `risk_percent`, `precision_default`, `precision_overrides`, and `default_account_balance`. However, `min_rr_ratio`, `default_sl_atr_mult`, `lookback_candles_sl`, and `liquidity_*` keys are **not read by ExecutionPlanner** — these SL/RR/liquidity values are delegated to `gate_intelligence.compute_crt_levels()`. The active config (`configs/production/ACTIVE_VERSION`) may be missing some of these keys entirely, causing hardcoded fallback values to be used. Verify the actual consumer before relying on changes to these keys.
 

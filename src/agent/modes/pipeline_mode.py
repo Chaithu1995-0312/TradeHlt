@@ -229,7 +229,9 @@ def _live_dry_run(
             "detail": "bars_jsonl or tick_json required; a single missing history is a refuse",
         }
 
-    feeder = LiveRailFeeder(symbol=instrument, timeframe=timeframe or "M15")
+    from runtime.live_rail_orchestrator import build_crt_shadow_if_configured
+    feeder = LiveRailFeeder(symbol=instrument, timeframe=timeframe or "M15",
+                            crt_shadow=build_crt_shadow_if_configured(instrument))
     last: ClosedBar | None = None
     for i, row in enumerate(rows):
         last = _bar_from_row(row, i)

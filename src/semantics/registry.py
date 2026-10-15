@@ -36,6 +36,13 @@ _ACCEPTED_EVIDENCE = {"REPO", "USER_DECISION"}
 _RESET_FILES = (
     ROOT / "src" / "config_layer" / "crt_engine_v2.py",
     ROOT / "src" / "runtime" / "backtest_v2.py",
+    ROOT / "src" / "runtime" / "crt_bar_driver.py",   # [G4] gap reset (CH-live-sl-anchor)
+)
+#: Repo-relative engine sources whose reset_to_range reasons must map to a terminal entry.
+_RESET_SOURCES = (
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_bar_driver.py",
 )
 
 _TRACKED: Optional[set[str]] = None
@@ -692,8 +699,10 @@ def validate_terminal_reasons(doc: Mapping[str, Any], *, root: Optional[Path] = 
         if not isinstance(entry.get("code"), str) or not entry.get("code"):
             problems.append(f"{where}: code must be a non-empty string")
     base = Path(root) if root else ROOT
-    for rel in ("src/config_layer/crt_engine_v2.py", "src/runtime/backtest_v2.py"):
+    for rel in _RESET_SOURCES:
         path = base / rel
+        if root is not None and not path.exists() and rel == "src/runtime/crt_bar_driver.py":
+            continue   # a synthetic `root` (tests) may carry only the two engine files
         literals, unresolved = reset_reason_literals(path)
         problems.extend(unresolved)
         for text in literals:

@@ -96,6 +96,12 @@ from config_layer.crt_engine_v2 import (
 from config_layer.production_config import PROD_VERSION, load_prod_config_from_registry
 from config_layer.config_builder import ConfigBuilder
 from runtime.parent_crt_feed import ParentCRTFeed
+# The shared CRT bar driver (engine-state path shared with the live rail's shadow engine).
+# HTFBuilder / GapDetector live there now and are re-exported from here for existing importers.
+from runtime.crt_bar_driver import (  # noqa: F401  (HTFBuilder/GapDetector re-exported)
+    CRTBarDriver, GapDetector, HTFBuilder, SessionLabeler,
+    INIT as CRT_INIT, WARMUP as CRT_WARMUP,
+)
 
 # ─────────────────────────────────────────────────────────────────
 # LOGGING
@@ -812,47 +818,7 @@ class SlippageModel:
         return entry_fill, exit_fill, total_slip, spread_cost
 
 
-# ─────────────────────────────────────────────────────────────────
-# [G4] SESSION GAP DETECTOR
-# ─────────────────────────────────────────────────────────────────
-
-class GapDetector:
-    """
-    Detects time gaps between consecutive candles (weekends, holidays).
-    Issues a force-reset signal when gap exceeds threshold.
-    Prevents stale states from leaking across sessions.
-    """
-
-    def __init__(self, gap_minutes: int, enabled: bool = True):
-        self.gap_minutes = gap_minutes
-        self.enabled     = enabled
-        self._last_ts:   Optional[datetime] = None
-        self.log = logging.getLogger("CRT.GapDetector")
-
-    def check(self, candle: Candle) -> tuple[bool, str]:
-        """Returns (gap_detected, reason_string)."""
-        if not self.enabled:
-            return False, ""
-
-        if self._last_ts is None:
-            self._last_ts = candle.timestamp
-            return False, ""
-
-        gap = candle.timestamp - self._last_ts
-        gap_mins = gap.total_seconds() / 60
-
-        self._last_ts = candle.timestamp
-
-        if gap_mins > self.gap_minutes:
-            reason = (
-                f"Session gap detected: {gap_mins:.0f}min > {self.gap_minutes}min "
-                f"({self._last_ts.strftime('%Y-%m-%d %H:%M')} → "
-                f"{candle.timestamp.strftime('%Y-%m-%d %H:%M')})"
-            )
-            self.log.info(f"GAP RESET | {reason}")
-            return True, reason
-
-        return False, ""
+# [G4] GapDetector (session gap) moved to runtime/crt_bar_driver.py; re-exported above.
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -1167,122 +1133,9 @@ class CandleLoader:
         return len(self.corpus.text.splitlines()) - 1
 
 
-# ─────────────────────────────────────────────────────────────────
-# HTF BUILDER — count-based RESET CLOCK only.
-# The M15 CRT sweep envelope is config_layer.m15_structural_range.M15StructuralLiquidityRange
-# (historical name: Range). Calendar-true parent candles are
-# features.parent_candle.ParentCandleBuilder. Three objects; do not conflate.
-# ─────────────────────────────────────────────────────────────────
-
-class HTFBuilder:
-    def __init__(self, candles_per_htf: int, instrument: str = "UNKNOWN", *,
-                 clock_basis: str = "count", calendar_rule: Optional[str] = None,
-                 calendar=None):
-        # G2 (2026-09-10): config-gated clock basis, default "count" (byte-identical to
-        # pre-G2 behaviour — a pure bar counter, `current_htf_id` flips every Nth pushed
-        # candle regardless of what timeframe that count is meant to represent). "calendar"
-        # derives the id from `features.calendar_periods.period_key` instead — PIT-clean
-        # (a pure function of the current bar's own timestamp; no lookahead) and immune to
-        # the count clock's measured phase drift (a trading day's bar count need not be a
-        # multiple of `candles_per_htf` — XAUUSD M15 is 92 bars/day, and 92 mod 16 = 12, so
-        # the count clock never re-tiles the day and rollovers drift across all 24 hours).
-        # Only `current_htf_id`/`completed_window`/`seed_candles()` change meaning under
-        # "calendar" — every existing "count" consumer is untouched.
-        if clock_basis not in ("count", "calendar"):
-            raise ValueError(
-                f"HTFBuilder: unknown clock_basis {clock_basis!r} (expected 'count' or 'calendar')"
-            )
-        if clock_basis == "calendar" and not calendar_rule:
-            raise ValueError("HTFBuilder: clock_basis='calendar' requires calendar_rule")
-        self.candles_per_htf = candles_per_htf
-        self.instrument      = instrument
-        self._clock_basis    = clock_basis
-        self._calendar_rule  = calendar_rule
-        # CH-corpus-clock-contract-v1: candles are canonical UTC; the calendar (market day
-        # start) defines the period keys. The key stays in the calendar WALL frame, so the
-        # HTFCAL ids are unchanged from the broker-time era.
-        self._calendar       = calendar
-        self._cal_key        = None   # calendar basis only; mirrors ParentCandleBuilder._cur_key
-        self._buffer:      list[Candle] = []
-        self._htf_idx:     int  = 0
-        self._complete:    list[Candle] = []
-        self._complete_id: str  = "HTF-INIT"
-
-    @property
-    def current_htf_id(self) -> str:
-        return self._complete_id
-
-    @property
-    def completed_window(self) -> list[Candle]:
-        return self._complete[:]
-
-    def push(self, candle: Candle) -> bool:
-        if self._clock_basis == "calendar":
-            # Mirrors features.parent_candle.ParentCandleBuilder.push() exactly: the first
-            # candle only seeds `_cal_key` (no spurious "closed" signal on a 1-candle
-            # buffer); a period boundary closes the PRIOR buffer and starts a fresh one
-            # with the boundary-crossing candle.
-            from features.calendar_periods import period_key
-            key = period_key(candle.timestamp, self._calendar_rule, self._calendar)
-            if self._cal_key is None:
-                self._cal_key = key
-                self._buffer  = [candle]
-                return False
-            if key != self._cal_key:
-                self._htf_idx    += 1
-                self._complete    = self._buffer[:]
-                self._complete_id = f"{self.instrument}-HTFCAL-{self._cal_key.isoformat()}"
-                self._cal_key     = key
-                self._buffer      = [candle]
-                return True
-            self._buffer.append(candle)
-            return False
-
-        # count basis (unchanged, byte-identical to pre-G2 behaviour)
-        self._buffer.append(candle)
-        if len(self._buffer) >= self.candles_per_htf:
-            self._htf_idx    += 1
-            self._complete    = self._buffer[:]
-            self._complete_id = f"{self.instrument}-HTF-{self._htf_idx:06d}"
-            self._buffer      = []
-            return True
-        return False
-
-    def seed_candles(self) -> list[Candle]:
-        return self._complete[:]
-
-    # ── CH-htfcrt-parent-candle-smc-v1 (2026-08-15): additive, zero-risk ───────────
-    # `push()`'s bool, `current_htf_id`'s format, and `seed_candles()`'s contents are all
-    # UNCHANGED above this line — every existing consumer (backtest_v2 itself + 3
-    # research mirrors in src/research/zone_mapping/) stays bit-identical. These two
-    # properties merely expose the OHLC of the count-based window HTFBuilder already
-    # holds in `_complete` (previously only H/L were derived from it, by
-    # RangeDetector.detect_htf_range, with O/C silently discarded).
-    #
-    # NOTE (important distinction): this is the count-based, stream-offset-dependent
-    # window's own OHLC — cheap telemetry, not a calendar-true parent candle. It carries
-    # only ONE completed window (whatever `_complete` holds at the moment of the call),
-    # never a multi-period history, because HTFBuilder itself never retained more than
-    # one. A genuine ≥3-period retention for the 3-candle CRT construct is a SEPARATE,
-    # calendar-based object: `features.parent_candle.ParentCandleBuilder(rule, keep=3)`.
-    @property
-    def parent_candle(self) -> Candle | None:
-        """OHLC aggregate of the current `_complete` window, or None before the first
-        close. Real open/high/low/close/volume — unlike `current_htf_id` (an opaque id
-        string) or `seed_candles()` (the raw child list), this is an actual candle."""
-        if not self._complete:
-            return None
-        from features.parent_candle import _aggregate
-        return _aggregate(self._complete, self._complete[0].timestamp, self._htf_idx - 1)
-
-    @property
-    def parent_history(self) -> list[Candle]:
-        """The single most recently closed window as a one-item list (oldest-first
-        convention, matching `ParentCandleBuilder.parent_history`), or `[]` before the
-        first close. Named/shaped identically to `ParentCandleBuilder.parent_history` for
-        call-site symmetry — it is NOT a multi-period ring; see the note above."""
-        pc = self.parent_candle
-        return [pc] if pc is not None else []
+# HTFBuilder (count/calendar HTF reset clock) moved to runtime/crt_bar_driver.py; re-exported above.
+# The M15 CRT sweep envelope is config_layer.m15_structural_range.M15StructuralLiquidityRange;
+# calendar-true parent candles are features.parent_candle.ParentCandleBuilder. Do not conflate.
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -3215,20 +3068,16 @@ class BacktestRunner:
         except Exception as _dump_err:
             self.log.warning("Config dump skipped: %s", _dump_err)
 
-    # Ensure vectors is a list of lists (or numpy array)
-        engine  = CRTEngine(
-            self.crt_cfg, sweep_tracer=self._sweep_tracer,
-            htf_reset_exempt_sweep=self.cfg.htf_reset_exempt_sweep,   # [K23 F4]
-            sl_anchor=self.cfg.sl_anchor,                             # [K23 F3]
-            exchange_session_windows=(                                # [K23 F2]
-                self.cfg.exchange_session_windows
-                if self.cfg.session_window_basis == "exchange_local" else None),
-            target_policy=self.cfg.target_policy,                     # [STORY-83.11]
-            trade_ttl_candles=self.cfg.trade_ttl_candles,             # [STORY-83.11]
-            decider=self.cfg.decider,                                 # [STORY-83.11]
-            entry_semantics=self.cfg.entry_semantics,                 # [entry-chain 2026-10-01]
-            retest_stop_guard=self.cfg.retest_stop_guard,             # [entry-chain 2026-10-01]
-        )
+        # Engine, HTF reset clock, ParentCRT feed and gap detector: built and driven by the
+        # shared CRTBarDriver (runtime/crt_bar_driver.py), the same object the live rail's
+        # shadow engine uses, so both rails advance engine state through one authority.
+        # F-075 caller: calendar-true parent CRT. None when parent_crt.enabled is false
+        # (v2_multi_2026_04 stays parent_state=None). Pushed on every child bar including
+        # warmup so C1/C2/C3 exist before the first process_candle. [G2] "calendar" clock
+        # basis reuses `parent_feed.rule` as HTFBuilder's calendar_rule.
+        driver = CRTBarDriver.build(self.cfg, self.crt_cfg, self.calendar,
+                                    sweep_tracer=self._sweep_tracer, log=self.log)
+        engine, htf, parent_feed = driver.engine, driver.htf, driver.parent_feed
         if self.cfg.decider == "resolver":
             # [STORY-83.11b] Mode C: the resolver's founding sidecar for THIS corpus. Fail-closed
             # (charts.resolver_overlay.load_founding_map) -- never silently run mode C without it.
@@ -3237,29 +3086,11 @@ class BacktestRunner:
             from charts.resolver_overlay import load_founding_map, _sha256_file
             engine.set_founding_map(
                 load_founding_map(self.cfg.instrument, _sha256_file(self.csv_path)))
-        # F-075 caller: calendar-true parent CRT. None when parent_crt.enabled is
-        # false (v2_multi_2026_04 stays parent_state=None). Pushed on every child
-        # bar including warmup so C1/C2/C3 exist before the first process_candle.
-        # Constructed BEFORE `htf` (moved up from its original position) because [G2]
-        # "calendar" clock basis reuses `parent_feed.rule` as HTFBuilder's calendar_rule
-        # rather than re-reading `parent_crt.timeframe` a third time.
-        parent_feed = ParentCRTFeed.from_prod_config(self.calendar)
         if parent_feed is not None:
             self.log.info(
                 "ParentCRT feed wired | timeframe=%s | gate=reject_on_mismatch",
                 parent_feed.rule,
             )
-        if self.cfg.htf_clock_basis == "calendar" and parent_feed is None:
-            raise ValueError(
-                "BacktestConfig.htf_clock_basis='calendar' requires parent_crt.enabled=true "
-                "(no timeframe to derive the calendar clock from)."
-            )
-        htf = HTFBuilder(
-            self.cfg.htf_candles_per_range, self.cfg.instrument,
-            clock_basis=self.cfg.htf_clock_basis,
-            calendar_rule=parent_feed.rule if parent_feed is not None else None,
-            calendar=self.calendar,
-        )
         slip    = SlippageModel(
             self.cfg.slippage_atr_fraction if self.cfg.slippage_enabled else 0.0,
             self.cfg.slippage_seed,
@@ -3297,7 +3128,6 @@ class BacktestRunner:
             sl_anchor=engine.executor.sl_anchor,                      # [K23 F3]
             calendar=self.calendar,
         )
-        gap_det =GapDetector(self.cfg.gap_reset_minutes, self.cfg.gap_reset_enabled)
         met_eng = MetricsEngine(self.cfg.instrument)
 
         # ── Canonical output-content run_id (2026-09-16, user-authorized) ──────
@@ -3415,9 +3245,7 @@ class BacktestRunner:
             )
 
         state_counts:   dict[str, int] = defaultdict(int)
-        candle_idx      = 0
-        warmup_done     = False
-        initialised     = False
+        candle_idx      = 0   # mirrors driver.candle_idx (assigned each bar below)
         gap_resets      = 0
         flushed_events: list[dict] = []
         state_path:     list[str] = []
@@ -3537,19 +3365,18 @@ class BacktestRunner:
         _walk_last_ts:   str = ""
 
         prev_candle: Optional[Candle] = None
-        # [Phase 0b] HTF window position tracking (1-based within candles_per_range window)
-        _htf_pos:       int = 0
-        _prev_htf_id:   str = ""
-        _htf_remaining: int = self.cfg.htf_candles_per_range
-        from features.calendar_periods import BAR_MINUTES as _BAR_MINUTES
-        _bar_minutes: int = _BAR_MINUTES[self.cfg.timeframe]   # CH-timeframe-ssot-v1
+        # [Phase 0b] HTF window position (driver.htf_pos / driver.htf_remaining) and the
+        # declared bar size (CH-timeframe-ssot-v1) are tracked by the CRTBarDriver.
         # [Phase 1] Shadow displacement counters for counterfactual comparison
         _shadow_sweep_count:     int = 0   # SHADOW_PENDING entries (resume attempts)
         _shadow_expansion_count: int = 0   # successful SHADOW_EXPANSION_CONFIRMED
         _shadow_leak_count:      int = 0   # SHADOW_LEAK integrity events
 
         for candle in candle_source:
-            candle_idx += 1
+            # HTF clock, ParentCRT push, HTF-position state fields, warmup and the first-HTF-close
+            # initialisation: all engine-state writes, owned by the shared driver.
+            _bar_phase = driver.advance(candle)
+            candle_idx = driver.candle_idx
 
             # [CH-run-identity-range-folder-manifest] capture the walked range in-loop
             if candle_idx == 1:
@@ -3564,53 +3391,30 @@ class BacktestRunner:
                     f"dd={cap.drawdown_pct:.1%}"
                 )
 
-            htf.push(candle)
             if parent_feed is not None:
-                _parent_closed = parent_feed.push(candle)
                 # Observation only: the return value was previously discarded. The
                 # snapshot needs it to distinguish "the parent state changed on this bar"
                 # from "unchanged and carried forward". Nothing reads it back.
                 if _bar_structure is not None:
-                    _bar_structure.note_parent_closed(_parent_closed)
-            # [Phase 0b] Update HTF window position counter
-            if htf.current_htf_id != _prev_htf_id:
-                _htf_pos       = 1
-                _prev_htf_id   = htf.current_htf_id
-                _htf_remaining = self.cfg.htf_candles_per_range - 1
-            else:
-                _htf_pos      += 1
-                _htf_remaining = max(0, _htf_remaining - 1)
-            engine.state.htf_remaining_candles = _htf_remaining
-            engine.state.htf_window_candles = self.cfg.htf_candles_per_range   # CH-timeframe-ssot-v2
-            engine.state.bar_minutes = _bar_minutes   # CH-timeframe-ssot-v1: declared timeframe's bar size
-            engine.telemetry.bar_minutes = _bar_minutes
+                    _bar_structure.note_parent_closed(driver.parent_closed)
 
             # ── Warmup ─────────────────────────────────────────────
-            if not warmup_done:
-                if candle_idx < self.cfg.warmup_candles:
-                    # Observation only, emitted BEFORE the `continue` so `bar_index` is a
-                    # gapless 0..N-1 occupancy series. That gaplessness is what lets the
-                    # stream carry CC-CTX-RUN-SCOPED-OBSERVATION rather than the
-                    # unidentified class `logs/crt_transitions.jsonl` sits in.
-                    if _bar_structure is not None:
-                        _bar_structure.emit_warmup(candle, candle_idx - 1)
-                    if _construction_trace is not None:
-                        _construction_trace.emit_warmup(candle_idx - 1, candle.timestamp)
-                    prev_candle = candle
-                    continue
-                warmup_done = True
+            if _bar_phase == CRT_WARMUP:
+                # Observation only, emitted BEFORE the `continue` so `bar_index` is a
+                # gapless 0..N-1 occupancy series. That gaplessness is what lets the
+                # stream carry CC-CTX-RUN-SCOPED-OBSERVATION rather than the
+                # unidentified class `logs/crt_transitions.jsonl` sits in.
+                if _bar_structure is not None:
+                    _bar_structure.emit_warmup(candle, candle_idx - 1)
+                if _construction_trace is not None:
+                    _construction_trace.emit_warmup(candle_idx - 1, candle.timestamp)
+                prev_candle = candle
+                continue
 
             # ── Initialise ─────────────────────────────────────────
-            if not initialised:
-                if htf.seed_candles():
-                    # Named `session_label` (not `session`) to avoid colliding with the canonical
-                    # feature `session` (FM-052, int8 {0,1,2} from hour cutoffs 8/16). THIS is the
-                    # CRT-engine session LABEL: a string name resolved from crt_cfg.session_windows,
-                    # defaulting to "OFF_SESSION". Distinct quantity, distinct type.
-                    session_label = self._session(candle.timestamp)
-                    engine.initialise_range(htf.seed_candles(), htf.current_htf_id, session_label)
-                    initialised = True
-                    self.log.info(f"  Engine init @ candle {candle_idx} | HTF={htf.current_htf_id}")
+            # (driver.advance ran initialise_range on the first HTF close, with the
+            # CRT-engine session LABEL, not the canonical feature `session` FM-052.)
+            if _bar_phase == CRT_INIT:
                 # Observation only. This branch `continue`s BEFORE process_candle, so without
                 # an emit here the initialisation bar would be the single hole in an otherwise
                 # gapless bar_index -- and a stream with a coverage hole cannot support "the
@@ -3647,9 +3451,9 @@ class BacktestRunner:
             _trace_state_before = engine.state.current_state.name
 
             # ── [G4] Gap detection ─────────────────────────────────
-            gap_fired, gap_reason = gap_det.check(candle)
-            if gap_fired:
-                gap_resets += 1
+            # The driver detects the gap and resets the engine; this callback closes the
+            # journal's trade first, while the engine still holds it.
+            def _close_book_on_gap(_gap_reason: str) -> None:
                 if journal.open_trade and engine.state.active_trade:
                     spread_half = candle.close * self.cfg.simulated_spread_pct / 2
                     _gap_closed = journal.on_trade_closed(
@@ -3669,19 +3473,17 @@ class BacktestRunner:
                             )
                         except Exception:
                             pass
-                engine.sm.reset_to_range(engine.state, gap_reason, candle, engine.ev_log)
+            if driver.gap_reset(candle, before_reset=_close_book_on_gap):
+                gap_resets += 1
                 state_path = []
 
             # ── Spread ─────────────────────────────────────────────
-            if self.cfg.simulated_spread_pct > 0:
-                engine.set_spread(
-                    candle.close * (1 - self.cfg.simulated_spread_pct / 2),
-                    candle.close * (1 + self.cfg.simulated_spread_pct / 2),
-                )
+            driver.apply_spread(candle)
             spread_half = candle.close * self.cfg.simulated_spread_pct / 2
 
             # ── Process candle ─────────────────────────────────────
             prev_state = engine.state.current_state.name
+            # Read-only copies for the observation emitters below; driver.process reads the same.
             parent_state = parent_feed.bias if parent_feed is not None else None
             parent_objective = (
                 parent_feed.objective.status if parent_feed is not None else None
@@ -3693,12 +3495,7 @@ class BacktestRunner:
             _pre_trade_status = (
                 engine.state.active_trade.status if engine.state.active_trade else None
             )
-            result     = engine.process_candle(
-                candle, htf.current_htf_id,
-                parent_state=parent_state,
-                parent_objective=parent_objective,
-                bar_features=self._bar_features_for(candle),   # [EPIC-84 A3b]
-            )
+            result     = driver.process(candle, self._bar_features_for(candle))   # [EPIC-84 A3b]
             curr_state = engine.state.current_state.name
             state_counts[prev_state] += 1
             if prev_state != curr_state:
@@ -3837,7 +3634,7 @@ class BacktestRunner:
             action = result.get("action", "NONE")
             # [Phase 0b] Stamp HTF position on displacement events
             if action == "DISPLACEMENT_CONFIRMED":
-                engine.telemetry.on_displacement_htf_position(_htf_pos, _htf_remaining)
+                engine.telemetry.on_displacement_htf_position(driver.htf_pos, driver.htf_remaining)
             # [Phase 1] Shadow displacement counters
             if action == "SHADOW_SWEEP_DETECTED":
                 _shadow_sweep_count += 1
@@ -4704,19 +4501,12 @@ class BacktestRunner:
         return m
 
     def _session(self, ts: datetime) -> str:
-        if self.cfg.session_window_basis == "exchange_local":   # [K23 F2]
-            from features.broker_clock import (
-                exchange_sessions_at, parse_exchange_session_windows)
-            if getattr(self, "_exchange_windows_parsed", None) is None:
-                self._exchange_windows_parsed = parse_exchange_session_windows(
-                    self.cfg.exchange_session_windows)   # parsed once, not per candle
-            hits = exchange_sessions_at(ts, self._exchange_windows_parsed)
-            return hits[0] if hits else "OFF_SESSION"
-        t = ts.time()
-        for name, (start, end) in self.crt_cfg.session_windows.items():
-            if start <= t <= end:
-                return name
-        return "OFF_SESSION"
+        # The CRT-engine session LABEL; one authority (runtime.crt_bar_driver.SessionLabeler).
+        if getattr(self, "_session_labeler", None) is None:
+            self._session_labeler = SessionLabeler(
+                self.cfg.session_window_basis, self.cfg.exchange_session_windows,
+                self.crt_cfg.session_windows)
+        return self._session_labeler(ts)
 
     def _print_summary(
         self,
