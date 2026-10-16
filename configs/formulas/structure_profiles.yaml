@@ -59,7 +59,8 @@ structural_profiles:
     notes: >
       The incumbent. Listed so that a research profile is a peer of something, not an orphan.
       SP-003 appears under `predicates` because the engine HAS a retest stage — its ontology
-      `definition` is deferred on OQ7, which is a meaning gap, not a founding gap.
+      `definition` is deferred because the v1 operator set cannot encode it (OQ7 itself was
+      resolved signed on 2026-10-16; the meaning is MKT-Z06). Not a founding gap.
 
   parent_h4:
     id:             SPP-002

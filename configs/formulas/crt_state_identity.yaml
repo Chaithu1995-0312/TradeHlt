@@ -728,7 +728,7 @@ identity:
       # above are capability gaps and are untouched by this.
       parameterization:
         determined: true
-        constructor_id: "61ef9dfe48ed4efb83615cf6c26c39ade0e8effaf0e46941aa9227de95691fe3"
+        constructor_id: "4287ff44e44f5caddd4e6b729e2a0686895c64db7025862c245fee57a0db5d24"
         construction:
           states_config: configs/formulas/market_crt_states.yaml
           links_config: configs/formulas/crt_resolver_links.yaml
@@ -736,6 +736,13 @@ identity:
           enabled_links: []
           ontology_source: configs/formulas/market_ontology.yaml
           waived_when_features: []
+          # 2026-10-16 (CH-crt-combined-constructor): continuous_disp_to_expansion flipped
+          # false -> true in 99470875, which changes the occupancy series while every pointer
+          # above stays the same. Named here so the constructor_id changes with it.
+          # Previous id (pre-flip, no such fields): 61ef9dfe48ed4efb83615cf6c26c39ade0e8effaf0e46941aa9227de95691fe3
+          # -- occupancy / parity numbers recorded under that id do NOT carry over.
+          expansion_entry: continuous_engine_rule        # market_crt_states.yaml thresholds.continuous_disp_to_expansion: true
+          expansion_expiry_boundary: ge_legacy_research  # _check_expired: age >= limit (engine: >)
         invocation:
           supply_set: canonical_v5_plus_nonvector  # == resolver_supply.SUPPLY_SET_ID
           htf_source: phase_locked_timeline   # both callers phase-lock (build_htf_id_timeline)

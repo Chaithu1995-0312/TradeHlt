@@ -109,7 +109,20 @@ _ENGINE_CONSTRUCTION_FIELDS = frozenset({
 })
 _RESOLVER_CONSTRUCTION_FIELDS = frozenset({
     "states_config", "links_config", "variant", "enabled_links", "ontology_source",
-    "waived_when_features",
+    "waived_when_features", "expansion_entry", "expansion_expiry_boundary",
+})
+
+# Construction CHOICES inside `states_config` that change the occupancy series. A pointer to
+# the file cannot tell them apart, so each is named here as a closed-vocabulary token and the
+# floor checks it against the file (tests/test_crt_state_identity.py). Added 2026-10-16
+# (CH-crt-combined-constructor) when continuous_disp_to_expansion flipped false -> true.
+_EXPANSION_ENTRY = frozenset({
+    "inject_or_shadow_only",        # continuous_disp_to_expansion: false (pre-2026-10-16)
+    "continuous_engine_rule",       # true: DISPLACEMENT->EXPANSION via expansion_geometry
+})
+_EXPANSION_EXPIRY_BOUNDARY = frozenset({
+    "gt_engine",                    # expire when age > limit (crt_engine_v2 EXPANSION TTL)
+    "ge_legacy_research",           # expire when age >= limit (standalone resolver)
 })
 
 # What a constructor is fed per bar. The two resolver callers differ HERE — this is the
@@ -497,6 +510,16 @@ def _validate_parameterization(
         raise CRTIdentityError(f"{where}.construction must be a mapping")
     _require_keys(construction, construction_fields, where=f"{where}.construction")
     _reject_unknown_keys(construction, construction_fields, where=f"{where}.construction")
+
+    for field, vocab in (
+        ("expansion_entry", _EXPANSION_ENTRY),
+        ("expansion_expiry_boundary", _EXPANSION_EXPIRY_BOUNDARY),
+    ):
+        value = construction.get(field)
+        if value is not None and value not in vocab:
+            raise CRTIdentityError(
+                f"{where}.construction.{field}={value!r} not in closed vocabulary {sorted(vocab)}"
+            )
 
     invocation = param["invocation"]
     if not isinstance(invocation, dict):

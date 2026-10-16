@@ -325,7 +325,7 @@ spec_schema:
     # definition for these ids. Removing an id from this list without shipping its definition is
     # a validator error.
     definition_deferred:
-      SP-003: "OQ7 signed-vs-abs depth convention unresolved; v1 operator set excludes sub/abs"
+      SP-003: "v1 operator set excludes sub/abs, so the band cannot be encoded as a definition. OQ7 (signed vs abs depth) RESOLVED 2026-10-16: signed depth from the swept boundary (user decision, CH-crt-combined-constructor; see SP-003 mathematical_definition). CORRECTED: was 'OQ7 signed-vs-abs depth convention unresolved; v1 operator set excludes sub/abs'"
     # ── RC-9 (2026-08-19): pointers to SIBLING files that declare their own node types.
     #
     # NOT listed in `sections:` above, deliberately. A section entry would force all 25
@@ -7055,14 +7055,14 @@ structural_predicates:
     semantic_category:      Geometry
     knowledge_status:       FORMULA_DERIVED
     description:            "Did price return into an ATR-scaled band around the reference level without closing back through it — the pullback that offers an entry after displacement?"
-    observed_behaviour:     "OBSERVATION: implemented at 2 sites as of 2026-08-18 — crt_engine_v2.py:1582 (try_expansion_to_retest, adaptive ceiling retest_atr_depth_fraction with floor retest_min_depth_atr_fraction) and visual_crt/retest.py:49 (detect_pool_retest). Fewer copies than SP-001/SP-002 because weekly_sweep and parent_crt have no retest stage. The two implementations use different reference anchors (engine: expansion/displacement geometry; visual: the swept pool), which is a FOUNDING difference, not an arithmetic one."
-    mathematical_definition: "depth := |close - reference| ; retest := min_depth <= depth <= max_depth, where min_depth = retest_min_depth_atr_fraction * atr_abs (IC-007/PLAN-001 floor) and max_depth = min(retest_depth_max, retest_atr_depth_fraction * atr_abs) (PATCH 5 adaptive ceiling). Price must not have closed back through the reference."
+    observed_behaviour:     "OBSERVATION: implemented at 2 sites as of 2026-08-18 — crt_engine_v2.py try_expansion_to_retest (the math moved to config_layer/retest_geometry.py in STORY-83.11a, shared with CRTStateResolver; CORRECTED 2026-10-16: was cited as crt_engine_v2.py:1582) (try_expansion_to_retest, adaptive ceiling retest_atr_depth_fraction with floor retest_min_depth_atr_fraction) and visual_crt/retest.py:49 (detect_pool_retest). Fewer copies than SP-001/SP-002 because weekly_sweep and parent_crt have no retest stage. The two implementations use different reference anchors (engine: expansion/displacement geometry; visual: the swept pool), which is a FOUNDING difference, not an arithmetic one."
+    mathematical_definition: "Engine CRT retest (config_layer.retest_geometry.evaluate_retest_geometry), from EXPANSION with a frozen active range [l_ref, h_ref]. Signed depth from the SWEPT boundary: depth := close - l_ref (LONG) | h_ref - close (SHORT). retest := min_depth <= depth <= max_depth AND (ratio unknown OR ratio <= max_displacement_strength), checked in that order, where min_depth = retest_min_depth_atr_fraction * atr_abs (IC-007/PLAN-001 floor; 0 when atr_abs <= 0), max_depth = max(retest_depth_max * (h_ref - l_ref), retest_atr_depth_fraction * atr_abs) (PATCH 5 adaptive ceiling; the static term alone when atr_abs <= 0), and ratio = FM-028 displacement_atr_ratio(displacement candle range, atr_abs) (PATCH 7). A close back through the swept boundary gives depth < 0 and fails the floor. atr_abs is price-unit ATR. CORRECTED 2026-10-16 (DOC_DRIFT, code wins; OQ7 resolved signed): was 'depth := |close - reference|' with 'max_depth = min(retest_depth_max, retest_atr_depth_fraction * atr_abs)', which contradicted both the sign and the max() of the only engine implementation."
     units:                  "boolean (+ a price-unit depth on hit)"
-    formula:                "min_depth <= abs(close - reference) <= max_depth and not closed_back_through(reference)"
+    formula:                "min_depth <= signed_depth(close, swept_boundary, direction) <= max(retest_depth_max * range_size, retest_atr_depth_fraction * atr_abs) and (displacement_atr_ratio is None or displacement_atr_ratio <= max_displacement_strength)"
     dependencies:           [SP-002, close, FM-074]
     required_inputs:        ["bar close", "a reference level from the founding", "atr_absolute (FM-074)", "min/max depth fractions"]
     produced_outputs:       ["RetestEvent"]
-    producers:              ["src/config_layer/crt_engine_v2.py", "src/research/visual_crt/retest.py"]
+    producers:              ["src/config_layer/retest_geometry.py", "src/research/visual_crt/retest.py"]
     consumers:              ["CRTState.RETEST entry"]
     transitions:            ["EXPANSION -> RETEST"]
     validation_rules:
@@ -7070,7 +7070,7 @@ structural_predicates:
       - "The floor (retest_min_depth_atr_fraction) is config-owned and fail-closed — IC-007/PLAN-001 removed its CODE literal; do not reintroduce a default."
       - "A retest never fires on the displacement bar itself."
     confidence:             Certain
-    evidence:               ["src/config_layer/crt_engine_v2.py:1582", "src/research/visual_crt/retest.py:49", "F-081 (Arm B retest-close entry, n=462)", "src/config_layer/state_identity.py:154 (retest_min_depth_atr_fraction)", "F-052"]
+    evidence:               ["src/config_layer/retest_geometry.py", "src/research/visual_crt/retest.py:49", "F-081 (Arm B retest-close entry, n=462)", "src/config_layer/state_identity.py:154 (retest_min_depth_atr_fraction)", "F-052"]
     origin:                 "SK-0 (CH-structural-kernel, 2026-08-18) — census of duplicated CRT geometry."
     status:                 registered
     version:                1

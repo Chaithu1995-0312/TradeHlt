@@ -471,3 +471,41 @@ def test_unknown_key_in_parameterization_is_rejected() -> None:
     doc["identity"]["constructors"]["resolver"]["parameterization"]["extra"] = 1
     with pytest.raises(CRTIdentityError):
         validate_crt_identity(doc)
+
+
+# ── 2026-10-16 (CH-crt-combined-constructor): construction choices named in the manifest ──
+# A pointer to market_crt_states.yaml cannot tell two occupancy series apart when only a value
+# inside it changed (continuous_disp_to_expansion flipped false -> true in 99470875), so the
+# choice is a closed-vocabulary token. These floors bind each token to what the code does.
+
+def test_resolver_expansion_entry_token_matches_the_states_config(
+    identity: dict, market_crt_states: dict,
+) -> None:
+    construction = identity["constructors"]["resolver"]["parameterization"]["construction"]
+    switch = bool(market_crt_states["thresholds"]["continuous_disp_to_expansion"])
+    expected = "continuous_engine_rule" if switch else "inject_or_shadow_only"
+    assert construction["expansion_entry"] == expected
+
+
+def test_resolver_expiry_boundary_token_matches_the_resolver() -> None:
+    """`ge_legacy_research` <=> the resolver expires EXPANSION at age == limit."""
+    from features.crt_state_resolver import CRTStateResolver
+
+    doc = load_crt_identity_yaml(DEFAULT_IDENTITY_PATH)
+    token = doc["identity"]["constructors"]["resolver"]["parameterization"]["construction"][
+        "expansion_expiry_boundary"]
+    r = CRTStateResolver(instrument="XAUUSD")
+    limit = int(r._config["thresholds"]["max_expansion_age_candles"])
+    assert limit > 0
+    r._memory.expansion_entry_index = 100
+    r._memory.candle_index = 100 + limit
+    expires_at_limit = r._check_expired(None)
+    assert token == ("ge_legacy_research" if expires_at_limit else "gt_engine")
+
+
+@pytest.mark.parametrize("field", ["expansion_entry", "expansion_expiry_boundary"])
+def test_out_of_vocabulary_construction_choice_is_rejected(field: str) -> None:
+    doc = copy.deepcopy(dict(load_crt_identity_yaml(DEFAULT_IDENTITY_PATH)))
+    doc["identity"]["constructors"]["resolver"]["parameterization"]["construction"][field] = "x"
+    with pytest.raises(CRTIdentityError, match="closed vocabulary"):
+        validate_crt_identity(doc)

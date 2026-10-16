@@ -30,8 +30,9 @@ hand-propagated to three files. A geometry fix was a manual broadcast.
     ONTOLOGY (WHAT — the authority)          THIS MODULE (HOW — conforms to it)
     SP-001 swept_boundary.definition  ────>  swept_high / swept_low
     SP-002 directional_impulse.definition ─> directional_impulse
-    SP-003 retest_band                ────>  none — definition DEFERRED on OQ7
-                                             (signed-vs-abs depth unresolved)
+    SP-003 retest_band                ────>  none here — the v1 operator set cannot encode it;
+                                             the engine rule is config_layer.retest_geometry
+                                             (OQ7 resolved signed 2026-10-16, MKT-Z06)
 
 WHAT THIS MODULE DOES *NOT* OWN
 -------------------------------

@@ -58,7 +58,7 @@ the engine already suppresses all resets once a position is open (`crt_engine_v2
 | GP-04 | PIERCE_AND_REJECT | `high > L and close < L` (SP-001) | close == L is neither GP-02 nor GP-04 |
 | GP-05 | OVERLAP | `low <= zone_high and high >= zone_low` | edges inclusive |
 | GP-06 | DIRECTIONAL_IMPULSE | SP-002 / F-074 | — |
-| GP-07 | IN_BAND | **PROPOSED** — SP-003 deferred on OQ7 | — |
+| GP-07 | IN_BAND | **PROPOSED** as a generic primitive. OQ7 resolved signed 2026-10-16 (user decision, CH-crt-combined-constructor): the CRT retest band is MKT-Z06, ACCEPTED, = `config_layer/retest_geometry.py` | — |
 
 Prices compare at instrument precision with no hidden epsilon; a tolerance is a declared
 identity-bearing parameter. Gap bars are evaluated as given (no interpolated trade-through).

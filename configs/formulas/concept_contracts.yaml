@@ -137,7 +137,7 @@ concepts:
     identity: {reference: price, timeframe: bar, clock: bar_close, availability_rule: bar_close}
     parameterization: {}
     inputs: []
-    rule: "UNDEFINED — SP-003 retest_band definition is deferred on OQ7 (src/structure/predicates.py:33)."
+    rule: "UNDEFINED as a generic primitive. The CRT retest band is MKT-Z06 (ACCEPTED 2026-10-16, OQ7 resolved signed); no generic in-band rule is defined. CORRECTED 2026-10-16: was 'UNDEFINED — SP-003 retest_band definition is deferred on OQ7 (src/structure/predicates.py:33)'."
     units: {domain: bool}
     absence: "n/a"
     authority: {evidence: [], sources: [], lineage: [SP-003]}
@@ -367,18 +367,27 @@ concepts:
     canonical_name: retest_band
     layer: MARKET
     kind: ZONE
-    status: PROPOSED
-    definition: "The band around a reference that price must return into to count as a retest."
-    identity: {reference: UNKNOWN, timeframe: bar, clock: bar_close, availability_rule: UNKNOWN}
-    parameterization: {}
-    inputs: [GP-07]
-    rule: "UNDEFINED (OQ7)."
-    units: {unit: price, normalization_basis: UNKNOWN}
+    status: ACCEPTED
+    # PROPOSED -> ACCEPTED 2026-10-16 (OQ7 resolved signed; user decision, CH-crt-combined-constructor).
+    # Was: reference UNKNOWN, rule "UNDEFINED (OQ7)", inputs [GP-07], version 1.
+    definition: "The depth band, measured from the CRT episode's swept range boundary, that a close must fall inside for the episode to enter its retest stage."
+    identity: {reference: MKT-P01, timeframe: bar, clock: bar_close, availability_rule: bar_close}
+    parameterization:
+      retest_depth_max: {domain: "crt_engine.retest_depth_max (CRTConfig)", identity_bearing: true}
+      retest_atr_depth_fraction: {domain: "crt_engine.retest_atr_depth_fraction (CRTConfig)", identity_bearing: true}
+      retest_min_depth_atr_fraction: {domain: "crt_engine.retest_min_depth_atr_fraction (CRTConfig)", identity_bearing: true}
+      max_displacement_strength: {domain: "crt_engine.max_displacement_strength (CRTConfig)", identity_bearing: true}
+    inputs: [MKT-L01, MKT-E04]
+    rule: "From EXPANSION with the frozen active range [l_ref, h_ref]: depth = close - l_ref (LONG) or h_ref - close (SHORT), signed from the swept boundary. Inside the band when retest_min_depth_atr_fraction * atr_abs <= depth <= max(retest_depth_max * (h_ref - l_ref), retest_atr_depth_fraction * atr_abs), and the displacement candle's FM-028 range/atr_abs ratio is <= max_displacement_strength (skipped when that range is unknown or atr_abs <= 0). Checks run in that order; first failure is the reason (depth_below_min / depth_above_ceiling / overextended_displacement). atr_abs is price-unit ATR. A close back through the swept boundary has depth < 0 and fails the floor."
+    units: {unit: price, normalization_basis: "price-unit ATR (atr_abs); range_size for the static ceiling"}
     lifecycle: null
-    absence: "n/a"
-    authority: {evidence: [], sources: [], lineage: [SP-003]}
-    divergences: []
-    version: 1
+    absence: "No active range or no EXPANSION stage: the band is undefined (no retest test runs)."
+    authority: {evidence: [REPO, USER_DECISION], sources: [src/config_layer/retest_geometry.py], lineage: [SP-003]}
+    divergences:
+      - {surface: "src/research/visual_crt/retest.py:49 (detect_pool_retest)", current: "anchors on the swept POOL with an impulse-for-range-size substitution", contract: "anchor = the episode's frozen range boundary", disposition: RECORDED, note: "A different founding (SPP visual pool), kept separate on purpose: unifying would move F-081 Arm B evidence."}
+      - {surface: "src/features/feature_pipeline.py retest_flag / retest_depth (FM-061/FM-094, FM-021/FM-095)", current: "EMA-band retest after a recent sweep; a different quantity", contract: "frozen-range band from the swept boundary", disposition: RECORDED, note: "Not this concept. Not renamed to make names agree."}
+      - {surface: "src/features/crt_state_resolver.py _retest_entry_allowed", current: "calls retest_geometry with atr_abs = feature-vector atr x close (FM-074)", contract: "atr_abs from the engine's own ATR producer (SMA of true range, state.atr_abs)", disposition: RECORDED, note: "Same units, different ATR producer; not claimed equivalent. The combined constructor uses the engine producer."}
+    version: 2
 
   # ═══════════════════════════════ MARKET — EVENTS ═══════════════════════════════
 
@@ -541,13 +550,13 @@ concepts:
     identity: {reference: MKT-P01, timeframe: bar, clock: bar_close, availability_rule: bar_close}
     parameterization: {}
     inputs: [MKT-E04]
-    rule: "Engine EXPANSION->RETEST transition (try_expansion_to_retest). The band semantics behind it are OQ7 (MKT-Z06 PROPOSED)."
+    rule: "Engine EXPANSION->RETEST transition (try_expansion_to_retest): the first EXPANSION bar whose close falls inside the MKT-Z06 retest band."
     units: {domain: event}
     lifecycle: null
     absence: "n/a"
     authority: {evidence: [REPO], sources: [src/config_layer/crt_engine_v2.py], lineage: []}
     divergences:
-      - {surface: "retest meaning", current: "engine rule exists, ontology definition deferred (OQ7)", contract: "event accepted, band PROPOSED", disposition: RECORDED}
+      - {surface: "retest meaning", current: "engine rule exists, ontology definition deferred (OQ7)", contract: "event accepted, band PROPOSED", disposition: RECORDED, decided_in: "CH-crt-combined-constructor 2026-10-16", resolution: "OQ7 resolved signed; band accepted as MKT-Z06 = config_layer/retest_geometry.py."}
     version: 1
 
   MKT-E10:

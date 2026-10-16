@@ -1,0 +1,71 @@
+{
+  "change_id": "CH-crt-combined-constructor",
+  "objective": "Combine the resolver's declarative construction schema with shared CRT transition operations, one setup-memory owner and the engine's existing confirmation, trade and position services. Delivered in batches B0-B8; this manifest is extended per batch. B0 = preflight, authority conflicts, baseline.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "TRACE_OBSERVATION_JOIN",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/structure_profiles.yaml",
+    "configs/formulas/crt_state_identity.yaml",
+    "src/structure/predicates.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/governance/build_manifests/CH-crt-combined-constructor.impact.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_crt_construction_trace.py",
+    "tests/test_crt_construction_trace_envelope.py",
+    "tests/test_resolver_metadata.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "required_extra_checks": [
+    "tests/test_predicate_definition_binding.py",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_concept_grounding.py",
+    "tests/semantics",
+    "tests/test_crt_state_identity.py",
+    "tests/test_expansion_geometry.py",
+    "tests/test_reset_geometry.py",
+    "tests/test_mode_c_resolver_founding.py",
+    "tests/test_shadow_ttl_lifecycle.py"
+  ],
+  "unknowns": [
+    {
+      "id": "U-EXECUTION-GROUNDING",
+      "question": "Which accepted concept contract does the combined path's EXECUTION representation map to?",
+      "blocking": false,
+      "resolve_in": "B4, via query_semantic_os --ground --kind CONCEPT before any mapping is written; recorded UNKNOWN if not GROUNDED"
+    }
+  ],
+  "authority_conflicts_resolved_in_b0": {
+    "SP-003/OQ7": "Code wins (DOC_DRIFT) and user decision 2026-10-16: signed directional depth from the frozen range boundary (LONG close-l_ref, SHORT h_ref-close), floor retest_min_depth_atr_fraction*atr_abs, ceiling max(retest_depth_max*range, retest_atr_depth_fraction*atr_abs), then FM-028 displacement strength <= max_displacement_strength. Implementation: src/config_layer/retest_geometry.py. The ontology text said |close-reference| and a min() ceiling.",
+    "expansion_expiry_boundary": "Engine-compatible and combined profiles use the engine's strict age > limit (crt_engine_v2.py:4046). The standalone resolver's age >= limit (crt_state_resolver.py _check_expired) stays only as a declared research variant. Declared here; encoded in the construction policy in B3.",
+    "continuous_disp_to_expansion": "Flipped to true in 99470875. The standalone resolver's constructor_id is recomputed so earlier occupancy/parity claims are not reused under the new construction."
+  },
+  "baseline": {
+    "corpus": "data/research/btc_mt5_pool_20261014/BTCUSD_M15.csv",
+    "rows": 5733,
+    "registry_version": "v2_htfcrt_btcusd_shadow_2026_10",
+    "clock": "M15 bars, htf_candles_per_range 16 (H4), count basis",
+    "runs": "results/combined_crt/baseline_engine_*, baseline_engine_rerun_*, baseline_modec_*, baseline_resolver_* (gitignored)",
+    "determinism": "engine run reproduced: 863 events / 2 ledger rows identical excluding run_id and uuid4 execution_intent_id",
+    "coverage_limit": "6 retests, 3 opened trades: thin; extraction parity is backed by unit tests on every moved check"
+  },
+  "scope": "B0 edits declaration/meaning surfaces only. No production config, ACTIVE_VERSION, promotion or live execution change in any batch. decider stays 'engine' on every config.",
+  "rollback_boundary": "One commit per batch, own hunks only. B0: revert its commit; no runtime behaviour depends on the B0 edits. Later batches: decider='engine' remains the default and the extraction batches must be byte-identical on the B0 baseline.",
+  "authority_granted": "User instruction 2026-10-16 (pasted implementation brief) authorizing the combined CRT engine/resolver design; user 'Start batch 0' 2026-10-16.",
+  "concurrent_work": "Other sessions hold uncommitted edits in market_ontology.yaml, concept_contracts.yaml, SEMANTIC_OS_V2_MEANING_PLANE.md, src/charts/resolver_overlay.py and src/features/*. Only this change's hunks are staged."
+}

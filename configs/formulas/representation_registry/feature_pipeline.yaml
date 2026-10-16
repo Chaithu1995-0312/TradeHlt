@@ -264,7 +264,7 @@ unmapped:
   volatility_regime: "categorical measurement"
   hour_of_day: "clock measurement"
   disp_strength: "impulse measurement (MKT-E05 family)"
-  retest_depth: "measurement; retest semantics PROPOSED (OQ7); identity-bearing on sweep_semantics: latest_unconsumed = FM-021 (gate FM-061), e01_lifecycle = FM-095 (gate FM-094)"
+  retest_depth: "measurement; NOT the CRT retest band MKT-Z06 (a different EMA-band quantity, recorded as a MKT-Z06 divergence); identity-bearing on sweep_semantics: latest_unconsumed = FM-021 (gate FM-061), e01_lifecycle = FM-095 (gate FM-094)"
   candles_since_sweep: "count since MKT-E01{swing_pivot} — measurement concept not in slice 1"
   liquidity_distance: "distance to MKT-L01 — measurement concept not in slice 1"
   liquidity_pressure_score: "transform of liquidity_distance"
