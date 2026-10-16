@@ -46,6 +46,11 @@ def retrace_fm_for(semantics: str) -> str:
     return RETRACE_SEMANTICS[semantics]
 from config_layer import expansion_geometry as _XG  # noqa: E402  shared with the resolver
 from config_layer import crt_transition_ops as _OPS  # noqa: E402  CH-crt-combined-constructor B1
+from config_layer.crt_setup_context import SetupContext, install_setup_delegation  # noqa: E402  B2
+from config_layer.crt_constructor import (  # noqa: E402  B2
+    STRUCTURAL_STATES as _STRUCTURAL_STATES,
+    CRTConstructor,
+)
 # Imported by name so semantics.registry's reason scanner follows the returned call (it resolves
 # `from ... import f` bindings, not module attributes).
 from config_layer.crt_transition_ops import evaluate_setup_reset  # noqa: E402
@@ -58,11 +63,6 @@ from config_layer.retest_geometry import (  # noqa: E402  [STORY-83.11a] shared 
 )
 from config_layer.state_identity import CRTState, Direction, RejectReason, VALID_TRANSITIONS, CRTConfig
 from config_layer.crt_sweep_taxonomy import classify_sweep as _classify_sweep_geometry
-
-
-def _dir_int(direction: Optional[Direction]) -> int:
-    """Direction as the shared ops take it: +1 LONG, -1 SHORT, 0 NONE (or None)."""
-    return 1 if direction == Direction.LONG else -1 if direction == Direction.SHORT else 0
 # SK-1 (2026-08-19): SP-001 single implementation (ontology structural_predicates). The three
 # sweep sites in THIS file — the authority in RangeDetector.detect_sweep and the two telemetry
 # re-derivations in process_candle — migrate together, so a trace packet can never describe a
@@ -258,24 +258,24 @@ class Trade:
         return abs(self.tp1_price - self.entry_price) / abs(self.entry_price - self.sl_price)
 
 
+@install_setup_delegation
 @dataclass
 class EngineState:
+    """Engine run state. The setup's structural memory (range, sweep, direction, displacement,
+    retest, shadow memory, entry indices/timestamps) lives in ONE ``SetupContext`` (``setup``),
+    exposed here under the same attribute names (CH-crt-combined-constructor B2,
+    config_layer/crt_setup_context.py). Everything else below is the state track, inputs and
+    execution-service state."""
     current_state:       CRTState  = CRTState.RANGE
-    # M15 structural liquidity range (sweep envelope). Not HTFBuilder, not ParentRange.
-    active_range:        Optional[Range] = None
-    sweep_event:         Optional[SweepEvent] = None
+    setup:               SetupContext = field(default_factory=SetupContext)
     risk_score:          Optional[RiskScore] = None
     active_trade:        Optional[Trade] = None
-    direction:           Direction = Direction.NONE
     # ABSOLUTE ATR in price units (SMA of true_range over crt_engine.atr_period).
     # DELIBERATELY NOT named `atr`: the canonical feature FM-041 `atr` is CLOSE-RELATIVE
     # (atr_14_raw / close). Different quantities; the bare name has already caused two
     # misreadings (FM-050's depends_on, and a T-20 mis-diagnosis). Consumers compare this
     # against PRICE moves (atr_min_displacement * atr_abs, wick_size < mult * atr_abs).
     atr_abs:             float = 0.0
-    displacement_candle: Optional[Candle] = None
-    retest_candle:       Optional[Candle] = None
-    retest_candle_index: int = 0       # [PATCH 6] for decay calculation
     current_candle_index: int = 0      # [PATCH 4] global tick counter
     transition_log:      list = field(default_factory=list)   # legacy compat
     event_log:           list = field(default_factory=list)   # [PATCH 4] typed EngineEvent list
@@ -298,31 +298,10 @@ class EngineState:
     # CH-timeframe-ssot-v1: minutes per bar, for the bars->hours telemetry estimates below. The backtest
     # runner sets the DECLARED timeframe's size; 15 is the M15 value every other caller has always had.
     bar_minutes: int = 15
-    _displacement_entry_idx: int = 0   # candle_index when DISPLACEMENT state was entered
-    # Phase 1 — Shadow displacement memory (survives one HTF reset, expires after TTL)
-    pending_displacement_candle:       Optional[Candle]   = None
-    pending_displacement_dir:          Direction           = Direction.NONE
-    pending_displacement_ttl:          int                 = 0
-    pending_displacement_source_htf:   str                 = ""
-    pending_displacement_formed_idx:   int                 = 0
-    pending_displacement_age_at_reset: int                 = 0
-    pending_displacement_reason_created: str               = ""
-    # candle.index of the bar that CREATED this shadow memory (set alongside ttl above).
-    # Lets the RANGE-branch TTL countdown skip the creating bar itself — see the
-    # [DEADLOCK FIX] fall-through note at process_candle:RANGE for why the creating bar
-    # already runs the RANGE branch, and why decrementing there was an off-by-one.
-    pending_displacement_created_idx:  int                 = 0
-    # Phase 2b — Persists True from SHADOW_EXPANSION_CONFIRMED until reset, so TRADE_OPENED
-    # can read it even though the shadow action fired on an earlier candle.
-    _came_from_shadow:                 bool                = False
-    # Phase 3a — candle_index when EXPANSION state was entered; used for candidate_age_at_entry.
-    _expansion_entry_idx:              int                 = 0
-    # Phase 3b — wall-clock timestamp when EXPANSION was entered; enables hour-based TTL check.
-    _expansion_entry_ts:               Optional[datetime]  = None
-    # Phase 4b — HTF alignment of pending displacement at shadow expansion entry; None for normal.
-    # True  = displacement direction still aligned with current HTF range midpoint.
-    # False = direction conflict; shadow context is structurally misaligned.
-    _shadow_htf_alignment:             Optional[bool]      = None
+    # The setup fields (active_range, sweep_event, direction, displacement_candle, retest_candle,
+    # retest_candle_index, _displacement_entry_idx, pending_displacement_*, _came_from_shadow,
+    # _expansion_entry_idx/_ts, _shadow_htf_alignment) moved to SetupContext, with their
+    # comments and defaults; install_setup_delegation keeps them readable and writable here.
 
     def update_emas(self, close: float, *, fast: int, slow: int) -> None:
         """Standard EMA update. α = 2/(N+1). Seeds from first close."""
@@ -3130,6 +3109,8 @@ class CRTEngine:
             self.risk.exchange_windows = self._exchange_windows
         self.state    = EngineState()
         self.ev_log   = EventLogger(self.state)    # [PATCH 4]
+        # B2: the structural dispatch; builds on self.state.setup (the one SetupContext).
+        self.constructor = CRTConstructor(self)
         self.candle_buffer: list[Candle] = []
         self._sweep_tracer = sweep_tracer           # Layer 0 sweep trace (optional)
         self.log = logging.getLogger("CRT.Orchestrator")
@@ -3503,6 +3484,23 @@ class CRTEngine:
             return stop if candle.close <= stop else None
         return stop if candle.close >= stop else None
 
+    def _begin_confirmation(self, candle: Candle, action: dict) -> None:
+        """Confirmation service entry for a RETEST the constructor confirmed on this bar.
+
+        Opens the soft-confirmation window (replaces the binary 5-candle gate) and, under
+        ``resting_order``, places the order at this bar's close. Moved verbatim out of the
+        EXPANSION branch when the dispatch became CRTConstructor.step (B2)."""
+        self.state.evaluating_soft_conf = True
+        self.state.soft_conf_candles    = 0
+        self.ev_log.record(
+            "BEGIN_SOFT_CONF", candle,
+            reason="Retest locked — evaluating soft confirmation manifold"
+        )
+        if self.entry_semantics == "resting_order":
+            # [entry-chain] the order fills at THIS bar's close (the retest close); the
+            # soft-confirmation bars that follow are walked for SL/TP.
+            self._place_resting_order(candle, action)
+
     def _place_resting_order(self, candle: Candle, action: dict) -> None:
         """entry_semantics="resting_order": fill the order at the RETEST close, on the bar that
         founded the RETEST (called right after BEGIN_SOFT_CONF). The soft-confirmation bars that
@@ -3797,339 +3795,17 @@ class CRTEngine:
             return self._baseline_trace_finish(action)
 
         # ── State machine processing ──────────────────────────
+        # The structural dispatch (RANGE -> SWEEP/SHADOW -> DISPLACEMENT -> EXPANSION -> RETEST,
+        # sweep-age and TTL exits, EXPIRED) is CRTConstructor.step, moved unchanged
+        # (config_layer/crt_constructor.py, CH-crt-combined-constructor B2). It builds on the
+        # state's single SetupContext. A confirmed RETEST comes back as retest_confirmed and
+        # opens this engine's confirmation service below.
         s = self.state.current_state
 
-        if s == CRTState.RANGE:
-            # ── Pending displacement TTL countdown ─────────────────────
-            # Skip the creating bar: reset_to_range's [DEADLOCK FIX] fall-through
-            # (see the comment above the reset-check block) means a shadow created on
-            # this same candle already reaches this RANGE branch before any new sweep
-            # can be detected. Decrementing here too was an off-by-one — a configured
-            # TTL of N used to yield only N-1 usable bars. pending_displacement_created_idx
-            # is set once, on creation, so this only ever suppresses the very first tick.
-            _ttl, _expired = _OPS.shadow_ttl_tick(
-                self.state.pending_displacement_ttl, candle.index,
-                self.state.pending_displacement_created_idx,
-            )
-            if _ttl != self.state.pending_displacement_ttl:
-                self.state.pending_displacement_ttl = _ttl
-                if _expired:
-                    self.log.debug(
-                        f"Shadow memory expired (TTL exhausted) at idx={candle.index}"
-                    )
-                    self.state.pending_displacement_candle = None
-                    self.state.pending_displacement_dir    = Direction.NONE
-                    self.state.pending_displacement_created_idx = 0
-
-            sweep = self.detector.detect_sweep(
-                candle, self.state.active_range,
-                self.state.sweep_event, self.state.current_candle_index,  # [PATCH 2]
-            )
-            # Baseline trace: record that sweep detection was evaluated (even if None).
-            if self.sm.trace_hooks is not None:
-                _rng = self.state.active_range
-                self.sm._trace_guard(
-                    guard_id="G_RANGE_SWEEP_DETECT",
-                    guard_name="detect_sweep",
-                    source_location="crt_engine_v2.CRTEngine.process_candle:RANGE",
-                    from_state="RANGE",
-                    candidate_to_state="SWEEP",
-                    result=bool(sweep),
-                    operator="RangeDetector.detect_sweep(...)",
-                    operands=[
-                        {"name": "high", "runtime_value": candle.high, "source_class": "RAW_OHLC",
-                         "source_name": "candle.high", "source_location": "process_candle:RANGE",
-                         "formula_id": None, "feature_id": "high", "config_key": None},
-                        {"name": "low", "runtime_value": candle.low, "source_class": "RAW_OHLC",
-                         "source_name": "candle.low", "source_location": "process_candle:RANGE",
-                         "formula_id": None, "feature_id": "low", "config_key": None},
-                        {"name": "close", "runtime_value": candle.close, "source_class": "RAW_OHLC",
-                         "source_name": "candle.close", "source_location": "process_candle:RANGE",
-                         "formula_id": None, "feature_id": "close", "config_key": None},
-                        {"name": "h_ref", "runtime_value": getattr(_rng, "h_ref", None),
-                         "source_class": "STATE_MEMORY", "source_name": "active_range.h_ref",
-                         "source_location": "process_candle:RANGE",
-                         "formula_id": None, "feature_id": None, "config_key": None},
-                        {"name": "l_ref", "runtime_value": getattr(_rng, "l_ref", None),
-                         "source_class": "STATE_MEMORY", "source_name": "active_range.l_ref",
-                         "source_location": "process_candle:RANGE",
-                         "formula_id": None, "feature_id": None, "config_key": None},
-                    ],
-                    thresholds=[],
-                    short_circuit_status="NONE" if sweep else "NO_SWEEP",
-                    failure_reason=None if sweep else "no_sweep_detected",
-                )
-            if sweep:
-                # ── Shadow resume path: sweep matches pending displacement ──
-                if _OPS.shadow_direction_matches(
-                        self.state.pending_displacement_candle is not None,
-                        _dir_int(self.state.pending_displacement_dir), _dir_int(sweep.direction)):
-                    self.sm.try_range_to_shadow_pending(self.state, sweep, self.ev_log)
-                    action["action"] = "SHADOW_SWEEP_DETECTED"
-                    self.telemetry.on_candidate_opened(
-                        f"CAND-{candle.index}", candle.index, candle.timestamp.isoformat(),
-                        shadow=True,
-                    )
-                else:
-                    # ── Normal sweep path ──────────────────────────────────
-                    self.ev_log.record(
-                        "SWEEP", candle,
-                        direction=sweep.direction.value, price=sweep.price,
-                        metadata={"double_confirmed": sweep.double_confirmed},
-                    )
-                    self.sm.try_range_to_sweep(self.state, sweep, self.ev_log)
-                    action["action"] = "SWEEP_DETECTED"
-                    # [TELEMETRY] Open candidate lifecycle record
-                    self.telemetry.on_candidate_opened(
-                        f"CAND-{candle.index}", candle.index, candle.timestamp.isoformat(),
-                        shadow=False,
-                    )
-                    # ── Layer 0: Sweep Trace Packet ────────────────────────
-                    if self._sweep_tracer is not None and self.state.active_range is not None:
-                        rng = self.state.active_range
-                        _cross_high = _swept_high(candle.high, candle.close, rng.h_ref)
-                        _cross_low  = _swept_low(candle.low, candle.close, rng.l_ref)
-                        _ref        = rng.h_ref if _cross_high else rng.l_ref
-                        _pen_pts    = abs(sweep.price - _ref)
-                        _pen_atr    = _pen_pts / self.state.atr_abs if self.state.atr_abs > 0 else 0.0
-                        self._sweep_tracer.emit(
-                            candle_index      = candle.index,
-                            range_high        = rng.h_ref,
-                            range_low         = rng.l_ref,
-                            candle_open       = candle.open,
-                            candle_high       = candle.high,
-                            candle_low        = candle.low,
-                            candle_close      = candle.close,
-                            cross_high        = _cross_high,
-                            cross_low         = _cross_low,
-                            penetration_points = _pen_pts,
-                            penetration_atr   = _pen_atr,
-                            decision          = "SWEEP_HIGH" if _cross_high else "SWEEP_LOW",
-                            state_before      = "RANGE",
-                            state_after       = "SWEEP",
-                            expired           = False,
-                        )
-
-        elif s == CRTState.SHADOW_PENDING:
-            # ── SHADOW_LEAK integrity check ────────────────────────────────
-            _stored_sweep = self.state.sweep_event
-            _shadow_ok = _OPS.shadow_direction_matches(
-                _stored_sweep is not None,
-                _dir_int(self.state.pending_displacement_dir),
-                _dir_int(_stored_sweep.direction) if _stored_sweep is not None else 0,
-            )
-            if not _shadow_ok:
-                emit_integrity_event(
-                    "SHADOW_LEAK", "ERROR", "crt_engine",
-                    {
-                        "candidate_id": f"CAND-{candle.index}",
-                        "pending_dir":  self.state.pending_displacement_dir.value
-                                        if self.state.pending_displacement_dir else "NONE",
-                        "sweep_dir":    _stored_sweep.direction.value
-                                        if _stored_sweep else "NONE",
-                        "candle_index": candle.index,
-                    },
-                )
-                self.state.pending_displacement_ttl    = 0
-                self.state.pending_displacement_candle = None
-                self.state.pending_displacement_dir    = Direction.NONE
-                self.state.pending_displacement_created_idx = 0
-                self.sm.reset_to_range(
-                    self.state, "SHADOW_LEAK: sweep invalid or direction mismatch",
-                    candle, self.ev_log,
-                )
-                action["action"] = "SHADOW_LEAK"
-            else:
-                # Valid resume: collapse SHADOW_PENDING → SWEEP → EXPANSION
-                _pending_formed = self.state.pending_displacement_formed_idx
-                _pending_src    = self.state.pending_displacement_source_htf
-                if self.sm.try_shadow_pending_to_expansion(self.state, candle, self.ev_log):
-                    action["action"] = "SHADOW_EXPANSION_CONFIRMED"
-                    action["shadow_source_htf"]      = _pending_src
-                    action["shadow_formed_idx"]      = _pending_formed
-                    self.state._came_from_shadow     = True  # persists until reset
-                    # Phase 4b: compute HTF alignment BEFORE clearing pending_displacement_dir
-                    # True = pending direction still aligned with HTF range midpoint (discount/premium ok)
-                    # False = direction conflict; None = no range data available
-                    _rng = self.state.active_range
-                    _pdir = self.state.pending_displacement_dir
-                    if _rng is not None and _pdir != Direction.NONE:
-                        _htf_mid = (_rng.h_ref + _rng.l_ref) / 2.0
-                        self.state._shadow_htf_alignment = (
-                            (_pdir == Direction.LONG  and candle.close < _htf_mid)
-                            or (_pdir == Direction.SHORT and candle.close > _htf_mid)
-                        )
-                    else:
-                        self.state._shadow_htf_alignment = None
-                    # Clear pending memory now that it has been consumed
-                    self.state.pending_displacement_ttl            = 0
-                    self.state.pending_displacement_candle         = None
-                    self.state.pending_displacement_dir            = Direction.NONE
-                    self.state.pending_displacement_source_htf     = ""
-                    self.state.pending_displacement_formed_idx     = 0
-                    self.state.pending_displacement_age_at_reset   = 0
-                    self.state.pending_displacement_reason_created = ""
-                    self.state.pending_displacement_created_idx    = 0
-
-        elif s == CRTState.SWEEP:
-            # [PATCH 2] Age check happens inside try_sweep_to_displacement
-            if self.sm.try_sweep_to_displacement(self.state, candle, self.ev_log):
-                action["action"] = "DISPLACEMENT_CONFIRMED"
-            elif (
-                self.state.sweep_event and
-                _OPS.sweep_age_exceeded(self.state.current_candle_index,
-                                        self.state.sweep_event.candle_index,
-                                        self.config.max_sweep_age_candles)
-            ):
-                # ── Layer 0: Sweep Trace Packet (expired) — capture BEFORE reset ──
-                if self._sweep_tracer is not None and self.state.active_range is not None:
-                    rng = self.state.active_range
-                    _cross_high = _swept_high(candle.high, candle.close, rng.h_ref)
-                    _cross_low  = _swept_low(candle.low, candle.close, rng.l_ref)
-                    _ref        = rng.h_ref if _cross_high else rng.l_ref
-                    _pen_pts    = abs(candle.high - _ref) if _cross_high else abs(candle.low - _ref)
-                    _pen_atr    = _pen_pts / self.state.atr_abs if self.state.atr_abs > 0 else 0.0
-                    self._sweep_tracer.emit(
-                        candle_index      = candle.index,
-                        range_high        = rng.h_ref,
-                        range_low         = rng.l_ref,
-                        candle_open       = candle.open,
-                        candle_high       = candle.high,
-                        candle_low        = candle.low,
-                        candle_close      = candle.close,
-                        cross_high        = _cross_high,
-                        cross_low         = _cross_low,
-                        penetration_points = _pen_pts,
-                        penetration_atr   = _pen_atr,
-                        decision          = "NONE",
-                        state_before      = "SWEEP",
-                        state_after       = "RANGE",
-                        expired           = True,
-                    )
-                self.sm.reset_to_range(self.state, "Sweep expired", candle, self.ev_log)
-                action["action"] = "SWEEP_EXPIRED"
-
-        elif s == CRTState.DISPLACEMENT:
-            if self.sm.try_displacement_to_expansion(self.state, candle, self.ev_log):
-                action["action"] = "EXPANSION_CONFIRMED"
-        
-
-        elif s == CRTState.EXPANSION:
-            self.log.debug(f"EXPANSION STATE ACTIVE | idx={candle.index}")
-
-            # ── RC-Closure: RETEST has priority=4 > EXPIRED priority=3.
-            # Try retest FIRST so a qualifying retest always wins over TTL expiry
-            # on the same candle. If retest fires, we return before the TTL check runs.
-            # [STORY-83.11b] decider="resolver": the engine does NOT found its own RETEST.
-            # [entry-chain 2026-10-01] retest_stop_guard: ResetLogic deliberately lets EXPANSION
-            # outlive the HTF flip (should_reset returns early), so the retrace/extension resets
-            # stop applying after the first flip. A bar CLOSE at/through the stop a trade built on
-            # this bar would use means the setup is already invalidated: end it here, BEFORE a
-            # RETEST can be founded on its bounce. A direct reset (not EXPIRED) keeps the reason
-            # truthful (EXPIRED is the TTL archive state) and costs no dead bar.
-            _stop_breach = (
-                self._expansion_stop_breach(candle) if self._retest_stop_guard else None
-            )
-            if _stop_breach is not None:
-                self.sm.reset_to_range(
-                    self.state,
-                    f"stop_breached (close={candle.close:.5f} stop={_stop_breach:.5f})",
-                    candle, self.ev_log,
-                )
-                action["action"] = "EXPANSION_STOP_BREACHED"
-                action["reason"] = "stop_breached"
-
-            elif self.decider == "engine" and self.sm.try_expansion_to_retest(
-                    self.state, candle, self.state.atr_abs, self.ev_log):
-                action["action"] = "RETEST_CONFIRMED"
-                # Begin soft confirmation window (replaces binary 5-candle gate)
-                self.state.evaluating_soft_conf = True
-                self.state.soft_conf_candles    = 0
-                self.ev_log.record(
-                    "BEGIN_SOFT_CONF", candle,
-                    reason="Retest locked — evaluating soft confirmation manifold"
-                )
-                if self.entry_semantics == "resting_order":
-                    # [entry-chain] the order fills at THIS bar's close (the retest close); the
-                    # soft-confirmation bars that follow are walked for SL/TP.
-                    self._place_resting_order(candle, action)
-
-            else:
-                # ── Phase 3b: Expansion TTL guard ─────────────────────────────────
-                # Runs only when retest did NOT fire on this candle (RC-Closure).
-                _max_c = self.config.max_expansion_age_candles
-                _max_h = self.config.max_expansion_age_hours
-                _exp_age_c = candle.index - self.state._expansion_entry_idx
-
-                # Hour-based age: prefer actual timestamp delta; fall back to M15 approximation
-                if self.state._expansion_entry_ts is not None:
-                    _age_h = (candle.timestamp - self.state._expansion_entry_ts).total_seconds() / 3600.0
-                else:
-                    _age_h = _exp_age_c * self.state.bar_minutes / 60.0   # bars x declared minutes-per-bar
-
-                _ttl_exceeded = _OPS.expansion_ttl_exceeded(
-                    age_candles=_exp_age_c, age_hours=_age_h,
-                    max_candles=_max_c, max_hours=_max_h, boundary=_OPS.EXPIRY_GT_ENGINE,
-                )
-
-                if _ttl_exceeded:
-                    # ── would_trade_if_alive: structural quality check on displacement candle ──
-                    _dc = self.state.displacement_candle
-                    _would_trade = False
-                    _body_ratio  = 0.0
-                    if _dc is not None:
-                        # Route through the canonical primitive (byte-identical to the prior inline
-                        # body/(high-low) with the rng>0 guard) — single source of truth, no re-derivation.
-                        _body_ratio  = _cm.body_ratio(_dc.open, _dc.high, _dc.low, _dc.close)
-                        _would_trade = _body_ratio >= self.config.body_ratio_min
-
-                    # freshness_ratio = age/ttl (0.20=fresh, 0.80=aging, >1.0=stale)
-                    _freshness_ratio = round(_exp_age_c / _max_c, 3) if _max_c > 0 else 0.0
-                    _age_pct         = round(_freshness_ratio * 100.0, 1)  # % form for on_expansion_ended
-
-                    # retest_distance: how far was price from triggering a retest at expiry?
-                    # depth proxy = max retrace seen during this episode (from telemetry tracker)
-                    _current_depth_abs   = self.telemetry._expansion_max_depth
-                    _retest_ceiling      = self.config.retest_depth_max   # config fraction ceiling
-                    _retest_distance_abs = max(0.0, _retest_ceiling - _current_depth_abs)
-                    _retest_depth_pct    = (
-                        round(_current_depth_abs / _retest_ceiling, 3)
-                        if _retest_ceiling > 0 else 0.0
-                    )
-
-                    emit_integrity_event("EXPANSION_EXPIRED", "WARNING", "crt_engine", {
-                        "candidate_id":          f"CAND-{self.state._expansion_entry_idx}",
-                        "expansion_age_candles": _exp_age_c,
-                        "expansion_age_hours":   round(_age_h, 1),
-                        "source":                "shadow" if self.state._came_from_shadow else "normal",
-                        "shadow_used":           self.state._came_from_shadow,
-                        "would_trade_if_alive":  _would_trade,
-                        "freshness_ratio":       _freshness_ratio,     # RC5: 0.20=fresh, 1.20=stale
-                        "age_pct_of_threshold":  _age_pct,             # e.g. 400/500 → 80.0%
-                        "retest_distance_abs":   round(_retest_distance_abs, 6),  # RC5
-                        "retest_depth_pct":      _retest_depth_pct,    # RC5: 0-1+, >1 = would have triggered
-                        "score":                 round(_body_ratio, 4),
-                        "candle_index":          candle.index,
-                    })
-                    self.telemetry.on_expansion_ended(
-                        candle.index, "EXPIRED",
-                        end_ts=candle.timestamp,
-                        shadow_used=self.state._came_from_shadow,
-                        candidate_age_at_entry=(
-                            self.state._expansion_entry_idx - self.state._displacement_entry_idx
-                        ),
-                        age_pct_of_threshold=_age_pct,
-                    )
-                    self.sm._transition(
-                        self.state, CRTState.EXPIRED, "expansion_ttl_exceeded", candle, self.ev_log
-                    )
-                    action["action"] = "EXPANSION_EXPIRED"
-
-        # ── Phase 3b: EXPIRED branch ──────────────────────────────────────────
-        # One-candle soft archive state: the episode label is committed, now reset to RANGE.
-        elif s == CRTState.EXPIRED:
-            self.sm.reset_to_range(self.state, "expansion_ttl_exceeded", candle, self.ev_log)
-            action["action"] = "EXPANSION_TTL_RESET"
+        if s in _STRUCTURAL_STATES:
+            step = self.constructor.step(candle, action)
+            if step.retest_confirmed:
+                self._begin_confirmation(candle, action)
 
         # ── SOFT CONFIRMATION MANIFOLD (replaces binary awaiting_confirmation) ──
         elif self.state.evaluating_soft_conf:

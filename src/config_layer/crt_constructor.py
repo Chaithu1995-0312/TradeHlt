@@ -1,0 +1,433 @@
+"""crt_constructor.py — the CRT structural constructor (CH-crt-combined-constructor B2).
+
+``CRTConstructor.step`` is the RANGE -> RETEST / EXPIRED dispatch that used to sit inline in
+``CRTEngine.process_candle``, moved here unchanged for the ``engine_compatible`` profile. One
+call per candle, after the engine's reset check, trade management and (mode C) resolver founding;
+the engine calls it only while the state is one of ``STRUCTURAL_STATES``.
+
+Ownership
+  * Setup memory: the engine state's single ``SetupContext`` (``host.state.setup``,
+    config_layer/crt_setup_context.py). The constructor reads and writes it through the state's
+    delegating attributes; nothing here keeps a second copy.
+  * Decisions: the shared rules in ``config_layer/crt_transition_ops.py`` (and the geometry
+    modules behind it), called through the engine's ``StateMachine`` wrappers, which keep the
+    guard traces and commits.
+  * NOT here: confirmation, trade construction and position management. On a confirmed RETEST
+    the step returns ``retest_confirmed=True`` and the engine opens its soft-confirmation window
+    (and, for ``resting_order``, places the order) — the existing execution services.
+
+Within-candle order (unchanged from the engine; see each branch):
+  RANGE: shadow TTL tick -> sweep detection -> shadow resume (SHADOW_PENDING) or SWEEP
+  SHADOW_PENDING: integrity check -> SHADOW_PENDING -> SWEEP -> EXPANSION in one candle
+      (two transitions; the displayed state is EXPANSION, the intermediate hop is recorded)
+  SWEEP: SWEEP -> DISPLACEMENT, else sweep-age expiry -> RANGE
+  DISPLACEMENT: DISPLACEMENT -> EXPANSION
+  EXPANSION: retest_stop_guard breach -> RANGE, else RETEST (priority 4), else TTL -> EXPIRED
+      (priority 3; engine boundary age > limit)
+  EXPIRED: -> RANGE
+
+``host`` is the engine (duck-typed: ``state``, ``sm``, ``detector``, ``telemetry``, ``ev_log``,
+``config``, ``decider``, ``_sweep_tracer``, ``_retest_stop_guard``, ``_expansion_stop_breach``,
+``log``). Attributes are read on every call, so a test that swaps one on the engine still drives
+this path.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from config_layer import crt_transition_ops as _OPS
+from config_layer.state_identity import CRTState, Direction
+from features import candle_math as _cm
+from structure.predicates import swept_high as _swept_high, swept_low as _swept_low
+from utils.integrity_events import emit_integrity_event
+
+#: States whose candle is handled by the constructor. RETEST / EXECUTION / RESOLUTION belong to
+#: the confirmation and position services.
+STRUCTURAL_STATES = frozenset({
+    CRTState.RANGE, CRTState.SHADOW_PENDING, CRTState.SWEEP,
+    CRTState.DISPLACEMENT, CRTState.EXPANSION, CRTState.EXPIRED,
+})
+
+PROFILE_ENGINE_COMPATIBLE = "engine_compatible"
+
+
+def _dir_int(direction: Any) -> int:
+    return 1 if direction == Direction.LONG else -1 if direction == Direction.SHORT else 0
+
+
+@dataclass(frozen=True)
+class ConstructionStep:
+    """What one candle did to the setup.
+
+    ``transitions`` are every state change this step committed, in order (``{"from", "to",
+    "reason"}``, the engine's transition_log entries), including intermediate hops such as
+    SHADOW_PENDING -> SWEEP -> EXPANSION. ``state_after`` is the displayed state. A collapsed
+    display is not an identity edge: the identity graph is ``state_identity.VALID_TRANSITIONS``,
+    and every hop here was a legal edge of it.
+    """
+    state_before: str
+    state_after: str
+    transitions: tuple = field(default_factory=tuple)
+    action: str = "NONE"
+    retest_confirmed: bool = False
+
+
+class CRTConstructor:
+    def __init__(self, host: Any, *, profile: str = PROFILE_ENGINE_COMPATIBLE) -> None:
+        if profile != PROFILE_ENGINE_COMPATIBLE:
+            raise ValueError(f"CRTConstructor profile {profile!r} is not implemented")
+        self._host = host
+        self.profile = profile
+
+    @property
+    def context(self):
+        """The setup memory this constructor builds on (the engine state's SetupContext)."""
+        return self._host.state.setup
+
+    def step(self, candle: Any, action: dict) -> ConstructionStep:
+        """Advance the setup by one candle. Mutates the engine state and ``action`` exactly as
+        the inline dispatch did; returns what happened."""
+        h = self._host
+        before = h.state.current_state
+        log_start = len(h.state.transition_log)
+        action_before = action.get("action")
+        retest_confirmed = False
+
+        # ── State machine processing ──────────────────────────
+        s = h.state.current_state
+
+        if s == CRTState.RANGE:
+            # ── Pending displacement TTL countdown ─────────────────────
+            # Skip the creating bar: reset_to_range's [DEADLOCK FIX] fall-through
+            # (see the comment above the reset-check block) means a shadow created on
+            # this same candle already reaches this RANGE branch before any new sweep
+            # can be detected. Decrementing here too was an off-by-one — a configured
+            # TTL of N used to yield only N-1 usable bars. pending_displacement_created_idx
+            # is set once, on creation, so this only ever suppresses the very first tick.
+            _ttl, _expired = _OPS.shadow_ttl_tick(
+                h.state.pending_displacement_ttl, candle.index,
+                h.state.pending_displacement_created_idx,
+            )
+            if _ttl != h.state.pending_displacement_ttl:
+                h.state.pending_displacement_ttl = _ttl
+                if _expired:
+                    h.log.debug(
+                        f"Shadow memory expired (TTL exhausted) at idx={candle.index}"
+                    )
+                    h.state.pending_displacement_candle = None
+                    h.state.pending_displacement_dir    = Direction.NONE
+                    h.state.pending_displacement_created_idx = 0
+
+            sweep = h.detector.detect_sweep(
+                candle, h.state.active_range,
+                h.state.sweep_event, h.state.current_candle_index,  # [PATCH 2]
+            )
+            # Baseline trace: record that sweep detection was evaluated (even if None).
+            if h.sm.trace_hooks is not None:
+                _rng = h.state.active_range
+                h.sm._trace_guard(
+                    guard_id="G_RANGE_SWEEP_DETECT",
+                    guard_name="detect_sweep",
+                    source_location="crt_engine_v2.CRTEngine.process_candle:RANGE",
+                    from_state="RANGE",
+                    candidate_to_state="SWEEP",
+                    result=bool(sweep),
+                    operator="RangeDetector.detect_sweep(...)",
+                    operands=[
+                        {"name": "high", "runtime_value": candle.high, "source_class": "RAW_OHLC",
+                         "source_name": "candle.high", "source_location": "process_candle:RANGE",
+                         "formula_id": None, "feature_id": "high", "config_key": None},
+                        {"name": "low", "runtime_value": candle.low, "source_class": "RAW_OHLC",
+                         "source_name": "candle.low", "source_location": "process_candle:RANGE",
+                         "formula_id": None, "feature_id": "low", "config_key": None},
+                        {"name": "close", "runtime_value": candle.close, "source_class": "RAW_OHLC",
+                         "source_name": "candle.close", "source_location": "process_candle:RANGE",
+                         "formula_id": None, "feature_id": "close", "config_key": None},
+                        {"name": "h_ref", "runtime_value": getattr(_rng, "h_ref", None),
+                         "source_class": "STATE_MEMORY", "source_name": "active_range.h_ref",
+                         "source_location": "process_candle:RANGE",
+                         "formula_id": None, "feature_id": None, "config_key": None},
+                        {"name": "l_ref", "runtime_value": getattr(_rng, "l_ref", None),
+                         "source_class": "STATE_MEMORY", "source_name": "active_range.l_ref",
+                         "source_location": "process_candle:RANGE",
+                         "formula_id": None, "feature_id": None, "config_key": None},
+                    ],
+                    thresholds=[],
+                    short_circuit_status="NONE" if sweep else "NO_SWEEP",
+                    failure_reason=None if sweep else "no_sweep_detected",
+                )
+            if sweep:
+                # ── Shadow resume path: sweep matches pending displacement ──
+                if _OPS.shadow_direction_matches(
+                        h.state.pending_displacement_candle is not None,
+                        _dir_int(h.state.pending_displacement_dir), _dir_int(sweep.direction)):
+                    h.sm.try_range_to_shadow_pending(h.state, sweep, h.ev_log)
+                    action["action"] = "SHADOW_SWEEP_DETECTED"
+                    h.telemetry.on_candidate_opened(
+                        f"CAND-{candle.index}", candle.index, candle.timestamp.isoformat(),
+                        shadow=True,
+                    )
+                else:
+                    # ── Normal sweep path ──────────────────────────────────
+                    h.ev_log.record(
+                        "SWEEP", candle,
+                        direction=sweep.direction.value, price=sweep.price,
+                        metadata={"double_confirmed": sweep.double_confirmed},
+                    )
+                    h.sm.try_range_to_sweep(h.state, sweep, h.ev_log)
+                    action["action"] = "SWEEP_DETECTED"
+                    # [TELEMETRY] Open candidate lifecycle record
+                    h.telemetry.on_candidate_opened(
+                        f"CAND-{candle.index}", candle.index, candle.timestamp.isoformat(),
+                        shadow=False,
+                    )
+                    # ── Layer 0: Sweep Trace Packet ────────────────────────
+                    if h._sweep_tracer is not None and h.state.active_range is not None:
+                        rng = h.state.active_range
+                        _cross_high = _swept_high(candle.high, candle.close, rng.h_ref)
+                        _cross_low  = _swept_low(candle.low, candle.close, rng.l_ref)
+                        _ref        = rng.h_ref if _cross_high else rng.l_ref
+                        _pen_pts    = abs(sweep.price - _ref)
+                        _pen_atr    = _pen_pts / h.state.atr_abs if h.state.atr_abs > 0 else 0.0
+                        h._sweep_tracer.emit(
+                            candle_index      = candle.index,
+                            range_high        = rng.h_ref,
+                            range_low         = rng.l_ref,
+                            candle_open       = candle.open,
+                            candle_high       = candle.high,
+                            candle_low        = candle.low,
+                            candle_close      = candle.close,
+                            cross_high        = _cross_high,
+                            cross_low         = _cross_low,
+                            penetration_points = _pen_pts,
+                            penetration_atr   = _pen_atr,
+                            decision          = "SWEEP_HIGH" if _cross_high else "SWEEP_LOW",
+                            state_before      = "RANGE",
+                            state_after       = "SWEEP",
+                            expired           = False,
+                        )
+
+        elif s == CRTState.SHADOW_PENDING:
+            # ── SHADOW_LEAK integrity check ────────────────────────────────
+            _stored_sweep = h.state.sweep_event
+            _shadow_ok = _OPS.shadow_direction_matches(
+                _stored_sweep is not None,
+                _dir_int(h.state.pending_displacement_dir),
+                _dir_int(_stored_sweep.direction) if _stored_sweep is not None else 0,
+            )
+            if not _shadow_ok:
+                emit_integrity_event(
+                    "SHADOW_LEAK", "ERROR", "crt_engine",
+                    {
+                        "candidate_id": f"CAND-{candle.index}",
+                        "pending_dir":  h.state.pending_displacement_dir.value
+                                        if h.state.pending_displacement_dir else "NONE",
+                        "sweep_dir":    _stored_sweep.direction.value
+                                        if _stored_sweep else "NONE",
+                        "candle_index": candle.index,
+                    },
+                )
+                h.state.pending_displacement_ttl    = 0
+                h.state.pending_displacement_candle = None
+                h.state.pending_displacement_dir    = Direction.NONE
+                h.state.pending_displacement_created_idx = 0
+                h.sm.reset_to_range(
+                    h.state, "SHADOW_LEAK: sweep invalid or direction mismatch",
+                    candle, h.ev_log,
+                )
+                action["action"] = "SHADOW_LEAK"
+            else:
+                # Valid resume: collapse SHADOW_PENDING → SWEEP → EXPANSION
+                _pending_formed = h.state.pending_displacement_formed_idx
+                _pending_src    = h.state.pending_displacement_source_htf
+                if h.sm.try_shadow_pending_to_expansion(h.state, candle, h.ev_log):
+                    action["action"] = "SHADOW_EXPANSION_CONFIRMED"
+                    action["shadow_source_htf"]      = _pending_src
+                    action["shadow_formed_idx"]      = _pending_formed
+                    h.state._came_from_shadow     = True  # persists until reset
+                    # Phase 4b: compute HTF alignment BEFORE clearing pending_displacement_dir
+                    # True = pending direction still aligned with HTF range midpoint (discount/premium ok)
+                    # False = direction conflict; None = no range data available
+                    _rng = h.state.active_range
+                    _pdir = h.state.pending_displacement_dir
+                    if _rng is not None and _pdir != Direction.NONE:
+                        _htf_mid = (_rng.h_ref + _rng.l_ref) / 2.0
+                        h.state._shadow_htf_alignment = (
+                            (_pdir == Direction.LONG  and candle.close < _htf_mid)
+                            or (_pdir == Direction.SHORT and candle.close > _htf_mid)
+                        )
+                    else:
+                        h.state._shadow_htf_alignment = None
+                    # Clear pending memory now that it has been consumed
+                    h.state.pending_displacement_ttl            = 0
+                    h.state.pending_displacement_candle         = None
+                    h.state.pending_displacement_dir            = Direction.NONE
+                    h.state.pending_displacement_source_htf     = ""
+                    h.state.pending_displacement_formed_idx     = 0
+                    h.state.pending_displacement_age_at_reset   = 0
+                    h.state.pending_displacement_reason_created = ""
+                    h.state.pending_displacement_created_idx    = 0
+
+        elif s == CRTState.SWEEP:
+            # [PATCH 2] Age check happens inside try_sweep_to_displacement
+            if h.sm.try_sweep_to_displacement(h.state, candle, h.ev_log):
+                action["action"] = "DISPLACEMENT_CONFIRMED"
+            elif (
+                h.state.sweep_event and
+                _OPS.sweep_age_exceeded(h.state.current_candle_index,
+                                        h.state.sweep_event.candle_index,
+                                        h.config.max_sweep_age_candles)
+            ):
+                # ── Layer 0: Sweep Trace Packet (expired) — capture BEFORE reset ──
+                if h._sweep_tracer is not None and h.state.active_range is not None:
+                    rng = h.state.active_range
+                    _cross_high = _swept_high(candle.high, candle.close, rng.h_ref)
+                    _cross_low  = _swept_low(candle.low, candle.close, rng.l_ref)
+                    _ref        = rng.h_ref if _cross_high else rng.l_ref
+                    _pen_pts    = abs(candle.high - _ref) if _cross_high else abs(candle.low - _ref)
+                    _pen_atr    = _pen_pts / h.state.atr_abs if h.state.atr_abs > 0 else 0.0
+                    h._sweep_tracer.emit(
+                        candle_index      = candle.index,
+                        range_high        = rng.h_ref,
+                        range_low         = rng.l_ref,
+                        candle_open       = candle.open,
+                        candle_high       = candle.high,
+                        candle_low        = candle.low,
+                        candle_close      = candle.close,
+                        cross_high        = _cross_high,
+                        cross_low         = _cross_low,
+                        penetration_points = _pen_pts,
+                        penetration_atr   = _pen_atr,
+                        decision          = "NONE",
+                        state_before      = "SWEEP",
+                        state_after       = "RANGE",
+                        expired           = True,
+                    )
+                h.sm.reset_to_range(h.state, "Sweep expired", candle, h.ev_log)
+                action["action"] = "SWEEP_EXPIRED"
+
+        elif s == CRTState.DISPLACEMENT:
+            if h.sm.try_displacement_to_expansion(h.state, candle, h.ev_log):
+                action["action"] = "EXPANSION_CONFIRMED"
+        
+
+        elif s == CRTState.EXPANSION:
+            h.log.debug(f"EXPANSION STATE ACTIVE | idx={candle.index}")
+
+            # ── RC-Closure: RETEST has priority=4 > EXPIRED priority=3.
+            # Try retest FIRST so a qualifying retest always wins over TTL expiry
+            # on the same candle. If retest fires, we return before the TTL check runs.
+            # [STORY-83.11b] decider="resolver": the engine does NOT found its own RETEST.
+            # [entry-chain 2026-10-01] retest_stop_guard: ResetLogic deliberately lets EXPANSION
+            # outlive the HTF flip (should_reset returns early), so the retrace/extension resets
+            # stop applying after the first flip. A bar CLOSE at/through the stop a trade built on
+            # this bar would use means the setup is already invalidated: end it here, BEFORE a
+            # RETEST can be founded on its bounce. A direct reset (not EXPIRED) keeps the reason
+            # truthful (EXPIRED is the TTL archive state) and costs no dead bar.
+            _stop_breach = (
+                h._expansion_stop_breach(candle) if h._retest_stop_guard else None
+            )
+            if _stop_breach is not None:
+                h.sm.reset_to_range(
+                    h.state,
+                    f"stop_breached (close={candle.close:.5f} stop={_stop_breach:.5f})",
+                    candle, h.ev_log,
+                )
+                action["action"] = "EXPANSION_STOP_BREACHED"
+                action["reason"] = "stop_breached"
+
+            elif h.decider == "engine" and h.sm.try_expansion_to_retest(
+                    h.state, candle, h.state.atr_abs, h.ev_log):
+                action["action"] = "RETEST_CONFIRMED"
+                # The setup is handed over here. Opening the soft-confirmation window (and, for
+                # resting_order, placing the order) is the engine's confirmation service:
+                # CRTEngine._begin_confirmation, called on retest_confirmed.
+                retest_confirmed = True
+
+            else:
+                # ── Phase 3b: Expansion TTL guard ─────────────────────────────────
+                # Runs only when retest did NOT fire on this candle (RC-Closure).
+                _max_c = h.config.max_expansion_age_candles
+                _max_h = h.config.max_expansion_age_hours
+                _exp_age_c = candle.index - h.state._expansion_entry_idx
+
+                # Hour-based age: prefer actual timestamp delta; fall back to M15 approximation
+                if h.state._expansion_entry_ts is not None:
+                    _age_h = (candle.timestamp - h.state._expansion_entry_ts).total_seconds() / 3600.0
+                else:
+                    _age_h = _exp_age_c * h.state.bar_minutes / 60.0   # bars x declared minutes-per-bar
+
+                _ttl_exceeded = _OPS.expansion_ttl_exceeded(
+                    age_candles=_exp_age_c, age_hours=_age_h,
+                    max_candles=_max_c, max_hours=_max_h, boundary=_OPS.EXPIRY_GT_ENGINE,
+                )
+
+                if _ttl_exceeded:
+                    # ── would_trade_if_alive: structural quality check on displacement candle ──
+                    _dc = h.state.displacement_candle
+                    _would_trade = False
+                    _body_ratio  = 0.0
+                    if _dc is not None:
+                        # Route through the canonical primitive (byte-identical to the prior inline
+                        # body/(high-low) with the rng>0 guard) — single source of truth, no re-derivation.
+                        _body_ratio  = _cm.body_ratio(_dc.open, _dc.high, _dc.low, _dc.close)
+                        _would_trade = _body_ratio >= h.config.body_ratio_min
+
+                    # freshness_ratio = age/ttl (0.20=fresh, 0.80=aging, >1.0=stale)
+                    _freshness_ratio = round(_exp_age_c / _max_c, 3) if _max_c > 0 else 0.0
+                    _age_pct         = round(_freshness_ratio * 100.0, 1)  # % form for on_expansion_ended
+
+                    # retest_distance: how far was price from triggering a retest at expiry?
+                    # depth proxy = max retrace seen during this episode (from telemetry tracker)
+                    _current_depth_abs   = h.telemetry._expansion_max_depth
+                    _retest_ceiling      = h.config.retest_depth_max   # config fraction ceiling
+                    _retest_distance_abs = max(0.0, _retest_ceiling - _current_depth_abs)
+                    _retest_depth_pct    = (
+                        round(_current_depth_abs / _retest_ceiling, 3)
+                        if _retest_ceiling > 0 else 0.0
+                    )
+
+                    emit_integrity_event("EXPANSION_EXPIRED", "WARNING", "crt_engine", {
+                        "candidate_id":          f"CAND-{h.state._expansion_entry_idx}",
+                        "expansion_age_candles": _exp_age_c,
+                        "expansion_age_hours":   round(_age_h, 1),
+                        "source":                "shadow" if h.state._came_from_shadow else "normal",
+                        "shadow_used":           h.state._came_from_shadow,
+                        "would_trade_if_alive":  _would_trade,
+                        "freshness_ratio":       _freshness_ratio,     # RC5: 0.20=fresh, 1.20=stale
+                        "age_pct_of_threshold":  _age_pct,             # e.g. 400/500 → 80.0%
+                        "retest_distance_abs":   round(_retest_distance_abs, 6),  # RC5
+                        "retest_depth_pct":      _retest_depth_pct,    # RC5: 0-1+, >1 = would have triggered
+                        "score":                 round(_body_ratio, 4),
+                        "candle_index":          candle.index,
+                    })
+                    h.telemetry.on_expansion_ended(
+                        candle.index, "EXPIRED",
+                        end_ts=candle.timestamp,
+                        shadow_used=h.state._came_from_shadow,
+                        candidate_age_at_entry=(
+                            h.state._expansion_entry_idx - h.state._displacement_entry_idx
+                        ),
+                        age_pct_of_threshold=_age_pct,
+                    )
+                    h.sm._transition(
+                        h.state, CRTState.EXPIRED, "expansion_ttl_exceeded", candle, h.ev_log
+                    )
+                    action["action"] = "EXPANSION_EXPIRED"
+
+        # ── Phase 3b: EXPIRED branch ──────────────────────────────────────────
+        # One-candle soft archive state: the episode label is committed, now reset to RANGE.
+        elif s == CRTState.EXPIRED:
+            h.sm.reset_to_range(h.state, "expansion_ttl_exceeded", candle, h.ev_log)
+            action["action"] = "EXPANSION_TTL_RESET"
+
+        transitions = tuple(dict(t) for t in h.state.transition_log[log_start:])
+        return ConstructionStep(
+            state_before=before.name,
+            state_after=h.state.current_state.name,
+            transitions=transitions,
+            # Only what this step set; an earlier RESET on the same candle is the engine's.
+            action=str(action["action"]) if action.get("action") != action_before else "NONE",
+            retest_confirmed=retest_confirmed,
+        )

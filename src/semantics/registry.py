@@ -37,13 +37,20 @@ _RESET_FILES = (
     ROOT / "src" / "config_layer" / "crt_engine_v2.py",
     ROOT / "src" / "runtime" / "backtest_v2.py",
     ROOT / "src" / "runtime" / "crt_bar_driver.py",   # [G4] gap reset (CH-live-sl-anchor)
+    ROOT / "src" / "config_layer" / "crt_constructor.py",   # structural dispatch (B2)
 )
 #: Repo-relative engine sources whose reset_to_range reasons must map to a terminal entry.
 _RESET_SOURCES = (
     "src/config_layer/crt_engine_v2.py",
     "src/runtime/backtest_v2.py",
     "src/runtime/crt_bar_driver.py",
+    # CH-crt-combined-constructor B2: the RANGE..EXPIRED dispatch (Sweep expired, SHADOW_LEAK,
+    # expansion_ttl_exceeded, stop_breached) moved here out of crt_engine_v2.process_candle.
+    "src/config_layer/crt_constructor.py",
 )
+#: Sources a synthetic `root` (tests) may omit; the scan skips them when absent there.
+_OPTIONAL_RESET_SOURCES = frozenset({"src/runtime/crt_bar_driver.py",
+                                     "src/config_layer/crt_constructor.py"})
 
 _TRACKED: Optional[set[str]] = None
 
@@ -740,7 +747,7 @@ def validate_terminal_reasons(doc: Mapping[str, Any], *, root: Optional[Path] = 
     base = Path(root) if root else ROOT
     for rel in _RESET_SOURCES:
         path = base / rel
-        if root is not None and not path.exists() and rel == "src/runtime/crt_bar_driver.py":
+        if root is not None and not path.exists() and rel in _OPTIONAL_RESET_SOURCES:
             continue   # a synthetic `root` (tests) may carry only the two engine files
         literals, unresolved = reset_reason_literals(path)
         problems.extend(unresolved)

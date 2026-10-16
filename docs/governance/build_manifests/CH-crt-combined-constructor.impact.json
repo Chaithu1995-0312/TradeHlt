@@ -22,11 +22,18 @@
     "tests/test_reset_geometry.py",
     "tests/test_crt_object_relations.py",
     "active_models.yaml",
-    "docs/topics/crt-spine.md"
+    "docs/topics/crt-spine.md",
+    "src/config_layer/crt_setup_context.py",
+    "src/config_layer/crt_constructor.py",
+    "src/semantics/registry.py",
+    "tests/test_crt_constructor.py",
+    "tests/governance/test_terminal_reason_map.py",
+    "docs/memory/engine-memory.md"
   ],
   "batches": {
     "B0": "commit 00487ec9 — SP-003/OQ7, MKT-Z06 ACCEPTED, resolver constructor_id tokens, baseline",
-    "B1": "crt_transition_ops (closed OPS registry) + engine wrappers for SWEEP->DISPLACEMENT, setup reset ordering, shadow TTL tick, shadow direction match, sweep age, EXPANSION TTL (gt_engine). Parity on the B0 baseline: engine 863 events / 2 ledger rows / 589 telemetry and mode C 869 / 2 / 595 identical. Geometry census: 2 REMOVED F1_BODY sites in crt_engine_v2 (one from 99470875), 0 new; regen pending user OK (census files hold other sessions' WIP)."
+    "B1": "crt_transition_ops (closed OPS registry) + engine wrappers for SWEEP->DISPLACEMENT, setup reset ordering, shadow TTL tick, shadow direction match, sweep age, EXPANSION TTL (gt_engine). Parity on the B0 baseline: engine 863 events / 2 ledger rows / 589 telemetry and mode C 869 / 2 / 595 identical. Geometry census: 2 REMOVED F1_BODY sites in crt_engine_v2 (one from 99470875), 0 new; regen pending user OK (census files hold other sessions' WIP).",
+    "B2": "SetupContext (one owner of setup memory, EngineState.setup with delegating attributes) + CRTConstructor.step (RANGE..EXPIRED dispatch moved unchanged; ConstructionStep records every hop and the displayed state; RETEST hands over via retest_confirmed -> CRTEngine._begin_confirmation). Parity on the B0 baseline identical (engine and mode C: events, ledger, telemetry). Reason-map scanner now also scans crt_constructor.py. Census: the _body_ratio telemetry site moved engine -> constructor (same canonical _cm.body_ratio call), adjudication re-key pending the regen."
   },
   "required_checks_ack": [
     "tests/test_semantic_registry.py",

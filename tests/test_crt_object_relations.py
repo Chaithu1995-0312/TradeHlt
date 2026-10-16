@@ -121,9 +121,17 @@ def parent_state_only_at_execution_filter() -> None:
     assert "Against parent-timeframe bias" in text
     assert "parent_state" in text
     # Founding path must not consult parent bias.
-    range_branch_marker = "detect_sweep"
+    # B2 (CH-crt-combined-constructor, 2026-10-16): the founding dispatch (detect_sweep and the
+    # rest of RANGE..EXPIRED) moved unchanged into CRTConstructor.step; process_candle calls it
+    # before the bias gate, and the step itself never sees parent_state. Was: detect_sweep
+    # asserted inside process_candle ahead of the bias marker.
+    range_branch_marker = "self.constructor.step("
     bias_marker = "Against parent-timeframe bias"
     assert text.index(range_branch_marker) < text.index(bias_marker)
+    ctor = (_REPO / "src/config_layer/crt_constructor.py").read_text(encoding="utf-8")
+    step = _src(_fn(ast.parse(ctor), "CRTConstructor.step"))
+    assert "detect_sweep" in step
+    assert "parent_state" not in step and "parent-timeframe" not in step
 
 
 # Map YAML check names → callables. Adding a YAML check without an entry fails the suite.

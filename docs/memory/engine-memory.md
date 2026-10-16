@@ -25,7 +25,9 @@ Index independent scoring engines and their orchestration into fused scores for 
 |---|---|
 | Orchestrator | `src/core/engine_runner.py` · `EngineRunner.run`, `EXPECTED_ENGINES` |
 | CRT score wrapper | `src/engines/crt_engine.py` |
-| CRT state machine | `src/config_layer/crt_engine_v2.py` |
+| CRT state machine | `src/config_layer/crt_engine_v2.py` (`process_candle`: resets, trade management, confirmation) |
+| CRT structural dispatch | `src/config_layer/crt_constructor.py` · `CRTConstructor.step` (RANGE..EXPIRED, 2026-10-16) on the one `SetupContext` (`crt_setup_context.py`, `EngineState.setup`) |
+| CRT shared transition rules | `src/config_layer/crt_transition_ops.py` (`OPS` registry) + `retest_geometry` / `expansion_geometry` / `reset_geometry` |
 | Gaussian | `src/engines/heuristic_gaussian_engine.py` / `ml_gaussian_engine.py` |
 | Zone | `src/engines/zone_gate_engine.py`, `zone_cluster_score.py`, `live_engine.get_zone_gate` |
 | RR | `src/engines/rr_engine.py`; optional `config_layer/rr/rr_fusion.py` |
