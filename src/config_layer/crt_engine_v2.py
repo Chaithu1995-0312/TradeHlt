@@ -44,8 +44,11 @@ def retrace_fm_for(semantics: str) -> str:
             f"setup.retrace_semantics={semantics!r} must be one of {tuple(RETRACE_SEMANTICS)}"
         )
     return RETRACE_SEMANTICS[semantics]
-from config_layer.reset_geometry import evaluate_retrace_extension  # noqa: E402  shared with the resolver
 from config_layer import expansion_geometry as _XG  # noqa: E402  shared with the resolver
+from config_layer import crt_transition_ops as _OPS  # noqa: E402  CH-crt-combined-constructor B1
+# Imported by name so semantics.registry's reason scanner follows the returned call (it resolves
+# `from ... import f` bindings, not module attributes).
+from config_layer.crt_transition_ops import evaluate_setup_reset  # noqa: E402
 from config_layer.expansion_geometry import evaluate_displacement_to_expansion  # noqa: E402
 from config_layer.retest_geometry import (  # noqa: E402  [STORY-83.11a] shared with the resolver
     FAIL_DEPTH_ABOVE_CEILING,
@@ -55,6 +58,11 @@ from config_layer.retest_geometry import (  # noqa: E402  [STORY-83.11a] shared 
 )
 from config_layer.state_identity import CRTState, Direction, RejectReason, VALID_TRANSITIONS, CRTConfig
 from config_layer.crt_sweep_taxonomy import classify_sweep as _classify_sweep_geometry
+
+
+def _dir_int(direction: Optional[Direction]) -> int:
+    """Direction as the shared ops take it: +1 LONG, -1 SHORT, 0 NONE (or None)."""
+    return 1 if direction == Direction.LONG else -1 if direction == Direction.SHORT else 0
 # SK-1 (2026-08-19): SP-001 single implementation (ontology structural_predicates). The three
 # sweep sites in THIS file — the authority in RangeDetector.detect_sweep and the two telemetry
 # re-derivations in process_candle — migrate together, so a trace packet can never describe a
@@ -1209,8 +1217,6 @@ class StateMachine:
         the swept side: LONG = bullish close above sweep.price; SHORT = bearish
         close below sweep.price.
         """
-        move = abs(candle.close - candle.open)
-        thr_move = self.config.atr_min_displacement * state.atr_abs
         _loc = "crt_engine_v2.StateMachine.try_sweep_to_displacement"
 
         # Directional displacement contract (CH-directional-displacement-contract,
@@ -1224,7 +1230,26 @@ class StateMachine:
             if state.sweep_event is not None
             else state.direction
         )
-        if direction not in (Direction.LONG, Direction.SHORT):
+        # The rule itself is config_layer.crt_transition_ops (CH-crt-combined-constructor B1,
+        # shared with the resolver and the combined constructor); each failure below only emits
+        # the trace and log it always emitted.
+        _sw = state.sweep_event
+        geo = _OPS.evaluate_sweep_to_displacement(
+            direction=(1 if direction == Direction.LONG
+                       else -1 if direction == Direction.SHORT else 0),
+            open_=candle.open, close=candle.close,
+            body_ratio=candle.body_ratio, candle_range=candle.wick_size,
+            sweep_price=_sw.price if _sw is not None else None,
+            current_index=state.current_candle_index,
+            sweep_index=_sw.candle_index if _sw is not None else None,
+            atr_abs=state.atr_abs,
+            atr_min_displacement=self.config.atr_min_displacement,
+            max_sweep_age_candles=self.config.max_sweep_age_candles,
+            body_ratio_min=self.config.body_ratio_min,
+            atr_multiplier_min=self.config.atr_multiplier_min,
+        )
+        move, thr_move = geo.move, geo.min_move
+        if geo.failure_reason == _OPS.FAIL_DIRECTION_NONE:
             self._trace_guard(
                 guard_id="G_SWEEP_DISP_DIR_NONE",
                 guard_name="displacement_direction_present",
@@ -1246,7 +1271,7 @@ class StateMachine:
             return False
 
         is_long = direction == Direction.LONG
-        if is_long and not (candle.close > candle.open):
+        if geo.failure_reason == _OPS.FAIL_LONG_NOT_BULLISH:
             self._trace_guard(
                 guard_id="G_SWEEP_DISP_DIR_LONG",
                 guard_name="long_displacement_must_be_bullish",
@@ -1272,7 +1297,7 @@ class StateMachine:
                 f"(open={candle.open:.5f} close={candle.close:.5f})"
             )
             return False
-        if (not is_long) and not (candle.close < candle.open):
+        if geo.failure_reason == _OPS.FAIL_SHORT_NOT_BEARISH:
             self._trace_guard(
                 guard_id="G_SWEEP_DISP_DIR_SHORT",
                 guard_name="short_displacement_must_be_bearish",
@@ -1301,7 +1326,7 @@ class StateMachine:
 
         if state.sweep_event is not None:
             sweep_px = state.sweep_event.price
-            if is_long and candle.close <= sweep_px:
+            if geo.failure_reason == _OPS.FAIL_LONG_NOT_ABOVE_SWEEP:
                 self._trace_guard(
                     guard_id="G_SWEEP_DISP_AWAY_LONG",
                     guard_name="long_displacement_closes_above_sweep",
@@ -1327,7 +1352,7 @@ class StateMachine:
                     f"<= sweep={sweep_px:.5f}"
                 )
                 return False
-            if (not is_long) and candle.close >= sweep_px:
+            if geo.failure_reason == _OPS.FAIL_SHORT_NOT_BELOW_SWEEP:
                 self._trace_guard(
                     guard_id="G_SWEEP_DISP_AWAY_SHORT",
                     guard_name="short_displacement_closes_below_sweep",
@@ -1354,7 +1379,7 @@ class StateMachine:
                 )
                 return False
 
-        if move < thr_move:
+        if geo.failure_reason == _OPS.FAIL_MOVE_BELOW_ATR_MIN:
             self._trace_guard(
                 guard_id="G_SWEEP_DISP_MOVE",
                 guard_name="displacement_min_body_move",
@@ -1390,8 +1415,8 @@ class StateMachine:
             return False
         # [PATCH 2] Stale sweep guard
         if state.sweep_event is not None:
-            age = state.current_candle_index - state.sweep_event.candle_index
-            if age > self.config.max_sweep_age_candles:
+            age = geo.sweep_age
+            if geo.failure_reason == _OPS.FAIL_SWEEP_EXPIRED:
                 self._trace_guard(
                     guard_id="G_SWEEP_DISP_AGE",
                     guard_name="sweep_max_age",
@@ -1426,7 +1451,7 @@ class StateMachine:
                     )
                 return False
 
-        if candle.body_ratio < self.config.body_ratio_min:
+        if geo.failure_reason == _OPS.FAIL_BODY_RATIO_BELOW_MIN:
             self._trace_guard(
                 guard_id="G_SWEEP_DISP_BODY",
                 guard_name="body_ratio_min",
@@ -1458,7 +1483,7 @@ class StateMachine:
             )
             return False
 
-        if state.atr_abs > 0 and candle.wick_size < self.config.atr_multiplier_min * state.atr_abs:
+        if geo.failure_reason == _OPS.FAIL_WICK_BELOW_ATR_MULT:
             self._trace_guard(
                 guard_id="G_SWEEP_DISP_WICK",
                 guard_name="wick_atr_multiplier_min",
@@ -2922,37 +2947,30 @@ class ResetLogic:
         current_candle: Candle,
         current_htf_id: str,
     ) -> tuple[bool, str]:
-        if state.active_range is None:
-            return False, ""
-
-        # [Phase-A.3] Protect active trades from reset — let SL/TP/TTL decide
-        # the exit. Without this, retrace / HTF-flip / extension kills trades
-        # 1 candle after open, before TP1 or SL can fire.
-        if state.active_trade and state.active_trade.status in ("OPEN", "TP1"):
-            return False, ""
-
-        # Compare reset CLOCK ids (HTFBuilder). active_range is the M15
-        # structural liquidity envelope; htf_candle_id on it is the clock tag.
-        if current_htf_id != state.active_range.clock_id:
-            if state.current_state in [CRTState.EXPANSION, CRTState.RETEST]:
-                # DO NOT INTERRUPT ACTIVE SETUP -- INTENDED (user decision 2026-10-01, "protect from
-                # all"). Note the SIDE EFFECT: this return precedes the 50% retrace and 1.618
-                # extension rules below, so once the HTF clock has flipped after EXPANSION began,
-                # those two resets no longer apply for the rest of the setup's life; only a RETEST
-                # or the expansion TTL (max_expansion_age_candles / _hours) ends it. A setup whose
-                # price has already closed through its stop therefore stays alive unless
-                # setup.retest_stop_guard is on (see CRTEngine._expansion_stop_breach).
-                # K23's F1 (retrace_reset_pct) consequently acts on EXPANSION only before the flip.
-                return False, ""
-            if self.htf_reset_exempt_sweep and state.current_state == CRTState.SWEEP:
-                return False, ""  # [K23 F4] SWEEP survives the HTF flip; other resets still apply
-            return True, f"HTF changed: {state.active_range.clock_id} → {current_htf_id}"
-
-        # Retrace (against direction only; NONE skips) then 1.618 extension -- ONE rule shared
-        # with CRTStateResolver (config_layer.reset_geometry, extracted 2026-10-16).
+        # The rule is config_layer.crt_transition_ops.evaluate_setup_reset (B1), in this order:
+        #   * no active range -> no reset
+        #   * [Phase-A.3] a live trade (OPEN/TP1) -> no reset; SL/TP/TTL decide the exit
+        #   * HTF reset CLOCK flipped (HTFBuilder tag on the M15 structural range):
+        #       EXPANSION / RETEST -> no reset at all. INTENDED (user decision 2026-10-01,
+        #       "protect from all"). SIDE EFFECT: this precedes the retrace / 1.618 extension
+        #       rules, so after a flip those two stop applying for the rest of the setup's life;
+        #       only a RETEST or the expansion TTL ends it, and a setup already closed through its
+        #       stop stays alive unless setup.retest_stop_guard is on (_expansion_stop_breach).
+        #       K23's F1 (retrace_reset_pct) therefore acts on EXPANSION only before the flip.
+        #       SWEEP -> no reset when htf_reset_exempt_sweep ([K23 F4]); else reset.
+        #   * otherwise retrace (against direction; NONE skips) then 1.618 extension
+        #     (config_layer.reset_geometry, shared with CRTStateResolver).
+        rng = state.active_range
+        trade = state.active_trade
         disp = state.displacement_candle
         sweep = state.sweep_event
-        return evaluate_retrace_extension(
+        return evaluate_setup_reset(
+            has_active_range=rng is not None,
+            trade_live=bool(trade) and trade.status in ("OPEN", "TP1"),
+            state_name=state.current_state.name,
+            current_clock_id=current_htf_id,
+            range_clock_id=rng.clock_id if rng is not None else "",
+            htf_reset_exempt_sweep=self.htf_reset_exempt_sweep,
             direction=(1 if state.direction == Direction.LONG
                        else -1 if state.direction == Direction.SHORT else 0),
             close=current_candle.close,
@@ -3789,10 +3807,13 @@ class CRTEngine:
             # can be detected. Decrementing here too was an off-by-one — a configured
             # TTL of N used to yield only N-1 usable bars. pending_displacement_created_idx
             # is set once, on creation, so this only ever suppresses the very first tick.
-            if (self.state.pending_displacement_ttl > 0
-                    and candle.index != self.state.pending_displacement_created_idx):
-                self.state.pending_displacement_ttl -= 1
-                if self.state.pending_displacement_ttl == 0:
+            _ttl, _expired = _OPS.shadow_ttl_tick(
+                self.state.pending_displacement_ttl, candle.index,
+                self.state.pending_displacement_created_idx,
+            )
+            if _ttl != self.state.pending_displacement_ttl:
+                self.state.pending_displacement_ttl = _ttl
+                if _expired:
                     self.log.debug(
                         f"Shadow memory expired (TTL exhausted) at idx={candle.index}"
                     )
@@ -3840,8 +3861,9 @@ class CRTEngine:
                 )
             if sweep:
                 # ── Shadow resume path: sweep matches pending displacement ──
-                if (self.state.pending_displacement_candle is not None
-                        and sweep.direction == self.state.pending_displacement_dir):
+                if _OPS.shadow_direction_matches(
+                        self.state.pending_displacement_candle is not None,
+                        _dir_int(self.state.pending_displacement_dir), _dir_int(sweep.direction)):
                     self.sm.try_range_to_shadow_pending(self.state, sweep, self.ev_log)
                     action["action"] = "SHADOW_SWEEP_DETECTED"
                     self.telemetry.on_candidate_opened(
@@ -3891,9 +3913,10 @@ class CRTEngine:
         elif s == CRTState.SHADOW_PENDING:
             # ── SHADOW_LEAK integrity check ────────────────────────────────
             _stored_sweep = self.state.sweep_event
-            _shadow_ok = (
-                _stored_sweep is not None
-                and _stored_sweep.direction == self.state.pending_displacement_dir
+            _shadow_ok = _OPS.shadow_direction_matches(
+                _stored_sweep is not None,
+                _dir_int(self.state.pending_displacement_dir),
+                _dir_int(_stored_sweep.direction) if _stored_sweep is not None else 0,
             )
             if not _shadow_ok:
                 emit_integrity_event(
@@ -3954,8 +3977,9 @@ class CRTEngine:
                 action["action"] = "DISPLACEMENT_CONFIRMED"
             elif (
                 self.state.sweep_event and
-                (self.state.current_candle_index - self.state.sweep_event.candle_index)
-                > self.config.max_sweep_age_candles
+                _OPS.sweep_age_exceeded(self.state.current_candle_index,
+                                        self.state.sweep_event.candle_index,
+                                        self.config.max_sweep_age_candles)
             ):
                 # ── Layer 0: Sweep Trace Packet (expired) — capture BEFORE reset ──
                 if self._sweep_tracer is not None and self.state.active_range is not None:
@@ -4043,9 +4067,9 @@ class CRTEngine:
                 else:
                     _age_h = _exp_age_c * self.state.bar_minutes / 60.0   # bars x declared minutes-per-bar
 
-                _ttl_exceeded = (
-                    (_max_c > 0 and _exp_age_c > _max_c)
-                    or (_max_h > 0 and _age_h > _max_h)
+                _ttl_exceeded = _OPS.expansion_ttl_exceeded(
+                    age_candles=_exp_age_c, age_hours=_age_h,
+                    max_candles=_max_c, max_hours=_max_h, boundary=_OPS.EXPIRY_GT_ENGINE,
                 )
 
                 if _ttl_exceeded:

@@ -101,7 +101,13 @@ def reset_compares_clock_id() -> None:
     text = _src(fn)
     assert "current_htf_id" in text
     assert "clock_id" in text or "htf_candle_id" in text
-    assert "HTF changed" in text
+    # B1 (CH-crt-combined-constructor, 2026-10-16): the comparison moved, unchanged, into the
+    # shared rule should_reset delegates to. Was: "HTF changed" asserted in should_reset itself.
+    assert "evaluate_setup_reset(" in text
+    rule = _src(_fn(ast.parse((_REPO / "src/config_layer/crt_transition_ops.py").read_text(
+        encoding="utf-8")), "evaluate_setup_reset"))
+    assert "current_clock_id != range_clock_id" in rule
+    assert "HTF changed" in rule
 
 
 def parent_state_only_at_execution_filter() -> None:

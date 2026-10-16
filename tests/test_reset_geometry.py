@@ -53,9 +53,17 @@ def test_engine_calls_the_shared_rule():
     import inspect
     from config_layer import crt_engine_v2
 
+    from config_layer import crt_transition_ops
+
+    # B1 (CH-crt-combined-constructor): should_reset delegates the whole ordering to
+    # crt_transition_ops.evaluate_setup_reset, which calls this rule. Was: the call sat
+    # directly in should_reset.
     src = inspect.getsource(crt_engine_v2.ResetLogic.should_reset)
-    assert "evaluate_retrace_extension(" in src
-    assert "abs(disp.close - disp.open)" not in src          # no second copy left behind
+    rule = inspect.getsource(crt_transition_ops.evaluate_setup_reset)
+    assert "evaluate_setup_reset(" in src
+    assert "evaluate_retrace_extension(" in rule
+    for text in (src, rule):
+        assert "abs(disp.close - disp.open)" not in text      # no second copy left behind
 
 
 def _resolver_in_expansion(direction=1):

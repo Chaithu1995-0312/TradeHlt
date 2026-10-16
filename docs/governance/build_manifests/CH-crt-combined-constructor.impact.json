@@ -15,8 +15,19 @@
     "src/structure/predicates.py",
     "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
     "docs/governance/build_manifests/CH-crt-combined-constructor.impact.json",
-    "assistant_project.md"
+    "assistant_project.md",
+    "src/config_layer/crt_transition_ops.py",
+    "src/config_layer/crt_engine_v2.py",
+    "tests/test_crt_transition_ops.py",
+    "tests/test_reset_geometry.py",
+    "tests/test_crt_object_relations.py",
+    "active_models.yaml",
+    "docs/topics/crt-spine.md"
   ],
+  "batches": {
+    "B0": "commit 00487ec9 — SP-003/OQ7, MKT-Z06 ACCEPTED, resolver constructor_id tokens, baseline",
+    "B1": "crt_transition_ops (closed OPS registry) + engine wrappers for SWEEP->DISPLACEMENT, setup reset ordering, shadow TTL tick, shadow direction match, sweep age, EXPANSION TTL (gt_engine). Parity on the B0 baseline: engine 863 events / 2 ledger rows / 589 telemetry and mode C 869 / 2 / 595 identical. Geometry census: 2 REMOVED F1_BODY sites in crt_engine_v2 (one from 99470875), 0 new; regen pending user OK (census files hold other sessions' WIP)."
+  },
   "required_checks_ack": [
     "tests/test_semantic_registry.py",
     "tests/test_feature_lineage.py",
