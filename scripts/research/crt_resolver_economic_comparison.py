@@ -337,6 +337,11 @@ def build_expansion_entry_signals(
         i.e. the empirically-common case here) -> same buffer formula, just a
         different reference candle. This changes WHAT the SL is anchored to,
         not the formula shape.
+    CORRECTED 2026-10-16: shadow-resumed EXPANSION entries now carry the prior-window
+    `displacement_candle_index` (restored from `pending_displacement_formed_idx` for mode-C
+    founding), so on a re-run those entries move from `sl_anchor_source_entry_bar_fallback`
+    to `sl_anchor_source_displacement_candle`. Outputs recorded before that date used the
+    fallback for them.
     """
     counters = {
         "entries_found": 0, "skipped_no_direction": 0, "rejected_inverted_sl": 0,

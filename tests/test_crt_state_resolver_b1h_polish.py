@@ -13,10 +13,17 @@ sys.path.insert(0, str(ROOT / "src"))
 from features.crt_state_resolver import CRTStateResolver  # noqa: E402
 
 
-def test_continuous_disp_to_expansion_default_off():
-    """Default continuous_disp_to_expansion=false → DISPLACEMENT dwell stays DISP."""
+def test_continuous_disp_to_expansion_default_on():
+    """USER 2026-10-16 (mode-C resolver-owned formation): default is now ON; the gate is the
+    engine's own rule (config_layer.expansion_geometry). Was OFF (B1h, 2026-08-05)."""
     r = CRTStateResolver(instrument="XAUUSD")
-    assert r._config["thresholds"].get("continuous_disp_to_expansion", False) is False
+    assert r._config["thresholds"].get("continuous_disp_to_expansion", False) is True
+
+
+def test_continuous_disp_to_expansion_off_keeps_displacement():
+    """Rollback value (false) → DISPLACEMENT dwell stays DISP."""
+    r = CRTStateResolver(instrument="XAUUSD")
+    r._config["thresholds"]["continuous_disp_to_expansion"] = False
     r._memory.current_state = "DISPLACEMENT"
     r._memory.candle_index = 10
     r._memory.displacement_candle_index = 9

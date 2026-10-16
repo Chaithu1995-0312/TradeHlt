@@ -52,7 +52,7 @@ _THRESHOLDS_SNAPSHOT = {
     "atr_min_displacement": 1.2,
     "expansion_atr_min_distance": 0.3,
     "expansion_atr_is_relative": True,
-    "continuous_disp_to_expansion": False,
+    "continuous_disp_to_expansion": True,   # USER 2026-10-16 (was False): mode-C resolver formation
     "retest_depth_max": 0.15,
     "retest_atr_depth_fraction": 0.5,
     "max_sweep_age_candles": 20,

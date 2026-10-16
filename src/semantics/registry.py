@@ -572,6 +572,31 @@ def _call_return_literals(call: ast.Call, index: int, scope: ast.AST, module: as
     return _returns_at(func, index, module, depth)
 
 
+def _imported_function(func: ast.AST, module: ast.AST) -> Optional[tuple[ast.FunctionDef, ast.AST]]:
+    """`f` bound by `from pkg.mod import f` in `module` -> (f's FunctionDef, pkg.mod's tree).
+
+    Only repo modules under src/ are followed. Lets the scanner see reasons that moved into a
+    shared rule module (e.g. ResetLogic.should_reset -> config_layer.reset_geometry, 2026-10-16).
+    """
+    if not isinstance(func, ast.Name):
+        return None
+    for node in ast.walk(module):
+        if not isinstance(node, ast.ImportFrom) or not node.module or node.level:
+            continue
+        for alias in node.names:
+            if (alias.asname or alias.name) != func.id:
+                continue
+            path = ROOT / "src" / Path(*node.module.split(".")).with_suffix(".py")
+            if not path.is_file():
+                return None
+            other = ast.parse(path.read_text(encoding="utf-8"))
+            for item in other.body:
+                if isinstance(item, ast.FunctionDef) and item.name == alias.name:
+                    return item, other
+            return None
+    return None
+
+
 def _returns_at(func: ast.FunctionDef, index: int, module: ast.AST,
                 depth: int = 0) -> tuple[list[str], bool]:
     found: list[str] = []
@@ -582,6 +607,20 @@ def _returns_at(func: ast.FunctionDef, index: int, module: ast.AST,
             continue
         saw = True
         value = node.value
+        if isinstance(value, ast.Call) and depth < 4:
+            # A returned call: follow it (same module first, then a `from ... import` binding).
+            target = _resolve_call(value.func, func, module)
+            if target is not None:
+                bits, good = _returns_at(target, index, module, depth + 1)
+            else:
+                imported = _imported_function(value.func, module)
+                if imported is None:
+                    ok = False
+                    continue
+                bits, good = _returns_at(imported[0], index, imported[1], depth + 1)
+            found.extend(bits)
+            ok = ok and good
+            continue
         if isinstance(value, ast.Tuple):
             if len(value.elts) <= index:
                 ok = False

@@ -313,7 +313,12 @@ thresholds:
   # ATR extension but the engine RESET→RANGE without EXP. Research parity uses
   # engine_state_to inject (DISPLACEMENT>EXPANSION / SWEEP>EXPANSION) + SHADOW
   # collapse; set true only for A/B of pre-inject continuous entry.
-  continuous_disp_to_expansion: false
+  # 2026-10-16 (USER, mode-C resolver-owned formation): ON. The gate is now the engine's own
+  # rule (config_layer.expansion_geometry), and the engine's retrace / 1.618 extension reset
+  # (config_layer.reset_geometry) now runs in DISPLACEMENT and EXPANSION -- the missing reset
+  # is the likely source of the B1h false positives above. Without this path the independent
+  # resolver reached RETEST 0 times once that reset was in place. Rollback: false.
+  continuous_disp_to_expansion: true
 
   # Displacement dwell (short — engine advances or resets quickly)
   max_displacement_age_candles: 3
@@ -451,6 +456,8 @@ threshold_refs:
         B1h research-shadow switch. This file's own header already documents it as OFF by
         default and names the reason (residual FPs on short DISP dwells) -- a deliberate
         resolver/engine construction difference (F-069), not a value the engine could share.
+        2026-10-16: switched ON; the gate it enables is now the engine's own rule
+        (config_layer.expansion_geometry). The switch itself stays resolver-only.
 
     retest_depth_max:
       kind: crtconfig_read

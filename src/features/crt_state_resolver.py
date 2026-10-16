@@ -222,6 +222,21 @@ class CRTStateMemory:
     pending_displacement_range: float = 0.0
     pending_displacement_ttl: int = 0      # bars remaining for shadow memory
     pending_displacement_created_idx: int = -1  # skip TTL tick on create bar (engine)
+    # Mode-C founding: candle index of the RANGE->SHADOW_PENDING bar, the confirming sweep the
+    # engine installs as `sweep_event` (try_range_to_shadow_pending). Restored into
+    # sweep_candle_index on shadow resume, with displacement_candle_index from
+    # pending_displacement_formed_idx, so founding rows carry both bars. -1 = none.
+    pending_sweep_candle_index: int = -1
+    # 2026-10-16: inputs of the engine's retrace / 1.618 extension reset
+    # (config_layer.reset_geometry). None = unknown -> that rule is skipped, as the engine
+    # skips it without a displacement candle / sweep. Sweep price follows detect_sweep:
+    # the swept high (SHORT) or low (LONG) of the sweep bar.
+    displacement_candle_open: Optional[float] = None
+    sweep_price: Optional[float] = None
+    pending_displacement_open: Optional[float] = None
+    pending_displacement_close: Optional[float] = None
+    pending_sweep_price: Optional[float] = None
+    setup_reset_count: int = 0             # retrace / extension resets (engine ResetLogic rule)
     trade_active: bool = False             # EXECUTION → RESOLUTION tracking
     candle_index: int = 0
     # ── Lifecycle memory (HTF / gap) ────────────────────────────
@@ -580,6 +595,7 @@ class CRTStateResolver:
             "htf_reset_count": self._memory.htf_reset_count,
             "gap_reset_count": self._memory.gap_reset_count,
             "forced_reset_count": self._memory.forced_reset_count,
+            "setup_reset_count": self._memory.setup_reset_count,
             "last_reset_reason": self._memory.last_reset_reason,
         }
 
@@ -832,6 +848,27 @@ class CRTStateResolver:
                 self._memory.last_timestamp = timestamp
                 self._counts[resolved] = self._counts.get(resolved, 0) + 1
                 return resolved
+
+        # 2026-10-16: the engine's retrace / 1.618 extension reset during EXPANSION, through
+        # the SAME rule (config_layer.reset_geometry) ResetLogic.should_reset calls. Applied only
+        # where the engine applies it to EXPANSION: no reset fired this bar and the HTF clock has
+        # not flipped since the range froze (after a flip ResetLogic returns before these rules,
+        # "protect from all"). On a reset the range is rebuilt and the bar falls through to the
+        # funnel, as the engine's [DEADLOCK FIX] fall-through does.
+        # DISPLACEMENT too (2026-10-16): the engine runs should_reset before every
+        # DISPLACEMENT->EXPANSION attempt, and DISPLACEMENT has no HTF protection.
+        if (
+            not did_reset
+            and self._memory.current_state in ("DISPLACEMENT", "EXPANSION")
+            and self._setup_reset_applies()
+        ):
+            hit, why = self._setup_reset_hit(feat_dict)
+            if hit:
+                self._force_range_reset(why, kind="setup")
+                if self._sweep_geometry == "htf_range":
+                    self._rebuild_active_range(
+                        self._range_atr_period, htf_id=self._memory.active_htf_id,
+                    )
 
         # Tick pending-displacement TTL (shadow memory)
         self._tick_shadow_ttl()
@@ -1205,23 +1242,35 @@ class CRTStateResolver:
             )
             # Engine: pending_displacement_candle = state.displacement_candle (:1931)
             self._memory.pending_displacement_range = self._memory.displacement_candle_range
+            # The engine keeps the whole candle; the retrace / extension rule needs its body.
+            self._memory.pending_displacement_open = self._memory.displacement_candle_open
+            self._memory.pending_displacement_close = (
+                self._memory.displacement_candle_close
+                if self._memory.displacement_candle_open is not None else None
+            )
             # Engine skips TTL countdown on the creating bar (fall-through same candle)
             self._memory.pending_displacement_created_idx = self._memory.candle_index
-        elif kind in ("gap", "forced"):
-            # Non-HTF reset expires shadow (engine behaviour)
+        elif kind in ("gap", "forced", "setup"):
+            # Non-HTF reset (gap, forced, retrace / extension) expires shadow (engine behaviour)
             self._memory.pending_displacement_active = False
             self._memory.pending_displacement_ttl = 0
             self._memory.pending_displacement_formed_idx = -1
             self._memory.pending_displacement_dir = "NONE"
             self._memory.pending_displacement_range = 0.0
             self._memory.pending_displacement_created_idx = -1
+            self._memory.pending_displacement_open = None
+            self._memory.pending_displacement_close = None
 
         if prev != "RANGE":
             self._transition_count += 1
 
         self._memory.current_state = "RANGE"
         self._memory.sweep_candle_index = -1
+        self._memory.pending_sweep_candle_index = -1
+        self._memory.pending_sweep_price = None
+        self._memory.sweep_price = None
         self._memory.displacement_candle_index = -1
+        self._memory.displacement_candle_open = None
         self._memory.displacement_candle_close = 0.0
         self._memory.displacement_candle_range = 0.0
         self._memory.displacement_direction = 0
@@ -1235,10 +1284,37 @@ class CRTStateResolver:
             self._memory.htf_reset_count += 1
         elif kind == "gap":
             self._memory.gap_reset_count += 1
+        elif kind == "setup":
+            self._memory.setup_reset_count += 1
         else:
             self._memory.forced_reset_count += 1
 
         logger.debug("RESET → RANGE | %s (was %s)", reason, prev)
+
+    def _setup_reset_applies(self) -> bool:
+        """ResetLogic order: after an HTF flip an EXPANSION is protected from every reset."""
+        cur_htf = self._memory.active_htf_id
+        rng_htf = self._memory.range_htf_id
+        return not (cur_htf and rng_htf and cur_htf != rng_htf)
+
+    def _setup_reset_hit(self, raw: Mapping[str, float]) -> tuple[bool, str]:
+        """The engine's retrace / extension rule on this bar's close (reset_geometry)."""
+        from config_layer.reset_geometry import evaluate_retrace_extension
+
+        close = raw.get("close")
+        if close is None:
+            return False, ""
+        mem = self._memory
+        return evaluate_retrace_extension(
+            direction=mem.displacement_direction,
+            close=float(close),
+            disp_open=mem.displacement_candle_open,
+            disp_close=(mem.displacement_candle_close
+                        if mem.displacement_candle_open is not None else None),
+            sweep_price=mem.sweep_price,
+            retrace_reset_pct=float(self._crt_config.retrace_reset_pct),
+            extension_reset_fib=float(self._crt_config.extension_reset_fib),
+        )
 
     def _tick_shadow_ttl(self) -> None:
         """Decrement pending-displacement TTL; expire when exhausted.
@@ -1258,6 +1334,10 @@ class CRTStateResolver:
                 self._memory.pending_displacement_dir = "NONE"
                 self._memory.pending_displacement_range = 0.0
                 self._memory.pending_displacement_created_idx = -1
+                self._memory.pending_sweep_candle_index = -1
+                self._memory.pending_sweep_price = None
+                self._memory.pending_displacement_open = None
+                self._memory.pending_displacement_close = None
 
     # ── config loading ───────────────────────────────────────────
 
@@ -1666,11 +1746,11 @@ class CRTStateResolver:
                 return "DISPLACEMENT"
         thr = self._config.get("thresholds", {})
         # EPIC-84 FLAGGED, NOT FIXED: continuous_disp_to_expansion IS declared
-        # in configs/formulas/market_crt_states.yaml (currently `false`) — this
-        # is the exact flag F-069 (VALIDATED/Certain, docs/current-findings.md)
-        # documents as a settled, heavily-analyzed construction difference.
-        # Converting to strict here risks behavior on that scrutinized path;
-        # left unchanged rather than touched blind in a mechanical cleanup pass.
+        # in configs/formulas/market_crt_states.yaml (`true` since 2026-10-16, USER;
+        # was `false`) — this is the flag F-069 (VALIDATED/Certain,
+        # docs/current-findings.md) documents as a construction difference.
+        # The soft .get() read is left as it was; the gate behind it is now the
+        # engine's own rule (config_layer.expansion_geometry).
         if (
             cur == "DISPLACEMENT"
             and bool(thr.get("continuous_disp_to_expansion", False))
@@ -2026,45 +2106,27 @@ class CRTStateResolver:
         if cur != "DISPLACEMENT":
             return False
 
-        # ── DISPLACEMENT → EXPANSION continuous gates ─────────────
-        disp_close = self._memory.displacement_candle_close
-        close = raw.get("close")
-        if close is None or disp_close <= 0:
-            # No displacement memory / price → fail closed (cannot prove extension)
-            return False
+        # ── DISPLACEMENT → EXPANSION: the engine's own rule (2026-10-16) ─────────────
+        # config_layer.expansion_geometry is what StateMachine.try_displacement_to_expansion
+        # calls; this used to be a near-copy. The bar's OHLC is required (no bar, no test).
+        # Declared difference that remains: atr_abs is the vector's atr x close, not the
+        # engine's own SMA-of-true-range state.atr_abs (same note as the reused RETEST rule).
+        from config_layer.expansion_geometry import evaluate_displacement_to_expansion
 
-        direction = self._memory.displacement_direction
-        if direction == 0:
-            # Infer from this bar's body if memory lacks direction
-            o = raw.get("open")
-            if o is not None and close != o:
-                direction = 1 if close > o else -1
-            else:
-                return False
-
-        # Directional bar (engine: LONG requires bullish close, SHORT bearish)
-        o = raw.get("open")
-        if o is not None:
-            if direction > 0 and not (close > o):
-                return False
-            if direction < 0 and not (close < o):
-                return False
-
-        # close must extend beyond displacement close
-        if direction > 0 and close <= disp_close:
+        close, o = raw.get("close"), raw.get("open")
+        if close is None or o is None:
             return False
-        if direction < 0 and close >= disp_close:
-            return False
-
-        # ATR-distance guard
-        atr_abs = self._atr_abs(raw)
-        if atr_abs is None or atr_abs <= 0:
-            return False
-        min_dist = float(thr["expansion_atr_min_distance"]) * atr_abs
-        if abs(close - disp_close) < min_dist:
-            return False
-
-        return True
+        mem = self._memory
+        geo = evaluate_displacement_to_expansion(
+            direction=mem.displacement_direction,
+            open_=float(o), close=float(close),
+            # displacement_candle_close 0.0 is the memory's "unknown" (reset) value.
+            disp_close=(mem.displacement_candle_close
+                        if mem.displacement_candle_close > 0 else None),
+            atr_abs=self._atr_abs(raw) or 0.0,
+            expansion_atr_min_distance=float(thr["expansion_atr_min_distance"]),
+        )
+        return geo.passed
 
     def _atr_abs(self, raw: Mapping[str, float]) -> Optional[float]:
         """Resolve absolute ATR from the feature vector.
@@ -2265,10 +2327,13 @@ class CRTStateResolver:
                 if sig != 0:
                     # sig +1 = sell-side = SHORT; −1 = buy-side = LONG
                     self._memory.displacement_direction = -1 if sig > 0 else 1
+                self._memory.sweep_price = self._sweep_price_of(sig, features)
 
         if resolved == "DISPLACEMENT" and entered:
             self._memory.displacement_candle_index = self._memory.candle_index
             self._memory.displacement_candle_close = float(features.get("close", 0.0) or 0.0)
+            _o = features.get("open")
+            self._memory.displacement_candle_open = float(_o) if _o is not None else None
             # STORY-83.11a: high-low of the displacement bar (engine Candle.wick_size), kept in
             # memory because EXPANSION can outlast the OHLC buffer. Unknown -> 0.0 (check skipped).
             _h, _l = features.get("high"), features.get("low")
@@ -2301,6 +2366,24 @@ class CRTStateResolver:
                 if _pdir in ("LONG", "SHORT"):
                     self._memory.displacement_direction = 1 if _pdir == "LONG" else -1
                 self._memory.displacement_candle_range = self._memory.pending_displacement_range
+                # Mode-C founding (2026-10-16): the reset wiped both bar indices, so every
+                # shadow-resumed founding row had empty sweep_ts/displacement_ts and the engine
+                # rejected it (resolver_founding_bar_missing). Restore them the way the engine
+                # does: prior-window displacement candle + the new window's confirming sweep.
+                # Nothing that picks a state reads these two indices here (SWEEP age is only
+                # checked while in SWEEP), so the state track does not change.
+                self._memory.displacement_candle_index = self._memory.pending_displacement_formed_idx
+                self._memory.sweep_candle_index = self._memory.pending_sweep_candle_index
+                self._memory.pending_sweep_candle_index = -1
+                # Same pair for the retrace / extension reset: the engine restores the whole
+                # displacement candle and keeps the confirming sweep as sweep_event.
+                self._memory.displacement_candle_open = self._memory.pending_displacement_open
+                if self._memory.pending_displacement_close is not None:
+                    self._memory.displacement_candle_close = self._memory.pending_displacement_close
+                self._memory.sweep_price = self._memory.pending_sweep_price
+                self._memory.pending_displacement_open = None
+                self._memory.pending_displacement_close = None
+                self._memory.pending_sweep_price = None
                 self._memory.pending_displacement_active = False
                 self._memory.pending_displacement_ttl = 0
                 self._memory.pending_displacement_formed_idx = -1
@@ -2319,9 +2402,23 @@ class CRTStateResolver:
         if resolved == "RANGE" and prev == "SHADOW_PENDING":
             # Shadow expired — clear pending memory
             self._memory.pending_displacement_active = False
+            self._memory.pending_sweep_candle_index = -1
+            self._memory.pending_sweep_price = None
 
         if resolved == "SHADOW_PENDING" and entered:
             self._memory.pending_displacement_active = True
+            self._memory.pending_sweep_candle_index = self._memory.candle_index
+            self._memory.pending_sweep_price = (
+                self._sweep_price_of(self._detect_htf_range_sweep(features), features)
+                if self._sweep_geometry == "htf_range" else None
+            )
+
+    @staticmethod
+    def _sweep_price_of(sig: int, features: Mapping[str, float]) -> Optional[float]:
+        """detect_sweep's price: the swept high (sig +1, SHORT) or low (sig -1, LONG)."""
+        key = "high" if sig > 0 else "low" if sig < 0 else None
+        v = features.get(key) if key else None
+        return float(v) if v is not None else None
 
     def _check_expired(self, timestamp: Optional[Any] = None) -> bool:
         """Check if the EXPANSION TTL has been exceeded.

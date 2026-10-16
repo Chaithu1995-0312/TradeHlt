@@ -44,6 +44,9 @@ def retrace_fm_for(semantics: str) -> str:
             f"setup.retrace_semantics={semantics!r} must be one of {tuple(RETRACE_SEMANTICS)}"
         )
     return RETRACE_SEMANTICS[semantics]
+from config_layer.reset_geometry import evaluate_retrace_extension  # noqa: E402  shared with the resolver
+from config_layer import expansion_geometry as _XG  # noqa: E402  shared with the resolver
+from config_layer.expansion_geometry import evaluate_displacement_to_expansion  # noqa: E402
 from config_layer.retest_geometry import (  # noqa: E402  [STORY-83.11a] shared with the resolver
     FAIL_DEPTH_ABOVE_CEILING,
     FAIL_DEPTH_BELOW_MIN,
@@ -1532,7 +1535,18 @@ class StateMachine:
         (in addition to directional close > open check).
         """
         _loc = "crt_engine_v2.StateMachine.try_displacement_to_expansion"
-        if state.displacement_candle is None:
+        # The rule itself is config_layer.expansion_geometry (shared with CRTStateResolver,
+        # 2026-10-16); each failure below only emits the trace it always emitted.
+        _disp = state.displacement_candle
+        geo = evaluate_displacement_to_expansion(
+            direction=(1 if state.direction == Direction.LONG
+                       else -1 if state.direction == Direction.SHORT else 0),
+            open_=candle.open, close=candle.close,
+            disp_close=_disp.close if _disp is not None else None,
+            atr_abs=state.atr_abs,
+            expansion_atr_min_distance=self.config.expansion_atr_min_distance,
+        )
+        if geo.failure_reason == _XG.FAIL_NO_DISPLACEMENT:
             self._trace_guard(
                 guard_id="G_DISP_EXP_NO_DISP",
                 guard_name="displacement_candle_present",
@@ -1555,7 +1569,7 @@ class StateMachine:
         is_short = state.direction == Direction.SHORT
 
         # Basic directional check
-        if is_long and not (candle.close > candle.open):
+        if geo.failure_reason == _XG.FAIL_LONG_NOT_BULLISH:
             self._trace_guard(
                 guard_id="G_DISP_EXP_DIR_LONG",
                 guard_name="long_requires_bullish_close",
@@ -1573,7 +1587,7 @@ class StateMachine:
                 failure_reason="long_not_bullish_bar",
             )
             return False
-        if is_short and not (candle.close < candle.open):
+        if geo.failure_reason == _XG.FAIL_SHORT_NOT_BEARISH:
             self._trace_guard(
                 guard_id="G_DISP_EXP_DIR_SHORT",
                 guard_name="short_requires_bearish_close",
@@ -1593,7 +1607,7 @@ class StateMachine:
             return False
 
         # [PATCH 3] close must extend beyond displacement close
-        if is_long and candle.close <= disp_close:
+        if is_long and geo.failure_reason == _XG.FAIL_NOT_BEYOND_DISP_CLOSE:
             self._trace_guard(
                 guard_id="G_DISP_EXP_EXT_LONG",
                 guard_name="long_extends_beyond_disp_close",
@@ -1614,7 +1628,7 @@ class StateMachine:
                 f"Expansion REJECTED: close={candle.close:.5f} ≤ disp_close={disp_close:.5f}"
             )
             return False
-        if is_short and candle.close >= disp_close:
+        if is_short and geo.failure_reason == _XG.FAIL_NOT_BEYOND_DISP_CLOSE:
             self._trace_guard(
                 guard_id="G_DISP_EXP_EXT_SHORT",
                 guard_name="short_extends_beyond_disp_close",
@@ -1638,9 +1652,9 @@ class StateMachine:
 
         # [PATCH 3] ATR-distance guard
         if state.atr_abs > 0:
-            distance = abs(candle.close - disp_close)
-            min_distance = self.config.expansion_atr_min_distance * state.atr_abs
-            if distance < min_distance:
+            distance = geo.distance
+            min_distance = geo.min_distance
+            if geo.failure_reason == _XG.FAIL_DISTANCE_BELOW_ATR_MIN:
                 self._trace_guard(
                     guard_id="G_DISP_EXP_ATR_DIST",
                     guard_name="expansion_atr_min_distance",
@@ -2934,36 +2948,20 @@ class ResetLogic:
                 return False, ""  # [K23 F4] SWEEP survives the HTF flip; other resets still apply
             return True, f"HTF changed: {state.active_range.clock_id} → {current_htf_id}"
 
-        price = current_candle.close
-
-        if state.displacement_candle is not None:
-            disp = state.displacement_candle
-            move = abs(disp.close - disp.open)
-            # Against state.direction only. Continuation past disp.close is not a retrace.
-            # LONG pullback = close below disp.close; SHORT = close above. Direction NONE
-            # skips this rule (no setup axis). Unsigned abs() was the previous formula.
-            retrace = 0.0
-            if move > 0 and state.direction == Direction.LONG and price < disp.close:
-                retrace = (disp.close - price) / move
-            elif move > 0 and state.direction == Direction.SHORT and price > disp.close:
-                retrace = (price - disp.close) / move
-            if retrace >= self.config.retrace_reset_pct:
-                return True, f"50% retrace hit (retrace={retrace:.3f})"
-
-        if state.sweep_event is not None and state.displacement_candle is not None:
-            sweep_level    = state.sweep_event.price
-            disp_close     = state.displacement_candle.close
-            extension_size = abs(disp_close - sweep_level) * self.config.extension_reset_fib
-            if state.direction == Direction.LONG:
-                ext_level = sweep_level + extension_size
-                if price >= ext_level:
-                    return True, f"1.618 extension hit @ {ext_level:.5f}"
-            else:
-                ext_level = sweep_level - extension_size
-                if price <= ext_level:
-                    return True, f"1.618 extension hit @ {ext_level:.5f}"
-
-        return False, ""
+        # Retrace (against direction only; NONE skips) then 1.618 extension -- ONE rule shared
+        # with CRTStateResolver (config_layer.reset_geometry, extracted 2026-10-16).
+        disp = state.displacement_candle
+        sweep = state.sweep_event
+        return evaluate_retrace_extension(
+            direction=(1 if state.direction == Direction.LONG
+                       else -1 if state.direction == Direction.SHORT else 0),
+            close=current_candle.close,
+            disp_open=disp.open if disp is not None else None,
+            disp_close=disp.close if disp is not None else None,
+            sweep_price=sweep.price if sweep is not None else None,
+            retrace_reset_pct=self.config.retrace_reset_pct,
+            extension_reset_fib=self.config.extension_reset_fib,
+        )
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -3317,11 +3315,16 @@ class CRTEngine:
         if row is None:
             return False
 
-        if self.state.active_trade is not None or self.state.evaluating_soft_conf:
+        # A trade is live only while OPEN / TP1 -- the engine's own liveness test (ResetLogic
+        # and trade management). `active_trade` is never set back to None after a close, so
+        # `is not None` (before 2026-10-16) skipped every founding after the first trade closed.
+        _t = self.state.active_trade
+        _trade_live = _t is not None and _t.status in ("OPEN", "TP1")
+        if _trade_live or self.state.evaluating_soft_conf:
             self.ev_log.record(
                 "RESOLVER_FOUNDING_SKIPPED", candle,
                 reason="resolver_founding_engine_busy",
-                metadata={"active_trade": self.state.active_trade is not None,
+                metadata={"active_trade": _trade_live,
                           "evaluating_soft_conf": self.state.evaluating_soft_conf},
             )
             return False
@@ -3350,10 +3353,14 @@ class CRTEngine:
 
         h_ref, l_ref = float(row["h_ref"]), float(row["l_ref"])
         self.state.direction = direction
+        # Keep the active range's ORIGINAL reset clock, as the engine's own RETEST does: the
+        # clock is frozen when the range forms, and ResetLogic exempts EXPANSION/RETEST once the
+        # HTF clock has moved past it. Stamping the founding bar's clock (before 2026-10-16)
+        # removed that protection, and the retrace rule reset 22 of 26 foundings the next bar.
         self.state.active_range = Range(
             h_ref=h_ref, l_ref=l_ref, equilibrium=(h_ref + l_ref) / 2,
             formed_at=prior.formed_at if prior is not None else candle.timestamp,
-            htf_candle_id=htf_candle_id,
+            htf_candle_id=prior.htf_candle_id if prior is not None else htf_candle_id,
             session=prior.session if prior is not None else "UNKNOWN",
             child_count=prior.child_count if prior is not None else 0,
         )
