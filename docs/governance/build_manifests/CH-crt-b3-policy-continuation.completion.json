@@ -1,0 +1,133 @@
+{
+  "change_id": "CH-crt-b3-policy-continuation",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "configs/formulas/market_crt_states.yaml",
+    "src/config_layer/crt_construction_schema.py",
+    "src/config_layer/crt_constructor.py",
+    "docs/governance/schema_version_registry.json",
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_object_relations.py",
+    "docs/memory/engine-memory.md",
+    "docs/topics/crt-spine.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b3-policy-continuation.impact.json"
+  ],
+  "checks_executed": [
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_constructor.py",
+    "tests/governance/test_schema_version_registry.py",
+    "tests/test_crt_transition_ops.py",
+    "tests/test_expansion_geometry.py",
+    "tests/test_reset_geometry.py",
+    "tests/test_mode_c_resolver_founding.py",
+    "tests/test_entry_chain.py",
+    "tests/governance/test_terminal_reason_map.py",
+    "tests/test_crt_object_relations.py",
+    "tests/test_crt_state_identity.py",
+    "tests/test_crt_threshold_refs.py",
+    "tests/test_crt_state_resolver_b1h_polish.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "baseline": "12 failed, 902 passed, 4 skipped in 466.19s before edits.",
+  "focused_result": "680 passed, 1 pre-existing unrelated schema-census failure for runtime.bar_clock_bridge.BRIDGE_SCHEMA_VERSION. B3 POLICY_SCHEMA_VERSION is registered.",
+  "implementation_status": "B3 implementation and focused checks finished; saved for review only. Global completion remains BLOCKED; later batches are not started.",
+  "parity": {
+    "engine": {
+      "events": 863,
+      "ledger_rows": 2,
+      "telemetry_rows": 589,
+      "equal": true,
+      "evidence": "results/combined_crt/b3_policy_validation_20261016T091113Z.json"
+    },
+    "resolver": {
+      "events": 869,
+      "ledger_rows": 2,
+      "telemetry_rows": 595,
+      "equal": true,
+      "evidence": "results/combined_crt/b3_policy_validation_20261016T091556Z.json"
+    },
+    "basis": "Contemporaneous B2 reference and B3 on the same 5733-row BTCUSD corpus and current dependencies; run_id/execution_intent_id excluded. Stable watched input hashes in both evidence records. Heavy trace sinks disabled consistently. Mode C explicitly uses its existing matching founding sidecar."
+  },
+  "remaining": [
+    "Global governance failures and unrelated changed surfaces prevent completion.",
+    "No census/adjudication artifacts from concurrent work were overwritten.",
+    "Strict combined-profile input admission, standalone resolver migration and later batches remain separate."
+  ],
+  "checkpoint": "3a79eca2a563e7348117f7a511f2ef56397b81a4",
+  "commit_reference": "codex/crt-b3-continuation",
+  "construction_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'scripts/analysis/build_resolver_overlay.py', 'scripts/analysis/gate2b_adjudication.py', 'scripts/governance/seed_script_registry.py']",
+      "required checks FAILED: FAILED tests/test_geometry_census.py::test_geometry_census_is_fresh - Asserti...\nFAILED tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\n2 failed, 72 passed, 4 warnings in 184.42s (0:03:04)"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/data_provenance/ohlcv_clock_registry.json",
+        "configs/formulas/concept_contracts.yaml",
+        "configs/formulas/market_ontology.yaml",
+        "configs/formulas/representation_registry/research_number_validation.yaml",
+        "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+        "scripts/analysis/build_resolver_overlay.py",
+        "scripts/analysis/gate2b_adjudication.py",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/btc_exit_fit.py",
+        "scripts/research/run_bar_pipeline.py",
+        "scripts/research/xauusd_mt5_cost_seed_stops.py",
+        "src/charts/chart_api.py",
+        "src/charts/resolver_overlay.py",
+        "src/control_plane/dashboard_api.py",
+        "src/features/derived_math.py",
+        "src/features/feature_pipeline.py",
+        "src/features/formula_registry.py",
+        "src/features/registry/__init__.py",
+        "src/features/registry/research_registry.py",
+        "src/research/bar_pipeline/",
+        "src/research/btc_exit_fit/",
+        "src/research/measurement/forward_walk.py",
+        "src/research/number_validation/",
+        "src/research/resample.py",
+        "src/semantics/market/conditions.py",
+        "src/utils/run_linkage.py",
+        "tests/governance/test_concept_contracts.py",
+        "tests/governance/test_concept_grounding.py",
+        "tests/research/test_bar_pipeline.py",
+        "tests/research/test_btc_exit_fit.py",
+        "tests/research/test_number_validation_experiment.py",
+        "tests/research/test_number_validation_producers.py",
+        "tests/test_b0b1_feature_semantic_migration.py",
+        "tests/test_dashboard_run_scope.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_feature_pipeline.py",
+        "tests/test_gate2b_generator.py",
+        "tests/test_resolver_lifecycle_track.py",
+        "tests/test_run_linkage.py",
+        "tests/test_semantic_registry.py",
+        "tests/test_session_hour_aliases.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "3d513b417039+6864aaa97426",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_geometry_census.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "FAILED tests/test_geometry_census.py::test_geometry_census_is_fresh - Asserti...\nFAILED tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\n2 failed, 72 passed, 4 warnings in 184.42s (0:03:04)"
+    }
+  },
+  "post_governance": "12 failed (same test IDs), 905 passed, 4 skipped in 501.68s. Schema completeness now lists only unrelated BRIDGE_SCHEMA_VERSION; B3 token registered.",
+  "final_source_sha256": {
+    "configs/formulas/market_crt_states.yaml": "1790cd8720c2bbc28366c0036f890fe9f245e5b5bc7d7fdefde202e9b4c457d4",
+    "src/config_layer/crt_construction_schema.py": "f3f3f726b2027e65220f0e56d0f0536f20f30c3bfa141698ea451ce9a5e927dc",
+    "src/config_layer/crt_constructor.py": "865ada0e5a6e2552a238e5d0b367709785427cf5d6edbf08a1fb10838529a2f8",
+    "tests/test_crt_construction_policy.py": "ac7e1c4f526d101f488c7f2ae8c9558e90e86d8fa2c9090d414db77cac4e9587",
+    "tests/test_crt_object_relations.py": "b77a9dea302da6d0b1529aaf666a1d2c494a11c9bdb1a2b209277fde6a6712e9"
+  }
+}

@@ -3038,3 +3038,14 @@ Belief Update / ROI / Goal: Goal: unambiguous inputs for the GPU barrier study. 
 Open Questions: UNK-008 FILLED rule (after the penetration-depth distribution is measured).
 Next Step: Continue the GPU study design (entry convention for completed-candle events is the pending question in the conversation record).
 ---
+
+
+---
+
+📝 SESSION LOG ENTRY
+Date: 2026-10-16 14:51 Asia/Calcutta
+Topic: Commit Claude checkpoint and continue B3 policy dispatch
+Decision/Output: Saved Claude's unfinished B3 as 3a79eca2 on codex/crt-b3-continuation. Implemented policy-priority dispatch, closed handlers, schema registration and tests. Focused checks: 680 passed, one unrelated schema-census failure. Governance before/after: 12 failed, passes 902 to 905, four skipped. B2/B3 BTCUSD events, ledger and telemetry matched in engine and resolver modes with stable input hashes. Completion remains BLOCKED by concurrent governed changes and census/adjudication checks; the continuation is a review snapshot, not an integration or runtime-eligibility claim.
+Belief Update / ROI / Goal: The YAML now controls actual constructor order; shared setup and execution behavior are preserved for the tested engine-compatible profile.
+Open Questions: Repository-wide governance/census closure and later combined-profile batches remain open; no unrelated artifacts were rewritten.
+Next Step: Review B3 before continuing the execution/input-contract work in B4.

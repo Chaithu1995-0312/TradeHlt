@@ -35,6 +35,7 @@ Missing-input behaviour (``on_missing``)
 from __future__ import annotations
 
 from functools import lru_cache
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 
@@ -46,6 +47,7 @@ from config_layer.state_identity import CRTState, VALID_TRANSITIONS
 #: Schema version of the ``construction_policy`` block (registered in
 #: docs/governance/schema_version_registry.json, CRT_CONSTRUCTION_POLICY).
 POLICY_SCHEMA_VERSION = "1.0"
+ACCEPTED_POLICY_VERSIONS = frozenset({"1.0"})
 
 DEFAULT_POLICY_PATH = (
     Path(__file__).resolve().parents[2] / "configs" / "formulas" / "market_crt_states.yaml"
@@ -67,6 +69,19 @@ CONSTRUCTOR_HANDLER_IDS = frozenset({
     "expansion_stop_guard", "expansion_to_retest", "expansion_ttl",
     "expired_reset",
 })
+HANDLER_OPERATIONS = {
+    "shadow_ttl_tick": ["op.shadow.ttl_tick"],
+    "range_sweep_founding": ["op.shadow.direction_matches"],
+    "shadow_leak_check": ["op.shadow.direction_matches"],
+    "shadow_resume": [],
+    "sweep_to_displacement": ["op.displacement.from_sweep"],
+    "sweep_age_expiry": ["op.sweep.age_exceeded"],
+    "displacement_to_expansion": ["op.expansion.from_displacement"],
+    "expansion_stop_guard": [],
+    "expansion_to_retest": ["op.retest.from_expansion"],
+    "expansion_ttl": ["op.expansion.ttl_exceeded"],
+    "expired_reset": [],
+}
 #: Inputs a rule may require (the explicit contract of what a step reads).
 INPUT_VOCABULARY = frozenset({
     "candle.ohlc", "candle.index", "candle.timestamp",
@@ -106,6 +121,53 @@ def _states() -> frozenset[str]:
     return frozenset(s.name for s in CRTState)
 
 
+def _shape_problems(policy: dict) -> list[str]:
+    """Reject malformed containers before closed-vocabulary membership checks."""
+    problems: list[str] = []
+    for name in ("profiles", "compat_modes"):
+        value = policy.get(name)
+        if value is not None and (not isinstance(value, dict) or
+                                  any(not isinstance(k, str) for k in value)):
+            problems.append(f"{name}: must be a mapping with string keys")
+    if problems:
+        return problems
+    for pid, spec in (policy.get("profiles") or {}).items():
+        if not isinstance(spec, dict):
+            problems.append(f"profiles.{pid}: must be a mapping")
+            continue
+        for key in ("expansion_expiry_boundary",):
+            if key in spec and not isinstance(spec[key], str):
+                problems.append(f"profiles.{pid}.{key}: must be a string")
+        for key in ("compat_modes_allowed", "deciders"):
+            if key in spec and (not isinstance(spec[key], list) or
+                                any(not isinstance(v, str) for v in spec[key])):
+                problems.append(f"profiles.{pid}.{key}: must be a list of strings")
+    rules = policy.get("rules")
+    if rules is not None and not isinstance(rules, list):
+        problems.append("rules: must be a list")
+        return problems
+    for index, rule in enumerate(rules or []):
+        if not isinstance(rule, dict):
+            problems.append(f"rules[{index}]: must be a mapping")
+            continue
+        for key in ("id", "kind", "owner", "from_state", "handler", "on_missing",
+                    "compat_mode", "commit", "phase"):
+            if key in rule and not isinstance(rule[key], str):
+                problems.append(f"rules[{index}].{key}: must be a string")
+        for key in ("ops", "required_inputs", "supported_profiles", "deciders"):
+            if key in rule and (not isinstance(rule[key], list) or
+                                any(not isinstance(v, str) for v in rule[key])):
+                problems.append(f"rules[{index}].{key}: must be a list of strings")
+        if "transitions" in rule and (
+            not isinstance(rule["transitions"], list) or
+            any(not isinstance(chain, list) or
+                any(not isinstance(state, str) for state in chain)
+                for chain in rule["transitions"])
+        ):
+            problems.append(f"rules[{index}].transitions: must be lists of state names")
+    return problems
+
+
 def validate_construction_policy(
     policy: Any,
     *,
@@ -116,6 +178,9 @@ def validate_construction_policy(
     problems: list[str] = []
     if not isinstance(policy, dict):
         return ["construction_policy must be a mapping"]
+    shapes = _shape_problems(policy)
+    if shapes:
+        return shapes
     op_ids = frozenset(ops if ops is not None else OPS)
     graph = transitions if transitions is not None else VALID_TRANSITIONS
     state_names = _states()
@@ -142,7 +207,7 @@ def validate_construction_policy(
             if not isinstance(spec, dict) or set(spec) != _COMPAT_FIELDS:
                 problems.append(f"{where}: must have exactly {sorted(_COMPAT_FIELDS)}")
                 continue
-            if not isinstance(spec["version"], int) or spec["version"] < 1:
+            if not isinstance(spec["version"], int) or isinstance(spec["version"], bool) or spec["version"] < 1:
                 problems.append(f"{where}: version must be a positive int (compat modes are versioned)")
             compat_ids.add(cid)
 
@@ -301,6 +366,8 @@ def validate_construction_policy(
                 problems.append(
                     f"{where}: handler {rule.get('handler')!r} not in the closed constructor set"
                 )
+            elif rule.get("ops") != HANDLER_OPERATIONS[rule["handler"]]:
+                problems.append(f"{where}: operations disagree with the handler operation binding")
             if not isinstance(rule.get("consumes_candle"), bool):
                 problems.append(f"{where}: consumes_candle must be a bool")
             elif kind in ("dwell", "observation") and rule["consumes_candle"]:
@@ -315,6 +382,11 @@ def validate_construction_policy(
 
     # Every profile must give every structural state at least one constructor rule.
     for p in profile_ids:
+        handlers = [r.get("handler") for r in rules
+                    if isinstance(r, dict) and r.get("owner") == "constructor"
+                    and p in (r.get("supported_profiles") or [])]
+        if set(handlers) != CONSTRUCTOR_HANDLER_IDS or len(handlers) != len(set(handlers)):
+            problems.append(f"profile {p}: each closed constructor handler must occur exactly once")
         covered = {
             r.get("from_state") for r in rules
             if isinstance(r, dict) and r.get("owner") == "constructor"
@@ -354,10 +426,10 @@ def _load_cached(path_str: str, mtime_ns: int, size: int) -> dict:
 def load_construction_policy(path: Optional[Path] = None) -> dict:
     """The validated policy. Fail-closed: any problem raises ``ConstructionPolicyError``.
 
-    The returned mapping is shared (cached by file identity); treat it as read-only."""
+    Validated source data is cached by file identity; callers receive a defensive copy."""
     p = Path(path) if path is not None else DEFAULT_POLICY_PATH
     st = p.stat()
-    return _load_cached(str(p), st.st_mtime_ns, st.st_size)
+    return deepcopy(_load_cached(str(p.resolve()), st.st_mtime_ns, st.st_size))
 
 
 def rules_for(policy: Mapping[str, Any], state_name: str, profile: str) -> list[dict]:

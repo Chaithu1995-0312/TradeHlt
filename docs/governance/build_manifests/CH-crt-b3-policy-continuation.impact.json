@@ -1,0 +1,79 @@
+{
+  "change_id": "CH-crt-b3-policy-continuation",
+  "objective": "Complete interrupted B3: execute the declared construction-policy priority through closed handlers, register its versioned schema and test admission/dispatch without changing the engine-compatible default behavior.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "configs/formulas/market_crt_states.yaml",
+    "src/config_layer/crt_construction_schema.py",
+    "src/config_layer/crt_constructor.py",
+    "docs/governance/schema_version_registry.json",
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_object_relations.py",
+    "docs/memory/engine-memory.md",
+    "docs/topics/crt-spine.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b3-policy-continuation.impact.json",
+    "docs/governance/build_manifests/CH-crt-b3-policy-continuation.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "required_extra_checks": [
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_constructor.py",
+    "tests/governance/test_schema_version_registry.py",
+    "tests/test_crt_transition_ops.py",
+    "tests/test_mode_c_resolver_founding.py",
+    "tests/test_entry_chain.py",
+    "tests/governance/test_terminal_reason_map.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Two isolated commits on codex/crt-b3-continuation: preserve Claude checkpoint then continuation. Reverse only the continuation's explicit files/hunks; leave the shared HEAD, index and unrelated work intact.",
+  "baseline": {
+    "head": "3d513b417039eb2fcdbc082634d97292b4fa7f30",
+    "checkpoint": "3a79eca2a563e7348117f7a511f2ef56397b81a4",
+    "governance": "12 failed, 902 passed, 4 skipped in 466.19s",
+    "failures": [
+      "predicate supply vocabulary",
+      "schema completeness (B3 plus unrelated bar-clock token)",
+      "session log structure",
+      "session log entry-count cap",
+      "census freshness",
+      "fresh adjudication",
+      "model-path new literals",
+      "model-path debt",
+      "model-path CLI",
+      "findings export",
+      "corpus read lint",
+      "aggregation authority"
+    ]
+  },
+  "scope": "B3 only. Engine-compatible profile remains default, no production config/ACTIVE_VERSION changes, no new feature/formula identities, no census overwrite or unrelated baseline fixes.",
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/change_contracts.json",
+    "docs/governance/SCHEMA_EVOLUTION_CONTRACT.md",
+    "docs/governance/schema_version_registry.json",
+    "docs/memory/engine-memory.md",
+    "src/config_layer/crt_constructor.py",
+    "src/config_layer/crt_transition_ops.py",
+    "src/config_layer/crt_construction_schema.py",
+    "configs/formulas/market_crt_states.yaml"
+  ],
+  "before_sha256": {
+    "configs/formulas/market_crt_states.yaml": "1790cd8720c2bbc28366c0036f890fe9f245e5b5bc7d7fdefde202e9b4c457d4",
+    "src/config_layer/crt_construction_schema.py": "a8c7ff3ec83561e361e75ad4103169909680c131751cb5e9f3acb3ebcddab5eb",
+    "src/config_layer/crt_constructor.py": "2d92d3f610f7fd16eae21fc45a1f2b6847915257bde11f822a1b1686b38099ab",
+    "docs/governance/schema_version_registry.json": "3597705694ae8e5e3306ecbd1457375c2b445b254a0f1047c7a5c78876756acc",
+    "docs/memory/engine-memory.md": "22310cfb347b5ee4e72747adab03636382d232608b2552d6da6056b7ffcd0727",
+    "docs/topics/crt-spine.md": "00ad8c61cebd24486f6f3b6e78533070ab68bc5280db8184a37099e5e36c8ed2"
+  }
+}

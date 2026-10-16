@@ -130,7 +130,11 @@ def parent_state_only_at_execution_filter() -> None:
     assert text.index(range_branch_marker) < text.index(bias_marker)
     ctor = (_REPO / "src/config_layer/crt_constructor.py").read_text(encoding="utf-8")
     step = _src(_fn(ast.parse(ctor), "CRTConstructor.step"))
-    assert "detect_sweep" in step
+    # B3: step follows the declared priority, then the closed handler performs founding.
+    assert "rules_for" in step and "HANDLERS" in step
+    founding = _src(_fn(ast.parse(ctor), "CRTConstructor._range_sweep_founding"))
+    assert "detect_sweep" in founding
+    assert "parent_state" not in founding
     assert "parent_state" not in step and "parent-timeframe" not in step
 
 
