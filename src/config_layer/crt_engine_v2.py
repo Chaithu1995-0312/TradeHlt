@@ -3490,6 +3490,18 @@ class CRTEngine:
         Opens the soft-confirmation window (replaces the binary 5-candle gate) and, under
         ``resting_order``, places the order at this bar's close. Moved verbatim out of the
         EXPANSION branch when the dispatch became CRTConstructor.step (B2)."""
+        # One position at a time. After TP1 the state resets to RANGE while the runner (status
+        # TP1) is still live, so construction can confirm a new RETEST during it. Opening the
+        # window here would overwrite state.active_trade and orphan that runner. The live trade
+        # is not ours to flatten; the new setup is refused and reset.
+        _live = self.state.active_trade
+        if _live is not None and _live.status in ("OPEN", "TP1"):
+            self.ev_log.record("CONFIRMATION_FAILED", candle, reason="position_already_live",
+                               metadata={"active_trade": _live.id, "active_status": _live.status})
+            self.sm.reset_to_range(self.state, "position_already_live", candle, self.ev_log)
+            action["action"] = "CONFIRMATION_FAILED"
+            action["state_after"] = self.state.current_state.name
+            return
         self.state.evaluating_soft_conf = True
         self.state.soft_conf_candles    = 0
         self.ev_log.record(

@@ -44,6 +44,7 @@ entries:
   - {match: exact,  reason: "shadow_advisory_only",                authority: DECISION, class: FILTERED, code: SHADOW_ADVISORY,           source: "crt_engine_v2.py shadow advisory block"}
   - {match: exact,  reason: "Soft confirmation timeout",           authority: DECISION, class: FILTERED, code: SOFT_CONFIRMATION_TIMEOUT, source: "crt_engine_v2.py soft confirmation"}
   - {match: prefix, reason: "Soft confirmation not met within",    authority: DECISION, class: FILTERED, code: SOFT_CONFIRMATION_TIMEOUT, source: "crt_engine_v2.py soft confirmation event"}
+  - {match: exact,  reason: "position_already_live",               authority: DECISION, class: FILTERED, code: POSITION_ALREADY_LIVE,     source: "crt_engine_v2.py _begin_confirmation", note: "one position at a time; the earlier trade or its TP1 runner is still OPEN/TP1"}
   - {match: prefix, reason: "stop_breached",                       authority: DECISION, class: FILTERED, code: RETEST_STOP_GUARD,         source: "crt_engine_v2.py setup.retest_stop_guard (F-110)", note: "policy guard acting on a market fact; the market fact itself is a GP-02 on the planned stop level"}
 
   # ── EXECUTION: the position or its construction ended the episode ────────────
