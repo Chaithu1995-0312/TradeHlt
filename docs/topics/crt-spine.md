@@ -4,7 +4,7 @@
 > approved (or rejected) order. Read this for the grounded picture without loading the whole
 > decision path.
 >
-> Created: 2026-06-01 · Updated: 2026-10-10 · Status: living
+> Created: 2026-06-01 · Updated: 2026-10-18 · Status: living
 > _Updated 2026-06-01: linked the 3 verified downstream spine topic docs._
 > _Updated 2026-06-05: repaired drifted citations (VALID_TRANSITIONS :1021→:1074, enforced :1046→:1099) to the dual `path:line · Symbol` form per §6.3._
 > _Updated 2026-08-04: soft-confirmation double-EMA-update probe + shadow-TTL off-by-one fix (F-067/F-068 — see Discussion)._
@@ -12,6 +12,7 @@
 > _Updated 2026-10-16: mode-C founding rows now carry sweep/displacement bars; P0 counts on full XAUUSD (see Discussion)._
 > _Updated 2026-10-16: combined-constructor B1 — remaining engine structural checks moved to `crt_transition_ops` (see Discussion)._
 > _Updated 2026-10-16: combined-constructor B2 — one SetupContext; structural dispatch is `CRTConstructor.step` (see Discussion)._
+> _Updated 2026-10-18: active config's HTF reset clock switched count → calendar; one-position guard at the confirmation entry (see the 2026-10-18 section at the end)._
 
 ## In plain language
 The "spine" is the straight line every candle walks: score it through four engines, fuse the
@@ -78,3 +79,8 @@ authoritative for flow and states; this topic is the human-language entry point 
   - **Resolver track after both rules:** 25.3% of bars change state; 150 EXPANSION entries (engine: 149), 26 RETEST, all via SWEEP->DISPLACEMENT->EXPANSION. With only the reset rule (no DISPLACEMENT->EXPANSION path) the resolver reached RETEST 0 times; the engine's own shadow resumes also never reach RETEST (6/6 reset).
   - **Mode C re-run:** 26 founding rows, 24 on the same bars as engine-mode RETESTs, all 24 with the same displacement bar. Outcomes: 22 reset next bar by "50% retrace hit", 3 opened, 1 build-rejected (engine mode on those bars: 9 opened). **Handover defect (open):** `_found_retest_from_resolver` builds the range with the founding bar's `htf_candle_id`, so `clock_id` equals the current clock and `should_reset`'s after-flip protection never applies; in engine mode the same RETEST keeps the range's original clock and is protected. **Fixed (same day):** founding keeps the engine's active-range clock (`prior.htf_candle_id`; the current clock only when there is no range). Floor: `test_founding_keeps_the_active_range_clock_and_its_after_flip_protection`.
   - **Validation, 2-month H4 slice (user: no more full-corpus runs, they fill D: with logs):** 2024-10-01 02:00 → 2024-12-01, start aligned to the corpus's 16-bar H4 grid (bar 8624). The engine's count clock starts at the first bar it sees, so an unaligned start (00:00) puts its H4 windows out of phase with the resolver's, and nothing matched. Aligned: 5 of 5 foundings on engine-mode RETEST bars; mode C and engine mode give the same outcomes (2 opened, 2 build-rejected, 1 off_session; closes 1 TP1 + 2 STOPPED), and the trade ledgers are identical except `run_id`/`execution_intent_id`/`candidate_id`. The clock fix was not re-run on the full corpus.
+
+## HTF reset clock on calendar basis; one position at a time (2026-10-18)
+
+- **Calendar HTF clock (user-authorized, active config `v2_htfcrt_2026_08`):** `backtest.htf_clock_basis` is now `calendar`. `HTFBuilder` flips the reset clock on calendar-true H4 boundaries (the `parent_crt.timeframe` grid, the same rule `ParentCRTFeed` uses; ids `XAUUSD-HTFCAL-<period start>`), instead of every 16th bar the engine sees. Windows no longer depend on where the corpus starts and no longer drift across weekend or session gaps, so the bar-8624 alignment rule above only matters for `count`. The range built at a reset is unchanged: still the M15 structural range of the last `atr_period` bars, tagged with the clock id. `htf_candles_per_range` now only feeds the `would_expand_score` telemetry countdown. Hash-neutral (`backtest` is outside `params`). Diagnostic on the XAUUSD slice (n tiny, no economic claim): HTF-flip resets 192 → 211, sweeps 135 → 158, displacements 35 → 42, expansions 13 → 17, retests 5 → 3, trades opened 2 → 1. The resolver's own HTF id timeline (`build_htf_id_timeline`) is still count-based, so resolver-overlay clock ids no longer match the engine's; decisions are unaffected while `decider` is `engine`.
+- **One position at a time (`8fcf801b`):** after TP1 the state resets to RANGE while the runner (status TP1) is still live. `_begin_confirmation` now refuses a RETEST confirmed during a live trade (`CONFIRMATION_FAILED`, reason `position_already_live`) instead of overwriting `state.active_trade`.

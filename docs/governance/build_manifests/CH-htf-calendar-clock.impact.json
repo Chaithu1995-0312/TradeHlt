@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-htf-calendar-clock",
+  "objective": "Switch the active config's HTF reset clock from a bar count (every 16th bar seen) to calendar-true H4 boundaries, so reset windows match the chart grid, do not depend on the corpus start and do not drift across gaps.",
+  "change_classes": ["PRODUCTION_CONFIG_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": ["configs/production/v2_htfcrt_2026_08.json", "docs/topics/crt-spine.md", "assistant_project.md", "docs/governance/build_manifests/CH-htf-calendar-clock.impact.json"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py", "tests/test_active_models_registry.py", "tests/test_config_reachability.py", "tests/test_reachability_golden.py"],
+  "required_extra_checks": ["tests/test_runtime_missing_keys.py", "tests/test_cost_model_stamped.py", "tests/research/test_timeframe_ladder.py", "tests/test_active_models_registry.py", "tests/test_entry_chain.py"],
+  "authorities_inspected": ["runtime.crt_bar_driver.HTFBuilder.push (count vs calendar branches)", "runtime.crt_bar_driver.CRTBarDriver.build (calendar requires parent_crt.enabled; reuses ParentCRTFeed.rule)", "runtime.backtest_v2.BacktestConfig.from_prod_config (strict htf_clock_basis in {count, calendar})", "config_layer.crt_engine_v2 htf_remaining_candles/htf_window_candles (telemetry only)", "features.crt_state_resolver.build_htf_id_timeline (count-based, resolver overlay only)", "configs/production/v2_htfcrt_2026_08.json parent_crt (enabled, H4)"],
+  "unknowns": [],
+  "scope": "One key on the active config: backtest.htf_clock_basis count -> calendar, plus a _comment. Hash-neutral (outside params; _compute_hash match YES, 7de09f62). Affects every consumer of CRTBarDriver on this config: backtests and the live CRTShadowEngine (live_sl_anchor). The range built at a reset is unchanged (M15 structural range of the last atr_period bars).",
+  "limits": "Diagnostic only on the XAUUSD slice bar 8624..2024-12-01 (4,013 bars): HTF-flip resets 192->211, sweeps 135->158, displacements 35->42, expansions 13->17, retests 5->3, trades opened 2->1. No economic claim, no G001. Other production and shadow configs keep count. Resolver overlay HTF ids (count) no longer match engine ids; no decision effect while decider=engine.",
+  "rollback_boundary": "Set backtest.htf_clock_basis back to count on v2_htfcrt_2026_08 and remove the comment; preserve all concurrent edits to that file."
+}
