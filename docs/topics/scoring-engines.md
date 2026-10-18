@@ -1,4 +1,4 @@
-# Topic: Scoring Engines (Gaussian · Zone-Gate · RR)
+# Topic: Scoring Engines (Gaussian · Zone-Gate · CandleCommitment)
 
 > **Topic-visibility unit.** The three non-CRT scoring engines that feed fusion. CRT has its own
 > topic ([`crt-spine.md`](crt-spine.md)); fusion of all four is [`fusion-decision.md`](fusion-decision.md).
@@ -29,7 +29,7 @@ the runner rejects** rather than fusing a partial set.
 - [`src/engines/zone_cluster_score.py`](../../src/engines/zone_cluster_score.py)
 
 ## Ins / Outs
-- **Ins:** a canonical feature dict (see [`feature-schema.md`](feature-schema.md)) + `direction`; Gaussian heuristic needs `ema_fast/ema_slow/momentum_score`, RR needs `close/high/low`, Zone-Gate needs the canonical vector + a `model_fn` + optional zone registry. Config: `get_prod_section("engine_runner")` (impl/mode selectors) and `get_prod_section("fusion_engine")` (per-engine weights).
+- **Ins:** a canonical feature dict (see [`feature-schema.md`](feature-schema.md)) + `direction`; Gaussian heuristic needs `ema_fast/ema_slow/momentum_score`, CandleCommitment needs `close/high/low`, Zone-Gate needs the canonical vector + a `model_fn` + optional zone registry. Config: `get_prod_section("engine_runner")` (impl/mode selectors) and `get_prod_section("fusion_engine")` (per-engine weights).
 - **Outs:** per-engine `dict{score, reason, meta…}` collected into `engine_results = {crt, ema_momentum_kernel, feature_cluster_similarity, candle_commitment}`, then fused (`FusionEngine.compute`). Fusion weights (active config): crt 0.4 / ema_momentum_kernel 0.2 / feature_cluster_similarity 0.2 / candle_commitment 0.2, with regime-aware overrides.
 
 ## Entry points & validations
@@ -39,7 +39,7 @@ the runner rejects** rather than fusing a partial set.
 ## Tests
 - [`tests/test_ema_momentum_kernel_slot.py`](../../tests/test_ema_momentum_kernel_slot.py) — heuristic↔ML selector, 38-dim schema contract, direction mirroring for shorts.
 - [`tests/test_zone_gate.py`](../../tests/test_zone_gate.py) — zone-gate invocation, canonical-input validation, schema migration.
-- [`tests/test_engine_runner_rr_fusion.py`](../../tests/test_engine_runner_rr_fusion.py) — RR engine + optional rr_fusion enhancement layer.
+- [`tests/test_engine_runner_rr_fusion.py`](../../tests/test_engine_runner_rr_fusion.py) — CandleCommitment + optional legacy rr_fusion enhancement layer.
 - [`tests/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — missing-engine detection + regime-weight resolution.
 
 ## Fits in architecture
@@ -52,3 +52,5 @@ The scoring stage of the spine: `EngineRunner → FusionEngine → DecisionEngin
 - **Need more info:** 2026-06-05 — RR engine returns a `rr_ratio` legacy-compat field but actually scores candle polarity, not forward RR; downstream readers should not treat it as realized RR.
 - **Reconciled:** 2026-06-05 — zone **expectancy** (`mean_rr`/`tp_hit_rate` in the registry) is **ORPHANED**: `feature_cluster_similarity.py` scores geometry only, never expectancy. `strategy_consensus` is fused only when its config weight > 0. See `analysis/intent-vs-code-reconciliation-2026-06-05.md` items 3–4.
 - **2026-09-03 — spine citation pass:** named 4 previously unreferenced spine paths under Code covered (path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.).
+
+- **2026-10-18, EPIC-85 L-A:** removed the candle-polarity output alias `rr_ratio`. The canonical output is `candle_polarity`. Economic reward:risk remains `UltronRiskGate.min_rr_ratio` after costs; production keys and numeric calculations are unchanged. Identities and proof scope: [decision-chain registry](../research/decision_chain_registry.md).

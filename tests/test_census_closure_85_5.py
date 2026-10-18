@@ -132,7 +132,7 @@ def distinct(r, ids, fields, reason):
     r.pop("missing_evidence", None)
 
 
-def geometry(old, current, prior, lb):
+def geometry(old, current, prior, lb, registrations=()):
     rel, q, target, role = (old[k] for k in ("file", "enclosing_qualname", "target_symbol", "role"))
     span = current["line_span"] if current else old["line_span"]
     if current and span[0] == 0:
@@ -166,6 +166,15 @@ def geometry(old, current, prior, lb):
         r.update(verdict="NEEDS_ID", proposed_meaning=meaning, unit=unit, meaning=description,
                  reason="Complete output has no declaration found in the pinned ontology; registration proposal only.")
         r.pop("missing_evidence")
+        known = next((node for node in registrations
+                      if node["producer"]["file"] == rel
+                      and node["producer"]["qualname"] == q
+                      and node["producer"]["output"].rsplit(".", 1)[-1] == target), None)
+        if known:
+            r.update(verdict="UNVERIFIED", candidate_ids=[known["id"]],
+                     registration_id=known["id"],
+                     reason="L-A registered this producer/output; occurrence-level dual proof is still missing.",
+                     missing_evidence=["eleven-field occurrence contract", "synthetic and XAUUSD occurrence parity"])
     if rel.endswith(("crt_sweep_taxonomy.py", "crt_engine_v2.py")) and role == "derivation" and target in ("full_range", "sweep_uw_frac", "sweep_lw_frac"):
         candidate = {"full_range": "FM-002", "sweep_uw_frac": "FM-011", "sweep_lw_frac": "FM-012"}[target]
         distinct(r, [candidate], ["formula", "normalization", "edge_cases"],
@@ -204,11 +213,13 @@ def build():
         r["_row"] = i
         prior[r["occurrence_id"]] = r
     lb = lb_data()
+    from features.registry import load_ontology
+    registrations = tuple(load_ontology().get("decision_chain_formulas", {}).values())
     assert not [p for p, h in lb["source_sha256"].items() if sha(ROOT / p) != h], "L-B source drift"
-    rows = [geometry(r, new_map.get(r["occurrence_id"]), prior.get(r["occurrence_id"]), lb) for r in old]
+    rows = [geometry(r, new_map.get(r["occurrence_id"]), prior.get(r["occurrence_id"]), lb, registrations) for r in old]
     added, dropped = sorted(new_map.keys()-old_map.keys()), sorted(old_map.keys()-new_map.keys())
     for ident in added:
-        r = geometry(new_map[ident], new_map[ident], None, lb)
+        r = geometry(new_map[ident], new_map[ident], None, lb, registrations)
         r["record_type"] = "fresh_addition"
         rows.append(r)
     for original in lb["rows"]:
@@ -323,8 +334,10 @@ def write_report(m, rows):
     for meaning, group in sorted(groups.items()):
         lines += [f"- **{meaning}** ({len(group)}): {group[0]['meaning']} Unit: {group[0]['unit']}.",
                   "  Producers: "+"; ".join(r["source"] for r in group)+"."]
-    lines += ["", "Separate L-B full-rule NEEDS_ID: expansion, confirmation, intent, stop, targets,",
-     "broker-lot size. Its reset/trail/RR/P&L distinctions and cost UNVERIFIED remain intact.", "",
+    lines += ["", "Historical L-B full-rule NEEDS_ID list: expansion, confirmation, intent, stop, targets,",
+     "broker-lot size. L-A has registered these outputs; see decision_chain_registry.md. Its",
+     "reset/trail/RR/P&L distinctions and cost UNVERIFIED remain intact. Six former L-E",
+     "NEEDS_ID occurrences now name registered candidates and remain UNVERIFIED for equality.", "",
      "## Thresholds outside the decision chain", "",
      f"Scanned **{len(m['threshold_files'])} tracked src Python files**, excluding the unchanged",
      f"{len(m['threshold_excluded_decision_chain'])}-module decision-chain list; found **{m['threshold_rows']} literal contexts**.",

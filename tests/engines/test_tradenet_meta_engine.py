@@ -59,7 +59,7 @@ def test_fallback_on_no_model():
     engine._load_failed = True
 
     g, r, z = _neutral_results()
-    result = engine.compute(features={}, gaussian_result=g, rr_result=r, zone_result=z)
+    result = engine.compute(features={}, gaussian_result=g, candle_polarity_result=r, zone_result=z)
 
     assert _REQUIRED_OUTPUT_KEYS.issubset(result.keys()), (
         f"Missing keys: {_REQUIRED_OUTPUT_KEYS - result.keys()}"
@@ -76,7 +76,7 @@ def test_output_keys():
     engine = _make_engine()
     engine._load_failed = True   # skip model load
     g, r, z = _neutral_results()
-    result = engine.compute(features={}, gaussian_result=g, rr_result=r, zone_result=z)
+    result = engine.compute(features={}, gaussian_result=g, candle_polarity_result=r, zone_result=z)
     missing = _REQUIRED_OUTPUT_KEYS - result.keys()
     assert not missing, f"Missing output keys: {missing}"
 
@@ -110,7 +110,7 @@ def test_quality_tiers(inputs, expected_quality, expected_auth):
     result = engine.compute(
         features={},
         gaussian_result=g,
-        rr_result=r,
+        candle_polarity_result=r,
         zone_result=z,
         replay_result=replay,
     )
@@ -152,7 +152,7 @@ def test_risk_authority_match(quality, expected_auth):
     result = engine.compute(
         features={},
         gaussian_result=g,
-        rr_result=r,
+        candle_polarity_result=r,
         zone_result=z,
         replay_result=replay,
     )
@@ -185,7 +185,7 @@ def test_timeout_protection():
         engine._inference_base = _slow_inference
 
         g, r, z = _neutral_results()
-        result = engine.compute(features={}, gaussian_result=g, rr_result=r, zone_result=z)
+        result = engine.compute(features={}, gaussian_result=g, candle_polarity_result=r, zone_result=z)
 
         # Should have received fallback due to timeout
         assert result.get("meta", {}).get("reason") == "tradenet_meta_fallback", (

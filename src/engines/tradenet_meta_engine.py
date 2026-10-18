@@ -75,7 +75,7 @@ class TradeNetMetaEngine:
         self,
         features: dict,
         gaussian_result: dict,
-        rr_result: dict,
+        candle_polarity_result: dict,
         zone_result: dict,
         replay_result: Optional[dict] = None,
         market_state_result: Optional[object] = None,  # MarketStateOutput
@@ -87,7 +87,7 @@ class TradeNetMetaEngine:
         ----------
         features            : canonical feature dict
         gaussian_result     : output from GaussianEngine.compute()
-        rr_result           : output from CandleCommitment.compute()
+        candle_polarity_result           : output from CandleCommitment.compute()
         zone_result         : output from ZoneGateEngine.compute()
         replay_result       : output from ReplayMemoryEngine.query() (optional)
         market_state_result : MarketStateOutput dataclass (optional)
@@ -129,7 +129,7 @@ class TradeNetMetaEngine:
             # market-state/liquidity fields) is that same documented
             # graceful-degradation contract, not a config-authoring gap.
             g_score    = float(gaussian_result.get("score",  0.5))
-            rr_score   = float(rr_result.get("score",        0.5))
+            candle_polarity_score   = float(candle_polarity_result.get("score",        0.5))
             zone_score = float(zone_result.get("score",      0.5))
 
             replay_r    = replay_result or {}
@@ -158,7 +158,7 @@ class TradeNetMetaEngine:
             cq = (
                 0.30 * base_p_win
                 + 0.20 * g_score
-                + 0.15 * rr_score
+                + 0.15 * candle_polarity_score
                 + 0.10 * zone_score
                 + 0.15 * hist_wr
                 + 0.05 * cluster_stb
@@ -200,7 +200,7 @@ class TradeNetMetaEngine:
                 "meta": {
                     "base_p_win":        round(base_p_win, 4),
                     "g_score":           round(g_score, 4),
-                    "rr_score":          round(rr_score, 4),
+                    "rr_score":          round(candle_polarity_score, 4),
                     "zone_score":        round(zone_score, 4),
                     "hist_winrate":      round(hist_wr, 4),
                     "cluster_stability": round(cluster_stb, 4),

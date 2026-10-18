@@ -1,0 +1,101 @@
+{
+  "change_id": "CH-story-85-1-decision-registry",
+  "objective": "STORY-85.1: additive decision-chain and real-knob identities, dual-proof equality extension, polarity naming repair and compiled context; preserve existing identities, production configuration and engine/ledger numbers.",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/semantic_equivalence.py",
+    "src/engines/candle_commitment.py",
+    "src/core/engine_runner.py",
+    "src/features/model_evidence.py",
+    "scripts/context/build_context.py",
+    "tests/test_decision_chain_registry.py",
+    "tests/test_engine_runner_rr_fusion.py",
+    "tests/test_model_evidence.py",
+    "tests/test_rr_contract_wiring.py",
+    "tests/test_formula_registry.py",
+    "docs/research/decision_chain_registry.md",
+    "docs/research/decision_chain_registration_audit.md",
+    "docs/research/census_closure_85_5.jsonl",
+    "docs/research/census_closure_85_5.md",
+    "tests/test_census_closure_85_5.py",
+    "docs/topics/scoring-engines.md",
+    "docs/topics/model-intent-and-feature-ownership.md",
+    "context/01_GLOBAL_CONTEXT.md",
+    "context/02_CURRENT_STATE.md",
+    "context/03_FINDINGS.md",
+    "context/04_DEPENDENCY_AND_INTENT.md",
+    "context/05_HANDOFF.md",
+    "context/06_DISCUSSION.md",
+    "docs/governance/build_manifests/CH-story-85-1-decision-registry.impact.json",
+    "docs/governance/build_manifests/CH-story-85-1-decision-registry.completion.json",
+    "scripts/validate_integration.py",
+    "tests/test_engine_runner_dual_gate.py",
+    "src/cognitive/cognitive_bus.py",
+    "src/engines/tradenet_meta_engine.py",
+    "src/core/hierarchical_meta_fusion.py",
+    "src/utils/engine_telemetry.py",
+    "tests/cognitive/test_cognitive_bus.py",
+    "tests/engines/test_tradenet_meta_engine.py",
+    "scripts/analysis/implementation_model_validation_xauusd.py",
+    "scripts/research/gaussian_rr_scatter.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Existing unproven cost and census identities retain UNVERIFIED; registration is not an equality verdict. Existing floor failures are recorded rather than hidden."
+    }
+  ],
+  "rollback_boundary": "One lane commit: revert new ontology nodes, equality/ratchet code, naming repair and synchronized derived artifacts together; no production configuration change.",
+  "authorities": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "active_models.yaml",
+    "configs/production/ACTIVE_VERSION",
+    "docs/research/decision_chain_registration_audit.md",
+    "docs/research/threshold_knob_triage.jsonl",
+    "docs/research/census_closure_85_5.jsonl",
+    "docs/governance/MARKET_ONTOLOGY_EVOLUTION_CONTRACT.md"
+  ],
+  "constraints": [
+    "New ids begin after FM-141 and SP-011; existing nodes unchanged",
+    "No production configuration edits",
+    "Runner PnL and half-split defects held for 85.8",
+    "Canonical census refresh remains 85.5 integration work",
+    "All source/audit hash refreshes require additive-only review and parity",
+    "Compile context with the canonical generator; no hand-edited generated context"
+  ],
+  "truth_conflicts": [
+    {
+      "claim": "min_rr_ratio is a non-economic RR object",
+      "source": "L-A prompt TASK C",
+      "counterevidence": "src/core/ultron_risk_gate.py:306-323 already checks economic rr_ratio after spread/slippage cost tax",
+      "resolution": "Keep economic min_rr_ratio production key unchanged; clarify naming and register its economic owner. Remove the polarity output collision and rename runner polarity references."
+    }
+  ],
+  "baseline": {
+    "head": "4a50fca9437855536f92567694020e16b25380a9",
+    "floor": "16 failed, 889 passed, 4 skipped in 654.87s",
+    "floor_log": "C:/Users/Hi/AppData/Local/Temp/story85_1_plv89gvo/floor_before.log",
+    "parity_before": "C:/Users/Hi/AppData/Local/Temp/story85_1_plv89gvo/parity_before.json",
+    "setup": "Reused the two gitignored model artifacts already verified in L-F; hashes checked before replay."
+  },
+  "ownership_reason": "Input audits and current scoring citations are synchronized only where this registration/naming change invalidates them. Compiler source extension is necessary for the requested registry/catalog/trace context export. Session log remains in owned report under lane-specific OWNED rules."
+}

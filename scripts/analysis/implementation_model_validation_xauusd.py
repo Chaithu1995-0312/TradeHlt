@@ -1341,7 +1341,7 @@ def validate_tradenet(records: List[dict], reports: List[ModelReport]) -> np.nda
                     out = meta_eng.compute(
                         feat,
                         gaussian_result={"score": 0.5},
-                        rr_result={"score": 0.5},
+                        candle_polarity_result={"score": 0.5},
                         zone_result={"score": 0.5},
                     )
                     scores[i] = float(out.get("capital_quality_score", out.get("score", float("nan"))))
