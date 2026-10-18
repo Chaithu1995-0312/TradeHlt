@@ -14,33 +14,35 @@
     "tests/test_current_findings.py",
     "tests/test_doc_citations.py",
     "tests/test_topic_docs.py",
-    "validate-impact: IMPACT: APPROVED",
-    "Baseline: pytest tests/test_geometry_census.py::test_geometry_census_is_fresh tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py -q -p no:cacheprovider --tb=short: 1 failed, 17 passed in 132.91s; freshness failure reports 45 added and 3 removed derivation sites.",
-    "pytest tests/test_decision_chain_registration_audit.py --run-measurement -q -s -p no:cacheprovider --tb=short: 11 passed in 89.26s; synthetic and real maximum absolute differences 0.0, zero boolean disagreements.",
-    "pytest tests/test_census_closure_85_5.py tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py -q -p no:cacheprovider --tb=short: 24 passed in 76.20s.",
-    "geometry_census.scan_source over new audit test: 0 census occurrences; AST parse succeeded."
+    "validate-impact: APPROVED",
+    "pytest tests/test_census_closure_85_5.py tests/test_candle_math.py -q -p no:cacheprovider --tb=short: 15 passed, 1 existing invalid-escape warning in 75.87s. Includes numerical replay, stale/missing/loose receipt mutations, occurrence/receipt agreement, exact coverage and fresh-addition accounting.",
+    "construction_protocol.py validate-completion docs/governance/build_manifests/CH-story-85-5-census-closure.completion.json: COMPLETION: COMPLETE; repo_state 5584f228f26f+6b0f4ccd6438. Required documentation checks executed; no undeclared governed surfaces.",
+    "query_semantic_os.py --ground --kind NOUN --token FM-013 / FM-003: both GROUNDED.",
+    "git diff --check: clean."
   ],
   "repo_state_hash": "PENDING",
   "completion_status": "COMPLETE",
-  "completion_scope": "Documentation/test audit deliverable only. This status does not grant semantic closure, canonical census freshness, registration, tuning, production or promotion authority.",
+  "completion_scope": "Audit/proof batch deliverable only; STORY-85.5 remains in_progress. No semantic closure, canonical freshness, tuning, promotion or runtime authority is granted.",
   "semantic_closure_status": "OPEN",
   "audit_status": "AUDITED_WITH_OPEN_PROOF_OBLIGATIONS",
   "counts": {
     "committed_occurrences": 1014,
-    "BOUND": 3,
-    "NEEDS_ID": 6,
-    "DISTINCT": 12,
-    "UNVERIFIED": 993,
-    "fresh_occurrences": 1085,
-    "fresh_added_ids": 80,
+    "BOUND": 7,
+    "NEEDS_ID": 0,
+    "DISTINCT": 13,
+    "UNVERIFIED": 994,
+    "fresh_occurrences": 1100,
+    "fresh_added_ids": 95,
     "fresh_dropped_ids": 9,
-    "new_derivation_sites": 45,
+    "new_derivation_sites": 51,
     "removed_derivation_sites": 3,
-    "outside_chain_src_files": 700,
-    "outside_chain_literal_contexts": 10618
+    "outside_chain_src_files": 705,
+    "outside_chain_literal_contexts": 10698,
+    "audit_only_fresh_entries": 15,
+    "unverified_fresh_additions": 80
   },
   "provenance": {
-    "base": "4d94a0217894",
+    "base": "5584f228f26feb9e038768a0057c0a79d9bdf372",
     "python": "D:/Tradelatest/venv/Scripts/python.exe",
     "pythonpath": "C:/Tradelatest-wt-wp85-le/src",
     "canonical_inputs": "Committed lane artifacts; main D:/ worktree edits not imported",
@@ -50,8 +52,9 @@
     "absolute_tolerance": 1e-12
   },
   "unverified": [
-    "993 committed occurrences lack complete occurrence-level dual proofs",
-    "All 10618 outside-chain literal contexts lack enclosing-rule dual proofs",
+    "994 committed occurrences lack complete occurrence-level dual proofs",
+    "80 fresh additions lack full occurrence proofs; 15 new audit-only scan entries are explicitly DISTINCT",
+    "All 10698 outside-chain literal contexts lack enclosing-rule dual proofs",
     "Config/unit joins retain scanner-heuristic status; full reachability not run"
   ],
   "blocked": [
@@ -59,5 +62,25 @@
   ],
   "ownership_exception": "Lane-specific OWNED paths prohibit assistant_project.md and queue edits. Session entry and handoff embedded in owned report, following L-B pattern.",
   "BTCUSD": "DEFERRED",
-  "economic_claims_allowed": false
+  "economic_claims_allowed": false,
+  "proof_batch": {
+    "prior_committed_counts": {
+      "BOUND": 3,
+      "DISTINCT": 12,
+      "UNVERIFIED": 999
+    },
+    "new_bound_committed_occurrences": 4,
+    "new_distinct_committed_occurrences": 1,
+    "canonical_scalar_receipts": 6,
+    "synthetic_candles": 10,
+    "real_candles": 4013,
+    "absolute_tolerance": 1e-12,
+    "relative_tolerance": 0,
+    "max_real_absolute_difference": 8.367750936599805e-13,
+    "scope": "Finite valid same-bar OHLC scalar outputs only. No caller-state, callable-transport or non-finite-input equality.",
+    "counterexample": "FM-013 scalar returns zero for total_wick <= 1e-8; composition registry divides for every positive denominator. Test-only counterexample stored in audit metadata; production unchanged.",
+    "proof_harness_sha256": "0b620deac6421c334b7f71d4ca0c2cd2c86c34807e042dfa9ba5ae33bf537ce0"
+  },
+  "full_floor": "Not repeated for this report/test-only batch. No src/config/runtime changes. Required documentation checks and focused proof replay execute for this batch.",
+  "validation_scope": "Mechanical completion is for the audit/proof batch, not STORY-85.5 closure. Final completion-manifest updates only record the executed checks; all tested source/report dependencies remain unchanged."
 }

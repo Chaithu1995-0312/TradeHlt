@@ -6,24 +6,24 @@ No runtime, configuration, ontology, canonical census or threshold pin is change
 
 ## Scope and source conflict
 
-Snapshot: 4a50fca94378. Handoff counts 1,117 / 316 are stale for this BASE.
+Snapshot: 5584f228f26f. Handoff counts 1,117 / 316 are stale for this BASE.
 The committed census has **1014 occurrences** and 264 derivation records.
 It is the coverage basis. Fresh additions are separate records, not silently incorporated.
 
 geometry_census.py has no check CLI; main() writes canonical files.
 This audit calls build_census() read-only and runs the existing freshness test.
-Fresh scan: **1085 occurrences**, 80 added IDs / 9 dropped IDs.
-Derivation-site freshness: **45 added / 3 removed**.
+Fresh scan: **1100 occurrences**, 95 added IDs / 9 dropped IDs.
+Derivation-site freshness: **51 added / 3 removed**.
 Occurrence-ID counts include reads and transports; the floor compares derivation sites.
 
 ## Committed-census verdict counts
 
 | Verdict | Occurrences |
 |---|---:|
-| BOUND | 3 |
+| BOUND | 7 |
 | NEEDS_ID | 0 |
-| DISTINCT | 12 |
-| UNVERIFIED | 999 |
+| DISTINCT | 13 |
+| UNVERIFIED | 994 |
 
 ## Counts per package
 
@@ -40,7 +40,7 @@ Occurrence-ID counts include reads and transports; the floor compares derivation
 | src/config_layer | 1 | 0 | 6 | 59 |
 | src/core | 0 | 0 | 0 | 7 |
 | src/engines | 0 | 0 | 0 | 13 |
-| src/features | 2 | 0 | 0 | 109 |
+| src/features | 6 | 0 | 1 | 104 |
 | src/governance | 0 | 0 | 0 | 6 |
 | src/msip | 0 | 0 | 0 | 3 |
 | src/replay | 0 | 0 | 0 | 1 |
@@ -62,11 +62,20 @@ Reads/transports remain UNVERIFIED until producer lineage, caller behavior and p
 are proved; they do not automatically need new formula IDs.
 Source snapshots and scan inventory are pinned in the JSONL metadata.
 
-BOUND is limited to the exact L-B scalar scopes. Its source hashes match this lane.
+BOUND includes the retained L-B scope plus six direct canonical scalar outputs with
+eleven-field source receipts and independent Decimal comparisons. The proof domain is
+finite valid same-bar OHLC: no caller-state, callable-transport or NaN equivalence is claimed.
+New synthetic comparisons use ten fixed candles; real comparisons use the same 4,013-row slice.
+Absolute tolerance is predeclared at 1e-12, relative tolerance zero. Source and declaration
+fingerprints and per-formula measurements are in metadata.canonical_geometry_proofs.
+FM-013 stays DISTINCT: the scalar guards total_wick <= 1e-8, but the registry divides for
+every positive denominator. The recorded tiny-wick counterexample returns zero versus over 1e8.
+No runtime behavior is repaired by this audit.
+The remaining L-B proofs are reused with their original scope and fingerprints.
 Its fifteen decision-chain verdicts are reused separately with scope intact: EQUAL
 becomes BOUND. Tolerance was fixed by L-B at 1e-12 with zero Boolean disagreements,
 six synthetic candles and 4,013 XAUUSD rows, start 8624, end exclusive 2024-12-01.
-No new trading measurement is claimed; BTCUSD remains DEFERRED.
+Only formula parity is measured; no trading outcome is claimed. BTCUSD remains DEFERRED.
 
 DISTINCT cites differing behavior fields from source: floored geometry, total-wick
 denominators, pixel layout or random index sampling. NEEDS_ID proposes a complete
@@ -94,17 +103,28 @@ rows remain UNVERIFIED for enclosing-rule equality. No search range or authority
 
 ## Fresh additions
 
+The fresh scan includes this test harness. Its Decimal reference intermediates are
+DISTINCT in encoding from Python-float producers; its name/id tuples and mutation-test
+receipt reads are metadata rather than candle outputs. These audit-only occurrences
+are listed with source evidence, not suppressed from the scan. Other fresh additions
+retain their explicit proof obligations.
+
 | Occurrence | Source | Role |
 |---|---|---|
 | GEO-O-0245199147fb | tests/test_decision_chain_registration_audit.py:128 | consumer_read |
+| GEO-O-0382e7746127 | tests/test_census_closure_85_5.py:519 | transport |
 | GEO-O-06a30c788e02 | tests/test_decision_chain_registration_audit.py:137 | consumer_read |
 | GEO-O-0e470381ee79 | tools/feature_audit/candle_images_data.py:42 | derivation |
 | GEO-O-116322cc4f77 | tools/feature_audit/rejection_data.py:33 | derivation |
+| GEO-O-16fd6b263e9f | tests/test_census_closure_85_5.py:722 | consumer_read |
 | GEO-O-185127d2329f | tests/test_feature_semantic_equivalence.py:198 | transport |
 | GEO-O-1c13c4bfd8d4 | tests/test_feature_semantic_equivalence.py:138 | consumer_read |
+| GEO-O-1d0072c3c68a | tests/test_census_closure_85_5.py:605 | test_oracle |
 | GEO-O-1ef217f34eab | userinvestigation/h4_c1c2c3_1h_confirm_frozen.py:74 | derivation |
 | GEO-O-23f98c873f67 | tools/feature_audit/candle_images_data.py:31 | derivation |
+| GEO-O-265b563250ed | tests/test_census_closure_85_5.py:710 | consumer_read |
 | GEO-O-296fed31d6c3 | tests/test_feature_semantic_equivalence.py:67 | consumer_read |
+| GEO-O-2ac23b3469b3 | tests/test_census_closure_85_5.py:605 | test_oracle |
 | GEO-O-2af16599838d | src/features/smc/rejection.py:43 | consumer_read |
 | GEO-O-328e63964996 | tests/test_feature_semantic_equivalence.py:91 | consumer_read |
 | GEO-O-329b3d65f661 | tests/test_crt_state_resolver_b1h_polish.py:33 | transport |
@@ -112,11 +132,17 @@ rows remain UNVERIFIED for enclosing-rule equality. No search range or authority
 | GEO-O-3be200bccae4 | tools/h4_long_holdout/render.py:29 | derivation |
 | GEO-O-4103a9922cf4 | tools/feature_audit/candle_images_data.py:31 | derivation |
 | GEO-O-465e74259183 | tools/feature_audit/ohlcv_data.py:97 | derivation |
+| GEO-O-4894eb5c7f7d | tests/test_census_closure_85_5.py:717 | consumer_read |
+| GEO-O-49263766298b | tests/test_census_closure_85_5.py:519 | transport |
 | GEO-O-497f3f1384ae | tests/test_feature_semantic_equivalence.py:141 | consumer_read |
 | GEO-O-49cb49277294 | tools/feature_audit/candle_images_data.py:50 | derivation |
+| GEO-O-4be94a9fc1c1 | tests/test_census_closure_85_5.py:605 | test_oracle |
 | GEO-O-4de1227e4ade | userinvestigation/h4_c1c2c3_near_level_frozen.py:68 | derivation |
+| GEO-O-50ab1e935437 | tests/test_census_closure_85_5.py:605 | test_oracle |
 | GEO-O-51d86a62ef23 | tests/test_decision_chain_registration_audit.py:126 | consumer_read |
+| GEO-O-5308685f469c | tests/test_census_closure_85_5.py:605 | test_oracle |
 | GEO-O-56256d81973b | src/config_layer/crt_constructor.py:374 | consumer_read |
+| GEO-O-58f3554f4acc | tests/test_census_closure_85_5.py:519 | transport |
 | GEO-O-590e5b291efc | scripts/research/xau_1009_pattern_info_test.py:60 | derivation |
 | GEO-O-5f1b7c712a77 | tools/h4_long_holdout/render.py:33 | derivation |
 | GEO-O-61de90eb8f8e | src/config_layer/crt_constructor.py:375 | consumer_read |
@@ -128,6 +154,7 @@ rows remain UNVERIFIED for enclosing-rule equality. No search range or authority
 | GEO-O-6d6549ce7f85 | tests/test_decision_chain_registration_audit.py:142 | test_oracle |
 | GEO-O-6d843d87d70e | src/features/candle_patterns.py:233 | consumer_read |
 | GEO-O-6eb919e93bf7 | tests/test_feature_semantic_equivalence.py:80 | consumer_read |
+| GEO-O-6ef3c78bd742 | tests/test_census_closure_85_5.py:519 | transport |
 | GEO-O-751cb5d2eece | tools/h4_long_holdout/render.py:31 | derivation |
 | GEO-O-753d8062b3cd | tools/h4_long_holdout/replica.py:65 | derivation |
 | GEO-O-77987750a3a4 | src/features/candle_patterns.py:232 | consumer_read |
@@ -166,6 +193,8 @@ rows remain UNVERIFIED for enclosing-rule equality. No search range or authority
 | GEO-O-c8bcfd175fcb | tools/feature_audit/candle_images_data.py:42 | derivation |
 | GEO-O-c91fd0d7aba5 | tools/feature_audit/render_divergence.py:195 | derivation |
 | GEO-O-cc333ddf8cb7 | tests/test_decision_chain_registration_audit.py:144 | consumer_read |
+| GEO-O-cf7d1152eadd | tests/test_census_closure_85_5.py:605 | test_oracle |
+| GEO-O-d82ac33eae9c | tests/test_census_closure_85_5.py:519 | transport |
 | GEO-O-d87ca492162b | tools/feature_audit/rejection_data.py:33 | derivation |
 | GEO-O-dccc67770cdc | tools/feature_audit/disp_data.py:34 | derivation |
 | GEO-O-e0dd020ba3d8 | src/config_layer/crt_constructor.py:402 | consumer_read |
@@ -175,6 +204,7 @@ rows remain UNVERIFIED for enclosing-rule equality. No search range or authority
 | GEO-O-ecabea4b020e | tools/h4_long_holdout/replica.py:63 | derivation |
 | GEO-O-ed9b5c61665d | scripts/research/xau_1009_pattern_info_test.py:62 | derivation |
 | GEO-O-f8275d04bda5 | tools/feature_audit/ohlcv_data.py:98 | derivation |
+| GEO-O-f9e026e93a9b | tests/test_census_closure_85_5.py:519 | transport |
 | GEO-O-fe0111f96dc9 | tools/h4_long_holdout/build_data.py:59 | derivation |
 
 ## Dropped occurrences
@@ -202,16 +232,16 @@ FILES_CHANGED: two census_closure_85_5 reports, their test and two construction 
 DECLARATIONS / NEEDS_ID: proposals above. PARITY: L-B scoped proofs reused after
 source-hash verification; no engine replay. UNVERIFIED: explicit row-level missing_evidence.
 BLOCKED: canonical census/adjudication repair is outside L-E ownership.
-NEXT: L-A reviews identities; integration refreshes canonical census/adjudication.
+NEXT: continue occurrence proofs; integration refreshes canonical census/adjudication. 85.8 remains held.
 
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-10-18
 Topic: STORY-85.5 census audit
-Decision/Output: Source-bound audit, fresh drift inventory and outside-chain literal census.
+Decision/Output: Six canonical scalar proof receipts and an FM-013 edge-case distinction; audit projections refreshed.
 Belief Update / ROI / Goal: Goal: explicit coverage. Belief: old adjudication is not dual proof. Knowledge ROI: visible proof debt. Action: retain UNVERIFIED.
 Open Questions: Canonical freshness and remaining identity proofs.
-Next Step: Integrator reviews NEEDS_ID and refreshes owned authorities.
+Next Step: Continue occurrence proofs and separately refresh canonical census; 85.8 remains held.
 ---
 
 Lane-specific OWNED-path rules prohibit editing assistant_project.md; this entry
