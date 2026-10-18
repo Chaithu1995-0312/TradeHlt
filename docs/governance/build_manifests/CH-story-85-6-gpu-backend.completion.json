@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-story-85-6-gpu-backend",
+  "change_classes": ["FORMULA_CHANGE"],
+  "declared_files": [
+    "src/research/gpu/__init__.py",
+    "src/research/gpu/.gitignore",
+    "src/research/gpu/arrays.py",
+    "src/research/gpu/barrier.py",
+    "src/research/gpu/batch.py",
+    "src/research/gpu/engine_worker.py",
+    "tests/research/test_gpu_barrier.py",
+    "tests/research/test_gpu_batch.py",
+    "docs/governance/build_manifests/CH-story-85-6-gpu-backend.impact.json",
+    "docs/governance/build_manifests/CH-story-85-6-gpu-backend.completion.json"
+  ],
+  "checks_executed": [
+    "validate-impact: IMPACT: APPROVED",
+    "pytest --basetemp=src/research/gpu/_scratch/unit2 tests/research/test_gpu_barrier.py: 73 passed, 1 skipped",
+    "pytest --run-measurement --basetemp=src/research/gpu/_scratch/real1 tests/research/test_gpu_barrier.py::test_xauusd_torch_parity tests/research/test_gpu_batch.py: G1 real parity passed and batch validation passed; G2 failed due to config provenance on dataclass replacement (subsequently corrected with canonical mark_explicit)",
+    "pytest --run-measurement --basetemp=src/research/gpu/_scratch/real2 tests/research/test_gpu_batch.py: initially blocked by missing registry-active model artifact; user subsequently supplied it",
+    "pytest -q -s --tb=short --run-measurement --basetemp=src/research/gpu/_scratch/real3 tests/research/test_gpu_batch.py: 2 passed in 312.14s; both complete-engine fixtures had byte-identical events and trade ledgers",
+    "pytest tests/test_candle_math.py tests/test_derived_math.py tests/test_formula_registry.py tests/test_feature_math_lint.py tests/test_geometry_census.py tests/test_gate2b_closure.py: 2 failed, 81 passed; census freshness and fresh-census adjudication failures. Started before implementation; execution overlapped implementation, so this is not an isolated BASE result.",
+    "validate-completion before staging: 2 failed, 81 passed; also reported untracked GPU directory as undeclared. Files subsequently staged for explicit path census and repo hash binding.",
+    "geometry_census.scan_source over the five new package Python files and two test files: L-F governed derivations: 0; []",
+    "Final validate-completion after staging, with PYTEST_ADDOPTS=--basetemp=src/research/gpu/_scratch/completion2 -o cache_dir=src/research/gpu/_scratch/pytest_cache: COMPLETION: BLOCKED; 2 failed, 81 passed, 3 warnings in 174.38s. No undeclared surfaces. Checked snapshot 4d94a0217894+ded472c0be14, before recording this summary."
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "completion_validation": "Required checks executed again after staging: 81 passed; only test_geometry_census_is_fresh and test_adjudication_closed_against_fresh_census failed. No undeclared governed surfaces. These two geometry census failures are listed among pre-existing failures in commit c5a6203a. No mechanically COMPLETE claim; repo_state_hash stays PENDING because this summary revision is not the checked snapshot.",
+  "g1_evidence": {
+    "source": "D:/Tradelatest/data/mt5/XAUUSD_M15.csv",
+    "corpus_sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+    "start_bar": 8624,
+    "end_exclusive": "2024-12-01",
+    "rows": 4013,
+    "outcomes_compared": 32102,
+    "absolute_tolerance": 1e-8,
+    "relative_tolerance": 0,
+    "maximum_absolute_difference": 0,
+    "backend": "torch CPU float64",
+    "observable_only": "canonical CPU branch walker fallback"
+  },
+  "g2_evidence": {
+    "command": "D:/Tradelatest/venv/Scripts/python.exe -m pytest -q -s --tb=short --run-measurement --basetemp=src/research/gpu/_scratch/real3 tests/research/test_gpu_batch.py",
+    "result": "2 passed in 312.14s",
+    "fixtures": [
+      {"fixture_id": "reference", "crt_overrides": {}, "seconds_per_set": 67.85761490000004, "rows": 4013, "events": "BYTE_IDENTICAL", "trades_csv": "BYTE_IDENTICAL", "trace_rows": 1},
+      {"fixture_id": "buffer_fixture", "crt_overrides": {"sl_atr_buffer": 0.2}, "seconds_per_set": 58.228569699997024, "rows": 4013, "events": "BYTE_IDENTICAL", "trades_csv": "BYTE_IDENTICAL", "trace_rows": 1}
+    ],
+    "timing_basis": "perf_counter wall seconds for BacktestRunner initialization and complete CPU replay/report emission; excludes feature precomputation and process startup",
+    "batch_size": 2,
+    "batch_size_basis": "max_workers=2; explicit fixture budget of twice the slower measured single duration",
+    "parity_metadata": "Both rails use fixture timestamp 2026-10-18T00:00:00+00:00 and deterministic incidental UUID generation; no event or ledger fields removed or normalized",
+    "trace_producer": "research.trade_trace.write_trace; identity remains UNVERIFIED as reported by that authority",
+    "model_sha256": "144a0c3feac7b30eb58522c66f09d9892dfc7a4ffb2561d3a338785b44e28d0b",
+    "model_provenance_sha256": "266f0aff79e5bd8a5e4ef302d395919318afc8fcd596f9a78409b624d972eb41",
+    "model_setup": "User supplied gitignored model and provenance; both hashes independently matched D:/Tradelatest/models copies; never staged"
+  },
+  "blocked": {"reason": "Construction completion remains blocked by census freshness and fresh-census adjudication checks; those artifacts are outside L-F ownership."},
+  "unverified": ["CUDA execution", "CuPy numerical parity", "No claim of GPU acceleration", "General CRT parity beyond the two declared fixtures"],
+  "BTCUSD": "DEFERRED",
+  "economic_claims_allowed": false,
+  "commit": "User-authorized lane commit with --no-verify; construction status stays BLOCKED while census checks are RED"
+}
