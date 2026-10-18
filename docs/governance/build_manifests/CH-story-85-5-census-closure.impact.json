@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-story-85-5-census-closure",
+  "objective": "Audit every committed geometry occurrence and numeric literal outside the decision chain with source-bound verdicts; report freshness drift without changing canonical census, ontology or runtime.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/research/census_closure_85_5.jsonl",
+    "docs/research/census_closure_85_5.md",
+    "tests/test_census_closure_85_5.py",
+    "docs/governance/build_manifests/CH-story-85-5-census-closure.impact.json",
+    "docs/governance/build_manifests/CH-story-85-5-census-closure.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Missing occurrence-level identity proofs are explicit UNVERIFIED verdicts; no identity or runtime authority inferred."
+    }
+  ],
+  "rollback_boundary": "Revert only the five lane-owned audit, test and manifest files.",
+  "constraints": [
+    "No src/config/ontology/canonical-census edits",
+    "No ids minted",
+    "L-B results reused with source hash verification",
+    "BTCUSD DEFERRED",
+    "Session handoff embedded in owned report under lane-specific ownership override"
+  ],
+  "authorities": [
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/",
+    "docs/research/decision_chain_registration_audit.md",
+    "scripts/analysis/threshold_catalog.py"
+  ]
+}

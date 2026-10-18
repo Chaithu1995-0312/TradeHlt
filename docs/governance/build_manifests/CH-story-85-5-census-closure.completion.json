@@ -1,0 +1,63 @@
+{
+  "change_id": "CH-story-85-5-census-closure",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/research/census_closure_85_5.jsonl",
+    "docs/research/census_closure_85_5.md",
+    "tests/test_census_closure_85_5.py",
+    "docs/governance/build_manifests/CH-story-85-5-census-closure.impact.json",
+    "docs/governance/build_manifests/CH-story-85-5-census-closure.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "validate-impact: IMPACT: APPROVED",
+    "Baseline: pytest tests/test_geometry_census.py::test_geometry_census_is_fresh tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py -q -p no:cacheprovider --tb=short: 1 failed, 17 passed in 132.91s; freshness failure reports 45 added and 3 removed derivation sites.",
+    "pytest tests/test_decision_chain_registration_audit.py --run-measurement -q -s -p no:cacheprovider --tb=short: 11 passed in 89.26s; synthetic and real maximum absolute differences 0.0, zero boolean disagreements.",
+    "pytest tests/test_census_closure_85_5.py tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py -q -p no:cacheprovider --tb=short: 24 passed in 76.20s.",
+    "geometry_census.scan_source over new audit test: 0 census occurrences; AST parse succeeded."
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "completion_scope": "Documentation/test audit deliverable only. This status does not grant semantic closure, canonical census freshness, registration, tuning, production or promotion authority.",
+  "semantic_closure_status": "OPEN",
+  "audit_status": "AUDITED_WITH_OPEN_PROOF_OBLIGATIONS",
+  "counts": {
+    "committed_occurrences": 1014,
+    "BOUND": 3,
+    "NEEDS_ID": 6,
+    "DISTINCT": 12,
+    "UNVERIFIED": 993,
+    "fresh_occurrences": 1085,
+    "fresh_added_ids": 80,
+    "fresh_dropped_ids": 9,
+    "new_derivation_sites": 45,
+    "removed_derivation_sites": 3,
+    "outside_chain_src_files": 700,
+    "outside_chain_literal_contexts": 10618
+  },
+  "provenance": {
+    "base": "4d94a0217894",
+    "python": "D:/Tradelatest/venv/Scripts/python.exe",
+    "pythonpath": "C:/Tradelatest-wt-wp85-le/src",
+    "canonical_inputs": "Committed lane artifacts; main D:/ worktree edits not imported",
+    "lb_source_fingerprints": "All matched; existing tests replayed",
+    "xauusd_slice_rows": 4013,
+    "xauusd_sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+    "absolute_tolerance": 1e-12
+  },
+  "unverified": [
+    "993 committed occurrences lack complete occurrence-level dual proofs",
+    "All 10618 outside-chain literal contexts lack enclosing-rule dual proofs",
+    "Config/unit joins retain scanner-heuristic status; full reachability not run"
+  ],
+  "blocked": [
+    "Canonical geometry census and adjudication refresh is outside L-E ownership; pre-existing freshness failure remains an integration obligation"
+  ],
+  "ownership_exception": "Lane-specific OWNED paths prohibit assistant_project.md and queue edits. Session entry and handoff embedded in owned report, following L-B pattern.",
+  "BTCUSD": "DEFERRED",
+  "economic_claims_allowed": false
+}
