@@ -637,7 +637,7 @@ Wave-2 census closure (85.5) stays held until wave 1 merges.
     "src/features/level_lifecycle.py": "acef268869c50d21f6ca8f4ee13a3d6be9ecd828e74e875646a8a6f6ba552870",
     "src/config_layer/m15_structural_range.py": "6b033800d4a112c3c4c83b8ddf2c4c8c22ad4efc06eb16e354f940ec105aa8d4",
     "src/research/oracle/multi_tp_walk.py": "ed3acc0d5cc46ce533d91d9caee50d8cbbc4003a8f1c27cd49ac053cb53a4fac",
-    "configs/production/v2_htfcrt_2026_08.json": "3e758f869ec975763392e8a39fa117e78d22947507297bb533edbb9babc9f078",
+    "configs/production/v2_htfcrt_2026_08.json": "d238659f890c09bbecbe080f2c61b1506af8379349293e64c410483cf0b00bc8",
     "src/features/candle_math.py": "5f577d1b7b571c9923d1fa36978b6bbe42cb05ed78cb085745f06f269d262de1",
     "src/config_layer/retest_geometry.py": "8b7ec1e88c838bb09aa00376dc4de1d611e6ae6a160da813270b90fdd8504c3a"
   }
