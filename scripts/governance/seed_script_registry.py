@@ -1085,6 +1085,30 @@ OVERLAYS: list[dict[str, Any]] = [
             "index.html that does not record decisions. Registered SCR-515."
         ),
     },
+    # EPIC-85 L-C / STORY-85.3 — inline-literal threshold catalog + ratchet.
+    {
+        "path": "scripts/analysis/threshold_catalog.py",
+        "category": "DIAGNOSTIC",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "logic_in_script": True,
+        "dest_modules": [],
+        "purpose": (
+            "AST catalog of numeric literals in comparisons, arithmetic, call arguments, "
+            "assignments and indexes across the wave-1 decision-chain modules. "
+            "threshold_id is TH- plus the first 10 hex of sha256(fingerprint). "
+            "search_range stays null (range_status UNDECLARED). The pin fails on a new "
+            "fingerprint and reports a removed one without failing. Observation-only: "
+            "does not edit src/, production config, or ontology. Grants no G001."
+        ),
+        "task_refs": ["STORY-85.3", "EPIC-85", "SITS"],
+        "tests": ["tests/test_threshold_catalog.py"],
+        "notes": (
+            "Closes the behavior_census blind spot (named constants only). Pin lives at "
+            "scripts/analysis/threshold_catalog.pin.json. BTCUSD checks DEFERRED at BASE "
+            "75ef95ed (clock record uncommitted)."
+        ),
+    },
 ]
 
 
