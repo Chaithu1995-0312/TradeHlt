@@ -6,7 +6,7 @@ No runtime, configuration, ontology, canonical census or threshold pin is change
 
 ## Scope and source conflict
 
-Snapshot: 4d94a0217894. Handoff counts 1,117 / 316 are stale for this BASE.
+Snapshot: 4a50fca94378. Handoff counts 1,117 / 316 are stale for this BASE.
 The committed census has **1014 occurrences** and 264 derivation records.
 It is the coverage basis. Fresh additions are separate records, not silently incorporated.
 
@@ -21,9 +21,9 @@ Occurrence-ID counts include reads and transports; the floor compares derivation
 | Verdict | Occurrences |
 |---|---:|
 | BOUND | 3 |
-| NEEDS_ID | 6 |
+| NEEDS_ID | 0 |
 | DISTINCT | 12 |
-| UNVERIFIED | 993 |
+| UNVERIFIED | 999 |
 
 ## Counts per package
 
@@ -37,10 +37,10 @@ Occurrence-ID counts include reads and transports; the floor compares derivation
 | src/analytics | 0 | 0 | 0 | 3 |
 | src/bitnet | 0 | 0 | 0 | 3 |
 | src/charts | 0 | 0 | 0 | 1 |
-| src/config_layer | 1 | 2 | 6 | 57 |
+| src/config_layer | 1 | 0 | 6 | 59 |
 | src/core | 0 | 0 | 0 | 7 |
-| src/engines | 0 | 2 | 0 | 11 |
-| src/features | 2 | 2 | 0 | 107 |
+| src/engines | 0 | 0 | 0 | 13 |
+| src/features | 2 | 0 | 0 | 109 |
 | src/governance | 0 | 0 | 0 | 6 |
 | src/msip | 0 | 0 | 0 | 3 |
 | src/replay | 0 | 0 | 0 | 1 |
@@ -74,26 +74,16 @@ output absent from the pinned ontology; no FM/SP/SEM/op identity is minted.
 
 ## NEEDS_ID grouped by proposed meaning
 
-- **capped confirmation body component** (1): Minimum of one and body ratio divided by confirmation_body_min. Unit: dimensionless score.
-  Producers: src/config_layer/crt_engine_v2.py:2257.
-- **capped confirmation displacement component** (1): Minimum of one and displacement body divided by 1.5 times state ATR, with nonpositive guard. Unit: dimensionless score.
-  Producers: src/config_layer/crt_engine_v2.py:2278.
-- **close position in candle range** (1): Close-minus-low divided by high-low, with source 0.5 fallback. Unit: dimensionless.
-  Producers: src/features/feature_pipeline.py:950.
-- **fraction above close** (1): High-minus-close divided by full candle range. Unit: dimensionless.
-  Producers: src/engines/candle_commitment.py:67.
-- **fraction below close** (1): Close-minus-low divided by full candle range. Unit: dimensionless.
-  Producers: src/engines/candle_commitment.py:68.
-- **range proxy divided by trailing mean** (1): Current high-low proxy divided by its 20-bar rolling mean, with source fallback. Unit: dimensionless.
-  Producers: src/features/feature_pipeline.py:565.
 
-Separate L-B full-rule NEEDS_ID: expansion, confirmation, intent, stop, targets,
-broker-lot size. Its reset/trail/RR/P&L distinctions and cost UNVERIFIED remain intact.
+Historical L-B full-rule NEEDS_ID list: expansion, confirmation, intent, stop, targets,
+broker-lot size. L-A has registered these outputs; see decision_chain_registry.md. Its
+reset/trail/RR/P&L distinctions and cost UNVERIFIED remain intact. Six former L-E
+NEEDS_ID occurrences now name registered candidates and remain UNVERIFIED for equality.
 
 ## Thresholds outside the decision chain
 
-Scanned **700 tracked src Python files**, excluding the unchanged
-12-module decision-chain list; found **10618 literal contexts**.
+Scanned **705 tracked src Python files**, excluding the unchanged
+12-module decision-chain list; found **10698 literal contexts**.
 Scan syntax/encoding errors: **0**; full inventory is in metadata.
 Uses threshold_catalog.scan_file/_row_from_hit locally. Module list and pin are unchanged.
 Config joins use active config, unit registry and local-key heuristics; full reachability

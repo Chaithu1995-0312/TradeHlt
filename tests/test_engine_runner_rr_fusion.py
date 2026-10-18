@@ -62,9 +62,9 @@ class _DummyGaussian:
         return {"score": 0.6}
 
 
-class _DummyRR:
+class _DummyCandleCommitment:
     def compute(self, _payload):
-        return {"score": 0.3, "rr_ratio": 1.8, "reason": "base_rr"}
+        return {"score": 0.3, "candle_polarity": 0.3, "reason": "base_rr"}
 
 
 class _DummyFusion:
@@ -122,7 +122,7 @@ def _build_runner(rr_fusion, fusion_compare=False, fusion_use=False, eval_score=
     }
     runner.adapter = _DummyAdapter()
     runner.gaussian = _DummyGaussian()
-    runner.rr = _DummyRR()
+    runner.candle_commitment = _DummyCandleCommitment()
     runner.rr_fusion = rr_fusion
     runner._rr_fusion_full_vector = False
     runner.fusion = _DummyFusion(eval_score=eval_score)
@@ -196,7 +196,7 @@ def test_rr_fusion_applies_score_before_fusion(monkeypatch):
 
     assert result["decision"] == "execute"
     assert runner.fusion.last["candle_commitment"]["score"] == 0.77
-    assert runner.fusion.last["candle_commitment"]["rr_ratio"] == 1.8
+    assert runner.fusion.last["candle_commitment"]["candle_polarity"] == 0.3
 
 
 def test_rr_fusion_failure_falls_back_to_base_rr(monkeypatch):
@@ -222,7 +222,7 @@ def test_rr_fusion_failure_falls_back_to_base_rr(monkeypatch):
 
     assert result["decision"] == "execute"
     assert runner.fusion.last["candle_commitment"]["score"] == 0.3
-    assert runner.fusion.last["candle_commitment"]["rr_ratio"] == 1.8
+    assert runner.fusion.last["candle_commitment"]["candle_polarity"] == 0.3
 
 
 def test_rr_fusion_disabled_is_base_rr_identity(monkeypatch):
@@ -242,7 +242,7 @@ def test_rr_fusion_disabled_is_base_rr_identity(monkeypatch):
     )
 
     runner = _build_runner(rr_fusion=None)
-    base_rr = runner.rr.compute(_input_data())
+    base_rr = runner.candle_commitment.compute(_input_data())
 
     result = runner.run(_input_data(), {"symbol": "AUDUSD"})
 
@@ -351,3 +351,21 @@ def test_signal_dir_alias_still_accepted(monkeypatch):
     data["signal_dir"] = -1
     out = runner.run(data, {"symbol": "AUDUSD"})
     assert out["decision"] == "execute"
+
+def test_optional_cognitive_snapshot_receives_canonical_polarity(monkeypatch):
+    from types import SimpleNamespace
+    import events.event_fabric as fabric
+    captured = []
+    monkeypatch.setattr(er, "crt_compute", lambda trade_id, features, context: {"score": 0.2})
+    monkeypatch.setattr(er, "score_zone_cluster", lambda *_a, **_k:
+                        {"score": 0.8, "passed": True, "meta": {"score": 0.8, "passed": True}})
+    monkeypatch.setattr(fabric, "make_event_envelope", lambda **_kwargs:
+                        {"event_id": "fixture-event", "generation": 1,
+                         "timestamp": "2026-10-18T00:00:00Z", "schema_hash": "fixture-schema"})
+    runner = _build_runner(None)
+    runner._cognitive_bus = SimpleNamespace(emit=captured.append)
+    result = runner.run(_input_data(), {"symbol": "AUDUSD"})
+    assert result["decision"] == "execute"
+    assert len(captured) == 1
+    assert captured[0].candle_polarity_result["score"] == 0.3
+    assert not hasattr(captured[0], "rr_result")

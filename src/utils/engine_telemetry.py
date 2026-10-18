@@ -192,7 +192,7 @@ class DecisionLineage:
         lineage.set_features(feature_dict)
         lineage.add_engine("gaussian", gaussian_result)
         lineage.add_engine("zone",     zone_result)
-        lineage.add_engine("rr",       rr_result)
+        lineage.add_engine("candle_commitment",       candle_polarity_result)
         lineage.set_decision("ACCEPT", risk_reduction=0.0, reason="all gates passed")
         lineage.flush()  # writes one JSON line to logs/decision_lineage.jsonl
 

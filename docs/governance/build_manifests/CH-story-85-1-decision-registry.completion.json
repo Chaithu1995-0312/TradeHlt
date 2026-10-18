@@ -1,0 +1,210 @@
+{
+  "change_id": "CH-story-85-1-decision-registry",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/semantic_equivalence.py",
+    "src/engines/candle_commitment.py",
+    "src/core/engine_runner.py",
+    "src/features/model_evidence.py",
+    "scripts/context/build_context.py",
+    "tests/test_decision_chain_registry.py",
+    "tests/test_engine_runner_rr_fusion.py",
+    "tests/test_model_evidence.py",
+    "tests/test_rr_contract_wiring.py",
+    "tests/test_formula_registry.py",
+    "docs/research/decision_chain_registry.md",
+    "docs/research/decision_chain_registration_audit.md",
+    "docs/research/census_closure_85_5.jsonl",
+    "docs/research/census_closure_85_5.md",
+    "tests/test_census_closure_85_5.py",
+    "docs/topics/scoring-engines.md",
+    "docs/topics/model-intent-and-feature-ownership.md",
+    "context/01_GLOBAL_CONTEXT.md",
+    "context/02_CURRENT_STATE.md",
+    "context/03_FINDINGS.md",
+    "context/04_DEPENDENCY_AND_INTENT.md",
+    "context/05_HANDOFF.md",
+    "context/06_DISCUSSION.md",
+    "docs/governance/build_manifests/CH-story-85-1-decision-registry.impact.json",
+    "docs/governance/build_manifests/CH-story-85-1-decision-registry.completion.json",
+    "scripts/validate_integration.py",
+    "tests/test_engine_runner_dual_gate.py",
+    "src/cognitive/cognitive_bus.py",
+    "src/engines/tradenet_meta_engine.py",
+    "src/core/hierarchical_meta_fusion.py",
+    "src/utils/engine_telemetry.py",
+    "tests/cognitive/test_cognitive_bus.py",
+    "tests/engines/test_tradenet_meta_engine.py",
+    "scripts/analysis/implementation_model_validation_xauusd.py",
+    "scripts/research/gaussian_rr_scatter.py"
+  ],
+  "checks_executed": [
+    "tests/test_script_registry.py",
+    "validate-impact: APPROVED",
+    "Initial final-focused suite: 194 passed in 219.41s; included all 101 new ids grounding via SemanticGrounder NOUN, registry/proof mutations, L-B synthetic/XAUUSD replay, unchanged L-G triage, old feature contract and context/lineage checks.",
+    "Optional cognitive/TradeNet/direct runner path after completing consumer rename: 26 passed in 6.62s, including an engine-to-DecisionSnapshot regression; separate dual-gate caller check 4 passed.",
+    "L-E audit projection and topic docs before optional consumer completion: 10 passed; final refreshed L-E audit checks after consumer completion: 7 passed in 71.68s.",
+    "Baseline full governance floor: 16 failed, 889 passed, 4 skipped in 654.87s.",
+    "Intermediate full governance floor: 16 failed, 890 passed, 4 skipped in 658.17s; identical failing node set. Final full floor: 16 failed, 890 passed, 4 skipped in 711.28s; identical failing node set; all 22 code/config/test SHA-256 values unchanged throughout.",
+    "scripts/context/build_context.py: 6 generated context files; registry, 52 thresholds and trade-trace schema included.",
+    "query_semantic_os.py --ground --kind NOUN --token FM-239 / FM-184 / SP-014: each GROUNDED; full new-id set also checked in the focused tests.",
+    "Final complete-engine XAUUSD replay after all rename consumers: event and trade-ledger bytes exactly equal to captured baseline; 4013 rows; no filtering/normalization.",
+    "git diff --check: clean.",
+    "construction_protocol.py validate-completion: BLOCKED; 152 passed, 2 pre-existing geometry-census failures, 8 warnings in 306.27s; no undeclared governed surfaces. Executed before final evidence-only report/manifest updates; tested source hashes are recorded in baseline_comparison."
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implementation_status": "IMPLEMENTED",
+  "semantic_equality_status": "Four prior L-B bounded equality scopes retained. All new registrations remain UNVERIFIED; uncharacterized quantity fields are UNMAPPED.",
+  "blocking_reason": "Pre-existing canonical geometry-census freshness and fresh-census adjudication checks are required by the change classes. Canonical census/adjudication are outside this lane; no mechanical COMPLETE claim.",
+  "registration": {
+    "quantity_rules": 49,
+    "threshold_groups": 52,
+    "reviewed_literal_sites": 59,
+    "new_id_count": 101,
+    "new_fm_range": "FM-142..FM-239",
+    "new_sp_range": "SP-012..SP-014",
+    "prior_id_bearing_records_preserved": 178,
+    "frozen_runtime_sections": "UNCHANGED",
+    "production_configs": "UNCHANGED",
+    "search_ranges": "UNDECLARED"
+  },
+  "unverified": [
+    "SEM-015 cost basis/equality",
+    "All newly registered quantity/rule/threshold equality",
+    "999 committed-census occurrence proofs plus 80 fresh additions",
+    "After-tax cash producer not established at this BASE"
+  ],
+  "behavior_preservation": {
+    "XAUUSD": "BYTE_IDENTICAL on authorized 4013-row slice",
+    "BTCUSD": "DEFERRED",
+    "held_story": "STORY-85.8; entire crt_engine_v2.py unchanged",
+    "artifact_hashes": {
+      "events": "2bdc3e8fc5db381ad18aae563aecb354f9748bd5fc009d18161d38c2e6ff015f",
+      "trades_csv": "11a9949838dd2f048dd377418f17ce38f2f955f64fa5a50daf108d6c777aa53d"
+    }
+  },
+  "truth_conflict_resolution": [
+    {
+      "claim": "min_rr_ratio is a non-economic RR object",
+      "source": "L-A prompt TASK C",
+      "counterevidence": "src/core/ultron_risk_gate.py:306-323 already checks economic rr_ratio after spread/slippage cost tax",
+      "resolution": "Keep economic min_rr_ratio production key unchanged; clarify naming and register its economic owner. Remove the polarity output collision and rename runner polarity references."
+    }
+  ],
+  "source_scope": "All code edits are registration/equality tooling or polarity naming and consumers. The optional cognitive snapshot/input keyword is now candle_polarity_result; existing model/config wire keys are retained.",
+  "ownership_exception": "Session entry embedded in owned report under lane ownership rules. Unrelated D:/ working tree and uncommitted queue untouched.",
+  "final_floor_status": "FINAL: 16 failed, 890 passed, 4 skipped, 35 warnings in 711.28s; exact baseline failing set; no new or resolved failures; no source drift.",
+  "economic_claims_allowed": false,
+  "baseline_comparison": {
+    "before_failures": [
+      "tests/governance/test_archive_manifests.py::test_repository_archive_ledger_is_clean",
+      "tests/governance/test_crt_predicate_supply_contract.py::test_the_naive_invariant_is_false_in_both_directions",
+      "tests/governance/test_schema_version_registry.py::test_schema_version_symbol_census_is_fully_accounted_for",
+      "tests/test_aggregation_authority.py::test_no_new_hand_rolled_candle_merging",
+      "tests/test_corpus_read_lint.py::test_floor_is_green",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census",
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_measurement_result_log.py::test_every_scanned_instance_is_f083_honest",
+      "tests/test_measurement_result_log.py::test_unrun_needs_no_result_line",
+      "tests/test_model_paths_literals.py::test_debt_is_exact_match_ratchet",
+      "tests/test_model_paths_literals.py::test_no_new_unauthorized_models_path_literals",
+      "tests/test_model_paths_literals.py::test_scanner_cli_exits_zero",
+      "tests/test_script_registry.py::test_disk_coverage_full_universe",
+      "tests/test_script_registry.py::test_grandfather_paths_match_stubs",
+      "tests/test_script_registry.py::test_grandfather_ratchet_live_universe",
+      "tests/test_session_log.py::test_session_log_entry_count_is_bounded"
+    ],
+    "after_failures": [
+      "tests/governance/test_archive_manifests.py::test_repository_archive_ledger_is_clean",
+      "tests/governance/test_crt_predicate_supply_contract.py::test_the_naive_invariant_is_false_in_both_directions",
+      "tests/governance/test_schema_version_registry.py::test_schema_version_symbol_census_is_fully_accounted_for",
+      "tests/test_aggregation_authority.py::test_no_new_hand_rolled_candle_merging",
+      "tests/test_corpus_read_lint.py::test_floor_is_green",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census",
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_measurement_result_log.py::test_every_scanned_instance_is_f083_honest",
+      "tests/test_measurement_result_log.py::test_unrun_needs_no_result_line",
+      "tests/test_model_paths_literals.py::test_debt_is_exact_match_ratchet",
+      "tests/test_model_paths_literals.py::test_no_new_unauthorized_models_path_literals",
+      "tests/test_model_paths_literals.py::test_scanner_cli_exits_zero",
+      "tests/test_script_registry.py::test_disk_coverage_full_universe",
+      "tests/test_script_registry.py::test_grandfather_paths_match_stubs",
+      "tests/test_script_registry.py::test_grandfather_ratchet_live_universe",
+      "tests/test_session_log.py::test_session_log_entry_count_is_bounded"
+    ],
+    "new_failures": [],
+    "resolved_failures": [],
+    "exit_code": 1,
+    "source_drift": [],
+    "source_sha256": {
+      "configs/formulas/market_ontology.yaml": "02b726a862a6c7c13470de34e64025fbd0c31a15496d64845a70cf64b2c9695b",
+      "src/features/semantic_equivalence.py": "d9fec929a87d6572fba2b4e70445125c055cfffd465b499b40407e8a5799c208",
+      "src/engines/candle_commitment.py": "4251461b8ae12b774fe0f17df310f19971242a4390e18332e7f34751f6e111e1",
+      "src/core/engine_runner.py": "400d4bf5537bcf32d9ccf203e64bd15236f30d6c689da7bec64c1d53ee2981af",
+      "src/features/model_evidence.py": "b22d73840ce68c6963a3790d8f12697c7bb728de471b1f8f4368599fff07cf2e",
+      "scripts/context/build_context.py": "f980e458170a744bd0876820e6b43269ee8492f31f0de8f7b68a57ca2b525a6b",
+      "tests/test_decision_chain_registry.py": "e51fb6a7578bf9e2530eddcca1a8d603150ac0d784492fd341fc9921e4b237cd",
+      "tests/test_engine_runner_rr_fusion.py": "d898cd5827cc1ee8ce1ce7d9b3f2cd842db4345625ca064c9892f1524ff02fd6",
+      "tests/test_model_evidence.py": "bad9ac977b80adb1b0f29744d13d866cf7f34e0d875e76c4408d0558393968f5",
+      "tests/test_rr_contract_wiring.py": "c335c9611ae397fcbaee4ff48d7f0e03dde80849c126b8960b6dc7466f19804e",
+      "tests/test_formula_registry.py": "66528a4edb4f6883832231336dcc18c7b24a6f8f03821a2e0419784d0495fcf4",
+      "tests/test_census_closure_85_5.py": "79a347f4152a044140eea90c6852f5e616b1b4135d9f8163e7838d5b9d355b00",
+      "scripts/validate_integration.py": "50092b21cf4a44c66e5ffd9ae3891ccce7673469e4a1ced6b58d94ed5a77c827",
+      "tests/test_engine_runner_dual_gate.py": "746cdc938a81b2eaa831aed1c0c1e02663219700c76d9b4dbb5f1c005d2f7984",
+      "src/cognitive/cognitive_bus.py": "fd519a39bee4ec3929772a161374437475345abc312e1bf3e9fbfdb1ad1ed6cc",
+      "src/engines/tradenet_meta_engine.py": "702c79755184fdb7184920f57f44b6e2227e5f60c1748fbcf066eeb13bc8e8f8",
+      "src/core/hierarchical_meta_fusion.py": "ea89f338e3313eebed53051602951270d8f0f92286b2a5e786fc49817d1ab74f",
+      "src/utils/engine_telemetry.py": "563b13ba8692f64f28f70eb3b65a4d36d92b511951259635881f0d3799015810",
+      "tests/cognitive/test_cognitive_bus.py": "f07820946d63f43edecd73f9d865161f5d45018c64c7ffb969b5df11c887e327",
+      "tests/engines/test_tradenet_meta_engine.py": "81650a0b0fe0722455d9548de4b3b0fb59a8f2c8c025adc7dbaddce694adbaeb",
+      "scripts/analysis/implementation_model_validation_xauusd.py": "711780e82e787c76b7a74eb65e0999c6f160b78ef8f1cd7e98fdc3224d8663fd",
+      "scripts/research/gaussian_rr_scatter.py": "333649e38b3a163a31d8f09494277a5832c8bc7bdd13854145f3816ca8ed52fb"
+    },
+    "summary": [
+      "16 failed, 890 passed, 4 skipped, 35 warnings in 711.28s (0:11:51)"
+    ]
+  },
+  "parity_evidence": {
+    "result": {
+      "fixture_id": "reference",
+      "seconds_per_set": 50.31693510000332,
+      "rows": 4013,
+      "trace": "C:\\Users\\Hi\\AppData\\Local\\Temp\\story85_1_plv89gvo\\final_after\\trace.jsonl",
+      "trace_rows": 1,
+      "economic_claims_allowed": false,
+      "parity_timestamp": "2026-10-18T00:00:00+00:00",
+      "BTCUSD": "DEFERRED",
+      "events": "C:\\Users\\Hi\\AppData\\Local\\Temp\\story85_1_plv89gvo\\final_after\\run\\run_20261018_000000_XAUUSD__20241001..20241129_v2_htfcrt_2026_08_7de09f62\\XAUUSD_events.jsonl",
+      "trades_csv": "C:\\Users\\Hi\\AppData\\Local\\Temp\\story85_1_plv89gvo\\final_after\\run\\run_20261018_000000_XAUUSD__20241001..20241129_v2_htfcrt_2026_08_7de09f62\\XAUUSD_trades.csv"
+    },
+    "hashes": {
+      "events": "2bdc3e8fc5db381ad18aae563aecb354f9748bd5fc009d18161d38c2e6ff015f",
+      "trades_csv": "11a9949838dd2f048dd377418f17ce38f2f955f64fa5a50daf108d6c777aa53d"
+    },
+    "before_hashes": {
+      "events": "2bdc3e8fc5db381ad18aae563aecb354f9748bd5fc009d18161d38c2e6ff015f",
+      "trades_csv": "11a9949838dd2f048dd377418f17ce38f2f955f64fa5a50daf108d6c777aa53d"
+    },
+    "verdict": "BYTE_IDENTICAL",
+    "rows": 4013
+  },
+  "construction_validation": {
+    "status": "BLOCKED",
+    "passed": 152,
+    "failed": 2,
+    "seconds": 306.27,
+    "failed_nodes": [
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census"
+    ],
+    "undeclared_governed_surfaces": [],
+    "executed_repo_state": "4a50fca94378+f91923cb068a",
+    "post_validation_changes": "Evidence-only final report and completion manifest updates; tested source unchanged."
+  }
+}

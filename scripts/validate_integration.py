@@ -267,7 +267,7 @@ try:
     runner.adapter     = _DummyEngine()
     runner.gaussian    = _DummyEngine()
     runner.bitnet      = type("B", (), {"compute": lambda s, p: {"zone": 0.5}})()
-    runner.rr          = type("R", (), {"compute": lambda s, p: {"score": 0.5}})()
+    runner.candle_commitment          = type("R", (), {"compute": lambda s, p: {"score": 0.5}})()
     runner.fusion      = _SpyFusion()
     runner.collector   = type("C", (), {"log": lambda s, p: None})()
     runner.decision    = _DummyDecision()

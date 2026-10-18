@@ -148,7 +148,7 @@ class HierarchicalMetaFusion:
         self,
         features: dict,
         zone_result: dict,
-        rr_result: dict,
+        candle_polarity_result: dict,
         replay_result: Optional[dict] = None,
         market_state_result: Optional[object] = None,   # MarketStateOutput
         tradenet_meta_result: Optional[dict] = None,
@@ -157,12 +157,12 @@ class HierarchicalMetaFusion:
         """
         Compute Capital Allocation Quality Score.
 
-        All parameters are optional beyond features/zone_result/rr_result.
+        All parameters are optional beyond features/zone_result/candle_polarity_result.
         Missing layers default to neutral (0.5) — never raises.
         """
         try:
             return self._compute_inner(
-                features, zone_result, rr_result,
+                features, zone_result, candle_polarity_result,
                 replay_result, market_state_result, tradenet_meta_result,
             )
         except Exception as exc:
@@ -179,7 +179,7 @@ class HierarchicalMetaFusion:
         self,
         features: dict,
         zone_result: dict,
-        rr_result: dict,
+        candle_polarity_result: dict,
         replay_result: Optional[dict],
         market_state_result: Optional[object],
         tradenet_meta_result: Optional[dict],
@@ -198,10 +198,10 @@ class HierarchicalMetaFusion:
         # High pressure = near liquidity = elevated sweep risk → lowers opportunity
         liq_score    = max(0.0, 1.0 - liq_pressure * 0.8)
 
-        # ── Layer 3: RR Intelligence ───────────────────────────────────────────
-        rr_score    = float(rr_result.get("score", 0.5))
+        # ── Layer 3: Candle Polarity Intelligence ───────────────────────────────────────────
+        candle_polarity_score    = float(candle_polarity_result.get("score", 0.5))
         rr_expected = float(
-            rr_result.get("expected_rr", rr_result.get("rr", 0.0))
+            candle_polarity_result.get("expected_rr", candle_polarity_result.get("rr", 0.0))
         )
 
         # ── Layer 4: Replay Intelligence ──────────────────────────────────────
@@ -236,7 +236,7 @@ class HierarchicalMetaFusion:
         raw_score = (
             w.get("zone",          0.0) * zone_score
             + w.get("liquidity",   0.0) * liq_score
-            + w.get("rr",          0.0) * rr_score
+            + w.get("rr",          0.0) * candle_polarity_score
             + w.get("replay",      0.0) * replay_score
             + w.get("market_state",0.0) * ms_score
             + w.get("tradenet_meta",0.0) * tn_cq
@@ -310,7 +310,7 @@ class HierarchicalMetaFusion:
                 "liq_score":      round(liq_score, 4),
             },
             rr_intelligence = {
-                "score":       round(rr_score, 4),
+                "score":       round(candle_polarity_score, 4),
                 "expected_rr": round(rr_expected, 4),
             },
             structural_intelligence = {

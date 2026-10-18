@@ -622,7 +622,7 @@ Wave-2 census closure (85.5) stays held until wave 1 merges.
     "src/core/position_sizing.py": "e9c228ca7b723c0cab0227956e75baa5cc6d3ffb10dfdbb7baf3eee891c26064",
     "src/config_layer/reset_geometry.py": "03ba8577a8a7432bfae0a5cf64095b6313824aaf2b72a8c1cfac5f6563aa6a57",
     "configs/formulas/concept_contracts.yaml": "44aa0ea9750d371943be205548b9b505c1a87bbcc55d313f89b37055e4f9387a",
-    "configs/formulas/market_ontology.yaml": "c02db77b4cf92d60e1e92dcfbf12325abe03b65e0178c134716eb27347ac6bca",
+    "configs/formulas/market_ontology.yaml": "02b726a862a6c7c13470de34e64025fbd0c31a15496d64845a70cf64b2c9695b",
     "src/structure/predicates.py": "7f19b535b78324a31e7b85d3394cb716138413f34e69194422f23002c4bbc604",
     "src/research/costs.py": "aa5398a0c46fd1f63350126be45bbf5da17069c9989374da03e8806a23301bcd",
     "src/features/registry/predicate_registry.py": "9f4742979d8bd8595067688a1ce73e75ec865e72bb38042ae201998eec563560",
@@ -698,3 +698,7 @@ the current snapshot, not a substitute for source SHA-256 checks above.
 - BLOCKED: BTCUSD deferred; 85.5 census closure held until wave-1 integration.
 - NEXT: Claude/L-A assigns identities and reconciles basis distinctions; then
   refresh this snapshot through review and release the census-closure lane.
+
+### L-A registration integration review (2026-10-18)
+
+Source pin reviewed after additive EPIC-85 registration. All 178 existing identity records and all frozen runtime sections are unchanged (tests/test_decision_chain_registry.py). The four scoped proofs, fifteen original verdicts and measured values above are retained; assigning new ids to the follow-up list does not upgrade its old verdicts. New identities and current bindings are in decision_chain_registry.md. The ontology file fingerprint is refreshed only for the reviewed additive declaration.

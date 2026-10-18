@@ -3,7 +3,7 @@ EngineRunner — orchestrates the full pipeline.
 
 PIPELINE ORDER (strict):
   1. Adapter gating (TrapValidatorEngine) — MUST pass; score <= 0.0 → hard reject
-  2. All four engines run unconditionally (CRT, Gaussian, BitNet, RR)
+  2. All four engines run unconditionally (CRT, Gaussian, BitNet, CandleCommitment)
   3. Engine completeness check — if ANY expected engine is absent → hard reject
   4. Fusion — combines all engine outputs into final_score
   5. Decision — threshold applied to final_score
@@ -366,7 +366,7 @@ class EngineRunner:
         # the fixed slot never constructs a shadow engine.
         self.gaussian = EmaMomentumKernel(config)
         self.gaussian_shadow = None
-        self.rr = CandleCommitment(config)
+        self.candle_commitment = CandleCommitment(config)
         # Contract B (trained rr_fusion): default inert / shadow-only.
         # Only mutates the RR fusion slot when engine_runner.rr_fusion.enabled=true
         # (authority: F-038 disabled on active config; do not re-enable without ΔG001).
@@ -774,10 +774,10 @@ class EngineRunner:
             except Exception as _se:
                 logger.debug("EngineRunner: shadow gaussian compute failed — %s", _se)
 
-        rr_result = self.rr.compute(input_data)
-        base_rr_score = _safe_float(rr_result.get("score"), 0.0)
+        candle_polarity_result = self.candle_commitment.compute(input_data)
+        base_candle_polarity_score = _safe_float(candle_polarity_result.get("score"), 0.0)
 
-        # Optional RR enhancement layer: after CandleCommitment, before FusionEngine.
+        # Optional legacy rr_fusion enhancement layer: after CandleCommitment, before FusionEngine.
         if self.rr_fusion and self.rr_fusion.is_loaded:
             try:
                 _rr_thr = float(_cfg_require(
@@ -806,28 +806,28 @@ class EngineRunner:
                         hour=int(_safe_float(input_data.get("hour"), _safe_float((context or {}).get("hour"), 0.0))),
                         threshold=_rr_thr,
                     )
-                fused_rr_score = float(rr_fusion_result.get("final_score", rr_result.get("score", 0.0)))
-                if not math.isfinite(fused_rr_score):
+                fused_candle_polarity_score = float(rr_fusion_result.get("final_score", candle_polarity_result.get("score", 0.0)))
+                if not math.isfinite(fused_candle_polarity_score):
                     raise ValueError("rr_fusion produced non-finite final_score")
-                rr_result = {
-                    **rr_result,
-                    "score": max(0.0, min(1.0, fused_rr_score)),
+                candle_polarity_result = {
+                    **candle_polarity_result,
+                    "score": max(0.0, min(1.0, fused_candle_polarity_score)),
                     "rr_fusion": rr_fusion_result,
                 }
                 logger.debug(
-                    "EngineRunner: rr_fusion applied base_rr=%.4f fused_rr=%.4f status=%s",
-                    base_rr_score,
-                    _safe_float(rr_result.get("score"), 0.0),
+                    "EngineRunner: rr_fusion applied base_polarity=%.4f fused_polarity=%.4f status=%s",
+                    base_candle_polarity_score,
+                    _safe_float(candle_polarity_result.get("score"), 0.0),
                     str(rr_fusion_result.get("status", "unknown")),
                 )
             except Exception as exc:
-                logger.warning("EngineRunner: rr_fusion failed, using base RR: %s", exc)
+                logger.warning("EngineRunner: rr_fusion failed, using base CandleCommitment: %s", exc)
 
         engine_results = {
             "crt": crt_result,
             "ema_momentum_kernel": gaussian_result,
             "feature_cluster_similarity": zone_result,
-            "candle_commitment": rr_result,
+            "candle_commitment": candle_polarity_result,
         }
 
         # 5th engine — StrategyOrchestrator consensus (injected via context dict).
@@ -1054,10 +1054,7 @@ class EngineRunner:
         # the former "rr"/"rr_semantic" shim keys are gone — nothing consumes them now.
         _polarity = _safe_float(
             engine_results.get("candle_commitment", {}).get("candle_polarity"),
-            _safe_float(
-                engine_results.get("candle_commitment", {}).get("rr_ratio"),
-                _safe_float(engine_results.get("candle_commitment", {}).get("score"), 0.0),
-            ),
+            _safe_float(engine_results.get("candle_commitment", {}).get("score"), 0.0),
         )
         fusion_ctx = {
             "candle_polarity": _polarity,   # audit only — not read by DecisionEngine
@@ -1168,7 +1165,7 @@ class EngineRunner:
                 )
                 _zone_r = engine_results.get("feature_cluster_similarity") or {}
                 _gauss_r = engine_results.get("ema_momentum_kernel") or {}
-                _rr_r   = engine_results.get("candle_commitment") or {}
+                _polarity_r   = engine_results.get("candle_commitment") or {}
                 self._cognitive_bus.emit(_DS(
                     decision_id     = _did,
                     event_id        = _env["event_id"],
@@ -1179,7 +1176,7 @@ class EngineRunner:
                     features        = dict(input_data),
                     zone_result     = dict(_zone_r) if isinstance(_zone_r, dict) else {},
                     gaussian_result = dict(_gauss_r) if isinstance(_gauss_r, dict) else {},
-                    rr_result       = dict(_rr_r)   if isinstance(_rr_r, dict) else {},
+                    candle_polarity_result       = dict(_polarity_r)   if isinstance(_polarity_r, dict) else {},
                     fusion_result   = dict(fusion_result) if isinstance(fusion_result, dict) else {},
                     decision        = str(decision_result.get("decision", "")),
                     cluster_id      = int(

@@ -211,7 +211,9 @@ def _render_findings() -> str:
 
 
 def _render_dependency_intent() -> str:
-    parts = [_header("04 · Dependency & Intent", [_INTENT_DIR])]
+    ontology_path = _REPO_ROOT / "configs/formulas/market_ontology.yaml"
+    trace_path = _REPO_ROOT / "src/research/trade_trace/trade_trace.schema.json"
+    parts = [_header("04 · Dependency & Intent", [_INTENT_DIR, ontology_path, trace_path])]
     intents = sorted(_INTENT_DIR.glob("*.md")) if _INTENT_DIR.exists() else []
     if intents:
         lines = ["## Intent contracts (docs/intent/)", ""]
@@ -227,6 +229,34 @@ def _render_dependency_intent() -> str:
         "- `docs/architecture/service-boundary-map.md` — service contracts\n"
         "- `docs/architecture/citation-map.generated.md` — symbol → citing docs\n"
     )
+    # These are derived identity declarations, never runtime or equality authority.
+    import yaml
+    ontology = yaml.safe_load(_read(ontology_path))
+    inventory = ontology.get("decision_chain_inventory") or {}
+    if inventory:
+        lines = ["## Decision-chain identity registry", "",
+                 "Registration and equality are separate. EQUAL is scoped to the cited dual proof.",
+                 "Unverified quantities do not acquire a proof through this digest.", "",
+                 "| Step | Identity | Unit | Verdict | Producer |",
+                 "|---|---|---|---|---|"]
+        for name, row in inventory.items():
+            lines.append(f"| {name} | {row['formula_id']} | {row['unit']} | {row['verdict']} | {row['producer']['reference']} |")
+        parts.append("\n".join(lines))
+    thresholds = ontology.get("decision_chain_thresholds") or {}
+    if thresholds:
+        lines = ["## Registered threshold catalog", "",
+                 "All search ranges remain UNDECLARED. No grid is authorized.", "",
+                 "| Knob group | Identity | Owning formula | Unit | Current value |",
+                 "|---|---|---|---|---|"]
+        for row in thresholds.values():
+            lines.append(f"| {row['knob_group']} | {row['id']} | {row['owning_formula_id']} | {row['units']} | {row['active_value']} |")
+        parts.append("\n".join(lines))
+    if trace_path.is_file():
+        trace = json.loads(_read(trace_path))
+        fields = sorted(trace.get("properties") or {})
+        parts.append("## Trade trace schema\n\nSource: " + trace_path.relative_to(_REPO_ROOT).as_posix()
+                     + "\n\nFields: " + ", ".join(fields)
+                     + "\n\nREPORTED values and registry membership do not certify semantic equality or source identity.")
     return "\n\n".join(parts).rstrip() + "\n"
 
 

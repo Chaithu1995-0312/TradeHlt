@@ -16,7 +16,7 @@ def _make_runner():
         def compute(self, payload):
             return {"zone": 0.4}
 
-    class DummyRR:
+    class DummyCandleCommitment:
         def compute(self, payload):
             return {"score": 0.3}
 
@@ -50,7 +50,7 @@ def _make_runner():
     runner.adapter = DummyAdapter()
     runner.gaussian = DummyGaussian()
     runner.bitnet = DummyBitNet()
-    runner.rr = DummyRR()
+    runner.candle_commitment = DummyCandleCommitment()
     runner.fusion = DummyFusion()
     runner.collector = DummyCollector()
     runner._zone_gate = None   # score_zone_cluster is stubbed; the gate object is never read
