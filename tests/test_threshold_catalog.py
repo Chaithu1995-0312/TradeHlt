@@ -194,7 +194,8 @@ def test_relation_identity_and_active_config(tool, catalog):
 
     assert sl["reader"] is None
     assert sl["readers"] == []
-    assert sl["active_value"] is None
+    # Declared on the active config 2026-10-18 (user decision); still no src/ reader.
+    assert sl["active_value"] == 0.3
     assert sl["design_value"] == 0.3
     assert sl["design_source"]
 
@@ -207,6 +208,8 @@ def test_relation_identity_and_active_config(tool, catalog):
         relation["max_sl_fraction_of_trade"],
         relation["risk_pct_per_trade"],
     )
+    # risk_pct_per_trade stays 0.01 by user decision: 0.1 x 0.3 = 0.03 != 0.01.
+    assert relation["status"] == "INCONSISTENT"
     # Active v2_htfcrt_2026_08 has risk 0.01 and no max_sl key, so the
     # design triple 0.1 x 0.3 = 0.03 does not hold on this config.
     assert relation["status"] == "INCONSISTENT"

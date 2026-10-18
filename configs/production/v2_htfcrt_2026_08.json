@@ -798,6 +798,8 @@
     "_comment_user_sizing_2026_09_19": "User lock (INR): total capital 100000 (1 lakh). per_trade_investment_inr=10000 = capital allocated/invested per trade (notional), NOT max loss risk. max_risk_per_trade_* remain separate risk ceilings. Live MT5 lots unchanged; no live orders.",
     "per_trade_investment_inr": 10000,
     "per_trade_investment_pct": 0.1,
+    "_comment_max_sl_fraction_2026_10_18": "User decision 2026-10-18 (EPIC-85 wave 1): max stop-loss as a fraction of the per-trade investment (account rule: max SL 30% of trade). DECLARED ONLY: no src/ reader exists for this key or for per_trade_investment_pct, so it changes no trade. backtest.risk_pct_per_trade stays 0.01 by user decision, so the design identity 0.1 x 0.3 = 0.03 is deliberately INCONSISTENT and reported so by scripts/analysis/threshold_catalog.py.",
+    "max_sl_fraction_of_trade": 0.3,
     "sizing_mode": "fixed_investment_inr"
   },
   "instrument_specs": {
