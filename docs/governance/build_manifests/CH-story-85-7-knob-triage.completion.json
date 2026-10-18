@@ -1,0 +1,66 @@
+{
+  "change_id": "CH-story-85-7-knob-triage",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/research/threshold_knob_triage.jsonl",
+    "docs/research/threshold_knob_triage.md",
+    "tests/test_threshold_knob_triage.py",
+    "docs/governance/build_manifests/CH-story-85-7-knob-triage.impact.json",
+    "docs/governance/build_manifests/CH-story-85-7-knob-triage.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_threshold_knob_triage.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "ad4ee55711e1+e4aefce5c060",
+  "completion_status": "COMPLETE",
+  "artifact_sha256": {
+    "docs/research/threshold_knob_triage.jsonl": "070c17d343837b512c6b3791a9dbdb4d744deebe031f3ec310acb615c77ec52a",
+    "docs/research/threshold_knob_triage.md": "e85a5a7f3025f3caef8504aa5dcf261b9de5cea0871798649f3606f6259d9fd4",
+    "tests/test_threshold_knob_triage.py": "6ea1f904b38dfc8ed51b162e73caa914fda8681f73d48f4ed569b1e38eb7f4d4",
+    "docs/governance/build_manifests/CH-story-85-7-knob-triage.impact.json": "442af94e3e88d5d5417c6e770206a68f0cda63abdd285d07b9f8949439fe83d2"
+  },
+  "repo_state_basis": "Four declared deliverables staged against ad4ee557; this completion record is untracked during validation to avoid self-referential hashing. Artifact byte hashes record the reviewed files.",
+  "baseline": {
+    "command": "python -m pytest -q -p no:cacheprovider tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py",
+    "output": "17 passed, 1 warning in 4.80s"
+  },
+  "lane_validation": {
+    "command": "python -m pytest -q -p no:cacheprovider tests/test_threshold_knob_triage.py tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py",
+    "output": "36 passed, 1 warning in 11.14s",
+    "interpreter": "D:/Tradelatest/venv/Scripts/python.exe",
+    "pythonpath": "C:/Tradelatest-wt-wp85-lg/src",
+    "warning": "Pre-existing StaleFindingWarning: 27 findings past their revalidation dates."
+  },
+  "impact_validation": "IMPACT: APPROVED",
+  "construction_validation": {
+    "status": "COMPLETE",
+    "command": "python scripts/governance/construction_protocol.py validate-completion docs/governance/build_manifests/CH-story-85-7-knob-triage.completion.json",
+    "output": "COMPLETION: COMPLETE\nrepo_state: ad4ee55711e1+e4aefce5c060"
+  },
+  "summary": {
+    "n_rows": 769,
+    "REAL_KNOB": 59,
+    "STRUCTURAL": 706,
+    "CONFIG_SHADOW": 0,
+    "UNCLEAR": 4,
+    "real_knob_groups": 52
+  },
+  "runtime_parity": "NOT RUN: observation-only inventory/test additions; no src/config/catalog diff.",
+  "unverified": [
+    "Four UNCLEAR rows preserve missing policy/ownership/equivalence evidence.",
+    "Every REAL_KNOB identity binding is UNVERIFIED/NEEDS_ID; all ranges UNDECLARED.",
+    "Branch activation, calibration and profitability are not measured."
+  ],
+  "blocking_unknowns": [],
+  "scope_note": "Only the three owned files plus user-authorized governance manifests. Session record is in the owned report because the lane explicitly forbids other edits.",
+  "rollback_boundary": "Revert the five additions together.",
+  "final_lane_validation": {
+    "command": "python -m pytest -q -p no:cacheprovider tests/test_threshold_knob_triage.py",
+    "output": "19 passed in 4.77s"
+  }
+}
