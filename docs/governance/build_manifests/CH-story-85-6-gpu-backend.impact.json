@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-story-85-6-gpu-backend",
+  "objective": "STORY-85.6: research-only array backends preserving barrier_reference semantics and parameter-batched complete CPU CRT runs; fixture parity only, no search or production changes.",
+  "change_classes": ["FORMULA_CHANGE"],
+  "classification_reason": "Conservative formula implementation class for a backend port of SEM-017; no new formula identity or change to canonical mathematics is authorized.",
+  "affected_files": ["src/research/gpu/", "tests/research/test_gpu_*.py", "docs/governance/build_manifests/CH-story-85-6-gpu-backend.impact.json", "docs/governance/build_manifests/CH-story-85-6-gpu-backend.completion.json"],
+  "required_checks_ack": ["tests/test_candle_math.py", "tests/test_derived_math.py", "tests/test_formula_registry.py", "tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_gate2b_closure.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the new gpu package, its tests and these two manifests together.",
+  "authorities": ["src/research/trade_trace/kernel.py", "src/research/oracle/multi_tp_walk.py", "src/research/costs.py", "configs/formulas/market_ontology.yaml", "src/features/registry/", "docs/governance/geometry_census.jsonl"],
+  "constraints": ["Canonical implementations remain read-only", "No invented identities or ranges", "BTCUSD deferred", "No CUDA validation or acceleration claim without hardware", "No session-log edits authorized", "Design read from D:/Tradelatest/docs/research/semantic_decision_chain_design.md because absent at this worktree BASE"]
+}
