@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research trade trace 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trade_id",
+    "run_id",
+    "instrument",
+    "account_id",
+    "direction",
+    "setup_ids",
+    "entry_raw",
+    "entry_fill",
+    "entry_semantics",
+    "sl_price",
+    "sl_anchor",
+    "risk_distance",
+    "intent",
+    "tp1_price",
+    "tp2_price",
+    "tp2_policy",
+    "rr_tp1",
+    "rr_tp2",
+    "capital_base_inr",
+    "trade_allocation_inr",
+    "risk_capital_inr",
+    "lots",
+    "lot_step",
+    "contract_size",
+    "round_trip_cost_inr",
+    "exit_reason",
+    "exit_fill",
+    "partial_fill",
+    "pnl_gross_inr",
+    "pnl_net_inr",
+    "tax_inr",
+    "pnl_after_tax_inr",
+    "r_multiple",
+    "checks_json",
+    "source_row_json",
+    "source_events_json",
+    "config_context_json",
+    "measurement_basis_json",
+    "source_manifest_json",
+    "source_digests",
+    "evidence",
+    "missing",
+    "identity_status",
+    "config_binding",
+    "schema_version",
+    "economic_claims_allowed"
+  ],
+  "properties": {
+    "trade_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "instrument": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "direction": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "setup_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "entry_raw": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "entry_fill": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "entry_semantics": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sl_price": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sl_anchor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "risk_distance": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "intent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tp1_price": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tp2_price": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tp2_policy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rr_tp1": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rr_tp2": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "capital_base_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "trade_allocation_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "risk_capital_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lots": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "lot_step": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "contract_size": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "round_trip_cost_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "exit_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exit_fill": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "partial_fill": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pnl_gross_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pnl_net_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "tax_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pnl_after_tax_inr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "r_multiple": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "checks_json": {
+      "type": "string"
+    },
+    "source_row_json": {
+      "type": "string"
+    },
+    "source_events_json": {
+      "type": "string"
+    },
+    "config_context_json": {
+      "type": "string"
+    },
+    "measurement_basis_json": {
+      "type": "string"
+    },
+    "source_manifest_json": {
+      "type": "string"
+    },
+    "source_digests": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "unit",
+          "producer",
+          "formula_id",
+          "status"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "formula_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "REPORTED",
+              "UNAVAILABLE"
+            ]
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "identity_status": {
+      "const": "UNVERIFIED"
+    },
+    "config_binding": {
+      "enum": [
+        "UNAVAILABLE",
+        "SUPPLIED_UNVERIFIED"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "economic_claims_allowed": {
+      "const": false
+    }
+  }
+}
