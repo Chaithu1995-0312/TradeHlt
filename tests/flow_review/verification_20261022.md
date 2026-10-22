@@ -263,3 +263,166 @@ Nodeids below have prefix `tests/flow_review/`.
 - Temporary execution results for FR-001/002/005 remain UNVERIFIED this session.
 - No BUILD_IMPACT_MANIFEST, validate-completion result, or governance-floor success
   is claimed in this continuation.
+
+## 2026-10-22 continuation 3 — three empty captures; pre-call signature blocker
+
+CURRENT_TASK: retry FR-006b first, then FR-009, then verify the review suite.
+Starting HEAD: `4176a98101e13555a238aaf87146e3936d5875db`, branch lane/fr86-codex.
+Initial status showed only the existing untracked tests/flow_review/fr009.audit.jsonl.
+
+### Inputs and UNVERIFIED-PROVENANCE
+
+The user reports that Claude copied 27 additional gitignored model artifacts from
+the D: working tree without replacing tracked files. This session did not perform
+that copy. These model inputs are **UNVERIFIED-PROVENANCE** relative to commit
+75ef95ed: availability and content fingerprints do not establish BASE provenance.
+
+Observed inventory: 33 tracked model paths, 60 files on disk, 27 untracked files.
+The SHA-256 of the sorted `path + space + file-SHA256 + newline` manifest of those
+27 files is `7ca5dd7ac32cad5f5e2d510644df2bc092b0af78e10cba34dbe283f145d298d1`.
+`git diff --exit-code 75ef95ed HEAD -- src configs models` and
+`git diff --exit-code HEAD -- models` both returned exit 0 before the attempts.
+The previous missing-model error did not occur in the three real runs.
+
+Attempting to read the two requested reference CSVs with:
+
+```powershell
+rg -n '2024-12-31.*16:00|14533' results/combined_route_validation_20261020/final_evidence/XAUUSD_trades.csv results/client_trade_evidence_20261020/fresh_source/XAUUSD_trades.csv
+```
+
+returned `The system cannot find the path specified. (os error 3)` for each path.
+Those two reference files remain UNVERIFIED here. The independently generated
+temporary replay reports below DO contain the 2024-12-31 16:00 trade.
+
+### Real attempts, in order
+
+```powershell
+$env:PYTHONPATH='C:\Tradelatest-wt-fr86-codex\src'
+$env:PYTHONDONTWRITEBYTECODE='1'
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_006b.py -q --runxfail -rA
+```
+
+This command performed exactly the three permitted real BASE replays. Each had
+a 300-second parent timeout; none timed out. The command finished with
+`1 error in 641.19s (0:10:41)`, exit 1, because all captures were empty.
+The corpus request was data/mt5/XAUUSD_M15.csv, admitted in this worktree,
+47,275 rows. The runner used real loader iterators and its normal full feature
+frame. All runtime artifacts stayed under the test's pytest tmp_path.
+
+| Attempt | Start | Limit | End (exclusive) | Captured calls | Walked start | Walked end |
+|---|---:|---:|---:|---:|---|---|
+| 1 | 13400 | 1400 | 14800 | 0 | 2024-12-12 05:45:00 | 2025-01-06 13:45:00 |
+| 2 | 12400 | 2400 | 14800 | 0 | 2024-11-27 04:00:00 | 2025-01-06 13:45:00 |
+| 3 | 11400 | 3400 | 14800 | 0 | 2024-11-12 07:00:00 | 2025-01-06 13:45:00 |
+
+Worker output for each attempt: `CAPTURED 0; FIRST=None`.
+The final fixture error included the exact list:
+
+```text
+BLOCKED: zero real compute calls after three attempts: [{'start': 13400, 'limit': 1400, 'captured': 0}, {'start': 12400, 'limit': 2400, 'captured': 0}, {'start': 11400, 'limit': 3400, 'captured': 0}]
+```
+
+Evidence was read from each captured.json and XAUUSD_summary.json under
+`C:\Users\Hi\AppData\Local\Temp\pytest-of-Hi\pytest-1954\test_backtest_caller_supplies_0\replay_<start>\`.
+For all three generated reports, `distribution.best_trade.opened_at` was
+2024-12-31T16:00:00. Therefore an omitted trade/date is not sufficient to explain
+the empty captures in these windows. The runner did reach the dated trade.
+
+### Exact pre-compute blocker
+
+Source inspection found a call-contract mismatch before the compute call:
+
+- backtest_v2.py:3851 calls `_recent_path(engine.state)` with one argument.
+- crt_engine_v2.py:4211-4214 defines `recent_transition_path(state, n)` with
+  mandatory n and no default.
+- The orchestrator call is later at backtest_v2.py:3853. The encompassing
+  `except Exception: pass` at :3857-3858 silently catches the earlier failure.
+- Phase-D imports are present and succeeded in the subsequent preflight.
+
+Exact binding check:
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -c "import inspect,logging; logging.disable(logging.CRITICAL); from config_layer.crt_engine_v2 import recent_transition_path; signature=inspect.signature(recent_transition_path); print('SIGNATURE',signature,flush=True); signature.bind(None)"
+```
+
+Output, exit 1:
+
+```text
+SIGNATURE (state: 'EngineState', n: 'int') -> 'List[CRTTransitionEvent]'
+TypeError: missing a required argument: 'n'
+```
+
+This is a verified source/signature mismatch; no trace of the swallowed exception
+from the three earlier runs is claimed. The harness now parses the actual copied
+backtest transition-path assignment and checks its argument shape against the
+real function signature when the same optional imports succeed. It changes no
+arguments or producer behavior. This permits a fast, explicit BLOCKED/skip for
+subsequent checks without a fourth real replay. Other setup/timeout errors remain
+errors, never expected assertion failures.
+
+The production call was not repaired, no transition-window n was invented, and
+no engine/feature dictionary was fabricated to force the orchestrator spy.
+FR-009 and its contract-only label remain byte-unchanged from the starting HEAD.
+Its real ATR assertion and patch flippability were not established.
+
+### Patched-copy and final suite checks
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_006.py tests/flow_review/test_fr_006b.py -q --runxfail --review-patch FR-006 -rs
+```
+
+`1 passed, 1 skipped in 5.15s`, exit 0. FR-006's strict-read unit test passes;
+the caller test skips before additional replay with:
+
+```text
+RuntimeError: REPLAY_PREFLIGHT_BLOCKED: backtest_v2.py:3852: recent_transition_path: missing a required argument: 'n'
+```
+
+The line is shifted by the FR-006 caller insertion in the temporary copy. No
+patched-caller PASS is claimed. No FR-009 patched replay was attempted after the
+three-attempt ceiling and verified pre-call blocker.
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review -q -rx
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review -q -rx --runxfail
+```
+
+Normal: `1 skipped, 5 xfailed in 5.94s`, exit 0.
+With --runxfail: `5 failed, 1 skipped in 5.38s`, exit 1.
+The skipped caller is explicitly BLOCKED at the pre-call signature check. The
+FR-009 failure (20816 vs 8) remains exclusively the retained contract-only test.
+
+`git diff --exit-code 75ef95ed HEAD -- src configs`: exit 0.
+`git diff --exit-code HEAD -- src configs models`: exit 0.
+`git diff --exit-code 4176a981 HEAD -- tests/flow_review/test_fr_009.py`: exit 0.
+Individual `git apply --check` commands on FR-001.diff, FR-002.diff, FR-005.diff,
+FR-006.diff, and FR-009.diff each returned exit 0. Proposed patches are unchanged.
+The stray audit file remains untracked, with unchanged SHA-256
+`5F9CC64FB440CA6D8F4A761AFBA94123BA33C64ACEF959F92098744100E4F7C0`.
+
+### Per-row results
+
+Nodeids have prefix `tests/flow_review/`. BASE columns are final-suite results;
+the initial FR-006b three-attempt command instead ended in the setup error above.
+
+| FR-id | Nodeid | BASE | BASE --runxfail | Patched temp copy | Verdict |
+|---|---|---|---|---|---|
+| FR-001 | test_fr_001.py::test_producer_upper_tercile_matches_legacy_trend_veto | XFAIL | FAIL | UNVERIFIED | Accepted contract retained |
+| FR-002 | test_fr_002.py::test_grid_uses_swing_prices_with_canonical_flags | XFAIL | FAIL | UNVERIFIED | BASE reproduces |
+| FR-005 | test_fr_005.py::test_tiny_macd_z_does_not_saturate_raw_floor | XFAIL | FAIL | UNVERIFIED | BASE reproduces |
+| FR-006 | test_fr_006.py::test_missing_spread_refuses_bar | XFAIL | FAIL | PASS with --runxfail | Strict-read unit test flips |
+| FR-006b | test_fr_006b.py::test_backtest_caller_supplies_spread_pct | SKIP | SKIP | SKIP | BLOCKED before compute |
+| FR-009 | test_fr_009.py::test_backtest_atr_dict_preserves_price_atr | XFAIL | FAIL | Not run: BLOCKED | CONTRACT-ONLY, NOT FLIPPABLE |
+
+### FILES_CHANGED / commits / UNVERIFIED / BLOCKED
+
+- Fixture/worker changes: conftest.py and replay_probe.py; commit `fcf7b194`.
+  Start/limit are explicit, retries are capped at three, and Windows timeout
+  handling terminates only the owned process tree. Data/model writes are refused.
+- This dated verification section is appended; earlier text is preserved.
+- BLOCKED: real FR-006b caller assertion and real FR-009 ATR/flippability proof,
+  due to the pre-compute transition-path call-contract mismatch.
+- UNVERIFIED: intended transition-window n; real first-call ATR values; patched
+  replay outcomes; supplied reference CSV contents; model BASE provenance.
+- No BUILD_IMPACT_MANIFEST, validate-completion result, or governance-floor success
+  is claimed in this continuation. No production or data/model remediation made.
