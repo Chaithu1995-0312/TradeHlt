@@ -426,3 +426,210 @@ the initial FR-006b three-attempt command instead ended in the setup error above
   replay outcomes; supplied reference CSV contents; model BASE provenance.
 - No BUILD_IMPACT_MANIFEST, validate-completion result, or governance-floor success
   is claimed in this continuation. No production or data/model remediation made.
+
+## 2026-10-22 continuation 4 — FR-014 reproduced; isolated replay proofs flip
+
+CURRENT_TASK: FR-014 unit/proposals, then reachable FR-006b/FR-009 proofs using
+the explicitly authorized probe-only FR-014 isolation, then final verification.
+Starting HEAD: `56fe3e81454901632c21c5fcd5dcf50140e3f0bb`, lane/fr86-codex.
+The FR-014 row in D:\Tradelatest\flow_review\bugs.jsonl was read. No changes were
+made to that external file, src/, configs/, data/, or models/.
+
+### Step 1 — FR-014 unit test and two proposals
+
+Commit: `f544e5c6` (`EPIC-86 FR-014: expose missing window and propose caller variants`).
+The test uses the real EngineState() constructor, as in
+tests/test_crt_adversarial_closure.py:131. It first calls the real producer with
+explicit n=16 as a control, then calls recent_transition_path(state) exactly as
+the current caller does, and asserts the result is a list.
+
+Commands use PYTHONPATH=C:\Tradelatest-wt-fr86-codex\src and
+PYTHONDONTWRITEBYTECODE=1 throughout this section:
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_014.py -q -rx
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_014.py -q --runxfail
+```
+
+Outputs: `1 xfailed in 3.32s`, exit 0; then `1 failed in 3.35s`, exit 1:
+`TypeError: recent_transition_path() missing 1 required positional argument: 'n'`.
+
+Two mutually exclusive proposed patches, neither applied (including to a temp copy):
+
+- **FR-014.diff, variant (a):** explicitly passes n=16 at all four backtest call
+  sites (3470, 3851, 4133, 4198). The real function's example at
+  crt_engine_v2.py:4222 uses 16; the function signature remains mandatory.
+- **FR-014-config.diff, variant (b), RECOMMENDED:** reads
+  `backtest.transition_path_window` strictly once per run using _require_bt_cfg,
+  rejects booleans/non-integers/non-positive integers, and passes the result at
+  all four sites. The declaration would go in the `backtest` section of the
+  active configs/production/v2_htfcrt_2026_08.json and each other supported
+  production/research/replay config that drives this runner. No config was edited.
+  Its explicit production value requires a decision; 16 is the documented example,
+  not a restored API default. This variant keeps the behavioral window under the
+  strict config authority required by CLAUDE.md section 6.5.
+
+The literal one-argument unit test documents the legacy caller mismatch; neither
+caller-only patch changes the producer API, so neither would make that literal
+call valid. No FR-014 patched-test PASS is claimed. A four-site behavioral
+consistency assertion was not added: the distinct lifecycle branches were not all
+executed. The replay observations below cover entry and closed-trade path calls,
+not all four branches.
+
+### Step 2 — EXPLICIT TEST-ONLY FR-014 ISOLATION STUB
+
+Commit: `a1f05a9a` (`EPIC-86: prove caller spread and ATR with explicit FR-014 isolation`).
+
+**These replay results are conditional on a TEST-ONLY FR-014 isolation stub.**
+Only replay_probe.py wraps crt_engine_v2.recent_transition_path: when n is omitted,
+the wrapper supplies 16 and calls the ORIGINAL producer. This is deliberately a
+test stub, not a production fix. It is present identically in BASE, FR-006-only,
+and FR-009-only replay variants. The unstubbed FR-014 unit still fails on BASE.
+The worker prints a warning banner and records every use of the stub and its n.
+The strategy spy wraps and calls the ORIGINAL StrategyOrchestrator.compute.
+No feature dictionary is hand-built, and no strategy result is substituted.
+
+The probe logs/re-raises transition-producer and orchestrator exceptions. It also
+observes exception events in the real BacktestRunner.run frame so swallowed
+exceptions can be printed without changing the runtime's exception handling.
+
+The user clarified the budget: at most two attempts per source variant, six real
+replay runs total; retries only for infrastructure/setup errors or empty captures,
+never to re-roll a valid assertion result. Actual use: **three physical replays,
+one per source variant; zero physical retries**. Each fixed slice used start=13400,
+limit=1400, the real corpus at data/mt5/XAUUSD_M15.csv, and a 300-second child-process
+cap. Each captured exactly one call at 2024-12-31 16:00:00. Original compute was
+called and returned in every capture. No additional empty-capture search occurred.
+
+| Variant / attempt | Captured | spread_pct in first features | ATR price returned by helper | Same-bar engine ATR | Physical-command result |
+|---|---:|---|---:|---:|---|
+| BASE / 1 | 1 | absent | 11633.60785714268 | 4.431428571428504 | Infrastructure error after complete JSON, 257.85s |
+| FR-006-only / 1 | 1 | 0.0002 | 11633.60785714268 | 4.431428571428504 | Caller assertion PASS, 242.50s |
+| FR-009-only / 1 | 1 | absent | 4.431428542913636 | 4.431428571428504 | ATR assertion PASS, 232.82s |
+
+All three used the same close, 2625.25, and cfg.simulated_spread_pct=0.0002
+(a price fraction, as charged at backtest_v2.py:3458). The FR-009 tolerance is
+rel=1e-6, abs=1e-8, allowing canonical float32 vector rounding. These are real-bar
+values; the earlier contract-only 20816-vs-8 fixture is no longer the FR-009 test.
+Its contract-only docstring label was removed only after both the real BASE
+failure and the FR-009-only temporary-copy PASS were established.
+
+#### Physical replay commands
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_006b.py -q --runxfail -rA
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_006b.py -q --runxfail --review-patch FR-006 -rA
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_009.py -q --runxfail --review-patch FR-009 -rA
+```
+
+The first command finished the real replay and wrote its complete captured.json,
+then failed while printing the transition arrow on a CP1252 console:
+`UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'`.
+Result: `1 error in 257.85s (0:04:17)`, exit 1. This did NOT mean zero captures.
+Reading the already-written JSON confirmed one original call/return, missing
+spread_pct, and the same-bar ATR values above. No valid result was re-rolled.
+Console output was then made UTF-8-safe and reduced to numeric summaries.
+
+The second command returned `1 passed in 242.50s (0:04:02)`, exit 0.
+The third returned `1 passed in 232.82s (0:03:52)`, exit 0.
+Each copied only the required runtime/strategy source files into pytest tmp_path,
+applied the indicated existing patch there, and loaded those real copied modules.
+The FR-006 and FR-009 proposals were tested separately, never combined.
+
+#### Actual capture preservation and reuse (no extra physical replay)
+
+The three actual worker payloads are preserved under
+tests/flow_review/replay_records_20261022/{base,fr006,fr009}.json. Numeric feature
+values come from the real captures; typed transition objects are serialized as
+strings by the worker. Input fingerprints cover tracked source/config files,
+all model files (including the 27 copied artifacts), corpus bytes, and the exact
+temporary runtime and S6 source variant. The two successful workers verified
+unchanged fingerprints before and after replay. BASE's fingerprint was attached
+after recovering its completed JSON; that timing limitation is explicit in the
+record, and protected-source/model checks matched the observed inputs.
+
+All three share source/config/model fingerprint
+`9ebc4abe60d02cd8bd5c11872fe1846545d1ba0e509d7ead6b97aa84202fde52`
+and corpus SHA-256
+`4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56`.
+Runtime/S6 override hashes differ exactly by the source variant and are retained
+in each record. The fingerprint does not establish BASE origin of copied models:
+the 27 D: working-tree model artifacts remain **UNVERIFIED-PROVENANCE** relative
+to commit 75ef95ed.
+
+Default test execution still runs a live bounded replay. The explicit
+--review-replay-record option instead reuses one of these real captures only
+after validating the current source/config/model/corpus and variant hashes.
+A mismatch is a setup error. This option respects the replay budget and avoids
+re-running BASE merely to obtain another copy of the same asserted result.
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_006b.py -q --runxfail --review-replay-record tests/flow_review/replay_records_20261022/base.json -rA
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_009.py -q --runxfail --review-replay-record tests/flow_review/replay_records_20261022/base.json -rA
+```
+
+Results: `1 failed in 4.23s` (missing spread_pct), exit 1; then
+`1 failed in 5.70s` (11633.60785714268 vs 4.431428571428504), exit 1.
+These execute the actual test assertions on the validated real BASE capture,
+not a manually constructed feature fixture or another physical replay.
+
+### Step 3 — final verification
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review -q -rx --review-replay-record tests/flow_review/replay_records_20261022/base.json
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review -q -rx --runxfail --review-replay-record tests/flow_review/replay_records_20261022/base.json
+```
+
+Normal: `7 xfailed in 3.71s`, exit 0. With --runxfail:
+`7 failed in 3.76s`, exit 1. No skips. The full-suite replay rows reuse the same
+validated real BASE evidence; the other unit tests, including FR-014, run normally
+and do not inherit the child process's isolation stub.
+
+```powershell
+& 'D:\Tradelatest\venv\Scripts\python.exe' -B -m pytest --confcutdir=tests/flow_review -p no:cacheprovider --capture=sys tests/flow_review/test_fr_006.py tests/flow_review/test_fr_006b.py -q --runxfail --review-patch FR-006 --review-replay-record tests/flow_review/replay_records_20261022/fr006.json
+```
+
+`2 passed in 3.56s`, exit 0: current S6 unit and caller tests on the independently
+validated FR-006 source variant/real capture, without another physical replay.
+
+`git diff --exit-code 75ef95ed HEAD -- src configs`: exit 0.
+`git diff --exit-code HEAD -- src configs models`: exit 0.
+Individual `git apply --check` on FR-001.diff, FR-002.diff, FR-005.diff,
+FR-006.diff, FR-009.diff, FR-014.diff, FR-014-config.diff: all seven exit 0.
+These are independent applicability checks, not combined-patch or FR-014
+production-behavior verification.
+
+The stray tests/flow_review/fr009.audit.jsonl remains untracked and unstaged,
+with unchanged SHA-256
+`5F9CC64FB440CA6D8F4A761AFBA94123BA33C64ACEF959F92098744100E4F7C0`.
+
+### Per-row results
+
+Nodeids below have prefix `tests/flow_review/`. Replay rows FR-006b/FR-009 are
+explicitly conditional on the authorized FR-014 stub and use preserved real BASE
+evidence for the final suite. The FR-014 unit is NOT stubbed.
+
+| FR-id | Nodeid | BASE | BASE --runxfail | Patched temp copy | Verdict |
+|---|---|---|---|---|---|
+| FR-001 | test_fr_001.py::test_producer_upper_tercile_matches_legacy_trend_veto | XFAIL | FAIL | UNVERIFIED | Accepted contract retained |
+| FR-002 | test_fr_002.py::test_grid_uses_swing_prices_with_canonical_flags | XFAIL | FAIL | UNVERIFIED | BASE reproduces |
+| FR-005 | test_fr_005.py::test_tiny_macd_z_does_not_saturate_raw_floor | XFAIL | FAIL | UNVERIFIED | BASE reproduces |
+| FR-006 | test_fr_006.py::test_missing_spread_refuses_bar | XFAIL | FAIL | PASS | Strict-read unit flips |
+| FR-006b | test_fr_006b.py::test_backtest_caller_supplies_spread_pct | XFAIL | FAIL | PASS, FR-006 only | Real caller proof flips, FR-014 isolated |
+| FR-009 | test_fr_009.py::test_backtest_atr_dict_preserves_price_atr | XFAIL | FAIL | PASS, FR-009 only | Real ATR proof flips, FR-014 isolated |
+| FR-014 | test_fr_014.py::test_backtest_one_argument_transition_path_returns_list | XFAIL | FAIL (TypeError) | Not applied: proposals only | Legacy call mismatch reproduced; caller variants do not alter API |
+
+### FILES_CHANGED / UNVERIFIED / BLOCKED
+
+- Step 1: test_fr_014.py and the two FR-014 proposal files, commit f544e5c6.
+- Step 2: conftest.py, replay_probe.py, test_fr_006b.py, test_fr_009.py, and three
+  actual capture records, commit a1f05a9a. The FR-009 contract-only label is removed
+  because both real conditional results are established.
+- Step 3: this dated append; no earlier verification text is rewritten.
+- UNVERIFIED: production choice/value for transition_path_window; all-four-branch
+  behavioral coverage; applied FR-014 behavior (neither proposal was applied);
+  FR-001/002/005 patched execution; BASE provenance of the 27 copied model artifacts.
+- BLOCKED: none for the requested isolated FR-006b/FR-009 proofs. Unmodified
+  production FR-014 remains unresolved; its probe-only stub does not fix it.
+- No BUILD_IMPACT_MANIFEST / validate-completion result or governance-floor success
+  is claimed. Production configuration/source and data/model artifacts were not edited.
