@@ -1856,6 +1856,20 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 - Owner:         claude
 - Note:          Definitions = the corrected multi-LLM spec adopted by the user 2026-10-08 ("these are correct designs"): ATR is the canonical FM-074 `atr_absolute` (SMA14 of true range, price units — no second ATR, never the close-relative `atr`); size gate range >= 0.5 x ATR on single-bar patterns + intensities only; inclusive comparisons; swing extreme excludes the current bar; two-bar patterns not formed across a session/weekend gap (516 such gaps on XAUUSD M15); zero-range = undefined (shares 0, gate false). Full XAUUSD corpus (47,197 bars): slots 0-53 bit-identical to the v7 vector; 0 non-finite values in 54-70; 0 inside/engulfing bars across a gap; fires pin_lower 1,541, pin_upper 1,227, hammer 603, shooting_star 514, doji_material 1,146, dragonfly 363, gravestone 286, engulfing_bull 4,376, engulfing_bear 4,214, inside_bar 6,853. Observations only: no direction, no economic claim, no G001; the size gate passes ~90% of gold bars (measured 2026-10-08), so it filters little at k=0.5. Models: none trained on these slots.
 
+### F-126 · BacktestRunner called `recent_transition_path` without its required window `n` at four sites, so the StrategyOrchestrator consensus path never ran in a backtest after 2026-09-28 (TypeError swallowed) - window is now a strict config key
+- Type:          ARCHITECTURE
+- Family:        — (not a market object; see docs/governance/research_family_registry.json)
+- Contract:      UNKNOWN
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-22
+- Revalidate-by: 2027-01-20
+- Evidence:      `src/config_layer/crt_engine_v2.py` `recent_transition_path(state, n: int)` has no default since commit 24202416 (EPIC-84 A3a, 2026-09-28: `-n: int = 16` / `+n: int`); `src/runtime/backtest_v2.py` called it with one argument at four sites (3470, 3851, 4133, 4198), each inside a swallowing try/except. Real bounded replay (XAUUSD bars 13400-14800, trade at candle_idx 14533, same source except `backtest_v2.py`): on BASE the traced run logs `BACKTEST EXCEPTION at 4133: TypeError: recent_transition_path() missing 1 required positional argument: 'n'` and captures 0 orchestrator calls; with the fix it captures 1 call carrying a `_transition_path` list. Proof: `tests/flow_review/test_fr_014.py` (unstubbed real replay); patch: `flow_review/patches/FR-014-config.diff`.
+- Supersedes:    —
+- Reversal:      — Reverses no finding. An instance of the F-105 silent-swallow class that F-102 and F-105 describe.
+- Owner:         claude (user 2026-10-22 chose the config-key variant over passing a literal)
+- Note:          **Fix:** `backtest.transition_path_window` (strict `_require_bt_cfg` read, positive int) added to the 16 non-archived production configs that carry a `backtest` section, value 16 = the pre-A3a default; `params` hash unchanged (`_compute_hash.py` match YES). **Measured effect on that slice:** one trade, economic columns identical to BASE (only `run_id` and `execution_intent_id` differ), events (165 lines) and telemetry (110 lines) identical; the orchestrator now runs once at the trade-open bar. **Now reachable, NOT fixed (EPIC-86 `flow_review/bugs.jsonl`):** S5 reads 0/1 swing flags as prices (FR-002), the orchestrator dict lacks `spread_pct` (FR-006b), the dict's `atr` is the absolute ATR that strategies multiply by close again (FR-009: 11633.6 vs 4.43 on the first captured call). **UNVERIFIED:** whether closed-trade `crt_path` / `pattern_hash` / `winning_strategy_id` populate (not columns of trades.csv); effect beyond one slice; `weight_strategy_consensus` on non-active configs. **Open:** `v2_htfcrt_btcusd_shadow_2026_10.json` exists only in another session's uncommitted tree and still lacks the key, so it will fail the strict read on fixed code. Branch `lane/fr014-config` (worktree `C:\Tradelatest-wt-fr14`), not merged. Grants no authority.
+
 ### F-121 · One-month XAUUSD H1/H4 ladder walked end to end and is INSUFFICIENT (0 clusters on both clocks)
 - Type:          ECONOMIC
 - Family:        RF-HTF

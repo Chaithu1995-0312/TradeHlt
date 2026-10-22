@@ -524,6 +524,8 @@
     }
   },
   "backtest": {
+    "_comment_transition_path_window": "FR-014 (2026-10-22). Window n for recent_transition_path(state, n), used by BacktestRunner for the orchestrator _transition_path feature and the closed-trade crt_path / pattern_hash. Strictly required: EPIC-84 A3a (commit 24202416) removed the in-code default of 16 and the four callers were never updated, so the call raised TypeError and was swallowed. 16 equals that prior default. Positive integer.",
+    "transition_path_window": 16,
     "timeframe": "M15",
     "htf_clock_basis": "count",
     "_comment_htf_candles_per_range": "M15 bars per completed HTF window (HTFBuilder). 4 = 1H, 16 = 4H. The ONLY effect is how often current_htf_id flips, which ResetLogic.should_reset compares to active_range.htf_candle_id (DISPLACEMENT/SWEEP/RANGE/SHADOW_PENDING reset; EXPANSION/RETEST exempt). Independent of crt_engine.pending_displacement_ttl_candles, retrace_reset_pct, sessions, and TP. Changing this key does not change those rules.",

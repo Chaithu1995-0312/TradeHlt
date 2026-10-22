@@ -55,6 +55,8 @@ def main():
     parser.add_argument("--source", required=True)
     parser.add_argument("--start", type=int, default=13400)
     parser.add_argument("--limit", type=int, default=1400)
+    parser.add_argument("--no-fr014-stub", action="store_true",
+                        help="Run the real callers with NO n=16 isolation (proves the FR-014 fix)")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     output = Path(args.output).resolve()
@@ -168,8 +170,11 @@ def main():
             traceback.print_exc()
             raise
 
-    crt_module.recent_transition_path = fr014_isolation_stub
-    print("TEST-ONLY FR-014 ISOLATION STUB ACTIVE: omitted n=16; original producer retained", flush=True)
+    if args.no_fr014_stub:
+        print("NO FR-014 STUB: real recent_transition_path, callers must pass n themselves", flush=True)
+    else:
+        crt_module.recent_transition_path = fr014_isolation_stub
+        print("TEST-ONLY FR-014 ISOLATION STUB ACTIVE: omitted n=16; original producer retained", flush=True)
     from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
     from strategies.strategy_orchestrator import StrategyOrchestrator
     from strategies.base_strategy import BaseStrategy
@@ -235,7 +240,8 @@ def main():
         "corpus_path": corpus.path, "corpus_rows": corpus.n_rows,
         "start": args.start, "limit": args.limit,
         "walked_start": metrics.corpus_start, "walked_end": metrics.corpus_end,
-        "fr014_isolation": {"test_only": True, "omitted_n": 16, "calls": isolation_calls},
+        "fr014_isolation": ({"test_only": False, "omitted_n": None, "calls": []} if args.no_fr014_stub
+                            else {"test_only": True, "omitted_n": 16, "calls": isolation_calls}),
         "input_fingerprint": initial_fingerprint,
     }
     if replay_input_fingerprint(root, source) != initial_fingerprint:
