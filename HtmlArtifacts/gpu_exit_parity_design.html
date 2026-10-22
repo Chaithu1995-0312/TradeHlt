@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU exit parity — confirmed-entry design</title>
+<style>
+  :root {
+    --bg: #101410;
+    --panel: #181e1a;
+    --panel-2: #202820;
+    --ink: #e6eee6;
+    --muted: #9aab9c;
+    --line: #314036;
+    --green: #8fce6a;
+    --green-dim: #1d3320;
+    --amber: #e2b15a;
+    --amber-dim: #3a2e14;
+    --blue: #8eb6d8;
+    --blue-dim: #1a2834;
+    --rose: #e08a86;
+    --rose-dim: #3a2220;
+    --teal: #7dcec2;
+    --violet: #c4b0e0;
+    --slate: #b7c0b4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 "Segoe UI", sans-serif;
+  }
+  header, main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  header { padding: 28px 0 8px; }
+  h1 { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  h3 { font-size: 14px; margin: 0 0 8px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  p { margin: 0 0 10px; }
+  a { color: var(--blue); }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; }
+  .lede { color: var(--muted); max-width: 68ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+  .chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+  .chip.ok { background: var(--green-dim); color: var(--green); border-color: #3d6a34; }
+  .chip.wait { background: var(--amber-dim); color: var(--amber); border-color: #6a5424; }
+  .chip.off { background: var(--rose-dim); color: var(--rose); border-color: #6a3834; }
+  section { margin: 22px 0 28px; }
+  .grid-2 { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .card.waitbox { border-color: #6a5424; }
+  .card.other { background: #141816; color: var(--muted); }
+  .card strong { color: var(--ink); }
+  ol.rail { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  ol.rail li {
+    position: relative;
+    margin: 0 0 8px;
+    padding: 10px 12px 10px 52px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  ol.rail li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 12px; top: 12px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--blue-dim);
+    color: var(--blue);
+    display: grid; place-items: center;
+    font: 12px Consolas, monospace;
+  }
+  ol.rail li.py::before { background: var(--amber-dim); color: var(--amber); }
+  .who { float: right; font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+  .node {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 92px;
+  }
+  .node .k { color: var(--blue); font-size: 12px; margin-bottom: 4px; }
+  .arrow-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; padding: 0 8%; margin-top: -2px; }
+  .mosaic { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+  .case {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: var(--panel);
+  }
+  .case .nm { font-family: Consolas, monospace; font-size: 12px; }
+  .case .meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 7px; font-size: 11px; margin-right: 4px; }
+  .STOPPED { background: var(--rose-dim); color: var(--rose); }
+  .TP1_TP2 { background: var(--green-dim); color: var(--green); }
+  .TP1_BE_STOP { background: var(--amber-dim); color: var(--amber); }
+  .STOPPED_STRUCTURAL { background: #2a2e28; color: var(--slate); }
+  .TP1_STRUCTURAL_STOP { background: #16302c; color: var(--teal); }
+  .TP1_TIMEOUT { background: #2a2436; color: var(--violet); }
+  .TP1 { background: var(--blue-dim); color: var(--blue); }
+  .TIMEOUT { background: #2a2e28; color: var(--slate); }
+  .BACKTEST_END { background: var(--amber-dim); color: var(--amber); }
+  .OPEN { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .metric { background: var(--green-dim); border-radius: 10px; padding: 10px 12px; }
+  .metric b { display: block; font-size: 20px; color: var(--green); }
+  .metric span { color: var(--muted); font-size: 12px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .filters button {
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .filters button.on { border-color: var(--blue); color: var(--blue); }
+  footer { color: var(--muted); font-size: 12px; padding-bottom: 32px; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3, .flow, .metrics { grid-template-columns: 1fr; }
+    .arrow-row { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>GPU exit parity</h1>
+  <p class="lede">Picture of the confirmed-entry gross walk in <code>src/research/gpu/exit_parity.py</code>. The array step matches the frozen CPU vectors. This page is the design view. CUDA preparation starts after it.</p>
+  <div class="chips">
+    <span class="chip ok">CPU float64 match reconfirmed</span>
+    <span class="chip wait">CUDA execution waiting</span>
+    <span class="chip off">economic_claims_allowed false</span>
+  </div>
+</header>
+<main>
+
+<section>
+  <div class="grid-2">
+    <article class="card">
+      <h3>This page</h3>
+      <p>Research transcription of one already-frozen contract: a confirmed entry, then the gross exit. The numeric oracle is <code>results/research/crt_exit_alignment_20261019_v2/cpu_exit_vectors.json</code>.</p>
+      <p>Scope on the file: confirmed-entry gross CPU conformance vectors. Schema 1.0. Thirty vectors. <code>gpu_executed</code> is false. sha256 <code>358e2863061fddffa66e82b7f8e627515ef9d3eb7675428e713cb0df71d45837</code>.</p>
+      <p>The masks follow <code>advance_position</code>, the intrabar trigger, the displacement-origin kill, and <code>update_trade</code> / <code>close_structural</code> / <code>close_timeout</code>. The walk allocates arrays. It does not call the engine object, and the supplied engine stays a control template.</p>
+    </article>
+    <article class="card other">
+      <h3>Separate designs</h3>
+      <p><strong>Semantic decision chain</strong> (<code>docs/research/semantic_decision_chain_design.md</code>, status DESIGN, 2026-10-18) specifies two GPU searches: a barrier study and a CRT threshold sweep, with a NumPy reference plus torch or CuPy. The conversation record is <a href="gpu_research_conversation.html">gpu_research_conversation.html</a>.</p>
+      <p><strong>Step C</strong> is the double-sweep measurement. Its GPU offload stays unauthorized. This module does not start it.</p>
+      <p>Those searches have their own objects. This kernel walks the 30 frozen exit vectors.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Where each number is born</h2>
+  <div class="flow">
+    <div class="node"><div class="k">1 · Fixture</div>Thirty expected objects. Hash checked before any compare. A mismatch refuses the run.</div>
+    <div class="node"><div class="k">2 · Admit</div>Python builds one row per case: prices, flags, window, journal stop, risk distance.</div>
+    <div class="node"><div class="k">3 · Array step</div>Torch, NumPy, or optional CuPy. Same <code>where</code> masks. Float64 only.</div>
+    <div class="node"><div class="k">4 · Ledger</div>Python blend, rounding, and the stop floor. Gross R only.</div>
+    <div class="node"><div class="k">5 · Report</div><code>compare_frozen</code> returns diffs. It does not write the JSON or the sidecar.</div>
+  </div>
+  <div class="arrow-row"><span>→</span><span>→</span><span>→</span><span>→</span></div>
+</section>
+
+<section>
+  <h2>Three backends, one step</h2>
+  <div class="grid-3">
+    <article class="card">
+      <h3>torch · default</h3>
+      <p>Device is <code>cuda</code> when <code>torch.cuda.is_available()</code> is true, and <code>cpu</code> otherwise. Dtype is float64. This workspace imports <code>2.14.0+cpu</code>, so the device string is <code>cpu</code>.</p>
+    </article>
+    <article class="card">
+      <h3>numpy</h3>
+      <p>Same masks on CPU. The parity test compares a NumPy walk with the torch walk on these vectors.</p>
+    </article>
+    <article class="card">
+      <h3>cupy · optional</h3>
+      <p>Imported only when that backend is requested. A missing install raises <code>ImportError</code> and leaves torch usable. <code>backend_status</code> records <code>cuda_available</code> from torch and <code>cupy_available</code> from its own import.</p>
+    </article>
+  </div>
+  <p class="lede" style="margin-top:10px">Float32 is refused. A wider touch test can change which stop wins.</p>
+</section>
+
+<section>
+  <h2>One bar, in order</h2>
+  <p class="lede">Cases are packed into one batch. Bars are scanned in order, <code>t = 0 … horizon-1</code>. Every mask below is the implemented order.</p>
+  <ol class="rail">
+    <li><span class="who">ARRAY</span><strong>Window.</strong> <code>in_window = alive and window &gt; t</code>. <code>window</code> is the shorter of the future length and <code>max_forward</code>. Pads outside the window use 0. Extremes, the trigger, the kill, and TTL all require <code>in_window</code>. A pad close of 0 would otherwise look like a long close beyond a positive origin.</li>
+    <li><span class="who">ARRAY</span><strong>MFE and MAE,</strong> only inside the window, including the exit bar. Favourable: long uses high minus entry, short uses entry minus low. Adverse: long uses low minus entry, short uses entry minus high. MFE keeps the running maximum and starts at 0. MAE keeps the running minimum and starts at 0.</li>
+    <li><span class="who">ARRAY</span><strong>Trigger.</strong> With intrabar exits, an OPEN bar takes the stop when touched, otherwise TP1 when touched, otherwise the close. A bar whose status is already TP1 takes the stop when touched, otherwise TP2 when touched, otherwise the close. With intrabar exits off, the trigger is the close.</li>
+    <li><span class="who">ARRAY</span><strong>Priority,</strong> by successive replacement, the <code>update_trade</code> order. Start at UNCHANGED. A first-target hit becomes TP1. A stop hit replaces that with STOPPED. A second-target hit replaces that with TP2. On an open bar the stop replaces TP1. On a TP1 bar the second target replaces the stop.</li>
+    <li><span class="who">ARRAY</span><strong>Origin kill test.</strong> Structural exits are on, an origin exists, and the close is strictly beyond it. Long: close &lt; origin. Short: close &gt; origin. Equality stays inside. A wick that closes back inside does not fire.</li>
+    <li><span class="who">ARRAY</span><strong>Absolute precedence.</strong> When that kill is true and precedence is absolute, the result becomes STOPPED_STRUCTURAL. The stop stays where it was. <code>tp1_filled_this_bar</code> stays false.</li>
+    <li><span class="who">ARRAY</span><strong>Trail.</strong> When the bar is in the window, absolute did not fire, and the result is TP1, the stop becomes <code>entry + 0.5 × (tp1 − entry)</code>. The partial fraction does not enter this line. Both sides use that same expression.</li>
+    <li><span class="who">ARRAY</span><strong>Same-bar fill.</strong> In the window, absolute did not fire, the kill is true, and the result is still TP1: <code>tp1_filled_this_bar</code> is true. The trail has already moved. The structural overwrite comes next.</li>
+    <li><span class="who">ARRAY</span><strong>Resting structural overwrite.</strong> The same kill, when precedence is not absolute, replaces UNCHANGED or TP1 with STOPPED_STRUCTURAL. STOPPED and TP2 stay. A stop touch therefore keeps the stop result.</li>
+    <li><span class="who">ARRAY</span><strong>TTL last.</strong> Only when the result is still UNCHANGED, TTL is on, and <code>bar_index − entry_index ≥ ttl</code>. The result becomes TIMEOUT.</li>
+    <li><span class="who">ARRAY</span><strong>Book the bar.</strong> <code>before</code> is the status at the open of the bar. Code 0 is named OPEN on before/after and UNCHANGED on the step result. The position stays alive on UNCHANGED, and on TP1 when partial exits are enabled. With partial disabled, TP1 closes on that bar.</li>
+    <li class="py"><span class="who">PYTHON</span><strong>Step row and ledger price.</strong> A step is written only for in-window rows. On a closing bar, <code>_ledger_price</code> uses the stop after the trail and this bar’s close. <code>rr_gross</code> is the price move divided by risk distance, rounded to 6 decimals. <code>exit_price</code> is rounded to 8 decimals. <code>bars_to_tp1</code> is <code>t + 1</code> when the result is TP1 or the fill flag is set. <code>duration_candles</code> is the index difference. The outcome carries no <code>cost_r</code> and no <code>y_R_net</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>After the last bar</h2>
+  <div class="grid-3">
+    <article class="card">
+      <h3>CLOSED</h3>
+      <p>The loop already booked an outcome. Walk status is CLOSED.</p>
+    </article>
+    <article class="card">
+      <h3>CLOSED_AT_FEED_END</h3>
+      <p>Still open, <code>end_of_feed</code> is true, and the future length is within <code>max_forward</code>. Book BACKTEST_END at the last close, or the entry-candle close when there is no future bar. The close is unblended. No extra step is appended.</p>
+    </article>
+    <article class="card">
+      <h3>OPEN_AT_LIMIT</h3>
+      <p>Otherwise the outcome stays null. A feed that continues past <code>max_forward</code> stays here even when <code>end_of_feed</code> is true. Running out of bars with <code>end_of_feed</code> false stays here too.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Ledger blends</h2>
+  <p class="lede">Python only. <code>f</code> is the partial fraction. The trail stop used in TP1_BE_STOP is the stop after step 7.</p>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Engine result</th><th>When</th><th>Exit price</th><th>Ledger reason</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>STOPPED_STRUCTURAL</td><td>before is TP1, or the fill flag, and partial is on</td><td><code>f·tp1 + (1−f)·close</code></td><td>TP1_STRUCTURAL_STOP</td></tr>
+        <tr><td>STOPPED_STRUCTURAL</td><td>otherwise</td><td>close</td><td>STOPPED_STRUCTURAL</td></tr>
+        <tr><td>TIMEOUT</td><td>before is TP1 and partial is on</td><td><code>f·tp1 + (1−f)·close</code></td><td>TP1_TIMEOUT</td></tr>
+        <tr><td>TIMEOUT</td><td>otherwise</td><td>close</td><td>TIMEOUT</td></tr>
+        <tr><td>STOPPED</td><td>before is TP1 and partial is on</td><td><code>f·tp1 + (1−f)·trail stop</code></td><td>TP1_BE_STOP</td></tr>
+        <tr><td>STOPPED</td><td>otherwise</td><td>stop</td><td>STOPPED</td></tr>
+        <tr><td>TP2</td><td>before is TP1 and partial is on</td><td><code>f·tp1 + (1−f)·tp2</code></td><td>TP1_TP2</td></tr>
+        <tr><td>TP2</td><td>otherwise</td><td>tp2</td><td>TP2</td></tr>
+        <tr><td>TP1</td><td>partial disabled, so the bar closes</td><td>tp1</td><td>TP1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="lede" style="margin-top:10px">Fraction 0 still books TP1_STRUCTURAL_STOP, and the price is the close. TIMEOUT reads the status from before the bar. It does not use the same-bar fill flag. The structural row does.</p>
+</section>
+
+<section>
+  <h2>Journal stop, before the batch</h2>
+  <div class="card">
+    <p>The floor that produced the frozen ledger stop is pinned at <code>0.2 × entry atr</code>. It is the helper value from the freeze, and it is not read from a live config.</p>
+    <p>When atr is positive and the gap from entry to the requested stop is shorter than that minimum, the ledger stop is extended away from entry. Zero slippage, so the entry fill is the entry. <code>risk_distance</code> is <code>abs(entry − ledger stop)</code> as a Python float, which keeps the journal-floor dust. The step’s engine stop stays at the requested stop. The probe <code>journal_sl_floor</code> is the vector that exercises this.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Frozen expected outcomes</h2>
+  <p class="lede">Labels copied from the fixture for orientation. The file was not rewritten. Gross R is the frozen <code>rr_gross</code>.</p>
+  <div class="filters" id="filters">
+    <button type="button" class="on" data-show="all">All 30</button>
+    <button type="button" data-show="CLOSED">CLOSED</button>
+    <button type="button" data-show="OPEN_AT_LIMIT">OPEN_AT_LIMIT</button>
+    <button type="button" data-show="CLOSED_AT_FEED_END">CLOSED_AT_FEED_END</button>
+  </div>
+  <div class="mosaic" id="mosaic">
+    <article class="case" data-status="CLOSED"><div class="nm">sl_first · long</div><div class="meta"><span class="tag STOPPED">STOPPED</span> −1.0 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">sl_first · short</div><div class="meta"><span class="tag STOPPED">STOPPED</span> −1.0 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">tp1_tp2 · long</div><div class="meta"><span class="tag TP1_TP2">TP1_TP2</span> 0.6 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">tp1_tp2 · short</div><div class="meta"><span class="tag TP1_TP2">TP1_TP2</span> 0.6 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">runner_stop · long</div><div class="meta"><span class="tag TP1_BE_STOP">TP1_BE_STOP</span> 0.3 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">runner_stop · short</div><div class="meta"><span class="tag TP1_BE_STOP">TP1_BE_STOP</span> 0.3 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">structural · long</div><div class="meta"><span class="tag STOPPED_STRUCTURAL">STOPPED_STRUCTURAL</span> 0.1 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">structural · short</div><div class="meta"><span class="tag STOPPED_STRUCTURAL">STOPPED_STRUCTURAL</span> 0.1 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">tp1_structural · long</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.25 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">tp1_structural · short</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.25 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">absolute · long</div><div class="meta"><span class="tag STOPPED_STRUCTURAL">STOPPED_STRUCTURAL</span> 0.1 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">absolute · short</div><div class="meta"><span class="tag STOPPED_STRUCTURAL">STOPPED_STRUCTURAL</span> 0.1 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">resting_priority · long</div><div class="meta"><span class="tag STOPPED">STOPPED</span> −1.0 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">resting_priority · short</div><div class="meta"><span class="tag STOPPED">STOPPED</span> −1.0 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">ttl_after_tp1 · long</div><div class="meta"><span class="tag TP1_TIMEOUT">TP1_TIMEOUT</span> 0.45 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">ttl_after_tp1 · short</div><div class="meta"><span class="tag TP1_TIMEOUT">TP1_TIMEOUT</span> 0.45 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">prior_partial_structural_before_ttl · long</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.45 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">prior_partial_structural_before_ttl · short</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.45 R</div></article>
+    <article class="case" data-status="OPEN_AT_LIMIT"><div class="nm">censored_after_tp1 · long</div><div class="meta"><span class="tag OPEN">OPEN_AT_LIMIT</span> outcome null</div></article>
+    <article class="case" data-status="CLOSED_AT_FEED_END"><div class="nm">actual_feed_end_after_tp1 · long</div><div class="meta"><span class="tag BACKTEST_END">BACKTEST_END</span> 0.4 R</div></article>
+    <article class="case" data-status="OPEN_AT_LIMIT"><div class="nm">wick_and_origin_equality · long</div><div class="meta"><span class="tag OPEN">OPEN_AT_LIMIT</span> outcome null</div></article>
+    <article class="case" data-status="OPEN_AT_LIMIT"><div class="nm">close_only_no_touch · long</div><div class="meta"><span class="tag OPEN">OPEN_AT_LIMIT</span> outcome null</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">partial_disabled_tp1 · long</div><div class="meta"><span class="tag TP1">TP1</span> 0.4 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">same_bar_partial_fraction_0.25 · long</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.175 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">same_bar_partial_fraction_0.75 · long</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.325 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">same_bar_partial_fraction_0.0 · long</div><div class="meta"><span class="tag TP1_STRUCTURAL_STOP">TP1_STRUCTURAL_STOP</span> 0.1 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">actual_ttl · long</div><div class="meta"><span class="tag TIMEOUT">TIMEOUT</span> 0.1 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">stop_before_ttl · long</div><div class="meta"><span class="tag STOPPED">STOPPED</span> −1.0 R</div></article>
+    <article class="case" data-status="CLOSED"><div class="nm">journal_sl_floor · long</div><div class="meta"><span class="tag STOPPED">STOPPED</span> −0.5 R</div></article>
+    <article class="case" data-status="OPEN_AT_LIMIT"><div class="nm">full_feed_beyond_limit_is_censored · long</div><div class="meta"><span class="tag OPEN">OPEN_AT_LIMIT</span> outcome null</div></article>
+  </div>
+</section>
+
+<section>
+  <h2>Measured on this workspace</h2>
+  <p class="lede">Reconfirmed 2026-10-19 by <code>compare_frozen</code> on torch <code>2.14.0+cpu</code>. Tolerances declared by the parity test are 1e-9. Maximum absolute difference is 0 on gross R, exit price, MFE, MAE, risk distance, ledger initial stop, and step stop. Categorical mismatches: 0.</p>
+  <div class="metrics">
+    <div class="metric"><b>30</b><span>vectors compared</span></div>
+    <div class="metric"><b>25</b><span>CLOSED</span></div>
+    <div class="metric"><b>4</b><span>OPEN_AT_LIMIT</span></div>
+    <div class="metric"><b>1</b><span>CLOSED_AT_FEED_END</span></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <p class="mono">backend torch · device cpu · dtype float64 · cuda_available false · cupy_available false · frozen_gpu_executed false · economic_claims_allowed false</p>
+  </div>
+</section>
+
+<section>
+  <h2>GPU preparation, after this picture</h2>
+  <article class="card waitbox">
+    <p>The next run uses this same kernel and these same vectors on a torch build where <code>torch.cuda.is_available()</code> is true. The report device is then <code>cuda</code>. CuPy may still be absent. The fixture stays byte-identical, and <code>gpu_executed</code> stays false.</p>
+    <p>Thirty cases and a two-bar horizon do not support a speed claim. The contract on that machine is the same numeric match. This page does not install a driver or a CUDA wheel, and it does not start the barrier study or the threshold sweep.</p>
+  </article>
+</section>
+
+<footer>
+  Research picture only. Class RESEARCH_PARITY_TRANSCRIPTION. No production config, ontology, or engine edit. Narrative: <code>docs/research/cpu_lifecycle_walk_alignment.md</code>.
+</footer>
+</main>
+<script>
+  const buttons = document.querySelectorAll("#filters button");
+  const cards = document.querySelectorAll("#mosaic .case");
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      buttons.forEach((item) => item.classList.remove("on"));
+      button.classList.add("on");
+      const show = button.dataset.show;
+      cards.forEach((card) => {
+        card.hidden = show !== "all" && card.dataset.status !== show;
+      });
+    });
+  });
+</script>
+</body>
+</html>

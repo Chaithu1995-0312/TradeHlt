@@ -6,7 +6,7 @@
 
 ```yaml
 current_actor:   Claude (Executor)
-current_story:   EPIC-84 no defaults/fallbacks — Wave 0 merged 3f12289b (strict primitive, D1 kill=true measured decision-neutral, fallback census 3,557 sites, CRT loader fail-closed); Wave 1 issued: 84.2 L-B Grok coding, 84.3 L-C DeepSeek, 84.5 L-E Grok bot, 84.6 L-F DeepSeek-2; 84.1 L-A Claude; 84.4 L-D held (other session backtest_v2 WIP)
+current_story:   STORY-85.1 EPIC-85 semantic decision chain (registered formulas, threshold catalog, trade trace, GPU search) — design docs/research/semantic_decision_chain_design.md + prompts multi_llm/wave85_prompts_2026-10-18.md written 2026-10-18; wave 1 lanes L-B DeepSeek / L-C Grok coding / L-D Codex RELAYED 2026-10-18 (worktrees on C:); wave 2 held. PREVIOUS: EPIC-84 no defaults/fallbacks — Wave 0 merged 3f12289b (strict primitive, D1 kill=true measured decision-neutral, fallback census 3,557 sites, CRT loader fail-closed); Wave 1 issued: 84.2 L-B Grok coding, 84.3 L-C DeepSeek, 84.5 L-E Grok bot, 84.6 L-F DeepSeek-2; 84.1 L-A Claude; 84.4 L-D held (other session backtest_v2 WIP)
 standing_rules:
   # All XAUUSD M15 analysis/backtest/live CSV loads → Phase-1 frozen candidate only (fail-closed)
   canonical_corpus: data/mt5/XAUUSD_M15.csv  # sha256 4d73f5cebe33ec91…b26aba56; range ..2026-05-21T23:45:00
@@ -32,6 +32,8 @@ standing_rules:
   forward_plan: H-SECONDLOW-002_Complete_Package/SECONDLOW_Forward_Research_Plan_v1.md
   next_action: Phase-1 CONTENT-ADDRESSED PASS (see xauusd_phase1_validation_report-2026-07-10); residuals remain — do NOT promote to AUTHORITATIVE; feature_38_lineage_census-2026-07-10 complete; next = optional independent open-time/broker calendar or Phase-2 candle math with multi-boundary awareness
 completed:
+  - EPIC-85 design written 2026-10-18 (user decisions U1-U7): docs/research/semantic_decision_chain_design.md,
+    multi_llm/wave85_prompts_2026-10-18.md, STORY-85.1-85.6 in build_queue (status open)
   - RC-002 INITIATED (Lane R): 4 role-separated packages + cycle-scoped dossier/manifest;
     initiate_plan.py gained --manifest/--kind/--prompt (parity-proven byte-identical on RC-001)
   - Track-3 multi-LLM layer + memory/transfer + User role + log split (codebase vs workflow)
@@ -46,8 +48,18 @@ verification:
   - Gate A: 40/40 target tests green (was 4 failing)
   - Gate B: golden-ledger + oracle + invariants + replay-determinism 180/180 byte-identical (spine-neutral; active gaussian_impl=heuristic)
   - Gate C: full suite 1787 passed / 10 failed — ZERO new failures; remaining 10 all pre-existing (timing_reconstructor volume-fixture, agents_path_alignment) — assign_cluster 8 now FIXED
-next_actor:      DeepSeek  # + Grok coding (84.2), Grok bot (84.5) in parallel via User bridge; prompts multi_llm/wave84_1_prompts_2026-09-28.md
+next_actor:      DeepSeek  # EPIC-85 wave 1: L-B DeepSeek (85.2) + L-C Grok coding (85.3) + L-D Codex/ChatGPT role (85.4) in parallel via User bridge; prompts multi_llm/wave85_prompts_2026-10-18.md
 next_prompt: |
+  EPIC-85 wave 1 (design: docs/research/semantic_decision_chain_design.md, DESIGN not sealed).
+  Paste "Common rules" from multi_llm/wave85_prompts_2026-10-18.md, then your lane block:
+  L-B DeepSeek STORY-85.2 registration audit (15 decision-chain rows -> BOUND / NEEDS_ID / DISTINCT);
+  L-C Grok coding STORY-85.3 threshold catalog + ratchet (inline literals included);
+  L-D Codex STORY-85.4 trade-trace record + G1 NumPy reference kernel.
+  BASE 75ef95ed on semanticos_impl; worktrees C:\Tradelatest-wt-wp85-<lane> created 2026-10-18 (D: full).
+  Wave 1 changes no behaviour (engine events + ledger IDENTICAL on the XAUUSD slice). BTCUSD DEFERRED:
+  its clock record is another session's uncommitted edit. Never invent ids; never edit configs/production or the ontology (declare instead).
+  Reply with the §3 block. Wave 2 (85.5 DeepSeek census closure, 85.6 Codex GPU backend) is HELD.
+  --- previous prompt (RC-003, kept for history) ---
   RC-003 is executed. Phase-1 ADMITTED corpus (47,275 bars, sha 4d73f5ce), n=553 violating /
   1,100 control, both far past the declared floor of 150. PRIMARY (close beyond the swept extreme,
   Referent A = HTF range bound): 0.8047 vs 0.3891, diff +0.4156, block-bootstrap CI excludes zero.

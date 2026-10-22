@@ -52,7 +52,7 @@ meta:
   last_verified_against:                       # dual-form `path:line · Symbol` — enforced by tests/test_doc_citations.py
     - src/config_layer/state_identity.py:35 · CRTState              # enum + transitions extracted here 2026-07-18
     - src/config_layer/state_identity.py:69 · VALID_TRANSITIONS     # re-exported by crt_engine_v2 for back-compat
-    - src/config_layer/crt_engine_v2.py:3657 · process_candle       # SM entry point (transition defs span :910-:1957)
+    - src/config_layer/crt_engine_v2.py:3744 · process_candle       # SM entry point (transition defs span :910-:1957)
     - src/engines/ema_momentum_kernel.py:356 · compute
     - src/engines/feature_cluster_similarity.py:163 · filter_canonical_inputs
     - src/engines/candle_commitment.py:45 · compute
@@ -321,7 +321,7 @@ crt:
 
       expansion:
         method: single_candle_extension
-        file_line: src/config_layer/crt_engine_v2.py:1525 · try_displacement_to_expansion   # also the SHADOW_PENDING resume path
+        file_line: src/config_layer/crt_engine_v2.py:1558 · try_displacement_to_expansion   # also the SHADOW_PENDING resume path
         logic:
           - "close > displacement_candle.close (long) / close < disp.close (short)"
           - "abs(close - disp_close) >= expansion_atr_min_distance × ATR"
@@ -344,7 +344,7 @@ crt:
 
       expired:
         method: ttl_guard
-        file_line: src/config_layer/crt_constructor.py:415 · expansion_ttl_exceeded   # EXPANSION→EXPIRED TTL branch (CRTConstructor.step, called from process_candle)
+        file_line: src/config_layer/crt_constructor.py:486 · expansion_ttl_exceeded   # EXPANSION→EXPIRED TTL branch (CRTConstructor.step, called from process_candle)
         logic: "age_candles > max_expansion_age_candles OR age_hours > max_expansion_age_hours"
         ohlcv_inputs: []                                    # time-based, not price-based
         config_keys: [max_expansion_age_candles, max_expansion_age_hours]

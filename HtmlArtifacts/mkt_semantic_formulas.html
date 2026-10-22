@@ -1,0 +1,841 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MKT semantic formulas and rules</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0e1625;color:#eaf0fa;font:14px/1.6 system-ui}main{max-width:1800px;margin:auto;padding:30px}h1{font-size:32px;margin-bottom:8px}a,summary{color:#9fcbff}summary{cursor:pointer}small{display:block;color:#b1c2da}nav,.columns{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}input,select,button{font:inherit;background:#20324b;color:inherit;padding:10px;border:1px solid #526a89;border-radius:7px}.scroll{overflow:auto;border-radius:10px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #334963;padding:14px;text-align:left;vertical-align:top}th{background:#24364f}td:first-child{white-space:nowrap;color:#8edbd0;min-width:140px}td:nth-child(2){min-width:260px}td:nth-child(4){min-width:390px}td:nth-child(6),td:nth-child(7){min-width:290px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:6px 0}.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:bold}.accepted{color:#a2f0c6;background:#153f33}.proposed{color:#f5d58b;background:#4a3819}aside{padding:18px;background:#19283f;border:1px solid #3b5578;border-radius:10px}details{margin-top:12px}h4{margin-bottom:6px}.filters input{min-width:100px;width:100%}[hidden]{display:none!important}@media print{nav,.columns,.filters{display:none}body{background:white;color:black}pre{font-size:10px}.scroll{overflow:visible}th{background:#ddd}}
+</style></head><body><main><p><small>SEMANTIC MARKET CONTRACTS · 16 OCTOBER 2026</small></p><h1>MKT identities and defined formulas</h1><p>38 identities · 35 accepted · 3 proposed</p><p>Formula / rule text is copied verbatim from the canonical meaning contracts. Events and lifecycle definitions can have logical rules rather than arithmetic equations. ACCEPTED describes the meaning contract; it does not prove an implemented producer or live signal exists. PROPOSED and undefined rules remain explicit.</p><aside><b>CHoCH decision</b><p><a href="#MKT-E13">MKT-E13 choch_previous_break</a>: current structure-break event opposite the previous break.<br><a href="#MKT-E14">MKT-E14 choch_swing_sequence</a>: current break against confirmed HH/HL or LH/LL structure.<br><a href="#MKT-E03">MKT-E03 choch</a>: <b>E13 OR E14</b>. If both trigger, emit once and retain both sources. These contracts have no registered numerical producer yet. FM-083 remains the separate break-against-momentum quantity.</p></aside><nav><input id="search" placeholder="Search MKT ID, name or formula" aria-label="Search all columns"><select id="status" aria-label="Status"><option value="">All statuses</option><option>ACCEPTED</option><option>PROPOSED</option></select><select id="defined" aria-label="Rule defined"><option value="">All rules</option><option value="yes">Rule defined</option><option value="no">Rule undefined / incomplete</option></select><select id="group" aria-label="Group"><option value="">All groups</option><option value="L">Levels</option><option value="Z">Zones</option><option value="E">Events</option><option value="C">Conditions</option><option value="P">Processes / stages</option></select><button id="reset">Reset filters</button><button id="print">Print / save PDF</button><span id="count"></span></nav><div class="columns"><label><input class="toggle" type="checkbox" data-col="0" checked> MKT ID</label><label><input class="toggle" type="checkbox" data-col="1" checked> Name / definition</label><label><input class="toggle" type="checkbox" data-col="2" checked> Status</label><label><input class="toggle" type="checkbox" data-col="3" checked> Formula / canonical rule</label><label><input class="toggle" type="checkbox" data-col="4" checked> Inputs</label><label><input class="toggle" type="checkbox" data-col="5" checked> Parameters</label><label><input class="toggle" type="checkbox" data-col="6" checked> Availability / absence</label></div><div class="scroll"><table id="mktTable"><thead><tr><th>MKT ID</th><th>Name / definition</th><th>Status</th><th>Formula / canonical rule</th><th>Inputs</th><th>Parameters</th><th>Availability / absence</th></tr><tr class="filters"><th><input class="colfilter" data-col="0" aria-label="Filter MKT ID" placeholder="Filter column"></th><th><input class="colfilter" data-col="1" aria-label="Filter Name / definition" placeholder="Filter column"></th><th><input class="colfilter" data-col="2" aria-label="Filter Status" placeholder="Filter column"></th><th><input class="colfilter" data-col="3" aria-label="Filter Formula / canonical rule" placeholder="Filter column"></th><th><input class="colfilter" data-col="4" aria-label="Filter Inputs" placeholder="Filter column"></th><th><input class="colfilter" data-col="5" aria-label="Filter Parameters" placeholder="Filter column"></th><th><input class="colfilter" data-col="6" aria-label="Filter Availability / absence" placeholder="Filter column"></th></tr></thead><tbody><tr id="MKT-C01" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C01</td><td><b>structural_position</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>Where the close sits relative to the most recent confirmed swing high and swing low.</p><h4>Units / domain</h4><pre>domain:
+- BELOW_LAST_SWING_LOW
+- INSIDE
+- ABOVE_LAST_SWING_HIGH
+sign_convention: -1/0/+1</pre><h4>Authority</h4><pre>evidence:
+- REPO
+- USER_DECISION
+sources:
+- src/features/causal_structure.py
+lineage:
+- FM-057</pre><h4>Recorded divergences</h4><pre>- surface: FM-057 break_of_structure slot 22
+  current: named &#x27;break&#x27; (an event) but measures this condition; 0 when no swing exists
+  contract: condition + UNDEFINED
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>ABOVE_LAST_SWING_HIGH if close &gt; last confirmed swing high (as of t-1); BELOW_LAST_SWING_LOW if close &lt; last confirmed swing low; else INSIDE.</pre></td><td><a href="#MKT-L01">MKT-L01</a><br>GP-02</td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre></td><td><b>Availability</b><pre>reference: MKT-L01 swing_pivot
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>No confirmed swing yet = UNDEFINED (distinct from INSIDE).</p></td></tr><tr id="MKT-C02" data-status="PROPOSED" data-defined="no" data-group="C"><td>MKT-C02</td><td><b>structural_trend</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>Direction of the most recent structure_break.</p><h4>Units / domain</h4><pre>domain:
+- UP
+- DOWN</pre><h4>Authority</h4><pre>evidence:
+- TK
+sources: []
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge proposed">PROPOSED</span><small>Rule undefined / incomplete</small></td><td><pre>UNDEFINED: the standalone structural_trend contract is not accepted. MKT-E03 was resolved as two distinct event variants plus OR (2026-10-16); that decision does not accept this condition.</pre></td><td><a href="#MKT-E02">MKT-E02</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-E02
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-C03" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C03</td><td><b>momentum_bias</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>Sign of short-vs-long EMA momentum. Momentum, not structure.</p><h4>Units / domain</h4><pre>domain:
+- -1
+- 0
+- 1</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- configs/formulas/market_ontology.yaml
+- src/features/feature_pipeline.py
+lineage:
+- FM-054</pre><h4>Recorded divergences</h4><pre>- surface: name trend_bias
+  current: implies structural trend
+  contract: momentum_bias (alias)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>FM-054 trend_bias.</pre></td><td>None declared</td><td><b>ema_fast_span</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.ema_fast_span</pre><br><b>ema_slow_span</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.ema_slow_span</pre></td><td><b>Availability</b><pre>reference: ema_pair
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>Before EMA warmup = UNDEFINED.</p></td></tr><tr id="MKT-C04" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C04</td><td><b>two_sided_sweep</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>Swing-founded sweeps of BOTH sides occurred within the last W bars.</p><h4>Units / domain</h4><pre>domain: bool</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/causal_structure.py
+- configs/formulas/market_ontology.yaml
+lineage:
+- FM-060</pre><h4>Recorded divergences</h4><pre>- surface: name double_sweep
+  current: same key also used for the engine&#x27;s dead double_confirmed (crt_engine_v2.py:1912)
+  contract: two_sided_sweep{k,W}; engine attribute DEPRECATED
+  disposition: RECORDED
+- surface: feature_pipeline.py:281 comment
+  current: says tuning W &#x27;redefines no registered math&#x27;
+  contract: &#x27;W is identity-bearing: a new W is a new parameterization_id (I-17)&#x27;
+  disposition: RECORDED
+- surface: inherited FM-058 tie
+  current: inclusive
+  contract: strict (GP-04)
+  disposition: PHASE_B_CANDIDATE
+- surface: FM-060 rule on the liquidity_sweep slot (feature_pipeline.py double_sweep; causal_structure
+    double_sweep; core/feature_store.py liquidity_sweep history)
+  current: &#x27;any(liquidity_sweep &gt; 0) and any(liquidity_sweep &lt; 0) over W: inherits the slot&#x27;&#x27;s
+    one-side encoding of a two-sided bar and its latest-level, never-consumed sweep&#x27;
+  contract: MKT-E01 events of both sides within W (rule above)
+  evidence: &#x27;C7 2026-10-03, XAUUSD_W2026-07-06-to-2026-08-07 sha dcaf88a7: 119 disagreeing bars
+    vs the definition reading. Rule superseded in contract v2 (user decision 2026-10-03); producers
+    unchanged&#x27;
+  disposition: RECORDED
+- surface: config_layer/execution_planner.py:389 (double_sweep alone triggers LIQ_SWEEP) + core/gate_intelligence.py:246
+    (0.5 bonus)
+  current: &#x27;the planner treats this CONDITION as a sweep EVENT on the current bar (LIQ_SWEEP
+    intent, entry priced off the current bar&#x27;&#x27;s wick) and the gate adds +0.5 to the sweep intent.
+    CORRECTED 2026-10-03 (Step C): was &#x27;&#x27;scores it as confirmation of a one-directional reversal&#x27;&#x27;.
+    That was an ungrounded inference that the consumer meant same-side confirmation. Code lineage
+    says the bonus descends from the engine&#x27;&#x27;s SweepEvent.double_confirmed (crt_engine_v2.py:965-968:
+    the previous sweep was the OPPOSITE side, an ordered two-sided sequence ending in the current
+    sweep; active_models.yaml:301), which is structurally always False and has never executed.
+    Every reader (engine score_sweep +0.4, risk +0.10, engines/scoring_engine 0.7-&gt;1.0, s10_trap
+    +0.10, this gate +0.5) applies it as a bonus. Measured: on bars with a current sweep event
+    whose bias equals the trade direction, this rule is IDENTICAL to the ordered within-W reading
+    (latest_unconsumed: 1,655/1,655 bars; e01_lifecycle: 740 of 778, the rest bar-local two-sided).
+    The unordered reading only differs when no event is on the bar, the case liq_sweep_semantics=e01_direction_aligned
+    removes&#x27;
+  contract: &#x27;two_sided_sweep is a CONDITION meaning BOTH sides were taken within W: it confirms
+    no single side and carries no implied_bias&#x27;
+  evidence: &#x27;gate census 2026-10-03 (docs/analysis/e01-lifecycle-downstream-consumers-2026-10-03.md,
+    section B1-L): live-faithful vol and liquidity components are constant 0 (F-109 legacy_relative;
+    volume_ma20 and lowest_low_* not emitted), so final = 0.35*intent + 0.25*structure and a
+    LIQ_SWEEP clears 0.55 only with sweep_detected AND double_sweep (intent 1.0); this condition
+    is therefore NECESSARY for every live LIQ_SWEEP approval. double_sweep-only LIQ_SWEEP: 2,794
+    calls (active) / 1,870 (e01_lifecycle), 0 approved&#x27;
+  disposition: RECORDED
+- surface: FM-060/FM-092 registered interpretation (market_ontology.yaml &#x27;trap / whipsaw ...
+    neither side is in control&#x27;) vs every consumer&#x27;s bonus polarity
+  current: the representation&#x27;s registered meaning reads as a caution; the intended consumer
+    meaning (engine double_confirmed lineage) is an ordered opposite-side-then-current sweep,
+    treated as a strengthening bonus
+  contract: UNDECIDED which meaning, if any, this condition should carry for a sweep-reversal
+    consumer
+  evidence: &#x27;Step C 2026-10-03, XAUUSD M15 full corpus (docs/analysis/e01-lifecycle-downstream-consumers-2026-10-03.md
+    section B1-C), RESEARCH_PROXY outcome (signal-bar close, compute_crt_levels(atr_abs), multi_tp_walk),
+    time-block bootstrap over bar index. No decision-time candidate shows a stable effect: current/ordered-within-W
+    train +0.043R / holdout -0.101R (latest_unconsumed), +0.124R / -0.090R (e01_lifecycle);
+    engine-literal train +0.016 / holdout -0.028, +0.065 / -0.033. Signs flip and every all-sample
+    CI crosses 0. Removing the bonus gives 0 live approvals (gate arithmetic)&#x27;
+  decide_in: step_D_double_sweep_role
+  decision: &#x27;user: adopt the ordered meaning as a PROPOSED concept / keep C04 and fix its wording
+    / move confirmation to MKT-E04 / remove the bonus. Evidence shows no stable outcome information
+    for any decision-time candidate&#x27;
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>At least one UPPER-side and at least one LOWER-side MKT-E01{swing_pivot(k)} event in the last W bars (bar i included). MKT-E01 events are taken from the MKT-L01 lifecycle (any ACTIVE level, consumed once SWEPT or BROKEN); one bar with both is two events and counts. Never computed from a signed sweep slot.</pre></td><td><a href="#MKT-E01">MKT-E01</a></td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre><br><b>window</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.double_sweep_window</pre></td><td><b>Availability</b><pre>reference: MKT-E01 swing_pivot
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>Fewer than one reference level = UNDEFINED.</p></td></tr><tr id="MKT-C05" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C05</td><td><b>htf_posture</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>How a closed parent bar relates to the previous closed parent bar: broke with the prior bar&#x27;s direction, broke against it, or closed inside (wide or narrow).</p><h4>Units / domain</h4><pre>domain:
+- BREAK_WITH_PRIOR
+- BREAK_AGAINST_PRIOR
+- INSIDE_WIDE
+- INSIDE_NARROW
+- UNKNOWN</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/htf_state.py
+lineage:
+- SEM-008
+- F-078</pre><h4>Recorded divergences</h4><pre>- surface: htf_state.py:105-108
+  current: two consecutive branches both return EXPANSION -&gt; expansion_min_range_ratio decides
+    nothing
+  contract: parameter DEPRECATED as inert (I-13)
+  disposition: DEPRECATED
+- surface: htf_state.py:100
+  current: &#x27;&#x27;&#x27;prior direction&#x27;&#x27; = previous candle colour; a doji counts as bearish&#x27;
+  contract: recorded
+  disposition: RECORDED
+- surface: htf_state.py:109-113
+  current: ratio between the two thresholds falls through to ACCUMULATION
+  contract: recorded
+  disposition: RECORDED
+- surface: HTFState value names
+  current: EXPANSION/DISTRIBUTION/ACCUMULATION collide with CRT and weekly meanings
+  contract: renamed values (alias)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>config_layer.htf_state.classify_htf_state. Values: BREAK_WITH_PRIOR (EXPANSION), BREAK_AGAINST_PRIOR (REVERSAL), INSIDE_WIDE (DISTRIBUTION), INSIDE_NARROW (ACCUMULATION).</pre></td><td>GP-02</td><td><b>distribution_min_range_ratio</b><pre>domain: float
+identity_bearing: true</pre><br><b>accumulation_max_range_ratio</b><pre>domain: float
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: parent_bar_pair
+timeframe: parent
+clock: parent_close
+availability_rule: parent bar close</pre><b>Absence</b><p>UNKNOWN before two closed parents.</p></td></tr><tr id="MKT-C06" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C06</td><td><b>session</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>The trading session a bar belongs to, on a declared clock.</p><h4>Units / domain</h4><pre>domain: session_ordinal</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/feature_pipeline.py
+lineage:
+- FM-052
+- F-066</pre><h4>Recorded divergences</h4><pre>- surface: MT5 broker clock
+  current: broker-local labelled as UTC (F-066)
+  contract: clock declared via parameter
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>FM-052.</pre></td><td>None declared</td><td><b>session_timestamp_basis</b><pre>domain:
+- broker_local
+- utc_corrected
+identity_bearing: true
+default: utc_corrected</pre></td><td><b>Availability</b><pre>reference: clock
+timeframe: bar
+clock: declared
+availability_rule: bar_open</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-C07" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C07</td><td><b>break_against_momentum</b><small>CONDITION</small><details><summary>Definition, units and provenance</summary><p>A non-inside structural position whose sign opposes momentum_bias. This is FM-083&#x27;s documented meaning, NOT the conventional CHoCH.</p><h4>Units / domain</h4><pre>domain:
+- -1
+- 0
+- 1</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/choch.py
+- configs/formulas/market_ontology.yaml
+lineage:
+- FM-083</pre><h4>Recorded divergences</h4><pre>- surface: name change_of_character / CHoCH
+  current: suggests the conventional structure-reversal CHoCH
+  contract: alias break_against_momentum; &#x27;choch&#x27; reserved for MKT-E03 (ACCEPTED OR of MKT-E13/MKT-E14,
+    2026-10-16)
+  disposition: RECORDED
+- surface: input is MKT-C01 (a condition)
+  current: inherits BOS re-firing (runs ~2 bars)
+  contract: recorded
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>position if position != 0 and momentum != 0 and sign(position) != sign(momentum), else 0 (features.smc.choch.change_of_character).</pre></td><td><a href="#MKT-C01">MKT-C01</a><br><a href="#MKT-C03">MKT-C03</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-C01 x MKT-C03
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>UNDEFINED if either input is UNDEFINED.</p></td></tr><tr id="MKT-C08" data-status="ACCEPTED" data-defined="yes" data-group="C"><td>MKT-C08</td><td><b>trailing_price_change_moments</b><small>MEASUREMENT</small><details><summary>Definition, units and provenance</summary><p>Point-in-time mean and sample variance of the preceding 256 closed-bar close-to-close price changes; the signal bar is excluded.</p><h4>Units / domain</h4><pre>unit: price per bar; price squared per bar
+normalization_basis: unscaled instrument price differences; one declared timeframe</pre><h4>Authority</h4><pre>evidence:
+- USER_DECISION
+- REPO
+sources:
+- configs/formulas/market_ontology.yaml
+- docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+- src/features/derived_math.py
+lineage:
+- SEM-039</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>For signal index i, use close[i-256:i] - close[i-257:i-1]. Exactly 256 changes from 257 preceding prices; mu = arithmetic mean, variance = sample variance with ddof=1. Never include close[i]. Canonical computation dispatches through the registered research math authority.</pre></td><td>None declared</td><td><b>lookback_changes</b><pre>domain:
+- 256
+identity_bearing: true</pre><br><b>exclude_signal_bar</b><pre>domain:
+- true
+identity_bearing: true</pre><br><b>ddof</b><pre>domain:
+- 1
+identity_bearing: true</pre><br><b>price_basis</b><pre>domain:
+- price_changes
+identity_bearing: true</pre><br><b>provider</b><pre>domain:
+- mt5
+identity_bearing: true</pre><br><b>instrument</b><pre>domain:
+- BTCUSD
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: provider-bound closed prices
+timeframe: declared bar timeframe
+clock: canonical UTC from reviewed corpus clock
+availability_rule: latest input close strictly before signal bar close</pre><b>Absence</b><p>None for insufficient prior prices, any nonfinite input or nonpositive variance; never fill missing input bars.</p></td></tr><tr id="MKT-C09" data-status="PROPOSED" data-defined="yes" data-group="C"><td>MKT-C09</td><td><b>volatility_time_scaling</b><small>MEASUREMENT</small><details><summary>Definition, units and provenance</summary><p>A proposed power-law approximation relating price-change volatility across declared complete timeframe populations.</p><h4>Units / domain</h4><pre>unit: price standard deviation; H dimensionless
+normalization_basis: ratio of declared target and base durations</pre><h4>Authority</h4><pre>evidence:
+- USER_DECISION
+sources:
+- configs/formulas/market_ontology.yaml
+- docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+lineage:
+- SEM-040</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge proposed">PROPOSED</span><small>Rule defined</small></td><td><pre>sigma(T) = sigma(base) * (T/base)^H. H and its estimation rule are not specified; no computation, representation or consumer may bind to this PROPOSED concept. A disagreement is not automatically an ATR defect.</pre></td><td><a href="#MKT-C08">MKT-C08</a></td><td><b>scaling_exponent</b><pre>domain: finite float
+identity_bearing: true</pre><br><b>estimation_rule</b><pre>domain:
+- UNSPECIFIED
+identity_bearing: true</pre><br><b>volatility_basis</b><pre>domain:
+- price_change_standard_deviation
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: provider-bound timeframe populations
+timeframe: declared base and target
+clock: canonical UTC and explicit market calendar
+availability_rule: after all closed input bars are available; never before latest input</pre><b>Absence</b><p>None until H, estimation populations, gap/completeness policy and point-in-time fit rule are defined.</p></td></tr><tr id="MKT-E01" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E01</td><td><b>sweep</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>Price trades beyond a liquidity level and closes back on the origin side in the same bar.</p><h4>Units / domain</h4><pre>domain: event
+sign_convention: +1 = UPPER level swept (implied bias SHORT)</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/structure/predicates.py
+- src/config_layer/crt_engine_v2.py
+- src/features/causal_structure.py
+lineage:
+- SP-001
+- FM-058
+- FM-059</pre><h4>Recorded divergences</h4><pre>- surface: at least 7 detectors (engine detect_sweep, parent_crt, resolver _detect_htf_range_sweep,
+    FM-058, sujan_crt, visual_crt, weekly_sweep)
+  current: independent implementations
+  contract: one composition (GP-04) parameterised by founding (I-8)
+  disposition: RECORDED
+- surface: FM-058 tie
+  current: inclusive
+  contract: strict
+  evidence: 0.40% of sweep bars on XAUUSD M15
+  disposition: PHASE_B_CANDIDATE
+- surface: feature_pipeline.liquidity_sweep two-sided bar
+  current: both upper and lower founding levels swept on the same bar -&gt; encoded upper only
+    (+1)
+  contract: both sides swept
+  evidence: &#x27;C7, XAUUSD_W2026-07-06-to-2026-08-07, sha dcaf88a7, 2026-10-03: 0 genuinely two-sided
+    bars under the MKT-L01 lifecycle. CORRECTED twice: 6 -&gt; 3 -&gt; 0. The first count (6) compared
+    against the latest swing level only; the second (3: bars 372, 1101, 1740) came from a classifier
+    that called a bar two-sided when the slot&#x27;&#x27;s OWN rule fired on both sides, without requiring
+    a contract MKT-E01 event on both. On all three the contract has a single LOWER event (the
+    latest upper level was already SWEPT), so the lost side is part of the lifecycle defect,
+    not this divergence. The divergence remains a structural property of the one-slot representation:
+    a bar with events on both sides is encoded UPPER only (UPPER-first projection, also under
+    FM-090). A representation/encoding divergence, not a detection defect. How MKT-E01 multiplicity
+    is represented is UNRESOLVED; the user kept the 48-slot v6 representation (2026-10-03)&#x27;
+  disposition: RECORDED
+- surface: engine SweepEvent.double_confirmed (crt_engine_v2.py:965) + score_sweep double_bonus
+    + adjusted +0.10 + RejectReason.NO_DOUBLE_SWEEP
+  current: structurally constant False (detect_sweep runs only in RANGE where sweep_event is
+    always None); 0 true in 873,561 recorded SWEEP events
+  contract: DEPRECATED (unreachable semantics, I-13)
+  disposition: DEPRECATED
+- surface: config_layer/execution_planner.py:389 _derive_intent LIQ_SWEEP + :441-447 _compute_entry
+    + core/gate_intelligence.py:245-246 _intent_score
+  current: &#x27;reads unsigned sweep_detected (FM-059) / double_sweep (C04); never compares the
+    swept side&#x27;&#x27;s implied_bias with selected_direction, yet prices the entry &#x27;&#x27;beyond the sweep
+    wick&#x27;&#x27; of the side the trade direction assumes; signed liquidity_sweep is consumed nowhere
+    on the planner path. CH-planner-liq-sweep-direction (2026-10-03): the conforming identity
+    is selectable as execution_planner.liq_sweep_semantics = e01_direction_aligned (LIQ_SWEEP
+    iff liquidity_sweep != 0 and implied_bias == selected_direction); every config declares
+    legacy_unsigned, so this row stays RECORDED until activation&#x27;
+  contract: &#x27;a sweep-reversal entry requires implied_bias == trade direction (rule: SHORT if
+    UPPER swept, LONG if LOWER swept)&#x27;
+  evidence: &#x27;gate census 2026-10-03 (docs/analysis/e01-lifecycle-downstream-consumers-2026-10-03.md,
+    section B1-L), XAUUSD M15 47,197 bars x both directions, live-faithful features: every event-triggered
+    LIQ_SWEEP bar is labelled for BOTH directions (7,542 aligned / 7,542 opposed active; 5,033
+    / 5,033 e01_lifecycle); gate-approved LIQ_SWEEP 49 of 93 opposed (active), 41 of 81 (e01_lifecycle).
+    Per-bar hypothetical calls, not trades; production direction comes from EngineRunner, so
+    the live mismatch rate is UNVERIFIED&#x27;
+  disposition: RECORDED
+- surface: core/gate_intelligence.py:298-311 _liquidity_score sweep-extent half
+  current: an 8th independent sweep detector (20-bar vs 5-bar extreme penetration / atr) whose
+    inputs lowest_low_20/5 and highest_high_20/5 have no producer in src/ (FeatureStore and
+    LiveRailFeeder carry exactly the 48 canonical keys, feature_pipeline.build_features:403),
+    so it is a constant 0; it also divides price units by close-relative atr (F-109 class)
+  contract: one composition (GP-04, I-8); displacement reference = MKT-E01 sweep_extreme (R1-A)
+  evidence: &#x27;grep 2026-10-03: no producer; gate census 2026-10-03 live-faithful: liquidity_score
+    non-zero on 0 of 94,394 calls per arm&#x27;
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-04 on an ACTIVE, already-available MKT-L01. swept_side = level side; implied_bias = SHORT if UPPER swept, LONG if LOWER swept. The event carries sweep_extreme = the sweep bar&#x27;s high (UPPER swept) or low (LOWER swept): the ONE canonical displacement reference price (R1-A). MKT-E04, TRS-03 and MKT-E11 consume MKT-E01 sweep_extreme and never define their own.</pre></td><td><a href="#MKT-L01">MKT-L01</a><br>GP-04</td><td><b>founding</b><pre>domain: MKT-L01.founding
+identity_bearing: true</pre><br><b>tie</b><pre>domain:
+- strict
+legacy_values:
+- inclusive
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-L01 founding
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>No sweep on a bar = no event. A bar with no available reference level is distinct from &#x27;no sweep&#x27;.</p></td></tr><tr id="MKT-E02" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E02</td><td><b>structure_break</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>The bar on which price first closes beyond the most recent confirmed swing level (a transition, not a state).</p><h4>Units / domain</h4><pre>domain: event
+sign_convention: +1 = UPPER (bullish break)</pre><h4>Authority</h4><pre>evidence:
+- REPO
+- USER_DECISION
+sources:
+- src/features/smc/order_block.py
+- configs/formulas/market_ontology.yaml
+lineage:
+- FM-057</pre><h4>Recorded divergences</h4><pre>- surface: FM-057 break_of_structure slot
+  current: non-zero on every bar beyond the level (37.75% of XAUUSD bars, 26% first-of-run)
+  contract: that slot represents MKT-C01; this event has no representation yet
+  disposition: RECORDED
+- surface: market_ontology.yaml:40 scope
+  current: ontology excludes BOS/CHoCH/pivot detection state machines
+  contract: ontology scope v2 owns these semantics (deferred change id)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Event at bar t iff structural_position[t] in {ABOVE_LAST_SWING_HIGH, BELOW_LAST_SWING_LOW} and structural_position[t] != structural_position[t-1]. &#x27;once_per_level&#x27; (a level is consumed by its break) is PROPOSED.</pre></td><td><a href="#MKT-C01">MKT-C01</a></td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre><br><b>consumption</b><pre>domain:
+- onset
+proposed_values:
+- once_per_level
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-L01 swing_pivot
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>No break = no event; undefined position = no event.</p></td></tr><tr id="MKT-E03" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E03</td><td><b>choch</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>A structure_break satisfying either the previous-break reversal or confirmed swing-sequence reversal definition, with distinct source identities retained.</p><h4>Units / domain</h4><pre>domain: event
+sign_convention: +1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break</pre><h4>Authority</h4><pre>evidence:
+- USER_DECISION
+- REPO
+sources:
+- docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+- src/semantics/market/events.py
+- src/features/structure_sequence.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: FM-083 change_of_character
+  current: Break/structural position opposing EMA momentum; MKT-C07.
+  contract: MKT-E03 combines two structural event definitions and does not rebind FM-083.
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Emit one CHoCH event on bar t iff MKT-E13 fires OR MKT-E14 fires on that bar for the same current structure_break. Inherit that break direction; do not add signed values. Retain trigger identities: previous_break, swing_sequence, or both. If one trigger fires while the other is UNDEFINED, emit and retain the other input status as UNDEFINED. If both eligible evaluations are defined non-triggers, no event. If neither fires and at least one evaluation is UNDEFINED, combined eligibility is UNDEFINED. No current structure_break = no event. Require same founding, timeframe, clock, k and current-event reference; do not OR unrelated breaks. Both matching variants are deduplicated into one combined event.</pre></td><td><a href="#MKT-E13">MKT-E13</a><br><a href="#MKT-E14">MKT-E14</a></td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre><br><b>consumption</b><pre>domain:
+- onset
+identity_bearing: true</pre><br><b>combination</b><pre>domain:
+- OR
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-E13 OR MKT-E14 evaluated for the same current MKT-E02 event
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close; never before any referenced input available_at</pre><b>Absence</b><p>No current break = no event. A defined positive branch is sufficient even if the other is UNDEFINED. Neither positive with an UNDEFINED branch = UNDEFINED eligibility; never silently replace missing history with zero.</p></td></tr><tr id="MKT-E04" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E04</td><td><b>crt_displacement</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>A directional impulse away from the side of a specific prior sweep.</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/structure/predicates.py
+- src/config_layer/crt_engine_v2.py
+lineage:
+- SP-002
+- F-074</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-06 with bias = the sweep&#x27;s implied bias and sweep_price = MKT-E01 sweep_extreme (R1-A). Magnitude gates (body quality, ATR size, sweep age) are caller parameters, not part of the primitive.</pre></td><td><a href="#MKT-E01">MKT-E01</a><br>GP-06</td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-E01
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>No prior sweep -&gt; undefined, not &#x27;no displacement&#x27;.</p></td></tr><tr id="MKT-E05" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E05</td><td><b>impulse_candle</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>A large-bodied candle with no sweep reference (energy only).</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/feature_pipeline.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: name &#x27;displacement&#x27;
+  current: used for both this and MKT-E04
+  contract: distinct concepts
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>feature_pipeline displacement_flag (body/ATR thresholds).</pre></td><td>None declared</td><td>None declared</td><td><b>Availability</b><pre>reference: none
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E06" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E06</td><td><b>zone_touch</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>The first bar after a zone becomes available whose range overlaps it.</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/_geometry.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-05 on a zone with available_at &lt; bar.</pre></td><td>GP-05</td><td>None declared</td><td><b>Availability</b><pre>reference: zone
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E07" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E07</td><td><b>zone_break</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>The bar that closes beyond a zone&#x27;s far edge.</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/breaker.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-02 on the far edge (bullish zone: close &lt; low; bearish zone: close &gt; high) — features.smc.breaker violation rule.</pre></td><td>GP-02</td><td>None declared</td><td><b>Availability</b><pre>reference: zone
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E08" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E08</td><td><b>level_pierce</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>The bar&#x27;s extreme trades beyond a level, regardless of the close.</p><h4>Units / domain</h4><pre>domain: event
+sign_convention: +1 = UPPER</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/causal_structure.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-01 on an available MKT-L01.</pre></td><td><a href="#MKT-L01">MKT-L01</a><br>GP-01</td><td><b>founding</b><pre>domain: MKT-L01.founding
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-L01 founding
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>No reference level -&gt; undefined.</p></td></tr><tr id="MKT-E09" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E09</td><td><b>retest_touch</b><small>EVENT</small><small>Aliases: retest_entry</small><details><summary>Definition, units and provenance</summary><p>The bar on which the engine&#x27;s CRT episode enters its retest stage.</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/crt_engine_v2.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: retest meaning
+  current: engine rule exists, ontology definition deferred (OQ7)
+  contract: event accepted, band PROPOSED
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine EXPANSION-&gt;RETEST transition (try_expansion_to_retest). The band semantics behind it are OQ7 (MKT-Z06 PROPOSED).</pre></td><td><a href="#MKT-E04">MKT-E04</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E10" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E10</td><td><b>retrace_breach</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>Price closes beyond a retracement level against the move it retraces.</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/crt_engine_v2.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: ResetLogic.should_reset (crt_engine_v2.py:2898-2910)
+  current: retrace measured from disp.close as a fraction of the move; emitted only as RESET
+    &#x27;N% retrace hit&#x27;
+  contract: a market event; the thesis binds it as FAILED (Trading layer, later slice)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-02 against the move on the retracement level.</pre></td><td><a href="#MKT-L02">MKT-L02</a><br>GP-02</td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-L02 retracement
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E11" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E11</td><td><b>extension_reach</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>Price closes at or beyond an extension level in the move&#x27;s direction.</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/crt_engine_v2.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: ResetLogic.should_reset (crt_engine_v2.py:2912-2923)
+  current: emitted only as RESET &#x27;1.618 extension hit&#x27;
+  contract: a market event; the thesis binds it as SPENT
+  disposition: RECORDED
+- surface: ResetLogic.should_reset HTF protection (crt_engine_v2.py:2882-2891)
+  current: after the HTF clock flips during EXPANSION/RETEST the function returns before the
+    extension rule, so it never fires again for that setup
+  contract: a thesis that survives a rollover (R1-B) can still be SPENT
+  evidence: integration run results/semantic_os_integration/20261002T192245Z
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>GP-03 with the move on the extension level. For a thesis the move runs from MKT-E01 sweep_extreme to the MKT-E04 close (R1-A).</pre></td><td><a href="#MKT-L02">MKT-L02</a><br>GP-03</td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-L02 extension
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E12" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E12</td><td><b>clock_rollover</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>The governing clock enters a new period (HTF period, session, broker day).</p><h4>Units / domain</h4><pre>domain: event</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/crt_engine_v2.py
+- src/config_layer/m15_structural_range.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: runtime.backtest_v2.HTFBuilder with backtest.htf_clock_basis = count (active config)
+  current: the htf_period clock is a bar counter that flips every htf_candles_per_range bars
+    counted from the FIRST ROW OF THE LOADED FILE, so the same bar falls in a different period
+    depending on where the input starts; an unaligned slice re-tiles every period and the engine
+    follows a different trajectory (0 of 2 trades reproduced, R1-C scan 2026-10-03)
+  contract: a clock period is a property of time, not of the input file; the calendar basis
+    (features.calendar_periods) satisfies it
+  evidence: results/semantic_os_integration/r1c_scan/selection.json
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>clock_id[t] != clock_id[t-1].</pre></td><td>None declared</td><td><b>clock</b><pre>domain:
+- htf_period
+- session
+- broker_day
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: clock
+timeframe: bar
+clock: declared
+availability_rule: first bar of the new period</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-E13" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E13</td><td><b>choch_previous_break</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>A structure_break whose direction is opposite the most recent strictly earlier structure_break.</p><h4>Units / domain</h4><pre>domain: event
+sign_convention: +1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break</pre><h4>Authority</h4><pre>evidence:
+- USER_DECISION
+- REPO
+sources:
+- docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+- src/semantics/market/events.py
+- src/features/structure_sequence.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Let b(t) be the signed direction of the current MKT-E02 event. Compare against the latest MKT-E02 event at p&lt;t in the same identity context, before updating the remembered direction. Emit b(t) iff b(t)=-b(p). Bars without an event do not erase the last event. No repeated firing merely because structural_position persists. A same-direction intervening break becomes the new previous event.</pre></td><td><a href="#MKT-E02">MKT-E02</a></td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre><br><b>consumption</b><pre>domain:
+- onset
+identity_bearing: true</pre><br><b>comparison</b><pre>domain:
+- latest_strictly_prior_event
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-E02 current event and most recent earlier event of the same founding, timeframe,
+  clock and k
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close; never before any referenced input available_at</pre><b>Absence</b><p>No current MKT-E02 event = no event. With a current event but no earlier comparable event, eligibility is UNDEFINED (insufficient history), not false.</p></td></tr><tr id="MKT-E14" data-status="ACCEPTED" data-defined="yes" data-group="E"><td>MKT-E14</td><td><b>choch_swing_sequence</b><small>EVENT</small><details><summary>Definition, units and provenance</summary><p>A structure_break opposing an established strict confirmed HH/HL or LH/LL swing sequence.</p><h4>Units / domain</h4><pre>domain: event
+sign_convention: +1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break</pre><h4>Authority</h4><pre>evidence:
+- USER_DECISION
+- REPO
+sources:
+- docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+- src/semantics/market/events.py
+- src/features/structure_sequence.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Use only pivots already published by t-1 under the same swing_pivot(k), timeframe and clock; freeze this snapshot before evaluating the break at t. Let H0,H1 be the preceding and latest confirmed high prices and L0,L1 the preceding and latest confirmed low prices. UP iff H1&gt;H0 and L1&gt;L0; DOWN iff H1&lt;H0 and L1&lt;L0. Emit -1 iff UP and the current MKT-E02 event is bearish; emit +1 iff DOWN and that event is bullish. The current MKT-E02 break uses the latest confirmed opposite-side swing reference from t-1. Equal prices or a mixed sequence establish neither trend. Carry comparisons until another pivot of that side confirms. FM-055/FM-056 one-bar pierces are not sequence inputs. Same-bar confirmations cannot rewrite the pre-break sequence.</pre></td><td><a href="#MKT-E02">MKT-E02</a><br><a href="#MKT-L01">MKT-L01</a></td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre><br><b>consumption</b><pre>domain:
+- onset
+identity_bearing: true</pre><br><b>sequence_basis</b><pre>domain:
+- latest_two_confirmed_highs_and_lows
+identity_bearing: true</pre><br><b>comparison</b><pre>domain:
+- strict
+identity_bearing: true</pre><br><b>snapshot</b><pre>domain:
+- previous_bar_close
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-L01 swing_pivot(k), confirmed sequence snapshot immediately before the current
+  break bar
+timeframe: bar
+clock: bar_close
+availability_rule: bar_close; never before any referenced input available_at</pre><b>Absence</b><p>No current MKT-E02 event = no event. Fewer than two confirmed highs or two confirmed lows at t-1 = UNDEFINED eligibility. Enough history but equal/mixed sequence = defined non-trigger, not an established trend.</p></td></tr><tr id="MKT-L01" data-status="ACCEPTED" data-defined="yes" data-group="L"><td>MKT-L01</td><td><b>liquidity_level</b><small>LEVEL</small><details><summary>Definition, units and provenance</summary><p>A price the market founded (by structure, calendar or chart) that is hypothesised to hold resting orders on its outer side. A level is never a role (objective/stop).</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none
+sign_convention: side UPPER = +1, LOWER = -1</pre><h4>Authority</h4><pre>evidence:
+- REPO
+- USER_DECISION
+sources:
+- configs/formulas/structure_profiles.yaml
+- src/config_layer/m15_structural_range.py
+- src/features/causal_structure.py
+- src/features/smc/levels.py
+lineage:
+- SEM-011
+- SPP-001
+- SPP-002
+- SPP-003
+- SPP-004</pre><h4>Recorded divergences</h4><pre>- surface: causal_structure _last_swing_*_price
+  current: 0.0 means no swing yet
+  contract: absence distinguishable from every valid value (I-7)
+  disposition: RECORDED
+- surface: features.smc._geometry.detect_causal_swings
+  current: second causal swing detector
+  contract: one swing_pivot founding
+  evidence: equivalence with causal_structure swings UNVERIFIED
+  disposition: RECORDED
+- surface: liquidity_* features (FM-025/026)
+  current: distances only; no level object
+  contract: liquidity_level object
+  disposition: RECORDED
+- surface: causal_structure._centered_flags (causal_structure.py:66-69)
+  current: high[j] == window max marks a pivot, so equal highs inside one window are each a
+    pivot and a flat window confirms pivots
+  contract: rule says &#x27;pivot&#x27; and is silent on whether the extreme must be unique
+  evidence: slice-1 swing_levels follows causal_structure (Grok question, verified 2026-10-02)
+  disposition: RECORDED
+- surface: causal_structure FM-025 liquidity_distance (causal_structure.py:179-180)
+  current: a non-finite distance (no usable level) is stored as 10.0, the same number as a real
+    distance of 10
+  contract: absence distinguishable from every valid value (I-7)
+  evidence: slot is unmapped in slice 1 (MEASUREMENT); verified 2026-10-02
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>states:
+- ACTIVE
+- SWEPT
+- BROKEN
+- EXPIRED
+transitions:
+  MKT-E01: SWEPT
+  GP-02: BROKEN
+terminal_authority: MARKET</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Per founding. swing_pivot(k): pivot at bar j published at j+k (FC1-A causal). m15_structural_range: SEM-011 envelope h_ref/l_ref. prior_day: previous D1 high/low on a declared clock. equal_cluster: most recent swing with another swing within tolerance_atr*ATR.</pre></td><td>None declared</td><td><b>founding</b><pre>domain:
+- m15_structural_range
+- parent_candle
+- weekly_mon_tue
+- visual_pool
+- swing_pivot
+- prior_day
+- equal_cluster
+- mother_range
+- htf_range_resolver
+identity_bearing: true</pre><br><b>k</b><pre>domain: int
+identity_bearing: true
+applies_to:
+- swing_pivot
+- equal_cluster
+default_ref: feature_pipeline.swing_window</pre><br><b>tolerance_atr</b><pre>domain: float
+identity_bearing: true
+applies_to:
+- equal_cluster</pre></td><td><b>Availability</b><pre>reference: founding
+timeframe: per_founding
+clock: per_founding
+availability_rule: per_founding</pre><b>Absence</b><p>No level = None. Never a sentinel price (causal_structure encodes &#x27;no swing yet&#x27; as 0.0 — recorded divergence).</p></td></tr><tr id="MKT-L02" data-status="ACCEPTED" data-defined="yes" data-group="L"><td>MKT-L02</td><td><b>derived_level</b><small>LEVEL</small><details><summary>Definition, units and provenance</summary><p>A price derived from another market object: a retracement or extension of a move, a candle extreme, or a range equilibrium. Identity includes its anchor.</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/crt_engine_v2.py
+- src/config_layer/m15_structural_range.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: range equilibrium vs 50% displacement retracement
+  current: both &#x27;a 50% level&#x27;, anchors implicit
+  contract: distinct identities via anchor
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>retracement = end - fraction*(end-start); extension = origin + fib*(end-origin); equilibrium = (upper+lower)/2; candle_extreme = high|low of the anchor bar.</pre></td><td><a href="#MKT-L01">MKT-L01</a><br><a href="#MKT-E04">MKT-E04</a></td><td><b>kind</b><pre>domain:
+- retracement
+- extension
+- candle_extreme
+- equilibrium
+identity_bearing: true</pre><br><b>fraction</b><pre>domain: float
+identity_bearing: true
+applies_to:
+- retracement
+default_ref: crt_engine.retrace_reset_pct</pre><br><b>fib</b><pre>domain: float
+identity_bearing: true
+applies_to:
+- extension
+default_ref: crt_engine.extension_reset_fib</pre></td><td><b>Availability</b><pre>reference: anchor
+timeframe: per_anchor
+clock: bar_close
+availability_rule: anchor available_at</pre><b>Absence</b><p>No anchor -&gt; no level (None).</p></td></tr><tr id="MKT-P01" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01</td><td><b>crt_episode</b><small>EPISODE</small><details><summary>Definition, units and provenance</summary><p>One instance of the CRT structure: a founded range, a sweep of one side, a directional displacement away from it, extension, and a retest. Market stages only — execution and resolution belong to the position lifecycle.</p><h4>Units / domain</h4><pre>domain: episode</pre><h4>Authority</h4><pre>evidence:
+- REPO
+- USER_DECISION
+sources:
+- src/config_layer/crt_engine_v2.py
+- src/config_layer/state_identity.py
+lineage:
+- SEM-003</pre><h4>Recorded divergences</h4><pre>- surface: crt_state_identity.yaml occupancy_class
+  current: SWEEP/DISPLACEMENT/EXPANSION/RETEST labelled &#x27;event&#x27;
+  contract: kind EPISODE_STAGE (entered by an event); measured dwell EXPANSION median 5, max
+    395 bars
+  disposition: RECORDED
+- surface: CRTState EXECUTION / RESOLUTION
+  current: in the same state machine as market stages
+  contract: position lifecycle (Execution layer); requires L3 v2.0.0 (deferred)
+  disposition: RECORDED
+- surface: RESET
+  current: one event kind for market, observation, producer, decision and execution terminations;
+    decision vetoes reset the episode (F-055)
+  contract: terminal_authority on every termination; series declares policy_shaped/observation_shaped
+    (I-3, I-3a)
+  disposition: RECORDED
+- surface: L3 §7.1
+  current: no canonical setup_id
+  contract: episode_id (L3 v2.0.0, deferred)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>states:
+- AWAITING_SWEEP
+- SWEPT
+- SHADOW_PENDING
+- DISPLACED
+- EXTENDED
+- RETESTING
+terminal_authority:
+- MARKET
+- OBSERVATION
+- PRODUCER
+- DECISION
+- EXECUTION
+handover: entry eligibility at RETESTING -&gt; Trading layer (later slice)</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine state machine (crt_engine_v2) projected onto stages. Instance key = (run_id, bar of the first stage after AWAITING_SWEEP). Terminations carry terminal_authority via configs/formulas/terminal_reason_map.yaml.</pre></td><td><a href="#MKT-L01">MKT-L01</a><br><a href="#MKT-E01">MKT-E01</a><br><a href="#MKT-E04">MKT-E04</a><br><a href="#MKT-E09">MKT-E09</a><br><a href="#MKT-E10">MKT-E10</a><br><a href="#MKT-E11">MKT-E11</a><br><a href="#MKT-E12">MKT-E12</a></td><td><b>founding</b><pre>domain: MKT-L01.founding
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: MKT-L01 founding
+timeframe: per_founding
+clock: per_founding
+availability_rule: stage entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-P01.AWAITING_SWEEP" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01.AWAITING_SWEEP</td><td><b>awaiting_sweep</b><small>EPISODE_STAGE</small><details><summary>Definition, units and provenance</summary><p>A founded range exists and no sweep has occurred yet.</p><h4>Units / domain</h4><pre>domain: stage</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/state_identity.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>entry_events:
+- founding
+- termination
+exit_events:
+- MKT-E01</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine CRTState.RANGE.</pre></td><td><a href="#MKT-P01">MKT-P01</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: per_founding
+clock: per_founding
+availability_rule: entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-P01.DISPLACED" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01.DISPLACED</td><td><b>displaced</b><small>EPISODE_STAGE</small><details><summary>Definition, units and provenance</summary><p>A directional displacement away from the swept side has occurred.</p><h4>Units / domain</h4><pre>domain: stage</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/state_identity.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>entry_events:
+- MKT-E04
+exit_events:
+- stage_EXTENDED
+- MKT-E10
+- MKT-E11
+- MKT-E12</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine CRTState.DISPLACEMENT.</pre></td><td><a href="#MKT-P01">MKT-P01</a><br><a href="#MKT-E04">MKT-E04</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: per_founding
+clock: per_founding
+availability_rule: entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-P01.EXTENDED" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01.EXTENDED</td><td><b>extended</b><small>EPISODE_STAGE</small><details><summary>Definition, units and provenance</summary><p>Price continues away from the swept side after displacement, before any retest.</p><h4>Units / domain</h4><pre>domain: stage</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/state_identity.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>- surface: ResetLogic.should_reset (crt_engine_v2.py:2881-2891)
+  current: EXTENDED/RETESTING survive the HTF rollover and that early return also skips the
+    retrace/extension rules (F-110)
+  contract: recorded
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>entry_events:
+- MKT-E04
+exit_events:
+- MKT-E09
+- MKT-E10
+- MKT-E11
+- MKT-E12</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine CRTState.EXPANSION (renamed: EXPANSION collides with htf_posture).</pre></td><td><a href="#MKT-P01">MKT-P01</a><br><a href="#MKT-E04">MKT-E04</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: per_founding
+clock: per_founding
+availability_rule: entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-P01.RETESTING" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01.RETESTING</td><td><b>retesting</b><small>EPISODE_STAGE</small><details><summary>Definition, units and provenance</summary><p>Price has returned toward the displacement origin after extension.</p><h4>Units / domain</h4><pre>domain: stage</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/state_identity.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>entry_events:
+- MKT-E09
+exit_events:
+- entry_eligible
+- termination</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine CRTState.RETEST.</pre></td><td><a href="#MKT-P01">MKT-P01</a><br><a href="#MKT-E09">MKT-E09</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: per_founding
+clock: per_founding
+availability_rule: entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-P01.SHADOW_PENDING" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01.SHADOW_PENDING</td><td><b>shadow_pending</b><small>EPISODE_STAGE</small><details><summary>Definition, units and provenance</summary><p>A displacement was seen before its confirming sweep; the confirming sweep has now occurred.</p><h4>Units / domain</h4><pre>domain: stage</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/state_identity.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>entry_events:
+- MKT-E01
+exit_events:
+- stage_SWEPT</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine CRTState.SHADOW_PENDING.</pre></td><td><a href="#MKT-P01">MKT-P01</a><br><a href="#MKT-E01">MKT-E01</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: per_founding
+clock: per_founding
+availability_rule: entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-P01.SWEPT" data-status="ACCEPTED" data-defined="yes" data-group="P"><td>MKT-P01.SWEPT</td><td><b>swept</b><small>EPISODE_STAGE</small><details><summary>Definition, units and provenance</summary><p>One side of the founding range has been swept; awaiting displacement.</p><h4>Units / domain</h4><pre>domain: stage</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/state_identity.py
+lineage: []</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>entry_events:
+- MKT-E01
+exit_events:
+- MKT-E04
+- MKT-E12
+- termination</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>Engine CRTState.SWEEP.</pre></td><td><a href="#MKT-P01">MKT-P01</a><br><a href="#MKT-E01">MKT-E01</a></td><td>None declared</td><td><b>Availability</b><pre>reference: MKT-P01
+timeframe: per_founding
+clock: per_founding
+availability_rule: entry bar</pre><b>Absence</b><p>n/a</p></td></tr><tr id="MKT-Z01" data-status="ACCEPTED" data-defined="yes" data-group="Z"><td>MKT-Z01</td><td><b>range</b><small>ZONE</small><details><summary>Definition, units and provenance</summary><p>The interval between an upper and a lower liquidity level of one founding.</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/config_layer/m15_structural_range.py
+lineage:
+- SEM-011</pre><h4>Recorded divergences</h4><pre>- surface: the word &#x27;range&#x27;
+  current: names a zone, the CRT RANGE stage, the HTFBuilder clock and bar measurements
+  contract: zone only; stage = AWAITING_SWEEP; clock = htf_period
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>states:
+- ACTIVE
+- REFOUNDED
+transitions:
+  MKT-E12: REFOUNDED
+terminal_authority: MARKET</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>[lower.price, upper.price] of two MKT-L01 levels with equal founding and formation.</pre></td><td><a href="#MKT-L01">MKT-L01</a></td><td><b>founding</b><pre>domain: MKT-L01.founding
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: founding
+timeframe: per_founding
+clock: per_founding
+availability_rule: max(available_at of both levels)</pre><b>Absence</b><p>No range = None.</p></td></tr><tr id="MKT-Z02" data-status="ACCEPTED" data-defined="yes" data-group="Z"><td>MKT-Z02</td><td><b>fvg</b><small>ZONE</small><details><summary>Definition, units and provenance</summary><p>Fair value gap: the price interval left untraded between candle i-1 and candle i+1 around a middle candle i.</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/fvg.py
+- src/features/smc/_geometry.py
+lineage:
+- F-076</pre><h4>Recorded divergences</h4><pre>- surface: fvg_distance slot
+  current: 0.0 = no zone AND 0.0 = at the edge
+  contract: distance + separate presence (I-7)
+  disposition: PHASE_B_CANDIDATE
+- surface: lifecycle
+  current: one touch = mitigated/filled
+  contract: TOUCHED accepted; FILLED (fully traded through) PROPOSED
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>states:
+- ACTIVE
+- TOUCHED
+proposed_states:
+- FILLED
+transitions:
+  MKT-E06: TOUCHED
+terminal_authority: MARKET</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>bullish if high[i-1] &lt; low[i+1]: zone [high[i-1], low[i+1]]; bearish if low[i-1] &gt; high[i+1]: zone [high[i+1], low[i-1]] (features.smc.fvg._find_fvg_events).</pre></td><td>GP-05</td><td>None declared</td><td><b>Availability</b><pre>reference: three_candle_pattern
+timeframe: bar
+clock: bar_close
+availability_rule: close of bar i+1</pre><b>Absence</b><p>No active zone = present:false (distance slot 0.0 is ambiguous — recorded divergence).</p></td></tr><tr id="MKT-Z03" data-status="ACCEPTED" data-defined="yes" data-group="Z"><td>MKT-Z03</td><td><b>order_block</b><small>ZONE</small><details><summary>Definition, units and provenance</summary><p>The last opposite-coloured candle before a structural break, as a zone.</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/order_block.py
+lineage:
+- F-076</pre><h4>Recorded divergences</h4><pre>- surface: _find_break_events
+  current: a break &#x27;event&#x27; on every bar beyond the swing (re-fires)
+  contract: founded on MKT-E02 onset
+  disposition: PHASE_B_CANDIDATE
+- surface: order_block_distance slot
+  current: 0.0 = none
+  contract: presence (I-7)
+  disposition: PHASE_B_CANDIDATE</pre><h4>Lifecycle</h4><pre>states:
+- ACTIVE
+- TOUCHED
+- BROKEN
+transitions:
+  MKT-E06: TOUCHED
+  MKT-E07: BROKEN
+terminal_authority: MARKET</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>features.smc.order_block: origin candle found by _origin_candle before a break from _find_break_events; zone = origin high/low.</pre></td><td><a href="#MKT-E02">MKT-E02</a><br>GP-05</td><td><b>k</b><pre>domain: int
+identity_bearing: true
+default_ref: feature_pipeline.swing_window</pre></td><td><b>Availability</b><pre>reference: structure_break_origin
+timeframe: bar
+clock: bar_close
+availability_rule: bar of the founding break</pre><b>Absence</b><p>present:false.</p></td></tr><tr id="MKT-Z04" data-status="ACCEPTED" data-defined="yes" data-group="Z"><td>MKT-Z04</td><td><b>breaker</b><small>ZONE</small><details><summary>Definition, units and provenance</summary><p>An order block that price closed through (BROKEN), with its polarity flipped.</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/breaker.py
+lineage:
+- F-076</pre><h4>Recorded divergences</h4><pre>- surface: features.smc.breaker.find_active_breaker (breaker.py:64-66)
+  current: Zone.formed_at_index is the order-block ORIGIN candle; the close-through bar (local
+    violated_at) is not stored on the zone
+  contract: available_at = bar of the close-through
+  evidence: slice-1 breaker_views sets available_at to the first bar the finder returns the
+    zone (Grok, verified 2026-10-02)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>states:
+- FLIPPED
+- TOUCHED
+transitions:
+  MKT-E06: TOUCHED
+terminal_authority: MARKET</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>features.smc.breaker.find_active_breaker.</pre></td><td><a href="#MKT-Z03">MKT-Z03</a><br><a href="#MKT-E07">MKT-E07</a><br>GP-05</td><td><b>k</b><pre>domain: int
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: order_block
+timeframe: bar
+clock: bar_close
+availability_rule: bar of the close-through</pre><b>Absence</b><p>present:false.</p></td></tr><tr id="MKT-Z05" data-status="ACCEPTED" data-defined="yes" data-group="Z"><td>MKT-Z05</td><td><b>ob_body_zone</b><small>ZONE</small><details><summary>Definition, units and provenance</summary><p>The body-only inner zone of an order block whose outer zone has already been touched (today&#x27;s &#x27;mitigation block&#x27;).</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: none</pre><h4>Authority</h4><pre>evidence:
+- REPO
+sources:
+- src/features/smc/mitigation.py
+lineage:
+- F-076</pre><h4>Recorded divergences</h4><pre>- surface: name &#x27;mitigation&#x27;
+  current: both the touch verb and this zone type
+  contract: verb = zone_touch (MKT-E06); zone = ob_body_zone
+  disposition: RECORDED
+- surface: features.smc.mitigation.find_active_mitigation_block (mitigation.py:53-63)
+  current: returns None when the first outer touch bar also enters the body; the inner zone
+    is then never reported, not even for one bar
+  contract: zone exists from the bar of first outer touch, then TOUCHED
+  evidence: the inner touch test scans the same bars as the outer touch test (verified 2026-10-02)
+  disposition: RECORDED</pre><h4>Lifecycle</h4><pre>states:
+- ACTIVE
+- TOUCHED
+transitions:
+  MKT-E06: TOUCHED
+terminal_authority: MARKET</pre></details></td><td><span class="badge accepted">ACCEPTED</span><small>Rule defined</small></td><td><pre>features.smc.mitigation.find_active_mitigation_block.</pre></td><td><a href="#MKT-Z03">MKT-Z03</a><br>GP-05</td><td><b>k</b><pre>domain: int
+identity_bearing: true</pre></td><td><b>Availability</b><pre>reference: order_block
+timeframe: bar
+clock: bar_close
+availability_rule: bar of first outer touch</pre><b>Absence</b><p>present:false.</p></td></tr><tr id="MKT-Z06" data-status="PROPOSED" data-defined="no" data-group="Z"><td>MKT-Z06</td><td><b>retest_band</b><small>ZONE</small><details><summary>Definition, units and provenance</summary><p>The band around a reference that price must return into to count as a retest.</p><h4>Units / domain</h4><pre>unit: price
+normalization_basis: UNKNOWN</pre><h4>Authority</h4><pre>evidence: []
+sources: []
+lineage:
+- SP-003</pre><h4>Recorded divergences</h4><pre>[]</pre><h4>Lifecycle</h4><pre>null
+...</pre></details></td><td><span class="badge proposed">PROPOSED</span><small>Rule undefined / incomplete</small></td><td><pre>UNDEFINED (OQ7).</pre></td><td>GP-07</td><td>None declared</td><td><b>Availability</b><pre>reference: UNKNOWN
+timeframe: bar
+clock: bar_close
+availability_rule: UNKNOWN</pre><b>Absence</b><p>n/a</p></td></tr></tbody></table></div><p>Source: <a href="../configs/formulas/concept_contracts.yaml">concept_contracts.yaml</a> · <a href="../docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md">meaning-plane specification</a> · <a href="fm_schema_names_aliases_formulas.html">FM formula audit</a></p><small>Static source snapshot · SHA-256 5ba4cbcc7111f441e991123ea643ca1975585272d077b6bbc2465afe2c1f7e53</small></main><script id="mkt-source" type="application/json">{"source": "configs/formulas/concept_contracts.yaml", "source_sha256": "5ba4cbcc7111f441e991123ea643ca1975585272d077b6bbc2465afe2c1f7e53", "concepts": {"MKT-C01": {"canonical_name": "structural_position", "layer": "MARKET", "kind": "CONDITION", "status": "ACCEPTED", "definition": "Where the close sits relative to the most recent confirmed swing high and swing low.", "identity": {"reference": "MKT-L01 swing_pivot", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}}, "inputs": ["MKT-L01", "GP-02"], "rule": "ABOVE_LAST_SWING_HIGH if close > last confirmed swing high (as of t-1); BELOW_LAST_SWING_LOW if close < last confirmed swing low; else INSIDE.", "units": {"domain": ["BELOW_LAST_SWING_LOW", "INSIDE", "ABOVE_LAST_SWING_HIGH"], "sign_convention": "-1/0/+1"}, "lifecycle": null, "absence": "No confirmed swing yet = UNDEFINED (distinct from INSIDE).", "authority": {"evidence": ["REPO", "USER_DECISION"], "sources": ["src/features/causal_structure.py"], "lineage": ["FM-057"]}, "divergences": [{"surface": "FM-057 break_of_structure slot 22", "current": "named 'break' (an event) but measures this condition; 0 when no swing exists", "contract": "condition + UNDEFINED", "disposition": "RECORDED"}], "version": 1}, "MKT-C02": {"canonical_name": "structural_trend", "layer": "MARKET", "kind": "CONDITION", "status": "PROPOSED", "definition": "Direction of the most recent structure_break.", "identity": {"reference": "MKT-E02", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["MKT-E02"], "rule": "UNDEFINED: the standalone structural_trend contract is not accepted. MKT-E03 was resolved as two distinct event variants plus OR (2026-10-16); that decision does not accept this condition.", "units": {"domain": ["UP", "DOWN"]}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["TK"], "sources": [], "lineage": []}, "divergences": [], "version": 2}, "MKT-C03": {"canonical_name": "momentum_bias", "layer": "MARKET", "kind": "CONDITION", "status": "ACCEPTED", "definition": "Sign of short-vs-long EMA momentum. Momentum, not structure.", "identity": {"reference": "ema_pair", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {"ema_fast_span": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.ema_fast_span"}, "ema_slow_span": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.ema_slow_span"}}, "inputs": [], "rule": "FM-054 trend_bias.", "units": {"domain": [-1, 0, 1]}, "lifecycle": null, "absence": "Before EMA warmup = UNDEFINED.", "authority": {"evidence": ["REPO"], "sources": ["configs/formulas/market_ontology.yaml", "src/features/feature_pipeline.py"], "lineage": ["FM-054"]}, "divergences": [{"surface": "name trend_bias", "current": "implies structural trend", "contract": "momentum_bias (alias)", "disposition": "RECORDED"}], "version": 1}, "MKT-C04": {"canonical_name": "two_sided_sweep", "layer": "MARKET", "kind": "CONDITION", "status": "ACCEPTED", "definition": "Swing-founded sweeps of BOTH sides occurred within the last W bars.", "identity": {"reference": "MKT-E01 swing_pivot", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}, "window": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.double_sweep_window"}}, "inputs": ["MKT-E01"], "rule": "At least one UPPER-side and at least one LOWER-side MKT-E01{swing_pivot(k)} event in the last W bars (bar i included). MKT-E01 events are taken from the MKT-L01 lifecycle (any ACTIVE level, consumed once SWEPT or BROKEN); one bar with both is two events and counts. Never computed from a signed sweep slot.", "units": {"domain": "bool"}, "lifecycle": null, "absence": "Fewer than one reference level = UNDEFINED.", "authority": {"evidence": ["REPO"], "sources": ["src/features/causal_structure.py", "configs/formulas/market_ontology.yaml"], "lineage": ["FM-060"]}, "divergences": [{"surface": "name double_sweep", "current": "same key also used for the engine's dead double_confirmed (crt_engine_v2.py:1912)", "contract": "two_sided_sweep{k,W}; engine attribute DEPRECATED", "disposition": "RECORDED"}, {"surface": "feature_pipeline.py:281 comment", "current": "says tuning W 'redefines no registered math'", "contract": "W is identity-bearing: a new W is a new parameterization_id (I-17)", "disposition": "RECORDED"}, {"surface": "inherited FM-058 tie", "current": "inclusive", "contract": "strict (GP-04)", "disposition": "PHASE_B_CANDIDATE"}, {"surface": "FM-060 rule on the liquidity_sweep slot (feature_pipeline.py double_sweep; causal_structure double_sweep; core/feature_store.py liquidity_sweep history)", "current": "any(liquidity_sweep > 0) and any(liquidity_sweep < 0) over W: inherits the slot's one-side encoding of a two-sided bar and its latest-level, never-consumed sweep", "contract": "MKT-E01 events of both sides within W (rule above)", "evidence": "C7 2026-10-03, XAUUSD_W2026-07-06-to-2026-08-07 sha dcaf88a7: 119 disagreeing bars vs the definition reading. Rule superseded in contract v2 (user decision 2026-10-03); producers unchanged", "disposition": "RECORDED"}, {"surface": "config_layer/execution_planner.py:389 (double_sweep alone triggers LIQ_SWEEP) + core/gate_intelligence.py:246 (0.5 bonus)", "current": "the planner treats this CONDITION as a sweep EVENT on the current bar (LIQ_SWEEP intent, entry priced off the current bar's wick) and the gate adds +0.5 to the sweep intent. CORRECTED 2026-10-03 (Step C): was 'scores it as confirmation of a one-directional reversal'. That was an ungrounded inference that the consumer meant same-side confirmation. Code lineage says the bonus descends from the engine's SweepEvent.double_confirmed (crt_engine_v2.py:965-968: the previous sweep was the OPPOSITE side, an ordered two-sided sequence ending in the current sweep; active_models.yaml:301), which is structurally always False and has never executed. Every reader (engine score_sweep +0.4, risk +0.10, engines/scoring_engine 0.7->1.0, s10_trap +0.10, this gate +0.5) applies it as a bonus. Measured: on bars with a current sweep event whose bias equals the trade direction, this rule is IDENTICAL to the ordered within-W reading (latest_unconsumed: 1,655/1,655 bars; e01_lifecycle: 740 of 778, the rest bar-local two-sided). The unordered reading only differs when no event is on the bar, the case liq_sweep_semantics=e01_direction_aligned removes", "contract": "two_sided_sweep is a CONDITION meaning BOTH sides were taken within W: it confirms no single side and carries no implied_bias", "evidence": "gate census 2026-10-03 (docs/analysis/e01-lifecycle-downstream-consumers-2026-10-03.md, section B1-L): live-faithful vol and liquidity components are constant 0 (F-109 legacy_relative; volume_ma20 and lowest_low_* not emitted), so final = 0.35*intent + 0.25*structure and a LIQ_SWEEP clears 0.55 only with sweep_detected AND double_sweep (intent 1.0); this condition is therefore NECESSARY for every live LIQ_SWEEP approval. double_sweep-only LIQ_SWEEP: 2,794 calls (active) / 1,870 (e01_lifecycle), 0 approved", "disposition": "RECORDED"}, {"surface": "FM-060/FM-092 registered interpretation (market_ontology.yaml 'trap / whipsaw ... neither side is in control') vs every consumer's bonus polarity", "current": "the representation's registered meaning reads as a caution; the intended consumer meaning (engine double_confirmed lineage) is an ordered opposite-side-then-current sweep, treated as a strengthening bonus", "contract": "UNDECIDED which meaning, if any, this condition should carry for a sweep-reversal consumer", "evidence": "Step C 2026-10-03, XAUUSD M15 full corpus (docs/analysis/e01-lifecycle-downstream-consumers-2026-10-03.md section B1-C), RESEARCH_PROXY outcome (signal-bar close, compute_crt_levels(atr_abs), multi_tp_walk), time-block bootstrap over bar index. No decision-time candidate shows a stable effect: current/ordered-within-W train +0.043R / holdout -0.101R (latest_unconsumed), +0.124R / -0.090R (e01_lifecycle); engine-literal train +0.016 / holdout -0.028, +0.065 / -0.033. Signs flip and every all-sample CI crosses 0. Removing the bonus gives 0 live approvals (gate arithmetic)", "decide_in": "step_D_double_sweep_role", "decision": "user: adopt the ordered meaning as a PROPOSED concept / keep C04 and fix its wording / move confirmation to MKT-E04 / remove the bonus. Evidence shows no stable outcome information for any decision-time candidate", "disposition": "RECORDED"}], "version": 2}, "MKT-C05": {"canonical_name": "htf_posture", "layer": "MARKET", "kind": "CONDITION", "status": "ACCEPTED", "definition": "How a closed parent bar relates to the previous closed parent bar: broke with the prior bar's direction, broke against it, or closed inside (wide or narrow).", "identity": {"reference": "parent_bar_pair", "timeframe": "parent", "clock": "parent_close", "availability_rule": "parent bar close"}, "parameterization": {"distribution_min_range_ratio": {"domain": "float", "identity_bearing": true}, "accumulation_max_range_ratio": {"domain": "float", "identity_bearing": true}}, "inputs": ["GP-02"], "rule": "config_layer.htf_state.classify_htf_state. Values: BREAK_WITH_PRIOR (EXPANSION), BREAK_AGAINST_PRIOR (REVERSAL), INSIDE_WIDE (DISTRIBUTION), INSIDE_NARROW (ACCUMULATION).", "units": {"domain": ["BREAK_WITH_PRIOR", "BREAK_AGAINST_PRIOR", "INSIDE_WIDE", "INSIDE_NARROW", "UNKNOWN"]}, "lifecycle": null, "absence": "UNKNOWN before two closed parents.", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/htf_state.py"], "lineage": ["SEM-008", "F-078"]}, "divergences": [{"surface": "htf_state.py:105-108", "current": "two consecutive branches both return EXPANSION -> expansion_min_range_ratio decides nothing", "contract": "parameter DEPRECATED as inert (I-13)", "disposition": "DEPRECATED"}, {"surface": "htf_state.py:100", "current": "'prior direction' = previous candle colour; a doji counts as bearish", "contract": "recorded", "disposition": "RECORDED"}, {"surface": "htf_state.py:109-113", "current": "ratio between the two thresholds falls through to ACCUMULATION", "contract": "recorded", "disposition": "RECORDED"}, {"surface": "HTFState value names", "current": "EXPANSION/DISTRIBUTION/ACCUMULATION collide with CRT and weekly meanings", "contract": "renamed values (alias)", "disposition": "RECORDED"}], "version": 1}, "MKT-C06": {"canonical_name": "session", "layer": "MARKET", "kind": "CONDITION", "status": "ACCEPTED", "definition": "The trading session a bar belongs to, on a declared clock.", "identity": {"reference": "clock", "timeframe": "bar", "clock": "declared", "availability_rule": "bar_open"}, "parameterization": {"session_timestamp_basis": {"domain": ["broker_local", "utc_corrected"], "identity_bearing": true, "default": "utc_corrected"}}, "inputs": [], "rule": "FM-052.", "units": {"domain": "session_ordinal"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/features/feature_pipeline.py"], "lineage": ["FM-052", "F-066"]}, "divergences": [{"surface": "MT5 broker clock", "current": "broker-local labelled as UTC (F-066)", "contract": "clock declared via parameter", "disposition": "RECORDED"}], "version": 1}, "MKT-C07": {"canonical_name": "break_against_momentum", "layer": "MARKET", "kind": "CONDITION", "status": "ACCEPTED", "definition": "A non-inside structural position whose sign opposes momentum_bias. This is FM-083's documented meaning, NOT the conventional CHoCH.", "identity": {"reference": "MKT-C01 x MKT-C03", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["MKT-C01", "MKT-C03"], "rule": "position if position != 0 and momentum != 0 and sign(position) != sign(momentum), else 0 (features.smc.choch.change_of_character).", "units": {"domain": [-1, 0, 1]}, "lifecycle": null, "absence": "UNDEFINED if either input is UNDEFINED.", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/choch.py", "configs/formulas/market_ontology.yaml"], "lineage": ["FM-083"]}, "divergences": [{"surface": "name change_of_character / CHoCH", "current": "suggests the conventional structure-reversal CHoCH", "contract": "alias break_against_momentum; 'choch' reserved for MKT-E03 (ACCEPTED OR of MKT-E13/MKT-E14, 2026-10-16)", "disposition": "RECORDED"}, {"surface": "input is MKT-C01 (a condition)", "current": "inherits BOS re-firing (runs ~2 bars)", "contract": "recorded", "disposition": "RECORDED"}], "version": 2}, "MKT-C08": {"canonical_name": "trailing_price_change_moments", "layer": "MARKET", "kind": "MEASUREMENT", "status": "ACCEPTED", "definition": "Point-in-time mean and sample variance of the preceding 256 closed-bar close-to-close price changes; the signal bar is excluded.", "identity": {"reference": "provider-bound closed prices", "timeframe": "declared bar timeframe", "clock": "canonical UTC from reviewed corpus clock", "availability_rule": "latest input close strictly before signal bar close"}, "parameterization": {"lookback_changes": {"domain": [256], "identity_bearing": true}, "exclude_signal_bar": {"domain": [true], "identity_bearing": true}, "ddof": {"domain": [1], "identity_bearing": true}, "price_basis": {"domain": ["price_changes"], "identity_bearing": true}, "provider": {"domain": ["mt5"], "identity_bearing": true}, "instrument": {"domain": ["BTCUSD"], "identity_bearing": true}}, "inputs": [], "rule": "For signal index i, use close[i-256:i] - close[i-257:i-1]. Exactly 256 changes from 257 preceding prices; mu = arithmetic mean, variance = sample variance with ddof=1. Never include close[i]. Canonical computation dispatches through the registered research math authority.", "units": {"unit": "price per bar; price squared per bar", "normalization_basis": "unscaled instrument price differences; one declared timeframe"}, "absence": "None for insufficient prior prices, any nonfinite input or nonpositive variance; never fill missing input bars.", "authority": {"evidence": ["USER_DECISION", "REPO"], "sources": ["configs/formulas/market_ontology.yaml", "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md", "src/features/derived_math.py"], "lineage": ["SEM-039"]}, "divergences": [], "version": 2}, "MKT-C09": {"canonical_name": "volatility_time_scaling", "layer": "MARKET", "kind": "MEASUREMENT", "status": "PROPOSED", "definition": "A proposed power-law approximation relating price-change volatility across declared complete timeframe populations.", "identity": {"reference": "provider-bound timeframe populations", "timeframe": "declared base and target", "clock": "canonical UTC and explicit market calendar", "availability_rule": "after all closed input bars are available; never before latest input"}, "parameterization": {"scaling_exponent": {"domain": "finite float", "identity_bearing": true}, "estimation_rule": {"domain": ["UNSPECIFIED"], "identity_bearing": true}, "volatility_basis": {"domain": ["price_change_standard_deviation"], "identity_bearing": true}}, "inputs": ["MKT-C08"], "rule": "sigma(T) = sigma(base) * (T/base)^H. H and its estimation rule are not specified; no computation, representation or consumer may bind to this PROPOSED concept. A disagreement is not automatically an ATR defect.", "units": {"unit": "price standard deviation; H dimensionless", "normalization_basis": "ratio of declared target and base durations"}, "absence": "None until H, estimation populations, gap/completeness policy and point-in-time fit rule are defined.", "authority": {"evidence": ["USER_DECISION"], "sources": ["configs/formulas/market_ontology.yaml", "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md"], "lineage": ["SEM-040"]}, "divergences": [], "version": 1}, "MKT-E01": {"canonical_name": "sweep", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "Price trades beyond a liquidity level and closes back on the origin side in the same bar.", "identity": {"reference": "MKT-L01 founding", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {"founding": {"domain": "MKT-L01.founding", "identity_bearing": true}, "tie": {"domain": ["strict"], "legacy_values": ["inclusive"], "identity_bearing": true}}, "inputs": ["MKT-L01", "GP-04"], "rule": "GP-04 on an ACTIVE, already-available MKT-L01. swept_side = level side; implied_bias = SHORT if UPPER swept, LONG if LOWER swept. The event carries sweep_extreme = the sweep bar's high (UPPER swept) or low (LOWER swept): the ONE canonical displacement reference price (R1-A). MKT-E04, TRS-03 and MKT-E11 consume MKT-E01 sweep_extreme and never define their own.", "units": {"domain": "event", "sign_convention": "+1 = UPPER level swept (implied bias SHORT)"}, "lifecycle": null, "absence": "No sweep on a bar = no event. A bar with no available reference level is distinct from 'no sweep'.", "authority": {"evidence": ["REPO"], "sources": ["src/structure/predicates.py", "src/config_layer/crt_engine_v2.py", "src/features/causal_structure.py"], "lineage": ["SP-001", "FM-058", "FM-059"]}, "divergences": [{"surface": "at least 7 detectors (engine detect_sweep, parent_crt, resolver _detect_htf_range_sweep, FM-058, sujan_crt, visual_crt, weekly_sweep)", "current": "independent implementations", "contract": "one composition (GP-04) parameterised by founding (I-8)", "disposition": "RECORDED"}, {"surface": "FM-058 tie", "current": "inclusive", "contract": "strict", "evidence": "0.40% of sweep bars on XAUUSD M15", "disposition": "PHASE_B_CANDIDATE"}, {"surface": "feature_pipeline.liquidity_sweep two-sided bar", "current": "both upper and lower founding levels swept on the same bar -> encoded upper only (+1)", "contract": "both sides swept", "evidence": "C7, XAUUSD_W2026-07-06-to-2026-08-07, sha dcaf88a7, 2026-10-03: 0 genuinely two-sided bars under the MKT-L01 lifecycle. CORRECTED twice: 6 -> 3 -> 0. The first count (6) compared against the latest swing level only; the second (3: bars 372, 1101, 1740) came from a classifier that called a bar two-sided when the slot's OWN rule fired on both sides, without requiring a contract MKT-E01 event on both. On all three the contract has a single LOWER event (the latest upper level was already SWEPT), so the lost side is part of the lifecycle defect, not this divergence. The divergence remains a structural property of the one-slot representation: a bar with events on both sides is encoded UPPER only (UPPER-first projection, also under FM-090). A representation/encoding divergence, not a detection defect. How MKT-E01 multiplicity is represented is UNRESOLVED; the user kept the 48-slot v6 representation (2026-10-03)", "disposition": "RECORDED"}, {"surface": "engine SweepEvent.double_confirmed (crt_engine_v2.py:965) + score_sweep double_bonus + adjusted +0.10 + RejectReason.NO_DOUBLE_SWEEP", "current": "structurally constant False (detect_sweep runs only in RANGE where sweep_event is always None); 0 true in 873,561 recorded SWEEP events", "contract": "DEPRECATED (unreachable semantics, I-13)", "disposition": "DEPRECATED"}, {"surface": "config_layer/execution_planner.py:389 _derive_intent LIQ_SWEEP + :441-447 _compute_entry + core/gate_intelligence.py:245-246 _intent_score", "current": "reads unsigned sweep_detected (FM-059) / double_sweep (C04); never compares the swept side's implied_bias with selected_direction, yet prices the entry 'beyond the sweep wick' of the side the trade direction assumes; signed liquidity_sweep is consumed nowhere on the planner path. CH-planner-liq-sweep-direction (2026-10-03): the conforming identity is selectable as execution_planner.liq_sweep_semantics = e01_direction_aligned (LIQ_SWEEP iff liquidity_sweep != 0 and implied_bias == selected_direction); every config declares legacy_unsigned, so this row stays RECORDED until activation", "contract": "a sweep-reversal entry requires implied_bias == trade direction (rule: SHORT if UPPER swept, LONG if LOWER swept)", "evidence": "gate census 2026-10-03 (docs/analysis/e01-lifecycle-downstream-consumers-2026-10-03.md, section B1-L), XAUUSD M15 47,197 bars x both directions, live-faithful features: every event-triggered LIQ_SWEEP bar is labelled for BOTH directions (7,542 aligned / 7,542 opposed active; 5,033 / 5,033 e01_lifecycle); gate-approved LIQ_SWEEP 49 of 93 opposed (active), 41 of 81 (e01_lifecycle). Per-bar hypothetical calls, not trades; production direction comes from EngineRunner, so the live mismatch rate is UNVERIFIED", "disposition": "RECORDED"}, {"surface": "core/gate_intelligence.py:298-311 _liquidity_score sweep-extent half", "current": "an 8th independent sweep detector (20-bar vs 5-bar extreme penetration / atr) whose inputs lowest_low_20/5 and highest_high_20/5 have no producer in src/ (FeatureStore and LiveRailFeeder carry exactly the 48 canonical keys, feature_pipeline.build_features:403), so it is a constant 0; it also divides price units by close-relative atr (F-109 class)", "contract": "one composition (GP-04, I-8); displacement reference = MKT-E01 sweep_extreme (R1-A)", "evidence": "grep 2026-10-03: no producer; gate census 2026-10-03 live-faithful: liquidity_score non-zero on 0 of 94,394 calls per arm", "disposition": "RECORDED"}], "version": 2}, "MKT-E02": {"canonical_name": "structure_break", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "The bar on which price first closes beyond the most recent confirmed swing level (a transition, not a state).", "identity": {"reference": "MKT-L01 swing_pivot", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}, "consumption": {"domain": ["onset"], "proposed_values": ["once_per_level"], "identity_bearing": true}}, "inputs": ["MKT-C01"], "rule": "Event at bar t iff structural_position[t] in {ABOVE_LAST_SWING_HIGH, BELOW_LAST_SWING_LOW} and structural_position[t] != structural_position[t-1]. 'once_per_level' (a level is consumed by its break) is PROPOSED.", "units": {"domain": "event", "sign_convention": "+1 = UPPER (bullish break)"}, "lifecycle": null, "absence": "No break = no event; undefined position = no event.", "authority": {"evidence": ["REPO", "USER_DECISION"], "sources": ["src/features/smc/order_block.py", "configs/formulas/market_ontology.yaml"], "lineage": ["FM-057"]}, "divergences": [{"surface": "FM-057 break_of_structure slot", "current": "non-zero on every bar beyond the level (37.75% of XAUUSD bars, 26% first-of-run)", "contract": "that slot represents MKT-C01; this event has no representation yet", "disposition": "RECORDED"}, {"surface": "market_ontology.yaml:40 scope", "current": "ontology excludes BOS/CHoCH/pivot detection state machines", "contract": "ontology scope v2 owns these semantics (deferred change id)", "disposition": "RECORDED"}], "version": 1}, "MKT-E03": {"canonical_name": "choch", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "A structure_break satisfying either the previous-break reversal or confirmed swing-sequence reversal definition, with distinct source identities retained.", "identity": {"reference": "MKT-E13 OR MKT-E14 evaluated for the same current MKT-E02 event", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close; never before any referenced input available_at"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}, "consumption": {"domain": ["onset"], "identity_bearing": true}, "combination": {"domain": ["OR"], "identity_bearing": true}}, "inputs": ["MKT-E13", "MKT-E14"], "rule": "Emit one CHoCH event on bar t iff MKT-E13 fires OR MKT-E14 fires on that bar for the same current structure_break. Inherit that break direction; do not add signed values. Retain trigger identities: previous_break, swing_sequence, or both. If one trigger fires while the other is UNDEFINED, emit and retain the other input status as UNDEFINED. If both eligible evaluations are defined non-triggers, no event. If neither fires and at least one evaluation is UNDEFINED, combined eligibility is UNDEFINED. No current structure_break = no event. Require same founding, timeframe, clock, k and current-event reference; do not OR unrelated breaks. Both matching variants are deduplicated into one combined event.", "units": {"domain": "event", "sign_convention": "+1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break"}, "lifecycle": null, "absence": "No current break = no event. A defined positive branch is sufficient even if the other is UNDEFINED. Neither positive with an UNDEFINED branch = UNDEFINED eligibility; never silently replace missing history with zero.", "authority": {"evidence": ["USER_DECISION", "REPO"], "sources": ["docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md", "src/semantics/market/events.py", "src/features/structure_sequence.py"], "lineage": []}, "divergences": [{"surface": "FM-083 change_of_character", "current": "Break/structural position opposing EMA momentum; MKT-C07.", "contract": "MKT-E03 combines two structural event definitions and does not rebind FM-083.", "disposition": "RECORDED"}], "version": 2}, "MKT-E04": {"canonical_name": "crt_displacement", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "A directional impulse away from the side of a specific prior sweep.", "identity": {"reference": "MKT-E01", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["MKT-E01", "GP-06"], "rule": "GP-06 with bias = the sweep's implied bias and sweep_price = MKT-E01 sweep_extreme (R1-A). Magnitude gates (body quality, ATR size, sweep age) are caller parameters, not part of the primitive.", "units": {"domain": "event"}, "lifecycle": null, "absence": "No prior sweep -> undefined, not 'no displacement'.", "authority": {"evidence": ["REPO"], "sources": ["src/structure/predicates.py", "src/config_layer/crt_engine_v2.py"], "lineage": ["SP-002", "F-074"]}, "divergences": [], "version": 2}, "MKT-E05": {"canonical_name": "impulse_candle", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "A large-bodied candle with no sweep reference (energy only).", "identity": {"reference": "none", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": [], "rule": "feature_pipeline displacement_flag (body/ATR thresholds).", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/features/feature_pipeline.py"], "lineage": []}, "divergences": [{"surface": "name 'displacement'", "current": "used for both this and MKT-E04", "contract": "distinct concepts", "disposition": "RECORDED"}], "version": 1}, "MKT-E06": {"canonical_name": "zone_touch", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "The first bar after a zone becomes available whose range overlaps it.", "identity": {"reference": "zone", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["GP-05"], "rule": "GP-05 on a zone with available_at < bar.", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/_geometry.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-E07": {"canonical_name": "zone_break", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "The bar that closes beyond a zone's far edge.", "identity": {"reference": "zone", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["GP-02"], "rule": "GP-02 on the far edge (bullish zone: close < low; bearish zone: close > high) \u2014 features.smc.breaker violation rule.", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/breaker.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-E08": {"canonical_name": "level_pierce", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "The bar's extreme trades beyond a level, regardless of the close.", "identity": {"reference": "MKT-L01 founding", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {"founding": {"domain": "MKT-L01.founding", "identity_bearing": true}}, "inputs": ["MKT-L01", "GP-01"], "rule": "GP-01 on an available MKT-L01.", "units": {"domain": "event", "sign_convention": "+1 = UPPER"}, "lifecycle": null, "absence": "No reference level -> undefined.", "authority": {"evidence": ["REPO"], "sources": ["src/features/causal_structure.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-E09": {"canonical_name": "retest_touch", "aliases": ["retest_entry"], "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "The bar on which the engine's CRT episode enters its retest stage.", "identity": {"reference": "MKT-P01", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["MKT-E04"], "rule": "Engine EXPANSION->RETEST transition (try_expansion_to_retest). The band semantics behind it are OQ7 (MKT-Z06 PROPOSED).", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/crt_engine_v2.py"], "lineage": []}, "divergences": [{"surface": "retest meaning", "current": "engine rule exists, ontology definition deferred (OQ7)", "contract": "event accepted, band PROPOSED", "disposition": "RECORDED"}], "version": 1}, "MKT-E10": {"canonical_name": "retrace_breach", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "Price closes beyond a retracement level against the move it retraces.", "identity": {"reference": "MKT-L02 retracement", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["MKT-L02", "GP-02"], "rule": "GP-02 against the move on the retracement level.", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/crt_engine_v2.py"], "lineage": []}, "divergences": [{"surface": "ResetLogic.should_reset (crt_engine_v2.py:2898-2910)", "current": "retrace measured from disp.close as a fraction of the move; emitted only as RESET 'N% retrace hit'", "contract": "a market event; the thesis binds it as FAILED (Trading layer, later slice)", "disposition": "RECORDED"}], "version": 1}, "MKT-E11": {"canonical_name": "extension_reach", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "Price closes at or beyond an extension level in the move's direction.", "identity": {"reference": "MKT-L02 extension", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close"}, "parameterization": {}, "inputs": ["MKT-L02", "GP-03"], "rule": "GP-03 with the move on the extension level. For a thesis the move runs from MKT-E01 sweep_extreme to the MKT-E04 close (R1-A).", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/crt_engine_v2.py"], "lineage": []}, "divergences": [{"surface": "ResetLogic.should_reset (crt_engine_v2.py:2912-2923)", "current": "emitted only as RESET '1.618 extension hit'", "contract": "a market event; the thesis binds it as SPENT", "disposition": "RECORDED"}, {"surface": "ResetLogic.should_reset HTF protection (crt_engine_v2.py:2882-2891)", "current": "after the HTF clock flips during EXPANSION/RETEST the function returns before the extension rule, so it never fires again for that setup", "contract": "a thesis that survives a rollover (R1-B) can still be SPENT", "evidence": "integration run results/semantic_os_integration/20261002T192245Z", "disposition": "RECORDED"}], "version": 2}, "MKT-E12": {"canonical_name": "clock_rollover", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "The governing clock enters a new period (HTF period, session, broker day).", "identity": {"reference": "clock", "timeframe": "bar", "clock": "declared", "availability_rule": "first bar of the new period"}, "parameterization": {"clock": {"domain": ["htf_period", "session", "broker_day"], "identity_bearing": true}}, "inputs": [], "rule": "clock_id[t] != clock_id[t-1].", "units": {"domain": "event"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/crt_engine_v2.py", "src/config_layer/m15_structural_range.py"], "lineage": []}, "divergences": [{"surface": "runtime.backtest_v2.HTFBuilder with backtest.htf_clock_basis = count (active config)", "current": "the htf_period clock is a bar counter that flips every htf_candles_per_range bars counted from the FIRST ROW OF THE LOADED FILE, so the same bar falls in a different period depending on where the input starts; an unaligned slice re-tiles every period and the engine follows a different trajectory (0 of 2 trades reproduced, R1-C scan 2026-10-03)", "contract": "a clock period is a property of time, not of the input file; the calendar basis (features.calendar_periods) satisfies it", "evidence": "results/semantic_os_integration/r1c_scan/selection.json", "disposition": "RECORDED"}], "version": 2}, "MKT-E13": {"canonical_name": "choch_previous_break", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "A structure_break whose direction is opposite the most recent strictly earlier structure_break.", "identity": {"reference": "MKT-E02 current event and most recent earlier event of the same founding, timeframe, clock and k", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close; never before any referenced input available_at"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}, "consumption": {"domain": ["onset"], "identity_bearing": true}, "comparison": {"domain": ["latest_strictly_prior_event"], "identity_bearing": true}}, "inputs": ["MKT-E02"], "rule": "Let b(t) be the signed direction of the current MKT-E02 event. Compare against the latest MKT-E02 event at p<t in the same identity context, before updating the remembered direction. Emit b(t) iff b(t)=-b(p). Bars without an event do not erase the last event. No repeated firing merely because structural_position persists. A same-direction intervening break becomes the new previous event.", "units": {"domain": "event", "sign_convention": "+1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break"}, "lifecycle": null, "absence": "No current MKT-E02 event = no event. With a current event but no earlier comparable event, eligibility is UNDEFINED (insufficient history), not false.", "authority": {"evidence": ["USER_DECISION", "REPO"], "sources": ["docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md", "src/semantics/market/events.py", "src/features/structure_sequence.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-E14": {"canonical_name": "choch_swing_sequence", "layer": "MARKET", "kind": "EVENT", "status": "ACCEPTED", "definition": "A structure_break opposing an established strict confirmed HH/HL or LH/LL swing sequence.", "identity": {"reference": "MKT-L01 swing_pivot(k), confirmed sequence snapshot immediately before the current break bar", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar_close; never before any referenced input available_at"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}, "consumption": {"domain": ["onset"], "identity_bearing": true}, "sequence_basis": {"domain": ["latest_two_confirmed_highs_and_lows"], "identity_bearing": true}, "comparison": {"domain": ["strict"], "identity_bearing": true}, "snapshot": {"domain": ["previous_bar_close"], "identity_bearing": true}}, "inputs": ["MKT-E02", "MKT-L01"], "rule": "Use only pivots already published by t-1 under the same swing_pivot(k), timeframe and clock; freeze this snapshot before evaluating the break at t. Let H0,H1 be the preceding and latest confirmed high prices and L0,L1 the preceding and latest confirmed low prices. UP iff H1>H0 and L1>L0; DOWN iff H1<H0 and L1<L0. Emit -1 iff UP and the current MKT-E02 event is bearish; emit +1 iff DOWN and that event is bullish. The current MKT-E02 break uses the latest confirmed opposite-side swing reference from t-1. Equal prices or a mixed sequence establish neither trend. Carry comparisons until another pivot of that side confirms. FM-055/FM-056 one-bar pierces are not sequence inputs. Same-bar confirmations cannot rewrite the pre-break sequence.", "units": {"domain": "event", "sign_convention": "+1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break"}, "lifecycle": null, "absence": "No current MKT-E02 event = no event. Fewer than two confirmed highs or two confirmed lows at t-1 = UNDEFINED eligibility. Enough history but equal/mixed sequence = defined non-trigger, not an established trend.", "authority": {"evidence": ["USER_DECISION", "REPO"], "sources": ["docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md", "src/semantics/market/events.py", "src/features/structure_sequence.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-L01": {"canonical_name": "liquidity_level", "layer": "MARKET", "kind": "LEVEL", "status": "ACCEPTED", "definition": "A price the market founded (by structure, calendar or chart) that is hypothesised to hold resting orders on its outer side. A level is never a role (objective/stop).", "identity": {"reference": "founding", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "per_founding"}, "parameterization": {"founding": {"domain": ["m15_structural_range", "parent_candle", "weekly_mon_tue", "visual_pool", "swing_pivot", "prior_day", "equal_cluster", "mother_range", "htf_range_resolver"], "identity_bearing": true}, "k": {"domain": "int", "identity_bearing": true, "applies_to": ["swing_pivot", "equal_cluster"], "default_ref": "feature_pipeline.swing_window"}, "tolerance_atr": {"domain": "float", "identity_bearing": true, "applies_to": ["equal_cluster"]}}, "inputs": [], "rule": "Per founding. swing_pivot(k): pivot at bar j published at j+k (FC1-A causal). m15_structural_range: SEM-011 envelope h_ref/l_ref. prior_day: previous D1 high/low on a declared clock. equal_cluster: most recent swing with another swing within tolerance_atr*ATR.", "units": {"unit": "price", "normalization_basis": "none", "sign_convention": "side UPPER = +1, LOWER = -1"}, "lifecycle": {"states": ["ACTIVE", "SWEPT", "BROKEN", "EXPIRED"], "transitions": {"MKT-E01": "SWEPT", "GP-02": "BROKEN"}, "terminal_authority": "MARKET"}, "absence": "No level = None. Never a sentinel price (causal_structure encodes 'no swing yet' as 0.0 \u2014 recorded divergence).", "authority": {"evidence": ["REPO", "USER_DECISION"], "sources": ["configs/formulas/structure_profiles.yaml", "src/config_layer/m15_structural_range.py", "src/features/causal_structure.py", "src/features/smc/levels.py"], "lineage": ["SEM-011", "SPP-001", "SPP-002", "SPP-003", "SPP-004"]}, "divergences": [{"surface": "causal_structure _last_swing_*_price", "current": "0.0 means no swing yet", "contract": "absence distinguishable from every valid value (I-7)", "disposition": "RECORDED"}, {"surface": "features.smc._geometry.detect_causal_swings", "current": "second causal swing detector", "contract": "one swing_pivot founding", "evidence": "equivalence with causal_structure swings UNVERIFIED", "disposition": "RECORDED"}, {"surface": "liquidity_* features (FM-025/026)", "current": "distances only; no level object", "contract": "liquidity_level object", "disposition": "RECORDED"}, {"surface": "causal_structure._centered_flags (causal_structure.py:66-69)", "current": "high[j] == window max marks a pivot, so equal highs inside one window are each a pivot and a flat window confirms pivots", "contract": "rule says 'pivot' and is silent on whether the extreme must be unique", "evidence": "slice-1 swing_levels follows causal_structure (Grok question, verified 2026-10-02)", "disposition": "RECORDED"}, {"surface": "causal_structure FM-025 liquidity_distance (causal_structure.py:179-180)", "current": "a non-finite distance (no usable level) is stored as 10.0, the same number as a real distance of 10", "contract": "absence distinguishable from every valid value (I-7)", "evidence": "slot is unmapped in slice 1 (MEASUREMENT); verified 2026-10-02", "disposition": "RECORDED"}], "version": 1}, "MKT-L02": {"canonical_name": "derived_level", "layer": "MARKET", "kind": "LEVEL", "status": "ACCEPTED", "definition": "A price derived from another market object: a retracement or extension of a move, a candle extreme, or a range equilibrium. Identity includes its anchor.", "identity": {"reference": "anchor", "timeframe": "per_anchor", "clock": "bar_close", "availability_rule": "anchor available_at"}, "parameterization": {"kind": {"domain": ["retracement", "extension", "candle_extreme", "equilibrium"], "identity_bearing": true}, "fraction": {"domain": "float", "identity_bearing": true, "applies_to": ["retracement"], "default_ref": "crt_engine.retrace_reset_pct"}, "fib": {"domain": "float", "identity_bearing": true, "applies_to": ["extension"], "default_ref": "crt_engine.extension_reset_fib"}}, "inputs": ["MKT-L01", "MKT-E04"], "rule": "retracement = end - fraction*(end-start); extension = origin + fib*(end-origin); equilibrium = (upper+lower)/2; candle_extreme = high|low of the anchor bar.", "units": {"unit": "price", "normalization_basis": "none"}, "lifecycle": null, "absence": "No anchor -> no level (None).", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/crt_engine_v2.py", "src/config_layer/m15_structural_range.py"], "lineage": []}, "divergences": [{"surface": "range equilibrium vs 50% displacement retracement", "current": "both 'a 50% level', anchors implicit", "contract": "distinct identities via anchor", "disposition": "RECORDED"}], "version": 1}, "MKT-P01": {"canonical_name": "crt_episode", "layer": "MARKET", "kind": "EPISODE", "status": "ACCEPTED", "definition": "One instance of the CRT structure: a founded range, a sweep of one side, a directional displacement away from it, extension, and a retest. Market stages only \u2014 execution and resolution belong to the position lifecycle.", "identity": {"reference": "MKT-L01 founding", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "stage entry bar"}, "parameterization": {"founding": {"domain": "MKT-L01.founding", "identity_bearing": true}}, "inputs": ["MKT-L01", "MKT-E01", "MKT-E04", "MKT-E09", "MKT-E10", "MKT-E11", "MKT-E12"], "rule": "Engine state machine (crt_engine_v2) projected onto stages. Instance key = (run_id, bar of the first stage after AWAITING_SWEEP). Terminations carry terminal_authority via configs/formulas/terminal_reason_map.yaml.", "units": {"domain": "episode"}, "lifecycle": {"states": ["AWAITING_SWEEP", "SWEPT", "SHADOW_PENDING", "DISPLACED", "EXTENDED", "RETESTING"], "terminal_authority": ["MARKET", "OBSERVATION", "PRODUCER", "DECISION", "EXECUTION"], "handover": "entry eligibility at RETESTING -> Trading layer (later slice)"}, "absence": "n/a", "authority": {"evidence": ["REPO", "USER_DECISION"], "sources": ["src/config_layer/crt_engine_v2.py", "src/config_layer/state_identity.py"], "lineage": ["SEM-003"]}, "divergences": [{"surface": "crt_state_identity.yaml occupancy_class", "current": "SWEEP/DISPLACEMENT/EXPANSION/RETEST labelled 'event'", "contract": "kind EPISODE_STAGE (entered by an event); measured dwell EXPANSION median 5, max 395 bars", "disposition": "RECORDED"}, {"surface": "CRTState EXECUTION / RESOLUTION", "current": "in the same state machine as market stages", "contract": "position lifecycle (Execution layer); requires L3 v2.0.0 (deferred)", "disposition": "RECORDED"}, {"surface": "RESET", "current": "one event kind for market, observation, producer, decision and execution terminations; decision vetoes reset the episode (F-055)", "contract": "terminal_authority on every termination; series declares policy_shaped/observation_shaped (I-3, I-3a)", "disposition": "RECORDED"}, {"surface": "L3 \u00a77.1", "current": "no canonical setup_id", "contract": "episode_id (L3 v2.0.0, deferred)", "disposition": "RECORDED"}], "version": 1}, "MKT-P01.AWAITING_SWEEP": {"canonical_name": "awaiting_sweep", "layer": "MARKET", "kind": "EPISODE_STAGE", "status": "ACCEPTED", "definition": "A founded range exists and no sweep has occurred yet.", "identity": {"reference": "MKT-P01", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "entry bar"}, "parameterization": {}, "inputs": ["MKT-P01"], "rule": "Engine CRTState.RANGE.", "units": {"domain": "stage"}, "lifecycle": {"entry_events": ["founding", "termination"], "exit_events": ["MKT-E01"]}, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/state_identity.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-P01.DISPLACED": {"canonical_name": "displaced", "layer": "MARKET", "kind": "EPISODE_STAGE", "status": "ACCEPTED", "definition": "A directional displacement away from the swept side has occurred.", "identity": {"reference": "MKT-P01", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "entry bar"}, "parameterization": {}, "inputs": ["MKT-P01", "MKT-E04"], "rule": "Engine CRTState.DISPLACEMENT.", "units": {"domain": "stage"}, "lifecycle": {"entry_events": ["MKT-E04"], "exit_events": ["stage_EXTENDED", "MKT-E10", "MKT-E11", "MKT-E12"]}, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/state_identity.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-P01.EXTENDED": {"canonical_name": "extended", "layer": "MARKET", "kind": "EPISODE_STAGE", "status": "ACCEPTED", "definition": "Price continues away from the swept side after displacement, before any retest.", "identity": {"reference": "MKT-P01", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "entry bar"}, "parameterization": {}, "inputs": ["MKT-P01", "MKT-E04"], "rule": "Engine CRTState.EXPANSION (renamed: EXPANSION collides with htf_posture).", "units": {"domain": "stage"}, "lifecycle": {"entry_events": ["MKT-E04"], "exit_events": ["MKT-E09", "MKT-E10", "MKT-E11", "MKT-E12"]}, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/state_identity.py"], "lineage": []}, "divergences": [{"surface": "ResetLogic.should_reset (crt_engine_v2.py:2881-2891)", "current": "EXTENDED/RETESTING survive the HTF rollover and that early return also skips the retrace/extension rules (F-110)", "contract": "recorded", "disposition": "RECORDED"}], "version": 1}, "MKT-P01.RETESTING": {"canonical_name": "retesting", "layer": "MARKET", "kind": "EPISODE_STAGE", "status": "ACCEPTED", "definition": "Price has returned toward the displacement origin after extension.", "identity": {"reference": "MKT-P01", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "entry bar"}, "parameterization": {}, "inputs": ["MKT-P01", "MKT-E09"], "rule": "Engine CRTState.RETEST.", "units": {"domain": "stage"}, "lifecycle": {"entry_events": ["MKT-E09"], "exit_events": ["entry_eligible", "termination"]}, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/state_identity.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-P01.SHADOW_PENDING": {"canonical_name": "shadow_pending", "layer": "MARKET", "kind": "EPISODE_STAGE", "status": "ACCEPTED", "definition": "A displacement was seen before its confirming sweep; the confirming sweep has now occurred.", "identity": {"reference": "MKT-P01", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "entry bar"}, "parameterization": {}, "inputs": ["MKT-P01", "MKT-E01"], "rule": "Engine CRTState.SHADOW_PENDING.", "units": {"domain": "stage"}, "lifecycle": {"entry_events": ["MKT-E01"], "exit_events": ["stage_SWEPT"]}, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/state_identity.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-P01.SWEPT": {"canonical_name": "swept", "layer": "MARKET", "kind": "EPISODE_STAGE", "status": "ACCEPTED", "definition": "One side of the founding range has been swept; awaiting displacement.", "identity": {"reference": "MKT-P01", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "entry bar"}, "parameterization": {}, "inputs": ["MKT-P01", "MKT-E01"], "rule": "Engine CRTState.SWEEP.", "units": {"domain": "stage"}, "lifecycle": {"entry_events": ["MKT-E01"], "exit_events": ["MKT-E04", "MKT-E12", "termination"]}, "absence": "n/a", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/state_identity.py"], "lineage": []}, "divergences": [], "version": 1}, "MKT-Z01": {"canonical_name": "range", "layer": "MARKET", "kind": "ZONE", "status": "ACCEPTED", "definition": "The interval between an upper and a lower liquidity level of one founding.", "identity": {"reference": "founding", "timeframe": "per_founding", "clock": "per_founding", "availability_rule": "max(available_at of both levels)"}, "parameterization": {"founding": {"domain": "MKT-L01.founding", "identity_bearing": true}}, "inputs": ["MKT-L01"], "rule": "[lower.price, upper.price] of two MKT-L01 levels with equal founding and formation.", "units": {"unit": "price", "normalization_basis": "none"}, "lifecycle": {"states": ["ACTIVE", "REFOUNDED"], "transitions": {"MKT-E12": "REFOUNDED"}, "terminal_authority": "MARKET"}, "absence": "No range = None.", "authority": {"evidence": ["REPO"], "sources": ["src/config_layer/m15_structural_range.py"], "lineage": ["SEM-011"]}, "divergences": [{"surface": "the word 'range'", "current": "names a zone, the CRT RANGE stage, the HTFBuilder clock and bar measurements", "contract": "zone only; stage = AWAITING_SWEEP; clock = htf_period", "disposition": "RECORDED"}], "version": 1}, "MKT-Z02": {"canonical_name": "fvg", "layer": "MARKET", "kind": "ZONE", "status": "ACCEPTED", "definition": "Fair value gap: the price interval left untraded between candle i-1 and candle i+1 around a middle candle i.", "identity": {"reference": "three_candle_pattern", "timeframe": "bar", "clock": "bar_close", "availability_rule": "close of bar i+1"}, "parameterization": {}, "inputs": ["GP-05"], "rule": "bullish if high[i-1] < low[i+1]: zone [high[i-1], low[i+1]]; bearish if low[i-1] > high[i+1]: zone [high[i+1], low[i-1]] (features.smc.fvg._find_fvg_events).", "units": {"unit": "price", "normalization_basis": "none"}, "lifecycle": {"states": ["ACTIVE", "TOUCHED"], "proposed_states": ["FILLED"], "transitions": {"MKT-E06": "TOUCHED"}, "terminal_authority": "MARKET"}, "absence": "No active zone = present:false (distance slot 0.0 is ambiguous \u2014 recorded divergence).", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/fvg.py", "src/features/smc/_geometry.py"], "lineage": ["F-076"]}, "divergences": [{"surface": "fvg_distance slot", "current": "0.0 = no zone AND 0.0 = at the edge", "contract": "distance + separate presence (I-7)", "disposition": "PHASE_B_CANDIDATE"}, {"surface": "lifecycle", "current": "one touch = mitigated/filled", "contract": "TOUCHED accepted; FILLED (fully traded through) PROPOSED", "disposition": "RECORDED"}], "version": 1}, "MKT-Z03": {"canonical_name": "order_block", "layer": "MARKET", "kind": "ZONE", "status": "ACCEPTED", "definition": "The last opposite-coloured candle before a structural break, as a zone.", "identity": {"reference": "structure_break_origin", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar of the founding break"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true, "default_ref": "feature_pipeline.swing_window"}}, "inputs": ["MKT-E02", "GP-05"], "rule": "features.smc.order_block: origin candle found by _origin_candle before a break from _find_break_events; zone = origin high/low.", "units": {"unit": "price", "normalization_basis": "none"}, "lifecycle": {"states": ["ACTIVE", "TOUCHED", "BROKEN"], "transitions": {"MKT-E06": "TOUCHED", "MKT-E07": "BROKEN"}, "terminal_authority": "MARKET"}, "absence": "present:false.", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/order_block.py"], "lineage": ["F-076"]}, "divergences": [{"surface": "_find_break_events", "current": "a break 'event' on every bar beyond the swing (re-fires)", "contract": "founded on MKT-E02 onset", "disposition": "PHASE_B_CANDIDATE"}, {"surface": "order_block_distance slot", "current": "0.0 = none", "contract": "presence (I-7)", "disposition": "PHASE_B_CANDIDATE"}], "version": 1}, "MKT-Z04": {"canonical_name": "breaker", "layer": "MARKET", "kind": "ZONE", "status": "ACCEPTED", "definition": "An order block that price closed through (BROKEN), with its polarity flipped.", "identity": {"reference": "order_block", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar of the close-through"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true}}, "inputs": ["MKT-Z03", "MKT-E07", "GP-05"], "rule": "features.smc.breaker.find_active_breaker.", "units": {"unit": "price", "normalization_basis": "none"}, "lifecycle": {"states": ["FLIPPED", "TOUCHED"], "transitions": {"MKT-E06": "TOUCHED"}, "terminal_authority": "MARKET"}, "absence": "present:false.", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/breaker.py"], "lineage": ["F-076"]}, "divergences": [{"surface": "features.smc.breaker.find_active_breaker (breaker.py:64-66)", "current": "Zone.formed_at_index is the order-block ORIGIN candle; the close-through bar (local violated_at) is not stored on the zone", "contract": "available_at = bar of the close-through", "evidence": "slice-1 breaker_views sets available_at to the first bar the finder returns the zone (Grok, verified 2026-10-02)", "disposition": "RECORDED"}], "version": 1}, "MKT-Z05": {"canonical_name": "ob_body_zone", "layer": "MARKET", "kind": "ZONE", "status": "ACCEPTED", "definition": "The body-only inner zone of an order block whose outer zone has already been touched (today's 'mitigation block').", "identity": {"reference": "order_block", "timeframe": "bar", "clock": "bar_close", "availability_rule": "bar of first outer touch"}, "parameterization": {"k": {"domain": "int", "identity_bearing": true}}, "inputs": ["MKT-Z03", "GP-05"], "rule": "features.smc.mitigation.find_active_mitigation_block.", "units": {"unit": "price", "normalization_basis": "none"}, "lifecycle": {"states": ["ACTIVE", "TOUCHED"], "transitions": {"MKT-E06": "TOUCHED"}, "terminal_authority": "MARKET"}, "absence": "present:false.", "authority": {"evidence": ["REPO"], "sources": ["src/features/smc/mitigation.py"], "lineage": ["F-076"]}, "divergences": [{"surface": "name 'mitigation'", "current": "both the touch verb and this zone type", "contract": "verb = zone_touch (MKT-E06); zone = ob_body_zone", "disposition": "RECORDED"}, {"surface": "features.smc.mitigation.find_active_mitigation_block (mitigation.py:53-63)", "current": "returns None when the first outer touch bar also enters the body; the inner zone is then never reported, not even for one bar", "contract": "zone exists from the bar of first outer touch, then TOUCHED", "evidence": "the inner touch test scans the same bars as the outer touch test (verified 2026-10-02)", "disposition": "RECORDED"}], "version": 1}, "MKT-Z06": {"canonical_name": "retest_band", "layer": "MARKET", "kind": "ZONE", "status": "PROPOSED", "definition": "The band around a reference that price must return into to count as a retest.", "identity": {"reference": "UNKNOWN", "timeframe": "bar", "clock": "bar_close", "availability_rule": "UNKNOWN"}, "parameterization": {}, "inputs": ["GP-07"], "rule": "UNDEFINED (OQ7).", "units": {"unit": "price", "normalization_basis": "UNKNOWN"}, "lifecycle": null, "absence": "n/a", "authority": {"evidence": [], "sources": [], "lineage": ["SP-003"]}, "divergences": [], "version": 1}}}</script><script>const rows=[...document.querySelectorAll('#mktTable tbody tr')],q=document.querySelector('#search'),statusFilter=document.querySelector('#status'),defined=document.querySelector('#defined'),group=document.querySelector('#group'),filters=[...document.querySelectorAll('.colfilter')];function filter(){let n=0;for(const r of rows){const ok=r.textContent.toLowerCase().includes(q.value.toLowerCase())&&(!statusFilter.value||r.dataset.status===statusFilter.value)&&(!defined.value||r.dataset.defined===defined.value)&&(!group.value||r.dataset.group===group.value)&&filters.every(f=>r.cells[+f.dataset.col].textContent.toLowerCase().includes(f.value.toLowerCase()));r.hidden=!ok;if(ok)n++}document.querySelector('#count').textContent=n+' / '+rows.length+' identities'}document.querySelectorAll('nav input,nav select,.colfilter').forEach(x=>x.addEventListener('input',filter));document.querySelectorAll('.toggle').forEach(t=>t.onchange=()=>document.querySelectorAll('#mktTable tr').forEach(r=>r.children[+t.dataset.col].hidden=!t.checked));document.querySelector('#reset').onclick=()=>{q.value=statusFilter.value=defined.value=group.value='';filters.forEach(f=>f.value='');filter()};document.querySelector('#print').onclick=()=>window.print();document.querySelectorAll('a[href^="#MKT-"]').forEach(a=>a.onclick=()=>{document.querySelector('#reset').click()});filter();</script></body></html>

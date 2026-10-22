@@ -30,6 +30,15 @@ const CRT_HEX = {
 };
 const EVENT_HEX = { SWEEP: "#38bdf8", DISPLACEMENT: "#f59e0b", RETEST: "#eab308",
                     EXECUTION: "#22c55e", RESET: "#7f8da6" };
+// P1 lifecycle ribbon: who decided the shown state (charts.resolver_overlay OWNER_*).
+const OWNER_HEX = {
+  resolver:        "#7f8da6",   // setup formation (independent resolver)
+  engine:          "#22d3ee",   // engine RETEST / EXECUTION / RESOLUTION or a live trade
+  engine_rejected: "#ef4444",   // resolver founded it, the engine did not take it
+  UNAVAILABLE:     "#3a4256",
+};
+const OWNER_LABEL = { resolver: "resolver formed", engine: "engine took it",
+                      engine_rejected: "engine rejected" };
 
 const TIMEFRAMES = ["M15", "H1", "H4", "D1", "W1", "MN1"];
 
@@ -93,6 +102,36 @@ function drawRibbon(chart, canvas, bars, states) {
   }
 }
 
+// Lifecycle ribbon: the shown state as the main colour, and a strip along the bottom edge
+// coloured by who decided it (resolver / engine / engine_rejected).
+function drawLifecycleRibbon(chart, canvas, bars, states, owners) {
+  drawRibbon(chart, canvas, bars, states);
+  if (!chart || !canvas || !bars || !bars.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const strip = Math.max(3, Math.round(h * 0.35));
+  const ts = chart.timeScale();
+  const xs = bars.map((b) => ts.timeToCoordinate(b.time));
+  // Two passes: resolver bars first, then engine / engine_rejected bars on top at >= 3px, so a
+  // handful of engine bars among thousands is not painted over when a bar is under a pixel.
+  [false, true].forEach((enginePass) => {
+    for (let i = 0; i < bars.length; i++) {
+      const x = xs[i];
+      if (x == null) continue;
+      const isEngine = owners[i] === "engine" || owners[i] === "engine_rejected";
+      if (isEngine !== enginePass) continue;
+      const nextX = i + 1 < xs.length && xs[i + 1] != null ? xs[i + 1]
+                  : i > 0 && xs[i - 1] != null ? x + (x - xs[i - 1]) : x + 6;
+      const width = Math.max(enginePass ? 3 : 1, nextX - x);
+      ctx.fillStyle = OWNER_HEX[owners[i]] || OWNER_HEX.UNAVAILABLE;
+      ctx.fillRect(x - width / 2, h - strip, width, strip);
+    }
+  });
+}
+
 // Semi-transparent bands over the price pane for wide inter-bar gaps (dataset_integrity's
 // aggregate stats don't carry windows to draw — this is chart_api's own per-window scan).
 function drawGapBands(chart, canvas, gapBands) {
@@ -123,16 +162,18 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
   const gapCanvasRef    = React.useRef(null);
   const engineCanvasRef = React.useRef(null);
   const resolverCanvasRef = React.useRef(null);
+  const lifecycleCanvasRef = React.useRef(null);
 
   const chartRef        = React.useRef(null);
   const candleSeriesRef = React.useRef(null);
   const volumeSeriesRef = React.useRef(null);
   const priceLinesRef   = React.useRef([]);
-  const drawStateRef    = React.useRef({ bars: [], engine: [], resolver: [], gaps: [] });
+  const drawStateRef    = React.useRef({ bars: [], engine: [], resolver: [], lifecycle: [],
+                                         owners: [], gaps: [] });
 
   const [timeframe, setTimeframe] = React.useState("M15");
   const [overlays, setOverlays] = React.useState({
-    crt: true, resolverRibbon: true, trades: true, events: true, gaps: true,
+    crt: true, resolverRibbon: true, lifecycleRibbon: true, trades: true, events: true, gaps: true,
   });
   const [data, setData]       = React.useState(null);
   const [loading, setLoading] = React.useState(false);
@@ -195,6 +236,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
       drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? st.gaps : []);
       drawRibbon(chart, engineCanvasRef.current, st.bars, st.engine);
       drawRibbon(chart, resolverCanvasRef.current, st.bars, st.resolver);
+      drawLifecycleRibbon(chart, lifecycleCanvasRef.current, st.bars, st.lifecycle, st.owners);
     };
     chart.timeScale().subscribeVisibleLogicalRangeChange(redraw);
     const resizeObs = new ResizeObserver(redraw);
@@ -223,6 +265,9 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
     })).filter((b) => b.time != null);
     const engineStates   = data.crt_state.engine.states || [];
     const resolverStates = data.crt_state.resolver.states || [];
+    const lc = data.crt_state.lifecycle || {};
+    const lifecycleStates = lc.states || [];
+    const lifecycleOwners = lc.owners || [];
 
     const displayBars = overlays.crt ? bars.map((b, i) => {
       const hex = CRT_HEX[engineStates[i]] || CRT_HEX.UNAVAILABLE;
@@ -292,12 +337,14 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
 
     drawStateRef.current = {
       bars, engine: engineStates, resolver: resolverStates,
+      lifecycle: lifecycleStates, owners: lifecycleOwners,
       gaps: data.gap_bands || [],
     };
     chart.timeScale().fitContent();
     drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? (data.gap_bands || []) : []);
     drawRibbon(chart, engineCanvasRef.current, bars, engineStates);
     drawRibbon(chart, resolverCanvasRef.current, bars, resolverStates);
+    drawLifecycleRibbon(chart, lifecycleCanvasRef.current, bars, lifecycleStates, lifecycleOwners);
   }, [data, overlays]);
 
   const toggleOverlay = (key) => setOverlays((o) => ({ ...o, [key]: !o[key] }));
@@ -314,6 +361,9 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
   const legend = data && data.ok ? data.legend : null;
   const engineSource = data && data.ok ? data.crt_state.engine.source : null;
   const resolverSource = data && data.ok ? data.crt_state.resolver.source : null;
+  const lifecycleSource = data && data.ok && data.crt_state.lifecycle
+    ? data.crt_state.lifecycle.source : null;
+  const lTone = sourceTone(lifecycleSource);
   const iTone = integrityTone(integrity && integrity.decision);
   const eTone = sourceTone(engineSource);
   const rTone = sourceTone(resolverSource);
@@ -346,6 +396,12 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
             resolver {resolverSource}
           </span>
         )}
+        {lifecycleSource && (
+          <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6,
+                          background: lTone.bg, color: lTone.fg }}>
+            lifecycle {lifecycleSource}
+          </span>
+        )}
         {loading && <span style={{ fontSize: 11, color: "var(--muted)" }}>loading…</span>}
 
         <span style={{ marginLeft: "auto", display: "flex", gap: 2, border: "1px solid rgba(127,141,166,0.3)",
@@ -365,6 +421,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
         {[
           ["crt", "CRT ribbon (engine)"],
           ["resolverRibbon", "resolver ribbon"],
+          ["lifecycleRibbon", "lifecycle ribbon (who decided)"],
           ["trades", "trades + SL/TP"],
           ["events", "event pins"],
           ["gaps", "gap bands"],
@@ -404,6 +461,22 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
             </div>
             <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 1 }}>
               resolver (CRTStateResolver — different construction, see F-069)
+            </div>
+          </div>
+        )}
+        {overlays.lifecycleRibbon && (
+          <div style={{ marginTop: 4 }}>
+            <div style={{ position: "relative", height: 18 }}>
+              <canvas ref={lifecycleCanvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+            </div>
+            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 1, display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <span>lifecycle (resolver forms the setup, engine approves and trades; bottom strip = who decided)</span>
+              {Object.keys(OWNER_LABEL).map((k) => (
+                <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <span style={{ width: 10, height: 4, background: OWNER_HEX[k], display: "inline-block" }} />
+                  {OWNER_LABEL[k]}
+                </span>
+              ))}
             </div>
           </div>
         )}

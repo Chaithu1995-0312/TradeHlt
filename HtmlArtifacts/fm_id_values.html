@@ -14,7 +14,7 @@ td:last-child { font-family: ui-monospace, monospace; font-size: 12px; white-spa
 </style>
 </head>
 <body>
-<p class="count">Total FM: 111</p>
+<p class="count">Total FM: 121</p>
 <table>
 <thead><tr><th>FM id</th><th>Value</th></tr></thead>
 <tbody>
@@ -129,6 +129,16 @@ td:last-child { font-family: ui-monospace, monospace; font-size: 12px; white-spa
 <tr><td>FM-127</td><td>signed_atr_distance(close, bearish_rejection_body_top, atr, favorable_sign=-1); 0.0 when no block</td></tr>
 <tr><td>FM-128</td><td>A setup armed on bar t-1 confirms on contiguous bar t: +1 if close &gt; open and the long arm fired, -1 if close &lt; open and the short arm fired, else 0. A gap expires the setup. close == open confirms neither. If both arms fired, the close side wins.</td></tr>
 <tr><td>FM-129</td><td>abs(target - entry) / abs(entry - stop) &gt;= multiple; false when abs(entry - stop) == 0. The card identity uses multiple = 3. The live gate min_rr_ratio stays 1.5 and is not this function.</td></tr>
+<tr><td>FM-130</td><td>atanh(clip(order_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when order_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-131</td><td>atanh(clip(fvg_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when fvg_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-132</td><td>atanh(clip(breaker_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when breaker_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-133</td><td>atanh(clip(mitigation_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when mitigation_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-134</td><td>atanh(clip(pdh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-135</td><td>atanh(clip(pdl_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdl_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-136</td><td>atanh(clip(eqh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eqh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-137</td><td>atanh(clip(eql_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eql_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-138</td><td>atanh(clip(rejection_bull_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bull_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
+<tr><td>FM-139</td><td>atanh(clip(rejection_bear_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bear_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66.</td></tr>
 </tbody>
 </table>
 </body>

@@ -34,6 +34,7 @@ Notes section).
 | K15 | "All 4 gaps complete" claim (2026-09-23, Gap-1-focused turn) | ✅ RESOLVED | Was true at 3-of-4 (Gaps 3/4 done in an earlier turn, Gap 1 done that turn) but Gap 2 was still open — the summary line overclaimed. Corrected same session; Gap 2 subsequently closed (K2). |
 | K16 | Concurrent-session disjoint-region confirmation before editing `src/config_layer/crt_engine_v2.py` (never needed in the end — Gap 1's fix avoided that file entirely) | ✅ CLOSED | Hunk-boundary analysis: old-file 667-737 / 2287-2517 / 2700-2926 / 3337-3565 vs BitNet call site 2176-2195 — disjoint, confirmed not assumed. |
 | K17 | Phase 0 — model registry join (23 models, 3 previously-disjoint surfaces) | ✅ CLOSED | `MODEL_CATALOG` is now the hub (19 rows, code-bound). MIAR (17 entries) + `active_models.yaml` (9 sections) carry `semantic_ids` back-refs. 21 Phase-3 specialist/arbiter rows seeded as `DESIGN_ONLY` with the plan's own `M{tier}_` prefix (not the original `L{n}_` naming, per K5). New floor `tests/test_model_registry_join.py` (13 checks, on `GREEN_FLOOR`) — caught a real bug pre-ship (a one-level-too-shallow `active_models_key` for `gaussian_ml`). Declarative only, grants no authority (§6.5). |
+| K18 | MIAR width footnotes still say 39 while the live schema is v9.0 / 79 | open | Recorded 2026-10-16 in `userinvestigation/miar_check_20261016`. `feature_schema.py:169` `CANONICAL_FEATURE_DIM = 79`, `:335` `SCHEMA_VERSION = "9.0"`. MIAR §3.2 still says dim 39; §3.6 and §3.8 still say 39-wide. Questions were not edited. K4 stays closed: it fixed other schema labels and did not touch these lines. Kernel score is still copied into `p_win` at `engine_runner.py:1041-1043`. No authority. |
 
 ---
 
@@ -88,3 +89,11 @@ evidence column, re-verified against source at write time, not copied from the p
    (`if len(names) != input_dim: names = [...]`) would have made the first draft of the
    R2.5-bundle-refusal test pass for the wrong reason (never reaching the real fail-closed check
    at all). Caught by actually reading the failure message rather than accepting a green run.
+
+**2026-10-16 — MIAR check recorded, register not edited.** The intent questions in
+`docs/governance/MODEL_INTENT_AUTHORITY_REGISTER.md` still match the live four at
+`engine_runner.py:60` (`crt`, `ema_momentum_kernel`, `feature_cluster_similarity`,
+`candle_commitment`). Width footnotes do not: §3.2 still says dim 39 while
+`feature_schema.py` is schema v9.0 / 79. The kernel score is still the `p_win` input at
+`engine_runner.py:1041-1043`. Full record: `userinvestigation/miar_check_20261016`. Open as K18.
+K4 stays closed. No production authority.

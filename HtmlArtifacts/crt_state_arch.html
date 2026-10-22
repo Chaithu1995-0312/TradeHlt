@@ -174,13 +174,14 @@
   <a href="#authority-lanes">Authority lanes</a>
   <a href="#event-layer">Event layer</a>
   <a href="#consumers-map">Consumers map</a>
+  <a href="crt_state_calculation.html">How states calculate</a>
 </nav>
 
 <main>
   <section id="state-machine">
     <div class="card">
       <h1>State Machine</h1>
-      <p class="lead">The M15 execution plane is a <strong>9-state</strong> deterministic finite automaton driven by <code>CRTEngine.process_candle()</code> and <code>StateMachine._transition()</code>. The 3 parent-timeframe states (<code>RANGE_C1</code>, <code>MANIPULATION_C2</code>, <code>DISTRIBUTION_C3</code>) form a <strong>disjoint</strong> sub-graph driven by <code>ParentCRTTrack</code>; they never transition into / from the 9 execution states.</p>
+      <p class="lead">The M15 execution plane is a <strong>9-state</strong> deterministic finite automaton driven by <code>CRTEngine.process_candle()</code> and <code>StateMachine._transition()</code>. The 3 parent-timeframe states (<code>RANGE_C1</code>, <code>MANIPULATION_C2</code>, <code>DISTRIBUTION_C3</code>) form a <strong>disjoint</strong> sub-graph driven by <code>ParentCRTTrack</code>; they never transition into / from the 9 execution states. The arithmetic for each arrival state is in <a href="crt_state_calculation.html">crt_state_calculation.html</a>. This page stays the producer map.</p>
       <div class="diag">RANGE -> SWEEP
 RANGE -> SHADOW_PENDING
 RANGE -> RETEST

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRT combined design - 2026-10-16</title>
+<style>
+  :root { --bg:#f4f1ea; --ink:#1c1915; --muted:#5c564c; --line:#ddd6c8; --user:#fff; --agent:#eef3f4; --accent:#8c3a2f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 "Segoe UI", Candara, sans-serif; }
+  header, main { max-width:54rem; margin:0 auto; padding:1.25rem; }
+  header { border-bottom:1px solid var(--line); }
+  h1 { font-size:1.4rem; margin:0 0 .35rem; }
+  .meta, #status { color:var(--muted); margin:0; }
+  #status { margin-top:.4rem; }
+  article { margin:1rem 0; padding:.75rem .9rem .9rem; border:1px solid var(--line); border-radius:8px; background:var(--agent); }
+  article.user { background:var(--user); }
+  .who { font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:.35rem; }
+  article.user .who { color:var(--accent); }
+  pre { margin:0; white-space:pre-wrap; word-wrap:break-word; font:15px/1.45 Consolas, "Cascadia Mono", monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CRT engine + resolver: questions and recommendations</h1>
+  <p class="meta">Archived 2026-10-16, Asia/Calcutta. Verbatim implementation-plan response, including questions, recommendations, removal lists and estimates. Assistant timestamp records archival time; the original send time was not retained. These are proposals, not approved implementation decisions. This page does not store the messages. It reads <code>crt_combined_design_20261016.jsonl</code> in this folder.</p>
+  <p id="status">Reading crt_combined_design_20261016.jsonl...</p>
+</header>
+<main id="log"></main>
+<textarea id="jsonl-fallback" hidden>{&quot;n&quot;: 1, &quot;role&quot;: &quot;user&quot;, &quot;ts&quot;: null, &quot;text&quot;: &quot;Come up with implementation plan\nAnd share which code we are removing in envine and resolver\nWhich we are replacing im feature and engine\nAnd estimate of changes&quot;}
+{&quot;n&quot;: 2, &quot;role&quot;: &quot;assistant&quot;, &quot;ts&quot;: &quot;2026-10-16 04:17&quot;, &quot;text&quot;: &quot;**I’d implement this as one shared CRT construction path, with the resolver supplying declarative rules and the engine supplying execution capabilities.** Both become adapters over shared rules and setup memory.\n\nThe engine would remain responsible for confirmation, trade construction and position management. The feature pipeline would continue producing market measurements.\n\nThis is a proposed plan only. No files changed.\n\n**1. Target design**\n\n```text\nFeature pipeline + candles + parent context\n                    ↓\n       Validated resolver rule schema\n                    ↓\n Shared transition rules + one setup memory\n                    ↓\n          Confirmed setup / RETEST\n                    ↓\n Existing engine confirmation and trade services\n                    ↓\n              Position lifecycle\n```\n\nThe schema would register **which existing capabilities a construction uses**, their required inputs, ordering and failure behavior. It would reference approved operations through a closed registry; it would not contain executable Python or duplicate formulas.\n\nConstructor bindings belong in Tier 2 and capability declarations in Tier 3 of the [existing identity contract](/D:/Tradelatest/configs/formulas/crt_state_identity.yaml:1). State identity remains separate.\n\n**2. What we remove or replace in the engine**\n\nThese are replacements of responsibilities after migration, not immediate whole-method deletions.\n\n| Current engine code | Proposed change |\n|---|---|\n| `StateMachine.try_sweep_to_displacement()` | Extract its decision checks into shared transition rules. Retain a thin wrapper for committing the result and emitting events. |\n| `try_displacement_to_expansion()` | Replace embedded transition evaluation with the shared operation. |\n| `try_range_to_sweep()`, shadow entry/resume methods | Route founding and shadow decisions through the same shared rules used by the resolver. |\n| Structural dispatch inside `CRTEngine.process_candle()` | Replace the RANGE → RETEST decision branches with a call to the shared constructor. Keep surrounding execution orchestration. |\n| Structural reset and expansion TTL decisions | Consolidate their evaluation and ordering with the shared lifecycle path. |\n| `_found_retest_from_resolver()` | Eventually replace reconstruction from timestamps with a validated setup handover. Keep the existing file-based handover as a compatibility adapter while its callers migrate. |\n\nThe methods and dispatch currently live in [crt_engine_v2.py](/D:/Tradelatest/src/config_layer/crt_engine_v2.py:1048).\n\n**Keep and reuse:**\n\n- `UltronRiskEngine`, including soft confirmation and approval.\n- `ExecutionEngine`, including stop calculation, `build_trade()` and trade updates.\n- Position exits, trade identifiers, event logging and telemetry.\n- `_commit_retest()` as the existing commit boundary, adapted only where necessary.\n- Parent-track logic; this plan does not rewrite C1/C2/C3 construction.\n\nMoving checks must preserve their rejection reasons, evidence and side effects. Extracting only the final boolean would lose useful behavior.\n\n**3. What we remove or replace in the resolver**\n\nThe largest simplification is in [crt_state_resolver.py](/D:/Tradelatest/src/features/crt_state_resolver.py:1639).\n\n| Current resolver code | Replacement |\n|---|---|\n| Early funnel plus YAML first-match plus sticky overrides in `_resolve_from_features()` | One declared transition evaluation order. |\n| `_displacement_entry_allowed()` and `_expansion_entry_allowed()` | Shared transition operations; remove their independent calculations. |\n| `_retest_entry_allowed()` | Thin input adapter to the existing shared retest geometry. |\n| Independent structural TTL, shadow countdown and reset handling | Shared lifecycle evaluation and setup memory. |\n| `_update_memory()` construction bookkeeping | A single commit path for accepted transitions. |\n| EXECUTION score lookup in `_continuous_gates_pass()` | Explicit confirmation-service result, separate from market feature predicates. |\n| `_check_resolution()` and age-based simulated trade resolution | Actual position lifecycle events for the combined execution path. |\n| `engine_state_to` / `engine_reset` overrides | Move behind a research replay adapter; remove them from the normal combined construction path. |\n\n**Keep:** schema loading and validation, feature classification, required-input checks, link variants, counters and evidence reporting. Preserve `resolve_metadata()` as an observation interface without mutating construction state.\n\nHistorical research variants need versioned compatibility before their old paths can be retired. Their callers are evidence that those paths are used; they are not presently proven dead code.\n\n**4. What changes in features and configuration**\n\n| Surface | Planned change |\n|---|---|\n| `feature_pipeline.py` / `feature_schema.py` | No feature calculation or vector change required for the initial merger. |\n| [resolver_supply.py](/D:/Tradelatest/src/features/resolver_supply.py:1) | Retain the explicit supply contract. Add a separate construction-context adapter for candles, founding references, timestamps and ATR provenance. |\n| `market_crt_states.yaml` | Explicitly distinguish entry conditions, dwell conditions, termination rules and observation predicates. Declare priority and required capabilities. |\n| `crt_state_identity.yaml` | Register the composed constructor and its dependencies. Keep standalone resolver capability claims separate. |\n| Ontology and representation mappings | Reuse existing identities; settle conflicting definitions before binding shared operations to them. |\n| Runtime/chart/research callers | Consume a common setup result rather than reconstructing equivalent setup facts independently. |\n\n**No new FM ID is assumed.** Reusing a score service, adding a handover record or registering a capability does not itself create a new mathematical quantity.\n\n**5. Decisions required before implementation**\n\nThese are the blocking design questions I would put in the impact manifest:\n\n| Question | Recommended starting decision |\n|---|---|\n| Which structural behavior becomes the default? | Preserve the current engine construction during extraction; introduce intentional changes separately. |\n| Who owns setup memory? | One construction context per setup. Engine and resolver adapters must not advance separate copies in the combined path. |\n| When do transitions occur? | Declare within-candle ordering and retain intermediate transitions alongside the final state. |\n| Which ATR is supplied? | Explicit absolute-price ATR with source, period and availability recorded. Matching units alone is insufficient. |\n| What does EXECUTION mean? | Derive it from the confirmed position lifecycle; resolve its currently unknown semantic mapping. |\n| Which retest ceiling is authoritative? | Adjudicate the previously identified SP-003 definition versus implementation conflict. |\n| Which entry modes are supported? | Declare them explicitly. The current resolver handover rejects `resting_order`; compatibility needs a deliberate implementation and validation decision. |\n\nThe existing [resolver RETEST handover](/D:/Tradelatest/src/config_layer/crt_engine_v2.py:3287) is a useful migration seam, but it does not settle all these questions.\n\n**6. Delivery sequence**\n\n1. **Freeze contracts and baseline.** Resolve blocking questions, inventory callers, classify the change and prepare the BUILD_IMPACT_MANIFEST. Account for the existing uncommitted work.\n2. **Extract shared rules.** Introduce a small shared transition module beside the existing geometry helpers. Route engine wrappers through it first.\n3. **Unify construction memory and resolver evaluation.** Replace the resolver’s independent funnel and lifecycle with the shared path.\n4. **Connect execution capabilities.** Pass a validated setup into existing confirmation and trade services. Record capability dependencies and actual position events.\n5. **Migrate consumers and retire duplicates.** Update charts, traces, backtests and research adapters. Delete superseded code only after caller migration.\n6. **Validate and synchronize authorities.** Run targeted checks, the governance floor and construction completion validation.\n\nFor extraction steps, compare against the captured current behavior. For deliberate semantic changes, document expected differences rather than forcing historical parity.\n\n**7. Estimated changes**\n\nThese are planning ranges, not a measured patch size.\n\n| Area | Estimated scope |\n|---|---:|\n| Shared rules and construction context | 1–3 new modules |\n| Engine, resolver and adapters | 6–10 existing source files |\n| Contracts, registries and documentation | 6–10 files |\n| Tests and fixtures | 8–14 files |\n| **Total affected files** | **Approximately 21–37** |\n| Source code added or substantially rewritten | Approximately 1,500–3,000 lines |\n| Superseded source removed after migration | Approximately 700–1,500 lines |\n| Engineering effort, including validation | **Approximately 10–18 working days** |\n\nThe line ranges overlap because replacements count as both additions and removals. Net code reduction is uncertain until compatibility requirements are settled.\n\n**My recommended first deliverable is the shared-rule extraction with engine behavior preserved.** It gives us a reviewable foundation before replacing resolver construction and claiming that the combined system closes either capability gap.&quot;}
+{&quot;n&quot;: 3, &quot;role&quot;: &quot;user&quot;, &quot;ts&quot;: null, &quot;text&quot;: &quot;record these questions and recommned raw setnences into html follow userinvestigation folder schema&quot;}
+</textarea>
+<script>
+const FILE = "crt_combined_design_20261016.jsonl";
+const status = document.getElementById("status");
+const log = document.getElementById("log");
+
+function render(raw, how) {
+  log.replaceChildren();
+  const lines = raw.split(String.fromCharCode(10)).filter(function (s) { return s.trim(); });
+  lines.forEach(function (line) {
+    const row = JSON.parse(line);
+    const art = document.createElement("article");
+    art.className = row.role === "user" ? "user" : "assistant";
+    const who = document.createElement("div");
+    who.className = "who";
+    who.textContent = row.role + (row.ts ? " - " + row.ts : "");
+    const pre = document.createElement("pre");
+    pre.textContent = row.text;
+    art.append(who, pre);
+    log.append(art);
+  });
+  status.textContent = how + " - " + lines.length + " messages.";
+}
+
+fetch(FILE).then(function (res) {
+  if (!res.ok) throw new Error(String(res.status));
+  return res.text();
+}).then(function (raw) {
+  render(raw, "Read " + FILE);
+}).catch(function () {
+  const raw = document.getElementById("jsonl-fallback").value;
+  render(raw, "Opened as a local file, so the browser did not allow a read of " + FILE + ". Showing the copy written into this page at the same time as that file");
+});
+</script>
+</body>
+</html>

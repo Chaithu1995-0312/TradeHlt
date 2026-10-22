@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRT state calculation — engine clock and resolver clock</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --engine: #58a6ff;
+    --resolver: #d2a8ff;
+    --pass: #3fb950;
+    --fail: #f85149;
+    --hold: #d29922;
+    --cod: #ff7b72;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header.top {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 22px 28px 16px;
+  }
+  header.top .brand { font-size: 18px; font-weight: 700; }
+  header.top .brand .dot { color: var(--accent); }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  header.top .meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px auto 0;
+    max-width: 1180px;
+    padding: 0 28px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  nav.tabs a {
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  nav.tabs a:hover { color: var(--text); border-color: var(--accent); }
+  main { padding: 18px 28px 48px; max-width: 1180px; margin: 0 auto; }
+  section { margin-bottom: 26px; }
+  #audit-20261016 { scroll-margin-top: 70px; }
+  #audit-20261016 table { table-layout: fixed; }
+  #audit-20261016 th, #audit-20261016 td, #audit-20261016 code { overflow-wrap: anywhere; }
+  #audit-20261016 table:first-of-type th:nth-child(1) { width: 14%; }
+  #audit-20261016 table:first-of-type th:nth-child(2) { width: 23%; }
+  #audit-20261016 table:first-of-type th:nth-child(3) { width: 35%; }
+  #audit-20261016 table:first-of-type th:nth-child(4) { width: 28%; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 16px 0 8px; }
+  p { margin: 6px 0; }
+  .lead { font-size: 14px; color: var(--muted); }
+  a { color: var(--accent); }
+  code, .formula {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+  }
+  code {
+    background: #0f1115;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--cod);
+  }
+  .formula {
+    display: block;
+    background: #0f1115;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #1c2129;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  tr:nth-child(even) td { background: #151a21; }
+  .name {
+    font-family: "SF Mono", Consolas, monospace;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chip {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .chip-e { background: #1f3a5f; color: var(--engine); }
+  .chip-r { background: #3d2a55; color: var(--resolver); }
+  .chip-s { background: #1c3d2e; color: var(--pass); }
+  .pass { color: var(--pass); font-weight: 700; }
+  .fail { color: var(--fail); font-weight: 700; }
+  .hold { color: var(--hold); font-weight: 700; }
+  ol.steps { margin: 8px 0 0; padding-left: 22px; }
+  ol.steps li { margin: 4px 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 860px) {
+    .pair { grid-template-columns: 1fr; }
+    header.top, nav.tabs, main { padding-left: 16px; padding-right: 16px; }
+    .card { overflow-x: auto; }
+    table { min-width: 720px; }
+  }
+
+  section[id] { scroll-margin-top: 90px; }
+  .audit-latest table { table-layout: fixed; }
+  .audit-latest th, .audit-latest td, .audit-latest code { overflow-wrap: anywhere; }
+  .audit-latest table:first-of-type th:first-child { width: 20%; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot">◆</span> How CRT states are calculated</div>
+  <div class="sub">Two calculators share the nine M15 names. Each bar runs one procedure per calculator. Read a row in one column only.</div>
+  <div class="meta">
+    Active config read 2026-10-16: <code>configs/production/ACTIVE_VERSION</code> = <code>v2_htfcrt_2026_08</code>.
+    Engine: <code>src/config_layer/crt_engine_v2.py</code> <code>CRTEngine.process_candle</code>.
+    Resolver: <code>src/features/crt_state_resolver.py</code> <code>CRTStateResolver.resolve</code>.
+    Maps: <a href="crt_state_arch.html">crt_state_arch.html</a> ·
+    <a href="crt_resolver_arch.html">crt_resolver_arch.html</a> ·
+    parent track: <a href="parent_crt_track_arch.html">parent_crt_track_arch.html</a>
+  </div>
+</header>
+<nav class="tabs">
+  <a href="#progress-20261017">Latest · Done / pending</a>
+  <a href="#state-definitions-20261017">State definitions</a>
+  <a href="#progress-20261016">Earlier checklist · 16 Oct</a>
+  <a href="#audit-b0b1-20261016">History · B0 / B1 / P1</a>
+  <a href="#audit-20261016">Change audit · 16 Oct</a>
+  <a href="#split">Two calculators</a>
+  <a href="#bar">One bar</a>
+  <a href="#engine">Engine steps</a>
+  <a href="#resolver">Resolver steps</a>
+  <a href="#names">Same name</a>
+  <a href="#numbers">Active numbers</a>
+</nav>
+<main>
+
+<section id="progress-20261017" class="audit-latest">
+  <div class="card">
+    <h1>Implementation checklist — done and pending</h1>
+    <p class="lead">Updated 17 October 2026, 16:40, after re-reading the B5g, B5h and B6a completion manifests and the B6b impact manifest (B3–B5f figures below are from their own earlier snapshots). The shared branch is still at <code>3d513b41</code> (B2). B3 is saved on <code>codex/crt-b3-continuation</code> (<code>3a79eca2</code> → <code>0c83c422</code>) and is not in HEAD. Later B3 follow-ups and slices B4a–B4e, B5a–B5h and B6a are <strong>uncommitted</strong> in the shared working tree. Every B3–B6a completion manifest records <strong class="hold">BLOCKED</strong>. B6b (run binding) is in progress in another session. <strong class="hold">The combined design is not complete or approved for production.</strong></p>
+    <h2>What was asked</h2>
+    <table>
+      <thead><tr><th>Request</th><th>Decision recorded</th></tr></thead>
+      <tbody>
+        <tr><td>Resolver-owned formation, engine approval (mode C)</td><td>Option A: the loop stays open and the two tracks are combined for display only. <code>approval_bar_legacy</code> timing. Rejected setups show the engine's RANGE, with the resolver's view in a side column.</td></tr>
+        <tr><td>Give the resolver usable foundings</td><td>Shared retrace / 1.618 extension reset and a shared DISPLACEMENT→EXPANSION rule, used by both engine and resolver (<code>99470875</code>).</td></tr>
+        <tr><td>Implementation plan: what is removed from engine and resolver, what replaces it, change estimate</td><td>One shared CRT construction path: the resolver supplies the rules, the engine supplies execution. The seven open questions are archived in <a href="../userinvestigation/crt_combined_design_20261016.html">userinvestigation/crt_combined_design_20261016</a>.</td></tr>
+        <tr><td>Retest depth (OQ7)</td><td>Signed depth from the swept boundary (B0).</td></tr>
+        <tr><td>Commit B0–B2</td><td>Committed with <code>--no-verify</code> on user instruction (the hook runs Python 3.14 without jsonschema; 11 failures already existed).</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Phase / status</th><th>Done</th><th>Still pending / limit</th></tr></thead>
+      <tbody>
+        <tr><td>✓ Founding fixes<br><strong>Committed</strong><br><code>99470875</code></td><td>Shadow resume preserves founding candle provenance. Closed trades no longer block later resolver foundings. Shared reset/expansion helpers and prior-range HTF handover are present.</td><td>These fixes do not replace the resolver's separate construction path.</td></tr>
+        <tr><td>✓ B0 — contracts<br><strong>Committed</strong><br><code>00487ec9</code></td><td>Retest meaning reconciled to signed boundary depth, max ceiling and strength gate. Resolver expansion mode and expiry boundary are explicit in constructor identity.</td><td>Generic GP-07 and machine encoding of SP-003 remain separate open items; recorded producer/anchor divergences remain.</td></tr>
+        <tr><td>✓ B1 — shared operations<br><strong>Committed</strong><br><code>b689147a</code></td><td>Closed <code>OPS</code> registry and shared engine checks for displacement, reset, shadow TTL/direction, sweep age and expansion expiry.</td><td>Standalone resolver lifecycle has not migrated to all shared operations.</td></tr>
+        <tr><td>✓ B2 — engine setup owner<br><strong>Committed</strong><br><code>3d513b41</code></td><td><code>EngineState.setup</code> owns one <code>SetupContext</code>; compatibility properties serve existing engine callers. Structural dispatch moved into <code>CRTConstructor.step</code>; confirmation stays in the engine.</td><td>Unifies engine setup fields only. The standalone resolver still owns <code>CRTStateMemory</code>.</td></tr>
+        <tr><td>◐ B3 — executable policy<br><strong>Side branch + uncommitted follow-ups</strong></td><td>The <code>construction_policy</code> block in <code>market_crt_states.yaml</code> is dispatched: declared priority drives eleven closed handlers, with evaluated/fired rule IDs returned. <code>CRT_CONSTRUCTION_POLICY</code> is registered in the schema-version registry (now version 1.1 after B4c). Admission rejects handlers on the wrong arrival state, empty transition chains and incompatible decider lists.</td><td>Not integrated into the shared branch. Completion BLOCKED. <code>engine_compatible</code> is the default profile.</td></tr>
+        <tr><td>◐ B4a — input admission<br><strong>Uncommitted</strong></td><td><a href="../src/config_layer/crt_construction_inputs.py">crt_construction_inputs.py</a>: frozen input records and explicit issue codes (invalid candle value or bounds, bar-index mismatch, non-UTC label, missing direction, non-finite or non-positive ATR, missing ATR provenance, unit, period, producer or bar mismatch). Read-only inspection exposed by <code>CRTConstructor</code>; no zero coercion and no unit conversion.</td><td>Provenance is supplied by an adapter; matching a declaration shows consistency, not origin.</td></tr>
+        <tr><td>◐ B4b — ATR provenance<br><strong>Uncommitted</strong></td><td>The engine's existing ATR calculation is called once and now issues an immutable observation with producer metadata, kept outside setup memory.</td><td>No formula, FM-id or production-config change. Does not make the resolver's feature ATR × close the same producer.</td></tr>
+        <tr><td>◐ B4c — strict founding profile<br><strong>Uncommitted</strong></td><td>Opt-in <code>strict_founding_v1</code> profile (policy schema 1.1) shares the existing handlers; founding rules require admitted inputs: known LONG/SHORT direction, finite positive ATR with provenance, valid stored candles, nothing from a future bar. Rejections are recorded per rule with a policy ID. The default <code>engine_compatible</code> path is unchanged.</td><td>Experimental engine-decider profile with no production selector or eligibility. Only founding is gated; maintenance, termination and engine services keep their checks. The policy ID is not full run identity.</td></tr>
+        <tr><td>◐ B4d — setup handover<br><strong>Uncommitted</strong></td><td><a href="../src/config_layer/crt_setup_handover.py">crt_setup_handover.py</a>: an immutable snapshot of geometry, required cache, config/selectors and founding provenance with a canonical identity hash. Strict RETEST binds to it and it is rechecked at confirmation. An invalid handover uses the existing unconfirmed-order flatten/reset services, with a registered producer construction-failure reason. The snapshot travels in existing event metadata; no <code>Trade</code> or ledger schema change.</td><td>Consistency checks, not authentication. Wider durable consumer identity and the resolver side remain pending.</td></tr>
+        <tr><td>◐ B4e — confirmation preflight<br><strong>Uncommitted</strong></td><td>A pending strict confirmation's handover is checked before reset, trade-management or ATR services consume it. A malformed incoming bar raises <code>HandoverError</code> before any mutation or fill. A valid bar with setup/config drift consumes only its assigned index, then takes the construction-failure close/reset path.</td><td>Pending strict RETEST/soft confirmation only. No global feed validation or confirmed-position validation.</td></tr>
+        <tr><td>◐ P1 — lifecycle display<br><strong>Working-tree work</strong></td><td>Lifecycle composition, chart API and dashboard files are modified; lifecycle tests exist.</td><td>Not in the B3 review commits. Retrospective display only; no new frontend or causal-strategy certification here.</td></tr>
+        <tr><td>◐ B5a — shared resolver entry<br><strong>Uncommitted</strong></td><td><code>CRTEngine.enable_shared_construction_resolver()</code> opts in to <code>SharedCRTStateResolver</code> (<a href="../src/features/crt_construction_resolver.py">crt_construction_resolver.py</a>), which observes the same constructor and setup context instead of keeping its own memory. 16 new adapter cases pass.</td><td>Explicit opt-in only; no production selector. The historical feature-only resolver, its memory, and the metadata/supply/cache/trace callers are not retired or migrated. Mode-C handover and composed identity remain pending.</td></tr>
+        <tr><td>◐ B5b — shared trace consumer<br><strong>Uncommitted</strong></td><td>The construction trace (schema 3) can record the shared producer's structural steps. 19 new trace cases pass.</td><td>Needs explicit schema 3 and a selected shared producer. The default configuration is unchanged.</td></tr>
+        <tr><td>◐ B5c — chart consumer<br><strong>Uncommitted</strong></td><td>The backtest manifest records the construction-trace path. The chart API returns a separate <code>shared_construction</code> field (states, statuses, handover IDs, source) through a fail-closed loader; resolver and lifecycle output stay separate. 25 new chart cases pass.</td><td>No frontend display yet. No new persisted cache format.</td></tr>
+        <tr><td>◐ B5d — recorded founding reader<br><strong>Uncommitted</strong></td><td><code>SetupHandover.from_dict</code> decodes packet 1.0 with its hash. <code>RecordedFoundings</code> returns immutable typed packets from run-event provenance; <code>BEGIN_SOFT_CONF</code> is the founding edge. Legacy runs without packets stay explicit partial evidence. 28 new cases pass.</td><td>Typed replay admission, mode-C founding-cache replacement and typed runtime selection pending.</td></tr>
+        <tr><td>◐ B5e — replay admission<br><strong>Uncommitted</strong></td><td><a href="../src/config_layer/crt_replay_admission.py">crt_replay_admission.py</a>: a read-only check of a recorded packet against the receiving engine (packet integrity, source policy identity, configuration and selectors, founding candle and index, reference candles against the feed, live ATR consistency). The result is a frozen diagnostic, not a commit token; it changes no engine state. 28 new cases pass.</td><td>Admission is repeated at commit (B5f). The runner does not select a typed founding map yet.</td></tr>
+        <tr><td>◐ B5f — typed replay commit<br><strong>Uncommitted</strong></td><td>An explicit programmatic commit repeats admission, stages the canonical <code>_commit_retest</code> on a transient state, compares the locked cache, then installs it on the live <code>SetupContext</code>. Later pending bars use the existing approval and trade services. Failures leave live state unchanged, including commit-service exceptions (the bar is not consumed). 24 new cases pass.</td><td>No runner selection or scheduling at the feed boundary. No source run/corpus/config identity for repeated episodes. No cross-thread guarantee. No corpus or ledger-parity replay.</td></tr>
+        <tr><td>◐ B5g — runner typed source<br><strong>Uncommitted</strong></td><td>The runner can explicitly select a typed founding source. The source is bound to its run, instrument, M15 timeframe, full corpus hash and source policy, and its manifest and event hashes are pinned while it loads. The engine schedules commits after feed, reset and trade preparation. An invalid candidate consumes its bar through the existing rejection, with no CSV fallback. A direct commit cannot bypass a selected schedule.</td><td>The legacy selection stays the default unless changed explicitly. No full <code>BacktestRunner.run</code> ledger or corpus study.</td></tr>
+        <tr><td>◐ B5h — bounded full-run tests<br><strong>Uncommitted</strong></td><td>Three 28-bar synthetic full runs go through the real runner, corpus, driver, journal, trace and report. Covered: two replay episodes with exits; a bad cache rejected and then recovered; a wrong source policy rejected before any bar is walked; output source hashes pinned; UNVERIFIED identity kept when the config has no admitted production hash.</td><td>Synthetic features and a test config only. No real-corpus study, no economic claim, no feature-pipeline validation.</td></tr>
+        <tr><td>◐ B6a — composed constructor declared<br><strong>Uncommitted</strong></td><td><code>constructors.composed</code> is registered with two closed routes (<code>shared_native</code>, <code>recorded_replay</code>). Every state is bound to the shared constructor or to existing engine records. Nine service dependencies are declared and checked for being resolvable and acyclic. Declaration ID <code>e682678a…</code>, revision 2 (revision 1 still loads). 35 new validation cases.</td><td><code>runtime_eligible: false</code>. Five named gaps remain: GAP-COMPOSED-001 run and feed identity, 002 confirmed-position validation, 003 EXECUTION meaning (<code>REPRESENTATION UNKNOWN</code>), 004 runtime selection and consumers, 005 governance closure.</td></tr>
+        <tr><td>◐ B6b — run binding<br><strong>In progress (another session)</strong></td><td>Impact manifest exists: bind the selected route to the actual run config, admitted feed, feature inputs, capability declaration, code package and replay evidence (GAP-COMPOSED-001). <code>src/runtime/crt_run_binding.py</code> is being written.</td><td>No completion manifest or tests yet. The manifest keeps production ineligible.</td></tr>
+        <tr><td>◐ Resolver migration<br><strong>Partly started</strong></td><td>The migration seam, shared operations, one engine-side <code>SetupContext</code>, an opt-in shared resolver (B5a), shared trace and chart consumers (B5b/B5c), and typed replay through the runner (B5d–B5h) exist.</td><td>Still pending: the historical resolver's independent memory. Replace its independent funnel, sticky lifecycle decisions, score-based EXECUTION and heuristic RESOLUTION with engine events in the combined path. Move <code>engine_state_to</code> / <code>engine_reset</code> behind a research replay adapter.</td></tr>
+        <tr><td>☐ Consumers / closure<br><strong>Blocked or pending</strong></td><td>Focused evidence and blocked completion records are saved.</td><td>Cache and constructor identity with stale-artifact rejection; migrate callers before deleting duplicate paths; ground the EXECUTION representation; geometry census regeneration and adjudication; commit the uncommitted slices; pass governance and completion gates before claiming completion.</td></tr>
+      </tbody>
+    </table>
+    <h2>Verification — keep each result tied to its snapshot</h2>
+    <table>
+      <thead><tr><th>Evidence</th><th>Recorded result</th><th>Scope</th></tr></thead>
+      <tbody>
+        <tr><td>Independent re-check of the working tree, 17 Oct 02:10</td><td><strong class="pass">426 passed</strong>, <strong class="hold">1 failed</strong></td><td>Files: handover, preflight, strict founding, policy, inputs, ATR provenance, constructor, ops, schema registry, object relations, citations, active models, reason map, entry chain, mode C founding, shadow TTL, displacement-origin kill, state identity. The failure is the schema-version census over unrelated <code>src/runtime/bar_clock_bridge.py:BRIDGE_SCHEMA_VERSION</code>.</td></tr>
+        <tr><td>Default-path parity, same snapshot</td><td><strong class="pass">Equal</strong>: engine 863 events / 2 ledger rows; resolver-founded mode 869 events / 2 ledger rows.</td><td>5,733 BTCUSD M15 bars under the H4 clock (16-bar windows), shadow registry, compared with the pre-B1 baseline. Run and intent IDs excluded; heavy trace sinks disabled. Events, ledger and summary compared; telemetry rows were compared at B2 and not at this snapshot.</td></tr>
+        <tr><td>Codex focused runs (their own snapshots)</td><td>B4c: 800 passed / 1 unrelated failure. B4d: 798 passed / 1 unrelated failure. B4e: 824 passed / 1 unrelated failure.</td><td>Broad CRT regressions of 17–18 files per slice, as recorded in each completion manifest.</td></tr>
+        <tr><td>Codex focused runs, B5a–B5f (their own snapshots, not re-run by me)</td><td>B5a: 915 passed / 16 failed. B5b: 112 passed / 6 baseline failures. B5c: 73 passed. B5d: 149 passed / 1 failure (<code>BRIDGE_SCHEMA_VERSION</code>). B5e: 177 passed. B5f: 211 passed.</td><td>Recorded in each manifest. The B5a failures are the <code>BRIDGE_SCHEMA_VERSION</code> census, 14 historical sweep-geometry fixtures missing classifier-required fields, and one trace fixture expecting 19 metadata entries against 27 now. No corpus study or ledger-parity replay for B5.</td></tr>
+        <tr><td>Codex focused runs, B5g–B6a (their own snapshots, not re-run by me)</td><td>B5g: 332 passed. B5h: 156 passed. B6a: 178 passed / 1 failure (<code>BRIDGE_SCHEMA_VERSION</code>); downstream batch 145 passed / same failure.</td><td>Recorded in each completion manifest. Construction validator for each: 72 passed, 2 failed (census freshness and adjudication), plus undeclared shared-tree surfaces.</td></tr>
+        <tr><td>Construction completion, B3–B6a</td><td><strong class="fail">BLOCKED</strong></td><td>Geometry census freshness and fresh adjudication fail (rows moved by the engine extraction), and other sessions' undeclared governed changes sit in the shared tree. Census files were not overwritten by this work.</td></tr>
+        <tr><td>Governance floor</td><td>Not rerun for B4a–B4e.</td><td>The last full-floor figures (12 failed / 905 passed / 4 skipped) belong to the earlier B3 snapshot.</td></tr>
+      </tbody>
+    </table>
+    <h2>Answers to the original seven questions</h2>
+    <ol>
+      <li><strong>Structural default:</strong> engine-compatible behavior is the default. <code>strict_founding_v1</code> is an opt-in experimental profile; no combined profile is activated.</li>
+      <li><strong>Memory owner:</strong> one <code>SetupContext</code> per engine is done, and the opt-in shared resolver (B5a) reads that same context. The historical standalone resolver still has its own <code>CRTStateMemory</code>, so ownership is not unified until its callers migrate.</li>
+      <li><strong>Order and clocks:</strong> declared structural priority is dispatched and intermediate hops are recorded apart from the displayed state. The engine expires at <code>age &gt; limit</code>; the resolver's <code>&gt;=</code> remains a named research variant.</li>
+      <li><strong>ATR and missing inputs:</strong> the legacy zero-ATR behavior is named as a compatibility mode. The strict profile rejects missing, non-finite or non-positive ATR and unknown direction at founding, with named provenance. Resolver ATR (feature ATR × close) is still a different producer.</li>
+      <li><strong>EXECUTION:</strong> confirmation and position services remain engine-owned, and the strict handover is bound to confirmation. The resolver's score lookup and heuristic RESOLUTION are not yet replaced. B6a records the EXECUTION representation as <code>REPRESENTATION UNKNOWN</code> (GAP-COMPOSED-003).</li>
+      <li><strong>Retest ceiling:</strong> meaning reconciled in B0 (signed depth, max ceiling, strength gate); machine predicate encoding and recorded divergences remain.</li>
+      <li><strong>Entry modes:</strong> approval-bar remains the supported path. Mode C still rejects <code>resting_order</code>, and nothing here widens that.</li>
+    </ol>
+    <p>Source: <a href="../src/config_layer/crt_setup_context.py">setup context</a>, <a href="../src/config_layer/crt_constructor.py">constructor</a>, <a href="../src/config_layer/crt_construction_schema.py">policy validator</a>, <a href="../src/config_layer/crt_construction_inputs.py">input admission</a>, <a href="../src/config_layer/crt_setup_handover.py">setup handover</a>, and the completion manifests <a href="../docs/governance/build_manifests/CH-crt-b4c-strict-founding.completion.json">B4c</a>, <a href="../docs/governance/build_manifests/CH-crt-b4d-setup-handover.completion.json">B4d</a>, <a href="../docs/governance/build_manifests/CH-crt-b4e-confirmation-preflight.completion.json">B4e</a>, <a href="../docs/governance/build_manifests/CH-crt-b5g-runner-typed-source.completion.json">B5g</a>, <a href="../docs/governance/build_manifests/CH-crt-b5h-bounded-runner-integration.completion.json">B5h</a>, <a href="../docs/governance/build_manifests/CH-crt-b6a-composed-registration.completion.json">B6a</a>, and the <a href="../docs/governance/build_manifests/CH-crt-b6b-run-binding.impact.json">B6b impact manifest</a>. Earlier snapshots below keep their original evidence scope.</p>
+  </div>
+</section>
+
+<section id="state-definitions-20261017">
+  <div class="card">
+    <h1>State definitions after the migration</h1>
+    <p class="lead">What each M15 state means (the same for every constructor) and what makes the engine-compatible path enter it. Meanings come from <code>crt_state_identity.yaml</code>; entry rules from <code>crt_transition_ops.py</code>, the <code>construction_policy</code> block and <code>retest_geometry.py</code>; edges from <code>VALID_TRANSITIONS</code>. Threshold values live in <code>CRTConfig</code> and differ per config, so only key names are given. LONG means a range low was swept and the impulse goes up; SHORT is the mirror.</p>
+    <table>
+      <thead><tr><th>State</th><th>Meaning</th><th>Entered when</th><th>Memory held</th><th>Leaves when</th></tr></thead>
+      <tbody>
+        <tr><td><strong>RANGE</strong></td><td>Ground state; no structural event active.</td><td>Any reset.</td><td>Frozen range (<code>h_ref</code>, <code>l_ref</code>, clock id). Shadow TTL ticks down here.</td><td>A sweep of the range (<code>CR-RANGE-SWEEP-FOUNDING</code>).</td></tr>
+        <tr><td><strong>SHADOW_PENDING</strong></td><td>Displacement memory carried over an HTF flip, waiting for a confirming sweep.</td><td>In RANGE, a sweep in the same direction as the pending displacement.</td><td>Pending displacement candle, direction, TTL.</td><td><code>CR-SHADOW-RESUME</code> collapses SHADOW_PENDING → SWEEP → EXPANSION in one candle (both hops recorded). <code>CR-SHADOW-LEAK</code> resets when the stored sweep disagrees with the pending direction.</td></tr>
+        <tr><td><strong>SWEEP</strong></td><td>Liquidity taken: the bar crossed a range boundary and closed back inside.</td><td>SHORT: <code>high &gt; h_ref</code> and <code>close &lt; h_ref</code>. LONG: <code>low &lt; l_ref</code> and <code>close &gt; l_ref</code>.</td><td>Sweep event (direction, price, candle).</td><td>A displacement bar, or <code>CR-SWEEP-AGE-EXPIRY</code> once older than <code>max_sweep_age_candles</code>.</td></tr>
+        <tr><td><strong>DISPLACEMENT</strong></td><td>Directional impulse away from the swept side (F-074).</td><td>Close beyond the swept level in the setup direction, body at least <code>atr_min_displacement</code> × ATR; also passes <code>body_ratio_min</code>, <code>atr_multiplier_min</code> on range, and the sweep-age gate.</td><td>The displacement candle.</td><td><code>CR-DISPLACEMENT-EXPANSION</code>, or a reset.</td></tr>
+        <tr><td><strong>EXPANSION</strong></td><td>Extension past the displacement close.</td><td>Bullish (LONG) or bearish (SHORT) bar closing beyond the displacement close, at least <code>expansion_atr_min_distance</code> × ATR away.</td><td>Entry index and timestamp for the TTL; whether it came through the shadow.</td><td>Priority order: stop guard (off by default), then RETEST, then TTL. RETEST beats EXPIRED on the same candle.</td></tr>
+        <tr><td><strong>EXPIRED</strong></td><td>One-candle archive after the expansion timed out.</td><td>Expansion age strictly greater than <code>max_expansion_age_candles</code> or the hours limit (engine boundary <code>&gt;</code>).</td><td>Nothing new.</td><td>Resets to RANGE on the next candle.</td></tr>
+        <tr><td><strong>RETEST</strong></td><td>Price returned into the retest band; the soft-confirmation window opens.</td><td>Signed depth from the swept boundary at least <code>retest_min_depth_atr_fraction</code> × ATR and at most <code>max(retest_depth_max × range, retest_atr_depth_fraction × ATR)</code>; the FM-028 displacement-strength check must also pass.</td><td>The retest candle.</td><td>Engine soft confirmation approves or rejects.</td></tr>
+        <tr><td><strong>EXECUTION</strong></td><td>A trade was built and a position is live; the only state that can emit a signal.</td><td>Approval, then trade construction by the engine services.</td><td>The trade.</td><td>A trade close event.</td></tr>
+        <tr><td><strong>RESOLUTION</strong></td><td>The trade is resolved; a one-candle cycle reset.</td><td>A close event (the engine also closes at TP1).</td><td>None.</td><td>Resets to RANGE on the same candle.</td></tr>
+      </tbody>
+    </table>
+    <h2>Rules that cut across states</h2>
+    <ul>
+      <li><strong>Reset precedence:</strong> the engine's reset rule (<code>ES-SETUP-RESET</code>) runs before the constructor on each candle. It does not reset while a trade is open; after an HTF flip, EXPANSION and RETEST are protected from every reset; on the same clock it resets on a 50% retrace or the 1.618 extension.</li>
+      <li><strong>Legal edges:</strong> <code>RANGE → RETEST</code> and <code>SWEEP → EXPANSION</code> exist in the graph (resolver-founded mode and shadow collapse). <code>SHADOW_PENDING → EXPANSION</code> does not, which is why the resume is two recorded hops.</li>
+      <li><strong>Parent states</strong> (<code>RANGE_C1</code>, <code>MANIPULATION_C2</code>, <code>DISTRIBUTION_C3</code>) are a separate sub-graph the migration did not change.</li>
+    </ul>
+    <p><strong class="hold">Scope:</strong> these definitions describe the engine-compatible path and the opt-in <code>strict_founding_v1</code> profile (same rules, stricter founding inputs). The standalone resolver is not migrated: it still reaches EXPANSION through its own <code>when:</code> block, expires at <code>&gt;=</code>, and cannot reach EXECUTION or RESOLUTION, so its definitions still differ. An opt-in shared resolver (B5a, over the same constructor and setup context) now exists, but the historical resolver and mode-C callers are not migrated, and it has no corpus or ledger-parity replay.</p>
+  </div>
+</section>
+
+<section id="progress-20261016" class="audit-latest">
+  <div class="card">
+    <h1>Earlier checklist — snapshot after the B3 admission follow-up (superseded)</h1>
+    <p><strong>Historical snapshot.</strong> B4a–B4e and the current status are in <a href="#progress-20261017">the latest checklist</a>; the rows below say “Not started” for work that has since been done.</p>
+    <p class="lead">Updated 16 October 2026, Asia/Calcutta, after the B3 admission follow-up. The shared branch is at <code>3d513b41</code> (B2). B3 is saved separately on <code>codex/crt-b3-continuation</code>; additional validation fixes remain uncommitted. <strong class="hold">The combined design is not complete or approved for production.</strong></p>
+    <table>
+      <thead><tr><th>Phase / status</th><th>Done</th><th>Still pending / limit</th></tr></thead>
+      <tbody>
+        <tr><td>✓ Founding fixes<br><strong>Committed</strong><br><code>99470875</code></td><td>Shadow resume preserves founding candle provenance. Closed trades no longer block later resolver foundings. Shared reset/expansion helpers and prior-range HTF handover are present.</td><td>These fixes do not replace the resolver's separate construction path.</td></tr>
+        <tr><td>✓ B0 — contracts<br><strong>Committed</strong><br><code>00487ec9</code></td><td>Retest meaning reconciled to signed boundary depth, max ceiling and strength gate. Resolver expansion mode and expiry boundary are explicit in constructor identity.</td><td>Generic GP-07 and machine encoding of SP-003 remain separate open items; recorded producer/anchor divergences remain.</td></tr>
+        <tr><td>✓ B1 — shared operations<br><strong>Committed</strong><br><code>b689147a</code></td><td>Closed <code>OPS</code> registry and shared engine checks for displacement, reset, shadow TTL/direction, sweep age and expansion expiry.</td><td>Standalone resolver lifecycle has not migrated to all shared operations.</td></tr>
+        <tr><td>✓ B2 — engine setup owner<br><strong>Committed</strong><br><code>3d513b41</code></td><td><code>EngineState.setup</code> owns one <code>SetupContext</code>. Compatibility properties serve existing engine callers. Structural dispatch moved into <code>CRTConstructor.step</code>; confirmation remains in the engine.</td><td>This unifies engine setup fields only. The standalone resolver still owns <code>CRTStateMemory</code>.</td></tr>
+        <tr><td>◐ B3 — executable policy<br><strong>Saved review commits</strong><br><code>3a79eca2</code> → <code>0c83c422</code></td><td>Claude's unfinished policy checkpoint preserved; continuation dispatches declared priority through eleven closed handlers. Registers <code>CRT_CONSTRUCTION_POLICY</code>, validates operation bindings and returns evaluated/fired rule IDs. Policy loading returns defensive copies.</td><td>Review branch is not integrated into the shared branch. Completion remains BLOCKED. Only <code>engine_compatible</code> is implemented.</td></tr>
+        <tr><td>◐ B3 — admission follow-up<br><strong>Uncommitted</strong></td><td>Rejects handlers assigned to another arrival state, empty transition chains, and empty or profile-incompatible rule decider lists. Four regression cases added.</td><td>Commit deferred while construction validation is blocked. Default YAML and constructor behavior code were unchanged by this follow-up.</td></tr>
+        <tr><td>◐ P1 — lifecycle display<br><strong>Working-tree work</strong></td><td>Lifecycle composition, chart API and dashboard files are modified; lifecycle tests are present. Earlier B0/B1 audit records their inspected behavior.</td><td>Not included in the B3 review commits. This report does not newly certify frontend completion or causal strategy use of retrospective display fields.</td></tr>
+        <tr><td>☐ Next — inputs / execution<br><strong>Not started in continuation</strong></td><td>Existing engine confirmation and position services are retained; policy lists their lifecycle roles.</td><td>Strict combined-profile finite/positive input admission; ATR source, period, warmup and alignment enforcement; explicit missing-input reasons; validated setup handover; capability and entry-mode contracts.</td></tr>
+        <tr><td>☐ Resolver migration<br><strong>Pending</strong></td><td>The migration seam and shared engine operations exist.</td><td>Adapt resolver construction to shared memory/dispatch. Replace independent funnel, sticky lifecycle decisions and simulated execution/resolution in the combined path. Keep historical research compatibility explicit.</td></tr>
+        <tr><td>☐ Consumers / closure<br><strong>Blocked or pending</strong></td><td>Focused evidence and blocked completion records are saved.</td><td>Migrate callers before deleting duplicate paths; verify cache/constructor identity and execution semantics; reconcile census/adjudication with concurrent work; pass governance and completion gates before claiming completion.</td></tr>
+      </tbody>
+    </table>
+    <h2>Verification — keep each result tied to its snapshot</h2>
+    <table>
+      <thead><tr><th>Evidence</th><th>Recorded result</th><th>Scope</th></tr></thead>
+      <tbody>
+        <tr><td>B3 admission follow-up</td><td><strong class="pass">684 passed</strong>, <strong class="hold">1 failed</strong></td><td>Focused 13-file suite. Failure: unrelated <code>src/runtime/bar_clock_bridge.py:BRIDGE_SCHEMA_VERSION</code> is unregistered. Baseline before the follow-up: policy/constructor tests, 49 passed.</td></tr>
+        <tr><td>Follow-up construction gate</td><td><strong class="pass">72 passed</strong>, <strong class="hold">2 failed</strong></td><td>Census freshness and fresh adjudication failed. Unrelated undeclared governed changes also block completion. No census files were overwritten by this work.</td></tr>
+        <tr><td>Earlier B3 governance floor</td><td>Before: 12 failed / 902 passed / 4 skipped.<br>After: 12 failed / 905 passed / 4 skipped.</td><td>Historical full-floor run for the saved B3 snapshot, not rerun for this admission follow-up or HTML update.</td></tr>
+        <tr><td>Earlier B2/B3 parity</td><td>Engine: 863 events / 2 ledger rows / 589 telemetry rows equal.<br>Resolver mode: 869 / 2 / 595 equal.</td><td>Contemporaneous comparison on 5,733 BTCUSD bars with matching inputs and the existing resolver sidecar. Run/intent IDs excluded; heavy trace sinks disabled. Evidence applies to the saved B3 snapshot. No new corpus run for the follow-up.</td></tr>
+      </tbody>
+    </table>
+    <h2>Answers to the original seven questions</h2>
+    <ol>
+      <li><strong>Structural default:</strong> engine-compatible behavior is retained. The stricter combined profile is pending.</li>
+      <li><strong>Memory owner:</strong> one setup owner inside the engine is done; engine/resolver ownership is not yet unified.</li>
+      <li><strong>Order and clocks:</strong> B3 executes declared structural priority and preserves intermediate hops. Resolver clock/expiry compatibility and complete migration remain.</li>
+      <li><strong>ATR and missing inputs:</strong> legacy zero-ATR behavior is explicitly named; strict combined input enforcement remains pending.</li>
+      <li><strong>EXECUTION:</strong> actual confirmation and position services remain engine-owned. Standalone resolver score/heuristic semantics still need migration.</li>
+      <li><strong>Retest ceiling:</strong> meaning reconciled in B0; machine predicate encoding and recorded divergences remain visible.</li>
+      <li><strong>Entry modes:</strong> existing engine behavior remains. Resolver handover capability support must be validated explicitly before widening it.</li>
+    </ol>
+    <p>Source: <a href="../src/config_layer/crt_setup_context.py">setup context</a>, <a href="../src/config_layer/crt_constructor.py">constructor</a>, <a href="../src/config_layer/crt_construction_schema.py">policy validator</a>, <a href="../tests/test_crt_construction_policy.py">regression tests</a>, and <a href="../docs/governance/build_manifests/CH-crt-b3-policy-continuation.completion.json">B3 completion and follow-up evidence</a>. Historical audits below retain their original evidence scope.</p>
+  </div>
+</section>
+
+<section id="audit-b0b1-20261016" class="audit-latest">
+  <div class="card">
+    <h1>Historical audit — B0, B1 and P1 display work</h1>
+    <p><strong>Historical snapshot.</strong> B2/B3 progress is recorded in <a href="#progress-20261017">the current checklist</a>; open items below describe the earlier review.</p>
+    <p class="lead">Reviewed 2026-10-16, Asia/Calcutta. Committed baseline: <code>00487ec9</code> (B0) and <code>b689147a</code> (B1), after <code>99470875</code>. P1 chart changes below are present in the working tree and are not included in those commits. The earlier audit is retained as a historical snapshot.</p>
+    <table>
+      <thead><tr><th>Batch / status</th><th>What changed</th><th>What this resolves / limits</th></tr></thead>
+      <tbody>
+        <tr><td><strong>B0 — committed</strong><br><code>00487ec9</code></td><td>SP-003 now describes signed depth from the swept range boundary, the ATR floor, the <code>max(range ceiling, ATR ceiling)</code> ceiling, then FM-028 displacement strength. MKT-Z06 is ACCEPTED, version 2, with visual-pool, EMA-feature and resolver-ATR divergences recorded.</td><td>The previously reported sign/min-versus-max documentation conflict is resolved. Generic GP-07 remains PROPOSED. SP-003 still lacks a machine predicate definition because the v1 operator vocabulary cannot express subtraction/absolute-value operations; that encoding limit is distinct from the resolved meaning.</td></tr>
+        <tr><td><strong>B0 — committed</strong><br>Constructor identity</td><td>Resolver construction now declares <code>expansion_entry: continuous_engine_rule</code> and <code>expansion_expiry_boundary: ge_legacy_research</code>. Its constructor ID changed from <code>61ef9dfe…</code> to <code>4287ff44…</code>. Loader validation uses closed token vocabularies and tests bind them to implementation/configuration.</td><td>The enabled expansion path is no longer hidden behind an unchanged constructor identity. Old occupancy/parity results do not transfer to the new ID. This does not by itself finish cache invalidation or grant runtime eligibility.</td></tr>
+        <tr><td><strong>B1 — committed</strong><br><code>b689147a</code></td><td>New <a href="../src/config_layer/crt_transition_ops.py">crt_transition_ops.py</a> holds pure operations for SWEEP → DISPLACEMENT, setup-reset ordering, shadow TTL, shadow direction matching, sweep age and expansion TTL. A read-only closed <code>OPS</code> registry also references the existing expansion, retest and retrace/extension helpers.</td><td>Engine wrappers now delegate these checks while retaining commits, trace reasons and telemetry. Displacement uses SP-002 directional impulse and canonical body size. This is engine extraction: the standalone resolver's displacement and lifecycle implementations have not yet migrated to all these operations.</td></tr>
+        <tr><td><strong>B1 — committed</strong><br>TTL policies</td><td>Shared expiry operation names <code>gt_engine</code> and <code>ge_legacy_research</code>. Engine calls the strict greater-than policy. Standalone resolver still implements inclusive greater-than-or-equal expiry.</td><td>The boundary difference is now named and tested, not erased. There is still no single combined dispatcher or setup-memory owner implemented by these batches.</td></tr>
+        <tr><td><strong>P1 — uncommitted working tree</strong><br>Third display track</td><td><a href="../src/charts/resolver_overlay.py">resolver_overlay.py</a> adds <code>sites.csv</code> and offline <code>compose_lifecycle_track</code>, writing a run-local <code>lifecycle_track.csv</code>. Each row keeps displayed state, owner, resolver state, engine state, resolution site, assisted flag, trade ID and engine reason.</td><td>Display owners are <code>resolver</code>, <code>engine</code> or <code>engine_rejected</code>. Rejected setups display the engine state while retaining the resolver state separately. Both original tracks remain. This is retrospective display composition, not a new execution authority.</td></tr>
+        <tr><td><strong>P1 — uncommitted working tree</strong><br>Chart API / builder</td><td><a href="../src/charts/chart_api.py">chart_api.py</a> exposes <code>crt_state.lifecycle</code> with states, owners and source; higher timeframes use the last child state/owner. Missing/unreadable track data is UNAVAILABLE. Default chart windows follow the selected run's walked range. <a href="../scripts/analysis/build_resolver_overlay.py">build_resolver_overlay.py</a> supports offline <code>--compose-run</code>.</td><td>Source/API and synthetic-test support are present. This audit does not certify a completed frontend ribbon. The composer may find a later engine event for <code>engine_reason</code>; that field must not be treated as information available on the displayed bar for a causal strategy.</td></tr>
+      </tbody>
+    </table>
+    <h2>Verification for this update</h2>
+    <p><strong class="pass">571 tests passed in the current review.</strong> Files: <code>test_crt_transition_ops.py</code>, <code>test_expansion_geometry.py</code>, <code>test_reset_geometry.py</code>, <code>test_mode_c_resolver_founding.py</code>, <code>test_crt_state_identity.py</code>, <code>test_resolver_lifecycle_track.py</code> and <code>test_chart_api.py</code>. These are focused tests, including the uncommitted P1 work, not a complete governance floor.</p>
+    <p><strong>Corpus evidence is reported, not rerun here.</strong> The B0/B1 commit descriptions report BTCUSD baseline parity. This documentation update ran no corpus study and makes no economic claim.</p>
+    <p><strong class="hold">Governance remains open.</strong> The previous audit independently reproduced stale census data. B1's commit/manifest reports two removed engine body derivations and pending census synchronization; freshness was not rerun for this HTML update. Concurrent census work must be preserved. Historical failure details below remain tied to their earlier review.</p>
+    <h2>Updated answers to the seven design questions</h2>
+    <table>
+      <thead><tr><th>Question</th><th>Current status after B0/B1</th></tr></thead>
+      <tbody>
+        <tr><td>Structural default</td><td>Production remains engine. Resolver expansion construction is now explicitly versioned; no production activation is certified.</td></tr>
+        <tr><td>Setup-memory owner</td><td>Open: engine and resolver still own separate memory. P1 display ownership is not setup-memory ownership.</td></tr>
+        <tr><td>Transition order / clocks</td><td>Partly resolved: engine order is extracted into pure operations; expiry variants are explicit. Resolver migration and unified construction policy remain.</td></tr>
+        <tr><td>ATR producer / missing inputs</td><td>Open: resolver still uses feature ATR × close; engine owns its ATR. Resolver expansion still substitutes zero for missing ATR and the shared legacy rule skips direction checks for NONE. Explicit finite/positive-input policy remains.</td></tr>
+        <tr><td>EXECUTION semantics / capabilities</td><td>Open: standalone resolver score gating and heuristic resolution remain; a composed display does not close its execution capability gaps or semantic mapping.</td></tr>
+        <tr><td>Retest ceiling meaning</td><td><strong class="pass">Resolved in B0:</strong> signed swept-boundary depth, max ceiling and strength gate. Recorded producer/anchor divergences remain visible; machine predicate encoding is still deferred.</td></tr>
+        <tr><td>Entry modes</td><td>Mode C continues to reject <code>resting_order</code>. Approval-bar handover remains the supported path.</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">Evidence authorities: the two commit diffs; current source; <a href="../configs/formulas/crt_state_identity.yaml">identity contract</a>; <a href="../configs/formulas/market_ontology.yaml">SP-003 ontology</a>; <a href="../configs/formulas/concept_contracts.yaml">MKT-Z06 contract</a>; and the focused tests above. No engine, resolver, chart, formula or production configuration was edited by this HTML refresh.</p>
+  </div>
+</section>
+
+
+<section id="audit-20261016">
+  <div class="card">
+    <h1>Historical audit — Claude first batch, 2026-10-16</h1>
+    <p><strong>Historical snapshot at 99470875.</strong> Later batches supersede some open items below. See <a href="#progress-20261017">the current checklist</a> for current status, or <a href="#audit-b0b1-20261016">the B0/B1 audit</a> for that intermediate review.</p>
+    <p class="lead">Reviewed 2026-10-16 12:14 Asia/Calcutta. Source baseline: commit <code>99470875</code>, <strong>Mode C: resolver-owned founding reaches the engine intact</strong>. Commit scope: 13 files, 680 insertions, 90 deletions. This page records the shipped first batch separately from the proposed combined-constructor redesign.</p>
+    <p><strong>Scope at 99470875:</strong> resolver-owned setup formation can hand RETEST to the engine for confirmation and trade management. The resolver and engine still keep independent construction memory. Active production remains <code>setup.decider = engine</code>; mode C selects <code>resolver</code> explicitly. This is not a completed shared-memory constructor or runtime-eligibility declaration.</p>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Change</th><th>Before</th><th>After commit 99470875</th><th>Source / audit evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Founding candle provenance</td><td>Shadow reset cleared sweep/displacement indices; resumed RETEST rows could lack the candle timestamps required by the engine.</td><td>Pending memory preserves the confirming sweep index and restores the prior displacement index on shadow resume. It also carries the displacement body and sweep price needed by setup-reset rules.</td><td><a href="../src/features/crt_state_resolver.py">crt_state_resolver.py</a>: <code>CRTStateMemory</code>, <code>_force_range_reset</code>, <code>_update_memory</code>. Founding-row tests in <a href="../tests/test_mode_c_resolver_founding.py">test_mode_c_resolver_founding.py</a>.</td></tr>
+        <tr><td>Engine busy check</td><td>Any non-null <code>active_trade</code> blocked another founding, even after that trade closed.</td><td>Only a trade with status <code>OPEN</code>/<code>TP1</code>, or active soft confirmation, blocks founding. Closed trade objects no longer keep the engine busy.</td><td><a href="../src/config_layer/crt_engine_v2.py">crt_engine_v2.py</a>: <code>_found_retest_from_resolver</code>; <code>test_closed_trade_does_not_block_founding</code>.</td></tr>
+        <tr><td>Shared retrace / extension reset</td><td>Reset arithmetic lived in the engine; the independent resolver lacked this setup invalidation path.</td><td><code>evaluate_retrace_extension</code> is shared. Resolver calls it in DISPLACEMENT and EXPANSION when no lifecycle reset already fired and the frozen range has not passed into HTF protection. A hit resets/rebuilds before the funnel.</td><td><a href="../src/config_layer/reset_geometry.py">reset_geometry.py</a>; engine <code>ResetLogic.should_reset</code>; resolver <code>_setup_reset_applies</code>/<code>_setup_reset_hit</code>.</td></tr>
+        <tr><td>Shared DISPLACEMENT → EXPANSION rule</td><td>Resolver maintained a near-copy, with its own direction fallback and ATR handling.</td><td>Both call <code>evaluate_displacement_to_expansion</code>. Engine wrappers retain their trace reasons. The resolver no longer infers unknown direction from the current body. The shared legacy helper skips direction checks for NONE and skips the ATR-distance guard when ATR is not positive.</td><td><a href="../src/config_layer/expansion_geometry.py">expansion_geometry.py</a>; engine <code>try_displacement_to_expansion</code>; resolver <code>_expansion_entry_allowed</code>.</td></tr>
+        <tr><td>Resolver continuous expansion enabled</td><td><code>continuous_disp_to_expansion: false</code>; the independent displacement-to-expansion funnel was disabled.</td><td><code>continuous_disp_to_expansion: true</code>; DISPLACEMENT can enter EXPANSION through the shared rule. This changes the resolver construction for every consumer loading that YAML. Historical occupancy/parity figures are not current validation.</td><td><a href="../configs/formulas/market_crt_states.yaml">market_crt_states.yaml</a>: <code>thresholds.continuous_disp_to_expansion</code>. The switch alone does not roll back the other committed fixes.</td></tr>
+        <tr><td>Preserved founding range clock</td><td>Handover stamped the current HTF clock on the reconstructed range, losing after-flip reset protection.</td><td>Handover uses the prior engine range's <code>htf_candle_id</code>; only when there is no prior range does it use the current clock. The founding sidecar itself still does not carry an explicit range clock.</td><td>Engine <code>_found_retest_from_resolver</code>; <code>test_founding_keeps_the_active_range_clock_and_its_after_flip_protection</code> and no-prior-range fallback test.</td></tr>
+        <tr><td>Supporting scanner and tests</td><td>Moving reset reasons behind an imported returned call could hide them from the semantic reason scanner.</td><td>The scanner follows eligible returned calls into imported repository functions. Added/updated tests cover shared rules, founding, shadow restoration and clocks; YAML switch expectations were updated.</td><td><a href="../src/semantics/registry.py">semantics/registry.py</a>: <code>_imported_function</code>/<code>_returns_at</code>. Commit also updates the CRT topic and research comparison driver.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h2>Validation status — independent checks versus reported runs</h2>
+    <ul>
+      <li><strong class="pass">Verified this review: 461 passed.</strong> Focused files: <code>tests/test_expansion_geometry.py</code>, <code>tests/test_reset_geometry.py</code>, <code>tests/test_mode_c_resolver_founding.py</code>. These are targeted checks, not the complete governance floor.</li>
+      <li><strong class="fail">Verified this review: geometry census freshness FAILS.</strong> Fresh comparison found zero new and one removed derivation: <code>src/config_layer/crt_engine_v2.py / ResetLogic.should_reset / move / F1_BODY</code>. Registration/adjudication and census synchronization remain open. This review does not overwrite concurrent census edits.</li>
+      <li><strong>Reported by Claude / commit, not independently rerun here:</strong> engine-mode extraction parity on full XAUUSD and five matching setups on an aligned two-month slice. Claude states the later clock fix was not rerun on the full corpus. These reports are not a full-corpus mode-C closure claim.</li>
+      <li><strong>Reproduced during the preceding review:</strong> the resolver expansion adapter accepts missing ATR by passing zero to the helper, and direction NONE can pass because directional checks are skipped. This is a remaining input-policy decision, not proof that the inputs are valid.</li>
+    </ul>
+    <h2>What remains from the combined-design questions</h2>
+    <table>
+      <thead><tr><th>Question</th><th>Current answer / remaining work</th></tr></thead>
+      <tbody>
+        <tr><td>Structural default</td><td>Production still selects engine. Version the changed resolver construction and its evidence separately.</td></tr>
+        <tr><td>Setup-memory owner</td><td>Still independent engine/resolver memory. A single shared context would be a further architecture change; it was not implemented by this batch.</td></tr>
+        <tr><td>Transition clocks and order</td><td>Handover preserves the prior range clock. Overall dispatch remains separate; resolver TTL uses <code>&gt;=</code>, engine TTL uses <code>&gt;</code>. Claude reports slice alignment to the corpus's count-based HTF grid matters.</td></tr>
+        <tr><td>ATR provenance and absence</td><td>Resolver still uses feature <code>atr × close</code>; engine owns <code>atr_abs</code>. Shared units do not establish identical producer/warmup semantics. Missing-input and finite/positive validation remain to be specified.</td></tr>
+        <tr><td>EXECUTION meaning and capabilities</td><td>Resolver score lookup and heuristic RESOLUTION remain. EXECUTION representation remains unmapped; standalone resolver remains <code>runtime_eligible: false</code> with both recorded gaps. Composed execution does not independently close them.</td></tr>
+        <tr><td>Retest ceiling contract</td><td>Shared runtime helper uses signed depth and <code>max(range ceiling, ATR ceiling)</code>. SP-003 prose still describes absolute depth and a <code>min</code> ceiling: unresolved TruthConflict.</td></tr>
+        <tr><td>Supported entry modes</td><td>Mode C still explicitly rejects <code>resting_order</code>. Approval-bar handover is the supported path.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Further work:</strong> explicit construction-schema roles/order; complete cache fingerprints and stale-cache rejection; shared SWEEP → DISPLACEMENT contract (resolver still lacks the close-versus-sweep-price check); and the composed display/provenance work Claude identifies as P1. Display composition and a shared-memory redesign are different scopes.</p>
+    <p class="lead">Evidence: current source, commit diff, focused pytest execution and the freshness failure. No production activation, economics claim, new FM identity or full merger is certified by this page.</p>
+  </div>
+</section>
+
+
+<section id="split">
+  <div class="card">
+    <h1>Two calculators</h1>
+    <p class="lead">The state-architecture page lists producers. The resolver page lists YAML predicates and engine-like gates in one table. This page separates the arithmetic each calculator actually runs.</p>
+    <table>
+      <thead>
+        <tr><th>Calculator</th><th>Question it answers</th><th>Input that selects the math</th><th>What it writes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="chip chip-e">ENGINE</span></td>
+          <td>Given the state already stored on <code>EngineState</code>, does this candle advance that setup?</td>
+          <td>Arrival <code>current_state</code>. One branch runs.</td>
+          <td><code>EngineState.current_state</code> inside <code>process_candle</code>. This is the execution clock.</td>
+        </tr>
+        <tr>
+          <td><span class="chip chip-r">RESOLVER</span></td>
+          <td>Given resolver memory plus this bar's feature dict, which name does the priority list return?</td>
+          <td>A fixed check order inside <code>_resolve_from_features</code>. Several checks can return before the YAML loop.</td>
+          <td>The string returned by <code>resolve()</code>. Active <code>setup.decider</code> is <code>engine</code>, so this return does not found production RETEST. When mode C explicitly selects <code>resolver</code>, founding rows hand setup evidence to the engine for RETEST commit and downstream confirmation/trade management.</td>
+        </tr>
+        <tr>
+          <td><span class="chip chip-s">PARENT</span></td>
+          <td>What is the closed H4 candle's C1 / C2 / C3 label, and what bias does that supply?</td>
+          <td><code>ParentCRTTrack.on_parent_close</code></td>
+          <td><code>parent_state</code> passed into <code>process_candle</code>. Bias is LONG or SHORT only in <code>DISTRIBUTION_C3</code>. The nine M15 names stay on the engine.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="bar">
+  <div class="card">
+    <h1>One bar, two procedures</h1>
+    <div class="pair">
+      <div>
+        <h2><span class="chip chip-e">ENGINE</span> process_candle</h2>
+        <ol class="steps">
+          <li>Stamp <code>candle.index</code>, append the candle, set <code>state.atr_abs</code> to the SMA of true range over <code>crt_engine.atr_period</code> 14. This ATR is a price distance.</li>
+          <li>Update EMA 2 / EMA 5 from <code>candle.close</code> (<code>crt_engine.ema_fast</code> / <code>ema_slow</code>).</li>
+          <li><code>ResetLogic.should_reset</code>. A reset writes RANGE, rebuilds the HTF range, and continues on this same candle.</li>
+          <li>An open trade is managed first. A close writes EXECUTION → RESOLUTION, then RANGE, and the function returns.</li>
+          <li>The arrival state selects one branch below. A failed guard leaves the arrival state in place. Since B2 the RANGE to EXPIRED branches run in <code>CRTConstructor.step</code>, which dispatches the declared <code>construction_policy</code> priority; a confirmed RETEST then opens the engine's soft confirmation. The arithmetic below is unchanged.</li>
+        </ol>
+      </div>
+      <div>
+        <h2><span class="chip chip-r">RESOLVER</span> resolve</h2>
+        <ol class="steps">
+          <li>Turn the caller dict into feature-state names.</li>
+          <li>A <code>when:</code> feature missing from the dict raises <code>PredicateValidationError</code>.</li>
+          <li>Lifecycle reset. With <code>sweep_geometry: htf_range</code>, an HTF or forced reset rebuilds <code>h_ref</code> / <code>l_ref</code> and continues. It does not return immediately.</li>
+          <li>Before the funnel, apply the shared retrace / extension reset in DISPLACEMENT or EXPANSION when lifecycle and HTF protection permit. A hit resets and rebuilds the active range, then continues.</li>
+          <li>Tick shadow TTL.</li>
+          <li><code>_resolve_from_features</code> returns on the first matching check. Transition validity runs after that return. <code>engine_state_to</code> can overwrite the result on a research replay.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Shared sweep test</h2>
+    <p class="lead">Both calculators call <code>structure.predicates</code>. The frozen range is a different object in each calculator: the engine uses <code>state.active_range</code>, the resolver uses its own <code>ohlc_buffer</code> freeze.</p>
+    <div class="formula">swept_high: high &gt; h_ref AND close &lt; h_ref  → SHORT, price = high
+swept_low:  low  &lt; l_ref AND close &gt; l_ref  → LONG,  price = low
+both true:  SHORT wins</div>
+    <p>A touch of the level, or a close exactly on the level, is not a sweep. The feature <code>liquidity_sweep</code> family uses a different boundary. Under <code>sweep_geometry: htf_range</code> the resolver founding path uses the two lines above and skips the SWEEP <code>when:</code> block.</p>
+  </div>
+  <div class="card">
+    <h2>Shared retest test</h2>
+    <p class="lead"><code>evaluate_retest_geometry</code> is the EXPANSION → RETEST test for both. The ATR argument differs. B0 aligned SP-003 and accepted MKT-Z06 with this signed-depth/max-ceiling rule; machine predicate encoding remains deferred, and producer divergences remain recorded.</p>
+    <div class="formula">range_size        = h_ref - l_ref
+static_ceiling    = 0.15 * range_size                         params.retest_depth_max
+atr_ceiling       = 0.30 * atr                                params.retest_atr_depth_fraction
+adaptive_ceiling  = max(static_ceiling, atr_ceiling)
+depth_abs         = LONG: close - l_ref    SHORT: h_ref - close
+min_depth         = 0.10 * atr                                 crt_engine.retest_min_depth_atr_fraction
+ratio             = FM-028 = displacement_candle_range / displacement_atr
+pass              = min_depth &lt;= depth_abs &lt;= adaptive_ceiling
+                  AND (ratio is absent OR ratio &lt;= 2.0)       crt_engine.max_displacement_strength</div>
+    <p>Engine ATR in that call is <code>state.atr_abs</code>. Resolver ATR is the feature <code>atr</code> multiplied by <code>close</code>, because <code>expansion_atr_is_relative</code> is true. Resolver shadow resume now restores the pending displacement range; FM-028 is still skipped if that stored range is nonpositive or unavailable.</p>
+  </div>
+</section>
+
+<section id="engine">
+  <div class="card">
+    <h1>Engine calculation by arrival state</h1>
+    <p class="lead">Read the row whose name equals <code>current_state</code> at the start of the branch. <code>setup.decider</code> is <code>engine</code>. <code>setup.retest_stop_guard</code> is false. <code>setup.entry_semantics</code> is <code>approval_bar_legacy</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Arrival</th>
+          <th>Test, in order</th>
+          <th>Pass</th>
+          <th>Fail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name">before any branch</td>
+          <td>
+            <code>should_reset</code>, in order:
+            <div class="formula">no active_range → no reset
+open trade → no reset
+HTF clock id changed:
+  EXPANSION or RETEST → no reset
+  any other state → reset
+else if displacement exists:
+  LONG retrace  = (disp.close - close) / abs(disp.close - disp.open) when close &lt; disp.close
+  SHORT retrace = (close - disp.close) / abs(disp.close - disp.open) when close &gt; disp.close
+  retrace &gt;= 0.50 → reset                          crt_engine.retrace_reset_pct
+else extension from sweep.price through disp.close by 1.618:
+  LONG close &gt;= level, SHORT close &lt;= level → reset</div>
+          </td>
+          <td class="pass">RANGE, new range from the last 14 buffer candles, then the RANGE branch still runs</td>
+          <td class="hold">arrival state unchanged, branch below runs</td>
+        </tr>
+        <tr>
+          <td class="name">RANGE</td>
+          <td>
+            Shared <code>shadow_ttl_tick</code> decrements TTL unless this candle created the shadow. TTL 0 clears pending memory. <code>shadow_direction_matches</code> supplies the direction test (B1).
+            Then <code>detect_sweep</code> on <code>active_range</code>.
+            <div class="formula">pending displacement exists AND sweep.direction == pending direction
+  → SHADOW_PENDING
+else sweep exists
+  → SWEEP</div>
+          </td>
+          <td class="pass">SHADOW_PENDING or SWEEP</td>
+          <td class="hold">stay RANGE</td>
+        </tr>
+        <tr>
+          <td class="name">SHADOW_PENDING</td>
+          <td>
+            Stored sweep must exist and match <code>pending_displacement_dir</code>.
+            <div class="formula">match → same candle: SHADOW_PENDING → SWEEP → EXPANSION
+strength, body_ratio, and ATR-distance checks are skipped
+pending memory is cleared after the collapse</div>
+          </td>
+          <td class="pass">EXPANSION</td>
+          <td class="fail">RANGE, reason SHADOW_LEAK</td>
+        </tr>
+        <tr>
+          <td class="name">SWEEP</td>
+          <td>
+            <code>try_sweep_to_displacement</code> delegates to <code>crt_transition_ops.evaluate_sweep_to_displacement</code> (B1). The wrapper retains state commits and traces. Every line must pass.
+            <div class="formula">direction is LONG or SHORT
+LONG:  close &gt; open AND close &gt; sweep.price
+SHORT: close &lt; open AND close &lt; sweep.price
+abs(close - open) &gt;= 1.2 * atr_abs          crt_engine.atr_min_displacement
+age = index - sweep.candle_index &lt;= 20       crt_engine.max_sweep_age_candles
+body_ratio = abs(close-open)/(high-low) &gt;= 0.65    params.body_ratio_min
+candle range high-low &gt;= 1.0 * atr_abs      params.atr_multiplier_min</div>
+            The engine property used for the range test is named <code>wick_size</code>. Its value is high − low.
+          </td>
+          <td class="pass">DISPLACEMENT, and this candle is stored as <code>displacement_candle</code></td>
+          <td class="hold">stay SWEEP. If age &gt; 20 after the displacement attempt fails, RANGE with SWEEP_EXPIRED</td>
+        </tr>
+        <tr>
+          <td class="name">DISPLACEMENT</td>
+          <td>
+            <code>try_displacement_to_expansion</code>.
+            <div class="formula">displacement_candle exists
+LONG:  close &gt; open AND close &gt; displacement_candle.close
+SHORT: close &lt; open AND close &lt; displacement_candle.close
+abs(close - disp_close) &gt;= 0.3 * atr_abs     params.expansion_atr_min_distance</div>
+          </td>
+          <td class="pass">EXPANSION</td>
+          <td class="hold">stay DISPLACEMENT until a later reset</td>
+        </tr>
+        <tr>
+          <td class="name">EXPANSION</td>
+          <td>
+            Order on this branch:
+            <div class="formula">1. stop-breach reset — off, because setup.retest_stop_guard is false
+2. evaluate_retest_geometry (shared test above)
+   pass → RETEST, evaluating_soft_conf = true, soft_conf_candles = 0
+3. else crt_transition_ops.expansion_ttl_exceeded, gt_engine (B1), strict greater-than:
+   candles since expansion entry &gt; 495
+   OR hours since expansion entry &gt; 124
+   → EXPIRED</div>
+            Soft confirmation does not run on the RETEST founding candle. It runs on later candles.
+          </td>
+          <td class="pass">RETEST, or EXPIRED</td>
+          <td class="hold">stay EXPANSION</td>
+        </tr>
+        <tr>
+          <td class="name">EXPIRED</td>
+          <td>The next candle calls <code>reset_to_range</code>. Entry into EXPIRED already happened on the previous candle, from the EXPANSION TTL.</td>
+          <td class="pass">RANGE</td>
+          <td class="hold">no second test</td>
+        </tr>
+        <tr>
+          <td class="name">RETEST</td>
+          <td>
+            There is no <code>current_state == RETEST</code> branch. Later candles reach this block because <code>evaluating_soft_conf</code> is true.
+            The block updates EMA 2 / 5 a second time on the same candle, then
+            <div class="formula">f_body = min(1, body_ratio / 0.60)          crt_engine.confirmation_body_min
+f_mom  = clamp( dir * (ema2 - ema5) / atr_abs , 0, 1 )
+f_dist = exp( -(depth / adaptive_ceiling)^2 )
+f_disp = min(1, abs(disp.close - disp.open) / (1.5 * atr_abs) )
+C_linear = 0.35*f_body + 0.35*f_mom + 0.15*f_dist + 0.15*f_disp
+C = 0.70*C_linear + 0.30*min(f_body, f_mom), then floor 0.20
+G = compute_score(state).final
+S = G^0.70 * C^0.30
+approve when S &gt;= 0.75 or S &gt;= 0.30       tier_1_threshold, tier_2_threshold</div>
+            <code>use_bitnet</code> is false, so the BitNet score is not applied. <code>shadow_age_penalty_lambda</code> is 0, so shadow age does not scale S.
+            After approval, still in order: LONG retest close must be at or below the range midpoint; SHORT retest close must be at or above it; parent bias must agree when it is LONG or SHORT (<code>parent_crt.enabled</code> true, H4); objective gate is off; session name from <code>crt_engine.session_windows</code> must be in the allowed set LONDON, NEWYORK, OVERLAP. The static windows emit LONDON, NEWYORK, and ASIA. OVERLAP is allowed and is not emitted by those windows. ASIA is emitted and is outside the allowed set.
+          </td>
+          <td class="pass">see EXECUTION</td>
+          <td class="hold">stay RETEST while <code>soft_conf_candles</code> &lt; 3. At 3 with no approval, RANGE</td>
+        </tr>
+        <tr>
+          <td class="name">EXECUTION</td>
+          <td>
+            On the approved confirmation candle, <code>build_trade</code> runs first. <code>try_retest_to_execution</code> runs only when it returns a Trade. Entry price is <code>retest_candle.close</code>.
+            <div class="formula">None reasons, any one blocks EXECUTION:
+  missing_range_or_sweep
+  missing_displacement
+  invalid_direction
+  inverted_sl_long
+  inverted_sl_short
+LONG stop  = displacement low  - 0.2 * atr_abs
+SHORT stop = displacement high + 0.2 * atr_abs     crt_engine.sl_atr_buffer</div>
+            A Trade then opens. <code>action</code> becomes TRADE_OPENED.
+          </td>
+          <td class="pass">EXECUTION, with an open trade</td>
+          <td class="fail">failed build resets and does not leave the engine in EXECUTION</td>
+        </tr>
+        <tr>
+          <td class="name">RESOLUTION</td>
+          <td>While a trade is OPEN or TP1, a stop, target, structural kill, or timeout closes it. The close writes EXECUTION → RESOLUTION and then RANGE on that same candle, and <code>process_candle</code> returns.</td>
+          <td class="pass">RANGE before the function returns</td>
+          <td class="hold">the stored state at return is RANGE. The action recorded at entry of the function still shows the pre-close name.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="resolver">
+  <div class="card">
+    <h1>Resolver calculation, in return order</h1>
+    <p class="lead">The first matching check returns. Later rows do not run. YAML <code>when:</code> is row 9. Active YAML switches: <code>sweep_geometry: htf_range</code>, <code>continuous_disp_to_expansion: true</code>, <code>expansion_atr_is_relative: true</code>.</p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>When this check runs</th><th>Test</th><th>Return</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name">1</td>
+          <td>memory is EXPANSION</td>
+          <td>Shared retest test, using feature <code>atr * close</code>.</td>
+          <td class="pass">RETEST</td>
+        </tr>
+        <tr>
+          <td class="name">2</td>
+          <td>still EXPANSION, retest failed</td>
+          <td>Age &gt;= 495 candles, or hours &gt;= 124. The engine TTL on the same keys uses a strict greater-than.</td>
+          <td class="pass">EXPIRED. Otherwise the function returns EXPANSION and the YAML loop is not reached.</td>
+        </tr>
+        <tr>
+          <td class="name">3</td>
+          <td>memory is EXECUTION</td>
+          <td>The RANGE <code>when:</code> block matches, or <code>candle_index - retest_candle_index &gt;= 3</code>.</td>
+          <td class="pass">RESOLUTION</td>
+        </tr>
+        <tr>
+          <td class="name">4</td>
+          <td>memory is SWEEP and sweep age is past 20</td>
+          <td><code>max_sweep_age_candles</code></td>
+          <td class="pass">RANGE</td>
+        </tr>
+        <tr>
+          <td class="name">5</td>
+          <td>memory is SHADOW_PENDING</td>
+          <td>Pending displacement active.</td>
+          <td class="pass">EXPANSION. Inactive pending returns RANGE.</td>
+        </tr>
+        <tr>
+          <td class="name">6</td>
+          <td>memory is RANGE and <code>htf_range</code> sweep signal is non-zero</td>
+          <td>Same <code>swept_high</code> / <code>swept_low</code> test. High sweep wins when both fire. Pending direction match sends the bar to shadow. Unknown pending direction is treated as a match.</td>
+          <td class="pass">SHADOW_PENDING or SWEEP. The SWEEP <code>when:</code> block is skipped.</td>
+        </tr>
+        <tr>
+          <td class="name">7</td>
+          <td>memory is SWEEP</td>
+          <td>
+            <div class="formula">body direction matches stored sweep side
+age &lt;= 20
+abs(close-open) &gt;= 1.2 * atr_abs
+body_ratio &gt;= 0.65 when body_ratio is present
+high-low &gt;= 1.0 * atr_abs when candle_range is present</div>
+            Close versus <code>sweep.price</code> is not in this function. A missing <code>body_ratio</code> or <code>candle_range</code> skips that line.
+          </td>
+          <td class="pass">DISPLACEMENT</td>
+        </tr>
+        <tr>
+          <td class="name">8</td>
+          <td>memory is DISPLACEMENT and the continuous flag is true</td>
+          <td>The flag is true. Shared <code>evaluate_displacement_to_expansion</code>: displacement present; known LONG/SHORT must have matching body direction and extend beyond displacement close; distance must reach <code>0.3 × atr_abs</code> when ATR is positive. NONE skips direction guards; nonpositive ATR skips the distance guard.</td>
+          <td class="pass">EXPANSION if passed; otherwise fall through</td>
+        </tr>
+        <tr>
+          <td class="name">9</td>
+          <td>YAML states, first match</td>
+          <td>
+            Order: EXECUTION, RETEST, EXPANSION, DISPLACEMENT, SHADOW_PENDING, SWEEP, EXPIRED, RESOLUTION, RANGE.
+            Empty <code>when:</code> is skipped here. Under <code>htf_range</code>, SWEEP, DISPLACEMENT, and EXPANSION <code>when:</code> blocks run only while memory is already that state.
+            <div class="formula">AND across features, OR inside one feature list
+EXECUTION when: retest RetestActive, trend Bullish or Bearish,
+                rsi NeutralMomentum, session LONDON or NEWYORK or OVERLAP
+                plus score &gt;= 0.45, and memory already RETEST or EXECUTION
+                missing score fails
+RETEST when:    retest RetestActive, sweep SweepDetected, break NoBreak
+                plus retest_depth &lt;= 0.15 when that field is present
+                memory must already be EXPANSION or RETEST
+DISPLACEMENT when, dwell only: displacement Displacement
+                AND change_of_character BullishCHoCH or BearishCHoCH
+RANGE when: no sweep, no break, no displacement, no double sweep,
+            no higher high, no lower low, no retest, no swing confirm</div>
+          </td>
+          <td class="pass">first matched name. A RANGE match does not end a sticky dwell that is still inside its age.</td>
+        </tr>
+        <tr>
+          <td class="name">10</td>
+          <td>no predicate matched</td>
+          <td>Memory in a sticky state whose age has not expired.</td>
+          <td class="hold">keep that state. Otherwise RANGE.</td>
+        </tr>
+        <tr>
+          <td class="name">11</td>
+          <td>after the return above</td>
+          <td><code>valid_transitions</code>. A sticky state moves to RANGE on age expiry. Research <code>engine_state_to</code> can then force SHADOW_PENDING, EXPANSION, or RANGE.</td>
+          <td class="pass">final string from <code>resolve()</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="names">
+  <div class="card">
+    <h1>Same name, the test that fires</h1>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Engine test that writes it</th><th>Resolver test that returns it</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name">RANGE</td>
+          <td>Reset, sweep expiry, shadow leak, soft-conf timeout, failed filters, post-resolution reset.</td>
+          <td>Ground fallthrough, sweep-age expiry, shadow leak, sticky age, or the RANGE <code>when:</code> block.</td>
+        </tr>
+        <tr>
+          <td class="name">SWEEP</td>
+          <td>RANGE plus <code>detect_sweep</code>, and the pending direction does not match.</td>
+          <td>Check 6, HTF-range geometry. The liquidity_sweep <code>when:</code> block is the pipeline-swing alternative.</td>
+        </tr>
+        <tr>
+          <td class="name">SHADOW_PENDING</td>
+          <td>RANGE sweep whose direction equals the pending displacement direction.</td>
+          <td>Check 6 when pending direction matches. Unknown pending direction also matches.</td>
+        </tr>
+        <tr>
+          <td class="name">DISPLACEMENT</td>
+          <td>SWEEP plus body direction, close beyond sweep price, 1.2 ATR body, age, body ratio 0.65, and range of 1.0 ATR.</td>
+          <td>Check 7 from SWEEP. Close beyond sweep price is absent. Missing body or range fields skip those lines.</td>
+        </tr>
+        <tr>
+          <td class="name">EXPANSION</td>
+          <td>DISPLACEMENT plus a directional close beyond the displacement close by 0.3 ATR, or the shadow collapse on the next SHADOW_PENDING candle.</td>
+          <td>EXPANSION dwell hold, shadow collapse, or DISPLACEMENT passing the shared expansion rule (continuous flag is true). A research <code>engine_state_to</code> inject can still overwrite the result.</td>
+        </tr>
+        <tr>
+          <td class="name">RETEST</td>
+          <td>EXPANSION plus the shared geometry test. Soft confirmation starts on the following candles.</td>
+          <td>Check 1, the same geometry function, with feature ATR times close.</td>
+        </tr>
+        <tr>
+          <td class="name">EXECUTION</td>
+          <td>Approved soft-conf score, filters passed, and <code>build_trade</code> returned a Trade.</td>
+          <td>YAML <code>when:</code> plus score at least 0.45, and memory already RETEST or EXECUTION.</td>
+        </tr>
+        <tr>
+          <td class="name">RESOLUTION</td>
+          <td>Open trade closes. The same candle then resets to RANGE.</td>
+          <td>Check 3: the RANGE <code>when:</code> block matches, or candles since the resolver retest index are &gt;= 3.</td>
+        </tr>
+        <tr>
+          <td class="name">EXPIRED</td>
+          <td>EXPANSION age &gt; 495 candles or &gt; 124 hours, and the retest test failed on that candle. The next candle resets to RANGE.</td>
+          <td>Check 2 while memory is EXPANSION and the retest test failed. Age &gt;= 495 candles, or hours &gt;= 124.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="numbers">
+  <div class="card">
+    <h1>Numbers used above</h1>
+    <p class="lead">Taken from <code>configs/production/v2_htfcrt_2026_08.json</code> and from <code>configs/formulas/market_crt_states.yaml</code> <code>thresholds</code>. The resolver copies the shared CRTConfig fields at construction. The YAML literals below are the switches it reads from the file.</p>
+    <table>
+      <thead>
+        <tr><th>Key</th><th>Value</th><th>Section</th><th>Used in</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">atr_period</td><td>14</td><td>crt_engine</td><td>engine ATR length and range seed</td></tr>
+        <tr><td class="name">atr_min_displacement</td><td>1.2</td><td>crt_engine</td><td>SWEEP → DISPLACEMENT body</td></tr>
+        <tr><td class="name">body_ratio_min</td><td>0.65</td><td>params</td><td>SWEEP → DISPLACEMENT</td></tr>
+        <tr><td class="name">atr_multiplier_min</td><td>1.0</td><td>params</td><td>candle range versus ATR</td></tr>
+        <tr><td class="name">expansion_atr_min_distance</td><td>0.3</td><td>params</td><td>DISPLACEMENT → EXPANSION</td></tr>
+        <tr><td class="name">retest_depth_max</td><td>0.15</td><td>params</td><td>retest static ceiling</td></tr>
+        <tr><td class="name">retest_atr_depth_fraction</td><td>0.3</td><td>params</td><td>retest ATR ceiling</td></tr>
+        <tr><td class="name">retest_min_depth_atr_fraction</td><td>0.1</td><td>crt_engine</td><td>retest floor</td></tr>
+        <tr><td class="name">max_displacement_strength</td><td>2.0</td><td>crt_engine</td><td>FM-028 ceiling</td></tr>
+        <tr><td class="name">max_sweep_age_candles</td><td>20</td><td>crt_engine</td><td>sweep expiry</td></tr>
+        <tr><td class="name">max_expansion_age_candles</td><td>495</td><td>crt_engine</td><td>expansion TTL</td></tr>
+        <tr><td class="name">max_expansion_age_hours</td><td>124</td><td>crt_engine</td><td>expansion TTL</td></tr>
+        <tr><td class="name">retrace_reset_pct</td><td>0.5</td><td>crt_engine</td><td>reset</td></tr>
+        <tr><td class="name">extension_reset_fib</td><td>1.618</td><td>crt_engine</td><td>reset</td></tr>
+        <tr><td class="name">pending_displacement_ttl_candles</td><td>4</td><td>crt_engine</td><td>shadow memory</td></tr>
+        <tr><td class="name">ema_fast / ema_slow</td><td>2 / 5</td><td>crt_engine</td><td>soft-confirmation momentum</td></tr>
+        <tr><td class="name">confirmation_body_min</td><td>0.6</td><td>crt_engine</td><td>f_body</td></tr>
+        <tr><td class="name">conf_weights</td><td>0.35, 0.35, 0.15, 0.15</td><td>crt_engine</td><td>body, momentum, distance, displacement</td></tr>
+        <tr><td class="name">conf_alpha / conf_beta</td><td>0.7 / 0.3</td><td>crt_engine</td><td>S = G^α × C^β</td></tr>
+        <tr><td class="name">weak_link_weight / conf_floor</td><td>0.3 / 0.2</td><td>crt_engine</td><td>C</td></tr>
+        <tr><td class="name">tier_1 / tier_2</td><td>0.75 / 0.30</td><td>crt_engine</td><td>approval</td></tr>
+        <tr><td class="name">score_threshold</td><td>0.45</td><td>crt_engine</td><td>resolver EXECUTION score</td></tr>
+        <tr><td class="name">soft_conf_max_candles</td><td>3</td><td>crt_engine</td><td>engine confirmation window</td></tr>
+        <tr><td class="name">sl_atr_buffer</td><td>0.2</td><td>crt_engine</td><td>build_trade stop</td></tr>
+        <tr><td class="name">sweep_geometry</td><td>htf_range</td><td>market_crt_states.yaml</td><td>resolver founding sweep</td></tr>
+        <tr><td class="name">continuous_disp_to_expansion</td><td>true</td><td>market_crt_states.yaml</td><td>resolver expansion from displacement</td></tr>
+        <tr><td class="name">expansion_atr_is_relative</td><td>true</td><td>market_crt_states.yaml</td><td>resolver ATR = feature atr × close</td></tr>
+        <tr><td class="name">decider</td><td>engine</td><td>setup</td><td>engine founds its own RETEST</td></tr>
+        <tr><td class="name">parent_crt.enabled</td><td>true, H4</td><td>parent_crt</td><td>bias filter after soft-conf approval</td></tr>
+        <tr><td class="name">objective_gate.enabled</td><td>false</td><td>parent_crt</td><td>objective filter skipped</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer>
+    Static page. No engine, resolver, config, or formula file is changed by opening it.
+    State map stays in <a href="crt_state_arch.html">crt_state_arch.html</a>.
+    Resolver predicate map stays in <a href="crt_resolver_arch.html">crt_resolver_arch.html</a>.
+    Parent C1 / C2 / C3 stays in <a href="parent_crt_track_arch.html">parent_crt_track_arch.html</a>.
+  </footer>
+</section>
+
+</main>
+</body>
+</html>

@@ -867,3 +867,576 @@ Traceback (most recent call last):
     raise ValueError(
 ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
 exit 1 
+==== 14-10-2026 22:40:01.01 
+2026-10-14 22:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 15-10-2026  2:40:01.44 
+2026-10-15 02:40:10 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 15-10-2026 14:40:01.09 
+2026-10-15 14:40:06 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 15-10-2026 18:40:01.09 
+2026-10-15 18:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 15-10-2026 22:40:01.14 
+2026-10-15 22:40:06 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 16-10-2026  2:40:01.12 
+2026-10-16 02:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 16-10-2026 14:40:00.34 
+2026-10-16 14:40:02 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 16-10-2026 18:40:00.70 
+2026-10-16 18:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 16-10-2026 22:40:02.08 
+2026-10-16 22:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 17-10-2026  2:40:01.06 
+2026-10-17 02:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 17-10-2026  6:40:01.06 
+2026-10-17 06:40:07 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 17-10-2026 18:40:01.11 
+2026-10-17 18:40:06 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 17-10-2026 22:40:24.59 
+2026-10-17 22:47:26 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 18-10-2026  2:40:01.20 
+2026-10-18 02:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 18-10-2026 10:40:01.70 
+2026-10-18 10:40:09 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 18-10-2026 14:40:00.79 
+2026-10-18 14:40:06 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 18-10-2026 18:40:01.48 
+2026-10-18 18:40:05 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 18-10-2026 22:40:00.74 
+2026-10-18 22:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 19-10-2026  2:40:00.93 
+2026-10-19 02:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 19-10-2026  6:40:01.25 
+2026-10-19 06:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 19-10-2026 14:40:00.79 
+2026-10-19 14:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 19-10-2026 18:40:00.75 
+2026-10-19 18:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 19-10-2026 22:40:00.88 
+2026-10-19 22:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 20-10-2026 14:40:01.06 
+2026-10-20 14:40:05 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 20-10-2026 18:40:01.82 
+2026-10-20 18:40:06 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 20-10-2026 22:40:01.07 
+2026-10-20 22:40:08 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 21-10-2026  2:40:01.74 
+2026-10-21 02:40:07 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 21-10-2026 10:40:01.07 
+2026-10-21 10:40:04 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 21-10-2026 14:40:01.10 
+2026-10-21 14:40:03 [INFO] config_layer.production_config | Active production config: v2_htfcrt_2026_08
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 21-10-2026 18:40:01.12 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 461, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 22-10-2026 10:40:00.21 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 22-10-2026 14:40:00.21 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 22-10-2026 18:40:00.21 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 22-10-2026 22:40:00.29 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 

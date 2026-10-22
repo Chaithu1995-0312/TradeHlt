@@ -170,13 +170,14 @@
   <a href="#transitions">Transitions</a>
   <a href="#feature-states">Feature states</a>
   <a href="#gates">Gates</a>
+  <a href="crt_state_calculation.html">How states calculate</a>
 </nav>
 
 <main>
   <section id="overview">
     <div class="card">
       <h1>Resolver Role</h1>
-      <p class="lead"><code>CRTStateResolver</code> is the market-reality / shadow resolver for the M15 CRT state vocabulary. It reads <code>market_crt_states.yaml</code>, classifies each bar's feature values into declared feature states, evaluates state predicates in YAML order, applies lifecycle resets and transition validity, then returns one CRT state name.</p>
+      <p class="lead"><code>CRTStateResolver</code> is the market-reality / shadow resolver for the M15 CRT state vocabulary. It reads <code>market_crt_states.yaml</code>, classifies each bar's feature values into declared feature states, evaluates state predicates in YAML order, applies lifecycle resets and transition validity, then returns one CRT state name. The return order, including the checks that return before the YAML loop, is in <a href="crt_state_calculation.html">crt_state_calculation.html</a>. This page stays the predicate map.</p>
       <table>
         <thead>
           <tr>

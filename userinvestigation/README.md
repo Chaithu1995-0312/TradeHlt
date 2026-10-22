@@ -39,6 +39,9 @@ Open the HTML directly, or serve this folder (`python -m http.server`) so the pa
 | `run_id_trace_20261010` | Latest XAUUSD backtest `run_id` family (`run_20261009_215217`, F-101 aliases) |
 | `schema_slice_20261010` | XAUUSD M15 close<open 8h/5h slice + canonical schema ranges (2024-05-22 warmup window, then 2024-05-23 full 79-vector). Sibling dumps `_day1.json` / `_later.json` |
 | `card_a_trend_filter_20261010.json` | Card A+RRR baseline (n=444) and Card A-T FM-054 agree filter (n=230) on 2024-05-23..29 source XAUUSD M15. Gross, diagnostic, `economic_claims_allowed` false. |
+| `crt_combined_design_20261016` | Verbatim engine/resolver combined-design implementation plan, open questions, recommendations, removal/replacement lists and estimates (2026-10-16). Proposals only. |
+| `unk_ontology_20261016` | The eight `UNK-*` nodes in `configs/formulas/market_ontology.yaml` (2026-10-16). UNK-001 is CHARACTERIZED under `execution_behaviours`. UNK-002..UNK-008 stay under `canonical_unknowns`. Record only. |
+| `miar_check_20261016` | Check of `docs/governance/MODEL_INTENT_AUTHORITY_REGISTER.md` against the live spine (2026-10-16). Live four confirmed. Kernel score still copied into `p_win`. Register still says dim 39; schema v9.0 is 79. Record only. |
 
 Static views with no JSONL sibling: `CANONICAL_FEATURES.html`, `enriched_df.html`.
 

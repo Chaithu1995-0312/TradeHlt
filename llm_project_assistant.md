@@ -171,3 +171,40 @@ Belief Update / ROI / Goal: Goal: oversight of parallel LLM work. Belief: Codex 
 Open Questions: none for this session.
 Next Step: re-check on request.
 ---
+
+📝 SESSION LOG ENTRY
+Date: 2026-10-18
+Topic: EPIC-85 wave plan issued to the queue (workflow cross-link)
+Decision/Output: STORY-85.1-85.6 added (L-A Claude, L-B DeepSeek, L-C Grok coding, L-D Codex as ChatGPT role; wave 2 85.5/85.6 held); HANDOFF.md next_actor DeepSeek + parallel lanes; prompts multi_llm/wave85_prompts_2026-10-18.md. Full entry in assistant_project.md (2026-10-18 03:30).
+Belief Update / ROI / Goal: none (coordination mechanics).
+Open Questions: worktrees not yet created.
+Next Step: relay wave 1 on the user's go.
+---
+
+📝 SESSION LOG ENTRY
+Date: 2026-10-18
+Topic: EPIC-85 Grok assignment discussed (STORY-85.3 only); no implementation
+Decision/Output: In the wave-85 design Grok owns one story, STORY-85.3 L-C (threshold catalog + ratchet), status in_progress, worktree C:\Tradelatest-wt-wp85-lc at 75ef95ed. 85.1 Claude, 85.2 DeepSeek, 85.4 Codex, 85.5 DeepSeek held, 85.6 Codex held. Queue also has STORY-83.9 pending under Grok coding; outside this wave. Discussion only: local threshold ids, null search ranges, fingerprint ratchet, and the account-rule derived row left for the user before any edit.
+Belief Update / ROI / Goal: Goal: keep wave-1 lanes from colliding. Belief: Grok's live assignment in this design is 85.3 alone. Knowledge ROI: medium. Action: wait for the four judgment calls, then work in the C: worktree.
+Open Questions: threshold_id namespace; whether a null search_range meets the acceptance line; ratchet fingerprint vs line numbers; whether the unread max_sl_fraction_of_trade join is inside 85.3.
+Next Step: user confirms those four points, then implement in C:\Tradelatest-wt-wp85-lc.
+---
+
+📝 SESSION LOG ENTRY
+Date: 2026-10-18
+Topic: EPIC-85 L-C (Grok) questions answered (workflow cross-link)
+Decision/Output: Four answers relayed for STORY-85.3; full entry in assistant_project.md (2026-10-18 04:15).
+Belief Update / ROI / Goal: none (coordination mechanics).
+Open Questions: none.
+Next Step: Grok implements on C:.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-18
+Topic: Pending stories assigned to Grok
+Decision/Output: Queue has 4 non-done Grok rows: STORY-50.1 in_progress, STORY-50.2 in_progress, STORY-83.9 pending (deferred 2026-09-27), STORY-85.3 in_progress (lane commit ad4ee557 exists; queue row not flipped). No Story_Detail Verification_Status on any of the four. .grok/PENDING.md has 31 OPEN and 12 LATER. No queue edit.
+Belief Update / ROI / Goal: none (status read).
+Open Questions: whether Claude will mark STORY-85.3 done after reviewing ad4ee557.
+Next Step: wait for an assignment. Do not start 50.1, 50.2, or 83.9.
+---
