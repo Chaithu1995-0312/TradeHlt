@@ -1,6 +1,7 @@
 """FR-006b: real backtest assembly supplies the configured spread fraction.
 
 Missing governed replay dependencies are BLOCKED/skipped, never defect evidence.
+Replay evidence is conditional on the probe-only FR-014 n=16 isolation stub.
 """
 import pytest
 

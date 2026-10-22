@@ -1,8 +1,15 @@
-"""Real bounded replay worker, isolated by the parent test's 300-second timeout."""
+"""Real replay with an EXPLICIT TEST-ONLY FR-014 ISOLATION STUB.
+
+Only in this probe, omitted recent_transition_path n is supplied as 16 before
+calling the original producer. This stub is necessary to reach FR-006b/FR-009;
+it is NOT a production fix or evidence that FR-014 is resolved. The same stub
+must be present in BASE and feature-patched comparisons to isolate FR-014.
+No strategy inputs or strategy results are fabricated.
+"""
 import argparse
-import ast
 import builtins
 import inspect
+import hashlib
 import io
 import json
 import logging
@@ -10,7 +17,36 @@ import os
 from pathlib import Path
 import sys
 import types
+import traceback
+import subprocess
 from itertools import islice
+
+
+def replay_input_fingerprint(root, source):
+    """Bind reusable evidence to real source/config/model bytes and the corpus."""
+    tracked = subprocess.check_output(
+        ["git", "ls-files", "-z", "src", "configs", "models"], cwd=root).decode("utf-8").split("\0")
+    paths = {root / name for name in tracked if name}
+    paths.update(path for path in (root / "models").rglob("*") if path.is_file())
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        if path.name == ".env":
+            raise RuntimeError("Cannot fingerprint .env: reading it is prohibited")
+        digest.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
+        file_digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                file_digest.update(chunk)
+        digest.update(file_digest.digest())
+    scalper = source / "strategies/s06_scalping.py"
+    if not scalper.is_file():
+        scalper = root / "src/strategies/s06_scalping.py"
+    return {
+        "source_config_models_sha256": digest.hexdigest(),
+        "runtime_sha256": hashlib.sha256((source / "runtime/backtest_v2.py").read_bytes()).hexdigest(),
+        "scalper_sha256": hashlib.sha256(scalper.read_bytes()).hexdigest(),
+        "corpus_sha256": hashlib.sha256((root / "data/mt5/XAUUSD_M15.csv").read_bytes()).hexdigest(),
+    }
 
 
 def main():
@@ -24,6 +60,7 @@ def main():
     output = Path(args.output).resolve()
     source = Path(args.source).resolve()
     output.mkdir(parents=True, exist_ok=True)
+    initial_fingerprint = replay_input_fingerprint(root, source)
     original_mkdir = os.mkdir
     original_open = builtins.open
     original_io_open = io.open
@@ -117,38 +154,22 @@ def main():
     from config_layer.model_resolver import resolve_zone_gate_runtime
     resolve_zone_gate_runtime(how_path=get_prod_section("engine_runner")[
         "feature_cluster_similarity_registry_path"])
-    # The three permitted slices all opened the reference trade but captured
-    # no compute calls. Validate the actual pre-compute call shape before
-    # spending another replay: this only observes its signature, never fixes it.
-    runtime_path = source / "runtime/backtest_v2.py"
-    tree = ast.parse(runtime_path.read_text(encoding="utf-8"))
-    path_calls = [node.value for node in ast.walk(tree)
-                  if isinstance(node, ast.Assign)
-                  and isinstance(node.value, ast.Call)
-                  and isinstance(node.value.func, ast.Name)
-                  and node.value.func.id == "_recent_path"
-                  and any(isinstance(target, ast.Subscript)
-                          and isinstance(target.value, ast.Name)
-                          and target.value.id == "_feat_dict"
-                          and isinstance(target.slice, ast.Constant)
-                          and target.slice.value == "_transition_path"
-                          for target in node.targets)]
-    if len(path_calls) != 1:
-        raise RuntimeError("Unknown pre-compute transition-path assembly; inspect source")
-    try:
-        from utils.pattern_hasher import encode_crt_path, compute_pattern_hash
-        from config_layer.crt_engine_v2 import recent_transition_path
-    except Exception:
-        pass  # Same optional-import condition as backtest_v2's Phase-D block.
-    else:
-        call = path_calls[0]
+    from config_layer import crt_engine_v2 as crt_module
+    original_recent_transition_path = crt_module.recent_transition_path
+    isolation_calls = []
+
+    def fr014_isolation_stub(state, n=16):
+        """TEST-ONLY FR-014 STUB: supply 16 when omitted; call real producer."""
+        isolation_calls.append({"n": n, "caller_line": inspect.currentframe().f_back.f_lineno})
         try:
-            inspect.signature(recent_transition_path).bind(
-                *[None for _ in call.args], **{kw.arg: None for kw in call.keywords})
-        except TypeError as exc:
-            raise RuntimeError(
-                f"REPLAY_PREFLIGHT_BLOCKED: {runtime_path.name}:{call.lineno}: "
-                f"recent_transition_path: {exc}") from exc
+            return original_recent_transition_path(state, n=n)
+        except Exception:
+            print("FR-014 ISOLATION: real transition producer raised; logging and re-raising", file=sys.stderr, flush=True)
+            traceback.print_exc()
+            raise
+
+    crt_module.recent_transition_path = fr014_isolation_stub
+    print("TEST-ONLY FR-014 ISOLATION STUB ACTIVE: omitted n=16; original producer retained", flush=True)
     from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
     from strategies.strategy_orchestrator import StrategyOrchestrator
     from strategies.base_strategy import BaseStrategy
@@ -183,6 +204,7 @@ def main():
             return result
         except Exception as exc:
             snapshot["original_error"] = f"{type(exc).__name__}: {exc}"
+            traceback.print_exc()
             raise
 
     StrategyOrchestrator.compute = spy
@@ -190,19 +212,43 @@ def main():
     if not runner._orch_available:
         raise RuntimeError("Real StrategyOrchestrator unavailable")
     loader = CandleLoader(corpus_path, "XAUUSD")
-    metrics = runner.run(islice(loader.stream(), args.start, args.start + args.limit), args.limit,
-                         output_dir=str(output / "reports"))
+
+    def observe_swallowed_exception(frame, event, value):
+        if frame.f_code.co_filename == runtime_module.__file__ and frame.f_code.co_name == "run":
+            frame.f_trace_lines = False
+            if event == "exception":
+                kind, exception, tb = value
+                print(f"BACKTEST EXCEPTION at {frame.f_lineno}: {kind.__name__}: {exception}",
+                      file=sys.stderr, flush=True)
+            return observe_swallowed_exception
+        return None
+
+    sys.settrace(observe_swallowed_exception)
+    try:
+        metrics = runner.run(islice(loader.stream(), args.start, args.start + args.limit), args.limit,
+                             output_dir=str(output / "reports"))
+    finally:
+        sys.settrace(None)
     payload = {
         "calls": calls, "configured_spread": cfg.simulated_spread_pct,
         "runtime_source": str(runtime_module.__file__),
         "corpus_path": corpus.path, "corpus_rows": corpus.n_rows,
         "start": args.start, "limit": args.limit,
         "walked_start": metrics.corpus_start, "walked_end": metrics.corpus_end,
+        "fr014_isolation": {"test_only": True, "omitted_n": 16, "calls": isolation_calls},
+        "input_fingerprint": initial_fingerprint,
     }
+    if replay_input_fingerprint(root, source) != initial_fingerprint:
+        raise RuntimeError("Replay inputs changed while the worker was running")
     with (output / "captured.json").open("w", encoding="utf-8") as handle:
         json.dump(payload, handle, default=str)
     first = calls[0] if calls else None
-    print(f"CAPTURED {len(calls)}; FIRST={first}", flush=True)
+    if first is None:
+        print("CAPTURED 0; FIRST=None", flush=True)
+    else:
+        print(f"CAPTURED {len(calls)}; FIRST_ATR_PRICE={first['atr_price']}; "
+              f"FIRST_ATR_ABS={first['atr_abs']}; "
+              f"SPREAD_PRESENT={'spread_pct' in first['features']}", flush=True)
     print(f"RUNTIME_SOURCE {runtime_module.__file__}", flush=True)
 
 

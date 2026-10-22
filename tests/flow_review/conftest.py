@@ -1,7 +1,9 @@
 """Isolated behavioral probes; run with --confcutdir=tests/flow_review.
 
 Unit probes stub four sizing helpers. The replay worker calls real producers
-and strategies, with runtime output redirected into pytest tmp_path.
+and strategies with the explicit user-authorized FR-014 n=16 isolation stub.
+Runtime output is redirected into pytest tmp_path. Optional capture reuse is
+bound to source/config/model/corpus hashes; default execution runs a live replay.
 """
 import logging
 from pathlib import Path
@@ -17,6 +19,8 @@ def pytest_addoption(parser):
     parser.addoption("--review-patch", action="append", default=[],
                      choices=["FR-006", "FR-009"],
                      help="Apply a proposed patch only to pytest temporary source copies")
+    parser.addoption("--review-replay-record", default=None,
+                     help="Reuse an actual capture only if all source/input fingerprints match")
 
 
 @pytest.fixture(autouse=True)
@@ -81,18 +85,30 @@ def bounded_orchestrator_calls(request, tmp_path, fr006_temp_patch):
     patches = tuple(sorted(request.config.getoption("--review-patch")))
     key = (patches, request.config.getoption("--fr006-temp-patch"))
     cache = getattr(request.config, "_review_replay_cache", {})
+    record_path = request.config.getoption("--review-replay-record")
+    if key not in cache and record_path:
+        from replay_probe import replay_input_fingerprint
+        payload = json.loads(Path(record_path).read_text(encoding="utf-8"))
+        expected = replay_input_fingerprint(Path(__file__).resolve().parents[2], fr006_temp_patch)
+        if payload.get("input_fingerprint") != expected:
+            raise RuntimeError("Stored replay evidence does not match current source/config/models/corpus")
+        if payload.get("fr014_isolation", {}).get("omitted_n") != 16:
+            raise RuntimeError("Stored replay evidence has the wrong FR-014 isolation")
+        print("REUSING VERIFIED REAL CAPTURE:", record_path)
+        cache[key] = payload
+        request.config._review_replay_cache = cache
     if key not in cache:
         attempts = []
-        for start in (13400, 12400, 11400):
-            limit = 14800 - start
-            output = tmp_path / f"replay_{start}"
+        for attempt in (1, 2):
+            start, limit = 13400, 1400
+            output = tmp_path / f"replay_{start}_attempt{attempt}"
             command = [sys.executable, "-B", str(Path(__file__).with_name("replay_probe.py")),
                        "--output", str(output), "--source", str(fr006_temp_patch),
                        "--start", str(start), "--limit", str(limit)]
             print("REAL REPLAY COMMAND:", command)
             child = subprocess.Popen(command, cwd=Path(__file__).resolve().parents[2],
-                                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8"),
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
             try:
                 stdout, stderr = child.communicate(timeout=300)
             except subprocess.TimeoutExpired as exc:
@@ -119,14 +135,15 @@ def bounded_orchestrator_calls(request, tmp_path, fr006_temp_patch):
                     pytest.skip(f"BLOCKED before real replay: {exact}")
                 raise RuntimeError(f"BLOCKED: real replay start={start} exit {result.returncode}\n{result.stdout}\n{result.stderr}")
             payload = json.loads((output / "captured.json").read_text(encoding="utf-8"))
-            attempts.append({"start": start, "limit": limit, "captured": len(payload["calls"])})
+            attempts.append({"attempt": attempt, "start": start, "limit": limit,
+                             "captured": len(payload["calls"])})
             print("REPLAY ATTEMPTS:", attempts)
             if payload["calls"]:
                 payload["attempts"] = attempts
                 cache[key] = payload
                 break
         if key not in cache:
-            raise RuntimeError(f"BLOCKED: zero real compute calls after three attempts: {attempts}")
+            raise RuntimeError(f"BLOCKED: zero real compute calls after two FR-014-isolated attempts: {attempts}")
         request.config._review_replay_cache = cache
     payload = cache[key]
     if not payload["calls"]:
