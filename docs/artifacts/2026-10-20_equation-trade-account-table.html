@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equation trades - margin, SL risk and illustrative returns</title><style>body{font:14px system-ui;background:white;color:#111;max-width:1550px;padding:25px 15px;margin:auto}h1{font-size:23px}h2{font-size:18px}p{line-height:1.6}.scroll{overflow:auto;max-height:75vh;border:1px solid #ddd}table{border-collapse:collapse;width:100%;font:12px monospace}td,th{text-align:left;padding:10px;border-bottom:1px solid #ddd;white-space:nowrap}th{position:sticky;top:0;background:#111;color:white}pre{white-space:pre-wrap;font:11px monospace;overflow-wrap:anywhere}</style></head><body>
+<h1>23 equation-selected hypothetical longs: outcomes, margin and gross returns</h1>
+<p>Saved equation ACCUMULATION-FVG-WICK-001. Account settings recovered from the sealed study profile. Allocations below are your saved plan, not a verified current broker balance or a historical fill.</p>
+<div class="scroll"><table><thead><tr><th>Account</th><th>Saved label</th><th>Capital INR</th><th>Allocation fraction</th><th>Planned margin INR per example</th></tr></thead><tbody><tr><td>A</td><td>10 lakh</td><td>1e+06</td><td>0.1</td><td>1e+05</td></tr><tr><td>B</td><td>1 lakh</td><td>1e+05</td><td>0.1</td><td>10000</td></tr></tbody></table></div>
+<p><b>Account A: INR 100,000 margin and INR 30,000 target risk at SL. Account B: INR 10,000 margin and INR 3,000 target risk at SL.</b> This illustration uses the full saved 30%-of-margin loss budget on every trade, fixed from starting capital; no compounding. It does not establish an actual broker-approved position for these hypothetical rows.</p>
+<h2>Total illustrative gross return</h2><div class="scroll"><table><thead><tr><th>Account</th><th>Starting INR</th><th>Margin per trade INR</th><th>SL risk per trade INR</th><th>Winning P/L INR</th><th>Losing P/L INR</th><th>Total gross P/L INR</th><th>Illustrative ending INR</th><th>Gross return %</th></tr></thead><tbody><tr><td>A</td><td>1e+06</td><td>1e+05</td><td>30000</td><td>4.725e+05</td><td>-2.1e+05</td><td>2.625e+05</td><td>1.2625e+06</td><td>26.25</td></tr><tr><td>B</td><td>1e+05</td><td>10000</td><td>3000</td><td>47250</td><td>-21000</td><td>26250</td><td>1.2625e+05</td><td>26.25</td></tr></tbody></table></div>
+<p>Total gross P/L includes the seven losing trades. It excludes fees, financing, tax, slippage, lot rounding and FX changes. Ending capital means starting capital plus this illustrative P/L; it does not sum repeatedly recycled margin.</p>
+<p>To consume the full SL budget at the recorded price distances, implied leverage ranges from 21.89x to 101.75x. The broker's limits and liquidation constraints are unverified. A leverage cap or lot grid would change the risk and money results.</p>
+<p><a href="../../results/research/accumulation_long_equation_check_20261020/investment_table.csv">Download complete table CSV</a> · <a href="../../results/research/accumulation_long_equation_check_20261020/investment_report.json">Report JSON</a> · <a href="2026-10-20_accumulation-long-equation-check.html">Frozen equation check</a></p>
+<p>Prices are USDT; planned investment is INR. Entry candle UTC is the H4 opening time; Entry close UTC is its closing/activation time. Candle open and Candle close are recorded prices in USDT; the hypothetical entry equals the closing price. Later segment = true marks the 11 later examples. Initial SL is before runner adjustment. TP2 win = +1.50R; TP1 then runner stop = +0.75R; initial SL = -1R. Gross only.</p>
+<div class="scroll"><table><thead><tr><th>H#</th><th>Later</th><th>Entry candle UTC</th><th>Entry close UTC</th><th>Candle open USDT</th><th>Candle close USDT</th><th>Entry USDT</th><th>Initial SL USDT</th><th>TP1 USDT</th><th>TP2 USDT</th><th>Outcome</th><th>Gross R</th><th>A: margin INR</th><th>A: gross P/L INR</th><th>B: margin INR</th><th>B: SL risk INR</th><th>B: gross P/L INR</th><th>B: margin + P/L INR</th><th>Required leverage x</th></tr></thead><tbody><tr><td>H113</td><td>False</td><td>2026-08-18T08:00:00Z</td><td>2026-08-18T12:00:00Z</td><td>64,198.97</td><td>64,351.19</td><td>64,351.19</td><td>64,008.66</td><td>64,693.72</td><td>65,036.25</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>56.361</td></tr><tr><td>H133</td><td>False</td><td>2026-08-20T00:00:00Z</td><td>2026-08-20T04:00:00Z</td><td>69,334.78</td><td>69,195.64</td><td>69,195.64</td><td>68,719.55</td><td>69,671.73</td><td>70,147.82</td><td>Win: TP2</td><td>1.5</td><td>1e+05</td><td>45000</td><td>10000</td><td>3000</td><td>4500</td><td>14500</td><td>43.602</td></tr><tr><td>H211</td><td>False</td><td>2026-08-26T12:00:00Z</td><td>2026-08-26T16:00:00Z</td><td>78,487.26</td><td>78,011.65</td><td>78,011.65</td><td>77,373.50</td><td>78,649.80</td><td>79,287.94</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>36.674</td></tr><tr><td>H243</td><td>False</td><td>2026-08-29T04:00:00Z</td><td>2026-08-29T08:00:00Z</td><td>77,507.17</td><td>77,626.01</td><td>77,626.01</td><td>77,190.40</td><td>78,061.62</td><td>78,497.24</td><td>Win: TP2</td><td>1.5</td><td>1e+05</td><td>45000</td><td>10000</td><td>3000</td><td>4500</td><td>14500</td><td>53.46</td></tr><tr><td>H265</td><td>False</td><td>2026-08-31T00:00:00Z</td><td>2026-08-31T04:00:00Z</td><td>77,682.00</td><td>77,756.71</td><td>77,756.71</td><td>77,275.72</td><td>78,237.70</td><td>78,718.69</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>48.498</td></tr><tr><td>H281</td><td>False</td><td>2026-09-01T08:00:00Z</td><td>2026-09-01T12:00:00Z</td><td>78,632.37</td><td>78,098.97</td><td>78,098.97</td><td>77,595.20</td><td>78,602.74</td><td>79,106.50</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>46.509</td></tr><tr><td>H291</td><td>False</td><td>2026-09-02T04:00:00Z</td><td>2026-09-02T08:00:00Z</td><td>77,563.50</td><td>77,473.85</td><td>77,473.85</td><td>77,120.76</td><td>77,826.94</td><td>78,180.04</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>65.824</td></tr><tr><td>H301</td><td>False</td><td>2026-09-03T00:00:00Z</td><td>2026-09-03T04:00:00Z</td><td>77,340.01</td><td>77,708.00</td><td>77,708.00</td><td>76,795.63</td><td>78,620.37</td><td>79,532.75</td><td>Win: TP2</td><td>1.5</td><td>1e+05</td><td>45000</td><td>10000</td><td>3000</td><td>4500</td><td>14500</td><td>25.551</td></tr><tr><td>H325</td><td>False</td><td>2026-09-05T00:00:00Z</td><td>2026-09-05T04:00:00Z</td><td>79,660.77</td><td>79,582.00</td><td>79,582.00</td><td>79,253.04</td><td>79,910.96</td><td>80,239.93</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>72.575</td></tr><tr><td>H339</td><td>False</td><td>2026-09-06T04:00:00Z</td><td>2026-09-06T08:00:00Z</td><td>80,028.01</td><td>79,805.00</td><td>79,805.00</td><td>79,455.70</td><td>80,154.30</td><td>80,503.61</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>68.541</td></tr><tr><td>H353</td><td>False</td><td>2026-09-07T08:00:00Z</td><td>2026-09-07T12:00:00Z</td><td>79,397.83</td><td>79,420.16</td><td>79,420.16</td><td>79,185.99</td><td>79,654.33</td><td>79,888.49</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>101.75</td></tr><tr><td>H401</td><td>False</td><td>2026-09-11T08:00:00Z</td><td>2026-09-11T12:00:00Z</td><td>77,230.70</td><td>77,036.12</td><td>77,036.12</td><td>76,586.63</td><td>77,485.61</td><td>77,935.11</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>51.415</td></tr><tr><td>H449</td><td>True</td><td>2026-09-15T08:00:00Z</td><td>2026-09-15T12:00:00Z</td><td>76,930.00</td><td>76,940.01</td><td>76,940.01</td><td>76,545.00</td><td>77,335.02</td><td>77,730.02</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>58.434</td></tr><tr><td>H457</td><td>True</td><td>2026-09-16T00:00:00Z</td><td>2026-09-16T04:00:00Z</td><td>75,644.48</td><td>75,824.01</td><td>75,824.01</td><td>75,245.49</td><td>76,402.53</td><td>76,981.04</td><td>Loss: initial SL</td><td>-1</td><td>1e+05</td><td>-30000</td><td>10000</td><td>3000</td><td>-3000</td><td>7000</td><td>39.32</td></tr><tr><td>H475</td><td>True</td><td>2026-09-17T12:00:00Z</td><td>2026-09-17T16:00:00Z</td><td>76,482.00</td><td>76,780.01</td><td>76,780.01</td><td>75,804.11</td><td>77,755.91</td><td>78,731.82</td><td>Win: TP2</td><td>1.5</td><td>1e+05</td><td>45000</td><td>10000</td><td>3000</td><td>4500</td><td>14500</td><td>23.603</td></tr><tr><td>H505</td><td>True</td><td>2026-09-20T00:00:00Z</td><td>2026-09-20T04:00:00Z</td><td>81,249.99</td><td>80,486.38</td><td>80,486.38</td><td>79,946.55</td><td>81,026.21</td><td>81,566.04</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>44.729</td></tr><tr><td>H529</td><td>True</td><td>2026-09-22T00:00:00Z</td><td>2026-09-22T04:00:00Z</td><td>86,620.01</td><td>85,692.83</td><td>85,692.83</td><td>85,079.57</td><td>86,306.09</td><td>86,919.35</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>41.92</td></tr><tr><td>H539</td><td>True</td><td>2026-09-22T20:00:00Z</td><td>2026-09-23T00:00:00Z</td><td>86,192.45</td><td>86,208.56</td><td>86,208.56</td><td>85,767.80</td><td>86,649.32</td><td>87,090.07</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>58.678</td></tr><tr><td>H571</td><td>True</td><td>2026-09-25T12:00:00Z</td><td>2026-09-25T16:00:00Z</td><td>84,582.64</td><td>83,796.01</td><td>83,796.01</td><td>82,967.39</td><td>84,624.63</td><td>85,453.25</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>30.338</td></tr><tr><td>H613</td><td>True</td><td>2026-09-29T00:00:00Z</td><td>2026-09-29T04:00:00Z</td><td>83,500.01</td><td>83,069.99</td><td>83,069.99</td><td>82,618.10</td><td>83,521.88</td><td>83,973.78</td><td>Win: TP2</td><td>1.5</td><td>1e+05</td><td>45000</td><td>10000</td><td>3000</td><td>4500</td><td>14500</td><td>55.148</td></tr><tr><td>H629</td><td>True</td><td>2026-09-30T08:00:00Z</td><td>2026-09-30T12:00:00Z</td><td>83,304.92</td><td>83,915.16</td><td>83,915.16</td><td>82,848.17</td><td>84,982.15</td><td>86,049.15</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>23.594</td></tr><tr><td>H643</td><td>True</td><td>2026-10-01T12:00:00Z</td><td>2026-10-01T16:00:00Z</td><td>83,905.76</td><td>84,162.65</td><td>84,162.65</td><td>83,213.62</td><td>85,111.68</td><td>86,060.71</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>26.605</td></tr><tr><td>H649</td><td>True</td><td>2026-10-02T00:00:00Z</td><td>2026-10-02T04:00:00Z</td><td>84,880.05</td><td>85,512.90</td><td>85,512.90</td><td>84,341.17</td><td>86,684.63</td><td>87,856.36</td><td>Win: TP1 then runner stop</td><td>0.75</td><td>1e+05</td><td>22500</td><td>10000</td><td>3000</td><td>2250</td><td>12250</td><td>21.894</td></tr></tbody></table></div>
+<h2>What the money columns mean</h2><p>The user clarified margin with leverage and SL risk. The illustration sets risk = 30% of that margin and gross P/L = saved gross R times that risk budget. Actual broker position size, required margin and realized monetary P/L remain uncomputed: BTC contract size, lot grid, allowed leverage and costs are undeclared in this profile. The 23 outcomes and gross R are unchanged.</p>
+<details><summary>Provenance and sizing limits</summary><pre>{
+  &quot;status&quot;: &quot;DECLARED_MARGIN_AND_FIXED_RISK_RETURN_ILLUSTRATION&quot;,
+  &quot;economic_claims_allowed&quot;: false,
+  &quot;account_plan&quot;: {
+    &quot;A&quot;: {
+      &quot;label&quot;: &quot;10 lakh&quot;,
+      &quot;capital_inr&quot;: 1000000.0,
+      &quot;allocation_fraction&quot;: 0.1,
+      &quot;planned_investment_inr&quot;: 100000.0
+    },
+    &quot;B&quot;: {
+      &quot;label&quot;: &quot;1 lakh&quot;,
+      &quot;capital_inr&quot;: 100000.0,
+      &quot;allocation_fraction&quot;: 0.1,
+      &quot;planned_investment_inr&quot;: 10000.0
+    }
+  },
+  &quot;return_illustration&quot;: {
+    &quot;id&quot;: &quot;MARGIN_FULL_SL_RISK_FIXED_001&quot;,
+    &quot;allocation_use&quot;: &quot;Margin; user clarified in this conversation&quot;,
+    &quot;risk_basis&quot;: &quot;Use full saved maximum SL budget on every selected trade&quot;,
+    &quot;max_sl_fraction_of_margin&quot;: 0.3,
+    &quot;compounding&quot;: false,
+    &quot;fees_deducted&quot;: false,
+    &quot;tax_deducted&quot;: false,
+    &quot;financing_deducted&quot;: false,
+    &quot;fx_changes_modeled&quot;: false,
+    &quot;rounding_or_lot_grid_applied&quot;: false,
+    &quot;liquidation_modeled&quot;: false,
+    &quot;broker_leverage_verified&quot;: false,
+    &quot;actual_position_size_known&quot;: false,
+    &quot;required_leverage_min_x&quot;: 21.893971379368384,
+    &quot;required_leverage_max_x&quot;: 101.74866150955346,
+    &quot;totals&quot;: {
+      &quot;A&quot;: {
+        &quot;starting_capital_inr&quot;: 1000000.0,
+        &quot;fixed_margin_per_trade_inr&quot;: 100000.0,
+        &quot;fixed_sl_risk_inr&quot;: 30000.0,
+        &quot;gross_winning_pnl_inr&quot;: 472500.0,
+        &quot;gross_losing_pnl_inr&quot;: -210000.0,
+        &quot;total_gross_pnl_inr&quot;: 262500.0,
+        &quot;illustrative_ending_capital_inr&quot;: 1262500.0,
+        &quot;simple_return_on_starting_capital_pct&quot;: 26.25
+      },
+      &quot;B&quot;: {
+        &quot;starting_capital_inr&quot;: 100000.0,
+        &quot;fixed_margin_per_trade_inr&quot;: 10000.0,
+        &quot;fixed_sl_risk_inr&quot;: 3000.0,
+        &quot;gross_winning_pnl_inr&quot;: 47250.0,
+        &quot;gross_losing_pnl_inr&quot;: -21000.0,
+        &quot;total_gross_pnl_inr&quot;: 26250.0,
+        &quot;illustrative_ending_capital_inr&quot;: 126250.0,
+        &quot;simple_return_on_starting_capital_pct&quot;: 26.25
+      }
+    }
+  },
+  &quot;actual_broker_balance_verified&quot;: false,
+  &quot;source_profile&quot;: &quot;D:\\Tradelatest\\results\\research\\h4_confirmation_close_20261019\\source_profile.json&quot;,
+  &quot;source_profile_sha256&quot;: &quot;53035b3ec38544b7ee640f5d3a421daaa97e665c9a9a9ab4ddeb4845d48aa87f&quot;,
+  &quot;provenance&quot;: {
+    &quot;run_id&quot;: &quot;run_20261019_132120&quot;,
+    &quot;corpus_sha256&quot;: &quot;f40860e8d6b637c2fb0d9f17385595fb7097f09beab933362d5624723f8247c3&quot;,
+    &quot;html&quot;: &quot;D:\\Tradelatest\\BTCUSD Bar Features.html&quot;,
+    &quot;html_sha256&quot;: &quot;81ca0524fe17f8bf7679bdce58157a9f5f7583255d1957ffb54e89c55d4cec94&quot;,
+    &quot;csv&quot;: &quot;D:\\Tradelatest\\results\\research\\cpu_lifecycle_alignment_btcusdt_h4_20261019_v2\\all_bar_reference.csv&quot;,
+    &quot;csv_sha256&quot;: &quot;e2ce91406a30a70ead00b8f224f575c808407ce46a580d284b3c32b1fced34ed&quot;,
+    &quot;features&quot;: &quot;D:\\Tradelatest\\results\\research\\h4_confirmation_close_20261019\\feature_states.jsonl&quot;,
+    &quot;features_sha256&quot;: &quot;97772c75e9d436519f8e46b4ca0bf427d3c638738d104c42bbfa3fa12ba67295&quot;,
+    &quot;profile&quot;: &quot;D:\\Tradelatest\\results\\research\\h4_confirmation_close_20261019\\source_profile.json&quot;,
+    &quot;profile_sha256&quot;: &quot;53035b3ec38544b7ee640f5d3a421daaa97e665c9a9a9ab4ddeb4845d48aa87f&quot;,
+    &quot;zone_helper_sha256&quot;: &quot;60dee7b1d2577e11fdad03ffc590e5992a709f008693f56a56ebb0ff1f24e0de&quot;,
+    &quot;contract_sha256&quot;: &quot;334d7d5a7eb75a0ac53addc08538344f592ed284c65e17352c32f24065abee37&quot;,
+    &quot;selection_audit_sha256&quot;: &quot;906ff97468ce50e3e4c10d6256b73f2c9dd38eb0f6010583404767fe32a636fe&quot;,
+    &quot;sizing_authority_sha256&quot;: &quot;79e6f4ceafc876b569f77f804b520d027113ad9ab44023f487689197ab177aa1&quot;,
+    &quot;exporter_sha256&quot;: &quot;b95cd52528d1728d12f0905f7eea1571d0c3a30a3008b22fd16e443f27d87770&quot;
+  },
+  &quot;selected&quot;: 23,
+  &quot;later_selected&quot;: 11,
+  &quot;outcomes&quot;: {
+    &quot;TP1_BE_STOP&quot;: 11,
+    &quot;TP1_TP2&quot;: 5,
+    &quot;STOPPED&quot;: 7
+  },
+  &quot;broker_position_size&quot;: null,
+  &quot;required_margin&quot;: null,
+  &quot;money_pnl&quot;: null,
+  &quot;costs&quot;: null,
+  &quot;sizing_limitations&quot;: [
+    &quot;Planned investment = declared 10% fraction of each saved account capital&quot;,
+    &quot;Account B allocation matches saved explicit per_trade_investment_inr&quot;,
+    &quot;User clarified allocation as margin; full maximum SL risk is an explicit illustration, not measured execution&quot;,
+    &quot;Saved profile has no BTCUSD/BTCUSDT instrument specification or measured BTC costs&quot;,
+    &quot;Existing CapitalCurve uses risk_pct_per_trade; no claim that it implements fixed-investment sizing for these labels&quot;,
+    &quot;USDT prices are not substituted for a broker CFD. Cash illustration uses saved R; leverage is diagnostic, not a verified broker limit. Costs/tax/financing/FX and lot-grid effects remain unmodeled&quot;,
+    &quot;All outcomes remain frozen gross barrier hypotheses; not executed trades&quot;
+  ]
+}</pre></details>
+</body></html>

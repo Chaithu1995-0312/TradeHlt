@@ -16,6 +16,8 @@ These are point-in-time views, not living docs. Where a page and the code or `do
 | [2026-10-09_xauusd-trading-method.md](2026-10-09_xauusd-trading-method.md) | XAUUSD Trading Method (Claude Docs, exported as Markdown) | https://claude.ai/artifact/FuZaHyiGyhTV4igmXTXg12 |
 | [2026-10-08_xauusd-bar-features.html](2026-10-08_xauusd-bar-features.html) | XAUUSD Bar Features | https://claude.ai/artifact/Vjb2nDRmoebsxfswGwen7W |
 | [2026-10-08_cards-vs-mt5-page.html](2026-10-08_cards-vs-mt5-page.html) | Cards vs MT5 Page | https://claude.ai/artifact/XuZ4UQtPPSQGdcjRv79C8D |
+| [2026-10-15_cards-vs-btc-page.html](2026-10-15_cards-vs-btc-page.html) | Cards vs BTCUSDT month | local only |
+| [2026-10-15_btc-h4-long-join.html](2026-10-15_btc-h4-long-join.html) | BTCUSDT H4 long join | local only |
 | [2026-10-08_candle-theory-explained.html](2026-10-08_candle-theory-explained.html) | Candle Theory Explained | https://claude.ai/artifact/2382k9d1atXzvU2nBjWgsC |
 | [2026-10-08_h4-next-high-walk.html](2026-10-08_h4-next-high-walk.html) | H4 Next-High Walk | https://claude.ai/artifact/Jp7NcooT9zpPyKmsRyBmvp |
 | [2026-10-08_candle-pattern-pay-test.html](2026-10-08_candle-pattern-pay-test.html) | Candle Pattern Pay Test | https://claude.ai/artifact/8cjP2nE1Q8xj2MGXdcZLM6 |

@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-feature-atlas-codex-round2-20261015",
+  "objective": "Add Codex/ChatGPT's own Round 2 formula-naming review for all 121 FM entries, retaining other reviews and showing review notes. Documentation viewer only.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the added Codex review and accompanying viewer adjustments; preserve other reviews and concurrent files."
+}

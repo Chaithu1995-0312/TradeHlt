@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-mkt-rule-html-20261016",
+  "objective": "Create a standalone MKT semantic rule/formula audit from canonical concept contracts, including distinct CHoCH variants and OR, without inventing formulas or producers.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/mkt_semantic_formulas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new HTML and this task session-log entry."
+}

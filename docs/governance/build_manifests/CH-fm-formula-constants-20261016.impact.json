@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-fm-formula-constants-20261016",
+  "objective": "Publish the config constants cited by FM formulas as an HTML table of feature name, key name, and active-config value.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the new HTML and this task log entry. Formulas and config stay unchanged."
+}

@@ -1,0 +1,691 @@
+{
+  "change_id": "CH-crt-b6f-consumer-verification",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/crt-consumer-contract-audit-2026-10-18.md",
+    "docs/governance/build_manifests/CH-crt-b6f-consumer-verification.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6f-consumer-verification.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_crt_run_binding.py",
+    "tests/test_run_identity.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_setup_handover.py",
+    "tests/test_crt_position_admission.py",
+    "tests/test_crt_shared_resolver.py",
+    "tests/test_crt_shared_trace.py",
+    "tests/test_crt_shared_chart.py",
+    "tests/test_crt_recorded_foundings.py",
+    "tests/test_crt_one_position.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "8fcf801ba5e4+d602fa749343",
+  "completion_status": "BLOCKED",
+  "consumer_verification": "PARTIAL; production NOT_CERTIFIED",
+  "test_result": "3 failed, 252 passed in45.18s",
+  "chart_probe": {
+    "baseline_source": "RECORDED:shared_constructor/schema3",
+    "invalid_binding_source": "RECORDED:shared_constructor/schema3",
+    "same_display": true,
+    "temporary_synthetic_fixture_only": true
+  },
+  "review_source_snapshot": {
+    "configs/formulas/crt_state_identity.yaml": "38fa20a149b494417c4141560cdf0adc126865353cc458856032078600b875b6",
+    "scripts/analysis/bnb_ema_gate_ab.py": "561b83e9af8779cff4632fa2a5d1f45f799fa0bcb947842e4ef2500757406134",
+    "scripts/analysis/build_crt_input_authority_matrix.py": "89130e61302c926d6387864de3ced23df214e9dee493f820f9749e2dcfc89750",
+    "scripts/analysis/build_feature_contract_v1_seed.py": "8a1f75bc14ed4c9c0222f45132d4eed155b99f08b1ca4382059062b5f4542a71",
+    "scripts/analysis/build_resolver_overlay.py": "7367a9c2ef616d3452e57bda6b98f7cf3b628274245de4f6c838af1516e496ef",
+    "scripts/analysis/consensus_sweep.py": "1a47b0944ce8fdc7f83570c18dc5edb392ed3ce7e2a4275274bf70b63af0c183",
+    "scripts/analysis/crt_guard_ablation_6m.py": "09b30d51079cc9511cb6b6ec563aaaf1489dd24a3efebfb591fe3f383a156396",
+    "scripts/analysis/crt_guard_ablation_run.py": "d0123ba3b3660af7f7dbcc3ce98164a2d52392d69170f6fe803e29bebb2072b9",
+    "scripts/analysis/crt_predicate_failure_census_6m.py": "a762873397256a3c5cbbda415a6138ec17eb71a7eab52bf3c7ae72a5091b2d1e",
+    "scripts/analysis/crt_threshold_authority_census.py": "074d4d83b9179c9e5bbf9a500eb7f30d4f8c90acb3bef345e949b69934f1edfb",
+    "scripts/analysis/crt_xauusd_runtime_trace.py": "6da9d81257963c48ac5efbe917cb4ab2d5dfe0e8836b3326832497ac3d81c129",
+    "scripts/analysis/detection_sweep.py": "ee8c5b20a6b8548ab14379954780d85158ff98b8cb0dca0ee4ed72ee2e2c219c",
+    "scripts/analysis/f048_decision_probe.py": "504e21842493a286425231c4529a3eed0203f6b0afc622004586bcd2c5a09144",
+    "scripts/analysis/feature_pipeline_fc05_closure.py": "8212f89e8c770b4243fff6840052d0e61dbdf0d464a56ad4fd521cd0e87072c2",
+    "scripts/analysis/feature_semantic_adjudication_pass_a.py": "13ee03564ef07fc2fbaf3b60574837a7cce99c8bd271d088d62e5a7f169ac6d1",
+    "scripts/analysis/layer_trace/h1_run_identity.py": "f4b7ccc38d37da79d3794dcb053555c2883e6aca0a91f891b80424854d023ad9",
+    "scripts/analysis/layer_trace/h2b_synthetic_injection.py": "57bc39f3e75c17880688d68325376663c4243a364cfa5302df08561396f022b9",
+    "scripts/analysis/layer_trace/h6_silent_except_census.py": "5f21f6bc76d82ff373c536f13097b84c3987d6931fb1bf7f56f9da233f79708d",
+    "scripts/analysis/ledger_parity.py": "3a42d32faa9038cea515fab8cf4976f3d58feb6708ec2fd0d198f60567be2078",
+    "scripts/analysis/model_evidence_survey.py": "4104c0d0da2fe3dd36748c1d191e4af2c3f76705e078b36489dfb992e1175eb7",
+    "scripts/analysis/p1_sweep_memory_diag.py": "b5919676eee70e4440a1a5950dae27e4cceb341db2191810c2424f020f11d18f",
+    "scripts/analysis/p2_disp_exemption_diag.py": "fb20f8b459b009c24c6272d18387e643a80500e9c8c498598220822c0edaeeab",
+    "scripts/analysis/p3a_zone_attribution_diag.py": "865da56237f9af2dddf1fdd0b302bf356353428f2acb460592e7a3e552148769",
+    "scripts/analysis/p3b_session_relax_diag.py": "9236cb8d9a47aac3d4d78649c84fac0f88b13030804e2649090ce6d7445e1790",
+    "scripts/analysis/p3c1_build_trade_audit.py": "d3c2c694858307bcc8a8c2cbbcc61cc0f342e5df95a33bbb6e410de984dc23b6",
+    "scripts/analysis/p3c_zone_relax_diag.py": "b826c310eba82f1189ff64c62477b7aba9181b7c68f602e472c36f5396f04064",
+    "scripts/analysis/p4_execution_intent_attribution.py": "bd663a2a0ffc4e6b034175d6d15b7dc1843caf3f5f5b5186f76cf2ee26133df8",
+    "scripts/analysis/phase1_resolver_replay_evidence.py": "c0cf0ae0747d633a8855bd3c3799d4610737df8715c75bc87834b865bc6ac28d",
+    "scripts/analysis/phase1_run15a_quantity_role_adjudication.py": "7bf6a5c49ad0039f75f98e0b4a1ee615673f868998483233f75a7162f40bcb82",
+    "scripts/analysis/phase1_shadow_memory_subsystem_probe.py": "3644f33449b5243dc2f1cc8f5afaeec52bbbe6b9d8c83946122021d30baec753",
+    "scripts/analysis/pit_swing_gateon_ab.py": "5d260c235d733f5e8474d68cdc68ef37aef078ba812c030a0d24e8530fcee67d",
+    "scripts/analysis/query_trace.py": "452ce4afa6b10a4d3188b364238aa1554bc8d8b7998b6df191e53f895d4dfad9",
+    "scripts/analysis/session_sweep.py": "2d6197ea32dfc662f7d61478f3b8b2daec8aa2a2f9378b77c699a51a87b8dd86",
+    "scripts/analysis/shadow_cross_range_restoration_probe.py": "f55e50977c7c496b6f9949cc5c43eda01686ab34aca04df193dfafbe0a5ffdd2",
+    "scripts/analysis/soft_conf_ema_double_update_probe.py": "cfc73bb1e6dd5ddfdbaf82e05a0c919cf9719bbb6099de6e4e4b2522b1410abb",
+    "scripts/analysis/xauusd_crt_baseline_trace.py": "7a61cc5d26ef935c3aeb9b3c2e0e6a22705b15d2b2923707827eafd695830b6a",
+    "scripts/backtest/backtest_debug_harness.py": "43a46ca79e4600c534b1b983f59bfec4a41fd14ee4f6eb2eb6e5dc7f621cf9e6",
+    "scripts/governance/build_crt_architecture_adjudication_v1.py": "71cfd28029ace89f063468dfa43549c89a7912f4cf410bdd9a5e9f5ea35f2bde",
+    "scripts/governance/build_g001_consumer_attribution.py": "c99d7cd74a47f0c04e20254ab75a0375fc6b1dcd9f1e986250edc832b8894e1d",
+    "scripts/governance/feature_surface_query.py": "687877fed03f281efd792ed23f4dc17a5d40bef786dc65d3311b95a2ca752afe",
+    "scripts/governance/seed_framework_registry.py": "0f9e4c42f77276326375a0323e8a7990adc870922c5b0a201031b19f2e340d90",
+    "scripts/governance/seed_script_registry.py": "d848b9c975a6ff027fb4cfbab04373d24474d95f9034fe5311b3d663fb0f0475",
+    "scripts/live/run_live_rail.py": "d19c8634d56a967a3b0242d58034ad03e47e57f505091b81c1317348fe32b563",
+    "scripts/maintenance/gen_crt_state_identity.py": "17e7562d06433307712ef565470cdac8034434cf0c32a1bbeb7229db7dcf3bd5",
+    "scripts/misc/trade_replay_validator.py": "0caaa6f9f19f8752940c1ccf7a514aae58cdad9281b9fa5cfe8356178f3fb228",
+    "scripts/research/build_bar_matrix.py": "4979ffdf39c8ac2a426eafa5c2c20a229aefa7e10c9fd7809aff9c1af4bf311b",
+    "scripts/research/crt_occupancy_feeder_smoke.py": "7d03d0863e95e6e92804028adb9ecf7c8ceefe0551e6a354865d9c95fc3904e4",
+    "scripts/research/crt_occupancy_lib.py": "ff56461f58b187d90e7e25cd44744fe33f48740eaf2c7593ceb98ffcb7853263",
+    "scripts/research/crt_parity_classifier.py": "d31ba6854a05e85925eb04739627f71749d84acface0dbd7a493c24a30059de3",
+    "scripts/research/crt_parity_report.py": "c829b5d8bf54d35dc8e2490eaae84193f633796a38ca28f4978e5f754e95ddfd",
+    "scripts/research/crt_parity_sweep.py": "00687c74e75bbebbb1aa5801a62e1c3ef42bc30d6a6e1297cf8b4e3c9b54a19f",
+    "scripts/research/crt_range_rebuild_probe.py": "aa9ea6e0347073854398d1b0b3e3e99d64288ee179951fe147270a3a761f60df",
+    "scripts/research/crt_resolver_economic_comparison.py": "eb8a3f6acc2cd3fd7b824b3c23923c3411718f6572287bb4b1ca5d44ecd68d50",
+    "scripts/research/crt_state_confusion_matrix.py": "f51caeabb7a00428084b0e228475dec099f1218ad7e9fb4c1f6fddd6520d7569",
+    "scripts/research/execution_planner_replay.py": "4311d6dc8b496c151a248d628bac1f979badcc4d36ce234048c28eebad59d828",
+    "scripts/research/gate_measurement_m_gate_01.py": "887ef6aeda98a56c20a3c2c250aed75cefff8ea9316f17ae74655d1ab94ca903",
+    "scripts/research/link001_choch_measurement.py": "9f6699734177049106be66ca6f75a51c7f755e31fd055bd792c96a9edebda994",
+    "scripts/research/live_path_replay.py": "02c9f0adc6b3e684ee13bb8f1ff8a21a0beb6cc5896b62a92f333596ff6e27a5",
+    "scripts/research/phase6e_shadow_ab.py": "daf69aff178b36b325104834496e3992ced3eca239fb99373ee7e1b5a9c621b6",
+    "scripts/research/qualify_zone_topk.py": "8c4409ad7bc522552697eea2c7e734ebeb3b2269243272cbf68e4530ea9cfda6",
+    "scripts/research/retest_divergence_probe.py": "2b3ac6b3f77936bd81c392aee410d09a5f7cd24eac010ed4a4a1788ef8a96d02",
+    "scripts/research/run_crt_state_on_mt5_xauusd.py": "e7d42c5801df8b113b9987c3ebf819b6e10f95bd8c4061b4a6f9580315f391b4",
+    "scripts/research/state_entry_walk.py": "03395f19cb798101a51dd7e88a86b0eb7791a3ddd3745845b1243d96bebd738a",
+    "scripts/research/validate_crt_state_resolver.py": "14c99c31043fd1ac67958da234fc0da8bb29b7ee6affdb4e0a606ed722ff9407",
+    "scripts/training/auto_tuner.py": "cfc8cbfac27452572e9b3b8f20b34423c003736323394cfb3b7bb20eb8790a31",
+    "scripts/training/auto_tuner_gemini_gate.py": "712f6c31a5d054b720c51c98481f0fd030a9b25e2a632f2bdc029d619bbe37a9",
+    "scripts/training/auto_tuner_multi.py": "d442118cbcaf7b25436a417581c27ae6f338964a99504fffa728ce616a242a2e",
+    "scripts/training/phase5_calibration.py": "0a65f598276e422dc74cead1c41f1e85fe023347c04e58d62815260f850cc603",
+    "src/agent/log_query.py": "6d1e3b0fc9ca313a59674882ebdadd8a9e4ba5a9b4bf0c9c039678a349380fef",
+    "src/agent/modes/pipeline_mode.py": "9cb3a877739aace517915d5f64e6a291943f05fab2a9cc392204e67143671ca1",
+    "src/analytics/sl_tp_comparator.py": "592e920738db96f82ace7dd17f51dc8b8de9df2fe3897870886118cf28ae9f58",
+    "src/charts/chart_api.py": "d09e86c960094b8d6ac01e6eaadeb87bd23214bc27dd8baf7902b88db613b730",
+    "src/charts/crt_overlay.py": "ee31ba6f78cf1a7da42828f6d6f94454fd53d70d05496d331ab20c9132a49ae3",
+    "src/charts/recorded_foundings.py": "685e824708a42d9db0f7fc301e4d8633471e89e3c60e0a10018e7c193f44c1ab",
+    "src/charts/resolver_overlay.py": "04ac6a6245f2063bf9ec38317ed51733f0f7c4de2fe9eb7d684e61047bc819de",
+    "src/charts/shared_construction_overlay.py": "09291e8228b54ff3be1079e77e4caf63972c3f07f4d41d9d76aed0bd7b5c044e",
+    "src/config_layer/config_validator.py": "ee6f63065abcca1c29625e4889bcbc55102015765450a522d2bc545aeda47d78",
+    "src/config_layer/crt_config_provenance.py": "4a82e4327fb8da42c4c9992d927bbacb6ebd8e2780a2d524546744bd53baa358",
+    "src/config_layer/crt_engine_v2.py": "5a310fd1f67d23d8f63aafc362d6c14c5dcaa36201b70f4c7550945cbf85ba81",
+    "src/config_layer/crt_gaussian_scorer.py": "223f781c6a6f33a380dca473b39eb71c4203cfc630edf9ebd28046c3b2286a26",
+    "src/config_layer/crt_identity_schema.py": "329e05ec8c1b268b500605c836c74a2399ff8581a5915a23168a5784ba5b3ed1",
+    "src/config_layer/crt_setup_context.py": "fe975e6238e25964f89985dcfea4f3da0d9a2129c190911acc84e76bdcc6c148",
+    "src/config_layer/crt_setup_handover.py": "0fadb0f949810a96fda023168ec8f6c2d0165b724fe312dd5ef406bf21d25cd9",
+    "src/config_layer/crt_transition_ops.py": "5e50c2dc0208944c1879387acbc97c812a5191053122b4d03c6971773a8cfdee",
+    "src/config_layer/expansion_geometry.py": "ff58d286a4fd639ce3aaffc3dd20a4337471f0f1d9ce532c7015a18cec15b662",
+    "src/config_layer/production_config.py": "8555bd5e1ddf2fbe721e6c1926c7ee64fa94a6782035aa004ef8e478b2e7e05c",
+    "src/config_layer/reset_geometry.py": "89718d17151393c207dc0ef7b430bf0ff536522d88d914f2184fc11fe023bf75",
+    "src/config_layer/retest_geometry.py": "8b7ec1e88c838bb09aa00376dc4de1d611e6ae6a160da813270b90fdd8504c3a",
+    "src/core/backtest_port.py": "bf597129b4a6d504564014724919697f17597f2d7637c40a68543c565784b6a1",
+    "src/core/engine_runner.py": "0963b065083f96d98f33a353ca820638f9e8ebed878f6281e7ab316143976bb5",
+    "src/core/fusion_engine.py": "1ea596d000a6a360fdfa30ecc4ab579d5b84349ff507884d3ff967e6ba4f96f7",
+    "src/core/signal_belief_tracker.py": "881bddfbfd8171ace537055d4065184761ce101b75e22a107437daf6bf856201",
+    "src/engines/crt_engine.py": "5c92e533a232a0429f6d1da5bab3e5fa0326c62033afdb9b20a73626d85ef632",
+    "src/engines/llm_engine.py": "661d339f47ac1b9620819654b261b935fba83fc3666260b6b66d9871a5b57825",
+    "src/expansion/__init__.py": "77bd8512f58e91c940eeb51d6ab0e1316696636813a3d6544c8823e83238c5f9",
+    "src/expansion/expansion_engine.py": "1b3db9419647d1c3d566549a6aeae4c817ad94e29199016812d000cb099181a5",
+    "src/features/bar_feature_frame.py": "43faecc84a4f2ea4292a801eba859468d0c96f2fbd24d0263d18e4c7c6e138a0",
+    "src/features/crt_construction_resolver.py": "ab3ce4c55db6ea618254f75d394c2b5ba3a3ce1bd0d968bc45d67a86cf41541a",
+    "src/features/crt_state_resolver.py": "456a693288fe1a21d23f58a0015fc17bdb6abae42dd1b39cb9acd2d2fe952a22",
+    "src/features/feature_pipeline.py": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+    "src/features/resolver_supply.py": "e4cb746f1ac4752b84af7b7c52e18963e6527c3596c423b21913a6f284806c6d",
+    "src/governance/expansion_integration.py": "42eacd139294e2b954f35fa8391e19942cd29f4ba9ae2e16ef183c388327243e",
+    "src/governance/identity_spine.py": "6c78d103c520d5ba85a23795d8242c062d28d70743307c2a5f482ab383d54c3e",
+    "src/governance/portfolio_validation.py": "fc93916cd5c402f5fef911af7b232e9f5f4e618625faf9c64df4d23738742ef6",
+    "src/governance/run_identity.py": "d9793dbe6b28daec69608527200d49d08cba1a6e72444186ac551c9204225d1a",
+    "src/governance/strategy_backtest.py": "9867f410d2d9503a57878da68844c76085fe4f070c064b1c8c4d882638cd9292",
+    "src/identity/certify.py": "2673e86fb4e72255fc7a0237ed4420dad45acb35bad75aed5c56138acf4608be",
+    "src/llm_research/forward_tester.py": "2629e1ee063d2e04025b908212458d397760145e32c14fa05afc02b16444967f",
+    "src/research/adapters/spine_signal_source.py": "46ae05676a423b68d0f00ab1075ae2ff1efaa32b0ed236057917e0de319e91c5",
+    "src/research/bar_pipeline/engine_trace.py": "94d60d11e8c7ec528e1976fad83fb32fc154a2d10409a625e088d060468b71b5",
+    "src/research/evidence/catalog.py": "f2bf834f1dc9491405c75217da4607011597fbe803dda42175042addbd0de77f",
+    "src/research/probes/phase1_replay.py": "1464ad2fcd6d508b69e273c093d6505437e3957a247e369dac967a383157627d",
+    "src/research/rc003_distinct_object/driver.py": "28a5919be87bfc6d031ad0220a4e8d8a2f1c4d63cb089af8b2bf6fe7aa095ddf",
+    "src/research/timeframe_ladder/controls.py": "f5e71b957b0aaacb69206c0c084e564ec199c273b7e45c25c964de4cece311d8",
+    "src/research/timeframe_ladder/run.py": "c69cc17cf2d12c09a690a8541d661079a1844cf2a5348a356b41ed715743efdb",
+    "src/research/zone_mapping/collect_trade_opened_features.py": "5879d4542f441f1d0e58e55128ffb48d69023057a714e830e305f273d73ace70",
+    "src/runtime/backtest_v2.py": "02c2e80dbb5ecf6548e397a726735dfa5c00537f79e223188728d2fcc19b3d26",
+    "src/runtime/bar_structure_snapshot.py": "c4ca23cf9ceb7a3313b73f1da7e18a6f1dc09fe1d6321ea4430fd60d5418de2f",
+    "src/runtime/crt_bar_driver.py": "3fbd2fe977ecca5c74e2c4acc6d7efd12be11fab80fea4d07afd3977963f320e",
+    "src/runtime/crt_construction_trace.py": "8701217d261bf5e606a8745d4d122790f2d207f073d9fa9fbea6fa7f276c6a6c",
+    "src/runtime/crt_replay_source.py": "3da38457c24350bea4a4a14e5644f0dff23dd0f17729c5d131ca4682fd55561e",
+    "src/runtime/crt_run_binding.py": "839ee935a222bc161246ecdef49541e7004740974dc7e9a033c4bce56df2c4de",
+    "src/runtime/exit_model_band.py": "e8baa5a288d5cde16a51373c01f8cacab57414ba41786f09f006fb397e5c77d1",
+    "src/runtime/layer_trace.py": "8690297bf2633207029166d7296694bf864bbefa8f0ddafc76cc1b68dd2f18ba",
+    "src/runtime/live_engine_hook.py": "5cd4f728d67682a4d34d7cc6da39c68fc7811c45ac407a5a2f44964b5f2cbf02",
+    "src/runtime/live_rail_orchestrator.py": "e5e1e57b057ab1a02680afa7fa095b8b135cd966316142ec2335b47aad0df633",
+    "src/runtime/unified_replay_harness.py": "87357ca360475f48d46265171fa63cdd8ec98e598d3eb8a3d8bbc5e75f8e10e5",
+    "src/semantics/integration/observe.py": "3ac18239ad22f7b8cb9f2394dba084140d1ec3077bad8e0aceb999e4aa777da1",
+    "src/utils/episode_summarizer.py": "8f3200352f72db9d9ddffcdc5822075643bdc9f9765a5bcc5c719f4d5ce21a59",
+    "src/utils/log_index_writer.py": "004e29d1f38c79b7c01a38689c7f5993f5ac0aa58776783511570d0157149f75",
+    "src/utils/logging_config.py": "1adc896e0d1460a71dfb51ccba5626ab942d4d4f52df0393fbdbf8b16a015f38",
+    "src/utils/pattern_hasher.py": "dd58b0f72a9804dd89f8140f69904c5ae805e421fb3479076798e8f11bcb4846",
+    "src/utils/trade_logger.py": "bc9f0d086ad28ba4870f9c4e1bca6b77e293ae3b609bccfa32bcdfb1029bbccf"
+  },
+  "source_drift_since_mid_review_snapshot": [],
+  "snapshot_limitation": "Captured after the test command began; matches can establish stability from mid-review onward, not a pre-test package seal.",
+  "call_inventory": [
+    {
+      "file": "src/analytics/sl_tp_comparator.py",
+      "line": 615,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/charts/chart_api.py",
+      "line": 315,
+      "call": "load_shared_track"
+    },
+    {
+      "file": "src/charts/crt_overlay.py",
+      "line": 249,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/charts/recorded_foundings.py",
+      "line": 129,
+      "call": "load_recorded_foundings"
+    },
+    {
+      "file": "src/charts/resolver_overlay.py",
+      "line": 182,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "src/config_layer/config_validator.py",
+      "line": 166,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "line": 3222,
+      "call": "SharedCRTStateResolver"
+    },
+    {
+      "file": "src/core/backtest_port.py",
+      "line": 78,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/expansion/expansion_engine.py",
+      "line": 178,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/features/crt_state_resolver.py",
+      "line": 2538,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "src/governance/expansion_integration.py",
+      "line": 240,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/governance/portfolio_validation.py",
+      "line": 370,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/governance/run_identity.py",
+      "line": 162,
+      "call": "can_join"
+    },
+    {
+      "file": "src/runtime/backtest_v2.py",
+      "line": 5083,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/runtime/backtest_v2.py",
+      "line": 4905,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/runtime/crt_construction_trace.py",
+      "line": 258,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "src/runtime/crt_replay_source.py",
+      "line": 57,
+      "call": "load_recorded_foundings"
+    },
+    {
+      "file": "src/runtime/exit_model_band.py",
+      "line": 60,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/runtime/unified_replay_harness.py",
+      "line": 208,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/agent/modes/pipeline_mode.py",
+      "line": 140,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/research/adapters/spine_signal_source.py",
+      "line": 213,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/research/bar_pipeline/engine_trace.py",
+      "line": 49,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/research/probes/phase1_replay.py",
+      "line": 199,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "src/research/rc003_distinct_object/driver.py",
+      "line": 130,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "src/research/timeframe_ladder/run.py",
+      "line": 502,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/bnb_ema_gate_ab.py",
+      "line": 64,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/consensus_sweep.py",
+      "line": 114,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/crt_guard_ablation_6m.py",
+      "line": 150,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/crt_guard_ablation_run.py",
+      "line": 168,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/crt_predicate_failure_census_6m.py",
+      "line": 140,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/crt_xauusd_runtime_trace.py",
+      "line": 308,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/detection_sweep.py",
+      "line": 76,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/f048_decision_probe.py",
+      "line": 89,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/ledger_parity.py",
+      "line": 58,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/model_evidence_survey.py",
+      "line": 91,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p1_sweep_memory_diag.py",
+      "line": 124,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p2_disp_exemption_diag.py",
+      "line": 107,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p3a_zone_attribution_diag.py",
+      "line": 169,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p3b_session_relax_diag.py",
+      "line": 133,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p3c1_build_trade_audit.py",
+      "line": 261,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p3c_zone_relax_diag.py",
+      "line": 300,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/p4_execution_intent_attribution.py",
+      "line": 274,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/phase1_resolver_replay_evidence.py",
+      "line": 536,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/phase1_resolver_replay_evidence.py",
+      "line": 637,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/analysis/phase1_shadow_memory_subsystem_probe.py",
+      "line": 712,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/pit_swing_gateon_ab.py",
+      "line": 293,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/session_sweep.py",
+      "line": 118,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/shadow_cross_range_restoration_probe.py",
+      "line": 375,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/analysis/soft_conf_ema_double_update_probe.py",
+      "line": 341,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/backtest/backtest_debug_harness.py",
+      "line": 71,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/governance/feature_surface_query.py",
+      "line": 219,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/build_bar_matrix.py",
+      "line": 471,
+      "call": "create_resolver"
+    },
+    {
+      "file": "scripts/research/crt_occupancy_lib.py",
+      "line": 159,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/crt_parity_sweep.py",
+      "line": 477,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/crt_range_rebuild_probe.py",
+      "line": 270,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/crt_resolver_economic_comparison.py",
+      "line": 171,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/crt_resolver_economic_comparison.py",
+      "line": 245,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/crt_state_confusion_matrix.py",
+      "line": 360,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/crt_state_confusion_matrix.py",
+      "line": 331,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/crt_state_confusion_matrix.py",
+      "line": 345,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/execution_planner_replay.py",
+      "line": 126,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/link001_choch_measurement.py",
+      "line": 142,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/live_path_replay.py",
+      "line": 89,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/phase6e_shadow_ab.py",
+      "line": 41,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/qualify_zone_topk.py",
+      "line": 163,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/retest_divergence_probe.py",
+      "line": 134,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/run_crt_state_on_mt5_xauusd.py",
+      "line": 116,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/research/state_entry_walk.py",
+      "line": 63,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/research/validate_crt_state_resolver.py",
+      "line": 709,
+      "call": "CRTStateResolver"
+    },
+    {
+      "file": "scripts/training/auto_tuner.py",
+      "line": 261,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/training/auto_tuner.py",
+      "line": 226,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/training/auto_tuner_gemini_gate.py",
+      "line": 252,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/training/auto_tuner_gemini_gate.py",
+      "line": 218,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/training/auto_tuner_multi.py",
+      "line": 362,
+      "call": "BacktestRunner"
+    },
+    {
+      "file": "scripts/training/auto_tuner_multi.py",
+      "line": 289,
+      "call": "BacktestRunner"
+    }
+  ],
+  "production_enabled": false,
+  "report": "docs/analysis/crt-consumer-contract-audit-2026-10-18.md",
+  "documentation_validation": {
+    "ok": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']",
+      "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['src/research/number_validation/', 'src/runtime/live_rail_orchestrator.py', 'src/charts/recorded_foundings.py', 'src/config_layer/crt_engine_v2.py', 'src/utils/run_linkage.py']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/data_provenance/ohlcv_clock_registry.json",
+        "configs/formulas/concept_contracts.yaml",
+        "configs/formulas/crt_state_identity.yaml",
+        "configs/formulas/market_crt_states.yaml",
+        "configs/formulas/market_ontology.yaml",
+        "configs/formulas/representation_registry/crt_engine.yaml",
+        "configs/formulas/representation_registry/research_number_validation.yaml",
+        "configs/formulas/terminal_reason_map.yaml",
+        "configs/production/v1_multi_2026_03.json",
+        "configs/production/v1_multi_2026_03_force_accept.json",
+        "configs/production/v2_dispkill_shadow_2026_08.json",
+        "configs/production/v2_htfcrt_2026_08.json",
+        "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+        "configs/production/v2_htfcrt_e01lifecycle_shadow_2026_10.json",
+        "configs/production/v2_htfcrt_k23_shadow_2026_09.json",
+        "configs/production/v2_htfcrt_objgate_shadow_2026_08.json",
+        "configs/production/v2_multi_2026_04.json",
+        "configs/production/v2_multi_2026_04_v3session_probe.json",
+        "configs/production/v2_multi_bitnet_shadow_2026_07.json",
+        "configs/production/v2_multi_dimfix_shadow_2026_07.json",
+        "configs/production/v3_multi_2026_06.json",
+        "configs/production/v3_unified_market_structure_2026_09.json",
+        "configs/production/v4_crt_sot_2026_08.json",
+        "configs/production/v4_dual_construction_2026_09.json",
+        "configs/production/v4_multi_2026_06.json",
+        "configs/production/v5_htfcrt_sot_dual_k23_2026_09.json",
+        "scripts/analysis/build_resolver_overlay.py",
+        "scripts/analysis/gate2b_adjudication.py",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/btc_exit_fit.py",
+        "scripts/research/run_bar_pipeline.py",
+        "scripts/research/xauusd_mt5_cost_seed_stops.py",
+        "src/charts/chart_api.py",
+        "src/charts/crt_overlay.py",
+        "src/charts/recorded_foundings.py",
+        "src/charts/resolver_overlay.py",
+        "src/charts/shared_construction_overlay.py",
+        "src/config_layer/crt_construction_inputs.py",
+        "src/config_layer/crt_construction_schema.py",
+        "src/config_layer/crt_constructor.py",
+        "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/crt_identity_schema.py",
+        "src/config_layer/crt_replay_admission.py",
+        "src/config_layer/crt_replay_schedule.py",
+        "src/config_layer/crt_setup_handover.py",
+        "src/control_plane/dashboard_api.py",
+        "src/core/position_sizing.py",
+        "src/core/ultron_risk_gate.py",
+        "src/features/crt_construction_resolver.py",
+        "src/features/derived_math.py",
+        "src/features/feature_pipeline.py",
+        "src/features/formula_registry.py",
+        "src/features/registry/__init__.py",
+        "src/features/registry/research_registry.py",
+        "src/governance/run_identity.py",
+        "src/research/bar_pipeline/",
+        "src/research/btc_exit_fit/",
+        "src/research/costs.py",
+        "src/research/measurement/forward_walk.py",
+        "src/research/number_validation/",
+        "src/research/resample.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_construction_trace.py",
+        "src/runtime/crt_replay_source.py",
+        "src/runtime/crt_run_binding.py",
+        "src/runtime/live_engine_hook.py",
+        "src/runtime/live_rail_orchestrator.py",
+        "src/semantics/market/conditions.py",
+        "src/semantics/market/episodes.py",
+        "src/utils/run_linkage.py",
+        "tests/governance/test_concept_contracts.py",
+        "tests/governance/test_concept_grounding.py",
+        "tests/governance/test_crt_position_mapping.py",
+        "tests/governance/test_crt_predicate_supply_contract.py",
+        "tests/governance/test_representation_registry.py",
+        "tests/governance/test_schema_version_registry.py",
+        "tests/research/test_bar_pipeline.py",
+        "tests/research/test_btc_exit_fit.py",
+        "tests/research/test_number_validation_experiment.py",
+        "tests/research/test_number_validation_producers.py",
+        "tests/test_b0b1_feature_semantic_migration.py",
+        "tests/test_base_strategy_instrument_sizing.py",
+        "tests/test_crt_atr_provenance.py",
+        "tests/test_crt_composed_identity.py",
+        "tests/test_crt_confirmation_preflight.py",
+        "tests/test_crt_construction_inputs.py",
+        "tests/test_crt_construction_policy.py",
+        "tests/test_crt_constructor.py",
+        "tests/test_crt_object_relations.py",
+        "tests/test_crt_position_admission.py",
+        "tests/test_crt_recorded_foundings.py",
+        "tests/test_crt_replay_admission.py",
+        "tests/test_crt_replay_commit.py",
+        "tests/test_crt_replay_runner.py",
+        "tests/test_crt_replay_schedule.py",
+        "tests/test_crt_replay_source.py",
+        "tests/test_crt_run_binding.py",
+        "tests/test_crt_setup_handover.py",
+        "tests/test_crt_shared_chart.py",
+        "tests/test_crt_shared_resolver.py",
+        "tests/test_crt_shared_trace.py",
+        "tests/test_crt_state_resolver_sweep_geometry.py",
+        "tests/test_crt_strict_founding.py",
+        "tests/test_dashboard_run_scope.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_feature_pipeline.py",
+        "tests/test_feature_states.py",
+        "tests/test_gate2b_generator.py",
+        "tests/test_net_target_rule.py",
+        "tests/test_resolver_lifecycle_track.py",
+        "tests/test_resolver_metadata.py",
+        "tests/test_run_identity.py",
+        "tests/test_run_linkage.py",
+        "tests/test_semantic_registry.py",
+        "tests/test_session_hour_aliases.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "8fcf801ba5e4+d602fa749343",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.28s"
+    }
+  },
+  "final_source_drift": [],
+  "report_sha256": "dd7e2023d29a2cd5a0fd0e4090f9edb390fc962d27e54606e58dce05d93ddb7b"
+}

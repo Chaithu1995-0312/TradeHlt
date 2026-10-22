@@ -1,0 +1,60 @@
+{
+  "change_id": "CH-session-hour-alias-certification-20261015",
+  "objective": "Register atlas UTC-hour/session aliases on FM-051/FM-052; certify formulas and live adapter encoding without changing runtime behavior.",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "docs/governance/session_hour_alias_certification_20261015.json",
+    "tests/test_session_hour_aliases.py",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this change aliases, atlas findings, test and evidence; preserve concurrent edits.",
+  "scope_limits": [
+    "No schema names, order, formulas or model inputs change. Live upstream clock provenance is outside certificate."
+  ],
+  "preexisting_changed_files": [
+    "assistant_project.md",
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/market_ontology.yaml",
+    "docs/artifacts/README.md",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_family_registry.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/governance/script_registry_grandfather.json",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/implementation_plan/pasted-content-id-b7fe-i-want-steady-parnas.md",
+    "docs/memory/feature-memory.md",
+    "docs/reference/script-matrix.md",
+    "docs/research/preregistration-program-12-timeframe-ladder.md",
+    "scripts/analysis/gate2b_adjudication.py",
+    "scripts/governance/seed_script_registry.py",
+    "scripts/research/xauusd_mt5_cost_seed_stops.py",
+    "src/features/derived_math.py",
+    "src/features/feature_pipeline.py",
+    "src/features/formula_registry.py",
+    "src/features/registry/__init__.py",
+    "src/features/registry/derived_registry.py",
+    "src/research/measurement/forward_walk.py",
+    "src/research/resample.py",
+    "tests/governance/test_concept_contracts.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_feature_pipeline.py",
+    "tests/test_semantic_registry.py",
+    "tools/feature_audit/README.md",
+    "tools/feature_audit/render_divergence.py",
+    "userinvestigation/second_low_algo/live_task.log"
+  ]
+}

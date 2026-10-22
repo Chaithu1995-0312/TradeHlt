@@ -1,0 +1,86 @@
+{
+  "change_id": "CH-mode-c-migrated-h4-20261019",
+  "objective": "At the user's explicit direction, extend the opt-in shared-native and recorded typed Mode C research routes from M15 to native H4, preserve strict source/feed/config/ATR admission, and run a two-month BTCUSDT H4 study with source-linked states and entry/SL/TP outcomes.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "TRACE_OBSERVATION_JOIN",
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_replay_source.py",
+    "src/data_ingestion/corpus_store.py",
+    "src/charts/recorded_foundings.py",
+    "src/charts/shared_construction_overlay.py",
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_recorded_foundings.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/test_corpus_ssot.py",
+    "scripts/research/mode_c_btcusdt_h4_study.py",
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "data/script_registry.jsonl",
+    "docs/research/mode_c_btcusdt_h4_study.md",
+    "docs/memory/runtime-memory.md",
+    "docs/architecture/signal-flow.md",
+    "docs/reference/schemas.md",
+    "docs/current-findings.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/build_manifests/CH-mode-c-migrated-h4-20261019.impact.json",
+    "docs/governance/build_manifests/CH-mode-c-migrated-h4-20261019.completion.json",
+    "assistant_project.md",
+    "src/runtime/crt_run_binding.py",
+    "src/governance/run_identity.py",
+    "tests/test_crt_run_binding.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_crt_construction_trace.py",
+    "tests/test_crt_construction_trace_envelope.py",
+    "tests/test_resolver_metadata.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Actual strict H4 source founding/trade counts are unknown until the fixed run. Never fabricate packets or remove nonempty-source admission to manufacture replay success."
+    },
+    {
+      "blocking": false,
+      "reason": "Existing global shared-tree failures and unrelated edits remain disclosed; compare before/after floors."
+    },
+    {
+      "blocking": false,
+      "reason": "H4 uses the explicitly declared research-only profile and reviewed UTC source, not a production migration or economic certification."
+    }
+  ],
+  "rollback_boundary": "Revert only this task's opt-in H4 timeframe propagation/admission/test changes and research runner changes. Preserve all prior concurrent edits and production configuration.",
+  "constraints": [
+    "Preserve M15 defaults and ordinary legacy runner route; support only explicit M15 and H4 typed routes.",
+    "Preserve immutable handovers, explicit UTC, original candle equality, ATR/config matching, full admitted feed count, source artifact hash checks and seal.",
+    "Use an exact bounded cache of source rows plus existing parent sidecar clock inheritance, rebuild-verify bytes, and retain original source SHA; never mint a human clock review.",
+    "No formula, feature identity, threshold, model, production config, or packet schema changes.",
+    "If no genuine strict H4 packets are founded, report the strict-source admission outcome instead of silently using legacy foundings."
+  ],
+  "research_contract": {
+    "parent_sha256": "ea3ef9af495fd81536f205b5ccd8bf9814c1b005f2ea1dd273bcde84507a61d7",
+    "start": "2026-08-09T00:00:00Z",
+    "end_exclusive": "2026-10-09T00:00:00Z",
+    "evaluation_bars": 366,
+    "context_bars": 84,
+    "timeframe": "H4",
+    "htf_clock_basis": "count",
+    "htf_candles_per_range": 6,
+    "parent": "D1",
+    "gap_reset_minutes": 1920,
+    "economic_claims_allowed": false
+  },
+  "diagnostic_scope": "Preserve binding drift rejection and identify which component changed; do not suppress legitimate checks.",
+  "fingerprint_fix": "Reproduced unchanged CRTEngine._begin_confirmation code fingerprint drift after event reason retention with marshal versions 3/4; versions 0/1/2 are stable. Use explicit marshal version 2 and regression-test stable execution plus genuine code/default mutations. Retain all binding guards."
+}

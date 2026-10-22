@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-state-sequence-walk-map-html-20261019",
+  "objective": "Create a new standalone HTML mapping implemented lifecycle sequence families and their equations to the multi-TP input contract and exit branches, separating legal graph paths, supported handlers, blocked setups and pending research adapter work.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/artifacts/2026-10-19_state-sequences-to-multi-tp.html",
+    "docs/governance/build_manifests/CH-state-sequence-walk-map-html-20261019.impact.json",
+    "docs/governance/build_manifests/CH-state-sequence-walk-map-html-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new mapping artifact and task manifests; preserve previous HTML pages, code and shared-tree work.",
+  "constraints": [
+    "No runtime lifecycle, formula, registry, threshold or production change.",
+    "Five non-repeating RANGE-to-EXECUTION identity paths are catalogued separately from three implemented route families; retries/reset loops are not finite permutations.",
+    "Walk bridge is a descriptive research contract, not a claim of a new wired adapter or engine-to-walk parity.",
+    "Use recorded TRADE_OPENED input levels, actual activation index, consistent feed index coordinates and frozen walk settings. Reject missing/inverted geometry; R1 is blocked.",
+    "Resting pre-confirmation fills, unconfirmed/structural exits and live runners need separate accounting; raw setup-state transitions do not prove position closure."
+  ],
+  "pre_build_search": [
+    "Generated legal transition graph and crt_constructor handler order; reset/retest/confirmation/build services",
+    "Typed source then replay in scripts/research/mode_c_btcusdt_h4_study.py; no multi_tp_walk call in that study",
+    "multi_tp_walk validation, tie-break/timeout branches; existing oracle labeler caller",
+    "Existing source-linked lifecycle and multi-TP equation artifacts; stable source fingerprints checked before reusing their display equations"
+  ]
+}

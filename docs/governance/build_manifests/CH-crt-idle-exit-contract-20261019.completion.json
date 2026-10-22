@@ -1,0 +1,58 @@
+{
+  "change_id": "CH-crt-idle-exit-contract-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+5a4d4fc3f1aa",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "tests/test_displacement_origin_kill.py",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/governance/build_manifests/CH-crt-idle-exit-contract-20261019.impact.json",
+    "docs/governance/build_manifests/CH-crt-idle-exit-contract-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_entry_chain.py",
+    "tests/test_displacement_origin_kill.py",
+    "tests/research/test_config_entry_ttl.py",
+    "tests/test_crt_position_admission.py",
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_doc_citations.py",
+    "tests/test_current_findings.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "check_results": {
+    "before_fix_regression": "12 failed, 27 deselected; all failures reproduced missing UNCHANGED or skipped exit",
+    "baseline_runtime_floor": "68 passed, 4 warnings in 181.56s",
+    "baseline_entry_services": "79 passed",
+    "focused_after_fix": "150 passed, 1 existing stale-findings warning"
+  },
+  "engine_patch": {
+    "before_sha256": "5a310fd1f67d23d8f63aafc362d6c14c5dcaa36201b70f4c7550945cbf85ba81",
+    "after_sha256": "2bc748d1fe36e0e58f9b70c6302d76b6512fd1ff1372bd111aa0afd40710859b",
+    "change": "Insert explicit UNCHANGED after existing update_trade fill branches; no formula or config change"
+  },
+  "outputs": [
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/current-findings.md"
+  ],
+  "limitations": [
+    "Synthetic accepted-position coverage does not prove full market/lifecycle equivalence",
+    "No new market run, GPU or economic claim",
+    "Shared checkout contains other sessions' undeclared governed edits"
+  ],
+  "completion_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']"
+    ],
+    "required_checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 4 warnings in 161.97s (0:02:41)"
+  }
+}

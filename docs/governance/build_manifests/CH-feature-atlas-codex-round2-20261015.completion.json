@@ -1,0 +1,22 @@
+{
+  "change_id": "CH-feature-atlas-codex-round2-20261015",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": {
+    "documentation_tests": "17 passed; one pre-existing stale findings warning",
+    "browser": "121 ChatGPT Round 2 entries; notes displayed; 242 rows in both-round view; no page errors"
+  },
+  "completion_limit": "Pre-existing shared-workspace governed and behavior changes outside this documentation-only task."
+}

@@ -1,0 +1,108 @@
+{
+  "change_id": "CH-crt-b4d-setup-handover",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "declared_files": ["src/config_layer/crt_setup_handover.py", "src/config_layer/crt_constructor.py", "src/config_layer/crt_construction_inputs.py", "src/config_layer/crt_engine_v2.py", "configs/formulas/terminal_reason_map.yaml", "docs/governance/schema_version_registry.json", "tests/test_crt_setup_handover.py", "tests/test_crt_strict_founding.py", "active_models.yaml", "docs/memory/engine-memory.md", "docs/topics/crt-spine.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b4d-setup-handover.impact.json"],
+  "checks_executed": ["tests/test_crt_setup_handover.py", "tests/test_crt_strict_founding.py", "tests/test_crt_constructor.py", "tests/test_crt_construction_inputs.py", "tests/test_crt_atr_provenance.py", "tests/test_crt_construction_policy.py", "tests/test_crt_transition_ops.py", "tests/test_expansion_geometry.py", "tests/test_reset_geometry.py", "tests/test_mode_c_resolver_founding.py", "tests/test_entry_chain.py", "tests/test_crt_state_identity.py", "tests/test_active_models_registry.py", "tests/test_crt_state_invariants.py", "tests/test_doc_citations.py", "tests/governance/test_terminal_reason_map.py", "tests/governance/test_schema_version_registry.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implementation_status": "Strict handover guards, immutable snapshot and existing event persistence implemented and locally tested; uncommitted. Global completion BLOCKED by census/adjudication and shared-tree closure.",
+  "baseline": "148 passed across six focused CRT files before this slice (recorded in preceding work).",
+  "focused_result": "Final broad CRT regression: 798 passed, one existing BRIDGE_SCHEMA_VERSION registration failure in 58.04s across 17 files. After the test-only census-fixture correction, all 25 handover cases passed again in 4.93s. Mandatory construction: 72 passed, two census/adjudication failures in 151.17s plus undeclared shared-tree changes.",
+  "construction_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'scripts/analysis/build_resolver_overlay.py', 'scripts/analysis/gate2b_adjudication.py']",
+      "required checks FAILED: FAILED tests/test_geometry_census.py::test_geometry_census_is_fresh - Asserti...\nFAILED tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\n2 failed, 72 passed, 4 warnings in 151.17s (0:02:31)"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/data_provenance/ohlcv_clock_registry.json",
+        "configs/formulas/concept_contracts.yaml",
+        "configs/formulas/market_crt_states.yaml",
+        "configs/formulas/market_ontology.yaml",
+        "configs/formulas/representation_registry/research_number_validation.yaml",
+        "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+        "scripts/analysis/build_resolver_overlay.py",
+        "scripts/analysis/gate2b_adjudication.py",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/btc_exit_fit.py",
+        "scripts/research/run_bar_pipeline.py",
+        "scripts/research/xauusd_mt5_cost_seed_stops.py",
+        "src/charts/chart_api.py",
+        "src/charts/resolver_overlay.py",
+        "src/config_layer/crt_construction_schema.py",
+        "src/control_plane/dashboard_api.py",
+        "src/features/derived_math.py",
+        "src/features/feature_pipeline.py",
+        "src/features/formula_registry.py",
+        "src/features/registry/__init__.py",
+        "src/features/registry/research_registry.py",
+        "src/research/bar_pipeline/",
+        "src/research/btc_exit_fit/",
+        "src/research/measurement/forward_walk.py",
+        "src/research/number_validation/",
+        "src/research/resample.py",
+        "src/semantics/market/conditions.py",
+        "src/utils/run_linkage.py",
+        "tests/governance/test_concept_contracts.py",
+        "tests/governance/test_concept_grounding.py",
+        "tests/research/test_bar_pipeline.py",
+        "tests/research/test_btc_exit_fit.py",
+        "tests/research/test_number_validation_experiment.py",
+        "tests/research/test_number_validation_producers.py",
+        "tests/test_b0b1_feature_semantic_migration.py",
+        "tests/test_crt_atr_provenance.py",
+        "tests/test_crt_construction_inputs.py",
+        "tests/test_crt_construction_policy.py",
+        "tests/test_crt_constructor.py",
+        "tests/test_crt_object_relations.py",
+        "tests/test_dashboard_run_scope.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_feature_pipeline.py",
+        "tests/test_gate2b_generator.py",
+        "tests/test_resolver_lifecycle_track.py",
+        "tests/test_run_linkage.py",
+        "tests/test_semantic_registry.py",
+        "tests/test_session_hour_aliases.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "3d513b417039+6dce0323f9cf",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_geometry_census.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "FAILED tests/test_geometry_census.py::test_geometry_census_is_fresh - Asserti...\nFAILED tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\n2 failed, 72 passed, 4 warnings in 151.17s (0:02:31)"
+    }
+  },
+  "validation_notes": [
+    "First mandatory attempt hit a Windows subprocess decoder error; its summary was unavailable. Repeated with UTF-8 environment settings, without editing the validator.",
+    "The UTF-8 attempt exposed a test-only negative body_ratio dummy assignment as a census derivation. Replaced it with direction metadata mutation; the final mandatory run has only the two known census/adjudication failures.",
+    "Broad 17-file regression ran before this final test-only detachment-fixture change; all 25 handover tests were rerun afterward.",
+    "No full governance floor, corpus study, production activation or commit in this slice."
+  ],
+  "session_log_check": {
+    "passed": 3,
+    "failed": 2,
+    "failures": [
+      "Four older entries missing Open Questions",
+      "Existing session count exceeds 30-entry cap"
+    ],
+    "new_entry_core_fields": "all present",
+    "action": "Preserved unrelated session history"
+  },
+  "source_sha256": {
+    "src/config_layer/crt_setup_handover.py": "dd7e2fbfc0ce42e3c69c5506f4a291806d05ccacd4d4741228fdfb2ed792fe23",
+    "src/config_layer/crt_constructor.py": "22d685a3a7fe8b5736d28efb686abac7ab34ef9632e3fcdfc00aa810d0adefa6",
+    "src/config_layer/crt_construction_inputs.py": "2537fafe0a49e3bff0612b7b906f8aad74c7d5896f9984356f1c3c04ca69b128",
+    "src/config_layer/crt_engine_v2.py": "ca4fd3980d73f2d48602387a4a131770b7c2ea6c072a222d40b27e9517549b5b",
+    "configs/formulas/terminal_reason_map.yaml": "99a4ff868f9b4c0f20937e4dc2838e9e1f56563d38a3cf9016adb4d6f45af298",
+    "docs/governance/schema_version_registry.json": "996a119fca6febd0817e789f60284347f59d1dc4d1583e40e4f2d5c6765c7410",
+    "tests/test_crt_setup_handover.py": "b9ba969cd1ea292340adc57f541d81bb7a68defe1321f38c1d24d2b539edbb07",
+    "tests/test_crt_strict_founding.py": "676086448f73458f8acc44f107debfc6eb39929387bf98b2e96d8079fa8aa515"
+  },
+  "source_evidence_note": "Hashes bind the implementation/test bytes reviewed. The validator repo-state hash is its recorded invocation state, not a claim that the concurrent shared tree is globally frozen.",
+  "limits": ["Opt-in engine-decider experiment; no production activation or eligibility.", "Consistency checks are not authentication or complete run identity.", "No Trade schema change, new formula, corpus study or economic claim.", "Feed/reset/position-management validation before confirmation, resolver migration and wider durable consumer identity remain pending.", "Commit deferred while global governance checks and shared-tree closure are blocked."]
+}

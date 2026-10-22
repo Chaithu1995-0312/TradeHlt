@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-btc-xau-sizing-account-a-20261021",
+  "objective": "Rerun the BTCUSDT H4 latest-90-day diagnostic with the existing 10-lakh account A and user-requested XAUUSD sizing, in a disposable process only.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["results/research/btc_strategies_h4_90d_xau_account_a_20261021/report.html", "results/research/btc_strategies_h4_90d_xau_account_a_20261021/results.json", "results/research/btc_strategies_h4_90d_xau_account_a_20261021/signals.csv", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this task's generated reports, manifests and appended session entry.",
+  "research_overrides": {"capital_management.active_account": "A", "instrument_specs.BTCUSDT": "Copy the four existing XAUUSD sizing fields only", "scope": "in-memory configuration projection, applied before strategy imports", "production_changes": false},
+  "measurement_basis": "Same admitted BTCUSDT H4 source, 540 evaluation bars from July 11 through October 8 2026, 300 input context bars, unchanged strategy/feature parameters; canonical independent fixed stop/target forward walk over 40 subsequent bars, SL-first with gap-aware stops, no costs or portfolio simulation. Tail-excluded signals and all exceptions reported. Existing result-validation ceilings retained. No economic qualification."
+}

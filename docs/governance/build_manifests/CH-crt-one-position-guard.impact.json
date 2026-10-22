@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-crt-one-position-guard",
+  "objective": "Refuse a RETEST confirmed while an earlier trade (or its TP1 runner) is still OPEN/TP1, so state.active_trade is never overwritten and the live runner keeps being managed.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": ["src/config_layer/crt_engine_v2.py", "configs/formulas/terminal_reason_map.yaml", "tests/test_crt_one_position.py", "active_models.yaml", "assistant_project.md", "docs/governance/build_manifests/CH-crt-one-position-guard.impact.json"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_one_position.py", "tests/governance/test_terminal_reason_map.py", "tests/test_crt_confirmation_preflight.py", "tests/test_crt_setup_handover.py", "tests/test_entry_chain.py", "tests/test_mode_c_resolver_founding.py"],
+  "authorities_inspected": ["crt_engine_v2.process_candle trade-management block (TP1 result -> RESOLUTION -> reset_to_range with the runner still TP1)", "crt_engine_v2._begin_confirmation/_place_resting_order/build_trade (no live-trade check)", "crt_replay_schedule.note_busy_typed_founding and crt_replay_admission busy check (replay routes already refuse while OPEN/TP1)", "crt_engine_v2._found_retest_from_resolver busy check (mode C already refuses)", "crt_engine_v2.reset_to_range (does not touch active_trade)", "configs/formulas/terminal_reason_map.yaml"],
+  "unknowns": [],
+  "scope": "Native construction path only, at the confirmation entry. A live trade means status OPEN or TP1, the engine's own liveness test. The live trade is not flattened; the new setup records CONFIRMATION_FAILED with reason position_already_live and resets to RANGE. Unconditional (no config key): the replay and mode-C routes already apply the same rule.",
+  "limits": "No change to trade management, exits, sizing or the replay routes. Measured before the fix: 0 overlaps on the XAUUSD H4 2-month slice (bar 8624 to 2024-12-01, 2 trades) and the BTCUSD 5,733-bar pool (3 trades), so no ledger change is expected there. Whether overlaps occur on the full XAUUSD corpus is not measured (full-corpus runs are not run by user rule).",
+  "rollback_boundary": "Remove the guard block at the top of CRTEngine._begin_confirmation, the reason-map row and the test; preserve all concurrent work."
+}

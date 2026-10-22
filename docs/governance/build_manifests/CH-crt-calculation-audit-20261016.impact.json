@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-crt-calculation-audit-20261016",
+  "objective": "Update the existing CRT calculation HTML for Claude commit 99470875 and add a dated before/after audit with verified tests and unresolved design questions.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/crt_state_calculation.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this audit section and the specific stale calculation text replacements; preserve prior and concurrent work.",
+  "completion_limit": "Shared working tree contains unrelated source/config changes. Targeted engine/resolver tests passed 461; geometry census freshness failed on one removed ResetLogic.should_reset derivation. No whole-repository green claim.",
+  "before_html_sha256": "bc0bdb0f7a04ce2466d5e307ed93b35d96057d9f70e378c4a0bd60113c13067e"
+}

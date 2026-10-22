@@ -1,0 +1,47 @@
+{
+  "change_id": "CH-entry-exit-review-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+a86042902a09",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-entry-exit-review-20261019.impact.json",
+    "docs/governance/build_manifests/CH-entry-exit-review-20261019.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_entry_chain.py",
+    "tests/test_displacement_origin_kill.py",
+    "tests/test_crt_position_admission.py",
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "check_results": {
+    "targeted": "132 passed in 14.48s",
+    "review_probe": "LONG and SHORT real process_candle: TP1 then structural close books engine gross price PnL 1.25; pre-bar OPEN ledger resolver misses partial and represents 0.5.",
+    "runtime_changes": "NONE"
+  },
+  "outputs": [
+    "docs/current-findings.md (F-123)",
+    "CLAUDE.md (F-123 index)"
+  ],
+  "limitations": [
+    "Synthetic reproduced defect; market frequency/economic impact unmeasured",
+    "Entry-timing and TP1 confirmation choices are documented behavior, not newly diagnosed implementation bugs",
+    "Shared source/config edits prevent global documentation-only completion"
+  ],
+  "completion_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']",
+      "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['configs/production/v2_multi_2026_04.json', 'configs/formulas/representation_registry/research_number_validation.yaml', 'src/config_layer/crt_construction_inputs.py', 'configs/production/v2_multi_2026_04_v3session_probe.json', 'configs/production/v1_multi_2026_03_force_accept.json']"
+    ],
+    "required_checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.75s"
+  }
+}

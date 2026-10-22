@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-btc-sizing-direction-20261021",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["results/research/btc_strategies_h4_sizing_direction_20261021/report.html", "results/research/btc_strategies_h4_sizing_direction_20261021/results.json", "results/research/btc_strategies_h4_sizing_direction_20261021/sizing_rejections.csv", "results/research/btc_strategies_h4_sizing_direction_20261021/signals.csv", "assistant_project.md"],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "notes": "Fresh run: 531 BUY and 440 SELL sizing rejections, 971 total, zero unknown directions; 56 accepted signals (30 BUY/26 SELL). Verified each CSV record and per-strategy totals, rejected minimum-lot risk above budget and source stability during execution. Source/config changes before run are recorded. Global completion is blocked by existing unrelated shared-tree governed surfaces; validator records current documentation-floor outcome. No source or production changes."
+}

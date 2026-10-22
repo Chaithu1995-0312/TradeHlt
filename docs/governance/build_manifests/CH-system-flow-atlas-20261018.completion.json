@@ -1,0 +1,67 @@
+{
+  "change_id": "CH-system-flow-atlas-20261018",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/research/system_flow_atlas.sources.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-20261018.impact.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-20261018.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "JavaScript --check: PASS",
+    "22 local isolated JavaScript render-function/data checks: PASS",
+    "All 35 existing HTML artifact links resolve: PASS",
+    "All source-file SHA-256 fingerprints match snapshot: PASS",
+    "construction_protocol.py validate-completion: required documentation checks executed without a required-check failure; overall BLOCKED by unrelated shared-tree governed and behavior edits. Checked state 75ef95eddc62+9514ccb63deb.",
+    "Final embedded source snapshot exactly equals downloadable JSON: PASS",
+    "Final JavaScript syntax and 22 render/data checks repeated after final HTML edits: PASS",
+    "git diff --check -- assistant_project.md: PASS"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "artifact_status": "DELIVERED_AND_LOCALLY_CHECKED",
+  "browser_preview_status": "NOT_RUN: local file URL blocked by browser security policy; no alternate browser or server workaround attempted.",
+  "blocking_reason": "Shared D: workspace has pre-existing unrelated src/config/governed edits. This artifact makes no global clean-tree completion claim.",
+  "source_trees": [
+    {
+      "label": "D working tree",
+      "root": "D:\\Tradelatest",
+      "head": "75ef95eddc62a0a2af9770d4e15b9c57789d4535",
+      "status": "Includes pre-existing uncommitted resolver/config work; source snapshot, not a deployed release."
+    },
+    {
+      "label": "EPIC-85 integration",
+      "root": "C:\\Tradelatest-wt-wp85-wave1",
+      "head": "3c6ce0167f4bff819e3685764bca9c6b5e344da8",
+      "status": "Integrated registration / trade-trace / GPU implementation; separately versioned from D working tree."
+    }
+  ],
+  "scope": "New HTML, source snapshot, two manifests and this task session-log append only; existing artifacts and runtime behavior untouched.",
+  "counts": {
+    "canonical_features": 79,
+    "registered_identities": 277,
+    "stateful_features": 27,
+    "declared_feature_labels": 68,
+    "CRT_state_identities": 12,
+    "engine_transition_edges": 23,
+    "legacy_resolver_transition_edges": 24,
+    "trace_fields": 46,
+    "existing_HTML_links": 35
+  },
+  "validation": {
+    "checked_at": "2026-10-18T19:02:11.723008+00:00",
+    "javascript_syntax": "PASS",
+    "render_function_and_data_checks": 22,
+    "result": "PASS",
+    "all_35_existing_artifact_targets": "PASS",
+    "source_fingerprints": "PASS",
+    "browser_layout_and_pixel_review": "NOT_RUN: local file URL blocked by browser security policy; no alternate browser or server workaround attempted.",
+    "method": "Local isolated JavaScript VM render/data tests with a minimal document stub; not a browser interaction or layout test."
+  },
+  "construction_output": "COMPLETION: BLOCKED\n  - UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']\n  - DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['src/semantics/market/conditions.py', 'src/runtime/backtest_v2.py', 'src/config_layer/crt_construction_schema.py', 'configs/production/v2_multi_bitnet_shadow_2026_07.json', 'src/governance/run_identity.py']\nrepo_state: 75ef95eddc62+9514ccb63deb",
+  "artifact_sha256": "41cf7a45453682700908a6cdc5e55ee1d7c3ef4b765a66b8180afaed921e21df",
+  "source_snapshot_sha256": "be416a80e23841f41efcfae147323afa5d762f3e55c7e4684effca07ea908d24"
+}

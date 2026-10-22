@@ -7,6 +7,57 @@
 > Created: 2026-06-05 · Updated: 2026-10-15 · Status: living
 
 ## In plain language
+
+### Paper outcome handoff (2026-10-20)
+
+`LiveRailOrchestrator` connects closed bars through its feeder and decision hook to
+`OrderManager`, a paper fill and `UltronLiveAdapter.register_fill`. The added
+`settle_paper_trade(PaperSettlement(...))` handoff completes the **in-session**
+paper lifecycle: identify the filled execution, confirm the full paper venue close,
+book the supplied INR outcome, release its reserved risk, and append `TRADE_CLOSED`
+to the same audit stream. `paper_report()` includes audit counts, balance, realized
+P&L, remaining positions/risk and pending settlement audit writes.
+
+The receipt requires `execution_id`, `symbol`, finite `realized_pnl_inr`, finite
+nonnegative cumulative `daily_loss_pct` (percentage points for the current UTC day),
+and a nonempty `source_ref` identifying the caller's evidence. The caller owns outcome
+pricing and costs; the handoff does not compute an exit, currency conversion, fees,
+tax or a market-performance result. Supplied daily loss cannot lower the adapter's
+existing same-day loss. Reaching the gate's configured daily-loss limit blocks new
+entries. This is bookkeeping, not verification of the external source's economics.
+
+Only dry-run paper orders with legacy hook submission disabled can settle. Identical
+receipt retries in the same process close and book once; conflicting receipts refuse.
+A refused close retains the position and its risk. A final audit-write failure leaves
+an identified pending audit, which an identical retry can flush without closing or
+booking again. New entries are blocked until that pending audit is flushed.
+Filled execution IDs cannot be reused, even after close.
+
+Programmatic use with an already-running paper orchestrator:
+
+```python
+from runtime.live_rail_orchestrator import PaperSettlement
+
+# Values come from the caller's recorded paper outcome, never a desired profit.
+await rail.settle_paper_trade(PaperSettlement(
+    execution_id=outcome.execution_id,
+    symbol=outcome.symbol,
+    realized_pnl_inr=outcome.realized_pnl_inr,
+    daily_loss_pct=outcome.daily_loss_pct,
+    source_ref=outcome.source_ref,
+))
+report = rail.paper_report()
+```
+
+This does not add automatic SL/TP simulation, broker reconciliation, restart recovery,
+partial closes or a CLI settlement importer. Receipt idempotency is in memory. The
+existing mark-to-market path has not been certified in INR by this change; the report
+deliberately exposes booked balance rather than claiming verified equity or returns.
+Synthetic integration coverage lives in `tests/test_paper_happy_flow.py`: controlled
+feeder/signals and outcome values exercise the actual paper order manager, portfolio
+adapter, audit and report. It does not prove a real candle generated an approved signal
+through all four engines. `economic_claims_allowed` remains false; F-010 remains open.
+
 In replay, candles come from CSVs and nothing is ordered. **Live** is the other half: candle fetchers
 pull fresh OHLCV, a hooked live engine runs the same engines→planner→risk-gate spine, and an approved
 trade is sent to **MT5** with a **Telegram** alert, behind a **kill-switch** and a human override gate.

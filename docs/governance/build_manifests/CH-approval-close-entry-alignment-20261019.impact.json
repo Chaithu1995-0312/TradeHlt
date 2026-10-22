@@ -1,0 +1,66 @@
+{
+  "change_id": "CH-approval-close-entry-alignment-20261019",
+  "objective": "Implement user-selected opt-in confirmation-close entry for migrated shared-native and typed Mode C research: canonical trade geometry uses confirmation close, no position before approval, exit checks begin next candle; preserve legacy/resting modes and strict selector matching.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/setup.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/crt_replay_admission.py",
+    "src/config_layer/crt_replay_schedule.py",
+    "src/runtime/backtest_v2.py",
+    "src/research/oracle/lifecycle_alignment.py",
+    "scripts/research/mode_c_btcusdt_h4_study.py",
+    "tests/test_entry_chain.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "docs/memory/runtime-memory.md",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "docs/governance/build_manifests/CH-approval-close-entry-alignment-20261019.impact.json",
+    "docs/governance/build_manifests/CH-approval-close-entry-alignment-20261019.completion.json",
+    "assistant_project.md",
+    "src/config_layer/crt_identity_schema.py",
+    "configs/formulas/crt_state_identity.yaml",
+    "src/runtime/crt_run_binding.py",
+    "tests/test_crt_composed_identity.py",
+    "tests/test_crt_run_binding.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Shared checkout has existing edits; preserve them and bind fresh run inputs, no comparison to old-code evidence."
+    },
+    {
+      "blocking": false,
+      "reason": "Guard-on BTC window has no source foundings; fresh replay must remain refused if empty. Accepted entry behavior tested on bounded synthetic native/replay fixtures."
+    },
+    {
+      "blocking": false,
+      "reason": "Structural/unconfirmed full walk parity remains outside barrier adapter; confirmation-close has no unconfirmed live position. No GPU/economic claim."
+    }
+  ],
+  "rollback_boundary": "Remove only new opt-in mode, its additive build entry argument, strict allowlists, research CLI option/adapter support and task tests/docs. Preserve default behavior, F-123 fix, existing profile bytes, production configs and previous artifacts.",
+  "constraints": [
+    "Use config_layer.setup as entry-mode enum authority; no new price/PnL/ATR/target formulas.",
+    "New mode passes approval candle.close explicitly to canonical build_trade without changing cached RETEST geometry or features.",
+    "Use approval close for entry-side range filter; live approval ATR and existing canonical stop/target builder.",
+    "Strict source/recipient selectors must match; no packet relabeling or legacy fallback.",
+    "Events retain candle-label timestamps; close-based fills become knowable after the approval candle completes; exits use strictly later candles.",
+    "No production configuration edits or widening of composed-constructor eligibility claims.",
+    "Register an additive closed confirmation-close composed entry variant with its own derived constructor ID; preserve the legacy composed ID and no eligibility grant."
+  ]
+}

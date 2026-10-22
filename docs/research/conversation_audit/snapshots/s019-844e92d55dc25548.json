@@ -1,0 +1,165 @@
+{
+  "id": "BTC-MTF-RR-EXPLORATORY-DEFINITION-V2",
+  "date": "2026-10-15",
+  "status": "DEFINITION_RESOLVED_IMPLEMENTATION_NOT_VALIDATED",
+  "approval_basis": "User approved exploratory grid and split, selected split-boundary censoring, then instructed Resolve",
+  "approved_grid_path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\approved_grid_and_split_v1.json",
+  "approved_grid_sha256": "e8310c2783d03629ac4ba704f34ff0e7c322679bb91e629cda1632dda260b110",
+  "grid": {
+    "atr_periods": [
+      7,
+      14,
+      28
+    ],
+    "stop_buffer_atr": [
+      0,
+      0.2,
+      0.5
+    ],
+    "target_r": [
+      1,
+      1.5,
+      2,
+      3,
+      5
+    ],
+    "directions": [
+      "long",
+      "short"
+    ]
+  },
+  "corpora": [
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_D1.csv",
+      "sha256": "7506f2c4fa6b48205501ffc402a5400716f8dcf40dc065ae5100b214fa4e0785",
+      "rows": 60
+    },
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_H1.csv",
+      "sha256": "8503e532e0ec78b77200b4ed4728eb93d9570c713026ea91e55e450c8929e4bd",
+      "rows": 1440
+    },
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_H4.csv",
+      "sha256": "ce8a16c612ffe494e835c7daacb759c2b937b98994225536bf433e4b0780a1f0",
+      "rows": 360
+    },
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_M1.csv",
+      "sha256": "c1e4b62756faca20c75a9cadf194a316563ff6e01e8cbd43504fcbf3410717ff",
+      "rows": 85694
+    },
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_M15.csv",
+      "sha256": "2cd19cd29006439f8ba843a8e0d60dbecd6e098722dc49c948ba90a1bcbfbe06",
+      "rows": 5733
+    },
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_M5.csv",
+      "sha256": "d04342854bcea76630e0b97895e681bbcd9bc7a805c2ee1d8297a9e823637d86",
+      "rows": 17168
+    },
+    {
+      "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_W1.csv",
+      "sha256": "dbb7f75947b37e7d32834ff86bb95c7b39a6ffe63850986e263b319a889ed745",
+      "rows": 8
+    }
+  ],
+  "instruments": {
+    "measured": "MT5 BTCUSD CFD",
+    "comparison_only": "Binance BTCUSDT spot",
+    "concatenate_provider_rows": false,
+    "volume_basis": "MT5 tick count; never interpreted as exchange traded volume"
+  },
+  "time_basis": {
+    "storage": "preserve raw broker timestamps",
+    "computation": "canonical UTC through reviewed mt5_icmarkets_xau clock",
+    "calendar": "calendar_for_instrument BTCUSD returns fx_metals; explicit existing broker-native research lens, not a crypto-calendar certificate",
+    "native_parity_scope": "Previously recorded H1/H4 matches are raw broker-grid aggregation parity only"
+  },
+  "entry": {
+    "population": "every eligible closed bar, both directions as separate overlapping research populations",
+    "price": "signal bar close",
+    "available_at": "bar close",
+    "first_exit_bar": "next bar strictly after signal"
+  },
+  "atr": {
+    "authority": "FeaturePipeline with copied research-only feature_pipeline config and atr_period from approved grid",
+    "formula_basis": "existing trailing arithmetic mean of true range; price-unit atr_14_raw",
+    "production_config_mutation": false
+  },
+  "levels": {
+    "authority": "core.gate_intelligence.compute_crt_levels",
+    "anchor": "signal low for LONG; signal high for SHORT",
+    "buffer": "approved stop_buffer_atr times price-unit ATR",
+    "target": "one fixed target at approved target_r; no partial exit or trailing stop",
+    "invalid_risk": "SKIP and count; never epsilon-adjust risk"
+  },
+  "walk": {
+    "authority": "research.measurement.forward_walk",
+    "exit_model": "intrabar_fixed",
+    "tie_break": "production, SL before target",
+    "entry_bar_exit": false,
+    "horizon": "up to split boundary, never across it",
+    "timeout": "CENSORED; never TIMEOUT zero-R or mark-to-market in settled mean",
+    "fills": {
+      "authority": "research.measurement.forward_walk.AdverseFill",
+      "model_gaps": true,
+      "stop_slippage": 0.0,
+      "interpretation": "gross diagnostic with gap-to-open stop fill and explicitly zero extra fill slippage; not measured execution cost",
+      "gap_losses": "gross stop losses may be worse than minus 1R; do not impose a fixed minus 1R censoring bound"
+    }
+  },
+  "split": {
+    "source_clock_boundaries": [
+      "2026-08-15 00:00:00",
+      "2026-09-20 00:00:00",
+      "2026-10-02 00:00:00",
+      "2026-10-14 00:00:00"
+    ],
+    "fractions": {
+      "development": 0.6,
+      "validation": 0.2,
+      "test": 0.2
+    },
+    "assignment": "by signal availability at bar close; complete bar and label must remain inside same split",
+    "canonical_boundaries": "convert source boundaries through reviewed broker clock before comparison",
+    "warmup_context": "prior bars may supply causal indicators; forward outcomes never cross split"
+  },
+  "baseline": {
+    "lookback_price_changes": 256,
+    "exclude_signal_bar": true,
+    "mu": "arithmetic mean of preceding 256 close-to-close price changes, direction-adjusted for LONG or SHORT",
+    "variance": "sample variance of the same changes, ddof=1",
+    "minimum_prior_prices": 257,
+    "zero_or_nonfinite_variance": "UNDEFINED; skip baseline comparison and count",
+    "probability": "eventual first-passage Brownian barrier null from the original proposal, infinite horizon",
+    "censoring_guard": "Null is diagnostic only until a matching censored estimand is implemented and validated; settled-only mean minus eventual null is not an edge test"
+  },
+  "costs": {
+    "report": "gross R only",
+    "net_r": null,
+    "reason": "BTCUSD spread, fees, fill slippage and carry not calibrated; never reuse XAUUSD calibration"
+  },
+  "sample_policy": {
+    "W1": "INSUFFICIENT as approved",
+    "D1": "INSUFFICIENT for 256-change baseline with 60 bars",
+    "H4_development": "INSUFFICIENT for 256-change baseline with 216 development bars",
+    "shorter_baseline_substitution": false,
+    "overlapping_rows": "not independent trades; no iid confidence intervals or capital simulation"
+  },
+  "implementation_requirements": [
+    "register volatility-scaling and drift-null quantity contracts before computation",
+    "independent feature checks across all schema slots and all measured timeframes",
+    "single aggregation authority and complete-bucket policy including W1",
+    "prove walk parity and split isolation",
+    "define and validate censored estimand before any null-adjusted success claim"
+  ],
+  "economic_claims_allowed": false,
+  "hypothesis_executed": false,
+  "supersedes": {
+    "path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\resolved_experiment_definition_v1.json",
+    "sha256": "a866119428a86dfed32040e7e6c42a07a0dfa10315342219f01287f9dc5d1fb7",
+    "reason": "Restore the original design gap-through-stop requirement before any outcome is computed; V1 ideal-level fill wording is retired"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "change_id": "CH-xau-chart-run-selector-20261020",
+  "objective": "Add the existing BTC whole-view run selector pattern to the linked XAUUSD bar-features page, preserving the original snapshot and loading the recorded current-profile three-trade run with its own candles, features, states, trades and rejection details.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/render_btc.py",
+    "tools/xau_chart/render_xau.py",
+    "tools/xau_chart/run_view.html",
+    "tools/xau_chart/xau_bar_features.html",
+    "docs/artifacts/2026-10-08_xauusd-bar-features.html",
+    "tools/xau_chart/README.md",
+    "tests/tools/test_xau_run_selector.py",
+    "docs/governance/build_manifests/CH-xau-chart-run-selector-20261020.impact.json",
+    "docs/governance/build_manifests/CH-xau-chart-run-selector-20261020.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore only this task's renderer/helper/UI additions from captured originals; preserve every existing BTC payload, XAU snapshot, recorded run and unrelated shared-tree change.",
+  "constraints": [
+    "Observation-only UI; no runtime/trading formula/model/config changes.",
+    "Reuse BTC selector shell with per-symbol storage and message names; existing BTC output stays equivalent.",
+    "Verify saved run artifact hashes and trace identity/clock/config/corpus/count coverage; no recomputation of features or trading levels.",
+    "Embed data for file:// use. Switch entire iframe; no stale charts/overlays across runs.",
+    "Keep the original XAU snapshot byte-for-byte inside the selector. Display run UTC separately from snapshot broker time.",
+    "Use the full 47,275 recorded bars, paginate tables, and provide clickable trade focus and recorded price guides.",
+    "Global completion remains scoped if unrelated existing governed changes block the shared-tree check."
+  ]
+}

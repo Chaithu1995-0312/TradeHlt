@@ -1,0 +1,253 @@
+[
+  {
+    "id": "s001",
+    "path": "configs/formulas/market_ontology.yaml",
+    "absolute_path": "D:\\Tradelatest\\configs\\formulas\\market_ontology.yaml",
+    "snapshot": "snapshots/s001-45b734823139a667.yaml",
+    "sha256": "45b734823139a6675da5655334a23b405e295c39eff1aed85e5f17c1c4270a82",
+    "bytes": 618775,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s002",
+    "path": "src/features/feature_schema.py",
+    "absolute_path": "D:\\Tradelatest\\src\\features\\feature_schema.py",
+    "snapshot": "snapshots/s002-d57699390b5b6948.py",
+    "sha256": "d57699390b5b6948e6e7bc0ad015a373aefcb13ecd9cdde31a3ee144a6c1f731",
+    "bytes": 27549,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s003",
+    "path": "HtmlArtifacts/canonical_feature_atlas.html",
+    "absolute_path": "D:\\Tradelatest\\HtmlArtifacts\\canonical_feature_atlas.html",
+    "snapshot": "snapshots/s003-5fc220d355f2fdd9.html",
+    "sha256": "5fc220d355f2fdd95850788d56167f7452c892007a233ac223b8353857f4450b",
+    "bytes": 602037,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s004",
+    "path": "src/features/registry/review_ledger.py",
+    "absolute_path": "D:\\Tradelatest\\src\\features\\registry\\review_ledger.py",
+    "snapshot": "snapshots/s004-8ad04eb51b170c30.py",
+    "sha256": "8ad04eb51b170c308b2caa63403dc2a8691d9867fc7100851a02dbdc3324389c",
+    "bytes": 13695,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s005",
+    "path": "configs/formulas/fm_review_ledger.yaml",
+    "absolute_path": "D:\\Tradelatest\\configs\\formulas\\fm_review_ledger.yaml",
+    "snapshot": "snapshots/s005-7ec5ccdc93110e09.yaml",
+    "sha256": "7ec5ccdc93110e093ef926b88495d7c438077e53285710caf03c9c645083a170",
+    "bytes": 559488,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s006",
+    "path": "src/features/feature_pipeline.py",
+    "absolute_path": "D:\\Tradelatest\\src\\features\\feature_pipeline.py",
+    "snapshot": "snapshots/s006-0639ebefd1d03ffb.py",
+    "sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+    "bytes": 85541,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s007",
+    "path": "src/features/smc/fvg.py",
+    "absolute_path": "D:\\Tradelatest\\src\\features\\smc\\fvg.py",
+    "snapshot": "snapshots/s007-9797589151fc9d17.py",
+    "sha256": "9797589151fc9d173ea78ed17999286788e3386cc6941246ee96344d2ea880d3",
+    "bytes": 3475,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s008",
+    "path": "src/features/smc/_geometry.py",
+    "absolute_path": "D:\\Tradelatest\\src\\features\\smc\\_geometry.py",
+    "snapshot": "snapshots/s008-987b52c10ee268b6.py",
+    "sha256": "987b52c10ee268b6c44dc44e28bd989535dcf38ecc2f53b24f880d06f4900372",
+    "bytes": 5628,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s009",
+    "path": "src/features/smc/rejection.py",
+    "absolute_path": "D:\\Tradelatest\\src\\features\\smc\\rejection.py",
+    "snapshot": "snapshots/s009-e35668dcc9295146.py",
+    "sha256": "e35668dcc9295146b9f6d5ac70362616e0f2d87dcb41ddb1b8e27a7b39a35116",
+    "bytes": 4098,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s010",
+    "path": "src/research/measurement/forward_walk.py",
+    "absolute_path": "D:\\Tradelatest\\src\\research\\measurement\\forward_walk.py",
+    "snapshot": "snapshots/s010-1694ae5b94bd4013.py",
+    "sha256": "1694ae5b94bd4013a725d755686b9df7847043a21fbdc393b2b1f16c5b98a4d0",
+    "bytes": 20933,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s011",
+    "path": "src/research/number_validation/experiment.py",
+    "absolute_path": "D:\\Tradelatest\\src\\research\\number_validation\\experiment.py",
+    "snapshot": "snapshots/s011-dabb9693e7a2b2a2.py",
+    "sha256": "dabb9693e7a2b2a271f1dd103300ab11fccca6b091fd9d4ffef4cc96d99f5b46",
+    "bytes": 17994,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s012",
+    "path": "src/research/number_validation/producers.py",
+    "absolute_path": "D:\\Tradelatest\\src\\research\\number_validation\\producers.py",
+    "snapshot": "snapshots/s012-b823b9cf0f8b5429.py",
+    "sha256": "b823b9cf0f8b54290cc0bc3e2e7a6ed5a28fb912caaccf30898f44e053070303",
+    "bytes": 4525,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s013",
+    "path": "docs/research/multi_timeframe_number_validation_design.md",
+    "absolute_path": "D:\\Tradelatest\\docs\\research\\multi_timeframe_number_validation_design.md",
+    "snapshot": "snapshots/s013-a57dcd7a53a38732.md",
+    "sha256": "a57dcd7a53a38732b82ced7ccdaa1bb7284a68540df7414a4482b912fd2c7981",
+    "bytes": 10123,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s014",
+    "path": "CLAUDE.md",
+    "absolute_path": "D:\\Tradelatest\\CLAUDE.md",
+    "snapshot": "snapshots/s014-5322d827b800cb1f.md",
+    "sha256": "5322d827b800cb1f8484d71eb82b05e7474e6ff83f5208b260847423f38085f3",
+    "bytes": 165769,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s015",
+    "path": ".agents/skills/verify-claims/SKILL.md",
+    "absolute_path": "D:\\Tradelatest\\.agents\\skills\\verify-claims\\SKILL.md",
+    "snapshot": "snapshots/s015-11bc4b69f82a66be.md",
+    "sha256": "11bc4b69f82a66be40f9132741f079f3f4f785757c8788cce22d444de9f73aaf",
+    "bytes": 1946,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s016",
+    "path": ".agents/skills/semantic-os/SKILL.md",
+    "absolute_path": "D:\\Tradelatest\\.agents\\skills\\semantic-os\\SKILL.md",
+    "snapshot": "snapshots/s016-de6c88eda3aad7a5.md",
+    "sha256": "de6c88eda3aad7a592c39e5036e81fce2ff85d774ac639707af8eb434b09d0c7",
+    "bytes": 2625,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s017",
+    "path": "docs/research/conversation_audit/validation.json",
+    "absolute_path": "D:\\Tradelatest\\docs\\research\\conversation_audit\\validation.json",
+    "snapshot": "snapshots/s017-800cefc9fe9c1c37.json",
+    "sha256": "800cefc9fe9c1c37fd5793bef34c6627925e22b61e7e69e3d47ea7671bf78fed",
+    "bytes": 3713,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s018",
+    "path": "docs/research/conversation_audit/btc_data_inventory.json",
+    "absolute_path": "D:\\Tradelatest\\docs\\research\\conversation_audit\\btc_data_inventory.json",
+    "snapshot": "snapshots/s018-c86f30acb3cc36ce.json",
+    "sha256": "c86f30acb3cc36ceb65a734e5169e2d450227f01c2fe3c64e87cc0c9b50f2e1f",
+    "bytes": 2605,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s019",
+    "path": "docs/research/btc_mtf_rr_exploratory_definition_v2.json",
+    "absolute_path": "D:\\Tradelatest\\docs\\research\\btc_mtf_rr_exploratory_definition_v2.json",
+    "snapshot": "snapshots/s019-844e92d55dc25548.json",
+    "sha256": "844e92d55dc25548d678cf4c83c334742d132cc3462daa5a60d82103323dc86f",
+    "bytes": 7192,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "s020",
+    "path": "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+    "absolute_path": "D:\\Tradelatest\\configs\\production\\v2_htfcrt_btcusd_shadow_2026_10.json",
+    "snapshot": "snapshots/s020-36d65ed1af4e894c.json",
+    "sha256": "36d65ed1af4e894c097a1614961b6da551784bf67919c4f67183922f2dba696f",
+    "bytes": 60449,
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "current working-tree source snapshot",
+    "historical_limit": "Does not prove the file was identical when an earlier message was sent."
+  },
+  {
+    "id": "web-atr",
+    "path": "Fidelity: Average True Range (ATR)",
+    "url": "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr",
+    "captured_at": "2026-10-15T22:39:22.620867+00:00",
+    "method": "official page read with web tool",
+    "excerpt": "Average True Range (ATR) is the average of true ranges over the specified period.",
+    "paraphrase": "Commonly 14 periods; periods can be intraday through monthly. ATR measures volatility rather than direction. Published calculation uses Wilder smoothing.",
+    "hash_basis": "quoted excerpt only, not full remote page",
+    "sha256": "a0c8842344fe25b44ea9cf80605bb15b3cde65c48e9173e613ba518887d8d0d7"
+  },
+  {
+    "id": "web-mt5-profit",
+    "path": "MetaQuotes OrderCalcProfit",
+    "url": "https://www.mql5.com/en/docs/trading/ordercalcprofit",
+    "captured_at": "2026-10-15T22:38:51.128602+00:00",
+    "method": "official MetaQuotes page read with web tool",
+    "paraphrase": "OrderCalcProfit estimates a price-profit result from order type, symbol, volume, opening price and closing price, returning the result in account currency.",
+    "sha256": "0ed273644f5134ce845be14e469ef73652ac953b4b998dfb8ae87479cf2b185d",
+    "hash_basis": "recorded paraphrase only, not the full remote page"
+  },
+  {
+    "id": "web-mt5-margin",
+    "path": "MetaQuotes OrderCalcMargin",
+    "url": "https://www.mql5.com/en/docs/trading/ordercalcmargin",
+    "captured_at": "2026-10-15T22:38:51.128602+00:00",
+    "method": "official MetaQuotes page read with web tool",
+    "paraphrase": "OrderCalcMargin is the separate pre-trade estimator for required margin for an order; its output is not a complete net trading result.",
+    "sha256": "0eb2706e4668785e888fcf23b4378a3610b75fcb97862725618d93acf91a631e",
+    "hash_basis": "recorded paraphrase only, not the full remote page"
+  }
+]

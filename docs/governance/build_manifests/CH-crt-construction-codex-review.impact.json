@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-crt-construction-codex-review",
+  "objective": "Add a Codex review column to the requested state-building HTML ledger with grounded trading meanings, explicit unknowns and runtime/semantic distinctions.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "results/artifact_preview/crt_construction_path.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-construction-codex-review.impact.json",
+    "docs/governance/build_manifests/CH-crt-construction-codex-review.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "question": "CRTState.EXPIRED remains REPRESENTATION UNKNOWN; no accepted concept equivalence is claimed.",
+      "blocking": false,
+      "disposition": "Display exact grounding status and producer TTL interpretation only."
+    }
+  ],
+  "rollback_boundary": "Remove only the added review cells/header/styles/note. Preserve original table cells, embedded data, scripts and shared work.",
+  "authorities_inspected": [
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/crt_engine.yaml",
+    "configs/formulas/terminal_reason_map.yaml",
+    "src/config_layer/crt_constructor.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/retest_geometry.py",
+    "src/features/crt_state_resolver.py"
+  ],
+  "grounding": "RANGE/SWEEP/SHADOW_PENDING/DISPLACEMENT/EXPANSION/RETEST and events.RESET GROUNDED to market concepts. EXECUTION/RESOLUTION GROUNDED conditionally to DEX-05. EXPIRED UNKNOWN with explicit producer-TTL reason. Queried using SemanticGrounder; no mappings amended.",
+  "scope": "Artifact-only review. Original dated comparison columns remain historical; review note supersedes prior EXECUTION UNKNOWN and TP1 full-close wording. No runtime, config, concept, formula or production change.",
+  "target_sha256_before": "a8c65cf965f49e57b7c7b9feb6ebbac257b11ade1fcecc49bccdaec1065ab246"
+}

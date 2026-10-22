@@ -1,0 +1,23 @@
+{
+  "change_id": "CH-fm-input-audit-20261016",
+  "objective": "Remove wick_size from accepted FM-002 aliases, preserve historical decoding, expose FM dependencies, primitives and non-FM inputs in HTML; discuss missing quantities before registration.",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/fm_schema_group_audit.html",
+    "tests/test_b0b1_feature_semantic_migration.py",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task changes; preserve concurrent edits.",
+  "deferred_out_of_scope": "New wick_size meaning and registration deferred for discussion; removal of existing accepted alias is explicitly authorized."
+}

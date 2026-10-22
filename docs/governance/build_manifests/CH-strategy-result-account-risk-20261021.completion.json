@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-result-account-risk-20261021",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/strategies/strategy_result.py", "tests/test_strategy_result_account_risk.py", "docs/topics/strategies.md", "docs/current-findings.md", "assistant_project.md", "results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/report.html", "results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/results.json", "results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/signals.csv"],
+  "checks_executed": ["tests/test_strategy_result_account_risk.py", "tests/test_base_strategy_instrument_sizing.py", "tests/test_strategy_orchestrator.py", "tests/test_strategies_s11_s15.py", "tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "notes": "Account-risk fix and 122 focused tests pass; 7 documentation/regression checks also pass. Fresh diagnostic verifies 56 accepted signals, 17 target hits, 39 stop hits, zero validation errors. Required floors: 65 passed, 3 failed in 305.73s. Failures are universe reconciliation, geometry census freshness and fresh-census adjudication, naming existing shared-tree gate_intelligence and S6/S8/S10 feature sites, not the changed result-validation file. Global certification also blocked by undeclared shared-tree surfaces. Mechanical validate-completion reruns the floors independently. No production configuration edited, no portfolio or net-return claim."
+}

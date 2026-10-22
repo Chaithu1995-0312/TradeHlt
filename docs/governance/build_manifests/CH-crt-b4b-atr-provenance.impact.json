@@ -1,0 +1,24 @@
+{
+  "change_id": "CH-crt-b4b-atr-provenance",
+  "objective": "Issue immutable ATR observations at the existing engine calculation and feed them to read-only input inspection, preserving the canonical computation and legacy dispatch.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/crt_constructor.py",
+    "active_models.yaml",
+    "tests/test_crt_atr_provenance.py",
+    "docs/topics/crt-spine.md",
+    "docs/memory/engine-memory.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b4b-atr-provenance.impact.json",
+    "docs/governance/build_manifests/CH-crt-b4b-atr-provenance.completion.json"
+  ],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_atr_provenance.py", "tests/test_crt_construction_inputs.py", "tests/test_crt_constructor.py", "tests/test_crt_construction_policy.py", "tests/test_entry_chain.py", "tests/test_mode_c_resolver_founding.py"],
+  "unknowns": [],
+  "baseline": "Before wiring: input/policy/constructor/entry-chain/mode-C files: 143 passed in 7.86s. Prior B4a broader set: 729 passed, one unrelated schema-registration failure; construction blocked by census/adjudication and shared-tree changes.",
+  "authorities_inspected": ["src/config_layer/crt_engine_v2.py:RangeDetector.compute_atr", "src/config_layer/crt_engine_v2.py:initialise_range and process_candle", "configs/formulas/market_crt_states.yaml:construction_policy.profiles.engine_compatible.atr_producer", "src/config_layer/crt_construction_inputs.py", "src/runtime/crt_baseline_trace.py:snapshot_engine_state", "docs/governance/change_contracts.json"],
+  "scope": "Call existing compute_atr once, attach fixed actual producer metadata at its wrapper, retain seed/per-candle observations outside setup memory. No formula, FM-id, policy-version or production-config changes. Empty input retains the canonical value and has no observation. Metadata is keyword-only and excluded from EngineState comparison/repr. Update only the active_models.yaml process_candle source-line citation displaced by this wrapper; model settings stay unchanged.",
+  "deferred": "No strict profile or automatic rejection enforcement; no proof that caller invoked at wall-clock bar close; no resolver migration or setup-handover contract yet.",
+  "rollback_boundary": "Reverse only the producer wrapper, the two assignments, keyword-only observation field, inspection default and this slice's tests/doc/log entries. Preserve existing B3/B4a changes and unrelated files."
+}

@@ -1,0 +1,45 @@
+{
+  "change_id": "CH-system-flow-atlas-static-20261019",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/research/system_flow_atlas.sources.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-static-20261019.impact.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-static-20261019.completion.json",
+    "assistant_project.md",
+    "HtmlArtifacts/system_flow_atlas_readable.html"
+  ],
+  "checks_executed": [
+    "Complete static HTML: PASS; all 9 chapters present before scripts, 277 identity definitions, 90 D feature definitions, both state graphs and all 12 state descriptions.",
+    "Static internal fragments: ALL_RESOLVE; no duplicate IDs.",
+    "All 12 state detail renderers pre-rendered: PASS; structured LINK-001 predicate handled.",
+    "JavaScript syntax: PASS; 22 optional-interaction render/data checks: PASS.",
+    "Readable copy and repaired original: identical.",
+    "validate-impact: APPROVED; validate-completion executed required documentation checks. No required-check failures reported; blocked by unrelated shared-tree source/config edits."
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "artifact_status": "REPAIRED",
+  "reason": "Prior artifact had an empty main content node until JavaScript executed. Attachment previews that block scripts could display no content. Full document is now embedded before any scripts.",
+  "additional_bug_fixed": "Structured DISPLACEMENT change_of_character predicate previously passed an object into list-only chip renderer.",
+  "static_validation": {
+    "status": "PASS",
+    "visible_without_scripts": true,
+    "chapters": 9,
+    "identity_definitions": 277,
+    "D_feature_definitions": 90,
+    "state_descriptions": 12,
+    "unique_ids": 402,
+    "fragment_links": "ALL_RESOLVE",
+    "static_svg_markers": 3,
+    "readable_copy_identical": true
+  },
+  "browser_visual_QA": "NOT_RUN: prior file:// browser-policy rejection; no workaround attempted.",
+  "scope": "Presentation-only repair; original attachment and all runtime/configuration files unchanged.",
+  "artifact_sha256": "b1cd9109d2cfb543bd0d455d319f1d948e17b4792626901550800b47cbb95924",
+  "source_snapshot_sha256": "6164dbe3f3d2fc222aa7e2bb6d280e4f56fc8e59d8de2883b4597ef8dd25a8a2",
+  "shared_tree_completion": "Expected BLOCKED due unrelated pre-existing governed and behavior edits; required checks are executed separately.",
+  "construction_output": "COMPLETION: BLOCKED\n  - UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']\n  - DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['src/charts/chart_api.py', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v1_multi_2026_03.json', 'src/semantics/market/episodes.py', 'src/research/bar_pipeline/']\nrepo_state: 75ef95eddc62+4f29aac32e14"
+}

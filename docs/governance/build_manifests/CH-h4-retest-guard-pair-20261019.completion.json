@@ -1,0 +1,49 @@
+{
+  "change_id": "CH-h4-retest-guard-pair-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+f4f96feafa18",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "declared_files": [
+    "scripts/research/mode_c_btcusdt_h4_study.py",
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "docs/research/h4_retest_guard_pair_20261019.json",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/governance/build_manifests/CH-h4-retest-guard-pair-20261019.impact.json",
+    "docs/governance/build_manifests/CH-h4-retest-guard-pair-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "tests/test_entry_chain.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "check_results": {
+    "baseline": "12 research-driver tests passed",
+    "focused": "44 passed",
+    "experiment": "Two fresh arms; one normalized decision-profile difference; exact common source/formula fingerprints and corpus SHA; sealed source/replay identities BOUND_VERIFIED.",
+    "results": "Off: 1 typed founding, 0 trades; on: 0 typed foundings, no replay (explicit empty-source refusal).",
+    "artifact": "Seven local links, static HTML content, exact result hashes, no confusion between refused replay and zero trades."
+  },
+  "outputs": [
+    "results/research/h4_retest_guard_pair_20261019/comparison.html",
+    "results/research/h4_retest_guard_pair_20261019/comparison.json"
+  ],
+  "scope": "Research driver options and isolated research profiles only. No new engine changes, production config edits, GPU, search or economic claim.",
+  "limitations": [
+    "Known two-month window, not holdout evidence",
+    "No accepted market trades; full engine/walk parity remains open",
+    "Shared checkout contains other sessions' undeclared governed edits",
+    "Browser visual inspection not performed"
+  ],
+  "completion_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']"
+    ],
+    "required_checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n69 passed, 2 warnings in 25.53s"
+  }
+}

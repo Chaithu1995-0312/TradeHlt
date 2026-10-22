@@ -1,0 +1,35 @@
+{
+  "change_id": "CH-crt-lifecycle-equations-html-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+262a2e92d973",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/artifacts/2026-10-19_crt-lifecycle-equations.html",
+    "docs/governance/build_manifests/CH-crt-lifecycle-equations-html-20261019.impact.json",
+    "docs/governance/build_manifests/CH-crt-lifecycle-equations-html-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "Standalone HTML local-link/static-fallback/Node interaction audit"
+  ],
+  "check_results": {
+    "baseline_docs": "17 passed, one pre-existing stale-findings warning",
+    "html": "11 equation cards exercised in LONG and SHORT; graph and buttons work; 52 local links resolve; no external dependencies; static fallback present",
+    "required_checks": "PASS: final validator executed all required documentation checks. Global validation blocked by pre-existing governed/behavior edits in shared tree, not failed required checks."
+  },
+  "outputs": [
+    "docs/artifacts/2026-10-19_crt-lifecycle-equations.html"
+  ],
+  "scope": "Descriptive, source-linked equations and state graph only. No policy, runtime, formula, trade or config change.",
+  "limitations": [
+    "Browser visual inspection not performed; actual interface JavaScript exercised in Node.",
+    "Historical R1 evidence and current working-tree source fingerprints are kept distinct.",
+    "Global completion remains PARTIAL: pre-existing undeclared governed surfaces and behavior edits block the documentation-only shared-tree guard."
+  ],
+  "completion_validation": "BLOCKED by pre-existing shared-tree edits; required documentation checks passed."
+}

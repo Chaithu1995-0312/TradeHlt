@@ -1,0 +1,21 @@
+{
+  "experiment": "BTCUSDT H4 fresh matched retest-stop-guard pair",
+  "start": "2026-08-09T00:00:00+00:00",
+  "end_exclusive": "2026-10-09T00:00:00+00:00",
+  "evaluation_bars": 366,
+  "context_bars": 84,
+  "parent_corpus_sha256": "ea3ef9af495fd81536f205b5ccd8bf9814c1b005f2ea1dd273bcde84507a61d7",
+  "bounded_corpus_sha256": "f40860e8d6b637c2fb0d9f17385595fb7097f09beab933362d5624723f8247c3",
+  "base_profile": "D:\\Tradelatest\\results\\research\\mode_c_btcusdt_h4_20261018_201647\\source_profile.json",
+  "base_profile_sha256": "34444580e8a0441b60f34db8795482edcde5f5b796bb5463afd6d5256d916369",
+  "arms": {
+    "guard_off": false,
+    "guard_on": true
+  },
+  "entry_semantics": "approval_bar_legacy",
+  "only_decision_difference": "setup.retest_stop_guard",
+  "fresh_source_required": true,
+  "empty_source_replay": "REFUSE_NO_LEGACY_FALLBACK",
+  "economic_claims_allowed": false,
+  "gpu": false
+}

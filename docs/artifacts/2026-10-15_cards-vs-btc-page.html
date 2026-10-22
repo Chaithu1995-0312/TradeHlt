@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset=utf8>
+<title>Cards vs BTCUSDT month</title>
+<style>
+:root { --bg:#eef0f4; --surface:#fff; --rule:#e3e7ef; --ink:#151a24; --muted:#5b6475; --pen:#2743c9; --up:#14965a; --down:#d23a3a; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; padding:24px 16px 48px; }
+.wrap { max-width:1040px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+h1 { font-size:1.8rem; margin:0; } h2 { margin:0; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; background:var(--surface); }
+th,td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--rule); }
+.st { font:600 .72rem ui-monospace,monospace; padding:2px 6px; border-radius:4px; }
+.ok { background:#e3f4ea; color:#0f6b40; } .part { background:#fff1d6; color:#7a5300; }
+.no { background:#fde6e6; color:#a12828; } .only { background:#e6eafc; color:#2743c9; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.cols article, .warn, ol li { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:12px 14px; }
+.warn { background:#fff4dc; }
+svg text { font:11px ui-monospace,monospace; fill:#5b6475; }
+</style></head><body><div class="wrap">
+<header>
+<p style="letter-spacing:.12em;text-transform:uppercase;color:var(--pen);font:500 .72rem ui-monospace,monospace">Comparison · BTCUSDT M15 · 2026-09-08 – 2026-10-08 UTC</p>
+<h1>The study cards, held up against one month of BTCUSDT</h1>
+<p style="color:var(--muted)">Same card list as the gold page. This page measures Binance BTCUSDT spot for one month through the live feature pipeline. MT5 enters only as a separate tick-count column.</p>
+</header>
+<section>
+<h2>What was measured</h2>
+<ul>
+<li>Spot file <code>D:\Tradelatest\data\binance\btcusdt_2020_2026\BTCUSDT_M15.csv</code>, clock <code>binance_utc</code>. Month bars after warm-up: <b>2976</b>. Schema <b>9.0</b>, 79 features, hash <code>3883362033ca8cfcc5a263306dd6b5fe</code>. Active config <code>v2_htfcrt_2026_08</code>.</li>
+<li>Tick file <code>D:\Tradelatest\data\research\btc_mt5_pool_20261014\BTCUSD_M15.csv</code> is BTCUSD CFD, clock <code>mt5_icmarkets_xau</code>, converted to UTC by the corpus loader. Matches on the month: <b>2964</b> of 2976 raw bars. Rows where the two numbers are equal: <b>0</b>.</li>
+<li><code>volume</code> is Binance base size and is the canonical slot. <code>mt5_tick_count</code> is stored beside it and is not a canonical slot. <code>volume_ratio</code> is computed from Binance volume.</li>
+<li>Cost ruler: flat <b>12 bps</b> round trip (<code>research.costs.CostModel</code>). The gold $0.26/oz model is not used. Stop 1 ATR, target 2 ATR, horizon 16 bars. The last 16 bars of the file cannot finish that walk.</li>
+<li>The live ASIA window is 00:00–9:00 UTC and overlaps LONDON from 07:00. The day-state uses that ASIA end as one pool boundary. It does not split the overlap into a second label.</li>
+<li>Built 2026-10-14 20:31 UTC.</li>
+</ul>
+</section>
+<section>
+<h2>Card by card</h2>
+<table><thead><tr><th>Card</th><th>Idea</th><th>On this month</th><th>Status</th></tr></thead><tbody>
+<tr><td>01</td><td>Candle anatomy</td><td>Last bar body 57.56 of range 116.03, body_ratio 0.4961. atr column 0.001490 (close-relative); price ATR 121.82.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>02</td><td>Buyers vs sellers</td><td>Colour, body, disp_strength, momentum_score on every bar. Active config normalization_basis is atr_absolute.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>03</td><td>Hammer</td><td>Column hammer is on. Non-zero on 42 of 2976 bars. Last bar flag 0.0.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>04</td><td>Shooting star</td><td>Column shooting_star is on. Non-zero on 41 bars. Last bar flag 0.0.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>05</td><td>Doji</td><td>Column doji_material is on. Non-zero on 56 bars. Last bar flag 0.0.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>06</td><td>Confirmation candles</td><td>engulfing_bull 286, engulfing_bear 273, pin_lower 105, pin_upper 95, morning_star 33.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>07</td><td>Reversal signals</td><td>The pattern columns above are the reversal names on the live vector. Last bar hammer 0.0, pin_lower 0.0.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>08</td><td>Highs and lows</td><td>higher_high 802, lower_low 748, higher_low 1559, lower_high 1387.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>09</td><td>BOS and CHoCH</td><td>break_of_structure non-zero 1069, change_of_character non-zero 174. Last bar BOS 0.0, CHoCH 0.0.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>10</td><td>Support and resistance</td><td>liquidity_sweep non-zero 306, sweep_detected 306. Last AMD day PDH 85598.22 PDL 82787.25.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>11</td><td>Fair value gap</td><td>SMC parity mismatches {"ob": 0, "fvg": 0, "brk": 0, "mit": 0} over 2976 bars. Open FVG at the end: [81812.01, 81829.87].</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>12</td><td>Entry confirmations</td><td>inside_bar 485. Momentum and breakout columns are on the vector. The pay test below is every bar, not a pattern entry.</td><td><span class="st ok">SHOWN</span></td></tr>
+<tr><td>13</td><td>Risk</td><td>Every-bar 1:2 after 12 bps: long net -0.6339 R (gross 0.0433, win 0.2875, n 2960); short net -0.7143 R (gross -0.0371, win 0.2699, n 2960). Card 1:3 is not this test.</td><td><span class="st part">PARTLY</span></td></tr>
+<tr><td>—</td><td>BTC day-state</td><td>Separate from gold AMD. Asia pool ends at 9:00 UTC. Days with a 00:00 bar are kept, including weekends. Pivot marks inside a day use the gold tool's centered 5-bar window. Month state counts {"ACCUMULATION": 1519, "DIRECT_EXPANSION": 1067, "MANIPULATION": 236, "DIST_EARLY": 23, "DIST_CONFIRMED": 131}. Last day 2026-10-08: MANIP 04:15 (+1), EARLY 14:15 (+1), RESET 15:15 (+1).</td><td><span class="st only">PAGE ONLY</span></td></tr>
+<tr><td>—</td><td>Oracle trades</td><td>Hindsight chain, kept when the excursion clears 12 bps. The stop is 0.01 beyond the best price that still reaches the target, so a path that barely goes against the entry prints a very large R. Long 32 (max gross R 9695.0), short 26 (max gross R 13300.0). Each long is joined to the every-bar levels on the same entry bar in the table below.</td><td><span class="st only">PAGE ONLY</span></td></tr>
+<tr><td>—</td><td>Two volume series</td><td>Last bar Binance volume 111.8363, MT5 tick count 9568.</td><td><span class="st only">PAGE ONLY</span></td></tr>
+</tbody></table>
+</section>
+<div class="cols">
+<article><h2>Agree</h2><p>Structure, levels, fair-value gaps, and the candle-pattern columns are on the live vector. SMC distances were rebuilt from the same zone walk the gold page uses. Mismatches: {"ob": 0, "fvg": 0, "brk": 0, "mit": 0}.</p></article>
+<article><h2>Part ways</h2><p>The pay numbers are this month of BTCUSDT under 12 bps, not the gold page's two-year $0.26 result. Long net -0.6339 R, short net -0.7143 R. Gross sits beside them so the cost's size is visible.</p></article>
+<article><h2>BTC-specific</h2><p>Day-state Asia end is the live feature session, not gold's 06:00. Weekend UTC days stay in. Tick count is a second column from the BTCUSD CFD file. It is not renamed to volume.</p></article>
+</div>
+<section>
+<h2>The last bar</h2>
+<p style="color:var(--muted)">2026-10-08 23:45:00 UTC, close 81754.45. Last 24 M15 bars. Previous-day low and the bullish rejection block are drawn when the month's last day has them. This describes the bar.</p>
+<div><svg id="lastbars" viewBox="0 0 760 300" width="100%"></svg></div>
+<ol>
+<li><b>Structure.</b> Last bar higher_high 0.0, lower_low 0.0, BOS 0.0, CHoCH 0.0. Cards 08, 09.</li>
+<li><b>Levels.</b> Last day PDH 85598.22, PDL 82787.25. Sweep flag on the last bar: 0.0. End zones OB [82556.13, 82776.01], FVG [81812.01, 81829.87], breaker [81777.0, 81858.08]. Cards 10, 11.</li>
+<li><b>The candle.</b> O 81812.01 H 81812.01 L 81695.98 C 81754.45. Lower wick 58.47, body 57.56, upper wick 0.00. A hammer needs a lower wick of at least 2× body (115.12). A pin bar needs body at most 25% of range (29.01). Pipeline hammer flag 0.0, pin_lower 0.0. Cards 01, 03.</li>
+<li><b>Confirmation.</b> Pattern columns are on this page. The window ends on this bar, so the next bar is outside the month. Cards 06, 07, 12.</li>
+<li><b>Risk.</b> 1-ATR stop about 121.82 price units, 2-ATR target about 243.65. Round-trip cost at this close is 12 bps, about 98.11 price units. Card 13.</li>
+</ol>
+</section>
+<section>
+<h2>Longs, entry, TP, SL</h2>
+<p style="color:var(--muted)">Both long books share the entry close. The every-bar book places SL one ATR under that close and TP two ATR above it, then walks 16 bars. The oracle book places TP at the furthest later high and SL 0.01 beyond the lowest low on the way there. 2960 every-bar longs are in <code>tools/btc_chart/btc_month_longs_every_bar.csv</code>. The 32 oracle longs are joined below and in <code>tools/btc_chart/btc_month_longs_linked.csv</code>.</p>
+<table><thead><tr><th>Entry time</th><th>Oracle exit</th><th>Entry</th><th>Oracle TP</th><th>Oracle SL</th><th>Every-bar TP</th><th>Every-bar SL</th><th>Every-bar result</th></tr></thead><tbody><tr><td>2026-09-08 00:00</td><td>2026-09-21 20:15</td><td>79053.78</td><td>87395.67</td><td>74967.96</td><td>79322.37</td><td>78919.49</td><td>target</td></tr>
+<tr><td>2026-09-21 20:30</td><td>2026-09-23 04:30</td><td>86949.00</td><td>87278.54</td><td>85113.99</td><td>87525.29</td><td>86660.86</td><td>stop</td></tr>
+<tr><td>2026-09-23 05:00</td><td>2026-10-02 12:30</td><td>86930.26</td><td>87220.00</td><td>82562.99</td><td>87376.12</td><td>86707.33</td><td>stop</td></tr>
+<tr><td>2026-10-02 12:30</td><td>2026-10-02 13:30</td><td>86476.00</td><td>87150.00</td><td>86455.99</td><td>86899.05</td><td>86264.47</td><td>target</td></tr>
+<tr><td>2026-10-02 13:45</td><td>2026-10-05 01:15</td><td>86565.05</td><td>86999.11</td><td>83887.99</td><td>87147.67</td><td>86273.74</td><td>stop</td></tr>
+<tr><td>2026-10-05 01:45</td><td>2026-10-05 02:00</td><td>86615.31</td><td>86728.52</td><td>86569.74</td><td>87111.84</td><td>86367.04</td><td>stop</td></tr>
+<tr><td>2026-10-05 02:15</td><td>2026-10-05 02:30</td><td>86511.78</td><td>86726.33</td><td>86409.99</td><td>87000.17</td><td>86267.59</td><td>stop</td></tr>
+<tr><td>2026-10-05 02:45</td><td>2026-10-05 14:00</td><td>86522.00</td><td>86725.12</td><td>85411.99</td><td>87010.82</td><td>86277.59</td><td>stop</td></tr>
+<tr><td>2026-10-05 14:15</td><td>2026-10-06 15:00</td><td>86282.00</td><td>86698.99</td><td>84972.00</td><td>86819.21</td><td>86013.39</td><td>stop</td></tr>
+<tr><td>2026-10-06 15:15</td><td>2026-10-06 15:30</td><td>86272.11</td><td>86484.00</td><td>86095.67</td><td>86815.74</td><td>86000.29</td><td>stop</td></tr>
+<tr><td>2026-10-06 15:45</td><td>2026-10-06 16:00</td><td>85720.65</td><td>85854.30</td><td>85710.99</td><td>86312.16</td><td>85424.90</td><td>stop</td></tr>
+<tr><td>2026-10-06 16:45</td><td>2026-10-06 18:00</td><td>85587.22</td><td>85814.01</td><td>85477.99</td><td>86179.34</td><td>85291.16</td><td>mtm</td></tr>
+<tr><td>2026-10-06 18:45</td><td>2026-10-06 19:45</td><td>85507.07</td><td>85682.95</td><td>85420.99</td><td>85877.87</td><td>85321.67</td><td>mtm</td></tr>
+<tr><td>2026-10-06 22:15</td><td>2026-10-06 23:45</td><td>85488.71</td><td>85619.21</td><td>85346.76</td><td>85666.43</td><td>85399.85</td><td>stop</td></tr>
+<tr><td>2026-10-07 00:15</td><td>2026-10-07 00:30</td><td>85414.02</td><td>85572.92</td><td>85399.99</td><td>85607.88</td><td>85317.09</td><td>stop</td></tr>
+<tr><td>2026-10-07 01:45</td><td>2026-10-07 02:00</td><td>84391.56</td><td>84533.27</td><td>83576.99</td><td>84755.79</td><td>84209.44</td><td>stop</td></tr>
+<tr><td>2026-10-07 02:00</td><td>2026-10-07 06:30</td><td>83942.07</td><td>84379.31</td><td>83713.59</td><td>84431.15</td><td>83697.53</td><td>mtm</td></tr>
+<tr><td>2026-10-07 08:00</td><td>2026-10-07 08:30</td><td>84055.07</td><td>84179.60</td><td>83967.39</td><td>84294.66</td><td>83935.28</td><td>stop</td></tr>
+<tr><td>2026-10-07 09:30</td><td>2026-10-07 10:15</td><td>83782.03</td><td>83936.01</td><td>83441.99</td><td>84064.96</td><td>83640.57</td><td>stop</td></tr>
+<tr><td>2026-10-07 10:30</td><td>2026-10-07 10:45</td><td>83644.49</td><td>83838.39</td><td>83644.47</td><td>83988.43</td><td>83472.52</td><td>stop</td></tr>
+<tr><td>2026-10-07 11:30</td><td>2026-10-07 12:00</td><td>83654.47</td><td>83766.55</td><td>83540.32</td><td>84027.80</td><td>83467.81</td><td>stop</td></tr>
+<tr><td>2026-10-07 12:15</td><td>2026-10-07 12:30</td><td>83482.12</td><td>83726.39</td><td>83457.77</td><td>83888.01</td><td>83279.17</td><td>stop</td></tr>
+<tr><td>2026-10-07 12:30</td><td>2026-10-07 16:30</td><td>83514.44</td><td>83681.91</td><td>82787.24</td><td>83944.02</td><td>83299.65</td><td>stop</td></tr>
+<tr><td>2026-10-07 16:30</td><td>2026-10-07 17:00</td><td>83464.03</td><td>83630.02</td><td>83370.49</td><td>84017.76</td><td>83187.16</td><td>stop</td></tr>
+<tr><td>2026-10-07 17:15</td><td>2026-10-07 20:15</td><td>83214.00</td><td>83606.01</td><td>83061.99</td><td>83692.62</td><td>82974.69</td><td>mtm</td></tr>
+<tr><td>2026-10-07 20:30</td><td>2026-10-08 01:00</td><td>83393.10</td><td>83521.15</td><td>83119.98</td><td>83737.22</td><td>83221.04</td><td>stop</td></tr>
+<tr><td>2026-10-08 01:15</td><td>2026-10-08 01:30</td><td>83286.01</td><td>83398.72</td><td>83249.99</td><td>83552.22</td><td>83152.91</td><td>stop</td></tr>
+<tr><td>2026-10-08 01:45</td><td>2026-10-08 02:45</td><td>83099.21</td><td>83297.25</td><td>82912.00</td><td>83373.15</td><td>82962.24</td><td>stop</td></tr>
+<tr><td>2026-10-08 02:45</td><td>2026-10-08 07:15</td><td>83168.01</td><td>83283.28</td><td>82227.55</td><td>83476.29</td><td>83013.87</td><td>stop</td></tr>
+<tr><td>2026-10-08 07:45</td><td>2026-10-08 10:00</td><td>82998.75</td><td>83170.00</td><td>82787.18</td><td>83512.47</td><td>82741.89</td><td>stop</td></tr>
+<tr><td>2026-10-08 11:00</td><td>2026-10-08 14:45</td><td>82472.77</td><td>82776.01</td><td>81773.42</td><td>82861.32</td><td>82278.49</td><td>stop</td></tr>
+<tr><td>2026-10-08 15:15</td><td>2026-10-08 22:45</td><td>81356.20</td><td>81948.03</td><td>80393.55</td><td>82150.07</td><td>80959.27</td><td>stop</td></tr></tbody></table>
+</section>
+<div class="warn"><b>One month, one feed, teaching comparison.</b> These counts are the month above. They are not a two-year gold result and they are not a promotion case. Oracle trades are hindsight. The 12 bps ruler is the repo's flat crypto cost, not a measured Binance fee schedule.</div>
+</div>
+<script>
+const bars=[["18:00", 80748.46, 80825.47, 80543.89, 80806.88], ["18:15", 80806.87, 81472.01, 80806.86, 81442.88], ["18:30", 81442.88, 81562.0, 81335.63, 81534.0], ["18:45", 81534.0, 81562.01, 81456.0, 81512.0], ["19:00", 81512.01, 81624.01, 81425.5, 81507.04], ["19:15", 81507.04, 81729.71, 81466.0, 81696.0], ["19:30", 81696.0, 81836.91, 81687.97, 81744.0], ["19:45", 81744.01, 81839.73, 81720.0, 81775.52], ["20:00", 81775.52, 81891.35, 81775.52, 81891.0], ["20:15", 81891.0, 81891.01, 81716.0, 81768.0], ["20:30", 81768.01, 81845.18, 81706.0, 81822.67], ["20:45", 81822.67, 81834.6, 81755.28, 81814.0], ["21:00", 81814.0, 81814.01, 81636.7, 81753.36], ["21:15", 81754.01, 81800.0, 81674.58, 81680.29], ["21:30", 81680.29, 81746.01, 81649.83, 81699.54], ["21:45", 81699.54, 81740.01, 81617.99, 81713.98], ["22:00", 81713.98, 81852.01, 81680.5, 81834.0], ["22:15", 81834.01, 81858.08, 81777.0, 81787.75], ["22:30", 81787.75, 81930.01, 81770.0, 81924.0], ["22:45", 81924.0, 81948.03, 81819.18, 81896.73], ["23:00", 81896.72, 81939.45, 81832.48, 81842.01], ["23:15", 81842.01, 81914.01, 81829.87, 81840.0], ["23:30", 81840.0, 81917.52, 81800.0, 81812.0], ["23:45", 81812.01, 81812.01, 81695.98, 81754.45]];
+const pdl=82787.25;
+const rb=[80543.89, 80748.46];
+const W=760,H=300,L=64,Rm=16,T=16,B=34;
+const lows=bars.map(b=>b[3]), highs=bars.map(b=>b[2]);
+let lo=Math.min(...lows), hi=Math.max(...highs);
+if(pdl!=null){lo=Math.min(lo,pdl);hi=Math.max(hi,pdl);}
+if(rb){lo=Math.min(lo,rb[0]);hi=Math.max(hi,rb[1]);}
+const pad=(hi-lo)*0.08||1; lo-=pad; hi+=pad;
+const y=p=>T+(hi-p)/(hi-lo)*(H-T-B);
+const dx=(W-L-Rm)/bars.length, bw=dx*0.55;
+const span=hi-lo, step=span>8000?1000:span>2000?250:span>800?100:25;
+let s='';
+for(let p=Math.ceil(lo/step)*step;p<hi;p+=step){s+=`<line x1="${L}" x2="${W-Rm}" y1="${y(p)}" y2="${y(p)}" stroke="#e3e7ef"/><text x="${L-6}" y="${y(p)+4}" text-anchor="end">${p}</text>`;}
+if(pdl!=null) s+=`<line x1="${L}" x2="${W-Rm}" y1="${y(pdl)}" y2="${y(pdl)}" stroke="#d23a3a" stroke-dasharray="5 4"/><text x="${L}" y="${y(pdl)-4}">PDL ${pdl.toFixed(0)}</text>`;
+if(rb) s+=`<rect x="${L+19*dx}" y="${y(rb[1])}" width="${W-Rm-(L+19*dx)}" height="${Math.max(1,y(rb[0])-y(rb[1]))}" fill="rgba(20,150,90,.16)" stroke="#14965a" stroke-dasharray="3 3"/>`;
+bars.forEach((b,i)=>{const x=L+i*dx+dx/2, up=b[4]>=b[1], col=up?'#14965a':'#d23a3a';
+  const top=y(Math.max(b[1],b[4])), bh=Math.max(1.5,Math.abs(y(b[1])-y(b[4])));
+  s+=`<line x1="${x}" x2="${x}" y1="${y(b[2])}" y2="${y(b[3])}" stroke="${col}"/><rect x="${x-bw/2}" y="${top}" width="${bw}" height="${bh}" fill="${col}"/>`;
+  if(i%4===0||i===bars.length-1) s+=`<text x="${x}" y="${H-12}" text-anchor="middle">${b[0]}</text>`;
+});
+document.getElementById('lastbars').innerHTML=s;
+</script>
+</body></html>

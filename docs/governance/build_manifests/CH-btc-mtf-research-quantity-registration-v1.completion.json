@@ -1,0 +1,90 @@
+{
+  "change_id": "CH-btc-mtf-research-quantity-registration-v1",
+  "objective": "Register declaration-only trailing price moments, volatility scaling and eventual Brownian barrier null; enforce causal identity and censoring constraints; no numerical producer or feature-vector change",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "tests/test_semantic_registry.py",
+    "tests/governance/test_concept_contracts.py",
+    "docs/research/btc_mtf_rr_exploratory_definition_v2.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "deferred_nonblocking": [
+    "Volatility scaling H estimator is unspecified, so its concept remains PROPOSED and has no code bindings",
+    "Numerical implementations and full feature audit are outside this registration-only change",
+    "No finite-horizon censored-null comparison is available; comparison remains prohibited"
+  ],
+  "rollback_boundary": "Remove only the three added SEM nodes, three concept contracts, their tests, companion decision and definition; preserve all pre-existing edits",
+  "authority_granted": "User: Register and validate after approving grid, split, censoring and Resolve on 2026-10-15",
+  "baseline_validators": {
+    "validate_registry": [],
+    "validate_semantic_registry": [],
+    "semantics_validate_all": [],
+    "targeted_tests": "83 passed"
+  },
+  "pre_existing_changes": [
+    "configs/data_provenance/ohlcv_clock_registry.json from earlier user-approved step",
+    "assistant_project.md",
+    "docs/implementation_plan/pasted-content-id-b7fe-i-want-steady-parnas.md",
+    "docs/research/preregistration-program-12-timeframe-ladder.md",
+    "tools/feature_audit/render_divergence.py",
+    "userinvestigation/second_low_algo/live_task.log"
+  ],
+  "authorities_inspected": [
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/MARKET_ONTOLOGY_EVOLUTION_CONTRACT.md",
+    "src/features/registry/__init__.py",
+    "src/semantics/registry.py",
+    "configs/formulas/concept_contracts.yaml",
+    "src/governance/concept_grounding.py",
+    "scripts/analysis/feature_math_lint.py"
+  ],
+  "registration_ids": [
+    "SEM-039",
+    "SEM-040",
+    "SEM-041",
+    "MKT-C08",
+    "MKT-C09",
+    "TRS-09"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "tests/test_semantic_registry.py",
+    "tests/governance/test_concept_contracts.py",
+    "docs/research/btc_mtf_rr_exploratory_definition_v2.json",
+    "assistant_project.md",
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "docs/governance/build_manifests/CH-btc-mtf-research-quantity-registration-v1.impact.json",
+    "docs/governance/build_manifests/CH-btc-mtf-research-quantity-registration-v1.validation.json"
+  ],
+  "checks_executed": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "pre_existing_surface_disclaimer": "Clock registry edits are from the preceding authorized pool step; no clock record changed by this registration. Other pre-existing task edits remain untouched.",
+  "validation_scope": "Declaration and meaning-plane registration only. No numerical implementation, full-feature audit or backtest certification.",
+  "broad_floor": "RED: 3 failed, 134 passed; edited tests add zero geometry census sites; session log already 280 entries before this task append.",
+  "completion_gate_result": {
+    "status": "COMPLETE",
+    "repo_state_at_validation": "bba3e5ed51a4+aea07938c8bc"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-state-sequence-walk-map-html-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+6f14de9a930f",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/artifacts/2026-10-19_state-sequences-to-multi-tp.html",
+    "docs/governance/build_manifests/CH-state-sequence-walk-map-html-20261019.impact.json",
+    "docs/governance/build_manifests/CH-state-sequence-walk-map-html-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "Legal-path enumeration + standalone HTML route/side/outcome interaction audit"
+  ],
+  "check_results": {
+    "graph": "5 simple non-repeating RANGE-to-EXECUTION legal paths enumerated from generated identity; 3 implemented route families distinguished from 2 legal-only compositions",
+    "ui": "50 conditional mapped views, 50 blocked views, 25 matrix links and 5 terminal links passed actual JavaScript execution",
+    "links": "PASS: 16 static local links and 14 dynamic equation/route source paths resolved.",
+    "required_checks": "PASS: required documentation checks executed; global completion blocked only by pre-existing shared-tree governed/behavior edits.",
+    "source_freshness": "All 5 captured core source fingerprints rechecked after validation; no drift."
+  },
+  "outputs": [
+    "docs/artifacts/2026-10-19_state-sequences-to-multi-tp.html"
+  ],
+  "scope": "Documentation mapping only. No lifecycle variants, adapter, trading formulas, production settings or market outcomes implemented.",
+  "limitations": [
+    "Browser visual inspection not performed; actual interface JavaScript exercised in Node.",
+    "Possible mappings are conditional, not proven feasible/profitable on market data or equivalent to complete engine position services.",
+    "Global completion remains PARTIAL because pre-existing shared-tree governed/behavior edits block the documentation-only guard."
+  ],
+  "completion_validation": "BLOCKED by pre-existing shared-tree edits; required checks passed."
+}

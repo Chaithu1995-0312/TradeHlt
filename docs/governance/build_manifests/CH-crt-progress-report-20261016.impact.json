@@ -1,0 +1,15 @@
+{
+  "change_id": "CH-crt-progress-report-20261016",
+  "objective": "Update the existing CRT calculation report with phase status, saved B3 review commits, uncommitted admission fixes, validation evidence and remaining work.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "HtmlArtifacts/crt_state_calculation.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-progress-report-20261016.impact.json",
+    "docs/governance/build_manifests/CH-crt-progress-report-20261016.completion.json"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the latest progress section and its navigation/history labels; preserve earlier audits and unrelated working-tree changes.",
+  "scope": "Report only. Existing code-test and parity results are dated evidence, not rerun or extended claims. Global completion remains subject to unrelated governed changes."
+}

@@ -1,0 +1,50 @@
+{
+  "change_id": "CH-paper-census-resolution-20261020",
+  "objective": "Resolve the freshly identified census/adjudication blocker by exact source-reviewed classification of GEO-O-c22ffe448196 (research predicate interval precision warning), then regenerate derived census/adjudication records. Preserve trading code and all existing source edits.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "production_behavior_changed": false,
+  "affected_files": [
+    "docs/governance/geometry_adjudication_overrides.json",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/governance/geometry_family_registry.json",
+    "docs/governance/build_manifests/CH-paper-census-resolution-20261020.impact.json",
+    "docs/governance/build_manifests/CH-paper-census-resolution-20261020.completion.json",
+    "docs/governance/build_manifests/CH-paper-happy-flow-20261020.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_gate2b_generator.py"
+  ],
+  "unknowns": [
+    {
+      "question": "Global completion attributes all shared-tree governed edits, not only this repair.",
+      "blocking": false,
+      "resolution": "Preserve all unrelated source/config edits. Record actual remaining undeclared-surface blockers; never claim authored ownership, broaden declarations blindly, or weaken the validator."
+    }
+  ],
+  "prebuild_evidence": {
+    "scan": "141 modified/untracked Python files scanned through canonical geometry_census.scan_source; one new semantic site, no removed sites, one unadjudicated occurrence.",
+    "site": {
+      "occurrence_id": "GEO-O-c22ffe448196",
+      "file": "tools/btc_chart/extract_ranges.py",
+      "enclosing_qualname": "extract",
+      "target_symbol": "cautions",
+      "feature_candidate": "F2_RANGE",
+      "rhs_fingerprint": "83e32b040fe3"
+    },
+    "source_review": "extract_ranges.feature_rules constructs feature quantile intervals; extract annotates a narrow rule-bin interval with a warning string. The subtraction operates on rule thresholds, not OHLC high/low. matches/rule_text consume those predicates. No production or model-training caller.",
+    "authority": "gate2b_adjudication.load_decisions/build_adjudication bind reviewed classification by exact occurrence_id plus all five source_identity fields; no generator change required."
+  },
+  "rollback_boundary": "Remove only the reviewed override record, regenerate the same derived artifacts, and retain all prior PRIMARY decisions and source files. Never overwrite an independently changed source fingerprint.",
+  "authority_granted": "User asked resolve on 2026-10-20; existing explicit Codex implementation exception remains in effect."
+}

@@ -856,7 +856,7 @@
     ]
   },
   "summary": {
-    "READ_AND_USED": 419,
+    "READ_AND_USED": 420,
     "READ_BUT_INERT": 35,
     "METADATA": 8,
     "SHADOW_ONLY": 21,
@@ -904,9 +904,15 @@
       "evidence": [
         "scripts/governance/semantic_os_integration.py",
         "scripts/governance/semantic_os_trade_window.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/crt_identity_schema.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/config_layer/setup.py",
+        "src/research/oracle/lifecycle_alignment.py",
+        "src/research/timeframe_ladder/config_clone.py",
         "src/runtime/backtest_v2.py",
+        "src/runtime/crt_run_binding.py",
         "src/semantics/execution/fill.py",
         "src/semantics/trading/entry.py"
       ],
@@ -917,6 +923,8 @@
       "key": "retest_stop_guard",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/research/mode_c_btcusdt_h4_study.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/config_layer/setup.py",
         "src/runtime/backtest_v2.py"
       ],
@@ -7809,6 +7817,25 @@
         "src/governance/multi_strategy_validator.py"
       ],
       "note": ""
+    },
+    {
+      "section": "setup",
+      "key": "construction_route",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/setup.py",
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
     }
-  ]
+  ],
+  "scoped_acceptance": {
+    "change_id": "CH-required-combined-route-20261020",
+    "updated_keys": [
+      "setup.construction_route",
+      "setup.entry_semantics",
+      "setup.retest_stop_guard"
+    ],
+    "note": "Only these route-related rows accepted. Other existing rows and their unresolved baseline drift are preserved; this is not a full refresh."
+  }
 }

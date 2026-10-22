@@ -945,6 +945,143 @@ No Pydantic, no Zod, no class-validator. Validation is enforced by:
 
 ## 9.17 `CRTConstructionTrace` JSONL — observation sidecar (Parquet note)
 
+The existing timeframe field follows BacktestConfig.timeframe, including explicitly selected
+H4 research runs (2026-10-19); it is no longer stamped M15 regardless of input.
+The run manifest and admitted corpus view must agree. H4 shared-track reads pass
+timeframe="H4" explicitly; unsupported or mismatched typed source timeframes are refused.
+No observation fields or packet schemas were added by this extension.
+
+
+Current construction trace format: `3.0.0` (B5b, 2026-10-17). Schema `2.0.0` remains
+emittable with its original fields and independent comparison; schema `1.0.0` is
+preserved in archive history, not accepted as an output format by this writer.
+Existing production sections stay at schema 2 and are not rewritten or activated.
+
+Schema 3 requires an explicit `comparison_mode` in a loaded config section:
+`independent` keeps the historical resolver/metadata comparison with injection
+hard-pinned to `none`; `shared_only` never instantiates or advances that resolver.
+In shared-only rows `ontology_state` and `agree` remain null, and the comparison
+count stays zero. `agree_scope` is `comparison_disabled_shared_observation`,
+identifying that no independent comparison was performed.
+
+Both warmup and live schema-3 rows add these columns:
+
+| Column | Meaning |
+|---|---|
+| `comparison_mode` | Explicit independent comparison or shared-only observation |
+| `construction.source` | `shared_constructor`, the requested producer |
+| `construction.status` | `WARMUP`, `NO_ENGINE`, `NOT_SELECTED`, `CURRENT_STEP`, `NO_CURRENT_STEP`, `BAR_MISMATCH` or `READ_ERROR` |
+| `construction.engine_bar_index` | Engine index, distinct from the row's corpus `bar_index` |
+| `construction.step` | Detached actual `ConstructionStep` for this engine bar and timestamp, otherwise null; includes every intermediate transition |
+| `construction.handover_id` | Existing strict handover ID when present, including service bars without a new structural step |
+
+Schema-3 `producer_id` is `shared_construction_trace_v3`. The observer reads the
+selected shared adapter after processing; it never selects an adapter, evaluates
+rules or calls `resolve` again. Missing/stale/error reads are explicit, not carried
+forward as current steps. A shared-only row does not close standalone resolver
+capability gaps or certify full run identity. No automatic constructor selection
+or production activation is introduced. Caller wiring: `BacktestRunner` passes
+its actual engine into the existing post-decision trace call.
+
+B5c chart consumer: schema-3 runs add `construction_trace` to the existing
+`run_manifest_v2.artifacts` path mapping. `charts.shared_construction_overlay`
+reads that explicit pointer, verifies every row's run/instrument/M15/full corpus
+hash, consistent config and construction policy, and ordered unique bars.
+Missing or invalid evidence produces an `UNAVAILABLE:` source. No cache search
+or construction computation occurs in the request. The additive chart payload
+`crt_state.shared_construction` contains aligned `states`, `statuses`,
+`handover_ids` and `source`; higher timeframes use the same last-child projection
+as existing tracks. Only `CURRENT_STEP` supplies a state; service bars do not
+carry the previous structural step forward. This field is separate from the
+historical resolver and composed lifecycle, and has no frontend ribbon yet.
+It does not supply founding geometry or replace the mode-C founding cache.
+The JSONL shape/version is unchanged by this consumer.
+
+B5d recorded founding evidence reuses `CRT_SETUP_HANDOVER` packet `1.0` and the
+run's existing events artifact. `SetupHandover.from_dict` checks the envelope,
+snapshot shape and canonical identity; it does not admit a packet for execution.
+`charts.recorded_foundings.load_recorded_foundings` binds the explicit events
+pointer to the requested run/instrument/M15 and full corpus SSOT hash. A
+`BEGIN_SOFT_CONF` event must match the packet's retest timestamp/index and precede
+any repeated packet on `TRADE_OPENED`/`TRADE_CONFIRMED`. Duplicate founding edges,
+mixed source identities/policies/configurations and changed packet copies are
+rejected. Legacy founding events without packets are counted explicitly; no
+timestamp-based geometry is invented. Packet 1.0 has no instrument field; the
+source manifest supplies that binding, not an assertion of packet authenticity.
+
+The shared chart payload adds `founding_handover_ids` (one list per displayed
+bar) and `founding_source`. Higher-timeframe buckets retain all contained
+founding IDs, whereas structural states keep their last-child projection. This
+distinguishes an actual founding event from a handover held through service bars.
+`RECORDED_PARTIAL` reports legacy events without packets; `NO_TYPED_FOUNDINGS`
+reports a readable source without typed edges; `UNAVAILABLE` reports missing or
+invalid evidence. The historical CSV cache and mode-C execution are unchanged.
+Typed mode-C replay still needs explicit source-policy and live setup/config/input
+admission; reading an engine-bound packet does not grant resolver execution authority.
+No packet/event/trace schema version or on-disk format changes in B5d.
+
+B5e adds `CRTEngine.inspect_recorded_founding(packet, candle, source_policy_id=...)`
+as a read-only admission check for an idle mode-C recipient with engine-compatible
+construction and approval-bar entry semantics. The source retains the declared
+strict engine policy ID; it is not relabelled as resolver construction. Admission
+checks packet integrity, execution config/selectors, the exact founding bar/index,
+stored candles against the receiving feed, and canonical setup/live ATR inputs.
+At this same founding bar, historical ATR evidence must match the receiving
+producer; it is never installed as the current indicator. No index rebasing occurs.
+`ReplayAdmission` is immutable diagnostic evidence of this inspection, not a
+commit token. No state/event/reset/constructor/risk/trade service is invoked or
+setup installed. Future replay installation must repeat admission against the
+current host and supply its own explicit lifecycle commit. Historical mode-C
+CSV dispatch and production selection remain unchanged; no schema bump occurs.
+
+B5f adds explicit `CRTEngine.commit_recorded_founding` at the already assigned
+feed bar. It repeats admission rather than trusting `ReplayAdmission`, stages the
+existing `StateMachine._commit_retest` with current canonical features and checks
+the resulting locked cache against the packet before live mutation. Stage
+events, telemetry and guard hooks do not enter the live recipient. Commit keeps
+the same live `SetupContext` object, reuses admitted feed candle objects, follows
+the declared RANGE-to-RETEST edge and enters `_begin_confirmation`. A non-RANGE
+recipient first uses the existing reset service. No approval or trade opens on
+this founding call; following bars use the existing approval/trade services.
+
+`EngineState.replay_source_policy_id` binds pending replay to its strict engine
+source, independently of the recipient's engine-compatible constructor profile.
+Pending-bar preflight and lock validation reject binding/policy/config/cache drift;
+reset clears the binding and packet together. CSV founding lookup is bypassed
+only while this typed binding is present, and a nonempty competing legacy map
+prevents commit. Successful founding bars are consumed once per engine even if
+the setup is reset on the same bar. Runtime state/context, recipient event lists
+and telemetry roll back on commit-service failure; external logging/observers
+are not transactional. This synchronous API provides no cross-thread guarantee.
+Without a selected typed schedule, reset restores the historical missing-map
+contract. B5g adds runner selection/scheduling as described below. No packet/event
+schema or production config changes.
+
+B5g supplies explicit runner selection through
+`runner.use_recorded_foundings(run_dir=..., run_id=..., source_policy_id=...)`.
+It binds the source manifest/events to the requested instrument/M15/full admitted
+corpus hash, rejects empty or legacy-partial evidence and checks source file
+hashes before/after loading. The engine receives a detached immutable schedule;
+packet execution config/selectors must match before walking. Typed and legacy
+map selection are mutually exclusive. Without this method, runner behavior and
+legacy CSV selection remain unchanged; no production config or CLI is activated.
+
+Typed runner candles gain explicit UTC representation only from admitted corpus
+UTC provenance, before driver warmup/range seeding. Prices, volume, chronology and
+indices are not rebased. Due packets commit inside `process_candle` after feed,
+reset and trade handling. Busy candidates are recorded before trade-management
+early returns; invalid due candidates reject without construction/CSV fallback.
+An explicitly selected schedule survives setup reset and can supply later
+episodes. This supersedes B5f's runner-selection limitation above.
+
+Existing run-manifest metadata maps gain the upstream manifest artifact pointer,
+source run ID, policy ID and source manifest/events SHA-256 fingerprints. The
+canonical EFAP identity/status record is unchanged; these input bindings do not
+certify complete composed run identity or source authenticity. Chart joins and
+window comparisons use the existing UTC calendar authority to align explicit UTC
+artifacts with naive-UTC corpus bars, retaining original output timestamp strings.
+No packet/trace schema version, feature/FM ID or corpus-admission authority changes.
+
 Full row schema for the observation-only `CRTConstructionTrace` stream is maintained with
 change class `TRACE_OBSERVATION_JOIN` (emitter: `src/runtime/crt_construction_trace.py`;
 default `enabled: false`). This section records the **Parquet projection** contract for
@@ -958,6 +1095,10 @@ Build with `scripts/maintenance/jsonl_to_parquet.py`; query with
 no production `enabled:true` run yet.
 
 ## 9.18 `results/bar_clock/{instrument}_bar_identity.jsonl` — bar-clock bridge (`CH-identity-chain-closure-v1`)
+
+BAR_CLOCK_BRIDGE schema: 1.0.0. `BRIDGE_SCHEMA_VERSION` owns the token;
+`BarClockConfig.from_prod_config` rejects mismatched configured versions and emission
+carries that validated configuration value. Existing bridge payloads are unchanged.
 
 Observation-only sidecar, change class `TRACE_OBSERVATION_JOIN`. Emitter:
 `src/runtime/bar_clock_bridge.py` (`BarClockBridgeEmitter`), wired post-run from
@@ -1208,3 +1349,61 @@ One `records[]` row per (round, reviewer that submitted the round, FM id):
 "Other names", the unattached CSV): always UNRESOLVED and unbound. The atlas embeds a compact view
 (`<script id="fm-review-adjudication">`) that the floor checks against this file.
 
+
+## 9.22 CRT composed constructor declaration (B6a)
+
+`configs/formulas/crt_state_identity.yaml` retains root schema `crt_state_identity/v1`;
+its current declaration revision is `identity.version: 2`. Revision 2 requires
+`identity.constructors.composed`. Legacy revision-1 engine/resolver documents remain
+readable. `IDENTITY_DECLARATION_VERSION` and `IDENTITY_DECLARATION_HISTORY` are
+tracked by `CRT_IDENTITY_DECLARATION` in the schema-evolution registry; unsupported
+revisions fail closed. Constructor names are closed to `engine`, `resolver`, and `composed`;
+unrecognized entries cannot bypass validation. Tier-1 states/topology are unchanged.
+
+The composed entry has `capability_scope: engine_composition`. Its complete state
+bindings delegate structural states to the shared construction policy and other states
+to existing engine bindings. A closed service graph names canonical input admission,
+setup memory, native construction, recorded founding, confirmation, risk, geometry,
+position lifecycle and reset. References must resolve within the registered graph,
+required dependencies cannot be removed, and cycles are rejected. These are available
+service dependencies, not an instruction to execute both founding routes on one bar.
+
+The `shared_native` route names the engine decider, `strict_founding_v1` and shared
+adapter; `recorded_replay` names the resolver decider, engine-compatible recipient and
+strict source profile. Both declaration routes are scoped to `approval_bar_legacy`.
+This registration neither changes actual adapter defaults nor adds production selection.
+
+`derive_composed_constructor_id` reuses the existing canonical constructor hash over
+construction pointers, invocation routes, state bindings, dependency edges, scope and
+positive capability claims. Mapping order and dependency-edge authoring order do not
+change the ID. Eligibility and gap evidence are governance status, excluded from this
+construction ID. The existing engine/resolver IDs are unchanged. This declaration ID
+is not a strict handover policy ID, packet ID, or complete runtime/feed/config identity;
+no persisted handover, trace, run-identity format or FM ID changes.
+
+The composition remains `runtime_eligible: false` with four machine-required gaps:
+complete run/feed identity, confirmed-position input validation, runtime
+selection/consumer migration, and governance closure (their current evidence is in the
+YAML ledger). B6d closes GAP-COMPOSED-003 through conditional DEX-05 mappings of
+EXECUTION and RESOLUTION. Labels alone do not establish a filled position or CLOSED;
+RESOLUTION can follow TP1 while a runner remains live. Both representation queries
+now ground to DEX-05; the meaning-plane spec section 20 records boundaries and divergences.
+Older revision-2 declarations retaining the historical gap stay readable. No new
+concept or FM ID is defined, and market/position topology separation remains deferred.
+Positive capability flags describe the composition's delegation to engine services,
+never standalone feature-resolver or adapter trade/execution capability.
+
+
+### CRT selected artifact envelope (B6h)
+
+CRT_ARTIFACT_BINDING_VERSION: 1.0. Additive run_manifest_v2.crt_artifact_binding:
+schema_version, run_id, package_sha256, identity_sha256, artifacts and envelope_sha256.
+Artifacts has exactly events/trades_csv/construction_trace roles; each is null for
+an explicitly absent output or an absolute path plus sha256 for finalized bytes.
+Manifest/identity/envelope are excluded from artifact digest inputs. Canonical
+validator and hashing authority: governance.run_identity. Identity sidecar matches
+the manifest exactly. No existing run-package, trace or legacy identity schema bump.
+Shared-chart identity_evidence is LEGACY_UNBOUND, INVALID_BOUND, BOUND_UNVERIFIED,
+BOUND_VERIFIED or UNAVAILABLE. Only verified bound identities pass the canonical
+join gate; historical evidence remains explicitly unbound. Content provenance
+is not authenticity, position closure or production approval.

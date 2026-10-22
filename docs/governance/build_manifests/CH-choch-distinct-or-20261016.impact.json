@@ -1,0 +1,25 @@
+{
+  "change_id": "CH-choch-distinct-or-20261016",
+  "objective": "Accept distinct CHoCH previous-break and confirmed swing-sequence concepts and resolve MKT-E03 as their OR per explicit user decision; declaration-only, no numerical producer, FM slot or live binding.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/memory/semantic-os-memory.md",
+    "tests/governance/test_concept_grounding.py",
+    "tests/governance/test_concept_contracts.py",
+    "src/semantics/market/conditions.py",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only CHoCH concept blocks, declaration tests, audit note and documentation added by this task; preserve concurrent work."
+}

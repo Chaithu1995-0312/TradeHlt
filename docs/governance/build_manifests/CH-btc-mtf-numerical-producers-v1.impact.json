@@ -1,0 +1,71 @@
+{
+  "change_id": "CH-btc-mtf-numerical-producers-v1",
+  "objective": "Implement accepted causal trailing moments and stable diagnostic eventual barrier null through canonical derived_math plus registered dispatch; add causal identities and code mappings; leave PROPOSED scaling unbound",
+  "change_classes": [
+    "FORMULA_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "affected_files": [
+    "src/features/derived_math.py",
+    "src/features/registry/research_registry.py",
+    "src/features/registry/__init__.py",
+    "src/features/formula_registry.py",
+    "src/research/number_validation/__init__.py",
+    "src/research/number_validation/producers.py",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/research_number_validation.yaml",
+    "tests/research/test_number_validation_producers.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_math_lint.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "assistant_project.md",
+    "docs/memory/feature-memory.md",
+    "src/research/number_validation/"
+  ],
+  "required_checks_ack": [
+    "tests/test_candle_math.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_derived_math.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_geometry_census.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py"
+  ],
+  "unknowns": [],
+  "deferred_nonblocking": [
+    "PROPOSED scaling and the full feature-audit/censored-empirical comparison remain outside this numerical foundation change",
+    "Broad construction floor has known census and session-cap failures; do not relax them or claim global completion"
+  ],
+  "rollback_boundary": "Remove only new research callables/dispatch/wrappers/mappings and restore versioned SEM-039/041 contracts; no existing formula or production binding changed",
+  "authority_granted": "User Continue after registered/resolved BTC experiment; Semantic OS design already discussed and approved",
+  "pre_existing_surfaces": [
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "tests/test_semantic_registry.py",
+    "tests/governance/test_concept_contracts.py",
+    "assistant_project.md"
+  ],
+  "required_extra_checks": [
+    "tests/research/test_number_validation_producers.py",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py"
+  ],
+  "math_origin": "Existing registered SEM-039/MKT-C08 and SEM-041/TRS-09; implementations are canonical derived_math, never local research formula copies",
+  "baseline_sha256": {
+    "src/features/derived_math.py": "e02801cfa34f9c6da78c2128379609f0e0fc5968ca5367979029fed566b33d9c",
+    "src/features/registry/__init__.py": "d7228bf393d38f94b89bdaf3ff9a5428e3653609680144e6e23f61a0d0aaf3e6",
+    "src/features/formula_registry.py": "6add1c04da02db5f627340154920b2fcdcb4255de7b3edfc3212b80d8435020f",
+    "configs/formulas/market_ontology.yaml": "0a8e9a3a5e4fd2adb44fdcf00c38903a3dd39d29e2c31434add2cc1d27f9dab0",
+    "configs/formulas/concept_contracts.yaml": "56bca70a78c9b4752c979e316faf0182f0b059cf4827034137723462b5f88e98",
+    "tests/test_semantic_registry.py": "12f39bf0b244762e9ff39cb87dfde9151f07dc22174c4d7edb5f8e8b22f8e541",
+    "tests/test_feature_math_lint.py": "b85606b216a1afd7e614d92d2c7ac726dc43c1d6c0469fb6b99fd8bb7f680ad1",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md": "00252acdb72aacfec7116154a78385704dfe683a925f5a147e2145d743cc7f4d",
+    "assistant_project.md": "3347284791ecdfebf4f35d011790377022b317c4a21e1c49d84a26abd5e33904"
+  }
+}

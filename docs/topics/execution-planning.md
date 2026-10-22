@@ -3,7 +3,7 @@
 > **Topic-visibility unit.** How an accepted decision becomes a concrete trade plan (entry, and
 > the scaffolding for SL/TP/RR/TTL). The step between "yes, trade" and "here's the order."
 >
-> Created: 2026-06-01 · Updated: 2026-10-03 · Status: living
+> Created: 2026-06-01 · Updated: 2026-10-19 · Status: living
 
 ## In plain language
 Once the decision engine says "execute," the **execution planner** turns that decision into a
@@ -101,3 +101,4 @@ Spine step 4 of 5: `… → DecisionEngine → ExecutionPlannerV1_2 → UltronRi
     - The full repair approves 62× more calls at about the base rate (−0.096 vs −0.080 R gross).
     - The live gate's own 209 approvals are −0.130 R.
     - Registered as F-113.
+- **2026-10-19 — frozen CPU exit vectors have an array parity path.** `src/research/gpu/exit_parity.py` transcribes the confirmed-position gross exit (position step on torch float64, ledger prices and the journal stop floor left in Python) and compares all 30 frozen vectors. The fixture is not rewritten. `economic_claims_allowed` stays false. This does not change the planner, the engine, or production config. The design picture is [`HtmlArtifacts/gpu_exit_parity_design.html`](../../HtmlArtifacts/gpu_exit_parity_design.html). CUDA execution of these vectors is still unmeasured.

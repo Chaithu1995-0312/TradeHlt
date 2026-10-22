@@ -142,7 +142,7 @@ Consumed by `src/config_layer/execution_planner.py` (`ExecutionPlannerV1_2`).
 | `ttl_liq_sweep_sec`           | int   | `240`      |
 | `ttl_unknown_sec`             | int   | `180`      |
 | `default_sl_atr_mult`         | float | `1.0`      |
-| `risk_percent`                | float | `0.5`      |
+| `risk_percent`                | float | `0.5` (active: `3.0` percent, 2026-10-17) |
 | `lookback_candles_sl`         | int   | `5`        |
 | `liquidity_lookback`          | int   | `20`       |
 | `liquidity_volume_threshold`  | float | `1.5`      |
@@ -196,7 +196,7 @@ Consumed by `src/core/ultron_risk_gate.py`.
 | Key                       | Type  | Default |
 | ------------------------- | ----- | ------- |
 | `disabled`                | bool  | `false` |
-| `max_risk_per_trade_pct`  | float | `1.0`   |
+| `max_risk_per_trade_pct`  | float | `1.0` (active: `3.0` percent, 2026-10-17) |
 | `max_portfolio_risk_pct`  | float | `5.0`   |
 | `max_trades_per_day`      | int   | `10`    |
 | `max_daily_loss_pct`      | float | `3.0`   |
@@ -402,7 +402,7 @@ Written by `PromotionManager._execute_promotion()` on every successful promote.
 | `slippage_seed`            | int   | `42`       |
 | `simulated_spread_pct`     | float | `0.0002`   |
 | `initial_capital`          | float | `100000.0` |
-| `risk_pct_per_trade`       | float | `0.01`     |
+| `risk_pct_per_trade`       | float | `0.03` (active, 2026-10-17 user account rules; fraction of capital) |
 | `use_compounding`          | bool  | `true`     |
 | `gap_reset_enabled`        | bool  | `true`     |
 | `gap_reset_minutes`        | int   | `120`      |
@@ -562,12 +562,25 @@ SQLite-like trade store for live mode: `path`, `wal_mode`, `timeout`.
 
 ## `capital_management` — Capital Protection Thresholds
 
-| Key                          | Type  | Default    |
+| Key                          | Type  | Active value (`v2_htfcrt_2026_08`, 2026-10-17) |
 | ---------------------------- | ----- | ---------- |
-| `total_capital_inr`          | float | `1000000.0`|
-| `max_risk_per_trade_pct`     | float | `1.0`      |
-| `kill_switch_daily_loss_inr` | float | `50000.0`  |
-| `monthly_drawdown_limit_pct` | float | `15.0`     |
+| `total_capital_inr`          | float | `100000` (account B) |
+| `max_risk_per_trade_pct`     | float | `0.03` (fraction; 30% of a 10% trade) |
+| `max_risk_per_trade_inr`     | float | `3000`     |
+| `per_trade_investment_inr` / `_pct` | float | `10000` / `0.1` |
+| `accounts.A.total_capital_inr` / `accounts.B.total_capital_inr` | float | `1000000` / `100000` |
+| `max_sl_fraction_of_trade`   | float | `0.3`      |
+| `min_net_target_fraction_of_trade` | float | `0.3` (after taxes and round-trip costs) |
+| `kill_switch_daily_loss_inr` | float | `9000` (3 full losses on account B) |
+| `planned_trades_per_day` / `planned_wins_per_10_trades` | int | `10` / `7` |
+| `tax_rate_on_profit`         | float | `0.312` (fraction; 30% + 4% cess) |
+| `net_target_check_enabled`   | bool  | `true` on configs that price XAUUSD; `false` (with `_comment_net_target_off_2026_10_17`) where no contract spec exists |
+
+**User account rules (2026-10-17).** Two INR accounts, A = ₹10,00,000 and B = ₹1,00,000. Per trade: invest 10% of capital, max stop loss 30% of the trade (3% of capital), min target 30% of the trade net of taxes and round-trip costs. The per-trade risk keys elsewhere are aligned to 3% of capital: `backtest.risk_pct_per_trade` 0.03, `portfolio.risk_pct` 0.03, `execution_planner.risk_percent` 3.0, `ultron_risk_gate.max_risk_per_trade_pct` 3.0. Not yet enforced by code: choosing account A vs B, and the 10% investment as a position cap.
+
+**Minimum net target (enforced 2026-10-17).** A trade is rejected when its TP2 profit at the sized lots, minus the measured round-trip cost (`instrument_specs.XAUUSD.round_trip_cost`: half spread 0.045, commission 0.04 per leg, entry slippage 0.09 USD/oz → 0.26 USD/oz for a target exit) and minus 31.2% tax, is below `min_net_target_fraction_of_trade` × `per_trade_investment_pct` × capital (₹3,000 on ₹1 lakh, ₹30,000 on ₹10 lakh). Checked in the backtest (`TradeJournal.on_trade_opened`, reason `net_target_below_min`) and the live gate (`UltronRiskGate` Check 8). Function: `core.position_sizing.evaluate_net_target`. A config that cannot price a trade in INR declares the rule off.
+
+**Daily stop (2026-10-17).** Plan: up to 10 trades a day, expecting 7 wins and 3 losses. The day stops after the 3rd full loss: `ultron_risk_gate.max_daily_loss_pct` 9.0 (enforced; trips at ≥ 9%), `kill_switch_daily_loss_inr` 9000, `uat.kill_switch.daily_loss_limit_inr` 9000. Applied to every production config that carries these keys; `*_archived_*` rollback snapshots and the `.bak` file are left as history.
 
 ⚠️ **Runtime status** *(as of 2026-06-07 12:52 UTC+5:30)*: **No confirmed consumer.** The capital-protection layer in the runtime spine is `ultron_risk_gate` (see above), which reads its own separate keys. No code path in `src/core/ultron_risk_gate.py`, `src/core/engine_runner.py`, or any engine reads from the `capital_management` section. A trader editing these keys will see zero effect on runtime behavior. To wire this section, a coding agent would add `capital_management` as a config source in `UltronRiskGate.evaluate()`.
 
@@ -846,3 +859,8 @@ The 5 knobs still reported `HARD_CODED` are exactly the not-debt / borderline / 
 above and are **intentionally** left: `feature_monitor` (documented signature default),
 `hierarchical_meta_fusion` (F-012 sidecar), `dataset_builder` (`0.0` = disabled), `semantic_os`
 (doc tooling), `strategy_backtest._WARMUP` (borderline).
+## Required construction route (2026-10-20)
+
+`setup.construction_route` is required: `legacy` or `shared_native`. `Setup.from_prod_config` and `BacktestConfig.from_prod_config` reject missing/unknown values. `shared_native` requires `setup.decider=engine` and a supported confirmation-time entry. It uses the existing `strict_founding_v1` constructor and `SharedCRTStateResolver` over the same engine/context; `decider=resolver` remains a separate recorded-founding route.
+
+The user-authorized active profile declares `shared_native`, `approval_bar_close` and `retest_stop_guard=true`. Complete historical setup profiles explicitly declare `legacy`. `CRTEngine.from_setup`/`from_production` and `CRTBarDriver.build_engine` install the required combined components automatically. Driver advance and engine processing reject missing/replaced bindings before mutation; replay startup rejects a conflicting source/selection rather than falling back. The resolved setting is stamped in the summary/config dump, and combined replay retains the existing full-feed `crt_run_binding` identity checks. No risk, size, tax, cost, model or target threshold is changed by this route selection.

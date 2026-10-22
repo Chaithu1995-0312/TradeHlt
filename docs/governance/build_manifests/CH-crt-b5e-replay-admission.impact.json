@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-crt-b5e-replay-admission",
+  "objective": "Add a read-only typed-founding admission boundary for an explicitly selected mode-C receiving engine, without installing/replaying state or altering default execution.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": ["src/config_layer/crt_constructor.py", "src/config_layer/crt_replay_admission.py", "src/config_layer/crt_engine_v2.py", "tests/test_crt_replay_admission.py", "docs/reference/schemas.md", "docs/memory/engine-memory.md", "docs/current-findings.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5e-replay-admission.impact.json", "docs/governance/build_manifests/CH-crt-b5e-replay-admission.completion.json"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_replay_admission.py", "tests/test_crt_setup_handover.py", "tests/test_crt_strict_founding.py", "tests/test_mode_c_resolver_founding.py", "tests/test_crt_shared_resolver.py"],
+  "unknowns": [],
+  "authorities_inspected": ["CRTConstructor.policy_identity and construction policy profiles", "crt_setup_handover immutable packet and _locked contract", "crt_construction_inputs canonical candle/ATR/setup admission", "CRTEngine mode-C founding, service configuration and candle buffer", "docs/current-findings.md F-069", "geometry semantic adjudication and runtime decision change contract"],
+  "scope": "Expose an explicit inspection API on a mode-C engine. Reuse canonical strict source-policy identity; do not relabel it as resolver construction. Validate packet integrity, execution config/selectors, exact founding bar and indices, stored references against recipient feed, canonical historical/live ATR admission and setup inputs. Return immutable inspection evidence only, with no state installation, reset, event, constructor step, approval or trade calls. Preserve native strict policy identity and default behavior.",
+  "limits": "No replay commit/install or automatic BacktestRunner selection; no production/config change, resting mode-C support, index rebasing, full identity/capability certification, new schema/formula/FM ID, or corpus study. Inspection is a point-in-time check, not an execution grant; any future commit must revalidate.",
+  "rollback_boundary": "Reverse read-only admission API/module and tests together; restore policy identity method inline if reverting its extraction; preserve existing native IDs and other sessions' edits."
+}

@@ -1,0 +1,83 @@
+{
+  "change_id": "CH-session-hour-alias-certification-20261015",
+  "date": "2026-10-15",
+  "verdict": "CERTIFIED_WITH_SCOPE",
+  "scope": "Canonical UTC timestamp hour, configured major-session formula, numeric/live-string adapter round-trip, and read-side atlas aliases only.",
+  "excluded": [
+    "Upstream live feed clock provenance",
+    "Trading-filter window equivalence",
+    "Model performance or trading approval",
+    "All sessions spanned by a higher-timeframe candle"
+  ],
+  "aliases": {
+    "FM-051": {
+      "canonical": "hour_of_day",
+      "aliases": [
+        "bar_hour",
+        "timestamp_hour",
+        "hour_of_timestamp"
+      ]
+    },
+    "FM-052": {
+      "canonical": "session",
+      "aliases": [
+        "session_state",
+        "session_window_code"
+      ]
+    }
+  },
+  "checks": {
+    "command": "venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_session_hour_aliases.py tests/test_session_classifier.py tests/test_session_certification.py",
+    "result": "45 passed in 7.69s",
+    "minute_cases": 1440,
+    "session_codes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "live_labels": [
+      "asia",
+      "london",
+      "new_york",
+      "overlap",
+      "closed"
+    ],
+    "method": "Execute actual compute_context and _normalize_session function bodies extracted by AST to avoid initializing live services; day-of-week calendar is stubbed and outside certificate."
+  },
+  "schema": {
+    "dimension": 79,
+    "session_index": 31,
+    "hour_index": 32,
+    "new_slots": 0,
+    "runtime_formula_changes": false
+  },
+  "source_hashes": {
+    "configs/formulas/market_ontology.yaml": "54b25d443599ab8461716a494cfefab87341327e0f12104e7724b3a15bee382b",
+    "HtmlArtifacts/canonical_feature_atlas.html": "8f8984c44ae87f9a8439871bdbf13030e2bdf45c86eda729236562cdd444de1f",
+    "tests/test_session_hour_aliases.py": "75cde589cbba0d2f28a22a1dd292453cdf9fe4273f6539642c7d4300d7204cd4",
+    "src/features/feature_pipeline.py": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+    "src/features/session_classifier.py": "41189b935287df7bc1aa1bbadf4ec69618fb1a70d477e4dcb9cb5c3e441fc9e7",
+    "src/runtime/live_engine_hook.py": "d0eae34c1099a9d1f4e54a3047151efc2a585f4252cc6ffa78f1874afc415131",
+    "configs/production/v2_htfcrt_2026_08.json": "35859dc9d2c5328b3d29f1d9639725b86aca9f0f223805838b17870a8c5482ac"
+  },
+  "known_residual": "Atlas MATCH applies to this scope. End-to-end live timestamp correctness is not certified.",
+  "census_decision": "No executable formula or geometric site changed; census/adjudication not regenerated for metadata aliases.",
+  "atlas_finding_hashes": {
+    "session": "aaa8f7a91f22918962ed779cbbcbc4f1a4487c52e6b1435851cd6c41e36182f9",
+    "hour_of_day": "230b639eab9f911f79bf399eab03766df653176759ee25125e91a0fbcf5a9f76"
+  },
+  "governance_checks": {
+    "result": "108 passed, 2 warnings in 190.39s",
+    "targets": [
+      "tests/test_session_classifier.py",
+      "tests/test_session_certification.py",
+      "tests/test_formula_registry.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_geometry_census.py",
+      "tests/test_gate2b_closure.py"
+    ]
+  },
+  "concurrent_work_note": "Other sessions edit this worktree and atlas. Per-finding hashes identify this certificate rows; no other atlas finding is certified."
+}

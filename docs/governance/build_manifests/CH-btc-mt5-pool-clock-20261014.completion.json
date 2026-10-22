@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-btc-mt5-pool-clock-20261014",
+  "objective": "Register seven raw BTCUSD MT5 research files on the existing same-server clock explicitly approved by the user; no trading or economic authority",
+  "change_classes": [
+    "CORPUS_AUTHORITY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/data_provenance/ohlcv_clock_registry.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_dataset_registry.py",
+    "tests/test_corpus_authority_decisions.py",
+    "tests/test_xauusd_phase1_frozen_candidate.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the seven new clock records; raw files remain research-only",
+  "authority_granted": "User explicitly approved same-server mt5_icmarkets_xau declaration on 2026-10-14",
+  "authorities_inspected": [
+    "src/data_ingestion/clock_registry.py",
+    "scripts/governance/review_ohlcv_clocks.py",
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "src/data_ingestion/dataset_integrity.py"
+  ],
+  "deferred": [
+    "M1 gaps and W1 sample size; no hypothesis execution authorized by this manifest"
+  ],
+  "declared_files": [
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-btc-mt5-pool-clock-20261014.impact.json"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "PENDING",
+  "pre_existing_changes": [
+    "assistant_project.md modified before this task; not edited by this task"
+  ]
+}

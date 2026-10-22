@@ -1,0 +1,128 @@
+{
+  "change_id": "CH-crt-b6a-composed-registration",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "configs/formulas/crt_state_identity.yaml",
+    "src/config_layer/crt_identity_schema.py",
+    "tests/test_crt_composed_identity.py",
+    "docs/reference/schemas.md",
+    "docs/memory/engine-memory.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b6a-composed-registration.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6a-composed-registration.completion.json",
+    "docs/governance/schema_version_registry.json"
+  ],
+  "checks_executed": [
+    "tests/test_crt_composed_identity.py",
+    "tests/test_crt_state_identity.py",
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_state_generated_parity.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/governance/test_schema_version_registry.py",
+    "tests/test_crt_shared_resolver.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_strict_founding.py",
+    "tests/test_crt_setup_handover.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_replay_commit.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "baseline": "124 passed in 7.73s: existing identity/policy/generated-state tests. B5h related regression 156 passed; global construction remained blocked by census/adjudication and undeclared shared-tree surfaces.",
+  "focused_result": "Final declaration/policy/generated/schema batch: 178 passed, one existing unregistered BRIDGE_SCHEMA_VERSION census failure in 26.41s. Includes all 35 new composition/revision cases. Initial pre-schema-tracker batch: 155 passed in 14.42s.",
+  "composed_constructor_id": "e682678a659bb3680d62dd471670f8fb7d960918e4bc82eab60a0fd4bb1a60da",
+  "declaration_revision": 2,
+  "runtime_eligible": false,
+  "source_sha256": {
+    "configs/formulas/crt_state_identity.yaml": "1856763e3627665706eef3b5487cc56b087ca3fe34c27b310f934c1e7bd9110c",
+    "src/config_layer/crt_identity_schema.py": "d69897de58a5e9826327121fdc51b75f2bc57a2df5164f120624dec3b184d259",
+    "tests/test_crt_composed_identity.py": "97c60f9824bacb010c0ae684d365608406798f1544b0c710335041224ab8b4b7",
+    "docs/governance/schema_version_registry.json": "4b6fd051c15bf29f906056a6d5f32f9f9cf368b9500f5844f55576da6c2af1b4"
+  },
+  "semantic_grounding": {
+    "token": "crt_engine:CRTState.EXECUTION",
+    "status": "REPRESENTATION UNKNOWN",
+    "reason": "Explicit unmapped position lifecycle entry; no concept/mapping edited."
+  },
+  "limits": "Declaration/validator only. No full composed run/feed identity, runtime-selection grant, confirmed-position validation closure, production change, concept amendment, new formula/FM ID, corpus study or historical retirement.",
+  "construction_validation": {
+    "passed": false,
+    "required_result": "2 failed, 72 passed, 4 warnings in 166.17s",
+    "repo_state_hash_at_validation": "3d513b417039+68f80832a782",
+    "command": "venv/Scripts/python.exe -B -X utf8 scripts/governance/construction_protocol.py validate-completion docs/governance/build_manifests/CH-crt-b6a-composed-registration.completion.json",
+    "failures": [
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census"
+    ],
+    "other_blocker": "Undeclared governed surfaces from previous CRT phases and concurrent work. No census/adjudication repair, unrelated bridge registration or gate bypass.",
+    "snapshot_note": "Final required run executed after source/revision/schema-registry changes. Recorded source fingerprints rechecked unchanged before saving this audit. Final audit/log writes are later; repo_state_hash remains PENDING rather than claiming a final globally green binding."
+  },
+  "commit_status": "Uncommitted. Composed declaration validation passes; required census/adjudication, shared-tree closure and existing BRIDGE_SCHEMA_VERSION census debt prevent global completion. HEAD remains 3d513b41; no commit attempted.",
+  "focused_command": "venv/Scripts/python.exe -B -X utf8 -m pytest -q -p no:cacheprovider tests/test_crt_composed_identity.py tests/test_crt_state_identity.py tests/test_crt_construction_policy.py tests/test_crt_state_generated_parity.py tests/governance/test_schema_version_registry.py --tb=short --show-capture=no",
+  "downstream_validation": {
+    "result": "145 passed, one existing BRIDGE_SCHEMA_VERSION census failure in 22.83s",
+    "checks": [
+      "tests/test_crt_shared_resolver.py",
+      "tests/test_crt_replay_runner.py",
+      "tests/test_crt_strict_founding.py",
+      "tests/test_crt_setup_handover.py",
+      "tests/test_crt_replay_admission.py",
+      "tests/test_crt_replay_commit.py",
+      "tests/governance/test_schema_version_registry.py"
+    ],
+    "failure": "tests/governance/test_schema_version_registry.py::test_schema_version_symbol_census_is_fully_accounted_for",
+    "unregistered_symbol": "src/runtime/bar_clock_bridge.py::BRIDGE_SCHEMA_VERSION",
+    "scope": "Existing bridge schema record remains untouched. New CRT declaration current/history and slots pass after aligning string registry tokens with integer YAML revisions."
+  },
+  "preservation": {
+    "tier1_and_topology": "Compared with HEAD: unchanged schema/state definitions/state ordering/parent partition/transition graph.",
+    "legacy_constructors": "Complete engine/resolver records equal HEAD; legacy IDs unchanged.",
+    "runtime_source": "B5h recorded backtest/driver/engine/replay sources rechecked unchanged by this registration.",
+    "schema_tracking": "Only the CRT_IDENTITY_DECLARATION row added; every prior schema record and other registry field preserved. Revision 1 readable; revision 2 current; unsupported/non-integer revisions rejected."
+  },
+  "reviewed_at": "2026-10-17T16:29:17.169068+05:30",
+  "declaration_validation_passed": true,
+  "new_validation_cases": 35,
+  "initial_construction_validation": {
+    "required_result": "2 failed, 72 passed, 4 warnings in 279.74s",
+    "repo_state_hash_at_validation": "3d513b417039+599050f52780",
+    "scope": "Before the final schema-tracker refinement; superseded by the final required run above."
+  },
+  "implemented": [
+    "Registered constructors.composed with closed shared_native and recorded_replay routes; profiles/deciders/entry semantics explicitly distinguished.",
+    "Bound all states to the shared structural constructor or existing engine records; declared nine canonical service nodes with required, resolvable acyclic dependencies.",
+    "Derived declaration ID through the existing constructor-hash authority over bindings/routes/dependencies/scope/positive capabilities; authoring order normalized and governance gap prose excluded.",
+    "Rejected unknown constructor names, unsupported fields, missing or cyclic dependencies, invalid ownership/delegation, stale IDs and unsupported declaration revisions.",
+    "Registered CRT_IDENTITY_DECLARATION current revision 2/history 1+2 and its YAML/docs slots, preserving all prior schema records.",
+    "Preserved legacy revision 1, Tier-1 meanings/topology and full engine/resolver declarations/IDs; no runtime selector, formula/FM ID or production change."
+  ],
+  "open_eligibility_gaps": [
+    {
+      "id": "GAP-COMPOSED-001",
+      "capability": "complete_run_and_feed_identity"
+    },
+    {
+      "id": "GAP-COMPOSED-002",
+      "capability": "confirmed_position_input_validation"
+    },
+    {
+      "id": "GAP-COMPOSED-003",
+      "capability": "execution_semantic_mapping"
+    },
+    {
+      "id": "GAP-COMPOSED-004",
+      "capability": "runtime_selection_and_consumers"
+    },
+    {
+      "id": "GAP-COMPOSED-005",
+      "capability": "governance_closure"
+    }
+  ]
+}

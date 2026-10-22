@@ -1,0 +1,535 @@
+[
+  {
+    "id": "F01",
+    "title": "79 canonical slots in seven ontology groups",
+    "verdict": "CONFIRMED",
+    "detail": "Re-extracted contiguous indices 0–78; group counts: {'source_inputs': 5, 'rolling_indicators': 15, 'structural_states': 11, 'derived_metrics': 43, 'primitives': 2, 'feature_compositions': 1, 'temporal_context': 2}. Counts include vector members only, not every ontology entry.",
+    "refs": [
+      {
+        "source_id": "s001",
+        "line": 399,
+        "end_line": 405,
+        "excerpt": "397: # is nothing to compute; `impl` names the ingestion authority instead of a FORMULA_REGISTRY entry.\n398: # `depends_on: []` — these ARE the DAG roots, not derived from anything.\n399: source_inputs:\n400:   open:\n401:     id:        FM-085\n402:     aliases:   [open_price, raw_open_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted\n403:     version:   1\n404:     lifecycle: registered\n405:     computation_class: source",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s002",
+        "line": 169,
+        "end_line": 175,
+        "excerpt": "167: # Total number of floats produced by extract_feature_vector() under schema v9.0.\n168: # MUST equal len(CANONICAL_FEATURES).\n169: CANONICAL_FEATURE_DIM: int = 79\n170: \n171: # v8.0 sentinel — records written on the 71-dim layout (before the v9.0 card identities,\n172: # CH-card-identity-census-v9 2026-10-08). Slots 0-70 are unchanged in v9.0, so a 71-dim\n173: # record is the first 71 slots of a v9.0 vector. Live code uses this cut to require the tail.\n174: SCHEMA_V8_FEATURE_DIM: int = 71\n175: ",
+        "display_truncated": false
+      }
+    ],
+    "method": "executed YAML extraction and contiguous-index assertion",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F02",
+    "title": "Five raw source-input identities",
+    "verdict": "CONFIRMED",
+    "detail": "open/high/low/close/volume are FM-085/086/087/088/089 at indices 0–4.",
+    "refs": [
+      {
+        "source_id": "s001",
+        "line": 399,
+        "end_line": 429,
+        "excerpt": "397: # is nothing to compute; `impl` names the ingestion authority instead of a FORMULA_REGISTRY entry.\n398: # `depends_on: []` — these ARE the DAG roots, not derived from anything.\n399: source_inputs:\n400:   open:\n401:     id:        FM-085\n402:     aliases:   [open_price, raw_open_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted\n403:     version:   1\n404:     lifecycle: registered\n405:     computation_class: source\n406:     formula:   \"identity — raw bar-open price as ingested from the broker/data feed; no transform\"\n407:     impl:      feature_pipeline.FeaturePipeline\n408:     depends_on: []\n409:     active:    true\n410:     taxonomy:\n411:       category:        Price\n412:       knowledge_class: Primitive\n413:     semantics:\n414:       description:   \"The bar's opening trade price, as received from the data source.\"\n415:       why_it_exists: \"The reference point every candle-geometry primitive (body_size, upper_wick) measures FROM. Without it there is no candle, only a high/low/close range.\"\n416:       interpretation:\n417:         high: \"Not applicable — a raw price level, not a signal; read relative to close/high/low, never alone.\"\n418:         low:  \"Not applicable — same.\"\n419:     states: []\n420:     lineage:\n421:       derivation_depth: 0\n422:       produced_by:      feature_pipeline.FeaturePipeline\n423:       consumed_by:      [UNKNOWN]\n424:       vector_key:       open\n425:       vector_index:     0\n426:   high:\n427:     id:        FM-086\n428:     aliases:   [high_price, raw_high_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted\n429:     version:   1",
+        "display_truncated": false
+      }
+    ],
+    "method": "executed schema extraction",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F03",
+    "title": "Correction: ChatGPT round 2 was missed earlier",
+    "verdict": "REFUTED",
+    "detail": "The earlier claim that ChatGPT had no saved round-2 submission was wrong. The atlas adds its 121-entry Codex-authored review using archive.reviews.push, outside the JSON script block. Round 3 and 4 have no ChatGPT submission in the saved collection.",
+    "refs": [
+      {
+        "source_id": "s003",
+        "line": 52,
+        "end_line": 52,
+        "excerpt": "50: const archive=JSON.parse(document.getElementById('fm-review-round-2').textContent);\n51: const adjud=JSON.parse(document.getElementById('fm-review-adjudication').textContent);const adj=(n,r,id)=>adjud.cells[n+'|'+r+'|'+id];const adjLabel={CANONICAL_NAME:'Canonical name',ALIAS_OF_EXISTING:'Alias registered',DISTINCT_IDENTITY:'Different quantity: alias on',CONTEXT_BOUND:'Formula names',UNRESOLVED:'Unresolved',NOT_APPLICABLE:'Not supplied'};const adjColor={CANONICAL_NAME:'var(--green)',ALIAS_OF_EXISTING:'var(--green)',DISTINCT_IDENTITY:'var(--purple)',CONTEXT_BOUND:'var(--cyan)',UNRESOLVED:'var(--amber)',NOT_APPLICABLE:'var(--muted)'};const adjHtml=(n,r,id,full)=>{const a=adj(n,r,id);if(!a)return '';const t=adjLabel[a[0]]+(a[0]==='DISTINCT_IDENTITY'||a[0]==='CONTEXT_BOUND'?' '+a[1]+(a[0]==='CONTEXT_BOUND'?' (name not aliased)':''):'');return '<div class=\"small\" style=\"color:'+adjColor[a[0]]+'\">'+esc(t)+'</div>'+(full&&a[2]!=null?'<p class=\"small\"><b>'+(a[0]==='UNRESOLVED'?'Blocker':'Why')+':</b> '+esc(adjud.blockers[a[2]])+'</p>':'')};\n52: archive.reviews.push({\"reviewer\":\"ChatGPT\",\"author\":\"Codex (assistant in this chat)\",\"round\":2,\"date\":\"2026-10-15\",\"source_file\":\"Assistant-authored Round 2 review in canonical_feature_atlas.html\",\"basis\":\"All 121 formula texts reviewed. Targeted helper reads for retracement, signed distance, inverse tanh, morning-star shape and reward/risk. No full implementation audit, runtime reachability proof, or trading-performance validation.\",\"verdict\":\"DOCUMENTATION GAP\",\"status\":\"PROPOSALS_UNADJUDICATED\",\"entries\":{\"FM-001\":{\"name\":\"candle_body_size\",\"formula\":\"abs(close - open)\",\"review_note\":\"Descriptive name follows the recorded expression. Preserve its stated parameters, gates, timing, encodings and fallback behavior.\",\"status\":\"PROPOSED\",\"evidence\":\"Formula-text naming review; independent implementation parity was not tested.\"},\"FM-002\":{\"name\":\"candle_high_low_range\",\"formula\":\"high - low\",\"review_note\":\"Descriptive name follows the recorded expression. Preserve its stated parameters, gates, timing, encodings and fallback behavior.\",\"status\":\"PROPOSED\",\"evidence\":\"Formula-text naming review; independent implementation parity was not tested.\"},\"FM-003\":{\"name\":\"upper_wick_length\",\"formula\":\"high - max(open, close)\",\"review_note\":\"Descriptive name follows the recorded expression. Preserve its stated parameters, gates, timing, encodings and fallback behavior.\",\"status\":\"PROPOSED\",\"evidence\":\"Formula-text naming review; independent implementation parity was not tested.\"},\"FM-004\":{\"name\":\"lower_wick_length\",\"formula\":\"min(open, close) - low\",\"review_note\":\"Descriptive name follows the recorded expression. Preserve its stated parameters, gates, timing, encodings and fallback behavior.\",\"status\":\"PROPOSED\",\"evidence\":\"Formula-text naming review; independent implementation pari",
+        "display_truncated": true
+      },
+      {
+        "source_id": "s004",
+        "line": 70,
+        "end_line": 76,
+        "excerpt": "68:     r2 = json.loads(by_prefix[\"round2\"])\n69:     push = \"archive.reviews.push(\"\n70:     r2_reviews = list(r2[\"reviews\"]) + [_json_after(by_prefix[push], push)]\n71:     r1 = []\n72:     for reviewer, var in _ROUND1_MAPS:\n73:         m = _json_after(by_prefix[f\"const {var}=\"], f\"const {var}=\")\n74:         r1.append({\"reviewer\": reviewer, \"entries\": {k: {\"name\": v} for k, v in m.items()}})\n75:     r3 = _json_after(by_prefix[\"const round3=\"], \"const round3=\")\n76:     r4 = _json_after(by_prefix[\"const round4=\"], \"const round4=\")",
+        "display_truncated": false
+      }
+    ],
+    "method": "executed extraction including the separate JavaScript push",
+    "scope": "correction to earlier answer",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F04",
+    "title": "Aliases now exist on source_inputs",
+    "verdict": "PARTIALLY_SUPPORTED",
+    "detail": "Current entries carry aliases. The earlier no-alias statement described an earlier inspection and is superseded for current use. The present snapshot alone cannot certify that earlier state. Exact current aliases are in the schema table.",
+    "refs": [
+      {
+        "source_id": "s001",
+        "line": 399,
+        "end_line": 409,
+        "excerpt": "397: # is nothing to compute; `impl` names the ingestion authority instead of a FORMULA_REGISTRY entry.\n398: # `depends_on: []` — these ARE the DAG roots, not derived from anything.\n399: source_inputs:\n400:   open:\n401:     id:        FM-085\n402:     aliases:   [open_price, raw_open_price]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted\n403:     version:   1\n404:     lifecycle: registered\n405:     computation_class: source\n406:     formula:   \"identity — raw bar-open price as ingested from the broker/data feed; no transform\"\n407:     impl:      feature_pipeline.FeaturePipeline\n408:     depends_on: []\n409:     active:    true",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s004",
+        "line": 10,
+        "end_line": 16,
+        "excerpt": "8:                                              name + submitted formula, collection status, semantic\n9:                                              status, bound identity, blocker\n10:     market_ontology.yaml `aliases:`          only the names the ledger ACCEPTED (read-side, never\n11:                                              emitted, never a vector slot)\n12: \n13: `extract_atlas_reviews` re-reads the atlas so a floor test can prove every submitted cell is in the\n14: ledger. `validate_review_ledger` returns a list of problems; empty == consistent.\n15: \"\"\"\n16: from __future__ import annotations",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F05",
+    "title": "Four review rounds and source-input wording",
+    "verdict": "CONFIRMED",
+    "detail": "All four rounds were extracted, including the separately appended ChatGPT round-2 review. Exact source-input cells are recorded in the bundle; collected wording is not semantic acceptance.",
+    "refs": [
+      {
+        "source_id": "s004",
+        "line": 50,
+        "end_line": 80,
+        "excerpt": "48: \n49: \n50: def extract_atlas_reviews(path: Path | None = None) -> dict:\n51:     \"\"\"Return {\"formulas\": [...], \"rounds\": {n: [review, ...]}} exactly as the atlas stores them.\n52: \n53:     Each review is {\"reviewer\", \"entries\": {fm_id: {\"name\", \"formula\"?, ...}}, ...source fields}.\n54:     Round 1 carries names only (the atlas records formula_submissions NOT_RECORDED).\"\"\"\n55:     lines = (path or ATLAS_PATH).read_text(encoding=\"utf-8\").split(\"\\n\")\n56:     by_prefix = {}\n57:     for ln in lines:\n58:         for p in (\"const geminiByFm=\", \"const chatgptByFm=\", \"const grokByFm=\", \"const deepseekByFm=\",\n59:                   \"archive.reviews.push(\", \"const round3=\", \"const round4=\"):\n60:             if ln.startswith(p):\n61:                 by_prefix[p] = ln\n62:         if ln.startswith('<script id=\"fm-review-round-2\"'):\n63:             by_prefix[\"round2\"] = re.sub(r\"^<script[^>]*>\", \"\", ln).replace(\"</script>\", \"\")\n64:     missing = [p for p in (\"const geminiByFm=\", \"archive.reviews.push(\", \"const round3=\",\n65:                            \"const round4=\", \"round2\") if p not in by_prefix]\n66:     if missing:\n67:         raise ValueError(f\"atlas layout changed; review blocks not found: {missing}\")\n68:     r2 = json.loads(by_prefix[\"round2\"])\n69:     push = \"archive.reviews.push(\"\n70:     r2_reviews = list(r2[\"reviews\"]) + [_json_after(by_prefix[push], push)]\n71:     r1 = []\n72:     for reviewer, var in _ROUND1_MAPS:\n73:         m = _json_after(by_prefix[f\"const {var}=\"], f\"const {var}=\")\n74:         r1.append({\"reviewer\": reviewer, \"entries\": {k: {\"name\": v} for k, v in m.items()}})\n75:     r3 = _json_after(by_prefix[\"const round3=\"], \"const round3=\")\n76:     r4 = _json_after(by_prefix[\"const round4=\"], \"const round4=\")\n77:     return {\"formulas\": r2[\"formulas\"], \"round2_meta\": {k: v for k, v in r2.items() if k not in\n78:                                                         (\"formulas\", \"reviews\")},\n79:             \"rounds\": {1: r1, 2: r2_reviews, 3: r3[\"reviews\"], 4: r4[\"reviews\"]},\n80:             \"round_meta\": {3: {k: v for k, v in r3.items() if k != \"reviews\"},",
+        "display_truncated": false
+      }
+    ],
+    "method": "executed repository extraction",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F06",
+    "title": "Gemini round 4 is partial",
+    "verdict": "CONFIRMED",
+    "detail": "Gemini round 4 has 71 individually keyed entries. Its raw summary also includes grouped and unkeyed names. Missing individual FM bindings must not be invented.",
+    "refs": [
+      {
+        "source_id": "s003",
+        "line": 55,
+        "end_line": 55,
+        "excerpt": "53: const round3={\"round\":3,\"date\":\"2026-10-15\",\"status\":\"COLLECTION_ONLY\",\"attribution\":\"Gemini and DeepSeek attachment order and Grok inline attribution follow the user request; model identity is not authenticated by the submissions.\",\"normalization\":\"Lowercase; split punctuation, hyphens and underscores into words. No synonym or semantic normalization.\",\"reviews\":[{\"reviewer\":\"Gemini\",\"source_file\":\"C:/Users/Hi/.codex/attachments/fa6440f5-6e1d-4c9b-8825-852c64849861/Pasted text.txt\",\"sha256\":\"caf0e2adee4d33a11f951796b77b8e3dabb05a0f3e4e9ed2db592f9e5422e1f3\",\"raw_text\":\"FM ID\\tOriginal Value / Definition\\tSemantic Equivalent Name\\nFM-001\\tabs(close - open)\\tAbsolute Body Size\\nFM-002\\thigh - low\\tCandle Total Range\\nFM-003\\thigh - max(open, close)\\tUpper Wick Size\\nFM-004\\tmin(open, close) - low\\tLower Wick Size\\nFM-005\\tupper_wick + lower_wick\\tTotal Wick Size\\nFM-010\\tbody_size / candle_range\\tBody Ratio\\nFM-011\\tupper_wick / candle_range\\tUpper Wick Ratio\\nFM-012\\tlower_wick / candle_range\\tLower Wick Ratio\\nFM-013\\tbody_size / total_wick\\tBody-to-Wick Ratio\\nFM-020\\tclip(body_size / (atr * close), ...)\\tClipped Relative Body Strength\\nFM-021\\tclip(abs(close - ema_fast) / (atr * close), ...)\\tClipped Retest Depth (Relative)\\nFM-022\\t(ema_fast - ema_slow) / atr if atr>0 else nan\\tEMA Spread (ATR Relative)\\nFM-023\\tclose_delta / atr if atr>0 else nan\\tClose Delta (ATR Relative)\\nFM-024\\t(high - low) / (atr * close) if atr>0 and close>0 else 1.0\\tNormalized Candle Range (ATR/Close)\\nFM-025\\tmin over levels of abs(close - level) / (atr * close)...\\tMinimum Normalized Level Distance\\nFM-026\\tclip(exp(\\u003cfeature_pipeline.liquidity_decay_coeff> * liquidity_distance), 0.0, 1.0)\\tLiquidity Decay Score\\nFM-027\\tclip(|retest_close - disp_open| / |disp_close - disp_open|, 0.0, \n54: const round1=[['Gemini',geminiByFm],['ChatGPT',chatgptByFm],['Grok',grokByFm],['DeepSeek',deepseekByFm]].map(([reviewer,map])=>({reviewer,entries:Object.fromEntries(Object.entries(map).map(([id,name])=>[id,{name,formula:null}]))}));\n55: const round4={\"round\":4,\"date\":\"2026-10-15\",\"status\":\"COLLECTION_ONLY\",\"attribution\":\"DeepSeek and Grok attachment order, and Gemini inline attribution, follow the user request; model identities are not authenticated.\",\"normalization\":\"Lowercase; split punctuation, hyphens and underscores into words. No synonym or semantic normalization.\",\"reviews\":[{\"reviewer\":\"Gemini\",\"source_file\":\"Inline user summary; referenced CSV was not attached\",\"status\":\"PARTIAL_SUMMARY\",\"capture_note\":\"Only explicit individual FM-ID/name pairs captured; grouped ranges and unkeyed Other names retained in source summary but not assigned or expanded.\",\"raw_text\":\"Extracted explicit FM-ID/name pairs from the inline Gemini summary (not a verbatim copy):\\n001 body_size\\n002 candle_range\\n003 upper_wick\\n004 lower_wick\\n005 total_wick\\n010 body_ratio\\n011 upper_wick_ratio\\n012 lower_wick_ratio\\n013 body_to_wick_ratio\\n103 upper_wick_ratio_safe\\n104 lower_wick_ratio_safe\\n020 displacement_strength_clipped\\n021 retest_depth_clipped\\n022 ema_spread_atr_relative\\n023 momentum_atr_relative\\n024 range_atr_relative\\n025 min_level_distance_atr_relative\\n026 liquidity_proximity_decay\\n027 retest_body_penetration_ratio\\n028 range_atr_absolute\\n029 displacement_strength_atr\\n030 ema_spread_atr_absolute\\n031 momentum_atr_absolute\\n040 true_range\\n041 atr_relative\\n042 rsi\\n043 ema_fast\\n044 ema_slow\\n045 swing_high_causal\\n046 swing_low_causal\\n047 macd_line\\n048 macd_signal\\n049 macd_histogram\\n074 atr_absolute\\n054 ema_trend_direction\\n055 break_above_swing_high\\n056 break_below_swing_low\\n057 close_beyond_swing\\n058 liquidity_sweep\\n059 liquidity_sweep_flag\\n060 double_liquidity_sweep\\n061 retest_flag\\n065 bars_since_liquidity_sweep\\n066 last_swing_high_price\\n067 last_swing_low_price\\n083 break_of_structure",
+        "display_truncated": true
+      }
+    ],
+    "method": "executed review extraction",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F07",
+    "title": "Pipeline ATR is a trailing mean; canonical atr is relative",
+    "verdict": "CONFIRMED",
+    "detail": "atr_14_raw is rolling(period).mean() of true range in price units. Canonical atr is atr_14_raw / close, or zero for nonpositive close. The period is config driven. This implementation uses a simple mean, not Wilder smoothing.",
+    "refs": [
+      {
+        "source_id": "s006",
+        "line": 641,
+        "end_line": 643,
+        "excerpt": "639:         tr3 = (df[\"low\"]  - df[\"close\"].shift(1)).abs()\n640:         df[\"true_range\"] = np.maximum(tr1, np.maximum(tr2, tr3))\n641:         df[\"atr_14_raw\"] = df[\"true_range\"].rolling(_atr_p).mean()\n642:         df[\"atr_14\"] = df[\"atr_14_raw\"]\n643: ",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s006",
+        "line": 965,
+        "end_line": 970,
+        "excerpt": "963:         df = self.df\n964: \n965:         df[\"atr\"] = np.where(\n966:             df[\"close\"] > 0,\n967:             df[\"atr_14_raw\"] / df[\"close\"],\n968:             0.0\n969:         ).astype(np.float32)\n970: ",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F08",
+    "title": "Conventional ATR uses periods and measures volatility",
+    "verdict": "CONFIRMED",
+    "detail": "Fidelity describes ATR as a volatility measure, commonly using 14 periods on intraday, daily, weekly, or monthly bars. It is not directional. The site's Wilder smoothing differs from this repository's simple rolling mean.",
+    "refs": [
+      {
+        "source_id": "web-atr",
+        "line": 244,
+        "excerpt": "Average True Range (ATR) is the average of true ranges over the specified period."
+      }
+    ],
+    "method": "official reference retrieved during audit",
+    "scope": "general definition, not a repository formula",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F09",
+    "title": "Current FVG eligibility ends on overlap",
+    "verdict": "CONFIRMED",
+    "detail": "The finder chooses the most recent unmitigated gap. A later candle with any high-low overlap mitigates that gap. This is the implementation's rule; it does not establish a universal market definition of a complete gap fill.",
+    "refs": [
+      {
+        "source_id": "s007",
+        "line": 40,
+        "end_line": 64,
+        "excerpt": "38: \n39: \n40: def find_active_fvg(window: \"Sequence[Candle]\") -> Optional[Zone]:\n41:     \"\"\"The most recent UNFILLED FVG as of `window[-1]`. Pure; only inspects `window`.\"\"\"\n42:     bars = list(window)\n43:     if len(bars) < 3:\n44:         return None\n45:     zones = _find_fvg_events(bars)\n46:     for zone in reversed(zones):\n47:         # Bars strictly after the gap's formation (the zone forms once bars[i+1] exists, so\n48:         # mitigation can only come from bars[i+2:] onward relative to the middle candle — find\n49:         # that position by index).\n50:         formed_pos = next((p for p, b in enumerate(bars) if b.index == zone.formed_at_index), None)\n51:         if formed_pos is None:\n52:             continue\n53:         later = bars[formed_pos + 2:]   # the gap-closing candle itself (i+1) does not \"fill\" it\n54:         mitigated = any(is_mitigated(zone, b) for b in later)\n55:         if not mitigated:\n56:             return zone\n57:     return None\n58: \n59: \n60: def fvg_present(window: \"Sequence[Candle]\") -> float:\n61:     \"\"\"FM-098 (schema v7.0): 1.0 if an unfilled FVG exists as of `window[-1]`, else 0.0\n62:     (fvg_distance reports \"none\" and \"on the edge\" identically as 0.0).\"\"\"\n63:     return 1.0 if find_active_fvg(window) is not None else 0.0\n64: ",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s008",
+        "line": 118,
+        "end_line": 122,
+        "excerpt": "116: \n117: \n118: def is_mitigated(zone: Zone, candle: \"Candle\") -> bool:\n119:     \"\"\"A zone is mitigated once price has traded back INTO it (any overlap), regardless of\n120:     close — mitigation is about the wick reaching the zone, not a close-based confirmation\n121:     (matches the standard ICT/SMC definition: a single touch mitigates).\"\"\"\n122:     return candle.low <= zone.high and candle.high >= zone.low",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F10",
+    "title": "FVG availability requires the third candle",
+    "verdict": "CONFIRMED",
+    "detail": "The detector reads i-1 and i+1 around the middle candle i. formed_at_index stores the middle candle, but the observation cannot be known until the third candle's values are available.",
+    "refs": [
+      {
+        "source_id": "s007",
+        "line": 30,
+        "end_line": 38,
+        "excerpt": "28:     zones: list[Zone] = []\n29:     n = len(bars)\n30:     for i in range(1, n - 1):\n31:         prev_high, prev_low = bars[i - 1].high, bars[i - 1].low\n32:         next_high, next_low = bars[i + 1].high, bars[i + 1].low\n33:         if prev_high < next_low:\n34:             zones.append(Zone(high=next_low, low=prev_high, formed_at_index=bars[i].index, bullish=True))\n35:         elif prev_low > next_high:\n36:             zones.append(Zone(high=prev_low, low=next_high, formed_at_index=bars[i].index, bullish=False))\n37:     return zones\n38: ",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection and causal input reasoning",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F11",
+    "title": "OHLC cannot settle every same-candle order",
+    "verdict": "CONFIRMED",
+    "detail": "The canonical forward walk documents observable_only handling for a candle touching both boundaries. Such a candle does not establish target-before-stop without finer evidence.",
+    "refs": [
+      {
+        "source_id": "s010",
+        "line": 117,
+        "end_line": 127,
+        "excerpt": "115:     \"\"\"Forward-walk `future` bars; return a measured Outcome.\n116: \n117:     `tie_break=\"observable_only\"` (opt-in, intrabar_fixed only): a bar touching both the\n118:     stop and the target is NOT ordered -- the walk returns an `ambiguous` Outcome carrying\n119:     both branches (`rr_band`), because OHLC cannot say which came first. A later bar never\n120:     removes that ambiguity. Default \"production\" is the historical SL-first path, unchanged.\n121: \n122:     Exit geometry is intrabar high/low touch with a conservative SL-before-TP tie-break\n123:     in BOTH modes (matches `CRTEngine._intrabar_trigger_price` / the governed spine truth).\n124: \n125:     Args:\n126:         signal: the candidate event. SL/TP are derived from its ATR multiples.\n127:         future: ordered bars AFTER the entry bar (index strictly > signal.entry_index).",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F12",
+    "title": "The earlier multi-timeframe design exists",
+    "verdict": "CONFIRMED",
+    "detail": "The design records L0 bars, L1 features, L2 numbers, L3 RR walk, L4 record. It is a design document, not proof of completed runs, current hardware, data availability, or predictive advantage.",
+    "refs": [
+      {
+        "source_id": "s013",
+        "line": 21,
+        "end_line": 29,
+        "excerpt": "19: \n20: ```\n21: L0 Bars      W1 · D1 · H4 · H1 · M15 · M5 · M1\n22: L1 Features  all schema features recomputed per timeframe, each against an independent recompute\n23: L2 Numbers   the assumed settings as a frozen grid\n24: L3 RR walk   every bar × side × stop/target setting -> net R      (GPU)\n25: L4 Record    parquet + manifest (corpus sha, declaration sha) + HTML report\n26: ```\n27: \n28: | Layer | Content | Check that must pass first |\n29: |---|---|---|",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F13",
+    "title": "Eventual null is not a finite-horizon probability",
+    "verdict": "CONFIRMED",
+    "detail": "The existing null producer explicitly labels its horizon eventual and its claim mode diagnostic_only. It does not provide matched 7/8/14-day empirical probabilities or certify net returns.",
+    "refs": [
+      {
+        "source_id": "s012",
+        "line": 45,
+        "end_line": 50,
+        "excerpt": "43:     direction: str\n44:     value: EventualBarrierNull\n45:     horizon: str = \"eventual\"\n46:     claim_mode: str = \"diagnostic_only\"\n47:     net_expected_r: None = None\n48: \n49: \n50: def produce_moments(",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F14",
+    "title": "Rejection-block knowledge follows pivot confirmation",
+    "verdict": "CONFIRMED",
+    "detail": "The block finder uses a centered segment j-k through j+k and tests later bars after that segment. Backdating availability to pivot j would use information not yet available.",
+    "refs": [
+      {
+        "source_id": "s009",
+        "line": 38,
+        "end_line": 60,
+        "excerpt": "36:     if k < 0 or n < 2 * k + 1:\n37:         return None, None\n38:     for j in range(n - 1 - k, k - 1, -1):\n39:         seg = bars[j - k: j + k + 1]\n40:         c = bars[j]\n41:         later = bars[j + k + 1:]\n42:         if bear is None and c.high == max(b.high for b in seg):\n43:             wick = _cm.upper_wick(c.open, c.high, c.close)\n44:             if wick > 0:\n45:                 body_top = c.high - wick\n46:                 dead = any(b.close > c.high or b.high >= body_top for b in later)\n47:                 if not dead:\n48:                     bear = Zone(high=c.high, low=body_top, formed_at_index=c.index, bullish=False)\n49:         if bull is None and c.low == min(b.low for b in seg):\n50:             wick = _cm.lower_wick(c.open, c.low, c.close)\n51:             if wick > 0:\n52:                 body_bottom = c.low + wick\n53:                 dead = any(b.close < c.low or b.low <= body_bottom for b in later)\n54:                 if not dead:\n55:                     bull = Zone(low=c.low, high=body_bottom, formed_at_index=c.index, bullish=True)\n56:         if bull is not None and bear is not None:\n57:             break\n58:     return bull, bear\n59: \n60: ",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection and causal input reasoning",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F15",
+    "title": "Study choices are user preferences, not measured results",
+    "verdict": "CONFIRMED",
+    "detail": "User selected every bar then events, gain before stop, future holding days, full time curves, FVG/rejection first, entire visible chat and audit every factual claim. Exact question/answer cards are preserved.",
+    "refs": [],
+    "method": "recorded user selections",
+    "scope": "conversation record",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F16",
+    "title": "No predictive finding established in this chat",
+    "verdict": "UNVERIFIED",
+    "detail": "FVG, rejection, candle-shape and GPU ideas are hypotheses/design proposals. No statistical experiment executed by this artifact demonstrates a predictive advantage or GPU speedup. Do not promote them to validated market findings.",
+    "refs": [],
+    "method": "conversation review",
+    "scope": "no empirical certification",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F17",
+    "title": "Repository skill instructions were quoted",
+    "verdict": "CONFIRMED",
+    "detail": "The verification skill requires claim checks before writing; the Semantic OS skill specifies concept/mapping workflow. These instructions explain historical pauses, not measured market behavior.",
+    "refs": [
+      {
+        "source_id": "s015",
+        "line": 12,
+        "end_line": 13,
+        "excerpt": "10: 3. Mark each: CONFIRMED (with file:line), REFUTED (with counter-evidence), or UNVERIFIABLE.\n11: 4. Explicitly flag any claim that rests on a stale summary/status doc.\n12: 5. Report the table FIRST. Do not write any code, docs, or plans until I approve.\n13: ",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s016",
+        "line": 18,
+        "end_line": 20,
+        "excerpt": "16: ## B. Add or amend a concept / mapping\n17: \n18: 1. Discuss the design with the user before writing anything (definition, layer, parameters and which\n19:    are identity-bearing, inputs, availability, absence, divergences).\n20: 2. Edit `configs/formulas/concept_contracts.yaml`; map the code in its producer shard under",
+        "display_truncated": false
+      }
+    ],
+    "method": "source inspection",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F19",
+    "title": "User chose both completed-candle entry conventions",
+    "verdict": "CONFIRMED",
+    "detail": "Compare signal-candle close and next-bar open as separate experiments. This is an explicit user design choice, not evidence that either produces better outcomes. First-touch entry remains a separate study.",
+    "refs": [],
+    "method": "verbatim user question reply",
+    "scope": "conversation preference",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0043",
+    "source_message_sha256": "b44c80c192d730874b0297f60b6dee7ca87c9a03237e564ac377ec4d1dc58b72",
+    "captured_at": "2026-10-15T21:31:28.183Z"
+  },
+  {
+    "id": "F20",
+    "title": "User chose calendar and trading-day clocks separately",
+    "verdict": "CONFIRMED",
+    "detail": "Compare calendar-day and trading-session horizons as separate experiments at 7, 8 and 14 days. Cross them with the separately chosen signal-close and next-open entries. Precise partial-session cutoff and instrument calendar remain to be specified.",
+    "refs": [],
+    "method": "verbatim user question reply",
+    "scope": "conversation preference",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0047",
+    "source_message_sha256": "918f9354e00c1a5aa6e0231fbd081d651e4c9a3cc34686718237f573e5afb4d2",
+    "captured_at": "2026-10-15T21:38:48.462Z"
+  },
+  {
+    "id": "F21",
+    "title": "User chose all three barrier-distance families separately",
+    "verdict": "CONFIRMED",
+    "detail": "Compare ATR multiples, entry-price percentages, and FVG/rejection-zone levels as separate experiments. Exact ranges, ATR lookback and zone anchors remain design questions. This choice does not establish an effective stop or target.",
+    "refs": [],
+    "method": "verbatim user question reply",
+    "scope": "conversation preference",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0051",
+    "source_message_sha256": "eb0590cd8ef64e0ecaff6061a337b52c01f4d0f83161dc3099a9faa1b37f7700",
+    "captured_at": "2026-10-15T21:55:26.960Z"
+  },
+  {
+    "id": "F22",
+    "title": "User selected BTCUSD as the first instrument",
+    "verdict": "CONFIRMED",
+    "detail": "BTCUSD anchors the first study. This does not yet select a broker or exchange corpus, settle trading-session definitions, or approve a statistical run.",
+    "refs": [],
+    "method": "verbatim user question reply",
+    "scope": "conversation preference",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0056",
+    "source_message_sha256": "c501aa83e9c24df7f7d39a2ba14e8162808dd2921dc4a682dab71d2437e3894f",
+    "captured_at": "2026-10-15T22:11:50.688Z"
+  },
+  {
+    "id": "F24",
+    "title": "User chose existing MT5 BTCUSD data first",
+    "verdict": "CONFIRMED",
+    "detail": "The initial corpus is the existing local MT5 BTCUSD data. Exchange spot is not selected for the first study. Older research parameters and result claims are not inherited from this corpus choice.",
+    "refs": [],
+    "method": "verbatim user question reply",
+    "scope": "conversation preference",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0060",
+    "source_message_sha256": "21730350fa99b75f680b3eaf7b77dda74d0cbed487caff886dd32456118aeacc",
+    "captured_at": "2026-10-15T22:14:16.854Z"
+  },
+  {
+    "id": "F25",
+    "title": "Earlier split is not a complete 14-day evaluation design",
+    "verdict": "CONFIRMED",
+    "detail": "The earlier definition declares source-clock development/validation/test lengths of [36, 12, 12] days and prohibits outcomes crossing splits. Its two 12-day portions cannot provide a full 14-calendar-day follow-up inside each portion. Earlier observed boundary hits can still be recorded; truncated non-hits must not be labelled full-horizon neither. This is a design-compatibility observation, not a backtest result.",
+    "refs": [
+      {
+        "source_id": "s019",
+        "line": 114,
+        "end_line": 132,
+        "excerpt": "112:   },\n113:   \"split\": {\n114:     \"source_clock_boundaries\": [\n115:       \"2026-08-15 00:00:00\",\n116:       \"2026-09-20 00:00:00\",\n117:       \"2026-10-02 00:00:00\",\n118:       \"2026-10-14 00:00:00\"\n119:     ],\n120:     \"fractions\": {\n121:       \"development\": 0.6,\n122:       \"validation\": 0.2,\n123:       \"test\": 0.2\n124:     },\n125:     \"assignment\": \"by signal availability at bar close; complete bar and label must remain inside same split\",\n126:     \"canonical_boundaries\": \"convert source boundaries through reviewed broker clock before comparison\",\n127:     \"warmup_context\": \"prior bars may supply causal indicators; forward outcomes never cross split\"\n128:   },\n129:   \"baseline\": {\n130:     \"lookback_price_changes\": 256,\n131:     \"exclude_signal_bar\": true,\n132:     \"mu\": \"arithmetic mean of preceding 256 close-to-close price changes, direction-adjusted for LONG or SHORT\",",
+        "display_truncated": false
+      }
+    ],
+    "method": "declared-boundary datetime subtraction and horizon reasoning",
+    "scope": "earlier definition only; new split not selected",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F26",
+    "title": "Capital and allocation stated; stop-loss basis unresolved",
+    "verdict": "PARTIALLY_SUPPORTED",
+    "detail": "User stated two accounts of INR 1,000,000 and INR 100,000, 10% investment, a 20% maximum SL, and a round-trip-cost/profit requirement. Ten percent of those capitals is INR 100,000 and INR 10,000. The 20% denominator, margin versus notional meaning, per-position versus aggregate allocation, and exact net-profit floor are not yet confirmed. If and only if 20% means loss on the allocated amount, the before-cost scenario is INR 20,000 and INR 2,000, each 2% of account capital; these are not adopted limits.",
+    "refs": [],
+    "method": "verbatim user statement plus conditional arithmetic",
+    "scope": "user requirements with unresolved interpretation",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0063",
+    "source_message_sha256": "3d0127b6ae6ed5b09f1048bb891a0bbf43292d2082ba67c654510742b911f129",
+    "captured_at": "2026-10-15T22:33:39.204Z"
+  },
+  {
+    "id": "F28",
+    "title": "Clarified margin allocation and loss basis; net-profit number missing",
+    "verdict": "CONFIRMED",
+    "detail": "User selected the first SL option (20% of the allocated investment, before costs), margin/cash allocation rather than full notional, and a specific minimum net profit beyond round-trip costs. For INR 1,000,000 and INR 100,000 starting capitals, 10% margins are INR 100,000 and INR 10,000; 20% of those allocations is INR 20,000 and INR 2,000, each 2% of account capital before costs. The minimum net-profit number is not supplied in that answer. These are design limits, not guaranteed realized losses or live sizing.",
+    "refs": [],
+    "method": "verbatim clarification plus arithmetic",
+    "scope": "current user design requirements",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00",
+    "source_message_id": "m0067",
+    "source_message_sha256": "efc9f65e60a179f4aeac034f4d2b1af5b080dce0b0347596c918e2525e497dfc",
+    "captured_at": "2026-10-15T22:36:31.595Z"
+  },
+  {
+    "id": "F29",
+    "title": "Older notional wording differs from current margin requirement",
+    "verdict": "CONFIRMED",
+    "detail": "The inspected shadow config comments define INR 10,000 as notional, not max loss. The current explicit user instruction defines 10% as margin/cash and 20% of that allocation as the loss basis for this proposed study. Preserve this discrepancy; do not silently use the older notional basis or change production configuration. No exact minimum net-profit number was recovered from the targeted sources checked; this is not an assertion that none exists elsewhere.",
+    "refs": [
+      {
+        "source_id": "s020",
+        "line": 857,
+        "end_line": 861,
+        "excerpt": "855:     \"unknown_pair_pip_value\": 10.0,\n856:     \"currency\": \"INR\",\n857:     \"_comment_user_sizing_2026_09_19\": \"User lock (INR): total capital 100000 (1 lakh). per_trade_investment_inr=10000 = capital allocated/invested per trade (notional), NOT max loss risk. max_risk_per_trade_* remain separate risk ceilings. Live MT5 lots unchanged; no live orders.\",\n858:     \"per_trade_investment_inr\": 10000,\n859:     \"per_trade_investment_pct\": 0.1,\n860:     \"sizing_mode\": \"fixed_investment_inr\"\n861:   },",
+        "display_truncated": false
+      }
+    ],
+    "method": "current user instruction compared with the named shadow file",
+    "scope": "research design; no production change",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F27",
+    "title": "MT5 margin and price-profit calculations are separate",
+    "verdict": "CONFIRMED",
+    "detail": "Official MetaQuotes documentation exposes separate OrderCalcMargin and OrderCalcProfit functions. OrderCalcProfit uses order type, symbol, volume, opening and closing prices and reports in account currency. A margin allocation alone must not be treated as a complete position-profit or round-trip-cost calculation. Actual broker specifications, costs and currency conversion remain unmeasured here.",
+    "refs": [
+      {
+        "source_id": "web-mt5-profit",
+        "excerpt": "OrderCalcProfit estimates a price-profit result from order type, symbol, volume, opening price and closing price, returning the result in account currency."
+      },
+      {
+        "source_id": "web-mt5-margin",
+        "excerpt": "OrderCalcMargin is the separate pre-trade estimator for required margin for an order; its output is not a complete net trading result."
+      }
+    ],
+    "method": "official MetaQuotes documentation read during this reply",
+    "scope": "API semantics, not calibrated broker costs",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F23",
+    "title": "Inspected local BTCUSD pool covers roughly two months",
+    "verdict": "CONFIRMED",
+    "detail": "Direct CSV inventory of data/research/btc_mt5_pool_20261014 found 60 D1, 360 H4, 1,440 H1, 85,694 M1, 5,733 M15, 17,168 M5 and 8 W1 rows. Raw intraday timestamps extend from 2026-08-15 to 2026-10-13. Timestamps are reported in their stored broker form, not interpreted as UTC. This is not a census of every BTC dataset on the machine and not an OHLC, clock, completeness or execution-cost certificate.",
+    "refs": [
+      {
+        "source_id": "s018",
+        "line": 31,
+        "end_line": 36,
+        "excerpt": "29:     {\n30:       \"path\": \"D:\\\\Tradelatest\\\\data\\\\research\\\\btc_mt5_pool_20261014\\\\BTCUSD_M1.csv\",\n31:       \"rows\": 85694,\n32:       \"first_raw_timestamp\": \"2026-08-15 00:58:00\",\n33:       \"last_raw_timestamp\": \"2026-10-13 23:58:00\",\n34:       \"sha256\": \"c1e4b62756faca20c75a9cadf194a316563ff6e01e8cbd43504fcbf3410717ff\"\n35:     },\n36:     {",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s018",
+        "line": 10,
+        "end_line": 15,
+        "excerpt": "8:     {\n9:       \"path\": \"D:\\\\Tradelatest\\\\data\\\\research\\\\btc_mt5_pool_20261014\\\\BTCUSD_D1.csv\",\n10:       \"rows\": 60,\n11:       \"first_raw_timestamp\": \"2026-08-15 00:00:00\",\n12:       \"last_raw_timestamp\": \"2026-10-13 00:00:00\",\n13:       \"sha256\": \"7506f2c4fa6b48205501ffc402a5400716f8dcf40dc065ae5100b214fa4e0785\"\n14:     },\n15:     {",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s019",
+        "line": 69,
+        "end_line": 73,
+        "excerpt": "67:   ],\n68:   \"instruments\": {\n69:     \"measured\": \"MT5 BTCUSD CFD\",\n70:     \"comparison_only\": \"Binance BTCUSDT spot\",\n71:     \"concatenate_provider_rows\": false,\n72:     \"volume_basis\": \"MT5 tick count; never interpreted as exchange traded volume\"\n73:   },",
+        "display_truncated": false
+      }
+    ],
+    "method": "executed standard-library CSV row inventory and SHA-256 hashing",
+    "scope": "named pool only; raw stored timestamps",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  },
+  {
+    "id": "F18",
+    "title": "Artifact validation and shared-workspace gate",
+    "verdict": "PARTIALLY_SUPPORTED",
+    "detail": "Recorded artifact checks and the 17 documentation tests passed. Repository-wide completion is BLOCKED by unrelated pre-existing governed changes. Passing artifact checks does not establish a clean global repository gate.",
+    "refs": [
+      {
+        "source_id": "s017",
+        "line": 2,
+        "end_line": 26,
+        "excerpt": "1: {\n2:   \"artifact\": {\n3:     \"raw_message_fidelity\": \"PASS\",\n4:     \"text_hashes\": \"PASS\",\n5:     \"inline_units_lossless\": \"PASS\",\n6:     \"source_snapshot_hashes\": \"PASS\",\n7:     \"claim_references\": \"PASS\",\n8:     \"embedded_json\": \"PASS\",\n9:     \"canonical_slots\": 79,\n10:     \"chatgpt_round_2_entries\": 121,\n11:     \"browser\": \"PASS\",\n12:     \"filters\": \"PASS\",\n13:     \"inline_evidence\": \"PASS\",\n14:     \"schema_view\": \"PASS\",\n15:     \"corrections_view\": \"PASS\",\n16:     \"json_export\": \"PASS\",\n17:     \"mobile_overflow\": \"PASS\",\n18:     \"page_errors\": [],\n19:     \"validated_at\": \"2026-10-15T22:39:22.395805+00:00\"\n20:   },\n21:   \"governance\": {\n22:     \"status\": \"BLOCKED\",\n23:     \"problems\": [\n24:       \"UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/fm_review_ledger.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'scripts/analysis/gate2b_adjudication.py', 'scripts/governance/seed_script_registry.py']\",\n25:       \"DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['configs/formulas/fm_review_ledger.yaml', 'src/research/bar_pipeline/', 'src/research/measurement/forward_walk.py', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'src/features/formula_registry.py']\"\n26:     ],",
+        "display_truncated": false
+      },
+      {
+        "source_id": "s017",
+        "line": 21,
+        "end_line": 33,
+        "excerpt": "19:     \"validated_at\": \"2026-10-15T22:39:22.395805+00:00\"\n20:   },\n21:   \"governance\": {\n22:     \"status\": \"BLOCKED\",\n23:     \"problems\": [\n24:       \"UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/fm_review_ledger.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'scripts/analysis/gate2b_adjudication.py', 'scripts/governance/seed_script_registry.py']\",\n25:       \"DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['configs/formulas/fm_review_ledger.yaml', 'src/research/bar_pipeline/', 'src/research/measurement/forward_walk.py', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'src/features/formula_registry.py']\"\n26:     ],\n27:     \"detail\": {\n28:       \"undeclared_changed_files\": [\n29:         \"configs/data_provenance/ohlcv_clock_registry.json\",\n30:         \"configs/formulas/concept_contracts.yaml\",\n31:         \"configs/formulas/fm_review_ledger.yaml\",\n32:         \"configs/formulas/market_ontology.yaml\",\n33:         \"configs/formulas/representation_registry/research_number_validation.yaml\",",
+        "display_truncated": false
+      }
+    ],
+    "method": "executed browser/integrity checks and completion-validator results",
+    "scope": "current snapshot",
+    "audited_at": "2026-10-15T22:39:22.620867+00:00"
+  }
+]

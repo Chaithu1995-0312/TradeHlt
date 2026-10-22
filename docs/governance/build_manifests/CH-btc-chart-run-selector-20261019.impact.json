@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-btc-chart-run-selector-20261019",
+  "objective": "Add a run selector immediately to the right of the BTCUSD bar-features heading, embedding the existing MT5 snapshot and validated completed BTCUSDT H4 source/replay views so selection loads the selected run's charts, features, states and execution details.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/render_btc.py",
+    "tools/btc_chart/btc_bar_features.html",
+    "BTCUSD Bar Features.html",
+    "tools/btc_chart/README.md",
+    "tests/tools/test_btc_run_selector.py",
+    "docs/governance/build_manifests/CH-btc-chart-run-selector-20261019.impact.json",
+    "docs/governance/build_manifests/CH-btc-chart-run-selector-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Re-render the existing BTC-only template without the selector addition; remove only this task's UI/test/docs changes. Preserve original embedded snapshot values, all recorded run artifacts and all unrelated shared-tree work.",
+  "constraints": [
+    "Observation-only UI: no source, model, clock, backtest, threshold, feature math or trade calculations.",
+    "Use actual run IDs from completed manifests, strict run/corpus/artifact identity checks, and canonical stored enriched features. A dataset snapshot without a run ID is labelled as a snapshot.",
+    "Self-contained embedded run payloads; local file loading must not depend on fetch of local JSON.",
+    "Selection swaps the whole run view so stale charts or hindsight overlays from another run cannot carry over.",
+    "Preserve the existing XAU template and embedded BTCUSD snapshot. Update both the open root file and generated BTC file; future renderer builds retain the selector."
+  ]
+}

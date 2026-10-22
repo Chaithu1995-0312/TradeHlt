@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-fm-formula-constants-20261016",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "completion_limit": "Working tree already contains other sessions' src/, configs/, scripts/, and tests/ edits. This change only adds the constants HTML and the session-log entry."
+}

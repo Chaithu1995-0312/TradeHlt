@@ -1,0 +1,490 @@
+{
+  "change_id": "CH-crt-b6d-execution-mapping",
+  "retired_gap_entry": {
+    "id": "GAP-COMPOSED-003",
+    "capability": "execution_semantic_mapping",
+    "summary": "CRTState.EXECUTION remains explicitly unmapped in Semantic OS.",
+    "evidence": "REPRESENTATION UNKNOWN crt_engine:CRTState.EXECUTION; configs/formulas/representation_registry/crt_engine.yaml unmapped position lifecycle entry."
+  },
+  "prior_dex05_record": {
+    "canonical_name": "position",
+    "layer": "DECISION_EXECUTION",
+    "kind": "EXECUTION",
+    "status": "ACCEPTED",
+    "definition": "One filled plan from its fill to its close. A thesis may found several positions, which may overlap (D3-4/D3-5).",
+    "identity": {
+      "reference": "TRS-01",
+      "timeframe": "bar",
+      "clock": "bar_close",
+      "availability_rule": "fill bar; each transition on its own bar"
+    },
+    "parameterization": {},
+    "inputs": [
+      "DEX-01",
+      "DEX-03",
+      "DEX-06",
+      "DEX-07"
+    ],
+    "rule": "instance_key = (anchor = fill bar, side = direction, parent = the thesis instance). OPEN on the fill bar; PARTIAL when the DEX-06 partial fills at target 1; CLOSED on the bar of exactly one exit_reason: STOP (initial stop, before target 1), TRAIL_STOP (runner stop after target 1), TARGET_FINAL (target 2), INVALIDATION or ORIGIN (DEX-07), TIMEOUT (DEX-07 ttl), UNCONFIRMED (DEX-04 FILTERED after a resting fill). Termination is EXECUTION/POSITION_CLOSED. Closing a position never changes its thesis's state, and a thesis ending never closes a position by itself (only DEX-07 can).",
+    "units": {
+      "domain": "lifecycle"
+    },
+    "lifecycle": {
+      "states": [
+        "OPEN",
+        "PARTIAL",
+        "CLOSED"
+      ],
+      "exit_reasons": [
+        "STOP",
+        "TRAIL_STOP",
+        "TARGET_FINAL",
+        "INVALIDATION",
+        "ORIGIN",
+        "TIMEOUT",
+        "UNCONFIRMED"
+      ],
+      "terminal_authority": "EXECUTION"
+    },
+    "absence": "None when there is no fill.",
+    "authority": {
+      "evidence": [
+        "REPO",
+        "USER_DECISION"
+      ],
+      "sources": [
+        "src/config_layer/crt_engine_v2.py"
+      ],
+      "lineage": [
+        "F-088",
+        "F-110"
+      ]
+    },
+    "divergences": [
+      {
+        "surface": "Trade.status (crt_engine_v2.py:2710-2844)",
+        "current": "PENDING / OPEN / TP1 / TP2 / STOPPED / STOPPED_STRUCTURAL / TIMEOUT / UNCONFIRMED; STOPPED covers both the initial stop and the runner's trailed stop",
+        "contract": "state and exit_reason are separate; STOP and TRAIL_STOP are distinct reasons",
+        "disposition": "RECORDED"
+      },
+      {
+        "surface": "CRTState.EXECUTION / RESOLUTION",
+        "current": "position lifecycle carried as market CRT states",
+        "contract": "a position is not an episode stage (§3); remapping waits for L3 v2.0.0 (D-4)",
+        "disposition": "RECORDED"
+      }
+    ],
+    "version": 1
+  },
+  "runtime_sha256_unchanged": {
+    "src/config_layer/crt_engine_v2.py": "6e150c1fe0541729684ac2b9282fe000dc1811e21c2d192a22302dd24bea546d",
+    "src/config_layer/crt_setup_handover.py": "0fadb0f949810a96fda023168ec8f6c2d0165b724fe312dd5ef406bf21d25cd9",
+    "src/config_layer/crt_constructor.py": "515152666186ac7e53345d3c2b5eaf7c68c5467b24411fdfcd06b3b1d06af19f",
+    "src/config_layer/crt_transition_ops.py": "5e50c2dc0208944c1879387acbc97c812a5191053122b4d03c6971773a8cfdee",
+    "src/runtime/backtest_v2.py": "02c2e80dbb5ecf6548e397a726735dfa5c00537f79e223188728d2fcc19b3d26",
+    "src/semantics/execution/position.py": "af7455255c9050c8e0dcd25f2849f787573969146ad6f03c0c7bfa2a26b36865",
+    "configs/production/ACTIVE_VERSION": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889",
+    "configs/production/v2_htfcrt_2026_08.json": "f4c2e500795b0bfc8abdd153828d5d47818ac0c8affa1f9c031a317d3dc35c42"
+  },
+  "scope": "Conditional registry binding only; topology D-4 and all production eligibility/consumer boundaries remain separate.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/crt_engine.yaml",
+    "configs/formulas/crt_state_identity.yaml",
+    "src/config_layer/crt_identity_schema.py",
+    "src/semantics/market/episodes.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/governance/test_crt_position_mapping.py",
+    "tests/test_crt_composed_identity.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/memory/semantic-os-memory.md",
+    "docs/memory/engine-memory.md",
+    "docs/reference/schemas.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b6d-execution-mapping.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6d-execution-mapping.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/semantics",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/governance/test_terminal_reason_map.py",
+    "tests/governance/test_concept_grounding.py",
+    "tests/governance/test_crt_position_mapping.py",
+    "tests/test_crt_composed_identity.py",
+    "tests/test_crt_position_admission.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_one_position.py",
+    "tests/governance/test_crt_predicate_supply_contract.py::test_the_naive_invariant_is_false_in_both_directions",
+    "scripts/maintenance/check_governance_invariants.py --all"
+  ],
+  "repo_state_hash": "8fcf801ba5e4+ef43ecfe96ec",
+  "completion_status": "BLOCKED",
+  "baseline": "244 passed, 2 existing skipped in 65.03s (semantic gate before edits).",
+  "runtime_eligible": false,
+  "production_enabled": false,
+  "grounding": {
+    "CRTState.EXECUTION": {
+      "status": "GROUNDED",
+      "payload": {
+        "representation": "crt_engine:CRTState.EXECUTION",
+        "producer": "crt_engine",
+        "schema_version": "crt_state_identity/12",
+        "concept_id": "DEX-05",
+        "parameterization": {},
+        "encoding": "conditional legacy enum display EXECUTION: same-position fill/status evidence is required; OPEN represents OPEN and TP1 represents PARTIAL. The approval transition can precede the fill event on its bar, so the label alone proves neither a fill nor CLOSED.",
+        "absence": "Missing fill evidence leaves lifecycle UNKNOWN, not a fabricated position. A live position can also be in RETEST (resting fill) or RANGE (partial-runner reset); absence of this label is not absence of a position.",
+        "divergence_ref": "DEX-05 CRTState.EXECUTION / RESOLUTION",
+        "consumers": [
+          "src/config_layer/_crt_state_generated.py",
+          "src/config_layer/crt_engine_v2.py",
+          "src/config_layer/crt_replay_admission.py",
+          "src/config_layer/crt_replay_schedule.py"
+        ],
+        "consumers_evidence_class": "HEURISTIC"
+      },
+      "artifacts": [
+        "configs/formulas/representation_registry/crt_engine.yaml"
+      ]
+    },
+    "CRTState.RESOLUTION": {
+      "status": "GROUNDED",
+      "payload": {
+        "representation": "crt_engine:CRTState.RESOLUTION",
+        "producer": "crt_engine",
+        "schema_version": "crt_state_identity/12",
+        "concept_id": "DEX-05",
+        "parameterization": {},
+        "encoding": "conditional legacy transient enum display RESOLUTION after position update: same-position TP1 evidence means PARTIAL; terminal status with filled-position/close evidence means CLOSED. The label alone never proves a full close or a close timestamp.",
+        "absence": "Often absent from post-bar occupancy because reset follows on the same bar. Missing fill/status context leaves lifecycle UNKNOWN; a reset or this label alone cannot certify POSITION_CLOSED.",
+        "divergence_ref": "DEX-05 CRTEngine.process_candle TP1 and Post-resolution reset",
+        "consumers": [
+          "src/config_layer/_crt_state_generated.py",
+          "src/config_layer/crt_engine_v2.py",
+          "src/config_layer/crt_replay_admission.py",
+          "src/config_layer/crt_replay_schedule.py"
+        ],
+        "consumers_evidence_class": "HEURISTIC"
+      },
+      "artifacts": [
+        "configs/formulas/representation_registry/crt_engine.yaml"
+      ]
+    }
+  },
+  "meaning_plane_validation": [],
+  "validation_source_sha256": {
+    "configs/formulas/concept_contracts.yaml": "8a98e9dd3069ffc2cac32a4908da995f088a5422b3bdf438607dbc1eade30b89",
+    "configs/formulas/representation_registry/crt_engine.yaml": "2b5b9bfb6a2fa99df9562eb2809b04b600a1ed9b795e3fad921511fe9eadb849",
+    "configs/formulas/crt_state_identity.yaml": "38fa20a149b494417c4141560cdf0adc126865353cc458856032078600b875b6",
+    "src/config_layer/crt_identity_schema.py": "329e05ec8c1b268b500605c836c74a2399ff8581a5915a23168a5784ba5b3ed1",
+    "src/semantics/market/episodes.py": "5342af824ba1ff4ed6dd202d1ab3a088c6f15f6cca43a20b1fa50509fcd68c6f",
+    "tests/governance/test_representation_registry.py": "2d043d58ab8fc6274bdcb9d7b70c5701c6f5418e6934557373fcfd60abf3a72e",
+    "tests/governance/test_crt_position_mapping.py": "b304d00b580590e0d40bb8083882f2464b63e82a32665c16452ff27fe46b6b80",
+    "tests/test_crt_composed_identity.py": "b77e60dc29f04fd5e18e3e1df51e513dc8d7cfb7e5e92c1dfe14b04612320d6b",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md": "245879de6bf572d4a0f13b6147f496494307e287392f4556530dc20d04c99f96",
+    "docs/memory/semantic-os-memory.md": "d6460ff6c5ebd5e9314ed049f6ef940cf1aad97b4745864e8aba77af0c70956e",
+    "docs/memory/engine-memory.md": "be7d963cf01316b24757b891252d79122c11a0b27a8c346bfdfec53ab931a96a",
+    "docs/reference/schemas.md": "ede7b3252045e697bdc8e77899bfeb47153644065a54a7259f2baf09fadc8e66"
+  },
+  "focused_validation": {
+    "result": "326 passed, 2 skipped in 92.63s",
+    "source_snapshot": "validation_source_sha256",
+    "limitation": "Evidence from the prior tested snapshot; shared HEAD and engine later changed."
+  },
+  "required_completion_validation": {
+    "status": "BLOCKED",
+    "repo_state": "3d513b417039+de10e4a753c4",
+    "required_check_failures_reported": false,
+    "reason": "Undeclared governed shared-tree changes; CLI emitted no individual pass count. Required tests were executed by validate-completion."
+  },
+  "governance_floor": {
+    "command": "scripts/maintenance/check_governance_invariants.py --all",
+    "exit_code": 1,
+    "result": "9 failed, 933 passed, 4 skipped, 9 warnings in 517.88s",
+    "failures": [
+      "tests/governance/test_crt_predicate_supply_contract.py::test_the_naive_invariant_is_false_in_both_directions",
+      "tests/test_session_log.py::test_every_entry_has_core_fields",
+      "tests/test_session_log.py::test_session_log_entry_count_is_bounded",
+      "tests/test_model_paths_literals.py::test_no_new_unauthorized_models_path_literals",
+      "tests/test_model_paths_literals.py::test_debt_is_exact_match_ratchet",
+      "tests/test_model_paths_literals.py::test_scanner_cli_exits_zero",
+      "tests/test_findings_export.py::test_on_disk_export_is_not_hand_edited",
+      "tests/test_corpus_read_lint.py::test_floor_is_green",
+      "tests/test_aggregation_authority.py::test_no_new_hand_rolled_candle_merging"
+    ],
+    "attribution": "Not all failures have an independently verified pre-change baseline. No blanket pre-existing attribution."
+  },
+  "resolver_supply_failure_reproduction": {
+    "result": "1 failed in 2.38s",
+    "assertion": "vector_bound <= vocab",
+    "extra_vector_bound_features": [
+      "higher_low",
+      "lower_high",
+      "sideways"
+    ],
+    "scope": "Ontology/vector supply vocabulary mismatch; these feature declarations are outside B6d mapping edits. No resolver policy change made."
+  },
+  "post_concurrent_commit_validation": {
+    "head": "8fcf801ba5e4ee2a4953ae28c9819773051f8453",
+    "targets": [
+      "tests/governance/test_crt_position_mapping.py",
+      "tests/test_crt_one_position.py",
+      "tests/test_crt_composed_identity.py"
+    ],
+    "result": "51 passed in 24.47s",
+    "limitation": "Targeted verification only; does not recertify the broader floor on the changed shared tree."
+  },
+  "final_source_fingerprint_check": {
+    "configs/formulas/concept_contracts.yaml": {
+      "expected": "8a98e9dd3069ffc2cac32a4908da995f088a5422b3bdf438607dbc1eade30b89",
+      "actual": "8a98e9dd3069ffc2cac32a4908da995f088a5422b3bdf438607dbc1eade30b89",
+      "matches": true
+    },
+    "configs/formulas/representation_registry/crt_engine.yaml": {
+      "expected": "2b5b9bfb6a2fa99df9562eb2809b04b600a1ed9b795e3fad921511fe9eadb849",
+      "actual": "2b5b9bfb6a2fa99df9562eb2809b04b600a1ed9b795e3fad921511fe9eadb849",
+      "matches": true
+    },
+    "configs/formulas/crt_state_identity.yaml": {
+      "expected": "38fa20a149b494417c4141560cdf0adc126865353cc458856032078600b875b6",
+      "actual": "38fa20a149b494417c4141560cdf0adc126865353cc458856032078600b875b6",
+      "matches": true
+    },
+    "src/config_layer/crt_identity_schema.py": {
+      "expected": "329e05ec8c1b268b500605c836c74a2399ff8581a5915a23168a5784ba5b3ed1",
+      "actual": "329e05ec8c1b268b500605c836c74a2399ff8581a5915a23168a5784ba5b3ed1",
+      "matches": true
+    },
+    "src/semantics/market/episodes.py": {
+      "expected": "5342af824ba1ff4ed6dd202d1ab3a088c6f15f6cca43a20b1fa50509fcd68c6f",
+      "actual": "5342af824ba1ff4ed6dd202d1ab3a088c6f15f6cca43a20b1fa50509fcd68c6f",
+      "matches": true
+    },
+    "tests/governance/test_representation_registry.py": {
+      "expected": "2d043d58ab8fc6274bdcb9d7b70c5701c6f5418e6934557373fcfd60abf3a72e",
+      "actual": "2d043d58ab8fc6274bdcb9d7b70c5701c6f5418e6934557373fcfd60abf3a72e",
+      "matches": true
+    },
+    "tests/governance/test_crt_position_mapping.py": {
+      "expected": "b304d00b580590e0d40bb8083882f2464b63e82a32665c16452ff27fe46b6b80",
+      "actual": "b304d00b580590e0d40bb8083882f2464b63e82a32665c16452ff27fe46b6b80",
+      "matches": true
+    },
+    "tests/test_crt_composed_identity.py": {
+      "expected": "b77e60dc29f04fd5e18e3e1df51e513dc8d7cfb7e5e92c1dfe14b04612320d6b",
+      "actual": "b77e60dc29f04fd5e18e3e1df51e513dc8d7cfb7e5e92c1dfe14b04612320d6b",
+      "matches": true
+    },
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md": {
+      "expected": "245879de6bf572d4a0f13b6147f496494307e287392f4556530dc20d04c99f96",
+      "actual": "245879de6bf572d4a0f13b6147f496494307e287392f4556530dc20d04c99f96",
+      "matches": true
+    },
+    "docs/memory/semantic-os-memory.md": {
+      "expected": "d6460ff6c5ebd5e9314ed049f6ef940cf1aad97b4745864e8aba77af0c70956e",
+      "actual": "d6460ff6c5ebd5e9314ed049f6ef940cf1aad97b4745864e8aba77af0c70956e",
+      "matches": true
+    },
+    "docs/memory/engine-memory.md": {
+      "expected": "be7d963cf01316b24757b891252d79122c11a0b27a8c346bfdfec53ab931a96a",
+      "actual": "be7d963cf01316b24757b891252d79122c11a0b27a8c346bfdfec53ab931a96a",
+      "matches": true
+    },
+    "docs/reference/schemas.md": {
+      "expected": "ede7b3252045e697bdc8e77899bfeb47153644065a54a7259f2baf09fadc8e66",
+      "actual": "ede7b3252045e697bdc8e77899bfeb47153644065a54a7259f2baf09fadc8e66",
+      "matches": true
+    }
+  },
+  "runtime_snapshot_recheck": {
+    "src/config_layer/crt_engine_v2.py": {
+      "before_mapping": "6e150c1fe0541729684ac2b9282fe000dc1811e21c2d192a22302dd24bea546d",
+      "current": "5a310fd1f67d23d8f63aafc362d6c14c5dcaa36201b70f4c7550945cbf85ba81",
+      "matches": false
+    },
+    "src/config_layer/crt_setup_handover.py": {
+      "before_mapping": "0fadb0f949810a96fda023168ec8f6c2d0165b724fe312dd5ef406bf21d25cd9",
+      "current": "0fadb0f949810a96fda023168ec8f6c2d0165b724fe312dd5ef406bf21d25cd9",
+      "matches": true
+    },
+    "src/config_layer/crt_constructor.py": {
+      "before_mapping": "515152666186ac7e53345d3c2b5eaf7c68c5467b24411fdfcd06b3b1d06af19f",
+      "current": "515152666186ac7e53345d3c2b5eaf7c68c5467b24411fdfcd06b3b1d06af19f",
+      "matches": true
+    },
+    "src/config_layer/crt_transition_ops.py": {
+      "before_mapping": "5e50c2dc0208944c1879387acbc97c812a5191053122b4d03c6971773a8cfdee",
+      "current": "5e50c2dc0208944c1879387acbc97c812a5191053122b4d03c6971773a8cfdee",
+      "matches": true
+    },
+    "src/runtime/backtest_v2.py": {
+      "before_mapping": "02c2e80dbb5ecf6548e397a726735dfa5c00537f79e223188728d2fcc19b3d26",
+      "current": "02c2e80dbb5ecf6548e397a726735dfa5c00537f79e223188728d2fcc19b3d26",
+      "matches": true
+    },
+    "src/semantics/execution/position.py": {
+      "before_mapping": "af7455255c9050c8e0dcd25f2849f787573969146ad6f03c0c7bfa2a26b36865",
+      "current": "af7455255c9050c8e0dcd25f2849f787573969146ad6f03c0c7bfa2a26b36865",
+      "matches": true
+    },
+    "configs/production/ACTIVE_VERSION": {
+      "before_mapping": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889",
+      "current": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889",
+      "matches": true
+    },
+    "configs/production/v2_htfcrt_2026_08.json": {
+      "before_mapping": "f4c2e500795b0bfc8abdd153828d5d47818ac0c8affa1f9c031a317d3dc35c42",
+      "current": "f4c2e500795b0bfc8abdd153828d5d47818ac0c8affa1f9c031a317d3dc35c42",
+      "matches": true
+    }
+  },
+  "runtime_snapshot_note": "Original hashes are retained as pre-mapping evidence, not a current unchanged-runtime claim. crt_engine_v2.py changed during validation; HEAD advanced to 8fcf801b, adding a one-live-position guard. Working-tree reset direction guards are also present; full authorship is unverified. Preserve concurrent work.",
+  "remaining_boundaries": [
+    "GAP-COMPOSED-001 production consumer-wide identity propagation",
+    "GAP-COMPOSED-002 complete consumer/execution certification",
+    "GAP-COMPOSED-004 production route selection, consumer migration and legacy retirement",
+    "GAP-COMPOSED-005 shared-tree ownership and global governance closure",
+    "D-4 topology split and contextual position-instance projection remain separate from conditional enum mappings"
+  ],
+  "latest_structural_validation": {
+    "checks_executed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml', 'configs/production/v1_multi_2026_03.json', 'configs/production/v1_multi_2026_03_force_accept.json', 'configs/production/v2_dispkill_shadow_2026_08.json']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/data_provenance/ohlcv_clock_registry.json",
+        "configs/formulas/market_crt_states.yaml",
+        "configs/formulas/market_ontology.yaml",
+        "configs/formulas/representation_registry/research_number_validation.yaml",
+        "configs/formulas/terminal_reason_map.yaml",
+        "configs/production/v1_multi_2026_03.json",
+        "configs/production/v1_multi_2026_03_force_accept.json",
+        "configs/production/v2_dispkill_shadow_2026_08.json",
+        "configs/production/v2_htfcrt_2026_08.json",
+        "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+        "configs/production/v2_htfcrt_e01lifecycle_shadow_2026_10.json",
+        "configs/production/v2_htfcrt_k23_shadow_2026_09.json",
+        "configs/production/v2_htfcrt_objgate_shadow_2026_08.json",
+        "configs/production/v2_multi_2026_04.json",
+        "configs/production/v2_multi_2026_04_v3session_probe.json",
+        "configs/production/v2_multi_bitnet_shadow_2026_07.json",
+        "configs/production/v2_multi_dimfix_shadow_2026_07.json",
+        "configs/production/v3_multi_2026_06.json",
+        "configs/production/v3_unified_market_structure_2026_09.json",
+        "configs/production/v4_crt_sot_2026_08.json",
+        "configs/production/v4_dual_construction_2026_09.json",
+        "configs/production/v4_multi_2026_06.json",
+        "configs/production/v5_htfcrt_sot_dual_k23_2026_09.json",
+        "scripts/analysis/build_resolver_overlay.py",
+        "scripts/analysis/gate2b_adjudication.py",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/btc_exit_fit.py",
+        "scripts/research/run_bar_pipeline.py",
+        "scripts/research/xauusd_mt5_cost_seed_stops.py",
+        "src/charts/chart_api.py",
+        "src/charts/crt_overlay.py",
+        "src/charts/recorded_foundings.py",
+        "src/charts/resolver_overlay.py",
+        "src/charts/shared_construction_overlay.py",
+        "src/config_layer/crt_construction_inputs.py",
+        "src/config_layer/crt_construction_schema.py",
+        "src/config_layer/crt_constructor.py",
+        "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/crt_replay_admission.py",
+        "src/config_layer/crt_replay_schedule.py",
+        "src/config_layer/crt_setup_handover.py",
+        "src/control_plane/dashboard_api.py",
+        "src/core/position_sizing.py",
+        "src/core/ultron_risk_gate.py",
+        "src/features/crt_construction_resolver.py",
+        "src/features/derived_math.py",
+        "src/features/feature_pipeline.py",
+        "src/features/formula_registry.py",
+        "src/features/registry/__init__.py",
+        "src/features/registry/research_registry.py",
+        "src/governance/run_identity.py",
+        "src/research/bar_pipeline/",
+        "src/research/btc_exit_fit/",
+        "src/research/costs.py",
+        "src/research/measurement/forward_walk.py",
+        "src/research/number_validation/",
+        "src/research/resample.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_construction_trace.py",
+        "src/runtime/crt_replay_source.py",
+        "src/runtime/crt_run_binding.py",
+        "src/runtime/live_engine_hook.py",
+        "src/runtime/live_rail_orchestrator.py",
+        "src/semantics/market/conditions.py",
+        "src/utils/run_linkage.py",
+        "tests/governance/test_concept_contracts.py",
+        "tests/governance/test_concept_grounding.py",
+        "tests/governance/test_schema_version_registry.py",
+        "tests/research/test_bar_pipeline.py",
+        "tests/research/test_btc_exit_fit.py",
+        "tests/research/test_number_validation_experiment.py",
+        "tests/research/test_number_validation_producers.py",
+        "tests/test_b0b1_feature_semantic_migration.py",
+        "tests/test_base_strategy_instrument_sizing.py",
+        "tests/test_crt_atr_provenance.py",
+        "tests/test_crt_confirmation_preflight.py",
+        "tests/test_crt_construction_inputs.py",
+        "tests/test_crt_construction_policy.py",
+        "tests/test_crt_constructor.py",
+        "tests/test_crt_object_relations.py",
+        "tests/test_crt_position_admission.py",
+        "tests/test_crt_recorded_foundings.py",
+        "tests/test_crt_replay_admission.py",
+        "tests/test_crt_replay_commit.py",
+        "tests/test_crt_replay_runner.py",
+        "tests/test_crt_replay_schedule.py",
+        "tests/test_crt_replay_source.py",
+        "tests/test_crt_run_binding.py",
+        "tests/test_crt_setup_handover.py",
+        "tests/test_crt_shared_chart.py",
+        "tests/test_crt_shared_resolver.py",
+        "tests/test_crt_shared_trace.py",
+        "tests/test_crt_strict_founding.py",
+        "tests/test_dashboard_run_scope.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_feature_pipeline.py",
+        "tests/test_gate2b_generator.py",
+        "tests/test_net_target_rule.py",
+        "tests/test_resolver_lifecycle_track.py",
+        "tests/test_run_identity.py",
+        "tests/test_run_linkage.py",
+        "tests/test_semantic_registry.py",
+        "tests/test_session_hour_aliases.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "8fcf801ba5e4+ef43ecfe96ec",
+      "required_checks": [
+        "tests/test_construction_protocol.py",
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_feature_lineage.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_geometry_census.py",
+        "tests/test_semantic_grounding.py",
+        "tests/test_semantic_registry.py",
+        "tests/test_topic_docs.py"
+      ]
+    },
+    "note": "Read-only structure snapshot; does not replace executed required checks above."
+  }
+}

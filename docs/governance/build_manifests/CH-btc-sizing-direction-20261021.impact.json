@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-btc-sizing-direction-20261021",
+  "objective": "Record BUY/SELL direction at actual sizing-rejection calls during a fresh BTCUSDT H4 90-day Account A diagnostic with the previously authorized XAUUSD sizing substitution.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["results/research/btc_strategies_h4_sizing_direction_20261021/report.html", "results/research/btc_strategies_h4_sizing_direction_20261021/results.json", "results/research/btc_strategies_h4_sizing_direction_20261021/sizing_rejections.csv", "results/research/btc_strategies_h4_sizing_direction_20261021/signals.csv", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this diagnostic report directory, task manifests and appended log entry.",
+  "measurement_basis": "No source/config edits. Disposable process selects Account A and copies only XAUUSD contract_size/lot_min/lot_step/lot_max to BTCUSDT. Observe caller signal at actual _get_lot_size calls, preserve returned value, record rejected side, timestamp, entry, stop and minimum-lot risk. Same admitted H4 corpus and July 11-October 9 exclusive evaluation window, 300 input context bars. Canonical independent 40-bar gross outcome walk with SL-first gap-aware stops; no costs/portfolio return claims. Prior source/config drift recorded; run-internal drift invalidates results."
+}

@@ -1,0 +1,47 @@
+{
+  "change_id": "CH-btc-accumulation-long-view-20261019",
+  "objective": "Isolate existing accumulation-long hypothetical labels in BTC chart with AMD filter, matching entry markers and selectable full cohort table; retain saved outcomes and actual decisions unchanged.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/render_btc.py",
+    "tests/tools/test_btc_run_selector.py",
+    "tools/btc_chart/README.md",
+    "BTCUSD Bar Features.html",
+    "tools/btc_chart/btc_bar_features.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-btc-accumulation-long-view-20261019.impact.json",
+    "docs/governance/build_manifests/CH-btc-accumulation-long-view-20261019.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Saved all-bar reference is a historical barrier-only counterfactual, not the new confirmed CRT exit mode or actual trades. Label explicitly and preserve original producer/contract provenance."
+    },
+    {
+      "blocking": false,
+      "reason": "Some setup stages are absent from the visible window or price snapshots; mark partial observation, do not reconstruct undocumented formation levels."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared checkout has unrelated governed edits; no ownership or global completion claim."
+    }
+  ],
+  "constraints": [
+    "Read AMD from existing run bars; do not invent an AMD-to-entry rule or recompute indicator formulas in the chart.",
+    "S# paths come from sealed engine transition/reset trace and event reasons. Observation points use recorded bar close and explicitly state that basis.",
+    "H# prices/outcomes come verbatim from saved reference CSV; no TP, stop or return arithmetic in the renderer.",
+    "Keep T#/R# real decisions separate from S# setup observations and H# hindsight reference hypotheses.",
+    "Hypotheses must match exact corpus/window, have a full 40-bar horizon and retain their saved source labels. Costs/net unknown; overlapping labels not a portfolio.",
+    "Reference CSV SHA e2ce91406a30a70ead00b8f224f575c808407ce46a580d284b3c32b1fced34ed and report SHA 17ae34e594df046e3cd66ce96f3e2d4645d4b5c538a0742b8be6526d36b71d83 are frozen inputs, never edited.",
+    "No production/runtime/GPU/CPU exit code changes or new market-trade run.",
+    "Filter existing labels only; no new walk, strategy adoption, return computation or economic claim. Accumulation-long is default viewing cohort, not production configuration."
+  ],
+  "rollback_boundary": "Remove only new analysis metadata/controls/rendering and tests/docs; regenerate HTML. Preserve AMD inputs, frozen references, run identities and all engine evidence."
+}

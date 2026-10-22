@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-crt-b5b-shared-trace-consumer",
+  "objective": "Migrate construction-trace observation to a read-only shared-step accessor, with explicit independent-comparison versus shared-only modes and versioned trace rows.",
+  "change_classes": ["TRACE_OBSERVATION_JOIN", "DOCUMENTATION_ONLY"],
+  "affected_files": ["src/features/crt_construction_resolver.py", "src/runtime/crt_construction_trace.py", "src/runtime/backtest_v2.py", "tests/test_crt_shared_trace.py", "tests/test_crt_shared_resolver.py", "docs/governance/schema_version_registry.json", "docs/reference/schemas.md", "docs/memory/runtime-memory.md", "docs/topics/crt-spine.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5b-shared-trace-consumer.impact.json", "docs/governance/build_manifests/CH-crt-b5b-shared-trace-consumer.completion.json"],
+  "required_checks_ack": ["tests/test_crt_construction_trace.py", "tests/test_crt_construction_trace_envelope.py", "tests/test_resolver_metadata.py", "tests/test_construction_protocol.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_shared_trace.py", "tests/test_crt_shared_resolver.py", "tests/governance/test_schema_version_registry.py"],
+  "unknowns": [],
+  "authorities_inspected": ["runtime.crt_construction_trace config/emitter and v2 tests", "runtime.backtest_v2 construction-trace caller after process_candle", "features.crt_construction_resolver", "docs/reference/schemas.md section 9.17", "docs/governance/SCHEMA_EVOLUTION_CONTRACT.md", "schema_version_registry.json"],
+  "scope": "Observation only. Add a detached current-bar step accessor and pass the engine to the existing trace call. Trace schema 3 records shared-step status/data and explicit comparison mode. Legacy schema 2 remains emittable with unchanged row shape; historical schema 1 is preserved as archive history, not newly emittable. Shared-only mode does not instantiate/advance the historical resolver; independent mode retains its separate answer without injecting engine state. Never select/advance a constructor from the observer. Existing production configs remain schema 2 and unchanged; explicit schema-3 config loading requires comparison_mode.",
+  "limits": "No active configuration/production selection, new feature/formula/FM ID, historical resolver retirement, mode-C/cache/chart migration, full run identity or corpus study. Existing legacy fixture/schema failures are baseline evidence, not repaired in this slice.",
+  "rollback_boundary": "Reverse the shared read accessor, schema-3 emission/config support, read-only caller argument and related schema registration/tests/docs together; preserve schema-2 output and all earlier work."
+}

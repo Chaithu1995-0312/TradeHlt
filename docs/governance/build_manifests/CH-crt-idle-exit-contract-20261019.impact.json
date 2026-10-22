@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-crt-idle-exit-contract-20261019",
+  "objective": "Repair the no-touch ExecutionEngine.update_trade return contract so the existing after-resting-fills structural invalidation and trade TTL execute; characterize CPU alignment limits without changing lifecycle thresholds, fill timing, costs or production settings.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "tests/test_displacement_origin_kill.py",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/governance/build_manifests/CH-crt-idle-exit-contract-20261019.impact.json",
+    "docs/governance/build_manifests/CH-crt-idle-exit-contract-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Shared checkout contains pre-existing source/config edits and stashes. No historical market equivalence or global green claim; isolate one return-contract insertion."
+    },
+    {
+      "blocking": false,
+      "reason": "Full engine-to-walk parity remains unproven: current walk omits structural/unconfirmed exits and actual market study has no entries."
+    }
+  ],
+  "rollback_boundary": "Remove only the inserted UNCHANGED return and task-owned regression/finding/doc additions. Preserve existing shared edits, historical run artifacts, formulas and production configs.",
+  "constraints": [
+    "Behavior change is explicit: live no-touch trades can now reach existing structural-close and TTL branches.",
+    "No price, PnL, ATR, stop/target or lifecycle formulas introduced.",
+    "Use real process_candle and pricing on synthetic accepted-position fixtures; test both directions and OPEN/TP1 states.",
+    "Resting-order simulator semantics are immediate fill at RETEST close; confirmation exits are outside current barrier adapter."
+  ]
+}

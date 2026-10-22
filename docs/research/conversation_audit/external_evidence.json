@@ -1,0 +1,22 @@
+[
+  {
+    "id": "web-mt5-profit",
+    "path": "MetaQuotes OrderCalcProfit",
+    "url": "https://www.mql5.com/en/docs/trading/ordercalcprofit",
+    "captured_at": "2026-10-15T22:38:51.128602+00:00",
+    "method": "official MetaQuotes page read with web tool",
+    "paraphrase": "OrderCalcProfit estimates a price-profit result from order type, symbol, volume, opening price and closing price, returning the result in account currency.",
+    "sha256": "0ed273644f5134ce845be14e469ef73652ac953b4b998dfb8ae87479cf2b185d",
+    "hash_basis": "recorded paraphrase only, not the full remote page"
+  },
+  {
+    "id": "web-mt5-margin",
+    "path": "MetaQuotes OrderCalcMargin",
+    "url": "https://www.mql5.com/en/docs/trading/ordercalcmargin",
+    "captured_at": "2026-10-15T22:38:51.128602+00:00",
+    "method": "official MetaQuotes page read with web tool",
+    "paraphrase": "OrderCalcMargin is the separate pre-trade estimator for required margin for an order; its output is not a complete net trading result.",
+    "sha256": "0eb2706e4668785e888fcf23b4378a3610b75fcb97862725618d93acf91a631e",
+    "hash_basis": "recorded paraphrase only, not the full remote page"
+  }
+]

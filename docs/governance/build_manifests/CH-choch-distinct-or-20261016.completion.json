@@ -1,0 +1,48 @@
+{
+  "change_id": "CH-choch-distinct-or-20261016",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/memory/semantic-os-memory.md",
+    "tests/governance/test_concept_grounding.py",
+    "tests/governance/test_concept_contracts.py",
+    "src/semantics/market/conditions.py",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "baseline": "validate_all == []; targeted baseline 96 passed, 1 pre-existing failure: test_lineage_produced_by_resolves for nearest_active_swing_high_level -> level_lifecycle.nearest_active_levels.",
+  "frozen_authority_sha256_before": {
+    "configs/formulas/market_ontology.yaml": "3507056fbc79729503f41fff5f4608ea59572a17b6a75f6652b23b73e8753081",
+    "src/features/smc/choch.py": "e70dfefa2147ab501f72f86064f99035c83d63cf6b72300d47746c3e68eb58ad",
+    "src/features/feature_schema.py": "d57699390b5b6948e6e7bc0ad015a373aefcb13ecd9cdde31a3ee144a6c1f731",
+    "configs/production/ACTIVE_VERSION": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889",
+    "configs/production/v2_htfcrt_2026_08.json": "e88f0801cc3aa9028b13050622b058bbd1174b695ee2b540c4588538661de804"
+  },
+  "frozen_authority_check": "Byte-identical during this edit: market ontology, FM-083 callable, feature schema, active config pointer and active production JSON.",
+  "local_validation": {
+    "semantic_suite": "236 passed, 2 skipped; final contract/grounding rerun after version-note formatting repair",
+    "validate_all": [],
+    "grounding": "MKT-E03/MKT-E13/MKT-E14 GROUNDED ACCEPTED; zero representations",
+    "required_checks": "74 passed, 1 pre-existing lineage failure: nearest_active_swing_high_level -> level_lifecycle.nearest_active_levels",
+    "baseline": "96 passed, same lineage failure before edits",
+    "frozen_authority_hash_matches": {
+      "configs/formulas/market_ontology.yaml": true,
+      "src/features/smc/choch.py": true,
+      "src/features/feature_schema.py": true,
+      "configs/production/ACTIVE_VERSION": true,
+      "configs/production/v2_htfcrt_2026_08.json": true
+    }
+  },
+  "completion_limit": "Unrelated undeclared governed changes and pre-existing lineage failure. No numerical producer or runtime integration claimed."
+}

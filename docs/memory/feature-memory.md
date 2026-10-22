@@ -31,6 +31,7 @@ Index the canonical feature surface: schema identity, pipeline emission, geometr
 | Ontology (meaning) | `configs/formulas/market_ontology.yaml` |
 | Monitor | `src/features/feature_monitor.py` |
 | Session clock | `src/features/broker_clock.py` |
+| Shared CRT construction adapter | `src/features/crt_construction_resolver.py` · optional engine-prepared structural entry over `CRTConstructor`/`SetupContext`; historical `crt_state_resolver.py` remains separate (B5a) |
 
 ## Exit points
 
@@ -82,3 +83,22 @@ Index the canonical feature surface: schema identity, pipeline emission, geometr
 ## Last generation timestamp
 
 2026-08-07
+
+
+## Research numerical foundations (2026-10-15)
+
+SEM-039 causal trailing price-change moments and SEM-041 eventual Brownian barrier null live in
+canonical derived_math. Consumers call the public formula_registry.compute_research dispatch;
+research/number_validation/producers.py attaches concept, parameterization and availability
+identities. The regimes section is ownership-policed; PROPOSED SEM-040 scaling has no producer.
+These values are research-only and do not enter CANONICAL_FEATURES or production decisions.
+
+
+## Encoder supply versus CRT predicate vocabulary (2026-10-18, B6e)
+
+Schema-v9 FM-121/122/123 higher_low/lower_high/sideways are canonical
+stateful encoder inputs, but are not declared CRT predicate permissions.
+FeatureStateEncoder requires supplied values; CRTStateResolver rejects a when
+reference unless feature_states declares it. Tests pin both boundaries in
+test_crt_predicate_supply_contract.py and the 16-state encoder set in
+test_feature_states.py. No runtime, config, feature identity or formula change.

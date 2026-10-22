@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-h113-zone-casebook-20261020",
+  "objective": "Record the full H113-only timing investigation and ongoing questions, and expose frozen entry-close FVG, rejection block and order block ancestry without changing old outcomes.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/record_h113.py",
+    "tests/tools/test_h113_casebook.py",
+    "results/research/h113_intrabar_20261020/zone_context.json",
+    "docs/analysis/2026-10-20_h113-investigation.md",
+    "docs/artifacts/2026-10-20_h113-investigation.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-h113-zone-casebook-20261020.impact.json",
+    "docs/governance/build_manifests/CH-h113-zone-casebook-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Historical overlays do not prove these zones caused returns. Only H113 examined."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared source differs from historical run; label current canonical spot-check separately and retain frozen historical observations."
+    }
+  ],
+  "constraints": [
+    "Read frozen row and feature states; preserve root chart, timing evidence, H4 labels and totals.",
+    "Load bounded H4 via corpus SSOT with identical declared identity-only admission and UTC clock; pin corpus hash.",
+    "Zone production only via canonical features.smc finders with saved swing_window and smc_max_window. No local feature or exit formula math.",
+    "Source index is not availability time: report first observed closed bar for each recorded zone separately; FVG middle needs third close; rejection needs k confirmation bars.",
+    "Record investigation chronology, separate H4/M1 bases, source references, fixed facts, open research and row-only continuation; no portfolio relabeling or live orders."
+  ],
+  "rollback_boundary": "Remove only the new H113 casebook tool, tests, documents, zone JSON and manifests; preserve all prior evidence."
+}

@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-rejection-atlas-binding-20261015",
+  "date_utc": "2026-10-15",
+  "objective": "Write the FM-124..127 alias binding into HtmlArtifacts/canonical_feature_atlas.html. The four rows move from UNVERIFIED to MATCH. No formula, ontology, or vector change.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "change_class_rationale": "The atlas is a read-only HTML viewer. The notes bind existing model names to formulas already registered in market_ontology.yaml. HtmlArtifacts is outside GOVERNED_SURFACE_PREFIXES.",
+  "affected_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "affected_feature_ids": ["FM-124", "FM-125", "FM-126", "FM-127"],
+  "affected_models": "none",
+  "affected_production_config": "none",
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the atlas findings for the four rejection rows, the banner sentence, the metric notes, and this manifest.",
+  "authority_granted": "User said write, after the binding was stated for the four rejection-block atlas rows.",
+  "authority_NOT_granted": "No new feature, no ontology edit, no schema-order change, no G001.",
+  "production_behavior_changed": "no",
+  "declared_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-rejection-atlas-binding-20261015.impact.json"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "PENDING"
+}

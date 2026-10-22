@@ -163,3 +163,83 @@ Only a derived object that can prove `VERIFIED` on **both** halves and identical
 `config_hash` may be formed. Any other pair (one empty, one unknown, one historic) is refused —
 so the "F-101 fourth identifier" problem is resolved by construction: there is now exactly **one**
 identity authority, and any artifact that cannot present it is `UNVERIFIED`.
+
+## Selected CRT route binding (CH-crt-b6b-run-binding, 2026-10-17)
+
+`CRT_RUN_BINDING_VERSION: 1.0`. The canonical authority adds an optional
+`crt_run_binding` extension for explicitly selected composed CRT runs. Historical
+six-field records serialize unchanged; none are reconstructed or upgraded.
+`BacktestRunner.use_recorded_foundings()` selects recorded replay;
+`BacktestRunner.use_shared_construction()` explicitly selects the strict shared-native
+research route. Production/CLI defaults and `composed.runtime_eligible: false` remain unchanged.
+
+The package records the run ID, selected route, composed constructor declaration ID,
+actual constructor profile, optional replay source run/policy/manifest/events fingerprints,
+and separate SHA-256 components for effective configuration, feature inputs, capability
+package, implementation and selection. The configuration component includes actual
+BacktestConfig/CRTConfig values, registry contents/metadata, runtime section accessors,
+caller overrides, resolved runner gates and actual driver/engine settings. This records
+explicit environment overrides through their resolved values, without reading `.env`.
+The feature component pins the supplied vectors, timestamp index and resolver extras;
+it does not assert that a prebuilt frame was produced by the production pipeline.
+
+Before each `CRTBarDriver.advance`, compare timestamp, OHLCV and original index to the
+same admitted in-memory corpus through `CandleLoader.from_admitted_corpus`. Both routes
+make admitted canonical UTC explicit before warmup/initialization. Version 1 requires
+all admitted bars in order, including warmup, and an exact declared count. No skipped,
+foreign, reordered, duplicated or truncated feed can receive a completed binding.
+A window must be separately admitted; the binding never rebases founding indexes.
+Physical corpus bytes identity and ordered consumed stream identity remain distinct.
+
+The implementation component pins the explicitly listed package files and actual bound
+Python service callables, including substituted test methods. Start/end snapshots reject
+persistent changes to configuration, features, policy/capabilities, code, selected schedule
+or source artifacts before successful report writes. The package is content provenance,
+not authenticity or isolation: it does not freeze a Python process, detect a transient
+change restored before finalization, capture mutable closure/global state, prove every
+transitive import, or archive all hashed configuration contents. It grants no semantic,
+input-safety, market-quality, economic or production approval. Production eligibility
+in this extension is always false; remaining composed eligibility gaps stay open.
+
+`run_identity.json`, summary and run manifest carry the complete extension; trades/events
+carry its `crt_package_sha256` as a pointer to the full run record. The report text is a
+human summary; use the canonical JSON for package joins. The writer remains a pure sink.
+The legacy EFAP status is inherited unchanged (an unadmitted fixture configuration stays
+UNVERIFIED even with a complete package). Missing legacy identity cannot degrade into a
+successful selected run. `can_join` preserves deny-first UNVERIFIED/run/config checks,
+then rejects one-sided, unknown, malformed or different CRT packages and different
+physical dataset hashes. Explicit null extensions are invalid. Two old records retain
+their original gate; stripping an extension is not evidence of package compatibility.
+
+Validation: `tests/test_crt_run_binding.py`, `tests/test_run_identity.py`, and bounded
+28-bar runner cases in `tests/test_crt_replay_runner.py`. These synthetic cases exercise
+both routes, row stamping, UTC normalization, feed mismatch/incompleteness and persistent
+configuration/feature/implementation/source/profile drift. They do not run a market study.
+
+
+## Selected CRT artifact consumption (B6h, 2026-10-18)
+
+The selected runner seals its declared events, trades_csv and optional schema-3
+construction_trace after outputs/trace close and before completed-manifest
+publication. The independently versioned inline CRT artifact envelope pins the
+canonical identity digest, package digest, resolved pointers and exact content
+hashes; null roles represent absent empty writer outputs. No circular manifest
+or identity file hashes are introduced. The canonical run_identity module owns
+sealing, validation and row identity checks. Selected sealing/publication errors
+propagate; their completed manifest is published by atomic replacement. Older
+unselected runner manifest behavior remains best-effort.
+
+Shared chart consumption validates the manifest/identity sidecar, run/corpus and
+package/envelope, checks all declared file bytes and event/trade row identities,
+and uses canonical can_join. The chart parses the checked trace bytes directly,
+validates trace configuration/profile against the bound route, and exposes
+identity_evidence through chart_api. No extension yields LEGACY_UNBOUND display
+evidence; a malformed or one-sided bound record rejects, never legacy fallback.
+Valid UNVERIFIED identities yield unavailable BOUND_UNVERIFIED and are not
+upgraded. BOUND_VERIFIED denotes provenance validation only.
+
+Stripping every provenance carrier cannot be detected without an independent
+trusted catalog; such files can at most receive legacy evidence status. Hashes
+do not provide authenticity. The recorded founding reader, default caller
+migration, live/scoring/shadow certification and D-4 projection remain separate.
+Production eligibility remains false and four composed gaps remain open.

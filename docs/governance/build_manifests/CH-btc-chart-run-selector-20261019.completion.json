@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-btc-chart-run-selector-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+b4415375cecb",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "checks_executed": [
+    "tests/tools/test_btc_run_selector.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "check_results": {
+    "selector_tests": "5 passed",
+    "node_ui_checks": "Run selection, complete iframe replacement, saved ID and URL restoration, stale height-message rejection, all inline scripts compile, actual H4 view renders 366 bars, features switch, candles/markers map to recorded values, and table fallback works without CDN.",
+    "required_checks": "PASS: final completion validator executed all required class checks; only undeclared unrelated shared-tree surfaces blocked global completion."
+  },
+  "completion_status_reason": "Requested run-selector UI implemented and tested; global shared-tree completion remains partial because unrelated governed files are modified.",
+  "outputs": [
+    "BTCUSD Bar Features.html",
+    "tools/btc_chart/btc_bar_features.html"
+  ],
+  "run_choices": [
+    "snapshot:BTCUSD:M15:2026-10-14 20:56 UTC",
+    "run_20261018_201653",
+    "run_20261018_201657"
+  ],
+  "runtime_or_trading_math_changed": false,
+  "production_config_changed": false,
+  "economic_claims_allowed": false,
+  "declared_files": [
+    "tools/btc_chart/render_btc.py",
+    "tools/btc_chart/btc_bar_features.html",
+    "BTCUSD Bar Features.html",
+    "tools/btc_chart/README.md",
+    "tests/tools/test_btc_run_selector.py",
+    "docs/governance/build_manifests/CH-btc-chart-run-selector-20261019.impact.json",
+    "docs/governance/build_manifests/CH-btc-chart-run-selector-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "completion_validation": "BLOCKED only by unrelated existing governed changes; no required-check failures."
+}

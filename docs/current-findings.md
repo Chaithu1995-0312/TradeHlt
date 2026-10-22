@@ -1,5 +1,31 @@
 # Current Findings — Repository Truths (living)
 
+> 2026-10-21 resolved strategy account-risk conflict (user-authorized):
+> `StrategyResult.validate` now reuses `AccountRules.from_capital_management` and its
+> `max_sl_inr` budget instead of a separate INR 25,000 constant. Account A and B boundary,
+> account-switch and missing-account regressions are covered in
+> [account-risk tests](../tests/test_strategy_result_account_risk.py).
+> The fresh BTCUSDT H4 Account-A/XAU-sizing diagnostic has 56 accepted independent gross
+> signal probes, 17 target hits, 39 stop hits and zero strategy validation errors.
+> [Report](../results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/report.html).
+> Concurrent shared-tree changes prevent causal attribution of all differences from the
+> older report. No net-return, portfolio-performance or production-readiness claim.
+
+> 2026-10-20 configuration route change (user-authorized): the active setup now requires
+> `construction_route=shared_native`, with approval-bar-close entry and retest stop guard.
+> Production factories and the shared driver auto-select the existing strict constructor/resolver;
+> startup and per-bar guards reject missing or conflicting bindings. Historical setup profiles
+> explicitly retain `legacy`. The earlier three-trade engine-only run is not validation of this
+> combined route; new validation is recorded separately. No economic or live-readiness upgrade.
+> Contract: [Configuration reference](reference/config-reference.md#required-construction-route-2026-10-20).
+
+> 2026-10-20 paper integration scope note: `LiveRailOrchestrator` now has an explicit
+> externally supplied paper-settlement handoff and lifecycle report. Its controlled
+> signal/outcome tests exercise close bookkeeping and audit retry handling, not
+> strategy profitability, automatic exit simulation, verified INR mark-to-market or
+> the full real-candle four-engine route. This does not close or upgrade F-010.
+> Contract and limits: [Live execution](topics/live-execution.md).
+
 > Created: 2026-06-03 · Updated: 2026-09-16
 >
 > **What this is.** The repo's *current validated conclusions* — the verdicts that change roadmap
@@ -878,6 +904,16 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 - Note:          Correctness-only; no economic claim. `total_setups` is unchanged at 1 on the full 47,275-bar XAUUSD corpus — at that N, no economic conclusion (positive or negative) is derivable from this fix; report the state-distribution delta, not an implied backtest-quality improvement. Authority: architecture/governance only (§6.5).
 
 ### F-069 · CRTStateResolver cannot reach engine parity through configuration alone — EXPANSION entry uses a structurally different construction, not a mistuned threshold
+
+> Implementation note (2026-10-17, B5e): `CRTEngine.inspect_recorded_founding` adds opt-in read-only admission of a strict engine-founded packet against an idle mode-C recipient. It checks explicit source policy/config/feed/index/ATR consistency without installing a setup, evaluating construction or opening a trade. Historical CSV dispatch is unchanged. This boundary does not close F-069 or establish resolver parity; typed replay installation and runner selection remain pending.
+
+> Implementation continuation (2026-10-17, B5f): `CRTEngine.commit_recorded_founding` now repeats admission and stages the canonical RETEST cache against current recipient features before an explicit setup/confirmation commit. The live context is preserved, source-policy binding is checked on pending bars and cleared on reset, and successful bars cannot be committed again. Following bars use the engine's existing risk/trade services. Runtime rollback covers recipient memory/events/telemetry; external observers are not transactional. Runner selection and historical cache replacement remain pending. This opt-in boundary changes no default configuration and establishes no F-069 parity or production eligibility.
+
+> Implementation continuation (2026-10-17, B5g): `BacktestRunner.use_recorded_foundings` explicitly selects source run/policy/corpus-bound packets with stable artifact hashes. An immutable engine schedule supplies due commits at the feed boundary, survives reset for later episodes, records busy skips before early trade exits and rejects invalid candidates without legacy fallback. Only selected typed runs gain explicit UTC representation from admitted corpus provenance before driver initialization. Existing runners still select legacy CSV; no historical code is retired, EFAP status upgraded or F-069 parity established. Full composed capability identity and governance closure remain pending.
+
+> Implementation continuation (2026-10-19, explicit H4 research): the selected shared-native and recorded typed routes admit M15 or measured H4 input with matching UTC corpus identity. Loader/cache/manifests/traces carry the declared timeframe; immutable packet/feed/ATR/config checks and nonempty-source admission remain active. The separate local BTCUSDT study is a research observation; its uncommitted outputs do not become finding evidence or an economic result. Real execution exposed two infrastructure defects masked by short fixtures: reference-sensitive marshal code fingerprints and source JSON being hashed through OHLCV clock admission. Explicit marshal v2 and the existing file-hash authority correct those defects without bypassing integrity checks. Tracked implementation entry points: src/runtime/backtest_v2.py and src/governance/run_identity.py. The uncommitted migration dependencies and local study remain part of the shared work in progress. This does not close F-069, retire the historical resolver or certify production migration.
+
+
 - Type:          ARCHITECTURE
 - Family:        RF-CRT-PARITY
 - Contract:      UNKNOWN
@@ -1872,6 +1908,69 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 - Note:          **INSUFFICIENT, not an E[R] claim.** The CONTINUE rule needs n_clusters >= 30. Both clocks returned 0. No mean, CI, or random-entry percentile was serialized. `economic_claims_allowed` stays false (mt00 UNRUN, mt01 UNRUN). No G001. Depth caveat stands: one month of M15 is the corpus; Path A long fetch stays deferred. Same-run log (2026-10-06 13:59, exit 0): H1 loaded 528 candles, feature rows 450 after warmup drop 78, engine init at candle 78, parent feed H4; H4 loaded 137 candles, feature rows 59, engine init at candle 78, parent feed D1. Admitted filename stayed ladder_bars.csv. An earlier invocation the same day returned PLUMBING_FAILURE before any bar walked (bound canonical CSVs absent from the worktree); that attempt is not this verdict. The rerun is the funnel above.
 ---
 
+
+
+### F-122 · A live trade with no SL/TP touch returned None, bypassing the engine's structural-close and TTL checks; explicit UNCHANGED restores the existing services
+- Type:          ARCHITECTURE
+- Family:        —
+- Contract:      UNKNOWN
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-19
+- Revalidate-by: 2027-01-17
+- Evidence:      src/config_layer/crt_engine_v2.py (ExecutionEngine.update_trade and CRTEngine.process_candle active-trade block); tests/test_displacement_origin_kill.py (idle update and real structural/timeout regression cases).
+- Supersedes:    —
+- Reversal:      — Scope correction to exit-parity claims: a barrier walk does not certify full process_candle exit-service behavior.
+- Note:          Reproduced before repair: 12 synthetic regression cases failed (LONG/SHORT, OPEN/TP1, direct no-touch return and real structural/TTL dispatch). A no-touch update fell off the function with None; after_resting_fills only applies structural close for UNCHANGED or TP1, and trade TTL only runs for UNCHANGED. Returning UNCHANGED after the existing fill branches restores those intended services without changing formulas or priority. Existing TP1, stop and TP2 branches stay intact. Controlled strict accepted-position fixtures run actual process_candle and pricing; they are not a complete market/lifecycle proof. No production config, entry timing or invalidation threshold was changed. Market impact is UNMEASURED; the recorded BTCUSDT H4 source/replay have zero opened entries and cannot measure it.
+
+
+
+### F-123 · Same-candle TP1 plus structural close lost the partial in the ledger; fixed with explicit current-candle fill evidence
+- Type:          ARCHITECTURE
+- Family:        RF-LABEL-TRUTH
+- Contract:      UNKNOWN
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-19
+- Revalidate-by: 2027-01-17
+- Evidence:      src/config_layer/crt_engine_v2.py (CRTEngine.process_candle active-trade branch and ExecutionEngine.close_structural); src/runtime/backtest_v2.py (_pre_trade_status snapshot, _resolve_exit, TradeJournal.on_trade_closed).
+- Supersedes:    —
+- Reversal:      — Existing barrier and prior-TP1 tests do not establish same-candle partial/structural-close accounting parity.
+- Note:          Initial review, before the fix: runtime unchanged. An isolated accepted-position fixture from the shared checkout (local and uncommitted, not durable test evidence) drove actual process_candle and _resolve_exit for LONG and SHORT. The durable evidence references above point to the tracked engine and ledger source. LONG: entry 100, SL 95, TP1 102, TP2 104, displacement origin 101, next OHLC 100/103/99/100.5, after_resting_fills precedence. Engine books TP1 partial 1.0 plus runner 0.25 (gross price PnL 1.25), then emits TRADE_STOPPED_STRUCTURAL. The runner passes pre-bar OPEN into _resolve_exit, which blends only when trade_status is TP1; it returns 100.5 / STOPPED_STRUCTURAL, implying gross move 0.5 instead of weighted exit 101.25 / TP1_STRUCTURAL_STOP. SHORT mirror: SL 105, TP1 98, TP2 96, origin 99, OHLC 100/101/97/99.5; engine PnL 1.25, raw exit 99.5 instead of weighted 98.75. TradeJournal computes PnL from the supplied exit price rather than adding trade.partial_pnl independently. Existing targeted suite: 132 passed; these probes expose a missing case. Market frequency, costs and economic impact are UNMEASURED. A fix must carry a partial executed on the closing candle into ledger accounting without double-counting a partial from an earlier candle.
+
+
+- Update 2026-10-19 (user-authorized fix): process_candle now sets tp1_filled_this_bar only when the actual update_trade call returned TP1 immediately before structural close. BacktestRunner forwards this explicit evidence to the optional keyword on _resolve_exit, which reuses the existing configured-fraction blend. Earlier TP1 status remains sufficient; the blend is applied once, and a zero-amount partial is still recognized without inferring a fill from PnL. No entry/confirmation rule, exit priority or price formula changed. Durable regression evidence: tests/test_tp1_partial_ledger.py covers LONG/SHORT, actual engine-to-journal records, configured fractions, zero-amount fills, absent fills, absolute precedence, disabled partial accounting and earlier-bar partials. Additional bounded typed-replay runner cases pass on M15 and H4 with controlled trade geometry/structural predicate. The existing stale source-order guard now follows the shared CRTBarDriver delegation. Market frequency/economic impact remains unmeasured.
+
+
+
+### F-124 · Opt-in confirmation-close entry is distinct from legacy RETEST-priced approval
+
+- Type:          ARCHITECTURE
+- Family:        RF-LABEL-TRUTH
+- Contract:      UNKNOWN
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-19
+- Revalidate-by: 2027-01-17
+- Evidence:      src/config_layer/setup.py (ENTRY_SEMANTICS); src/config_layer/crt_engine_v2.py (ExecutionEngine.build_trade and approval branch); src/config_layer/crt_identity_schema.py (composed_entry_variant); configs/formulas/crt_state_identity.yaml (composed.entry_variants); src/runtime/backtest_v2.py (typed route selection and TradeJournal); tests/test_entry_chain.py (confirmation-close LONG/SHORT regressions).
+- Supersedes:    —
+- Reversal:      Approval time alone does not imply approval-close pricing: the preserved legacy selector builds from the RETEST close.
+- Note:          User-selected approval_bar_close is opt-in research execution. No position exists during soft confirmation; approval uses that completed candle's close for the entry zone filter and canonical trade builder, current ATR and existing stop/target authorities. Cached RETEST observations stay unchanged. The approval candle cannot trigger exits for a trade that becomes live at its close; exit walking begins on later candles. Event timestamps remain candle labels, explicitly marked as close-known-at-completion. Source and recipient selectors remain locked and must match. The canonical declaration registers a separately derived composed constructor ID while preserving the legacy constructor ID, closed route validation and runtime_eligible=false. Native resting-order confirmation/unconfirmed policies are unchanged and typed Mode C still refuses resting orders. Regression evidence: 348 combined tests passed, including bounded M15/H4 full replay. Fresh BTCUSDT H4 diagnostic with guard enabled has zero strict source foundings and zero source approvals; replay was refused before walking (trade count null, not an executed zero-trade replay). No source drift. Market entry timing impact and full structural/unconfirmed CPU-walk parity remain unmeasured; GPU stays deferred.
+
+
+### F-125 · Confirmed-entry CPU exits now share runtime position rules and ledger pricing
+
+- Type:          ARCHITECTURE
+- Family:        RF-LABEL-TRUTH
+- Contract:      UNKNOWN
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-19
+- Revalidate-by: 2027-01-17
+- Evidence:      src/config_layer/crt_engine_v2.py (CRTEngine.advance_position and process_candle); src/research/oracle/multi_tp_walk.py (explicit crt_policy dispatch); src/runtime/backtest_v2.py (_resolve_exit and TradeJournal); tests/test_tp1_partial_ledger.py (same-candle partial ledger regressions).
+- Supersedes:    —
+- Reversal:      The default multi-TP barrier walk alone is not a reproduction of lifecycle exits. The explicit confirmed-position CPU policy reuses the canonical runtime exit step and ledger instead.
+- Note:          The active-position decision block was extracted unchanged: effective stop/target trigger selection, displacement-origin close predicate and precedence, explicit same-candle TP1 evidence, and TTL only on UNCHANGED. Event/reset dispatch stays in process_candle. An exact reconstruction matches the pre-extraction engine SHA e0980e2019b4d4178ac8d7ce9ccf866f841a86bf9175f72d0a6c97712b977180. Twenty-eight bounded before/after ledger-and-event comparisons (XAUUSD and BTCUSDT, LONG/SHORT synthetic paths) are byte-identical. The opt-in CPU path calls this shared step and existing ledger pricing/accounting; it records ledger SL reflooring, both trigger modes, fractions, controls and gross-only outcomes. A bar limit censors a still-live trade; actual BACKTEST_END is explicitly declared and preserves the runner's current unblended close. Typed M15/H4 synthetic full-run comparisons cover legacy and confirmation-close entries and match exit prices, reasons, durations and gross R within stored CSV precision. Recorded event replay requires matching founding config/selectors, origin and live entry ATR; it does not silently promote barrier-only labels to parity. Confirmation-close has no live unconfirmed phase; resting-order replay remains refused. Actual-callable drift checks now pin the shared position step. Default barrier labels remain unchanged. No accepted market sample, GPU execution, economic evidence or production-eligibility grant is claimed.
 
 ## Funding Ledger (initiative-level capital allocation)
 

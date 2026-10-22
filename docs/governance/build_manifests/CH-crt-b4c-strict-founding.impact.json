@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-crt-b4c-strict-founding",
+  "objective": "Add an opt-in strict_founding_v1 constructor profile that enforces declared founding inputs while preserving lifecycle cleanup/expiry and the engine-compatible default.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "configs/formulas/market_crt_states.yaml",
+    "src/config_layer/crt_construction_schema.py",
+    "src/config_layer/crt_construction_inputs.py",
+    "src/config_layer/crt_constructor.py",
+    "docs/governance/schema_version_registry.json",
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_constructor.py",
+    "tests/test_crt_strict_founding.py",
+    "active_models.yaml",
+    "docs/topics/crt-spine.md",
+    "docs/memory/engine-memory.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b4c-strict-founding.impact.json",
+    "docs/governance/build_manifests/CH-crt-b4c-strict-founding.completion.json"
+  ],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_strict_founding.py", "tests/test_crt_construction_policy.py", "tests/test_crt_constructor.py", "tests/test_crt_construction_inputs.py", "tests/test_crt_atr_provenance.py", "tests/test_entry_chain.py", "tests/test_mode_c_resolver_founding.py", "tests/governance/test_schema_version_registry.py"],
+  "unknowns": [],
+  "authorities_inspected": ["src/config_layer/crt_construction_schema.py", "src/config_layer/crt_constructor.py", "src/config_layer/crt_construction_inputs.py", "configs/formulas/market_crt_states.yaml", "src/config_layer/crt_identity_schema.py:derive_constructor_id", "configs/formulas/crt_state_identity.yaml", "docs/governance/SCHEMA_EVOLUTION_CONTRACT.md", "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md"],
+  "scope": "Bump policy schema to 1.1 and propagate registry slots/history. Share existing handlers/rules across profiles with explicit per-profile missing-input policy. Strict admission applies only to founding rules; existing maintenance and termination rules retain their checks. Record rule rejections and a policy ID using the canonical identity hash helper. Update only displaced source citations in active_models.yaml if necessary.",
+  "limits": "Experimental constructor profile only: no CRTEngine config selector or production activation, no runtime-eligibility grant, no mode-C/resolver strict support. Policy ID does not replace the full constructor/run identity. Engine pre/post services are outside this founding gate. No new formula, FM-id, corpus study or census overwrite.",
+  "baseline": "B4b source hashes still match its saved evidence. Last broader checks: 767 passed, one unrelated schema-registration failure. Mandatory construction: 72 passed, two census/adjudication failures and pre-existing shared-tree changes.",
+  "rollback_boundary": "Reverse only this profile, its schema/slot propagation, admission integration and this slice's tests/docs/log; preserve prior CRT slices and unrelated work."
+}

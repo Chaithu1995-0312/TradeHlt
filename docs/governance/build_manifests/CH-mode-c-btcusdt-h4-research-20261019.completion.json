@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-mode-c-btcusdt-h4-research-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+1d6a147288ca",
+  "checks_executed": [
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "tests/test_mode_c_resolver_founding.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "check_results": {
+    "research_and_mode_c": "31 passed",
+    "script_lifecycle": "69 passed; two pre-existing invalid-escape warnings"
+  },
+  "completion_status_reason": "Requested research replay completed. Global construction completion remains partial because unrelated governed surfaces are already modified in this shared checkout. No global green or production/economic authority claimed.",
+  "run_output": "results/research/mode_c_btcusdt_h4_20261018_195331",
+  "run_status": "RESEARCH_REPLAY_COMPLETED",
+  "evaluation_bars": 366,
+  "context_bars": 84,
+  "foundings": 1,
+  "trades": 0,
+  "trade_build_rejection": "inverted_sl_long",
+  "economic_claims_allowed": false,
+  "production_behavior_changed": false,
+  "declared_files": [
+    "scripts/research/mode_c_btcusdt_h4_study.py",
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "data/script_registry.jsonl",
+    "docs/research/mode_c_btcusdt_h4_study.md",
+    "docs/governance/build_manifests/CH-mode-c-btcusdt-h4-research-20261019.impact.json",
+    "docs/governance/build_manifests/CH-mode-c-btcusdt-h4-research-20261019.completion.json",
+    "assistant_project.md",
+    "docs/governance/script_registry_grandfather.json"
+  ],
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "completion_validation": "BLOCKED by undeclared pre-existing shared-tree governed surfaces; required class checks are executed by the validator."
+}

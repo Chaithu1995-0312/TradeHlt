@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-system-flow-atlas-static-20261019",
+  "objective": "Repair the blank atlas by pre-rendering its full source-backed content and navigation into HTML; retain optional interactive enhancement and make no-script attachment previews readable.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/research/system_flow_atlas.sources.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-static-20261019.impact.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-static-20261019.completion.json",
+    "assistant_project.md",
+    "HtmlArtifacts/system_flow_atlas_readable.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the atlas static-fallback repair, its snapshot metadata and this task log entry/manifests.",
+  "limitations": [
+    "Shared D working tree contains unrelated governed changes; do not claim global repository completion.",
+    "Browser local-file navigation remains blocked by preview policy; validate directly rendered HTML content instead."
+  ]
+}

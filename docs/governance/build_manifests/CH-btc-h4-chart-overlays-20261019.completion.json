@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-btc-h4-chart-overlays-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+d4ab92fcee73",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "declared_files": [
+    "tools/btc_chart/render_btc.py",
+    "tools/btc_chart/btc_bar_features.html",
+    "BTCUSD Bar Features.html",
+    "tests/tools/test_btc_run_selector.py",
+    "tools/btc_chart/README.md",
+    "docs/governance/build_manifests/CH-btc-h4-chart-overlays-20261019.impact.json",
+    "docs/governance/build_manifests/CH-btc-h4-chart-overlays-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/tools/test_btc_run_selector.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "check_results": {
+    "overlay_ui": "7 passed, including actual H4 JavaScript drawing and toggles for both run views",
+    "build": "366 H4 OHLC matches; 7776 M15 overlay bars; per-bar canonical zone presence and distance checks passed on both runs",
+    "required_checks": "PASS: completion validator executed all required class checks; blocked only by unrelated undeclared governed shared-tree edits."
+  },
+  "outputs": [
+    "BTCUSD Bar Features.html",
+    "tools/btc_chart/btc_bar_features.html"
+  ],
+  "runtime_or_trading_math_changed": false,
+  "production_config_changed": false,
+  "limitations": [
+    "AMD is an observation computed from matched M15 candles, shown at each H4 close; it is not recorded engine state.",
+    "Browser visual inspection not performed; actual JavaScript drawing and event handlers exercised in Node.",
+    "Global completion remains PARTIAL: unrelated undeclared governed modifications in the shared tree; no required-check failures."
+  ],
+  "completion_validation": "BLOCKED only by unrelated undeclared governed shared-tree changes."
+}

@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-feature-atlas-round4-20261015",
+  "objective": "Append DeepSeek and Grok full reviews and explicitly supplied Gemini partial summary as Round 4; compare wording with all earlier rounds.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only Round 4 data and viewer adjustments from this task."
+}

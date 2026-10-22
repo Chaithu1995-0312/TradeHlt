@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-btc-xau-sizing-h4-20261021",
+  "objective": "Repeat the authorized BTCUSDT H4 90-day research diagnostic with XAUUSD's four instrument-sizing fields substituted in memory only; preserve BTCUSDT data, strategy rules, account budget and missing-spread guards.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["results/research/btc_strategies_h4_90d_xau_sizing_20261021/report.html", "results/research/btc_strategies_h4_90d_xau_sizing_20261021/results.json", "results/research/btc_strategies_h4_90d_xau_sizing_20261021/signals.csv", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this task's new research report directory, manifests and session entry.",
+  "research_override": {"source": "active instrument_specs.XAUUSD", "target": "strategies.base_strategy._INSTRUMENT_SPECS.BTCUSDT in a disposable process", "fields": ["contract_size", "lot_step", "lot_min", "lot_max"], "production_changed": false, "economic_claims_allowed": false},
+  "measurement_basis": "Same source/window/300 input context bars and 40-bar independent gross fixed-barrier walk as prior diagnostic. Explicit FeaturePipeline timeframe H4, SL-first gap-aware exits, no costs, no portfolio simulation. No transfer of XAUUSD spread or cost assumptions. Source fingerprints must match the previous run and remain stable."
+}

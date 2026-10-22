@@ -1,0 +1,58 @@
+{
+  "change_id": "CH-paper-happy-flow-20261020",
+  "objective": "Complete the existing paper rail's fill-to-outcome handoff with explicit externally supplied settlement receipts, correlated audit and portfolio bookkeeping. No automatic exit-price inference, feature math, production config, live orders or profitable-performance claim.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "production_behavior_changed": false,
+  "affected_files": [
+    "src/core/ultron_live_adapter.py",
+    "src/live/order_manager.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "tests/test_paper_happy_flow.py",
+    "docs/topics/live-execution.md",
+    "docs/memory/runtime-memory.md",
+    "docs/current-findings.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-paper-happy-flow-20261020.impact.json",
+    "docs/governance/build_manifests/CH-paper-happy-flow-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_paper_happy_flow.py",
+    "tests/test_live_rail_ultron_adapter.py",
+    "tests/test_live_rail_order_manager.py",
+    "tests/test_live_rail_orchestrator.py",
+    "tests/test_live_rail_cli.py",
+    "tests/test_live_rail_hook_xor.py"
+  ],
+  "unknowns": [
+    {
+      "question": "Pre-existing changes in shared checkout prevent global completion attribution.",
+      "blocking": false,
+      "resolution": "Record baseline; preserve unrelated changes and disclose any undeclared-surface completion failure. Tests characterize this current tree, not prior evidence."
+    },
+    {
+      "question": "Who prices and costs paper outcomes?",
+      "blocking": false,
+      "resolution": "Explicit receipt supplies realized_pnl_inr and cumulative daily_loss_pct with a nonempty source reference; no price simulation or local PnL formula introduced. In-session identity only; no restart recovery claim."
+    }
+  ],
+  "rollback_boundary": "Revert only this change's added close/settlement APIs, reporting fields, dedicated tests and doc additions; retain pre-existing NetTargetPolicy wiring.",
+  "authority_granted": "User explicitly authorized Codex to implement and test paper-only happy flow as an exception to CLAUDE.md 13.8 on 2026-10-20.",
+  "prebuild_search": {
+    "ontology": "configs/formulas/market_ontology.yaml inspected; no new market quantity",
+    "registry": "src/features/registry/derived_registry.py inspected; no numeric feature change",
+    "canonical_implementations": [
+      "src/core/ultron_live_adapter.py",
+      "src/live/order_manager.py",
+      "src/core/position_sizing.py"
+    ],
+    "census": "docs/governance/geometry_census.jsonl and geometry_semantic_adjudication.jsonl inspected; no new geometry",
+    "models": "active_models.yaml inspected; unchanged",
+    "production": "ACTIVE_VERSION=v2_htfcrt_2026_08; unchanged",
+    "consumers": "LiveRailOrchestrator registers fills but has no settlement caller. PaperVenueExecutor.close exists; OrderManager has no close API."
+  }
+}

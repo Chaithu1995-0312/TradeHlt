@@ -1,0 +1,35 @@
+{
+  "change_id": "CH-entry-exit-review-20261019",
+  "objective": "Review entry timing and structural/unconfirmed exits; record the reproduced same-bar TP1 structural-close ledger mismatch without changing runtime behavior.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-entry-exit-review-20261019.impact.json",
+    "docs/governance/build_manifests/CH-entry-exit-review-20261019.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Review-only: synthetic LONG/SHORT defect reproduction and source evidence; market impact unmeasured."
+    },
+    {
+      "blocking": false,
+      "reason": "Pre-existing shared-checkout source/config changes block global documentation-only completion; no unrelated edits will be reverted or declared as owned."
+    }
+  ],
+  "rollback_boundary": "Remove only the new F-123 review finding/index row and task manifests/log entry. No runtime, production config or test code is changed.",
+  "constraints": [
+    "Separate confirmed accounting defect from documented legacy entry and TP1-confirmation behavior.",
+    "Retain existing rules and all historical run artifacts.",
+    "132 targeted tests passed; explicit same-bar synthetic probes reveal a coverage gap, not full runtime parity."
+  ]
+}

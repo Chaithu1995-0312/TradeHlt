@@ -1,0 +1,91 @@
+{
+  "change_id": "CH-required-combined-route-20261020",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "declared_files": [
+    "src/config_layer/setup.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/crt_bar_driver.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_run_binding.py",
+    "configs/production/v2_dispkill_shadow_2026_08.json",
+    "configs/production/v2_htfcrt_2026_08.json",
+    "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+    "configs/production/v2_htfcrt_e01lifecycle_shadow_2026_10.json",
+    "configs/production/v2_htfcrt_k23_shadow_2026_09.json",
+    "configs/production/v2_htfcrt_objgate_shadow_2026_08.json",
+    "configs/production/v2_multi_2026_04.json",
+    "configs/production/v2_multi_2026_04_v3session_probe.json",
+    "configs/production/v2_multi_bitnet_shadow_2026_07.json",
+    "configs/production/v2_multi_dimfix_shadow_2026_07.json",
+    "configs/production/v3_unified_market_structure_2026_09.json",
+    "configs/production/v4_crt_sot_2026_08.json",
+    "configs/production/v4_dual_construction_2026_09.json",
+    "configs/production/v5_htfcrt_sot_dual_k23_2026_09.json",
+    "tests/test_crt_route_constraint.py",
+    "tests/test_crt_replay_runner.py",
+    "docs/reference/config-reference.md",
+    "docs/memory/runtime-memory.md",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/governance/geometry_family_registry.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-required-combined-route-20261020.impact.json",
+    "docs/governance/build_manifests/CH-required-combined-route-20261020.completion.json",
+    "docs/research-readiness/config-reachability-report.json",
+    "docs/research-readiness/config-reachability-report.md"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_config_reachability.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_crt_route_constraint.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_shared_resolver.py",
+    "tests/test_crt_engine_strict_config.py"
+  ],
+  "repo_state_hash": "75ef95eddc62+60f9d156382e",
+  "completion_status": "PARTIAL",
+  "validation_status": "FUNCTIONAL_ROUTE_VERIFIED_REPOSITORY_BLOCKED",
+  "economic_claims_allowed": false,
+  "focused_validation": {
+    "passed": 63,
+    "failed": 0,
+    "log": "results/combined_route_validation_20261020/focused-tests-final.txt"
+  },
+  "baseline_reachability_residual": {
+    "READ_AND_USED": 5,
+    "READ_BUT_INERT": 10,
+    "METADATA": 0,
+    "SHADOW_ONLY": 0,
+    "TOOLING_ONLY": 0
+  },
+  "required_validation": {
+    "passed": 93,
+    "failed": 1,
+    "failure": "test_config_summary_matches_committed_report",
+    "preexisting_failure_evidence": "results/combined_route_validation_20261020/prior-snapshot-golden.txt",
+    "log": "results/combined_route_validation_20261020/completion-validation-final.txt",
+    "unrelated_governed_edits_preserved": true
+  },
+  "full_replay": {
+    "status": "FULL_SHARED_NATIVE_REPLAY_VERIFIED",
+    "run_id": "run_20261020_181007",
+    "snapshot_commit": "d5ca84ca6e32c1c2e3cb06169e0b201de70a5b54",
+    "completed_trades": 1,
+    "positive_trades": 1,
+    "negative_trades": 0,
+    "recorded_total_net_r": 0.8488,
+    "audit": "results/combined_route_validation_20261020/final_audit.json"
+  },
+  "client_sample_status": "ONE_SUCCESSFUL_SIMULATED_TRADE_FEW_TRADE_SAMPLE_NOT_YET_MET"
+}

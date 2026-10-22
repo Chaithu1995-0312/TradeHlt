@@ -1,0 +1,26 @@
+{
+  "basis": "GROSS_ONLY_UNMEASURED_COSTS",
+  "economic_claims_allowed": false,
+  "corpus_sha256": "f40860e8d6b637c2fb0d9f17385595fb7097f09beab933362d5624723f8247c3",
+  "window": {
+    "start": "2026-08-09T00:00:00+00:00",
+    "end_exclusive": "2026-10-09T00:00:00+00:00",
+    "evaluation_bars": 366
+  },
+  "walk": {
+    "horizon": 40,
+    "partial_fraction": 0.5,
+    "trail_fraction": 0.5,
+    "tie_break": "production",
+    "runner_stop_pricing": "ledger_blend",
+    "timeout_pricing": "mark_to_close"
+  },
+  "control": {
+    "geometry": "disp_bar",
+    "sl_atr_buffer": 0.2,
+    "fixed_sl_atr_mult": 1,
+    "tp1_r": 1,
+    "tp2_r": 2
+  },
+  "scope": "Frozen known-window CPU diagnostic; no tuning, holdout, production change or GPU. Net results remain unknown."
+}

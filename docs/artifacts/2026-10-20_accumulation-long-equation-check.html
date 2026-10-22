@@ -1,0 +1,280 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frozen accumulation-long equation check</title><style>body{font:14px system-ui;max-width:1300px;margin:auto;padding:28px 18px;color:#111;background:white}h1{font-size:24px}h2{font-size:18px;margin-top:28px}p{line-height:1.6}.eq{padding:20px;background:#f1f7f5;font:15px/1.8 monospace}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font:12px monospace}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}th{background:#111;color:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px monospace}</style></head><body>
+<h1>Frozen accumulation-long equation</h1>
+<div class="eq">Long(t) = [AMD(t) = ACCUMULATION] AND [fvg_present(t) = 1]<br>AND [0.2772085964679718 &lt; lower_wick_ratio(t) &le; 0.44798438251018524]</div>
+<p>Inputs are the existing recorded features, observed at H4 close. The exact bounds are frozen after exploration, not claimed as a preregistration of this already-seen window.</p>
+<p><a href="../../results/research/accumulation_long_equation_check_20261020/contract.json">Frozen contract</a> · <a href="../../results/research/accumulation_long_equation_check_20261020/report.json">Report JSON</a> · <a href="../../results/research/accumulation_long_equation_check_20261020/selections.csv">Selection audit CSV</a> · <a href="2026-10-20_accumulation-long-schema-ranges.html">Schema range study</a></p>
+<h2>One-at-a-time saved-label check</h2><div class="scroll"><table><thead><tr><th>Segment</th><th>Fixed condition</th><th>Sample</th><th>Selected</th><th>Overlap skipped</th><th>Positive %</th><th>Mean gross R</th><th>Sum label R</th></tr></thead><tbody><tr><td>full_explored_period</td><td>accumulation</td><td>one_at_a_time</td><td>58</td><td>105</td><td>56.897</td><td>0.099138</td><td>5.75</td></tr><tr><td>full_explored_period</td><td>fvg</td><td>one_at_a_time</td><td>44</td><td>73</td><td>59.091</td><td>0.15341</td><td>6.75</td></tr><tr><td>full_explored_period</td><td>equation</td><td>one_at_a_time</td><td>23</td><td>18</td><td>69.565</td><td>0.38043</td><td>8.75</td></tr><tr><td>later_explored_segment</td><td>accumulation</td><td>one_at_a_time</td><td>21</td><td>39</td><td>66.667</td><td>0.27381</td><td>5.75</td></tr><tr><td>later_explored_segment</td><td>fvg</td><td>one_at_a_time</td><td>19</td><td>32</td><td>68.421</td><td>0.31579</td><td>6</td></tr><tr><td>later_explored_segment</td><td>equation</td><td>one_at_a_time</td><td>11</td><td>10</td><td>81.818</td><td>0.56818</td><td>6.25</td></tr></tbody></table></div><h2>Overlapping reference comparison</h2><div class="scroll"><table><thead><tr><th>Segment</th><th>Fixed condition</th><th>Sample</th><th>Selected</th><th>Overlap skipped</th><th>Positive %</th><th>Mean gross R</th><th>Sum label R</th></tr></thead><tbody><tr><td>full_explored_period</td><td>accumulation</td><td>overlapping_reference</td><td>163</td><td>0</td><td>56.442</td><td>0.11656</td><td>19</td></tr><tr><td>full_explored_period</td><td>fvg</td><td>overlapping_reference</td><td>117</td><td>0</td><td>64.103</td><td>0.28846</td><td>33.75</td></tr><tr><td>full_explored_period</td><td>equation</td><td>overlapping_reference</td><td>41</td><td>0</td><td>70.732</td><td>0.40244</td><td>16.5</td></tr><tr><td>later_explored_segment</td><td>accumulation</td><td>overlapping_reference</td><td>60</td><td>0</td><td>63.333</td><td>0.22083</td><td>13.25</td></tr><tr><td>later_explored_segment</td><td>fvg</td><td>overlapping_reference</td><td>51</td><td>0</td><td>70.588</td><td>0.36765</td><td>18.75</td></tr><tr><td>later_explored_segment</td><td>equation</td><td>overlapping_reference</td><td>21</td><td>0</td><td>71.429</td><td>0.32143</td><td>6.75</td></tr></tbody></table></div>
+<p>Each policy starts flat in each segment and accepts its first matching candle. It skips matching entries through the previous selected label's saved ending candle, then allows the next candle. Selection never uses the sign of the previous or next outcome. The fixed saved duration determines when that reference position has ended. This avoids overlapping reference positions; it is not an engine or account backtest and does not create independent samples.</p>
+<p>Full period entry candles: 9 August to 2 October 2026. Later segment begins 2026-09-11T20:00:00Z, after the earlier study's 40-bar purge. That segment was already inspected. Historical barrier labels are gross; costs/net unknown. CRT structural-exit alignment was not rerun.</p>
+<h2>Forward evaluation: NOT_RUN_DATA_UNAVAILABLE</h2>
+<div class="scroll"><table><thead><tr><th>Timeframe</th><th>Rows</th><th>First candle</th><th>Last candle</th></tr></thead><tbody><tr><td>H4</td><td>14837</td><td>2020-01-01 00:00:00</td><td>2026-10-08 20:00:00</td></tr><tr><td>M15</td><td>237255</td><td>2020-01-01 00:00:00</td><td>2026-10-08 23:45:00</td></tr></tbody></table></div>
+<p>Proposed new entry candles start 2026-10-09T00:00:00Z. The first entry requires complete H4 future candles through 2026-10-15T16:00:00Z and matching closed M15 children. Current latest possible full-horizon entry is 2026-10-02T04:00:00Z. No newer data was fetched or substituted. Forward results are NOT RUN.</p>
+<h2>Next test, fixed before new data</h2>
+<p>Keep the equation and baselines fixed. Obtain newly admitted BTCUSDT H4/M15 data, apply the same saved-profile feature and AMD observation rules and barrier label contract, then check one-at-a-time outcomes and measured costs. Target at least 30 selected examples; that floor alone does not establish an edge. Treat an aligned CRT exit experiment as a separately identified policy.</p>
+<details><summary>Exact contract and provenance</summary><pre>{
+  &quot;status&quot;: &quot;FROZEN_EQUATION_SAVED_LABEL_DIAGNOSTIC&quot;,
+  &quot;economic_claims_allowed&quot;: false,
+  &quot;contract_sha256&quot;: &quot;334d7d5a7eb75a0ac53addc08538344f592ed284c65e17352c32f24065abee37&quot;,
+  &quot;provenance&quot;: {
+    &quot;run_id&quot;: &quot;run_20261019_132120&quot;,
+    &quot;corpus_sha256&quot;: &quot;f40860e8d6b637c2fb0d9f17385595fb7097f09beab933362d5624723f8247c3&quot;,
+    &quot;html&quot;: &quot;D:\\Tradelatest\\BTCUSD Bar Features.html&quot;,
+    &quot;html_sha256&quot;: &quot;81ca0524fe17f8bf7679bdce58157a9f5f7583255d1957ffb54e89c55d4cec94&quot;,
+    &quot;csv&quot;: &quot;D:\\Tradelatest\\results\\research\\cpu_lifecycle_alignment_btcusdt_h4_20261019_v2\\all_bar_reference.csv&quot;,
+    &quot;csv_sha256&quot;: &quot;e2ce91406a30a70ead00b8f224f575c808407ce46a580d284b3c32b1fced34ed&quot;,
+    &quot;features&quot;: &quot;D:\\Tradelatest\\results\\research\\h4_confirmation_close_20261019\\feature_states.jsonl&quot;,
+    &quot;features_sha256&quot;: &quot;97772c75e9d436519f8e46b4ca0bf427d3c638738d104c42bbfa3fa12ba67295&quot;,
+    &quot;profile&quot;: &quot;D:\\Tradelatest\\results\\research\\h4_confirmation_close_20261019\\source_profile.json&quot;,
+    &quot;profile_sha256&quot;: &quot;53035b3ec38544b7ee640f5d3a421daaa97e665c9a9a9ab4ddeb4845d48aa87f&quot;,
+    &quot;zone_helper_sha256&quot;: &quot;60dee7b1d2577e11fdad03ffc590e5992a709f008693f56a56ebb0ff1f24e0de&quot;,
+    &quot;analysis_source_sha256&quot;: &quot;0c447d36693f769eab08ed4c4655f90827c7a1fe090e38c57a14f2de92767bc1&quot;,
+    &quot;range_helper_sha256&quot;: &quot;ba25a0b0164462f5ac5931ea7982e6eff15b0468d1e674c7dc588b7923da6152&quot;
+  },
+  &quot;contract&quot;: {
+    &quot;id&quot;: &quot;ACCUMULATION-FVG-WICK-001&quot;,
+    &quot;frozen_date&quot;: &quot;2026-10-20&quot;,
+    &quot;status&quot;: &quot;FROZEN_AFTER_EXPLORATION&quot;,
+    &quot;instrument&quot;: &quot;BTCUSDT&quot;,
+    &quot;timeframe&quot;: &quot;H4&quot;,
+    &quot;predicate&quot;: {
+      &quot;amd&quot;: &quot;ACCUMULATION&quot;,
+      &quot;direction&quot;: &quot;long&quot;,
+      &quot;fvg_present&quot;: 1,
+      &quot;lower_wick_ratio&quot;: {
+        &quot;low_exclusive&quot;: 0.2772085964679718,
+        &quot;high_inclusive&quot;: 0.44798438251018524
+      }
+    },
+    &quot;availability&quot;: &quot;All inputs observed at H4 candle close; no outcome inputs&quot;,
+    &quot;exit_basis&quot;: &quot;Existing frozen 40-bar gross barrier labels, not CRT structural exits&quot;,
+    &quot;baseline_policies&quot;: [
+      &quot;accumulation&quot;,
+      &quot;fvg&quot;,
+      &quot;equation&quot;
+    ],
+    &quot;one_at_a_time&quot;: &quot;Each policy starts flat per segment; accept first matching candle strictly after previous saved ending candle&quot;,
+    &quot;forward_start&quot;: &quot;2026-10-09T00:00:00Z&quot;,
+    &quot;new_period_minimum_nonoverlap_examples&quot;: 30,
+    &quot;future_comparison&quot;: &quot;Hold predicate, geometry and label ruler fixed on newly admitted data; measure aligned CRT exits as a separately identified policy&quot;,
+    &quot;costs&quot;: &quot;UNKNOWN&quot;,
+    &quot;economic_claims_allowed&quot;: false,
+    &quot;prohibited&quot;: [
+      &quot;retuning bounds using check period&quot;,
+      &quot;substituting old dates as new forward evidence&quot;,
+      &quot;production adoption&quot;,
+      &quot;portfolio earnings claim&quot;
+    ]
+  },
+  &quot;split&quot;: {
+    &quot;discovery_end_exclusive&quot;: 163,
+    &quot;later_start_inclusive&quot;: 203,
+    &quot;purged_h4_bars&quot;: 40,
+    &quot;boundary_candle&quot;: &quot;2026-09-05T04:00:00Z&quot;,
+    &quot;later_first_eligible_candle&quot;: &quot;2026-09-11T20:00:00Z&quot;
+  },
+  &quot;comparisons&quot;: [
+    {
+      &quot;segment&quot;: &quot;full_explored_period&quot;,
+      &quot;policy&quot;: &quot;accumulation&quot;,
+      &quot;mode&quot;: &quot;overlapping_reference&quot;,
+      &quot;candidates&quot;: 163,
+      &quot;skipped&quot;: 0,
+      &quot;n&quot;: 163,
+      &quot;positive&quot;: 92,
+      &quot;negative&quot;: 71,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.5644171779141104,
+      &quot;mean_gross_r&quot;: 0.1165644171779141,
+      &quot;sum_label_r&quot;: 19.0
+    },
+    {
+      &quot;segment&quot;: &quot;full_explored_period&quot;,
+      &quot;policy&quot;: &quot;accumulation&quot;,
+      &quot;mode&quot;: &quot;one_at_a_time&quot;,
+      &quot;candidates&quot;: 163,
+      &quot;skipped&quot;: 105,
+      &quot;n&quot;: 58,
+      &quot;positive&quot;: 33,
+      &quot;negative&quot;: 25,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.5689655172413793,
+      &quot;mean_gross_r&quot;: 0.09913793103448276,
+      &quot;sum_label_r&quot;: 5.75
+    },
+    {
+      &quot;segment&quot;: &quot;full_explored_period&quot;,
+      &quot;policy&quot;: &quot;fvg&quot;,
+      &quot;mode&quot;: &quot;overlapping_reference&quot;,
+      &quot;candidates&quot;: 117,
+      &quot;skipped&quot;: 0,
+      &quot;n&quot;: 117,
+      &quot;positive&quot;: 75,
+      &quot;negative&quot;: 42,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.6410256410256411,
+      &quot;mean_gross_r&quot;: 0.28846153846153844,
+      &quot;sum_label_r&quot;: 33.75
+    },
+    {
+      &quot;segment&quot;: &quot;full_explored_period&quot;,
+      &quot;policy&quot;: &quot;fvg&quot;,
+      &quot;mode&quot;: &quot;one_at_a_time&quot;,
+      &quot;candidates&quot;: 117,
+      &quot;skipped&quot;: 73,
+      &quot;n&quot;: 44,
+      &quot;positive&quot;: 26,
+      &quot;negative&quot;: 18,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.5909090909090909,
+      &quot;mean_gross_r&quot;: 0.1534090909090909,
+      &quot;sum_label_r&quot;: 6.75
+    },
+    {
+      &quot;segment&quot;: &quot;full_explored_period&quot;,
+      &quot;policy&quot;: &quot;equation&quot;,
+      &quot;mode&quot;: &quot;overlapping_reference&quot;,
+      &quot;candidates&quot;: 41,
+      &quot;skipped&quot;: 0,
+      &quot;n&quot;: 41,
+      &quot;positive&quot;: 29,
+      &quot;negative&quot;: 12,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.7073170731707317,
+      &quot;mean_gross_r&quot;: 0.4024390243902439,
+      &quot;sum_label_r&quot;: 16.5
+    },
+    {
+      &quot;segment&quot;: &quot;full_explored_period&quot;,
+      &quot;policy&quot;: &quot;equation&quot;,
+      &quot;mode&quot;: &quot;one_at_a_time&quot;,
+      &quot;candidates&quot;: 41,
+      &quot;skipped&quot;: 18,
+      &quot;n&quot;: 23,
+      &quot;positive&quot;: 16,
+      &quot;negative&quot;: 7,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.6956521739130435,
+      &quot;mean_gross_r&quot;: 0.3804347826086957,
+      &quot;sum_label_r&quot;: 8.75
+    },
+    {
+      &quot;segment&quot;: &quot;later_explored_segment&quot;,
+      &quot;policy&quot;: &quot;accumulation&quot;,
+      &quot;mode&quot;: &quot;overlapping_reference&quot;,
+      &quot;candidates&quot;: 60,
+      &quot;skipped&quot;: 0,
+      &quot;n&quot;: 60,
+      &quot;positive&quot;: 38,
+      &quot;negative&quot;: 22,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.6333333333333333,
+      &quot;mean_gross_r&quot;: 0.22083333333333333,
+      &quot;sum_label_r&quot;: 13.25
+    },
+    {
+      &quot;segment&quot;: &quot;later_explored_segment&quot;,
+      &quot;policy&quot;: &quot;accumulation&quot;,
+      &quot;mode&quot;: &quot;one_at_a_time&quot;,
+      &quot;candidates&quot;: 60,
+      &quot;skipped&quot;: 39,
+      &quot;n&quot;: 21,
+      &quot;positive&quot;: 14,
+      &quot;negative&quot;: 7,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.6666666666666666,
+      &quot;mean_gross_r&quot;: 0.27380952380952384,
+      &quot;sum_label_r&quot;: 5.75
+    },
+    {
+      &quot;segment&quot;: &quot;later_explored_segment&quot;,
+      &quot;policy&quot;: &quot;fvg&quot;,
+      &quot;mode&quot;: &quot;overlapping_reference&quot;,
+      &quot;candidates&quot;: 51,
+      &quot;skipped&quot;: 0,
+      &quot;n&quot;: 51,
+      &quot;positive&quot;: 36,
+      &quot;negative&quot;: 15,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.7058823529411765,
+      &quot;mean_gross_r&quot;: 0.36764705882352944,
+      &quot;sum_label_r&quot;: 18.75
+    },
+    {
+      &quot;segment&quot;: &quot;later_explored_segment&quot;,
+      &quot;policy&quot;: &quot;fvg&quot;,
+      &quot;mode&quot;: &quot;one_at_a_time&quot;,
+      &quot;candidates&quot;: 51,
+      &quot;skipped&quot;: 32,
+      &quot;n&quot;: 19,
+      &quot;positive&quot;: 13,
+      &quot;negative&quot;: 6,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.6842105263157895,
+      &quot;mean_gross_r&quot;: 0.3157894736842105,
+      &quot;sum_label_r&quot;: 6.0
+    },
+    {
+      &quot;segment&quot;: &quot;later_explored_segment&quot;,
+      &quot;policy&quot;: &quot;equation&quot;,
+      &quot;mode&quot;: &quot;overlapping_reference&quot;,
+      &quot;candidates&quot;: 21,
+      &quot;skipped&quot;: 0,
+      &quot;n&quot;: 21,
+      &quot;positive&quot;: 15,
+      &quot;negative&quot;: 6,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.7142857142857143,
+      &quot;mean_gross_r&quot;: 0.32142857142857145,
+      &quot;sum_label_r&quot;: 6.75
+    },
+    {
+      &quot;segment&quot;: &quot;later_explored_segment&quot;,
+      &quot;policy&quot;: &quot;equation&quot;,
+      &quot;mode&quot;: &quot;one_at_a_time&quot;,
+      &quot;candidates&quot;: 21,
+      &quot;skipped&quot;: 10,
+      &quot;n&quot;: 11,
+      &quot;positive&quot;: 9,
+      &quot;negative&quot;: 2,
+      &quot;zero&quot;: 0,
+      &quot;win_rate&quot;: 0.8181818181818182,
+      &quot;mean_gross_r&quot;: 0.5681818181818182,
+      &quot;sum_label_r&quot;: 6.25
+    }
+  ],
+  &quot;data_inventory&quot;: [
+    {
+      &quot;timeframe&quot;: &quot;H4&quot;,
+      &quot;path&quot;: &quot;D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_H4.csv&quot;,
+      &quot;sha256&quot;: &quot;ea3ef9af495fd81536f205b5ccd8bf9814c1b005f2ea1dd273bcde84507a61d7&quot;,
+      &quot;rows&quot;: 14837,
+      &quot;first&quot;: &quot;2020-01-01 00:00:00&quot;,
+      &quot;last&quot;: &quot;2026-10-08 20:00:00&quot;
+    },
+    {
+      &quot;timeframe&quot;: &quot;M15&quot;,
+      &quot;path&quot;: &quot;D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_M15.csv&quot;,
+      &quot;sha256&quot;: &quot;73777a93936cb63da844e029d0ecc0b0a81359749496908c3641f0bea5d8127b&quot;,
+      &quot;rows&quot;: 237255,
+      &quot;first&quot;: &quot;2020-01-01 00:00:00&quot;,
+      &quot;last&quot;: &quot;2026-10-08 23:45:00&quot;
+    }
+  ],
+  &quot;forward_evaluation&quot;: {
+    &quot;status&quot;: &quot;NOT_RUN_DATA_UNAVAILABLE&quot;,
+    &quot;proposed_entry_candle_start&quot;: &quot;2026-10-09T00:00:00Z&quot;,
+    &quot;latest_possible_full_horizon_entry&quot;: &quot;2026-10-02T04:00:00Z&quot;,
+    &quot;required_last_h4_candle_for_first_new_entry&quot;: &quot;2026-10-15T16:00:00Z&quot;,
+    &quot;reason&quot;: &quot;No new-window features or labels are generated by this saved-label diagnostic&quot;,
+    &quot;executed&quot;: false
+  },
+  &quot;cautions&quot;: [
+    &quot;Previously explored data; not independent validation&quot;,
+    &quot;Nonoverlap removes simultaneous reference positions, not serial dependence&quot;,
+    &quot;Saved barrier outcomes/durations only; no actual execution, CRT structural exits, costs, slippage, account sizing or portfolio equity&quot;,
+    &quot;Each segment starts flat; selected labels have complete 40-bar feed support&quot;,
+    &quot;Counts and sums are descriptive label summaries; no net earnings claim&quot;
+  ]
+}</pre></details>
+</body></html>

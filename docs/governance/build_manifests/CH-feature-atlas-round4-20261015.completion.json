@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-feature-atlas-round4-20261015",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": {
+    "documentation_tests": "17 passed; pre-existing stale-findings warning",
+    "browser": "No page errors; 121 default rows, 78 new-wording rows, 50 partial-coverage rows, 484 all-round rows; export counts and earlier-round preservation verified",
+    "source_integrity": "Attachment hashes and raw texts match; all supplied FM IDs valid",
+    "novelty": {
+      "names": 109,
+      "fm_ids": 78,
+      "lexical_tokens": 12
+    }
+  },
+  "completion_limit": "Unrelated shared-workspace governed changes fall outside this documentation-only manifest."
+}

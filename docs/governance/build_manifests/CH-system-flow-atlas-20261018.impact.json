@@ -1,0 +1,39 @@
+{
+  "change_id": "CH-system-flow-atlas-20261018",
+  "objective": "Create a self-contained source-grounded HTML atlas connecting every canonical feature, all declared feature states, execution and parent CRT state graphs, resolver migration, clock behavior, trade trace and GPU design; link existing HTML artifacts and preserve source-tree distinctions.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "docs/research/system_flow_atlas.sources.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-20261018.impact.json",
+    "docs/governance/build_manifests/CH-system-flow-atlas-20261018.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new atlas, its source snapshot and two manifests; remove only this task session entry.",
+  "limitations": [
+    "D:/ shared working tree has unrelated uncommitted resolver/config changes; global completion validation must disclose those surfaces.",
+    "EPIC-85 integrated source snapshot is separately labelled; no deployment or runtime authority inferred."
+  ],
+  "authorities": [
+    "src/features/feature_schema.py",
+    "src/features/feature_states.py",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/market_crt_states.yaml",
+    "src/config_layer/_crt_state_generated.py",
+    "src/config_layer/crt_constructor.py",
+    "src/features/crt_construction_resolver.py",
+    "src/runtime/backtest_v2.py",
+    "tests/conftest.py",
+    "C:/Tradelatest-wt-wp85-wave1/src/research/gpu/",
+    "C:/Tradelatest-wt-wp85-wave1/src/research/trade_trace/",
+    "HtmlArtifacts/"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-crt-b5a-shared-resolver-adapter",
+  "objective": "Begin resolver migration with an opt-in structural resolver adapter that delegates to the existing CRTConstructor and single engine SetupContext, wired into engine structural dispatch.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "affected_files": ["src/features/crt_construction_resolver.py", "src/config_layer/crt_engine_v2.py", "tests/test_crt_shared_resolver.py", "active_models.yaml", "docs/memory/engine-memory.md", "docs/memory/feature-memory.md", "docs/topics/crt-spine.md", "docs/architecture/signal-flow.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5a-shared-resolver-adapter.impact.json", "docs/governance/build_manifests/CH-crt-b5a-shared-resolver-adapter.completion.json"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_shared_resolver.py", "tests/test_crt_constructor.py", "tests/test_crt_setup_handover.py", "tests/test_crt_strict_founding.py", "tests/test_entry_chain.py", "tests/test_mode_c_resolver_founding.py"],
+  "unknowns": [],
+  "authorities_inspected": ["features.crt_state_resolver resolve/resolve_metadata/CRTStateMemory and historical replay callers", "features.resolver_supply", "config_layer.crt_constructor.CRTConstructor/STRUCTURAL_STATES", "config_layer.crt_setup_context.SetupContext", "crt_engine_v2.process_candle/_begin_confirmation", "configs/formulas/crt_state_identity.yaml"],
+  "scope": "Explicit engine-decider opt-in only. New resolver entry references the live engine constructor/context and returns the actual ConstructionStep; it has no second state track, feature funnel, lifecycle or trade logic. Engine reset/ATR/confirmation/position orchestration continues to run once. Guard duplicate/stale structural calls at the prepared engine bar. Preserve historical CRTStateResolver and mode-C file handover callers. This is routing to the existing constructor, not a newly eligible constructor or an identity/capability closure claim.",
+  "limits": "No automatic production selection, mode-C/resting support claim, historical resolver deletion, metadata/supply/cache caller migration, new formula/FM ID, schema or identity version, corpus study or unrelated gate repair.",
+  "rollback_boundary": "Remove this optional adapter and dispatch selection only; preserve all earlier CRT phases, historical resolver and concurrent work."
+}

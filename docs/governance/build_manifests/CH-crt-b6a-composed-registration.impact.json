@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-crt-b6a-composed-registration",
+  "objective": "Register and fail-closed validate the composed CRT constructor declaration, native/replay routes, one-memory binding and delegated engine capabilities, without granting runtime eligibility.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "classification_note": "Declaration/validator change only, not a runtime behavior change. Conservative runtime floor for the existing identity/hash authority; no market-ontology concept, formula or persisted run schema is changed.",
+  "affected_files": [
+    "configs/formulas/crt_state_identity.yaml",
+    "src/config_layer/crt_identity_schema.py",
+    "tests/test_crt_composed_identity.py",
+    "docs/reference/schemas.md",
+    "docs/memory/engine-memory.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b6a-composed-registration.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6a-composed-registration.completion.json",
+    "docs/governance/schema_version_registry.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "required_extra_checks": [
+    "tests/test_crt_composed_identity.py",
+    "tests/test_crt_state_identity.py",
+    "tests/test_crt_construction_policy.py",
+    "tests/test_crt_state_generated_parity.py",
+    "tests/test_crt_shared_resolver.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/governance/test_schema_version_registry.py"
+  ],
+  "authorities_inspected": [
+    "CRT Tier-1/Tier-2/Tier-3 identity YAML and closed validator/parameterization hashing",
+    "SharedCRTStateResolver and strict/engine-compatible constructor profiles",
+    "engine confirmation/UltronRiskEngine/trade construction/position/reset services",
+    "typed replay runner/schedule/admission and bounded B5h evidence",
+    "semantic representation shard and grounding query for crt_engine:CRTState.EXECUTION",
+    "construction protocol and change_contracts classifications"
+  ],
+  "design": "Declaration revision 2 adds constructors.composed. Version-1 two-constructor documents stay readable. Reject unknown constructor names and require composed for revision 2. Closed native/replay route fields, complete state-owner bindings, registered dependency nodes/sources with required edges and acyclic references. Derive composition declaration ID through the existing canonical constructor hash over bindings/routes/dependencies/capability scope. Legacy engine/resolver IDs and Tier-1 graph unchanged. Capabilities describe composition only, never the standalone resolver adapter. Keep named gaps for full run/feed identity, confirmed-position input validation, semantic mapping, selection/consumer migration and governance. No new runtime selector or activation.",
+  "baseline": "124 passed in 7.73s: existing identity/policy/generated-state tests. B5h related regression 156 passed; global construction remained blocked by census/adjudication and undeclared shared-tree surfaces.",
+  "source_sha256_before": {
+    "configs/formulas/crt_state_identity.yaml": "2f56d77d94687fe83c2f1120ed67650b06ec585b1034d36de598c64a5e573610",
+    "src/config_layer/crt_identity_schema.py": "25f632c0e347360c775c62589d6299d85c73b8d769e296a8312042d73c1523c3"
+  },
+  "unknowns": [
+    {
+      "question": "CRTState.EXECUTION representation is UNKNOWN/unmapped per semantic grounding.",
+      "blocking": false,
+      "disposition": "Named eligibility blocker only; this change neither defines nor maps the concept."
+    },
+    {
+      "question": "Full composed run/feed identity and confirmed-position validation remain incomplete.",
+      "blocking": false,
+      "disposition": "Explicit capability gaps; composed.runtime_eligible remains false."
+    }
+  ],
+  "rollback_boundary": "Remove composed declaration/validator/tests/docs together; preserve Tier-1 identity, legacy constructor IDs, runtime source/defaults and all concurrent work.",
+  "schema_evolution": "Track CRT_IDENTITY_DECLARATION via an explicit canonical revision/history declaration and the registry TRACKS_HEAD/ACCUMULATES slots. Keep revision 1 readable, current revision 2, and reject unsupported revisions. Register only this composition-related declaration; preserve existing BRIDGE_SCHEMA_VERSION debt and other schema records."
+}

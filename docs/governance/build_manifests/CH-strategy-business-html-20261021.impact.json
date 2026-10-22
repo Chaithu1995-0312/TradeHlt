@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-business-html-20261021",
+  "objective": "Document current S1-S17 strategy business functionality in a searchable standalone HTML table, without changing trading behavior.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["HtmlArtifacts/strategy_business_functionality.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this task's HTML, manifests and appended session entry."
+}

@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-crt-combined-design-record-20261016",
+  "objective": "Record the prior implementation-plan response verbatim, including questions, recommendations, removals and estimates, as a userinvestigation HTML/JSONL pair.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "userinvestigation/crt_combined_design_20261016.html",
+    "userinvestigation/crt_combined_design_20261016.jsonl",
+    "userinvestigation/README.md",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new pair and its README row and session entry; retain all pre-existing concurrent changes.",
+  "completion_limit": "The shared tree already contains unrelated source/config changes; global DOCUMENTATION_ONLY completion may be denied. Archive content records prior discussion, not accepted implementation decisions."
+}

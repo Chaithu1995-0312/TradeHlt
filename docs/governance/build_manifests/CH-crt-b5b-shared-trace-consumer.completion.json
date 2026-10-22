@@ -1,0 +1,65 @@
+{
+  "change_id": "CH-crt-b5b-shared-trace-consumer",
+  "change_classes": ["TRACE_OBSERVATION_JOIN", "DOCUMENTATION_ONLY"],
+  "declared_files": ["src/features/crt_construction_resolver.py", "src/runtime/crt_construction_trace.py", "src/runtime/backtest_v2.py", "tests/test_crt_shared_trace.py", "tests/test_crt_shared_resolver.py", "docs/governance/schema_version_registry.json", "docs/reference/schemas.md", "docs/memory/runtime-memory.md", "docs/topics/crt-spine.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5b-shared-trace-consumer.impact.json"],
+  "checks_executed": ["tests/test_crt_shared_trace.py", "tests/test_crt_shared_resolver.py", "tests/test_crt_construction_trace.py", "tests/test_crt_construction_trace_envelope.py", "tests/test_resolver_metadata.py", "tests/test_construction_protocol.py", "tests/governance/test_schema_version_registry.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "implementation_status": "Shared construction trace consumer, read-only accessor and schema-3 modes implemented and locally tested; uncommitted. Global completion BLOCKED by baseline trace/metadata failures and shared-tree closure.",
+  "baseline": "68 passed, six failed in 9.29s across five existing trace/metadata/construction/schema files before edits. Five stale historical shape/dimension expectations and existing BRIDGE_SCHEMA_VERSION registration.",
+  "focused_result": "112 passed, the same six baseline failures in 13.98s across nine files. All 19 new shared-trace cases pass; all 16 shared-resolver cases pass with the completed-step diagnostic reference.",
+  "schema_evolution": "CURRENT_TRACE_SCHEMA_VERSION 3.0.0 registered as CRT_CONSTRUCTION_TRACE with archive history 1/2/3. Legacy TRACE_SCHEMA_VERSION 2.0.0 stays preserved; only 2/3 are emittable. Schema-2 configs/rows unchanged. Explicit schema-3 loaded config requires comparison_mode. No production config file edited or activated.",
+  "consumer_migration": "Actual BacktestRunner emitter call now passes its engine after processing. Schema-3 observer reads selected shared adapter, never enable/resolve; unselected adapter records NOT_SELECTED. Shared-only skips historical resolver and ontology-file loading; independent mode retains separate answer and injection=none. No engine self-agreement reported as ontology agreement.",
+  "construction_validation_summary": {
+    "passed": false,
+    "required_result": "5 failed, 72 passed, 1 warning in 9.37s",
+    "repo_state_hash_at_validation": "3d513b417039+83c9718152fc",
+    "required_checks": [
+      "tests/test_construction_protocol.py",
+      "tests/test_crt_construction_trace.py",
+      "tests/test_crt_construction_trace_envelope.py",
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_resolver_metadata.py",
+      "tests/test_topic_docs.py"
+    ],
+    "baseline_failures": [
+      "tests/test_crt_construction_trace_envelope.py::test_resolver_envelope_populated_against_the_real_resolver",
+      "tests/test_resolver_metadata.py::test_l2_map_has_19_keys",
+      "tests/test_resolver_metadata.py::test_l2_map_is_wider_than_classify_alone",
+      "tests/test_resolver_metadata.py::test_feature_vector_contains_canonical_48",
+      "tests/test_resolver_metadata.py::test_supply_contract_can_report_instead_of_raising"
+    ],
+    "other_blocker": "Validator reports undeclared governed surfaces from earlier CRT phases and concurrent work; no global completion claim.",
+    "reported_undeclared_prefix": [
+      "configs/data_provenance/ohlcv_clock_registry.json",
+      "configs/formulas/concept_contracts.yaml",
+      "configs/formulas/market_crt_states.yaml",
+      "configs/formulas/market_ontology.yaml",
+      "configs/formulas/representation_registry/research_number_validation.yaml",
+      "configs/formulas/terminal_reason_map.yaml",
+      "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+      "scripts/analysis/build_resolver_overlay.py"
+    ],
+    "scope_note": "Summary of executed validator output. Observation-only change class does not invoke the geometry census; its earlier blockers are not claimed rechecked."
+  },
+  "source_sha256": {
+    "src/features/crt_construction_resolver.py": "ab3ce4c55db6ea618254f75d394c2b5ba3a3ce1bd0d968bc45d67a86cf41541a",
+    "src/runtime/crt_construction_trace.py": "8701217d261bf5e606a8745d4d122790f2d207f073d9fa9fbea6fa7f276c6a6c",
+    "src/runtime/backtest_v2.py": "954d24929f46a1bb3af524d5ad3f4623e23620e0e0dbf247387d308a3eaf2cb1",
+    "tests/test_crt_shared_trace.py": "5214d1c43a009bb4ee4cc5bbe563857d55dc54cf9dce99e73304b40f163f806d",
+    "tests/test_crt_shared_resolver.py": "87a513eb131f4d0160cf146757e670d9210e386b56143eb084514964a2233560",
+    "docs/governance/schema_version_registry.json": "8a0ae57dfcb477d16b4663720fc4e831a0a5a080f8a29573411c235a39cc4dd8"
+  },
+  "final_test_note": "After the nine-file 112-pass/six-baseline-failure run, added a failed-attempt observation assertion to the existing shared-resolver test; all 35 shared trace/resolver cases passed in 5.33s. Runtime source unchanged by that test-only addition.",
+  "source_scope_note": "Hashes bind the final implementation/test/schema bytes; final audit/log edits do not imply a frozen shared working tree.",
+  "commit_status": "DEFERRED: required observation baselines and undeclared shared-tree changes block global closure; HEAD/index unchanged.",
+  "governance_questions": {
+    "determinism": "Observation never advances construction. Tests prohibit resolve/step callbacks during emission and compare engine state before/after reading.",
+    "telemetry": "Schema 2 preserves row equality with or without engine argument; schema 3 explicitly labels comparison mode and producer, with uniform warmup/live columns.",
+    "auditability": "Detached current-bar step, engine index versus corpus index, statuses for absent/stale/error data, and real strict handover ID are tested. Full run identity is not claimed.",
+    "llm_reasoning": "Shared-only and independent modes are explicit; unavailable evidence is not replaced with an old step or fake agreement.",
+    "execution_isolation": "Emitter reads after process_candle and never selects adapters or executes market/risk/trade logic. Shared observation failure is nonfatal."
+  },
+  "limits": ["Explicit schema-3 and selected shared producer required; default production configuration and construction selection unchanged.", "Independent historical resolver remains available; chart/cache/mode-C migration and duplicate retirement remain pending.", "Existing trace-join SEM allocation/authority limitations remain; no promotion or economic claim.", "No new formula/FM ID, corpus study, full governance-floor run or commit.", "Required observation floors have baseline failures; global completion also depends on prior CRT/concurrent governed work."]
+}

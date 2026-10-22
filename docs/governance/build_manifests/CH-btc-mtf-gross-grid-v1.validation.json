@@ -1,0 +1,77 @@
+{
+  "change_id": "CH-btc-mtf-gross-grid-v1",
+  "construction_status": "COMPLETE",
+  "completion_gate": {
+    "status": "COMPLETE",
+    "repo_state": "bba3e5ed51a4+4d45dfb1b430",
+    "checks_reexecuted": true,
+    "undeclared_changed_files": []
+  },
+  "construction_floor": {
+    "status": "GREEN",
+    "passed": 139,
+    "failed": 0,
+    "warnings": 4,
+    "repo_state": "bba3e5ed51a4+03df292c2317"
+  },
+  "snapshot_tests": {
+    "passed": 60,
+    "failed": 0
+  },
+  "final_geometry_and_numerical_tests": {
+    "passed": 68,
+    "failed": 0
+  },
+  "existing_gap_and_oco_tests": {
+    "passed": 27,
+    "failed": 0
+  },
+  "real_data_walk_parity": {
+    "status": "PASS",
+    "cases": 705,
+    "covers_all_90_grid_settings": true,
+    "actual_atr_preserved": true,
+    "canonical_float_encoding_differences_from_requested_price": 1,
+    "reference": "untruncated canonical forward_walk",
+    "claim_mode": "measurement_parity_only"
+  },
+  "artifact_validation": {
+    "status": "PASS",
+    "all_recorded_rows_checked": 9887655,
+    "partition_files_checked": 1620,
+    "censored_rows": 8989,
+    "gap_stop_rows_worse_than_minus_one_r": 23823,
+    "checks": [
+      "grid counts",
+      "signal availability",
+      "split isolation",
+      "positive risk",
+      "censored R absent",
+      "exit ordering",
+      "canonical TP R",
+      "adverse stop R",
+      "null causal watermark and probability range"
+    ],
+    "economic_claims_allowed": false
+  },
+  "atr_independent_parity": {
+    "passed": 18,
+    "failed": 0
+  },
+  "run_report": "results\\number_validation\\BTCUSD_gross_grid_20261015_v3\\report.json",
+  "full_hypothesis_validated": false,
+  "economic_claims_allowed": false,
+  "remaining_limits": [
+    "Scaling intentionally uncomputed by user choice",
+    "Full independent 79-slot feature audit remains partial",
+    "Net costs uncalibrated",
+    "No matched censored-null estimand; no null-adjusted edge claim",
+    "D1/W1 baseline insufficient; weekly feature execution insufficient"
+  ],
+  "final_session_log_check": {
+    "passed": 5,
+    "failed": 0
+  },
+  "final_output_hashes_verified": 1638,
+  "source_hashes_unchanged": true
+}

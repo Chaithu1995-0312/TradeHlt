@@ -143,7 +143,7 @@ EXECUTION/POSITION_CLOSED 4. The engine's CRT series is therefore policy- and ob
 
 | Id | Decision |
 |---|---|
-| D-1 | `MKT-C07 break_against_momentum` = FM-083's documented meaning; `MKT-E03 choch` PROPOSED (B: opposite last structure break; C: ends a swing sequence) |
+| D-1 | `MKT-C07 break_against_momentum` = FM-083's documented meaning; `MKT-E03 choch` was PROPOSED; resolved 2026-10-16 in section 19: distinct MKT-E13/MKT-E14, combined OR |
 | D-2 | I-3 as worded above (decisions may terminate, never masquerade) |
 | D-3 | Parameterization vs settings (§5) |
 | D-4 | L3 CRT-state identity reopens as **v2.0.0** under its own change id (new topology without EXECUTION/RESOLUTION on the market track; `episode_id`) — deferred |
@@ -156,7 +156,7 @@ EXECUTION/POSITION_CLOSED 4. The engine's CRT series is therefore policy- and ob
 
 ## 11. Deferred / PROPOSED
 
-`MKT-E03 choch` · `MKT-C02 structural_trend` · `GP-07 in_band` / `MKT-Z06 retest_band` (OQ7) · zone
+~~`MKT-E03 choch`~~ (resolved in section 19) · `MKT-C02 structural_trend` · `GP-07 in_band` / `MKT-Z06 retest_band` (OQ7) · zone
 state FILLED · `MKT-E02` consumption `once_per_level` · parent-track C1/C2/C3 stage mapping · M15
 objective and objective-based targets · ~~Trading and Decision/Execution concept contracts~~ (done: slice 2 §13, slice 3 §14) ·
 grounding `--kind CONCEPT/REPRESENTATION` · L3 v2.0.0 · ontology scope v2.
@@ -260,3 +260,84 @@ events), 0 unexplained disagreements among the claims exercised, C5/C6 decided o
 targets, exit reason and bar all AGREE; entry bar EXPECTED per the recorded `approval_bar_legacy` divergence).
 R1-A and R1-B therefore survive semantic conformance testing on two corpora. That is not a trading truth, and they
 stay PROVISIONAL until the user promotes them.
+
+
+## 17. BTC exploratory research quantities (user decisions 2026-10-15)
+
+| Id | Decision |
+|---|---|
+| BTC-R1 | SEM-039 / MKT-C08 define causal trailing price-change moments: 256 changes from 257 preceding closes, signal excluded, sample variance ddof=1. Undefined inputs remain absent. |
+| BTC-R2 | SEM-040 / MKT-C09 declare the proposed volatility power law. H estimation and population/completeness rules are unspecified, so MKT-C09 stays PROPOSED and no representation or consumer may bind it. |
+| BTC-R3 | SEM-041 / TRS-09 define the diagnostic eventual continuous-path Brownian barrier null, with the exact zero-drift limit. Gross only; no measured BTC cost assumption. |
+| BTC-R4 | The empirical gap-aware walk stops at split boundaries. Censored outcomes are not zero and are not dropped to establish a null-adjusted edge. TRS-09 claim_mode permits diagnostic_only, never an edge claim. |
+| BTC-R5 | Registration is declaration-only: no numerical producer exists, so there is no code item to map or append to an unmapped ratchet. Future producers require mappings, stable numerical evaluation, parity and causal tests before computation. |
+
+The registered experiment definition is `docs/research/btc_mtf_rr_exploratory_definition_v2.json`,
+a source-hash-bound copy of the reviewed data-folder definition. It is not a run result.
+No production config or frozen feature formula changes. No empirical validation, promotion or G001 authority.
+
+
+## 18. BTC numerical foundation (2026-10-15)
+
+SEM-039 and SEM-041 are implemented in canonical derived_math, dispatched through compute_research,
+and mapped by research_number_validation. The wrapper carries concept, parameterization and input
+availability identities. SEM-040 / MKT-C09 remain PROPOSED and unbound. The eventual null is gross
+and diagnostic-only: it does not certify a split-censored, gap-aware empirical edge.
+Numerical conformance does not advance the nodes to market VALIDATED or grant production authority.
+
+
+## 19. Distinct structural CHoCH identities (user decision 2026-10-16)
+
+| Identity | Accepted meaning |
+|---|---|
+| MKT-E13 choch_previous_break | Current MKT-E02 event opposite the latest strictly earlier event in the same identity context. |
+| MKT-E14 choch_swing_sequence | Current MKT-E02 event against strict HH/HL or LH/LL established by the last two confirmed pivots of each side available at t-1. |
+| MKT-E03 choch (version 2) | OR of E13 and E14 for the same structure-break event; one output event, with previous_break / swing_sequence / both provenance. |
+
+The human chose both variants as distinct identities and explicitly selected **either (OR)**.
+The earlier MKT-E03 proposal is resolved in place; neither variant aliases the other.
+The existing accepted onset MKT-E02 supplies the current break; repeated structural-position
+bars are not new events. Compare previous events before updating their history. Sequence
+comparisons inherit structure_sequence's strict pivot-price comparisons, use confirmed
+MKT-L01 founding and freeze the t-1 snapshot, so same-bar confirmations cannot rewrite history.
+Equal highs/lows or mixed comparisons establish neither an up nor a down sequence.
+
+Absent current break means no event. Missing required history means UNDEFINED eligibility,
+not a negative observation. A known positive branch makes OR true even if the other is
+UNDEFINED; otherwise an unknown branch keeps combined eligibility UNDEFINED. Retain both
+branch statuses and matching trigger IDs. Both variants use the same current break direction;
+do not sum +1/+1 into +2. No cross-timeframe or cross-founding OR.
+
+Declaration-only: these three concepts currently have no numerical producer or representation.
+No FM ID or vector slot is invented to stand in for an unimplemented event detector. FM-083
+remains MKT-C07 break_against_momentum; its callable and live routing are unchanged.
+Future implementation must map its producer, preserve missing-history status, use canonical
+MKT-E02 / MKT-L01 authorities, and validate event timing and OR cases before runtime integration.
+
+
+## 20. CRT execution-display mapping boundaries (user decision 2026-10-17)
+
+Change: `CH-crt-b6d-execution-mapping`. The user authorized resolution after the
+conditional legacy-display mapping was discussed. This is a representation amendment,
+not the deferred D-4 topology change. The engine's twelve-state graph, transitions,
+pricing, fill/exit services and historical events remain unchanged. DEX-05 is refined
+in place to record version 2; its accepted definition, rule, inputs and OPEN / PARTIAL /
+CLOSED lifecycle are unchanged. No concept, feature slot, FM ID or new parameter is minted.
+
+| Decision | Boundary |
+|---|---|
+| CRT-MAP-1 | `crt_engine:CRTState.EXECUTION` and `crt_engine:CRTState.RESOLUTION` are conditional legacy display representations of accepted DEX-05 (DECISION_EXECUTION). They are never MKT-P01 episode stages. Parameterization is empty, as for Trade.status; no new identity-bearing setting is introduced. |
+| CRT-MAP-2 | Actual same-position fill/status evidence establishes a lifecycle: filled OPEN means OPEN; TP1 means PARTIAL; a terminal status with filled-position/close evidence means CLOSED. A PENDING plan, bare enum label, ambiguous join, missing fill or unknown status does not establish a position instance. Availability is no earlier than the relevant fill/update bar and its actual evidence; never promote the earlier same-bar approval transition to a fill. |
+| CRT-MAP-3 | RESOLUTION is not equivalent to CLOSED. The current engine visits RESOLUTION and resets to RANGE after TP1 while the runner remains live. A final runner close can occur after that RANGE reset. A resting order can be OPEN in RETEST before soft confirmation. Presence and absence of these labels therefore cannot establish position presence, lifecycle or complete closure on their own. |
+| CRT-MAP-4 | Legacy `Post-resolution reset` / POST_RESOLUTION classification and event reason strings are preserved as recorded producer/episode evidence. They do not independently prove DEX-05 POSITION_CLOSED; TP1 is a counterexample. STOPPED also needs prior-partial history to distinguish STOP from TRAIL_STOP; do not invent exit reasons from one status. |
+| CRT-MAP-5 | `Trade.closed_at` is a timestamp only when actually stamped. The scalar engine exit services do not stamp it, so terminal status can coexist with None. Missing closed_at proves neither OPEN nor the absence of a close; no timestamp is backfilled. This producer divergence is recorded on DEX-05 and its field representation. |
+| CRT-MAP-6 | Enum-only `project_events` PositionMark objects continue to carry concept_id=None: those raw markers lack same-position fill/status context and make no position-instance assertion. Registry grounding identifies the conditional display representation; it does not upgrade raw marker evidence. Contextual instance projection and market/position topology separation remain separate consumer/runtime work. |
+| CRT-MAP-7 | Only GAP-COMPOSED-003 (missing execution-state registry mapping) is closed. Its former entry and the DEX-05 v1 record are preserved in the B6d completion audit. The four other required gaps and runtime_eligible=false remain. Old revision-2 documents that retain the historical gap still validate; declaration schema/revision, constructor IDs and past records are unchanged. |
+
+Source evidence is the engine's approval/build/open ordering, its TP1 update followed
+by `try_execution_to_resolution` and `reset_to_range`, and its resting-fill path.
+Executable counterexamples live in `tests/governance/test_crt_position_mapping.py`;
+closed-gap compatibility and remaining-gap enforcement are in
+`tests/test_crt_composed_identity.py`. The meaning gate must validate and ground both
+representations before mapping closure is claimed. No market-corpus study is required
+or run for these synthetic contract-boundary cases. This grants no production authority.

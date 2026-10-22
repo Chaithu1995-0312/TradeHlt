@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-conversation-audit-20261016",
+  "objective": "Preserve this chat's visible transcript with timestamp provenance, per-claim evidence, corrections and a local HTML viewer.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["HtmlArtifacts/gpu_research_conversation.html", "docs/research/conversation_audit/", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this conversation artifact and its companion bundle; remove only this task's session-log entry.",
+  "limitations": ["Shared workspace already contains unrelated changes; completion validation must report them without claiming they belong to this task."]
+}

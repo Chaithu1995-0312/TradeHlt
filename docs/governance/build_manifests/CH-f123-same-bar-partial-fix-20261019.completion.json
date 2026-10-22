@@ -1,0 +1,62 @@
+{
+  "change_id": "CH-f123-same-bar-partial-fix-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+6fae53fb1b06",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_tp1_partial_ledger.py",
+    "tests/test_crt_replay_runner.py",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "docs/governance/build_manifests/CH-f123-same-bar-partial-fix-20261019.impact.json",
+    "docs/governance/build_manifests/CH-f123-same-bar-partial-fix-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_tp1_partial_ledger.py",
+    "tests/test_displacement_origin_kill.py",
+    "tests/test_entry_chain.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "check_results": {
+    "baseline_exit_runner": "97 passed",
+    "baseline_partial_floor": "3 passed, 1 pre-existing stale source-order failure (shared-driver refactor)",
+    "f123_before_fix": "6 failed, 8 passed (actual missing weighted partial); stale guard excluded",
+    "focused_after_fix": "81 passed",
+    "bounded_full_runner": "4 passed: M15/H4 x LONG/SHORT, two same-candle partial/structural exits per run; controlled geometry and predicate",
+    "final_combined": "140 passed in 51.86s",
+    "shared_edit_preservation": "PASS: reversing only task additions reproduces exact pre-edit hashes of both runtime files."
+  },
+  "source_fingerprints": {
+    "src/config_layer/crt_engine_v2.py": {
+      "before": "2bc748d1fe36e0e58f9b70c6302d76b6512fd1ff1372bd111aa0afd40710859b",
+      "after": "04c8f618038332115cbf8c454e321c3b76aa41e06a09a7db57179402577eac85"
+    },
+    "src/runtime/backtest_v2.py": {
+      "before": "063ce9ea5fae0efe37d7388561abee85488ea073c26c256112b404eb71f320cf",
+      "after": "b8ccea369e763b230e9c2fe31a8806c2b068f0a3fa321ea8fafb57def386e6f2"
+    }
+  },
+  "scope": "Explicit same-candle fill evidence plus existing blend; preserves prior TP1, fractions, zero-amount partial, disabled accounting, no-fill and absolute-priority behavior. No new price math, entry/confirmation rule or production config change.",
+  "limitations": [
+    "No historical market impact or full engine/walk parity claim",
+    "Synthetic full-run fixture controls geometry/structural predicate",
+    "Shared checkout contains other sessions' undeclared governed changes"
+  ],
+  "completion_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']"
+    ],
+    "required_checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 4 warnings in 185.67s (0:03:05)"
+  }
+}

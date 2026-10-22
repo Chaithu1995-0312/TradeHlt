@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-fm-values-refresh-20261015",
+  "objective": "Append registered FM-130..139 formulas to the existing FM id/value HTML table and update its displayed row count.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/fm_id_values.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the ten new rows and restore the count; preserve existing rows and all concurrent files.",
+  "before_sha256": "b16ad3ad88ca6eae3b49aebe489683186643db1a86eab5dc1400ac16b376b4c7",
+  "completion_limit": "Global documentation-only completion guard can reject unrelated pre-existing src/config edits in the shared worktree."
+}

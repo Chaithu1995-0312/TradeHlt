@@ -1,0 +1,46 @@
+{
+  "change_id": "CH-accumulation-schema-ranges-20261020",
+  "objective": "Analyze all recorded schema slots over frozen accumulation-long labels, describe profitable-zone ranges, and extract train-ranked hypotheses with purged later-segment checks; no new walk or production rule.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/extract_ranges.py",
+    "tests/tools/test_btc_schema_ranges.py",
+    "results/research/accumulation_long_schema_ranges_20261020/report.json",
+    "results/research/accumulation_long_schema_ranges_20261020/feature_ranges.csv",
+    "results/research/accumulation_long_schema_ranges_20261020/hypotheses.json",
+    "docs/artifacts/2026-10-20_accumulation-long-schema-ranges.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-accumulation-schema-ranges-20261020.impact.json",
+    "docs/governance/build_manifests/CH-accumulation-schema-ranges-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Existing historical overlapping barrier labels do not measure aligned CRT strategy or net profitability."
+    },
+    {
+      "blocking": false,
+      "reason": "This window was previously inspected; later-segment checks are exploratory and not untouched holdout."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared-tree changes prevent global completion; do not compare mutable engine behavior to frozen evidence."
+    }
+  ],
+  "constraints": [
+    "Use saved schema values and frozen CSV outcomes only; verify raw-feature identity and hashes before analysis.",
+    "No local indicator, SL, TP or return math. Descriptive statistical summaries only; no new schema fields, FM identities or production rules.",
+    "Use existing zone_study.runs for at least three positive consecutive H4 candles; non-accumulation or nonpositive candles interrupt zones.",
+    "Freeze discovery-only quantile edges and candidate ranking before later outcomes are used. Separate samples with 40-bar purge. Show failures, small support, absent-feature masks and all tested candidate counts.",
+    "Analyze every recorded slot; mark constant/missing/absent values. Never use absent SMC distance sentinels as real distances.",
+    "Persist full range coverage, hypothesis rules/provenance and HTML; no recurring automation inferred."
+  ],
+  "rollback_boundary": "Remove only declared new analysis tool, tests, output artifacts and manifests; preserve all frozen input and runtime files."
+}

@@ -1,0 +1,9 @@
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-16 04:08 IST
+Topic: Margin-based loss cap and recorder recovery
+Decision/Output: Recorded 10% margin allocations and 20% allocation loss limits for both INR accounts; net-profit floor value remains pending. Restored notes after disk-full failure and losslessly archived prior audit events.
+Belief Update / ROI / Goal: Keep margin, notional exposure, costs and price distances distinct.
+Open Questions: Exact minimum net profit and remaining execution details.
+Next Step: Set the net-profit floor without inventing a saved value.
+---

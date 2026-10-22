@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-gpu-parity-portability-20261019",
+  "objective": "Remove the test's incorrect dependence of Torch CUDA availability on CuPy installation; preserve frozen float64 exit vectors and verify current execution device.",
+  "change_classes": [
+    "RESEARCH_PARITY_TRANSCRIPTION"
+  ],
+  "affected_files": [
+    "tests/research/test_gpu_exit_parity.py",
+    "docs/governance/build_manifests/CH-gpu-parity-portability-20261019.impact.json",
+    "docs/governance/build_manifests/CH-gpu-parity-portability-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/research/test_gpu_exit_parity.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Current Torch is 2.14.0+cpu, compiled_cuda=None, no CUDA devices exposed. Hardware inventory via the default token was denied; no assertion that the physical host lacks a GPU."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared checkout has unrelated governed edits; retain a PARTIAL global completion record rather than adopting them."
+    }
+  ],
+  "constraints": [
+    "Change portability assertions only; no production, environment package or array-step changes.",
+    "Do not modify frozen vectors, SHA sidecar, evidence.json or gpu_executed flag.",
+    "Require report CUDA status to match Torch capability, and report device to match that status; CuPy absence is independent.",
+    "Use existing declared float64 parity tolerances; no GPU execution or performance claim on a CPU device."
+  ],
+  "rollback_boundary": "Revert only the portability assertions in the existing test and this change's own audit records."
+}

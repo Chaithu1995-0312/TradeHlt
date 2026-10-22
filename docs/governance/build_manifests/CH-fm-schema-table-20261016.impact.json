@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-fm-schema-table-20261016",
+  "objective": "Publish all registered FM names, aliases and authoritative formulas in a four-column HTML table sorted numerically by FM ID.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new HTML and this task log entry."
+}

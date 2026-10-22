@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-accumulation-equation-check-20261020",
+  "objective": "Freeze the exact exploratory accumulation/FVG/wick equation and compare fixed baselines with overlapping and deterministic one-at-a-time saved-label subsamples; inventory forward data availability without changing the engine.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/check_equation.py",
+    "tests/tools/test_btc_equation_check.py",
+    "results/research/accumulation_long_equation_check_20261020/contract.json",
+    "results/research/accumulation_long_equation_check_20261020/report.json",
+    "results/research/accumulation_long_equation_check_20261020/selections.csv",
+    "docs/artifacts/2026-10-20_accumulation-long-equation-check.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-accumulation-equation-check-20261020.impact.json",
+    "docs/governance/build_manifests/CH-accumulation-equation-check-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Local BTC H4/M15 feeds end 8 Oct 2026; genuine forward data unavailable. Record NOT_RUN, never substitute an old segment as new evidence."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared source edits; use only recorded values and frozen barrier labels. No engine rerun or aligned-exit claim."
+    }
+  ],
+  "constraints": [
+    "Exact wick interval (0.2772085964679718, 0.44798438251018524], recorded ACCUMULATION AMD and fvg_present=1; no retuning. Freeze after exploration, not a preregistration of already-seen data.",
+    "Compare accumulation-only, FVG-only and full equation over identical eligible windows. Each policy starts flat and uses its own deterministic schedule.",
+    "Reuse saved durations/outcomes; next eligible candle must be strictly after prior saved ending candle. Never invent exit fills, costs, account equity or economic claims.",
+    "Keep overlapping reference results and all selected/skipped records auditable. One-at-a-time label samples are not a backtest or independent observations.",
+    "Inventory exact local feeds and dates; do not fetch, change or substitute market data. No live monitor inferred.",
+    "Contract immutable on rerun. Required checks and exact input/producer hashes retained."
+  ],
+  "rollback_boundary": "Remove only declared new tool/tests/frozen candidate contract/report artifacts/manifests; preserve all market, runtime and original study files."
+}

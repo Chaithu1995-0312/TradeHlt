@@ -1,0 +1,44 @@
+{
+  "change_id": "CH-h113-binance-m1-forensics-20261020",
+  "objective": "Resolve H113 stop/target order using checksum-verified official Binance spot BTCUSDT M1 candles, canonical parent reconstruction and a separately identified fixed-level minute replay; preserve all original H4 labels and aggregate performance.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/resolve_h113.py",
+    "tests/tools/test_h113_intrabar.py",
+    "results/research/h113_intrabar_20261020/BTCUSDT-1m-2026-08-18.zip",
+    "results/research/h113_intrabar_20261020/BTCUSDT-1m-2026-08-18.zip.CHECKSUM",
+    "results/research/h113_intrabar_20261020/minute_window.csv",
+    "results/research/h113_intrabar_20261020/evidence.json",
+    "docs/artifacts/2026-10-20_h113-intrabar-evidence.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-h113-binance-m1-forensics-20261020.impact.json",
+    "docs/governance/build_manifests/CH-h113-binance-m1-forensics-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "M1 bounds events to one-minute intervals, not exact ticks. Assert only order proved by disjoint intervals and no intervening stop level touch."
+    },
+    {
+      "blocking": false,
+      "reason": "The local shared walk source has changed since the frozen historical study. New M1 replay is separately fingerprinted; not historical engine parity or a 23-case replacement."
+    }
+  ],
+  "constraints": [
+    "Only official Binance spot BTCUSDT 2026-08-18 M1 archive plus matching official checksum; explicit post-2025 microsecond UTC timestamp contract. No provider/instrument substitution.",
+    "Archive is forensic evidence, not silently admitted to production corpus registry. Existing local parent files enter through corpus SSOT and their reviewed clock identities.",
+    "Use canonical research.resample for M1->M5/M15/H4 parent-price reconciliation over the entry/target H4 bucket. Missing cadence, checksum or parent mismatch stops resolution.",
+    "Reuse original H113 entry, SL, TP1/TP2 and walk parameters; no local geometric or exit formula implementations. Canonical multi_tp_walk called with minute bars and separately identified cadence.",
+    "Read raised runner-stop level from canonical walk trace rather than derive new stop math. Keep initial-stop activation and post-TP1 activation distinct.",
+    "Do not change any original frozen labels, CSV, contract, investment table, profit totals or win rate. Record M1 verdict only in a new evidence artifact.",
+    "Pin old source files, current replay/aggregation producers and archive hashes; refuse source drift during run. No live orders, credentials or account API."
+  ],
+  "rollback_boundary": "Remove only declared new forensic tool, tests, archive/evidence artifacts and manifests; all original market inputs and H4 research remain intact."
+}

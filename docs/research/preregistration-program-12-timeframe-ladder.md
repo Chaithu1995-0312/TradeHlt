@@ -8,6 +8,7 @@
 | Authority | Research only. Grants no production authority (CLAUDE.md §6.5). No active-config edit. |
 | Active config at drafting | `v2_htfcrt_2026_08` (`configs/production/ACTIVE_VERSION`) |
 | Prior on the outcome | Null or INSUFFICIENT is the base case (F-027, F-086, F-097; the order says the same). |
+| Related design (2026-10-14) | [Multi-timeframe number validation](multi_timeframe_number_validation_design.md): W1→M1 feature recheck, parameter grid, drift-adjusted barrier null, GPU RR walk. Extends this ladder; DESIGN only. |
 
 ---
 

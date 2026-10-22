@@ -1,0 +1,66 @@
+{
+  "change_id": "CH-crt-b6b-run-binding",
+  "objective": "Bind explicitly selected shared-native and typed recorded-replay CRT routes to actual per-run configuration, admitted/consumed feed, feature inputs, capability declaration, code package and replay source evidence. Keep production ineligible.",
+  "change_classes": [
+    "RUN_IDENTITY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "src/governance/run_identity.py",
+    "src/runtime/crt_run_binding.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_run_identity.py",
+    "tests/test_crt_run_binding.py",
+    "tests/test_crt_replay_runner.py",
+    "docs/architecture/run-identity-governance.md",
+    "docs/memory/runtime-memory.md",
+    "docs/governance/schema_version_registry.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b6b-run-binding.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6b-run-binding.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_run_identity.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "required_extra_checks": [
+    "tests/test_crt_run_binding.py",
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_composed_identity.py",
+    "tests/governance/test_schema_version_registry.py"
+  ],
+  "authorities_inspected": [
+    "src/governance/run_identity.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_replay_source.py",
+    "src/runtime/crt_bar_driver.py",
+    "src/data_ingestion/corpus_store.py",
+    "src/config_layer/crt_identity_schema.py",
+    "configs/formulas/crt_state_identity.yaml",
+    "docs/architecture/run-identity-governance.md",
+    "docs/governance/CANONICAL_LAYER_IDENTITY_CONTRACT.md",
+    "docs/governance/change_contracts.json"
+  ],
+  "design": "Optional versioned crt_run_binding extension of canonical EFAP identity, preserving six-field legacy serialization. Canonical hashing/status/join validation stay in run_identity.py. Explicit programmatic shared-native selection and existing typed-replay selection require registered route/profile/entry semantics. Compare every supplied canonical candle to the same admitted corpus through CandleLoader before driver.advance; require full feed and exact count. Snapshot actual configs, resolved runner/engine overrides, features and code/capability/source content; reject drift at finalization. Persist package and digest in identity/summary/manifest; join denies absent, malformed, mismatched packages. Production eligibility remains false; binding proves provenance only, not execution/semantic/governance closure. No existing run recovery or activation.",
+  "baseline": "18 passed in 6.91s: test_run_identity.py + bounded synthetic test_crt_replay_runner.py before changes. Shared-tree census and bridge schema debt previously red.",
+  "unknowns": [
+    {
+      "question": "Full production readiness (position input/semantic mapping/governance/consumers) remains incomplete.",
+      "blocking": false,
+      "disposition": "Keep runtime eligibility false and production disabled. Identity binding is evidence, not approval."
+    }
+  ],
+  "rollback_boundary": "Revert this optional extension, explicit selector, runner binding hooks and tests/docs together; preserve legacy records/defaults and all concurrent changes.",
+  "source_sha256_before": {
+    "src/governance/run_identity.py": "4256100e1f792acc8ff8192f360e20c5c3391ec9869b3ecc27e550ec08d62c4e",
+    "src/runtime/backtest_v2.py": "20c30a2ad4194ed6badac4bac120f09e3deb505a6365a26e18afa81f88a1e411",
+    "tests/test_run_identity.py": "fd95b2ab6f7448a51ed0d94f0cb78fe97ad31588ff4e022b7c46f1822919f5cd",
+    "tests/test_crt_replay_runner.py": "85b06aae898b55b5ac63c7bc33238419bca9020bd0ed3ce7f23458f4526f21ec"
+  }
+}

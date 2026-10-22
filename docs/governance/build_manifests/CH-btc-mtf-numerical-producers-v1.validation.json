@@ -1,0 +1,96 @@
+{
+  "change_id": "CH-btc-mtf-numerical-producers-v1",
+  "implementation_status": "IMPLEMENTED_AND_TARGETED_TESTED",
+  "construction_status": "COMPLETE",
+  "construction_gate": {
+    "passed": 160,
+    "failed": 0,
+    "undeclared_changed_files": [],
+    "script_declared": [
+      "scripts/governance/seed_script_registry.py",
+      "scripts/research/run_bar_pipeline.py",
+      "scripts/analysis/gate2b_adjudication.py"
+    ],
+    "repo_state_hash_now": "bba3e5ed51a4+27823d5b742b",
+    "required_checks": [
+      "tests/test_candle_math.py",
+      "tests/test_construction_protocol.py",
+      "tests/test_derived_math.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_formula_registry.py",
+      "tests/test_gate2b_closure.py",
+      "tests/test_geometry_census.py",
+      "tests/test_semantic_grounding.py",
+      "tests/test_semantic_registry.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n160 passed, 3 warnings in 275.28s (0:04:35)"
+  },
+  "targeted_suite": {
+    "passed": 171,
+    "failed": 0,
+    "scope": "before the final absent-moments test; final producer file rechecked with 50 passes"
+  },
+  "final_numerical_tests": {
+    "passed": 50,
+    "failed": 0
+  },
+  "registry_validators": {
+    "frozen_and_registered": [],
+    "semantic_ontology": [],
+    "research_dispatch": [],
+    "meaning_plane": []
+  },
+  "representation_grounding": {
+    "research_number_validation:MomentReading.value": "GROUNDED",
+    "research_number_validation:NullReading.long.value": "GROUNDED",
+    "research_number_validation:NullReading.short.value": "GROUNDED"
+  },
+  "broad_construction_floor": {
+    "status": "GREEN",
+    "passed": 139,
+    "failed": 0,
+    "warnings": 4,
+    "validation_state_hash": "bba3e5ed51a4+27823d5b742b"
+  },
+  "geometry_census_sites_added_or_removed": 0,
+  "existing_math_definitions_ast_unchanged": 14,
+  "canonical_feature_slots": 79,
+  "frozen_ontology_sections_and_active_config": "BYTE_UNCHANGED",
+  "real_data_readings": "Five defined timeframes; D1/W1 absent; final-source replay exact",
+  "report_path": "data/research/btc_mt5_pool_20261014/numerical_producer_smoke_report.json",
+  "volatility_scaling_status": "PROPOSED_AND_UNBOUND",
+  "hypothesis_executed": false,
+  "trade_outcomes_computed": false,
+  "economic_claims_allowed": false,
+  "historical_failure_evidence": {
+    "construction_gate": {
+      "failed": 2,
+      "passed": 158,
+      "repo_state": "bba3e5ed51a4+40402869f24a",
+      "blocking_checks": [
+        "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+        "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census"
+      ],
+      "undeclared_changed_files": []
+    },
+    "broad_construction_floor": {
+      "failed": 3,
+      "passed": 136,
+      "blocking_categories": [
+        "geometry census freshness",
+        "geometry adjudication coverage",
+        "session log cap"
+      ]
+    }
+  },
+  "final_source_and_generator_checks": {
+    "passed": 57,
+    "failed": 0
+  },
+  "post_session_log_checks": {
+    "passed": 5,
+    "failed": 0
+  },
+  "blocker_repair_validation": "docs/governance/build_manifests/CH-btc-construction-blocker-repair-v1.validation.json"
+}

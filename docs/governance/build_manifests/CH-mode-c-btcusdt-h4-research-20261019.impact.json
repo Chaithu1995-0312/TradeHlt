@@ -1,0 +1,68 @@
+{
+  "change_id": "CH-mode-c-btcusdt-h4-research-20261019",
+  "objective": "Create and execute a bounded two-month BTCUSDT H4 research runner using the existing legacy Mode C resolver-to-engine handoff; record registered feature states, resolver foundings, engine decisions and actual entry/SL/TP without changing runtime code or production configuration.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "scripts/research/mode_c_btcusdt_h4_study.py",
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/reference/script-matrix.md",
+    "data/script_registry.jsonl",
+    "docs/research/mode_c_btcusdt_h4_study.md",
+    "docs/governance/build_manifests/CH-mode-c-btcusdt-h4-research-20261019.impact.json",
+    "docs/governance/build_manifests/CH-mode-c-btcusdt-h4-research-20261019.completion.json",
+    "assistant_project.md",
+    "docs/governance/script_registry_grandfather.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "The migrated typed route is M15-only; this experiment explicitly uses the existing legacy Mode C handoff. No strict-H4 certification is claimed."
+    },
+    {
+      "blocking": false,
+      "reason": "The reviewed-clock BTCUSDT H4 corpus is UNBOUND in the dataset-id authority. Actual file SHA-256 and clock review are recorded; no dataset approval or economic authority is inferred."
+    },
+    {
+      "blocking": false,
+      "reason": "Trade count, state occupancy and exits are unknown until the fixed run; no threshold tuning is authorized."
+    }
+  ],
+  "rollback_boundary": "Remove the new research runner/test/report and only this task overlay/log/manifests; regenerate inventory via canonical commands. Preserve all other shared-tree work.",
+  "research_contract": {
+    "instrument": "BTCUSDT",
+    "timeframe": "H4",
+    "corpus": "data/binance/btcusdt_2020_2026/BTCUSDT_H4.csv",
+    "sha256": "ea3ef9af495fd81536f205b5ccd8bf9814c1b005f2ea1dd273bcde84507a61d7",
+    "start_inclusive": "2026-08-09T00:00:00Z",
+    "end_exclusive": "2026-10-09T00:00:00Z",
+    "evaluation_bars": 366,
+    "warmup_context_bars": 84,
+    "runner_warmup_candles": 83,
+    "htf_clock_basis": "count",
+    "htf_candles_per_range": 6,
+    "parent_context": "D1",
+    "gap_reset_minutes": 1920,
+    "basis": "Six H4 bars per structural window; separate calendar-true D1 parent context; preserve eight-bar gap threshold; 84 prior context bars include engine INIT before evaluation. Other trading thresholds/scorers remain from the active source configuration.",
+    "mode": "legacy resolver foundings; approval_bar_legacy",
+    "economic_claims_allowed": false
+  },
+  "constraints": [
+    "No src edits, no production config/ACTIVE_VERSION edits",
+    "No core gate bypass or clock mocking",
+    "Only 84 warmup + 366 evaluation bars enter the engine",
+    "Use canonical FeaturePipeline, FeatureStateEncoder, CRTStateResolver, HTFBuilder, founding serialization and BacktestRunner; no local SL/TP/PnL formulas",
+    "All relative runtime writes isolated in the research output directory",
+    "Report run invalid if source files change during execution",
+    "Shared D tree has existing unrelated edits; compare script floors and do not claim global clean completion"
+  ],
+  "inventory_note": "Required SITS pin/stub equality floor requires additive path synchronization. The new path remains fully classified by its real RESEARCH_RUNNER overlay; no unknown purpose or execution authority is introduced."
+}

@@ -1,0 +1,52 @@
+{
+  "change_id": "CH-cpu-lifecycle-walk-alignment-20261019",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "75ef95eddc62+fe86b92b296c",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "declared_files": [
+    "src/research/oracle/lifecycle_alignment.py",
+    "src/research/oracle/labeler.py",
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/research/test_oracle_labeler.py",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/research/cpu_alignment_btcusdt_h4_20261019.json",
+    "docs/governance/build_manifests/CH-cpu-lifecycle-walk-alignment-20261019.impact.json",
+    "docs/governance/build_manifests/CH-cpu-lifecycle-walk-alignment-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/research/test_oracle_labeler.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/research/test_observable_intrabar_order.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "check_results": {
+    "focused": "109 passed",
+    "required_manual": "69 passed, 2 existing syntax warnings",
+    "report": "PASS: final report fingerprints, links, counts and unknown-net checks. 652 reference labels; zero opened trades; one preserved inverted_sl_long rejection.",
+    "historical_engine_parity": "NOT_ASSERTED",
+    "browser_visual_inspection": "NOT_PERFORMED"
+  },
+  "outputs": [
+    "results/research/cpu_lifecycle_alignment_btcusdt_h4_20261019_v2/report.html",
+    "docs/research/cpu_lifecycle_walk_alignment.md"
+  ],
+  "scope": "CPU barrier diagnostic with frozen bar-extreme +0.2 ATR control. No production/lifecycle changes, GPU, optimization or net claim.",
+  "limitations": [
+    "Costs/net unknown",
+    "Zero opened market entries; synthetic accepted-entry path tested",
+    "Other sessions' undeclared governed changes block global completion"
+  ],
+  "completion_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/crt_state_identity.yaml', 'configs/formulas/market_crt_states.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/crt_engine.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/formulas/terminal_reason_map.yaml']"
+    ],
+    "required_checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n69 passed, 2 warnings in 22.93s"
+  }
+}

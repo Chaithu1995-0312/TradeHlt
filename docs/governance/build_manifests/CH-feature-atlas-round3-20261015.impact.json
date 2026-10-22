@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-feature-atlas-round3-20261015",
+  "objective": "Append supplied Gemini, DeepSeek and Grok Round 3 naming reviews and show vocabulary novelty against all earlier rounds, retaining prior reviews.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only Round 3 data and viewer adjustments from this task, preserving previous reviews and concurrent files."
+}

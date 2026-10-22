@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-feature-atlas-round2-20261015",
+  "objective": "Preserve existing first review and append review-by-review FM naming and formula evidence for the supplied second-round Gemini, DeepSeek and Grok submissions. Viewer only; no canonical identity or math changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the appended Round 2 review viewer, leaving pre-existing atlas content and shared workspace changes intact.",
+  "before_sha256": "8f8984c44ae87f9a8439871bdbf13030e2bdf45c86eda729236562cdd444de1f",
+  "completion_limit": "Shared workspace already has unrelated behavior changes; global documentation-only completion may be blocked."
+}

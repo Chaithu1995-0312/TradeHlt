@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-btc-h4-chart-overlays-20261019",
+  "objective": "Add run-scoped D1 AMD shading and SMC/rejection-zone controls to the BTC H4 chart using existing observation helpers and canonical SMC producers, with explicit timing/provenance and no engine changes.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/render_btc.py",
+    "tools/btc_chart/btc_bar_features.html",
+    "BTCUSD Bar Features.html",
+    "tests/tools/test_btc_run_selector.py",
+    "tools/btc_chart/README.md",
+    "docs/governance/build_manifests/CH-btc-h4-chart-overlays-20261019.impact.json",
+    "docs/governance/build_manifests/CH-btc-h4-chart-overlays-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the overlay additions and regenerate BTC pages; preserve snapshots, source artifacts and concurrent changes.",
+  "constraints": [
+    "No new trading formulas, no engine or production changes.",
+    "Existing M15 BTC AMD helper remains M15 with at least 14 complete prior days; each H4 bar shows state at its close.",
+    "Existing zone_prices helper uses run profile on H4 source including context; rejection blocks call the registered FM-124..127 producer.",
+    "Verify M15-to-H4 OHLC with canonical research.resample before associating AMD with run candles.",
+    "Generated pages embed data; source/replay identity and artifact checks remain enforced."
+  ],
+  "pre_build_search": [
+    "configs/formulas/market_ontology.yaml; feature-memory.md; active_models.yaml; configs/production/ACTIVE_VERSION",
+    "Existing tools/btc_chart/amd_btc.py, tools/xau_chart/amd_state.py and smc_zone_prices.py; features.smc canonical producers",
+    "Run source_profile.json and bounded admitted corpus; dataset candle matching via research.resample",
+    "Reuse existing display-only adjudicated helpers without introducing arithmetic.",
+    "Current features.smc.rejection canonical producer supersedes the old helper's local rejection calculation; private helper adapter calls canonical producer."
+  ]
+}

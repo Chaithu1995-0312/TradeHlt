@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-business-html-20261021",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["HtmlArtifacts/strategy_business_functionality.html", "assistant_project.md"],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "notes": "Impact approved. Targeted documentation checks: 16 passed, 1 failed due to active_models.yaml:55 stale process_candle citation. Shared tree contains pre-existing src/config changes; DOCUMENTATION_ONLY validator sees the entire working tree. No certification claimed."
+}

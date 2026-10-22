@@ -1,0 +1,49 @@
+{
+  "change_id": "CH-btc-construction-blocker-repair-v1",
+  "objective": "Resolve census freshness/adjudication blockers by source-reviewed classifications and stable-ID preservation; fail closed before publishing incomplete artifacts; preserve all log entries through canonical rotation",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "scripts/analysis/gate2b_adjudication.py",
+    "docs/governance/geometry_adjudication_overrides.json",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/governance/geometry_family_registry.json",
+    "tests/test_gate2b_generator.py",
+    "assistant_project.md",
+    "docs/analysis/session-log-archive/",
+    "scripts/governance/seed_script_registry.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "docs/governance/script_registry_grandfather.json",
+    "docs/reference/script-matrix.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_script_registry.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py"
+  ],
+  "unknowns": [],
+  "scope": "Governance artifacts and generator only; no changes to research scripts being classified or production trading code",
+  "required_extra_checks": [
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_gate2b_generator.py",
+    "tests/test_session_log.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py"
+  ],
+  "rollback_boundary": "Restore prior census/adjudication/family artifacts and generator; raw session-log backup retains exact pre-rotation content",
+  "evidence": "data/research/btc_mt5_pool_20261014/construction_blocker_probe.json: 46 new site keys, zero removals, 50 missing adjudications; reviewed source expressions in 14 files",
+  "authority_granted": "User explicitly asked Resolve the construction blockers on 2026-10-15",
+  "classification_guard": "Chart coordinates and array allocation/lag transport are not market geometry formulas; independent audit replicas and research subexpressions keep explicit non-production reachability",
+  "preserve_existing": "Prior classifications are reused only by exact occurrence ID and matching source identity, never by basename or symbol alone",
+  "script_inventory_repair": "Existing baseline: 3 SITS failures. Pin is strict subset of stubs by 16 paths; write_html.py is a 3-byte UTF-8 BOM-only placeholder with no statements. Register descriptively as ephemeral ORPHAN/N_A without inventing future purpose, then additively sync pin to exact stubs.",
+  "write_html_source_sha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+  "concurrent_census_review": "Four subsequently added raw last-bar body/range/wick derivations in tools/btc_chart/build_month.py reviewed against exact expressions and summary/HTML consumers; source unchanged, no execution or economic authority."
+}

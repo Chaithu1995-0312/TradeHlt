@@ -1,0 +1,50 @@
+{
+  "change_id": "CH-gpu-exit-parity-20261019",
+  "objective": "Add a research-only float64 array walk that matches the frozen confirmed-position CPU exit vectors, including steps and the journal initial stop, without rewriting the fixture or changing production behavior.",
+  "change_classes": [
+    "RESEARCH_PARITY_TRANSCRIPTION"
+  ],
+  "affected_files": [
+    "src/research/gpu/__init__.py",
+    "src/research/gpu/exit_parity.py",
+    "tests/research/test_gpu_exit_parity.py",
+    "docs/governance/change_contracts.json",
+    "tests/test_construction_protocol.py",
+    "docs/governance/build_manifests/CH-gpu-exit-parity-20261019.impact.json",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/memory/runtime-memory.md",
+    "docs/topics/execution-planning.md",
+    "HtmlArtifacts/gpu_exit_parity_design.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/research/test_gpu_exit_parity.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "No existing change class named a research-only parity transcription. RESEARCH_PARITY_TRANSCRIPTION was added and the registry count moved from 19 to 20. It is not a decision-path change and not a new formula identity."
+    },
+    {
+      "blocking": false,
+      "reason": "The shared checkout already contains other sessions' edits under src/research and docs/memory. validate-completion is not claimed; an undeclared-surface failure on this dirty tree would not describe this change."
+    },
+    {
+      "blocking": false,
+      "reason": "This machine's torch wheel is 2.14.0+cpu and torch.cuda.is_available() is false. The walk selects CUDA when torch reports it. This run's device was cpu."
+    },
+    {
+      "blocking": false,
+      "reason": "The 30 vectors are synthetic conformance probes. economic_claims_allowed stays false. No market-trade or profitability claim."
+    }
+  ],
+  "constraints": [
+    "Do not edit cpu_exit_vectors.json, its sha256 sidecar, or evidence.json, and do not flip gpu_executed.",
+    "No production config, ACTIVE_VERSION, ontology, or engine behavior edit.",
+    "Float64 only. Float32 is refused. Ledger prices and the journal stop floor stay on Python floats owned by _resolve_exit and TradeJournal.",
+    "No cost, net R, G001, or promotion authority.",
+    "CupY is an optional import. Its absence must not block the torch path, and it must not be read as torch.cuda.is_available()."
+  ],
+  "rollback_boundary": "Remove src/research/gpu/, tests/research/test_gpu_exit_parity.py, HtmlArtifacts/gpu_exit_parity_design.html, this manifest, and the RESEARCH_PARITY_TRANSCRIPTION class, and revert the short notes in the alignment doc, runtime memory, and execution-planning topic. Leave the frozen CPU vectors untouched."
+}

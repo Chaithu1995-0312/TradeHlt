@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-feature-atlas-round3-20261015",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/canonical_feature_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": {
+    "documentation_tests": "17 passed; 1 stale-findings warning",
+    "browser": "No page errors; 121 Round 3 rows, 92 new-wording rows, 363 all-round rows; detail capture provenance and JSON export verified",
+    "source_integrity": "Gemini and DeepSeek attachment text and SHA-256 match; Grok inline mapping expanded explicitly for FM-130..139",
+    "novelty": {
+      "names": 196,
+      "fm_ids": 92,
+      "lexical_tokens": 21
+    }
+  },
+  "completion_limit": "Pre-existing shared workspace behavior changes are outside the documentation-only manifest."
+}

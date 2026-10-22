@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-crt-b6f-consumer-verification",
+  "objective": "Record source and focused-test verification of actual CRT consumers against selected-route identity and execution contracts. Verification only; no consumer migration or production activation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/crt-consumer-contract-audit-2026-10-18.md",
+    "docs/governance/build_manifests/CH-crt-b6f-consumer-verification.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6f-consumer-verification.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this audit report and its manifests; preserve all source/config/tests and prior session log bytes.",
+  "scope": "Read-only source inspection, focused synthetic tests and temporary chart identity probe. No live loop, external IO, corpus study or code/config/test edit.",
+  "verification_result": "252 passed, 3 failed in45.18s. Failures are two __new__ fixtures omitting _shared_construction_selected and one extracted loop fragment missing _crt_binding. No failure suppressed.",
+  "production_certification": "NOT_CERTIFIED",
+  "authorities_inspected": [
+    "src/runtime/backtest_v2.py",
+    "src/runtime/crt_run_binding.py",
+    "src/governance/run_identity.py",
+    "src/features/crt_construction_resolver.py",
+    "src/runtime/crt_replay_source.py",
+    "src/charts/shared_construction_overlay.py",
+    "src/charts/recorded_foundings.py",
+    "src/charts/resolver_overlay.py",
+    "src/core/backtest_port.py",
+    "src/core/engine_runner.py",
+    "src/runtime/live_engine_hook.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "configs/formulas/crt_state_identity.yaml"
+  ]
+}

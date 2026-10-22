@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-crt-b5d-recorded-founding-reader",
+  "declared_files": ["src/config_layer/crt_setup_handover.py", "src/charts/recorded_foundings.py", "src/charts/chart_api.py", "tests/test_crt_recorded_foundings.py", "docs/reference/schemas.md", "docs/memory/runtime-memory.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5d-recorded-founding-reader.impact.json", "docs/governance/build_manifests/CH-crt-b5d-recorded-founding-reader.completion.json"],
+  "change_classes": ["TRACE_OBSERVATION_JOIN", "DOCUMENTATION_ONLY"],
+  "checks_executed": ["tests/test_crt_recorded_foundings.py", "tests/test_crt_setup_handover.py", "tests/test_crt_shared_chart.py", "tests/test_mode_c_resolver_founding.py", "tests/test_crt_confirmation_preflight.py", "tests/test_chart_api.py", "tests/governance/test_schema_version_registry.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "construction_validation": {
+    "passed": false,
+    "required_result": "5 failed, 72 passed, 1 warning in 11.97s",
+    "repo_state_hash_at_validation": "3d513b417039+b6054234f957",
+    "blockers": "Five pre-existing trace/metadata dimension expectations and undeclared governed changes from prior CRT phases/concurrent work. Source HEAD remains 3d513b41; no commit attempted.",
+    "scope_note": "Mandatory observation/doc checks executed; no census freshness or full governance-floor rerun claimed. Scoped git diff --check clean."
+  },
+  "source_sha256": {
+    "src/config_layer/crt_setup_handover.py": "c52eb28a68cbd9d1d2d7e61b22b81502a2f838dee0ea8d4cf841175f7d963e39",
+    "src/charts/recorded_foundings.py": "685e824708a42d9db0f7fc301e4d8633471e89e3c60e0a10018e7c193f44c1ab",
+    "src/charts/chart_api.py": "28554626e3606f43fe1a5a3af51bba23f3b5c017cf74153d95068fea731572aa",
+    "tests/test_crt_recorded_foundings.py": "a1323c08a513b1a0ebfd8eab9bc7b5196c0b2c10fd8c6e20e2cc1b39e4cedc80"
+  },
+  "baseline": "Before source edits: 87 passed, one existing BRIDGE_SCHEMA_VERSION symbol-census failure in 9.65s across handover, mode-C, shared chart and schema files.",
+  "focused_result": "149 passed, the same one existing BRIDGE_SCHEMA_VERSION symbol-census failure in 29.69s across seven files. Includes all 28 new recorded-founding tests, existing handover/preflight/mode-C and chart checks. No corpus study/replay.",
+  "implementation": "Added SetupHandover.from_dict for canonical packet 1.0 shape/hash decoding. RecordedFoundings returns immutable typed packets from explicit run-event provenance; BEGIN_SOFT_CONF is the founding edge, later trade copies are verified without duplicating edges. Chart API adds founding IDs/source; HTF buckets retain all edges. Legacy missing packets remain explicit partial evidence.",
+  "execution_boundary": "This is recorded evidence consumption, not a completed mode-C migration. Strict source policy is engine-bound and cannot be relabelled as resolver authority. No candle reconstruction, engine installation, live input/config admission or execution API was added. Historical founding.csv reader and mode-C execution remain unchanged.",
+  "identity_limits": "Packet 1.0 does not contain instrument/run/corpus identity; source bindings come from run_manifest_v2 and every event's run_id. Hash checks detect consistency drift, not malicious rehashing or packet origin. Geometry and producer admission still require a live host. No full composed run identity, immutable events-file content pin or eligibility claim.",
+  "schema": "Reuse registered CRT_SETUP_HANDOVER 1.0 and existing event/manifest shapes. No persisted schema bump, new cache format, formula or FM ID.",
+  "pending": ["Explicit typed replay admission with source construction policy and live host validation", "Mode-C founding-cache replacement and typed runtime selection", "Full identity/capability registration", "Frontend ribbon", "Historical retirement and global governance closure"],
+  "commit_status": "Uncommitted; global closure and commit remain deferred while baseline failures and undeclared shared changes remain."
+}

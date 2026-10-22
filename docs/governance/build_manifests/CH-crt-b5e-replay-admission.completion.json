@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-crt-b5e-replay-admission",
+  "declared_files": ["src/config_layer/crt_constructor.py", "src/config_layer/crt_replay_admission.py", "src/config_layer/crt_engine_v2.py", "tests/test_crt_replay_admission.py", "docs/reference/schemas.md", "docs/memory/engine-memory.md", "docs/current-findings.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5e-replay-admission.impact.json", "docs/governance/build_manifests/CH-crt-b5e-replay-admission.completion.json"],
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "DOCUMENTATION_ONLY"],
+  "checks_executed": ["tests/test_crt_replay_admission.py", "tests/test_crt_strict_founding.py", "tests/test_crt_setup_handover.py", "tests/test_mode_c_resolver_founding.py", "tests/test_crt_shared_resolver.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "final_focused_result": "177 passed in 13.84s across replay admission, strict founding, native handover, confirmation preflight, legacy mode-C, shared resolver and recorded founding tests. All 28 new admission cases pass. Final test-import cleanup included.",
+  "construction_validation": {
+    "passed": false,
+    "required_result": "2 failed, 72 passed, 4 warnings in 183.82s",
+    "repo_state_hash_at_validation": "3d513b417039+f934ae941ab8",
+    "failures": ["tests/test_geometry_census.py::test_geometry_census_is_fresh", "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census"],
+    "other_blocker": "Undeclared governed surfaces from earlier CRT phases and concurrent work. No global closure, fresh census or adjudication completion claimed; shared artifacts not regenerated or overwritten.",
+    "scope_note": "Required runtime/doc class checks executed by validate_completion. No full governance-floor or corpus/ledger-parity run. Scoped git diff --check clean."
+  },
+  "source_sha256": {
+    "src/config_layer/crt_constructor.py": "515152666186ac7e53345d3c2b5eaf7c68c5467b24411fdfcd06b3b1d06af19f",
+    "src/config_layer/crt_engine_v2.py": "af01ac28eb447eba25c40cefc80d641247f542eab7b0dd33d04a92ada584fe74",
+    "src/config_layer/crt_replay_admission.py": "6cea7bf7b70843ee0a2f8c4cb90bf057a5dcc298a0d3f480d7d42c8edd3301e7",
+    "tests/test_crt_replay_admission.py": "7b4bd5abb8e9ac204c48a8b28f5555462da1d3065526fc78eac229c449245f02"
+  },
+  "baseline": "95 passed in 7.37s before B5e source edits across strict founding, native handover, legacy mode-C and shared resolver tests.",
+  "focused_result": "123 passed in 8.07s across the same four files plus all 28 new replay-admission cases. No corpus replay or ledger-parity study.",
+  "implementation": "Read-only explicit mode-C receiving API validates packet integrity, strict source policy identity, receiving configuration/services/selectors, exact founding candle/index, stored reference candles against the feed, canonical setup admission and live ATR consistency with founding evidence. Successful result is a frozen diagnostic, not a commit token. Existing setup object, buffer, events and native IDs preserved in tests.",
+  "source_identity": "Extracted the existing strict policy-ID calculation into strict_source_policy_identity. Native policy_identity still rejects resolver invocation and retains the original 1.1/profile/definition/rules/engine hash contract; a frozen pre-extraction hash construction test verifies equality. Recipient remains engine-compatible resolver and gets no native strict policy ID.",
+  "scope": "No state installation, transition/reset/event, constructor step, approval or trade call; no indicator substitution, timestamp reconstruction or rebasing. No production/config/schema/FM ID changes, active replay branch, corpus study or commit.",
+  "governance_scope": "Conservatively classified runtime decision change because this API is intended as a future replay admission boundary. Existing dispatch behavior remains unchanged; no 2-instrument full ledger parity run or full-floor completion claim. F-069 has an implementation-scope note and remains open as a parity limitation.",
+  "pending": ["Repeat admission during an atomic typed replay installation/lifecycle commit", "Wire explicit typed founding selection in BacktestRunner", "Full run identity/capability registration", "Historical retirement after all consumers migrate", "Governance closure and commit"]
+}

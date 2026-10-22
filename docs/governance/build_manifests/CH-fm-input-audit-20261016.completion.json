@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-fm-input-audit-20261016",
+  "change_classes": [
+    "FEATURE_IDENTITY_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/fm_schema_group_audit.html",
+    "tests/test_b0b1_feature_semantic_migration.py",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "completion_limit": "Completion validator evaluates unrelated shared workspace changes.",
+  "local_validation": {
+    "targeted_checks": "26 passed: review ledger plus ontology machine-readable identity fields",
+    "html": "121 unique FM rows; six column filters; filter JavaScript syntax PASS",
+    "construction": "Required class checks passed; completion blocked only by unrelated undeclared governed surfaces",
+    "historical_compatibility": "SCHEMA_V3_ALIASES historical decoding preserved; wick_size removed from accepted FM-002 ontology aliases"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-crt-combined-design-record-20261016",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "userinvestigation/crt_combined_design_20261016.html",
+    "userinvestigation/crt_combined_design_20261016.jsonl",
+    "userinvestigation/README.md",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "archive schema and sequence validation",
+    "HTML fallback exact equality with JSONL",
+    "full prior plan character-count and question presence check"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": "PASS: 3 schema-valid messages, assistant text 9467 characters, correct sibling fetch, fallback exact equality. Previous discussion archived as proposed, not approved.",
+  "completion_limit": "Global DOCUMENTATION_ONLY completion sees unrelated pre-existing source/config changes. Validator test invocation returned failure without diagnostics in the read-only environment; no repository-wide green claim."
+}

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "D01",
+    "title": "Separate the FVG lifecycle from the future-price outcome",
+    "status": "DISCUSSION — NOT A FINAL DESIGN",
+    "timestamp_basis": "Draft recorded during this reply; not an asserted message-send timestamp.",
+    "text": "I suggest three parallel FVG experiments: formation, first revisit, and rejection after contact. For each, measure both upward and downward outcomes. Do not assume an FVG predicts its labelled direction.\n\nFormation asks what happens after a gap becomes observable. First revisit asks what happens from the first contact with that identified gap. Rejection asks whether waiting for an observable rejection changes the subsequent distribution. These have different starting times and different eligible samples.\n\nFor each starting observation, measure the full target-first and stop-first probability curves, with 7, 8 and 14 future days as comparison points. Also record neither reached, ambiguous same-candle outcomes, time to outcome, and adverse movement before gain. These are proposed measurements, not results.\n\nCompare gap width, distance from price, age at observation, depth of contact and rejection strength. Treat these as continuous measurements before inventing labels such as strong gap. Some require additional research fields; the existing presence and distance columns alone are insufficient.\n\nKeep two stop/target experiments separate: fixed distances from the starting price (points, percentages or frozen entry ATR), and distances tied to the particular zone's geometry. This lets us ask whether an observed difference comes from the event or merely from its stop/target placement. Neither is yet selected as the final approach.\n\nA touch can be recorded when it happens. A rejection candle can be classified only after the inputs defining it are available. Do not retrospectively enter at the earlier touch using a rejection learned later.\n\nOpen decisions: next-open versus signal-close entry for completed-candle observations; calendar versus trading days; exact touch and rejection definitions; barrier-distance ranges; costs and gap handling. First-touch entry remains a distinct experiment and may need finer data.\n\nNo market prediction, profitable combination or GPU speedup has been established. The purpose of these parallel studies is to discover whether any relationship exists and persists in later data.",
+    "evidence_findings": [
+      "F09",
+      "F10",
+      "F11",
+      "F15",
+      "F16"
+    ],
+    "open_question": "Historical question resolved by explicit user reply: compare both completed-candle entry conventions. See D02. Other design questions remain open."
+  },
+  {
+    "id": "D02",
+    "title": "Entry timing: compare signal close and next open",
+    "status": "USER DECISION — EXPERIMENT DETAILS UNDER DISCUSSION",
+    "timestamp_basis": "Recorded after the explicit user answer; the original answer and its capture time are retained in the conversation.",
+    "text": "User chose: Compare both conventions as separate experiments.\n\nKeep formation and post-rejection studies separate. Within each, run signal-close and next-open variants on the same event cohort wherever both variants are eligible. Report non-comparable or unavailable cases rather than silently dropping them. First-touch price remains a separate experiment.\n\nProposed control: use the same signal information, starting ATR estimate, side, horizon definition and distance settings in a paired comparison. Do not use an updated future candle to define the earlier entry.\n\nFor entry-relative barriers, the same distances are measured from each variant’s entry price, so absolute barrier prices can differ. For zone-anchored barriers, keep the absolute zone levels fixed and report the different risk and reward distances. These are distinct comparisons.\n\nRecord target first, stop first, neither, ambiguous, time to outcome and pre-target adverse movement. No result has yet been measured.\n\nNext question: do 7, 8 and 14 days count calendar days, trading sessions, or both in separate experiments? This question is pending; no answer is assumed.",
+    "evidence_findings": [
+      "F19",
+      "F10",
+      "F11",
+      "F16"
+    ],
+    "open_question": "Historical clock question resolved by explicit user reply: compare both clocks separately. See D03."
+  },
+  {
+    "id": "D03",
+    "title": "Horizon clock: compare calendar days and trading sessions",
+    "status": "USER DECISION — EXPERIMENT DETAILS UNDER DISCUSSION",
+    "timestamp_basis": "Recorded following the explicit user answer; original question reply retains its transcript capture timestamp.",
+    "text": "User chose: Compare both clocks as separate experiments.\n\nUse calendar elapsed days and instrument-specific trading-session days as distinct horizon families. Evaluate 7, 8 and 14 under each. Exact treatment of a partial entry session and non-trading intervals must be declared before a run; do not silently equate trading sessions to a fixed number of observed candles.\n\nCross the two clocks with the two entry conventions: signal close/calendar, signal close/trading sessions, next open/calendar, next open/trading sessions. With three horizon lengths this yields twelve entry-clock-horizon settings per completed-candle event family; measuring both directions yields twenty-four before choosing stop and target distances. First-touch entry remains a separate experiment.\n\nProposed timing control: start each horizon at that variant’s actual entry time. Display both elapsed time and elapsed bars so closures and gaps do not disappear into a bar count. Distinguish a full observed horizon with no boundary hit from a horizon cut short by missing or unavailable data.\n\nNext design question is the distance scale: compare ATR multiples, percentages and zone-based stop/target levels separately, or start with one family. The answer remains open.\n\nThese are planned computations and a user preference, not measured price behavior or GPU performance.",
+    "evidence_findings": [
+      "F20",
+      "F19",
+      "F11",
+      "F16"
+    ],
+    "open_question": "Barrier-family question resolved: compare ATR, percentages and zone-based levels separately. See D04. Exact ranges, zone anchors and partial-session cutoff remain open."
+  },
+  {
+    "id": "D04",
+    "title": "Barrier distances: ATR, percentages and zone geometry",
+    "status": "USER DECISION — PARAMETER RANGES UNDER DISCUSSION",
+    "timestamp_basis": "Recorded after the explicit user answer; its verbatim reply and capture time are retained in the conversation.",
+    "text": "User chose: Compare ATR multiples, percentages, and FVG/rejection-zone levels as separate experiments.\n\nATR family: proposed fixed barriers measured in price-unit ATR, frozen from the information available at the signal. Use the same scale estimate when comparing close-entry and next-open entry; record its past lookback and averaging definition independently of the future 7/8/14-day horizon. The canonical vector atr is close-relative; the repository also registers a price-unit ATR.\n\nPercentage family: proposed barriers measured as separate percentages of each variant’s entry price. Vary stop and target distances independently.\n\nZone family: proposed barriers anchored to the particular observable FVG or rejection-zone boundaries. Near edge, midpoint, far edge and any buffers are different parameter choices; selecting this family does not settle which anchors to use. Known reference levels outside the zone would be additional explicitly named choices, not an inferred best target.\n\nFor entry-relative families, build a two-dimensional stop-distance by target-distance outcome surface, and derive reward/risk for reporting rather than forcing one preset ratio. For zone-anchored families, preserve absolute levels across paired entries and report the resulting different distances. Flag invalid geometry, unavailable levels and already-crossed levels explicitly. Do not choose barriers using future extremes.\n\nKeep all families labelled separately even when two settings produce identical absolute prices; record equivalence for computation reuse without losing the experiment identities.\n\nCross each family with the previously chosen entry conventions, clock types, horizons and directions. The family count alone does not specify a workload: actual stop/target grids and event populations still determine how many forward paths must be processed. GPU size and benefit remain unmeasured.\n\nNo statistical or trading result has been produced. Open decisions include instrument and corpus, stop/target ranges, ATR lookback, exact zone anchors, partial-session cutoff, costs and missing-data handling.",
+    "evidence_findings": [
+      "F21",
+      "F19",
+      "F20",
+      "F07",
+      "F16"
+    ],
+    "open_question": "Instrument resolved: BTCUSD. See D05. Feed/corpus selection, distance ranges and exact zone anchors remain open."
+  },
+  {
+    "id": "D05",
+    "title": "First instrument: BTCUSD; corpus selection remains open",
+    "status": "USER DECISION — DATA INVENTORY RECORDED",
+    "timestamp_basis": "Instrument follows the explicit user answer; inventory has its own capture time and hashes.",
+    "text": "User selected BTCUSD (Bitcoin) as the first instrument.\n\nInspected named local pool: data/research/btc_mt5_pool_20261014. Direct CSV counts: D1 60, H4 360, H1 1440, M1 85694, M15 5733, M5 17168, W1 8. Stored intraday timestamps cover 15 August through 13 October 2026. The inventory records raw broker timestamps, not a verified UTC interpretation. These counts do not certify continuous coverage, price integrity or execution realism.\n\nThe existing definition describes this pool as MT5 BTCUSD CFD, with Binance BTCUSDT spot as comparison-only. That earlier definition is evidence about an existing study, not automatic approval to reuse its parameters, clock, split or outcomes in this new one. The data-source question remains open.\n\nProposed study constraint: many overlapping minute-bar origins still cover roughly the same two months of history. Report correlated observation counts separately from independent evidence, and use later-period checks rather than implying that row count establishes robustness.\n\nCompare calendar and trading-session horizons as chosen, but first specify the instrument/feed session convention and partial-session cutoff. If two clock settings yield the same endpoint, preserve both labels while reusing identical path calculations; do not count duplicated results as independent confirmation. Missing bars are not automatically market closures.\n\nUse the available files to inspect feasibility before selecting stop/target grids. A longer-history requirement and GPU capacity remain to be determined. No statistical run has been approved or performed by this conversation recorder.",
+    "evidence_findings": [
+      "F22",
+      "F23",
+      "F20",
+      "F16"
+    ],
+    "open_question": "Corpus choice resolved: existing MT5 BTCUSD first. See D06. New split, distance ranges and session definition remain open."
+  },
+  {
+    "id": "D06",
+    "title": "Initial corpus: existing MT5 BTCUSD; keep the new design separate",
+    "status": "USER DECISION — FEASIBILITY CONSTRAINTS RECORDED",
+    "timestamp_basis": "Feed follows the explicit user answer; source observations refer to the recorded definition and CSV inventory snapshots.",
+    "text": "User chose existing MT5 BTCUSD data first. The inspected local pool is the initial research corpus; exchange spot is not part of the first study.\n\nKeep raw corpus files unchanged and bind later runs to their hashes. Corpus choice does not adopt the older study’s stop buffers, target ratios, signal-close-only entries or split-boundary horizon.\n\nThe older definition has source-clock split boundaries producing 36-day development, 12-day validation and 12-day test intervals. It prohibits forward outcomes crossing a split. A 12-day interval cannot provide complete 14-calendar-day follow-up. Earlier boundary hits can still be observed, but an unfinished 14-day observation is not a full-horizon neither result. The new study needs an explicit split and censoring policy before a run.\n\nProposed first phase: descriptive outcome maps on the chosen corpus, with unresolved tails and overlapping origins explicitly reported. This phase would establish feasibility and candidate relationships, not confirm durable predictive performance. A separately specified later-period check is still required for stronger claims. No phase has been run by this recorder.\n\nCurrent selected axes: close/next-open entry; calendar/trading-session clock; 7/8/14-day horizons; both directions; ATR/percentage/zone barrier families; FVG formation and rejection observations alongside the all-bar baseline. First-touch experiments remain separately defined.\n\nNext discussion should set coarse distance grids, zone anchors and exact session cutoffs. Numeric ranges are not yet selected. Inspect causal scale distributions through the canonical authorities before representing any proposed range as data-informed.\n\nGPU workload and capacity depend on those grids and the chosen starting observations. Corpus row counts alone do not determine the benefit.",
+    "evidence_findings": [
+      "F24",
+      "F22",
+      "F23",
+      "F25",
+      "F16"
+    ],
+    "open_question": "Capital and cost constraints now supplied; see D07. Numeric net-profit floor, exact split and session cutoff remain open."
+  },
+  {
+    "id": "D07",
+    "title": "Capital and costs: margin-based loss limit confirmed",
+    "status": "USER REQUIREMENTS — NET-PROFIT FLOOR VALUE PENDING",
+    "timestamp_basis": "Initial requirements and subsequent clarifications retain their original messages and capture times.",
+    "text": "Confirmed user requirements: two accounts with starting capital INR 1,000,000 (10 lakh) and INR 100,000 (1 lakh); allocate 10% as margin/cash, not full notional exposure; maximum planned SL is 20% of the allocated amount, choosing the before-cost interpretation in the clarification question.\n\nAccount A: INR 100,000 margin allocation and INR 20,000 planned loss limit before costs. Account B: INR 10,000 margin allocation and INR 2,000 planned loss limit before costs. Both represent 2% of starting account capital before costs. These are not 20% BTC price stops. Actual lot size and price barriers cannot be derived from margin alone.\n\nUser also requires a specific minimum net profit after full round-trip costs, beyond merely positive profit. The amount or percentage was not specified in the clarification. Targeted inspection found an older INR 100,000 capital / INR 10,000 investment record but did not recover an exact net-profit floor. A request for that value is pending. Do not invent it.\n\nThe older inspected shadow config describes its allocation as notional. The current user explicitly selected margin/cash. Record this design discrepancy and use the current instruction for the proposed study; do not change production settings.\n\nCost model still needs observed or explicitly scenario-labelled spread, entry/exit commissions, slippage, applicable multi-day carry, and currency conversion. Avoid double-counting spread already reflected in bid/ask fills. Actual account currency, leverage, contract size, lot steps and stop/margin rules must be grounded before converting INR budgets to BTCUSD quantities. No current FX rate or fee is assumed.\n\nProposed integration: retain ATR, percentage and zone-based geometries as chosen, but evaluate them subject to confirmed sizing, maximum-loss and minimum-net-profit constraints. Count infeasible lot sizes or geometries explicitly. The study must report costs on losing outcomes too, and distinguish a planned stop loss from an execution outcome affected by gaps.\n\nStill open: exact net-profit floor and its base; whether the 10% allocation is per position or aggregate; fixed starting capital versus changing equity; full cost and execution specifications. No order or live-sizing action is authorized.\n\nRecorder recovery: D drive ran out of space during the notes write. Restored the six earlier notes from the intact last-good HTML, preserving their original text. The prior audit journal was losslessly compressed and byte-verified before its uncompressed copy was replaced. Earlier events remain in audit_events.archive-20261016.jsonl.gz. Artifact JSON and HTML writes now use a temporary file and replacement to preserve the last valid file on write failure.",
+    "evidence_findings": [
+      "F26",
+      "F28",
+      "F29",
+      "F27",
+      "F16"
+    ],
+    "open_question": "What exact minimum net profit must remain after costs: percentage of allocated margin, or INR amount per account?"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-fm-group-audit-20261016",
+  "objective": "Create a group-wise FM naming audit view; OHLCV recorded as completed by user, primitives as current group. Preserve review provenance without changing identity registrations.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/fm_schema_group_audit.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new HTML and this task session-log entry."
+}

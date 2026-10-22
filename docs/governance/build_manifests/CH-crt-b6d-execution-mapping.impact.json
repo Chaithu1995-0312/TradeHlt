@@ -1,0 +1,83 @@
+{
+  "change_id": "CH-crt-b6d-execution-mapping",
+  "objective": "Resolve the authorized CRT EXECUTION/RESOLUTION meaning boundaries as conditional legacy display representations of accepted DEX-05, preserving runtime behavior and closing only the proven representation gap.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "classification_note": "Meaning-plane contract/shard amendment; no exact dedicated class exists. Conservative semantic/runtime floors for the composed eligibility minimum-gap declaration. No market-ontology quantity, frozen formula, pricing/state transition, canonical DEX-05 rule or production config change. Episode projection edits are comments/docstrings only.",
+  "affected_files": [
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/crt_engine.yaml",
+    "configs/formulas/crt_state_identity.yaml",
+    "src/config_layer/crt_identity_schema.py",
+    "src/semantics/market/episodes.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/governance/test_crt_position_mapping.py",
+    "tests/test_crt_composed_identity.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/memory/semantic-os-memory.md",
+    "docs/memory/engine-memory.md",
+    "docs/reference/schemas.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b6d-execution-mapping.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6d-execution-mapping.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "required_extra_checks": [
+    "tests/semantics",
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/governance/test_terminal_reason_map.py",
+    "tests/governance/test_concept_grounding.py",
+    "tests/governance/test_crt_position_mapping.py",
+    "tests/test_crt_composed_identity.py",
+    "tests/test_crt_position_admission.py",
+    "tests/test_crt_replay_runner.py"
+  ],
+  "authorities_inspected": [
+    "configs/formulas/concept_contracts.yaml::DEX-05",
+    "configs/formulas/representation_registry/crt_engine.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md::D-4 and D3",
+    "src/config_layer/crt_engine_v2.py::try_retest_to_execution/try_execution_to_resolution/process_candle/update_trade",
+    "src/semantics/market/episodes.py::PositionMark/project_events",
+    "src/semantics/registry.py::validate_representations",
+    "src/governance/concept_grounding.py",
+    "tests/semantics/audit/test_audit_episodes.py",
+    "src/config_layer/crt_identity_schema.py::_COMPOSED_REQUIRED_GAPS"
+  ],
+  "design": "Bind both enum labels to DEX-05 with empty parameterization and explicit conditional encoding/absence/divergence references. Position lifecycle comes from same-position fill/status evidence, never from the label alone. RESOLUTION follows TP1 as well as final exits; resting filled orders can remain RETEST and partial runners survive RANGE resets. Legacy raw PositionMark(None) stays non-instance evidence. Document absent closed_at after terminal scalar updates. Preserve original definition/rule/lifecycle/inputs and other concepts; bump only DEX-05 record version with settled divergence and source evidence. Shrink unmapped pins by these two entries only. Archive GAP-COMPOSED-003 and remove it from current required open gaps only after grounding evidence; four others remain required and eligibility false. Old revision-2 declarations retaining the gap remain readable; schema/version/constructor IDs unchanged.",
+  "unknowns": [
+    {
+      "question": "Full topology separation D-4, consumer migration and global shared-tree ownership remain pending.",
+      "blocking": false,
+      "disposition": "Declare as separate work and keep production ineligible; this resolves registry meaning, not those behaviors."
+    }
+  ],
+  "rollback_boundary": "Revert this mapping amendment, pin/contract version and gap-closure changes together. Preserve all runtime implementations, original DEX-05 lifecycle rule, four remaining eligibility gaps and concurrent work.",
+  "source_sha256_before": {
+    "configs/formulas/concept_contracts.yaml": "3817d4be86917e2deb42da6a7ad29cc722bb2300248d223856184e25df518c90",
+    "configs/formulas/representation_registry/crt_engine.yaml": "c6a68126aaf4aa486d6b236ab19688e9208320389e6d29bc05160e8cce2514f9",
+    "configs/formulas/crt_state_identity.yaml": "763f94153e0ef195636a6a9d8c337d64b4092aeff6fccd115d53c36b8b16dffc",
+    "src/config_layer/crt_identity_schema.py": "d69897de58a5e9826327121fdc51b75f2bc57a2df5164f120624dec3b184d259",
+    "src/semantics/market/episodes.py": "cdcdfb182c8cf530d1a3a02c7b6b3d7ee91de26c7b5f3795fa47f3e03ee7499c",
+    "tests/governance/test_representation_registry.py": "984b2e5cb5b294e62e5af009712a1f34e5a5db600eaceddbbf5db371f2f1dae5",
+    "tests/test_crt_composed_identity.py": "97c60f9824bacb010c0ae684d365608406798f1544b0c710335041224ab8b4b7",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md": "07dcc71461a32b4cfa637648b9d7ffedf208fc6ea5a93b34d8a4f45a778c6150",
+    "docs/memory/semantic-os-memory.md": "b6b17180c0a09e07a7c1ad6068d9f80cf7c819c5a18ae54538c0b9d7c63f78b5",
+    "docs/memory/engine-memory.md": "6cfde62bb844b8808e6f9a89e4ea7ac3048c7827623b86bafe4e2a56ddb659ab",
+    "docs/reference/schemas.md": "3d5f66f245d225ddf2f04419852cade0cd124d786678976a501ac0336e1821bd",
+    "assistant_project.md": "735fd6787d0c46e360f9d1a835e5e2a720a45ab41354208f8f659d3fd9dbf3c5"
+  }
+}

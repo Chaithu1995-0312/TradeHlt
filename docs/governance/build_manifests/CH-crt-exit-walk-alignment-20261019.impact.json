@@ -1,0 +1,56 @@
+{
+  "change_id": "CH-crt-exit-walk-alignment-20261019",
+  "objective": "Complete opt-in confirmed-entry CPU exit alignment by sharing canonical active-position advancement with runtime and ledger pricing, preserving barrier defaults and original entry/exit rules. Verify structural priority, TTL, partials, data-end and censoring on bounded full-run and LONG/SHORT fixtures; no GPU or economic claim.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/research/oracle/multi_tp_walk.py",
+    "src/research/oracle/crt_exit_walk.py",
+    "src/research/oracle/lifecycle_alignment.py",
+    "tests/research/test_crt_exit_walk.py",
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/test_crt_replay_runner.py",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "docs/memory/runtime-memory.md",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-exit-walk-alignment-20261019.impact.json",
+    "docs/governance/build_manifests/CH-crt-exit-walk-alignment-20261019.completion.json",
+    "src/runtime/crt_run_binding.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Selected confirmation-close has no live unconfirmed position; resting-order Mode C remains unsupported and must fail closed."
+    },
+    {
+      "blocking": false,
+      "reason": "Latest guard-on market window has zero strict foundings; report conformance as synthetic tests and no market performance evidence."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared checkout contains other sessions' governed edits; preserve and report global completion blockers."
+    }
+  ],
+  "constraints": [
+    "No new exit-price/ATR/target formula; reuse canonical engine and TradeJournal/_resolve_exit.",
+    "Extract runtime active-position progression without changing order, TP1 resetting behavior or event shape.",
+    "Opt-in CRT policy only; default multi_tp_walk and all-bar barrier diagnostic remain unchanged.",
+    "Require explicit matching entry semantics, initial geometry, canonical exit model and ledger settings; no fallback to barrier mode.",
+    "A research limit is censored, never falsely reported as an engine TTL; actual BACKTEST_END is explicitly declared and keeps its existing unblended pricing.",
+    "Use only later chronological admitted candles; no feature lookahead, no active config edit, no GPU."
+  ],
+  "rollback_boundary": "Revert only canonical position-method extraction, opt-in CPU policy/adapter/tests and task docs. Keep existing entry mode, F-122/F-123 repairs and other sessions' work."
+}

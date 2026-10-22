@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-btc-cards-month-20261015",
+  "objective": "Record an optional non-canonical mt5_tick_count sibling inside FeaturePipeline.compute_volume_features, and publish a one-month BTCUSDT cards comparison. Canonical volume and the 79-slot schema stay unchanged. No FM id. No production authority.",
+  "change_classes": [],
+  "affected_files": [
+    "src/features/feature_pipeline.py",
+    "tests/test_feature_pipeline.py",
+    "tools/btc_chart/amd_btc.py",
+    "tools/btc_chart/build_month.py",
+    "tools/btc_chart/README.md",
+    "docs/artifacts/2026-10-15_cards-vs-btc-page.html",
+    "docs/artifacts/README.md",
+    "docs/governance/build_manifests/CH-btc-cards-month-20261015.impact.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_pipeline.py::test_mt5_tick_count_stays_off_the_volume_column"
+  ],
+  "unknowns": [
+    {
+      "item": "No registered change class names an optional non-canonical column coerce. FEATURE_IDENTITY_CHANGE, DATASET_SCHEMA_CHANGE, FORMULA_CHANGE, TRACE_OBSERVATION_JOIN, and RUNTIME_DECISION_PATH_CHANGE would each claim a surface this edit does not touch. DOCUMENTATION_ONLY is false because src/features/feature_pipeline.py changed.",
+      "blocking": true
+    },
+    {
+      "item": "git status shows other sessions' governed edits (ontology, derived_math, formula_registry, clock registry, script registry, and more). validate-completion compares the whole porcelain set, so this manifest cannot close those files.",
+      "blocking": true
+    }
+  ],
+  "rollback_boundary": "Revert the five-line mt5_tick_count coerce in compute_volume_features and the unit test. The tools/btc_chart page and the artifact HTML can be deleted without touching the gold chart tools.",
+  "authority_granted": "none",
+  "checks_run_outside_validator": [
+    "venv python -m pytest tests/test_feature_pipeline.py::test_mt5_tick_count_stays_off_the_volume_column — 1 passed"
+  ],
+  "completion_status": "NOT_CLAIMED"
+}

@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-crt-lifecycle-equations-html-20261019",
+  "objective": "Create a separate self-contained HTML explaining current execution-lifecycle state transition equations, reset precedence, typed Mode C handoff, R1 recorded example and multi-TP alignment boundary. No runtime or policy change.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/artifacts/2026-10-19_crt-lifecycle-equations.html",
+    "docs/governance/build_manifests/CH-crt-lifecycle-equations-html-20261019.impact.json",
+    "docs/governance/build_manifests/CH-crt-lifecycle-equations-html-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the newly created artifact and task manifests; preserve all prior artifacts, code and shared-tree edits.",
+  "constraints": [
+    "Descriptive equations transcribed from canonical producers, not executable trading formulas.",
+    "Distinguish recorded H4 LONG case from current source; values are saved research parameters, not production defaults.",
+    "Explicit order: reset service, setup constructor, confirmation/build, position management; show multi-TP as separate research outcome walker.",
+    "Standalone offline HTML with inline SVG, static fallback content and optional UI JavaScript only."
+  ],
+  "pre_build_search": [
+    "docs/knowledge-map.md; feature/engine/runtime memory; construction protocol and change contracts",
+    "crt_constructor.py, crt_transition_ops.py, expansion_geometry.py, reset_geometry.py, retest_geometry.py",
+    "crt_engine_v2.py confirmation/build/position services; generated legal transition identity",
+    "research/oracle/multi_tp_walk.py; recorded result, typed_foundings and source/replay events"
+  ]
+}

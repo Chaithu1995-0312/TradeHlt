@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-strategy-result-account-risk-20261021",
+  "objective": "Replace StrategyResult's fixed INR 25000 risk ceiling with the existing AccountRules selected-account stop budget, including Account A INR 30000 and Account B INR 3000; rerun the previously rejected BTCUSDT population.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/strategies/strategy_result.py", "tests/test_strategy_result_account_risk.py", "docs/topics/strategies.md", "docs/current-findings.md", "assistant_project.md", "results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/report.html", "results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/results.json", "results/research/btc_strategies_h4_90d_account_a_risk_fix_20261021/signals.csv"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's risk validation change, regression test, documentation entries and research artifacts; retain pre-existing shared-tree edits.",
+  "behavior_change_authorized": true,
+  "authorities_inspected": ["src/core/position_sizing.py:AccountRules", "src/strategies/base_strategy.py:_ACCOUNT", "src/strategies/strategy_result.py:validate", "configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json", "configs/formulas/market_ontology.yaml", "src/features/registry/__init__.py", "docs/governance/geometry_semantic_adjudication.jsonl", "active_models.yaml"],
+  "scope": "Reuse existing AccountRules authority; no formula/ontology identity, production configuration or sizing change. No dependency-flow change. Research still uses Account A and user-requested XAUUSD sizing in process only."
+}

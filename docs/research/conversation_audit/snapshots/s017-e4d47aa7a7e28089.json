@@ -1,0 +1,79 @@
+{
+  "artifact": {
+    "raw_message_fidelity": "PASS",
+    "text_hashes": "PASS",
+    "inline_units_lossless": "PASS",
+    "source_snapshot_hashes": "PASS",
+    "claim_references": "PASS",
+    "embedded_json": "PASS",
+    "canonical_slots": 79,
+    "chatgpt_round_2_entries": 121,
+    "browser": "PASS",
+    "filters": "PASS",
+    "inline_evidence": "PASS",
+    "schema_view": "PASS",
+    "corrections_view": "PASS",
+    "json_export": "PASS",
+    "mobile_overflow": "PASS",
+    "page_errors": [],
+    "validated_at": "2026-10-15T21:33:39.469990+00:00"
+  },
+  "governance": {
+    "status": "BLOCKED",
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/fm_review_ledger.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'scripts/analysis/gate2b_adjudication.py', 'scripts/governance/seed_script_registry.py']",
+      "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['configs/formulas/fm_review_ledger.yaml', 'src/research/bar_pipeline/', 'src/research/measurement/forward_walk.py', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'src/features/formula_registry.py']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/data_provenance/ohlcv_clock_registry.json",
+        "configs/formulas/concept_contracts.yaml",
+        "configs/formulas/fm_review_ledger.yaml",
+        "configs/formulas/market_ontology.yaml",
+        "configs/formulas/representation_registry/research_number_validation.yaml",
+        "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+        "scripts/analysis/gate2b_adjudication.py",
+        "scripts/governance/seed_script_registry.py",
+        "scripts/research/btc_exit_fit.py",
+        "scripts/research/run_bar_pipeline.py",
+        "scripts/research/xauusd_mt5_cost_seed_stops.py",
+        "src/features/derived_math.py",
+        "src/features/feature_pipeline.py",
+        "src/features/formula_registry.py",
+        "src/features/registry/__init__.py",
+        "src/features/registry/research_registry.py",
+        "src/features/registry/review_ledger.py",
+        "src/research/bar_pipeline/",
+        "src/research/btc_exit_fit/",
+        "src/research/measurement/forward_walk.py",
+        "src/research/number_validation/",
+        "src/research/resample.py",
+        "tests/governance/test_concept_contracts.py",
+        "tests/governance/test_fm_review_ledger.py",
+        "tests/research/test_bar_pipeline.py",
+        "tests/research/test_btc_exit_fit.py",
+        "tests/research/test_number_validation_experiment.py",
+        "tests/research/test_number_validation_producers.py",
+        "tests/test_feature_math_lint.py",
+        "tests/test_feature_pipeline.py",
+        "tests/test_gate2b_generator.py",
+        "tests/test_semantic_registry.py",
+        "tests/test_session_hour_aliases.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "2271b6186189+3216415437fa",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.06s"
+    },
+    "executed_at": "2026-10-15T18:46:09.532042+00:00"
+  },
+  "documentation_tests": {
+    "status": "PASS",
+    "result": "17 passed, 1 pre-existing stale-findings warning",
+    "scope": "tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py"
+  }
+}

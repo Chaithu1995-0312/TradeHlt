@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-crt-state-calculation-html-2026-10-16",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "summary": "Add a static HTML page that calculates CRT engine arrival-state transitions and CRTStateResolver return order as two separate procedures, and point the existing architecture pages at it.",
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/memory/engine-memory.md",
+    "HtmlArtifacts/crt_state_arch.html",
+    "HtmlArtifacts/crt_resolver_arch.html",
+    "src/config_layer/crt_engine_v2.py",
+    "src/features/crt_state_resolver.py",
+    "src/config_layer/retest_geometry.py",
+    "src/structure/predicates.py",
+    "configs/formulas/market_crt_states.yaml",
+    "configs/production/ACTIVE_VERSION",
+    "configs/production/v2_htfcrt_2026_08.json"
+  ],
+  "planned_files": [
+    "HtmlArtifacts/crt_state_calculation.html",
+    "HtmlArtifacts/crt_state_arch.html",
+    "HtmlArtifacts/crt_resolver_arch.html",
+    "docs/governance/build_manifests/CH-crt-state-calculation-html-2026-10-16.impact.json",
+    "assistant_project.md"
+  ],
+  "blocking_unknowns": [],
+  "required_checks": [],
+  "notes": "HTML only. No src, config, formula, or runtime behavior is changed. validate-completion over the whole dirty tree is not claimed."
+}

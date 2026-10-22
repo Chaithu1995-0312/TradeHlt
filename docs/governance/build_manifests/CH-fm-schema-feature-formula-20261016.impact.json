@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-fm-schema-feature-formula-20261016",
+  "objective": "Add a Feature formula column to the FM schema HTML table. Registered feature names are written as FM IDs. A token with no FM ID stays in words.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the Feature formula column and this task log entry. Ontology and formulas stay unchanged."
+}

@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-btc-latest-run-view-20261019",
+  "objective": "Refresh the BTCUSD run selector with the latest verified confirmation-close H4 source, explicitly show replay refusal and entry/guard settings, retain historical run IDs and recorded chart overlays.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/render_btc.py",
+    "tests/tools/test_btc_run_selector.py",
+    "BTCUSD Bar Features.html",
+    "tools/btc_chart/btc_bar_features.html",
+    "tools/btc_chart/README.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-btc-latest-run-view-20261019.impact.json",
+    "docs/governance/build_manifests/CH-btc-latest-run-view-20261019.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Shared checkout has unrelated governed edits; renderer reads sealed artifacts and does not rerun trading or alter historical evidence."
+    }
+  ],
+  "constraints": [
+    "No trading decisions or new price math; retain canonical overlay and artifact seal validation.",
+    "Only a real source run may be added for an empty-source replay refusal; never invent replay ID or trades.",
+    "Preserve historical hash links and full snapshot content."
+  ],
+  "rollback_boundary": "Revert only renderer discovery/metadata presentation and corresponding rendered outputs/test additions; do not alter source studies."
+}

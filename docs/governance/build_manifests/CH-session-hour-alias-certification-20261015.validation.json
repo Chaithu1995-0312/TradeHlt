@@ -1,0 +1,23 @@
+{
+  "change_id": "CH-session-hour-alias-certification-20261015",
+  "ok": true,
+  "problems": [],
+  "detail": {
+    "undeclared_changed_files": [],
+    "script_declared": [
+      "scripts/analysis/gate2b_adjudication.py",
+      "scripts/research/xauusd_mt5_cost_seed_stops.py",
+      "scripts/governance/seed_script_registry.py",
+      "scripts/research/btc_exit_fit.py",
+      "scripts/research/run_bar_pipeline.py"
+    ],
+    "repo_state_hash_now": "bba3e5ed51a4+e562d1f43b65",
+    "required_checks": [
+      "tests/test_feature_lineage.py",
+      "tests/test_formula_registry.py",
+      "tests/test_gate2b_closure.py",
+      "tests/test_geometry_census.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n67 passed, 2 warnings in 280.33s (0:04:40)"
+  }
+}

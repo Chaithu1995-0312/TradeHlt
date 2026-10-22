@@ -129,7 +129,7 @@ Spot-check every UNEXPLAINED row at source before calling it a defect.
 - `unmapped` is shrink-only, and its pin test asserts equality: removing an entry needs the pin updated.
 - Settings are not identity (I-17): a config value enters identity only through an identity-bearing
   parameter; a dotted REP value (`backtest.sl_anchor`) is resolved against `ACTIVE_VERSION`.
-- PROPOSED concepts (e.g. `MKT-E03 choch`, `GP-07 in_band`) have zero representations and no bound code.
+- PROPOSED concepts (e.g. `MKT-C09 volatility_scaling`, `GP-07 in_band`) have zero representations and no bound code.
 - Open program items: acting on recorded divergences (Phase B, each fix needs user approval), wiring
   into the engine, the deferred list in spec §11.
 
@@ -140,3 +140,29 @@ Spot-check every UNEXPLAINED row at source before calling it a defect.
 2. The concept records you are touching in `concept_contracts.yaml`.
 3. The matching shard in `representation_registry/`.
 4. The `src/semantics/` module, then its tests under `tests/semantics/`.
+
+
+## CHoCH contract decision (2026-10-16)
+
+MKT-E13 previous-break reversal and MKT-E14 strict confirmed swing-sequence reversal are
+distinct ACCEPTED event identities. MKT-E03 version 2 is their OR for the same structure break.
+Definition authority: meaning-plane spec section 19 and concept_contracts.yaml. No producer,
+FM slot or runtime binding yet. FM-083 still represents MKT-C07, not these structural events.
+
+
+### CRT execution-display boundary closure (2026-10-17, B6d)
+
+Both CRTState.EXECUTION and CRTState.RESOLUTION now have conditional DEX-05
+representations. The accepted position lifecycle remains OPEN/PARTIAL/CLOSED;
+DEX-05 record version 2 records the producer divergences. RESOLUTION also follows
+TP1, resting positions can be live in RETEST, and partial runners can survive a
+RANGE reset. Read same-position fill/status evidence; enum labels and legacy reset
+classification alone cannot prove a fill or full close. Missing Trade.closed_at is
+also not evidence of OPEN because scalar exits do not stamp that field.
+
+Raw enum-only PositionMark(None) records remain deliberately non-instance evidence.
+The D-4 topology split and contextual consumer projection are not implemented by a
+registry mapping. GAP-COMPOSED-003 is archived/closed; four other required eligibility
+gaps remain. Authority: meaning-plane spec section 20; B6d completion audit; boundary
+and compatibility tests. No pricing, transitions, production config, new concept or
+FM ID changes.

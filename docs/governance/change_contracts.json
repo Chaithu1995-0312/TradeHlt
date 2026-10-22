@@ -254,6 +254,26 @@
       ],
       "rollback_boundary": "Single commit; revert run_identity.py + ReportWriter identity wiring + tests + this class if added in the same change. Reverting must not orphan tests/test_run_identity.py or leave can_join() referenced without the module.",
       "completion_criteria": "can_join() allows same verified run and denies cross-run, config-drift, and any UNVERIFIED operand; a run with any missing identity field stamps UNVERIFIED; derived reports inherit the source artifact identity_status; run_identity.json is written into every run dir that records a run_id; artifact hashing and status computation live ONLY in run_identity.py (never inlined)."
+    },
+    "RESEARCH_PARITY_TRANSCRIPTION": {
+      "description": "Add a research-only array transcription of an already-frozen CPU contract. The numeric oracle is the frozen fixture. No production gate, engine, ontology, feature identity, active config, or economic claim. Deliberately not RUNTIME_DECISION_PATH_CHANGE and not a new formula identity.",
+      "authorities_to_inspect": [
+        "src/config_layer/crt_engine_v2.py advance_position and ExecutionEngine.update_trade",
+        "src/runtime/backtest_v2.py _resolve_exit and TradeJournal",
+        "results/research/crt_exit_alignment_20261019_v2/cpu_exit_vectors.json"
+      ],
+      "artifacts_to_update": [
+        "src/research/gpu/exit_parity.py",
+        "tests/research/test_gpu_exit_parity.py",
+        "docs/research/cpu_lifecycle_walk_alignment.md",
+        "docs/memory/runtime-memory.md"
+      ],
+      "required_checks": [
+        "tests/research/test_gpu_exit_parity.py",
+        "tests/test_construction_protocol.py"
+      ],
+      "rollback_boundary": "Delete the research gpu package and its parity test and revert this class together. Do not edit the frozen CPU vectors.",
+      "completion_criteria": "Declared tolerance holds on every frozen vector, including steps and the journal initial stop; frozen sha256 unchanged; economic_claims_allowed false; float64 only; no production config or engine edit."
     }
   }
 }

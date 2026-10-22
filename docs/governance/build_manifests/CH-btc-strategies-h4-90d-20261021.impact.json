@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-btc-strategies-h4-90d-20261021",
+  "objective": "Run existing S1-S17 on the latest available 90 days of admitted BTCUSDT H4 data; write diagnostic signal and fixed-stop/target outcome reports without source or configuration changes.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["results/research/btc_strategies_h4_90d_20261021/report.html", "results/research/btc_strategies_h4_90d_20261021/results.json", "results/research/btc_strategies_h4_90d_20261021/signals.csv", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this run's generated report directory and task manifest/session entry.",
+  "measurement_basis": {
+    "instrument": "BTCUSDT", "timeframe": "H4", "days": 90,
+    "source": "data/binance/btcusdt_2020_2026/BTCUSDT_H4.csv",
+    "warmup_bars": 300, "forward_horizon_bars": 40,
+    "entry": "strategy-returned close entry", "geometry": "strategy-returned single stop and target",
+    "walk": "research.oracle.multi_tp_walk, identical tp1/tp2, partial_fraction=0, trail_fraction=None, production SL-first tie break, gap-aware stop",
+    "costs": "not applied; gross diagnostic R only", "overlap": "independent signal probes, not portfolio trades",
+    "tail": "signals with fewer than 40 future bars reported separately, excluded from outcome aggregates",
+    "economic_claims_allowed": false,
+    "feature_settings": "active configuration unchanged, explicitly timeframe H4; bar-count parameters remain untuned on H4"
+  }
+}

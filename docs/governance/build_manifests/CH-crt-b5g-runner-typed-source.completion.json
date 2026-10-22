@@ -1,0 +1,136 @@
+{
+  "change_id": "CH-crt-b5g-runner-typed-source",
+  "declared_files": [
+    "src/config_layer/crt_replay_schedule.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/crt_setup_handover.py",
+    "src/runtime/crt_replay_source.py",
+    "src/runtime/backtest_v2.py",
+    "src/charts/chart_api.py",
+    "src/charts/crt_overlay.py",
+    "tests/test_crt_replay_schedule.py",
+    "tests/test_crt_replay_source.py",
+    "docs/reference/schemas.md",
+    "docs/memory/engine-memory.md",
+    "docs/memory/runtime-memory.md",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b5g-runner-typed-source.impact.json",
+    "docs/governance/build_manifests/CH-crt-b5g-runner-typed-source.completion.json"
+  ],
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "checks_executed": [
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_replay_schedule.py",
+    "tests/test_crt_replay_commit.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_recorded_foundings.py",
+    "tests/test_mode_c_resolver_founding.py",
+    "tests/test_crt_setup_handover.py",
+    "tests/test_crt_confirmation_preflight.py",
+    "tests/test_chart_api.py",
+    "tests/test_track_from_events.py",
+    "tests/test_crt_shared_chart.py",
+    "tests/test_crt_shared_trace.py",
+    "tests/test_crt_shared_resolver.py",
+    "tests/test_crt_strict_founding.py",
+    "tests/test_crt_construction_inputs.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_corpus_clock_contract.py",
+    "tests/test_session_log.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "baseline": "Pre-change replay/recorded/native/clock invocation: 154 passed, one clock-boundary lint failure in 53.65s. The reported offenders were existing number_validation data_layer/experiment and tools/feature_audit/h4_loader; none touched here.",
+  "focused_result": "Current-tree rerun: 332 passed in 82.36s across the 15 files listed in focused_checks. Includes all 29 source/schedule cases and the final direct-commit selected-source guard. No full BacktestRunner.run ledger/corpus study.",
+  "implementation": "Explicit runner source choice binds source run/instrument/M15/full corpus hash and source policy, requires complete nonempty typed evidence, pins source manifest/events hashes across load, and validates execution config before selecting immutable engine input. Engine schedules commits after feed/reset/trade preparation; busy due candidates are noted before trade early returns, and invalid candidates consume the bar through existing rejection without fallback. Schedule persists across setup reset. Existing runner/engine selection remains legacy unless explicitly changed. Direct commit cannot bypass a selected schedule: packet and source policy must equal its selected entry for the founding timestamp.",
+  "clock_and_chart": "Typed run loop makes already canonical UTC representation explicit from admitted corpus provenance before warmup/init; OHLCV and indices are preserved. Existing UTC calendar authority normalizes chart joins/window comparisons so aware typed artifacts align with naive UTC base bars. Returned trade/event timestamp strings are retained. No source-clock registry/admission change.",
+  "provenance": "Upstream manifest pointer/run ID and source policy/manifest/events hashes are added only within existing run-manifest metadata maps. Canonical EFAP identity/status record is not minted, rewritten or upgraded. File hashes detect consistency drift, not authenticity or full feed identity; generic run(candle_source) still relies on its caller-bound admitted corpus contract.",
+  "code_preservation": "Historical CSV reader/founding and independent feature resolver remain available. Reused execution_snapshot extraction preserves native packet 1.0 shape and identity; staged canonical cache/commit authorities remain unchanged. Removed an accidentally duplicated B5f paragraph while updating the owning schema documentation.",
+  "pending": [
+    "Full composed Tier-2/Tier-3 constructor/capability/run identity and feed binding",
+    "Confirmed-position validation and capability scope",
+    "Bounded full BacktestRunner.run evidence and shared chart frontend consumer",
+    "Historical consumer migration followed by proven duplicate retirement",
+    "Census/adjudication, shared-tree and session-log governance closure before isolated commits",
+    "Production/CLI eligibility remains ungranted; defaults preserved"
+  ],
+  "commit_status": "Uncommitted; mandatory validation remains blocked on census/adjudication and undeclared shared-tree surfaces. Existing clock/log failures are separately recorded. No production config change, new FM ID, corpus study or historical removal.",
+  "previous_focused_result": "192 passed in 80.66s across ten files, including all 27 new source/schedule cases. Covers actual runner selection/configuration and bounded execution of its actual loop prefix before driver.advance, runner-to-real-driver/engine integration, trade progression, repeated episodes, busy early-exit auditing, source hash changes, no legacy fallback and UTC chart alignment. No full BacktestRunner.run ledger/corpus study.",
+  "reviewed_at": "2026-10-17T15:06:15.790103+05:30",
+  "focused_checks": [
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_replay_schedule.py",
+    "tests/test_crt_replay_commit.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_recorded_foundings.py",
+    "tests/test_mode_c_resolver_founding.py",
+    "tests/test_crt_setup_handover.py",
+    "tests/test_crt_confirmation_preflight.py",
+    "tests/test_chart_api.py",
+    "tests/test_track_from_events.py",
+    "tests/test_crt_shared_chart.py",
+    "tests/test_crt_shared_trace.py",
+    "tests/test_crt_shared_resolver.py",
+    "tests/test_crt_strict_founding.py",
+    "tests/test_crt_construction_inputs.py"
+  ],
+  "focused_command": "venv/Scripts/python.exe -B -X utf8 -m pytest -q -p no:cacheprovider tests/test_crt_replay_source.py tests/test_crt_replay_schedule.py tests/test_crt_replay_commit.py tests/test_crt_replay_admission.py tests/test_crt_recorded_foundings.py tests/test_mode_c_resolver_founding.py tests/test_crt_setup_handover.py tests/test_crt_confirmation_preflight.py tests/test_chart_api.py tests/test_track_from_events.py tests/test_crt_shared_chart.py tests/test_crt_shared_trace.py tests/test_crt_shared_resolver.py tests/test_crt_strict_founding.py tests/test_crt_construction_inputs.py",
+  "source_sha256": {
+    "src/config_layer/crt_replay_schedule.py": "3c9f08130d498429ef01d5d48de11b0cf2be78ebbb808cd5664b72db125da821",
+    "src/config_layer/crt_engine_v2.py": "0a0a0be006a8e7172be4a7d3afe40d963cff7f1f423a59a966c09f83a81a7745",
+    "src/config_layer/crt_setup_handover.py": "4bc462a405daf00b56a3bde208bdc9e872f486bab9ffcff4b33b2d05f6b70155",
+    "src/runtime/crt_replay_source.py": "3da38457c24350bea4a4a14e5644f0dff23dd0f17729c5d131ca4682fd55561e",
+    "src/runtime/backtest_v2.py": "20c30a2ad4194ed6badac4bac120f09e3deb505a6365a26e18afa81f88a1e411",
+    "src/charts/chart_api.py": "d09e86c960094b8d6ac01e6eaadeb87bd23214bc27dd8baf7902b88db613b730",
+    "src/charts/crt_overlay.py": "ee31ba6f78cf1a7da42828f6d6f94454fd53d70d05496d331ab20c9132a49ae3",
+    "tests/test_crt_replay_source.py": "e21602fd510793db6e84329ab1727c17264a30e236d827d62027a604e1cc9298",
+    "tests/test_crt_replay_schedule.py": "a6e2b5c3e6e7658eca94e176f13272cee5f8b5f48ccc12fdddef60c718c27536"
+  },
+  "construction_validation": {
+    "passed": false,
+    "command": "venv/Scripts/python.exe -B -X utf8 scripts/governance/construction_protocol.py validate-completion docs/governance/build_manifests/CH-crt-b5g-runner-typed-source.completion.json",
+    "required_result": "2 failed, 72 passed, 4 warnings in 261.54s",
+    "repo_state_hash_at_validation": "3d513b417039+09be29fc7e42",
+    "failures": [
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census"
+    ],
+    "other_blocker": "Undeclared governed surfaces from earlier CRT phases and concurrent work. No census/adjudication regeneration or gate bypass.",
+    "snapshot_note": "Validator started before this audit refresh and the two documentation-only status corrections. Runtime/test source fingerprints were checked unchanged before writing. The repo-state field remains PENDING rather than claiming a final globally green state."
+  },
+  "supplemental_validation": {
+    "clock_and_log_baseline": "Before appending this session entry: 30 passed, 3 failed in 16.16s across tests/test_corpus_clock_contract.py and tests/test_session_log.py.",
+    "clock_failure": {
+      "test": "tests/test_corpus_clock_contract.py::test_E_no_source_clock_conversion_outside_the_boundary",
+      "offenders": [
+        "src/research/number_validation/data_layer.py",
+        "src/research/number_validation/experiment.py",
+        "tools/feature_audit/h4_loader.py"
+      ],
+      "scope": "Same offenders as the pre-change baseline; untouched by this batch."
+    },
+    "session_log_failures": {
+      "tests": [
+        "tests/test_session_log.py::test_every_entry_has_core_fields",
+        "tests/test_session_log.py::test_session_log_entry_count_is_bounded"
+      ],
+      "baseline": "128 entries before this append; cap 30. Entries 65, 67, 73, 75 lack Open Questions. Existing log also contains NUL bytes; no rotation, repair or rewrite of prior entries."
+    },
+    "post_documentation_checks": "17 passed, 1 stale-findings warning in 3.22s: tests/test_doc_citations.py, tests/test_topic_docs.py, tests/test_current_findings.py.",
+    "scoped_diff_check": "git diff --check clean for B5g tracked runtime/chart/docs surfaces; only Git CRLF advisory warnings."
+  },
+  "shared_tree_review": "BacktestRunner now also includes concurrent net-target policy/sizing work. Its current fingerprint differs from the prior B5g run, so current-tree tests were executed anew. Other sessions source/config/log work was preserved. No runtime/test/production code changed during this closure pass.",
+  "documentation_corrections": [
+    "docs/memory/engine-memory.md: remove obsolete runner-selection-pending statement; refer to B5g entry.",
+    "docs/reference/schemas.md: distinguish direct commit without a selected schedule from B5g runner scheduling."
+  ]
+}

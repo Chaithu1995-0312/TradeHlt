@@ -1,0 +1,46 @@
+{
+  "change_id": "CH-cpu-lifecycle-walk-alignment-20261019",
+  "objective": "Implement an isolated CPU research event-to-multi_tp_walk adapter and bounded BTCUSDT H4 diagnostic comparing actual opened entries, explicit rejected candidates and canonical all-bar labels; preserve engine/lifecycle/production behavior.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/oracle/lifecycle_alignment.py",
+    "src/research/oracle/labeler.py",
+    "tests/research/test_lifecycle_alignment.py",
+    "tests/research/test_oracle_labeler.py",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/research/cpu_alignment_btcusdt_h4_20261019.json",
+    "docs/governance/build_manifests/CH-cpu-lifecycle-walk-alignment-20261019.impact.json",
+    "docs/governance/build_manifests/CH-cpu-lifecycle-walk-alignment-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "BTC execution costs unverified: diagnostic is gross-only with unknown cost/net values and economic_claims_allowed=false."
+    },
+    {
+      "blocking": false,
+      "reason": "Recorded H4 study has zero executed trades; tests must exercise actual accepted synthetic entries and reject vacuous real-market parity claims."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared tree contains existing modified engine/config/cost files; bind current research producer hashes and sealed historical artifacts separately, detect source drift; no engine rerun or historical-code-parity claim."
+    }
+  ],
+  "rollback_boundary": "Remove only new alignment module/tests/contract/docs/manifests and the additive labeler gross/filter options; preserve prior defaults, historical source artifacts, all other sessions' files and production configs.",
+  "constraints": [
+    "Reuse canonical multi_tp_walk and existing oracle label_corpus geometry; no new price or PnL formulas.",
+    "Strict bound artifact reader and exact original H4 corpus SHA; actual activation timestamp joins to original corpus index rather than incorrectly reusing retest/cache or offset engine indices.",
+    "Rejected/unknown/malformed candidates never become executed trades; missing evidence fails closed.",
+    "Only a frozen bounded gross diagnostic, no search/ranking/promotion, no GPU, no invented costs.",
+    "Optional labeler filters and gross-only mode preserve existing net/default behavior and are tested.",
+    "CLI is exposed as python -m research.oracle.lifecycle_alignment, outside scripts/root inventory; SITS floors still run."
+  ]
+}

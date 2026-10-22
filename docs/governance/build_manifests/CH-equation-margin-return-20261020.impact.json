@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-equation-margin-return-20261020",
+  "objective": "Add per-trade and total illustrative gross INR returns using the user-clarified margin basis and full saved SL-risk budget, with fixed starting margin and no compounding; preserve actual cash PnL as unknown. Keep both original UTC time columns and add the recorded H4 candle open and close price columns, as clarified by the user.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/trade_account_table.py",
+    "tests/tools/test_btc_account_table.py",
+    "results/research/accumulation_long_equation_check_20261020/investment_table.csv",
+    "results/research/accumulation_long_equation_check_20261020/investment_report.json",
+    "docs/artifacts/2026-10-20_equation-trade-account-table.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-equation-margin-return-20261020.impact.json",
+    "docs/governance/build_manifests/CH-equation-margin-return-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Saved account allocation is user-plan metadata, not verified live broker funds. BTC contract/cost/margin/leverage absent from profile."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared source changes; no engine measurement or fixed-allocation implementation claim."
+    }
+  ],
+  "constraints": [
+    "User clarified allocation means margin with leverage and risk at SL. Use saved 30% of margin as full target risk budget in an explicitly labeled illustration, not a claim every trade consumed that limit.",
+    "Scale copied frozen gross R by the fixed INR risk budget; no new SL/TP/exit/label computation. Full account starting capital and margin stay fixed across examples; no compounding.",
+    "Per-trade expected gross money and totals are illustrations. Actual broker quantity, leverage feasibility, margin requirements, liquidation, costs, tax, financing and FX effects remain unverified/unpriced.",
+    "Implied leverage is a diagnostic ratio using recorded entry and recorded risk distance, never a recommendation or broker sizing authority. Do not invoke the legacy_oz fallback or fabricate BTC broker specifications.",
+    "Use Decimal for INR summaries; distinguish profit after losing trades from net-after-costs returns, recycled margin turnover from account capital, and profit from ending capital.",
+    "Preserve actual_broker_balance_verified=false, money_pnl=null and source outcome identity. Keep the cash illustration in separately named fields.",
+    "No broker connection, source-price changes, orders, production sizing or configuration changes.",
+    "Copy candle open/close prices from the same recorded H4 bar; preserve both original UTC timestamp columns and all trade outcomes."
+  ],
+  "rollback_boundary": "Remove only new illustrative sizing/return columns, model assumptions and summaries; regenerate export artifacts. Preserve frozen trade outcomes and recovered account plan."
+}

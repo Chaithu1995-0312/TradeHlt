@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-btc-strategies-h4-90d-20261021",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["results/research/btc_strategies_h4_90d_20261021/report.html", "results/research/btc_strategies_h4_90d_20261021/results.json", "results/research/btc_strategies_h4_90d_20261021/signals.csv", "assistant_project.md"],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "notes": "Diagnostic artifacts verified against 17 x 540 strategy-bar evaluations; source fingerprints stable. No actionable signals: 1027 sizing rejections across 14 strategies, missing spread blocks S6/S7, entry conditions block S2. Repository-wide certification remains blocked by unrelated pre-existing shared-tree src/config changes; validation result is authoritative. Economic performance not measured."
+}

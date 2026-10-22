@@ -1,0 +1,95 @@
+{
+  "change_id": "CH-crt-b5h-bounded-runner-integration",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "tests/test_crt_replay_runner.py",
+    "docs/memory/runtime-memory.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b5h-bounded-runner-integration.impact.json",
+    "docs/governance/build_manifests/CH-crt-b5h-bounded-runner-integration.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_replay_schedule.py",
+    "tests/test_crt_replay_commit.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_recorded_foundings.py",
+    "tests/test_crt_shared_trace.py",
+    "tests/test_crt_shared_chart.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "baseline": "Fresh pre-test source/schedule baseline: 29 passed in 8.27s. Previous B5g mandatory validator: 72 passed/two census-adjudication failures plus undeclared shared-tree surfaces.",
+  "focused_result": "Final regression: 156 passed in 47.76s across eight files, including all three bounded full-run cases, log isolation, actual output source hash pins, and manifest/summary/trades retaining UNVERIFIED when the synthetic config has no admitted production hash.",
+  "source_sha256": {
+    "tests/test_crt_replay_runner.py": "85b06aae898b55b5ac63c7bc33238419bca9020bd0ed3ce7f23458f4526f21ec",
+    "src/runtime/backtest_v2.py": "20c30a2ad4194ed6badac4bac120f09e3deb505a6365a26e18afa81f88a1e411",
+    "src/runtime/crt_bar_driver.py": "3fbd2fe977ecca5c74e2c4acc6d7efd12be11fab80fea4d07afd3977963f320e",
+    "src/config_layer/crt_engine_v2.py": "0a0a0be006a8e7172be4a7d3afe40d963cff7f1f423a59a966c09f83a81a7745",
+    "src/runtime/crt_replay_source.py": "3da38457c24350bea4a4a14e5644f0dff23dd0f17729c5d131ca4682fd55561e",
+    "src/config_layer/crt_replay_schedule.py": "3c9f08130d498429ef01d5d48de11b0cf2be78ebbb808cd5664b72db125da821"
+  },
+  "limits": "Controlled strict source setup, risk approval, in-memory test config and synthetic prebuilt features. Real initialization/driver/commit/cache/ATR/confirmation/trade/journal/trace/report authorities. No real-corpus study, economic claim, feature-pipeline validation, full composed identity or production-eligibility grant. Runtime source/defaults and concurrent net-target work preserved.",
+  "construction_validation": {
+    "passed": false,
+    "command": "venv/Scripts/python.exe -B -X utf8 scripts/governance/construction_protocol.py validate-completion docs/governance/build_manifests/CH-crt-b5h-bounded-runner-integration.completion.json",
+    "required_result": "2 failed, 72 passed, 4 warnings in 466.72s",
+    "repo_state_hash_at_validation": "3d513b417039+c4ca7e64f122",
+    "failures": [
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census"
+    ],
+    "other_blocker": "Undeclared governed surfaces from previous CRT phases and concurrent sessions. No census/adjudication rewrite, gate bypass or unrelated-source fix.",
+    "snapshot_note": "Required targets ran before the final test-only missing-config-hash assertion; that final fixture/assertion refinement then passed the complete 156-case related regression. Required targets, runtime source and coverage-note contents were unchanged. Final audit/log writes are later than the required snapshot; repo_state_hash stays PENDING, not a final green binding."
+  },
+  "commit_status": "Uncommitted; focused integration coverage passes, but required census/adjudication checks and undeclared shared-tree surfaces block global completion. HEAD unchanged at 3d513b41; no commit attempted.",
+  "focused_checks": [
+    "tests/test_crt_replay_runner.py",
+    "tests/test_crt_replay_source.py",
+    "tests/test_crt_replay_schedule.py",
+    "tests/test_crt_replay_commit.py",
+    "tests/test_crt_replay_admission.py",
+    "tests/test_crt_recorded_foundings.py",
+    "tests/test_crt_shared_trace.py",
+    "tests/test_crt_shared_chart.py"
+  ],
+  "focused_command": "venv/Scripts/python.exe -B -X utf8 -m pytest -q -p no:cacheprovider tests/test_crt_replay_runner.py tests/test_crt_replay_source.py tests/test_crt_replay_schedule.py tests/test_crt_replay_commit.py tests/test_crt_replay_admission.py tests/test_crt_recorded_foundings.py tests/test_crt_shared_trace.py tests/test_crt_shared_chart.py --tb=short --show-capture=no",
+  "verified_scenarios": [
+    "Real BacktestRunner constructor and admitted 28-row synthetic UTC input with explicit CRTConfig provenance; prebuilt features are declared fixtures.",
+    "Real driver warmup/initialization then two founding commits at engine indices 11/23, approvals at 12/24, normal exits and second episode after reset.",
+    "Summary/trade/event/trace/source-manifest pointers and hashes agree on the actual run/corpus/source identity.",
+    "All 28 trace rows present; service/warmup status stays explicit. Mode-C without a native shared adapter reports NOT_SELECTED with no fabricated shared step or agreement.",
+    "First packet with internally valid hash but a non-reproducible cache rejects at the assigned bar without CSV fallback; later valid source still opens a trade.",
+    "Wrong source policy raises before any driver advance or process and emits no completed recipient manifest.",
+    "Typed replay does not upgrade an unverified synthetic configuration: actual manifest, summary and trade carriers retain UNVERIFIED."
+  ],
+  "test_development_note": "Early fixture/assertion failures were corrected via the existing explicit-config provenance API, full disabled-parent config schema, anchored test config reads, and actual writer/metrics/recorded-entry interfaces. No production guard was relaxed and no runtime source was changed.",
+  "next_batch_observation": {
+    "source": "src/config_layer/crt_identity_schema.py::_validate_constructors",
+    "verified_behavior": "Validator validates engine/resolver entries and hardcodes eligible == [engine]. A composed constructor needs explicit validation/registration; passing replay tests cannot grant it eligibility.",
+    "pending": [
+      "Composed Tier-2/Tier-3 identity and capability registration with named gaps",
+      "Confirmed-position input validation scope and complete run/feed identity",
+      "Shared chart frontend and remaining consumer migration before legacy retirement",
+      "Census/adjudication/shared-tree/log governance closure and isolated commits"
+    ]
+  },
+  "reviewed_at": "2026-10-17T15:49:11.070815+05:30",
+  "previous_focused_result": "156 passed in 21.29s across eight files, including all three new bounded full-run cases after final log-isolation and source hash-pin assertions.",
+  "test_scope": {
+    "recipient_bars_per_invocation": 28,
+    "new_cases": 3,
+    "input": "Temporary constructed UTC CSV, admitted by the real corpus loader under the existing pytest scratch clock declaration. Synthetic prebuilt features, explicit CRTConfig provenance, deterministic risk approval and controlled native-source setup.",
+    "io": "Runner construction/walk/output use temporary working storage; prior logger file handlers are detached and restored without being closed. Test-owned handlers are closed. No repository result/corpus/config writes by the runner invocations.",
+    "activation": "No production config/default change, historical retirement, full composed identity certification, new formula/FM ID or real-corpus study."
+  }
+}

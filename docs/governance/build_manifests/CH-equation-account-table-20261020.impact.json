@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-equation-account-table-20261020",
+  "objective": "Join exact saved equation-selected price/outcome rows to the previously declared INR account allocation plan, showing both accounts and planned investment without inventing BTC position size or monetary PnL.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "tools/btc_chart/trade_account_table.py",
+    "tests/tools/test_btc_account_table.py",
+    "results/research/accumulation_long_equation_check_20261020/investment_table.csv",
+    "results/research/accumulation_long_equation_check_20261020/investment_report.json",
+    "docs/artifacts/2026-10-20_equation-trade-account-table.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-equation-account-table-20261020.impact.json",
+    "docs/governance/build_manifests/CH-equation-account-table-20261020.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Saved account allocation is user-plan metadata, not verified live broker funds. BTC contract/cost/margin/leverage absent from profile."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared source changes; no engine measurement or fixed-allocation implementation claim."
+    }
+  ],
+  "constraints": [
+    "Read account A/B balances and 10% allocation from SHA-checked saved profile. Keep original account labels and INR currency.",
+    "Use canonical NetTargetPolicy interpretation of existing fraction/after-tax minimum. Do not treat inout 0.5% risk as investment.",
+    "Investment is planned capital allocation per example, not actual position notional, margin, realized investment or risk at SL. Existing runner sizing is risk-based; no claim it executed these allocations.",
+    "Source price levels/outcomes/risk distances remain exact frozen values. Do not compute new SL/TP, quantity, money PnL, current FX, fees or tax returns.",
+    "Use exact H# sequence from immutable equation selection audit. Mark later subset and activation close timestamps separately from candle labels.",
+    "No broker connection, credentials, orders or runtime/config changes."
+  ],
+  "rollback_boundary": "Remove only declared new export tool/tests/reports/manifests; preserve frozen evidence and account settings."
+}

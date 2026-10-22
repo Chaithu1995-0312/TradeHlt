@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-h4-retest-guard-pair-20261019",
+  "objective": "Run fresh matched BTCUSDT H4 guard-off/guard-on source and typed replay experiments with one frozen base profile; keep entry timing and all other decision settings fixed; publish a static comparison.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE"
+  ],
+  "affected_files": [
+    "scripts/research/mode_c_btcusdt_h4_study.py",
+    "tests/research/test_mode_c_btcusdt_h4_study.py",
+    "docs/research/h4_retest_guard_pair_20261019.json",
+    "docs/research/cpu_lifecycle_walk_alignment.md",
+    "docs/governance/build_manifests/CH-h4-retest-guard-pair-20261019.impact.json",
+    "docs/governance/build_manifests/CH-h4-retest-guard-pair-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Empty fresh strict source must refuse replay; this is a valid measured boundary, not grounds for fabricated foundings."
+    },
+    {
+      "blocking": false,
+      "reason": "Shared tree differs from historical code. Compare two fresh arms only, bind frozen profile/corpus/source hashes, invalidate drift."
+    },
+    {
+      "blocking": false,
+      "reason": "BTC costs/sizing unverified; no profitability, promotion or GPU claim."
+    }
+  ],
+  "rollback_boundary": "Remove only additive research-driver profile/guard options, tests and task-owned docs/manifests; preserve existing driver defaults, engine code, production configs and historical runs.",
+  "constraints": [
+    "No runtime logic or formulas added: existing engine retest_stop_guard flag only.",
+    "Frozen historical saved profile is a common input; current source/formulas identical between fresh arms required.",
+    "Full profile diff after masking observation path must equal setup.retest_stop_guard only.",
+    "Preserve fail-closed empty-source admission and report no replay separately from zero replay trades.",
+    "No threshold search, wider corpus or entry-timing change."
+  ]
+}

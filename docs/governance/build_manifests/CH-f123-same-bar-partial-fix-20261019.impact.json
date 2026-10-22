@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-f123-same-bar-partial-fix-20261019",
+  "objective": "Fix F-123: carry an actual TP1 fill on the structural-closing candle from engine action to ledger exit resolution, preserving existing blend math, configured partial fraction, earlier-bar TP1 accounting and entry/confirmation behavior.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_tp1_partial_ledger.py",
+    "tests/test_crt_replay_runner.py",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "docs/governance/build_manifests/CH-f123-same-bar-partial-fix-20261019.impact.json",
+    "docs/governance/build_manifests/CH-f123-same-bar-partial-fix-20261019.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Shared checkout contains pre-existing source/config edits. Scope is an isolated action flag and ledger keyword; no historical-run or global-green claim."
+    },
+    {
+      "blocking": false,
+      "reason": "Market frequency/economic effect is unmeasured; use bounded synthetic real engine/ledger cases including LONG/SHORT, prior TP1, zero-amount partial, disabled partial and absolute precedence."
+    }
+  ],
+  "rollback_boundary": "Remove only task-owned action flag, optional resolver keyword/forwarding, regression additions and F-123 fix update; preserve all other sessions' edits and production configurations.",
+  "constraints": [
+    "No new price/PnL formulas: use existing _resolve_exit partial blend and existing engine fill decisions.",
+    "Set marker only when update_trade actually returned TP1 before structural close; never infer fill from positive PnL or candle extremes.",
+    "Existing callers default false; earlier-bar TP1 remains recognized once via pre-bar state.",
+    "This is an explicit behavior correction; market parity is not a completion claim.",
+    "Full-run synthetic typed replay verifies the engine action flag reaches ledger resolution on M15 and H4; controlled trade geometry and structural predicate, not market certification."
+  ]
+}

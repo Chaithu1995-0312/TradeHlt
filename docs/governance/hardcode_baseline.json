@@ -1,0 +1,26 @@
+{
+ "_comment": "SHRINK-ONLY per-file debt (behavioral + unclassified literals in function bodies + .get(key, literal) defaults). Source: scripts/analysis/behavior_census.py --inline. Lower it with --write-baseline after migrating values to config; never raise.",
+ "totals": {
+  "LITERAL": 437,
+  "GET_DEFAULT": 462,
+  "BEHAVIORAL": 14,
+  "UNCLASSIFIED": 27,
+  "STRUCTURAL": 853,
+  "DEBT": 46
+ },
+ "files": {
+  "config_layer/crt_engine_v2.py": 26,
+  "features/dataset_builder.py": 1,
+  "identity/certify.py": 4,
+  "inout/live_rail/ohlcv_replay_port.py": 1,
+  "interpreters/reference.py": 1,
+  "llm_research/policy_builder.py": 1,
+  "msip/interpretation_config.py": 2,
+  "runtime/analyze_fusion_shadow.py": 1,
+  "runtime/parent_crt_feed.py": 1,
+  "utils/engine_telemetry.py": 1,
+  "utils/llm_logger.py": 5,
+  "utils/pattern_hasher.py": 1,
+  "validation_access/ladder.py": 1
+ }
+}

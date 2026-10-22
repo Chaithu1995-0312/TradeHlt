@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-crt-calculation-audit-b0b1-20261016",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/crt_state_calculation.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "HTML parse, unique IDs, all internal anchors resolve",
+    "571 passing focused tests across seven engine/resolver/identity/chart files"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "local_validation": "Latest B0/B1 audit and P1 working-tree status saved; historical first-batch audit preserved. No corpus rerun. Browser refresh unavailable because file URL protocol is blocked; no browser workaround attempted.",
+  "completion_limit": "Global documentation-only completion remains sensitive to unrelated concurrent governed/source/config edits."
+}

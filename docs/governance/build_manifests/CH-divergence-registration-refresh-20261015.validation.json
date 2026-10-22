@@ -1,0 +1,77 @@
+{
+  "change_id": "CH-divergence-registration-refresh-20261015",
+  "ok": false,
+  "problems": [
+    "UNDECLARED governed surfaces changed: ['configs/data_provenance/ohlcv_clock_registry.json', 'configs/formulas/concept_contracts.yaml', 'configs/formulas/market_ontology.yaml', 'configs/formulas/representation_registry/research_number_validation.yaml', 'configs/production/v2_htfcrt_2026_08.json', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'scripts/analysis/gate2b_adjudication.py', 'scripts/governance/seed_script_registry.py']",
+    "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['src/research/bar_pipeline/', 'src/research/number_validation/', 'src/runtime/live_rail_orchestrator.py', 'src/features/feature_pipeline.py', 'src/features/derived_math.py']"
+  ],
+  "detail": {
+    "undeclared_changed_files": [
+      "configs/data_provenance/ohlcv_clock_registry.json",
+      "configs/formulas/concept_contracts.yaml",
+      "configs/formulas/market_ontology.yaml",
+      "configs/formulas/representation_registry/research_number_validation.yaml",
+      "configs/production/v2_htfcrt_2026_08.json",
+      "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json",
+      "scripts/analysis/gate2b_adjudication.py",
+      "scripts/governance/seed_script_registry.py",
+      "scripts/research/btc_exit_fit.py",
+      "scripts/research/run_bar_pipeline.py",
+      "scripts/research/xauusd_mt5_cost_seed_stops.py",
+      "src/agent/modes/pipeline_mode.py",
+      "src/core/gate_intelligence.py",
+      "src/features/derived_math.py",
+      "src/features/feature_pipeline.py",
+      "src/features/formula_registry.py",
+      "src/features/registry/__init__.py",
+      "src/features/registry/research_registry.py",
+      "src/research/bar_pipeline/",
+      "src/research/btc_exit_fit/",
+      "src/research/measurement/forward_walk.py",
+      "src/research/number_validation/",
+      "src/research/resample.py",
+      "src/runtime/backtest_v2.py",
+      "src/runtime/crt_bar_driver.py",
+      "src/runtime/live_engine_hook.py",
+      "src/runtime/live_rail_feeder.py",
+      "src/runtime/live_rail_orchestrator.py",
+      "src/semantics/registry.py",
+      "tests/governance/test_concept_contracts.py",
+      "tests/governance/test_terminal_reason_map.py",
+      "tests/research/test_bar_pipeline.py",
+      "tests/research/test_btc_exit_fit.py",
+      "tests/research/test_number_validation_experiment.py",
+      "tests/research/test_number_validation_producers.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_feature_pipeline.py",
+      "tests/test_gate2b_generator.py",
+      "tests/test_live_sl_anchor.py",
+      "tests/test_semantic_registry.py",
+      "tests/test_session_hour_aliases.py"
+    ],
+    "script_declared": [],
+    "repo_state_hash_now": "5f8a06af8ab9+83bb32721d31",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 4.50s"
+  },
+  "browser_checks": {
+    "widths": [
+      375,
+      1440
+    ],
+    "color_schemes": [
+      "light",
+      "dark"
+    ],
+    "page_overflow": false,
+    "page_errors": [],
+    "new_cards": 10,
+    "derived_values": 600,
+    "alias_rows": 8,
+    "javascript_syntax": "passed"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-btc-mtf-research-quantity-registration-v1",
+  "scope": "declaration and meaning-plane registration only",
+  "completion_gate": "COMPLETE",
+  "targeted_tests": {
+    "passed": 100,
+    "failed": 0
+  },
+  "registry_validators": {
+    "frozen": [],
+    "ontology": [],
+    "meaning": []
+  },
+  "grounded_ids": [
+    "SEM-039",
+    "SEM-040",
+    "SEM-041",
+    "MKT-C08",
+    "MKT-C09",
+    "TRS-09"
+  ],
+  "proposed_and_unbound": [
+    "MKT-C09"
+  ],
+  "frozen_sections_and_active_config": "BYTE_UNCHANGED",
+  "approved_definition_copy": "BYTE_IDENTICAL",
+  "broad_construction_floor": {
+    "status": "RED",
+    "failed": 3,
+    "passed": 134,
+    "categories": [
+      "geometry census freshness",
+      "geometry adjudication coverage",
+      "session log cap"
+    ],
+    "edited_test_files_new_geometry_sites": 0,
+    "session_entries_before_task_append": 280
+  },
+  "numerical_implementation_validated": false,
+  "hypothesis_executed": false,
+  "economic_claims_allowed": false
+}

@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-crt-b5c-shared-chart-consumer",
+  "objective": "Expose recorded shared-constructor steps as a separate run-bound chart track, without recomputing construction or converting trace IDs into founding geometry.",
+  "change_classes": ["TRACE_OBSERVATION_JOIN", "DOCUMENTATION_ONLY"],
+  "affected_files": ["src/charts/shared_construction_overlay.py", "src/charts/chart_api.py", "src/runtime/backtest_v2.py", "tests/test_crt_shared_chart.py", "docs/reference/schemas.md", "docs/memory/runtime-memory.md", "assistant_project.md", "docs/governance/build_manifests/CH-crt-b5c-shared-chart-consumer.impact.json", "docs/governance/build_manifests/CH-crt-b5c-shared-chart-consumer.completion.json"],
+  "required_checks_ack": ["tests/test_crt_construction_trace.py", "tests/test_crt_construction_trace_envelope.py", "tests/test_resolver_metadata.py", "tests/test_construction_protocol.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "required_extra_checks": ["tests/test_crt_shared_chart.py", "tests/test_crt_shared_trace.py", "tests/test_resolver_lifecycle_track.py", "tests/test_chart_api.py"],
+  "unknowns": [],
+  "authorities_inspected": ["charts.chart_api and existing resolver_overlay founding/cache contracts", "runtime.crt_construction_trace schema 3 and completed-step observation", "runtime.backtest_v2 run_manifest_v2 artifacts mapping", "config_layer.crt_constructor.ConstructionStep", "docs/reference/schemas.md"],
+  "scope": "Record the existing schema-3 trace path in the run manifest artifacts mapping; read that explicit pointer only. Reject mixed run/corpus/instrument/schema/config identity or duplicate/invalid timestamps and malformed steps. Chart exposes shared_construction separately, aligned/downsampled with existing tracks; non-current steps stay unavailable, with diagnostic status and handover ID. No output trace shape/version change, no new on-disk cache format, no engine or independent resolver calls.",
+  "limits": "No frontend ribbon, production activation, full run identity, founding-cache/mode-C conversion, historical resolver retirement, new formula or corpus study. Founding migration requires actual typed packet data, not trace handover ID reconstruction.",
+  "rollback_boundary": "Reverse new chart reader, chart payload field and optional schema-3 artifact pointer together; preserve legacy resolver/lifecycle paths and other shared changes."
+}

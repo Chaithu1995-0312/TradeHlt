@@ -1,0 +1,59 @@
+{
+  "change_id": "CH-crt-b6e-resolver-vocabulary",
+  "objective": "Repair stale test claims equating encoder-wide vector states to CRT predicate vocabulary; retain canonical feature supply and predicate allow-list enforcement.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "classification_note": "No dedicated test-only class exists. Conservative semantic and documentation checks cover test/declaration-boundary assertions only; no semantic registry, source, config, vector identity or runtime behavior is changed. DOCUMENTATION_ONLY is supplementary, not a claim that the entire shared tree is docs-only.",
+  "affected_files": [
+    "tests/governance/test_crt_predicate_supply_contract.py",
+    "tests/test_feature_states.py",
+    "docs/memory/feature-memory.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-b6e-resolver-vocabulary.impact.json",
+    "docs/governance/build_manifests/CH-crt-b6e-resolver-vocabulary.completion.json",
+    "tests/test_crt_state_resolver_sweep_geometry.py",
+    "tests/test_resolver_metadata.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this batch test/documentation amendments and its audit records; preserve all concurrent changes.",
+  "authorities_inspected": [
+    "src/features/feature_states.py::FeatureStateEncoder",
+    "src/features/crt_state_resolver.py::_validate_predicates/_classify_l2_map",
+    "configs/formulas/market_crt_states.yaml::feature_states",
+    "configs/formulas/market_ontology.yaml::FM-121/FM-122/FM-123",
+    "src/features/feature_schema.py::SCHEMA_VERSION",
+    "src/features/feature_pipeline.py::compute_structure_liquidity",
+    "src/features/crt_state_resolver.py::_displacement_entry_allowed directional Gate0"
+  ],
+  "baseline": "2 failed, 33 passed in 6.98s; stale resolver vector-subset assertion and feature-state 13-element pin.",
+  "design": "Keep higher_low/lower_high/sideways outside CRT predicate vocabulary. Pin the exact three encoder-only identities with FM IDs and indices; fix encoder set count to16. Prove each remains required as canonical supplied input yet forbidden as an undeclared predicate. Existing non-vector supply ratchets stay unchanged.",
+  "head_before": "8fcf801ba5e4ee2a4953ae28c9819773051f8453",
+  "source_sha256_before": {
+    "tests/governance/test_crt_predicate_supply_contract.py": "92dbb3b11925e4a0b1c7dd9ff4d962fc7f93ab29fb4cec8c9cb3741d6dc382a5",
+    "tests/test_feature_states.py": "424e81b82db295bcc9db1c4fb2f6128008832c557f98f822998d5843b9fccba1",
+    "docs/memory/feature-memory.md": "ab14d39f5acf8ecb0a34a4c101a444ec19cc71ab8b51bea32188a38bff4c354f",
+    "tests/test_crt_state_resolver_sweep_geometry.py": "4d7e4f3425d4c9881ce3a4893f421f049f1f0aea3d5f51ef0b636f67f6e8c367",
+    "tests/test_resolver_metadata.py": "bc41b9a924201cbd2550db8e0ea51d308b3bcb0433f2476f1c851aef156fd971"
+  },
+  "runtime_sha256_before": {
+    "src/features/crt_state_resolver.py": "456a693288fe1a21d23f58a0015fc17bdb6abae42dd1b39cb9acd2d2fe952a22",
+    "src/features/feature_states.py": "a0aff0533b4ee1cdc1578348a231e8514cfe12154c1b2857f8604ac44b9ab0f2",
+    "src/features/feature_pipeline.py": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+    "src/features/feature_schema.py": "d57699390b5b6948e6e7bc0ad015a373aefcb13ecd9cdde31a3ee144a6c1f731",
+    "configs/formulas/market_crt_states.yaml": "a6c75aa44d299d6a22d14b2462186c1cd510c2e382883c98a1936b9ca82cfa02",
+    "configs/formulas/market_ontology.yaml": "2bbe33bac816fa238b94269e0e236b4fab58aabdd88c799fc04dc6feda50350a"
+  },
+  "scope_amendment": "Broader resolver baseline:18 failed/44 passed in15.61s. Fourteen sweep-geometry failures omit the three schema-v9 stateful inputs; four metadata failures pin retired vector/L2 sizes. Supply explicit neutral fixture values and replace stale cardinalities with exact supplied identity-set assertions; keep observation-neutrality and geometry assertions unchanged. No runtime/config edits.",
+  "geometry_fixture_amendment": "Once missing canonical inputs were supplied, one stale positive fixture surfaced: high sweep sets SHORT but a bullish impulse was expected to displace. Source _displacement_entry_allowed Gate0 explicitly rejects it. Retain that exact opposite-side impulse as SWEEP rejection and add a coherent bearish body (open110/high110.5/low105.5/close106/body0.8/range5) for positive displacement with flag0. This strengthens the existing direction and flag-bypass boundary; no runtime or policy change."
+}

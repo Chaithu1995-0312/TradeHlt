@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-crt-calculation-audit-b0b1-20261016",
+  "objective": "Refresh the existing calculation artifact for B0 00487ec9, B1 b689147a and separate uncommitted P1 lifecycle display work, preserving the historical first-batch audit.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/crt_state_calculation.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the new B0/B1 audit and reverse only its targeted description updates; retain historical audit and concurrent work.",
+  "completion_limit": "Source/config changes from concurrent sessions remain outside this documentation edit. Focused tests passed 571; no full-corpus or whole-repository green claim.",
+  "before_html_sha256": "af5e6f4c170bd0ff7b1c9d113267657be6ec046b36b4acc289b9fed058fbd34a"
+}

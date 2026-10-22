@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>H113 · Binance minute evidence</title>
+<style>body{font:16px system-ui;margin:32px auto;padding:0 24px;max-width:1050px;color:#17212b}
+h1{font-size:26px}table{border-collapse:collapse;width:100%;margin:22px 0}td,th{text-align:left;padding:10px;border-bottom:1px solid #ddd}
+.proof{padding:18px;background:#eaf7ef;border-left:4px solid #288345}code{overflow-wrap:anywhere}small{color:#566}</style>
+<h1>H113 · BTCUSDT · same-venue timing evidence</h1>
+<p class="proof"><strong>TP1 → TP2 before the active runner stop.</strong> Binance spot M1 candles resolve the competing H4 touches.
+This is a separate fixed-level M1 replay; the original H4 result stays archived.</p>
+<p>Long activated at <strong>18 August 2026, 12:00 UTC</strong>. Entry 64,351.19,
+initial SL 64,008.66, TP1 64,693.72, TP2 65,036.25 USDT.</p>
+<table><thead><tr><th>Event</th><th>Minute opens UTC</th><th>Minute closes UTC</th><th>Low</th><th>High</th></tr></thead><tbody><tr><td>TP1: half exits</td><td>2026-08-18T14:24:00Z</td><td>2026-08-18T14:25:00Z</td><td>64,684.05</td><td>64,742.00</td></tr><tr><td>TP2: remaining half exits</td><td>2026-08-18T14:29:00Z</td><td>2026-08-18T14:30:00Z</td><td>64,982.75</td><td>65,052.39</td></tr></tbody></table>
+<p>At TP1 the canonical walk raises the runner stop to <strong>64,522.45436</strong>.
+The lowest minute low from the TP1 minute through the TP2 minute is <strong>64,684.05</strong>,
+above that stop. The initial SL was not touched before TP1. Exact seconds within each minute are unknown.</p>
+<table><tr><th>Measurement</th><th>Outcome</th><th>Gross R</th></tr>
+<tr><td>Original frozen H4 labels</td><td>TP1_BE_STOP</td><td>+0.75R</td></tr>
+<tr><td>Separate current-code M1 replay</td><td>TP1_TP2</td><td>+1.50R</td></tr></table>
+<p>The H4 production walk processes one state transition per candle; a candle reaching both targets
+does not resolve both in that step. The minute path gives TP1 and TP2 separate steps.
+This is hypothetical touch-exact research, before fees, spread, slippage and funding. No live fill is claimed.</p>
+<h2>Parent reconstruction · 12:00–16:00 UTC</h2>
+<table><tr><th>Existing same-venue parent</th><th>Buckets checked</th><th>OHLC match</th></tr><tr><td>M5</td><td>48</td><td>Exact</td></tr><tr><td>M15</td><td>16</td><td>Exact</td></tr><tr><td>H4</td><td>1</td><td>Exact</td></tr></table>
+<p>Complete 1,440-minute archive; official checksum verified. Parent data entered through the corpus authority with sequence checks
+and Binance UTC clock. These local files are registry-unbound; this report pins their consumed SHA-256 content identities. Volume tolerance: 0.0000001 BTC.</p>
+<p><a href="https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2026-08-18.zip">Official Binance archive</a> · <a href="https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2026-08-18.zip.CHECKSUM">Official checksum</a> ·
+<a href="https://github.com/binance/binance-public-data">Binance timestamp/format documentation</a> ·
+<a href="../../results/research/h113_intrabar_20261020/evidence.json">Full evidence and hashes</a> ·
+<a href="../../results/research/h113_intrabar_20261020/minute_window.csv">Minute candles</a> ·
+<a href="2026-10-20_equation-trade-account-table.html">Original account table</a></p>
+<p><small>Raw M1 archive retained as forensic evidence, not silently admitted as a production corpus. Current shared replay source differs
+from the historical producer. This is not historical engine parity. Other 22 selected examples are unexamined here;
+aggregate outcomes, win rates and cash totals have not been recalculated.</small></p></html>

@@ -22,9 +22,49 @@ keys — it links to the docs that already do.
 
 ## 1. The CRT Spine (per-candle, synchronous)
 
+**Explicit H4 research route (2026-10-19):** BacktestRunner.use_shared_construction
+and use_recorded_foundings admit M15 or actual H4 under the corpus UTC contract.
+The former uses SharedCRTStateResolver and the engine-owned strict constructor;
+the latter re-admits that source's immutable packets into the same execution services.
+Full feed identity, source hashes, ATR/config/candle equality and artifact seals remain
+checked. Numeric features drive the decisions; ontology display labels are observations.
+The [bounded BTCUSDT study](../research/mode_c_btcusdt_h4_study.md) supplies the actual
+state-to-entry/SL trace. This opt-in extension does not change production selection.
+
+
+
 The spine below is the **intended full walk**. Each step discloses its module, entry point,
 config dependency, emitted object, failure mode (per [`CONVENTIONS.md`](CONVENTIONS.md) §3),
 and cross-references.
+
+**Experimental CRT confirmation boundary (B4e, 2026-10-17):** in the backtest-native
+`CRTEngine.process_candle`, a pending `strict_founding_v1` setup first checks incoming
+OHLC/UTC and its locked handover before ATR, reset or resting-fill services run.
+An unusable bar raises without ingestion or pricing an order. An admissible bar
+with setup drift uses the existing construction-failure close/reset services after
+index assignment, skipping ATR-buffer ingestion for that rejected setup bar.
+Valid setups retain reset/fill/approval order. This does not activate the profile
+in production or change the rail split; see [CRT spine](../topics/crt-spine.md).
+
+**Optional shared resolver entry (B5a, 2026-10-17):** explicitly calling
+`CRTEngine.enable_shared_construction_resolver()` routes only its structural
+dispatch through `SharedCRTStateResolver` and the same `CRTConstructor`/setup.
+Bar preparation and confirmation/position services stay with the engine. This
+does not select the historical feature-only resolver or replace mode-C handover.
+
+**Explicit typed replay commit (B5f, 2026-10-17):** a mode-C receiver can call
+`CRTEngine.commit_recorded_founding` at its assigned feed bar. Fresh admission and
+staged canonical RETEST/cache preparation precede any live setup change. Commit
+retains the one live context, uses the existing reset/transition/confirmation
+services and binds subsequent pending-bar checks to the strict source policy.
+Historical CSV dispatch remains the default mode-C input. No source/recipient
+parity is implied. B5g adds explicit `BacktestRunner.use_recorded_foundings`:
+source run/policy/corpus binding and stable artifact hashes select an immutable
+engine schedule before walking. Only this selection enables explicit UTC
+representation before driver warmup/init. Due packet commits stay inside the
+engine's feed/reset/trade order; busy inputs are recorded even on early trade
+exits, and invalid input has no CSV fallback. Source audit pointers/fingerprints
+do not change canonical run identity status or production eligibility.
 
 > **Rail split (F-103, F-073 — CORRECTED 2026-09-18, closes §6.2 TruthConflict P-FLOW-14):**
 > Steps 1–4 run on both rails. Steps 5–7 (ExecutionPlanner → UltronRiskGate → Execution) run
@@ -324,3 +364,7 @@ the spine only at Step 6.
 
 If a future change makes this doc disagree with any of those six, the other doc
 wins — fix this file, never the other way around.
+
+## Configuration-required combined construction (2026-10-20)
+
+Before candle processing, `setup.construction_route` selects the construction path. `shared_native` installs `CRTConstructor(strict_founding_v1)` plus `SharedCRTStateResolver` on one engine/context through both production factories and `CRTBarDriver`. It is automatic in `BacktestRunner`, with the existing full-feed run binding, and refuses incompatible mode/entry settings or a missing required adapter. The active profile uses approval-bar-close entry with its retest stop guard; risk and execution gates remain downstream. The separate historical `legacy` route must be explicitly declared.
