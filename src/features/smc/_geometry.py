@@ -47,8 +47,8 @@ def detect_causal_swings(window: "Sequence[Candle]", k: int) -> tuple[Optional[S
     """Most recent CONFIRMED swing high and swing low visible in `window` (oldest-first,
     ending at the current bar). A candidate at local window-position `j` is confirmed once at
     least `k` later bars exist in `window` (so `j <= len(window) - 1 - k`), and is a strict
-    local extreme over `[j-k, j+k]` (ties broken toward the earliest occurrence — matches
-    `causal_structure`'s `.max()`/`.min()` equality convention).
+    local extreme over `[j-k, j+k]`: higher (lower) than every other bar of the window; a tie
+    is not a swing (2026-10-21, MKT-L01).
 
     Returns (None, None) components independently — a swing high may be confirmed while no
     swing low is, or vice versa. Pure; only inspects `window`.
@@ -67,9 +67,12 @@ def detect_causal_swings(window: "Sequence[Candle]", k: int) -> tuple[Optional[S
         hi = j + k + 1
         seg_h = [b.high for b in bars[lo:hi]]
         seg_l = [b.low for b in bars[lo:hi]]
-        if last_high is None and bars[j].high == max(seg_h):
+        # 2026-10-21 (user: bug fix, MKT-L01): strict extreme -- a tie is not a pivot.
+        oth_h = seg_h[:k] + seg_h[k + 1:]
+        oth_l = seg_l[:k] + seg_l[k + 1:]
+        if last_high is None and bars[j].high > max(oth_h, default=float("-inf")):
             last_high = SwingPoint(index=bars[j].index, price=bars[j].high, kind="high")
-        if last_low is None and bars[j].low == min(seg_l):
+        if last_low is None and bars[j].low < min(oth_l, default=float("inf")):
             last_low = SwingPoint(index=bars[j].index, price=bars[j].low, kind="low")
         if last_high is not None and last_low is not None:
             break
@@ -90,11 +93,11 @@ def collect_causal_swings(window: "Sequence[Candle]", k: int, kind: str, max_cou
         lo, hi = j - k, j + k + 1
         if kind == "high":
             seg = [b.high for b in bars[lo:hi]]
-            if bars[j].high == max(seg):
+            if bars[j].high > max(seg[:k] + seg[k + 1:], default=float("-inf")):   # strict (2026-10-21)
                 out.append(SwingPoint(index=bars[j].index, price=bars[j].high, kind="high"))
         else:
             seg = [b.low for b in bars[lo:hi]]
-            if bars[j].low == min(seg):
+            if bars[j].low < min(seg[:k] + seg[k + 1:], default=float("inf")):    # strict (2026-10-21)
                 out.append(SwingPoint(index=bars[j].index, price=bars[j].low, kind="low"))
         if len(out) >= max_count:
             break

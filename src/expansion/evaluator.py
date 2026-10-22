@@ -1,6 +1,11 @@
 # evaluator.py — profit-aware scoring for expansion configs
 #
 from src.expansion.policy_schema import ExpansionStep
+from src.config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `expansion_params` section.
+_EP = _tunables("expansion_params", ("baseline_trades_default", "classify_safe_ratio", "classify_mid_ratio", ), consumer="expansion")
+
 
 
 class Evaluator:
@@ -30,7 +35,7 @@ class Evaluator:
         pnl = metrics.get("total_pnl", 0.0)
         drawdown = metrics.get("max_drawdown", 0.0)
         trades = metrics.get("trades", 0)
-        baseline_trades = baseline.get("trades", 1)
+        baseline_trades = baseline.get("trades", _EP["baseline_trades_default"])
 
         extra_trades = max(0, trades - baseline_trades)
         trade_bonus = extra_trades * Evaluator.TRADE_BONUS_WEIGHT
@@ -63,9 +68,9 @@ class Evaluator:
     def classify_config(score: float, baseline_score: float, trades: int, baseline_trades: int) -> str:
         """Classify a config into SAFE / BALANCED / AGGRESSIVE tier."""
         ratio = trades / max(baseline_trades, 1)
-        if ratio < 1.3:
+        if ratio < _EP["classify_safe_ratio"]:
             return "SAFE"
-        elif ratio < 1.8:
+        elif ratio < _EP["classify_mid_ratio"]:
             return "BALANCED"
         else:
             return "AGGRESSIVE"

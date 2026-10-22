@@ -32,6 +32,11 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 from config_layer.model_paths import ModelPaths as _ModelPaths
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("require_selection_default", ), consumer="bitnet")
+
 
 DEFAULT_REGISTRY_PATH: Path = Path(str(_ModelPaths.BITNET_REGISTRY))
 
@@ -226,7 +231,7 @@ class BitNetRegistry:
         """
         if not use_bitnet:
             return
-        require = bool(self._governance.get("require_selection_when_enabled", True))
+        require = bool(self._governance.get("require_selection_when_enabled", _BT["require_selection_default"]))
         selected = self.selected_entry()
         if require and selected is None:
             raise BitNetRegistryError(

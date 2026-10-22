@@ -72,6 +72,7 @@ class OrderManager:
         self._allow_partial = allow_partial
         self._allow_lot_clamp = allow_lot_clamp
         self._working: dict[str, FillReport] = {}
+        self._filled_execution_ids: set[str] = set()
 
     def submit(self, trade_plan: dict[str, Any], ultron_result: dict[str, Any]) -> FillReport:
         # EPIC-84 trade-time rule: a missing per-trade value REJECTS this trade with
@@ -88,6 +89,10 @@ class OrderManager:
             return self._reject(trade_plan, "size_not_approved")
         if "execution_id" not in trade_plan:
             return self._reject(trade_plan, missing_reason("trade_plan", ["execution_id"]))
+        if not str(trade_plan["execution_id"]).strip():
+            return self._reject(trade_plan, "execution_id_empty")
+        if str(trade_plan["execution_id"]) in self._filled_execution_ids:
+            return self._reject(trade_plan, "execution_id_already_filled")
         sl = float(trade_plan["stop_loss"])
         tp = float(trade_plan["take_profit_1"])
         if sl == 0.0 or tp == 0.0:
@@ -121,6 +126,7 @@ class OrderManager:
             ts=datetime.now(timezone.utc),
         )
         self._working[report.execution_id] = report
+        self._filled_execution_ids.add(report.execution_id)
         return report
 
     def to_position(
@@ -136,7 +142,22 @@ class OrderManager:
             risk_pct=risk_pct,
             ticket=fill.ticket,
             opened_at=fill.ts,
+            execution_id=fill.execution_id,
         )
+
+    def working_fill(self, execution_id: str) -> FillReport:
+        """Immutable fill identity used to correlate an outcome to its open order."""
+        if execution_id not in self._working:
+            raise ValueError(f"execution_not_open: {execution_id}")
+        return self._working[execution_id]
+
+    def close(self, execution_id: str) -> bool:
+        """Forget the working order only after the venue confirms its full close."""
+        fill = self.working_fill(execution_id)
+        if not self._ex.close(fill.ticket, fill.symbol, fill.filled_qty):
+            return False
+        del self._working[execution_id]
+        return True
 
     def _reject(self, trade_plan: dict[str, Any], reason: str) -> FillReport:
         """REJECT shape. When the payload itself is missing the identity fields (that is

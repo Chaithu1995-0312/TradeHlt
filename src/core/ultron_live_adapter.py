@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from datetime import date, datetime, timezone
 from typing import Any
 
@@ -23,6 +24,7 @@ class LivePosition:
     ticket: int
     opened_at: datetime
     unrealized_pct: float = 0.0
+    execution_id: str = ""
 
 
 @dataclass
@@ -88,6 +90,12 @@ class UltronLiveAdapter:
                 "final_position_size": 0.0,
             }
         max_trades = int(self._gate.config["max_trades_per_day"])
+        if self._state.daily_loss_pct >= float(self._gate.config["max_daily_loss_pct"]):
+            return {
+                "decision": "reject",
+                "risk_reason": "daily_loss_limit",
+                "final_position_size": 0.0,
+            }
         if self._state.trades_today >= max_trades:
             return {
                 "decision": "reject",
@@ -115,7 +123,41 @@ class UltronLiveAdapter:
         self._state.asof = datetime.now(timezone.utc)
 
     def register_fill(self, pos: LivePosition, allowed_risk_pct: float) -> None:
+        if pos.symbol in self._state.positions:
+            raise ValueError(f"position_already_open: {pos.symbol}")
         self._state.positions[pos.symbol] = pos
         self._state.open_positions = len(self._state.positions)
         self._state.total_open_risk_pct += float(allowed_risk_pct)
         self._state.trades_today += 1
+
+    def validate_close(self, symbol: str, realized_pnl_inr: float, daily_loss_pct: float) -> None:
+        """Validate an externally priced settlement before any venue side effect.
+
+        Money and cumulative daily loss are supplied by the outcome source; this
+        adapter books them, never guesses fills, costs, FX conversion or returns.
+        """
+        if symbol not in self._state.positions:
+            raise ValueError(f"position_not_open: {symbol}")
+        if not math.isfinite(realized_pnl_inr):
+            raise ValueError("realized_pnl_inr must be finite")
+        if not math.isfinite(daily_loss_pct) or daily_loss_pct < 0:
+            raise ValueError("daily_loss_pct must be finite and nonnegative")
+        if not math.isfinite(self._state.account_balance + realized_pnl_inr):
+            raise ValueError("settled account_balance must be finite")
+
+    def register_close(self, symbol: str, realized_pnl_inr: float, daily_loss_pct: float) -> None:
+        """Book a confirmed close; same-day loss telemetry can never be lowered."""
+        self.validate_close(symbol, realized_pnl_inr, daily_loss_pct)
+        self._roll_day()
+        del self._state.positions[symbol]
+        self._state.open_positions = len(self._state.positions)
+        self._state.total_open_risk_pct = math.fsum(
+            p.risk_pct for p in self._state.positions.values()
+        )
+        self._state.account_balance += realized_pnl_inr
+        self._state.realized_pnl += realized_pnl_inr
+        self._state.daily_loss_pct = max(self._state.daily_loss_pct, daily_loss_pct)
+        # Equity is exact again only when no unmarked positions remain.
+        if not self._state.positions:
+            self._state.equity = self._state.account_balance
+        self._state.asof = datetime.now(timezone.utc)

@@ -98,6 +98,9 @@ _FP_CFG_KEYS = (
     "disp_strength_clip_low", "disp_strength_clip_high",      # FM-020
     "retest_depth_clip_low", "retest_depth_clip_high",        # FM-021
     "liquidity_decay_coeff", "liquidity_nan_sentinel",        # FM-026
+    # Survivorship guard in finalize() (2026-10-21; were literals 300 / 0.02): rows dropped by NaN canonical features
+    # may not exceed max(drop_budget_rows, drop_budget_fraction * input rows).
+    "drop_budget_rows", "drop_budget_fraction",
     "volatility_percentile_window",                           # FM-050
     "volatility_tercile_low", "volatility_tercile_high",      # FM-050
     "zscore_window",                                          # FM-049
@@ -245,6 +248,15 @@ def resolve_sweep_semantics(cfg: Optional[dict] = None) -> str:
     if value not in _SWEEP_SEMANTICS:
         raise ValueError(f"feature_pipeline.sweep_semantics={value!r} is not one of {_SWEEP_SEMANTICS}")
     return value
+
+
+def resolve_liquidity_nan_sentinel(cfg: Optional[dict] = None) -> float:
+    """Distance that stands in for "no usable liquidity level" (FM-026's registered "nan distance -> treated
+    as 10.0"). Single source for the batch pipeline and the causal_structure twin."""
+    if cfg is None:
+        from config_layer.production_config import get_prod_section
+        cfg = get_prod_section("feature_pipeline")
+    return float(_require_fp_cfg(cfg, "liquidity_nan_sentinel"))
 
 
 def resolve_swing_window(cfg: Optional[dict] = None) -> int:
@@ -456,7 +468,7 @@ class FeaturePipeline:
         if timeframe not in BAR_MINUTES:
             raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
         # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
-        _measured = modal_bar_minutes(df["timestamp"], min_share=0.5) if "timestamp" in df.columns else None
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
         if _measured is not None and _measured != BAR_MINUTES[timeframe]:
             raise ValueError(
                 f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
@@ -471,11 +483,18 @@ class FeaturePipeline:
         # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
         # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
         # is passed explicitly, else taken from the instrument the SSOT frame carries
-        # (`df.attrs["instrument"]`), else the UTC calendar (constructed frames).
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
         if calendar is None:
-            from features.market_calendar import UTC_CALENDAR, calendar_for_instrument
+            from features.market_calendar import calendar_for_instrument
             _inst = df.attrs.get("instrument")
-            calendar = calendar_for_instrument(_inst) if _inst else UTC_CALENDAR
+            if not _inst:
+                raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+            calendar = calendar_for_instrument(_inst)
         self.calendar = calendar
         self.df = df.copy()
         # Drift monitor: injected or created fresh (window_size=500 default).
@@ -537,6 +556,11 @@ class FeaturePipeline:
         df = self.df
 
         raw_vol = pd.to_numeric(df["volume"], errors="coerce")
+        # Optional sibling. A joined MT5 tick-count series stays on this name.
+        # It is not copied onto `volume`, and it is not a canonical slot.
+        # volume_ratio / volume_spike below bind to source `volume` only.
+        if "mt5_tick_count" in df.columns:
+            df["mt5_tick_count"] = pd.to_numeric(df["mt5_tick_count"], errors="coerce")
         # Detect FX "dead volume": all zeros or all NaN after numeric coercion
         vol_is_dead = bool(raw_vol.fillna(0.0).max() == 0)
 
@@ -617,7 +641,7 @@ class FeaturePipeline:
         gain = delta.clip(lower=0).rolling(_rsi_p).mean()
         loss = (-delta.clip(upper=0)).rolling(_rsi_p).mean()
         rs = gain / (loss + 1e-9)
-        df["rsi_14"] = (100.0 - (100.0 / (1.0 + rs))).clip(0.0, 100.0)
+        df["rsi_14"] = (100.0 - (100.0 / (1.0 + rs))).clip(0.0, 100.0)  # structural: RSI 0..100 scale
 
         # rsi_state thresholds: config feature_pipeline.rsi_overbought / rsi_oversold.
         # Tier 3 BEHAVIORAL — `rsi_state` is NON-canonical and is not part of FM-042's formula,
@@ -790,8 +814,16 @@ class FeaturePipeline:
         roll_high = df["high"].rolling(w, center=True, min_periods=w).max()
         roll_low  = df["low"].rolling(w, center=True, min_periods=w).min()
 
-        swing_high_centered = (df["high"] == roll_high).astype(np.int8)
-        swing_low_centered  = (df["low"]  == roll_low).astype(np.int8)
+        # 2026-10-21 (user: bug fix, MKT-L01 divergence "equal highs each a pivot"): a pivot is a
+        # STRICT extreme -- higher (lower) than every other bar of its 2k+1 window; a tie is not
+        # a pivot. Still a full centered window (min_periods=w on roll_high/roll_low).
+        _h, _l = df["high"], df["low"]
+        _left_h = _h.shift(1).rolling(_s, min_periods=_s).max()
+        _right_h = _h[::-1].shift(1).rolling(_s, min_periods=_s).max()[::-1]
+        _left_l = _l.shift(1).rolling(_s, min_periods=_s).min()
+        _right_l = _l[::-1].shift(1).rolling(_s, min_periods=_s).min()[::-1]
+        swing_high_centered = ((_h == roll_high) & (_h > _left_h) & (_h > _right_h)).astype(np.int8)
+        swing_low_centered  = ((_l == roll_low) & (_l < _left_l) & (_l < _right_l)).astype(np.int8)
 
         if swing_high_centered.equals(swing_low_centered):
             raise AssertionError(
@@ -950,7 +982,7 @@ class FeaturePipeline:
         df["price_position"] = np.where(
             df["candle_range"] > 0,
             (df["close"] - df["low"]) / df["candle_range"],
-            0.5
+            0.5  # structural: zero-range candle sits at the midpoint of its own range
         ).astype(np.float32)
 
     def compute_canonical_volatility_features(self) -> None:
@@ -1201,17 +1233,18 @@ class FeaturePipeline:
         """
         df = self.df
 
-        # Reference levels (all trailing — no lookahead)
-        ref_high = df["last_swing_high_price"].shift(1)
-        ref_low  = df["last_swing_low_price"].shift(1)
-
-        # Last BOS level: carry forward the price level at which BOS occurred.
-        bos_level = pd.Series(np.nan, index=df.index)
-        bos_bullish = df["break_of_structure"] == 1
-        bos_bearish = df["break_of_structure"] == -1
-        bos_level.loc[bos_bullish] = ref_high.loc[bos_bullish]
-        bos_level.loc[bos_bearish] = ref_low.loc[bos_bearish]
-        bos_level = bos_level.ffill()
+        # Reference levels: the nearest still-ACTIVE swing level on each side as of the PREVIOUS
+        # bar (known before this bar opens). 2026-10-21 (user: bug fix, MKT-E01/MKT-L01): a level
+        # stays a liquidity level only until it is SWEPT or BROKEN. Before, the distance was taken
+        # to the last swing high/low and the last BOS level even after they were swept or closed
+        # through. Same level book as FM-140/141 (features.level_lifecycle.nearest_active_levels).
+        from features.level_lifecycle import nearest_active_levels
+        _act_up, _act_dn = nearest_active_levels(
+            df["high"].to_numpy(), df["low"].to_numpy(), df["close"].to_numpy(),
+            df["swing_high"].to_numpy(), df["swing_low"].to_numpy(),
+            k=self._fp_cfg["swing_window"])
+        ref_high = pd.Series(_act_up, index=df.index).shift(1)
+        ref_low  = pd.Series(_act_dn, index=df.index).shift(1)
 
         # ATR in absolute price units (atr column is close-relative; multiply back).
         # Guard: atr_safe is NaN when atr is 0 or NaN — produces NaN distance.
@@ -1221,10 +1254,9 @@ class FeaturePipeline:
         # Candidate distances (non-negative, ATR-normalised)
         dist_high = (df["close"] - ref_high).abs() / atr_safe
         dist_low  = (df["close"] - ref_low).abs()  / atr_safe
-        dist_bos  = (df["close"] - bos_level).abs() / atr_safe
 
-        # Nearest of the three candidates
-        nearest = pd.concat([dist_high, dist_low, dist_bos], axis=1).min(axis=1)
+        # Nearest of the two active levels (NaN when neither side has one)
+        nearest = pd.concat([dist_high, dist_low], axis=1).min(axis=1)
         df["liquidity_distance"] = nearest.clip(lower=0.0).astype(np.float32)
 
         # Pressure score: exp(decay × distance) → high score when price near liquidity.
@@ -1360,6 +1392,11 @@ class FeaturePipeline:
         rej_bear_p = np.zeros(n, dtype=np.float32)
         rej_bull_d = np.zeros(n, dtype=np.float32)
         rej_bear_d = np.zeros(n, dtype=np.float32)
+        # FM-142 active_zone_bounds (2026-10-21, strategy context): side/high/low of every zone the
+        # finders above report, non-vector. NaN price when no zone (finalize() only drops canonical
+        # NaN columns); side 0 = none.
+        from features.strategy_context import ZONE_COLUMNS, active_zone_bounds
+        zone_cols = {c: np.full(n, np.nan, dtype=np.float64) for c in ZONE_COLUMNS}
 
         window: list = []
         d1_builder = ParentCandleBuilder("D1", keep=2, calendar=self.calendar)
@@ -1399,6 +1436,8 @@ class FeaturePipeline:
             rej_bear_p[i] = rejection_bear_present(window, k)
             rej_bull_d[i] = rejection_bull_distance(window, k, atr_i)
             rej_bear_d[i] = rejection_bear_distance(window, k, atr_i)
+            for _zc, _zv in active_zone_bounds(window, k, ev).items():
+                zone_cols[_zc][i] = _zv
 
         # One defragmenting copy (values unchanged): by here the frame has had >100 single-column
         # inserts, and pandas warns on every further one (the 15 SMC columns below).
@@ -1421,6 +1460,8 @@ class FeaturePipeline:
         df["rejection_bear_present"] = rej_bear_p
         df["rejection_bull_distance"] = rej_bull_d
         df["rejection_bear_distance"] = rej_bear_d
+        for _zc, _arr in zone_cols.items():
+            df[_zc] = _arr
 
         # change_of_character: vectorized, pure algebra over already-computed columns.
         df["change_of_character"] = [
@@ -1470,8 +1511,8 @@ class FeaturePipeline:
         # zscore_window. This budget still does not track it (it is a generous ceiling by
         # design); the consumer that MUST track it is BacktestRunner's warmup assert.
         # Beyond that, any large drop indicates an unintended NaN in CANONICAL_FEATURES.
-        _warmup_budget = 300
-        _allowed_drop  = max(_warmup_budget, int(n_before * 0.02))  # 2% OR warmup, whichever larger
+        _warmup_budget = int(self._fp_cfg["drop_budget_rows"])
+        _allowed_drop  = max(_warmup_budget, int(n_before * float(self._fp_cfg["drop_budget_fraction"])))  # fraction OR warmup rows, whichever larger
         if drop_count > _allowed_drop:
             _fp_log.error(
                 "finalize(): drop count %d exceeds allowed budget %d (%.1f%% of input). "
@@ -1626,3 +1667,8 @@ class FeaturePipeline:
             )
 
         return df, vectors
+
+
+def _modal_min_share() -> float:
+    from config_layer.strict_config import tunables
+    return float(tunables("backtest_telemetry", ("gap_reset_modal_min_share",), consumer="feature_pipeline")["gap_reset_modal_min_share"])

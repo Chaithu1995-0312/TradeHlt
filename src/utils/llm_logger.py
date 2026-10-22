@@ -444,7 +444,7 @@ class LLMStructuredLogger:
                 "accuracy_pct":     round(correct / len(self._simulations) * 100, 1),
             }
 
-        elif area == 3 and self._alerts:
+        elif area == 3 and self._alerts:  # structural: menu area id
             latencies = [a.latency_ms for a in self._alerts]
             self._payload.summary = {
                 "alerts_triggered":  len(self._alerts),
@@ -454,7 +454,7 @@ class LLMStructuredLogger:
                 "sla_breaches":      sum(1 for a in self._alerts if not a.sla_pass),
             }
 
-        elif area == 4 and self._scorecards:
+        elif area == 4 and self._scorecards:  # structural: menu area id
             passed = sum(1 for c in self._scorecards if c.status == "APPROVED")
             self._payload.summary = {
                 "strategies_tested":  len(self._scorecards),
@@ -465,7 +465,7 @@ class LLMStructuredLogger:
                 ),
             }
 
-        elif area == 5 and self._mc_results:
+        elif area == 5 and self._mc_results:  # structural: menu area id
             all_passed = all(m.p_ruin_pass for m in self._mc_results)
             self._payload.summary = {
                 "strategies_tested":   len(self._mc_results),
@@ -473,7 +473,7 @@ class LLMStructuredLogger:
                 "all_passed":          all_passed,
             }
 
-        elif area == 6 and self._kill_events:
+        elif area == 6 and self._kill_events:  # structural: menu area id
             ev = self._kill_events[-1]
             self._payload.summary = {
                 "kill_switch_triggered": True,
@@ -483,7 +483,7 @@ class LLMStructuredLogger:
                 "latency_ms":            ev.latency_ms,
             }
 
-        elif area == 7 and self._edge_cases:
+        elif area == 7 and self._edge_cases:  # structural: menu area id
             passed = sum(1 for e in self._edge_cases if e.passed)
             self._payload.summary = {
                 "edge_cases_tested": len(self._edge_cases),
@@ -555,15 +555,15 @@ class LLMStructuredLogger:
             return {"signals": [asdict(s) for s in self._signals]}
         if area == 2:
             return {"simulations": [asdict(s) for s in self._simulations]}
-        if area == 3:
+        if area == 3:  # structural: menu area id
             return {"alerts": [asdict(a) for a in self._alerts]}
-        if area == 4:
+        if area == 4:  # structural: menu area id
             return {"scorecards": [asdict(c) for c in self._scorecards]}
-        if area == 5:
+        if area == 5:  # structural: menu area id
             return {"mc_results": [asdict(m) for m in self._mc_results]}
-        if area == 6:
+        if area == 6:  # structural: menu area id
             return {"kill_events": [asdict(e) for e in self._kill_events]}
-        if area == 7:
+        if area == 7:  # structural: menu area id
             return {"edge_cases": [asdict(e) for e in self._edge_cases]}
         return {}
 

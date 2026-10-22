@@ -30,6 +30,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from config_layer.strict_config import missing_keys, missing_reason
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `replay_params` section.
+_RP = _tunables("replay_params", ("memory_found_max", "memory_density_divisor", "memory_neutral", ), consumer="replay")
+
 
 logger = logging.getLogger("ReplayMemoryEngine")
 
@@ -225,7 +230,7 @@ class ReplayMemoryEngine:
         fresh = sum(
             1 for r in cluster_records if r.age_days <= self._staleness_threshold
         )
-        density = min(1.0, fresh / max(self._max_records / 20.0, 1.0))
+        density = min(1.0, fresh / max(self._max_records / _RP["memory_density_divisor"], 1.0))
 
         # Cluster stability: 1 - std_rr / (|mean_rr| + 1)
         stability = max(0.0, 1.0 - stats.std_rr / (abs(stats.mean_rr) + 1.0))
@@ -321,7 +326,7 @@ class ReplayMemoryEngine:
         found = []
         for p in self._opps_dir.rglob("opportunities.jsonl"):
             found.append(p)
-            if len(found) >= 200:
+            if len(found) >= _RP["memory_found_max"]:
                 break
         return found
 
@@ -555,7 +560,7 @@ class ReplayMemoryEngine:
 
     def _centroid_similarity(self, vec: list, centroid: list) -> float:
         if not centroid or not vec:
-            return 0.5
+            return _RP["memory_neutral"]
         n     = min(len(vec), len(centroid))
         dot   = sum(vec[i] * centroid[i] for i in range(n))
         nv    = math.sqrt(sum(x ** 2 for x in vec[:n]))    or 1e-12
@@ -572,7 +577,7 @@ class ReplayMemoryEngine:
     def _failure_frequency(self, cluster_id: int) -> float:
         cs = self._cluster_stats.get(cluster_id)
         if cs is None or cs.n_samples == 0:
-            return 0.5
+            return _RP["memory_neutral"]
         return cs.failure_modes.get("SL_HIT", 0) / cs.n_samples
 
     def _trap_frequency(self, cluster_id: int) -> float:
@@ -602,12 +607,12 @@ class ReplayMemoryEngine:
         return {
             "similarity_score":    0.0,
             "matched_cluster":     cluster_id,
-            "historical_winrate":  0.5,
+            "historical_winrate":  _RP["memory_neutral"],
             "historical_rr":       0.0,
             "failure_modes":       [],
             "sample_size":         0,
             "replay_density":      0.0,
-            "cluster_stability":   0.5,
+            "cluster_stability":   _RP["memory_neutral"],
             "temporal_confidence": 0.0,
             "_reason":             reason,
         }

@@ -27,14 +27,25 @@ from expansion.policy_schema import (
     MAX_DRAWDOWN_RATIO
 )
 from journal.trade_logger import TradeLogger
+from config_layer.strict_config import tunables
 
 logger = logging.getLogger("RegimeWeightSearcher")
 
 LOG_PATH = Path("logs/regime_search.jsonl")
 
+# Config-first (2026-10-21): baseline / fallback weights, loss-cluster cut-offs and LLM call sizes live in the
+# top-level `regime_weight_search` production-config section. A missing key raises.
+RWS_CONFIG_KEYS = (
+    "baseline_fusion_weights", "baseline_bitnet_threshold", "fallback_fusion_weights", "fallback_bitnet_threshold",
+    "loss_cluster_zone_score", "loss_cluster_conf_score", "loss_cluster_share", "neutral_engine_score",
+    "candidates_max_tokens", "analysis_max_tokens", "llm_temperature",
+)
+
 
 class RegimeWeightSearcher:
-    def __init__(self, base_config, csv_paths, llama_gate, backtest_runner, evaluator):
+    def __init__(self, base_config, csv_paths, llama_gate, backtest_runner, evaluator, params=None):
+        self._p = dict(params) if params is not None else tunables(
+            "regime_weight_search", RWS_CONFIG_KEYS, consumer="regime_weight_searcher")
         self.base_config = base_config
         self.csv_paths = csv_paths
         self.llama_gate = llama_gate
@@ -82,28 +93,7 @@ class RegimeWeightSearcher:
             trades = TradeLogger.from_prod_config().load_all()
             
         regime_trades = [t for t in trades if t.get("regime") == regime]
-        
-        if len(regime_trades) < 0:
-            logger.warning(f"Insufficient trades for {regime}: {len(regime_trades)} < 30. Returning baseline.")
-            baseline_candidate = RegimeWeightCandidate(
-                regime=regime,
-                fusion_weights={"crt": 0.40, "ema_momentum_kernel": 0.30, "feature_cluster_similarity": 0.20, "candle_commitment": 0.10},
-                bitnet_threshold=0.50,
-                rationale=f"Insufficient trade data ({len(regime_trades)} samples)",
-                source="deterministic_fallback"
-            )
-            return RegimeSearchResult(
-                regime=regime,
-                best_candidate=baseline_candidate,
-                baseline_score=0.0,
-                best_score=0.0,
-                improvement_pct=0.0,
-                candidates_tested=0,
-                candidates_accepted=0,
-                insights="Insufficient data for regime search",
-                timestamp=timestamp
-            )
-            
+
         # Build trade summary for LLM
         trade_summary = self._build_trade_summary(regime_trades, regime)
         
@@ -191,8 +181,8 @@ class RegimeWeightSearcher:
             # Fallback to baseline
             best_candidate = RegimeWeightCandidate(
                 regime=regime,
-                fusion_weights={"crt": 0.40, "ema_momentum_kernel": 0.30, "feature_cluster_similarity": 0.20, "candle_commitment": 0.10},
-                bitnet_threshold=0.50,
+                fusion_weights=dict(self._p["baseline_fusion_weights"]),
+                bitnet_threshold=self._p["baseline_bitnet_threshold"],
                 rationale="No candidates passed guardrails",
                 source="deterministic_fallback"
             )
@@ -223,18 +213,18 @@ class RegimeWeightSearcher:
         # Loss cluster detection
         loss_clusters = []
         zone_scores = [t.get("engine_scores", {}).get("feature_cluster_similarity", 0.0) for t in trades]
-        if sum(1 for s in zone_scores if s < 0.4) > total_trades * 0.4:
+        if sum(1 for s in zone_scores if s < self._p["loss_cluster_zone_score"]) > total_trades * self._p["loss_cluster_share"]:
             loss_clusters.append("low_zone")
             
         conf_scores = [t.get("engine_scores", {}).get("crt", 0.0) for t in trades]
-        if sum(1 for s in conf_scores if s < 0.45) > total_trades * 0.4:
+        if sum(1 for s in conf_scores if s < self._p["loss_cluster_conf_score"]) > total_trades * self._p["loss_cluster_share"]:
             loss_clusters.append("low_confidence")
             
         # Engine performance averages
         engine_score_averages = {}
         for engine in ("crt", "ema_momentum_kernel", "feature_cluster_similarity", "candle_commitment"):
             scores = [t.get("engine_scores", {}).get(engine, 0.0) for t in trades]
-            engine_score_averages[engine] = sum(scores) / len(scores) if scores else 0.5
+            engine_score_averages[engine] = sum(scores) / len(scores) if scores else self._p["neutral_engine_score"]
             
         return {
             "regime": regime,
@@ -279,7 +269,7 @@ Rules:
         try:
             response = llm_chat([
                 {"role": "system", "content": prompt},
-            ], max_tokens=512, temperature=0.1)
+            ], max_tokens=self._p["candidates_max_tokens"], temperature=self._p["llm_temperature"])
             
             if not response or not response.strip():
                 raise ValueError("Empty response from LLM")
@@ -324,8 +314,8 @@ Rules:
             return [
                 RegimeWeightCandidate(
                     regime=regime,
-                    fusion_weights={"crt": 0.25, "ema_momentum_kernel": 0.25, "feature_cluster_similarity": 0.25, "candle_commitment": 0.25},
-                    bitnet_threshold=0.50,
+                    fusion_weights=dict(self._p["fallback_fusion_weights"]),
+                    bitnet_threshold=self._p["fallback_bitnet_threshold"],
                     rationale="LLM suggestion failed - equal weight fallback",
                     source="deterministic_fallback"
                 )
@@ -354,7 +344,7 @@ Return format:
         try:
             response = llm_chat([
                 {"role": "system", "content": prompt},
-            ], max_tokens=256, temperature=0.1)
+            ], max_tokens=self._p["analysis_max_tokens"], temperature=self._p["llm_temperature"])
             
             if not response or not response.strip():
                 raise ValueError("Empty response from LLM")

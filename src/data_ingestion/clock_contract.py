@@ -98,7 +98,7 @@ class ClockDef:
         """Server wall time minus local wall time (computed, never stored)."""
         t = _parse_hhmm(self.clock_id, self.server_midnight_local)
         local_midnight = timedelta(hours=t.hour, minutes=t.minute)
-        return (timedelta(hours=24) - local_midnight) % timedelta(hours=24)
+        return (timedelta(hours=24) - local_midnight) % timedelta(hours=24)  # structural: calendar / clock arithmetic identity
 
     @property
     def is_identity(self) -> bool:

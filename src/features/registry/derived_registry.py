@@ -14,6 +14,7 @@ from features.smc import fvg as _smc_fvg
 from features.smc import levels as _smc_levels
 from features.smc import mitigation as _smc_mitigation
 from features.reward_bracket import reward_risk_clears
+from features import strategy_context as _strategy_context
 from features.smc import order_block as _smc_order_block
 from features.smc import raw_distance as _smc_raw_distance
 from features.smc import rejection as _smc_rejection
@@ -76,6 +77,11 @@ DERIVED: dict[str, Callable] = {
     "features.smc.rejection.rejection_bear_distance": _smc_rejection.rejection_bear_distance,
     # FM-129: card reward:risk bracket. Not the live min_rr_ratio gate.
     "features.reward_bracket.reward_risk_clears": reward_risk_clears,
+    # FM-143..146 (2026-10-21, CH-strategy-context): the strategy-facing context identities.
+    "features.strategy_context.rejection_support":      _strategy_context.rejection_support,
+    "features.strategy_context.pattern_evidence_score": _strategy_context.pattern_evidence_score,
+    "features.strategy_context.zone_proximity":         _strategy_context.zone_proximity,
+    "features.strategy_context.quote_spread_fraction":  _strategy_context.quote_spread_fraction,
     # FM-130..139: the un-squashed ATR distance behind each SMC *_distance slot (atanh of the slot).
     "features.smc.raw_distance.atr_distance_from_tanh": _smc_raw_distance.atr_distance_from_tanh,
 }

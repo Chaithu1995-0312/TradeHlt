@@ -27,6 +27,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from features.dataset_builder import extract_feature_vector
 from features.feature_schema import CANONICAL_FEATURE_DIM
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("zone_default_threshold", ), consumer="bitnet")
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -90,7 +95,7 @@ class ZoneCandidate:
             mu        = d["mu"],
             sigma     = d["sigma"],
             weights   = d["weights"],
-            threshold = d.get("threshold", 0.7),
+            threshold = d.get("threshold", _BT["zone_default_threshold"]),
             meta      = d.get("meta", {}),
         )
 
@@ -209,7 +214,7 @@ def compute_gaussian_score_from_candidate(
         w_k     = candidate.weights[key]
 
         z        = (features[i] - mu_k) / sigma_k
-        gauss_k  = math.exp(-0.5 * z * z)
+        gauss_k  = math.exp(-0.5 * z * z)  # structural: Gaussian kernel / log-likelihood math identity
 
         weighted_sum  += w_k * gauss_k
         total_weight  += w_k
@@ -252,8 +257,8 @@ def compute_gaussian_score(
     if isinstance(mu_raw, dict):
         keys        = list(mu_raw.keys())
         mu_list     = [mu_raw[k]      for k in keys]
-        sigma_list  = [max(sigma_raw.get(k, 1e-9), 1e-9) for k in keys]
-        weight_list = [weights_raw.get(k, 1.0)            for k in keys]
+        sigma_list  = [max(sigma_raw.get(k, 1e-9), 1e-9) for k in keys]  # structural: zero-division floor
+        weight_list = [weights_raw.get(k, 1.0)            for k in keys]  # structural: absent weight = equal weight (1.0 identity)
     else:
         # List form — positional
         mu_list     = [float(v) for v in mu_raw]
@@ -276,7 +281,7 @@ def compute_gaussian_score(
     weighted_sum = 0.0
     for i in range(n):
         z           = (feat_slice[i] - mu_list[i]) / sigma_list[i]
-        weighted_sum += weight_list[i] * math.exp(-0.5 * z * z)
+        weighted_sum += weight_list[i] * math.exp(-0.5 * z * z)  # structural: Gaussian kernel / log-likelihood math identity
 
     return min(1.0, max(0.0, weighted_sum / total_weight))
 

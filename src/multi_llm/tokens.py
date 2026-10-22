@@ -11,4 +11,4 @@ DEFAULT_BUDGET = 12_000  # ~tokens; a comfortable per-pack ceiling for a single 
 
 def estimate_tokens(text: str) -> int:
     """Rough token count. Deliberately an estimate, not exact."""
-    return max(1, len(text) // 4)
+    return max(1, len(text) // 4)  # structural: chars-per-token estimate (4)

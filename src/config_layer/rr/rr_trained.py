@@ -68,6 +68,8 @@ _SCORE_WEIGHTS:       dict  = _RR_CFG["score_weights"]
 _W_GAUSSIAN:          float = _SCORE_WEIGHTS["gaussian"]
 _W_ML:                float = _SCORE_WEIGHTS["ml"]
 _W_CONFIDENCE:        float = _SCORE_WEIGHTS["confidence"]
+_ML_RR_SCALE:         float = float(_RR_CFG["ml_rr_scale"])        # 2026-10-21 config-first (was a literal 3.0)
+_CALIBRATION_BUCKETS: int   = int(_RR_CFG["calibration_buckets"])  # 2026-10-21 config-first (was a literal 10)
 
 # ── Confidence-gate mode (F-044) ────────────────────────────────────────────────────────────
 # The legacy gate `confidence = exp(-0.5·d_sq) < confidence_bypass_threshold` is mis-specified for
@@ -178,9 +180,9 @@ def _confidence_bypass(d_sq_raw: float, dof: int, confidence: float) -> bool:
 
 
 def _sigmoid(x: float) -> float:
-    if x >= 20.0:
+    if x >= 20.0:  # structural: sigmoid saturation clamp (exp overflow guard)
         return 1.0
-    if x <= -20.0:
+    if x <= -20.0:  # structural: sigmoid saturation clamp (exp overflow guard)
         return 0.0
     return 1.0 / (1.0 + math.exp(-x))
 
@@ -253,14 +255,14 @@ class RRPatternTrainer:
                 mu_c = Xs[mask].mean(axis=0)
                 var_c = Xs[mask].var(axis=0) + self.gnb_var_smoothing
 
-            C_c = np.log(prior_c) - 0.5 * np.log(2.0 * math.pi * var_c)
+            C_c = np.log(prior_c) - 0.5 * np.log(2.0 * math.pi * var_c)  # structural: Gaussian log-likelihood / density form
             V_c = 1.0 / var_c
 
             gnb_C.append(C_c.tolist())
             gnb_V.append(V_c.tolist())
             gnb_mu.append(mu_c.tolist())
 
-        eps = 1e-6
+        eps = 1e-6  # structural: numerical floor against division by zero
         try:
             lw = LedoitWolf(assume_centered=False)
             lw.fit(Xs)
@@ -358,13 +360,13 @@ class RRPatternTrainer:
                 mask = ywtr == c
                 n_c = int(mask.sum())
                 if n_c == 0:
-                    log_probs.append(-1e9)
+                    log_probs.append(-1e9)  # structural: log-probability floor for an impossible class
                     continue
                 prior_c = n_c / len(ywtr)
                 mu_c = Xtr_s[mask].mean(axis=0)
                 var_c = Xtr_s[mask].var(axis=0) + self.gnb_var_smoothing
-                C_c = math.log(prior_c) - 0.5 * float(np.log(2.0 * math.pi * var_c).sum())
-                ll = C_c - 0.5 * float(((Xte_s - mu_c) ** 2 / var_c).sum())
+                C_c = math.log(prior_c) - 0.5 * float(np.log(2.0 * math.pi * var_c).sum())  # structural: Gaussian log-likelihood / density form
+                ll = C_c - 0.5 * float(((Xte_s - mu_c) ** 2 / var_c).sum())  # structural: Gaussian log-likelihood / density form
                 log_probs.append(ll)
 
             max_lp = max(log_probs)
@@ -377,7 +379,7 @@ class RRPatternTrainer:
 
         brier = float(((pred_pwin - yw.astype(float)) ** 2).mean())
 
-        n_buckets = 10
+        n_buckets = _CALIBRATION_BUCKETS
         buckets = []
         sorted_idx = np.argsort(pred_pwin)
         chunk = n // n_buckets
@@ -500,7 +502,7 @@ class NanoInferenceEngine:
         if d_sq > _MAHAL_CLIP:
             d_sq = _MAHAL_CLIP
 
-        confidence = math.exp(-0.5 * d_sq)
+        confidence = math.exp(-0.5 * d_sq)  # structural: Gaussian log-likelihood / density form (F-044)
         confidence = min(1.0, max(0.0, confidence))
 
         dof = n - len(self.zero_indices)       # rank of the Mahalanobis form (zeroed dims contribute 0)
@@ -519,15 +521,15 @@ class NanoInferenceEngine:
         ll_loss = 0.0
         ll_win = 0.0
         for i in range(n):
-            ll_loss += self.gnb_C_loss[i] - 0.5 * self.gnb_V_loss[i] * (X[i] - self.gnb_mu_loss[i]) ** 2
-            ll_win += self.gnb_C_win[i] - 0.5 * self.gnb_V_win[i] * (X[i] - self.gnb_mu_win[i]) ** 2
+            ll_loss += self.gnb_C_loss[i] - 0.5 * self.gnb_V_loss[i] * (X[i] - self.gnb_mu_loss[i]) ** 2  # structural: Gaussian log-likelihood / density form
+            ll_win += self.gnb_C_win[i] - 0.5 * self.gnb_V_win[i] * (X[i] - self.gnb_mu_win[i]) ** 2  # structural: Gaussian log-likelihood / density form
 
         max_ll = ll_win if ll_win > ll_loss else ll_loss
         exp_loss = math.exp(ll_loss - max_ll)
         exp_win = math.exp(ll_win - max_ll)
         p_win = exp_win / (exp_loss + exp_win)
 
-        ml_score = _sigmoid(expected_rr / 3.0)
+        ml_score = _sigmoid(expected_rr / _ML_RR_SCALE)
         final_score = _W_GAUSSIAN * ema_momentum_kernel_score + _W_ML * ml_score + _W_CONFIDENCE * confidence
 
         status = "success"

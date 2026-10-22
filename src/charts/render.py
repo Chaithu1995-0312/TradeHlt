@@ -117,14 +117,14 @@ def _render_png(series: ChartSeries, i0: int, i1: int, out_path: Path,
                                gridcolor="#374151", facecolor="#0b0f19",
                                figcolor="#0b0f19")
 
-    width = max(12.0, min(40.0, len(bars) / 26.0))
+    width = max(12.0, min(40.0, len(bars) / 26.0))  # structural: presentation (chart / report layout)
     # NOTE: no tight_layout — it fights the 2-line left-aligned title and clips its
     # first row (the ACTIVE_VERSION / clock provenance line). Margins are set explicitly
     # below instead, so the pin is always legible on the image itself.
     fig, axes = mpf.plot(
         df, type="candle", style=style, volume=has_vol, returnfig=True,
-        figsize=(width, 9.5), xrotation=20,
-        warn_too_much_data=len(bars) + 10,
+        figsize=(width, 9.5), xrotation=20,  # structural: presentation (chart / report layout)
+        warn_too_much_data=len(bars) + 10,  # structural: presentation (chart / report layout)
     )
     ax = axes[0]
 
@@ -133,25 +133,25 @@ def _render_png(series: ChartSeries, i0: int, i1: int, out_path: Path,
         for a, b, st in _state_runs(states):
             if st == CRT_UNAVAILABLE:
                 continue
-            ax.axvspan(a - 0.5, b + 0.5, color=_hex_for(st), alpha=0.16, zorder=0, lw=0)
+            ax.axvspan(a - 0.5, b + 0.5, color=_hex_for(st), alpha=0.16, zorder=0, lw=0)  # structural: presentation (chart / report layout)
         for i in range(1, len(states)):
             if states[i] != states[i - 1] and states[i] != CRT_UNAVAILABLE:
-                ax.axvline(i - 0.5, color=_hex_for(states[i]), alpha=0.75,
-                           lw=0.8, zorder=1)
+                ax.axvline(i - 0.5, color=_hex_for(states[i]), alpha=0.75,  # structural: presentation (chart / report layout)
+                           lw=0.8, zorder=1)  # structural: presentation (chart / report layout)
 
         present = [s for s in CRT_COLOR_TOKENS if s in set(states)]
         if present:
             ax.legend(
-                handles=[mpatches.Patch(color=_hex_for(s), alpha=0.55,
+                handles=[mpatches.Patch(color=_hex_for(s), alpha=0.55,  # structural: presentation (chart / report layout)
                                         label=f"{s}  ({CRT_COLOR_TOKENS[s]})")
                          for s in present],
-                loc="upper left", fontsize=8, framealpha=0.85, ncol=2,
+                loc="upper left", fontsize=8, framealpha=0.85, ncol=2,  # structural: presentation (chart / report layout)
             )
 
-    ax.set_title(_title(series, i0, i1), fontsize=9, loc="left", color="#e5e7eb", pad=10)
-    fig.subplots_adjust(top=0.90, left=0.055, right=0.985, bottom=0.09)
+    ax.set_title(_title(series, i0, i1), fontsize=9, loc="left", color="#e5e7eb", pad=10)  # structural: presentation (chart / report layout)
+    fig.subplots_adjust(top=0.90, left=0.055, right=0.985, bottom=0.09)  # structural: presentation (chart / report layout)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=110, facecolor="#0b0f19")
+    fig.savefig(out_path, dpi=110, facecolor="#0b0f19")  # structural: presentation (chart / report layout)
     plt.close(fig)
     return out_path
 
@@ -165,17 +165,17 @@ def _render_svg(series: ChartSeries, i0: int, i1: int, out_path: Path,
     if not bars:
         raise ValueError("no bars to render")
 
-    pad_l, pad_r, pad_t, pad_b = 70, 20, 54, 40
+    pad_l, pad_r, pad_t, pad_b = 70, 20, 54, 40  # structural: presentation (chart / report layout)
     pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
     hi = max(b.high for b in bars)
     lo = min(b.low for b in bars)
     rng = (hi - lo) or 1.0
     n = len(bars)
     step = pw / n
-    bw = max(1.0, step * 0.62)
+    bw = max(1.0, step * 0.62)  # structural: presentation (chart / report layout)
 
     def x(i: int) -> float:
-        return pad_l + (i + 0.5) * step
+        return pad_l + (i + 0.5) * step  # structural: presentation (chart / report layout)
 
     def y(p: float) -> float:
         return pad_t + (hi - p) / rng * ph
@@ -228,7 +228,7 @@ def _render_svg(series: ChartSeries, i0: int, i1: int, out_path: Path,
                    f'fill="{_hex_for(st)}" opacity="0.75"/>')
         out.append(f'<text x="{lx + 15}" y="{height - 14}" fill="#9ca3af" '
                    f'font-family="monospace" font-size="10">{st}</text>')
-        lx += 20 + 8 * len(st)
+        lx += 20 + 8 * len(st)  # structural: presentation (chart / report layout)
 
     out.append("</svg>")
     out_path.parent.mkdir(parents=True, exist_ok=True)

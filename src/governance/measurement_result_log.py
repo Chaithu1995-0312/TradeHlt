@@ -41,6 +41,11 @@ from identity.tokens import (
     TIMEFRAMES,
     WALK_KERNELS,
 )
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): subprocess timeouts live in the top-level `subprocess_timeouts` section.
+_TO = _tunables("subprocess_timeouts", ("measurement_log_s", ), consumer="subprocess")
+
 
 _ROOT = Path(__file__).resolve().parents[2]
 
@@ -145,7 +150,7 @@ def _validate_line(line: Mapping[str, Any]) -> None:
     if not isinstance(hashes, dict):
         raise ResultLogError("artifact_hashes must be a dict of repo-relative path -> sha256")
     for path, digest in hashes.items():
-        if not isinstance(digest, str) or len(digest) != 64:
+        if not isinstance(digest, str) or len(digest) != 64:  # structural: sha256 hex digest length
             raise ResultLogError(f"artifact_hashes[{path!r}] is not a sha256 hex digest")
 
 
@@ -241,7 +246,7 @@ def scanned_instance_paths(root: Path = _ROOT) -> list[Path]:
     try:
         out = subprocess.run(
             ["git", "ls-files", f"{rel}/MC-*.json"],
-            capture_output=True, text=True, timeout=60, check=False, cwd=root,
+            capture_output=True, text=True, timeout=_TO["measurement_log_s"], check=False, cwd=root,
         ).stdout
     except (OSError, subprocess.SubprocessError):
         return []

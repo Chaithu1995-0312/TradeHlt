@@ -54,6 +54,13 @@ class StrategyIntentBuilder:
         "S8":  "BITNET",
         "S9":  "PATTERN",
         "S10": "ZONE",
+        "S11": "ZONE",
+        "S12": "LIQUIDITY",
+        "S13": "ZONE",
+        "S14": "PATTERN",
+        "S15": "STRUCTURE",
+        "S16": "LIQUIDITY",
+        "S17": "STRUCTURE",
     }
 
     def build(
@@ -110,17 +117,21 @@ class StrategyIntentBuilder:
     ) -> List[InvalidationRule]:
         """Geometry-based invalidation applicable to every strategy."""
         # price-unit ATR (FM-074): canonical `atr` is close-relative, this is a price offset
-        atr = (float(features.get("atr", 0.001)) or 0.001) * r.entry
+        # strict (2026-10-21, no defaults in code): a missing atr raises MissingStrategyInput
+        # The offset multiple is config (strategy_context.invalidation_atr_multiple).
+        from strategies.base_strategy import BaseStrategy                 # type: ignore
+        mult = BaseStrategy._ctx("invalidation_atr_multiple")
+        atr = BaseStrategy._x(features, "atr") * r.entry * mult
         rules: List[InvalidationRule] = []
         if r.signal == "BUY":
             rules.append(InvalidationRule(
                 "close", "<", r.entry - atr,
-                "price closed below entry - 1×ATR",
+                f"price closed below entry - {mult:g}×ATR",
             ))
         else:
             rules.append(InvalidationRule(
                 "close", ">", r.entry + atr,
-                "price closed above entry + 1×ATR",
+                f"price closed above entry + {mult:g}×ATR",
             ))
         return rules
 

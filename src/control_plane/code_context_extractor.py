@@ -15,6 +15,11 @@ import re
 import textwrap
 from pathlib import Path
 from typing import Any
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / sizes live in the top-level `control_plane_limits` section.
+_CPL = _tunables("control_plane_limits", ("context_source_priority_fallback",), consumer="control_plane")
+
 
 # Regex to extract "File <path>, line <n>" from Python tracebacks
 _TB_RE = re.compile(r'File ["\']([^"\']+\.py)["\'],\s*line\s*(\d+)')
@@ -170,6 +175,6 @@ def extract_code_context(
     priority = {"traceback": 0, "main_script": 1, "traceback_file": 2}
     ordered = sorted(
         seen.values(),
-        key=lambda s: (priority.get(s["source"], 9), -(s["end_line"] - s["start_line"])),
+        key=lambda s: (priority.get(s["source"], _CPL["context_source_priority_fallback"]), -(s["end_line"] - s["start_line"])),
     )
     return ordered[:_MAX_SYMBOLS]

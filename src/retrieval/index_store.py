@@ -21,6 +21,11 @@ from retrieval.chunking import Chunk, Chunker
 from retrieval.config import RetrievalConfig
 from retrieval.corpus import CorpusDiscoverer, Document
 from retrieval.truth_tier import classify_status, extract_ids, is_non_live
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `retrieval_params` section.
+_RT = _tunables("retrieval_params", ("default_authority_rank", ), consumer="retrieval")
+
 
 _TOKEN_RE = re.compile(r"[a-z0-9_]+", re.IGNORECASE)
 _STOPWORDS = frozenset({
@@ -220,7 +225,7 @@ class IndexStore:
             "text": text,
             "content_sha": content_sha,
             "truth_class": getattr(doc, "truth_class", ch.domain),
-            "authority_rank": int(getattr(doc, "authority_rank", 99)),
+            "authority_rank": int(getattr(doc, "authority_rank", _RT["default_authority_rank"])),
             "tier_rule": getattr(doc, "tier_rule", ch.metadata.get("tier_rule", "")),
             "lifecycle_status": status.status,
             "status_evidence": status.status_evidence,

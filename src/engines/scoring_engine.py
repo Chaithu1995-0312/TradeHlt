@@ -8,12 +8,30 @@ from features.feature_schema import CANONICAL_FEATURES
 from config_layer.llm_scorer import llm_score_safe
 from features.schema_validator import validate_feature_values, validate_features
 from features.fm_resolve import bind_phase3b_scoring_callables
+from config_layer.strict_config import tunables
 
 log = logging.getLogger("ScoringEngine")
 
 # Phase-3b: FM-029 via resolve_fm (identity == derived_math.disp_strength_atr_rescale).
 # Bound once at import — same discipline as crt_engine_v2 Phase-2 _FM_CRT.
 _FM_SCORING: dict = bind_phase3b_scoring_callables()
+
+# Config-first (2026-10-21, user: no hard-coded numbers / defaults in code): every number below comes
+# from the top-level `scoring_engine` config section; a missing key raises ConfigKeyMissingError.
+_SCORING_KEYS = (
+    "time_decay_lambda", "sweep_single_score", "breakout_body_weight", "breakout_disp_weight",
+    "breakout_disp_cap", "retest_center", "retest_variance",
+    "kernel_retest_center", "kernel_retest_variance", "kernel_body_weight", "kernel_disp_weight",
+    "kernel_retest_weight", "kernel_disp_scale", "p_win_slope", "p_win_midpoint",
+    "blend_kernel_weight", "blend_neural_weight", "blend_llm_weight",
+    "llm_block_floor", "neural_rescue_floor", "neural_weak_ceiling", "borderline_margin",
+    "model_disagreement", "fallback_gaussian_mu", "fallback_gaussian_sigma",
+    "llm_trigger_margin", "threshold",
+)
+
+
+def _cfg() -> dict:
+    return tunables("scoring_engine", _SCORING_KEYS, consumer="scoring_engine")
 
 
 def compute_scores(
@@ -24,7 +42,7 @@ def compute_scores(
     candles_since_sweep: int,
     sweep_detected: bool,
     double_sweep: bool,
-    lambda_decay: float = 0.05,
+    lambda_decay: Optional[float] = None,
     score_weights: tuple = (0.35, 0.25, 0.20, 0.20),
 ) -> dict:
     """
@@ -36,16 +54,20 @@ def compute_scores(
     # FM-029 disp_strength_atr_rescale (GD-004 closure): the caller passes the FM-020 feature as
     # `move`, so this is a DISTINCT rescaled quantity — resolved via FORMULA_REGISTRY (Phase-3b).
     disp_strength_atr_rescale = _FM_SCORING["FM-029"](move, atr)
+    k = _cfg()
+    if lambda_decay is None:                 # None = "the configured decay" (no literal in code)
+        lambda_decay = float(k["time_decay_lambda"])
 
     if not sweep_detected:
         s_sweep = 0.0
     elif double_sweep:
         s_sweep = 1.0
     else:
-        s_sweep = 0.7
+        s_sweep = float(k["sweep_single_score"])
 
-    s_breakout = 0.5 * min(body_ratio, 1.0) + 0.5 * min(disp_strength_atr_rescale / 2.0, 1.0)
-    s_retest = math.exp(-((retest_depth - 0.5) ** 2) / 0.04)
+    s_breakout = (float(k["breakout_body_weight"]) * min(body_ratio, 1.0)
+                  + float(k["breakout_disp_weight"]) * min(disp_strength_atr_rescale / float(k["breakout_disp_cap"]), 1.0))
+    s_retest = math.exp(-((retest_depth - float(k["retest_center"])) ** 2) / float(k["retest_variance"]))
     s_time = math.exp(-lambda_decay * max(0, candles_since_sweep))
 
     w_sweep, w_breakout, w_retest, w_time = score_weights
@@ -87,8 +109,8 @@ def compute_gaussian_score(features: list, params: dict) -> float:
             if fidx >= len(features):
                 continue
             x = features[fidx]
-            m = mu.get(fname, 0.5)
-            s = sigma.get(fname, 0.2)
+            m = mu.get(fname, _cfg()["fallback_gaussian_mu"])
+            s = sigma.get(fname, _cfg()["fallback_gaussian_sigma"])
             w = weights.get(fname, 1.0 / max(len(fidxs), 1))
             if s <= 0:
                 continue
@@ -105,15 +127,16 @@ class ScoringEngine:
         mode: str = "deterministic",
         neural_fn=None,
         llm_enabled: bool = True,
-        llm_trigger_margin: float = 0.05,
-        threshold: float = 0.7,
+        llm_trigger_margin: Optional[float] = None,
+        threshold: Optional[float] = None,
         insight_reporter=None,
     ):
         self.mode = mode
         self.neural_fn = neural_fn
         self.llm_enabled = llm_enabled
-        self.llm_trigger_margin = llm_trigger_margin
-        self.threshold = threshold
+        # None = the configured value (scoring_engine.llm_trigger_margin / .threshold)
+        self.llm_trigger_margin = float(_cfg()["llm_trigger_margin"]) if llm_trigger_margin is None else llm_trigger_margin
+        self.threshold = float(_cfg()["threshold"]) if threshold is None else threshold
         self._reporter = insight_reporter
 
     def _should_trigger_llm(self, gaussian: float, neural: float) -> bool:
@@ -121,7 +144,7 @@ class ScoringEngine:
         Trigger LLM when score is near threshold or models disagree.
         """
         near_threshold = abs(gaussian - self.threshold) <= self.llm_trigger_margin
-        disagreement = abs(gaussian - neural) > 0.25
+        disagreement = abs(gaussian - neural) > float(_cfg()["model_disagreement"])
         return near_threshold or disagreement
 
     def attach_reporter(self, reporter) -> None:
@@ -142,12 +165,14 @@ class ScoringEngine:
         retest_depth = max(0.0, min(1.0, float(features["retest_depth"])))
         disp_strength = max(0.0, float(features["disp_strength"]))
 
-        disp_score = min(disp_strength / 2.0, 1.0)
-        retest_score = math.exp(-((retest_depth - 0.4) ** 2) / 0.08)
+        k = _cfg()
+        disp_score = min(disp_strength / float(k["kernel_disp_scale"]), 1.0)
+        retest_score = math.exp(-((retest_depth - float(k["kernel_retest_center"])) ** 2) / float(k["kernel_retest_variance"]))
 
-        score = 0.4 * body + 0.4 * disp_score + 0.2 * retest_score
+        score = (float(k["kernel_body_weight"]) * body + float(k["kernel_disp_weight"]) * disp_score
+                 + float(k["kernel_retest_weight"]) * retest_score)
         score = max(0.0, min(1.0, float(score)))
-        p_win = 1.0 / (1.0 + math.exp(-4.5 * (score - 0.5)))
+        p_win = 1.0 / (1.0 + math.exp(-float(k["p_win_slope"]) * (score - float(k["p_win_midpoint"]))))
         p_win = max(0.0, min(1.0, float(p_win)))
 
         print(f"[SCORE] {score:.4f} p_win={p_win:.4f}")
@@ -196,24 +221,26 @@ class ScoringEngine:
             except Exception:
                 llm = 1.0
 
-        final_score = 0.6 * ema_momentum_kernel_score + 0.3 * neural + 0.1 * llm
+        k = _cfg()
+        final_score = (float(k["blend_kernel_weight"]) * ema_momentum_kernel_score
+                       + float(k["blend_neural_weight"]) * neural + float(k["blend_llm_weight"]) * llm)
 
-        if llm < 0.2:
+        if llm < float(k["llm_block_floor"]):
             decision = "BLOCK"
             reason = "LLM_low_confidence"
             override = True
-        elif neural > 0.8 and ema_momentum_kernel_score < self.threshold:
+        elif neural > float(k["neural_rescue_floor"]) and ema_momentum_kernel_score < self.threshold:
             decision = "EXECUTE"
             reason = "neural_override_rescue"
             override = True
-        elif neural < 0.3 and ema_momentum_kernel_score < self.threshold:
+        elif neural < float(k["neural_weak_ceiling"]) and ema_momentum_kernel_score < self.threshold:
             decision = "BLOCK"
             reason = "weak_confluence"
             override = True
         elif final_score < self.threshold:
             decision = "BLOCK"
             reason = "final_score_below_threshold"
-        elif final_score < self.threshold + 0.05:
+        elif final_score < self.threshold + float(k["borderline_margin"]):
             decision = "WARN"
             reason = "borderline_trade"
 

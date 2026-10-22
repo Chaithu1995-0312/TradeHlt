@@ -15,6 +15,11 @@ from src.expansion.policy_schema import (
 )
 from src.expansion.config_mutator import ConfigMutator
 from src.expansion.evaluator import Evaluator
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `expansion_params` section.
+_EP = _tunables("expansion_params", ("tier_score_sentinel", ), consumer="expansion")
+
 
 log = logging.getLogger(__name__)
 
@@ -92,7 +97,7 @@ class ExpansionEngine:
                     break
 
                 new_val = ConfigMutator.get_value(new_config, candidate.param)
-                if abs(new_val - old_val) < 1e-6:
+                if abs(new_val - old_val) < 1e-6:  # structural: float-equality tolerance
                     log.info("Param %s hit bound — stopping this candidate", candidate.param)
                     break
 
@@ -219,7 +224,7 @@ class ExpansionEngine:
                 "pnl": metrics.get("total_pnl", 0.0),
             }
             # Keep best score per tier
-            if tiers[tier] is None or score > tiers[tier].get("_score", -999):
+            if tiers[tier] is None or score > tiers[tier].get("_score", _EP["tier_score_sentinel"]):
                 slot["_score"] = score
                 tiers[tier] = slot
 

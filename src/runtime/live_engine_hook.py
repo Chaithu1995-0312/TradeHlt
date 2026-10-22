@@ -22,7 +22,8 @@ from core.gate_intelligence import compute_crt_levels
 from engines.live_engine import LiveEngine, LiveEngineConfig
 from config_layer.execution_planner import ExecutionPlannerV1_2
 from config_layer.production_config import get_prod_metadata, get_prod_section
-from core.position_sizing import instrument_spec, size_trade_lots
+from config_layer.conventions import neutral_score
+from core.position_sizing import AccountRules, NetTargetPolicy, instrument_spec, size_trade_lots
 from core.ultron_risk_gate import UltronRiskGate
 from core.ultron_risk_gate_wrapper import UltronRiskGateWrapper
 from features.candle_patterns import PATTERN_COLUMNS as _CANDLE_PATTERN_KEYS
@@ -270,7 +271,7 @@ def _normalize_session(value) -> str:
         0: "asia",
         1: "london",
         2: "new_york",
-        3: "overlap",
+        3: "overlap",  # structural: SESSION_MAP ordinal (feature_schema)
         "0": "asia",
         "1": "london",
         "2": "new_york",
@@ -288,7 +289,7 @@ def _normalize_session(value) -> str:
         # means "no major session active" -- NOT "the exchange is shut" (crypto trades through
         # it). Admission is unchanged: "closed" is simply absent from allowed_sessions, so such a
         # bar REJECTs on the session gate exactly as any non-allowed session does.
-        4: "closed",
+        4: "closed",  # structural: SESSION_MAP ordinal (feature_schema)
         "4": "closed",
         "closed": "closed",
         "off_session": "closed",
@@ -344,11 +345,11 @@ def _derive_session(trade_data: dict) -> str:
         return _normalize_session(trade_data.get("session"))
     # Alternative boolean-flag encoding. Absent flags are treated as 0 ONLY to test which flag is
     # set — if none is set we raise rather than choosing a session.
-    if _safe_float(trade_data.get("is_asia"), 0.0) > 0.5:
+    if _safe_float(trade_data.get("is_asia"), 0.0) > 0.5:  # structural: 0/1 flag decoded at its midpoint
         return "asia"
-    if _safe_float(trade_data.get("is_london"), 0.0) > 0.5:
+    if _safe_float(trade_data.get("is_london"), 0.0) > 0.5:  # structural: 0/1 flag decoded at its midpoint
         return "london"
-    if _safe_float(trade_data.get("is_newyork"), 0.0) > 0.5:
+    if _safe_float(trade_data.get("is_newyork"), 0.0) > 0.5:  # structural: 0/1 flag decoded at its midpoint
         return "new_york"
     raise ValueError(
         "Live trade_data missing session: supply 'session', or exactly one of "
@@ -1033,7 +1034,7 @@ class HookedLiveEngine(LiveEngine):
         context = {
             "ema_momentum_kernel_score": float(result.get("confidence", 0.0)),
             "gaussian_p_win": float(
-                max(result.get("probabilities") or [0.5]) if result.get("probabilities") else 0.5
+                max(result["probabilities"]) if result.get("probabilities") else neutral_score()
             ),
             # Read from the VALIDATED engine_input, not raw trade_data. These three were
             # re-read from the feeder with defaults while the same fields were strict in
@@ -1104,6 +1105,8 @@ class HookedLiveEngine(LiveEngine):
                     "low":    float(engine_input["low"]),
                     "close":  float(engine_input["close"]),
                     "volume": float(engine_input["volume"]),
+                    # bar time for strategies that confirm on the NEXT contiguous bar (S14, FM-128)
+                    "timestamp": trade_data["timestamp"],
                 }
                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
                 # can use CRT-enriched evidence for S01/S10.
@@ -1113,6 +1116,12 @@ class HookedLiveEngine(LiveEngine):
                 #   from config_layer.crt_engine_v2 import recent_transition_path
                 #   engine_input["_transition_path"] = recent_transition_path(crt_state)
                 engine_input.setdefault("_transition_path", [])
+                # FM-146 quote spread for the strategies, only from a synchronized bid/ask on the
+                # request. No quote -> key absent (missing), never 0.0.
+                from features.strategy_context import quote_spread_fraction
+                _spread = quote_spread_fraction(trade_data.get("bid"), trade_data.get("ask"))
+                if _spread is not None:
+                    engine_input["spread_pct"] = _spread
                 _orch_result = _orch_pre.compute(engine_input, _orch_candle)
                 # Inject consensus into context so EngineRunner forwards it to FusionEngine
                 context["strategy_consensus_score"] = float(_orch_result.confidence)
@@ -1170,7 +1179,7 @@ class HookedLiveEngine(LiveEngine):
             )
         trade_context = {
             "symbol": str(trade_data.get("symbol", "UNKNOWN")),
-            "signal": int(trade_data.get("signal", 0)),
+            "signal": int(trade_data.get("signal", 0)),  # structural: absent signal = 0 (no signal)
             "score": float(engine_outputs.get("final_score", 0.0)),
             "account_balance": float(trade_data["account_balance"]),
         }
@@ -1263,7 +1272,12 @@ class HookedLiveEngine(LiveEngine):
                 trade_plan["rr_ratio"] = 0.0
                 trade_plan["rr_ratio_tp2"] = 0.0
             trade_plan["rr_source"] = "sl_tp_geometry"
-            trade_plan["risk_percent"]     = float(_require_cfg(exec_planner_cfg, "risk_percent", "execution_planner"))
+            # Account rules (user 2026-10-21): risk = the selected account's stop budget,
+            # not execution_planner.risk_percent. risk_percent is kept as a report field.
+            _account = AccountRules.from_capital_management(
+                get_prod_section("capital_management"), consumer="live_engine_hook")
+            trade_plan["risk_percent"]     = _account.max_sl_fraction_of_capital * 100.0
+            trade_plan["account_id"]       = _account.account_id
             _risk_dist = _crt["risk_dist"]
             # D11 (2026-09-30): account_balance is the DEPOSIT currency (INR). The hint
             # is now denominated in LOTS via the SAME bridge UltronRiskGate itself calls,
@@ -1274,7 +1288,7 @@ class HookedLiveEngine(LiveEngine):
             _balance   = float(trade_data["account_balance"])
             _hint_lots = None
             if _risk_dist > 0:
-                _risk_capital_inr = _balance * trade_plan["risk_percent"] / 100.0
+                _risk_capital_inr = _account.max_sl_inr
                 try:
                     _spec = instrument_spec(
                         engine_config.get("instrument_specs"), trade_plan["symbol"],
@@ -1362,6 +1376,11 @@ class HookedLiveEngine(LiveEngine):
                     ultron_cfg,
                     instrument_specs=engine_config.get("instrument_specs"),
                     usd_inr_rate=engine_config.get("usd_to_inr_rate"),
+                    # User account rules 2026-10-17: min net target at TP2 (None = declared off).
+                    net_target_policy=NetTargetPolicy.from_capital_management(
+                        get_prod_section("capital_management"), consumer="live_engine_hook",
+                    ),
+                    account_rules=_account,
                 )
                 wrapper = UltronRiskGateWrapper(
                     gate,
@@ -1378,7 +1397,7 @@ class HookedLiveEngine(LiveEngine):
                     ultron_result.get("risk_reason"),
                     ultron_result.get("final_position_size"),
                     _regime,
-                    wrapper._factors.get(_regime, 1.0),
+                    wrapper._factors.get(_regime, 1.0),  # structural: log line only; 1.0 = no regime scaling
                 )
 
         outcome = {

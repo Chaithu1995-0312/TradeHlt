@@ -78,9 +78,9 @@ def carry(
         return Carry(CARRY, pid, position.exit_bar, 0, 0, 0.0, 0.0, source)
     if triple_swap_weekday is None:
         return None
-    if type(triple_swap_weekday) is not int or not 0 <= triple_swap_weekday <= 6:
+    if type(triple_swap_weekday) is not int or not 0 <= triple_swap_weekday <= 6:  # structural: weekday ordinal range
         raise ValueError(f"DEX-08 triple_swap_weekday {triple_swap_weekday!r} must be an int 0..6")
-    weighted = sum(3 if d.weekday() == triple_swap_weekday else 1 for d in days)
+    weighted = sum(3 if d.weekday() == triple_swap_weekday else 1 for d in days)  # structural: triple-swap day weighting (3 nights)
     direction = "long" if position.direction.value == "LONG" else "short"
     exit_kind = "SL_HIT" if position.stop_exit else "TP_HIT"
     try:

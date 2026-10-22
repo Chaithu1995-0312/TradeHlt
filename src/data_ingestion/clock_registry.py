@@ -316,7 +316,7 @@ def _inherit_from_parent(path: str | os.PathLike, registry: Optional[Path],
     parent in a `.parent.json` sidecar bound to THIS file's sha. The window inherits the parent's
     DECLARED clock through that explicit lineage — nothing is inferred from the bytes."""
     sc = _sidecar_path(path)
-    if _depth > 4 or not sc.exists():
+    if _depth > 4 or not sc.exists():  # structural: directory recursion depth guard
         return None
     try:
         meta = json.loads(sc.read_text(encoding="utf-8"))

@@ -20,8 +20,8 @@ semantically "none"):
   - retest_depth                                : 0.0 when ATR is unavailable ("no retest")
   - volatility_ratio                            : 1.0 when ATR is unavailable (neutral ratio)
 
-All functions are scalar (float -> float). `math.nan` is the scalar analogue of the pipeline's
-`np.nan`.
+Production functions are scalar (float -> float); math.nan mirrors pipeline np.nan.
+Research-only SEM-039/041 producers below return structured values or None, with no live binding.
 """
 from __future__ import annotations
 
@@ -254,3 +254,102 @@ def candles_since_retest_state(current_candle_index: float, retest_candle_index:
     the retest index is set from a bar the engine has already processed).
     """
     return float(current_candle_index - retest_candle_index)
+
+
+# Research-only SEM-039 / SEM-041. No canonical feature-vector or live binding.
+from typing import NamedTuple, Sequence
+import statistics
+
+
+class TrailingPriceChangeMoments(NamedTuple):
+    mean_change: float
+    sample_variance: float
+    n_changes: int
+    latest_input_index: int
+
+
+class EventualBarrierNull(NamedTuple):
+    target_probability: float
+    gross_expected_r: float
+
+
+def trailing_price_change_moments(
+    closes: Sequence[float], signal_index: int,
+) -> TrailingPriceChangeMoments | None:
+    """SEM-039: exactly 256 changes, ending at signal_index-1, never the signal."""
+    if type(signal_index) is not int:
+        raise TypeError("signal_index must be an integer")
+    if signal_index < 0 or signal_index >= len(closes):
+        raise IndexError("signal_index must identify an existing signal bar")
+    if signal_index < 257:  # structural: formula window (FM trailing moments)
+        return None
+    prices = [float(v) for v in closes[signal_index - 257:signal_index]]
+    if not all(math.isfinite(v) for v in prices):
+        return None
+    changes = [right - left for left, right in zip(prices, prices[1:])]
+    if not all(math.isfinite(v) for v in changes):
+        return None
+    try:
+        average = statistics.fmean(changes)
+        variation = statistics.variance(changes)
+    except (OverflowError, ValueError):
+        return None
+    if not math.isfinite(average) or not math.isfinite(variation) or variation <= 0:
+        return None
+    return TrailingPriceChangeMoments(average, variation, 256, signal_index - 1)  # structural: formula window (FM trailing moments)
+
+
+def _scaled_drift_distance(log_rate: float, distance: float) -> float:
+    """Compute |nu| * distance in log space without overflowing the rate itself."""
+    exponent = log_rate + math.log(distance)
+    if exponent > math.log(float.fromhex("0x1.fffffffffffffp+1023")):
+        return math.inf
+    return math.exp(exponent)
+
+
+def _zero_drift_probability(stop_distance: float, target_distance: float) -> float:
+    """a/(a+b), without overflowing the sum of finite positive distances."""
+    if stop_distance >= target_distance:
+        return 1.0 / (1.0 + target_distance / stop_distance)
+    ratio = stop_distance / target_distance
+    return ratio / (1.0 + ratio)
+
+
+def eventual_brownian_barrier_null(
+    mean_change: float,
+    sample_variance: float,
+    stop_distance: float,
+    target_distance: float,
+    direction: str,
+) -> EventualBarrierNull | None:
+    """SEM-041: eventual continuous-path GROSS diagnostic, never a censored edge."""
+    if direction not in ("long", "short"):
+        raise ValueError("direction must be long or short")
+    values = (mean_change, sample_variance, stop_distance, target_distance)
+    if not all(math.isfinite(v) for v in values):
+        return None
+    if sample_variance <= 0 or stop_distance <= 0 or target_distance <= 0:
+        return None
+    multiple = target_distance / stop_distance
+    if not math.isfinite(multiple) or multiple <= 0:
+        return None
+    signed_mean = mean_change if direction == "long" else -mean_change
+    if signed_mean == 0:
+        chance = _zero_drift_probability(stop_distance, target_distance)
+    else:
+        log_rate = math.log(2.0) + math.log(abs(signed_mean)) - math.log(sample_variance)
+        scaled_stop = _scaled_drift_distance(log_rate, stop_distance)
+        scaled_target = _scaled_drift_distance(log_rate, target_distance)
+        total = scaled_stop + scaled_target
+        if total <= math.ulp(1.0):
+            # Below double precision, use the analytic limit instead of subnormal division.
+            chance = _zero_drift_probability(stop_distance, target_distance)
+        else:
+            fraction = -math.expm1(-scaled_stop) / -math.expm1(-total)
+            chance = fraction if signed_mean > 0 else math.exp(-scaled_target) * fraction
+    if not math.isfinite(chance) or not 0 <= chance <= 1:
+        return None
+    expectation = chance * multiple - (1.0 - chance)
+    if not math.isfinite(expectation):
+        return None
+    return EventualBarrierNull(chance, expectation)

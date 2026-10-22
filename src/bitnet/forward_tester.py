@@ -31,6 +31,11 @@ import json
 import logging
 from pathlib import Path
 from typing import List, Tuple
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("train_split_min", "train_split_max", ), consumer="bitnet")
+
 
 log = logging.getLogger("ForwardTester")
 
@@ -50,8 +55,8 @@ class ForwardTester:
     MIN_TEST_TRADES       = 20
 
     def __init__(self, train_split: float = 0.70):
-        if not 0.5 <= train_split <= 0.90:
-            raise ValueError(f"train_split must be in [0.5, 0.9], got {train_split}")
+        if not _BT["train_split_min"] <= train_split <= _BT["train_split_max"]:
+            raise ValueError(f"train_split must be in [{_BT['train_split_min']}, {_BT['train_split_max']}], got {train_split}")
         self.train_split = train_split
 
     # ── Data splitting ────────────────────────────────────────────────────

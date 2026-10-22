@@ -456,7 +456,7 @@ class GaussianModelRegistry:
             "schema_version": expected_schema_version,
             "metrics": {
                 "corr_expected_rr":  metrics.get("corr_expected_rr",  0.0),
-                "calibration_error": metrics.get("calibration_error", 1.0),
+                "calibration_error": metrics.get("calibration_error", 1.0),  # structural: absent error reads as the worst possible (1.0)
                 "n_train":           metrics.get("n_train",           0),
                 "n_val":             metrics.get("n_val",             0),
             },
@@ -522,7 +522,7 @@ class GaussianModelRegistry:
 
             new_metrics = reg[version].get("metrics", {})
             new_corr    = new_metrics.get("corr_expected_rr", 0.0)
-            new_cal     = new_metrics.get("calibration_error", 1.0)
+            new_cal     = new_metrics.get("calibration_error", 1.0)  # structural: absent error reads as the worst possible (1.0)
 
             # GAP-3 fix: absolute quality floor — blocks ALL promotions when corr < 0.
             # A negative-corr model performs worse than random; never deploy regardless
@@ -606,7 +606,7 @@ class GaussianModelRegistry:
 
             cur_metrics = reg[current_active].get("metrics", {})
             cur_corr    = cur_metrics.get("corr_expected_rr", 0.0)
-            cur_cal     = cur_metrics.get("calibration_error", 1.0)
+            cur_cal     = cur_metrics.get("calibration_error", 1.0)  # structural: absent error reads as the worst possible (1.0)
 
             if not force:
                 if new_corr < cur_corr - max_regression:
@@ -769,7 +769,7 @@ class GaussianScorer:
             v = _math.log(self._priors[c] + 1e-300)
             for f in range(self._n_features):
                 mu, va = self._means[c][f], self._vars[c][f]
-                v -= 0.5 * _math.log(2 * _math.pi * va) + (xs[f] - mu) ** 2 / (2 * va)
+                v -= 0.5 * _math.log(2 * _math.pi * va) + (xs[f] - mu) ** 2 / (2 * va)  # structural: Gaussian kernel / log-likelihood math identity
             lp.append(v)
         mx = max(lp)
         ex = [_math.exp(v - mx) for v in lp]

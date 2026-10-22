@@ -46,7 +46,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S05Grid_KEYS = ("n_levels", "proximity_atr_mult", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "min_range_atr")
+_S05Grid_KEYS = ("n_levels", "proximity_atr_mult", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "min_range_atr", "block_volatility_regime", "min_grid_step_atr", "base_confidence", "zone_proximity_threshold", "zone_step", "low_volume_ratio", "low_volume_step", "rejection_step")
 
 def _load_s5_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -100,8 +100,11 @@ class S05Grid(BaseStrategy):
         min_conf: float = float(cfg["min_confidence"])
         min_range_atr: float = float(cfg["min_range_atr"])
 
-        swing_high = float(features.get("swing_high", 0.0))
-        swing_low = float(features.get("swing_low", 0.0))
+        # swing PRICES (FM-066/067); `swing_high` / `swing_low` are the 0/1 pivot flags.
+        if "last_swing_high_price" not in features or "last_swing_low_price" not in features:
+            return self._no_trade("UNKNOWN")       # no confirmed swing yet: context missing
+        swing_high = float(features["last_swing_high_price"])
+        swing_low = float(features["last_swing_low_price"])
         close = float(candle["close"])
         atr = self._atr_price(features, close)
 
@@ -114,7 +117,7 @@ class S05Grid(BaseStrategy):
 
         grid_step = swing_range / n_levels
         # Avoid a degenerate grid where levels are closer than 2 ATR
-        if grid_step < atr * 0.5:
+        if grid_step < atr * float(cfg["min_grid_step_atr"]):
             return self._no_trade("RANGING")
 
         # Find closest grid level
@@ -125,22 +128,27 @@ class S05Grid(BaseStrategy):
             return self._no_trade("RANGING")
 
         # Confirmation features
-        zone_strength = float(features.get("zone_strength", 0.0))
-        volume_ratio = float(features.get("volume_ratio", 1.0))
-        rejection_wick = bool(features.get("rejection_wick", False))
-        volatility_regime = str(features.get("volatility_regime", "UNKNOWN"))
+        from features.strategy_context import rejection_support, zone_proximity   # FM-143 / FM-145
+        from strategies.base_strategy import load_context_cfg                      # type: ignore
+        zone_prox = zone_proximity(features, signal, level, atr,
+                                   float(load_context_cfg()["zone_proximity_radius_atr"]))
+        if zone_prox is None:                       # zone context not supplied -> no trade
+            return self._no_trade("UNKNOWN")
+        volume_ratio = self._x(features, "volume_ratio")
+        rejection_wick = rejection_support(features, signal)
+        volatility_regime = int(self._x(features, "volatility_regime"))   # FM-050 tercile 0/1/2
 
         # Avoid strong trending moves — grid works in ranging markets
-        if volatility_regime == "TRENDING":
+        if volatility_regime >= int(cfg["block_volatility_regime"]):
             return self._no_trade("RANGING")
 
-        confidence = 0.50
-        if zone_strength > 0.6:
-            confidence += 0.10
-        if volume_ratio < 0.9:
-            confidence += 0.10
+        confidence = float(cfg["base_confidence"])
+        if zone_prox > float(cfg["zone_proximity_threshold"]):
+            confidence += float(cfg["zone_step"])
+        if volume_ratio < float(cfg["low_volume_ratio"]):
+            confidence += float(cfg["low_volume_step"])
         if rejection_wick:
-            confidence += 0.10
+            confidence += float(cfg["rejection_step"])
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
@@ -175,8 +183,8 @@ class S05Grid(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

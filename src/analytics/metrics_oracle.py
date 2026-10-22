@@ -144,7 +144,7 @@ def sharpe(rr: list[float]) -> float:
         return 0.0
     mean = sum(rr) / n
     var = sum((r - mean) ** 2 for r in rr) / n
-    return mean / (var ** 0.5) if var > 0 else 0.0
+    return mean / (var ** 0.5) if var > 0 else 0.0  # structural: square root
 
 
 def recovery_factor(rr: list[float]) -> float:
@@ -220,7 +220,7 @@ def recompute(
 
 def median(xs: list[float]):
     """Median via the same linear-interpolation rule as `percentile(xs, 50)`."""
-    return percentile(xs, 50.0)
+    return percentile(xs, 50.0)  # structural: median = 50th percentile
 
 
 def percentile(xs: list[float], p: float):

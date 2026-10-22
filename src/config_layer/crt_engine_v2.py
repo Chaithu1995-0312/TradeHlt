@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, time
 from types import MappingProxyType
 from typing import Any, List, Mapping, Optional, Sequence
+from config_layer.setup import ENTRY_SEMANTICS
 from features.feature_schema import CANONICAL_FEATURES
 from features.schema_validator import validate_features
 from features import candle_math as _cm  # single source of truth for candle geometry
@@ -47,6 +48,11 @@ def retrace_fm_for(semantics: str) -> str:
 from config_layer import expansion_geometry as _XG  # noqa: E402  shared with the resolver
 from config_layer import crt_transition_ops as _OPS  # noqa: E402  CH-crt-combined-constructor B1
 from config_layer.crt_setup_context import SetupContext, install_setup_delegation  # noqa: E402  B2
+from config_layer.crt_construction_inputs import ATRObservation  # noqa: E402  B4b
+from config_layer.crt_setup_handover import (  # noqa: E402  B4d
+    SetupHandover, HandoverError, capture_handover, inspect_pending_bar,
+    validate_handover, validate_handover_lock,
+)
 from config_layer.crt_constructor import (  # noqa: E402  B2
     STRUCTURAL_STATES as _STRUCTURAL_STATES,
     CRTConstructor,
@@ -298,6 +304,9 @@ class EngineState:
     # CH-timeframe-ssot-v1: minutes per bar, for the bars->hours telemetry estimates below. The backtest
     # runner sets the DECLARED timeframe's size; 15 is the M15 value every other caller has always had.
     bar_minutes: int = 15
+    atr_observation: Optional[ATRObservation] = field(default=None, kw_only=True, repr=False, compare=False)
+    construction_handover: Optional[SetupHandover] = field(default=None, kw_only=True, repr=False, compare=False)
+    replay_source_policy_id: Optional[str] = field(default=None, kw_only=True, repr=False, compare=False)
     # The setup fields (active_range, sweep_event, direction, displacement_candle, retest_candle,
     # retest_candle_index, _displacement_entry_idx, pending_displacement_*, _came_from_shadow,
     # _expansion_entry_idx/_ts, _shadow_htf_alignment) moved to SetupContext, with their
@@ -343,6 +352,10 @@ class EventLogger:
         reason:     Optional[str] = None,
         metadata:   Optional[dict] = None,
     ) -> EngineEvent:
+        if event in {"BEGIN_SOFT_CONF", "TRADE_OPENED", "TRADE_CONFIRMED"}:
+            packet = self._state.construction_handover
+            if packet is not None:
+                metadata = dict(metadata or {}, construction_handover=packet.to_dict())
         ev = EngineEvent(
             event=event,
             timestamp=candle.timestamp,
@@ -402,7 +415,7 @@ class TelemetryCollector:
         self._state_entered_idx: int = 0
         # CH-timeframe-ssot-v1: minutes per bar for the bars->hours estimate in on_expansion_ended. 15 is the
         # M15 value every caller has always had; the backtest runner sets the declared timeframe's size.
-        self.bar_minutes: int = 15
+        self.bar_minutes: int = 15  # structural: M15 compatibility value; the backtest runner sets the declared timeframe's size
         # Per-expansion episode running state
         self._expansion_active: bool = False
         self._expansion_start_idx: int = 0
@@ -422,8 +435,8 @@ class TelemetryCollector:
         # Closure priority: higher number wins when multiple reasons apply simultaneously.
         # Order: RETEST (execution success) > EXPIRED (TTL) > RESET (interrupted) > RUN_END (flush)
         self._CLOSURE_PRIORITY: dict[str, int] = {
-            "QUALIFIED": 4,   # Retest fired — structure delivered
-            "EXPIRED":   3,   # TTL guard fired
+            "QUALIFIED": 4,   # Retest fired — structure delivered  # structural: closure-priority rank order (enum-like)
+            "EXPIRED":   3,   # TTL guard fired  # structural: closure-priority rank order (enum-like)
             "RESET":     2,   # HTF or other reset interrupted (any non-QUALIFIED/EXPIRED reason)
             "RUN_END":   1,   # Flush at end of run
         }
@@ -543,8 +556,8 @@ class TelemetryCollector:
         # 5% was too aggressive: markets have gaps, DST, and exchange timestamp variance.
         if _age_actual is not None and _age_estimated > 0:
             _drift_pct = abs(_age_actual - _age_estimated) / _age_estimated
-            if _drift_pct > 0.10:
-                _drift_severity = "WARNING" if _drift_pct > 0.25 else "INFO"
+            if _drift_pct > 0.10:  # structural: telemetry-only integrity drift severity band
+                _drift_severity = "WARNING" if _drift_pct > 0.25 else "INFO"  # structural: telemetry-only integrity drift severity band
                 emit_integrity_event(
                     "CLOCK_DRIFT", _drift_severity, "crt_engine",
                     {
@@ -866,8 +879,8 @@ class TelemetryCollector:
             "count":   len(_dwells),
             "mean":    round(_statistics.mean(_dwells), 1)    if _dwells else 0,
             "median":  round(_statistics.median(_dwells), 1)  if _dwells else 0,
-            "p90":     _sorted_d[int(0.90 * len(_sorted_d))]  if len(_dwells) >= 10 else 0,
-            "p99":     _sorted_d[int(0.99 * len(_sorted_d))]  if len(_dwells) >= 10 else 0,  # Phase 3a
+            "p90":     _sorted_d[int(0.90 * len(_sorted_d))]  if len(_dwells) >= 10 else 0,  # structural: percentile identity (p90) with its minimum-sample count in a diagnostic
+            "p99":     _sorted_d[int(0.99 * len(_sorted_d))]  if len(_dwells) >= 10 else 0,  # Phase 3a  # structural: percentile identity (p99) with its minimum-sample count in a diagnostic
             "max":     max(_dwells, default=0),
             # Phase 3a: ended_by_counts — primary Case A/B diagnostic
             "ended_by_counts": {
@@ -881,10 +894,10 @@ class TelemetryCollector:
         # Phase 3b RC3: UNBOUNDED_STATE — CRITICAL if any episode exceeds max(P95×3, median×25).
         # P99 is self-referential with small N (the anomaly inflates P99, masking itself).
         # P95×3 is stable: normal episodes stay below, the 20k-candle outlier fires reliably.
-        if len(_dwells) >= 10:
+        if len(_dwells) >= 10:  # structural: percentile identity (p95) with its minimum-sample count in a diagnostic
             _p95    = _sorted_d[int(0.95 * len(_sorted_d))]
             _median = _statistics.median(_dwells)
-            _threshold = max(_p95 * 3, _median * 25)
+            _threshold = max(_p95 * 3, _median * 25)  # structural: diagnostic-only UNBOUNDED_STATE outlier rule (P95 x3, median x25)
             _unbounded = [d for d in _dwells if d > _threshold]
             if _unbounded:
                 emit_integrity_event(
@@ -969,6 +982,22 @@ class RangeDetector:
         window = trs[-period:] if len(trs) >= period else trs
         return sum(window) / len(window)
 
+    def compute_atr_with_provenance(
+        self, candles: list[Candle], period: int,
+    ) -> tuple[float, Optional[ATRObservation]]:
+        """Issue metadata alongside the one canonical calculation; do not infer it from YAML."""
+        value = self.compute_atr(candles, period)
+        if not candles:
+            return value, None
+        bar = candles[-1]
+        return value, ATRObservation(
+            value=value, producer_id="engine_sma_true_range_v1", period=period,
+            smoothing="simple_moving_average_of_true_range",
+            warmup="partial_window_from_2_candles_else_0.0",
+            alignment="includes_the_decision_candle", availability="decision_bar_close",
+            units="price", bar_index=bar.index, bar_timestamp=bar.timestamp,
+        )
+
     def detect_sweep(
         self,
         candle: Candle,
@@ -996,7 +1025,7 @@ class RangeDetector:
         # (TYPE-A/B/C/D) per Section 5.3 of Jarvis_CRT_Handover.docx. This is
         # diagnostic metadata only — sweep detection above (range-boundary rule)
         # is the production decision; downstream scoring ignores these fields.
-        full_range = max(candle.high - candle.low, 0.001)
+        full_range = max(candle.high - candle.low, 0.001)  # structural: zero-division floor for diagnostic-only sweep geometry
         # T-15 / GD-006/007 (2026-07-20): diagnostic sweep-geometry fractions of
         # full_range. NOT FM-003/FM-004 (raw upper_wick/lower_wick) and NOT
         # FM-011/FM-012 (canonical upper_wick_ratio/lower_wick_ratio — those are
@@ -2035,12 +2064,12 @@ class StateMachine:
                 else 0
             )
             _ema_aligned = (
-                (state.ema_fast_val > state.ema_slow_val) == (state.direction.value == "LONG")
-                if state.direction.value in ("LONG", "SHORT") else False
+                (state.ema_fast_val > state.ema_slow_val) == (getattr(state.direction, "value", None) == "LONG")
+                if getattr(state.direction, "value", None) in ("LONG", "SHORT") else False
             )
             _dir_con = (
-                (candle.close > candle.open) == (state.direction.value == "LONG")
-                if state.direction.value in ("LONG", "SHORT") else False
+                (candle.close > candle.open) == (getattr(state.direction, "value", None) == "LONG")
+                if getattr(state.direction, "value", None) in ("LONG", "SHORT") else False
             )
             self.telemetry.on_reset(
                 state.current_state.name, reason, candle.index,
@@ -2104,6 +2133,8 @@ class StateMachine:
         state.risk_score           = None
         state.direction            = Direction.NONE
         state.cached_features      = None   # [CACHE] invalidate on reset
+        state.construction_handover = None
+        state.replay_source_policy_id = None
         state.evaluating_soft_conf = False  # clear soft conf window on every reset
         state.soft_conf_candles    = 0
         state._came_from_shadow      = False  # [Phase 2b] clear shadow flag on reset
@@ -2619,7 +2650,8 @@ class ExecutionEngine:
         return "reversal"
 
     def build_trade(
-        self, state: EngineState, risk_engine: Optional[UltronRiskEngine] = None
+        self, state: EngineState, risk_engine: Optional[UltronRiskEngine] = None,
+        *, entry_price: Optional[float] = None,
     ) -> Optional[Trade]:
         self.last_build_attempt = None
         if state.active_range is None or state.sweep_event is None:
@@ -2631,7 +2663,13 @@ class ExecutionEngine:
         direction = state.direction
 
         atr = state.atr_abs
-        entry = state.retest_candle.close
+        entry = state.retest_candle.close if entry_price is None else entry_price
+        if entry_price is not None:
+            if (isinstance(entry_price, bool) or not isinstance(entry_price, (int, float))
+                    or not math.isfinite(entry_price) or entry_price <= 0):
+                self._remember_build("REJECTED", "invalid_entry_price", None, None, direction)
+                return None
+            entry = float(entry_price)
 
         # ── SL anchored to displacement candle extreme ────────────────────────
         # The displacement candle is the structural event that created the move.
@@ -2829,6 +2867,9 @@ class ExecutionEngine:
                 f"partial_pnl={trade.partial_pnl:.5f} SL→trail={trade.sl_price:.5f}"
             )
             return "TP1"
+
+        # Keep no-touch bars eligible for structural invalidation and trade TTL.
+        return "UNCHANGED"
 
     def close_structural(self, trade: Trade, exit_price: float) -> str:
         """[SEM-021] Terminate a trade whose founding displacement has been negated.
@@ -3060,10 +3101,9 @@ class CRTEngine:
         #   retest_stop_guard False = today. True = an EXPANSION whose bar CLOSE reaches the stop a
         #     trade built on that bar would use (ExecutionEngine.stop_price) ends the setup, so a
         #     RETEST can only be founded on a setup whose stop has never been breached.
-        if entry_semantics not in ("approval_bar_legacy", "resting_order"):
+        if entry_semantics not in ENTRY_SEMANTICS:
             raise ValueError(
-                "entry_semantics must be 'approval_bar_legacy' or 'resting_order', "
-                f"got {entry_semantics!r}"
+                f"entry_semantics must be one of {ENTRY_SEMANTICS}, got {entry_semantics!r}"
             )
         if not isinstance(retest_stop_guard, bool):
             raise ValueError(f"retest_stop_guard must be a bool, got {retest_stop_guard!r}")
@@ -3079,6 +3119,9 @@ class CRTEngine:
         self._retest_stop_guard = retest_stop_guard
         # Mode C only: {bar timestamp (isoformat) -> founding row}. None until set_founding_map.
         self._founding_map: Optional[dict] = None
+        self._last_typed_replay_index: Optional[int] = None  # consumed bar; survives setup reset
+        self._typed_founding_schedule = None  # explicit run input; None keeps legacy CSV path
+        self._typed_skip_bar_index: Optional[int] = None
         # Candle buffer cap. "engine": atr_period * atr_buffer_multiplier (today, 42 on v5) --
         # unchanged. "resolver": widened to also span a full SWEEP -> (DISPLACEMENT) -> EXPANSION
         # -> RETEST lifetime, because the handed-over sweep/displacement candles are looked up
@@ -3111,6 +3154,7 @@ class CRTEngine:
         self.ev_log   = EventLogger(self.state)    # [PATCH 4]
         # B2: the structural dispatch; builds on self.state.setup (the one SetupContext).
         self.constructor = CRTConstructor(self)
+        self._construction_resolver = None  # B5a: explicitly selected shared resolver adapter
         self.candle_buffer: list[Candle] = []
         self._sweep_tracer = sweep_tracer           # Layer 0 sweep trace (optional)
         self.log = logging.getLogger("CRT.Orchestrator")
@@ -3153,7 +3197,7 @@ class CRTEngine:
         Build the Setup with ``Setup.from_prod_config(version)``; the CRTConfig with
         ``ConfigBuilder.from_production(instrument, version)``.
         """
-        return cls(config, sweep_tracer, intrabar_exits,
+        engine = cls(config, sweep_tracer, intrabar_exits,
                    htf_reset_exempt_sweep=setup.htf_reset_exempt_sweep,
                    sl_anchor=setup.sl_anchor,
                    exchange_session_windows=setup.exchange_session_windows,
@@ -3162,6 +3206,8 @@ class CRTEngine:
                    decider=setup.decider,
                    entry_semantics=setup.entry_semantics,
                    retest_stop_guard=setup.retest_stop_guard)
+        engine.configure_construction_route(setup.construction_route)
+        return engine
 
     @property
     def intrabar_exits(self) -> bool:
@@ -3174,6 +3220,45 @@ class CRTEngine:
         silently disagree with.
         """
         return self._intrabar_exits
+
+    def configure_construction_route(self, route):
+        """Select the declared route once; required shared routing cannot downgrade."""
+        from config_layer.setup import validate_construction_route
+        validate_construction_route(route, self.decider, self.entry_semantics)
+        required = getattr(self, "_required_construction_route", None)
+        if required == "shared_native":
+            self._assert_construction_route()
+            if route != required:
+                raise ValueError("required shared_native construction_route cannot downgrade")
+            return
+        if route == "shared_native":
+            from config_layer.crt_constructor import CRTConstructor, PROFILE_STRICT_FOUNDING
+            self.constructor = CRTConstructor(self, profile=PROFILE_STRICT_FOUNDING)
+            self.enable_shared_construction_resolver()
+        self._required_construction_route = route
+
+    def _assert_construction_route(self):
+        if getattr(self, "_required_construction_route", None) != "shared_native":
+            return
+        from config_layer.setup import validate_construction_route
+        validate_construction_route("shared_native", self.decider, self.entry_semantics)
+        resolver = self._construction_resolver
+        if (self.constructor.profile != "strict_founding_v1" or resolver is None
+                or self.constructor._host is not self or resolver._host is not self):
+            raise RuntimeError("required shared_native constructor/resolver binding is missing or incompatible")
+
+    def enable_shared_construction_resolver(self):
+        """Opt in to resolver routing over this instance's existing constructor.
+
+        Historical feature-only resolver and mode-C file handover are separate
+        paths. This method grants no production eligibility or new capabilities.
+        """
+        if self.decider != "engine":
+            raise ValueError("shared construction resolver does not support mode-C file handover")
+        if self._construction_resolver is None:
+            from features.crt_construction_resolver import SharedCRTStateResolver
+            self._construction_resolver = SharedCRTStateResolver(self)
+        return self._construction_resolver
 
     def get_state_contract(self, state_id: Optional[str] = None):
         """Return the Phase-1 StateContract for ``state_id`` or the current SM state.
@@ -3264,7 +3349,8 @@ class CRTEngine:
             for i, c in enumerate(candles):
                 c.index = i
         self.state.active_range = self.detector.detect_htf_range(candles, htf_candle_id, session)
-        self.state.atr_abs = self.detector.compute_atr(candles, self.config.atr_period)
+        self.state.atr_abs, self.state.atr_observation = self.detector.compute_atr_with_provenance(
+            candles, self.config.atr_period)
         # [PATCH 1] Bounded buffer
         cap = self._buffer_cap
         self.candle_buffer = candles[-cap:]
@@ -3294,7 +3380,28 @@ class CRTEngine:
         """
         if self.decider != "resolver":
             raise ValueError("set_founding_map is only meaningful with decider='resolver'")
+        if self._typed_founding_schedule is not None:
+            raise ValueError("typed founding source already selected")
         self._founding_map = founding_map
+
+    def set_typed_founding_map(self, foundings, *, source_policy_id: str) -> None:
+        """Select immutable typed run input explicitly; no legacy source fallback."""
+        from config_layer.crt_replay_schedule import build_typed_schedule
+        self._typed_founding_schedule = build_typed_schedule(self, foundings, source_policy_id=source_policy_id)
+
+    def inspect_recorded_founding(self, packet, candle: "Candle", *, source_policy_id: str):
+        """Read-only typed replay admission; does not install a setup or found RETEST."""
+        from config_layer.crt_replay_admission import inspect_replay_admission
+        return inspect_replay_admission(self, candle, packet, source_policy_id=source_policy_id)
+
+    def commit_recorded_founding(self, packet, candle: "Candle", *, source_policy_id: str) -> dict:
+        """Explicit typed RETEST commit at the assigned feed bar; never accepts an inspection token."""
+        schedule = self._typed_founding_schedule
+        if schedule is not None and (schedule.source_policy_id != source_policy_id
+                                      or schedule.packets.get(candle.timestamp) != packet):
+            raise HandoverError("typed replay packet or policy is not the selected source")
+        from config_layer.crt_replay_admission import commit_replay_founding
+        return commit_replay_founding(self, candle, packet, source_policy_id=source_policy_id)
 
     def _found_retest_from_resolver(self, candle: "Candle", htf_candle_id: str, action: dict) -> bool:
         """[STORY-83.11b] Mode C founding. True iff this bar was founded as RETEST.
@@ -3484,7 +3591,7 @@ class CRTEngine:
             return stop if candle.close <= stop else None
         return stop if candle.close >= stop else None
 
-    def _begin_confirmation(self, candle: Candle, action: dict) -> None:
+    def _begin_confirmation(self, candle: Candle, action: dict, *, step=None) -> None:
         """Confirmation service entry for a RETEST the constructor confirmed on this bar.
 
         Opens the soft-confirmation window (replaces the binary 5-candle gate) and, under
@@ -3502,6 +3609,12 @@ class CRTEngine:
             action["action"] = "CONFIRMATION_FAILED"
             action["state_after"] = self.state.current_state.name
             return
+        if self.constructor.profile == "strict_founding_v1":
+            try:
+                self.state.construction_handover = capture_handover(self, candle, step)
+            except HandoverError as exc:
+                self._reject_handover(candle, action, str(exc))
+                return
         self.state.evaluating_soft_conf = True
         self.state.soft_conf_candles    = 0
         self.ev_log.record(
@@ -3553,12 +3666,24 @@ class CRTEngine:
         if _cid is not None:
             action["candidate_id"] = _cid
 
-    def _flatten_if_resting(self, candle: Candle, reason: str) -> bool:
+    def _reject_handover(self, candle: Candle, action: dict, detail: str) -> None:
+        """Reject before approval/build; use the existing unconfirmed close and reset."""
+        self.ev_log.record("CONFIRMATION_FAILED", candle,
+                           reason="construction_handover_invalid", metadata={"detail": detail})
+        # A live position in pending RETEST is an unconfirmed resting fill. Use
+        # that invariant even if the mutable entry selector was changed.
+        flattened = self._flatten_if_resting(candle, "construction_handover_invalid",
+                                             entry_semantics="resting_order")
+        self.sm.reset_to_range(self.state, "construction_handover_invalid", candle, self.ev_log)
+        action["action"] = "TRADE_UNCONFIRMED" if flattened else "CONSTRUCTION_REJECTED"
+        action["state_after"] = self.state.current_state.name
+
+    def _flatten_if_resting(self, candle: Candle, reason: str, *, entry_semantics=None) -> bool:
         """entry_semantics="resting_order" only: close the live resting order at this bar's CLOSE
         because its setup was not confirmed. Returns True when an order was flattened (the caller
         then reports the bar as TRADE_UNCONFIRMED), False for legacy semantics or when no live
         order exists -- so legacy callers are untouched."""
-        if self.entry_semantics != "resting_order":
+        if (self.entry_semantics if entry_semantics is None else entry_semantics) != "resting_order":
             return False
         trade = self.state.active_trade
         if trade is None or trade.status not in ("OPEN", "TP1"):
@@ -3654,6 +3779,57 @@ class CRTEngine:
                 },
             )
 
+    def advance_position(self, candle: Candle) -> tuple[str, bool]:
+        """Canonical active-position exit step; caller supplies the current engine index.
+
+        Shared by process_candle and the opt-in CPU walk. Setup selection, event/reset
+        dispatch and ledger pricing stay with their existing owners.
+        """
+        if self.state.active_trade is None or self.state.active_trade.status not in ("OPEN", "TP1"):
+            raise ValueError("advance_position requires a live position")
+        tp1_filled_this_bar = False
+        _t = self.state.active_trade
+        if self._intrabar_exits:
+            _trigger_price = self._intrabar_trigger_price(_t, candle)
+        else:
+            _trigger_price = candle.close
+
+        # [SEM-021] Displacement-origin invalidation. Evaluated HERE rather than inside
+        # ExecutionEngine.update_trade because this is where the CANDLE is in scope --
+        # the rule needs the bar's CLOSE specifically, while update_trade takes a single
+        # scalar trigger price. Keeping update_trade's signature stable also matters
+        # because the research parity floors bind to it.
+        _kill = self._displacement_origin_kill(_t, candle)
+        if _kill and self.config.displacement_origin_kill_precedence == "absolute":
+            result = self.executor.close_structural(_t, candle.close)
+        else:
+            result = self.executor.update_trade(_t, _trigger_price)
+            # after_resting_fills: resting orders (TP2/SL/TP1) fill intrabar and are
+            # mechanically prior, so the kill only speaks once they have been resolved --
+            # and it strictly PREEMPTS the SEM-017 half-way trail, so a bar that reached
+            # TP1 and closed through the origin books the partial and then exits the
+            # runner instead of arming the trail.
+            if _kill and result in ("UNCHANGED", "TP1"):
+                if result == "TP1":
+                    # F-123: the ledger pre-bar status cannot see this new partial.
+                    tp1_filled_this_bar = True
+                result = self.executor.close_structural(_t, candle.close)
+
+        # [STORY-83.11 §6] Trade TTL. Checked LAST, only if nothing else fired this bar
+        # (result == "UNCHANGED"): a real SL/TP/structural-kill fill that happens to land
+        # on the deadline bar still wins, because it is a fill the market actually offered,
+        # not a deadline. `trade_ttl_candles is None` (default) skips this entirely --
+        # byte-identical to before this key existed (§6.4 parity requirement). §10 Q3c:
+        # TIMEOUT_MARK_TO_CLOSE — books at the bar's own close, never a trail.
+        if (
+            result == "UNCHANGED"
+            and self.trade_ttl_candles is not None
+            and (self.state.current_candle_index - _t.open_candle_index)
+                >= self.trade_ttl_candles
+        ):
+            result = self.executor.close_timeout(_t, candle.close)
+        return result, tp1_filled_this_bar
+
     def process_candle(
         self, candle: Candle, htf_candle_id: str,
         parent_state: Optional[Direction] = None,
@@ -3666,6 +3842,29 @@ class CRTEngine:
         Both default None. Bias veto requires parent_crt.enabled.
         Objective activation requires parent_crt.objective_gate.enabled (default
         false — unused kwarg is ledger-neutral)."""
+        self._assert_construction_route()
+        # Pending strict setups must be checked before feed mutation, reset and
+        # resting fills can consume their mutable geometry/configuration.
+        _handover_problem = None
+        _pending_strict = ((self.state.evaluating_soft_conf or self.state.current_state == CRTState.RETEST)
+                           and (self.constructor.profile == "strict_founding_v1"
+                                or self.state.construction_handover is not None))
+        _trade = self.state.active_trade
+        _strict_position = (not self.state.evaluating_soft_conf and _trade is not None
+                            and _trade.status in ("OPEN", "TP1")
+                            and (self.constructor.profile == "strict_founding_v1"
+                                 or self.state.construction_handover is not None
+                                 or self._typed_founding_schedule is not None))
+        if _strict_position:
+            from config_layer.crt_setup_handover import inspect_confirmed_position_inputs
+            inspect_confirmed_position_inputs(self, candle)
+        elif self._typed_founding_schedule is not None or _pending_strict:
+            inspect_pending_bar(self, candle)  # unusable price: raise without a fill/reset
+        if _pending_strict:
+            try:
+                validate_handover_lock(self)
+            except HandoverError as exc:
+                _handover_problem = str(exc)
         # [EPIC-84 A3b] this bar's canonical features (required argument; None = the caller has
         # no feature row for this bar, which rejects any RETEST on it -- never a fallback value).
         self.state.bar_features = bar_features
@@ -3690,13 +3889,20 @@ class CRTEngine:
         self.state.current_candle_index += 1
         candle.index = self.state.current_candle_index
 
+        if _handover_problem is not None:
+            action = {"candle": candle.timestamp, "candle_index": candle.index,
+                      "state": self.state.current_state.name, "action": "NONE"}
+            self._reject_handover(candle, action, _handover_problem)
+            return self._baseline_trace_finish(action)
+
         # [PATCH 1] Bounded ATR buffer
         cap = self._buffer_cap
         self.candle_buffer.append(candle)
         if len(self.candle_buffer) > cap:
             self.candle_buffer = self.candle_buffer[-cap:]
 
-        self.state.atr_abs = self.detector.compute_atr(self.candle_buffer, self.config.atr_period)
+        self.state.atr_abs, self.state.atr_observation = self.detector.compute_atr_with_provenance(
+            self.candle_buffer, self.config.atr_period)
 
         # Keep EMA state warm every candle — ready when confirmation window opens
         self.state.update_emas(
@@ -3734,6 +3940,9 @@ class CRTEngine:
             # Do NOT return early — let the RANGE branch below run.
 
         # ── Active trade management ───────────────────────────
+        if self._typed_founding_schedule is not None:
+            from config_layer.crt_replay_schedule import note_busy_typed_founding
+            note_busy_typed_founding(self, candle)
         if self.state.active_trade and self.state.active_trade.status in ("OPEN", "TP1"):
             # [trust-layer F2, 2026-06-10] GOVERNED exit model (resolved once in
             # __init__ → self._intrabar_exits). intrabar_touch (default): SL/TP fire on a
@@ -3742,43 +3951,9 @@ class CRTEngine:
             # optimistic bound): trigger only when candle.close crosses the level. Exit
             # booking uses the level price (backtest_v2.py:2003/2010/2012) either way, so
             # fills stay consistent.
-            _t = self.state.active_trade
-            if self._intrabar_exits:
-                _trigger_price = self._intrabar_trigger_price(_t, candle)
-            else:
-                _trigger_price = candle.close
-
-            # [SEM-021] Displacement-origin invalidation. Evaluated HERE rather than inside
-            # ExecutionEngine.update_trade because this is where the CANDLE is in scope --
-            # the rule needs the bar's CLOSE specifically, while update_trade takes a single
-            # scalar trigger price. Keeping update_trade's signature stable also matters
-            # because the research parity floors bind to it.
-            _kill = self._displacement_origin_kill(_t, candle)
-            if _kill and self.config.displacement_origin_kill_precedence == "absolute":
-                result = self.executor.close_structural(_t, candle.close)
-            else:
-                result = self.executor.update_trade(_t, _trigger_price)
-                # after_resting_fills: resting orders (TP2/SL/TP1) fill intrabar and are
-                # mechanically prior, so the kill only speaks once they have been resolved --
-                # and it strictly PREEMPTS the SEM-017 half-way trail, so a bar that reached
-                # TP1 and closed through the origin books the partial and then exits the
-                # runner instead of arming the trail.
-                if _kill and result in ("UNCHANGED", "TP1"):
-                    result = self.executor.close_structural(_t, candle.close)
-
-            # [STORY-83.11 §6] Trade TTL. Checked LAST, only if nothing else fired this bar
-            # (result == "UNCHANGED"): a real SL/TP/structural-kill fill that happens to land
-            # on the deadline bar still wins, because it is a fill the market actually offered,
-            # not a deadline. `trade_ttl_candles is None` (default) skips this entirely --
-            # byte-identical to before this key existed (§6.4 parity requirement). §10 Q3c:
-            # TIMEOUT_MARK_TO_CLOSE — books at the bar's own close, never a trail.
-            if (
-                result == "UNCHANGED"
-                and self.trade_ttl_candles is not None
-                and (self.state.current_candle_index - _t.open_candle_index)
-                    >= self.trade_ttl_candles
-            ):
-                result = self.executor.close_timeout(_t, candle.close)
+            result, tp1_filled_this_bar = self.advance_position(candle)
+            if tp1_filled_this_bar:
+                action["tp1_filled_this_bar"] = True
 
             if result in ("STOPPED", "TP2", "TP1", "STOPPED_STRUCTURAL", "TIMEOUT"):
                 self.ev_log.record(
@@ -3802,8 +3977,13 @@ class CRTEngine:
 
         # ── [STORY-83.11b] Mode C: RETEST founded by the resolver on this bar ──
         # decider="engine" (default) never enters this block -- byte-identical to before.
-        if self.decider == "resolver" and self._found_retest_from_resolver(
-                candle, htf_candle_id, action):
+        if self._typed_founding_schedule is not None:
+            from config_layer.crt_replay_schedule import dispatch_typed_founding
+            if dispatch_typed_founding(self, candle, action):
+                return self._baseline_trace_finish(action)
+        elif (self.decider == "resolver" and self.state.replay_source_policy_id is None
+                and self._found_retest_from_resolver(
+                    candle, htf_candle_id, action)):
             return self._baseline_trace_finish(action)
 
         # ── State machine processing ──────────────────────────
@@ -3815,12 +3995,21 @@ class CRTEngine:
         s = self.state.current_state
 
         if s in _STRUCTURAL_STATES:
-            step = self.constructor.step(candle, action)
+            step = (self.constructor.step(candle, action) if self._construction_resolver is None
+                    else self._construction_resolver.resolve(candle, action))
             if step.retest_confirmed:
-                self._begin_confirmation(candle, action)
+                self._begin_confirmation(candle, action, step=step)
 
         # ── SOFT CONFIRMATION MANIFOLD (replaces binary awaiting_confirmation) ──
         elif self.state.evaluating_soft_conf:
+
+            if (self.constructor.profile == "strict_founding_v1" or
+                    self.state.construction_handover is not None):
+                try:
+                    validate_handover(self, candle)
+                except HandoverError as exc:
+                    self._reject_handover(candle, action, str(exc))
+                    return self._baseline_trace_finish(action)
 
             self.state.soft_conf_candles += 1
             # Update EMA state every candle (used by compute_soft_confirmation)
@@ -3897,7 +4086,8 @@ class CRTEngine:
 
                 # ── Range position filter (kept from binary gate) ──
                 rng = self.state.active_range
-                entry_price = self.state.retest_candle.close
+                entry_price = (candle.close if self.entry_semantics == "approval_bar_close"
+                               else self.state.retest_candle.close)
                 mid = (rng.h_ref + rng.l_ref) / 2
                 if self.state.direction == Direction.LONG and entry_price > mid:
                     self.ev_log.record("FILTER_REJECTED", candle, reason="Not in discount zone")
@@ -4051,7 +4241,10 @@ class CRTEngine:
                     # trade, no event and no reset, and the summary reported 0 rejected. `build_trade`
                     # reads no `current_state`, so for a successful build the event order and every
                     # value are unchanged (STATE_TRANSITION, then TRADE_OPENED).
-                    trade = self.executor.build_trade(self.state, self.risk)
+                    if self.entry_semantics == "approval_bar_close":
+                        trade = self.executor.build_trade(self.state, self.risk, entry_price=candle.close)
+                    else:
+                        trade = self.executor.build_trade(self.state, self.risk)
                     if trade is None:
                         self._reject_failed_build(candle, _effective_S, action)
                         return self._baseline_trace_finish(action)
@@ -4076,6 +4269,10 @@ class CRTEngine:
                                 "tp1": trade.tp1_price,
                                 "tp2": trade.tp2_price,
                                 "risk_pct": trade.risk_pct,
+                                **({"entry_semantics": "approval_bar_close",
+                                    "entry_price_basis": "confirmation_bar_close",
+                                    "timestamp_basis": "candle_label; price known at candle completion"}
+                                   if self.entry_semantics == "approval_bar_close" else {}),
                             },
                         )
                         action["action"]       = "TRADE_OPENED"

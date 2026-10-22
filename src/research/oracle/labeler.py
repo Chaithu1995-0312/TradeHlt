@@ -160,7 +160,7 @@ def label_corpus(
     matrix: pd.DataFrame,
     raw: pd.DataFrame,
     *,
-    cost_model: ComponentCostModel,
+    cost_model: ComponentCostModel | None,
     adverse_fill: AdverseFill | None,
     max_forward: int = 40,
     sl_atr_buffer: float = 0.2,
@@ -172,9 +172,16 @@ def label_corpus(
     charge_swap: bool = True,
     sweep_lookback: int | None = None,
     calendar=None,
+    gross_only: bool = False,
+    sl_geometries: tuple[str, ...] | None = None,
+    tie_breaks: tuple[str, ...] | None = None,
 ) -> tuple[pd.DataFrame, dict]:
     """Label every (bar, direction, sl_geom, tie_break) unit. Returns (labels, stats)."""
     t0 = time.time()
+    if gross_only and cost_model is not None:
+        raise ValueError('gross_only requires cost_model=None; do not mask supplied costs')
+    if not gross_only and cost_model is None:
+        raise ValueError('net labels require a cost_model')
     crt_cfg = crt_cfg or {}
     # [K23 F3] None = the sweep_extreme arm is not produced (legacy 8-unit-per-bar output,
     # byte-identical). Set = trailing window length N in bars, window includes bar t.
@@ -182,6 +189,13 @@ def label_corpus(
         raise ValueError(f"sweep_lookback must be >= 1 or None, got {sweep_lookback!r}")
     geometries = SL_GEOMETRIES if sweep_lookback is not None else (
         SL_GEOM_DISP_BAR, SL_GEOM_FIXED_ATR)
+    if sl_geometries is not None:
+        if not sl_geometries or len(set(sl_geometries)) != len(sl_geometries) or any(g not in geometries for g in sl_geometries):
+            raise ValueError('invalid or unavailable sl_geometries')
+        geometries = sl_geometries
+    selected_ties = TIE_BREAKS if tie_breaks is None else tie_breaks
+    if not selected_ties or len(set(selected_ties)) != len(selected_ties) or any(t not in TIE_BREAKS for t in selected_ties):
+        raise ValueError('invalid tie_breaks')
 
     # [CH-measurement-basis-declaration] the file-uniform third of the basis: which cost
     # model and fill model actually ran THIS invocation. Derived from what ran, not typed
@@ -189,9 +203,9 @@ def label_corpus(
     # (costs.py:330), canonicalised through the alias table rather than re-literalled here.
     # walk_kernel is a definitional constant of THIS file (the same way layer_trace.py
     # hardcodes its own layer names), not something read back off a runtime value.
-    _basis_cost_model_id = canonicalise(
+    _basis_cost_model_id = UNSTAMPED if gross_only else (canonicalise(
         "cost_model_id", cost_model.provenance().get("cost_model_id")
-    ) or UNSTAMPED
+    ) or UNSTAMPED)
     _basis_fill_model_id = "sem016_adverse" if adverse_fill is not None else "touch_exact"
     _basis_walk_kernel = "multi_tp_walk"
 
@@ -267,7 +281,7 @@ def label_corpus(
                 tp1 = entry + (1 if is_long else -1) * tp1_mult * risk
                 tp2 = entry + (1 if is_long else -1) * tp2_mult * risk
 
-                for tie in TIE_BREAKS:
+                for tie in selected_ties:
                     o = multi_tp_walk(
                         entry, direction, sl, tp1, tp2, future,
                         partial_fraction=partial_fraction,
@@ -282,11 +296,11 @@ def label_corpus(
                         exit_ts = ts_by_pos[min(p + o.duration_candles, n_raw - 1)]
                         nights = _nights_held(entry_ts, exit_ts, calendar)
                         swap_nights[nights] += 1
-                    cost_r = cost_model.cost_r(
+                    cost_r = None if gross_only else cost_model.cost_r(
                         entry, risk, exit_kind=o.exit_kind,
                         direction=direction, nights_held=nights,
                     )
-                    y_net = o.rr_gross - cost_r
+                    y_net = None if gross_only else o.rr_gross - cost_r
                     out_rows.append({
                         "_pos": p,
                         "timestamp": entry_ts,
@@ -321,9 +335,9 @@ def label_corpus(
                         "outcome": o.outcome,
                         "exit_kind": o.exit_kind,
                         "y_R_gross": o.rr_gross,
-                        "cost_r": round(cost_r, 6),
-                        "y_R_net": round(y_net, 6),
-                        "y_win": int(y_net > 0),
+                        "cost_r": None if cost_r is None else round(cost_r, 6),
+                        "y_R_net": None if y_net is None else round(y_net, 6),
+                        "y_win": None if y_net is None else int(y_net > 0),
                         "y_win_gross": int(o.rr_gross > 0),
                         "duration_candles": o.duration_candles,
                         "reached_tp1": int(o.reached_tp1),

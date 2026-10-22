@@ -14,7 +14,7 @@ _SHA_CACHE: dict[int, tuple[int, bytes, str]] = {}
 
 def _content_probe(data: bytes) -> bytes:
     n = len(data)
-    if n <= 192:
+    if n <= 192:  # structural: small-vector hashing cutoff (algorithm parameter)
         return data
     mid = n // 2
     return data[:64] + data[mid:mid + 64] + data[-64:]

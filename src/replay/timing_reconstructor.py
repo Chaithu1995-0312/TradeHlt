@@ -58,8 +58,8 @@ def _result(outcome: str, rr: float, duration: int, mfe: float, mae: float,
         "mfe": float(round(mfe, 6)),
         "mae": float(round(mae, 6)),
         # ── ADDITIVE timing fields ───────────────────────────────────────
-        "time_to_025R": time_to.get(0.25),
-        "time_to_05R":  time_to.get(0.5),
+        "time_to_025R": time_to.get(0.25),  # structural: R-multiple level label
+        "time_to_05R":  time_to.get(0.5),  # structural: R-multiple level label
         "time_to_1R":   time_to.get(1.0),
         # time_to_tp / time_to_sl: the exit candle when that exit fired, else None
         "time_to_tp": duration if outcome == "TP_HIT" else None,

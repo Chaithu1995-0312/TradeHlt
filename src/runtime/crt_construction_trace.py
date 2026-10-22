@@ -5,6 +5,11 @@ promotion; not yet registered — see module docstring "AUTHORITY" section).
 
 WHAT THIS IS
 ------------
+SCHEMA 3 (B5b): explicit shared-constructor observation beside an optional
+independent comparison. Schema 2 and the historical comparison contract below
+remain supported unchanged. Shared-only mode never constructs the old resolver,
+and never presents the engine's answer as independent ontology agreement.
+
 `crt_engine_v2.py` (the EXECUTION authority) and `configs/formulas/market_crt_states.yaml` +
 `features/crt_state_resolver.py` (the declarative MEANING layer) independently construct a CRT
 state for every bar, and disagree substantially: F-069 measured 88.16% agreement as a one-off
@@ -119,7 +124,10 @@ from typing import Any, Optional
 
 logger = logging.getLogger("CRT.ConstructionTrace")
 
-TRACE_SCHEMA_VERSION = "2.0.0"
+TRACE_SCHEMA_VERSION = "2.0.0"  # preserved legacy default; schema 3 is explicitly selected
+CURRENT_TRACE_SCHEMA_VERSION = "3.0.0"
+TRACE_HISTORY = frozenset({"1.0.0", "2.0.0", "3.0.0"})
+EMITTABLE_TRACE_VERSIONS = frozenset({TRACE_SCHEMA_VERSION, CURRENT_TRACE_SCHEMA_VERSION})
 EMITTED_BY = "runtime.crt_construction_trace"
 
 #: The 9 M15 CRT states `market_crt_states.yaml` defines. Frozen here rather than read from the
@@ -157,6 +165,15 @@ class ConstructionTraceConfig:
     record_engine_gates: bool
     emit_on_warmup_bars: bool
     record_resolver_engine: bool
+    comparison_mode: str = "independent"  # historical schema-2 compatibility
+
+    def __post_init__(self):
+        if self.schema_version not in EMITTABLE_TRACE_VERSIONS:
+            raise ValueError("unsupported construction trace schema_version")
+        if self.comparison_mode not in {"independent", "shared_only"}:
+            raise ValueError("comparison_mode must be independent or shared_only")
+        if self.schema_version == TRACE_SCHEMA_VERSION and self.comparison_mode != "independent":
+            raise ValueError("schema 2 supports only independent comparison")
 
     @classmethod
     def from_prod_config(cls, version: Optional[str] = None) -> Optional["ConstructionTraceConfig"]:
@@ -174,13 +191,16 @@ class ConstructionTraceConfig:
         if not bool(_require(section, "enabled")):
             return None
         declared = str(_require(section, "schema_version"))
-        if declared != TRACE_SCHEMA_VERSION:
+        if declared not in EMITTABLE_TRACE_VERSIONS:
             raise ValueError(
                 f"crt_construction_trace.schema_version={declared!r} does not match this "
-                f"module's TRACE_SCHEMA_VERSION={TRACE_SCHEMA_VERSION!r}. A schema change is "
+                f"module's supported versions {sorted(EMITTABLE_TRACE_VERSIONS)!r}. A schema change is "
                 "a governed edit, not a config typo."
             )
         injection = str(_require(section, "injection"))
+        if (declared == TRACE_SCHEMA_VERSION and
+                section.get("comparison_mode", "independent") != "independent"):
+            raise ValueError("schema 2 supports only independent comparison_mode")
         if injection != _ONTOLOGY_INJECTION:
             raise ValueError(
                 f"crt_construction_trace.injection={injection!r} is not allowed — this module "
@@ -197,6 +217,8 @@ class ConstructionTraceConfig:
             record_engine_gates=bool(_require(section, "record_engine_gates")),
             emit_on_warmup_bars=bool(_require(section, "emit_on_warmup_bars")),
             record_resolver_engine=bool(_require(section, "record_resolver_engine")),
+            comparison_mode=(str(_require(section, "comparison_mode"))
+                             if declared == CURRENT_TRACE_SCHEMA_VERSION else "independent"),
         )
 
 
@@ -211,7 +233,7 @@ def _state_name(state: Any) -> Optional[str]:
 class ConstructionTraceEmitter:
     """Streaming per-bar dual-construction record writer. One instance per run per instrument.
 
-    Owns a `CRTStateResolver` (constructed once; NEVER passed injection kwargs at call time —
+    In independent mode owns a `CRTStateResolver` (constructed once; NEVER passed injection kwargs at call time —
     see module docstring RISK 1) and, when `record_engine_gates` is true, a
     `CRTBaselineTraceHooks` that the caller must attach to `engine.baseline_trace` and enable
     before each `process_candle()` call this module will trace.
@@ -233,7 +255,8 @@ class ConstructionTraceEmitter:
         from features.crt_state_resolver import CRTStateResolver
 
         self.cfg = cfg
-        self._resolver = CRTStateResolver(instrument=instrument, config_path=cfg.ontology_source)
+        self._resolver = (CRTStateResolver(instrument=instrument, config_path=cfg.ontology_source)
+                          if cfg.comparison_mode == "independent" else None)
         self._path = Path(cfg.output_dir) / f"{instrument}{cfg.filename_suffix}"
         self._identity = OrderedDict(
             [
@@ -323,6 +346,8 @@ class ConstructionTraceEmitter:
         rec["resolver.supply_ok"] = None
         rec["resolver.missing_when"] = None
         rec["producer_id"] = "resolver_engine_v1"
+        if self.cfg.schema_version == CURRENT_TRACE_SCHEMA_VERSION:
+            self._shared_fields(rec, None, timestamp, warmup=True)
         self._write(rec)
 
     def emit(
@@ -339,6 +364,7 @@ class ConstructionTraceEmitter:
         gate_hooks,
         engine_live: Optional[dict] = None,
         transitions: Optional[list] = None,
+        engine=None,
     ) -> None:
         """Build and write the full record for one processed bar.
 
@@ -355,7 +381,10 @@ class ConstructionTraceEmitter:
         eng_after = _state_name(engine_state_after)
 
         onto_reason = "NO_FEATURES"
-        if feature_dict is None:
+        if self.cfg.comparison_mode == "shared_only":
+            onto_state = None
+            onto_reason = "COMPARISON_DISABLED"
+        elif feature_dict is None:
             onto_state = None
         else:
             # Never let a resolver failure (schema drift, an unexpected corpus, a future
@@ -382,7 +411,8 @@ class ConstructionTraceEmitter:
         # sequence (tests/test_resolver_metadata.py::test_behavior_neutral), so calling it
         # beside `resolve()` on the same bar cannot perturb `ontology_state`.
         resolver_meta = None
-        if self.cfg.record_resolver_engine and feature_dict is not None:
+        if (self.cfg.comparison_mode == "independent" and
+                self.cfg.record_resolver_engine and feature_dict is not None):
             try:
                 resolver_meta = self._resolver.resolve_metadata(
                     feature_dict, timestamp=timestamp
@@ -461,7 +491,38 @@ class ConstructionTraceEmitter:
         )
         rec["producer_id"] = "resolver_engine_v1"
 
+        if self.cfg.schema_version == CURRENT_TRACE_SCHEMA_VERSION:
+            self._shared_fields(rec, engine, timestamp)
+
         self._write(rec)
+
+    def _shared_fields(self, rec, engine, timestamp, *, warmup=False):
+        """Schema-3 observation only; never enable or advance a constructor."""
+        rec["producer_id"] = "shared_construction_trace_v3"
+        rec["comparison_mode"] = self.cfg.comparison_mode
+        if self.cfg.comparison_mode == "shared_only":
+            rec["agree_scope"] = "comparison_disabled_shared_observation"
+        observed = {"status": "WARMUP" if warmup else "NO_ENGINE",
+                    "engine_bar_index": None, "step": None, "handover_id": None}
+        if not warmup and engine is not None:
+            try:
+                observed["engine_bar_index"] = engine.state.current_candle_index
+                adapter = getattr(engine, "_construction_resolver", None)
+                if adapter is None:
+                    observed["status"] = "NOT_SELECTED"
+                else:
+                    if adapter._host is not engine:
+                        raise ValueError("shared trace adapter belongs to a different engine")
+                    supplied = adapter.observe(timestamp=timestamp)
+                    observed = {key: supplied[key] for key in observed}
+            except Exception as exc:  # observation errors cannot alter the completed decision
+                logger.warning("Shared construction observation unavailable: %s", exc)
+                observed["status"] = "READ_ERROR"
+        rec["construction.source"] = "shared_constructor"
+        rec["construction.status"] = observed["status"]
+        rec["construction.engine_bar_index"] = observed["engine_bar_index"]
+        rec["construction.step"] = observed["step"]
+        rec["construction.handover_id"] = observed["handover_id"]
 
     # ---- io ------------------------------------------------------------------------------
 
@@ -483,7 +544,7 @@ class ConstructionTraceEmitter:
     def close(self) -> dict:
         """Flush and return a small run manifest."""
         self.flush()
-        return {
+        manifest = {
             "path": str(self._path),
             "rows": self._rows,
             "schema_version": self.cfg.schema_version,
@@ -491,3 +552,6 @@ class ConstructionTraceEmitter:
             "agreement_rate": self.agreement_rate,
             "compared_count": self._compared_count,
         }
+        if self.cfg.schema_version == CURRENT_TRACE_SCHEMA_VERSION:
+            manifest["comparison_mode"] = self.cfg.comparison_mode
+        return manifest

@@ -31,6 +31,11 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 
 from bitnet.label_contracts import get_label_contract
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("csv_warmup_margin", "holdout_min_n", "imbalance_extreme", "imbalance_severe", "imbalance_moderate", "low_labeled_n", "timeout_rate_max", ), consumer="bitnet")
+
 
 log = logging.getLogger("bitnet.population_label_audit")
 
@@ -159,7 +164,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
         timestamp_max=t1,
     )
 
-    if n_raw < cfg.warmup + max_fwd + 20:
+    if n_raw < cfg.warmup + max_fwd + _BT["csv_warmup_margin"]:
         return {
             "path": str(path),
             "csv_sha256": file_hash,
@@ -236,7 +241,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
         lab = _label_one(i, highs, lows, closes, atr, tp_m, sl_m, max_fwd)
         if lab is None:
             n_timeout += 1
-        elif lab >= 0.5:
+        elif lab >= 0.5:  # structural: binary label cut at 0.5
             n_win += 1
         else:
             n_loss += 1
@@ -256,7 +261,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
                     break
             if lab_b is None:
                 n_timeout_bear += 1
-            elif lab_b >= 0.5:
+            elif lab_b >= 0.5:  # structural: binary label cut at 0.5
                 n_win_bear += 1
             else:
                 n_loss_bear += 1
@@ -314,7 +319,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
 
     y = np.asarray(labels_in_order, dtype=np.float64)
     n_lab = len(y)
-    n_hold = max(1, int(n_lab * cfg.holdout_fraction)) if n_lab > 5 else 0
+    n_hold = max(1, int(n_lab * cfg.holdout_fraction)) if n_lab > _BT["holdout_min_n"] else 0
     n_train = n_lab - n_hold
     y_tr = y[:n_train] if n_train else y[:0]
     y_ho = y[n_train:] if n_hold else y[:0]
@@ -322,7 +327,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
     def _split_bal(yy: np.ndarray, name: str) -> Dict[str, Any]:
         if len(yy) == 0:
             return _balance_block(0, note=name)
-        n_p = int((yy >= 0.5).sum())
+        n_p = int((yy >= 0.5).sum())  # structural: binary label cut at 0.5
         n_n = int(len(yy) - n_p)
         return _balance_block(len(yy), n_pos=n_p, n_neg=n_n, note=name)
 
@@ -361,17 +366,17 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
     flags: List[str] = []
     if n_labeled > 0:
         pos_rate = n_win / n_labeled
-        if pos_rate >= 0.95 or pos_rate <= 0.05:
+        if pos_rate >= _BT["imbalance_extreme"][1] or pos_rate <= _BT["imbalance_extreme"][0]:
             flags.append("EXTREME_IMBALANCE_ge_95pct_majority")
-        elif pos_rate >= 0.85 or pos_rate <= 0.15:
+        elif pos_rate >= _BT["imbalance_severe"][1] or pos_rate <= _BT["imbalance_severe"][0]:
             flags.append("SEVERE_IMBALANCE_ge_85pct_majority")
-        elif pos_rate >= 0.70 or pos_rate <= 0.30:
+        elif pos_rate >= _BT["imbalance_moderate"][1] or pos_rate <= _BT["imbalance_moderate"][0]:
             flags.append("MODERATE_IMBALANCE_ge_70pct_majority")
         else:
             flags.append("BALANCED_WITHIN_70_30")
-    if n_labeled < 100:
+    if n_labeled < _BT["low_labeled_n"]:
         flags.append("LOW_LABELED_N_lt_100")
-    if n_timeout / max(n_retest, 1) > 0.5:
+    if n_timeout / max(n_retest, 1) > _BT["timeout_rate_max"]:
         flags.append("HIGH_TIMEOUT_RATE_gt_50pct_of_S4")
 
     return {

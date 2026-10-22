@@ -40,7 +40,7 @@ def _find_fvg_events(bars: "Sequence[Candle]") -> list[Zone]:
 def find_active_fvg(window: "Sequence[Candle]") -> Optional[Zone]:
     """The most recent UNFILLED FVG as of `window[-1]`. Pure; only inspects `window`."""
     bars = list(window)
-    if len(bars) < 3:
+    if len(bars) < 3:  # structural: three-bar pattern
         return None
     zones = _find_fvg_events(bars)
     for zone in reversed(zones):

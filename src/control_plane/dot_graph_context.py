@@ -24,6 +24,11 @@ import re
 import textwrap
 from pathlib import Path
 from typing import Any
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / sizes live in the top-level `control_plane_limits` section.
+_CPL = _tunables("control_plane_limits", ("flow_keyword_weight",), consumer="control_plane")
+
 
 # Edge line in a Graphviz .dot:  "A" -> "B";
 _EDGE_RE = re.compile(r'"([^"]+)"\s*->\s*"([^"]+)"')
@@ -118,7 +123,7 @@ def resolve_flow(code_context: list[dict[str, Any]], repo_root: Path) -> dict[st
         if score == 0.0:
             continue                      # neither a member nor the entrypoint ran → not this flow
         kws = man.get("keywords", [])
-        score += 0.5 * sum(1 for kw in kws if any(kw in m for m in executed))
+        score += _CPL["flow_keyword_weight"] * sum(1 for kw in kws if any(kw in m for m in executed))
         if score > best_score:
             best_score, best = score, man
     return best

@@ -7,6 +7,7 @@ import logging
 import time
 
 from config_layer.llm_scorer import llm_score_safe
+from config_layer.conventions import neutral_score
 
 _log = logging.getLogger("llm_engine")
 _log.setLevel(logging.INFO)
@@ -19,7 +20,7 @@ def compute(trade_id: str, features: dict, context: dict) -> dict:
         score = float(llm_score_safe(features))
         out = {"score": round(score, 6)}
     except Exception as e:
-        out = {"score": 0.5, "reason": str(e)}
+        out = {"score": neutral_score(), "reason": str(e)}
 
     # EPIC-84 KEPT: diagnostic log only (llm_score_safe(features) above
     # received the full features dict — any required-field validation is its
@@ -30,9 +31,9 @@ def compute(trade_id: str, features: dict, context: dict) -> dict:
         "id": trade_id,
         "engine": "llm",
         "in": {
-            "body_ratio": features.get("body_ratio", 0.0),
-            "retest_depth": features.get("retest_depth", 0.0),
-            "displacement": features.get("displacement", 0.0),
+            "body_ratio": features.get("body_ratio"),
+            "retest_depth": features.get("retest_depth"),
+            "displacement": features.get("displacement"),
         },
         "out": out,
     }))

@@ -471,7 +471,7 @@ def validate_unmapped_shrink_only(shards: Mapping[str, dict],
 
 
 def _node_literals(node: ast.AST, func: ast.AST, module: ast.AST, depth: int) -> tuple[list[str], bool]:
-    if depth > 8:
+    if depth > 8:  # structural: AST recursion depth guard
         return [], False
     if isinstance(node, ast.Constant):
         if isinstance(node.value, str):
@@ -614,7 +614,7 @@ def _returns_at(func: ast.FunctionDef, index: int, module: ast.AST,
             continue
         saw = True
         value = node.value
-        if isinstance(value, ast.Call) and depth < 4:
+        if isinstance(value, ast.Call) and depth < 4:  # structural: AST recursion depth guard
             # A returned call: follow it (same module first, then a `from ... import` binding).
             target = _resolve_call(value.func, func, module)
             if target is not None:

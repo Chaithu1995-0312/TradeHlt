@@ -20,6 +20,10 @@ from typing import Callable, List, Optional
 from features.feature_schema import CANONICAL_FEATURE_ORDER, CANONICAL_FEATURE_DIM
 from utils.zone_schema_migrator import validate_zone_schema, ZoneSchemaError
 from utils.logging_config import get_flow_logger
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): neutral zone-geometry priors live in the top-level `engine_fallbacks` section.
+_EF = _tunables("engine_fallbacks", ("zone_distance_default", "zone_freshness_default", "zone_strength_default"), consumer="feature_cluster_similarity")
 
 # Use the named ZONE_GATE flow logger so records land in the coin-scoped
 # flow_zone_gate.log file created by init_coin_logging().
@@ -107,9 +111,9 @@ def _compute_soft_zone_score(
     "fail-open on registry errors" design (module docstring), not a masked
     required config value.
     """
-    distance  = float(raw_features.get("zone_distance",  1.0))
-    freshness = float(raw_features.get("zone_freshness", 0.5))
-    strength  = float(raw_features.get("zone_strength",  0.5))
+    distance  = float(raw_features.get("zone_distance",  _EF["zone_distance_default"]))
+    freshness = float(raw_features.get("zone_freshness", _EF["zone_freshness_default"]))
+    strength  = float(raw_features.get("zone_strength",  _EF["zone_strength_default"]))
     Z = w1 * math.exp(-max(distance, 0.0)) + w2 * freshness + w3 * strength
     return max(0.0, min(1.0, Z))
 

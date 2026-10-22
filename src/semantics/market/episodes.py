@@ -3,8 +3,9 @@
 Reads records the engine already wrote. Does not re-run or edit the engine.
 
 Market stages are RANGE/SWEEP/SHADOW_PENDING/DISPLACEMENT/EXPANSION/RETEST.
-EXECUTION and RESOLUTION are a separate position track (concept_id is None; the
-Execution layer is a later slice). EXPIRED and the parent C1/C2/C3 states are
+EXECUTION and RESOLUTION are a separate raw display track. Their conditional
+registry bindings point to DEX-05, but these enum-only marks retain concept_id=None:
+without same-position fill/status context they do not establish position instances. EXPIRED and the parent C1/C2/C3 states are
 unmapped: the market stage is left as it was.
 
 A RESET terminates the open episode and is classified by terminal_reason_map.yaml.
@@ -61,7 +62,7 @@ class StageOccupancy:
 
 @dataclass(frozen=True)
 class PositionMark:
-    """Execution-layer state observed on the engine log. concept_id stays None (slice 2)."""
+    """Raw legacy display marker; a label alone does not establish a DEX-05 instance."""
     concept_id: Optional[str]
     engine_state: str
     available_at: int

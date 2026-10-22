@@ -95,12 +95,14 @@ REQUIRED_CONFIG_KEYS: tuple[str, ...] = (
     # BREAKOUT-vs-REVERSAL intent boundary. Resolved per symbol from crt_engine by
     # planner_config_from_production so CRT engine and planner can never diverge.
     "breakout_disp_threshold",
+    # Intent-classification numbers and the LIQ_SWEEP limit offset (2026-10-21 config-first; were literals)
+    "pullback_retest_depth_min",
+    "pullback_retest_depth_max",
+    "pullback_max_candles_since_sweep",
+    "breakout_body_ratio_min",
+    "liq_sweep_limit_offset_atr",
     # Gate intelligence keys (merged from gate_intelligence config section)
-    "gate_weight_intent",
-    "gate_weight_vol",
-    "gate_weight_liquidity",
-    "gate_weight_structure",
-    "gate_approval_threshold",
+    *GateIntelligence.GATE_CONFIG_KEYS,
 )
 
 # LIQ_SWEEP intent identity (CH-planner-liq-sweep-direction, user-authorized 2026-10-03):
@@ -346,10 +348,11 @@ class ExecutionPlannerV1_2:
         """
         Validate price sanity. Returns error string if invalid, else None.
         """
-        close = features.get("close", 0)
-        high = features.get("high", 0)
-        low = features.get("low", 0)
-        atr = features.get("atr", 0)
+        # _validate_features already guaranteed these four keys are present: strict reads
+        close = features["close"]
+        high = features["high"]
+        low = features["low"]
+        atr = features["atr"]
 
         if close is None or not math.isfinite(float(close)) or float(close) <= 0:
             return f"invalid_close: {close}"
@@ -401,15 +404,17 @@ class ExecutionPlannerV1_2:
         """
         direction = int(engine_result["selected_direction"])  # RR-002/003: canonical field, fail-loud on absence
 
-        sweep_detected = bool(features.get("sweep_detected", False))
-        double_sweep = bool(features.get("double_sweep", False))
-        retest_depth = float(features.get("retest_depth", 0.0))
-        candles_since_sweep = int(features.get("candles_since_sweep", 99))
-        momentum_score = float(features.get("momentum_score", 0.0))
-        body_ratio = float(features.get("body_ratio", 0.0))
-        disp_strength = float(features.get("disp_strength", 0.0))
-        ema_fast = float(features.get("ema_fast", 0.0))
-        ema_slow = float(features.get("ema_slow", 0.0))
+        # all nine are in _REQUIRED_FEATURE_KEYS (validated before this runs): strict reads
+        sweep_detected = bool(features["sweep_detected"])
+        double_sweep = bool(features["double_sweep"])
+        retest_depth = float(features["retest_depth"])
+        candles_since_sweep = int(features["candles_since_sweep"])
+        momentum_score = float(features["momentum_score"])
+        body_ratio = float(features["body_ratio"])
+        disp_strength = float(features["disp_strength"])
+        ema_fast = float(features["ema_fast"])
+        ema_slow = float(features["ema_slow"])
+        cfg = self.config
 
         if self._liq_sweep_semantics == "e01_direction_aligned":
             ls = int(features["liquidity_sweep"])
@@ -419,14 +424,15 @@ class ExecutionPlannerV1_2:
         elif sweep_detected or double_sweep:
             return "LIQ_SWEEP", "sweep detected"
 
+        lo, hi = float(cfg["pullback_retest_depth_min"]), float(cfg["pullback_retest_depth_max"])
         if (
-            0.3 <= retest_depth <= 0.7
-            and candles_since_sweep <= 5
+            lo <= retest_depth <= hi
+            and candles_since_sweep <= int(cfg["pullback_max_candles_since_sweep"])
             and momentum_score > 0
         ):
-            return "PULLBACK", "retest depth within 0.3-0.7, recent, positive momentum"
+            return "PULLBACK", f"retest depth within {lo:g}-{hi:g}, recent, positive momentum"
 
-        if body_ratio > 0.6 and disp_strength > float(self.config["breakout_disp_threshold"]):
+        if body_ratio > float(cfg["breakout_body_ratio_min"]) and disp_strength > float(cfg["breakout_disp_threshold"]):
             return "BREAKOUT", "strong body and displacement"
 
         if (ema_fast > ema_slow and direction == -1) or (
@@ -470,10 +476,10 @@ class ExecutionPlannerV1_2:
 
         if intent == "LIQ_SWEEP":
             if direction == 1:
-                price = low + 0.1 * atr_abs
+                price = low + float(self.config["liq_sweep_limit_offset_atr"]) * atr_abs
                 return "LIMIT", price, f"limit beyond sweep low wick ({price:.5f})"
             else:
-                price = high - 0.1 * atr_abs
+                price = high - float(self.config["liq_sweep_limit_offset_atr"]) * atr_abs
                 return "LIMIT", price, f"limit beyond sweep high wick ({price:.5f})"
 
         # BREAKOUT, REVERSAL, UNKNOWN → market at close

@@ -33,6 +33,11 @@ import json
 import logging
 from pathlib import Path
 from typing import Iterator, Optional
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("log_query_limit_max", ), consumer="agent")
+
 
 logger = logging.getLogger("LogQuery")
 
@@ -277,7 +282,7 @@ def query(
     * Never loads full files into memory.
     * Capped at 500 even if a higher limit is requested.
     """
-    limit = max(1, min(limit, 500))
+    limit = max(1, min(limit, _AT["log_query_limit_max"]))
 
     if trade_id:
         rec = get_trade(trade_id)

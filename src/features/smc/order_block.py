@@ -38,17 +38,26 @@ def _origin_candle(bars: "Sequence[Candle]", break_pos: int, bullish: bool) -> O
 
 
 def _find_break_events(bars: "Sequence[Candle]", k: int) -> list[tuple[int, bool]]:
-    """All (position, bullish) structural-break events in `bars`, oldest-first. A break at
-    position `i` is `bars[i].close` clearing the most recent swing confirmed strictly before
-    `i` (using only `bars[:i]` — no lookahead)."""
+    """All (position, bullish) structural-break events in `bars`, oldest-first. The structural
+    position at `i` is +1 when `bars[i].close` clears the most recent swing high confirmed
+    strictly before `i`, -1 when it clears the swing low, else 0 (using only `bars[:i]` — no
+    lookahead). A break EVENT is the bar where that position becomes +1/-1 and differs from
+    the previous bar's position (MKT-E02: a transition, not a state). 2026-10-21 (user: bug
+    fix, MKT-Z03 divergence): before, every bar beyond the swing re-fired a break."""
     events: list[tuple[int, bool]] = []
     n = len(bars)
-    for i in range(2 * k + 1, n):
+    prev = 0
+    for i in range(2 * k, n):
         sh, sl = detect_causal_swings(bars[:i], k)
         if sh is not None and bars[i].close > sh.price:
-            events.append((i, True))
+            pos = 1
         elif sl is not None and bars[i].close < sl.price:
-            events.append((i, False))
+            pos = -1
+        else:
+            pos = 0
+        if i >= 2 * k + 1 and pos != 0 and pos != prev:
+            events.append((i, pos == 1))
+        prev = pos
     return events
 
 

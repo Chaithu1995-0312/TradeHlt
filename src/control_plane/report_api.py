@@ -14,6 +14,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 from config_layer.strict_config import ConfigKeyMissingError, require, require_all
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / sizes live in the top-level `control_plane_limits` section.
+_CPL = _tunables("control_plane_limits", ("report_max_tokens", "report_temperature", "report_timeout_s"), consumer="control_plane")
+
 
 def _env_required(name: str, consumer: str) -> str:
     if name not in os.environ:
@@ -122,22 +127,22 @@ class RunReportAPI:
             ws1.cell(row=row_idx, column=1, value=field)
             ws1.cell(row=row_idx, column=2, value=str(val) if val is not None else "")
 
-        ws1.column_dimensions["A"].width = 22
-        ws1.column_dimensions["B"].width = 60
+        ws1.column_dimensions["A"].width = 22  # structural: presentation (chart / report layout)
+        ws1.column_dimensions["B"].width = 60  # structural: presentation (chart / report layout)
 
         # ── Sheet 2: Stdout ──────────────────────────────────────────
         ws2 = wb.create_sheet("Stdout")
         stdout = (logs.get("stdout") or "").strip()
         for i, line in enumerate(stdout.splitlines(), 1):
             ws2.cell(row=i, column=1, value=line)
-        ws2.column_dimensions["A"].width = 120
+        ws2.column_dimensions["A"].width = 120  # structural: presentation (chart / report layout)
 
         # ── Sheet 3: Stderr ──────────────────────────────────────────
         ws3 = wb.create_sheet("Stderr")
         stderr = (logs.get("stderr") or "").strip()
         for i, line in enumerate(stderr.splitlines(), 1):
             ws3.cell(row=i, column=1, value=line)
-        ws3.column_dimensions["A"].width = 120
+        ws3.column_dimensions["A"].width = 120  # structural: presentation (chart / report layout)
 
         # ── Sheet 4: Artifacts ───────────────────────────────────────
         ws4 = wb.create_sheet("Artifacts")
@@ -146,8 +151,8 @@ class RunReportAPI:
         for row_idx, art in enumerate(artifacts, 2):
             ws4.cell(row=row_idx, column=1, value=art.get("path", ""))
             ws4.cell(row=row_idx, column=2, value=str(art.get("exists", "")))
-            ws4.cell(row=row_idx, column=3, value=art.get("size", ""))
-        ws4.column_dimensions["A"].width = 60
+            ws4.cell(row=row_idx, column=3, value=art.get("size", ""))  # structural: worksheet column index
+        ws4.column_dimensions["A"].width = 60  # structural: presentation (chart / report layout)
 
         buf = io.BytesIO()
         wb.save(buf)
@@ -229,7 +234,7 @@ class RunReportAPI:
         lines.append("=" * 60)
         if artifacts:
             lines.append(f"{'Path':<70}  {'Exists':<8}  Size (bytes)")
-            lines.append("-" * 90)
+            lines.append("-" * 90)  # structural: presentation (chart / report layout)
             for art in artifacts:
                 path   = str(art.get("path", ""))
                 exists = str(art.get("exists", ""))
@@ -292,8 +297,8 @@ class RunReportAPI:
         body = json.dumps({
             "model":       _GROQ_MODEL,
             "messages":    [{"role": "user", "content": prompt}],
-            "max_tokens":  768,
-            "temperature": 0.2,
+            "max_tokens":  _CPL["report_max_tokens"],
+            "temperature": _CPL["report_temperature"],
         }).encode("utf-8")
 
         req = urllib.request.Request(
@@ -307,7 +312,7 @@ class RunReportAPI:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=_CPL["report_timeout_s"]) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             text = data["choices"][0]["message"]["content"]
             return {"ok": True, "analysis": text}

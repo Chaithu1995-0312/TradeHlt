@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from config_layer.strict_config import declared_input, require_all
 from utils.logging_config import get_flow_logger
 
 logger = get_flow_logger("GATE_INTELLIGENCE")
@@ -111,22 +112,27 @@ class GateIntelligence:
     liquidity_score — structural liquidity sweep evidence + volume spike
     structure_score — EMA alignment + displacement strength
 
-    Config keys (with defaults)
-    ---------------------------
-    gate_weight_intent       : 0.35
-    gate_weight_vol          : 0.20
-    gate_weight_liquidity    : 0.20
-    gate_weight_structure    : 0.25
-    gate_approval_threshold  : 0.55
+    Config keys (ALL required, no defaults in code; 2026-10-21 config-first)
+    -------------------------------------------------------------------------
+    The ``gate_intelligence`` section of the production config: component weights and approval
+    threshold (``GATE_CONFIG_KEYS``), ``gate_vol_atr_basis``, the shape numbers of every component
+    score, and ``absent_input_values`` (the value a feature that no producer emits yet takes, F-113 —
+    declared in config, never a code literal).
     """
 
-    _CONFIG_DEFAULTS: dict[str, float] = {
-        "gate_weight_intent":      0.35,
-        "gate_weight_vol":         0.20,
-        "gate_weight_liquidity":   0.20,
-        "gate_weight_structure":   0.25,
-        "gate_approval_threshold": 0.55,
-    }
+    #: every key the gate reads; a missing one raises ConfigKeyMissingError listing all of them
+    GATE_CONFIG_KEYS: tuple[str, ...] = (
+        "gate_weight_intent", "gate_weight_vol", "gate_weight_liquidity", "gate_weight_structure",
+        "gate_approval_threshold", "gate_vol_atr_basis",
+        "intent_breakout_body_weight", "intent_breakout_disp_weight", "intent_breakout_disp_scale",
+        "intent_pullback_depth_center", "intent_pullback_depth_slope", "intent_pullback_recency_bars",
+        "intent_pullback_depth_weight", "intent_pullback_recency_weight",
+        "intent_sweep_weight", "intent_double_sweep_weight",
+        "vol_peak_ratio", "vol_decay_span",
+        "liquidity_volume_saturation_ratio", "liquidity_sweep_weight", "liquidity_volume_weight",
+        "structure_alignment_weight", "structure_disp_weight", "structure_disp_scale",
+        "absent_input_values",
+    )
 
     # F-109 (2026-09-25): basis of the ATR that `_vol_score` divides the dollar bar range by.
     #   legacy_relative — canonical FM-041 `atr` as passed (close-relative on the Engine rail ⇒ r≈3,000,
@@ -136,16 +142,16 @@ class GateIntelligence:
     # The production boundary (`live_engine_hook`) requires the key; this class only validates it.
     VOL_ATR_BASES: tuple[str, ...] = ("legacy_relative", "absolute")
 
-    def __init__(self, config: dict[str, Any] | None = None) -> None:
-        m: dict[str, Any] = {**self._CONFIG_DEFAULTS}
-        if isinstance(config, dict):
-            m.update(config)
+    def __init__(self, config: dict[str, Any]) -> None:
+        m = require_all(config, self.GATE_CONFIG_KEYS, section_name="gate_intelligence",
+                        consumer="GateIntelligence")
+        self._k = m
         self._w_intent    = float(m["gate_weight_intent"])
         self._w_vol       = float(m["gate_weight_vol"])
         self._w_liquidity = float(m["gate_weight_liquidity"])
         self._w_structure = float(m["gate_weight_structure"])
         self._threshold   = float(m["gate_approval_threshold"])
-        self._vol_atr_basis = str(m.get("gate_vol_atr_basis", "legacy_relative"))
+        self._vol_atr_basis = str(m["gate_vol_atr_basis"])
         if self._vol_atr_basis not in self.VOL_ATR_BASES:
             raise ValueError(
                 f"gate_vol_atr_basis must be one of {self.VOL_ATR_BASES}, got {self._vol_atr_basis!r}"
@@ -231,27 +237,34 @@ class GateIntelligence:
         REVERSAL  : low momentum score (counter-trend, so invert |momentum|)
         UNKNOWN   : always 0.0
         """
-        body   = float(features.get("body_ratio",          0.0))
-        disp   = float(features.get("disp_strength",        0.0))
-        depth  = float(features.get("retest_depth",         0.0))
-        csr    = int(  features.get("candles_since_sweep", 99))
-        mom    = float(features.get("momentum_score",       0.0))
-        sweep  = bool( features.get("sweep_detected",       False))
-        dsweep = bool( features.get("double_sweep",         False))
+        k = self._k
+        # Canonical slots: the planner already rejects a feature dict that lacks them
+        # (`missing_features`), so these are STRICT reads; a missing slot raises KeyError.
+        body   = float(features["body_ratio"])
+        disp   = float(features["disp_strength"])
+        depth  = float(features["retest_depth"])
+        csr    = int(features["candles_since_sweep"])
+        mom    = float(features["momentum_score"])
+        sweep  = bool(features["sweep_detected"])
+        dsweep = bool(features["double_sweep"])
 
         if intent == "BREAKOUT":
-            disp_component = min(1.0, max(0.0, disp / 3.0))
-            score = 0.5 * min(1.0, max(0.0, body)) + 0.5 * disp_component
+            disp_component = min(1.0, max(0.0, disp / float(k["intent_breakout_disp_scale"])))
+            score = (float(k["intent_breakout_body_weight"]) * min(1.0, max(0.0, body))
+                     + float(k["intent_breakout_disp_weight"]) * disp_component)
             return min(1.0, max(0.0, score))
 
         if intent == "PULLBACK":
-            # Triangular peak at depth=0.5, zero at 0 or 1
-            depth_score = min(1.0, max(0.0, 1.0 - abs(depth - 0.5) * 2.0))
-            recency     = min(1.0, max(0.0, 1.0 - csr / 10.0))
-            return min(1.0, max(0.0, 0.6 * depth_score + 0.4 * recency))
+            # Triangular peak at depth=center, zero at the ends of the slope
+            depth_score = min(1.0, max(0.0, 1.0 - abs(depth - float(k["intent_pullback_depth_center"]))
+                                       * float(k["intent_pullback_depth_slope"])))
+            recency     = min(1.0, max(0.0, 1.0 - csr / float(k["intent_pullback_recency_bars"])))
+            return min(1.0, max(0.0, float(k["intent_pullback_depth_weight"]) * depth_score
+                                + float(k["intent_pullback_recency_weight"]) * recency))
 
         if intent == "LIQ_SWEEP":
-            return min(1.0, max(0.0, 0.5 * float(sweep) + 0.5 * float(dsweep)))
+            return min(1.0, max(0.0, float(k["intent_sweep_weight"]) * float(sweep)
+                                + float(k["intent_double_sweep_weight"]) * float(dsweep)))
 
         if intent == "REVERSAL":
             # Strong reversal = low or opposite momentum
@@ -268,20 +281,21 @@ class GateIntelligence:
             ratio >  1.0 : score = 1 - (r-1)/2   (decays 1→0 at ratio=3)
         Zero if atr <= 0 or bar range <= 0.
         """
-        atr = float(features.get("atr", 0.0))
+        atr = float(features["atr"])
         if atr <= 0:
             return 0.0
         atr_denom = atr  # distinct local: `atr` is the registered close-relative FM-041 name
         if self._vol_atr_basis == "absolute":
-            close = float(features.get("close", 0.0))
+            close = float(features["close"])
             if close <= 0:
                 return 0.0
             atr_denom = atr * close  # FM-074 atr_absolute (F-109)
-        bar_range = float(features.get("high", 0.0)) - float(features.get("low", 0.0))
+        bar_range = float(features["high"]) - float(features["low"])
         if bar_range <= 0:
             return 0.0
         r = bar_range / atr_denom
-        score = r if r <= 1.0 else 1.0 - (r - 1.0) / 2.0
+        peak = float(self._k["vol_peak_ratio"])
+        score = r / peak if r <= peak else 1.0 - (r - peak) / float(self._k["vol_decay_span"])
         return min(1.0, max(0.0, score))
 
     def _liquidity_score(self, features: dict[str, Any], direction: int) -> float:
@@ -294,29 +308,40 @@ class GateIntelligence:
         Volume spike (50%):
             vol / vol_ma20 / 2.0 → saturates at 1.0 when volume = 2× average
         """
-        atr  = float(features.get("atr",            1.0))
-        vol  = float(features.get("volume",          0.0))
+        k    = self._k
+        absent = k["absent_input_values"]
+        atr  = float(features["atr"])
+        vol  = float(declared_input(features, "volume", absent, section_name="gate_intelligence",
+                                    consumer="GateIntelligence"))   # optional input: declared when absent
         # SEM-004 (2026-07-31 semantic layer audit, H7): `volume_ma20` is never emitted by either
         # production feature builder (live_engine_hook.py / backtest_v2.py), so `vm20` is always
         # 0.0 here and `vol_score` below is a structural constant zero -- the "50% volume" half of
         # this method's documented blend never actually contributes. Declaration only; wiring
         # volume_ma20 in would change live decision scores and is a separate, authorized
         # behavior-change program, not a documentation fix. See market_ontology.yaml SEM-004.
-        vm20 = float(features.get("volume_ma20",     0.0))
-        ll20 = float(features.get("lowest_low_20",   0.0))
-        ll5  = float(features.get("lowest_low_5",    0.0))
-        hh20 = float(features.get("highest_high_20", 0.0))
-        hh5  = float(features.get("highest_high_5",  0.0))
+        # These five have NO producer yet (F-113): their value when absent is DECLARED in config
+        # (gate_intelligence.absent_input_values), not a literal here.
+        def _inp(name: str) -> float:
+            return float(declared_input(features, name, absent, section_name="gate_intelligence",
+                                        consumer="GateIntelligence"))
 
-        vol_score = min(1.0, max(0.0, (vol / vm20) / 2.0)) if vm20 > 0 else 0.0
+        vm20 = _inp("volume_ma20")
+        ll20 = _inp("lowest_low_20")
+        ll5  = _inp("lowest_low_5")
+        hh20 = _inp("highest_high_20")
+        hh5  = _inp("highest_high_5")
+
+        vol_score = (min(1.0, max(0.0, (vol / vm20) / float(k["liquidity_volume_saturation_ratio"])))
+                     if vm20 > 0 else 0.0)
 
         if atr <= 0:
-            return vol_score * 0.5
+            return vol_score * float(k["liquidity_volume_weight"])
 
         extent = ((ll20 - ll5) if direction == 1 else (hh5 - hh20)) / atr
         sweep_score = min(1.0, max(0.0, extent))
 
-        return min(1.0, max(0.0, 0.5 * sweep_score + 0.5 * vol_score))
+        return min(1.0, max(0.0, float(k["liquidity_sweep_weight"]) * sweep_score
+                            + float(k["liquidity_volume_weight"]) * vol_score))
 
     def _structure_score(self, features: dict[str, Any], direction: int) -> float:
         """
@@ -328,14 +353,16 @@ class GateIntelligence:
         Displacement quality (40%):
             min(1.0, disp_strength / 3.0)
         """
-        ef   = float(features.get("ema_fast",      0.0))
-        es   = float(features.get("ema_slow",      0.0))
-        disp = float(features.get("disp_strength", 0.0))
+        k    = self._k
+        ef   = float(features["ema_fast"])
+        es   = float(features["ema_slow"])
+        disp = float(features["disp_strength"])
 
         aligned = (
             1.0 if (direction == 1 and ef > es) or (direction == -1 and ef < es)
             else 0.0
         )
-        disp_quality = min(1.0, max(0.0, disp / 3.0))
+        disp_quality = min(1.0, max(0.0, disp / float(k["structure_disp_scale"])))
 
-        return min(1.0, max(0.0, 0.6 * aligned + 0.4 * disp_quality))
+        return min(1.0, max(0.0, float(k["structure_alignment_weight"]) * aligned
+                            + float(k["structure_disp_weight"]) * disp_quality))

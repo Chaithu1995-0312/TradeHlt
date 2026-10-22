@@ -91,8 +91,10 @@ def _collect_status() -> dict:
 
     # Strategy orchestrator importability
     try:
-        from strategies.strategy_orchestrator import StrategyOrchestrator  # type: ignore
-        status["components"]["orchestrator"] = {"status": "ok", "strategies": 10}
+        from strategies.strategy_orchestrator import StrategyOrchestrator, _STRATEGY_CLASSES  # type: ignore
+        from config_layer.production_config import get_prod_section
+        _enabled = get_prod_section("strategy_orchestrator")["enabled_strategies"]
+        status["components"]["orchestrator"] = {"status": "ok", "strategies": len(_STRATEGY_CLASSES), "enabled": len(_enabled)}
     except Exception as exc:
         status["components"]["orchestrator"] = {"status": "unavailable", "detail": str(exc)}
         status["overall"] = "degraded"
@@ -129,11 +131,11 @@ class _Handler(BaseHTTPRequestHandler):
         elif self.path == "/status":
             body = json.dumps(_collect_status(), indent=2).encode()
         else:
-            self.send_response(404)
+            self.send_response(404)  # structural: HTTP status code
             self.end_headers()
             return
 
-        self.send_response(200)
+        self.send_response(200)  # structural: HTTP status code
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

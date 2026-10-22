@@ -153,7 +153,7 @@ class IdentityStore:
             fh = self._layer_path(layer).open("a", encoding="utf-8")
             self._record_fhs[layer] = fh
         fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
-        if len(self._pk_seen) % 2000 == 0:
+        if len(self._pk_seen) % 2000 == 0:  # structural: progress cadence
             fh.flush()
             if self._bindings_fh is not None:
                 self._bindings_fh.flush()

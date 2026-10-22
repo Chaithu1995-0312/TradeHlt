@@ -66,6 +66,12 @@ class CRTGaussianScorer:
     # Execution threshold (dynamic threshold overrides this per-trade)
     EXECUTE_P = _gs("execute_p")
 
+    # Geometric-mean exponents of the four component scores (2026-10-21 config-first; were literals)
+    W_RETEST = _gs("weight_retest")
+    W_BODY = _gs("weight_body")
+    W_DISP = _gs("weight_disp")
+    W_TIME = _gs("weight_time")
+
     def __init__(self, decay_lambda: Optional[float] = None):
         # None = "use the declared config value" (strict read), not a code literal.
         self.decay_lambda = _gs("decay_lambda") if decay_lambda is None else decay_lambda
@@ -103,22 +109,22 @@ class CRTGaussianScorer:
         if current_index is not None:
             candle_idx = current_index
         # CH-002 / F-050: prefer governed CRT emission keys; accept legacy aliases
-        r = features.get(
-            "displacement_retrace",
-            features.get("retest_depth", 0.0),
-        )
-        b = features.get("body_ratio", 0.0)
-        d = features.get(
-            "displacement_atr_ratio",
-            features.get("disp_str", features.get("disp_strength", 0.0)),
-        )
+        # governed emission key first, legacy alias second; neither present = the input is MISSING
+        def _first(*names):
+            for nm in names:
+                if nm in features and features[nm] is not None:
+                    return features[nm]
+            raise KeyError(f"CRTGaussianScorer: none of {names} supplied")
+        r = _first("displacement_retrace", "retest_depth")
+        b = features["body_ratio"]
+        d = _first("displacement_atr_ratio", "disp_str", "disp_strength")
         self._log.debug("r=%.3f, b=%.3f, d=%.3f", r, b, d)
         # Use retest_index from cached features; fall back to candles_since_sweep
-        retest_idx = features.get("retest_index", 0)
+        retest_idx = features.get("retest_index", 0)  # structural: no cached retest bar = measure from the first bar (index 0)
         t = (
             max(0, candle_idx - retest_idx)
             if candle_idx > 0
-            else features.get("candles_since_sweep", 0)
+            else features["candles_since_sweep"]
         )
 
         # Hard filters - capital protection
@@ -141,10 +147,10 @@ class CRTGaussianScorer:
         # Multiplicative aggregation (weighted exponents)
         # Using weighted geometric mean - penalises weak links harder than linear addition.
         final_score = (
-            (s_retest ** 0.35)
-            * (s_body ** 0.30)
-            * (s_disp ** 0.20)
-            * (s_time ** 0.15)
+            (s_retest ** self.W_RETEST)
+            * (s_body ** self.W_BODY)
+            * (s_disp ** self.W_DISP)
+            * (s_time ** self.W_TIME)
         )
         self._log.debug(
             "s_r=%.3f, s_b=%.3f, s_d=%.3f, final=%.4f",

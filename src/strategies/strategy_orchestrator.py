@@ -54,6 +54,13 @@ from strategies.s07_news_sentiment import S07NewsSentiment     # type: ignore
 from strategies.s08_ml_ensemble import S08MLEnsemble           # type: ignore
 from strategies.s09_pattern_recog import S09PatternRecog       # type: ignore
 from strategies.s10_trap_strategy import S10TrapStrategy       # type: ignore
+from strategies.s11_zone_retest import S11ZoneRetest           # type: ignore
+from strategies.s12_liquidity_magnet import S12LiquidityMagnet  # type: ignore
+from strategies.s13_rejection_block import S13RejectionBlock   # type: ignore
+from strategies.s14_schema_patterns import S14SchemaPatterns   # type: ignore
+from strategies.s15_structure_momentum import S15StructureMomentum  # type: ignore
+from strategies.s16_structural_target import S16StructuralTarget   # type: ignore
+from strategies.s17_active_range import S17ActiveRange             # type: ignore
 from utils.logging_config import get_flow_logger               # type: ignore
 
 logger = get_flow_logger("STRATEGY_ENGINE")
@@ -70,6 +77,13 @@ _STRATEGY_CLASSES: Dict[str, type] = {
     "S8":  S08MLEnsemble,
     "S9":  S09PatternRecog,
     "S10": S10TrapStrategy,
+    "S11": S11ZoneRetest,
+    "S12": S12LiquidityMagnet,
+    "S13": S13RejectionBlock,
+    "S14": S14SchemaPatterns,
+    "S15": S15StructureMomentum,
+    "S16": S16StructuralTarget,
+    "S17": S17ActiveRange,
 }
 
 

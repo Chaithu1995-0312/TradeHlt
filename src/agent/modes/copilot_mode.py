@@ -16,6 +16,11 @@ from pathlib import Path
 from typing import Optional
 
 from ..tool_registry import register_tool
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("advise_max_tokens", "advise_temperature", "advise_default_factor", "resize_bands", "resize_below_band_factor", "resize_neutral_fusion", "resize_error_factor", ), consumer="agent")
+
 
 logger = logging.getLogger("CopilotMode")
 
@@ -164,13 +169,13 @@ def _advise_veto(scores_json: str, instrument: str = "") -> dict:
                 ),
             },
         ]
-        raw = llm_chat(messages, max_tokens=128, temperature=0.3)
+        raw = llm_chat(messages, max_tokens=_AT["advise_max_tokens"], temperature=_AT["advise_temperature"])
         from agent.tool_planner import _extract_json
         parsed = _extract_json(raw) if raw else None
         if parsed:
             return {
                 "action": parsed.get("action", "TAKE"),
-                "factor": float(parsed.get("factor", 1.0)),
+                "factor": float(parsed.get("factor", _AT["advise_default_factor"])),
                 "why":    parsed.get("why", ""),
             }
         return {"action": "TAKE", "factor": 1.0, "why": "LLM unavailable — defaulting to TAKE"}
@@ -192,23 +197,20 @@ def _advise_veto(scores_json: str, instrument: str = "") -> dict:
 def _advise_resize(scores_json: str) -> dict:
     try:
         scores = json.loads(scores_json)
-        fusion = float(scores.get("fusion", scores.get("final_score", 0.5)))
-        # Simple heuristic: scale factor by fusion quality
-        if fusion >= 0.75:
-            factor = 1.0
-        elif fusion >= 0.6:
-            factor = 0.75
-        elif fusion >= 0.5:
-            factor = 0.5
-        else:
-            factor = 0.0
+        fusion = float(scores.get("fusion", scores.get("final_score", _AT["resize_neutral_fusion"])))
+        # Heuristic: scale factor by fusion quality (bands from agent_tooling.resize_bands, descending)
+        factor = _AT["resize_below_band_factor"]
+        for _min_fusion, _band_factor in _AT["resize_bands"]:
+            if fusion >= _min_fusion:
+                factor = _band_factor
+                break
         return {
             "suggested_factor": factor,
             "fusion_score": fusion,
             "note": "Apply multiplier to base position size. Operator applies manually.",
         }
     except Exception as exc:
-        return {"suggested_factor": 0.5, "error": str(exc)}
+        return {"suggested_factor": _AT["resize_error_factor"], "error": str(exc)}
 
 
 # ── collector.tail ─────────────────────────────────────────────────────────────

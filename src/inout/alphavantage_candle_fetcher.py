@@ -296,7 +296,7 @@ class AlphaVantageCandleFetcher:
         while cur < end:
             result.append((cur.year, cur.month))
             # advance one month
-            if cur.month == 12:
+            if cur.month == 12:  # structural: December month wrap
                 cur = datetime.datetime(cur.year + 1, 1, 1)
             else:
                 cur = datetime.datetime(cur.year, cur.month + 1, 1)

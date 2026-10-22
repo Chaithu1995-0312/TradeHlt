@@ -23,6 +23,11 @@ from config_layer.config_builder import ConfigBuilder
 from runtime.backtest_bitnet import run_backtest as run_backtest_bitnet
 from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
 from utils.console_safe import safe_print
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): numbers live in the top-level `backtest_telemetry` section.
+_BTT = _tunables("backtest_telemetry", ("default_pip_size", ), consumer="runtime")
+
 
 
 INSTRUMENT_PIP = {
@@ -127,7 +132,7 @@ def _build_backtest_v2_config(config: dict, instrument: str) -> BacktestConfig:
 
     return BacktestConfig.from_prod_config(
         instrument=instrument,
-        pip_size=INSTRUMENT_PIP.get(instrument, 0.0001),
+        pip_size=INSTRUMENT_PIP.get(instrument, _BTT["default_pip_size"]),
         crt_config=crt_cfg,
         scorer_mode="calibrated",
         allow_router_crt_config=False,

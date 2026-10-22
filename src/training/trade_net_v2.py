@@ -38,6 +38,11 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `training_params` section.
+_TP = _tunables("training_params", ("neutral_score", ), consumer="training")
+
 
 log = logging.getLogger("TradeNetV2")
 
@@ -420,7 +425,7 @@ class TradeNetV2:
                 score = float(self._v1_model(x).item())
         except Exception as exc:
             log.warning("TradeNetV2 legacy forward failed — %s", exc)
-            score = 0.5
+            score = _TP["neutral_score"]
         return {
             "tradenet_score": max(0.0, min(1.0, score)),
             "p_tp1": None, "p_tp2": None, "p_survives_be": None,

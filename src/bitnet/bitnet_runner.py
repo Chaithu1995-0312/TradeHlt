@@ -25,6 +25,11 @@ from bitnet.bitnet_inference import BitNetModel
 from bitnet.model_contract import CANONICAL_MODEL_SCHEMA_VERSION
 from features.feature_schema import CANONICAL_FEATURES
 from config_layer.strict_config import ConfigKeyMissingError, require, require_all
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("neutral_score", ), consumer="bitnet")
+
 
 try:
     from src.utils.integrity_events import emit_integrity_event  # noqa: F401
@@ -227,7 +232,7 @@ class BitNetRunner:
             if self._debug:
                 # Debug mode: accept on failure to test pipeline
                 return {
-                    "score":    0.5,
+                    "score":    _BT["neutral_score"],
                     "decision": "ACCEPT",
                     "error":    error_msg,
                 }

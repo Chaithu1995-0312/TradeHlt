@@ -33,6 +33,11 @@ from bitnet.contract_c_trainer import (
     train_float_net,
 )
 from bitnet.label_contracts import get_label_contract
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("r25_n_seeds", "r25_synthetic_n", "holdout_min_n", ), consumer="bitnet")
+
 
 log = logging.getLogger("bitnet.r25_kill_test")
 
@@ -77,9 +82,9 @@ def running_r25_config() -> R25Config:
     """The R25Config that ``run_r25_kill_test(cfg=None)`` used to build."""
     return R25Config(
         trainer=running_trainer_config(),
-        n_seeds=3,
+        n_seeds=_BT["r25_n_seeds"],
         synthetic=True,
-        synthetic_n=400,
+        synthetic_n=_BT["r25_synthetic_n"],
         synthetic_signal="strong",
         csv_paths=None,
         out_dir="results/bitnet/r25",
@@ -94,7 +99,7 @@ def expected_calibration_error(
 ) -> float:
     """ECE with equal-width bins on [0,1]."""
     y_true = np.asarray(y_true, dtype=np.float64)
-    y_pred = np.clip(np.asarray(y_pred, dtype=np.float64), 1e-7, 1.0 - 1e-7)
+    y_pred = np.clip(np.asarray(y_pred, dtype=np.float64), 1e-7, 1.0 - 1e-7)  # structural: probability clip (log safety)
     edges = np.linspace(0.0, 1.0, n_bins + 1)
     ece = 0.0
     n = len(y_true)
@@ -116,7 +121,7 @@ def _split_xy(
     X: np.ndarray, y: np.ndarray, holdout_fraction: float
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     n = len(y)
-    n_hold = max(1, int(n * holdout_fraction)) if n > 5 else 0
+    n_hold = max(1, int(n * holdout_fraction)) if n > _BT["holdout_min_n"] else 0
     n_train = n - n_hold
     return X[:n_train], y[:n_train], X[n_train:], y[n_train:]
 
@@ -136,9 +141,9 @@ def _build_strong_synthetic(
     """Clear linear signal so R2.5 can pass on healthy data (not economic)."""
     rng = np.random.RandomState(seed)
     d = len(feature_names)
-    X = rng.randn(n, d).astype(np.float64) * 0.3
+    X = rng.randn(n, d).astype(np.float64) * 0.3  # structural: synthetic self-test data
     # Strong signal on dims 0..2
-    score = 3.0 * X[:, 0] + 2.0 * X[:, 1] - 1.5 * X[:, 2]
+    score = 3.0 * X[:, 0] + 2.0 * X[:, 1] - 1.5 * X[:, 2]  # structural: synthetic self-test data
     # logistic labels with noise
     p = 1.0 / (1.0 + np.exp(-score))
     y = (rng.rand(n) < p).astype(np.float64)
@@ -175,7 +180,7 @@ def load_dataset(cfg: R25Config) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]
                 cfg.synthetic_n, feature_names=feature_names, seed=cfg.trainer.seed
             )
             # destroy residual structure from default synthetic
-            rng = np.random.RandomState(cfg.trainer.seed + 99)
+            rng = np.random.RandomState(cfg.trainer.seed + 99)  # structural: seed offset
             y = rng.randint(0, 2, size=len(y)).astype(np.float64)
             meta["synthetic_signal"] = "none"
         else:
@@ -266,7 +271,7 @@ def run_r25_kill_test(cfg: Optional[R25Config] = None) -> Dict[str, Any]:
         holdout_pass = False
         auc_margin = float("nan")
     else:
-        auc_margin = float(auc - 0.5)
+        auc_margin = float(auc - 0.5)  # structural: AUC chance level
         holdout_pass = auc_margin >= thr["min_auc_above_chance"]
     tests.append({
         "id": "holdout_gt_random",
@@ -343,7 +348,7 @@ def run_r25_kill_test(cfg: Optional[R25Config] = None) -> Dict[str, Any]:
     })
 
     # ── Kill: label shuffle ───────────────────────────────────────────────────
-    rng = np.random.RandomState(cfg.trainer.seed + 1000)
+    rng = np.random.RandomState(cfg.trainer.seed + 1000)  # structural: seed offset
     y_tr_shuf = y_tr.copy()
     rng.shuffle(y_tr_shuf)
     kill_shuf = _train_eval(X_tr_n, y_tr_shuf, X_ho_n, y_ho, cfg.trainer)
@@ -355,7 +360,7 @@ def run_r25_kill_test(cfg: Optional[R25Config] = None) -> Dict[str, Any]:
     def _near_chance(auc_v: float) -> bool:
         if auc_v != auc_v:  # NaN — no ranking signal
             return True
-        return abs(float(auc_v) - 0.5) <= band
+        return abs(float(auc_v) - 0.5) <= band  # structural: AUC chance level
 
     shuffle_kill_ok = _near_chance(float(auc_shuf) if auc_shuf == auc_shuf else float("nan"))
     tests.append({
@@ -366,7 +371,7 @@ def run_r25_kill_test(cfg: Optional[R25Config] = None) -> Dict[str, Any]:
         "observed": {
             "holdout_auc_true_y_after_train_on_shuffled_y": auc_shuf,
             "abs_auc_from_chance": (
-                None if auc_shuf != auc_shuf else abs(float(auc_shuf) - 0.5)
+                None if auc_shuf != auc_shuf else abs(float(auc_shuf) - 0.5)  # structural: AUC chance level
             ),
             "holdout_acc": kill_shuf["holdout_metrics"].get("accuracy_0.5"),
         },
@@ -391,7 +396,7 @@ def run_r25_kill_test(cfg: Optional[R25Config] = None) -> Dict[str, Any]:
         "observed": {
             "holdout_auc_on_true_y": auc_const,
             "abs_auc_from_chance": (
-                None if auc_const != auc_const else abs(float(auc_const) - 0.5)
+                None if auc_const != auc_const else abs(float(auc_const) - 0.5)  # structural: AUC chance level
             ),
             "holdout_acc": kill_const["holdout_metrics"].get("accuracy_0.5"),
         },

@@ -32,6 +32,11 @@ import logging
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `sweep_trace_params` section.
+_SW = _tunables("sweep_trace_params", ("neutral_quality", "bucket_weak", "bucket_normal", "bucket_strong", "band_very_low", "band_low", "band_medium", "band_high", "fallback_penalty_per_missing", "fallback_penalty_cap", "expired_confidence_factor", ), consumer="sweep_trace_logger")
+
 
 _log = logging.getLogger(__name__)
 
@@ -77,7 +82,7 @@ def _close_rejection(
     if cross_low:
         return min(max((candle_close - candle_low) / span, 0.0), 1.0)
     # expired / no sweep context — neutral
-    return 0.5
+    return _SW["neutral_quality"]
 
 
 def _cross_strength(
@@ -103,24 +108,24 @@ def _penetration_score(penetration_atr: float) -> float:
 
 def _sweep_quality_bucket(penetration_atr: float) -> str:
     """Classify sweep intensity from ATR-normalised penetration."""
-    if penetration_atr < 0.10:
+    if penetration_atr < _SW["bucket_weak"]:
         return "WEAK"
-    if penetration_atr < 0.30:
+    if penetration_atr < _SW["bucket_normal"]:
         return "NORMAL"
-    if penetration_atr < 0.80:
+    if penetration_atr < _SW["bucket_strong"]:
         return "STRONG"
     return "EXTREME"
 
 
 def _confidence_band(conf: float) -> str:
     """Map confidence score to human-readable band for DeepSeek consumption."""
-    if conf < 0.30:
+    if conf < _SW["band_very_low"]:
         return "VERY_LOW"
-    if conf < 0.50:
+    if conf < _SW["band_low"]:
         return "LOW"
-    if conf < 0.70:
+    if conf < _SW["band_medium"]:
         return "MEDIUM"
-    if conf < 0.85:
+    if conf < _SW["band_high"]:
         return "HIGH"
     return "VERY_HIGH"
 
@@ -164,7 +169,7 @@ def _data_completeness(
 
     missing = _required_fields - present
     score = present / max(_required_fields, 1)
-    fb = min(missing * 0.05, 0.5)
+    fb = min(missing * _SW["fallback_penalty_per_missing"], _SW["fallback_penalty_cap"])
     reasons = []
     if penetration_atr <= 0:
         reasons.append("atr_missing")
@@ -241,12 +246,12 @@ class SweepTraceLogger:
         )
 
         # ── Gap A: Product formula (signal × meta, no double-count) ──
-        signal_confidence = (cross_str + pen_score + close_rej) / 3.0
+        signal_confidence = (cross_str + pen_score + close_rej) / 3.0  # structural: mean of three components
         meta_confidence   = max(1.0 - fb_penalty, 0.0)  # metadata health
         conf              = signal_confidence * meta_confidence
         # ── Gap B: Expired sweeps are structurally dead → halve confidence ──
         if expired:
-            conf *= 0.5
+            conf *= _SW["expired_confidence_factor"]
 
         # ── Gap C: confidence band ─────────────────────────────────
         band = _confidence_band(conf)

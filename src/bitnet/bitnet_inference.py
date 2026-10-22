@@ -278,7 +278,7 @@ class BitNetModel:
                 # Output scalar: tanh for (-1, 1) range
                 # Clamp to avoid floating-point saturation at exact ±1.0
                 h = float(np.tanh(z[0]))
-                h = max(-1.0 + 1e-7, min(1.0 - 1e-7, h))
+                h = max(-1.0 + 1e-7, min(1.0 - 1e-7, h))  # structural: open-interval clip for atanh numerical safety
             else:
                 # Hidden activation: clamp to [-1, 1]  (BitNet style)
                 h = np.clip(z, -1.0, 1.0)

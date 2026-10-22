@@ -29,6 +29,11 @@ from .plan_compiler import ToolStep
 from .recipes.campaign_pipeline import campaign_next_tools, campaign_seed_steps
 from .recipes.ops_diagnose import ops_seed_steps
 from .recipes.truth_janitor import truth_seed_steps
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("goal_include_backtest_default", ), consumer="agent")
+
 
 logger = logging.getLogger("GrokAgenticAI.GoalLoop")
 
@@ -232,7 +237,7 @@ class GoalLoop:
                                     default_args={"data_dir": "data/"},
                                 )
                             )
-                        if goal.context.get("include_backtest", True):
+                        if goal.context.get("include_backtest", _AT["goal_include_backtest_default"]):
                             tail.append(ToolStep(tool="backtest.run_v2", default_args={}))
                         steps = steps[:i] + tail
 
@@ -290,7 +295,7 @@ class GoalLoop:
             "campaign_tune_validate",
         ):
             include_promote = bool(goal.context.get("include_promote", False))
-            include_backtest = bool(goal.context.get("include_backtest", True))
+            include_backtest = bool(goal.context.get("include_backtest", _AT["goal_include_backtest_default"]))
             # "promote" in objective
             obj = (goal.objective or "").lower()
             if "promot" in obj:

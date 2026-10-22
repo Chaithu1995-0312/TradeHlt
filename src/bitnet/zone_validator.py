@@ -53,7 +53,7 @@ class ZoneValidator:
         """
         n       = metrics.get("trade_count", 0)
         avg_rr  = metrics.get("avg_rr",      0.0)
-        max_dd  = metrics.get("max_drawdown", 1.0)
+        max_dd  = metrics.get("max_drawdown", 1.0)  # structural: absent drawdown reads as the worst case (1.0)
         winrate = metrics.get("winrate",      0.0)
 
         if n < cls.MIN_TRADES:

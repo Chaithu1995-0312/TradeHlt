@@ -20,6 +20,11 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
 from .tool_planner import _extract_json
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("router_regex_confidence", "router_llm_max_tokens", "router_llm_temperature", "router_llm_default_confidence", ), consumer="agent")
+
 
 logger = logging.getLogger("IntentRouter")
 
@@ -100,7 +105,7 @@ class IntentRouter:
             mode = entry.get("mode")
             for pattern in entry.get("patterns", []):
                 if re.search(pattern, text_lower):
-                    return {"mode": mode, "intent_key": intent_key, "confidence": 0.85}
+                    return {"mode": mode, "intent_key": intent_key, "confidence": _AT["router_regex_confidence"]}
         return None
 
     def _llm_classify(self, user_input: str, conversation: List[dict]) -> Optional[dict]:
@@ -112,7 +117,7 @@ class IntentRouter:
         messages.append({"role": "user", "content": user_input})
 
         from config_layer.llm_inference_client import llm_chat
-        raw = llm_chat(messages, max_tokens=64, temperature=0.0)
+        raw = llm_chat(messages, max_tokens=_AT["router_llm_max_tokens"], temperature=_AT["router_llm_temperature"])
         if not raw:
             return None
 
@@ -125,7 +130,7 @@ class IntentRouter:
             logger.warning("LLM returned unknown intent_key '%s', using ask_user", intent_key)
             intent_key = "ask_user"
 
-        confidence = float(parsed.get("confidence", 0.5))
+        confidence = float(parsed.get("confidence", _AT["router_llm_default_confidence"]))
         mode = next(
             (m for m, keys in _MODE_INTENTS.items() if intent_key in keys),
             None

@@ -78,26 +78,37 @@ _DEFAULT_LEGACY_TP_MULTS: dict[str, str] = {
 # PURE FUNCTIONS
 # -----------------------------------------------------------------------------
 
-def derive_intent_from_features(features: dict, direction: int) -> str:
+INTENT_CFG_KEYS = (
+    "pullback_retest_depth_min", "pullback_retest_depth_max", "pullback_max_candles_since_sweep",
+    "breakout_body_ratio_min", "breakout_disp_threshold",
+)
+
+
+def derive_intent_from_features(features: dict, direction: int, cfg: dict) -> str:
     """
     Re-derive trade intent from a TradeRecord's feature snapshot.
-    Mirrors ExecutionPlannerV1_2._derive_intent exactly.
+    Mirrors ExecutionPlannerV1_2._derive_intent exactly: same strict feature reads, and the
+    classification numbers come from the same planner config keys (`INTENT_CFG_KEYS`; the
+    comparison run copies them from `planner_config_from_production`), so the two classifiers
+    cannot drift apart. A missing feature or key raises.
     """
-    sweep         = bool(features.get("sweep_detected", False))
-    double_sweep  = bool(features.get("double_sweep",   False))
-    retest_depth  = float(features.get("retest_depth",  0.0))
-    csr           = int(  features.get("candles_since_sweep", 99))
-    momentum      = float(features.get("momentum_score", 0.0))
-    body_ratio    = float(features.get("body_ratio",     0.0))
-    disp_strength = float(features.get("disp_strength",  0.0))
-    ema_fast      = float(features.get("ema_fast",       0.0))
-    ema_slow      = float(features.get("ema_slow",       0.0))
+    sweep         = bool(features["sweep_detected"])
+    double_sweep  = bool(features["double_sweep"])
+    retest_depth  = float(features["retest_depth"])
+    csr           = int(  features["candles_since_sweep"])
+    momentum      = float(features["momentum_score"])
+    body_ratio    = float(features["body_ratio"])
+    disp_strength = float(features["disp_strength"])
+    ema_fast      = float(features["ema_fast"])
+    ema_slow      = float(features["ema_slow"])
+    ic = require_all(cfg, INTENT_CFG_KEYS, section_name="analytics", consumer="sl_tp_comparator")
 
     if sweep or double_sweep:
         return _INTENT_LIQ_SWEEP
-    if 0.3 <= retest_depth <= 0.7 and csr <= 5 and momentum > 0:
+    if (float(ic["pullback_retest_depth_min"]) <= retest_depth <= float(ic["pullback_retest_depth_max"])
+            and csr <= int(ic["pullback_max_candles_since_sweep"]) and momentum > 0):
         return _INTENT_PULLBACK
-    if body_ratio > 0.6 and disp_strength > 1.5:
+    if body_ratio > float(ic["breakout_body_ratio_min"]) and disp_strength > float(ic["breakout_disp_threshold"]):
         return _INTENT_BREAKOUT
     if (ema_fast > ema_slow and direction == -1) or (ema_fast < ema_slow and direction == 1):
         return _INTENT_REVERSAL
@@ -124,15 +135,16 @@ def compute_legacy_levels(
     rr is the PLANNED RR (tp1 distance / sl distance), not always 1.0.
     """
     close        = float(features.get("close", entry))
-    atr          = float(features.get("atr", 0.0))
-    intent       = derive_intent_from_features(features, direction)
+    atr          = float(features["atr"])
+    intent       = derive_intent_from_features(features, direction, cfg)
     sl_mult      = float(require(cfg, "legacy_sl_atr_mult", section_name="analytics", consumer="sl_tp_comparator"))
-    tp_mult_key  = _DEFAULT_LEGACY_TP_MULTS.get(intent, "legacy_tp_atr_mult_breakout")
-    tp_mult      = float(cfg.get(tp_mult_key, 2.0))
+    tp_mult_key  = _DEFAULT_LEGACY_TP_MULTS[intent]
+    tp_mult      = float(require(cfg, tp_mult_key, section_name="analytics", consumer="sl_tp_comparator"))
+    tp2_multiple = float(require(cfg, "legacy_tp2_multiple", section_name="analytics", consumer="sl_tp_comparator"))
 
     sl = close - sl_mult * atr if direction == 1 else close + sl_mult * atr
     tp1 = entry + direction * tp_mult * atr
-    tp2 = entry + direction * tp_mult * 2.0 * atr
+    tp2 = entry + direction * tp_mult * tp2_multiple * atr
 
     risk_dist = abs(entry - sl)
     rr = abs(tp1 - entry) / risk_dist if risk_dist > 0 else 0.0
@@ -366,7 +378,7 @@ class SLTPComparator:
             entry_fill = float(tr.get("entry_price_fill") or tr.get("entry_price_raw", 0.0))
             direction  = 1 if str(tr.get("direction", "LONG")).upper() == "LONG" else -1
             features   = tr.get("features", {})
-            atr        = float(features.get("atr", tr.get("live_atr", 1.0)) or 1.0)
+            atr        = float(features["atr"])
 
             # -- CRT result: directly from TradeRecord (no re-simulation) ------
             crt_exit_rr  = float(tr.get("pnl_rr_net") or tr.get("pnl_rr_raw", 0.0))
@@ -454,10 +466,11 @@ class SLTPComparator:
         b   = legacy.get(m, 0.0)
         delta = round(a - b, 6)
 
-        if abs(delta) < 1e-4:
+        eps = float(require(self._cfg, "winner_epsilon", section_name="analytics", consumer="sl_tp_comparator"))
+        if abs(delta) < eps:
             return "tie", delta, (
                 f"Both methods statistically equivalent on {m} "
-                f"(CRT={a:.4f}, Legacy={b:.4f}, delta_<0.0001). Keep CRT (simpler, single formula)."
+                f"(CRT={a:.4f}, Legacy={b:.4f}, delta_<{eps:g}). Keep CRT (simpler, single formula)."
             )
 
         if a > b:
@@ -609,7 +622,14 @@ def run_comparison_from_backtest(
     # Import here to avoid circular deps at module level
     from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
 
-    bt_cfg     = BacktestConfig.from_prod_config(instrument=instrument, pip_size=0.0001, scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
+    from config_layer.production_config import get_full_config_dict, get_prod_section
+    from config_layer.execution_planner import planner_config_from_production
+    _prod_comp = dict(get_prod_section("sl_tp_comparison"))
+    _planner = planner_config_from_production(get_full_config_dict(), instrument)
+    comp_cfg = {**_prod_comp, **{k: _planner[k] for k in INTENT_CFG_KEYS}, **(cfg_override or {})}
+    _pip = float(_prod_comp["pip_size"])
+
+    bt_cfg     = BacktestConfig.from_prod_config(instrument=instrument, pip_size=_pip, scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
     tmp_dir    = "results/sl_tp_comparison_tmp"
     loader     = CandleLoader(csv_path, instrument)
     runner     = BacktestRunner(bt_cfg, csv_path=csv_path)
@@ -633,19 +653,6 @@ def run_comparison_from_backtest(
     if not trade_records:
         log.warning("No trades in backtest — comparison will be empty")
 
-    _COMP_DEFAULTS = {
-        "legacy_sl_atr_mult": 1.0, "legacy_tp_atr_mult_breakout": 2.0,
-        "legacy_tp_atr_mult_pullback": 1.5, "legacy_tp_atr_mult_reversal": 1.0,
-        "legacy_tp_atr_mult_sweep": 1.2, "primary_metric": "expectancy_rr",
-        "max_candles_per_trade": 100, "output_path": "results/sl_tp_comparison.json",
-    }
-    try:
-        from config_layer.production_config import get_prod_section
-        _prod_comp = get_prod_section("sl_tp_comparison")
-    except (RuntimeError, KeyError):
-        log.warning("'sl_tp_comparison' section not in prod config — using built-in defaults")
-        _prod_comp = {}
-    comp_cfg = {**_COMP_DEFAULTS, **_prod_comp, **(cfg_override or {})}
     comp_cfg.pop("_comment", None)
 
     candles    = SLTPComparator.load_candles_from_csv(csv_path)

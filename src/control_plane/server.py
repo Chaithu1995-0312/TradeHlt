@@ -12,7 +12,17 @@ from pathlib import Path
 from typing import Any
 import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from config_layer.strict_config import ConfigKeyMissingError, require, require_all
+from config_layer.strict_config import ConfigKeyMissingError, require, require_all, tunables
+
+# Config-first (2026-10-21): paging / limit / token numbers live in the top-level `control_plane_limits`
+# production-config section. A missing key raises at import.
+_CP_KEYS = (
+    "llm_max_tokens", "keepalive_wait_s", "opportunities_page_default", "opportunities_per_page_max",
+    "trades_per_page_default", "trades_per_page_max", "chart_limit_default", "run_trace_bars_limit_default",
+    "agent_list_default", "agent_findings_max", "agent_audit_max", "agent_llm_requests_max",
+    "knowledge_top_k_default", "monitor_history_default",
+)
+_CP = tunables("control_plane_limits", _CP_KEYS, consumer="control_plane.server")
 from src.control_plane.jobs import JobManager
 from src.control_plane.registry import REPO_ROOT, command_spec_to_json, workflow_stage_order
 from src.control_plane.dashboard_api import TradingDashboardAPI
@@ -55,7 +65,7 @@ def _make_llm_caller(provider: str):
     def _caller(system, prompt):
         return llm_chat(
             [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-            max_tokens=1024,
+            max_tokens=_CP["llm_max_tokens"],
         )
     return _caller
 
@@ -1689,10 +1699,10 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                 if path == "/api/opportunities":
                     try:
                         page     = int(query.get("page",     ["1"])[0])
-                        per_page = int(query.get("per_page", ["20"])[0])
-                        per_page = min(max(per_page, 1), 500)
+                        per_page = int(query.get("per_page", [str(_CP["opportunities_page_default"])])[0])
+                        per_page = min(max(per_page, 1), _CP["opportunities_per_page_max"])
                     except (ValueError, IndexError):
-                        page, per_page = 1, 20
+                        page, per_page = 1, _CP["opportunities_page_default"]
                     instrument = query.get("instrument", ["EURUSD"])[0]
                     direction  = query.get("direction",  [""])[0]
                     outcome    = query.get("outcome",    [""])[0]
@@ -1714,10 +1724,10 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                 if path == "/api/trades":
                     try:
                         page     = int(query.get("page",     ["1"])[0])
-                        per_page = int(query.get("per_page", ["50"])[0])
-                        per_page = min(max(per_page, 1), 200)
+                        per_page = int(query.get("per_page", [str(_CP["trades_per_page_default"])])[0])
+                        per_page = min(max(per_page, 1), _CP["trades_per_page_max"])
                     except (ValueError, IndexError):
-                        page, per_page = 1, 50
+                        page, per_page = 1, _CP["trades_per_page_default"]
                     instrument = query.get("instrument", ["EURUSD"])[0]
                     run_id     = query.get("run_id", [""])[0] or None
                     self._send_json(HTTPStatus.OK, dash_api.trades_payload(
@@ -1747,9 +1757,9 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     from_ts    = query.get("from", [""])[0] or None
                     to_ts      = query.get("to", [""])[0] or None
                     try:
-                        limit = int(query.get("limit", ["1500"])[0])
+                        limit = int(query.get("limit", [str(_CP["chart_limit_default"])])[0])
                     except (ValueError, IndexError):
-                        limit = 1500
+                        limit = _CP["chart_limit_default"]
                     self._send_json(HTTPStatus.OK, chart_payload(
                         instrument, run_id, timeframe, limit, from_ts, to_ts))
                     return
@@ -1766,39 +1776,39 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     if path == "/api/run_trace/bars":
                         try:
                             _off = int(query.get("offset", ["0"])[0])
-                            _lim = int(query.get("limit", ["1000"])[0])
+                            _lim = int(query.get("limit", [str(_CP["run_trace_bars_limit_default"])])[0])
                         except ValueError:
-                            _off, _lim = 0, 1000
+                            _off, _lim = 0, _CP["run_trace_bars_limit_default"]
                         _cur = query.get("cursor", ["auto"])[0]
                         self._send_json(HTTPStatus.OK, _rt.bars(_rid, _off, _lim, cursor=_cur))
                         return
                 # ── Agent panel endpoints (read-only JSONL tails) ─────────────
                 if path == "/api/agent/findings":
                     try:
-                        limit = int(query.get("limit", ["20"])[0])
+                        limit = int(query.get("limit", [str(_CP["agent_list_default"])])[0])
                     except (ValueError, IndexError):
-                        limit = 20
-                    limit = min(max(limit, 1), 200)
+                        limit = _CP["agent_list_default"]
+                    limit = min(max(limit, 1), _CP["agent_findings_max"])
                     self._send_json(HTTPStatus.OK, {
                         "findings": _tail_jsonl_lines(REPO_ROOT / "logs" / "agent_findings.jsonl", limit),
                     })
                     return
                 if path == "/api/agent/audit":
                     try:
-                        limit = int(query.get("limit", ["20"])[0])
+                        limit = int(query.get("limit", [str(_CP["agent_list_default"])])[0])
                     except (ValueError, IndexError):
-                        limit = 20
-                    limit = min(max(limit, 1), 500)
+                        limit = _CP["agent_list_default"]
+                    limit = min(max(limit, 1), _CP["agent_audit_max"])
                     self._send_json(HTTPStatus.OK, {
                         "audit": _tail_jsonl_lines(REPO_ROOT / "logs" / "agent_audit.jsonl", limit),
                     })
                     return
                 if path == "/api/agent/llm_requests":
                     try:
-                        limit = int(query.get("limit", ["20"])[0])
+                        limit = int(query.get("limit", [str(_CP["agent_list_default"])])[0])
                     except (ValueError, IndexError):
-                        limit = 20
-                    limit = min(max(limit, 1), 200)
+                        limit = _CP["agent_list_default"]
+                    limit = min(max(limit, 1), _CP["agent_llm_requests_max"])
                     self._send_json(HTTPStatus.OK, {
                         "requests": _tail_jsonl_lines(REPO_ROOT / "logs" / "agent_llm_requests.jsonl", limit),
                     })
@@ -1834,7 +1844,7 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
 
                 if path == "/api/knowledge/search":
                     q = query.get("q", [""])[0]
-                    top_k = int(query.get("top_k", ["10"])[0] or 10)
+                    top_k = int(query.get("top_k", [str(_CP["knowledge_top_k_default"])])[0] or _CP["knowledge_top_k_default"])
                     truth_class = query.get("truth_class", [None])[0] or None
                     include_historical = query.get("include_historical", ["1"])[0] not in ("0", "false", "False")
                     explain = query.get("explain", ["0"])[0] in ("1", "true", "True")
@@ -1946,9 +1956,9 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                 if path.startswith("/monitors/history/"):
                     command_id = path[len("/monitors/history/"):]
                     try:
-                        limit = int(query.get("limit", ["50"])[0])
+                        limit = int(query.get("limit", [str(_CP["monitor_history_default"])])[0])
                     except (ValueError, IndexError):
-                        limit = 50
+                        limit = _CP["monitor_history_default"]
                     self._send_json(HTTPStatus.OK, api.monitor_history_payload(command_id, limit=limit))
                     return
                 # ── Workflow-node Context (M5): code (flow) + run + doc per pipeline stage ──
@@ -2298,7 +2308,7 @@ def run_server(host: str = "127.0.0.1", port: int = 8787) -> None:
     print("Press Ctrl+C to stop.")
     try:
         while True:
-            threading.Event().wait(3600)
+            threading.Event().wait(_CP["keepalive_wait_s"])
     except KeyboardInterrupt:
         pass
     finally:

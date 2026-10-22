@@ -162,7 +162,7 @@ def resolve_feature_windows(cfg: Optional[Mapping] = None) -> dict[str, tuple[in
         if not isinstance(bounds, Sequence) or len(bounds) != 2:
             raise ValueError(f"{_CONFIG_KEY}[{name!r}] must be [start_hour, end_hour], got {bounds!r}")
         start, end = int(bounds[0]), int(bounds[1])
-        if not (0 <= start < 24 and 0 < end <= 24 and start < end):
+        if not (0 <= start < 24 and 0 < end <= 24 and start < end):  # structural: hour-of-day range
             raise ValueError(
                 f"{_CONFIG_KEY}[{name!r}] = [{start}, {end}) is not a valid half-open UTC hour "
                 f"window (0 <= start < end <= 24). Wrap-around windows are not supported."
@@ -181,7 +181,7 @@ def classify_session_feature(hour, cfg: Optional[Mapping] = None) -> int:
     """
     windows = resolve_feature_windows(cfg)
     h = int(hour)
-    if not 0 <= h <= 23:
+    if not 0 <= h <= 23:  # structural: hour-of-day range
         raise ValueError(f"hour_of_day must be in [0, 23], got {h}")
 
     in_london = windows["LONDON"][0] <= h < windows["LONDON"][1]

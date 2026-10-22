@@ -6,11 +6,13 @@ the lower wick of a swing low: [low, body bottom], with body bottom = low + lowe
 A zero wick is not a block.
 
 The swing is the same causal window as features.smc._geometry.detect_causal_swings: bar j
-is an extreme of [j-k, j+k], scanned recent to old, ties by == max / == min. The block
+is a STRICT extreme of [j-k, j+k] (a tie is not a swing), scanned recent to old. The block
 goes live at the confirmation bar j+k. Bars through j+k are the confirming window and do
-not kill it. A later bar kills a bearish block when its close is above the wick high or
-its high reaches the body top. The bullish mirror is a close below the wick low or a low
-that reaches the body bottom.
+not kill it. A later bar kills a bearish block only when it CLOSES above the wick high; the
+bullish mirror is a close below the wick low. Trading into the wick does not kill it.
+2026-10-21 (user: bug fix, by MKT-E07 zone violation = close beyond the far edge; and
+MKT-L01 strict pivots): before, the first trade into the wick killed the block and ties
+counted as swings.
 
 Pure. `k` is an argument. No config read. No scratchpad import.
 """
@@ -39,18 +41,19 @@ def find_live_rejection_blocks(
         seg = bars[j - k: j + k + 1]
         c = bars[j]
         later = bars[j + k + 1:]
-        if bear is None and c.high == max(b.high for b in seg):
+        others = seg[:k] + seg[k + 1:]
+        if bear is None and c.high > max((b.high for b in others), default=float("-inf")):
             wick = _cm.upper_wick(c.open, c.high, c.close)
             if wick > 0:
                 body_top = c.high - wick
-                dead = any(b.close > c.high or b.high >= body_top for b in later)
+                dead = any(b.close > c.high for b in later)
                 if not dead:
                     bear = Zone(high=c.high, low=body_top, formed_at_index=c.index, bullish=False)
-        if bull is None and c.low == min(b.low for b in seg):
+        if bull is None and c.low < min((b.low for b in others), default=float("inf")):
             wick = _cm.lower_wick(c.open, c.low, c.close)
             if wick > 0:
                 body_bottom = c.low + wick
-                dead = any(b.close < c.low or b.low <= body_bottom for b in later)
+                dead = any(b.close < c.low for b in later)
                 if not dead:
                     bull = Zone(low=c.low, high=body_bottom, formed_at_index=c.index, bullish=True)
         if bull is not None and bear is not None:

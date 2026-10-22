@@ -519,7 +519,7 @@ def verify_label_trace_resolution(
         # trace_id = f"{run_id}:{instrument}:{bar_ts.isoformat()}" (runtime.layer_trace.
         # make_trace_id). maxsplit=2 leaves the isoformat ts (itself colon-bearing) whole.
         parts = tid.split(":", 2)
-        if len(parts) != 3 or parts[0] != lt:
+        if len(parts) != 3 or parts[0] != lt:  # structural: identity segment count
             problems.append(f"labels[{i}] trace_id {tid!r} does not start with its own lt_id {lt!r}")
             continue
         try:

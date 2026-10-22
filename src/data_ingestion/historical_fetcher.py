@@ -49,6 +49,10 @@ from data_ingestion.ohlcv_schema import (  # type: ignore
     require_ohlcv_columns, require_reviewed_clock, resolve_ohlcv_headers, validate_ohlcv_row,
 )
 from utils.logging_config import get_flow_logger             # type: ignore
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): the gap tolerance lives in the top-level `backtest_telemetry` section.
+_FT = _tunables("backtest_telemetry", ("fetch_gap_tolerance",), consumer="historical_fetcher")
 
 logger = get_flow_logger("DATA_INGESTION")
 
@@ -372,7 +376,7 @@ class HistoricalFetcher:
 
         for i in range(1, len(rows)):
             delta = (rows[i].ts - rows[i - 1].ts).total_seconds()
-            if delta > interval_sec * 1.5:
+            if delta > interval_sec * _FT["fetch_gap_tolerance"]:
                 gap = (rows[i - 1].ts, rows[i].ts)
                 gaps.append(gap)
                 logger.warning(
@@ -578,10 +582,13 @@ def _parse_csv_ts(row: dict) -> Optional[datetime]:
 def _tf_to_seconds(timeframe: str) -> float:
     """Candle interval in seconds for gap detection."""
     mapping = {
-        "M1": 60, "M5": 300, "M15": 900,
-        "H1": 3600, "H4": 14400, "D1": 86400,
+        "M1": 60, "M5": 300, "M15": 900,  # structural: timeframe seconds (unit identity)
+        "H1": 3600, "H4": 14400, "D1": 86400,  # structural: timeframe seconds (unit identity)
     }
-    return float(mapping.get(timeframe.upper(), 900))
+    try:
+        return float(mapping[timeframe.upper()])
+    except KeyError:
+        raise ValueError(f"unknown timeframe {timeframe!r}; expected one of {sorted(mapping)}") from None
 
 
 def _batched(items: list, size: int) -> Iterator[list]:

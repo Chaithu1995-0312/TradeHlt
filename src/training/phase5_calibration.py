@@ -36,23 +36,18 @@ from typing import Callable, Optional
 log = logging.getLogger("Phase5Calibration")
 
 # ─────────────────────────────────────────────────────────────────────────────
-# CONFIG LOAD  (fail-open on missing section; fail-fast on gate violation)
+# CONFIG LOAD  (strict since 2026-10-21: a missing section or key raises; no code defaults)
 # ─────────────────────────────────────────────────────────────────────────────
 
-try:
-    from config_layer.production_config import get_prod_section as _get_section
-    _P5_CFG: dict = _get_section("phase5_calibration")
-except Exception:
-    _P5_CFG = {}
+from config_layer.production_config import get_prod_section as _get_section
+_P5_CFG: dict = _get_section("phase5_calibration")
 
 
-def _require(key: str, default):
-    """Return config value or hard default; logs when falling back."""
-    val = _P5_CFG.get(key)
-    if val is None:
-        log.debug("phase5_calibration: '%s' not in config, default=%s", key, default)
-        return default
-    return val
+def _require(key: str):
+    """Return the config value; a missing key raises (no code default)."""
+    if key not in _P5_CFG or _P5_CFG[key] is None:
+        raise KeyError(f"phase5_calibration.{key} is required in the production config (no code default)")
+    return _P5_CFG[key]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -74,13 +69,13 @@ class Phase5Config:
     @classmethod
     def from_prod_config(cls) -> "Phase5Config":
         return cls(
-            val_ratio        = float(_require("val_ratio",        0.30)),
-            min_val_samples  = int(  _require("min_val_samples",  30)),
-            min_corr         = float(_require("min_corr",         0.10)),
-            max_cal_error    = float(_require("max_cal_error",    0.25)),
-            cv_corr_std_max  = float(_require("cv_corr_std_max",  0.05)),
-            cv_n_folds       = int(  _require("cv_n_folds",       3)),
-            require_cv_stable= bool( _require("require_cv_stable", True)),
+            val_ratio        = float(_require("val_ratio")),
+            min_val_samples  = int(  _require("min_val_samples")),
+            min_corr         = float(_require("min_corr")),
+            max_cal_error    = float(_require("max_cal_error")),
+            cv_corr_std_max  = float(_require("cv_corr_std_max")),
+            cv_n_folds       = int(  _require("cv_n_folds")),
+            require_cv_stable= bool( _require("require_cv_stable")),
         )
 
 
@@ -111,7 +106,7 @@ def _run_gates(metrics: dict, cv_stable: bool) -> tuple[bool, dict, str]:
     gate_checks: dict[str, bool] = {
         "min_val_samples": metrics.get("n_val", 0)               >= _CFG.min_val_samples,
         "min_corr":        metrics.get("corr_expected_rr", 0.0)  >= _CFG.min_corr,
-        "max_cal_error":   metrics.get("calibration_error", 1.0) <= _CFG.max_cal_error,
+        "max_cal_error":   metrics.get("calibration_error", 1.0) <= _CFG.max_cal_error,  # structural: absent error reads as the worst possible (1.0) - fail-safe
         **( {"cv_stable": cv_stable} if _CFG.require_cv_stable else {} ),
     }
     approved = all(gate_checks.values())
@@ -197,7 +192,7 @@ def make_calibration_fn(
             cv      = cross_val_gaussian(X_raw, y_rr, n_folds=_CFG.cv_n_folds)
             cv_stable               = cv.get("stable", False)
             metrics["cv_corr_mean"] = cv.get("corr_mean", 0.0)
-            metrics["cv_corr_std"]  = cv.get("corr_std",  1.0)
+            metrics["cv_corr_std"]  = cv.get("corr_std",  1.0)  # structural: absent std reads as worst-case (fail-safe)
         except Exception as exc:
             log.warning(
                 "Phase5[%s]: cross_val_gaussian failed (%s) — cv_stable=False",

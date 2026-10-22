@@ -64,9 +64,9 @@ def validate_ternary(w: Sequence[Sequence[float]], *, name: str = "W") -> None:
             fv = float(v)
             if fv not in allowed:
                 # tolerate tiny float noise from JSON
-                if abs(fv) < 1e-6:
+                if abs(fv) < 1e-6:  # structural: float-equality tolerance for ternary check
                     continue
-                if abs(fv - 1.0) < 1e-6 or abs(fv + 1.0) < 1e-6:
+                if abs(fv - 1.0) < 1e-6 or abs(fv + 1.0) < 1e-6:  # structural: float-equality tolerance for ternary check
                     continue
                 raise ValueError(
                     f"{name}[{i}][{j}]={fv} not ternary {{-1,0,+1}}"

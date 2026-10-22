@@ -46,7 +46,16 @@ ALERT_LOG_PATH = LOGS_DIR / "live_alerts.jsonl"
 # Default zone runtime artifact — layout owned by ModelPaths (Phase 0).
 # Version selection remains models/zone_gate_registry.json via ModelResolver.
 from config_layer.model_paths import ModelPaths as _ModelPaths
+from config_layer.conventions import neutral_score
+from config_layer.strict_config import tunables as _tunables
 ZONE_REGISTRY_PATH = str(_ModelPaths.ZONE_GATE_RUNTIME_ALIAS)
+
+# Config-first (2026-10-21): the standalone tier of the zone gate (direct construction with no engine_runner
+# config - research adapters, unit tests, smoke test) takes its top-k / min-samples / zone threshold, and the
+# alert time-decay rate, from the top-level `engine_fallbacks` section instead of code literals. The live spine
+# still passes its own fail-fast values (engine_runner.feature_cluster_similarity.*).
+_EF = _tunables("engine_fallbacks", ("zone_gate_top_k_standalone", "zone_gate_min_samples_standalone",
+                                     "zone_default_threshold", "alert_time_decay_rate"), consumer="live_engine")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # BITNET ZONE GATE
@@ -130,7 +139,7 @@ class BitNetZoneGate:
         # The live spine enforces this fail-fast at the engine_runner config boundary
         # (engine_runner.feature_cluster_similarity.top_k); the soft default here serves only standalone /
         # manual callers (direct instantiation, _smoke_test.py). Default 3 = historical.
-        self._top_n: int = int((config or {}).get("zone_gate_top_k", 3))
+        self._top_n: int = int((config or {}).get("zone_gate_top_k", _EF["zone_gate_top_k_standalone"]))
         # Hot-reload watcher: detects discover_zones promotion mid-session.
         self._watcher = RegistryWatcher(zone_path)
 
@@ -160,7 +169,7 @@ class BitNetZoneGate:
         # no config is by definition not the configured spine, so there is no config to
         # silently fall back FROM. Do not "fix" this to a strict read: it would break
         # standalone construction without closing any real config-drift hole.
-        _min_samples = float(_cfg.get("feature_cluster_similarity_min_samples", 50))
+        _min_samples = float(_cfg.get("feature_cluster_similarity_min_samples", _EF["zone_gate_min_samples_standalone"]))
         _total_samples = sum(float(z.get("weight", 0)) for z in self._zones)
         if self._zones and _total_samples < _min_samples:
             self._underpowered = True
@@ -373,7 +382,7 @@ class BitNetZoneGate:
                 # allowed/threshold/id fields feed only the standalone
                 # (non-live-consumed) return contract; also inside a
                 # try/except whose own except is a debug-log-only fallback.
-                thresh = float(zone.get("threshold", 0.7))
+                thresh = float(zone.get("threshold", _EF["zone_default_threshold"]))
                 zid    = zone.get("id", "unknown")
                 all_scores.append(float(score))
 
@@ -611,7 +620,7 @@ def send_telegram_alert(
             "parse_mode": "Markdown",
         }
         resp = requests.post(url, json=payload, timeout=timeout)
-        if resp.status_code == 200:
+        if resp.status_code == 200:  # structural: HTTP status code
             return True, None
         else:
             err = f"HTTP {resp.status_code}: {resp.text[:200]}"
@@ -656,7 +665,7 @@ def format_alert_message(
     ml_line = f"🧠 *ML Score:* `{ml_score:.2f}`\n" if ml_score is not None else ""
 
     prob_line = ""
-    if probabilities and len(probabilities) == 4:
+    if probabilities and len(probabilities) == 4:  # structural: four outcome classes (loss / small / mid / big)
         p_loss, p_small, p_mid, p_big = [round(p, 2) for p in probabilities]
         prob_line = (
             f"📉 Loss `{p_loss:.0%}`  "
@@ -983,7 +992,7 @@ class LiveEngine:
                 _aug = dict(trade_data)
                 _aug["ema_momentum_kernel_score"] = confidence
                 _aug["gaussian_p_win"] = (
-                    max(probabilities) if probabilities else 0.5
+                    max(probabilities) if probabilities else neutral_score()
                 )
                 ml_info  = _rr_layer.score(_aug, threshold=self.config.confidence_min)
                 ml_score = ml_info.get("final_score")
@@ -1032,8 +1041,13 @@ class LiveEngine:
         # EPIC-84 KEPT: the trade decision (decision/reason/expected_rr/
         # confidence) is already final by this point — time_decay only affects
         # the displayed alert text below, not whether or what fires.
-        time_decay = float(trade_data.get("time_decay_feature",
-                    math.exp(-0.05 * int(trade_data.get("candles_since_sweep", 0)))))
+        _csr = trade_data.get("candles_since_sweep")
+        if "time_decay_feature" in trade_data:
+            time_decay = float(trade_data["time_decay_feature"])
+        elif _csr is not None:
+            time_decay = math.exp(-_EF["alert_time_decay_rate"] * int(_csr))
+        else:
+            time_decay = None   # unknown: the alert keeps its own display default rather than a made-up age
 
         message = format_alert_message(
             symbol        = symbol,
@@ -1045,7 +1059,7 @@ class LiveEngine:
             probabilities  = probabilities,
             regime         = regime,
             session        = session,
-            time_decay     = time_decay,
+            **({} if time_decay is None else {"time_decay": time_decay}),
             timeframe      = timeframe,
         )
 

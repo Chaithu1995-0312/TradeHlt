@@ -19,6 +19,7 @@ from engines.feature_cluster_similarity import (
     compute_weighted_cluster_score,
     run_feature_cluster_similarity,
 )
+from config_layer.conventions import neutral_score
 
 logger = logging.getLogger(__name__)
 
@@ -63,10 +64,10 @@ def score_zone_cluster(
                 return compute_weighted_cluster_score(
                     top_scores, spread_max=cluster_spread_max
                 )
-            return float(result.get("score", 0.5))
+            return float(result.get("score", neutral_score()))
         except Exception as exc:
-            logger.debug("ZoneGate scoring fallback (0.5): %s", exc)
-            return 0.5
+            logger.debug("ZoneGate scoring fallback (neutral): %s", exc)
+            return neutral_score()
 
     zone_raw = run_feature_cluster_similarity(
         raw_features=raw_features,

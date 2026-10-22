@@ -29,6 +29,8 @@ from typing import Callable, Optional
 
 from config_layer.strict_config import ConfigKeyMissingError, require_all
 
+from config_layer.conventions import neutral_score  # noqa: E402
+
 logger = logging.getLogger("FusionEngine")
 
 
@@ -53,7 +55,7 @@ class ScoreNormalizer:
         lo = min(self._scores)
         hi = max(self._scores)
         if hi == lo:
-            return 0.5
+            return neutral_score()
         return max(0.0, min(1.0, (score - lo) / (hi - lo)))
 
     @property
@@ -278,13 +280,13 @@ class GaussianAdapter:
         try:
             result = self._scorer.compute(features, candle_idx)
             if result is None:
-                return 0.5
+                return neutral_score()
             if isinstance(result, dict):
-                return _clamp(float(result.get("final", result.get("score", 0.5))))
+                return _clamp(float(result.get("final", result.get("score", neutral_score()))))
             return _clamp(float(result))
         except Exception as e:
-            logger.warning(f"GaussianAdapter.score() failed: {e}. Returning 0.5.")
-            return 0.5
+            logger.warning(f"GaussianAdapter.score() failed: {e}. Returning the neutral score.")
+            return neutral_score()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -390,7 +392,7 @@ class FusionEngine:
             if not all(k in weights for k in required):
                 raise ValueError(f"Weights dict must contain keys: {required}")
             weight_sum = sum(float(v) for v in weights.values())
-            if abs(weight_sum - 1.0) > 0.01:
+            if abs(weight_sum - 1.0) > 0.01:  # structural: weights-sum-to-one tolerance (the sum is declared 1.0 +/- 0.01 in the message)
                 raise ValueError(f"Weights sum to {weight_sum:.3f}, must be 1.0 ±0.01")
             w_crt = weights["crt"]
             w_gaussian = weights["ema_momentum_kernel"]
@@ -614,9 +616,9 @@ class FusionEngine:
         # Guard: adapter may be None when evaluate() is called in batch
         # compute()-only mode (engine_runner uses compute(), not evaluate()).
         if self.gaussian is None:
-            logger.warning("FusionEngine.evaluate(): gaussian_adapter is None — using 0.5 neutral.")
+            logger.warning("FusionEngine.evaluate(): gaussian_adapter is None — using the neutral score.")
             return FusionResult(
-                final_score=0.5, gaussian=0.5, neural=None, llm=None,
+                final_score=neutral_score(), gaussian=neutral_score(), neural=None, llm=None,
                 llm_fired=False, action="REJECT", risk_mult=0.0,
             )
         g_score = self.gaussian.score(features, candle_idx)
@@ -709,9 +711,9 @@ class FusionEngine:
         if score >= self.cfg.tier_full:
             return "TRADE", 1.0
         elif score >= self.cfg.tier_half:
-            return "TRADE", 0.5
+            return "TRADE", 0.5   # structural: the tier name defines its multiplier (half = 0.5x)
         elif score >= self.cfg.tier_quarter:
-            return "TRADE", 0.25
+            return "TRADE", 0.25  # structural: the tier name defines its multiplier (quarter = 0.25x)
         else:
             return "REJECT", 0.0
 

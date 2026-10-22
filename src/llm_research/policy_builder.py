@@ -4,6 +4,11 @@
 #
 import logging
 from src.llm_research.pattern_extractor import ExtractedPolicy
+from src.config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds / token budgets / fallback policy live in the top-level `llm_research_params` section.
+_LR = _tunables("llm_research_params", ("policy_default_factor", "factor_cap", "neutral_confidence", "tier1_confidence", "tier2_confidence", ), consumer="llm_research")
+
 
 log = logging.getLogger(__name__)
 
@@ -66,15 +71,15 @@ class PolicyEngine:
             return {"tier": "TIER_3", "action": "BLOCK", "factor": 0.0, "confidence": confidence, "blocked_by": "tier_3"}
 
         # ── Apply boosters ─────────────────────────────────────────────────
-        factor = 1.0
+        factor = _LR["policy_default_factor"]
         for b in self._boosters:
             if _eval_condition(b.get("condition", ""), features):
-                factor = max(factor, float(b.get("factor", 1.0)))
+                factor = max(factor, float(b.get("factor", _LR["policy_default_factor"])))
 
         return {
             "tier": tier,
             "action": "TRADE",
-            "factor": min(factor, 1.5),  # cap at 1.5×
+            "factor": min(factor, _LR["factor_cap"]),  # cap (llm_research_params.factor_cap)
             "confidence": confidence,
             "blocked_by": None,
         }
@@ -82,7 +87,7 @@ class PolicyEngine:
     def _compute_confidence(self, features: dict) -> float:
         """Evaluate the LLM-provided confidence formula against features."""
         if not self._confidence_formula:
-            return 0.5
+            return _LR["neutral_confidence"]
         try:
             # Simple safe eval: replace feature names with values
             expr = self._confidence_formula
@@ -90,7 +95,7 @@ class PolicyEngine:
                 expr = expr.replace(k, str(float(v)))
             return max(0.0, min(1.0, float(eval(expr))))  # noqa: S307 — sandboxed numeric formula
         except Exception:
-            return 0.5
+            return _LR["neutral_confidence"]
 
     def _classify_tier(self, features: dict, confidence: float) -> str:
         """Classify into TIER_1/TIER_2/TIER_3 based on confidence formula thresholds."""
@@ -104,9 +109,9 @@ class PolicyEngine:
             return "TIER_2"
 
         # Fallback: confidence-based tiering
-        if confidence >= 0.75:
+        if confidence >= _LR["tier1_confidence"]:
             return "TIER_1"
-        elif confidence >= 0.55:
+        elif confidence >= _LR["tier2_confidence"]:
             return "TIER_2"
         return "TIER_3"
 

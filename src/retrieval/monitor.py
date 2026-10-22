@@ -20,6 +20,11 @@ from pathlib import Path
 from typing import Any
 
 from retrieval.config import RetrievalConfig
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): subprocess timeouts live in the top-level `subprocess_timeouts` section.
+_TO = _tunables("subprocess_timeouts", ("git_probe_s", ), consumer="subprocess")
+
 
 
 @dataclass
@@ -159,7 +164,7 @@ class Monitor:
         try:
             result = subprocess.run(
                 ["git", "rev-list", "--count", f"{self._indexed_commit}..HEAD"],
-                capture_output=True, text=True, timeout=5,
+                capture_output=True, text=True, timeout=_TO["git_probe_s"],
                 cwd=self.config.repo_root,
             )
             staleness = int(result.stdout.strip()) if result.returncode == 0 else 0
@@ -194,7 +199,7 @@ class Monitor:
         try:
             result = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
-                capture_output=True, text=True, timeout=5,
+                capture_output=True, text=True, timeout=_TO["git_probe_s"],
                 cwd=self.config.repo_root,
             )
             return result.stdout.strip() if result.returncode == 0 else "unknown"

@@ -198,7 +198,7 @@ def _plausibility(
         p99 = ordered[min(len(ordered) - 1, int(0.99 * len(ordered)))]
         metrics["gap_p99_tr"] = round(p99 / mtr, 4)
         metrics["gap_max_tr"] = round(max(gaps) / mtr, 4)
-        metrics["gap_over_3tr"] = sum(1 for g in gaps if g > 3 * mtr)
+        metrics["gap_over_3tr"] = sum(1 for g in gaps if g > 3 * mtr)  # structural: metric name gap_over_3tr encodes the 3x multiple
     else:
         metrics["gap_p99_tr"] = None
         metrics["gap_max_tr"] = None

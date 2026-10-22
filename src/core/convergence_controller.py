@@ -58,6 +58,9 @@ _SIG_K = 8.0
 _SIG_T = 0.6
 
 
+from config_layer.conventions import neutral_score  # noqa: E402
+
+
 def _clamp(v: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, v))
 
@@ -106,6 +109,7 @@ class ConvergenceController:
             sig_k=float(_req("sig_k")),
             sig_t=float(_req("sig_t")),
             penalty_sig_k=float(_req("penalty_sig_k")),
+            zone_dampening_power=float(_req("zone_dampening_power")),
             penalty_sig_t=float(_req("penalty_sig_t")),
         )
 
@@ -126,6 +130,7 @@ class ConvergenceController:
         sig_k:              float = _SIG_K,
         sig_t:              float = _SIG_T,
         penalty_sig_k:      float = 8.0,
+        zone_dampening_power: float = 4.0,
         penalty_sig_t:      float = 0.5,
     ) -> None:
         self._window_size      = window_size
@@ -138,6 +143,7 @@ class ConvergenceController:
         self._sig_k            = float(sig_k)
         self._sig_t            = float(sig_t)
         self._penalty_sig_k    = float(penalty_sig_k)
+        self._zone_dampening_power = float(zone_dampening_power)
         self._penalty_sig_t    = float(penalty_sig_t)
         self._threshold        = _clamp(initial_threshold, self._thresh_min, self._thresh_max)
         self._abs_quality_floor = _clamp(abs_quality_floor, 0.0, self._thresh_max)
@@ -193,17 +199,18 @@ class ConvergenceController:
           and optionally debug (dict of intermediate values).
         """
         # --- Extract raw scores (default 0.5 for missing engines) ---
+        _n = neutral_score()
         raw = {
-            "crt":       float(scores.get("crt",       0.5)),
-            "ema_momentum_kernel":  float(scores.get("ema_momentum_kernel",  0.5)),
-            "feature_cluster_similarity": float(scores.get("feature_cluster_similarity", 0.5)),
-            "candle_commitment":        float(scores.get("candle_commitment",        0.5)),
+            "crt":       float(scores.get("crt",       _n)),
+            "ema_momentum_kernel":  float(scores.get("ema_momentum_kernel",  _n)),
+            "feature_cluster_similarity": float(scores.get("feature_cluster_similarity", _n)),
+            "candle_commitment":        float(scores.get("candle_commitment",        _n)),
         }
         missing = [k for k in ("crt", "ema_momentum_kernel", "feature_cluster_similarity", "candle_commitment") if k not in scores]
 
         # Cold-start: skip transformations, honour weighted_score if supplied
         if not self.is_warm:
-            base = float(weighted_score) if weighted_score is not None else sum(raw.values()) / 4.0
+            base = float(weighted_score) if weighted_score is not None else sum(raw.values()) / len(raw)
             base = _clamp(base)
             floor_breached_cs = base < self._abs_quality_floor
             return {
@@ -221,7 +228,7 @@ class ConvergenceController:
 
         # --- Step 1: BitNet dampening on feature_cluster_similarity only ---
         zg = raw["feature_cluster_similarity"]
-        dampened_zg = (zg ** 4) if zg > 0.5 else zg
+        dampened_zg = (zg ** self._zone_dampening_power) if zg > _n else zg
 
         working = {
             "crt":       raw["crt"],
@@ -244,7 +251,7 @@ class ConvergenceController:
         base_avg = (
             _clamp(float(weighted_score))
             if weighted_score is not None
-            else sum(cal_values) / 4.0
+            else sum(cal_values) / len(cal_values)
         )
         final    = _clamp(base_avg * (1.0 - penalty))
 

@@ -24,11 +24,23 @@ from typing import Optional
 TARGET_POLICIES = ("fixed_r", "structural_tp2")
 #: §3.2 key 4 allowed values.
 DECIDERS = ("engine", "resolver")
+CONSTRUCTION_ROUTES = ("legacy", "shared_native")
+
+
+def validate_construction_route(route, decider, entry_semantics):
+    """Configuration authority for the selected constructor/resolver route."""
+    if route not in CONSTRUCTION_ROUTES:
+        raise ValueError(f"setup.construction_route must be one of {CONSTRUCTION_ROUTES}, got {route!r}")
+    if route == "shared_native" and (decider != "engine" or entry_semantics not in CONFIRMED_ENTRY_SEMANTICS):
+        raise ValueError("shared_native construction_route requires engine decider and confirmation-time entry")
+    return route
 #: Entry-chain key 1 (2026-10-01). `approval_bar_legacy` = today: the trade is built at the
 #: RETEST bar's close but only opened on the NEXT bar, after soft-confirmation approves, and the
 #: approval bar is never walked for SL/TP. `resting_order` = the order fills at the retest close
 #: and every soft-confirmation bar is walked; an unconfirmed setup is flattened at that bar's close.
-ENTRY_SEMANTICS = ("approval_bar_legacy", "resting_order")
+ENTRY_SEMANTICS = ("approval_bar_legacy", "resting_order", "approval_bar_close")
+# Confirmation-time entries have no live position during soft confirmation.
+CONFIRMED_ENTRY_SEMANTICS = ("approval_bar_legacy", "approval_bar_close")
 #: §3.2 key 1 / K23 F3 allowed values (existing, mirrors BacktestConfig.from_prod_config).
 SL_ANCHORS = ("displacement", "sweep_extreme")
 #: §3.2 key 6 / K23 F2 allowed values (existing).
@@ -42,6 +54,7 @@ V5_BASELINE: dict = {
     "target_policy": "fixed_r",
     "trade_ttl_candles": None,
     "decider": "engine",
+    "construction_route": "legacy",
     "entry_semantics": "approval_bar_legacy",
     "retest_stop_guard": False,
     "retrace_reset_pct": 0.5,
@@ -69,6 +82,7 @@ class Setup:
     target_policy: str
     trade_ttl_candles: Optional[int]
     decider: str
+    construction_route: str
     #: Entry-chain keys (2026-10-01), `setup` section like keys 2-4. Strictly required.
     entry_semantics: str
     retest_stop_guard: bool
@@ -122,6 +136,8 @@ class Setup:
             raise ValueError(
                 f"Setup: setup.entry_semantics={entry_semantics!r} must be one of {ENTRY_SEMANTICS}"
             )
+        construction_route = validate_construction_route(
+            _req(setup_section, "setup", "construction_route"), decider, entry_semantics)
         retest_stop_guard = _req(setup_section, "setup", "retest_stop_guard")
         if not isinstance(retest_stop_guard, bool):
             raise ValueError(
@@ -169,6 +185,7 @@ class Setup:
             target_policy=target_policy,
             trade_ttl_candles=trade_ttl_candles,
             decider=decider,
+            construction_route=construction_route,
             entry_semantics=entry_semantics,
             retest_stop_guard=retest_stop_guard,
             retrace_reset_pct=float(retrace_reset_pct),

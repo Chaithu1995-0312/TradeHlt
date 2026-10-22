@@ -55,6 +55,8 @@ except Exception as _rr_fusion_import_exc:  # pragma: no cover - defensive impor
     RRFusionLayer = None
     _RR_FUSION_IMPORT_ERROR = _rr_fusion_import_exc
 
+from config_layer.conventions import neutral_score  # noqa: E402
+
 logger = get_flow_logger("ENGINE_RUNNER")
 
 EXPECTED_ENGINES = {"crt", "ema_momentum_kernel", "feature_cluster_similarity", "candle_commitment"}
@@ -490,7 +492,7 @@ class EngineRunner:
                 "(PLAN-002 strict HOW key — no silent CODE default in production)"
             )
         _scw = _crt_sec["score_component_weights"]
-        if not isinstance(_scw, (list, tuple)) or len(_scw) != 4 or any(
+        if not isinstance(_scw, (list, tuple)) or len(_scw) != 4 or any(  # structural: the CRT score has exactly four components (sweep, breakout, retest, time)
             isinstance(c, bool) or not isinstance(c, (int, float))
             or not math.isfinite(float(c)) or float(c) < 0.0
             for c in _scw
@@ -617,9 +619,10 @@ class EngineRunner:
         }
         total = 0.0
         for name, w in weights.items():
-            s = float((engine_results.get(name) or {}).get("score", 0.5))
-            direction  = 1 if s >= 0.5 else -1
-            confidence = abs(s - 0.5) * 2.0
+            neutral = neutral_score()
+            s = float((engine_results.get(name) or {}).get("score", neutral))
+            direction  = 1 if s >= neutral else -1
+            confidence = abs(s - neutral) * 2.0  # structural: scale [0, 0.5] distance to a [0, 1] confidence
             total += w * direction * confidence
         return max(0.0, min(1.0, (total + 1.0) / 2.0))
 
@@ -628,7 +631,7 @@ class EngineRunner:
         Optional evaluate() path adapter.
         Returns a dict contract so callers can merge it into compute() payloads.
         """
-        raw_idx = (context or {}).get("candle_idx", input_data.get("candle_idx", 0))
+        raw_idx = (context or {}).get("candle_idx", input_data.get("candle_idx", 0))  # structural: a standalone call has no bar index; 0 = the first bar
         try:
             candle_idx = int(raw_idx)
         except (TypeError, ValueError):
@@ -653,12 +656,12 @@ class EngineRunner:
         # Audit: start bar record (no-op when debug_mode=False)
         bar_id    = str(input_data.get("bar_id", id(input_data)))
         timestamp = str(input_data.get("timestamp", ""))
-        price     = float(input_data.get("close", input_data.get("price", 0.0)))
+        price     = float(input_data["close"]) if "close" in input_data else None   # audit metadata: None = not supplied
         self._audit.start_bar(bar_id, timestamp, price)
 
         # Use <= 0.0 to guard against floating-point values like -0.0 or tiny
         # negatives from future adapter extensions, without relying on == 0.0.
-        if adapter_result.get("score", 1.0) <= 0.0:
+        if adapter_result.get("score", 1.0) <= 0.0:  # structural: an adapter that reports no score does not veto (1.0 = pass)
             reason = adapter_result.get("reason", "adapter_rejected")
             self._audit.finalize("REJECT", reason)
             self._audit.flush()
@@ -685,8 +688,8 @@ class EngineRunner:
         _zone_debug_config = {
             "zones_loaded_count": len(getattr(self._zone_gate, "_zones", []) or []),
             "inside_zone":        False,
-            "zone_strength":      float(zonegate_input.get("zone_strength",  0.0)),
-            "zone_freshness":     float(zonegate_input.get("zone_freshness", 0.0)),
+            "zone_strength":      zonegate_input.get("zone_strength"),    # debug payload: None = not supplied
+            "zone_freshness":     zonegate_input.get("zone_freshness"),
             "distance_to_nearest":zonegate_input.get("zone_distance"),
         } if _debug_mode else None
 
@@ -769,7 +772,7 @@ class EngineRunner:
                     "reason":    _sh.get("reason", "shadow_ml"),
                     "meta":      _sh.get("meta", {}),
                     "delta":     round(_sh["score"] - gaussian_result["score"], 4),
-                    "agreement": bool((_sh["score"] >= 0.5) == (gaussian_result["score"] >= 0.5)),
+                    "agreement": bool((_sh["score"] >= neutral_score()) == (gaussian_result["score"] >= neutral_score())),
                 }
             except Exception as _se:
                 logger.debug("EngineRunner: shadow gaussian compute failed — %s", _se)
@@ -788,7 +791,7 @@ class EngineRunner:
                     # F-038 Fix A: feed the FULL canonical vector so the model evaluates real inputs
                     # (RRFusionLayer.score → build_feature_vector → predict), instead of the 3-feature
                     # score_dict stub that forces a ~100% low-confidence gaussian bypass.
-                    _g = _safe_float(gaussian_result.get("score"), 0.5)
+                    _g = _safe_float(gaussian_result.get("score"), neutral_score())
                     _rr_trade = {k: _safe_float(input_data.get(k), 0.0) for k in CANONICAL_FEATURES}
                     _rr_trade["ema_momentum_kernel_score"] = _g
                     _rr_trade["gaussian_p_win"] = _g
@@ -798,8 +801,8 @@ class EngineRunner:
                         depth=_safe_float(input_data.get("retest_depth"), 0.0),
                         body=_safe_float(input_data.get("body_ratio"), 0.0),
                         disp=_safe_float(input_data.get("disp_strength"), 0.0),
-                        ema_momentum_kernel_score=_safe_float(gaussian_result.get("score"), 0.5),
-                        gaussian_p_win=_safe_float(gaussian_result.get("score"), 0.5),
+                        ema_momentum_kernel_score=_safe_float(gaussian_result.get("score"), neutral_score()),
+                        gaussian_p_win=_safe_float(gaussian_result.get("score"), neutral_score()),
                         is_asia=_safe_float(input_data.get("is_asia"), 0.0),
                         is_london=_safe_float(input_data.get("is_london"), 0.0),
                         is_newyork=_safe_float(input_data.get("is_newyork"), 0.0),
@@ -1039,7 +1042,7 @@ class EngineRunner:
         # ------------------------------------------------------------------ #
         selected = gate_result.get("selected", {})
         p_win = _safe_float(
-            engine_results.get("ema_momentum_kernel", {}).get("score"), 0.5
+            engine_results.get("ema_momentum_kernel", {}).get("score"), neutral_score()
         )
         zone_gate_ctx = {
             "valid": bool(zone_result.get("passed", False)),

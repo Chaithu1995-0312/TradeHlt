@@ -24,6 +24,11 @@ from datetime import datetime
 from typing import Any, Callable, Optional
 
 from config_layer.crt_engine_v2 import Candle, CRTEngine, CRTConfig
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): numbers live in the top-level `backtest_telemetry` section.
+_BTT = _tunables("backtest_telemetry", ("default_pip_size", ), consumer="runtime")
+
 
 #: Bar phases returned by `CRTBarDriver.advance`.
 WARMUP = "WARMUP"   # inside backtest.warmup_candles: nothing reaches the engine
@@ -304,7 +309,7 @@ class CRTBarDriver:
     @staticmethod
     def build_engine(bt_cfg, crt_cfg: CRTConfig, *, sweep_tracer=None) -> CRTEngine:
         """The `CRTEngine` a `BacktestConfig` declares (every behaviour key passed explicitly)."""
-        return CRTEngine(
+        engine = CRTEngine(
             crt_cfg, sweep_tracer=sweep_tracer,
             htf_reset_exempt_sweep=bt_cfg.htf_reset_exempt_sweep,   # [K23 F4]
             sl_anchor=bt_cfg.sl_anchor,                             # [K23 F3]
@@ -317,10 +322,13 @@ class CRTBarDriver:
             entry_semantics=bt_cfg.entry_semantics,                 # [entry-chain 2026-10-01]
             retest_stop_guard=bt_cfg.retest_stop_guard,             # [entry-chain 2026-10-01]
         )
+        engine.configure_construction_route(bt_cfg.construction_route)
+        return engine
 
     def advance(self, candle: Candle) -> str:
         """Clock the bar in. Returns WARMUP, INIT or READY; only READY bars reach the engine."""
         engine = self.engine
+        engine._assert_construction_route()
         self.candle_idx += 1
         self.htf.push(candle)
         self.parent_closed = None
@@ -434,7 +442,7 @@ class CRTShadowEngine:
         crt_cfg = load_prod_config_from_registry(PROD_VERSION, instrument)
         bt_cfg = BacktestConfig.from_prod_config(
             instrument=instrument,
-            pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(instrument, 0.0001),
+            pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(instrument, _BTT["default_pip_size"]),
             crt_config=crt_cfg,
             scorer_mode="static",          # journal-side scorer only; never reaches the engine
             allow_router_crt_config=False,

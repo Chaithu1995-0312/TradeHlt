@@ -73,7 +73,7 @@ _RULE_HOURS = {"H1": 1, "H4": 4, "D1": 24}
 # a subset of H1 boundaries, which are a subset of H4 boundaries — associativity holds
 # across the whole ladder (M5->M15->H1 == M5->H1, etc.). `_RULE_HOURS` stays untouched
 # on purpose: the H1/H4 code path (incl. `mtf_conjunction`'s import) is byte-identical.
-_RULE_MINUTES = {"M15": 15}
+_RULE_MINUTES = {"M5": 5, "M15": 15}
 
 CSV_HEADER = "timestamp,open,high,low,close,volume"
 _TS_FORMAT = "%Y-%m-%d %H:%M:%S"   # canonical OHLCV format (ohlcv_schema.OHLCV_DATE_FORMATS[0])
@@ -104,6 +104,9 @@ def bucket_floor(ts, rule: str, calendar=None):
     (as `resample` does for labels). `None` = floor `ts` as given."""
     if calendar is not None:
         ts = calendar.wall(ts)
+    if rule == "W1":
+        from features.calendar_periods import calendar_key, bucket_start
+        return bucket_start(calendar_key(ts, rule), rule)
     if rule in _RULE_HOURS:
         return _bucket_start(ts, _RULE_HOURS[rule])
     if rule in _RULE_MINUTES:
@@ -139,6 +142,9 @@ def resample(candles: list[Candle], rule: str, calendar=None) -> list[Candle]:
     candle arrives; drops the trailing partial bucket. Returns a fresh list whose
     `index` is the emitted-series position (0..len-1).
     """
+    if rule == "W1":
+        from features.calendar_periods import aggregate_calendar
+        return aggregate_calendar(candles, rule, calendar)
     if rule not in _RULE_HOURS and rule not in _RULE_MINUTES:
         raise ValueError(
             f"resample: unsupported rule '{rule}' "

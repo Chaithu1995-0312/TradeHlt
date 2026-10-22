@@ -16,6 +16,11 @@ import json
 import logging
 import re
 from typing import Any, Callable, Dict, List, Optional
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("argfiller_max_tokens", "argfiller_temperature", ), consumer="agent")
+
 
 logger = logging.getLogger("ArgFiller")
 
@@ -96,7 +101,7 @@ class ArgFiller:
         messages.extend(conversation[-4:])
         messages.append({"role": "user", "content": user_msg})
 
-        raw = self._llm_chat(messages, max_tokens=128, temperature=0.0)
+        raw = self._llm_chat(messages, max_tokens=_AT["argfiller_max_tokens"], temperature=_AT["argfiller_temperature"])
         if not raw:
             logger.warning("ArgFiller: empty LLM response for '%s'", tool_name)
             return {"args": current_args, "clarify": None}

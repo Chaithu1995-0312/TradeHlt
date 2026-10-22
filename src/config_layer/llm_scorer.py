@@ -42,6 +42,7 @@ from config_layer.llm_inference_client import (
     _groq_request,
     _append_llm_audit,
 )
+from config_layer.conventions import neutral_score
 
 logger = logging.getLogger("LlamaGate")
 
@@ -69,7 +70,7 @@ def build_prompt(metrics: dict) -> str:
         f"Trades: {metrics.get('approved_trades', 0)}\n"
         f"Max Drawdown: {metrics.get('max_drawdown_pct', 0):.2%}\n"
         f"Expansions to Retests Ratio: {metrics.get('retests', 0)} / "
-        f"{max(metrics.get('expansions', 1), 1)}\n\n"
+        f"{max(metrics.get('expansions', 1), 1)}\n\n"  # structural: zero-division floor
         "Score:"
     )
 
@@ -268,7 +269,7 @@ def llm_score_batch(
     return scores
 
 
-@lru_cache(maxsize=5000)
+@lru_cache(maxsize=5000)  # structural: cache size (performance, not behaviour)
 def cached_llm_score(metrics_key: str) -> float:
     metrics = json.loads(metrics_key)
     return llm_score(metrics)
@@ -297,12 +298,12 @@ def llm_score_safe(metrics: dict) -> float:
                 CIRCUIT_OPEN = True
                 logger.error(
                     "LLM scoring circuit OPEN after %d failures — gate disabled, "
-                    "returning neutral 0.5 for all subsequent calls. Last error: %s",
+                    "returning the neutral score for all subsequent calls. Last error: %s",
                     FAIL_COUNT, _exc,
                 )
-            return 0.5  # circuit open — gate disabled
+            return neutral_score()  # circuit open — gate disabled
         logger.warning(
-            "LLM scoring failure %d/%d — returning neutral 0.5. Error: %s",
+            "LLM scoring failure %d/%d — returning the neutral score. Error: %s",
             FAIL_COUNT, _FAIL_COUNT_DISABLE, _exc,
         )
-        return 0.5  # transient failure — gate still active
+        return neutral_score()  # transient failure — gate still active

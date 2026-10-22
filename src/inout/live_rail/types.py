@@ -62,7 +62,7 @@ class NormalizedTick:
         m = self.mid()
         if m <= 0.0:
             raise ValueError("NormalizedTick: mid<=0 — refuse (fail-closed)")
-        return 10_000.0 * self.spread_abs() / m
+        return 10_000.0 * self.spread_abs() / m  # structural: basis points per unit
 
     def validate(self) -> None:
         if self.ts.tzinfo is None:

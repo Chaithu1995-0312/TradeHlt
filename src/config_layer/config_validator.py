@@ -85,6 +85,12 @@ _GATE_SCORE_THRESHOLD:           float = float(_validator_require(_VALIDATOR_CFG
 _GATE_MAX_SCORE_STD_DEV:         float = float(_validator_require(_VALIDATOR_CFG, "max_score_std_dev"))
 _TRADE_COUNT_TARGET:             int   = int(_validator_require(_VALIDATOR_CFG, "trade_count_target"))
 _FITNESS_WEIGHTS:                dict  = dict(_validator_require(_VALIDATOR_CFG, "fitness_weights"))
+# Config-first (2026-10-21): the score normalisation range, the "no score" sentinel and the default pip size
+# were literals in this module.
+_EXPECTANCY_NORM_LO:             float = float(_validator_require(_VALIDATOR_CFG, "expectancy_norm_lo"))
+_EXPECTANCY_NORM_HI:             float = float(_validator_require(_VALIDATOR_CFG, "expectancy_norm_hi"))
+_NO_SCORE_SENTINEL:              float = float(_validator_require(_VALIDATOR_CFG, "no_score_sentinel"))
+_DEFAULT_PIP_SIZE:               float = float(_validator_require(_VALIDATOR_CFG, "default_pip_size"))
 
 
 # ============================================================================
@@ -131,16 +137,16 @@ def _fitness_score(
     Compute a [0, 1]-ish fitness score from backtest metrics.
     Lower drawdown is better. Higher expectancy, win_rate, trade_count -> better.
     """
-    exp_norm   = _clamp((expectancy_rr + 2.0) / 4.0)      # [-2, +2] -> [0, 1]
+    exp_norm   = _clamp((expectancy_rr - _EXPECTANCY_NORM_LO) / (_EXPECTANCY_NORM_HI - _EXPECTANCY_NORM_LO))  # [lo, hi] -> [0, 1]
     wr_norm    = _clamp(win_rate)
     count_norm = _clamp(trade_count / count_target)
     dd_norm    = _clamp(1.0 - max_drawdown_pct)            # lower DD is better
 
     return (
-        weights.get("expectancy_rr",    0.5) * exp_norm
-        + weights.get("win_rate",       0.2) * wr_norm
-        + weights.get("trade_count_norm", 0.2) * count_norm
-        + weights.get("drawdown",       0.1) * dd_norm
+        weights["expectancy_rr"] * exp_norm
+        + weights["win_rate"] * wr_norm
+        + weights["trade_count_norm"] * count_norm
+        + weights["drawdown"] * dd_norm
     )
 
 
@@ -155,7 +161,7 @@ def _run_instrument(
     cfg = BacktestConfig.from_prod_config(
         instrument=instrument,
         crt_config=crt_config,
-        pip_size=0.0001,
+        pip_size=_DEFAULT_PIP_SIZE,
         scorer_mode="calibrated",
         allow_router_crt_config=False,
         strategy_id="",
@@ -191,11 +197,11 @@ def _run_instrument(
 
 def _aggregate_metrics(per_instrument: dict) -> dict:
     """Compute cross-instrument aggregate from per-instrument results."""
-    valid = {k: v for k, v in per_instrument.items() if v.get("score", -999) > -999.0}
+    valid = {k: v for k, v in per_instrument.items() if v.get("score", _NO_SCORE_SENTINEL) > _NO_SCORE_SENTINEL}
     if not valid:
         return {
-            "final_score":         -999.0,
-            "mean_score":          -999.0,
+            "final_score":         _NO_SCORE_SENTINEL,
+            "mean_score":          _NO_SCORE_SENTINEL,
             "consistency_penalty": 0.0,
             "total_trades":        0,
             "max_drawdown_across": 1.0,
@@ -263,14 +269,14 @@ def _run_quality_gates(
                 f"{inst}: only {tc} trade(s) -- minimum is {_GATE_MIN_TRADES_PER_INSTRUMENT}."
             )
 
-        dd = res.get("max_drawdown", 1.0)
+        dd = res["max_drawdown"]   # produced by _run_instrument for every non-error result
         if dd > _GATE_MAX_DRAWDOWN_PCT:
             hard_failures.append(
                 f"{inst}: drawdown {dd:.1%} exceeds hard limit {_GATE_MAX_DRAWDOWN_PCT:.0%}."
             )
 
     # Final score below APPROVE threshold
-    final = metrics.get("final_score", -999.0)
+    final = metrics.get("final_score", _NO_SCORE_SENTINEL)
     if final < _GATE_SCORE_THRESHOLD:
         hard_failures.append(
             f"Final fitness score {final:.4f} below approval threshold {_GATE_SCORE_THRESHOLD}."
@@ -394,7 +400,7 @@ class ConfigValidator:
         # EPIC-84: the CRTConfig is built per instrument (candidate params on top of that
         # instrument's production config) inside the loop below.
 
-        W = 60
+        W = 60  # structural: console report width (presentation)
         print(f"\n{'='*W}")
         print(f"  CONFIG VALIDATOR -- {config_id}")
         print(f"  Instruments: {list(csv_paths.keys())}")
@@ -536,7 +542,7 @@ class ConfigValidator:
             "validated_at":       datetime.now(timezone.utc).isoformat(),
             "params":             params,
             "metrics":            {
-                "final_score": -999.0, "mean_score": -999.0,
+                "final_score": _NO_SCORE_SENTINEL, "mean_score": _NO_SCORE_SENTINEL,
                 "consistency_penalty": 0.0,
                 "total_trades": 0, "max_drawdown_across": 1.0,
             },

@@ -32,7 +32,7 @@ class _Skip(Exception):
 
 def _ts_iso(raw: str) -> str:
     s = raw.strip().replace(" ", "T")
-    if len(s) >= 19:
+    if len(s) >= 19:  # structural: ISO-8601 timestamp minimum length
         return s[:19]
     return s
 
@@ -151,7 +151,7 @@ def run_certification(corpus_path: Path, store_root: Path) -> dict[str, Any]:
             if r.preserved:
                 written["L0"] += 1
                 l0_recs.append(rec)
-            if written["L0"] % 5000 == 0:
+            if written["L0"] % 5000 == 0:  # structural: progress print cadence
                 _progress(f"L0 written {written['L0']}/{len(rows)}")
 
     # ── L1 / L2 write-time producers ──────────────────────────────────
@@ -219,7 +219,7 @@ def run_certification(corpus_path: Path, store_root: Path) -> dict[str, Any]:
                 _tally(r2)
                 if r2.preserved:
                     written["L2"] += 1
-            if written["L1"] % 5000 == 0:
+            if written["L1"] % 5000 == 0:  # structural: progress print cadence
                 _progress(f"L1 written {written['L1']} L2 written {written['L2']}")
     except _Skip:
         pass
@@ -429,7 +429,7 @@ def run_certification(corpus_path: Path, store_root: Path) -> dict[str, Any]:
                         "mae": 0.0,
                     }
                     _update_path(pending_l5, rec)
-            if i % 5000 == 0:
+            if i % 5000 == 0:  # structural: progress print cadence
                 _progress(
                     f"L3 {i}/{len(l0_recs)} occ={written['L3_OCCUPANCY']} "
                     f"events={written['L3_EVENT']} L4={written['L4']} "

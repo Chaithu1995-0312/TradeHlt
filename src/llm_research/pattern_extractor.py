@@ -7,6 +7,11 @@ import json
 import logging
 from pathlib import Path
 from dataclasses import dataclass, field
+from src.config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds / token budgets / fallback policy live in the top-level `llm_research_params` section.
+_LR = _tunables("llm_research_params", ("extract_max_tokens", "extract_temperature", "fallback_booster_factor", "fallback_weights", ), consumer="llm_research")
+
 
 log = logging.getLogger(__name__)
 
@@ -113,8 +118,8 @@ def _llm_extract(trades: list[dict], llm_chat) -> ExtractedPolicy:
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": user_msg},
         ],
-        max_tokens=1024,
-        temperature=0.1,
+        max_tokens=_LR["extract_max_tokens"],
+        temperature=_LR["extract_temperature"],
     )
 
     if not resp:
@@ -182,9 +187,9 @@ def _fallback_policy(trades: list[dict]) -> ExtractedPolicy:
         ],
         boosters=[
             {"condition": "fusion_score > 0.75 AND rr > 2.5", "action": "INCREASE_SIZE",
-             "factor": 1.2, "reason": "high confidence setup"},
+             "factor": _LR["fallback_booster_factor"], "reason": "high confidence setup"},
         ],
-        weights={"fusion_score": 0.4, "feature_cluster_similarity": 0.35, "rr": 0.25},
+        weights=dict(_LR["fallback_weights"]),
         confidence_formula="0.4 * fusion_score + 0.35 * feature_cluster_similarity + 0.25 * rr",
         tier_rules={
             "TIER_1": "fusion_score > 0.70 AND feature_cluster_similarity > 0.65",

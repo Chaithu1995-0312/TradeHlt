@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import math
 from typing import Optional
+from config_layer.conventions import neutral_score
 
 logger = logging.getLogger(__name__)
 
@@ -200,7 +201,7 @@ class MLGaussianEngine:
 
         Returns dict with: score, reason, meta (on success)
         """
-        _fallback = {"score": 0.5, "reason": "ml_gaussian_fallback"}
+        _fallback = {"score": neutral_score(), "reason": "ml_gaussian_fallback"}
 
         if self._model is None and not self._load_failed and not self._semantic_refused:
             self._load_model()

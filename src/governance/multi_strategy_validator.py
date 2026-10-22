@@ -49,6 +49,11 @@ if str(_ROOT / "src") not in sys.path:
 
 from governance.strategy_backtest import StrategyBacktester, StrategyMetrics  # type: ignore
 from utils.logging_config import get_flow_logger                               # type: ignore
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `governance_params` section.
+_GP = _tunables("governance_params", ("warn_win_rate", "instrument_score_min_trades", ), consumer="multi_strategy_validator")
+
 
 logger = get_flow_logger("COLLECTOR")
 
@@ -233,8 +238,8 @@ class MultiStrategyValidator:
 
         # ── Soft warnings ─────────────────────────────────────────────────────
         for sid, agg in aggregated.items():
-            if agg["win_rate"] < 0.30:
-                warnings.append(f"{sid}: win_rate={agg['win_rate']:.1%} < 30%")
+            if agg["win_rate"] < _GP["warn_win_rate"]:
+                warnings.append(f"{sid}: win_rate={agg['win_rate']:.1%} < {_GP['warn_win_rate']:.0%}")
             if agg["profit_factor"] < 1.0 and agg["trades"] >= self._min_trades:
                 warnings.append(f"{sid}: profit_factor={agg['profit_factor']:.2f} < 1.0")
 
@@ -277,7 +282,7 @@ class MultiStrategyValidator:
 
     @staticmethod
     def _instrument_score(metrics: dict) -> float:
-        scores = [m.score for m in metrics.values() if m.trade_count >= 5]
+        scores = [m.score for m in metrics.values() if m.trade_count >= _GP["instrument_score_min_trades"]]
         return round(sum(scores) / len(scores), 4) if scores else 0.0
 
     @staticmethod

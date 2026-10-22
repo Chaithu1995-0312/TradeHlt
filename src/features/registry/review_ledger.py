@@ -76,9 +76,9 @@ def extract_atlas_reviews(path: Path | None = None) -> dict:
     r4 = _json_after(by_prefix["const round4="], "const round4=")
     return {"formulas": r2["formulas"], "round2_meta": {k: v for k, v in r2.items() if k not in
                                                         ("formulas", "reviews")},
-            "rounds": {1: r1, 2: r2_reviews, 3: r3["reviews"], 4: r4["reviews"]},
-            "round_meta": {3: {k: v for k, v in r3.items() if k != "reviews"},
-                           4: {k: v for k, v in r4.items() if k != "reviews"}}}
+            "rounds": {1: r1, 2: r2_reviews, 3: r3["reviews"], 4: r4["reviews"]},  # structural: review round ids
+            "round_meta": {3: {k: v for k, v in r3.items() if k != "reviews"},  # structural: review round ids
+                           4: {k: v for k, v in r4.items() if k != "reviews"}}}  # structural: review round ids
 
 
 def atlas_submitted_cells(path: Path | None = None) -> set[tuple[int, str, str, str]]:

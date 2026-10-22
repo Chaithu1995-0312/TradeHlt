@@ -5,6 +5,11 @@ import json
 import logging
 from pathlib import Path
 from src.llm_research.forward_tester import ForwardTestReport, ModeResult
+from src.config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds / token budgets / fallback policy live in the top-level `llm_research_params` section.
+_LR = _tunables("llm_research_params", ("overfit_winrate_drop", "filter_quality_positive", ), consumer="llm_research")
+
 
 log = logging.getLogger(__name__)
 
@@ -48,8 +53,8 @@ class ResearchEvaluator:
                 "train_win_rate": train_winrate,
                 "forward_win_rate": fwd_winrate,
                 "win_rate_drop": winrate_drop,
-                "verdict": "OVERFIT" if winrate_drop > 0.10 else "CLEAN",
-                "note": "Drop > 10pp = overfitting signal",
+                "verdict": "OVERFIT" if winrate_drop > _LR["overfit_winrate_drop"] else "CLEAN",
+                "note": f"Drop > {_LR['overfit_winrate_drop']:.0%} = overfitting signal",
             }
 
         # ── Contribution analysis ─────────────────────────────────────────────
@@ -64,7 +69,7 @@ class ResearchEvaluator:
                 "trades_removed_by_policy": engine_only_trades,
                 "estimated_bad_trades_removed": engine_only_wins,
                 "filter_quality_score": filter_quality,
-                "verdict": "POSITIVE" if filter_quality > 0.5 else "NEGATIVE",
+                "verdict": "POSITIVE" if filter_quality > _LR["filter_quality_positive"] else "NEGATIVE",
             },
             "frequency_contribution": {
                 "exploratory_trades_added": exploratory_trades,
@@ -126,7 +131,7 @@ def _filter_quality_score(baseline: ModeResult, hybrid: ModeResult,
     # If hybrid win_rate > baseline win_rate, filter is removing losers
     if hybrid.win_rate >= baseline.win_rate:
         return 1.0
-    return max(0.0, hybrid.win_rate / max(baseline.win_rate, 0.01))
+    return max(0.0, hybrid.win_rate / max(baseline.win_rate, 0.01))  # structural: zero-division floor
 
 
 def _estimate_wins_in_filtered(baseline: ModeResult, hybrid: ModeResult) -> int:

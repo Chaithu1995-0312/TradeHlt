@@ -269,7 +269,7 @@ class CorrelationEngine:
     def _heuristic_correlation(self, s1: str, s2: str) -> float:
         """Group-based heuristic correlation. Used as fallback when rolling
         data is missing, stale, or compute fails. DO NOT REMOVE."""
-        if len(s1) >= 3 and len(s2) >= 3 and s1[:3] == s2[:3]:
+        if len(s1) >= 3 and len(s2) >= 3 and s1[:3] == s2[:3]:  # structural: three-letter currency code prefix
             return _HIGH_CORR
         if s1 in _CRYPTO_SYMBOLS and s2 in _CRYPTO_SYMBOLS:
             return _HIGH_CORR

@@ -29,6 +29,8 @@ __all__ = [
     "require",
     "require_all",
     "require_section",
+    "declared_input",
+    "tunables",
 ]
 
 #: Prefix of the reject reason emitted when a trade-time value is absent.
@@ -155,3 +157,45 @@ def missing_keys(payload: Mapping, keys: Iterable[str]) -> list[str]:
 def missing_reason(section_name: str, missing: Iterable[str]) -> str:
     """Reject reason for a trade whose payload lacks required values."""
     return f"{REASON_PREFIX}:" + ",".join(f"{section_name}.{k}" for k in missing)
+
+
+# ── config-first helpers (2026-10-21, user: "no hardcodes / defaults in code, tunables live in config") ──
+
+_TUNABLES_CACHE: dict[tuple, dict] = {}
+
+
+def tunables(section_name: str, keys: Iterable[str], *, consumer: str) -> dict[str, Any]:
+    """STRICT, process-cached read of a top-level production-config section.
+
+    ``{key: value}`` for every key; an absent section or key raises ``ConfigKeyMissingError``
+    listing ALL absent keys. The cache is keyed by (active config version, section, keys), so a
+    different ``PROD_VERSION`` (``--config`` override, tests) re-reads. This is the one accessor a
+    module uses to take its behavioral numbers from config instead of code literals.
+    """
+    from config_layer import production_config as _pc
+    wanted = tuple(keys)
+    ck = (_pc.PROD_VERSION, section_name, wanted)
+    hit = _TUNABLES_CACHE.get(ck)
+    if hit is not None:
+        return hit
+    try:
+        section = _pc.get_prod_section(section_name)
+    except RuntimeError as exc:
+        raise ConfigKeyMissingError([section_name], section="<root>", consumer=consumer) from exc
+    out = require_all(section, wanted, section_name=section_name, consumer=consumer)
+    _TUNABLES_CACHE[ck] = out
+    return out
+
+
+def declared_input(features: Mapping, key: str, declared: Mapping, *, section_name: str, consumer: str) -> Any:
+    """``features[key]`` when the producer supplied it, else the value DECLARED in config.
+
+    Replaces ``features.get(key, <literal>)``: the fallback is a visible, tunable config value
+    (``declared[key]``), never a number in code. If neither the feature nor a declared value
+    exists the call raises ``ConfigKeyMissingError`` naming the key.
+    """
+    if key in features and features[key] is not None:
+        return features[key]
+    if key in declared:
+        return declared[key]
+    raise ConfigKeyMissingError([key], section=section_name, consumer=consumer)

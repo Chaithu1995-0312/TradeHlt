@@ -24,6 +24,11 @@ from typing import Optional
 
 from governance.framework_registry import ValidationError
 from utils.jsonl_writer import append_jsonl, read_jsonl
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `governance_params` section.
+_GP = _tunables("governance_params", ("registry_logic_in_script_default", "registry_missing_listing_max", ), consumer="script_registry")
+
 
 # --------------------------------------------------------------------------- enums
 
@@ -289,7 +294,7 @@ class ScriptRegistry:
                 continue
             if r.get("implementation_status") != "LOGIC_IN_SCRIPT":
                 continue
-            if not r.get("logic_in_script", True):
+            if not r.get("logic_in_script", _GP["registry_logic_in_script_default"]):
                 continue
             ttl = r.get("ttl_days")
             if ttl is None:
@@ -409,8 +414,8 @@ class ScriptRegistry:
                 lines.append(
                     f"| `{r.get('id')}` | {r.get('category')} | `{r.get('path')}` |"
                 )
-            if len(missing) > 30:
-                lines.append(f"| … | … | *{len(missing) - 30} more* |")
+            if len(missing) > _GP["registry_missing_listing_max"]:
+                lines.append(f"| … | … | *{len(missing) - _GP['registry_missing_listing_max']} more* |")
             lines.append("")
 
         lines.extend([

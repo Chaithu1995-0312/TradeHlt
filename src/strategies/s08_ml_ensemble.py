@@ -64,7 +64,7 @@ if not _BITNET_AVAILABLE:
     logger.warning("S8: bitnet_inference unavailable — using feature scorer only")
 
 
-_S08MLEnsemble_KEYS = ("min_score", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "bitnet_weight", "feature_weight", "rsi_weight", "momentum_weight", "macd_weight", "volume_weight", "trend_weight")
+_S08MLEnsemble_KEYS = ("min_score", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "bitnet_weight", "feature_weight", "rsi_weight", "momentum_weight", "macd_weight", "volume_weight", "trend_weight", "conf_base", "conf_scale", "volume_score_scale", "macd_atr_scale", "rsi_vote_buy", "rsi_vote_sell")
 
 def _load_s8_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -119,7 +119,7 @@ class S08MLEnsemble(BaseStrategy):
         feat_weight: float = float(cfg["feature_weight"])
 
         close = float(candle["close"])
-        atr = float(features.get("atr", 0.0))
+        atr = self._x(features, "atr")
         atr_px = self._atr_price(features, close)   # price-unit ATR for SL; score/BitNet keep relative `atr`
         if close <= 0.0 or atr <= 0.0:
             return self._no_trade("UNKNOWN")
@@ -131,14 +131,14 @@ class S08MLEnsemble(BaseStrategy):
             try:
                 # bitnet_score() uses hard key access on 6 canonical keys
                 raw = _bitnet_score({
-                    "body_ratio":          float(features.get("body_ratio", 0.0)),
-                    "retest_depth":        float(features.get("retest_depth", 0.0)),
-                    "disp_strength":       float(features.get("disp_strength", 0.0)),
+                    "body_ratio":          self._x(features, "body_ratio"),
+                    "retest_depth":        self._x(features, "retest_depth"),
+                    "disp_strength":       self._x(features, "disp_strength"),
                     "atr":                 atr,
-                    "candles_since_sweep": int(features.get("candles_since_sweep", 0)),
-                    "double_sweep":        float(bool(features.get("double_sweep", False))),
+                    "candles_since_sweep": int(self._x(features, "candles_since_sweep")),
+                    "double_sweep":        float(bool(self._x(features, "double_sweep"))),
                 })
-                bn_val = float(raw) if isinstance(raw, (int, float)) else float(raw.get("score", 0.5))
+                bn_val = float(raw) if isinstance(raw, (int, float)) else float(raw["score"])
                 ensemble_score = bn_weight * bn_val + feat_weight * feature_score
             except Exception as exc:
                 logger.warning("S8: BitNet call failed (%s) — feature scorer only", exc)
@@ -155,10 +155,10 @@ class S08MLEnsemble(BaseStrategy):
         if signal is None:
             return self._no_trade("UNKNOWN")
 
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        regime = "TRENDING" if trend in ("bullish", "bearish") else "RANGING"
+        trend = self._trend(features)
+        regime = "TRENDING" if trend != 0 else "RANGING"
 
-        confidence = 0.50 + ensemble_score * 0.50
+        confidence = float(cfg["conf_base"]) + ensemble_score * float(cfg["conf_scale"])
         confidence = min(confidence, 1.0)
         if confidence < min_conf:
             return self._no_trade(regime)
@@ -189,8 +189,8 @@ class S08MLEnsemble(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
@@ -212,17 +212,17 @@ class S08MLEnsemble(BaseStrategy):
         w_vol = float(cfg["volume_weight"])
         w_trend = float(cfg["trend_weight"])
 
-        rsi = float(features.get("rsi_14", 50.0))
-        momentum = float(features.get("momentum_score", 0.0))
-        macd_hist = float(features.get("macd_hist_z", 0.0))   # v4.0: v3.0 emitted the z-score under `macd_hist`
-        volume_ratio = float(features.get("volume_ratio", 1.0))
-        trend_strength_z = float(features.get("trend_strength_z", 0.0))
+        rsi = self._x(features, "rsi_14")
+        momentum = self._x(features, "momentum_score")
+        macd_hist = self._x(features, "macd_hist_z")
+        volume_ratio = self._x(features, "volume_ratio")
+        trend_strength_z = self._x(features, "trend_strength_z")
 
-        rsi_score = abs(rsi - 50.0) / 50.0
+        rsi_score = abs(rsi - 50.0) / 50.0  # structural: RSI midpoint and half-range (the scale is 0..100)
         mom_score = min(abs(momentum), 1.0)
         # MACD hist is ~100x smaller than ATR; scale divisor accordingly
-        macd_score = abs(math.tanh(macd_hist / (atr * 0.1))) if atr > 0 else 0.0
-        vol_score = min(volume_ratio / 2.0, 1.0)
+        macd_score = abs(math.tanh(macd_hist / (atr * float(cfg["macd_atr_scale"])))) if atr > 0 else 0.0
+        vol_score = min(volume_ratio / float(cfg["volume_score_scale"]), 1.0)
         trend_score = min(abs(trend_strength_z), 1.0)
 
         return (w_rsi * rsi_score + w_mom * mom_score + w_macd * macd_score
@@ -230,14 +230,14 @@ class S08MLEnsemble(BaseStrategy):
 
     def _vote_signal(self, features: dict) -> Optional[str]:
         """Majority vote across four directional indicators."""
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        rsi = float(features.get("rsi_14", 50.0))
-        macd_hist = float(features.get("macd_hist_z", 0.0))   # v4.0: v3.0 emitted the z-score under `macd_hist`
-        momentum = float(features.get("momentum_score", 0.0))
+        trend = self._trend(features)   # numeric schema slot: +1 / -1 / 0
+        rsi = self._x(features, "rsi_14")
+        macd_hist = self._x(features, "macd_hist_z")
+        momentum = self._x(features, "momentum_score")
 
         votes = 0
-        votes += 1 if trend == "bullish" else (-1 if trend == "bearish" else 0)
-        votes += 1 if rsi < 45.0 else (-1 if rsi > 55.0 else 0)
+        votes += trend
+        votes += 1 if rsi < float(self._cfg_s8["rsi_vote_buy"]) else (-1 if rsi > float(self._cfg_s8["rsi_vote_sell"]) else 0)
         votes += 1 if macd_hist > 0 else (-1 if macd_hist < 0 else 0)
         votes += 1 if momentum > 0 else (-1 if momentum < 0 else 0)
 

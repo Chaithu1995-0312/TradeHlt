@@ -14,8 +14,8 @@ Two-layer design:
       spread_pct        >  max_spread_pct          (e.g., 0.05%)
 
   Layer 2 — Zone-Confirmed Trend Follow (when guard passes):
-    trend_bias="bullish" + zone_strength >= zone_strength_min → BUY
-    trend_bias="bearish" + zone_strength >= zone_strength_min → SELL
+    trend_bias=+1 + zone_proximity(BUY, close) >= zone_proximity_min (FM-145) → BUY
+    trend_bias=-1 + zone_proximity(SELL, close) >= zone_proximity_min → SELL
     trend_bias="neutral"                                       → NO_TRADE
 
 Confidence:
@@ -50,7 +50,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S07NewsSentiment_KEYS = ("news_volatility_ratio", "max_spread_pct", "zone_strength_min", "sl_atr_mult", "tp_rr_ratio", "min_confidence")
+_S07NewsSentiment_KEYS = ("news_volatility_ratio", "max_spread_pct", "zone_proximity_min", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "base_confidence", "trend_strength_min", "trend_step", "momentum_min", "momentum_step", "bos_step", "volume_ratio_min", "volume_step")
 
 def _load_s7_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -100,13 +100,16 @@ class S07NewsSentiment(BaseStrategy):
         cfg = self._cfg_s7
         news_vol_ratio: float = float(cfg["news_volatility_ratio"])
         max_spread: float = float(cfg["max_spread_pct"])
-        zone_min: float = float(cfg["zone_strength_min"])
+        zone_min: float = float(cfg["zone_proximity_min"])
         sl_mult: float = float(cfg["sl_atr_mult"])
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
-        volatility_ratio = float(features.get("volatility_ratio", 1.0))
-        spread_pct = float(features.get("spread_pct", 0.0))
+        volatility_ratio = self._x(features, "volatility_ratio")
+        # FM-146 quote spread (fraction). Unknown spread is NOT zero: no quote -> no trade.
+        if features.get("spread_pct") is None:
+            return self._no_trade("UNKNOWN")
+        spread_pct = float(features["spread_pct"])
 
         # Layer 1: news veto
         if volatility_ratio >= news_vol_ratio:
@@ -123,35 +126,34 @@ class S07NewsSentiment(BaseStrategy):
             return self._no_trade("VOLATILE")
 
         # Layer 2: zone-confirmed trend
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        zone_strength = float(features.get("zone_strength", 0.0))
-        trend_strength_z = float(features.get("trend_strength_z", 0.0))
-        momentum = float(features.get("momentum_score", 0.0))
-        bos = bool(features.get("break_of_structure", False))
-        volume_ratio = float(features.get("volume_ratio", 1.0))
+        trend = self._trend(features)
+        trend_strength_z = self._x(features, "trend_strength_z")
+        momentum = self._x(features, "momentum_score")
+        bos = self._bos(features) != 0
+        volume_ratio = self._x(features, "volume_ratio")
 
-        if trend == "neutral" or zone_strength < zone_min:
+        if trend == 0:
+            return self._no_trade("RANGING")
+        signal: Optional[str] = "BUY" if trend == 1 else "SELL"
+        from features.strategy_context import zone_proximity                     # FM-145
+        from strategies.base_strategy import load_context_cfg                    # type: ignore
+        _close = float(candle["close"])
+        zone_prox = zone_proximity(features, signal, _close, self._atr_price(features, _close),
+                                       float(load_context_cfg()["zone_proximity_radius_atr"]))
+        if zone_prox is None or zone_prox < zone_min:
             return self._no_trade("RANGING")
 
-        signal: Optional[str] = None
-        if trend == "bullish":
-            signal = "BUY"
-        elif trend == "bearish":
-            signal = "SELL"
-        else:
-            return self._no_trade("RANGING")
-
-        confidence = 0.55
-        if trend_strength_z > 0.7:
-            confidence += 0.15
-        if signal == "BUY" and momentum > 0.3:
-            confidence += 0.10
-        elif signal == "SELL" and momentum < -0.3:
-            confidence += 0.10
+        confidence = float(cfg["base_confidence"])
+        if trend_strength_z > float(cfg["trend_strength_min"]):
+            confidence += float(cfg["trend_step"])
+        if signal == "BUY" and momentum > float(cfg["momentum_min"]):
+            confidence += float(cfg["momentum_step"])
+        elif signal == "SELL" and momentum < -float(cfg["momentum_min"]):
+            confidence += float(cfg["momentum_step"])
         if bos:
-            confidence += 0.10
-        if volume_ratio > 1.2:
-            confidence += 0.05
+            confidence += float(cfg["bos_step"])
+        if volume_ratio > float(cfg["volume_ratio_min"]):
+            confidence += float(cfg["volume_step"])
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
@@ -178,7 +180,7 @@ class S07NewsSentiment(BaseStrategy):
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
-        score = min(zone_strength * trend_strength_z, 1.0) if trend_strength_z > 0 else zone_strength
+        score = min(zone_prox * trend_strength_z, 1.0) if trend_strength_z > 0 else zone_prox
 
         result = StrategyResult(
             score=score,
@@ -191,8 +193,8 @@ class S07NewsSentiment(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
@@ -200,6 +202,6 @@ class S07NewsSentiment(BaseStrategy):
         result.validate()
         logger.info(
             "S7 News+Trend signal: %s %s zone=%.2f conf=%.2f sl_inr=INR%.0f",
-            signal, self.pair, zone_strength, confidence, sl_inr,
+            signal, self.pair, zone_prox, confidence, sl_inr,
         )
         return result

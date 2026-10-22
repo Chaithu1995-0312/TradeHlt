@@ -21,6 +21,11 @@ from src.control_plane.monitors import (
 )
 from src.control_plane.registry import REPO_ROOT, build_command_line, command_map, core_command_specs, merge_command_args
 from src.control_plane.cp_types import CommandSpec, RunRecord
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / sizes live in the top-level `control_plane_limits` section.
+_CPL = _tunables("control_plane_limits", ("instrument_code_min_len", "instrument_code_max_len"), consumer="control_plane")
+
 
 
 def _now_iso() -> str:
@@ -50,7 +55,7 @@ def _extract_instrument(args: dict[str, Any], command_id: str = "") -> str:
     csv_val = str(args.get("csv") or "").strip()
     if csv_val:
         part = Path(csv_val).stem.split("_")[0].upper()
-        if 2 <= len(part) <= 10:
+        if _CPL["instrument_code_min_len"] <= len(part) <= _CPL["instrument_code_max_len"]:
             return part
 
     # 3 & 4. List-type paths: opportunities_EURUSD.jsonl → last "_"-segment "EURUSD"
@@ -64,7 +69,7 @@ def _extract_instrument(args: dict[str, Any], command_id: str = "") -> str:
             parts = stem.rsplit("_", 1)
             if len(parts) == 2:
                 candidate = parts[-1].upper()
-                if 2 <= len(candidate) <= 10:
+                if _CPL["instrument_code_min_len"] <= len(candidate) <= _CPL["instrument_code_max_len"]:
                     return candidate
 
     # 5. Command category: "training.discover_zones" → "TRAINING"

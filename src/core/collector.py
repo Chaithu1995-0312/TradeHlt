@@ -136,9 +136,10 @@ def collect(
         "config_version": _COLLECTOR_PROD_VERSION,
         "id": trade_id,
         "features": {
-            "body_ratio": _to_float(features.get("body_ratio", 0.0), 0.0),
-            "retest_depth": _to_float(features.get("retest_depth", 0.0), 0.0),
-            "displacement": _to_float(features.get("displacement", 0.0), 0.0),
+            # a feature the caller did not supply is recorded as null (unknown), never as 0.0
+            "body_ratio": _to_float(features.get("body_ratio"), None),
+            "retest_depth": _to_float(features.get("retest_depth"), None),
+            "displacement": _to_float(features.get("displacement"), None),
         },
         "context": {
             "ema_momentum_kernel_score": ema_momentum_kernel_score,
@@ -146,17 +147,17 @@ def collect(
             "candles_since_sweep": _to_int(
                 context.get(
                     "candles_since_sweep",
-                    features.get("candles_since_sweep", 0),
+                    features.get("candles_since_sweep"),
                 ),
-                0,
+                None,
             ),
             "sweep_detected": _to_bool(
-                context.get("sweep_detected", features.get("sweep_detected", False)),
-                False,
+                context.get("sweep_detected", features.get("sweep_detected")),
+                None,
             ),
             "double_sweep": _to_bool(
-                context.get("double_sweep", features.get("double_sweep", False)),
-                False,
+                context.get("double_sweep", features.get("double_sweep")),
+                None,
             ),
         },
         "engines": engines_flat,

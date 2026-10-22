@@ -51,6 +51,9 @@ from config_layer.strict_config import (
 from core.position_sizing import (
     REASON_SIZE_BELOW_MIN_LOT,  # noqa: F401  (re-exported for callers/tests)
     SPEC_SECTION,
+    AccountRules,
+    NetTargetPolicy,
+    evaluate_net_target,
     floor_to_lot_step,
     instrument_spec,
     size_trade_lots,
@@ -87,6 +90,10 @@ class UltronRiskGate:
         7. Position sizing    — compute final_position_size in BROKER LOTS
                                 (risk-INR -> USD -> units -> lots; below the broker
                                 minimum lot REJECTS with "size_below_min_lot")
+        8. Min net target     — only when a NetTargetPolicy is injected: TP2 profit at
+                                the final size, after measured round-trip cost and tax,
+                                must reach the declared share of the trade's investment
+                                ("net_target_below_min"; unpriceable -> "net_target_unpriced")
 
     Usage
     -----
@@ -97,7 +104,6 @@ class UltronRiskGate:
     # ── Required configuration keys (ultron_risk_gate section; no defaults) ──
     _REQUIRED_KEYS: tuple[str, ...] = (
         "disabled",
-        "max_risk_per_trade_pct",
         "max_portfolio_risk_pct",
         "max_trades_per_day",
         "max_daily_loss_pct",
@@ -115,7 +121,6 @@ class UltronRiskGate:
         "rr_ratio",
         "entry_price",
         "stop_loss",
-        "risk_percent",
     )
     _REQUIRED_PORTFOLIO_KEYS: tuple[str, ...] = (
         "account_balance",
@@ -131,6 +136,8 @@ class UltronRiskGate:
         *,
         instrument_specs: dict[str, Any] | None = None,
         usd_inr_rate: float | None = None,
+        net_target_policy: NetTargetPolicy | None = None,
+        account_rules: AccountRules | None = None,
     ) -> None:
         """
         Parameters
@@ -146,6 +153,11 @@ class UltronRiskGate:
         usd_inr_rate : float | None
             The declared ``capital_management.usd_to_inr_rate``. REQUIRED here rather
             than re-declared in this section. Absent -> per-trade REJECT.
+
+        net_target_policy : NetTargetPolicy | None
+            The user's min-net-target rule, resolved by the caller with
+            ``NetTargetPolicy.from_capital_management`` (None = declared off). When set,
+            every trade needs ``take_profit_2`` and is judged after sizing (Check 8).
 
         Construction deliberately does NOT require the two sizing inputs: callers that
         only exercise non-sizing checks (RR floor, TTL, kill switch, exposure) keep
@@ -165,6 +177,11 @@ class UltronRiskGate:
         self._usd_inr_rate: float | None = (
             None if usd_inr_rate is None else float(usd_inr_rate)
         )
+        self._net_target_policy: NetTargetPolicy | None = net_target_policy
+        # Account rules (user 2026-10-21): the selected account's stop budget
+        # (max_sl_fraction_of_trade x per_trade_investment_pct x K) replaces the
+        # trade's risk_percent / max_risk_per_trade_pct. None -> sizing REJECTS.
+        self._account_rules: AccountRules | None = account_rules
         # FRAG-1 fix: load persisted kill-switch state from disk so the gate
         # cannot be bypassed across instantiations by resetting daily_loss_pct.
         self._kill_switch_tripped: bool = self._load_ks_state()
@@ -362,10 +379,14 @@ class UltronRiskGate:
 
         # ── Check 5: Portfolio exposure cap ──────────────────────────────────
         open_risk = float(portfolio_state["total_open_risk_pct"])
-        risk_percent = float(trade["risk_percent"])
-        max_risk_trade = float(self.config["max_risk_per_trade_pct"])
-        # Cap the allowed risk to max per-trade limit
-        allowed_risk = min(risk_percent, max_risk_trade)
+        # Account rules (2026-10-21): the per-trade risk is the selected account's stop
+        # budget SL_max / K, in PERCENT here (portfolio caps are percent). Fail closed.
+        if self._account_rules is None:
+            return self._reject(
+                trade, missing_reason("config", ["capital_management.active_account"]),
+                portfolio_state,
+            )
+        allowed_risk = self._account_rules.max_sl_fraction_of_capital * 100.0
 
         max_portfolio = float(self.config["max_portfolio_risk_pct"])
         if open_risk + allowed_risk > max_portfolio:
@@ -403,8 +424,11 @@ class UltronRiskGate:
         # the backtest CapitalCurve call. A budget that cannot buy the broker's
         # minimum lot REJECTS this trade; it is never rounded up.
         balance = float(portfolio_state["account_balance"])   # INR (deposit currency)
-        risk_capital_inr = balance * (allowed_risk / 100.0)
-        if risk_capital_inr <= 0:
+        # SL_max = max_sl_fraction_of_trade x I, I = per_trade_investment_pct x K (selected account).
+        # The live balance does not size the trade (the account rules fix K), but an empty
+        # account can never trade.
+        risk_capital_inr = self._account_rules.max_sl_inr
+        if risk_capital_inr <= 0 or balance <= 0:
             return self._reject(trade, "position_size_zero", portfolio_state)
 
         # `missing_keys` only checks key PRESENCE — self._usd_inr_rate/_instrument_specs
@@ -481,6 +505,36 @@ class UltronRiskGate:
 
         final_size = round(final_size, 6)
 
+        # ── Check 8: Minimum net target (user account rules 2026-10-17) ───────
+        # TP2 profit at the FINAL lot size, after the measured round-trip cost and tax,
+        # must reach min_net_target_fraction_of_trade x per_trade_investment_pct x the
+        # INR balance. Same function the backtest calls. Fails closed when TP2 or the
+        # instrument's cost is not declared.
+        if self._net_target_policy is not None:
+            if "take_profit_2" not in trade:
+                return self._reject(
+                    trade, missing_reason("trade", ["take_profit_2"]), portfolio_state,
+                )
+            nt_ok, nt_reason, nt_detail = evaluate_net_target(
+                self._net_target_policy,
+                instrument_specs=self._instrument_specs,
+                instrument=instrument,
+                entry=entry,
+                target=float(trade["take_profit_2"]),
+                lots=final_size,
+                capital_inr=self._account_rules.capital_inr,
+                usd_inr_rate=float(self._usd_inr_rate),
+                consumer="UltronRiskGate",
+            )
+            if not nt_ok:
+                logger.warning(
+                    "UltronRiskGate: %s — execution_id=%s instrument=%s lots=%s net=%.2f "
+                    "min=%.2f INR", nt_reason, execution_id, instrument, final_size,
+                    nt_detail.get("net_inr", float("nan")),
+                    nt_detail.get("min_net_target_inr", float("nan")),
+                )
+                return self._reject(trade, nt_reason or "net_target_below_min", portfolio_state)
+
         # ── Approve ───────────────────────────────────────────────────────────
         return {
             "decision":            "approve",
@@ -538,7 +592,8 @@ class UltronRiskGate:
 # - instrument not declared in instrument_specs → reject
 #   "config_key_missing:instrument_specs.<SYM>" (fail closed, never guessed).
 # - usd_inr_rate / instrument_specs not injected → reject "config_key_missing:sizing.*".
-# - allowed_risk capped at max_risk_per_trade_pct but never raises its own reject.
+# - per-trade risk = AccountRules stop budget (selected account); no account_rules -> reject
+#   "config_key_missing:config.capital_management.active_account".
 #
 # Failure Modes
 # -------------
@@ -592,7 +647,7 @@ if __name__ == "__main__":
 
     # Explicit config: the values of the active ultron_risk_gate section (no defaults).
     gate = UltronRiskGate({
-        "disabled": False, "max_risk_per_trade_pct": 1.0, "max_portfolio_risk_pct": 5.0,
+        "disabled": False, "max_portfolio_risk_pct": 5.0,
         "max_trades_per_day": 10, "max_daily_loss_pct": 3.0, "min_rr_ratio": 1.5,
         "spread_pips": 0.0, "slippage_pips": 0.0, "pip_size": 0.0001, "min_sl_pips": 0.0,
     },
@@ -604,6 +659,8 @@ if __name__ == "__main__":
             },
         },
         usd_inr_rate=84.0,
+        account_rules=AccountRules(account_id="B", capital_inr=100000.0,
+                                   per_trade_investment_fraction=0.1, max_sl_fraction_of_trade=0.3),
     )
 
     base_trade = {
@@ -630,11 +687,11 @@ if __name__ == "__main__":
     # this harness is re-runnable: a previous run's trip would otherwise block Test 1.
     gate.reset_kill_switch()
 
-    # Test 1: Happy path — 0.5% of 1 lakh = 500 INR = 5.9524 USD over a 5.0351 stop
-    #         = 1.1822 oz = 0.011822 lots → floored to 0.01 lots.
+    # Test 1: Happy path — SL_max = 0.3 x 0.1 x 1 lakh = 3000 INR = 35.714 USD over a 5.0351
+    #         stop = 7.0930 oz = 0.070930 lots → floored to 0.07 lots.
     r1 = gate.evaluate(base_trade, base_portfolio)
     assert r1["decision"] == "approve", f"Expected approve, got {r1}"
-    assert abs(r1["final_position_size"] - 0.01) < 1e-9, r1
+    assert abs(r1["final_position_size"] - 0.07) < 1e-9, r1
     print(f"Test 1 PASS: approve, size={r1['final_position_size']} LOTS")
 
     # Test 2: Expired signal
@@ -654,6 +711,7 @@ if __name__ == "__main__":
     r4 = gate.evaluate(base_trade, bad_portfolio)
     assert r4["decision"] == "reject" and r4["risk_reason"] == "kill_switch"
     print(f"Test 4 PASS: {r4['risk_reason']}")
+    gate.reset_kill_switch()  # Test 4's trip persists; later tests need it cleared
 
     # Test 5: Over exposure
     fat_portfolio = {**base_portfolio, "total_open_risk_pct": 4.8}
@@ -668,8 +726,8 @@ if __name__ == "__main__":
     print(f"Test 6 PASS: {r6['risk_reason']}")
 
     # Test 7: Risk budget below the broker minimum lot → REJECT, never rounded up.
-    #         500 INR = 5.9524 USD over a 12.0 stop = 0.00496 lots < lot_min 0.01.
-    wide_stop_trade = {**base_trade, "stop_loss": 2588.0}
+    #         3000 INR = 35.714 USD over a 40.0 stop = 0.00893 lots < lot_min 0.01.
+    wide_stop_trade = {**base_trade, "stop_loss": 2560.0}
     r7 = gate.evaluate(wide_stop_trade, base_portfolio)
     assert r7["decision"] == "reject" and r7["risk_reason"] == "size_below_min_lot", r7
     print(f"Test 7 PASS: {r7['risk_reason']}")

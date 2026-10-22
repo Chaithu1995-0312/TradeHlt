@@ -34,6 +34,11 @@ from pathlib import Path
 
 from retrieval.config import RetrievalConfig
 from retrieval.truth_tier import classify_path, extract_ids
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `retrieval_params` section.
+_RT = _tunables("retrieval_params", ("min_content_chars", ), consumer="retrieval")
+
 
 
 @dataclass
@@ -171,7 +176,7 @@ class CorpusDiscoverer:
             content = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return None
-        if len(content.strip()) < 10:
+        if len(content.strip()) < _RT["min_content_chars"]:
             return None
 
         doc = Document(

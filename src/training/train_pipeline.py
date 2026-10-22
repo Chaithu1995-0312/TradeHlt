@@ -317,7 +317,7 @@ def run_gaussian_update(
         log.warning(
             "run_gaussian_update[%s]: CV not stable (corr_std=%.4f). "
             "Continuing — Phase-5 gate will reject if this persists.",
-            version, cv_result.get("corr_std", 1.0),
+            version, cv_result.get("corr_std", 1.0),  # structural: log-only; absent std reads as worst-case
         )
 
     # ── Step 5+6: Phase-5 calibration gate ────────────────────────────────────

@@ -92,9 +92,9 @@ _MIN_CORR_HIGH = 0.60      # weakest per-regime profile correlation still allowe
 _EU = ZoneInfo("Europe/Brussels")
 
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=4096)  # structural: cache size (performance, not behaviour)
 def _eu_is_dst_on_date(d) -> bool:
-    probe = datetime(d.year, d.month, d.day, 12, 0, tzinfo=_EU)
+    probe = datetime(d.year, d.month, d.day, 12, 0, tzinfo=_EU)  # structural: calendar / clock arithmetic identity
     dst = probe.dst()
     return dst is not None and dst.total_seconds() != 0
 
@@ -151,7 +151,7 @@ def _intraday_range_profile(
     reviewer can see how much of the profile was inferred rather than measured.
     """
     ts = df["timestamp"]
-    step = 1440 // bins
+    step = 1440 // bins  # structural: calendar / clock arithmetic identity
     idx = ((ts.dt.hour * 60 + ts.dt.minute) // step).astype(int).clip(0, bins - 1)
     close = pd.to_numeric(df["close"], errors="coerce")
     rng = (pd.to_numeric(df["high"], errors="coerce")
@@ -211,7 +211,7 @@ def _shift_vs_reference(
     # corr(pa, pb rolled by s): the roll that best aligns the reference onto the candidate.
     corrs = [(float(np.dot(pa, np.roll(pb, s)) / n), s) for s in range(n)]
     best_corr, best_shift = max(corrs, key=lambda t: t[0])
-    hours = ((best_shift * (24.0 / bins)) + 12.0) % 24.0 - 12.0        # wrap to (-12, +12]
+    hours = ((best_shift * (24.0 / bins)) + 12.0) % 24.0 - 12.0        # wrap to (-12, +12]  # structural: calendar / clock arithmetic identity
     return {
         "status": "OK",
         "days": days,

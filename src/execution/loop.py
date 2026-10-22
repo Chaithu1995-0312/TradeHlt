@@ -200,7 +200,7 @@ class ExecutionLoop:
             if action == "REDUCE":
                 # EPIC-84 KEPT: OverrideHandler.wait_for_decision() sets "factor" on
                 # every return path — this default is unreachable, not a live fallback.
-                signal["risk"] *= decision.get("factor", 0.5)
+                signal["risk"] *= decision["factor"]
 
         # 9. Execute
         if self.trade_executor is not None:

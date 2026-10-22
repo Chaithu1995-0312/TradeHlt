@@ -13,12 +13,18 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from config_layer.strict_config import (
     ConfigKeyMissingError, require, require_all, require_section,
 )
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / sizes live in the top-level `control_plane_limits` section.
+_CPL = _tunables("control_plane_limits", ("dashboard_window_hours", "model_default_n_features", "jsonl_scan_max_lines", "scatter_target_points", "scatter_rsi_neutral", "explain_max_tokens"), consumer="control_plane")
+
 
 # ── Path constants ────────────────────────────────────────────────────────────
 REPO_ROOT           = Path(__file__).resolve().parents[2]
@@ -53,10 +59,12 @@ class RunContext:
 
     __slots__ = ("run_id", "instrument", "run_dir", "summary_path", "trades_path", "events_path")
 
-    def __init__(self, run_dir: Path, instrument: str) -> None:
+    def __init__(self, run_dir: Path, instrument: str, run_id: str | None = None) -> None:
         self.run_dir: Path = run_dir
         self.instrument: str = instrument
-        self.run_id: str = run_dir.name
+        # Top-level runs keep the bare folder name; a run one folder down is
+        # addressed as "<subfolder>/<run folder>" (names repeat across subfolders).
+        self.run_id: str = run_id if run_id is not None else run_dir.name
         self.summary_path: Path = run_dir / f"{instrument}_summary.json"
         self.trades_path: Path = run_dir / f"{instrument}_trades.csv"
         self.events_path: Path = run_dir / f"{instrument}_events.jsonl"
@@ -65,21 +73,47 @@ class RunContext:
         return f"RunContext(run_id={self.run_id!r}, instrument={self.instrument!r})"
 
 
-def _iter_run_dirs(instrument: str):
-    """Yield RunContext for every results/run_<ts>_<INSTR>/ dir (oldest first).
+def _is_run_dir_name(name: str, instrument: str) -> bool:
+    """True when a folder name is a backtest run of ``instrument``.
 
-    Guard on the directory name suffix ``_<INSTR>`` so the run belongs to the
-    selected instrument (prevents cross-coin runid confusion). Backtest dirs are
-    named ``run_YYYYMMDD_HHMMSS_<INSTR>`` so lexicographic order = chronological.
+    Accepted shapes (ReportWriter._folder_stem in runtime/backtest_v2.py):
+      * ``run_<anything>_<INSTR>``                    (legacy; ends with the instrument)
+      * ``run_<YYYYMMDD>_<HHMMSS>_<INSTR>_<cfg>``     (config descriptor suffix)
+      * ``run_<YYYYMMDD>_<HHMMSS>_<INSTR>__<range>…`` (walked-range suffix)
+    The instrument must be the whole token right after the timestamp, so a
+    run of one symbol never lists under another.
     """
-    glob = f"run_*_{instrument}/"
-    # dirs whose name ends with _<INSTR> (the guaranteed backtest shape)
-    for d in sorted(RESULTS_DIR.glob(glob)):
-        if not d.is_dir():
+    if not name.startswith("run_"):
+        return False
+    if name.endswith(f"_{instrument}"):
+        return True
+    return re.match(rf"run_\d{{8}}_\d{{6}}_{re.escape(instrument)}_.", name) is not None
+
+
+def _iter_run_dirs(instrument: str, results_dir: Path | None = None):
+    """Yield RunContext for every backtest run dir of ``instrument`` (oldest first).
+
+    Looks at ``results/run_*`` and one folder down (``results/<sub>/run_*``).
+    Nested runs get ``run_id = "<sub>/<run folder>"``; top-level ids are the bare
+    folder name, unchanged. Order is by run folder name, whose ``run_<ts>``
+    prefix makes it chronological (ties: top-level first).
+    """
+    root = RESULTS_DIR if results_dir is None else results_dir
+    found: list[tuple[str, str, Path]] = []
+    if not root.is_dir():
+        return
+    for top in root.iterdir():
+        if not top.is_dir():
             continue
+        if _is_run_dir_name(top.name, instrument):
+            found.append((top.name, top.name, top))
+        for d in top.glob("run_*"):
+            if d.is_dir() and _is_run_dir_name(d.name, instrument):
+                found.append((d.name, f"{top.name}/{d.name}", d))
+    for _name, run_id, d in sorted(found, key=lambda t: (t[0], t[1])):
         # A trades csv (or summary json) confirms this is a real backtest run.
         if (d / f"{instrument}_trades.csv").exists() or (d / f"{instrument}_summary.json").exists():
-            yield RunContext(d, instrument)
+            yield RunContext(d, instrument, run_id)
 
 
 def _resolve_run(instrument: str, run_id: str | None = None) -> RunContext | None:
@@ -87,8 +121,9 @@ def _resolve_run(instrument: str, run_id: str | None = None) -> RunContext | Non
 
     * run_id None   -> lexicographically latest (today's 'latest run' behavior).
     * run_id given  -> the run whose directory name == run_id. The id must belong
-      to ``instrument`` (the address is ``results/run_*_<INSTR>/<run_id>``); a
-      foreign runid resolves to None so callers fail-closed.
+      to ``instrument`` (only ids yielded by ``_iter_run_dirs(instrument)`` match;
+      nested runs are ``<sub>/<run folder>``); a foreign runid resolves to None
+      so callers fail-closed.
     """
     runs = list(_iter_run_dirs(instrument))
     if not runs:
@@ -116,7 +151,7 @@ def _instruments_from_disk() -> set[str]:
     for d in RESULTS_DIR.glob("run_*"):
         if d.is_dir():
             parts = d.name.split("_")
-            if len(parts) >= 3:  # run_YYYYMMDD_HHMMSS_<INSTR>
+            if len(parts) >= 3:  # run_YYYYMMDD_HHMMSS_<INSTR>  # structural: run-folder name part count
                 names.add(parts[-1])
 
     def _is_symbol(n: str) -> bool:
@@ -250,7 +285,7 @@ class TradingDashboardAPI:
         csv_path = _find_latest_trades_csv(instrument)
         if csv_path:
             try:
-                cutoff = _iso_now() - timedelta(hours=24)
+                cutoff = _iso_now() - timedelta(hours=_CPL["dashboard_window_hours"])
                 with open(csv_path, newline="", encoding="utf-8") as f:
                     reader = csv.DictReader(f)
                     for row in reader:
@@ -591,7 +626,7 @@ class TradingDashboardAPI:
                 "version":      entry.get("version", key),
                 "active":       bool(entry.get("active", False)),
                 "n_samples":    entry.get("n_samples"),
-                "n_features":   entry.get("n_features", 35),
+                "n_features":   entry.get("n_features", _CPL["model_default_n_features"]),
                 "ridge_alpha":  m.get("ridge_alpha"),
                 "model_file":   entry.get("model_file"),
                 "model_exists": bool(entry.get("model_exists", False)),
@@ -769,7 +804,7 @@ class TradingDashboardAPI:
         try:
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 for raw_line in f:
-                    if n >= 10_000:
+                    if n >= _CPL["jsonl_scan_max_lines"]:
                         break
                     raw_line = raw_line.strip()
                     if not raw_line:
@@ -871,7 +906,7 @@ class TradingDashboardAPI:
             return empty
 
         total_lines = _estimate_line_count(path)
-        stride      = max(1, total_lines // 2_000)
+        stride      = max(1, total_lines // _CPL["scatter_target_points"])
         OUTCOME_COLOR = {
             "TP_HIT":  "#22c55e",
             "SL_HIT":  "#ef4444",
@@ -900,8 +935,8 @@ class TradingDashboardAPI:
                     rr      = float(rec.get("rr_achieved", 0) or 0)
 
                     # Scatter: rsi_14 as x-axis, rr_achieved mapped to 0–100 as y-axis
-                    rsi = float(feats.get("rsi_14", 50) or 50)
-                    y   = min(100.0, max(0.0, (rr + 1) * 50.0))
+                    rsi = float(feats.get("rsi_14", _CPL["scatter_rsi_neutral"]) or _CPL["scatter_rsi_neutral"])
+                    y   = min(100.0, max(0.0, (rr + 1) * 50.0))  # structural: fraction to percent scale
                     scatter.append({
                         "x":     round(rsi, 1),
                         "y":     round(y, 1),
@@ -910,11 +945,11 @@ class TradingDashboardAPI:
 
                     # Time-series: bucket by quarter
                     ts = rec.get("timestamp", "")
-                    if ts and len(ts) >= 7:
+                    if ts and len(ts) >= 7:  # structural: YYYY-MM parse
                         try:
                             yr  = int(ts[:4])
                             mo  = int(ts[5:7])
-                            qtr = (mo - 1) // 3 + 1
+                            qtr = (mo - 1) // 3 + 1  # structural: quarter-of-year arithmetic
                             key = f"{yr}-Q{qtr}"
                             if key not in buckets:
                                 buckets[key] = {"tp": 0, "sl": 0, "to": 0}
@@ -1059,7 +1094,7 @@ class TradingDashboardAPI:
                 "run_id":    r.run_id,
                 "instrument": instrument,
                 "dir":       str(r.run_dir),
-                "started_at": r.run_id.replace("run_", "", 1) if r.run_id.startswith("run_") else r.run_id,
+                "started_at": r.run_dir.name.replace("run_", "", 1) if r.run_dir.name.startswith("run_") else r.run_dir.name,
                 "source":    "results",
                 "has_trades": r.trades_path.exists(),
                 "has_summary": r.summary_path.exists(),
@@ -1160,10 +1195,10 @@ class TradingDashboardAPI:
         cell_by_year_month: dict[str, dict[int, float]] = {}
         if isinstance(monthly, dict):
             for ym, v in monthly.items():
-                if isinstance(ym, str) and len(ym) >= 7 and ym[:4].isdigit():
+                if isinstance(ym, str) and len(ym) >= 7 and ym[:4].isdigit():  # structural: YYYY-MM parse
                     year = int(ym[:4])
                     mon  = int(ym[5:7])
-                    if 1 <= mon <= 12 and isinstance(v, (int, float)):
+                    if 1 <= mon <= 12 and isinstance(v, (int, float)):  # structural: month range
                         cell_by_year_month.setdefault(str(year), {})[mon - 1] = float(v)
         opportunity_density = []
         for year in sorted(cell_by_year_month, reverse=True):
@@ -1349,7 +1384,7 @@ class TradingDashboardAPI:
         try:
             from src.agent.groq_client import GroqClient
             client = GroqClient()
-            explanation = client.chat(prompt, max_tokens=512)
+            explanation = client.chat(prompt, max_tokens=_CPL["explain_max_tokens"])
             if not explanation:
                 return {"ok": False, "error": "Groq returned empty response (check GROQ_API_KEY or circuit breaker)"}
             return {"ok": True, "explanation": explanation, "version": version, "model_type": model_type}

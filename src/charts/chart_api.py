@@ -116,7 +116,8 @@ def _parse_iso(raw: Optional[str]) -> Optional[datetime]:
     if not raw:
         return None
     try:
-        return datetime.fromisoformat(raw)
+        from features.market_calendar import UTC_CALENDAR
+        return UTC_CALENDAR.wall(datetime.fromisoformat(raw))
     except ValueError:
         return None
 
@@ -214,6 +215,36 @@ def _resolver_states_full(instrument: str, corpus_sha: Optional[str],
     return (result.states, result.source, result.transitions)
 
 
+def _lifecycle_full(run_dir: Path, base_ts: list) -> tuple[list[str], list[str], str]:
+    """Per-base-bar (state, owner) from THIS run's `lifecycle_track.csv` (P1 composed track).
+
+    Read-only: the file is written offline by `build_resolver_overlay.py --compose-run`;
+    never composed in-request. Bars the file does not cover read UNAVAILABLE; a run without
+    the file is an explicit UNAVAILABLE source, not an empty success.
+    """
+    from charts.resolver_overlay import LIFECYCLE_FILE
+
+    n = len(base_ts)
+    path = run_dir / LIFECYCLE_FILE
+    if not path.exists():
+        return ([RESOLVER_UNAVAILABLE_FALLBACK] * n, [RESOLVER_UNAVAILABLE_FALLBACK] * n,
+                "UNAVAILABLE:no lifecycle_track.csv for this run "
+                "(build_resolver_overlay.py --compose-run)")
+    by_ts: dict[str, tuple[str, str]] = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                by_ts[row["timestamp"]] = (row["state"], row["owner"])
+    except Exception as exc:                                       # noqa: BLE001
+        return ([RESOLVER_UNAVAILABLE_FALLBACK] * n, [RESOLVER_UNAVAILABLE_FALLBACK] * n,
+                f"UNAVAILABLE:lifecycle_track.csv unreadable ({exc})")
+    miss = (RESOLVER_UNAVAILABLE_FALLBACK, RESOLVER_UNAVAILABLE_FALLBACK)
+    pairs = [by_ts.get(ts.isoformat(), miss) for ts in base_ts]
+    covered = sum(1 for p in pairs if p is not miss)
+    return ([p[0] for p in pairs], [p[1] for p in pairs],
+            f"RESOLVED:{LIFECYCLE_FILE} ({covered} bars)")
+
+
 def chart_payload(
     instrument: str,
     run_id: Optional[str],
@@ -273,13 +304,39 @@ def chart_payload(
     htf_bars = cs.to_timeframe(base_bars, timeframe, _cal)
     engine_htf_states = cs.downsample_states(base_bars, engine_track.states, htf_bars, timeframe, _cal)
     resolver_htf_states = cs.downsample_states(base_bars, resolver_states_full, htf_bars, timeframe, _cal)
+    # P1 composed track (owner per bar). Same causal downsample as the two ribbons above:
+    # a higher-timeframe bucket shows the state AND owner of its last M15 child.
+    lc_states_full, lc_owners_full, lc_source = _lifecycle_full(run.run_dir, base_ts)
+    lc_htf_states = cs.downsample_states(base_bars, lc_states_full, htf_bars, timeframe, _cal)
+    lc_htf_owners = cs.downsample_states(base_bars, lc_owners_full, htf_bars, timeframe, _cal)
+
+    # B5c: recorded shared steps, separate from historical resolver/lifecycle.
+    from charts.shared_construction_overlay import load_shared_track
+    shared = load_shared_track(run.run_dir, run_id=run.run_id, instrument=instrument,
+                               corpus_sha=corpus_sha, base_ts=base_ts)
+    shared_htf = {key: cs.downsample_states(base_bars, shared[key], htf_bars, timeframe, _cal)
+                  for key in ("states", "statuses", "handover_ids")}
+    from charts.recorded_foundings import founding_track, project_founding_ids
+    foundings = founding_track(run.run_dir, run_id=run.run_id, instrument=instrument,
+                                corpus_sha=corpus_sha, base_ts=base_ts)
+    founding_htf = project_founding_ids(base_bars, foundings["founding_handover_ids"],
+                                        htf_bars, timeframe, _cal)
 
     # Window: default the tail `limit` bars; start/end override. One shared index list keeps
     # bars / engine states / resolver states aligned regardless of which branch is taken.
     if start_dt is not None or end_dt is not None:
         windowed_bars, idx = cs.slice_window(htf_bars, start_dt, end_dt)
     else:
-        idx = list(range(len(htf_bars)))[-limit:]
+        # Default: the tail `limit` bars of THIS run's own walked window (summary
+        # corpus_start..corpus_end), so a slice run opens on its own bars. A full-corpus run
+        # walked the whole file, so its default view is unchanged (the corpus tail).
+        run_start = _parse_iso(str(run_summary.get("corpus_start") or "").replace(" ", "T"))
+        run_end = _parse_iso(str(run_summary.get("corpus_end") or "").replace(" ", "T"))
+        if run_start is not None and run_end is not None:
+            _, run_idx = cs.slice_window(htf_bars, run_start, run_end)
+        else:
+            run_idx = list(range(len(htf_bars)))
+        idx = run_idx[-limit:]
         windowed_bars = [htf_bars[i] for i in idx]
     windowed_engine_states = [engine_htf_states[i] for i in idx]
     windowed_resolver_states = [resolver_htf_states[i] for i in idx]
@@ -325,6 +382,20 @@ def chart_payload(
                 "states": windowed_resolver_states,
                 "source": resolver_source,
                 "transitions": resolver_transitions,
+            },
+            # Composed view (P1): resolver formation, engine approval/trade; never merged
+            # into either track above.
+            "lifecycle": {
+                "states": [lc_htf_states[i] for i in idx],
+                "owners": [lc_htf_owners[i] for i in idx],
+                "source": lc_source,
+            },
+            "shared_construction": {
+                **{key: [values[i] for i in idx] for key, values in shared_htf.items()},
+                "source": shared["source"],
+                "identity_evidence": shared["identity_evidence"],
+                "founding_handover_ids": [founding_htf[i] for i in idx],
+                "founding_source": foundings["founding_source"],
             },
         },
         "trades": _read_trades(run.trades_path, instrument, win_start, win_end),

@@ -43,6 +43,11 @@ from bitnet.defaults import (
 )
 from bitnet.label_contracts import get_label_contract
 from bitnet.model_bundle import write_model_bundle
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("holdout_min_n", "csv_warmup_margin", ), consumer="bitnet")
+
 
 log = logging.getLogger("bitnet.contract_c_trainer")
 
@@ -114,7 +119,7 @@ class TrainResult:
 # ── Numeric helpers ───────────────────────────────────────────────────────────
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
-    z = np.clip(z, -40.0, 40.0)
+    z = np.clip(z, -40.0, 40.0)  # structural: logit clip (exp overflow guard)
     return 1.0 / (1.0 + np.exp(-z))
 
 
@@ -127,14 +132,14 @@ def _hardtanh_grad(x: np.ndarray) -> np.ndarray:
 
 
 def _xavier(rng: np.random.RandomState, fan_in: int, fan_out: int) -> np.ndarray:
-    lim = np.sqrt(6.0 / (fan_in + fan_out))
+    lim = np.sqrt(6.0 / (fan_in + fan_out))  # structural: Xavier-uniform init identity
     return rng.uniform(-lim, lim, size=(fan_out, fan_in)).astype(np.float64)
 
 
 def float_to_ternary(W: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     """PTQ: per-row threshold → ternary + scale so W ≈ scale[:,None] * Wt."""
     abs_mean = np.mean(np.abs(W), axis=1, keepdims=True) + 1e-8
-    thr = 0.5 * abs_mean
+    thr = 0.5 * abs_mean  # structural: ternary quantisation threshold (BitNet b1.58 mean-abs rule)
     Wt = np.zeros_like(W)
     Wt[W > thr] = 1.0
     Wt[W < -thr] = -1.0
@@ -197,7 +202,7 @@ def build_dataset_from_csv(
         raw = p.read_bytes()
         file_hashes[str(p)] = hashlib.sha256(raw).hexdigest()
         df = pd.read_csv(p, parse_dates=["timestamp"])
-        if len(df) < warmup + max_fwd + 20:
+        if len(df) < warmup + max_fwd + _BT["csv_warmup_margin"]:
             log.warning("SKIP short csv %s n=%d", csv_path, len(df))
             continue
         try:
@@ -267,7 +272,7 @@ def build_synthetic_dataset(
     """Deterministic synthetic data for unit tests (not economic)."""
     rng = np.random.RandomState(seed)
     d = len(feature_names)
-    X = rng.randn(n, d).astype(np.float64) * 0.1
+    X = rng.randn(n, d).astype(np.float64) * 0.1  # structural: synthetic self-test data
     # Make label weakly dependent on mean of first 3 dims
     logit = X[:, :3].sum(axis=1)
     y = (logit > 0).astype(np.float64)
@@ -462,7 +467,7 @@ def train_float_net(
                 total += _backward_net(net, cache, float(y[j]), cfg.lr, cfg.weight_decay)
         mean_loss = total / max(n, 1)
         history.append({"epoch": epoch, "train_mse": mean_loss})
-        if epoch == 1 or epoch == cfg.epochs or epoch % max(1, cfg.epochs // 5) == 0:
+        if epoch == 1 or epoch == cfg.epochs or epoch % max(1, cfg.epochs // 5) == 0:  # structural: log cadence (epochs/5)
             log.info("epoch %d train_mse=%.6f", epoch, mean_loss)
     return net, {"history": history}
 
@@ -482,7 +487,7 @@ def predict_batch(net: _FloatNet, X: np.ndarray) -> np.ndarray:
 def _metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
     mse = float(np.mean((y_pred - y_true) ** 2))
     # accuracy at 0.5
-    acc = float(np.mean((y_pred >= 0.5) == (y_true >= 0.5)))
+    acc = float(np.mean((y_pred >= 0.5) == (y_true >= 0.5)))  # structural: binary class cut at 0.5
     # AUC-ish rank (Mann-Whitney) if both classes
     if y_true.min() < y_true.max():
         pos = y_pred[y_true >= 0.5]
@@ -491,7 +496,7 @@ def _metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
             # simple AUC
             correct = 0.0
             for p in pos:
-                correct += np.mean(p > neg) + 0.5 * np.mean(p == neg)
+                correct += np.mean(p > neg) + 0.5 * np.mean(p == neg)  # structural: AUC tie credit
             auc = float(correct / len(pos))
         else:
             auc = float("nan")
@@ -662,7 +667,7 @@ def train_and_export(
 
     # Time-ordered split (no shuffle across time for CSV; synthetic ok sequential)
     n = len(y)
-    n_hold = max(1, int(n * cfg.holdout_fraction)) if n > 5 else 0
+    n_hold = max(1, int(n * cfg.holdout_fraction)) if n > _BT["holdout_min_n"] else 0
     n_train = n - n_hold
     X_tr, y_tr = X[:n_train], y[:n_train]
     X_ho, y_ho = X[n_train:], y[n_train:]

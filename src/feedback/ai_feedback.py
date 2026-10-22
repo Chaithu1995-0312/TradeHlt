@@ -9,6 +9,11 @@
 import json
 import logging
 from typing import Optional
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `expansion_params` section.
+_EP = _tunables("expansion_params", ("feedback_win_rate_floor", ), consumer="feedback")
+
 
 log = logging.getLogger(__name__)
 
@@ -108,8 +113,8 @@ class AIFeedback:
         win_rate = summary.get("win_rate", 0.0)
         expectancy = summary.get("expectancy", 0.0)
 
-        if win_rate < 0.40:
-            insights.append("Win rate below 40% — consider tightening entry filters")
+        if win_rate < _EP["feedback_win_rate_floor"]:
+            insights.append(f"Win rate below {_EP['feedback_win_rate_floor']:.0%} — consider tightening entry filters")
             suggestions.append({"param": "fusion_min_score", "change": "+0.05", "reason": "low win rate"})
 
         if expectancy < 0:

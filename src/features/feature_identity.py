@@ -78,7 +78,7 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=4)  # structural: cache size (performance, not behaviour)
 def load_identity_registry(path: str | None = None) -> dict:
     p = Path(path) if path else _DEFAULT_REGISTRY
     if not p.is_file():

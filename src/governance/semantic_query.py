@@ -72,7 +72,7 @@ class Answer:
         classes = [r.get("evidence_class") for r in self.rows if r.get("evidence_class")]
         if not classes:
             return None
-        return max(classes, key=lambda c: _CLASS_RANK.get(c, 99))
+        return max(classes, key=lambda c: _CLASS_RANK.get(c, 99))  # structural: rank for an unclassified class (sorts last)
 
     def to_dict(self) -> dict:
         return {

@@ -105,7 +105,7 @@ class BarBuilder:
         extras = {
             "mid": mid_px,
             "spread_abs": spread,
-            "spread_bps": (10_000.0 * spread / mid_px) if mid_px > 0 else 0.0,
+            "spread_bps": (10_000.0 * spread / mid_px) if mid_px > 0 else 0.0,  # structural: basis points per unit
             "bid_at_close": bid_px,
             "ask_at_close": ask_px,
         }

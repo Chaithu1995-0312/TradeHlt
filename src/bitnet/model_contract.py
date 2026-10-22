@@ -214,7 +214,7 @@ def normalize_loaded(model: Dict[str, Any]) -> Dict[str, Any]:
                     f"BitNet model_contract: legacy input_dim not int-castable: {exc}"
                 )
         elif "layer1_w" in model:
-            dim = 6  # legacy_6input is the only schema using layer1_w shape.
+            dim = 6  # legacy_6input is the only schema using layer1_w shape.  # structural: legacy_6input schema dimension
         elif "layers" in model and model["layers"]:
             first = model["layers"][0]
             if "in" in first:

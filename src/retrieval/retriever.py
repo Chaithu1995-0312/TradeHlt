@@ -14,6 +14,11 @@ from typing import Any, Sequence
 from retrieval.config import RetrievalConfig, build_default_config
 from retrieval.divergence import DivergenceFlag, detect_divergences
 from retrieval.lexical import LexicalHit, LexicalIndex
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `retrieval_params` section.
+_RT = _tunables("retrieval_params", ("display_chunks", "excerpt_chars", ), consumer="retrieval")
+
 
 
 @dataclass
@@ -138,7 +143,7 @@ class Retriever:
         total_tokens = 0
         truncated: list[HybridResult] = []
         for hr in hybrid:
-            estimated = max(len(hr.text) // 4, 1)
+            estimated = max(len(hr.text) // 4, 1)  # structural: chars-per-token estimate (4)
             if max_tokens and total_tokens + estimated > max_tokens:
                 break
             total_tokens += estimated
@@ -208,8 +213,8 @@ class Retriever:
                     lines.append(f"**Confidence:** {chunk.confidence}")
                 lines.append("")
                 lines.append("```" + self._suffix(chunk.filepath))
-                lines.append(chunk.text[:800])
-                if len(chunk.text) > 800:
+                lines.append(chunk.text[:_RT["excerpt_chars"]])
+                if len(chunk.text) > _RT["excerpt_chars"]:
                     lines.append("... (truncated)")
                 lines.append("```")
                 lines.append("")
@@ -245,8 +250,8 @@ class Retriever:
                 f"{i}. `{chunk.filepath}` [{chunk.truth_class}]{marker} "
                 f"L{chunk.start_line}-{chunk.end_line} — {excerpt}…"
             )
-        if len(ctx.chunks) > 5:
-            lines.append(f"… and {len(ctx.chunks) - 5} more")
+        if len(ctx.chunks) > _RT["display_chunks"]:
+            lines.append(f"… and {len(ctx.chunks) - _RT['display_chunks']} more")
         return "\n".join(lines)
 
     @staticmethod

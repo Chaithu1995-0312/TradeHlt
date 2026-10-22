@@ -119,7 +119,7 @@ def candle_geometry(
 
     Returns dict with keys: full_range, body, body_ratio, upper_wick, lower_wick, bearish
     """
-    full_range = max(high - low, 0.001)  # floor per Table 3
+    full_range = max(high - low, 0.001)  # floor per Table 3  # structural: zero-division floor (spec Table 3)
     body = abs(close - open_)
     # T-15 / GD-008/009 (2026-07-20): diagnostic fractions of full_range — NOT
     # FM-003/004 raw wicks and NOT FM-011/012 registered ratio names (those would

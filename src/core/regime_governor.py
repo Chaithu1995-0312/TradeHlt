@@ -118,6 +118,9 @@ class UltronGovernor:
     FALLBACK_THRESHOLD: float = 0.45
     WINDOW_MIN_SAMPLES: int   = 10
     WINDOW_MAXLEN:      int   = 100
+    # penalty / acceptance percentile for a regime label not in the tables (config: regime_governor.*_unknown)
+    REGIME_PENALTY_UNKNOWN:           float = 0.15
+    REGIME_ACCEPT_PERCENTILE_UNKNOWN: float = 0.90
 
     # ── Construction ──────────────────────────────────────────────────────────
 
@@ -149,6 +152,8 @@ class UltronGovernor:
         self.MAX_TRADES_PER_BATCH = int(_req("max_trades_per_batch", UltronGovernor.MAX_TRADES_PER_BATCH))
         self.REGIME_PENALTY = dict(_req("regime_penalty", UltronGovernor.REGIME_PENALTY))
         self.REGIME_ACCEPT_PERCENTILE = dict(_req("regime_accept_percentile", UltronGovernor.REGIME_ACCEPT_PERCENTILE))
+        self.REGIME_PENALTY_UNKNOWN = float(_req("regime_penalty_unknown", UltronGovernor.REGIME_PENALTY_UNKNOWN))
+        self.REGIME_ACCEPT_PERCENTILE_UNKNOWN = float(_req("regime_accept_percentile_unknown", UltronGovernor.REGIME_ACCEPT_PERCENTILE_UNKNOWN))
         self.DIRECTION_PENALTY = float(_req("direction_penalty", UltronGovernor.DIRECTION_PENALTY))
         self.FALLBACK_THRESHOLD = float(_req("fallback_threshold", UltronGovernor.FALLBACK_THRESHOLD))
         self.WINDOW_MIN_SAMPLES = int(_req("window_min_samples", UltronGovernor.WINDOW_MIN_SAMPLES))
@@ -247,7 +252,7 @@ class UltronGovernor:
 
         # ── FIX 1: Soft penalty (regime + direction) ──────────────────────────
         direction = int((selected or {}).get("direction", 0))
-        base_pen  = self.REGIME_PENALTY.get(regime, 0.15)
+        base_pen  = self.REGIME_PENALTY.get(regime, self.REGIME_PENALTY_UNKNOWN)
         dir_pen   = self.DIRECTION_PENALTY if direction == 0 else 0.0
         total_pen = base_pen + dir_pen
         adj_score = max(0.0, min(1.0, raw_score - total_pen))
@@ -263,7 +268,7 @@ class UltronGovernor:
             # Warmup: use flat fallback threshold
             passes_gate = adj_score >= self.FALLBACK_THRESHOLD
         else:
-            pct       = self.REGIME_ACCEPT_PERCENTILE.get(regime, 0.90)
+            pct       = self.REGIME_ACCEPT_PERCENTILE.get(regime, self.REGIME_ACCEPT_PERCENTILE_UNKNOWN)
             idx       = min(int(pct * n), n - 1)
             threshold = sorted(window)[idx]
             passes_gate = adj_score >= threshold

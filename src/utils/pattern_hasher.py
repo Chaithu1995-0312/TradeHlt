@@ -113,9 +113,9 @@ def compute_pattern_hash(
     _sweep = sweep_type or str(features.get("sweep_type") or "")
     key_fields = {
         "pattern_schema": "v1",
-        "body_ratio":     round(float(features.get("body_ratio",    0.0)), 2),
-        "retest_depth":   round(float(features.get("retest_depth",  0.0)), 2),
-        "disp_strength":  round(float(features.get("disp_strength", 0.0)), 1),
+        "body_ratio":     round(float(features.get("body_ratio",    0.0)), 2),  # structural: rounding precision of the hash bucket
+        "retest_depth":   round(float(features.get("retest_depth",  0.0)), 2),  # structural: rounding precision of the hash bucket
+        "disp_strength":  round(float(features.get("disp_strength", 0.0)), 1),  # structural: rounding precision of the hash bucket
         "session":        str(features.get("session",    "UNKNOWN")),
         "sweep_type":     _sweep,
         "double_sweep":   bool(features.get("double_sweep", False)),

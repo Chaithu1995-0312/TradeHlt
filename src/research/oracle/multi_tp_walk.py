@@ -1,4 +1,4 @@
-"""multi_tp_walk.py — SEM-017 two-target partial-exit forward walk.
+"""multi_tp_walk.py â€” SEM-017 two-target partial-exit forward walk.
 
 WHY THIS EXISTS
 ---------------
@@ -13,7 +13,7 @@ measurement can declare which object it used. It is ADDITIVE: `forward_walk` is 
 touched, and under a degenerate configuration this kernel reduces to it (see
 `tests/research/test_multi_tp_walk_parity.py`).
 
-SAME-BAR PRECEDENCE — READ THIS BEFORE CHANGING ANYTHING
+SAME-BAR PRECEDENCE â€” READ THIS BEFORE CHANGING ANYTHING
 --------------------------------------------------------
 `update_trade` declares a `TP2 > SL > TP1` branch order, but it is fed a single scalar
 trigger price by `crt_engine_v2._intrabar_trigger_price`, which tests `sl_touch` BEFORE
@@ -29,12 +29,12 @@ disagree on a bar whose range spans both a target and the stop.
 
 TWO DECLARED BASIS AMBIGUITIES
 ------------------------------
-1. `runner_stop_pricing` — on a runner stopped at the trail, the engine's internal
+1. `runner_stop_pricing` â€” on a runner stopped at the trail, the engine's internal
    `trade.pnl` credits the runner nothing (partial only) while the `backtest_v2` ledger
    prices it at the blended trail level. At f=0.5 / tp1_mult=1.0 that is +0.5R vs +0.75R.
    Every recorded backtest R came from the ledger blend, so `"ledger_blend"` is the
    default; `"engine_pnl"` is exposed so the gap can be measured rather than assumed.
-2. `timeout_pricing` — `backtest_v2`'s `BACKTEST_END` marks an unblended `last.close`,
+2. `timeout_pricing` â€” `backtest_v2`'s `BACKTEST_END` marks an unblended `last.close`,
    but that is a run-termination artifact, not a horizon policy. A finite research
    horizon needs one, so the default is position-weighted mark-to-close: the TP1 partial
    is already realised and only the runner marks to the last close.
@@ -49,7 +49,10 @@ evaluated on the entry bar, mirroring `forward_walk`'s guard.
 from __future__ import annotations
 
 import dataclasses
-from typing import Sequence
+from typing import Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from research.oracle.crt_exit_walk import CRTExitWalkResult
 
 from research.oracle.stop_policy import StopState, tighten_only
 
@@ -98,7 +101,7 @@ class OracleOutcome:
     mfe: float                   # max favorable excursion, price units (>= 0)
     mae: float                   # max adverse excursion, price units (<= 0)
     risk_distance: float
-    exit_kind: str               # SL_HIT | TP_HIT | TIMEOUT — for the cost model
+    exit_kind: str               # SL_HIT | TP_HIT | TIMEOUT â€” for the cost model
     gapped_stop: bool            # the triggering bar opened beyond the stop (SEM-016)
     # --- observable_only fields (defaults reproduce the historical single-path outcome) ---
     # When `ambiguous` is True the OHLC evidence permits several outcomes: `rr_band` is the
@@ -114,7 +117,7 @@ class OracleOutcome:
 def _stop_fill_price(bar, stop: float, is_long: bool, adverse) -> "tuple[float, bool]":
     """Price at which a triggered stop actually fills, and whether it gapped.
 
-    Returns `stop` unchanged when `adverse` is None — the historical behaviour, and the
+    Returns `stop` unchanged when `adverse` is None â€” the historical behaviour, and the
     reason the default path matches `forward_walk`'s perfect-fill convention exactly.
     Deliberately asymmetric: take-profit is never adjusted, because a resting limit order
     does not fill better than its level.
@@ -159,7 +162,8 @@ def multi_tp_walk(
     stop_policy=None,
     atr: "float | None" = None,
     same_bar_update: bool = False,
-) -> OracleOutcome:
+    crt_policy=None,
+) -> OracleOutcome | CRTExitWalkResult:
     """Walk `future` under the SEM-017 two-target partial-exit geometry.
 
     Args:
@@ -173,7 +177,7 @@ def multi_tp_walk(
         tie_break: "production" (SL-first, the backtest path) or "optimistic"
             (TP2 > SL > TP1 over raw high/low, the `sl_tp_comparator` convention).
         trail_fraction: where the stop moves after TP1, as a fraction of the entry->TP1
-            distance. Production uses 0.5 — a HALF-WAY trail, not breakeven, despite the
+            distance. Production uses 0.5 â€” a HALF-WAY trail, not breakeven, despite the
             config key being named `partial_tp_breakeven_enabled`. Reproduced as written.
         runner_stop_pricing: see module docstring. "ledger_blend" is the backtest basis.
         timeout_pricing: how an unresolved position is marked at the horizon.
@@ -194,6 +198,11 @@ def multi_tp_walk(
             bar's own extreme makes it tighter sooner, which for a ratchet turns the very
             spike that armed it into the exit. Measured direction is policy-dependent
             (see stop_policy.py). Report both arms as a band.
+
+    An explicit crt_policy selects the canonical confirmed-position service and returns
+    CRTExitWalkResult. Its bar limit censors a live trade; BACKTEST_END is booked only
+    when the supplied complete feed actually ends within that limit. Timestamped
+    contiguous candles and explicit matching ledger controls are required.
 
     `trail_fraction=None` disables the TP1 stop move entirely, giving the two-target object
     with NO stop modification -- the control that makes the production trail's value
@@ -222,6 +231,18 @@ def multi_tp_walk(
         raise ValueError(f"multi_tp_walk: long stop {sl} >= entry {entry}")
     if (not is_long) and sl <= entry:
         raise ValueError(f"multi_tp_walk: short stop {sl} <= entry {entry}")
+
+    if crt_policy is not None:
+        from research.oracle.crt_exit_walk import CRTExitPolicy, walk_crt
+        if not isinstance(crt_policy, CRTExitPolicy):
+            raise ValueError("crt_policy must be an explicit CRTExitPolicy")
+        if (tie_break != TIE_BREAK_PRODUCTION or runner_stop_pricing != RUNNER_LEDGER_BLEND
+                or timeout_pricing != TIMEOUT_MARK_TO_CLOSE or trail_fraction != 0.5
+                or partial_fraction != crt_policy.partial_fraction
+                or adverse_fill is not None or stop_policy is not None or same_bar_update):
+            raise ValueError("CRT policy requires canonical runtime exits and matching ledger settings")
+        return walk_crt(entry, direction, sl, tp1, tp2, future, entry_index=entry_index,
+                        max_forward=max_forward, risk=risk, policy=crt_policy)
 
     if stop_policy is not None and stop_policy.requires_atr:
         if atr is None or not (float(atr) > 0):
@@ -255,7 +276,7 @@ def multi_tp_walk(
     trail_level = None if trail_fraction is None else entry + trail_fraction * (tp1 - entry)
     # partial_fraction == 0 means nothing is realised at TP1, so TP1 is not an event:
     # no partial, no transition, and critically no trail. The ladder collapses to a
-    # single fixed-stop walk to TP2 — which is what makes the forward_walk reduction
+    # single fixed-stop walk to TP2 â€” which is what makes the forward_walk reduction
     # test expressible at all.
     tp1_active = f > 0.0
 

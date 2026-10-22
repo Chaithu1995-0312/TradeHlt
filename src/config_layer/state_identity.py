@@ -342,7 +342,7 @@ class CRTConfig:
             w = getattr(self, key)
             if not isinstance(w, (list, tuple)):
                 raise ValueError(f"{key} must be a 4-element list/tuple, got {type(w).__name__}")
-            if len(w) != 4:
+            if len(w) != 4:  # structural: 4-tuple structure check
                 raise ValueError(f"{key} must have exactly 4 components, got {len(w)}")
             coerced = []
             for i, c in enumerate(w):

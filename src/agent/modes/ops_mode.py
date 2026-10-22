@@ -21,6 +21,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from ..tool_registry import register_tool
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("throughput_min_n", "throughput_default_n", "throughput_max_n", "results_hits_max", "ops_subprocess_timeout_s", ), consumer="agent")
+
 
 logger = logging.getLogger("GrokAgenticAI.OpsDoctor")
 
@@ -61,7 +66,7 @@ def _tail_jsonl(path: Path, n: int = 50) -> List[dict]:
     },
 )
 def _throughput_snapshot(instrument: str = "", n: int = 40) -> dict:
-    n = max(5, min(int(n or 40), 200))
+    n = max(_AT["throughput_min_n"], min(int(n or _AT["throughput_default_n"]), _AT["throughput_max_n"]))
     inst = (instrument or "").upper()
     candidates = [
         _REPO / "logs" / "collector.jsonl",
@@ -78,7 +83,7 @@ def _throughput_snapshot(instrument: str = "", n: int = 40) -> dict:
                 continue
             if any(k in name for k in ("summary", "metric", "report", "checkpoint")):
                 results_hits.append(str(p.relative_to(_REPO)).replace("\\", "/"))
-                if len(results_hits) >= 15:
+                if len(results_hits) >= _AT["results_hits_max"]:
                     break
 
     log_tails: Dict[str, Any] = {}
@@ -155,7 +160,7 @@ def _funnel_diagnose(instrument: str = "", run_dir: str = "") -> dict:
             cmd,
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=_AT["ops_subprocess_timeout_s"],
             cwd=str(_REPO),
         )
     except subprocess.TimeoutExpired:

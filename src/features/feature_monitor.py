@@ -87,6 +87,13 @@ class FeatureMonitor:
         self._n_drift_detected: int = 0
         self._n_total: int = 0
 
+    @staticmethod
+    def _values(features: Dict[str, float]) -> Optional[List[float]]:
+        """The monitored features in _CANONICAL order, or None when any is absent (never a 0.0 stand-in)."""
+        if any(features.get(name) is None for name in _CANONICAL):
+            return None
+        return [features[name] for name in _CANONICAL]
+
     # ------------------------------------------------------------------
     def update(self, features: Dict[str, float]) -> None:
         """
@@ -102,11 +109,9 @@ class FeatureMonitor:
         the monitor running rather than crashing observability on a
         malformed input.
         """
-        row = [
-            features.get("retest_depth",  0.0),
-            features.get("body_ratio",    0.0),
-            features.get("disp_strength", 0.0),
-        ]
+        row = self._values(features)
+        if row is None:          # a missing feature is NOT observed as 0.0: the sample is skipped
+            return
         self._buffer.append(row)
         self._n_total += 1
 
@@ -122,7 +127,7 @@ class FeatureMonitor:
         if n < _MIN_SAMPLES_FOR_DRIFT:
             return None
 
-        k = 3  # number of features
+        k = len(_CANONICAL)
         sums   = [0.0] * k
         sums_sq = [0.0] * k
 
@@ -158,13 +163,11 @@ class FeatureMonitor:
             return False  # Not enough data yet
 
         mean, std = stats
-        vals = [
-            features.get("retest_depth",  0.0),
-            features.get("body_ratio",    0.0),
-            features.get("disp_strength", 0.0),
-        ]
+        vals = self._values(features)
+        if vals is None:
+            return False
 
-        for i in range(3):
+        for i in range(len(_CANONICAL)):
             z = abs(vals[i] - mean[i]) / std[i]
             if z > threshold:
                 self._n_drift_detected += 1
@@ -209,14 +212,12 @@ class FeatureMonitor:
             return "none"
 
         mean, std = stats
-        vals = [
-            features.get("retest_depth",  0.0),
-            features.get("body_ratio",    0.0),
-            features.get("disp_strength", 0.0),
-        ]
+        vals = self._values(features)
+        if vals is None:
+            return "none"
 
         max_z = 0.0
-        for i in range(3):
+        for i in range(len(_CANONICAL)):
             z = abs(vals[i] - mean[i]) / std[i]
             if z > max_z:
                 max_z = z
@@ -246,7 +247,7 @@ class FeatureMonitor:
                 "status": f"insufficient_data (need {_MIN_SAMPLES_FOR_DRIFT})",
             }
 
-        k = 3
+        k = len(_CANONICAL)
         buf_list = list(self._buffer)
 
         minimums = [min(row[i] for row in buf_list) for i in range(k)]

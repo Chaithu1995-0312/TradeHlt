@@ -7,6 +7,11 @@ import json
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
+from src.config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds / token budgets / fallback policy live in the top-level `llm_research_params` section.
+_LR = _tunables("llm_research_params", ("policy_default_factor", ), consumer="llm_research")
+
 
 log = logging.getLogger(__name__)
 
@@ -163,7 +168,7 @@ def run_forward_test(
 
         # ── POLICY: LLM rules only ────────────────────────────────────────────
         if policy_fires:
-            factor = pol_decision.get("factor", 1.0)
+            factor = pol_decision.get("factor", _LR["policy_default_factor"])
             adjusted_pnl = pnl * factor
             _record_trade(pol, adjusted_pnl)
             if policy_tier == "TIER_1":
@@ -181,7 +186,7 @@ def run_forward_test(
 
         # ── HYBRID: engine AND policy must agree ─────────────────────────────
         if engine_fires and policy_fires:
-            factor = pol_decision.get("factor", 1.0)
+            factor = pol_decision.get("factor", _LR["policy_default_factor"])
             adjusted_pnl = pnl * factor
             _record_trade(hybrid, adjusted_pnl)
             if factor > 1.0:

@@ -17,6 +17,11 @@ from retrieval.config import build_default_config
 from retrieval.retriever import ContextAssembly, Retriever
 from retrieval.truth_tier import extract_ids
 from config_layer.strict_config import ConfigKeyMissingError, require, require_all
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `retrieval_params` section.
+_RT = _tunables("retrieval_params", ("verify_top_k", ), consumer="retrieval")
+
 
 def _env_required(name: str, consumer: str) -> str:
     if name not in os.environ:
@@ -138,7 +143,7 @@ class GroundingGate:
         return _env_required("RAG_ENTERPRISE_MODE", "claude_integration") == "1"
 
     def verify(self, query: str, ground: bool = True) -> dict[str, Any]:
-        ctx = self.pipeline.retrieve_assembly(query, top_k=10)
+        ctx = self.pipeline.retrieve_assembly(query, top_k=_RT["verify_top_k"])
         ids: list[str] = []
         for ch in ctx.chunks:
             ids.extend([x for x in (ch.ids or "").split(",") if x])

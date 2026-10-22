@@ -16,6 +16,11 @@ from __future__ import annotations
 import logging
 
 from ..tool_registry import register_tool
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("findings_list_default", "findings_list_max", ), consumer="agent")
+
 
 logger = logging.getLogger("FindingsMode")
 
@@ -47,7 +52,7 @@ def _findings_synthesize(run_id: str) -> dict:
 )
 def _findings_list_recent(n: int = 10) -> list[dict]:
     from agent.findings_synthesizer import list_recent
-    n = max(1, min(int(n or 10), 200))
+    n = max(1, min(int(n or _AT["findings_list_default"]), _AT["findings_list_max"]))
     return list_recent(limit=n)
 
 

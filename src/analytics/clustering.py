@@ -2,6 +2,11 @@
 
 # clustering.py — TradeClustering: group losses by condition
 import logging
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `replay_params` section.
+_RP = _tunables("replay_params", ("cluster_missing_zone", "cluster_missing_rr", "cluster_missing_confidence", ), consumer="replay")
+
 
 log = logging.getLogger(__name__)
 
@@ -43,9 +48,9 @@ class TradeClustering:
             return {}
 
         clusters = {
-            "low_zone": [t for t in losses if float(t.get("zone", 1.0)) < self.zone_threshold],
-            "low_rr": [t for t in losses if float(t.get("rr", 99.0)) < self.rr_threshold],
-            "low_confidence": [t for t in losses if float(t.get("confidence", 1.0)) < self.confidence_threshold],
+            "low_zone": [t for t in losses if float(t.get("zone", _RP["cluster_missing_zone"])) < self.zone_threshold],
+            "low_rr": [t for t in losses if float(t.get("rr", _RP["cluster_missing_rr"])) < self.rr_threshold],
+            "low_confidence": [t for t in losses if float(t.get("confidence", _RP["cluster_missing_confidence"])) < self.confidence_threshold],
             "ranging_regime": [t for t in losses if t.get("regime") == "RANGING"],
         }
 
@@ -61,11 +66,11 @@ class TradeClustering:
         for condition, cluster_losses in clusters.items():
             # Count all trades in same condition (not just losses)
             if condition == "low_zone":
-                all_in_condition = [t for t in trades if float(t.get("zone", 1.0)) < self.zone_threshold]
+                all_in_condition = [t for t in trades if float(t.get("zone", _RP["cluster_missing_zone"])) < self.zone_threshold]
             elif condition == "low_rr":
-                all_in_condition = [t for t in trades if float(t.get("rr", 99.0)) < self.rr_threshold]
+                all_in_condition = [t for t in trades if float(t.get("rr", _RP["cluster_missing_rr"])) < self.rr_threshold]
             elif condition == "low_confidence":
-                all_in_condition = [t for t in trades if float(t.get("confidence", 1.0)) < self.confidence_threshold]
+                all_in_condition = [t for t in trades if float(t.get("confidence", _RP["cluster_missing_confidence"])) < self.confidence_threshold]
             elif condition == "ranging_regime":
                 all_in_condition = [t for t in trades if t.get("regime") == "RANGING"]
             else:

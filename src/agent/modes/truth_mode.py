@@ -26,6 +26,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from ..tool_registry import register_tool
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("truth_timeout_min_s", "construction_timeout_default_s", "construction_timeout_max_s", "lint_timeout_default_s", "lint_timeout_max_s", "check_timeout_default_s", "check_timeout_max_s", ), consumer="agent")
+
 
 logger = logging.getLogger("GrokAgenticAI.TruthJanitor")
 
@@ -157,7 +162,7 @@ def _construction_check(timeout_s: int = 240) -> dict:
         return {"status": "error", "error": f"missing {script}", "passed": False}
     out = _run(
         [sys.executable, str(script), "check"],
-        timeout_s=max(30, min(int(timeout_s or 240), 900)),
+        timeout_s=max(_AT["truth_timeout_min_s"], min(int(timeout_s or _AT["construction_timeout_default_s"]), _AT["construction_timeout_max_s"])),
     )
     out["check"] = "construction_protocol"
     out["truth.complete"] = False
@@ -186,7 +191,7 @@ def _feature_math_lint(check: bool = True, timeout_s: int = 120) -> dict:
     argv = [sys.executable, str(script)]
     if check:
         argv.append("--check")
-    out = _run(argv, timeout_s=max(30, min(int(timeout_s or 120), 600)))
+    out = _run(argv, timeout_s=max(_AT["truth_timeout_min_s"], min(int(timeout_s or _AT["lint_timeout_default_s"]), _AT["lint_timeout_max_s"])))
     out["check"] = "feature_math_lint"
     out["truth.complete"] = False
     return out
@@ -220,7 +225,7 @@ def _script_census(timeout_s: int = 180) -> dict:
         "--json",
         str(json_path),
     ]
-    out = _run(argv, timeout_s=max(30, min(int(timeout_s or 180), 600)))
+    out = _run(argv, timeout_s=max(_AT["truth_timeout_min_s"], min(int(timeout_s or _AT["check_timeout_default_s"]), _AT["check_timeout_max_s"])))
     out["check"] = "script_census"
     out["census_json"] = rel if json_path.exists() else None
     out["passed"] = bool(out.get("passed") and json_path.exists())
@@ -265,7 +270,7 @@ def _citation_floor(timeout_s: int = 180) -> dict:
         "-q",
         "--tb=no",
     ]
-    out = _run(argv, timeout_s=max(30, min(int(timeout_s or 180), 600)))
+    out = _run(argv, timeout_s=max(_AT["truth_timeout_min_s"], min(int(timeout_s or _AT["check_timeout_default_s"]), _AT["check_timeout_max_s"])))
     out["check"] = "citation_floor"
     out["truth.complete"] = False
     return out

@@ -39,11 +39,22 @@ try:
 except Exception:
     _PV_CFG = {}
 
-_DEFAULT_INITIAL_CAPITAL:    float = require(_PV_CFG, "initial_capital", section_name="portfolio", consumer="portfolio_validation")
+# Account rules (user 2026-10-21): capital and stop budget come from the selected account
+# (capital_management.active_account), not portfolio.initial_capital / portfolio.risk_pct.
+from core.position_sizing import AccountRules as _AccountRules
+_ACCOUNT = _AccountRules.from_capital_management(
+    _get_section("capital_management"), consumer="portfolio_validation")
+_DEFAULT_INITIAL_CAPITAL:    float = _ACCOUNT.capital_inr
 _DEFAULT_OUTPUT_DIR:         str   = require(_PV_CFG, "output_dir", section_name="portfolio", consumer="portfolio_validation")
-_DEFAULT_RISK_PCT:           float = require(_PV_CFG, "risk_pct", section_name="portfolio", consumer="portfolio_validation")
+_DEFAULT_RISK_PCT:           float = _ACCOUNT.max_sl_fraction_of_capital
 _DEFAULT_SLIPPAGE_FRACTION:  float = require(_PV_CFG, "slippage_atr_fraction", section_name="portfolio", consumer="portfolio_validation")
 _DEFAULT_WARMUP_CANDLES:     int   = require(_PV_CFG, "warmup_candles", section_name="portfolio", consumer="portfolio_validation")
+# Config-first (2026-10-21): the universality-test overrides, the report verdict thresholds and the score
+# buckets were literals in this module. All come from the `portfolio` section; a missing key raises.
+_PV_KEYS = ("universality_overrides", "verdict_min_profitable_instruments", "verdict_min_expectancy_rr",
+            "verdict_predictive_correlation", "verdict_min_trades", "min_scored_trades", "win_rate_flag",
+            "score_bucket_edges", "legacy_row_risk_pct")
+_PV = {k: require(_PV_CFG, k, section_name="portfolio", consumer="portfolio_validation") for k in _PV_KEYS}
 
 # ─────────────────────────────────────────────────────────────────
 # INSTRUMENT REGISTRY
@@ -92,13 +103,7 @@ def make_crt_config(instrument: str) -> "CRTConfig":
     return ConfigBuilder.from_existing(
         instrument,
         base,
-        extra_overrides={
-            "score_threshold":        0.70,
-            "max_sweep_age_candles":  30,
-            "score_decay_lambda":     0.05,
-            "atr_multiplier_min":     1.2,
-            "confirmation_body_min":  0.5,
-        },
+        extra_overrides=dict(_PV["universality_overrides"]),
     )
 
 # ─────────────────────────────────────────────────────────────────
@@ -185,11 +190,9 @@ class PortfolioAnalytics:
 
     def score_distribution(self) -> dict:
         """Win rate by Gaussian score bucket — the key edge validation metric."""
-        buckets = {
-            "0.0-0.2": [], "0.2-0.4": [],
-            "0.4-0.6": [], "0.6-0.8": [], "0.8-1.0": [],
-        }
-        thresholds = [(0.0, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.0)]
+        edges = [float(e) for e in _PV["score_bucket_edges"]]
+        thresholds = list(zip(edges[:-1], edges[1:]))
+        buckets = {f"{lo:.1f}-{hi:.1f}": [] for lo, hi in thresholds}
 
         for t in self.trades:
             s = t.ema_momentum_kernel_score
@@ -214,7 +217,7 @@ class PortfolioAnalytics:
         """Pearson correlation: ema_momentum_kernel_score vs binary win/loss outcome."""
         scored = [(t.ema_momentum_kernel_score, 1.0 if t.is_winner else 0.0)
                   for t in self.trades if t.ema_momentum_kernel_score > 0]
-        if len(scored) < 5:
+        if len(scored) < int(_PV["min_scored_trades"]):
             return float("nan")
 
         scores   = [s for s, _ in scored]
@@ -230,7 +233,7 @@ class PortfolioAnalytics:
         """Pearson correlation: ema_momentum_kernel_score vs actual RR (continuous, not binary)."""
         scored = [(t.ema_momentum_kernel_score, t.pnl_rr_net)
                   for t in self.trades if t.ema_momentum_kernel_score > 0]
-        if len(scored) < 5:
+        if len(scored) < int(_PV["min_scored_trades"]):
             return float("nan")
 
         scores   = [s for s, _ in scored]
@@ -280,24 +283,24 @@ class PortfolioAnalytics:
 
         reasons = []
 
-        if profitable >= 2 and ev > 0.10:
-            reasons.append("✅ Positive EV across ≥2 instruments")
+        if profitable >= int(_PV["verdict_min_profitable_instruments"]) and ev > float(_PV["verdict_min_expectancy_rr"]):
+            reasons.append(f"✅ Positive EV across ≥{int(_PV['verdict_min_profitable_instruments'])} instruments")
         elif profitable == 1:
             reasons.append("⚠️  Only 1 profitable instrument — possible curve-fit")
         else:
             reasons.append("❌ No profitable instruments")
 
         if isinstance(corr, float) and not math.isnan(corr):
-            if corr > 0.15:
+            if corr > float(_PV["verdict_predictive_correlation"]):
                 reasons.append(f"✅ Gaussian correlation = {corr:.3f} — score is predictive")
             elif corr > 0:
                 reasons.append(f"⚠️  Weak correlation = {corr:.3f} — score marginally predictive")
             else:
                 reasons.append(f"❌ Negative correlation = {corr:.3f} — model needs recalibration")
         else:
-            reasons.append("⚠️  Insufficient scored trades for correlation (<5)")
+            reasons.append(f"⚠️  Insufficient scored trades for correlation (<{int(_PV['min_scored_trades'])})")
 
-        if agg.get("total_trades", 0) < 15:
+        if agg.get("total_trades", 0) < int(_PV["verdict_min_trades"]):
             reasons.append(f"⚠️  Sample too small ({agg['total_trades']} trades) — add more instruments/data")
         else:
             reasons.append(f"✅ Sample size = {agg['total_trades']} trades")
@@ -406,7 +409,7 @@ def print_portfolio_report(
     rejections = pa.rejection_breakdown(all_metrics)
     verdict = pa.universality_verdict()
 
-    W = 65
+    W = 65  # structural: console report width (presentation)
     print()
     print("═" * W)
     print("  CRT ENGINE — PORTFOLIO VALIDATION REPORT")
@@ -437,7 +440,7 @@ def print_portfolio_report(
     print(f"  {'Bucket':<10} {'Trades':>6}  {'WinRate':>8}  {'AvgRR':>8}")
     print(f"  {'-'*10}  {'-'*5}  {'-'*7}  {'-'*7}")
     for bucket, stats in sorted(sdist.items()):
-        wr_flag = " ←" if stats["win_rate"] > 0.55 else ""
+        wr_flag = " ←" if stats["win_rate"] > float(_PV["win_rate_flag"]) else ""
         print(f"  {bucket:<10} {stats['trades']:>6}  {stats['win_rate']:>8.1%}  "
               f"{stats['avg_rr']:>+8.3f}R{wr_flag}")
 
@@ -560,7 +563,7 @@ def _build_trade_record(row: dict) -> TradeRecord:
         capital_after     = _f("capital_after"),
         position_size     = _f("position_size"),
         risk_score        = _f("risk_score"),
-        risk_pct          = _f("risk_pct") if "risk_pct" in row else 0.01,
+        risk_pct          = _f("risk_pct") if "risk_pct" in row else float(_PV["legacy_row_risk_pct"]),
         ema_momentum_kernel_score    = _f("ema_momentum_kernel_score"),
         gaussian_p_win    = _f("gaussian_p_win"),
         score_retest      = _f("score_retest"),

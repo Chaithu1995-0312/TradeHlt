@@ -17,6 +17,11 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): subprocess timeouts live in the top-level `subprocess_timeouts` section.
+_TO = _tunables("subprocess_timeouts", ("git_probe_s", ), consumer="subprocess")
+
 
 # §3.3 minimum manifest fields — the full provenance contract.
 REQUIRED_FIELDS: tuple[str, ...] = (
@@ -48,7 +53,7 @@ class ManifestFieldError(ValueError):
 
 def _git(*args: str) -> str:
     try:
-        out = subprocess.run(["git", *args], capture_output=True, text=True, timeout=5)
+        out = subprocess.run(["git", *args], capture_output=True, text=True, timeout=_TO["git_probe_s"])
         return out.stdout.strip() or "unknown"
     except Exception:  # noqa: BLE001 — provenance best-effort; never blocks a run
         return "unknown"

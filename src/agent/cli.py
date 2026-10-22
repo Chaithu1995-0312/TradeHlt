@@ -30,31 +30,9 @@ import agent  # noqa: F401 — triggers modes import → tool registration
 
 
 def _load_config() -> dict:
-    try:
-        from config_layer.production_config import get_prod_section
-        return get_prod_section("agent")
-    except (KeyError, RuntimeError):
-        return {
-            "enabled": True,
-            "product_name": "GrokAgenticAI",
-            "server_url": "http://127.0.0.1:8080/completion",
-            "chat_max_tokens": 512,
-            "chat_temperature": 0.2,
-            "max_iterations_per_turn": 6,
-            "intent_router": {
-                "use_llm": True,
-                "llm_confidence_floor": 0.6,
-                "regex_fallback_table": "src/agent/prompts/intent_patterns.json",
-            },
-            "write_tools_enabled": [],
-            "copilot_auto_narrate": False,
-            "audit_log_path": "logs/agent_audit.jsonl",
-            "session_dir": "logs/agent_sessions",
-            "goal_loop": {
-                "enabled": True,
-                "specialists": ["ops_doctor", "campaign_runner"],
-            },
-        }
+    # No built-in fallback (2026-10-21): the `agent` section is required in the production config.
+    from config_layer.production_config import get_prod_section
+    return get_prod_section("agent")
 
 
 def main() -> None:

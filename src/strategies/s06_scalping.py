@@ -52,7 +52,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S06Scalping_KEYS = ("macd_hist_min", "momentum_min", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "session_hours_start", "session_hours_end", "max_spread_pct")
+_S06Scalping_KEYS = ("macd_hist_min", "momentum_min", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "session_hours_start", "session_hours_end", "max_spread_pct", "max_volatility_ratio", "base_confidence", "cross_step", "body_ratio_min", "body_step", "volume_ratio_min", "volume_step", "score_scale")
 
 def _load_s6_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -109,20 +109,23 @@ class S06Scalping(BaseStrategy):
         hour_end: int = int(cfg["session_hours_end"])
         max_spread: float = float(cfg["max_spread_pct"])
 
-        hour = float(features.get("hour_of_day", 12.0))
-        spread_pct = float(features.get("spread_pct", 0.0))
-        volatility_ratio = float(features.get("volatility_ratio", 1.0))
+        hour = self._x(features, "hour_of_day")
+        # FM-146 quote spread (fraction). Unknown spread is NOT zero: no quote -> no trade.
+        if features.get("spread_pct") is None:
+            return self._no_trade("UNKNOWN")
+        spread_pct = float(features["spread_pct"])
+        volatility_ratio = self._x(features, "volatility_ratio")
 
         # Session + quality guards
         if not (hour_start <= hour <= hour_end):
             return self._no_trade("UNKNOWN")
         if spread_pct > max_spread:
             return self._no_trade("UNKNOWN")
-        if volatility_ratio > 2.0:
+        if volatility_ratio > float(cfg["max_volatility_ratio"]):
             return self._no_trade("VOLATILE")
 
-        macd_hist = float(features.get("macd_hist_z", 0.0))   # v4.0: v3.0 emitted the z-score under `macd_hist`
-        momentum = float(features.get("momentum_score", 0.0))
+        macd_hist = self._x(features, "macd_hist_z")   # v4.0: v3.0 emitted the z-score under `macd_hist`
+        momentum = self._x(features, "momentum_score")
 
         self._macd_buf.append(macd_hist)
         cross_detected = self._detect_cross()
@@ -137,21 +140,21 @@ class S06Scalping(BaseStrategy):
         if signal is None:
             return self._no_trade("RANGING")
 
-        body_ratio = float(features.get("body_ratio", 0.0))
-        volume_ratio = float(features.get("volume_ratio", 1.0))
+        body_ratio = self._x(features, "body_ratio")
+        volume_ratio = self._x(features, "volume_ratio")
         close = float(candle["close"])
         atr = self._atr_price(features, close)
 
         if close <= 0.0 or atr <= 0.0:
             return self._no_trade("RANGING")
 
-        confidence = 0.55
+        confidence = float(cfg["base_confidence"])
         if cross_detected:
-            confidence += 0.15
-        if body_ratio > 0.6:
-            confidence += 0.10
-        if volume_ratio > 1.1:
-            confidence += 0.05
+            confidence += float(cfg["cross_step"])
+        if body_ratio > float(cfg["body_ratio_min"]):
+            confidence += float(cfg["body_step"])
+        if volume_ratio > float(cfg["volume_ratio_min"]):
+            confidence += float(cfg["volume_step"])
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
@@ -173,7 +176,7 @@ class S06Scalping(BaseStrategy):
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
-        score = min(abs(macd_hist) / (macd_min * 5), 1.0)
+        score = min(abs(macd_hist) / (macd_min * float(cfg["score_scale"])), 1.0)
 
         result = StrategyResult(
             score=score,
@@ -186,8 +189,8 @@ class S06Scalping(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

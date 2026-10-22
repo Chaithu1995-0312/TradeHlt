@@ -19,6 +19,12 @@ from pathlib import Path
 from typing import Optional
 
 from ..tool_registry import register_tool
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_BAR = _tunables("backtest_telemetry", ("bar_minutes",), consumer="agent")
+_AT = _tunables("agent_tooling", ("tuner_timeout_s", ), consumer="agent")
+
 
 logger = logging.getLogger("PipelineMode")
 
@@ -41,7 +47,7 @@ def _tuner_run_multi(data_dir: str = "data/", instruments: str = "", n_iter: int
     if instruments:
         cmd += ["--instruments"] + instruments.split()
     logger.info("Running tuner: %s", " ".join(cmd))
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=_AT["tuner_timeout_s"])
     if proc.returncode != 0:
         raise RuntimeError(f"Tuner failed (rc={proc.returncode}): {proc.stderr[-500:]}")
     checkpoint = Path("results/tuner/checkpoint_multi.json")
@@ -205,7 +211,7 @@ def _live_dry_run(
             venue=VenueName.TICKDB,
             n_ticks=1,
             period_start=ts,
-            period_end=ts + timedelta(minutes=15),
+            period_end=ts + timedelta(minutes=_BAR["bar_minutes"]),
         )
 
     rows: list[dict] = []

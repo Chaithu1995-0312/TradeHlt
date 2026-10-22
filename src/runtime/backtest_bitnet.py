@@ -57,6 +57,11 @@ from utils.console_safe import safe_print
 
 # BitNet Integration
 from bitnet.bitnet_runner import BitNetRunner
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `backtest_telemetry` section.
+_BTX = _tunables("backtest_telemetry", ("bitnet_max_debug_rows", "bitnet_progress_interval", "bitnet_reject_high", "bitnet_reject_mid", ), consumer="backtest_bitnet")
+
 
 logger = logging.getLogger(__name__)
 
@@ -277,8 +282,8 @@ def run_backtest(
     # ─────────────────────────────────────────────────────────────────────────────────
 
     # ── Row loop ─────────────────────────────────────────────────────────────────────
-    MAX_DEBUG_ROWS = 10
-    PROGRESS_INTERVAL = 1000
+    MAX_DEBUG_ROWS = _BTX["bitnet_max_debug_rows"]
+    PROGRESS_INTERVAL = _BTX["bitnet_progress_interval"]
     total_rows = len(df)
     
     for i in range(total_rows):
@@ -340,8 +345,8 @@ def run_backtest(
                 reason_counts["bitnet_reject"] += 1
 
                 confidence_bucket = (
-                    "HIGH_REJECT" if score < 0.2 else
-                    "MID_REJECT" if score < 0.5 else
+                    "HIGH_REJECT" if score < _BTX["bitnet_reject_high"] else
+                    "MID_REJECT" if score < _BTX["bitnet_reject_mid"] else
                     "EDGE_REJECT"
                 )
                 reject_record = {

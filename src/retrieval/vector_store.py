@@ -21,6 +21,11 @@ from typing import Sequence
 from retrieval.config import RetrievalConfig
 from retrieval.chunking import Chunk
 from retrieval.corpus import Document
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `retrieval_params` section.
+_RT = _tunables("retrieval_params", ("upsert_batch", ), consumer="retrieval")
+
 
 
 @dataclass
@@ -124,7 +129,7 @@ class VectorStore:
             self._chunk_metadata[cid] = meta
 
         # Use upsert with batching to respect ChromaDB's max batch size
-        max_batch = 1000
+        max_batch = _RT["upsert_batch"]
         for batch_start in range(0, len(ids), max_batch):
             batch_end = batch_start + max_batch
             collection.upsert(

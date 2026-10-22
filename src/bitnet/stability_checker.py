@@ -30,6 +30,11 @@ from __future__ import annotations
 
 import math
 from typing import List, Tuple
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `bitnet_tooling` section.
+_BT = _tunables("bitnet_tooling", ("stability_small_pass_score", "stability_insufficient_pass_score", ), consumer="bitnet")
+
 
 
 class StabilityChecker:
@@ -84,7 +89,7 @@ class StabilityChecker:
 
         # Dataset too small to split meaningfully — pass with neutral score
         if n < n_splits * cls.MIN_TRADES_PER_SPLIT:
-            return True, 0.50, []
+            return True, _BT["stability_small_pass_score"], []
 
         chunk_size = n // n_splits
         split_metrics: List[dict] = []
@@ -110,7 +115,7 @@ class StabilityChecker:
 
         if len(rr_values) < 2:
             # Insufficient data to assess stability — neutral pass
-            return True, 0.40, split_metrics
+            return True, _BT["stability_insufficient_pass_score"], split_metrics
 
         # ── Statistics ────────────────────────────────────────────────────
         mean_rr  = sum(rr_values) / len(rr_values)

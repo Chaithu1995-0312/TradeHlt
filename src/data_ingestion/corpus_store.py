@@ -753,7 +753,8 @@ def load(
         return _replace(c, requested_path=requested, rewritten=rewritten)
 
     st = admitted.stat()
-    key = (str(admitted.resolve()), st.st_size, st.st_mtime_ns)
+    # Physical bytes can have distinct declared instrument/timeframe views.
+    key = (str(admitted.resolve()), st.st_size, st.st_mtime_ns, instrument, timeframe)
     hit = _SSOT_CACHE.get(key)
     if hit is not None and (hit.sequence_checked or not sequence_check) and not plausibility:
         return _view(hit)

@@ -112,12 +112,12 @@ class UltronRiskGateWrapper:
                 "defaulting to '%s' (factor=%.2f). "
                 "Check EngineRunner.run() return value for 'regime' key.",
                 _DEFAULT_REGIME,
-                self._factors.get(_DEFAULT_REGIME, 1.0),
+                self._factors.get(_DEFAULT_REGIME, 1.0),  # structural: unknown regime = no scaling (1.0 identity)
             )
             self._warned_default = True
 
         # --- Regime pre-scaling (never mutates caller's dict) ---
-        factor       = self._factors.get(regime, 1.0)
+        factor       = self._factors.get(regime, 1.0)  # structural: unknown regime = no scaling (1.0 identity)
         trade_copy   = copy.deepcopy(trade)
         # risk_percent is a per-trade value: when absent it is NOT invented (was 0.0) — the copy
         # is forwarded unchanged and UltronRiskGate REJECTs it with

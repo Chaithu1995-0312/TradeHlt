@@ -89,7 +89,7 @@ def percentile_rank(value: float, series: Sequence[float]) -> float:
         return float("nan")
     less = sum(1 for x in vals if x < value)
     equal = sum(1 for x in vals if x == value)
-    return (less + 0.5 * equal) / len(vals)
+    return (less + 0.5 * equal) / len(vals)  # structural: mid-rank tie rule
 
 
 class MagnitudeStateEncoder:

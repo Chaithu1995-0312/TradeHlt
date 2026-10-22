@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from features.feature_schema import CANONICAL_FEATURES
+
 TRACE_SCHEMA_VERSION = "1.0.0"
 
 
@@ -302,7 +304,7 @@ def build_bar_record(
     missing = []
     for k, ok in [
         ("raw_bar", bool(raw_bar)),
-        ("canonical_features", bool(canonical_features.get("feature_count") == 38)),
+        ("canonical_features", bool(canonical_features.get("feature_count") == len(CANONICAL_FEATURES))),
         ("state_before", hooks.state_before is not None),
         ("state_after", hooks.state_after is not None),
     ]:

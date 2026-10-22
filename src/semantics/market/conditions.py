@@ -175,7 +175,7 @@ def break_against_momentum(position: Optional[StructuralPosition], momentum_bias
     """FM-083 meaning: a non-INSIDE structural position whose sign opposes momentum_bias.
 
     Delegates to `features.smc.choch.change_of_character`. This is NOT the conventional CHoCH;
-    MKT-E03 `choch` stays PROPOSED with no representation (I-18).
+    MKT-E03 `choch` is the accepted OR of MKT-E13/MKT-E14; no producer is bound here.
     """
     if position is None or momentum_bias is None:
         return None

@@ -222,11 +222,11 @@ def _is_tradable(dt: datetime, market: MarketType, sc: dict) -> bool:
     close_h = int(hours["weekday_close_hour"])
     break_hours = set(hours["weekday_daily_break_hours"])
     wd = dt.weekday()  # Mon=0 … Sun=6
-    if wd == 5:                     # Saturday — closed
+    if wd == 5:                     # Saturday — closed  # structural: weekday ordinal (Mon=0)
         return False
-    if wd == 6:                     # Sunday — opens in the evening
+    if wd == 6:                     # Sunday — opens in the evening  # structural: weekday ordinal (Mon=0)
         return dt.hour >= open_h
-    if wd == 4 and dt.hour >= close_h:   # Friday — weekly close
+    if wd == 4 and dt.hour >= close_h:   # Friday — weekly close  # structural: weekday ordinal (Mon=0)
         return False
     return dt.hour not in break_hours    # Mon-Fri minus daily rollover break
 

@@ -87,7 +87,7 @@ def build_pack(story_id: str, *, extra_paths: tuple[str, ...] = (), budget: int 
             parts.append(f"\n### `{rel}`\n```\n{content}\n```")
             manifest.append(f"{rel} (~{est} tok)")
         else:
-            allowed_chars = max(0, remaining * 4)
+            allowed_chars = max(0, remaining * 4)  # structural: chars-per-token estimate (4)
             clipped = content[:allowed_chars]
             used = budget
             flag = f"[TRUNCATED at ~{remaining} tok — full file on disk: {rel}]"

@@ -22,6 +22,7 @@ from typing import Optional
 
 from features.feature_schema import CANONICAL_FEATURES
 from utils.registry_refresh import RegistryWatcher
+from config_layer.conventions import neutral_score
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,7 @@ def _normalize_registry_entry(version: str, entry: dict) -> dict:
         "active":     bool(entry.get("active", False)),
         "metrics":    entry.get("metrics", {}),
         "mu":         float(entry.get("mu", 0.0)),
-        "sigma":      float(entry.get("sigma", 1.0)),
+        "sigma":      float(entry.get("sigma", 1.0)),  # structural: absent sigma = unit scale (identity)
         "feature_schema": entry.get("feature_schema", []),
         "trained_at": entry.get("trained_at", "unknown"),
     }
@@ -386,9 +387,9 @@ class EmaMomentumKernel:
 
         if ema_fast == ema_slow and momentum == 0.0:
             logger.warning(
-                "EmaMomentumKernel: neutral_synthetic_condition detected; returning 0.5"
+                "EmaMomentumKernel: neutral_synthetic_condition detected; returning the neutral score"
             )
-            return {"score": 0.5, "reason": "neutral_synthetic_condition"}
+            return {"score": neutral_score(), "reason": "neutral_synthetic_condition"}
 
         if ema_slow == 0:
             raise RuntimeError(

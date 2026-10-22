@@ -407,7 +407,7 @@ def _citation_index() -> dict[str, list[str]]:
         if not line.startswith("| `") or line.startswith("| ---"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 3:
+        if len(cells) < 3:  # structural: minimum cells for a grid
             continue
         path = cells[1].strip("` ")
         docs = re.findall(r"`([^`]+\.md)`", cells[2])

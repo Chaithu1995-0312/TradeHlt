@@ -248,7 +248,7 @@ class TelegramBridge:
         }
         try:
             resp = _requests.post(url, json=payload, timeout=self._timeout)
-            if resp.status_code == 200:
+            if resp.status_code == 200:  # structural: HTTP status code
                 logger.info("TelegramBridge: message sent successfully.")
                 return True
             logger.warning(

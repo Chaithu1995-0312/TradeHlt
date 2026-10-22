@@ -43,13 +43,23 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from config_layer.strict_config import ConfigKeyMissingError
 
 __all__ = [
+    "ACCOUNT_KEYS",
+    "AccountRules",
     "INSTRUMENT_SPEC_KEYS",
+    "NET_TARGET_KEYS",
+    "NetTargetPolicy",
+    "REASON_NET_TARGET_BELOW_MIN",
+    "REASON_NET_TARGET_UNPRICED",
     "REASON_SIZE_BELOW_MIN_LOT",
+    "evaluate_net_target",
+    "net_profit_at_target_inr",
+    "target_exit_round_trip_cost_per_unit",
     "SPEC_SECTION",
     "USD_INR_RATE_KEY",
     "USD_INR_RATE_SECTION",
@@ -217,4 +227,244 @@ def usd_quote_pnl_inr(
     — declared nowhere — so those instruments must not be routed here.
     """
     return price_move_usd_per_unit * contract_size * lots * usd_inr_rate
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ACCOUNT RULES (user decision 2026-10-21: per-account selection, stop budget from
+# max_sl_fraction_of_trade — replaces the risk_pct / risk_percent keys)
+# ─────────────────────────────────────────────────────────────────────────────
+#   K       = capital_management.accounts[active_account].total_capital_inr
+#   I       = per_trade_investment_pct · K                (money invested per trade)
+#   SL_max  = max_sl_fraction_of_trade · I                (INR lost at the stop)
+#   SL_max / K = per_trade_investment_pct · max_sl_fraction_of_trade
+# K is the account's declared starting capital (no compounding), as in the account rules.
+
+#: capital_management keys the account rules read (strict, no defaults).
+ACCOUNT_KEYS: tuple[str, ...] = (
+    "active_account",
+    "accounts",
+    "per_trade_investment_pct",
+    "max_sl_fraction_of_trade",
+)
+
+
+@dataclass(frozen=True)
+class AccountRules:
+    """The selected account and its per-trade investment / stop budget."""
+
+    account_id: str
+    capital_inr: float                    # K
+    per_trade_investment_fraction: float  # I / K (0.1)
+    max_sl_fraction_of_trade: float       # SL_max / I (0.3)
+
+    def __post_init__(self) -> None:
+        if not self.capital_inr > 0:
+            raise ValueError(f"AccountRules: account {self.account_id!r} capital must be > 0")
+        for name in ("per_trade_investment_fraction", "max_sl_fraction_of_trade"):
+            v = float(getattr(self, name))
+            if not 0.0 < v <= 1.0:
+                raise ValueError(f"AccountRules.{name} must be in (0, 1], got {v}")
+
+    @classmethod
+    def from_capital_management(cls, capital_management: Mapping, *, consumer: str) -> "AccountRules":
+        """STRICT read; a missing key or an undeclared account raises, never a default."""
+        missing = [k for k in ACCOUNT_KEYS if k not in capital_management]
+        if missing:
+            raise ConfigKeyMissingError(missing, section="capital_management", consumer=consumer)
+        account_id = str(capital_management["active_account"])
+        accounts = capital_management["accounts"]
+        if not isinstance(accounts, Mapping) or account_id not in accounts:
+            raise ConfigKeyMissingError([f"accounts.{account_id}"], section="capital_management",
+                                        consumer=consumer)
+        account = accounts[account_id]
+        if "total_capital_inr" not in account:
+            raise ConfigKeyMissingError([f"accounts.{account_id}.total_capital_inr"],
+                                        section="capital_management", consumer=consumer)
+        return cls(
+            account_id=account_id,
+            capital_inr=float(account["total_capital_inr"]),
+            per_trade_investment_fraction=float(capital_management["per_trade_investment_pct"]),
+            max_sl_fraction_of_trade=float(capital_management["max_sl_fraction_of_trade"]),
+        )
+
+    @property
+    def investment_inr(self) -> float:
+        """I = per_trade_investment_pct · K."""
+        return self.capital_inr * self.per_trade_investment_fraction
+
+    @property
+    def max_sl_inr(self) -> float:
+        """SL_max = max_sl_fraction_of_trade · I (INR lost when the stop fills)."""
+        return self.investment_inr * self.max_sl_fraction_of_trade
+
+    @property
+    def max_sl_fraction_of_capital(self) -> float:
+        """SL_max / K, as a FRACTION (0.03 = 3 percent)."""
+        return self.per_trade_investment_fraction * self.max_sl_fraction_of_trade
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# MINIMUM NET TARGET (user account rules, 2026-10-17)
+# ─────────────────────────────────────────────────────────────────────────────
+# Rule: a trade's TP2 profit, after round-trip trading costs and tax, must be at least
+# `min_net_target_fraction_of_trade` of the money invested in the trade, where the
+# investment is `per_trade_investment_pct` of the account capital. With the declared
+# values (10% invested, 30% target, 31.2% tax) a 1 lakh account needs >= 3,000 INR net,
+# i.e. ~4,360 INR gross plus costs. Tax is charged per winning trade (conservative: real
+# tax is yearly on net profit). A trade whose cost or contract is not declared is
+# REJECTED ("net_target_unpriced"), never passed unchecked.
+
+#: Reject reasons.
+REASON_NET_TARGET_BELOW_MIN = "net_target_below_min"
+REASON_NET_TARGET_UNPRICED = "net_target_unpriced"
+
+#: capital_management keys the policy reads (strict, no defaults).
+NET_TARGET_KEYS: tuple[str, ...] = (
+    "net_target_check_enabled",
+    "per_trade_investment_pct",
+    "min_net_target_fraction_of_trade",
+    "tax_rate_on_profit",
+)
+
+#: Where an instrument's measured round-trip cost is declared: instrument_specs.<SYM>.<key>.
+ROUND_TRIP_COST_KEY = "round_trip_cost"
+
+#: The exit this rule judges: a take-profit (limit) exit — no stop slippage is charged.
+_TARGET_EXIT_KIND = "TP_HIT"
+
+
+@dataclass(frozen=True)
+class NetTargetPolicy:
+    """The three declared fractions of the minimum-net-target rule."""
+
+    per_trade_investment_fraction: float   # share of capital invested per trade (0.1)
+    min_net_target_fraction_of_trade: float  # required net profit / investment (0.3)
+    tax_rate_on_profit: float               # tax on a positive profit (0.312)
+
+    def __post_init__(self) -> None:
+        for name in ("per_trade_investment_fraction", "min_net_target_fraction_of_trade",
+                     "tax_rate_on_profit"):
+            v = float(getattr(self, name))
+            if not 0.0 <= v < 1.0:
+                raise ValueError(f"NetTargetPolicy.{name} must be in [0, 1), got {v}")
+
+    @classmethod
+    def from_capital_management(
+        cls, capital_management: Mapping, *, consumer: str,
+    ) -> "NetTargetPolicy | None":
+        """STRICT read of the ``capital_management`` section.
+
+        Returns None when ``net_target_check_enabled`` is false (rule declared off; the other
+        keys are then not needed). A missing key raises ``ConfigKeyMissingError`` naming it —
+        never a default.
+        """
+        if NET_TARGET_KEYS[0] not in capital_management:
+            raise ConfigKeyMissingError([NET_TARGET_KEYS[0]], section="capital_management",
+                                        consumer=consumer)
+        if not bool(capital_management[NET_TARGET_KEYS[0]]):
+            return None
+        missing = [k for k in NET_TARGET_KEYS if k not in capital_management]
+        if missing:
+            raise ConfigKeyMissingError(missing, section="capital_management", consumer=consumer)
+        return cls(
+            per_trade_investment_fraction=float(capital_management["per_trade_investment_pct"]),
+            min_net_target_fraction_of_trade=float(
+                capital_management["min_net_target_fraction_of_trade"]),
+            tax_rate_on_profit=float(capital_management["tax_rate_on_profit"]),
+        )
+
+    def min_net_target_inr(self, capital_inr: float) -> float:
+        """Required net profit in INR for an account of ``capital_inr``."""
+        return capital_inr * self.per_trade_investment_fraction * self.min_net_target_fraction_of_trade
+
+
+def target_exit_round_trip_cost_per_unit(
+    instrument_specs: Mapping | None, instrument: str, *, consumer: str,
+) -> float:
+    """Measured round-trip cost (price units per unit traded) of a trade closed at its target.
+
+    Priced by the ONE cost authority, ``research.costs.ComponentCostModel.cost_price``
+    (entry: half spread + commission + entry slippage; target exit: half spread +
+    commission), built from ``instrument_specs.<SYM>.round_trip_cost``. Raises
+    ``ConfigKeyMissingError`` when the block is not declared, ``KeyError`` when it is
+    incomplete, ``UnmeasuredCostError`` when its status is not MEASURED.
+    """
+    from research.costs import ComponentCostModel  # lazy: keeps core import-light
+
+    if not isinstance(instrument_specs, Mapping) or instrument not in instrument_specs \
+            or not isinstance(instrument_specs[instrument], Mapping) \
+            or ROUND_TRIP_COST_KEY not in instrument_specs[instrument]:
+        raise ConfigKeyMissingError(
+            [f"{instrument or '<instrument>'}.{ROUND_TRIP_COST_KEY}"],
+            section=SPEC_SECTION, consumer=consumer,
+        )
+    model = ComponentCostModel.from_spec_block(
+        dict(instrument_specs[instrument][ROUND_TRIP_COST_KEY]), instrument=instrument,
+    )
+    return model.cost_price(exit_kind=_TARGET_EXIT_KIND)
+
+
+def net_profit_at_target_inr(
+    *,
+    target_move_per_unit: float,
+    round_trip_cost_per_unit: float,
+    contract_size: float,
+    lots: float,
+    usd_inr_rate: float,
+    tax_rate: float,
+) -> float:
+    """INR profit kept from a target exit: (move - cost) in money, then tax on a positive result.
+
+    A non-positive pre-tax result is returned as is (no tax on a loss).
+    """
+    pre_tax = usd_quote_pnl_inr(
+        target_move_per_unit - round_trip_cost_per_unit, contract_size, lots, usd_inr_rate,
+    )
+    return pre_tax * (1.0 - tax_rate) if pre_tax > 0 else pre_tax
+
+
+def evaluate_net_target(
+    policy: NetTargetPolicy,
+    *,
+    instrument_specs: Mapping | None,
+    instrument: str,
+    entry: float,
+    target: float,
+    lots: float,
+    capital_inr: float,
+    usd_inr_rate: float,
+    consumer: str,
+) -> tuple[bool, str | None, dict[str, float]]:
+    """Does the trade's target clear the minimum net target?
+
+    Returns ``(passed, reason, detail)``. ``reason`` is None on a pass,
+    ``net_target_below_min`` when the priced net is short, or
+    ``net_target_unpriced:<cause>`` when the contract or cost is not declared (fail closed).
+    ``detail`` carries net_inr / min_net_target_inr / round_trip_cost_per_unit when priced.
+    """
+    from research.costs import UnmeasuredCostError
+
+    try:
+        spec = instrument_spec(instrument_specs, instrument, consumer=consumer)
+        cost = target_exit_round_trip_cost_per_unit(instrument_specs, instrument, consumer=consumer)
+    except ConfigKeyMissingError as exc:
+        keys = ",".join(getattr(exc, "missing", ()) or ()) or instrument
+        return False, f"{REASON_NET_TARGET_UNPRICED}:config_key_missing:{keys}", {}
+    except (KeyError, TypeError) as exc:
+        return False, f"{REASON_NET_TARGET_UNPRICED}:incomplete_spec:{exc}", {}
+    except UnmeasuredCostError:
+        return False, f"{REASON_NET_TARGET_UNPRICED}:cost_not_measured", {}
+    net = net_profit_at_target_inr(
+        target_move_per_unit=abs(target - entry),
+        round_trip_cost_per_unit=cost,
+        contract_size=float(spec["contract_size"]),
+        lots=lots,
+        usd_inr_rate=usd_inr_rate,
+        tax_rate=policy.tax_rate_on_profit,
+    )
+    need = policy.min_net_target_inr(capital_inr)
+    detail = {"net_inr": net, "min_net_target_inr": need, "round_trip_cost_per_unit": cost}
+    if net >= need:
+        return True, None, detail
+    return False, REASON_NET_TARGET_BELOW_MIN, detail
 

@@ -56,7 +56,7 @@ class InvalidationRule:
             ">=": v >= self.value,
             "<=": v <= self.value,
             "==": v == self.value,
-        }.get(self.op, False)
+        }.get(self.op, False)  # structural: an unknown operator never invalidates (closed set above)
 
     def to_dict(self) -> dict:
         return {

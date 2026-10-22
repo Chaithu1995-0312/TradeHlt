@@ -164,7 +164,7 @@ def _build_prompt(
     parts.append("\n=== ARTIFACTS ===")
     if artifacts:
         parts.append(f"{'path':<60}  exists   size")
-        parts.append("-" * 80)
+        parts.append("-" * 80)  # structural: presentation (chart / report layout)
         for a in artifacts:
             parts.append(
                 f"{str(a.get('path','')):<60}  {str(a.get('exists','')):<7}  {a.get('size','')}"

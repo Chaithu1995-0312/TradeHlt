@@ -47,7 +47,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S02MeanReversion_KEYS = ("rsi_oversold", "rsi_overbought", "bb_proximity_pct", "sl_atr_mult", "tp_rr_ratio", "min_confidence")
+_S02MeanReversion_KEYS = ("rsi_oversold", "rsi_overbought", "bb_proximity_pct", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "base_confidence", "rsi_extreme_low", "rsi_extreme_high", "rsi_extreme_step", "rejection_step", "low_volume_ratio", "low_volume_step", "inside_bar_step")
 
 def _load_s2_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -101,13 +101,17 @@ class S02MeanReversion(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
-        rsi = float(features.get("rsi_14", 50.0))
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        bb_upper = float(features.get("bb_upper", 0.0))
-        bb_lower = float(features.get("bb_lower", 0.0))
-        rejection_wick = bool(features.get("rejection_wick", False))
-        volume_ratio = float(features.get("volume_ratio", 1.0))
-        is_inside_bar = bool(features.get("is_inside_bar", False))
+        rsi = self._x(features, "rsi_14")
+        trend = self._trend(features)
+        # Bollinger bands from the strategy context (pipeline mu_n +/- k*sigma_n, no second
+        # calculation). Missing context = no trade, never a 0.0 band.
+        if "bb_upper" not in features or "bb_lower" not in features:
+            return self._no_trade("UNKNOWN")
+        bb_upper = float(features["bb_upper"])
+        bb_lower = float(features["bb_lower"])
+        from features.strategy_context import rejection_support   # FM-143, directional
+        volume_ratio = self._x(features, "volume_ratio")
+        is_inside_bar = bool(self._x(features, "inside_bar"))   # schema slot 65 (was the off-schema name is_inside_bar)
 
         close = float(candle["close"])
         atr = self._atr_price(features, close)
@@ -115,37 +119,37 @@ class S02MeanReversion(BaseStrategy):
             return self._no_trade("UNKNOWN")
 
         signal: Optional[str] = None
-        confidence = 0.55
+        confidence = float(cfg["base_confidence"])
 
         # BUY: RSI oversold + price near lower BB + not in strong downtrend
         if (rsi < rsi_os
                 and bb_lower > 0.0
                 and abs(close - bb_lower) / close <= bb_prox
-                and trend != "bearish"):
+                and trend != -1):
             signal = "BUY"
-            if rsi < 20.0:
-                confidence += 0.10
-            if rejection_wick:
-                confidence += 0.10
-            if volume_ratio < 0.8:
-                confidence += 0.10
+            if rsi < float(cfg["rsi_extreme_low"]):
+                confidence += float(cfg["rsi_extreme_step"])
+            if rejection_support(features, "BUY"):
+                confidence += float(cfg["rejection_step"])
+            if volume_ratio < float(cfg["low_volume_ratio"]):
+                confidence += float(cfg["low_volume_step"])
             if is_inside_bar:
-                confidence += 0.05
+                confidence += float(cfg["inside_bar_step"])
 
         # SELL: RSI overbought + price near upper BB + not in strong uptrend
         elif (rsi > rsi_ob
                 and bb_upper > 0.0
                 and abs(close - bb_upper) / close <= bb_prox
-                and trend != "bullish"):
+                and trend != 1):
             signal = "SELL"
-            if rsi > 80.0:
-                confidence += 0.10
-            if rejection_wick:
-                confidence += 0.10
-            if volume_ratio < 0.8:
-                confidence += 0.10
+            if rsi > float(cfg["rsi_extreme_high"]):
+                confidence += float(cfg["rsi_extreme_step"])
+            if rejection_support(features, "SELL"):
+                confidence += float(cfg["rejection_step"])
+            if volume_ratio < float(cfg["low_volume_ratio"]):
+                confidence += float(cfg["low_volume_step"])
             if is_inside_bar:
-                confidence += 0.05
+                confidence += float(cfg["inside_bar_step"])
 
         if signal is None:
             return self._no_trade("RANGING")
@@ -172,7 +176,7 @@ class S02MeanReversion(BaseStrategy):
         tp_inr = self._calc_tp_inr(close, tp, lot)
 
         # Normalised score: distance from RSI neutral (50) → 0..1
-        score = min(abs(rsi - 50.0) / 50.0, 1.0)
+        score = min(abs(rsi - 50.0) / 50.0, 1.0)  # structural: RSI midpoint and half-range (the scale is 0..100)
 
         result = StrategyResult(
             score=score,
@@ -185,8 +189,8 @@ class S02MeanReversion(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

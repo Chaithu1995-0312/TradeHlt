@@ -49,7 +49,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S03Breakout_KEYS = ("breakout_atr_mult", "min_volume_ratio", "sl_atr_mult", "tp_rr_ratio", "min_confidence")
+_S03Breakout_KEYS = ("breakout_atr_mult", "min_volume_ratio", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "base_confidence", "disp_strength_min", "disp_step", "momentum_min", "momentum_step", "structure_step", "ema_step", "score_without_displacement")
 
 def _load_s3_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -102,23 +102,26 @@ class S03Breakout(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
-        bos = bool(features.get("break_of_structure", False))
+        bos = self._bos(features) != 0   # signed slot: any break; direction comes from the price test below
         if not bos:
             return self._no_trade("UNKNOWN")
 
-        volume_ratio = float(features.get("volume_ratio", 1.0))
+        volume_ratio = self._x(features, "volume_ratio")
         if volume_ratio < min_vol:
             return self._no_trade("UNKNOWN")
 
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        swing_high = float(features.get("swing_high", 0.0))
-        swing_low = float(features.get("swing_low", 0.0))
-        higher_high = bool(features.get("higher_high", False))
-        lower_low = bool(features.get("lower_low", False))
-        disp_strength = float(features.get("disp_strength", 0.0))
-        momentum = float(features.get("momentum_score", 0.0))
-        ema_fast = float(features.get("ema_fast", 0.0))
-        ema_slow = float(features.get("ema_slow", 0.0))
+        trend = self._trend(features)
+        # swing PRICES (FM-066/067); `swing_high` / `swing_low` are the 0/1 pivot flags.
+        if "last_swing_high_price" not in features or "last_swing_low_price" not in features:
+            return self._no_trade("UNKNOWN")       # no confirmed swing yet: context missing
+        swing_high = float(features["last_swing_high_price"])
+        swing_low = float(features["last_swing_low_price"])
+        higher_high = bool(self._x(features, "higher_high"))
+        lower_low = bool(self._x(features, "lower_low"))
+        disp_strength = self._x(features, "disp_strength")
+        momentum = self._x(features, "momentum_score")
+        ema_fast = self._x(features, "ema_fast")
+        ema_slow = self._x(features, "ema_slow")
 
         close = float(candle["close"])
         atr = self._atr_price(features, close)
@@ -126,35 +129,35 @@ class S03Breakout(BaseStrategy):
             return self._no_trade("UNKNOWN")
 
         signal: Optional[str] = None
-        confidence = 0.55
+        confidence = float(cfg["base_confidence"])
 
         # Bullish breakout
-        if (trend in ("bullish", "neutral")
+        if (trend >= 0
                 and swing_high > 0.0
                 and close > swing_high + atr * bo_atr_mult):
             signal = "BUY"
-            if disp_strength > 0.7:
-                confidence += 0.15
-            if momentum > 0.6:
-                confidence += 0.10
+            if disp_strength > float(cfg["disp_strength_min"]):
+                confidence += float(cfg["disp_step"])
+            if momentum > float(cfg["momentum_min"]):
+                confidence += float(cfg["momentum_step"])
             if higher_high:
-                confidence += 0.10
+                confidence += float(cfg["structure_step"])
             if ema_fast > 0 and ema_slow > 0 and ema_fast > ema_slow:
-                confidence += 0.05
+                confidence += float(cfg["ema_step"])
 
         # Bearish breakout
-        elif (trend in ("bearish", "neutral")
+        elif (trend <= 0
                 and swing_low > 0.0
                 and close < swing_low - atr * bo_atr_mult):
             signal = "SELL"
-            if disp_strength > 0.7:
-                confidence += 0.15
-            if momentum < -0.6:
-                confidence += 0.10
+            if disp_strength > float(cfg["disp_strength_min"]):
+                confidence += float(cfg["disp_step"])
+            if momentum < -float(cfg["momentum_min"]):
+                confidence += float(cfg["momentum_step"])
             if lower_low:
-                confidence += 0.10
+                confidence += float(cfg["structure_step"])
             if ema_fast > 0 and ema_slow > 0 and ema_fast < ema_slow:
-                confidence += 0.05
+                confidence += float(cfg["ema_step"])
 
         if signal is None:
             return self._no_trade("BREAKOUT")
@@ -181,7 +184,7 @@ class S03Breakout(BaseStrategy):
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
-        score = min(disp_strength, 1.0) if disp_strength > 0.0 else 0.5
+        score = min(disp_strength, 1.0) if disp_strength > 0.0 else float(cfg["score_without_displacement"])
 
         result = StrategyResult(
             score=score,
@@ -194,8 +197,8 @@ class S03Breakout(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

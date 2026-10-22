@@ -148,6 +148,40 @@ class ComponentCostModel:
                 )
 
     # ── construction ─────────────────────────────────────────────────────────
+    #: Keys a config-declared cost block must carry (``instrument_specs.<SYM>.round_trip_cost``).
+    SPEC_BLOCK_KEYS = ("half_spread", "commission", "entry_slippage", "stop_slippage",
+                       "entry_slippage_basis", "status", "source")
+
+    @classmethod
+    def from_spec_block(cls, block: dict, *, instrument: str) -> "ComponentCostModel":
+        """Build from a config-declared ``instrument_specs.<SYM>.round_trip_cost`` block.
+
+        STRICT: every key in :attr:`SPEC_BLOCK_KEYS` must be present (KeyError names the
+        missing ones) and ``status`` must be MEASURED (else :class:`UnmeasuredCostError`).
+        Swap is left UNMEASURED (None): this block prices a same-session round trip only, and
+        ``cost_price`` refuses overnight carry rather than treating it as free.
+        """
+        missing = [k for k in cls.SPEC_BLOCK_KEYS if k not in block]
+        if missing:
+            raise KeyError(f"instrument_specs.{instrument}.round_trip_cost missing {missing}")
+        if block["status"] not in _USABLE_STATUS:
+            raise UnmeasuredCostError(
+                f"instrument_specs.{instrument}.round_trip_cost.status={block['status']!r}; "
+                f"only {MEASURED} may be used to charge cost"
+            )
+        return cls(
+            half_spread=float(block["half_spread"]),
+            commission=float(block["commission"]),
+            entry_slippage=float(block["entry_slippage"]),
+            stop_slippage=float(block["stop_slippage"]),
+            swap_long_per_night=None,
+            swap_short_per_night=None,
+            instrument=instrument,
+            source=str(block["source"]),
+            status=str(block["status"]),
+            entry_slippage_basis=str(block["entry_slippage_basis"]),
+        )
+
     @classmethod
     def from_manifest(cls, manifest: dict, *, instrument: str, source: str) -> "ComponentCostModel":
         """Build from an `mt5_cost_calibration` manifest dict.

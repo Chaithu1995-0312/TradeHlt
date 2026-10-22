@@ -27,6 +27,11 @@ from pathlib import Path
 from typing import Optional
 
 from analytics import metrics_oracle as mo
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): numbers live in the top-level `backtest_telemetry` section.
+_BTT = _tunables("backtest_telemetry", ("default_pip_size", ), consumer="runtime")
+
 
 # Exit model → TRUST_INTRABAR_TOUCH env value (overrides config for a forced run).
 _MODELS = {"close_only": "0", "intrabar_touch": "1"}
@@ -54,7 +59,7 @@ def _run_one(csv_path: str, instrument: str, env_val: str, tmp_dir: str) -> dict
     prev = os.environ.get("TRUST_INTRABAR_TOUCH")
     os.environ["TRUST_INTRABAR_TOUCH"] = env_val
     try:
-        bt_cfg = BacktestConfig.from_prod_config(instrument=instrument, pip_size=0.0001, scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
+        bt_cfg = BacktestConfig.from_prod_config(instrument=instrument, pip_size=_BTT["default_pip_size"], scorer_mode="calibrated", allow_router_crt_config=False, strategy_id="")
         loader = CandleLoader(csv_path, instrument)
         n = loader.count()
         runner = BacktestRunner(bt_cfg, csv_path=csv_path)

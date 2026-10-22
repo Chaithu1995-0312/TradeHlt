@@ -30,19 +30,26 @@ import math
 from dataclasses import dataclass, field
 from typing import Optional
 
+from config_layer.strict_config import tunables
 from utils.logging_config import get_flow_logger
 
 logger = get_flow_logger("HIERARCHICAL_META_FUSION")
 
-# Market-state → base opportunity score table (before confidence weighting)
-_STATE_SCORES: dict[str, float] = {
-    "TREND_EXPANSION":       0.85,
-    "BREAKOUT_CONTINUATION": 0.80,
-    "LIQUIDITY_COMPRESSION": 0.50,
-    "RANGE_TRAP":            0.35,
-    "VOLATILE_REVERSAL":     0.40,
-    "TRANSITIONAL_CHAOS":    0.25,
-}
+# Config-first (2026-10-21): every weight, penalty, neutral and default below lives in the top-level
+# `hmf_fusion` production-config section (market-state score table included). A missing key raises.
+HMF_CONFIG_KEYS = (
+    "weights", "state_scores", "neutral_score", "zone_conf_passed", "zone_conf_failed",
+    "default_liquidity_pressure", "default_liquidity_distance", "liq_pressure_weight",
+    "replay_blend_winrate", "replay_blend_rr", "hist_rr_norm_divisor",
+    "default_trap_probability", "default_state_persistence", "default_market_state",
+    "p1_density_floor", "p1_penalty", "p2_trap_floor", "p2_slope", "p3_density_floor", "p3_penalty",
+    "p4_report_floor", "p5_conf_floor", "p5_penalty",
+    "convergence_window", "convergence_min_samples", "convergence_max_penalty", "convergence_std_scale",
+)
+
+
+def load_hmf_params() -> dict:
+    return tunables("hmf_fusion", HMF_CONFIG_KEYS, consumer="hierarchical_meta_fusion")
 
 
 @dataclass
@@ -84,26 +91,29 @@ class _ConvergenceTracker:
     Low variance = system is repeating the same score → possible feedback loop.
     """
 
-    def __init__(self, window: int = 50):
-        self._w = window
+    def __init__(self, window: int, min_samples: int, max_penalty: float, std_scale: float):
+        self._w = int(window)
+        self._min = int(min_samples)
+        self._max = float(max_penalty)
+        self._scale = float(std_scale)
         self._history: list = []
 
     def push(self, score: float) -> float:
         """
         Append score and return convergence penalty ∈ [0, 0.20].
 
-        Penalty = max(0, 0.20 - std × 2.0).
-        Below 10 samples returns 0.0 (insufficient history).
+        Penalty = max(0, max_penalty - std × std_scale)  (config: hmf_fusion.convergence_*).
+        Below `convergence_min_samples` returns 0.0 (insufficient history).
         """
         self._history.append(score)
         if len(self._history) > self._w:
             self._history.pop(0)
-        if len(self._history) < 10:
+        if len(self._history) < self._min:
             return 0.0
         mean = sum(self._history) / len(self._history)
         variance = sum((x - mean) ** 2 for x in self._history) / len(self._history)
         std = math.sqrt(variance)
-        return min(0.20, max(0.0, 0.20 - std * 2.0))
+        return min(self._max, max(0.0, self._max - std * self._scale))
 
 
 class HierarchicalMetaFusion:
@@ -116,33 +126,29 @@ class HierarchicalMetaFusion:
     Parameters
     ----------
     weights : dict
-        Per-layer weights (default: equal 1/6 weighting, normalised internally).
+        Per-layer weight overrides (defaults: `hmf_fusion.weights`, normalised internally).
         Keys: "zone", "liquidity", "rr", "replay", "market_state", "tradenet_meta".
     allow_threshold : float
-        opportunity_score ≥ this → decision "ALLOW" (default 0.60).
+        opportunity_score ≥ this → decision "ALLOW" (`cognitive_layer.hmf_allow_threshold`).
     reduce_threshold : float
-        opportunity_score ≥ this → decision "REDUCE" (default 0.45).
+        opportunity_score ≥ this → decision "REDUCE" (`cognitive_layer.hmf_reduce_threshold`).
     """
-
-    _DEFAULT_WEIGHTS = {
-        "zone":          0.20,
-        "liquidity":     0.12,
-        "rr":            0.18,
-        "replay":        0.20,
-        "market_state":  0.15,
-        "tradenet_meta": 0.15,
-    }
 
     def __init__(
         self,
+        allow_threshold: float,
+        reduce_threshold: float,
         weights: Optional[dict] = None,
-        allow_threshold: float = 0.60,
-        reduce_threshold: float = 0.45,
+        params: Optional[dict] = None,
     ):
-        self._weights  = {**self._DEFAULT_WEIGHTS, **(weights or {})}
+        self._p        = dict(params) if params is not None else load_hmf_params()
+        self._weights  = {**self._p["weights"], **(weights or {})}
         self._allow_t  = allow_threshold
         self._reduce_t = reduce_threshold
-        self._convergence = _ConvergenceTracker()
+        self._convergence = _ConvergenceTracker(
+            self._p["convergence_window"], self._p["convergence_min_samples"],
+            self._p["convergence_max_penalty"], self._p["convergence_std_scale"],
+        )
 
     def compute(
         self,
@@ -168,7 +174,7 @@ class HierarchicalMetaFusion:
         except Exception as exc:
             logger.warning("HierarchicalMetaFusion.compute() failed (fail-open): %s", exc)
             return HMFResult(
-                opportunity_score=0.5,
+                opportunity_score=self._p["neutral_score"],
                 decision="REDUCE",
                 risk_allocation={"reason": "hmf_fallback"},
             )
@@ -184,50 +190,52 @@ class HierarchicalMetaFusion:
         market_state_result: Optional[object],
         tradenet_meta_result: Optional[dict],
     ) -> HMFResult:
+        P        = self._p
+        neutral  = P["neutral_score"]
         replay_r = replay_result or {}
         ms       = market_state_result
         tn       = tradenet_meta_result or {}
 
         # ── Layer 1: Zone Intelligence ─────────────────────────────────────────
-        zone_score = float(zone_result.get("score", 0.5))
-        zone_conf  = 1.0 if zone_result.get("passed") else 0.5
+        zone_score = float(zone_result.get("score", neutral))
+        zone_conf  = P["zone_conf_passed"] if zone_result.get("passed") else P["zone_conf_failed"]
 
         # ── Layer 2: Liquidity Intelligence ───────────────────────────────────
-        liq_pressure = float(features.get("liquidity_pressure_score", 0.3))
-        liq_dist     = float(features.get("liquidity_distance",       5.0))
+        liq_pressure = float(features.get("liquidity_pressure_score", P["default_liquidity_pressure"]))
+        liq_dist     = float(features.get("liquidity_distance",       P["default_liquidity_distance"]))
         # High pressure = near liquidity = elevated sweep risk → lowers opportunity
-        liq_score    = max(0.0, 1.0 - liq_pressure * 0.8)
+        liq_score    = max(0.0, 1.0 - liq_pressure * P["liq_pressure_weight"])
 
         # ── Layer 3: RR Intelligence ───────────────────────────────────────────
-        rr_score    = float(rr_result.get("score", 0.5))
+        rr_score    = float(rr_result.get("score", neutral))
         rr_expected = float(
             rr_result.get("expected_rr", rr_result.get("rr", 0.0))
         )
 
         # ── Layer 4: Replay Intelligence ──────────────────────────────────────
-        hist_wr     = float(replay_r.get("historical_winrate",  0.5))
+        hist_wr     = float(replay_r.get("historical_winrate",  neutral))
         hist_rr     = float(replay_r.get("historical_rr",       0.0))
-        cluster_stb = float(replay_r.get("cluster_stability",   0.5))
+        cluster_stb = float(replay_r.get("cluster_stability",   neutral))
         replay_dens = float(replay_r.get("replay_density",      0.0))
-        # Blend: 60% win rate, 40% normalised RR contribution
-        hist_rr_norm = min(1.0, max(0.0, hist_rr / 2.0))
-        replay_score = hist_wr * 0.60 + hist_rr_norm * 0.40
+        # Blend: win rate vs normalised RR contribution (config: replay_blend_*)
+        hist_rr_norm = min(1.0, max(0.0, hist_rr / P["hist_rr_norm_divisor"]))
+        replay_score = hist_wr * P["replay_blend_winrate"] + hist_rr_norm * P["replay_blend_rr"]
 
         # ── Layer 5: Market-State Intelligence ────────────────────────────────
         if ms is not None:
             ms_conf    = float(getattr(ms, "cluster_confidence", 0.0))
-            trap_prob  = float(getattr(ms, "trap_probability",   0.3))
-            state_pers = float(getattr(ms, "state_persistence",  0.5))
-            ms_state   = str(getattr(ms, "market_state",         "TRANSITIONAL_CHAOS"))
+            trap_prob  = float(getattr(ms, "trap_probability",   P["default_trap_probability"]))
+            state_pers = float(getattr(ms, "state_persistence",  P["default_state_persistence"]))
+            ms_state   = str(getattr(ms, "market_state",         P["default_market_state"]))
             # Weighted blend: state quality × confidence + neutral × (1 − confidence)
-            state_base = _STATE_SCORES.get(ms_state, 0.5)
-            ms_score   = state_base * ms_conf + 0.5 * (1.0 - ms_conf)
+            state_base = P["state_scores"].get(ms_state, neutral)
+            ms_score   = state_base * ms_conf + neutral * (1.0 - ms_conf)
         else:
-            ms_conf, trap_prob, state_pers = 0.0, 0.3, 0.5
-            ms_state, ms_score = "UNKNOWN", 0.5
+            ms_conf, trap_prob, state_pers = 0.0, P["default_trap_probability"], P["default_state_persistence"]
+            ms_state, ms_score = "UNKNOWN", neutral
 
         # ── Layer 6: TradeNet Meta ─────────────────────────────────────────────
-        tn_cq   = float(tn.get("capital_quality_score", 0.5))
+        tn_cq   = float(tn.get("capital_quality_score", neutral))
         tn_conf = float(tn.get("allocation_confidence",  0.0))
 
         # ── Weighted fusion ────────────────────────────────────────────────────
@@ -246,34 +254,34 @@ class HierarchicalMetaFusion:
         penalties: dict = {}
 
         # P1: Stale cluster (low replay density)
-        if replay_dens < 0.10:
-            p1 = 0.08
+        if replay_dens < P["p1_density_floor"]:
+            p1 = P["p1_penalty"]
             penalties["stale_cluster"] = p1
         else:
             p1 = 0.0
 
         # P2: High trap probability
-        if trap_prob > 0.60:
-            p2 = (trap_prob - 0.60) * 0.50    # max 0.20 at trap_prob=1.0
+        if trap_prob > P["p2_trap_floor"]:
+            p2 = (trap_prob - P["p2_trap_floor"]) * P["p2_slope"]
             penalties["high_trap_prob"] = round(p2, 4)
         else:
             p2 = 0.0
 
         # P3: Very low replay density (separate from P1 — reinforces both)
-        if replay_dens < 0.05:
-            p3 = 0.05
+        if replay_dens < P["p3_density_floor"]:
+            p3 = P["p3_penalty"]
             penalties["low_replay_density"] = p3
         else:
             p3 = 0.0
 
         # P4: Score convergence (score stuck at same value)
         p4 = self._convergence.push(raw_score)
-        if p4 > 0.01:
+        if p4 > P["p4_report_floor"]:
             penalties["convergence"] = round(p4, 4)
 
         # P5: Low TradeNet confidence
-        if tn_conf < 0.20:
-            p5 = 0.05
+        if tn_conf < P["p5_conf_floor"]:
+            p5 = P["p5_penalty"]
             penalties["low_tradenet_confidence"] = p5
         else:
             p5 = 0.0

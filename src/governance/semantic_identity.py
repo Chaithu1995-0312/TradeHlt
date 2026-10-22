@@ -69,7 +69,7 @@ def derive_slug(rel_path: str) -> str:
     if len(segments) == 1:
         prefix = "src" if posix.startswith("src/") else ("scripts" if posix.startswith("scripts/") else "root")
         segments = [prefix, segments[0]]
-    if len(segments) > 5:
+    if len(segments) > 5:  # structural: identity segment count
         # Deterministic elision: keep the top-level package plus the last two segments — enough
         # to stay readable and to keep the id a pure function of the path.
         segments = [segments[0]] + segments[-2:]
@@ -93,7 +93,7 @@ def _tier3_record(rid: str, path: str, derivation: str) -> dict:
         "physical_path": path,
         "status": "ACTIVE",
         "authority": "advisory",
-        "tier": 3,
+        "tier": 3,  # structural: identity tier id
         "confidence": "LOW",
         "provenance": "DERIVED",
         "derivation": derivation,

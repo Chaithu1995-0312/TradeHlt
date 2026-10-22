@@ -15,6 +15,11 @@ from __future__ import annotations
 import math
 import logging
 from typing import List, Optional, Tuple
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `replay_params` section.
+_RP = _tunables("replay_params", ("similarity_neutral_win_rate", ), consumer="replay")
+
 
 logger = logging.getLogger("ReplaySimilarityIndex")
 
@@ -190,7 +195,7 @@ class ReplaySimilarityIndex:
         """
         if not results:
             return {
-                "win_rate":  0.5,
+                "win_rate":  _RP["similarity_neutral_win_rate"],
                 "mean_rr":   0.0,
                 "n_matched": 0,
                 "confidence": 0.0,
@@ -199,7 +204,7 @@ class ReplaySimilarityIndex:
         total_weight = sum(s for s, _ in results)
         if total_weight <= 0:
             return {
-                "win_rate":   0.5,
+                "win_rate":   _RP["similarity_neutral_win_rate"],
                 "mean_rr":    0.0,
                 "n_matched":  len(results),
                 "confidence": 0.0,
@@ -282,8 +287,8 @@ class ReplaySimilarityIndex:
             row_dot = sum(float(P[i][j]) * delta[j] for j in range(n))
             d_sq += delta[i] * row_dot
 
-        d_sq = min(max(d_sq, 0.0), 500.0)
-        return math.exp(-0.5 * d_sq)
+        d_sq = min(max(d_sq, 0.0), 500.0)  # structural: squared-distance cap (exp underflow guard)
+        return math.exp(-0.5 * d_sq)  # structural: Gaussian kernel / log-likelihood math identity
 
     # ── Introspection helpers ─────────────────────────────────────────────────
 

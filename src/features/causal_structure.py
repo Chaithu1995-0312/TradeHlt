@@ -63,9 +63,12 @@ def _centered_flags(high: np.ndarray, low: np.ndarray, k: int) -> tuple[np.ndarr
         window_l = low[j - k : j + k + 1]
         if len(window_h) < w:
             continue
-        if high[j] == window_h.max():
+        # 2026-10-21 (user: bug fix, MKT-L01): strict extreme -- a tie is not a pivot.
+        others_h = np.delete(window_h, k)
+        others_l = np.delete(window_l, k)
+        if high[j] > (others_h.max() if others_h.size else -np.inf):
             sh[j] = 1
-        if low[j] == window_l.min():
+        if low[j] < (others_l.min() if others_l.size else np.inf):
             sl[j] = 1
     return sh, sl
 
@@ -175,26 +178,26 @@ def causal_structure_series(
         if up_ev[lo : i + 1].any() and down_ev[lo : i + 1].any():
             double_sweep[i] = 1
 
-    # BOS level ffill
-    bos_level = np.full(n, np.nan)
-    for i in range(n):
-        if bos[i] == 1 and not np.isnan(ref_h[i]):
-            bos_level[i] = ref_h[i]
-        elif bos[i] == -1 and not np.isnan(ref_l[i]):
-            bos_level[i] = ref_l[i]
-        elif i > 0:
-            bos_level[i] = bos_level[i - 1]
+    # 2026-10-21 (user: bug fix, MKT-E01/MKT-L01): FM-025/026 measure to the nearest still-ACTIVE
+    # swing level on each side as of the previous bar (same book as FeaturePipeline and FM-140/141);
+    # a swept or broken level, and the BOS level, are no longer liquidity.
+    from features.level_lifecycle import nearest_active_levels
+    from features.feature_pipeline import resolve_liquidity_nan_sentinel
+    _liq_sentinel = resolve_liquidity_nan_sentinel()   # == feature_pipeline.liquidity_nan_sentinel (FM-026)
+    _act_up, _act_dn = nearest_active_levels(high, low, close, sh, sl, k=k)
+    act_ref_h = np.concatenate(([np.nan], _act_up[:-1])) if n else _act_up
+    act_ref_l = np.concatenate(([np.nan], _act_dn[:-1])) if n else _act_dn
 
-    liq_dist = np.full(n, 10.0, dtype=np.float64)
+    liq_dist = np.full(n, _liq_sentinel, dtype=np.float64)
     liq_press = np.full(n, 0.0, dtype=np.float64)
     for i in range(n):
         levels = []
-        for v in (ref_h[i], ref_l[i], bos_level[i]):
+        for v in (act_ref_h[i], act_ref_l[i]):
             if v == v:
                 levels.append(float(v))
         d = float(_FM_CAUSAL["FM-025"](float(close[i]), float(atr[i]), *levels))
         if d != d:
-            d = 10.0
+            d = _liq_sentinel
         liq_dist[i] = d
         liq_press[i] = float(_FM_CAUSAL["FM-026"](d))
 

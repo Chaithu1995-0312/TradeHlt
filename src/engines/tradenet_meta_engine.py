@@ -27,6 +27,7 @@ import math
 import time
 from typing import Optional
 
+from config_layer.strict_config import tunables
 from utils.logging_config import get_flow_logger
 
 logger = get_flow_logger("TRADENET_META")
@@ -39,7 +40,12 @@ try:
 except ImportError:
     pass
 
-_TIMEOUT_MS = 100    # hard inference time limit in ms
+# Config-first (2026-10-21): the blend weights, tier cut-offs, neutral priors and the inference timeout live in
+# the top-level `tradenet_meta_blend` production-config section. A missing key raises.
+TNM_CONFIG_KEYS = (
+    "timeout_ms", "neutral_score", "default_trap_probability", "default_state_persistence",
+    "default_liquidity_pressure", "cq_weights", "alloc_weights", "tier_premium", "tier_standard", "tier_marginal",
+)
 
 
 class TradeNetMetaEngine:
@@ -60,6 +66,7 @@ class TradeNetMetaEngine:
 
     def __init__(self, config: dict, preload: bool = False):
         self.config = config
+        self._p = tunables("tradenet_meta_blend", TNM_CONFIG_KEYS, consumer="tradenet_meta_engine")
         self._model = None
         self._scaler: Optional[dict] = None
         self._n_features: Optional[int] = None
@@ -102,6 +109,9 @@ class TradeNetMetaEngine:
             meta                   : dict (breakdown for telemetry)
         """
         t0 = time.monotonic()
+        P = self._p
+        neutral = P["neutral_score"]
+        timeout_ms = P["timeout_ms"]
         _fallback = self._fallback_output()
 
         try:
@@ -114,10 +124,10 @@ class TradeNetMetaEngine:
 
             # Timeout check after model inference
             elapsed_ms = (time.monotonic() - t0) * 1000.0
-            if elapsed_ms > _TIMEOUT_MS:
+            if elapsed_ms > timeout_ms:
                 logger.warning(
                     "TradeNetMeta: timeout (%.1fms > %dms) — returning fallback.",
-                    elapsed_ms, _TIMEOUT_MS,
+                    elapsed_ms, timeout_ms,
                 )
                 return _fallback
 
@@ -128,62 +138,60 @@ class TradeNetMetaEngine:
             # key degrading to the neutral prior 0.5 (or 0.3/0.0 for the
             # market-state/liquidity fields) is that same documented
             # graceful-degradation contract, not a config-authoring gap.
-            g_score    = float(gaussian_result.get("score",  0.5))
-            rr_score   = float(rr_result.get("score",        0.5))
-            zone_score = float(zone_result.get("score",      0.5))
+            g_score    = float(gaussian_result.get("score",  neutral))
+            rr_score   = float(rr_result.get("score",        neutral))
+            zone_score = float(zone_result.get("score",      neutral))
 
             replay_r    = replay_result or {}
-            hist_wr     = float(replay_r.get("historical_winrate",   0.5))
+            hist_wr     = float(replay_r.get("historical_winrate",   neutral))
             hist_rr     = float(replay_r.get("historical_rr",        0.0))
-            cluster_stb = float(replay_r.get("cluster_stability",    0.5))
+            cluster_stb = float(replay_r.get("cluster_stability",    neutral))
             replay_dens = float(replay_r.get("replay_density",       0.0))
 
             ms = market_state_result
-            trap_prob   = float(getattr(ms, "trap_probability",  0.3) if ms else 0.3)
-            state_pers  = float(getattr(ms, "state_persistence", 0.5) if ms else 0.5)
+            _trap_d     = P["default_trap_probability"]
+            _pers_d     = P["default_state_persistence"]
+            trap_prob   = float(getattr(ms, "trap_probability",  _trap_d) if ms else _trap_d)
+            state_pers  = float(getattr(ms, "state_persistence", _pers_d) if ms else _pers_d)
 
-            liq_pressure = float(features.get("liquidity_pressure_score", 0.3))
+            liq_pressure = float(features.get("liquidity_pressure_score", P["default_liquidity_pressure"]))
 
             # ── Capital Quality composite ─────────────────────────────────────
-            # Weights sum to ~1.0 (net of penalty terms)
-            # Base TradeNet p_win     : 0.30
-            # Gaussian anchor         : 0.20
-            # RR engine               : 0.15
-            # Zone engine             : 0.10
-            # Historical win rate     : 0.15
-            # Cluster stability bonus : 0.05
-            # State persistence bonus : 0.05
-            # Trap penalty            : -0.05
-            # Liq-compression penalty : -0.05 × (1 − stability)
+            # Weights (config: tradenet_meta_blend.cq_weights) sum to ~1.0 net of penalty terms:
+            # base TradeNet p_win · Gaussian anchor · RR · Zone · historical win rate ·
+            # cluster stability bonus · state persistence bonus · trap penalty ·
+            # liq-compression penalty × (1 − stability)
+            w = P["cq_weights"]
             cq = (
-                0.30 * base_p_win
-                + 0.20 * g_score
-                + 0.15 * rr_score
-                + 0.10 * zone_score
-                + 0.15 * hist_wr
-                + 0.05 * cluster_stb
-                + 0.05 * state_pers
-                - 0.05 * trap_prob
-                - 0.05 * liq_pressure * (1.0 - cluster_stb)
+                w["base_p_win"] * base_p_win
+                + w["gaussian"] * g_score
+                + w["rr"] * rr_score
+                + w["zone"] * zone_score
+                + w["hist_winrate"] * hist_wr
+                + w["cluster_stability"] * cluster_stb
+                + w["state_persistence"] * state_pers
+                - w["trap_penalty"] * trap_prob
+                - w["liq_penalty"] * liq_pressure * (1.0 - cluster_stb)
             )
             cq = max(0.0, min(1.0, cq))
 
             # Allocation confidence: how reliable is this quality score?
+            aw = P["alloc_weights"]
             alloc_conf = (
-                cluster_stb * 0.50
-                + replay_dens * 0.30
-                + state_pers  * 0.20
+                cluster_stb * aw["cluster_stability"]
+                + replay_dens * aw["replay_density"]
+                + state_pers  * aw["state_persistence"]
             )
             alloc_conf = max(0.0, min(1.0, alloc_conf))
 
             # ── Quality tier ──────────────────────────────────────────────────
-            if cq >= 0.75:
+            if cq >= P["tier_premium"]:
                 quality   = "PREMIUM"
                 risk_auth = "FULL"
-            elif cq >= 0.60:
+            elif cq >= P["tier_standard"]:
                 quality   = "STANDARD"
                 risk_auth = "HALF"
-            elif cq >= 0.45:
+            elif cq >= P["tier_marginal"]:
                 quality   = "MARGINAL"
                 risk_auth = "QUARTER"
             else:
@@ -265,14 +273,15 @@ class TradeNetMetaEngine:
 
     def _inference_base(self, features: dict) -> float:
         """
-        Run TradeNet forward pass. Returns p_win ∈ [0, 1]. Falls back to 0.5.
+        Run TradeNet forward pass. Returns p_win ∈ [0, 1]. Falls back to the neutral score.
 
         Schema migration safety: input vector is truncated to model's n_features
         when the pipeline runs schema v3.0 (38-dim) but the model was trained on
         schema v2.0 (35-dim).
         """
+        neutral = self._p["neutral_score"]
         if self._model is None or self._scaler is None:
-            return 0.5
+            return neutral
         try:
             from features.dataset_builder import extract_feature_vector  # noqa: PLC0415
 
@@ -285,9 +294,9 @@ class TradeNetMetaEngine:
             if len(vec) != n:
                 logger.debug(
                     "TradeNetMeta._inference_base: vector length %d != model n_features %d, "
-                    "returning 0.5.", len(vec), n,
+                    "returning neutral.", len(vec), n,
                 )
-                return 0.5
+                return neutral
 
             # Standardise
             # EPIC-84 KEPT: identity-transform defaults (no centering/scaling)
@@ -309,11 +318,11 @@ class TradeNetMetaEngine:
 
         except Exception as exc:
             logger.debug("TradeNetMeta._inference_base failed: %s", exc)
-            return 0.5
+            return neutral
 
     def _fallback_output(self) -> dict:
         return {
-            "capital_quality_score":  0.5,
+            "capital_quality_score":  self._p["neutral_score"],
             "expected_trade_quality": "MARGINAL",
             "allocation_confidence":  0.0,
             "risk_authority":         "QUARTER",

@@ -447,24 +447,28 @@ class UATRunner:
 
     def _build_edge_cases(self) -> List[Tuple[str, dict, dict, str]]:
         """Return list of (case_name, features, candle, expected_signal)."""
+        # Every canonical slot is present (strategies read them strictly, no defaults, 2026-10-21);
+        # session is the ORDINAL schema slot (1 = london), not a label.
+        from features.feature_schema import CANONICAL_FEATURES as _CF
         base = {
-            "atr": 0.0015, "rsi_14": 50.0, "trend_bias": "neutral",
-            "sweep_detected": False, "break_of_structure": False,
+            **{_k: 0.0 for _k in _CF},
+            "atr": 0.0015, "rsi_14": 50.0, "trend_bias": 0.0,
+            "sweep_detected": False, "break_of_structure": 0.0,
             "higher_high": False, "lower_low": False,
-            "swing_high": 1.1050, "swing_low": 1.0950,
+            "last_swing_high_price": 1.1050, "swing_high": 1.0, "last_swing_low_price": 1.0950, "swing_low": 1.0,
             "disp_strength": 0.0, "retest_depth": 0.0,
             "candles_since_sweep": 0, "body_ratio": 0.5,
             "liquidity_sweep": False, "double_sweep": False,
             "volume_ratio": 1.0, "momentum_score": 0.0,
             "bb_upper": 1.1050, "bb_lower": 1.0950,
-            "rejection_wick": False, "is_inside_bar": False,
+            "inside_bar": 0.0,
             "ema_fast": 1.1000, "ema_slow": 1.0990,
             "ema_spread": 0.0010, "body_size": 0.0005,
-            "wick_size": 0.0010, "pattern_score": 0.5,
-            "session": "london", "hour_of_day": 10.0,
-            "macd_line": 0.0, "macd_signal": 0.0, "macd_hist": 0.0,
-            "zone_strength": 0.5, "trend_strength_z": 0.5,
-            "volatility_ratio": 1.0, "volatility_regime": "RANGING",
+            "candle_range": 0.0010,
+            "session": 1.0, "hour_of_day": 10.0,
+            "macd_line": 0.0, "macd_signal": 0.0, "macd_hist_z": 0.0,
+            "trend_strength_z": 0.5,
+            "volatility_ratio": 1.0, "volatility_regime": 0.0,
             "spread_pct": 0.0001,
         }
         base_candle = {
@@ -492,9 +496,9 @@ class UATRunner:
              {**base, "sweep_detected": True, "candles_since_sweep": 99}, base_candle, "ANY"),
             # EC-07: sl_inr would exceed 25K — lot sizer must cap it
             ("EC-07_sl_inr_cap",
-             {**base, "atr": 0.5, "trend_bias": "bullish",
-              "break_of_structure": True, "volume_ratio": 1.5,
-              "higher_high": True, "swing_high": 1.0990,
+             {**base, "atr": 0.5, "trend_bias": 1.0,
+              "break_of_structure": 1.0, "volume_ratio": 1.5,
+              "higher_high": True, "last_swing_high_price": 1.0990, "swing_high": 1.0,
               "disp_strength": 0.8, "momentum_score": 0.8},
              {**base_candle, "close": 1.1050}, "ANY"),
             # EC-08: all features zero — graceful degradation

@@ -1083,7 +1083,7 @@ class CRTStateResolver:
     # ── lifecycle (HTF / gap) ─────────────────────────────────────
 
     def _load_lifecycle(self) -> dict[str, Any]:
-        """Load lifecycle block from thresholds. Boolean/minute defaults match the active backtest; the HTF window
+        """Load lifecycle block from thresholds. Every key is a strict read (declared in market_crt_states.yaml); the HTF window
         has NO default (CH-timeframe-ssot-v2): it used to default to 4 while the active config says 16, so a
         thresholds block without it must now say which window it means."""
         thr = self._config.get("thresholds", {})
@@ -1094,16 +1094,16 @@ class CRTStateResolver:
                 "window in bars and must equal backtest.htf_candles_per_range of the config the engine is run with."
             )
         return {
-            "htf_reset_enabled": bool(life.get("htf_reset_enabled", True)),
+            "htf_reset_enabled": bool(life["htf_reset_enabled"]),
             "htf_candles_per_range": int(life["htf_candles_per_range"]),
             "htf_protect_states": set(
                 life.get("htf_protect_states") or ["EXPANSION", "RETEST"]
             ),
-            "htf_protect_execution": bool(life.get("htf_protect_execution", True)),
-            "gap_reset_enabled": bool(life.get("gap_reset_enabled", True)),
-            "gap_reset_minutes": float(life.get("gap_reset_minutes", 120)),
+            "htf_protect_execution": bool(life["htf_protect_execution"]),
+            "gap_reset_enabled": bool(life["gap_reset_enabled"]),
+            "gap_reset_minutes": float(life["gap_reset_minutes"]),
             "shadow_on_htf_displacement_reset": bool(
-                life.get("shadow_on_htf_displacement_reset", True)
+                life["shadow_on_htf_displacement_reset"]
             ),
             "pending_displacement_ttl_candles": int(
                 life["pending_displacement_ttl_candles"]
@@ -2144,7 +2144,7 @@ class CRTStateResolver:
         # declared in configs/formulas/market_crt_states.yaml (currently
         # `true`, matching this default); left unchanged given F-069's
         # documented sensitivity of this exact threshold cluster.
-        relative = bool(thr.get("expansion_atr_is_relative", True))
+        relative = bool(thr["expansion_atr_is_relative"])
         close = raw.get("close")
         if relative and close is not None and close > 0:
             return float(atr) * float(close)
@@ -2331,7 +2331,7 @@ class CRTStateResolver:
 
         if resolved == "DISPLACEMENT" and entered:
             self._memory.displacement_candle_index = self._memory.candle_index
-            self._memory.displacement_candle_close = float(features.get("close", 0.0) or 0.0)
+            self._memory.displacement_candle_close = float(features.get("close", 0.0) or 0.0)  # structural: absent close = no displacement price (0 identity)
             _o = features.get("open")
             self._memory.displacement_candle_open = float(_o) if _o is not None else None
             # STORY-83.11a: high-low of the displacement bar (engine Candle.wick_size), kept in
@@ -2347,7 +2347,7 @@ class CRTStateResolver:
             if o is not None and c is not None and c != o:
                 self._memory.displacement_direction = 1 if c > o else -1
             elif self._memory.displacement_direction == 0:
-                tb = features.get("trend_bias", 0.0)
+                tb = features.get("trend_bias", 0.0)  # structural: absent bias = no direction (0 identity)
                 self._memory.displacement_direction = (
                     1 if tb > 0 else (-1 if tb < 0 else 0)
                 )
@@ -2426,27 +2426,27 @@ class CRTStateResolver:
         Returns True if the expansion has been active for too many candles
         or too many hours.
         """
+        # 2026-10-21 (user: bug fix): the resolver calls the engine's own expiry rule
+        # (crt_transition_ops.expansion_ttl_exceeded, gt_engine: age > limit) instead of
+        # its former private age >= limit copy. MKT-P01.EXTENDED is the engine's EXPANSION.
+        from config_layer.crt_transition_ops import EXPIRY_GT_ENGINE, expansion_ttl_exceeded
+
         thresholds = self._config.get("thresholds", {})
         max_candles = thresholds["max_expansion_age_candles"]
         max_hours = thresholds["max_expansion_age_hours"]
-
-        # Check candle-based TTL
-        if max_candles > 0:
-            age = self._memory.candle_index - self._memory.expansion_entry_index
-            if age >= max_candles:
-                return True
-
-        # Check hour-based TTL (if timestamp available)
-        if max_hours > 0 and timestamp is not None and self._memory.expansion_entry_ts is not None:
+        age_hours = None
+        if timestamp is not None and self._memory.expansion_entry_ts is not None:
             try:
-                delta = timestamp - self._memory.expansion_entry_ts
-                hours = delta.total_seconds() / 3600
-                if hours >= max_hours:
-                    return True
+                age_hours = (timestamp - self._memory.expansion_entry_ts).total_seconds() / 3600
             except (TypeError, AttributeError):
-                pass  # cannot compute — skip hour check
-
-        return False
+                age_hours = None  # cannot compute — skip hour check
+        return expansion_ttl_exceeded(
+            age_candles=self._memory.candle_index - self._memory.expansion_entry_index,
+            age_hours=age_hours,
+            max_candles=int(max_candles),
+            max_hours=float(max_hours),
+            boundary=EXPIRY_GT_ENGINE,
+        )
 
     def _check_resolution(self, feature_states: dict[str, str]) -> bool:
         """Check if a trade should resolve.

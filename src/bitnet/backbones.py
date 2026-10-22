@@ -182,8 +182,8 @@ def build_default_bitlinear_stages(
 
     def _layer(name: str, din: int, dout: int) -> Dict[str, Any]:
         W = [[float(rng.choice((-1, 0, 1))) for _ in range(din)] for _ in range(dout)]
-        scale = [0.5 + rng.random() for _ in range(dout)]
-        bias = [rng.uniform(-0.1, 0.1) for _ in range(dout)] if with_bias else None
+        scale = [0.5 + rng.random() for _ in range(dout)]  # structural: synthetic weight-init distribution
+        bias = [rng.uniform(-0.1, 0.1) for _ in range(dout)] if with_bias else None  # structural: synthetic weight-init distribution
         stage: Dict[str, Any] = {
             "name": name,
             "type": "bitlinear",

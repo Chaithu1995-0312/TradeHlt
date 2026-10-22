@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from config_layer.production_config import get_prod_section
+from core.position_sizing import AccountRules, NetTargetPolicy
 from core.ultron_live_adapter import UltronLiveAdapter
 from core.ultron_risk_gate import UltronRiskGate
 from engines.live_engine import LiveEngineConfig
@@ -80,6 +81,22 @@ class LiveRailContext:
     feeder: LiveRailFeeder
 
 
+@dataclass(frozen=True)
+class PaperSettlement:
+    """Externally priced paper outcome, not an automatic SL/TP simulator.
+
+    ``source_ref`` identifies the caller's outcome evidence. Monetary values are
+    explicitly INR; daily_loss_pct is cumulative percentage points for today.
+    Neither field is a verified economic claim merely because it is supplied here.
+    """
+
+    execution_id: str
+    symbol: str
+    realized_pnl_inr: float
+    daily_loss_pct: float
+    source_ref: str
+
+
 class LiveRailOrchestrator:
     """Missing F-073 caller. Does not replace EngineRunner. Does not size."""
 
@@ -96,6 +113,8 @@ class LiveRailOrchestrator:
         # Keeping them separate is what distinguishes "never reached" from "raised inside".
         self.process_attempts = 0
         self.process_calls = 0
+        self._settlement_lock = asyncio.Lock()
+        self._settlements: dict[str, tuple[PaperSettlement, dict, bool]] = {}
 
     @classmethod
     def from_config(
@@ -133,6 +152,14 @@ class LiveRailOrchestrator:
             get_prod_section("ultron_risk_gate"),
             instrument_specs=get_prod_section("instrument_specs"),
             usd_inr_rate=float(get_prod_section("capital_management")["usd_to_inr_rate"]),
+            # User account rules 2026-10-17: min net target at TP2 (None = declared off).
+            net_target_policy=NetTargetPolicy.from_capital_management(
+                get_prod_section("capital_management"), consumer="live_rail_orchestrator",
+            ),
+            # Account rules (user 2026-10-21): selected account's stop budget sizes the trade.
+            account_rules=AccountRules.from_capital_management(
+                get_prod_section("capital_management"), consumer="live_rail_orchestrator",
+            ),
         )
         risk = UltronLiveAdapter(ultron, paper_balance=cfg.portfolio.paper_balance)
         if cfg.order_venue is not OrderVenue.PAPER:
@@ -229,6 +256,76 @@ class LiveRailOrchestrator:
             pass
         return 0
 
+    async def settle_paper_trade(self, outcome: PaperSettlement) -> dict[str, Any]:
+        """Confirm close, release risk and journal one identified paper outcome.
+
+        Identical retries are idempotent within this process. If the final audit
+        write fails, retry writes that record without closing or booking twice.
+        This API is not restart recovery and does not infer market exit prices.
+        """
+        cfg = self._ctx.cfg
+        if cfg.order_venue is not OrderVenue.PAPER or not cfg.dry_run or cfg.hook_submit_orders:
+            raise RuntimeError("settlement requires paper dry_run with hook submission disabled")
+        if not outcome.execution_id.strip() or not outcome.symbol.strip() or not outcome.source_ref.strip():
+            raise ValueError("settlement requires execution_id, symbol and source_ref")
+        async with self._settlement_lock:
+            previous = self._settlements.get(outcome.execution_id)
+            if previous is not None:
+                receipt, record, audited = previous
+                if receipt != outcome:
+                    raise ValueError("conflicting settlement for execution_id")
+                if not audited:
+                    self._audit(dict(record))
+                    self._settlements[outcome.execution_id] = (receipt, record, True)
+                return dict(record)
+            fill = self._ctx.orders.working_fill(outcome.execution_id)
+            state = self._ctx.risk.state()
+            pos = state.positions.get(outcome.symbol)
+            if (fill.symbol != outcome.symbol or pos is None or pos.ticket != fill.ticket
+                    or pos.qty != fill.filled_qty or pos.execution_id != outcome.execution_id):
+                raise ValueError("settlement fill/position identity mismatch")
+            self._ctx.risk.validate_close(outcome.symbol, outcome.realized_pnl_inr, outcome.daily_loss_pct)
+            # Paper close is synchronous: no cancellation point may split the
+            # confirmed venue close from the bookkeeping and retry receipt.
+            if not self._ctx.orders.close(outcome.execution_id):
+                self._audit({"kind": "CLOSE_REJECT", "execution_id": outcome.execution_id, "symbol": outcome.symbol})
+                raise RuntimeError("paper venue refused close; position retained")
+            self._ctx.risk.register_close(outcome.symbol, outcome.realized_pnl_inr, outcome.daily_loss_pct)
+            record = {
+                "kind": "TRADE_CLOSED",
+                "execution_id": outcome.execution_id,
+                "symbol": outcome.symbol,
+                "ticket": fill.ticket,
+                "realized_pnl_inr": outcome.realized_pnl_inr,
+                "daily_loss_pct": state.daily_loss_pct,
+                "account_balance_inr": state.account_balance,
+                "source_ref": outcome.source_ref,
+                "basis": "externally_supplied_paper_settlement",
+                "economic_claims_allowed": False,
+                "ts": datetime.now(timezone.utc).isoformat(),
+            }
+            self._settlements[outcome.execution_id] = (outcome, record, False)
+            self._audit(dict(record))
+            self._settlements[outcome.execution_id] = (outcome, record, True)
+            return dict(record)
+
+    def paper_report(self) -> dict[str, Any]:
+        """Current session evidence, including unclosed exposure and audit retries."""
+        state = self._ctx.risk.state()
+        return {
+            "closed_bars": self.closed_bars_seen,
+            "process_attempts": self.process_attempts,
+            "process_calls": self.process_calls,
+            "audit_counts": summarize_audit(self._report_path),
+            "account_balance_inr": state.account_balance,
+            "realized_pnl_inr": state.realized_pnl,
+            "open_positions": state.open_positions,
+            "total_open_risk_pct": state.total_open_risk_pct,
+            "pending_settlement_audits": [key for key, (_, _, audited) in self._settlements.items() if not audited],
+            "settlement_basis": "externally_supplied_paper_settlement",
+            "economic_claims_allowed": False,
+        }
+
     async def _pump_ticks(self) -> None:
         assert self._ctx.port is not None
         async for tick in self._ctx.port.ticks():
@@ -275,6 +372,11 @@ class LiveRailOrchestrator:
             self._audit(_reject_record("FEEDER_REJECT", exc))
             return
         if not is_ready:
+            return
+        if any(not audited for _, _, audited in self._settlements.values()):
+            # Do not admit new risk while the preceding outcome is unjournaled.
+            # The failed audit sink must not be called again from the bar drain.
+            logger.error("LIVE_RAIL: entry blocked by pending settlement audit")
             return
         pre = self._ctx.risk.preflight(bar.symbol)
         if pre["decision"] == "reject":

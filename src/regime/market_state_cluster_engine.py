@@ -32,7 +32,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Optional
 
-from config_layer.strict_config import ConfigKeyMissingError, require_all
+from config_layer.strict_config import ConfigKeyMissingError, require_all, tunables
 
 from utils.logging_config import get_flow_logger
 
@@ -70,8 +70,19 @@ _ALL_REGIMES = (
     TRANSITIONAL_CHAOS,
 )
 
-# Minimum bars between regime state changes (anti-chattering)
-_DEFAULT_COOLDOWN_BARS = 5
+# Config-first (2026-10-21): the classification thresholds, scoring weights, neutral priors, cooldown and
+# minimum-sample count live in the top-level `market_state_scoring` production-config section.
+MSC_CONFIG_KEYS = (
+    "min_cluster_samples", "cooldown_bars", "neutral_score", "cluster_conf_saturation_samples", "no_stats",
+    "vol_high", "vol_low", "liq_pressure_compressed", "compression_dist_scale", "compression_atr_scale",
+    "persistence_saturation_bars", "rr_norm", "disp_norm_trend", "staleness_norm_days", "breakout_recent_bars",
+    "trend_expansion", "range_trap", "liquidity_compression", "breakout_continuation", "volatile_reversal",
+    "transitional_chaos",
+)
+
+
+def load_msc_params() -> dict:
+    return tunables("market_state_scoring", MSC_CONFIG_KEYS, consumer="market_state_cluster_engine")
 
 
 @dataclass
@@ -101,11 +112,13 @@ class MarketStateClusterEngine:
 
     def __init__(
         self,
-        min_cluster_samples: int = 5,
-        cooldown_bars: int = _DEFAULT_COOLDOWN_BARS,
+        min_cluster_samples: Optional[int] = None,
+        cooldown_bars: Optional[int] = None,
+        params: Optional[dict] = None,
     ):
-        self._min_samples    = min_cluster_samples
-        self._cooldown       = cooldown_bars
+        self._p              = dict(params) if params is not None else load_msc_params()
+        self._min_samples    = self._p["min_cluster_samples"] if min_cluster_samples is None else min_cluster_samples
+        self._cooldown       = self._p["cooldown_bars"] if cooldown_bars is None else cooldown_bars
         self._last_regime    = TRANSITIONAL_CHAOS
         self._bars_since_change = 0
         self._persistence_count = 0
@@ -154,7 +167,7 @@ class MarketStateClusterEngine:
                 state_persistence  = 0.0,
                 volatility_profile = "medium",
                 liquidity_profile  = "normal",
-                trap_probability   = 0.5,
+                trap_probability   = self._p["neutral_score"],
                 compression_score  = 0.0,
             )
 
@@ -166,6 +179,7 @@ class MarketStateClusterEngine:
         cluster_stats: Optional[object],
         replay_features: Optional[dict],
     ) -> MarketStateOutput:
+        P = self._p
         cluster_id = cluster_stats.cluster_id if cluster_stats is not None else -1
 
         if not isinstance(features, Mapping):
@@ -197,7 +211,7 @@ class MarketStateClusterEngine:
             hist_std_rr     = float(cs.std_rr)
             trap_freq       = float(cs.trap_frequency)
             staleness       = float(cs.staleness_days)
-            cluster_conf    = min(1.0, cs.n_samples / 50.0)  # saturates at 50 samples
+            cluster_conf    = min(1.0, cs.n_samples / P["cluster_conf_saturation_samples"])
             rf = require_all(
                 replay_features if isinstance(replay_features, Mapping) else None,
                 _REPLAY_KEYS,
@@ -206,14 +220,16 @@ class MarketStateClusterEngine:
             entropy         = float(rf["market_state_entropy"])
             transition_prob = float(rf["transition_probability"])
         else:
-            hist_winrate, hist_mean_rr, hist_std_rr = 0.5, 0.0, 1.0
-            trap_freq, staleness, entropy, transition_prob = 0.3, 0.0, 0.8, 0.3
+            ns = P["no_stats"]
+            hist_winrate, hist_mean_rr, hist_std_rr = ns["hist_winrate"], ns["hist_mean_rr"], ns["hist_std_rr"]
+            trap_freq, staleness, entropy, transition_prob = (
+                ns["trap_freq"], ns["staleness"], ns["entropy"], ns["transition_prob"])
             cluster_conf = 0.0
 
         # ── Volatility profile ────────────────────────────────────────────────
-        if volatility_ratio > 1.8:
+        if volatility_ratio > P["vol_high"]:
             vol_profile = "high"
-        elif volatility_ratio < 0.8:
+        elif volatility_ratio < P["vol_low"]:
             vol_profile = "low"
         else:
             vol_profile = "medium"
@@ -221,14 +237,14 @@ class MarketStateClusterEngine:
         # ── Liquidity profile ─────────────────────────────────────────────────
         if double_sweep > 0 or sweep_detected > 0:
             liq_profile = "swept"
-        elif liquidity_pressure > 0.7:
+        elif liquidity_pressure > P["liq_pressure_compressed"]:
             liq_profile = "compressed"
         else:
             liq_profile = "normal"
 
         # ── Compression score ─────────────────────────────────────────────────
         # High when price is very close to a liquidity level AND ATR is small
-        compression_score = max(0.0, 1.0 - liquidity_dist / 5.0) * max(0.0, 1.0 - atr * 20.0)
+        compression_score = max(0.0, 1.0 - liquidity_dist / P["compression_dist_scale"]) * max(0.0, 1.0 - atr * P["compression_atr_scale"])
         compression_score = max(0.0, min(1.0, compression_score))
 
         # ── Regime scoring (emergent — no if-EMA-then-trend rules) ────────────
@@ -272,7 +288,7 @@ class MarketStateClusterEngine:
             self._bars_since_change += 1
             self._persistence_count += 1
 
-        state_persistence = min(1.0, self._persistence_count / 20.0)
+        state_persistence = min(1.0, self._persistence_count / P["persistence_saturation_bars"])
 
         return MarketStateOutput(
             market_state       = best_regime,
@@ -296,11 +312,12 @@ class MarketStateClusterEngine:
         trap_freq: float,
         std_rr: float,
     ) -> float:
-        score  = 0.35 * max(0.0, mean_rr / 2.0)          # high mean RR
-        score += 0.25 * win_rate                           # high win rate
-        score += 0.20 * abs(bos)                           # BOS present
-        score += 0.10 * min(1.0, disp / 1.5)              # displacement
-        score -= 0.10 * trap_freq                          # penalty for traps
+        P, w = self._p, self._p["trend_expansion"]
+        score  = w["mean_rr"] * max(0.0, mean_rr / P["rr_norm"])          # high mean RR
+        score += w["win_rate"] * win_rate                                  # high win rate
+        score += w["bos"] * abs(bos)                                       # BOS present
+        score += w["disp"] * min(1.0, disp / P["disp_norm_trend"])        # displacement
+        score -= w["trap_penalty"] * trap_freq                             # penalty for traps
         return max(0.0, min(1.0, score))
 
     def _score_range_trap(
@@ -311,10 +328,11 @@ class MarketStateClusterEngine:
         std_rr: float,
         liq_profile: str,
     ) -> float:
-        score  = 0.40 * trap_freq
-        score += 0.25 * sweep
-        score += 0.20 * (1.0 if liq_profile == "swept" else 0.0)
-        score += 0.15 * (1.0 - min(1.0, abs(mean_rr) / 2.0))  # near-zero mean rr
+        w = self._p["range_trap"]
+        score  = w["trap_freq"] * trap_freq
+        score += w["sweep"] * sweep
+        score += w["swept"] * (1.0 if liq_profile == "swept" else 0.0)
+        score += w["near_zero_rr"] * (1.0 - min(1.0, abs(mean_rr) / self._p["rr_norm"]))  # near-zero mean rr
         return max(0.0, min(1.0, score))
 
     def _score_liquidity_compression(
@@ -324,10 +342,11 @@ class MarketStateClusterEngine:
         bos: float,
         sweep: float,
     ) -> float:
-        score  = 0.50 * compression_score
-        score += 0.25 * (1.0 if vol_profile == "low" else 0.0)
-        score += 0.15 * (1.0 - abs(bos))     # no BOS = compression
-        score += 0.10 * (1.0 - sweep)         # no sweep
+        w = self._p["liquidity_compression"]
+        score  = w["compression"] * compression_score
+        score += w["low_vol"] * (1.0 if vol_profile == "low" else 0.0)
+        score += w["no_bos"] * (1.0 - abs(bos))     # no BOS = compression
+        score += w["no_sweep"] * (1.0 - sweep)       # no sweep
         return max(0.0, min(1.0, score))
 
     def _score_breakout_continuation(
@@ -338,13 +357,14 @@ class MarketStateClusterEngine:
         disp: float,
         candles_since_sweep: float,
     ) -> float:
-        score  = 0.35 * win_rate
-        score += 0.25 * max(0.0, mean_rr / 2.0)
-        score += 0.20 * abs(bos)
-        score += 0.20 * min(1.0, disp)
-        # Recency bonus: fresh retest (≤10 bars) boosts breakout continuation
-        if 0 < candles_since_sweep <= 10:
-            score += 0.10
+        P, w = self._p, self._p["breakout_continuation"]
+        score  = w["win_rate"] * win_rate
+        score += w["mean_rr"] * max(0.0, mean_rr / P["rr_norm"])
+        score += w["bos"] * abs(bos)
+        score += w["disp"] * min(1.0, disp)
+        # Recency bonus: a fresh retest (<= breakout_recent_bars) boosts breakout continuation
+        if 0 < candles_since_sweep <= P["breakout_recent_bars"]:
+            score += w["recency_bonus"]
         return max(0.0, min(1.0, score))
 
     def _score_volatile_reversal(
@@ -355,10 +375,11 @@ class MarketStateClusterEngine:
         vol_spike: float,
         vol_profile: str,
     ) -> float:
-        score  = 0.35 * min(1.0, std_rr / 2.0)   # high RR variance
-        score += 0.25 * sweep
-        score += 0.25 * double_sweep
-        score += 0.15 * vol_spike
+        w = self._p["volatile_reversal"]
+        score  = w["std_rr"] * min(1.0, std_rr / self._p["rr_norm"])   # high RR variance
+        score += w["sweep"] * sweep
+        score += w["double_sweep"] * double_sweep
+        score += w["vol_spike"] * vol_spike
         return max(0.0, min(1.0, score))
 
     def _score_transitional_chaos(
@@ -368,8 +389,9 @@ class MarketStateClusterEngine:
         cluster_conf: float,
         staleness_days: float,
     ) -> float:
-        score  = 0.40 * entropy
-        score += 0.30 * transition_prob
-        score += 0.20 * (1.0 - cluster_conf)              # low cluster confidence
-        score += 0.10 * min(1.0, staleness_days / 30.0)   # stale cluster
+        w = self._p["transitional_chaos"]
+        score  = w["entropy"] * entropy
+        score += w["transition_prob"] * transition_prob
+        score += w["low_conf"] * (1.0 - cluster_conf)                                 # low cluster confidence
+        score += w["stale"] * min(1.0, staleness_days / self._p["staleness_norm_days"])  # stale cluster
         return max(0.0, min(1.0, score))

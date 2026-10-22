@@ -672,7 +672,7 @@ class BarStructureEmitter:
         out["smc_max_window"] = self._max_window
         out["smc_swing_window"] = k
 
-        if len(win) < 3:
+        if len(win) < 3:  # structural: three-bar swing window
             for fam in ZONE_FAMILIES:
                 out.update(_zone_block(fam, None, 0.0, close, atr_abs, bar_index, truncated))
             out.update(self._level_block(close, atr_abs, empty=True))

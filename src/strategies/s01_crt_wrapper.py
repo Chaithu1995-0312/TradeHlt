@@ -34,7 +34,7 @@ from utils.logging_config import get_flow_logger                                
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S01CRTWrapper_KEYS = ("min_score", "sl_atr_mult", "tp_rr_ratio", "confidence_scale")
+_S01CRTWrapper_KEYS = ("min_score", "sl_atr_mult", "tp_rr_ratio", "confidence_scale", "pullback_retest_depth_min")
 
 def _load_s1_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -105,7 +105,7 @@ class S01CRTWrapper(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         conf_scale: float = float(cfg["confidence_scale"])
 
-        trade_id = f"S1_{self.pair}_{features.get('session', 'UNK')}"
+        trade_id = f"S1_{self.pair}_{self._x(features, 'session')}"
         try:
             result = crt_engine.compute(
                 trade_id, features,
@@ -115,21 +115,21 @@ class S01CRTWrapper(BaseStrategy):
             logger.warning("S1 CRT engine error: %s", exc)
             return self._no_trade("UNKNOWN")
 
-        score = float(result.get("score", 0.0))
+        score = float(result["score"])
         if score < min_score:
             return self._no_trade("UNKNOWN")
 
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        bos = bool(features.get("break_of_structure", False))
-        sweep = bool(features.get("sweep_detected", False))
+        trend = self._trend(features)
+        bos = self._bos(features)
+        sweep = bool(self._x(features, "sweep_detected"))
 
-        if trend == "bullish" and (bos or sweep):
+        if trend == 1 and (bos == 1 or sweep):
             signal, regime, intent = "BUY", "TRENDING", "BREAKOUT"
-        elif trend == "bearish" and (bos or sweep):
+        elif trend == -1 and (bos == -1 or sweep):
             signal, regime, intent = "SELL", "TRENDING", "BREAKOUT"
-        elif trend == "bullish" and float(features.get("retest_depth", 0.0)) > 0.3:
+        elif trend == 1 and self._x(features, "retest_depth") > float(cfg["pullback_retest_depth_min"]):
             signal, regime, intent = "BUY", "RANGING", "PULLBACK"
-        elif trend == "bearish" and float(features.get("retest_depth", 0.0)) > 0.3:
+        elif trend == -1 and self._x(features, "retest_depth") > float(cfg["pullback_retest_depth_min"]):
             signal, regime, intent = "SELL", "RANGING", "PULLBACK"
         else:
             return self._no_trade("UNKNOWN")
@@ -166,8 +166,8 @@ class S01CRTWrapper(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

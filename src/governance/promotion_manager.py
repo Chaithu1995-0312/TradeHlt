@@ -54,6 +54,12 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): numbers live in the top-level `config_validator` section.
+_CV = _tunables("config_validator", ("no_score_sentinel", ), consumer="promotion_manager")
+_NOSCORE = float(_CV["no_score_sentinel"])
+
 
 # ── Path bootstrap — ensures src/ is importable when run as a script ────────
 _SRC = Path(__file__).resolve().parent.parent   # src/governance/../../  → src/
@@ -214,7 +220,7 @@ class PromotionManager:
             return PromotionManager._fail("Checkpoint is empty.")
 
         # Sort by score descending, filter valid
-        valid = [r for r in results if r.get("score", -999) > -999.0]
+        valid = [r for r in results if r.get("score", _NOSCORE) > _NOSCORE]
         if not valid:
             return PromotionManager._fail("No valid results in checkpoint.")
 
@@ -370,8 +376,8 @@ class PromotionManager:
         # ── Fix 5: Compute score_std_dev from per-instrument scores ────────
         per_inst = report.get("per_instrument", {})
         inst_scores = [
-            v.get("score", -999.0) for v in per_inst.values()
-            if v.get("score", -999.0) > -999.0
+            v.get("score", _NOSCORE) for v in per_inst.values()
+            if v.get("score", _NOSCORE) > _NOSCORE
         ]
         # [trust-layer F5, 2026-06-10] This is the FULL std-dev of cross-instrument
         # fitness scores, logged as promotion telemetry (`validation_summary`). It is
@@ -553,7 +559,7 @@ class PromotionManager:
             "notes":      entry.get("notes", ""),
         })
 
-        W = 60
+        W = 60  # structural: presentation (chart / report layout)
         print(f"\n{'═'*W}")
         print(f"  🚀 PROMOTED TO PRODUCTION")
         print(f"  Version:  {version}")
@@ -586,7 +592,7 @@ class PromotionManager:
     @staticmethod
     def _fail(reason: str) -> dict:
         """Log and return a failure result."""
-        W = 60
+        W = 60  # structural: presentation (chart / report layout)
         print(f"\n{'═'*W}")
         print(f"  ❌ PROMOTION FAILED")
         print(f"  Reason: {reason}")

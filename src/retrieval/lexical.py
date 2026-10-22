@@ -23,6 +23,11 @@ from typing import Any
 from retrieval.config import RetrievalConfig
 from retrieval.index_store import tokenize
 from retrieval.truth_tier import extract_ids, is_non_live
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `retrieval_params` section.
+_RT = _tunables("retrieval_params", ("json_snippet_max_chars", "stem_min_len", "token_min_len", "default_truth_class_weight", "default_authority_rank", "rank_decay", "per_file_multiplier", "per_file_min", "short_token_len", "local_boost", ), consumer="retrieval")
+
 
 _ID_IN_QUERY = re.compile(
     r"\b(?:F-\d{3}|FM-\d{3}|SEM-\d{3}|GD-\d{3}|IC-\d{3}|E-\d{3}[A-Z]?|"
@@ -116,7 +121,7 @@ def _is_json_record_noise(chunk: dict[str, Any], max_tokens: int) -> bool:
         return False
     if text.startswith('"') and ":" in text[:48]:
         return True
-    if text.startswith("{") and len(text) < 96 and ":" in text:
+    if text.startswith("{") and len(text) < _RT["json_snippet_max_chars"] and ":" in text:
         return True
     return False
 
@@ -177,7 +182,7 @@ def _stem_as_path_component(filepath: str, stem: str) -> bool:
     if not stem or not filepath:
         return False
     stem_l = stem.lower().strip().replace("\\", "/")
-    if len(stem_l) < 3:
+    if len(stem_l) < _RT["stem_min_len"]:
         return False
     fp = _norm_path_key(filepath)
     # Directory / path-fragment aliases (e.g. docs/architecture)
@@ -245,7 +250,7 @@ def extract_file_route_signals(query: str) -> tuple[list[str], list[str]]:
     for rx in (_SCREAMING_RE, _SNAKE_RE, _CAMEL_RE):
         for m in rx.finditer(q):
             tok = m.group(1)
-            if len(tok) < 4:
+            if len(tok) < _RT["token_min_len"]:
                 continue
             if tok.lower() in _FILE_ROUTE_STOPWORDS:
                 continue
@@ -633,7 +638,7 @@ class LexicalIndex:
         stems = q_stems or set()
 
         tc = _as_str(chunk.get("truth_class"), "REFERENCE") or "REFERENCE"
-        score *= float(self.config.truth_class_weights.get(tc, 1.0))
+        score *= float(self.config.truth_class_weights.get(tc, _RT["default_truth_class_weight"]))
 
         status = _as_str(chunk.get("lifecycle_status"), "LIVE") or "LIVE"
         if is_non_live(status):
@@ -679,8 +684,8 @@ class LexicalIndex:
             # living modules whose basename already matched the query.
             score *= float(self.config.short_chunk_penalty)
 
-        rank = _as_int(chunk.get("authority_rank"), 99)
-        score *= 1.0 / (1.0 + 0.03 * rank)
+        rank = _as_int(chunk.get("authority_rank"), _RT["default_authority_rank"])
+        score *= 1.0 / (1.0 + _RT["rank_decay"] * rank)
 
         start_line = _as_int(chunk.get("start_line"), 0)
         end_line = _as_int(chunk.get("end_line"), 0)
@@ -804,7 +809,7 @@ class LexicalIndex:
         for gid in route_ids[:8]:
             rows = con.execute(
                 "SELECT * FROM chunks WHERE ids ILIKE ? LIMIT ?",
-                [f"%{gid}%", max(per_file * 2, 8)],
+                [f"%{gid}%", max(per_file * _RT["per_file_multiplier"], _RT["per_file_min"])],
             ).fetchall()
             _ingest(rows, mark_route=True)
 
@@ -812,7 +817,7 @@ class LexicalIndex:
             if len(routed) >= max_files:
                 break
             stem_l = stem.lower().replace("\\", "/").strip()
-            if len(stem_l) < 3:
+            if len(stem_l) < _RT["stem_min_len"]:
                 continue
             if "/" in stem_l:
                 forward_pats = [f"%{stem_l}%"]
@@ -918,7 +923,7 @@ class LexicalIndex:
         route_terms: list[str] = []
         for t in list(q_stems) + list(q_terms):
             t = (t or "").strip().lower()
-            if len(t) < 3:
+            if len(t) < _RT["short_token_len"]:
                 continue
             if t not in route_terms:
                 route_terms.append(t)
@@ -1025,7 +1030,7 @@ class LexicalIndex:
             factor = 1.0 + boost * math.log1p(n)
             max_s = max(h.score for h in group) or 1.0
             for h in group:
-                local = 1.0 + 0.15 * boost * (h.score / max_s)
+                local = 1.0 + _RT["local_boost"] * boost * (h.score / max_s)
                 out.append(replace(h, score=h.score * factor * local))
         return out
 

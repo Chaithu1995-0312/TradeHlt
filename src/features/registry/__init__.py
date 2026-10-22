@@ -21,17 +21,21 @@ from features.registry._loader import load_ontology, _ONTOLOGY_PATH
 from features.registry.primitive_registry import PRIMITIVES, PRIMITIVE_SHORTNAME
 from features.registry.composition_registry import compute_composition
 from features.registry.derived_registry import DERIVED, compute_derived
+from features.registry.research_registry import (
+    RESEARCH_FORMULAS, compute_research, validate_research_registry,
+)
 from features.registry.review_ledger import validate_review_ledger
 
 # The aggregated executor: every declared impl name -> its explicit Python callable (NO eval).
-FORMULA_REGISTRY: dict[str, Callable] = {**PRIMITIVES, **DERIVED}
+FORMULA_REGISTRY: dict[str, Callable] = {**PRIMITIVES, **DERIVED, **RESEARCH_FORMULAS}
 
 _VALID_LIFECYCLE = (
     "proposed", "research", "registered", "parity_verified", "consumable", "deprecated",
 )
 
 __all__ = [
-    "FORMULA_REGISTRY", "compute_composition", "compute_derived",
+    "FORMULA_REGISTRY", "compute_composition", "compute_derived", "compute_research",
+    "validate_research_registry",
     "validate_registry", "validate_semantic_registry",
     "load_structural_profiles", "validate_structural_profiles",
     "validate_crt_threshold_refs", "validate_review_ledger",
@@ -154,6 +158,7 @@ def validate_registry(ontology: dict | None = None) -> list[str]:
             problems.append(f"{section} '{name}': lifecycle {lc!r} requires an id")
 
     problems.extend(_validate_spec_schema(ont))
+    problems.extend(validate_research_registry(ont))
     return problems
 
 

@@ -146,7 +146,7 @@ class ShadowPromotionGate:
             base_config["decision_engine"].update(candidate_patch["decision_engine"])
 
         with open(self.candidate_path, "w", encoding="utf-8") as f:
-            json.dump(base_config, f, indent=4)
+            json.dump(base_config, f, indent=4)  # structural: JSON indent
         log.info("Candidate config staged at %s", self.candidate_path)
 
     def execute_shadow_test(self) -> tuple[float, int]:

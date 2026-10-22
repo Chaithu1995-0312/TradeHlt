@@ -77,6 +77,31 @@ def _stop_fill_price(bar, stop: float, direction: str, adverse: "AdverseFill | N
     return stop - adverse.stop_slippage if direction == "long" else stop + adverse.stop_slippage
 
 
+def signal_geometry(signal: Signal) -> tuple[float, float, float, float]:
+    """Canonical ATR-multiple encoding: risk, reward, fixed stop and fixed target.
+
+    Extracted unchanged from forward_walk; callers may locate exits, but all fills
+    and realized R still belong to forward_walk.
+    """
+    direction = signal.direction
+    entry = signal.entry
+    risk_distance = signal.sl_atr_mult * signal.atr
+    reward_distance = signal.tp_atr_mult * signal.atr
+
+    if risk_distance <= 0:
+        raise ValueError(f"forward_walk: non-positive risk_distance ({risk_distance})")
+    if direction not in ("long", "short"):
+        raise ValueError(f"forward_walk: bad direction '{direction}'")
+    if direction == "long":
+        sl = entry - risk_distance
+        tp = entry + reward_distance
+    else:
+        sl = entry + risk_distance
+        tp = entry - reward_distance
+
+    return risk_distance, reward_distance, sl, tp
+
+
 def forward_walk(
     signal: Signal,
     future: Sequence,            # bars strictly after entry_index; each has .high/.low/.close/.index
@@ -116,13 +141,8 @@ def forward_walk(
     """
     direction = signal.direction
     entry = signal.entry
-    risk_distance = signal.sl_atr_mult * signal.atr
-    reward_distance = signal.tp_atr_mult * signal.atr
+    risk_distance, reward_distance, sl, tp = signal_geometry(signal)
 
-    if risk_distance <= 0:
-        raise ValueError(f"forward_walk: non-positive risk_distance ({risk_distance})")
-    if direction not in ("long", "short"):
-        raise ValueError(f"forward_walk: bad direction '{direction}'")
     if exit_model not in ("intrabar_fixed", "trailing", "close_only"):
         raise ValueError(f"forward_walk: bad exit_model '{exit_model}'")
     if tie_break not in ("production", "observable_only"):
@@ -130,13 +150,6 @@ def forward_walk(
     observable = tie_break == "observable_only"
     if observable and exit_model != "intrabar_fixed":
         raise ValueError("forward_walk: tie_break='observable_only' requires exit_model='intrabar_fixed'")
-
-    if direction == "long":
-        sl = entry - risk_distance
-        tp = entry + reward_distance
-    else:
-        sl = entry + risk_distance
-        tp = entry - reward_distance
 
     trail_dist = trail_mult * risk_distance
     trail_stop = sl            # starts at original SL price

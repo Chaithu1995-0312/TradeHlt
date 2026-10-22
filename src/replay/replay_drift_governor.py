@@ -49,6 +49,11 @@ from pathlib import Path
 from typing import List
 
 from utils.logging_config import get_flow_logger
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `replay_params` section.
+_RP = _tunables("replay_params", ("drift_low_cluster_entropy", "drift_mean_rr_max", "drift_mean_rr_min", "drift_contamination_floor", "drift_contamination_span", "drift_mid_range_lo", "drift_mid_range_hi", ), consumer="replay")
+
 
 logger = get_flow_logger("REPLAY_DRIFT_GOVERNOR")
 
@@ -150,7 +155,7 @@ class ReplayDriftGovernor:
         max_entropy = math.log2(max(k, 2))
         norm_cluster_entropy = entropy / max_entropy if max_entropy > 0 else 0.0
 
-        if norm_cluster_entropy < 0.20:
+        if norm_cluster_entropy < _RP["drift_low_cluster_entropy"]:
             alerts.append(f"low_cluster_entropy={norm_cluster_entropy:.3f}")
 
         # ── 2. Concentration ───────────────────────────────────────────────────
@@ -169,7 +174,7 @@ class ReplayDriftGovernor:
         rr_vals  = [r.rr_achieved for r in records]
         mean_rr  = sum(rr_vals) / n
         mean_rr_drift = abs(mean_rr)
-        if mean_rr > 1.8 or mean_rr < -1.5:
+        if mean_rr > _RP["drift_mean_rr_max"] or mean_rr < _RP["drift_mean_rr_min"]:
             alerts.append(f"extreme_mean_rr={mean_rr:.3f}")
 
         # ── 5. Outcome contamination ───────────────────────────────────────────
@@ -178,7 +183,7 @@ class ReplayDriftGovernor:
         if sl_ratio > self._contam_thresh:
             alerts.append(f"outcome_contamination_sl={sl_ratio:.3f}")
         # Severity score: 0 below 70% SL rate, 1.0 at 100%
-        contamination_score = max(0.0, (sl_ratio - 0.70) / 0.30)
+        contamination_score = max(0.0, (sl_ratio - _RP["drift_contamination_floor"]) / _RP["drift_contamination_span"])
 
         # ── 6. Anti-collapse: outcome entropy floor ────────────────────────────
         # Shannon entropy over SL_HIT / TP_HIT / TIMEOUT.
@@ -194,7 +199,7 @@ class ReplayDriftGovernor:
             p = count / n
             if p > 0:
                 outcome_entropy_raw -= p * math.log2(p + 1e-12)
-        max_outcome_entropy = math.log2(3)   # 3 possible outcomes
+        max_outcome_entropy = math.log2(3)   # structural: SL_HIT / TP_HIT / TIMEOUT = 3 outcomes
         norm_outcome_entropy = (
             outcome_entropy_raw / max_outcome_entropy
             if max_outcome_entropy > 0 else 0.0
@@ -207,7 +212,7 @@ class ReplayDriftGovernor:
 
         # ── 7. Novelty score: mid-range RR representation ─────────────────────
         # Low fraction of intermediate outcomes → system biased toward extremes.
-        mid_range    = sum(1 for r in records if 0.2 <= r.rr_achieved <= 1.8)
+        mid_range    = sum(1 for r in records if _RP["drift_mid_range_lo"] <= r.rr_achieved <= _RP["drift_mid_range_hi"])
         novelty_score = mid_range / n
         if novelty_score < _NOVELTY_SCORE_FLOOR:
             alerts.append(f"low_novelty_score={novelty_score:.3f}")

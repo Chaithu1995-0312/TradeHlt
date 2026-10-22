@@ -28,11 +28,9 @@ VALID_INTENTS = frozenset(
 VALID_SIGNALS = frozenset({"BUY", "SELL", "NO_TRADE"})
 VALID_REGIMES = frozenset({"TRENDING", "RANGING", "VOLATILE", "BREAKOUT", "UNKNOWN"})
 VALID_STRATEGY_IDS = frozenset(
-    {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"}
+    {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10",
+     "S11", "S12", "S13", "S14", "S15", "S16", "S17"}
 )
-
-_MAX_SL_INR = 25_000.0  # hard ceiling enforced by UltronRiskGate capital_management config
-
 
 @dataclass
 class StrategyResult:
@@ -50,7 +48,7 @@ class StrategyResult:
     entry         Planned entry price.
     sl            Stop-loss price.
     tp            Take-profit price.
-    sl_inr        INR risk if SL is hit (must be <= INR 25,000).
+    sl_inr        INR risk if SL is hit (must be <= selected account stop budget).
     tp_inr        INR gain if TP is hit.
     roi_min       Conservative ROI estimate (%).
     roi_max       Optimistic ROI estimate (%).
@@ -130,9 +128,20 @@ class StrategyResult:
                     f"SELL geometry violated: tp={self.tp} < entry={self.entry} < sl={self.sl}"
                 )
 
-        if self.sl_inr > _MAX_SL_INR:
+        # Reuse the sizing authority; never impose a second, fixed account ceiling.
+        # Resolve at validation time so the currently selected research/production
+        # account applies without an import-time cache or a base_strategy cycle.
+        from config_layer.production_config import get_prod_section
+        from core.position_sizing import AccountRules
+
+        account = AccountRules.from_capital_management(
+            get_prod_section("capital_management"), consumer="StrategyResult.validate",
+        )
+        max_sl_inr = account.max_sl_inr
+        if self.sl_inr > max_sl_inr:
             errors.append(
-                f"sl_inr={self.sl_inr:.2f} exceeds max allowed INR {_MAX_SL_INR:.0f}"
+                f"sl_inr={self.sl_inr:.2f} exceeds max allowed INR {max_sl_inr:.0f}"
+                f" for account {account.account_id}"
             )
 
         if self.roi_min > self.roi_max:

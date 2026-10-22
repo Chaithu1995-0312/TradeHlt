@@ -6,6 +6,11 @@ import json
 import logging
 from pathlib import Path
 from src.expansion.policy_schema import ExpansionCandidate, ExpansionPlan, PARAM_BOUNDS
+from src.config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `expansion_params` section.
+_EP = _tunables("expansion_params", ("extract_max_tokens", "extract_temperature", "step_default", "step_min", "step_max", "fallback_step", ), consumer="expansion")
+
 
 log = logging.getLogger(__name__)
 
@@ -85,8 +90,8 @@ def _llm_extract(base_config, baseline_metrics, trade_log_sample, target_multipl
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": user_msg},
         ],
-        max_tokens=512,
-        temperature=0.1,  # low temp for deterministic output
+        max_tokens=_EP["extract_max_tokens"],
+        temperature=_EP["extract_temperature"],  # low temp for deterministic output
     )
 
     if not resp:
@@ -116,8 +121,8 @@ def _parse_candidates(resp: str, base_config: dict) -> list[ExpansionCandidate]:
             continue
 
         direction = rc.get("direction", "decrease")
-        step = float(rc.get("step", 0.05))
-        step = max(0.01, min(0.10, step))  # clip step to safe range
+        step = float(rc.get("step", _EP["step_default"]))
+        step = max(_EP["step_min"], min(_EP["step_max"], step))  # clip step to safe range
         priority = int(rc.get("priority", len(candidates) + 1))
 
         lo, hi = PARAM_BOUNDS[param]
@@ -144,9 +149,9 @@ def _fallback_plan(base_config: dict) -> list[ExpansionCandidate]:
     priority = 1
 
     for param, step in [
-        ("fusion_min_score", 0.05),
-        ("zone_gate_threshold", 0.05),
-        ("body_ratio_min", 0.05),
+        ("fusion_min_score", _EP["fallback_step"]),
+        ("zone_gate_threshold", _EP["fallback_step"]),
+        ("body_ratio_min", _EP["fallback_step"]),
     ]:
         if param in base_config and param in PARAM_BOUNDS:
             lo, hi = PARAM_BOUNDS[param]

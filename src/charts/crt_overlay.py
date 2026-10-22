@@ -39,6 +39,11 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from charts.chart_series import CRT_UNAVAILABLE
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): numbers live in the top-level `backtest_telemetry` section.
+_BTT = _tunables("backtest_telemetry", ("default_pip_size", ), consumer="runtime")
+
 
 log = logging.getLogger("charts.crt_overlay")
 
@@ -133,11 +138,12 @@ def _bar_positions(
     """
     if not events:
         raise ValueError("no state events to align")
-    pos = {ts: i for i, ts in enumerate(base_ts)}
+    from features.market_calendar import UTC_CALENDAR
+    pos = {UTC_CALENDAR.wall(ts): i for i, ts in enumerate(base_ts)}
     out: list[tuple[int, str]] = []
     missing = 0
     for _ci, st, ts in events:
-        i = pos.get(ts)
+        i = pos.get(UTC_CALENDAR.wall(ts))
         if i is None:
             missing += 1
             continue
@@ -160,10 +166,11 @@ def index_shift_diagnostic(
     worth recording next to a chart (121 session-gap RESETs use a different index basis
     than everything else), but the render no longer depends on it.
     """
-    pos = {ts: i for i, ts in enumerate(base_ts)}
+    from features.market_calendar import UTC_CALENDAR
+    pos = {UTC_CALENDAR.wall(ts): i for i, ts in enumerate(base_ts)}
     shifts: dict[int, int] = {}
     for ci, _st, ts in events:
-        i = pos.get(ts)
+        i = pos.get(UTC_CALENDAR.wall(ts))
         if i is not None:
             shifts[i - ci] = shifts.get(i - ci, 0) + 1
     if not shifts:
@@ -237,7 +244,7 @@ def run_spine_for_states(
         crt_cfg = _pc.load_prod_config_from_registry(ver, instrument)
         cfg = _bt.BacktestConfig.from_prod_config(
             instrument=instrument,
-            pip_size=_bt.MultiInstrumentRunner.INSTRUMENT_PIP.get(instrument, 0.0001),
+            pip_size=_bt.MultiInstrumentRunner.INSTRUMENT_PIP.get(instrument, _BTT["default_pip_size"]),
             crt_config=crt_cfg,
             scorer_mode="calibrated",
             allow_router_crt_config=False,

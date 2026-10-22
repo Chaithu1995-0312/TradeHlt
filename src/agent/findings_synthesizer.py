@@ -27,6 +27,11 @@ from typing import Any
 from config_layer.strict_config import (
     ConfigKeyMissingError, require, require_all, require_section,
 )
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / token budgets / timeouts live in the top-level `agent_tooling` section.
+_AT = _tunables("agent_tooling", ("findings_head_lines", "findings_tail_lines", "snippet_min_cap", "synth_max_tokens", "explain_scan_limit", ), consumer="agent")
+
 
 logger = logging.getLogger("FindingsSynthesizer")
 
@@ -76,9 +81,9 @@ def _source_slice(script_path: str | None, max_chars: int) -> tuple[str, str]:
         logger.debug("read %s failed: %s", script_path, exc)
         return "", ""
 
-    head = "".join(all_lines[:200])
-    tail = "".join(all_lines[-100:]) if len(all_lines) > 200 else ""
-    cap = max(2000, max_chars // 2)
+    head = "".join(all_lines[:_AT["findings_head_lines"]])
+    tail = "".join(all_lines[-_AT["findings_tail_lines"]:]) if len(all_lines) > _AT["findings_head_lines"] else ""
+    cap = max(_AT["snippet_min_cap"], max_chars // 2)
     return head[:cap], tail[:cap]
 
 
@@ -246,7 +251,7 @@ def synthesize_finding(run_id: str) -> dict:
     from agent.groq_client import GroqClient
     client = GroqClient()
     t0 = time.monotonic()
-    response = client.chat(prompt=prompt, system=system, max_tokens=1024)
+    response = client.chat(prompt=prompt, system=system, max_tokens=_AT["synth_max_tokens"])
     latency_ms = int((time.monotonic() - t0) * 1000)
 
     if not response:
@@ -330,7 +335,7 @@ def list_recent(limit: int = 10) -> list[dict]:
 
 def explain(run_id: str) -> dict | None:
     """Return the most recent finding for a given run_id, or None."""
-    for f in list_recent(limit=500):
+    for f in list_recent(limit=_AT["explain_scan_limit"]):
         if f.get("run_id", "").startswith(run_id[:8]):
             return f
     return None

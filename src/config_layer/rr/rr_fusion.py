@@ -23,6 +23,7 @@ from features.feature_schema import (
     GAUSSIAN_SCHEMA, TRADENET_SCHEMA, SCHEMA_VERSION,
     validate_vector,
 )
+from config_layer.conventions import neutral_score
 
 # Strict (fallback sweep / fail-fast): the outer `except → 1.5` config mask and the soft
 # `.get("drift_threshold", 1.5)` were removed. `rr_model.drift_threshold` is present in the
@@ -121,7 +122,7 @@ class RRFusionLayer:
 
     def _extract_gaussian_fields(self, trade: Any):
         g_score = float(self._get(trade, "ema_momentum_kernel_score", 0.0))
-        g_pwin = float(self._get(trade, "gaussian_p_win", 0.5))
+        g_pwin = float(self._get(trade, "gaussian_p_win", neutral_score()))
         return g_score, g_pwin
 
     def _extract_canonical_features(self, trade: Any) -> dict:

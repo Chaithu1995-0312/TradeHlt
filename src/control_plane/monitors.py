@@ -11,6 +11,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal, Mapping
 from config_layer.strict_config import ConfigKeyMissingError, require, require_all
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): limits / sizes live in the top-level `control_plane_limits` section.
+_CPL = _tunables("control_plane_limits", ("tail_read_bytes", "scan_read_bytes"), consumer="control_plane")
+
 
 MonitorSource = Literal["jsonl_tail", "json_file", "log_regex", "file_stat"]
 MonitorFormat = Literal["int", "float", "str", "duration", "timestamp"]
@@ -192,7 +197,7 @@ def _extract_jsonl_tail(path: Path, cfg: Mapping[str, Any]) -> Any:
     if not key:
         raise ValueError("jsonl_tail requires 'key'")
     size = path.stat().st_size
-    read_from = max(0, size - 65536)
+    read_from = max(0, size - _CPL["tail_read_bytes"])
     with path.open("rb") as fh:
         fh.seek(read_from)
         chunk = fh.read()
@@ -219,9 +224,9 @@ def _extract_log_regex(path: Path, cfg: Mapping[str, Any]) -> Any:
     size = path.stat().st_size
     if scan == "first":
         read_from = 0
-        read_size = min(size, 262144)
+        read_size = min(size, _CPL["scan_read_bytes"])
     else:
-        read_from = max(0, size - 262144)
+        read_from = max(0, size - _CPL["scan_read_bytes"])
         read_size = size - read_from
     with path.open("rb") as fh:
         fh.seek(read_from)
@@ -272,8 +277,8 @@ def _format_value(value: Any, fmt: MonitorFormat) -> Any:
             if secs < 0:
                 secs = 0.0
             total = int(secs)
-            h, rem = divmod(total, 3600)
-            m, s = divmod(rem, 60)
+            h, rem = divmod(total, 3600)  # structural: seconds to h:m:s arithmetic
+            m, s = divmod(rem, 60)  # structural: seconds to h:m:s arithmetic
             return f"{h}:{m:02d}:{s:02d}"
         return str(value)
     except Exception:

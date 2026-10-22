@@ -25,7 +25,7 @@ class ReconnectPolicy:
                 "— fail-closed (do not invent ticks, do not place orders)"
             )
         delay = min(self.max_delay_s, self.base_delay_s * (2 ** attempt))
-        delay = delay * (0.5 + random.random())
+        delay = delay * (0.5 + random.random())  # structural: jitter range [0.5, 1.5)
         logger.warning("LIVE_RAIL: reconnect sleep %.2fs (attempt=%d)", delay, attempt)
         await asyncio.sleep(delay)
 

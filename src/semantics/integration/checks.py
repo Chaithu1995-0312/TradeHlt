@@ -429,13 +429,13 @@ def check_positions(ctx: CheckContext, setups: Iterable[Setup]) -> list[Row]:
         if plan is None:
             rows.append(Row("C6", "DEX-05", open_idx, UNEXPLAINED, tid, None, "contract refuses the engine plan"))
             continue
-        size = position_size(plan, risk_fraction=0.01, equity=1.0, equity_basis="initial_capital")
+        size = position_size(plan, risk_fraction=0.01, equity=1.0, equity_basis="initial_capital")  # structural: integration-check fixture
         done = fill(plan.entry, admit(size, [], max_concurrent_positions=1, max_open_risk=1.0, bar=plan.available_at))
         rule = exit_rule("close_on_origin" if active_config_value("crt_engine.displacement_origin_kill_enabled") is True
                          else "hold", plan_bar=plan.available_at,
                          precedence=str(_cfg("crt_engine.displacement_origin_kill_precedence")))
         future = [to_bar(r["candle"], r["bar"]) for r in ctx.bars if r["bar"] > done.bar]
-        position = replay_position(plan, done, exit_schedule(0.5, 0.5, plan_bar=plan.available_at), rule,
+        position = replay_position(plan, done, exit_schedule(0.5, 0.5, plan_bar=plan.available_at), rule,  # structural: integration-check fixture
                                    future, origin_price=t.get("displacement_origin"))
         close = slot["close"]
         if close is None:

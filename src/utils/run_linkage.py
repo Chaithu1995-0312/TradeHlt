@@ -55,13 +55,12 @@ def _abs(p: str) -> str:
     return str(path)
 
 
-def _iter_runs(instrument: str) -> list[Path]:
-    """Backtest run dirs for an instrument (same shape as dashboard_api)."""
-    out: list[Path] = []
-    for d in sorted(RESULTS_DIR.glob(f"run_*_{instrument}/")):
-        if d.is_dir() and (d / f"{instrument}_trades.csv").exists():
-            out.append(d)
-    return out
+def _iter_runs(instrument: str) -> list:
+    """Backtest runs for an instrument: the dashboard run picker's own list
+    (``control_plane.dashboard_api._iter_run_dirs``, RunContext items, oldest
+    first), so both surfaces resolve the same run ids."""
+    from control_plane.dashboard_api import _iter_run_dirs
+    return list(_iter_run_dirs(instrument, RESULTS_DIR))
 
 
 def _parquet_layers(run_id: str | None = None) -> list[Path]:
@@ -106,11 +105,11 @@ def resolve_artifacts(instrument: str, run_id: str | None = None) -> dict[str, A
     target = None
     if runs:
         target = runs[-1] if run_id is None else next(
-            (d for d in runs if d.name == run_id), None
+            (r for r in runs if r.run_id == run_id), None
         )
 
     result: dict[str, Any] = {
-        "run_id": target.name if target else (run_id or None),
+        "run_id": target.run_id if target else (run_id or None),
         "instrument": instrument,
         "resolved_run": None,
         "logs": {"dir": None, "sources": [], "has_parquet": False},
@@ -120,12 +119,12 @@ def resolve_artifacts(instrument: str, run_id: str | None = None) -> dict[str, A
 
     if target is not None:
         result["resolved_run"] = {
-            "run_id": target.name,
-            "dir": str(target),
-            "has_summary": (target / f"{instrument}_summary.json").exists(),
-            "has_trades": (target / f"{instrument}_trades.csv").exists(),
-            "has_events": (target / f"{instrument}_events.jsonl").exists(),
-            "has_telemetry": (target / f"{instrument}_crt_telemetry.jsonl").exists(),
+            "run_id": target.run_id,
+            "dir": str(target.run_dir),
+            "has_summary": target.summary_path.exists(),
+            "has_trades": target.trades_path.exists(),
+            "has_events": target.events_path.exists(),
+            "has_telemetry": (target.run_dir / f"{instrument}_crt_telemetry.jsonl").exists(),
         }
 
         # 1) Named: logs/<INSTR>/ subdirs that contain known artifact names.
@@ -141,7 +140,8 @@ def resolve_artifacts(instrument: str, run_id: str | None = None) -> dict[str, A
                     result["logs"]["has_parquet"] = any(n.endswith(".parquet") for n in has)
 
         # 2) Manifest join: top-level parquet layers that reference this run.
-        for layer in _parquet_layers(result["run_id"]):
+        # Layer names carry the run folder name, not the "<sub>/" prefix.
+        for layer in _parquet_layers(target.run_dir.name):
             result["parquet"].append({"dir": str(layer), "hidden_matches": []})
 
         if result["logs"]["dir"] or result["parquet"]:

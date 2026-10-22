@@ -65,9 +65,9 @@ def compute(trade_id: str, features: dict, context: dict) -> dict:
         "id": trade_id,
         "engine": "crt",
         "in": {
-            "body_ratio": features.get("body_ratio", 0.0),
-            "retest_depth": features.get("retest_depth", 0.0),
-            "displacement": features.get("displacement", 0.0),
+            "body_ratio": features.get("body_ratio"),
+            "retest_depth": features.get("retest_depth"),
+            "displacement": features.get("displacement"),
         },
         "out": out,
     })))

@@ -27,6 +27,7 @@ import json
 import logging
 import os
 from typing import Any
+from config_layer.conventions import neutral_score
 
 _COLLECTOR_LOG = logging.getLogger("COLLECTOR")
 
@@ -106,13 +107,13 @@ class SignalAuditRecorder:
     # Lifecycle methods
     # ------------------------------------------------------------------
 
-    def start_bar(self, bar_id: str, timestamp: str, price: float) -> None:
+    def start_bar(self, bar_id: str, timestamp: str, price: "float | None") -> None:
         if not self.debug_mode:
             return
         self._current = {
             "bar_id":    str(bar_id),
             "timestamp": str(timestamp),
-            "price":     float(price),
+            "price":     None if price is None else float(price),
             "zone":      {},
             "engines":   {},
             "fusion":    {},
@@ -157,7 +158,7 @@ class SignalAuditRecorder:
             "threshold":   safe.get("threshold"),
             "accepted":    safe.get("accepted"),
         }
-        if float(safe.get("final_score", 0.0)) >= 0.5:
+        if float(safe.get("final_score", 0.0)) >= neutral_score():
             self._fusion_passes += 1
 
     def record_risk(self, risk_result: dict) -> None:

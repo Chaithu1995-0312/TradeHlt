@@ -110,7 +110,7 @@ def clear_fm_resolve_cache() -> None:
     resolve_fm_callable.cache_clear()
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=128)  # structural: cache size (performance, not behaviour)
 def resolve_fm(fm_id: str) -> ResolvedFM:
     """
     Resolve an FM id to a callable binding. Fail-closed.
@@ -209,7 +209,7 @@ def resolve_fm(fm_id: str) -> ResolvedFM:
     )
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=128)  # structural: cache size (performance, not behaviour)
 def resolve_fm_callable(fm_id: str) -> Callable[..., float]:
     """Convenience: resolve and return only the callable."""
     return resolve_fm(fm_id).callable

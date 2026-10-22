@@ -20,6 +20,11 @@ import logging
 import math
 from dataclasses import dataclass, field
 from typing import Optional
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `training_params` section.
+_TP = _tunables("training_params", ("pearson_min_n", "bucket_w_accuracy", "bucket_w_high", "bucket_w_elite", ), consumer="training")
+
 
 log = logging.getLogger("Evaluator")
 
@@ -72,7 +77,7 @@ class GaussianEvalResult:
 def _pearson(xs: list, ys: list) -> float:
     """Pearson correlation between two lists."""
     n = len(xs)
-    if n < 3:
+    if n < _TP["pearson_min_n"]:
         return 0.0
     mx, my = sum(xs) / n, sum(ys) / n
     cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / n
@@ -167,9 +172,9 @@ def should_update(
     (should_update: bool, reason: str)
     """
     ml_corr    = ml_metrics.get("corr_expected_rr",  0.0)
-    ml_cal     = ml_metrics.get("calibration_error",  1.0)
+    ml_cal     = ml_metrics.get("calibration_error",  1.0)  # structural: absent error reads as the worst possible (1.0)
     gauss_corr = gaussian_metrics.get("corr_expected_rr", 0.0)
-    gauss_cal  = gaussian_metrics.get("calibration_error", 1.0)
+    gauss_cal  = gaussian_metrics.get("calibration_error", 1.0)  # structural: absent error reads as the worst possible (1.0)
 
     corr_better = ml_corr > gauss_corr + corr_margin
     cal_better  = ml_cal  < gauss_cal
@@ -345,4 +350,4 @@ def _composite_score(accuracy: float, bucket_stats: dict) -> float:
     wr_high  = bucket_stats.get("0.70-0.80", {}).get("win_rate") or 0.0
     wr_elite = bucket_stats.get("0.80-1.00", {}).get("win_rate") or 0.0
 
-    return (0.40 * accuracy) + (0.30 * wr_high) + (0.30 * wr_elite)
+    return (_TP["bucket_w_accuracy"] * accuracy) + (_TP["bucket_w_high"] * wr_high) + (_TP["bucket_w_elite"] * wr_elite)

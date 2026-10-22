@@ -68,6 +68,11 @@ from features.feature_schema import (
     SCHEMA_VERSION,
 )
 from utils.integrity_events import emit_integrity_event, Severity
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `training_params` section.
+_TP = _tunables("training_params", ("regime_default_atr", "regime_default_trend", "min_feature_quality", ), consumer="training")
+
 
 
 log = logging.getLogger("dataset_builder")
@@ -214,7 +219,7 @@ def _glob_trades_csv(csv_root: Path) -> dict:
         instrument, run_id = "", ""
         if parent.startswith("run_"):
             parts = parent.split("_")
-            if len(parts) >= 4:
+            if len(parts) >= 4:  # structural: run_<date>_<time>_<instrument> folder layout
                 run_id = "_".join(parts[1:3])
                 instrument = "_".join(parts[3:])
         else:
@@ -331,10 +336,10 @@ def regime_for(features: dict) -> str:
     live-trading cooldown — each training record must be labeled independently.
     """
     try:
-        atr = float(features.get("atr", 0.5) or 0.0)
+        atr = float(features.get("atr", _TP["regime_default_atr"]) or 0.0)
         # The runtime classifier reads ``trend_score``; our canonical schema
         # uses ``trend_strength_z`` (signed). Use |trend_strength_z| as proxy.
-        trend_score = abs(float(features.get("trend_strength_z", 0.5) or 0.0))
+        trend_score = abs(float(features.get("trend_strength_z", _TP["regime_default_trend"]) or 0.0))
     except (TypeError, ValueError):
         return "RANGING"
     if atr > _ATR_HIGH:
@@ -389,7 +394,7 @@ def compute_feature_quality(features: dict) -> dict:
     else:
         variance_flag = 0.0
 
-    composite = (present + non_default + finite + variance_flag) / 4.0
+    composite = (present + non_default + finite + variance_flag) / 4.0  # structural: mean of four quality flags
     return {
         "score": round(composite, 6),
         "present_frac": round(present, 6),
@@ -451,8 +456,8 @@ def validate_record_shape(rec, validation_level: str = "WARN") -> tuple:
     # for known-categorical features should fail in STRICT mode.
     if validation_level == "STRICT":
         # session is encoded as 0.0..3.0 or SESSION_UNKNOWN=-1.0
-        sess = canonical.get("session", 0.0)
-        if sess not in (-1.0, 0.0, 1.0, 2.0, 3.0):
+        sess = canonical.get("session", 0.0)  # structural: absent session reads as the 0 ordinal
+        if sess not in (-1.0, 0.0, 1.0, 2.0, 3.0):  # structural: session ordinal codes (schema)
             return False, "type_mismatch", None
 
     return True, "", {"features": canonical, "extra_features": extras}
@@ -978,7 +983,7 @@ def _parse_args(argv) -> tuple:
     p.add_argument("--validation-level", choices=["STRICT", "WARN", "LENIENT"],
                    default="WARN")
     p.add_argument("--strict-layout", action="store_true")
-    p.add_argument("--min-feature-quality", type=float, default=0.70)
+    p.add_argument("--min-feature-quality", type=float, default=_TP["min_feature_quality"])
     p.add_argument("--instruments", default=None,
                    help="Comma-separated whitelist (overrides scope)")
     p.add_argument("--dry-run", action="store_true",

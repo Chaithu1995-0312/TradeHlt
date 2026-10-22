@@ -55,7 +55,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S10TrapStrategy_KEYS = ("trap_min_disp_strength", "reversal_body_ratio", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "max_candles_since_sweep")
+_S10TrapStrategy_KEYS = ("trap_min_disp_strength", "reversal_body_ratio", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "max_candles_since_sweep", "base_confidence", "liquidity_sweep_step", "disp_step", "double_sweep_step", "volume_ratio_min", "volume_step")
 
 def _load_s10_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -109,21 +109,24 @@ class S10TrapStrategy(BaseStrategy):
         min_conf: float = float(cfg["min_confidence"])
         max_age: int = int(cfg["max_candles_since_sweep"])
 
-        sweep = bool(features.get("sweep_detected", False))
+        sweep = bool(self._x(features, "sweep_detected"))
         if not sweep:
             return self._no_trade("UNKNOWN")
 
-        higher_high = bool(features.get("higher_high", False))
-        lower_low = bool(features.get("lower_low", False))
-        liquidity_sweep = bool(features.get("liquidity_sweep", False))
-        double_sweep = bool(features.get("double_sweep", False))
-        body_ratio = float(features.get("body_ratio", 0.0))
-        disp_strength = float(features.get("disp_strength", 0.0))
-        candles_since = int(features.get("candles_since_sweep", 0))
-        volume_ratio = float(features.get("volume_ratio", 1.0))
+        higher_high = bool(self._x(features, "higher_high"))
+        lower_low = bool(self._x(features, "lower_low"))
+        liquidity_sweep = bool(self._x(features, "liquidity_sweep"))
+        double_sweep = bool(self._x(features, "double_sweep"))
+        body_ratio = self._x(features, "body_ratio")
+        disp_strength = self._x(features, "disp_strength")
+        candles_since = int(self._x(features, "candles_since_sweep"))
+        volume_ratio = self._x(features, "volume_ratio")
 
-        swing_high = float(features.get("swing_high", 0.0))
-        swing_low = float(features.get("swing_low", 0.0))
+        # swing PRICES (FM-066/067); `swing_high` / `swing_low` are the 0/1 pivot flags.
+        if "last_swing_high_price" not in features or "last_swing_low_price" not in features:
+            return self._no_trade("UNKNOWN")       # no confirmed swing yet: context missing
+        swing_high = float(features["last_swing_high_price"])
+        swing_low = float(features["last_swing_low_price"])
         close = float(candle["close"])
         atr = self._atr_price(features, close)
 
@@ -153,15 +156,15 @@ class S10TrapStrategy(BaseStrategy):
             return self._no_trade("UNKNOWN")
 
         # Confidence build-up
-        confidence = 0.55
+        confidence = float(cfg["base_confidence"])
         if liquidity_sweep:
-            confidence += 0.15
+            confidence += float(cfg["liquidity_sweep_step"])
         if disp_strength > min_disp:
-            confidence += 0.10
+            confidence += float(cfg["disp_step"])
         if double_sweep:
-            confidence += 0.10
-        if volume_ratio > 1.5:
-            confidence += 0.10
+            confidence += float(cfg["double_sweep_step"])
+        if volume_ratio > float(cfg["volume_ratio_min"]):
+            confidence += float(cfg["volume_step"])
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
@@ -201,8 +204,8 @@ class S10TrapStrategy(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

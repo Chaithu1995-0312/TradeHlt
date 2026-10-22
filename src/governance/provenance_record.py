@@ -47,6 +47,11 @@ import re
 import subprocess
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional, Sequence
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): subprocess timeouts live in the top-level `subprocess_timeouts` section.
+_TO = _tunables("subprocess_timeouts", ("git_ls_files_s", ), consumer="subprocess")
+
 
 _ROOT = Path(__file__).resolve().parents[2]
 
@@ -135,7 +140,7 @@ def tracked_paths(root: Path = _ROOT) -> frozenset[str]:
     """
     try:
         out = subprocess.run(
-            ["git", "ls-files"], capture_output=True, text=True, timeout=120,
+            ["git", "ls-files"], capture_output=True, text=True, timeout=_TO["git_ls_files_s"],
             check=False, cwd=root,
         ).stdout
     except (OSError, subprocess.SubprocessError):
@@ -223,7 +228,7 @@ def _validate_binding(slot: str, b: Mapping[str, Any]) -> None:
         raise ProvenanceError(f"{slot}: attestation present but resolution is {resolution!r}")
 
     digest = b.get("target_sha256")
-    if digest is not None and not (isinstance(digest, str) and len(digest) == 64):
+    if digest is not None and not (isinstance(digest, str) and len(digest) == 64):  # structural: sha256 hex digest length
         raise ProvenanceError(f"{slot}: target_sha256 is not a sha256 hex digest")
 
 

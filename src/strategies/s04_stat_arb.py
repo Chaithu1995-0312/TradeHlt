@@ -1,16 +1,15 @@
 """
 s04_stat_arb.py
 ================================================================================
-S4 — Statistical Arbitrage (EMA-Spread Z-Score)
+S4 — EMA-Spread Fade (ATR-normalised; not a statistical z-score)
 
-Uses the normalised EMA spread (ema_fast − ema_slow) as a mean-reversion
-signal. When the spread deviates beyond a Z-threshold relative to ATR, it
-signals over-extension and an expected reversion to the mean.
+  ema_spread_atr = (ema_fast − ema_slow) / ATR_price            (ATR_price = atr * close, FM-074)
+  SELL ⇔ ema_spread_atr >  spread_atr_entry and ema_spread_atr < previous bar's value (contracting)
+  BUY  ⇔ ema_spread_atr < −spread_atr_entry and ema_spread_atr > previous bar's value (contracting)
 
-BUY:  ema_spread / atr < −z_entry_threshold  (fast EMA below slow EMA by >1.5 ATR)
-SELL: ema_spread / atr >  z_entry_threshold  (fast EMA above slow EMA by >1.5 ATR)
-
-trend_filter=True blocks signals that oppose the dominant trend_bias.
+2026-10-21 (user): the old trend_filter is removed — trend_bias is sign(ema_fast − ema_slow), so it
+vetoed exactly the side this fade signals and S4 could never trade. A replacement regime gate must
+use evidence independent of the spread's sign. A missing previous bar (or a gap) is no trade.
 
 Confidence scaling:
   base = 0.55
@@ -43,7 +42,7 @@ from utils.logging_config import get_flow_logger               # type: ignore
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 
-_S04StatArb_KEYS = ("z_entry_threshold", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "trend_filter")
+_S04StatArb_KEYS = ("spread_atr_entry", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "base_confidence", "excess_step", "excess_cap", "rsi_confirm_buy", "rsi_confirm_sell", "rsi_step", "momentum_confirm", "momentum_step", "score_scale")
 
 def _load_s4_cfg() -> dict:
     se = get_prod_section("strategy_engine")
@@ -90,15 +89,14 @@ class S04StatArb(BaseStrategy):
 
     def compute(self, features: dict, candle: dict) -> StrategyResult:
         cfg = self._cfg_s4
-        z_entry: float = float(cfg["z_entry_threshold"])
+        z_entry: float = float(cfg["spread_atr_entry"])
         sl_mult: float = float(cfg["sl_atr_mult"])
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
-        trend_filter: bool = bool(cfg["trend_filter"])
 
-        ema_fast = float(features.get("ema_fast", 0.0))
-        ema_slow = float(features.get("ema_slow", 0.0))
-        atr = float(features.get("atr", 0.0))
+        ema_fast = self._x(features, "ema_fast")
+        ema_slow = self._x(features, "ema_slow")
+        atr = self._x(features, "atr")
         close = float(candle["close"])
         atr_px = self._atr_price(features, close)   # price-unit ATR for SL; z-score keeps relative `atr`
 
@@ -106,28 +104,29 @@ class S04StatArb(BaseStrategy):
             return self._no_trade("UNKNOWN")
 
         ema_spread = ema_fast - ema_slow
-        z_score = ema_spread / atr
+        # One keyword, one meaning (D-1): the spread is in PRICE units, so it is divided by the
+        # price-unit ATR (FM-074 atr*close). Dividing a price by the close-relative `atr` gave
+        # |z| in the thousands, so every bar cleared z_entry.
+        z_score = ema_spread / atr_px            # ema_spread_atr
+        prev, prev_ts = self.__dict__.get("_prev_spread"), self.__dict__.get("_prev_ts")
+        ts = candle.get("timestamp")
+        self._prev_spread, self._prev_ts = z_score, ts
+        contiguous = prev is not None and self._contiguous(prev_ts, ts)   # a missing time is not contiguous
 
-        if abs(z_score) < z_entry:
+        if abs(z_score) < z_entry or not contiguous:
             return self._no_trade("RANGING")
 
-        trend = str(features.get("trend_bias", "neutral")).lower()
-        rsi = float(features.get("rsi_14", 50.0))
-        momentum = float(features.get("momentum_score", 0.0))
+        rsi = self._x(features, "rsi_14")
+        momentum = self._x(features, "momentum_score")
 
         signal: Optional[str] = None
 
         # Spread overextended upward → expect reversion → SELL
-        if z_score > z_entry:
-            # Trend filter: don't fade a strong bullish trend
-            if trend_filter and trend == "bullish":
-                return self._no_trade("RANGING")
+        if z_score > z_entry and z_score < prev:
             signal = "SELL"
 
-        # Spread overextended downward → expect reversion → BUY
-        elif z_score < -z_entry:
-            if trend_filter and trend == "bearish":
-                return self._no_trade("RANGING")
+        # Spread overextended downward and contracting toward zero → BUY
+        elif z_score < -z_entry and z_score > prev:
             signal = "BUY"
 
         if signal is None:
@@ -135,15 +134,16 @@ class S04StatArb(BaseStrategy):
 
         # Confidence
         excess = max(abs(z_score) - z_entry, 0.0)
-        confidence = 0.55 + min(excess * 0.10, 0.20)
-        if signal == "BUY" and rsi < 45.0:
-            confidence += 0.05
-        elif signal == "SELL" and rsi > 55.0:
-            confidence += 0.05
-        if signal == "BUY" and momentum < -0.2:
-            confidence += 0.05
-        elif signal == "SELL" and momentum > 0.2:
-            confidence += 0.05
+        confidence = float(cfg["base_confidence"]) + min(excess * float(cfg["excess_step"]),
+                                                         float(cfg["excess_cap"]))
+        if signal == "BUY" and rsi < float(cfg["rsi_confirm_buy"]):
+            confidence += float(cfg["rsi_step"])
+        elif signal == "SELL" and rsi > float(cfg["rsi_confirm_sell"]):
+            confidence += float(cfg["rsi_step"])
+        if signal == "BUY" and momentum < -float(cfg["momentum_confirm"]):
+            confidence += float(cfg["momentum_step"])
+        elif signal == "SELL" and momentum > float(cfg["momentum_confirm"]):
+            confidence += float(cfg["momentum_step"])
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
@@ -165,7 +165,7 @@ class S04StatArb(BaseStrategy):
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
-        score = min(abs(z_score) / (z_entry * 2), 1.0)
+        score = min(abs(z_score) / (z_entry * float(cfg["score_scale"])), 1.0)
 
         result = StrategyResult(
             score=score,
@@ -178,8 +178,8 @@ class S04StatArb(BaseStrategy):
             tp=tp,
             sl_inr=sl_inr,
             tp_inr=tp_inr,
-            roi_min=self._calc_roi(close, tp, 0.4),
-            roi_max=self._calc_roi(close, tp, 1.0),
+            roi_min=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_min")),
+            roi_max=self._calc_roi(close, tp, self._ctx("roi_fill_fraction_max")),
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,

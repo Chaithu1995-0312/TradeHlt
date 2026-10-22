@@ -48,6 +48,8 @@ import yaml
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IDENTITY_PATH = _REPO_ROOT / "configs" / "formulas" / "crt_state_identity.yaml"
+IDENTITY_DECLARATION_VERSION = "2"
+IDENTITY_DECLARATION_HISTORY = frozenset({"1", "2"})
 
 
 class CRTIdentityError(ValueError):
@@ -129,6 +131,7 @@ _EXPANSION_EXPIRY_BOUNDARY = frozenset({
 # field that separates the two series above, and the reason a construction-only manifest
 # would have been useless.
 _SUPPLY_SETS = frozenset({
+    "ohlcv_plus_canonical_intent",  # composed: OHLCV + canonical intent inputs; replay route also requires its packet
     "ohlcv_candle_stream",          # engine: Candle objects through process_candle
     "canonical_vector_only",        # CANONICAL_FEATURES only
     "canonical_plus_non_vector",    # + SOME named non-vector state inputs (historical
@@ -166,6 +169,52 @@ _REQUIRED_CONSTRUCTOR_CAPABILITY_FIELDS = frozenset({
     "produces_occupancy", "produces_memory", "covers_states", "reaches_signal_state",
     "produces_trade_geometry", "runtime_eligible", "blocking_gaps",
 })
+
+
+# B6a: declaration-only composition bindings. Sources are closed identifiers,
+# never executable YAML. This graph describes available service dependencies,
+# not a claim that both founding routes execute on the same bar.
+_COMPOSED_CONSTRUCTION_SOURCES = {
+    "policy_source": "configs/formulas/market_crt_states.yaml:construction_policy",
+    "constructor_source": "config_layer.crt_constructor.CRTConstructor.step",
+    "transition_ops_source": "config_layer.crt_transition_ops.OPS",
+    "setup_context_source": "config_layer.crt_setup_context.SetupContext",
+    "execution_constructor": "engine",
+}
+_COMPOSED_ROUTES = {
+    "shared_native": {
+        "decider": "engine", "profile": "strict_founding_v1",
+        "entry_semantics": "approval_bar_legacy",
+        "entry_point": "config_layer.crt_engine_v2.CRTEngine.enable_shared_construction_resolver",
+        "adapter": "features.crt_construction_resolver.SharedCRTStateResolver",
+        "founding_node": "construction",
+    },
+    "recorded_replay": {
+        "decider": "resolver", "profile": "engine_compatible",
+        "source_profile": "strict_founding_v1", "entry_semantics": "approval_bar_legacy",
+        "entry_point": "runtime.backtest_v2.BacktestRunner.use_recorded_foundings",
+        "source_reader": "runtime.crt_replay_source.bind_recorded_source",
+        "schedule": "config_layer.crt_replay_schedule.TypedFoundingSchedule",
+        "commit_source": "config_layer.crt_replay_admission.commit_replay_founding",
+        "founding_node": "recorded_founding",
+    },
+}
+_COMPOSED_SERVICES = {
+    "input_admission": ("shared_inputs", "config_layer.crt_construction_inputs.inspect_construction_inputs", ()),
+    "setup_memory": ("engine", "config_layer.crt_setup_context.SetupContext", ()),
+    "construction": ("shared_constructor", "config_layer.crt_constructor.CRTConstructor.step", ("input_admission", "setup_memory")),
+    "recorded_founding": ("engine", "config_layer.crt_replay_admission.commit_replay_founding", ("input_admission", "setup_memory", "construction")),
+    "confirmation": ("engine", "config_layer.crt_engine_v2.CRTEngine._begin_confirmation", ("input_admission", "setup_memory")),
+    "risk_approval": ("engine", "config_layer.crt_engine_v2.UltronRiskEngine.approve_with_soft_conf", ("confirmation",)),
+    "trade_geometry": ("engine", "config_layer.crt_engine_v2.ExecutionEngine.build_trade", ("risk_approval", "setup_memory")),
+    "position_lifecycle": ("engine", "config_layer.crt_engine_v2.ExecutionEngine.update_trade", ("trade_geometry",)),
+    "reset": ("engine", "config_layer.crt_engine_v2.StateMachine.reset_to_range", ("setup_memory",)),
+}
+_COMPOSED_STRUCTURAL_STATES = frozenset({"RANGE", "SHADOW_PENDING", "SWEEP", "DISPLACEMENT", "EXPANSION", "EXPIRED"})
+_COMPOSED_CAPABILITY_CLAIMS = frozenset({"produces_occupancy", "produces_memory", "covers_states", "reaches_signal_state", "produces_trade_geometry"})
+# GAP-COMPOSED-003 registry mapping closed by CH-crt-b6d-execution-mapping.
+# Older revision-2 documents retaining that historical gap remain readable.
+_COMPOSED_REQUIRED_GAPS = frozenset({"GAP-COMPOSED-001", "GAP-COMPOSED-002", "GAP-COMPOSED-004", "GAP-COMPOSED-005"})
 
 
 def _check_identifier(value: Any, *, where: str) -> str:
@@ -209,8 +258,8 @@ def _validate_header(ident: Mapping[str, Any]) -> None:
     if ident.get("schema") != "crt_state_identity/v1":
         raise CRTIdentityError(f"identity.schema must be 'crt_state_identity/v1', got {ident.get('schema')!r}")
     version = ident.get("version")
-    if not isinstance(version, int) or version < 1:
-        raise CRTIdentityError(f"identity.version must be an int >= 1, got {version!r}")
+    if type(version) is not int or str(version) not in IDENTITY_DECLARATION_HISTORY:
+        raise CRTIdentityError(f"identity.version must be a supported declaration revision {sorted(IDENTITY_DECLARATION_HISTORY)}, got {version!r}")
     if ident.get("authority") != "user_approved":
         raise CRTIdentityError(f"identity.authority must be 'user_approved', got {ident.get('authority')!r}")
     for forbidden in _FORBIDDEN_AT_ROOT:
@@ -485,6 +534,8 @@ def _validate_parameterization(
     where: str,
     construction_fields: frozenset,
     runtime_eligible: bool,
+    invocation_fields: frozenset = _PARAM_INVOCATION_FIELDS,
+    expected_id: str | None = None,
 ) -> None:
     """Validate one constructor's parameterization manifest.
 
@@ -524,8 +575,8 @@ def _validate_parameterization(
     invocation = param["invocation"]
     if not isinstance(invocation, dict):
         raise CRTIdentityError(f"{where}.invocation must be a mapping")
-    _require_keys(invocation, _PARAM_INVOCATION_FIELDS, where=f"{where}.invocation")
-    _reject_unknown_keys(invocation, _PARAM_INVOCATION_FIELDS, where=f"{where}.invocation")
+    _require_keys(invocation, invocation_fields, where=f"{where}.invocation")
+    _reject_unknown_keys(invocation, invocation_fields, where=f"{where}.invocation")
 
     for field, vocab in (
         ("supply_set", _SUPPLY_SETS),
@@ -548,7 +599,7 @@ def _validate_parameterization(
                 f"{where}: determined=true but a construction/invocation field is null — "
                 f"a determined manifest names every field"
             )
-        expected = derive_constructor_id(param)
+        expected = derive_constructor_id(param) if expected_id is None else expected_id
         if param["constructor_id"] != expected:
             raise CRTIdentityError(
                 f"{where}.constructor_id does not match the derived manifest hash "
@@ -690,13 +741,167 @@ def _validate_resolver_constructor(
             raise CRTIdentityError(f"{sub_where}: reachable+defined requires a non-empty predicate_source")
 
 
+def derive_composed_constructor_id(constructor: Mapping[str, Any]) -> str:
+    """Hash the declaration's bindings/routes/dependencies via the existing authority.
+
+    Eligibility/gap prose are governance status, not construction. This is NOT a
+    runtime/feed/config-content identity and never replaces a handover policy ID.
+    """
+    param = constructor["parameterization"]
+    construction = dict(param["construction"])
+    construction.update(
+        state_bindings=constructor["states"],
+        capability_dependencies={name: dict(node, requires=sorted(node["requires"]))
+                                 for name, node in constructor["dependencies"].items()},
+        capability_scope=constructor["capability_scope"],
+        capability_claims={key: constructor["capabilities"][key] for key in _COMPOSED_CAPABILITY_CLAIMS},
+    )
+    return derive_constructor_id({"construction": construction, "invocation": param["invocation"]})
+
+
+
+def composed_entry_variant(composed: Mapping[str, Any], entry_semantics: str) -> dict:
+    """Select a declared entry variant; legacy construction identity stays unchanged."""
+    from copy import deepcopy
+    if entry_semantics == "approval_bar_legacy":
+        return deepcopy(composed)
+    variants = composed.get("entry_variants", {})
+    if entry_semantics != "approval_bar_close" or entry_semantics not in variants:
+        raise CRTIdentityError("unregistered composed entry variant")
+    selected = deepcopy(composed)
+    selected.pop("entry_variants", None)
+    for route in selected["parameterization"]["invocation"]["routes"].values():
+        route["entry_semantics"] = entry_semantics
+    expected = derive_composed_constructor_id(selected)
+    if variants[entry_semantics] != {"constructor_id": expected}:
+        raise CRTIdentityError("composed entry variant manifest hash mismatch")
+    selected["parameterization"]["constructor_id"] = expected
+    return selected
+
+
+def _validate_composed_constructor(composed, engine, state_list, identity_edges) -> None:
+    where = "identity.constructors.composed"
+    fields = frozenset({"source", "description", "projection_allowances", "capability_scope",
+                        "capabilities", "parameterization", "states", "dependencies"})
+    if not isinstance(composed, dict):
+        raise CRTIdentityError(f"{where} must be a mapping")
+    _require_keys(composed, fields, where=where)
+    _reject_unknown_keys(composed, fields | {"entry_variants"}, where=where)
+    if composed["source"] != "src/config_layer/crt_constructor.py":
+        raise CRTIdentityError(f"{where}.source is not the registered shared constructor")
+    if not isinstance(composed["description"], str) or not composed["description"].strip():
+        raise CRTIdentityError(f"{where}.description must be non-empty")
+    if composed["capability_scope"] != "engine_composition":
+        raise CRTIdentityError(f"{where}.capability_scope must be engine_composition; no standalone adapter grant")
+    _validate_projection_allowances(composed["projection_allowances"], frozenset(state_list), identity_edges,
+                                   where=f"{where}.projection_allowances")
+    if composed["projection_allowances"]:
+        raise CRTIdentityError(f"{where}: composed routes use the identity graph without projection allowances")
+    caps = composed["capabilities"]
+    _validate_capabilities(caps, where=f"{where}.capabilities")
+    if (any(not caps[key] for key in _COMPOSED_CAPABILITY_CLAIMS - {"covers_states"})
+            or caps["covers_states"] != state_list):
+        raise CRTIdentityError(f"{where}: declared composition capability coverage must match its complete bindings")
+    gap_ids = []
+    for gap in caps["blocking_gaps"]:
+        _reject_unknown_keys(gap, frozenset({"id", "capability", "summary", "evidence"}), where=f"{where}.blocking_gaps")
+        if any(not isinstance(gap[key], str) or not gap[key].strip() for key in ("capability", "summary", "evidence")):
+            raise CRTIdentityError(f"{where}: gap capability/summary/evidence must be non-empty strings")
+        gap_ids.append(gap["id"])
+    if len(gap_ids) != len(set(gap_ids)) or not _COMPOSED_REQUIRED_GAPS <= set(gap_ids):
+        raise CRTIdentityError(f"{where}: duplicate or missing required eligibility gaps")
+
+    states = composed["states"]
+    if not isinstance(states, dict) or set(states) != set(state_list):
+        raise CRTIdentityError(f"{where}.states must bind every identity state exactly once")
+    for name, binding in states.items():
+        at = f"{where}.states.{name}"
+        if not isinstance(binding, dict):
+            raise CRTIdentityError(f"{at} must be a mapping")
+        _require_keys(binding, frozenset({"owner", "binding_ref"}), where=at)
+        _reject_unknown_keys(binding, frozenset({"owner", "binding_ref"}), where=at)
+        structural = name in _COMPOSED_STRUCTURAL_STATES
+        owner = "shared_constructor" if structural else "engine"
+        reference = f"construction_policy:{name}" if structural else f"identity.constructors.engine.states.{name}"
+        if binding != {"owner": owner, "binding_ref": reference}:
+            raise CRTIdentityError(f"{at}: invalid state owner or binding reference")
+        if not structural and name not in engine["states"]:
+            raise CRTIdentityError(f"{at}: missing delegated engine state")
+
+    dependencies = composed["dependencies"]
+    if not isinstance(dependencies, dict) or set(dependencies) != set(_COMPOSED_SERVICES):
+        raise CRTIdentityError(f"{where}.dependencies must name exactly the registered services")
+    for name, (owner, source, minimum) in _COMPOSED_SERVICES.items():
+        node = dependencies[name]
+        at = f"{where}.dependencies.{name}"
+        if not isinstance(node, dict):
+            raise CRTIdentityError(f"{at} must be a mapping")
+        _require_keys(node, frozenset({"owner", "source", "requires"}), where=at)
+        _reject_unknown_keys(node, frozenset({"owner", "source", "requires"}), where=at)
+        if node["owner"] != owner or node["source"] != source:
+            raise CRTIdentityError(f"{at}: unsupported service owner or source")
+        refs = node["requires"]
+        if (not isinstance(refs, list) or any(not isinstance(ref, str) for ref in refs)
+                or len(refs) != len(set(refs)) or not set(refs) <= set(dependencies)):
+            raise CRTIdentityError(f"{at}: duplicate or unknown dependency reference")
+        if not set(minimum) <= set(refs):
+            raise CRTIdentityError(f"{at}: missing required dependencies")
+    active, done = set(), set()
+
+    def visit(name):
+        if name in active:
+            raise CRTIdentityError(f"{where}.dependencies has a cycle at {name}")
+        if name in done:
+            return
+        active.add(name)
+        for ref in dependencies[name]["requires"]:
+            visit(ref)
+        active.remove(name)
+        done.add(name)
+
+    for name in dependencies:
+        visit(name)
+
+    param = composed["parameterization"]
+    if not isinstance(param, dict) or not isinstance(param.get("construction"), dict) or not isinstance(param.get("invocation"), dict):
+        raise CRTIdentityError(f"{where}.parameterization must declare construction and invocation mappings")
+    construction, invocation = param["construction"], param["invocation"]
+    for field, expected in _COMPOSED_CONSTRUCTION_SOURCES.items():
+        if construction.get(field) != expected:
+            raise CRTIdentityError(f"{where}.construction.{field}: unsupported construction source")
+    if construction.get("execution_constructor_id") != engine["parameterization"]["constructor_id"]:
+        raise CRTIdentityError(f"{where}: delegated execution constructor identity mismatch")
+    if invocation.get("routes") != _COMPOSED_ROUTES:
+        raise CRTIdentityError(f"{where}: native/replay route contract mismatch")
+    if any(invocation.get(key) != expected for key, expected in {
+        "supply_set": "ohlcv_plus_canonical_intent", "htf_source": "internal_htf_builder", "injection": "none"
+    }.items()):
+        raise CRTIdentityError(f"{where}: unsupported composed invocation")
+    _validate_parameterization(
+        param, where=f"{where}.parameterization",
+        construction_fields=frozenset(_COMPOSED_CONSTRUCTION_SOURCES) | {"execution_constructor_id"},
+        invocation_fields=_PARAM_INVOCATION_FIELDS | {"routes"},
+        runtime_eligible=caps["runtime_eligible"], expected_id=derive_composed_constructor_id(composed),
+    )
+    if "entry_variants" in composed:
+        variants = composed["entry_variants"]
+        if not isinstance(variants, dict) or set(variants) != {"approval_bar_close"}:
+            raise CRTIdentityError(f"{where}: unsupported entry variants")
+        composed_entry_variant(composed, "approval_bar_close")
+
+
 def _validate_constructors(ident: Mapping[str, Any], state_list: list[str], identity_edges: Mapping[str, frozenset[str]]) -> Mapping[str, Any]:
     constructors = ident.get("constructors")
     if not isinstance(constructors, dict):
         raise CRTIdentityError("identity.constructors must be a mapping")
     _require_keys(constructors, frozenset({"engine", "resolver"}), where="identity.constructors")
+    _reject_unknown_keys(constructors, frozenset({"engine", "resolver", "composed"}), where="identity.constructors")
+    if ident["version"] >= 2 and "composed" not in constructors:
+        raise CRTIdentityError("identity declaration revision 2 requires constructors.composed")
     _validate_engine_constructor(constructors["engine"], state_list, identity_edges)
     _validate_resolver_constructor(constructors["resolver"], state_list, identity_edges)
+    if "composed" in constructors:
+        _validate_composed_constructor(constructors["composed"], constructors["engine"], state_list, identity_edges)
 
     eligible = [
         name for name, c in constructors.items()

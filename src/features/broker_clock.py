@@ -57,7 +57,7 @@ import pandas as pd
 _NY = ZoneInfo("America/New_York")
 
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=4096)  # structural: cache size (performance, not behaviour)
 def _ny_is_dst_on_date(d) -> bool:
     """Whether America/New_York observes DST at local noon on calendar date `d`.
 
@@ -67,7 +67,7 @@ def _ny_is_dst_on_date(d) -> bool:
     calendar date is a safe proxy for "which DST regime applies," except within the transition
     weekend itself (already empirically verified to resolve correctly, see module docstring).
     """
-    probe = datetime(d.year, d.month, d.day, 12, 0, tzinfo=_NY)
+    probe = datetime(d.year, d.month, d.day, 12, 0, tzinfo=_NY)  # structural: calendar / clock arithmetic identity
     dst = probe.dst()
     return dst is not None and dst.total_seconds() != 0
 
@@ -82,7 +82,7 @@ def mt5_server_offset_hours(broker_timestamps: pd.Series) -> pd.Series:
     unique_dates = pd.Index(dates.unique())
     dst_by_date = {d: _ny_is_dst_on_date(d) for d in unique_dates}
     is_dst = dates.map(dst_by_date)
-    return is_dst.map({True: 3, False: 2}).astype(np.int8)
+    return is_dst.map({True: 3, False: 2}).astype(np.int8)  # structural: broker-clock offset hours (clock contract)
 
 
 def mt5_server_to_utc(broker_timestamps: pd.Series) -> pd.Series:
@@ -105,7 +105,7 @@ def mt5_server_to_utc_scalar(ts: datetime) -> datetime:
     Same MT5-only scope caveat as the vectorized function: never call this on a genuinely-UTC
     (Binance) timestamp — see the module docstring's SCOPE section.
     """
-    offset_h = 3 if _ny_is_dst_on_date(ts.date()) else 2
+    offset_h = 3 if _ny_is_dst_on_date(ts.date()) else 2  # structural: broker-clock offset hours (clock contract)
     return ts - timedelta(hours=offset_h)
 
 

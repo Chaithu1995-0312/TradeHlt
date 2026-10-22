@@ -125,9 +125,12 @@ class ExecutionPlanAdapter:
         self._balance = float(
             require_key(ep, "default_account_balance", path="execution_planner")
         )
-        self._risk_percent = float(
-            require_key(ep, "risk_percent", path="execution_planner")
-        )
+        # Account rules (user 2026-10-21): risk = the selected account's stop budget,
+        # mirroring live_engine_hook; execution_planner.risk_percent is no longer read.
+        from core.position_sizing import AccountRules
+        self._account = AccountRules.from_capital_management(
+            require_section(prod_config, "capital_management"), consumer="ExecutionPlanAdapter")
+        self._risk_percent = self._account.max_sl_fraction_of_capital * 100.0
         require_key(ep, "precision_default", path="execution_planner")
 
         # GateIntelligence thresholds are merged into the planner config live
@@ -163,12 +166,16 @@ class ExecutionPlanAdapter:
 
         sections = sorted(
             set(self._decision.config_sections_read)
-            | {"execution_planner", "gate_intelligence", "crt_engine", "engine_runner"}
+            | {"execution_planner", "gate_intelligence", "crt_engine", "engine_runner",
+               "capital_management"}
         )
         self.config_sections_read = sections
         self.config_keys_read = list(self._decision.config_keys_read) + [
             "execution_planner.default_account_balance",
-            "execution_planner.risk_percent",
+            "capital_management.active_account",
+            "capital_management.accounts",
+            "capital_management.per_trade_investment_pct",
+            "capital_management.max_sl_fraction_of_trade",
             "execution_planner.precision_default",
             "crt_engine.sl_atr_buffer",
             "crt_engine.tp1_atr_multiplier(+per-intent)",
@@ -313,7 +320,7 @@ class ExecutionPlanAdapter:
         out["risk_percent"] = self._risk_percent
         risk_dist = float(crt["risk_dist"])
         out["position_size_hint"] = (
-            round((self._balance * self._risk_percent / 100.0) / risk_dist, 4)
+            round(self._account.max_sl_inr / risk_dist, 4)
             if risk_dist > 0
             else None
         )

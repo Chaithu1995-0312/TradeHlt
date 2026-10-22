@@ -37,8 +37,13 @@ from typing import Iterator, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd  # top-level so tests can monkeypatch backtest_v2.pd
+from config_layer.setup import ENTRY_SEMANTICS, CONFIRMED_ENTRY_SEMANTICS, validate_construction_route
 
 from core.position_sizing import (
+    NetTargetPolicy,
+    REASON_NET_TARGET_UNPRICED,
+    REASON_SIZE_BELOW_MIN_LOT,
+    evaluate_net_target,
     has_instrument_spec,
     instrument_spec,
     legacy_oz_size_units,
@@ -95,6 +100,7 @@ from config_layer.crt_engine_v2 import (
 )
 from config_layer.production_config import PROD_VERSION, load_prod_config_from_registry
 from config_layer.config_builder import ConfigBuilder
+from config_layer.strict_config import tunables as _strict_tunables
 from runtime.parent_crt_feed import ParentCRTFeed
 # The shared CRT bar driver (engine-state path shared with the live rail's shadow engine).
 # HTFBuilder / GapDetector live there now and are re-exported from here for existing importers.
@@ -140,6 +146,15 @@ except Exception:
 _ROI_DEFAULTS = {
     "profit_factor_inf_sentinel": 999.0,   # PF when there are no losing trades
 }
+
+# Config-first (2026-10-21): telemetry / logging / probe numbers that were bare literals in this module.
+# Top-level `backtest_telemetry` production-config section; a missing key raises.
+_BT_TELEMETRY_KEYS = (
+    "bar_minutes", "git_probe_timeout_s", "progress_log_every", "engine_reject_log_limit",
+    "rolling_win_rate_window", "corr_min_trades", "top_n_win_contribution",
+    "gap_reset_modal_min_share", "toy_signal_threshold", "default_pip_size",
+)
+_BT_TELEMETRY = _strict_tunables("backtest_telemetry", _BT_TELEMETRY_KEYS, consumer="backtest_v2")
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -306,6 +321,7 @@ class BacktestConfig:
     # (mode C, §5) is declared+validated but CRTEngine raises NotImplementedError at
     # construction if it is actually requested -- see crt_engine_v2.py's CRTEngine.__init__.
     decider: str
+    construction_route: str
     # Entry-chain keys (2026-10-01), `setup` section. `entry_semantics`: "approval_bar_legacy"
     # (today) | "resting_order" (order fills at the retest close; soft-conf bars are walked).
     # `retest_stop_guard`: when true, an EXPANSION whose close breaches the would-be stop ends.
@@ -352,7 +368,7 @@ class BacktestConfig:
             "htf_candles_per_range", "warmup_candles",
             "slippage_enabled", "slippage_atr_fraction", "slippage_seed",
             "simulated_spread_pct",
-            "initial_capital", "risk_pct_per_trade", "use_compounding",
+            "use_compounding",
             "gap_reset_enabled", "gap_reset_minutes",
             "event_flush_every",
         )
@@ -431,12 +447,20 @@ class BacktestConfig:
         decider = _setup("decider")
         if decider not in ("engine", "resolver"):
             raise ValueError(f"BacktestConfig: setup.decider={decider!r} must be 'engine' or 'resolver'.")
+        # Account rules (user 2026-10-21): capital and stop budget come from the selected
+        # account (capital_management.active_account), not backtest.initial_capital /
+        # backtest.risk_pct_per_trade. SL_max / K = per_trade_investment_pct x max_sl_fraction_of_trade.
+        from core.position_sizing import AccountRules as _AccountRules
+        _account = _AccountRules.from_capital_management(
+            get_prod_section("capital_management"), consumer="BacktestConfig")
         entry_semantics = _setup("entry_semantics")
-        if entry_semantics not in ("approval_bar_legacy", "resting_order"):
+        if entry_semantics not in ENTRY_SEMANTICS:
             raise ValueError(
                 f"BacktestConfig: setup.entry_semantics={entry_semantics!r} must be "
-                "'approval_bar_legacy' or 'resting_order'."
+                f"one of {ENTRY_SEMANTICS}."
             )
+        construction_route = validate_construction_route(
+            _setup("construction_route"), decider, entry_semantics)
         retest_stop_guard = _setup("retest_stop_guard")
         if not isinstance(retest_stop_guard, bool):
             raise ValueError(
@@ -457,8 +481,8 @@ class BacktestConfig:
                 int(cfg["slippage_seed"]),
                 float(cfg["simulated_spread_pct"]),
             ),
-            initial_capital       = float(cfg["initial_capital"]),
-            risk_pct_per_trade    = float(cfg["risk_pct_per_trade"]),
+            initial_capital       = _account.capital_inr,
+            risk_pct_per_trade    = _account.max_sl_fraction_of_capital,
             use_compounding       = bool(cfg["use_compounding"]),
             gap_reset_enabled     = bool(cfg["gap_reset_enabled"]),
             gap_reset_minutes     = int(cfg["gap_reset_minutes"]),
@@ -474,6 +498,7 @@ class BacktestConfig:
             target_policy = target_policy,
             trade_ttl_candles = trade_ttl_candles,
             decider = decider,
+            construction_route = construction_route,
             entry_semantics = entry_semantics,
             retest_stop_guard = retest_stop_guard,
             timeframe = str(_bt("timeframe")),
@@ -700,10 +725,14 @@ class CapitalCurve:
             )
 
     @property
+    def capital_base(self) -> float:
+        """Capital that sizes the next trade (current with compounding, else initial)."""
+        return self.current_capital if self.use_compounding else self.initial_capital
+
+    @property
     def current_risk_amount(self) -> float:
         """Amount at risk per trade in the curve's own currency (respects compounding)."""
-        base = self.current_capital if self.use_compounding else self.initial_capital
-        return base * self.risk_pct
+        return self.capital_base * self.risk_pct
 
     def position_size(self, entry: float, sl: float, pip_size: float) -> float:
         """
@@ -863,7 +892,7 @@ class DistributionAnalyser:
                 hour_stats[h]["pnl_rr"] += t.pnl_rr_net
 
         # Regime: rolling 10-trade win rate
-        regime = self._rolling_win_rate(trades, window=10)
+        regime = self._rolling_win_rate(trades, window=_BT_TELEMETRY["rolling_win_rate_window"])
 
         # Clustering: check if losses cluster in time
         loss_indices = [i for i, t in enumerate(trades) if not t.is_winner]
@@ -955,7 +984,7 @@ class DistributionAnalyser:
 
     def _score_outcome_correlation(self, trades: list[TradeRecord]) -> float:
         """Pearson correlation between risk_score and pnl_rr_net."""
-        if len(trades) < 3:
+        if len(trades) < _BT_TELEMETRY["corr_min_trades"]:
             return 0.0
         scores   = [t.risk_score for t in trades]
         outcomes = [t.pnl_rr_net for t in trades]
@@ -995,7 +1024,7 @@ class CandleLoader:
         "volume":    list(OHLCV_HEADER_ALIASES["volume"]),
     }
 
-    def __init__(self, filepath: str, instrument: str = "UNKNOWN"):
+    def __init__(self, filepath: str, instrument: str = "UNKNOWN", *, timeframe: str = "M15"):
         # R3 Dataset Identity admission (CH-dataset-identity-r3-v1).
         # Bound XAUUSD M15: rewrite to Phase-1 candidate + hash/range (not APPROVED).
         # FORENSIC native HTF CSVs: reject. Unbound instruments: path passthrough.
@@ -1004,7 +1033,7 @@ class CandleLoader:
         # dataset_id / sha256 a run reports describe exactly what stream() yields.
         from data_ingestion.corpus_store import CorpusStoreError, load as _load_corpus
         try:
-            admission = _load_corpus(filepath, instrument, sequence_check=False)
+            admission = _load_corpus(filepath, instrument, timeframe=timeframe, sequence_check=False)
         except (DatasetAdmissionError, Phase1CandidateError, CorpusStoreError) as exc:
             raise DatasetIntegrityError(
                 f"corpus admission failed (R3 fail-closed): {exc}"
@@ -1024,6 +1053,16 @@ class CandleLoader:
                 "R3 admitted %s -> %s (dataset_id=%s; NOT AUTHORITATIVE / NOT APPROVED)",
                 filepath, guarded, admission.dataset_id,
             )
+
+    @classmethod
+    def from_admitted_corpus(cls, corpus):
+        """Parse this already-admitted in-memory object; never re-read another file."""
+        from runtime.crt_replay_source import require_utc_corpus
+        require_utc_corpus(corpus)
+        loader = cls.__new__(cls)
+        loader.corpus, loader.filepath, loader.instrument = corpus, corpus.path, corpus.instrument
+        loader.log = logging.getLogger("CRT.CandleLoader")
+        return loader
 
     def _detect_column(self, headers: list[str], field: str) -> Optional[int]:
         for alias in self.COLUMN_ALIASES.get(field, [field]):
@@ -1153,9 +1192,18 @@ class TradeJournal:
         intrabar_exits: bool = True,
         sl_anchor: str = "displacement",
         calendar=None,
+        net_target_policy: "NetTargetPolicy | None" = None,
+        instrument_specs: Optional[dict] = None,
+        usd_inr_rate: Optional[float] = None,
     ):
         self.instrument    = instrument
         self.pip_size      = pip_size
+        # User account rule 2026-10-17 (capital_management): a trade whose TP2 profit after
+        # round-trip cost and tax is below the min net target is rejected at open. None = the
+        # config declares the rule off. Resolved by BacktestRunner.run from the strict config.
+        self.net_target_policy = net_target_policy
+        self._instrument_specs = instrument_specs
+        self._usd_inr_rate     = usd_inr_rate
         # CH-corpus-clock-contract-v1: trade stamps are canonical UTC; week/day-of-week of the
         # TradeRecord follow the market calendar (None = UTC grid, constructed data).
         if calendar is None:
@@ -1263,6 +1311,41 @@ class TradeJournal:
 
         # [G3] Position size from capital curve using effective (fill-adjusted) SL
         size = self.cap.position_size(entry_fill, effective_sl, self.pip_size)
+
+        # Min net target (user account rules 2026-10-17): TP2 profit after the measured
+        # round-trip cost and tax must reach the declared share of the trade's investment.
+        # Judged on the planned entry (the cost model already charges spread + entry
+        # slippage) and the lots actually sized. A trade that cannot be priced in INR
+        # (legacy ounce basis, undeclared cost) is rejected, never passed unchecked.
+        if self.net_target_policy is not None:
+            _nt_detail: dict = {}
+            if self.cap.sizing_basis != "lots_inr" or not self._usd_inr_rate:
+                _nt_ok, _nt_reason = False, f"{REASON_NET_TARGET_UNPRICED}:sizing_basis={self.cap.sizing_basis}"
+            elif size <= 0:
+                # The risk budget could not buy the broker's minimum lot: no position, so no
+                # target to judge. Named for what happened, not as a target shortfall.
+                _nt_ok, _nt_reason = False, REASON_SIZE_BELOW_MIN_LOT
+            else:
+                _nt_ok, _nt_reason, _nt_detail = evaluate_net_target(
+                    self.net_target_policy,
+                    instrument_specs=self._instrument_specs,
+                    instrument=self.instrument,
+                    entry=trade.entry_price,
+                    target=trade.tp2_price,
+                    lots=size,
+                    capital_inr=self.cap.capital_base,
+                    usd_inr_rate=float(self._usd_inr_rate),
+                    consumer="TradeJournal.on_trade_opened",
+                )
+            if not _nt_ok:
+                self.log.info(
+                    "NET_TARGET REJECT %s | %s | lots=%.2f net=%.2f min=%.2f INR",
+                    trade.id, _nt_reason, size,
+                    _nt_detail.get("net_inr", float("nan")),
+                    _nt_detail.get("min_net_target_inr", float("nan")),
+                )
+                self.on_rejected(_nt_reason, candle_index, candle.timestamp, state_path, risk_score)
+                return
 
         lm = live_metrics or {}
         self.open_trade = TradeRecord(
@@ -1530,6 +1613,7 @@ class BacktestMetrics:
     session_window_basis:   str  = "broker_static"  # [K23 F2] stamped so a run is self-describing
     target_policy:          str  = "fixed_r"        # [STORY-83.11] stamped so a run is self-describing
     trade_ttl_candles:      Optional[int] = None    # [STORY-83.11] stamped so a run is self-describing
+    construction_route: Optional[str] = None  # stamped by the actual runner, never inferred
     entry_semantics:        str  = "approval_bar_legacy"  # [entry-chain 2026-10-01] stamped
     retest_stop_guard:      bool = False                  # [entry-chain 2026-10-01] stamped
 
@@ -1597,6 +1681,7 @@ class BacktestMetrics:
             "target_policy":         self.target_policy,           # [STORY-83.11]
             "trade_ttl_candles":     self.trade_ttl_candles,       # [STORY-83.11]
             "entry_semantics":       self.entry_semantics,         # [entry-chain 2026-10-01]
+            "construction_route": self.construction_route,
             "retest_stop_guard":     self.retest_stop_guard,       # [entry-chain 2026-10-01]
             "corpus_start":          self.corpus_start,            # [CH-run-identity-range-folder-manifest]
             "corpus_end":            self.corpus_end,
@@ -1627,6 +1712,7 @@ def _v2_percentile(xs: list[float], p: float) -> Optional[float]:
 def _resolve_exit(
     action: str, t, trade_status: str, candle: "Candle",
     partial_tp_enabled: bool, partial_tp_fraction: float,
+    *, tp1_filled_this_bar: bool = False,
 ) -> tuple[float, str]:
     """Resolve (exit_raw, reason) for a closing TRADE_* action from CRTEngine.process_candle.
 
@@ -1643,7 +1729,8 @@ def _resolve_exit(
     without a full BacktestRunner loop — see tests/test_displacement_origin_kill.py.
     """
     if action == "TRADE_STOPPED_STRUCTURAL":
-        if trade_status == "TP1" and partial_tp_enabled:
+        # F-123: preserve either an earlier partial or the engine-reported fill this bar.
+        if (trade_status == "TP1" or tp1_filled_this_bar) and partial_tp_enabled:
             # Mirrors close_structural's own TP1-status accounting (crt_engine_v2.py:2537-2539):
             # the partial fill is kept, only the runner is closed — at the bar's close.
             exit_raw = (
@@ -1804,15 +1891,15 @@ class MetricsEngine:
         m.return_to_max_dd = round(m.total_return_pct / max_dd, 6) if max_dd > 0 else 0.0
 
         # span-aware CAGR: years = total_candles × 15 min / minutes-in-a-year
-        years = (total_candles * 15) / (365 * 24 * 60) if total_candles > 0 else 0.0
+        years = (total_candles * _BT_TELEMETRY["bar_minutes"]) / (365 * 24 * 60) if total_candles > 0 else 0.0  # structural: 365 d × 24 h × 60 min calendar identity
         if years > 0 and (1.0 + m.total_return_pct) > 0:
             m.annualized_return_pct = (1.0 + m.total_return_pct) ** (1.0 / years) - 1.0
         else:
             m.annualized_return_pct = 0.0
 
         # span-derived trade frequency (Goal Layer): trades / calendar-month & week
-        months = years * 12.0
-        weeks  = (total_candles * 15) / (7 * 24 * 60) if total_candles > 0 else 0.0
+        months = years * 12.0  # structural: months per year
+        weeks  = (total_candles * _BT_TELEMETRY["bar_minutes"]) / (7 * 24 * 60) if total_candles > 0 else 0.0  # structural: 7 d × 24 h × 60 min calendar identity
         m.trades_per_month = round(m.approved_trades / months, 6) if months > 0 else 0.0
         m.trades_per_week  = round(m.approved_trades / weeks, 6) if weeks > 0 else 0.0
 
@@ -1850,35 +1937,35 @@ class MetricsEngine:
             "rr": {
                 "avg_realized_rr": _r(_v2_mean(rrs)),
                 "avg_planned_rr":  _r(_v2_mean(planned)),
-                "median_rr":       _r(_v2_percentile(rrs, 50)),
-                "rr_p10":          _r(_v2_percentile(rrs, 10)),
-                "rr_p50":          _r(_v2_percentile(rrs, 50)),
-                "rr_p90":          _r(_v2_percentile(rrs, 90)),
+                "median_rr":       _r(_v2_percentile(rrs, 50)),  # structural: percentile level is encoded in the output key name
+                "rr_p10":          _r(_v2_percentile(rrs, 10)),  # structural: percentile level is encoded in the output key name
+                "rr_p50":          _r(_v2_percentile(rrs, 50)),  # structural: percentile level is encoded in the output key name
+                "rr_p90":          _r(_v2_percentile(rrs, 90)),  # structural: percentile level is encoded in the output key name
             },
             "concentration": {
                 "largest_winner_rr": _r(max((r for r in rrs if r > 0), default=0.0)),
                 "largest_loser_rr":  _r(min((r for r in rrs if r <= 0), default=0.0)),
-                "top5_win_contribution_pct": _r(_top_n_contribution_pct(rrs, 5)),
+                "top5_win_contribution_pct": _r(_top_n_contribution_pct(rrs, _BT_TELEMETRY["top_n_win_contribution"])),  # structural: percentile level is encoded in the output key name
             },
             "distribution": {
                 "trades_per_week":    m.trades_per_week,
                 "trades_per_month":   m.trades_per_month,
                 "trades_per_session": dict(sessions),
-                "median_duration":    _r(_v2_percentile(durations, 50)),
+                "median_duration":    _r(_v2_percentile(durations, 50)),  # structural: percentile level is encoded in the output key name
             },
             "survival": {
-                "median_capture_ratio": _r(_v2_percentile(captures, 50)),
-                "median_giveback":      _r(_v2_percentile(givebacks, 50)),
-                "median_bars_to_peak":  _r(_v2_percentile(btp, 50)),
-                "mfe_rr_p50": _r(_v2_percentile(mfe_rrs, 50)),
-                "mfe_rr_p90": _r(_v2_percentile(mfe_rrs, 90)),
-                "mae_rr_p50": _r(_v2_percentile(mae_rrs, 50)),
-                "mae_rr_p90": _r(_v2_percentile(mae_rrs, 90)),
+                "median_capture_ratio": _r(_v2_percentile(captures, 50)),  # structural: percentile level is encoded in the output key name
+                "median_giveback":      _r(_v2_percentile(givebacks, 50)),  # structural: percentile level is encoded in the output key name
+                "median_bars_to_peak":  _r(_v2_percentile(btp, 50)),  # structural: percentile level is encoded in the output key name
+                "mfe_rr_p50": _r(_v2_percentile(mfe_rrs, 50)),  # structural: percentile level is encoded in the output key name
+                "mfe_rr_p90": _r(_v2_percentile(mfe_rrs, 90)),  # structural: percentile level is encoded in the output key name
+                "mae_rr_p50": _r(_v2_percentile(mae_rrs, 50)),  # structural: percentile level is encoded in the output key name
+                "mae_rr_p90": _r(_v2_percentile(mae_rrs, 90)),  # structural: percentile level is encoded in the output key name
             },
             "efficiency": {
-                "median_time_efficiency":    _r(_v2_percentile(time_eff, 50)),
-                "time_efficiency_p90":       _r(_v2_percentile(time_eff, 90)),
-                "median_adverse_efficiency": _r(_v2_percentile(adv_eff, 50)),
+                "median_time_efficiency":    _r(_v2_percentile(time_eff, 50)),  # structural: percentile level is encoded in the output key name
+                "time_efficiency_p90":       _r(_v2_percentile(time_eff, 90)),  # structural: percentile level is encoded in the output key name
+                "median_adverse_efficiency": _r(_v2_percentile(adv_eff, 50)),  # structural: percentile level is encoded in the output key name
             },
         }
 
@@ -2011,8 +2098,11 @@ class ReportWriter:
         """[CH-run-identity-range-folder-manifest] pure sink: write the per-run
         `run_manifest.json` pointer verbatim (never recompute a signed field here)."""
         p = self.output_dir / "run_manifest.json"
-        with open(p, "w", encoding="utf-8") as f:
+        target = p.with_name("run_manifest.pending.json") if "crt_artifact_binding" in manifest else p
+        with open(target, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2, default=str)
+        if target != p:
+            target.replace(p)
         return str(p)
 
     def write_all(self, metrics: BacktestMetrics, journal: TradeJournal,
@@ -2123,7 +2213,7 @@ class ReportWriter:
         # ── [EFAP run-identity] full identity record on the summary carrier ──
         if run_identity:
             for _k in ("run_id", "config_version", "config_hash", "dataset_hash",
-                       "artifact_timestamp", "identity_status"):
+                       "artifact_timestamp", "identity_status", "crt_run_binding"):
                 if _k in run_identity:
                     d[_k] = run_identity[_k]
         with open(p, "w", encoding="utf-8") as f:
@@ -2145,6 +2235,8 @@ class ReportWriter:
             # source run's status; appended after run_id (still trailing columns).
             rows = [dict(r, identity_status=run_identity.get("identity_status", "UNVERIFIED"))
                     for r in rows]
+        if run_identity and run_identity.get("crt_run_binding"):
+            rows = [dict(r, crt_package_sha256=run_identity["crt_run_binding"]["package_sha256"]) for r in rows]
         p = self.output_dir / f"{self.instrument}_trades.csv"
         with open(p, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=rows[0].keys())
@@ -2162,6 +2254,8 @@ class ReportWriter:
                     _rec = dict(ev, run_id=run_id)
                     if run_identity:  # [EFAP] status carrier on every event line
                         _rec["identity_status"] = run_identity.get("identity_status", "UNVERIFIED")
+                        if run_identity.get("crt_run_binding"):
+                            _rec["crt_package_sha256"] = run_identity["crt_run_binding"]["package_sha256"]
                 else:
                     _rec = ev
                 f.write(json.dumps(_rec) + "\n")
@@ -2174,9 +2268,9 @@ class ReportWriter:
         cap  = m.capital_curve
 
         lines = [
-            "═" * 65,
+            "═" * 65,  # structural: console report width (presentation)
             f"  CRT ENGINE BACKTEST v2 — {m.instrument}",
-            "═" * 65,
+            "═" * 65,  # structural: console report width (presentation)
             "",
             "── COVERAGE ──────────────────────────────────────────────────",
             f"  Total candles:               {m.total_candles:>10,}",
@@ -2258,7 +2352,7 @@ class ReportWriter:
             bar = "█" * max(0, int(abs(pnl)))
             lines.append(f"  {month}  {'+'if pnl>=0 else '-'}{abs(pnl):.2f}R  {bar}")
 
-        lines += ["", "═" * 65]
+        lines += ["", "═" * 65]  # structural: console report width (presentation)
 
         text = "\n".join(lines)
         p = self.output_dir / f"{self.instrument}_report.txt"
@@ -2403,6 +2497,10 @@ class BacktestRunner:
         """
         self.cfg      = bt_config
         self.log      = bt_log
+        self._recorded_founding_source = None
+        self._typed_founding_provenance = None
+        validate_construction_route(bt_config.construction_route, bt_config.decider, bt_config.entry_semantics)
+        self._shared_construction_selected = bt_config.construction_route == "shared_native"
         # F-057 fix (2026-07-29, target-strategy-architecture.md sec13 item1): a caller
         # that constructs BacktestConfig without an explicit crt_config used to fall back
         # to the bare router profile (ConfigBuilder.build — 5 hardcoded keys, no params/
@@ -2446,7 +2544,7 @@ class BacktestRunner:
                 # CH-corpus-ssot (2026-10-08): the run's ONE corpus. Features, the candle
                 # stream, row counts, ranges and every sidecar hash derive from this object.
                 from data_ingestion.corpus_store import CorpusStoreError, load as _load_corpus
-                self.corpus = _load_corpus(csv_path, bt_config.instrument, sequence_check=False)
+                self.corpus = _load_corpus(csv_path, bt_config.instrument, timeframe=bt_config.timeframe, sequence_check=False)
                 csv_path = self.corpus.path
             except (DatasetAdmissionError, Phase1CandidateError, CorpusStoreError) as exc:
                 raise DatasetIntegrityError(
@@ -2531,6 +2629,13 @@ class BacktestRunner:
                     c: (enriched_df[c].to_numpy() if c in enriched_df.columns else None)
                     for c in ("displacement_flag", "retest_flag", "rsi_state")
                 }
+                # Strategy-only swing PRICES (FM-066/067, D-1). Kept OUT of _resolver_extra_arrays on
+                # purpose: that dict is hashed into the run binding and is the resolver supply set.
+                # Strategy context (features.strategy_context, the ONE producer): swing prices,
+                # Bollinger bands, FM-142 zone bounds, FM-140/141 untaken levels. Strategy-only,
+                # kept out of _resolver_extra_arrays (that dict is hashed into the run binding).
+                from features.strategy_context import context_arrays as _ctx_arrays
+                self._strategy_swing_arrays = _ctx_arrays(enriched_df, pipeline._fp_cfg["swing_window"])
                 # Build O(1) timestamp → row-index lookup.
                 # This replaces the broken candle_idx integer lookup which suffered from:
                 #   (a) 1-based vs 0-based offset, and
@@ -2645,7 +2750,7 @@ class BacktestRunner:
             from strategies.strategy_orchestrator import StrategyOrchestrator
             self._orch = StrategyOrchestrator(
                 pair=bt_config.instrument,
-                timeframe="M15",
+                timeframe=self.cfg.timeframe,
             )
             self._orch_available = True
             bt_log.info("StrategyOrchestrator initialised for %s", bt_config.instrument)
@@ -2712,7 +2817,7 @@ class BacktestRunner:
                 cfg,
                 run_id=run_id,
                 instrument=self.cfg.instrument,
-                timeframe="M15",
+                timeframe=self.cfg.timeframe,
                 corpus_path=str(self.csv_path or ""),
                 # A missing corpus (the programmatic no-CSV path) is recorded as the literal
                 # sentinel rather than an empty string, so a record can never LOOK identified
@@ -2782,7 +2887,7 @@ class BacktestRunner:
                 cfg,
                 run_id=run_id,
                 instrument=self.cfg.instrument,
-                timeframe="M15",
+                timeframe=self.cfg.timeframe,
                 active_version=PROD_VERSION,
                 config_hash=self._bar_structure_config_hash(),
                 schema_hash=SCHEMA_HASH,
@@ -2830,7 +2935,7 @@ class BacktestRunner:
             import subprocess
 
             out = subprocess.run(
-                ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5,
+                ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=_BT_TELEMETRY["git_probe_timeout_s"],
             )
             return out.stdout.strip() if out.returncode == 0 else "UNKNOWN"
         except Exception:  # noqa: BLE001
@@ -2845,7 +2950,7 @@ class BacktestRunner:
             import subprocess
 
             out = subprocess.run(
-                ["git", "status", "--porcelain"], capture_output=True, text=True, timeout=5,
+                ["git", "status", "--porcelain"], capture_output=True, text=True, timeout=_BT_TELEMETRY["git_probe_timeout_s"],
             )
             return bool(out.stdout.strip()) if out.returncode == 0 else True
         except Exception:  # noqa: BLE001
@@ -2891,14 +2996,16 @@ class BacktestRunner:
                 return None
 
             import yaml as _yaml
-            with open(cfg.ontology_source, encoding="utf-8") as _fh:
-                _ontology_version = _yaml.safe_load(_fh).get("version")
+            _ontology_version = None
+            if cfg.comparison_mode == "independent":
+                with open(cfg.ontology_source, encoding="utf-8") as _fh:
+                    _ontology_version = _yaml.safe_load(_fh).get("version")
 
             emitter = ConstructionTraceEmitter(
                 cfg,
                 run_id=run_id,
                 instrument=self.cfg.instrument,
-                timeframe="M15",
+                timeframe=self.cfg.timeframe,
                 corpus_path=str(self.csv_path or ""),
                 corpus_hash=(corpus_sha256(self.csv_path) if self.csv_path else "NO_CORPUS_FILE"),
                 config_version=PROD_VERSION,
@@ -2942,7 +3049,7 @@ class BacktestRunner:
                 cfg,
                 run_id=run_id,
                 instrument=self.cfg.instrument,
-                timeframe="M15",
+                timeframe=self.cfg.timeframe,
                 # Same NO_CORPUS_FILE sentinel discipline as the snapshot emitter — a bridge
                 # record can never LOOK corpus-bound while carrying no corpus binding.
                 corpus_hash=(
@@ -3020,8 +3127,56 @@ class BacktestRunner:
             self._bar_feature_frame = BarFeatureFrame(self.feature_vectors, self.feature_ts_to_idx)
         return self._bar_feature_frame.for_candle(candle)
 
+    def use_shared_construction(self):
+        """Explicit research selection of the registered strict shared-native route."""
+        from runtime.crt_replay_source import require_route_corpus
+        if (self.cfg.decider != "engine"
+                or self.cfg.entry_semantics not in CONFIRMED_ENTRY_SEMANTICS):
+            raise ValueError("shared construction requires engine mode and a confirmation-time entry")
+        require_route_corpus(self.corpus, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
+        if self._recorded_founding_source is not None:
+            raise ValueError("CRT route already selected")
+        if self._shared_construction_selected:
+            return self
+        from dataclasses import replace
+        self.cfg = replace(self.cfg, construction_route="shared_native")
+        self._shared_construction_selected = True
+        return self
+
+    def use_recorded_foundings(self, *, run_dir, run_id: str, source_policy_id: str):
+        """Explicit programmatic mode-C input selection; production/CLI defaults stay legacy."""
+        from runtime.crt_replay_source import RecordedFoundingSource, require_route_corpus
+        if self.cfg.decider != "resolver":
+            raise ValueError("recorded typed foundings require resolver mode")
+        require_route_corpus(self.corpus, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
+        if self._recorded_founding_source is not None or self._shared_construction_selected:
+            raise ValueError("recorded founding source already selected")
+        self._recorded_founding_source = RecordedFoundingSource(Path(run_dir).resolve(), run_id, source_policy_id)
+        return self
+
+    def _configure_founding_source(self, engine):
+        """One source choice before walking; typed source errors never fall back to CSV."""
+        source = getattr(self, "_recorded_founding_source", None)
+        if source is not None:
+            from runtime.crt_replay_source import bind_recorded_source
+            self._typed_founding_provenance = bind_recorded_source(
+                engine, source, corpus=self.corpus, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
+        elif self.cfg.decider == "resolver":
+            if not self.csv_path:
+                raise ValueError("setup.decider='resolver' requires a corpus csv_path (founding sidecar is keyed by its sha256)")
+            from charts.resolver_overlay import load_founding_map, _sha256_file
+            engine.set_founding_map(load_founding_map(self.cfg.instrument, _sha256_file(self.csv_path)))
+
     def run(self, candle_source: Iterator[Candle], total_candles: int,
             output_dir: str = "results") -> BacktestMetrics:
+        validate_construction_route(self.cfg.construction_route, self.cfg.decider, self.cfg.entry_semantics)
+        if self.cfg.construction_route == "shared_native" and (
+                not self._shared_construction_selected or self._recorded_founding_source is not None):
+            raise ValueError("required shared_native route selection is missing or conflicting")
+        if self._shared_construction_selected:
+            from runtime.crt_replay_source import require_route_corpus
+            require_route_corpus(self.corpus, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
+        self.log.info("Required construction route: %s", self.cfg.construction_route)
         self.log.info("Production config version: %s", PROD_VERSION)
 
         # [CH-run-identity-range-folder-manifest] recorded (not collapsed) ids from the
@@ -3078,14 +3233,9 @@ class BacktestRunner:
         driver = CRTBarDriver.build(self.cfg, self.crt_cfg, self.calendar,
                                     sweep_tracer=self._sweep_tracer, log=self.log)
         engine, htf, parent_feed = driver.engine, driver.htf, driver.parent_feed
-        if self.cfg.decider == "resolver":
-            # [STORY-83.11b] Mode C: the resolver's founding sidecar for THIS corpus. Fail-closed
-            # (charts.resolver_overlay.load_founding_map) -- never silently run mode C without it.
-            if not self.csv_path:
-                raise ValueError("setup.decider='resolver' requires a corpus csv_path (founding sidecar is keyed by its sha256)")
-            from charts.resolver_overlay import load_founding_map, _sha256_file
-            engine.set_founding_map(
-                load_founding_map(self.cfg.instrument, _sha256_file(self.csv_path)))
+        self._configure_founding_source(engine)
+        if self._shared_construction_selected:
+            engine.configure_construction_route("shared_native")
         if parent_feed is not None:
             self.log.info(
                 "ParentCRT feed wired | timeframe=%s | gate=reject_on_mismatch",
@@ -3118,6 +3268,30 @@ class BacktestRunner:
             instrument_specs=_instrument_specs_cfg,
             usd_inr_rate=_usd_inr_rate_cfg,
         )
+        # Min-net-target rule (user account rules 2026-10-17). STRICT inside the section: a
+        # config that declares capital_management must declare every NET_TARGET_KEYS key. A
+        # config with no capital_management section at all has no account to judge against.
+        try:
+            _cm_cfg = _gps_sizing("capital_management")
+        except RuntimeError:
+            _cm_cfg = None
+        if _cm_cfg is None:
+            _net_target_policy = None
+            self.log.warning(
+                "No capital_management section: the min-net-target rule is not evaluated "
+                "for this run (no account declared)."
+            )
+        else:
+            _net_target_policy = NetTargetPolicy.from_capital_management(
+                _cm_cfg, consumer="BacktestRunner.run",
+            )
+        self.log.info(
+            "Min net target: %s",
+            "OFF (declared false or no account)" if _net_target_policy is None else (
+                f"ON — TP2 net of cost and {_net_target_policy.tax_rate_on_profit:.1%} tax "
+                f">= {_net_target_policy.min_net_target_fraction_of_trade:.0%} of a "
+                f"{_net_target_policy.per_trade_investment_fraction:.0%}-of-capital trade"),
+        )
         journal = TradeJournal(
             self.cfg.instrument, self.cfg.pip_size, slip, cap,
             sl_atr_buffer=self.crt_cfg.sl_atr_buffer,
@@ -3127,6 +3301,9 @@ class BacktestRunner:
             intrabar_exits=engine.intrabar_exits,
             sl_anchor=engine.executor.sl_anchor,                      # [K23 F3]
             calendar=self.calendar,
+            net_target_policy=_net_target_policy,
+            instrument_specs=_instrument_specs_cfg,
+            usd_inr_rate=_usd_inr_rate_cfg,
         )
         met_eng = MetricsEngine(self.cfg.instrument)
 
@@ -3372,7 +3549,22 @@ class BacktestRunner:
         _shadow_expansion_count: int = 0   # successful SHADOW_EXPANSION_CONFIRMED
         _shadow_leak_count:      int = 0   # SHADOW_LEAK integrity events
 
+        _crt_binding = None
+        if self._recorded_founding_source is not None or self._shared_construction_selected:
+            from runtime.crt_run_binding import CRTRunBinding
+            _crt_binding = CRTRunBinding(self, driver, _canonical_run_id, total_candles, {
+                "engine_gate_enabled": _gate_enabled, "bypass_zone_invalid": _bypass_zone_enabled,
+                "partial_tp_enabled": _partial_tp_enabled, "partial_tp_fraction": _partial_tp_fraction,
+                "drift_pause_enabled": _drift_pause_enabled, "drift_cooldown": _drift_cooldown,
+                "min_p_win": _p5_min_pwin,
+            })
+
         for candle in candle_source:
+            if _crt_binding is not None:
+                _crt_binding.admit(candle)  # reject foreign/reordered data before any engine mutation
+            if _crt_binding is not None:
+                from runtime.crt_replay_source import canonical_replay_candle
+                candle = canonical_replay_candle(candle, self.corpus)
             # HTF clock, ParentCRT push, HTF-position state fields, warmup and the first-HTF-close
             # initialisation: all engine-state writes, owned by the shared driver.
             _bar_phase = driver.advance(candle)
@@ -3383,8 +3575,8 @@ class BacktestRunner:
                 _walk_first_ts = candle.timestamp
             _walk_last_ts = candle.timestamp
 
-            if candle_idx % 5000 == 0:
-                pct = candle_idx / total_candles * 100 if total_candles > 0 else 0
+            if candle_idx % _BT_TELEMETRY["progress_log_every"] == 0:
+                pct = candle_idx / total_candles * 100 if total_candles > 0 else 0  # structural: fraction → percent
                 self.log.info(
                     f"  {candle_idx:,}/{total_candles:,} ({pct:.0f}%) | "
                     f"trades={len(journal.closed)} cap={cap.current_capital:,.0f} "
@@ -3574,6 +3766,7 @@ class BacktestRunner:
                     gate_hooks=_gate_hooks,
                     engine_live=_engine_live,
                     transitions=_transitions,
+                    engine=engine,  # schema-3 shared result read; never advances construction
                 )
 
             # ── layer_trace: L3 (CRT) + L4 (HTF/parent) proof rows ──────────────────
@@ -3843,13 +4036,21 @@ class BacktestRunner:
                                     if i < len(feature_vector)
                                 }
                                 _feat_dict["close"] = candle.close
-                                _feat_dict["atr"] = engine.state.atr_abs
+                                # One keyword, one meaning (user 2026-10-21, D-1): `atr` stays the
+                                # schema's close-relative FM-041 value already in the vector (the live
+                                # hook passes the same). It used to be overwritten with the engine's
+                                # PRICE-unit atr_abs, which BaseStrategy._atr_price then multiplied by
+                                # close again. A price ATR is only ever keyed `atr_abs` (FM-074).
+                                # Swing PRICES (FM-066/067) get their own keys; `swing_high` /
+                                # `swing_low` stay the 0/1 pivot flags.
+                                from features.strategy_context import context_for_row as _ctx_row
+                                _feat_dict.update(_ctx_row(getattr(self, "_strategy_swing_arrays", None) or {}, _fv_idx))
                                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
                                 # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
                                 if _phase_d_available:
                                     _feat_dict["_transition_path"] = _recent_path(engine.state)
-                                _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume}
+                                _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume, "timestamp": candle.timestamp}
                                 _orch_result = self._orch.compute(_feat_dict, _candle_dict)
                                 if _orch_result.is_actionable():
                                     _strat_consensus_score = _orch_result.score
@@ -3885,7 +4086,7 @@ class BacktestRunner:
                         if str(_decision).upper() in ("REJECT", "REJECTED", "HOLD") and not _bypass_zone:
                             _engine_vetoed = True
                             _engine_rejected_count += 1
-                            if _engine_rejected_count <= 5:
+                            if _engine_rejected_count <= _BT_TELEMETRY["engine_reject_log_limit"]:
                                 self.log.info(
                                     f"EngineRunner REJECT #{_engine_rejected_count} "
                                     f"stage={_stage} reason={_reason}"
@@ -4117,6 +4318,7 @@ class BacktestRunner:
                         exit_raw, reason = _resolve_exit(
                             action, t, _trade_status, candle,
                             _partial_tp_enabled, _partial_tp_fraction,
+                            tp1_filled_this_bar=result.get("tp1_filled_this_bar", False),
                         )
                         _closed = journal.on_trade_closed(
                             t, exit_raw, reason,
@@ -4302,6 +4504,8 @@ class BacktestRunner:
             retest_stop_guard=self.cfg.retest_stop_guard,           # [entry-chain 2026-10-01]
         )
 
+        m.construction_route = self.cfg.construction_route
+
         # Phase 2: attach drift monitor stats to distribution summary. Best-effort —
         # metrics `m` are already fully computed above; a failure here must never lose
         # the run's metrics, only leave `feature_drift` absent from the summary.
@@ -4323,6 +4527,9 @@ class BacktestRunner:
         m.corpus_start = str(_walk_first_ts or (_corpus_range[0] if _corpus_range else ""))
         m.corpus_end   = str(_walk_last_ts  or (_corpus_range[1] if _corpus_range else ""))
 
+        # Selected CRT runs cannot degrade a missing or changed package into a successful run.
+        _crt_package = _crt_binding.finish() if _crt_binding is not None else None
+
         # ── [EFAP run-identity] mint the single run-identity record (canonical authority).
         # Best-effort: a resolution failure degrades to UNVERIFIED (never fabricates), and the
         # writer still stamps run_id as before.
@@ -4340,6 +4547,12 @@ class BacktestRunner:
             ).to_dict()
         except Exception as _id_exc:  # noqa: BLE001
             self.log.warning("Run-identity mint failed (stamp degraded to UNVERIFIED): %s", _id_exc)
+
+        if _crt_package is not None:
+            from governance.run_identity import RunIdentity, bind_crt_identity
+            if _identity is None:
+                raise ValueError("selected CRT run could not mint its canonical identity")
+            _identity = bind_crt_identity(RunIdentity.from_dict(_identity), _crt_package).to_dict()
 
         # [CH-run-identity-range-folder-manifest] materialise the lazy output folder now that
         # the walked range is known — `ReportWriter(lazy_folder=True)` deliberately skips mkdir
@@ -4395,7 +4608,7 @@ class BacktestRunner:
                         _tel_records,
                         run_id=_canonical_run_id,
                         instrument=str(self.cfg.instrument),
-                        timeframe="M15",
+                        timeframe=self.cfg.timeframe,
                         corpus_sha256=_tel_corpus_hash,
                     )
                     for _rec in _stamped:
@@ -4417,7 +4630,7 @@ class BacktestRunner:
                 "schema":          "run_manifest_v2",
                 "run_id":          _canonical_run_id,
                 "instrument":      str(self.cfg.instrument),
-                "timeframe":       "M15",
+                "timeframe":       self.cfg.timeframe,
                 "layer_trace_id":  _lt_run_id,
                 # [CH-identity-chain-closure-v1] bar-clock bridge path (empty when the section
                 # is absent — every pre-existing config) + the canonical bridge bindings.
@@ -4448,10 +4661,24 @@ class BacktestRunner:
             _tel_candidate = writer.output_dir / f"{self.cfg.instrument}_crt_telemetry.jsonl"
             if _tel_candidate.exists():
                 _manifest["artifacts"]["telemetry"] = str(_tel_candidate)
+            # B5c: explicit observation pointer; no discovery by filename/config today.
+            # Only the shared-capable format is a source for this chart track.
+            if (_construction_trace is not None
+                    and _construction_trace.cfg.schema_version == "3.0.0"):
+                _manifest["artifacts"]["construction_trace"] = str(_construction_trace.path.resolve())
             if _config_dump_path:
                 _manifest["artifacts"]["config_dump"] = _config_dump_path
+            if self._typed_founding_provenance is not None:
+                from runtime.crt_replay_source import stamp_source_provenance
+                stamp_source_provenance(_manifest, self._typed_founding_provenance)
+            if _crt_package is not None:
+                from governance.run_identity import seal_crt_artifacts
+                _manifest["crt_artifact_binding"] = seal_crt_artifacts(
+                    _manifest, root=Path(__file__).resolve().parents[2])
             paths["manifest"] = writer._write_run_manifest(_manifest)
         except Exception as _man_exc:  # noqa: BLE001
+            if _crt_package is not None:
+                raise ValueError("selected CRT manifest publication failed") from _man_exc
             self.log.warning("run_manifest write skipped (non-fatal): %s", _man_exc)
 
         self._print_summary(
@@ -4607,7 +4834,7 @@ def _validate_gap_reset_vs_bar_size(cfg: "BacktestConfig", timestamps) -> None:
     fix, instead of running a backtest whose state machine never survives a bar."""
     from features.calendar_periods import modal_bar_minutes
 
-    bar = modal_bar_minutes(timestamps, min_share=0.5)
+    bar = modal_bar_minutes(timestamps, min_share=_BT_TELEMETRY["gap_reset_modal_min_share"])
     if cfg.gap_reset_enabled and bar is not None and bar > cfg.gap_reset_minutes:
         raise TimeframeGuardError(
             f"G2 gap-reset mismatch: backtest.gap_reset_minutes={cfg.gap_reset_minutes} is shorter than one "
@@ -4718,14 +4945,14 @@ class MultiInstrumentRunner:
             if self.bt_config is not None
             else BacktestConfig.from_prod_config(
                 instrument=instrument,
-                pip_size=self.INSTRUMENT_PIP.get(instrument, 0.0001),
+                pip_size=self.INSTRUMENT_PIP.get(instrument, _BT_TELEMETRY["default_pip_size"]),
                 scorer_mode="calibrated",
                 allow_router_crt_config=False,
                 strategy_id="",
             )
         )
             cfg.instrument = instrument
-            cfg.pip_size   = self.INSTRUMENT_PIP.get(instrument, 0.0001)
+            cfg.pip_size   = self.INSTRUMENT_PIP.get(instrument, _BT_TELEMETRY["default_pip_size"])
 
             decision = decisions.get(str(csv_path), DatasetDecision.APPROVE.value)
             if decision == DatasetDecision.REJECT.value:
@@ -4855,7 +5082,7 @@ def main():
     # Load base config from JSON; CLI args override only when explicitly passed
     cfg = BacktestConfig.from_prod_config(
         instrument=_instr_hint,
-        pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(_instr_hint, 0.0001),
+        pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(_instr_hint, _BT_TELEMETRY["default_pip_size"]),
         crt_config=crt_cfg,
         scorer_mode=args.scorer,
         allow_router_crt_config=False,
@@ -4902,7 +5129,7 @@ def main():
     else:
         # Single instrument
         cfg.instrument = args.instrument if args.instrument != "AUTO" else csv_path.stem.upper()
-        cfg.pip_size = MultiInstrumentRunner.INSTRUMENT_PIP.get(cfg.instrument, 0.0001)
+        cfg.pip_size = MultiInstrumentRunner.INSTRUMENT_PIP.get(cfg.instrument, _BT_TELEMETRY["default_pip_size"])
         # L2 pre-flight gate — refuse to backtest a structurally corrupt dataset.
         if not _preflight_dataset(str(csv_path), cfg.instrument, bt_log):
             bt_log.error("Aborting single-instrument backtest: dataset rejected.")
@@ -4977,7 +5204,8 @@ def run_backtest(config: dict, csv_path: str) -> list:
         # Score via BitNet model
         vector     = vectors[i]
         score      = float(model.predict(vector))
-        signal     = 1 if score > 0.5 else (-1 if score < -0.5 else 0)
+        _thr       = _BT_TELEMETRY["toy_signal_threshold"]
+        signal     = 1 if score > _thr else (-1 if score < -_thr else 0)
         confidence = abs(score)
 
         # Runtime context (NOT canonical — goes to EngineRunner context arg)

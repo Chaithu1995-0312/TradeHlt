@@ -167,7 +167,7 @@ class FeatureStateEncoder:
             return f"{X_PREFIX}NON_FINITE({value!r})"
         r = round(v)
         # Exact integer domain: 1.0 matches state 1; 0.5 matches nothing and must say so.
-        if abs(v - r) > 1e-6 or int(r) not in sf.value_to_state:
+        if abs(v - r) > 1e-6 or int(r) not in sf.value_to_state:  # structural: float-equality tolerance
             return f"{X_PREFIX}UNMAPPED({value!r})"
         return sf.value_to_state[int(r)]
 

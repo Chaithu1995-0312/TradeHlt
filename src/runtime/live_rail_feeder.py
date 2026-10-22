@@ -205,6 +205,9 @@ class LiveRailFeeder:
         if len(self._bars) <= self._warmup:
             return
         frame = self._bars_to_frame()
+        # 2026-10-21: FeaturePipeline no longer falls back to UTC days on an untagged frame;
+        # tag it with the rail's symbol so the instrument's market calendar is used.
+        frame.attrs["instrument"] = self._symbol
         pipeline = FeaturePipeline(frame, timeframe=self._timeframe)
         enriched, _vectors = pipeline.run()
         if len(enriched) == 0:
@@ -234,4 +237,8 @@ class LiveRailFeeder:
                 "close": float(c.close),
                 "volume": float(c.volume),
             })
-        return pd.DataFrame(rows)
+        frame = pd.DataFrame(rows)
+        # The pipeline's timestamp contract is canonical UTC WITHOUT a zone (what corpus_store
+        # emits); the instrument calendar localizes it itself. A tz-aware column raised there.
+        frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True).dt.tz_convert(None)
+        return frame

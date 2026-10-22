@@ -30,6 +30,12 @@ from features.feature_schema import (
     SCHEMA_VERSION,
     CANONICAL_FEATURES,
 )
+from config_layer.strict_config import tunables as _tunables
+
+# Config-first (2026-10-21): thresholds live in the top-level `training_params` section.
+_TP = _tunables("training_params", ("pearson_min_n", "cv_min_train", "cv_min_val_gap", "neutral_score", ), consumer="training")
+_P5 = _tunables("phase5_calibration", ("cv_corr_std_max",), consumer="training")  # one source for the CV stability bound
+
 #assert_schema_version()
 N_FEATURES = TRADENET_SCHEMA.n_features           # 35 — TradeNet input size (CANONICAL_FEATURE_DIM)
 GAUSSIAN_N_FEATURES = GAUSSIAN_SCHEMA.n_features  # 35 — GaussianNBModel input size (CANONICAL_FEATURE_DIM)
@@ -201,7 +207,7 @@ class GaussianNBModel:
                 mu  = self.means[c][f]
                 var = self.vars[c][f]
                 log_lik += (
-                    -0.5 * math.log(2 * math.pi * var)
+                    -0.5 * math.log(2 * math.pi * var)  # structural: Gaussian kernel / log-likelihood math identity
                     - ((x[f] - mu) ** 2) / (2 * var)
                 )
             log_posts.append(log_prior + log_lik)
@@ -264,7 +270,7 @@ class GaussianNBModel:
 def _pearson(xs: list[float], ys: list[float]) -> float:
     """Pearson correlation between two lists."""
     n = len(xs)
-    if n < 3:
+    if n < _TP["pearson_min_n"]:
         return 0.0
     mx, my = sum(xs) / n, sum(ys) / n
     cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / n
@@ -620,7 +626,7 @@ def cross_val_gaussian(
     for fold in range(1, n_folds + 1):
         train_end = fold * step
         val_end   = min(n, train_end + step)
-        if train_end < 30 or val_end <= train_end + 10:
+        if train_end < _TP["cv_min_train"] or val_end <= train_end + _TP["cv_min_val_gap"]:
             continue
 
         X_tr,  y_tr_rr  = X[:train_end],        y_rr[:train_end]
@@ -662,7 +668,7 @@ def cross_val_gaussian(
     cal_mean  = sum(fold_cals)  / len(fold_cals)
     corr_std  = math.sqrt(sum((c - corr_mean) ** 2 for c in fold_corrs) / len(fold_corrs))
     cal_std   = math.sqrt(sum((c - cal_mean)  ** 2 for c in fold_cals)  / len(fold_cals))
-    stable    = corr_std < 0.05
+    stable    = corr_std < _P5["cv_corr_std_max"]
 
     log.info(
         f"cross_val_gaussian | {len(fold_corrs)} folds | "
@@ -786,7 +792,7 @@ def train(
             opt.step()
             epoch_loss += loss.item()
 
-        if verbose and epoch % 20 == 0:
+        if verbose and epoch % 20 == 0:  # structural: verbose log cadence
             avg = epoch_loss / len(loader)
             log.info(f"epoch {epoch:>4} / {epochs}  loss={avg:.4f}")
             print(f"  epoch {epoch:>4}/{epochs}  loss={avg:.4f}")
@@ -840,7 +846,7 @@ def save_model(
             # Old format has exactly 3 segments; take last (timestamp).
             # New format (e.g. "tradenet_v5_tradenet_2026_05") has 5+ segments
             # — the last token would be meaningless. Caller must pass version=.
-            version = parts[-1] if len(parts) == 3 else stem
+            version = parts[-1] if len(parts) == 3 else stem  # structural: legacy filename has exactly 3 segments
             log.warning(
                 "save_model: version inferred from filename as %r — pass version= "
                 "explicitly to avoid registry key collisions.", version
@@ -935,8 +941,8 @@ def make_neural_fn(model, scaler: Optional[StandardScaler] = None):
             with torch.no_grad():
                 return float(model(x).item())
         except Exception as e:
-            log.warning(f"neural_fn inference failed: {e}. Returning 0.5.")
-            return 0.5
+            log.warning(f"neural_fn inference failed: {e}. Returning neutral.")
+            return _TP["neutral_score"]
 
     return _infer
 

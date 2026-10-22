@@ -112,7 +112,7 @@ def _is_excluded(path: Path) -> bool:
 def package_of(rel_posix: str) -> str:
     """Top-level package under src/. Returns "" for src/__init__.py."""
     parts = normalize_posix(rel_posix).split("/")
-    if len(parts) < 3:  # src/<file>.py
+    if len(parts) < 3:  # src/<file>.py  # structural: path segment count
         return ""
     return parts[1]
 
