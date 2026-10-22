@@ -910,6 +910,8 @@
     }
   },
   "backtest": {
+    "_comment_transition_path_window": "FR-014 (2026-10-22). Window n for recent_transition_path(state, n), used by BacktestRunner for the orchestrator _transition_path feature and the closed-trade crt_path / pattern_hash. Strictly required: EPIC-84 A3a (commit 24202416) removed the in-code default of 16 and the four callers were never updated, so the call raised TypeError and was swallowed. 16 equals that prior default. Positive integer.",
+    "transition_path_window": 16,
     "sl_anchor": "displacement",
     "htf_reset_exempt_sweep": false,
     "session_window_basis": "broker_static",

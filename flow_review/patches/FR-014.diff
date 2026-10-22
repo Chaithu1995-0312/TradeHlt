@@ -1,0 +1,38 @@
+--- a/src/runtime/backtest_v2.py
++++ b/src/runtime/backtest_v2.py
+@@ -3467,7 +3467,7 @@
+                     if _gap_closed is not None and _phase_d_available:
+                         try:
+                             _gap_closed.winning_strategy_id = _last_strategy_id
+-                            _gap_closed.crt_path            = _enc_path(_recent_path(engine.state))
++                            _gap_closed.crt_path            = _enc_path(_recent_path(engine.state, n=16))
+                             _gap_closed.pattern_hash        = _comp_hash(
+                                 _gap_closed.features, sweep_type=_last_sweep_type or None,
+                             )
+@@ -3848,7 +3848,7 @@
+                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
+                                 # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
+                                 if _phase_d_available:
+-                                    _feat_dict["_transition_path"] = _recent_path(engine.state)
++                                    _feat_dict["_transition_path"] = _recent_path(engine.state, n=16)
+                                 _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume}
+                                 _orch_result = self._orch.compute(_feat_dict, _candle_dict)
+                                 if _orch_result.is_actionable():
+@@ -4130,7 +4130,7 @@
+                         if _phase_d_available:
+                             try:
+                                 _closed.winning_strategy_id = _last_strategy_id
+-                                _closed.crt_path            = _enc_path(_recent_path(engine.state))
++                                _closed.crt_path            = _enc_path(_recent_path(engine.state, n=16))
+                                 _closed.pattern_hash        = _comp_hash(
+                                     _closed.features, sweep_type=_last_sweep_type or None,
+                                 )
+@@ -4195,7 +4195,7 @@
+                     if _phase_d_available:
+                         try:
+                             _closed.winning_strategy_id = _last_strategy_id
+-                            _closed.crt_path            = _enc_path(_recent_path(engine.state))
++                            _closed.crt_path            = _enc_path(_recent_path(engine.state, n=16))
+                             _closed.pattern_hash        = _comp_hash(
+                                 _closed.features, sweep_type=_last_sweep_type or None,
+                             )

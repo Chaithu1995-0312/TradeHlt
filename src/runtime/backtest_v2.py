@@ -3450,6 +3450,13 @@ class BacktestRunner:
         _p5_cfg_bt   = _gps_bt("phase5_calibration")
         _p5_min_pwin = float(_require_bt_cfg(_p5_cfg_bt, "min_p_win", "phase5_calibration"))
 
+        _transition_path_n = _require_bt_cfg(
+            _gps_bt("backtest"), "transition_path_window", "backtest")
+        if (isinstance(_transition_path_n, bool)
+                or not isinstance(_transition_path_n, int)
+                or _transition_path_n < 1):
+            raise ValueError("backtest.transition_path_window must be a positive integer")
+
         _drift_pause_remaining = 0
         _hard_drift_pauses     = 0
 
@@ -3659,7 +3666,7 @@ class BacktestRunner:
                     if _gap_closed is not None and _phase_d_available:
                         try:
                             _gap_closed.winning_strategy_id = _last_strategy_id
-                            _gap_closed.crt_path            = _enc_path(_recent_path(engine.state))
+                            _gap_closed.crt_path            = _enc_path(_recent_path(engine.state, n=_transition_path_n))
                             _gap_closed.pattern_hash        = _comp_hash(
                                 _gap_closed.features, sweep_type=_last_sweep_type or None,
                             )
@@ -4045,11 +4052,13 @@ class BacktestRunner:
                                 # `swing_low` stay the 0/1 pivot flags.
                                 from features.strategy_context import context_for_row as _ctx_row
                                 _feat_dict.update(_ctx_row(getattr(self, "_strategy_swing_arrays", None) or {}, _fv_idx))
+                                # FR-006b: S6 requires spread_pct; the caller supplies the configured fraction.
+                                _feat_dict["spread_pct"] = self.cfg.simulated_spread_pct
                                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
                                 # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
                                 if _phase_d_available:
-                                    _feat_dict["_transition_path"] = _recent_path(engine.state)
+                                    _feat_dict["_transition_path"] = _recent_path(engine.state, n=_transition_path_n)
                                 _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume, "timestamp": candle.timestamp}
                                 _orch_result = self._orch.compute(_feat_dict, _candle_dict)
                                 if _orch_result.is_actionable():
@@ -4332,7 +4341,7 @@ class BacktestRunner:
                         if _phase_d_available:
                             try:
                                 _closed.winning_strategy_id = _last_strategy_id
-                                _closed.crt_path            = _enc_path(_recent_path(engine.state))
+                                _closed.crt_path            = _enc_path(_recent_path(engine.state, n=_transition_path_n))
                                 _closed.pattern_hash        = _comp_hash(
                                     _closed.features, sweep_type=_last_sweep_type or None,
                                 )
@@ -4397,7 +4406,7 @@ class BacktestRunner:
                     if _phase_d_available:
                         try:
                             _closed.winning_strategy_id = _last_strategy_id
-                            _closed.crt_path            = _enc_path(_recent_path(engine.state))
+                            _closed.crt_path            = _enc_path(_recent_path(engine.state, n=_transition_path_n))
                             _closed.pattern_hash        = _comp_hash(
                                 _closed.features, sweep_type=_last_sweep_type or None,
                             )

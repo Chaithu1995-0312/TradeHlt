@@ -600,6 +600,7 @@ which is **authoritative on conflict**. This table is enforced ↔ the living do
 | F-123 | ARCH | Same-candle TP1 then structural close lost the partial in the ledger. Fixed by forwarding explicit actual-fill evidence into the existing blend; LONG/SHORT engine/journal and bounded M15/H4 runner cases pass. Entry/confirmation rules unchanged; market impact unmeasured | Certain |
 | F-124 | ARCH | Opt-in confirmation-close entry uses the actual approval close, later-candle exits and a distinct composed identity. Legacy stays unchanged; guard-on H4 source is empty, so market impact and full walk parity remain unmeasured | Certain |
 | F-125 | ARCH | Confirmed-entry CPU exits share runtime position rules and ledger pricing, with explicit censoring/feed-end controls. Bounded two-instrument byte parity and M15/H4 ledger comparisons pass; no market/GPU/economic claim | Certain |
+| F-126 | ARCH | `BacktestRunner` called `recent_transition_path(state, n)` without `n` at four sites after EPIC-84 A3a removed its default (2026-09-28); the TypeError was swallowed so the StrategyOrchestrator consensus path never ran in a backtest. Window is now strict `backtest.transition_path_window` (=16); real replay: 0 orchestrator calls on BASE, 1 fixed, XAUUSD slice ledger identical. The S5/S6/ATR consumer defects it exposed (EPIC-86 FR-002/006b/009) are fixed in the follow-up commit; FR-001/005/010 open. Authority: architecture/governance only | Certain |
 
 ### Closure & Authority Index (thin, always-loaded)
 

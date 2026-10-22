@@ -1,0 +1,21 @@
+--- a/src/strategies/s06_scalping.py
++++ b/src/strategies/s06_scalping.py
+@@ -110,7 +110,7 @@
+         max_spread: float = float(cfg["max_spread_pct"])
+
+         hour = float(features.get("hour_of_day", 12.0))
+-        spread_pct = float(features.get("spread_pct", 0.0))
++        spread_pct = float(features["spread_pct"])
+         volatility_ratio = float(features.get("volatility_ratio", 1.0))
+
+         # Session + quality guards
+--- a/src/runtime/backtest_v2.py
++++ b/src/runtime/backtest_v2.py
+@@ -3843,6 +3843,7 @@
+                                     if i < len(feature_vector)
+                                 }
+                                 _feat_dict["close"] = candle.close
++                                _feat_dict["spread_pct"] = self.cfg.simulated_spread_pct
+                                 _feat_dict["atr"] = engine.state.atr_abs
+                                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
+                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).

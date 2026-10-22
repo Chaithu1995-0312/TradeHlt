@@ -826,6 +826,8 @@
     }
   },
   "backtest": {
+    "_comment_transition_path_window": "FR-014 (2026-10-22). Window n for recent_transition_path(state, n), used by BacktestRunner for the orchestrator _transition_path feature and the closed-trade crt_path / pattern_hash. Strictly required: EPIC-84 A3a (commit 24202416) removed the in-code default of 16 and the four callers were never updated, so the call raised TypeError and was swallowed. 16 equals that prior default. Positive integer.",
+    "transition_path_window": 16,
     "htf_candles_per_range": 4,
     "_comment_warmup_candles": "T-16 (2026-07-23): raised 30 -> 78 to match the feature pipeline CANONICAL warmup that FeaturePipeline.finalize() drops. DERIVED, not chosen: feature_pipeline.ma_periods[0](20) + trend_strength_window(10) - 1 + zscore_window(50) - 1, resolved by features.feature_pipeline.required_warmup_rows(). BacktestRunner refuses to start below the derived value, so this key must accompany any change to those three windows.",
     "warmup_candles": 78,

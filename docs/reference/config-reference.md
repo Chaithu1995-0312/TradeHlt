@@ -407,6 +407,7 @@ Written by `PromotionManager._execute_promotion()` on every successful promote.
 | `gap_reset_enabled`        | bool  | `true`     |
 | `gap_reset_minutes`        | int   | `120`      |
 | `event_flush_every`        | int   | `100`      |
+| `transition_path_window`   | int   | `16`       |
 
 ✅ **Runtime status**: Confirmed consumed by `src/runtime/backtest_v2.py` via `BacktestConfig.from_prod_config()`.
 

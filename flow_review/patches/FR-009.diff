@@ -1,0 +1,12 @@
+--- a/src/runtime/backtest_v2.py
++++ b/src/runtime/backtest_v2.py
+@@ -3843,7 +3843,8 @@
+                                     if i < len(feature_vector)
+                                 }
+                                 _feat_dict["close"] = candle.close
+-                                _feat_dict["atr"] = engine.state.atr_abs
++                                # Keep canonical close-relative atr from feature_vector.
++                                # BaseStrategy._atr_price performs the price conversion.
+                                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
+                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
+                                 # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
