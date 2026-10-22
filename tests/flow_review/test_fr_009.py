@@ -1,4 +1,4 @@
-"""FR-009: smallest real orchestrator boundary for the backtest ATR dict.
+"""CONTRACT-ONLY, NOT FLIPPABLE
 
 No replay of BacktestRunner.run is claimed. Dict construction reproduces
 backtest_v2.py:3840-3846; real StrategyOrchestrator.compute dispatches S6.
