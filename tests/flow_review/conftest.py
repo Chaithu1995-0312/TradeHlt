@@ -1,7 +1,7 @@
 """Isolated behavioral probes; run with --confcutdir=tests/flow_review.
 
-Only the four sizing helpers are stubbed. Logging is disabled to keep test
-execution from writing outside the authorized review directories.
+Unit probes stub four sizing helpers. The replay worker calls real producers
+and strategies, with runtime output redirected into pytest tmp_path.
 """
 import logging
 from pathlib import Path
@@ -14,12 +14,16 @@ logging.disable(logging.CRITICAL)
 def pytest_addoption(parser):
     parser.addoption("--fr006-temp-patch", action="store_true",
                      help="Apply FR-006 only to source copies under pytest tmp_path")
+    parser.addoption("--review-patch", action="append", default=[],
+                     choices=["FR-006", "FR-009"],
+                     help="Apply a proposed patch only to pytest temporary source copies")
 
 
 @pytest.fixture(autouse=True)
 def fr006_temp_patch(request, monkeypatch, tmp_path):
-    if not request.config.getoption("--fr006-temp-patch"):
-        return None
+    patches = list(request.config.getoption("--review-patch"))
+    if request.config.getoption("--fr006-temp-patch") and "FR-006" not in patches:
+        patches.append("FR-006")
     import importlib.util
     import os
     import shutil
@@ -28,20 +32,26 @@ def fr006_temp_patch(request, monkeypatch, tmp_path):
     import strategies
 
     root = Path(__file__).resolve().parents[2]
-    for relative in ("src/strategies/s06_scalping.py", "src/runtime/backtest_v2.py"):
+    relatives = ["src/runtime/backtest_v2.py"]
+    if "FR-006" in patches:
+        relatives.append("src/strategies/s06_scalping.py")
+    for relative in relatives:
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / relative, target)
     env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(tmp_path.parent))
-    subprocess.run(["git", "apply", str(root / "flow_review/patches/FR-006.diff")],
-                   cwd=tmp_path, env=env, check=True, capture_output=True, text=True)
+    for patch in patches:
+        subprocess.run(["git", "apply", str(root / f"flow_review/patches/{patch}.diff")],
+                       cwd=tmp_path, env=env, check=True, capture_output=True, text=True)
+    if "FR-006" not in patches:
+        return tmp_path / "src"
     name = "strategies.s06_scalping"
     spec = importlib.util.spec_from_file_location(name, tmp_path / "src/strategies/s06_scalping.py")
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, name, module)
     spec.loader.exec_module(module)
     monkeypatch.setattr(strategies, "S06Scalping", module.S06Scalping)
-    print(f"FR-006 PATCH APPLIED to temporary source: {tmp_path / 'src'}")
+    print(f"PATCHES {patches} APPLIED to temporary source: {tmp_path / 'src'}")
     return tmp_path / "src"
 
 
@@ -61,90 +71,44 @@ def redirect_legacy_audit(monkeypatch, tmp_path):
 
 
 @pytest.fixture
-def bounded_orchestrator_calls(monkeypatch, tmp_path, fr006_temp_patch):
-    """Wrap the real compute; never fabricate features or bypass corpus admission.
-
-    The current checkout fails admission before runner construction. The code
-    below that gate is UNVERIFIED until the registry artifacts are available.
-    An audit hook refuses runtime writes outside tmp_path; it does not replace
-    any trading producer, strategy, or decision.
-    """
-    import inspect
+def bounded_orchestrator_calls(request, tmp_path, fr006_temp_patch):
+    """Run real code once per patch set; timeout/setup errors cannot become xfails."""
+    import json
     import os
+    import subprocess
     import sys
-    from itertools import islice
-    from data_ingestion.corpus_store import load
-    from data_ingestion.dataset_registry import DatasetAdmissionError
 
-    corpus_path = Path("D:/Tradelatest/data/mt5/XAUUSD_M15.csv")
-    with corpus_path.open(encoding="utf-8-sig") as source:
-        rows = sum(1 for _ in source) - 1
-    print(f"CORPUS {corpus_path} ROWS {rows}; SLICE [8624:10624] (2000 bars)")
-    try:
-        corpus = load(str(corpus_path), "XAUUSD", sequence_check=False)
-    except DatasetAdmissionError as exc:
-        pytest.skip(f"BLOCKED: {type(exc).__name__}: {exc}")
-    assert Path(corpus.path).resolve() == corpus_path.resolve(), "corpus substitution refused"
-
-    active = [True]
-    allowed = tmp_path.resolve()
-
-    def write_guard(event, args):
-        if not active[0]:
-            return
-        writing = event == "os.mkdir"
-        if event == "open":
-            writing = (isinstance(args[1], str) and any(c in args[1] for c in "wax+"))
-            writing = writing or bool(args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT))
-        if writing and not isinstance(args[0], int):
-            target = Path(args[0]).resolve()
-            if not target.is_relative_to(allowed):
-                raise PermissionError(f"BLOCKED: runtime write outside pytest tmp_path: {target}")
-
-    sys.addaudithook(write_guard)
-    try:
-        if fr006_temp_patch is None:
-            from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
-        else:
-            import importlib.util
-            name = "runtime._fr006_temp_backtest"
-            spec = importlib.util.spec_from_file_location(
-                name, fr006_temp_patch / "runtime/backtest_v2.py")
-            module = importlib.util.module_from_spec(spec)
-            monkeypatch.setitem(sys.modules, name, module)
-            spec.loader.exec_module(module)
-            BacktestConfig, BacktestRunner, CandleLoader = (
-                module.BacktestConfig, module.BacktestRunner, module.CandleLoader)
-        from strategies.strategy_orchestrator import StrategyOrchestrator
-        # Select real input rows before the real feature pipeline runs. Candle
-        # iteration uses precisely the same slice; no synthetic feature vectors.
-        original_frame = type(corpus).frame
-        monkeypatch.setattr(type(corpus), "frame", lambda self, **kw:
-                            original_frame(self, **kw).iloc[8624:10624].copy())
-        cfg = BacktestConfig.from_prod_config(
-            "XAUUSD", 0.01, scorer_mode="static",
-            allow_router_crt_config=False, strategy_id="FR-006-review")
-        monkeypatch.setenv("BACKTEST_ENGINE_GATE", "1")
-        calls = []
-        original_compute = StrategyOrchestrator.compute
-
-        def spy(self, features, candle):
-            caller = inspect.currentframe().f_back
-            try:
-                atr_abs = caller.f_locals["engine"].state.atr_abs
-            finally:
-                del caller
-            calls.append((dict(features), dict(candle), atr_abs))
-            return original_compute(self, features, candle)
-
-        monkeypatch.setattr(StrategyOrchestrator, "compute", spy)
-        runner = BacktestRunner(cfg, csv_path=str(corpus_path))
-        assert runner._orch_available, "real orchestrator unavailable"
-        loader = CandleLoader(str(corpus_path), "XAUUSD")
-        runner.run(islice(loader.stream(), 8624, 10624), 2000, output_dir=str(tmp_path))
-        return calls, cfg.simulated_spread_pct
-    finally:
-        active[0] = False
+    patches = tuple(sorted(request.config.getoption("--review-patch")))
+    key = (patches, request.config.getoption("--fr006-temp-patch"))
+    cache = getattr(request.config, "_review_replay_cache", {})
+    if key not in cache:
+        output = tmp_path / "replay"
+        command = [sys.executable, "-B", str(Path(__file__).with_name("replay_probe.py")),
+                   "--output", str(output), "--source", str(fr006_temp_patch)]
+        print("REAL REPLAY COMMAND:", command)
+        try:
+            result = subprocess.run(command, cwd=Path(__file__).resolve().parents[2],
+                                    env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                                    capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"BLOCKED: real replay exceeded hard cap of 300 seconds\n{exc.stdout}\n{exc.stderr}") from exc
+        print(result.stdout)
+        print(result.stderr)
+        if result.returncode:
+            blocker = "config_layer.model_resolver.ModelResolveError: artifact required but missing for feature_cluster_similarity"
+            if blocker in result.stderr:
+                exact = next(line for line in result.stderr.splitlines() if blocker in line)
+                pytest.skip(f"BLOCKED before real replay: {exact}")
+            raise RuntimeError(f"BLOCKED: real replay exit {result.returncode}\n{result.stdout}\n{result.stderr}")
+        cache[key] = json.loads((output / "captured.json").read_text(encoding="utf-8"))
+        request.config._review_replay_cache = cache
+    payload = cache[key]
+    assert payload["calls"], "Real runner never called StrategyOrchestrator.compute"
+    assert all(call["original_called"] for call in payload["calls"])
+    print("REPLAY EVIDENCE:", {key: value for key, value in payload.items() if key != "calls"})
+    first = payload["calls"][0]
+    print(f"CAPTURED={len(payload['calls'])}; FIRST ATR_PRICE={first['atr_price']}; ATR_ABS={first['atr_abs']}; TIMESTAMP={first['timestamp']}")
+    return payload
 
 
 @pytest.fixture
