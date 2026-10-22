@@ -1,0 +1,13 @@
+--- a/src/strategies/s06_scalping.py
++++ b/src/strategies/s06_scalping.py
+@@ -110,7 +110,9 @@
+         max_spread: float = float(cfg["max_spread_pct"])
+
+         hour = float(features.get("hour_of_day", 12.0))
+-        spread_pct = float(features.get("spread_pct", 0.0))
++        if "spread_pct" not in features:
++            return self._no_trade("UNKNOWN")
++        spread_pct = float(features["spread_pct"])
+         volatility_ratio = float(features.get("volatility_ratio", 1.0))
+
+         # Session + quality guards

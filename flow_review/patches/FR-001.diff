@@ -1,0 +1,18 @@
+--- a/src/strategies/s05_grid.py
++++ b/src/strategies/s05_grid.py
+@@ -128,10 +128,11 @@
+         zone_strength = float(features.get("zone_strength", 0.0))
+         volume_ratio = float(features.get("volume_ratio", 1.0))
+         rejection_wick = bool(features.get("rejection_wick", False))
+-        volatility_regime = str(features.get("volatility_regime", "UNKNOWN"))
+-
+-        # Avoid strong trending moves — grid works in ranging markets
+-        if volatility_regime == "TRENDING":
++        volatility_regime = features.get("volatility_regime", "UNKNOWN")
++
++        # Policy: veto upper ATR tercile (2); retain the legacy label adapter.
++        # Terciles are volatility context, not a trend classifier.
++        if volatility_regime in (2, "TRENDING"):
+             return self._no_trade("RANGING")
+
+         confidence = 0.50

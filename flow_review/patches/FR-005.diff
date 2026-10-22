@@ -1,0 +1,12 @@
+--- a/src/strategies/s06_scalping.py
++++ b/src/strategies/s06_scalping.py
+@@ -121,7 +121,8 @@
+         if volatility_ratio > 2.0:
+             return self._no_trade("VOLATILE")
+
+-        macd_hist = float(features.get("macd_hist_z", 0.0))   # v4.0: v3.0 emitted the z-score under `macd_hist`
++        # macd_hist_min is a raw-histogram floor; preserve its units.
++        macd_hist = float(features.get("macd_hist_raw", 0.0))
+         momentum = float(features.get("momentum_score", 0.0))
+
+         self._macd_buf.append(macd_hist)

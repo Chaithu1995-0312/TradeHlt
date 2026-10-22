@@ -1,0 +1,14 @@
+--- a/src/strategies/s05_grid.py
++++ b/src/strategies/s05_grid.py
+@@ -100,7 +100,9 @@
+         min_conf: float = float(cfg["min_confidence"])
+         min_range_atr: float = float(cfg["min_range_atr"])
+
+-        swing_high = float(features.get("swing_high", 0.0))
+-        swing_low = float(features.get("swing_low", 0.0))
++        # Canonical swing_high/low are flags, not grid price anchors.
++        # Retain the legacy price-key fallback for strategy_backtest callers.
++        swing_high = float(features.get("last_swing_high_price", features.get("swing_high", 0.0)))
++        swing_low = float(features.get("last_swing_low_price", features.get("swing_low", 0.0)))
+         close = float(candle["close"])
+         atr = self._atr_price(features, close)
