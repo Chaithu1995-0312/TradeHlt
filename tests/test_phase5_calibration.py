@@ -97,19 +97,13 @@ def _good_cv_result():
 # Phase5Config
 # ─────────────────────────────────────────────────────────────────────────────
 
-def test_phase5_config_loads_defaults():
-    """Config falls back to hard-coded defaults when section is absent."""
+def test_phase5_config_has_no_code_defaults():
+    """2026-10-21: an absent section / key raises - there are no hard-coded defaults any more."""
     from training.phase5_calibration import Phase5Config
 
     with patch("training.phase5_calibration._P5_CFG", {}):
-        cfg = Phase5Config.from_prod_config()
-
-    assert cfg.val_ratio        == pytest.approx(0.30)
-    assert cfg.min_val_samples  == 30
-    assert cfg.min_corr         == pytest.approx(0.10)
-    assert cfg.max_cal_error    == pytest.approx(0.25)
-    assert cfg.cv_corr_std_max  == pytest.approx(0.05)
-    assert cfg.cv_n_folds       == 3
+        with pytest.raises(KeyError, match="no code default"):
+            Phase5Config.from_prod_config()
 
 
 def test_phase5_config_honours_prod_config_values():
@@ -119,7 +113,7 @@ def test_phase5_config_honours_prod_config_values():
     override = {
         "val_ratio": 0.20, "min_val_samples": 50,
         "min_corr": 0.15,  "max_cal_error": 0.20,
-        "cv_corr_std_max": 0.03, "cv_n_folds": 5,
+        "cv_corr_std_max": 0.03, "cv_n_folds": 5, "require_cv_stable": True,
     }
     with patch("training.phase5_calibration._P5_CFG", override):
         cfg = Phase5Config.from_prod_config()

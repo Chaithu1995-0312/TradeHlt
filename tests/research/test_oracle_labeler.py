@@ -417,3 +417,39 @@ def test_l2_separates_beats_base_from_beats_zero():
     out = l2_state_cells(df, ["state__f"], horizon=40, min_eff_n=10, n_boot=500)
     b = out[out["cell"] == "b"].iloc[0]
     assert b["beats_base"] and not b["beats_zero"]
+
+
+# Explicit research-only gross labels keep the existing net/default arm intact.
+def test_gross_only_filters_preserve_gross_results_and_do_not_invent_net():
+    matrix, raw = _synthetic(n=75)
+    net, _ = label_corpus(matrix, raw, cost_model=_cost_model(), adverse_fill=None,
+                          max_forward=10, crt_cfg=_CRT_CFG)
+    gross, stats = label_corpus(matrix, raw, cost_model=None, adverse_fill=None,
+        max_forward=10, crt_cfg=_CRT_CFG, gross_only=True,
+        sl_geometries=("disp_bar",), tie_breaks=("production",))
+    expected = net[(net.sl_geom == "disp_bar") & (net.tie_break == "production")]
+    columns = ["_pos", "direction", "entry", "sl", "tp1", "tp2", "y_R_gross",
+               "outcome", "duration_candles"]
+    pd.testing.assert_frame_equal(gross[columns].reset_index(drop=True),
+                                  expected[columns].reset_index(drop=True))
+    assert gross[["cost_r", "y_R_net", "y_win"]].isna().all().all()
+    assert len(gross) == 130
+    assert stats["rejects"]["insufficient_forward_window"] == 10
+    assert net.cost_r.notna().all() and net.y_R_net.notna().all()
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"cost_model": None},
+    {"gross_only": True, "cost_model": _cost_model()},
+    {"sl_geometries": ()}, {"sl_geometries": ("unknown",)},
+    {"sl_geometries": ("sweep_extreme",)},
+    {"sl_geometries": ("disp_bar", "disp_bar")},
+    {"tie_breaks": ()}, {"tie_breaks": ("unknown",)},
+    {"tie_breaks": ("production", "production")},
+])
+def test_cost_and_filter_declarations_fail_closed(kwargs):
+    matrix, raw = _synthetic(n=50)
+    args = dict(cost_model=_cost_model(), adverse_fill=None, crt_cfg=_CRT_CFG)
+    args.update(kwargs)
+    with pytest.raises(ValueError):
+        label_corpus(matrix, raw, **args)

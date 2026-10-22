@@ -306,3 +306,62 @@ def test_tp2_after_tp1_blends_toward_tp2_unchanged():
     )
     assert reason == "TP1_TP2"
     assert exit_raw == pytest.approx(0.5 * t.tp1_price + 0.5 * t.tp2_price)
+
+
+# CPU alignment regression: no-touch bars must reach structural-close and TTL services.
+def _idle_alignment_position(direction, status):
+    from dataclasses import replace
+    from tests.test_crt_position_admission import _live
+    engine = _live()
+    trade = engine.state.active_trade
+    trade.direction = direction
+    trade.entry_price = 100.0
+    is_long = direction == Direction.LONG
+    trade.sl_price = (95.0 if is_long else 105.0) if status == "OPEN" else (
+        101.0 if is_long else 99.0)
+    trade.tp1_price, trade.tp2_price = (102.0, 104.0) if is_long else (98.0, 96.0)
+    trade.partial_pnl = 1.0 if status == "TP1" else 0.0
+    trade.pnl = trade.partial_pnl
+    trade.status = status
+    engine.config = replace(engine.config,
+        displacement_origin_kill_enabled=True,
+        displacement_origin_kill_precedence="after_resting_fills")
+    return engine, trade
+
+
+@pytest.mark.parametrize("direction", [Direction.LONG, Direction.SHORT])
+@pytest.mark.parametrize("status", ["OPEN", "TP1"])
+def test_idle_update_returns_unchanged_without_mutating_live_position(direction, status):
+    from copy import deepcopy
+    engine, trade = _idle_alignment_position(direction, status)
+    price = 100.0 if status == "OPEN" else (101.2 if direction == Direction.LONG else 98.8)
+    before = deepcopy(trade)
+    assert engine.executor.update_trade(trade, price) == "UNCHANGED"
+    assert trade == before
+
+
+@pytest.mark.parametrize("direction", [Direction.LONG, Direction.SHORT])
+@pytest.mark.parametrize("status", ["OPEN", "TP1"])
+@pytest.mark.parametrize("exit_service", ["structural", "ttl"])
+def test_idle_bar_reaches_real_structural_and_timeout_services(direction, status, exit_service):
+    from tests.test_crt_constructor import _candle as bar
+    from tests.helpers.crt_config import bar_features_for_test
+    engine, trade = _idle_alignment_position(direction, status)
+    is_long = direction == Direction.LONG
+    if status == "OPEN":
+        candle = bar(13, 100.0, 100.5, 99.5, 100.0)
+        origin = 100.2 if is_long else 99.8
+        expected_pnl = 0.0
+    else:
+        candle = bar(13, 101.2, 101.4, 101.1, 101.2) if is_long else (
+            bar(13, 98.8, 98.9, 98.6, 98.8))
+        origin = 101.3 if is_long else 98.7
+        expected_pnl = 1.6
+    trade.displacement_origin = origin if exit_service == "structural" else None
+    engine.trade_ttl_candles = 1 if exit_service == "ttl" else None
+    result = engine.process_candle(candle, "HTF-1", bar_features=bar_features_for_test())
+    expected = "STOPPED_STRUCTURAL" if exit_service == "structural" else "TIMEOUT"
+    assert trade.status == expected
+    assert result["action"] == "TRADE_" + expected
+    assert trade.pnl == pytest.approx(expected_pnl)
+    assert any(event.event == "TRADE_" + expected for event in engine.state.event_log)

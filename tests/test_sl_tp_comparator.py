@@ -32,6 +32,14 @@ _BASE_CFG = {
     "legacy_tp_atr_mult_sweep":    1.2,
     "primary_metric":              "expectancy_rr",
     "max_candles_per_trade":       50,
+    "legacy_tp2_multiple":         2.0,
+    "winner_epsilon":              0.0001,
+    # intent numbers (the planner's config keys; values = former literals)
+    "pullback_retest_depth_min":       0.3,
+    "pullback_retest_depth_max":       0.7,
+    "pullback_max_candles_since_sweep": 5,
+    "breakout_body_ratio_min":         0.6,
+    "breakout_disp_threshold":         1.5,
 }
 
 
@@ -91,23 +99,23 @@ def _make_trade_record(
 class TestDeriveIntent:
     def test_liq_sweep_single(self):
         f = _breakout_features(sweep_detected=True)
-        assert derive_intent_from_features(f, 1) == "LIQ_SWEEP"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "LIQ_SWEEP"
 
     def test_liq_sweep_double(self):
         f = _breakout_features(double_sweep=True)
-        assert derive_intent_from_features(f, 1) == "LIQ_SWEEP"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "LIQ_SWEEP"
 
     def test_pullback(self):
         f = _breakout_features(retest_depth=0.5, candles_since_sweep=3,
                                 momentum_score=0.3, body_ratio=0.3, disp_strength=0.5,
                                 sweep_detected=False, double_sweep=False)
-        assert derive_intent_from_features(f, 1) == "PULLBACK"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "PULLBACK"
 
     def test_breakout(self):
         f = _breakout_features(body_ratio=0.85, disp_strength=2.5,
                                 sweep_detected=False, double_sweep=False,
                                 retest_depth=0.1, candles_since_sweep=10)
-        assert derive_intent_from_features(f, 1) == "BREAKOUT"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "BREAKOUT"
 
     def test_reversal_long(self):
         # ema_fast < ema_slow + direction=1 → reversal
@@ -115,7 +123,7 @@ class TestDeriveIntent:
                                 sweep_detected=False, double_sweep=False,
                                 ema_fast=98.0, ema_slow=100.0, retest_depth=0.0,
                                 candles_since_sweep=10, momentum_score=-0.1)
-        assert derive_intent_from_features(f, 1) == "REVERSAL"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "REVERSAL"
 
     def test_unknown(self):
         # CORRECTED 2026-09-16 (CH-intent-schema-alignment): this used ema_fast=99.5 > ema_slow=98.5
@@ -126,7 +134,7 @@ class TestDeriveIntent:
                                 ema_fast=99.5, ema_slow=99.5,
                                 retest_depth=0.1, candles_since_sweep=10,
                                 momentum_score=0.0)
-        assert derive_intent_from_features(f, 1) == "UNKNOWN"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "UNKNOWN"
 
     def test_continuation_long(self):
         # The pre-fix "unknown" fixture: with-trend LONG -> CONTINUATION, mirroring the planner.
@@ -135,7 +143,7 @@ class TestDeriveIntent:
                                 ema_fast=99.5, ema_slow=98.5,
                                 retest_depth=0.1, candles_since_sweep=10,
                                 momentum_score=0.0)
-        assert derive_intent_from_features(f, 1) == "CONTINUATION"
+        assert derive_intent_from_features(f, 1, _BASE_CFG) == "CONTINUATION"
 
     def test_continuation_keeps_unknown_legacy_tp_fallback(self):
         # CONTINUATION took over the old UNKNOWN entries, so comparator LEVELS must not move.
@@ -156,7 +164,7 @@ class TestDeriveIntent:
                                         ema_fast=fast, ema_slow=slow,
                                         retest_depth=0.1, candles_since_sweep=10,
                                         momentum_score=0.0)
-                assert derive_intent_from_features(f, d) == p._derive_intent(f, {"selected_direction": d})[0]
+                assert derive_intent_from_features(f, d, _BASE_CFG) == p._derive_intent(f, {"selected_direction": d})[0]
 
 
 class TestComputeLegacyLevels:

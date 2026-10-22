@@ -355,3 +355,71 @@ def test_runner_books_an_unconfirmed_order_at_the_bar_close():
     assert _resolve_exit("TRADE_UNCONFIRMED", t, "UNCONFIRMED", candle, True, 0.5) == (92.3, "UNCONFIRMED")
     exit_raw, reason = _resolve_exit("TRADE_UNCONFIRMED", t, "TP1", candle, True, 0.5)
     assert reason == "TP1_UNCONFIRMED" and exit_raw == pytest.approx(0.5 * 95.0 + 0.5 * 92.3)
+
+
+@pytest.mark.parametrize("direction", [Direction.LONG, Direction.SHORT])
+def test_approval_close_opens_at_current_close_and_walks_only_later_candles(direction):
+    eng = _engine("approval_bar_close", approve=_APPROVE)
+    if direction == Direction.SHORT:
+        eng.state.direction = Direction.SHORT
+        eng.state.sweep_event = SweepEvent(Direction.SHORT, 110.0,
+            _c(-3, 109.5, 111.5, 109.0, 109.5))
+        eng.state.displacement_candle = _c(-2, 109.4, 109.7, 106.1, 106.4)
+    retest = _c(0, *_RETEST_BAR) if direction == Direction.LONG else (
+        _c(0, 107.7, 108.8, 107.0, 107.5))
+    assert _step(eng, retest)["action"] == "RETEST_CONFIRMED"
+    assert eng.state.active_trade is None
+    cached = dict(eng.state.cached_features)
+    # This completed approval candle spans future SL/TP; the position opens at its close.
+    approval = _c(1, 92.5, 96.0, 88.0, 92.8) if direction == Direction.LONG else (
+        _c(1, 107.5, 112.0, 104.0, 107.2))
+    result = _step(eng, approval)
+    assert result["action"] == "TRADE_OPENED"
+    trade = eng.state.active_trade
+    assert trade.status == "OPEN" and trade.pnl == 0.0
+    assert trade.entry_price == approval.close and trade.entry_price != retest.close
+    assert trade.opened_at == approval.timestamp
+    assert eng.state.retest_candle is retest and retest.close == (92.5 if direction == Direction.LONG else 107.5)
+    assert eng.state.cached_features == cached
+    assert trade.sl_price == pytest.approx(eng.executor.stop_price(eng.state))
+    opened = _events(eng, "TRADE_OPENED")[-1]
+    assert opened.price == approval.close
+    assert opened.metadata["entry_semantics"] == "approval_bar_close"
+    assert opened.metadata["entry_price_basis"] == "confirmation_bar_close"
+    following = _c(2, 92.8, 93.0, 87.0, 88.0) if direction == Direction.LONG else (
+        _c(2, 107.2, 113.0, 107.0, 112.0))
+    assert _step(eng, following)["action"] == "TRADE_STOPPED"
+
+
+@pytest.mark.parametrize("direction", [Direction.LONG, Direction.SHORT])
+def test_approval_close_zone_filter_uses_the_actual_entry(direction):
+    eng = _engine("approval_bar_close", approve=_APPROVE)
+    if direction == Direction.SHORT:
+        eng.state.direction = Direction.SHORT
+        eng.state.sweep_event = SweepEvent(Direction.SHORT, 110.0, _c(-3,109.5,111.5,109.,109.5))
+        eng.state.displacement_candle = _c(-2,109.4,109.7,106.1,106.4)
+    retest = _c(0, *_RETEST_BAR) if direction == Direction.LONG else _c(0,107.7,108.8,107.,107.5)
+    _step(eng, retest)
+    approval = _c(1,92.5,102.,92.,101.) if direction == Direction.LONG else _c(1,107.5,108.,98.,99.)
+    result = _step(eng, approval)
+    assert result["action"] == "FILTER_REJECTED"
+    assert eng.state.active_trade is None
+    assert not _events(eng, "TRADE_UNCONFIRMED")
+
+
+def test_approval_close_failed_confirmation_never_opens_an_unconfirmed_position():
+    eng = _engine("approval_bar_close", approve=_REJECT)
+    _step(eng, _c(0, *_RETEST_BAR))
+    for i in (1,2,3):
+        result = _step(eng, _c(i, *_BENIGN))
+    assert result["action"] == "CONFIRMATION_FAILED"
+    assert eng.state.active_trade is None
+    assert not _events(eng, "TRADE_OPENED") and not _events(eng, "TRADE_UNCONFIRMED")
+
+
+@pytest.mark.parametrize("value", [True, 0.0, -1.0, float("nan"), float("inf"), "92.5"])
+def test_explicit_build_entry_rejects_invalid_price(value):
+    eng = _engine()
+    _step(eng, _c(0, *_RETEST_BAR))
+    assert eng.executor.build_trade(eng.state, eng.risk, entry_price=value) is None
+    assert eng.executor.last_build_attempt.reason == "invalid_entry_price"

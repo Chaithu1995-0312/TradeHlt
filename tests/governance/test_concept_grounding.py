@@ -39,7 +39,7 @@ def test_a_concept_payload_lists_representations_and_heuristic_consumers(grounde
 
 
 def test_g1_a_proposed_concept_grounds_with_a_caveat(grounder):
-    hit = grounder.ground("CONCEPT", "MKT-E03")
+    hit = grounder.ground("CONCEPT", "MKT-C09")
     assert hit.status == GROUNDED and hit.payload["status"] == "PROPOSED"
     assert "PROPOSED" in hit.caveats[0] and hit.payload["representations"] == []
 
@@ -109,3 +109,15 @@ def test_v19_proposed_ids_are_never_bound_in_semantics_code():
     bad = validate_proposed_unbound_source('X = "MKT-E03"\n', {"MKT-E03"}, name="x.py")
     assert bad and "I-18" in bad[0]
     assert validate_proposed_unbound_source('"""mentions MKT-E03 in prose"""\n', {"MKT-E03"}, name="x.py") == []
+
+
+@pytest.mark.parametrize("token, expected", [
+    ("choch", "MKT-E03"), ("choch_previous_break", "MKT-E13"),
+    ("choch_swing_sequence", "MKT-E14"),
+])
+def test_distinct_choch_contracts_ground_without_producer(grounder, token, expected):
+    hit = grounder.ground("CONCEPT", token)
+    assert hit.status == GROUNDED and hit.record_id == expected
+    assert hit.payload["status"] == "ACCEPTED"
+    assert hit.payload["representations"] == []
+    assert not any("PROPOSED:" in note for note in hit.caveats)

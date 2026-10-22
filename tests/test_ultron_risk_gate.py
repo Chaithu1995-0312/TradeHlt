@@ -24,13 +24,13 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from config_layer.strict_config import ConfigKeyMissingError
+from core.position_sizing import AccountRules
 from core.ultron_risk_gate import UltronRiskGate
 
 # EPIC-84 STORY-84.2: no DEFAULT_CONFIG. Tests pass an explicit, complete ultron_risk_gate
 # section (the values of the active config v2_htfcrt_2026_08) and override per test.
 _CFG = {
     "disabled":               False,
-    "max_risk_per_trade_pct": 1.0,
     "max_portfolio_risk_pct": 5.0,
     "max_trades_per_day":     10,
     "max_daily_loss_pct":     3.0,
@@ -55,11 +55,23 @@ _TEST_INSTRUMENT_SPECS = {
 _TEST_USD_INR_RATE = 1.0
 
 
+def _rules(risk_pct: float) -> AccountRules:
+    """Account rules (user 2026-10-21): K=10,000, I=0.1*K, SL_max=sl_fraction*I so SL_max/K = risk_pct %.
+
+    risk_pct=0.5 reproduces the pre-account-rules default these tests were written against
+    (0.5 % of a 10,000 balance = 50 INR), so their oz-for-oz arithmetic keeps its meaning.
+    """
+    return AccountRules(account_id="T", capital_inr=10_000.0,
+                        per_trade_investment_fraction=0.1, max_sl_fraction_of_trade=risk_pct / 10.0)
+
+
 def _mk(overrides: dict | None = None, *, instrument_specs=_TEST_INSTRUMENT_SPECS,
-        usd_inr_rate: float | None = _TEST_USD_INR_RATE) -> UltronRiskGate:
+        usd_inr_rate: float | None = _TEST_USD_INR_RATE, risk_pct: float = 0.5,
+        account_rules: AccountRules | None = None) -> UltronRiskGate:
     return UltronRiskGate(
         {**_CFG, **(overrides or {})},
         instrument_specs=instrument_specs, usd_inr_rate=usd_inr_rate,
+        account_rules=account_rules if account_rules is not None else _rules(risk_pct),
     )
 
 
@@ -92,7 +104,6 @@ BASE_TRADE = {
     "stop_loss":          98.0,       # risk_per_unit = 2.0
     "take_profit_1":      104.0,
     "rr_ratio":           2.0,
-    "risk_percent":       0.5,
     "position_size_hint": None,
     "expires_at":         None,       # overridden per test
 }
@@ -282,7 +293,7 @@ def test_reject_over_exposure_exact():
     """open_risk + allowed_risk > max_portfolio_risk_pct → reject."""
     gate = _mk({"max_portfolio_risk_pct": 5.0})
     ps = _portfolio(total_open_risk_pct=4.8)
-    trade = _trade(risk_percent=0.5)  # 4.8 + 0.5 = 5.3 > 5.0
+    trade = _trade()  # budget 0.5 %: 4.8 + 0.5 = 5.3 > 5.0
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "reject"
     assert result["risk_reason"] == "over_exposure"
@@ -297,27 +308,34 @@ def test_reject_over_exposure_already_at_cap():
 def test_approve_exposure_just_under_cap():
     gate = _mk({"max_portfolio_risk_pct": 5.0})
     ps = _portfolio(total_open_risk_pct=4.4)
-    trade = _trade(risk_percent=0.5)  # 4.4 + 0.5 = 4.9 <= 5.0
+    trade = _trade()  # budget 0.5 %: 4.4 + 0.5 = 4.9 <= 5.0
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "approve"
 
-def test_exposure_risk_capped_at_per_trade_max():
-    """risk_percent > max_risk_per_trade_pct → allowed_risk is capped."""
-    gate = _mk({"max_risk_per_trade_pct": 1.0, "max_portfolio_risk_pct": 5.0})
+def test_exposure_uses_the_account_stop_budget_not_a_trade_field():
+    """Account rules: allowed risk = SL_max / K of the selected account (here 1.0 %); a
+    `risk_percent` on the trade is ignored (retired 2026-10-21)."""
+    gate = _mk({"max_portfolio_risk_pct": 5.0}, risk_pct=1.0)
     ps = _portfolio(total_open_risk_pct=4.2)
-    # risk_percent=2.0 but cap is 1.0 → allowed=1.0; 4.2+1.0=5.2 > 5.0
-    trade = _trade(risk_percent=2.0)
-    result = gate.evaluate(trade, ps)
+    # budget 1.0 % → 4.2 + 1.0 = 5.2 > 5.0, even though the trade claims 0.1 %
+    result = gate.evaluate(_trade(risk_percent=0.1), ps)
     assert result["decision"] == "reject"
     assert result["risk_reason"] == "over_exposure"
 
-def test_exposure_cap_allows_capped_risk():
-    gate = _mk({"max_risk_per_trade_pct": 1.0, "max_portfolio_risk_pct": 5.0})
+def test_exposure_cap_allows_the_account_budget():
+    gate = _mk({"max_portfolio_risk_pct": 5.0}, risk_pct=1.0)
     ps = _portfolio(total_open_risk_pct=3.5)
-    # risk_percent=3.0 capped to 1.0 → 3.5+1.0=4.5 <= 5.0
-    trade = _trade(risk_percent=3.0)
-    result = gate.evaluate(trade, ps)
+    # budget 1.0 % → 3.5 + 1.0 = 4.5 <= 5.0, even though the trade claims 3.0 %
+    result = gate.evaluate(_trade(risk_percent=3.0), ps)
     assert result["decision"] == "approve"
+    assert result["allowed_risk_pct"] == pytest.approx(1.0)
+
+def test_no_account_rules_fails_closed():
+    gate = UltronRiskGate(dict(_CFG), instrument_specs=_TEST_INSTRUMENT_SPECS,
+                          usd_inr_rate=_TEST_USD_INR_RATE)
+    result = gate.evaluate(_trade(), _portfolio())
+    assert result["decision"] == "reject"
+    assert result["risk_reason"] == "config_key_missing:config.capital_management.active_account"
 
 
 # ── 7. INVALID SL DISTANCE ───────────────────────────────────────────────────
@@ -346,10 +364,9 @@ def test_accept_sl_above_entry_short():
 # ── 8. POSITION SIZING ────────────────────────────────────────────────────────
 
 def test_position_size_no_hint():
-    """No hint → final_size = balance * risk% / risk_per_unit."""
-    gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=1.0,
-                   position_size_hint=None)
+    """No hint → final_size = SL_max / risk_per_unit (account budget 1 % of 10,000)."""
+    gate = _mk(risk_pct=1.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0, position_size_hint=None)
     ps = _portfolio(account_balance=10_000.0)
     result = gate.evaluate(trade, ps)
     # 10000 * 0.01 / 2 = 50.0
@@ -358,9 +375,8 @@ def test_position_size_no_hint():
 
 def test_position_size_hint_smaller_than_max():
     """Hint smaller than max_by_risk → hint wins."""
-    gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=1.0,
-                   position_size_hint=10.0)   # max would be 50.0
+    gate = _mk(risk_pct=1.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0, position_size_hint=10.0)   # max would be 50.0
     ps = _portfolio(account_balance=10_000.0)
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "approve"
@@ -368,9 +384,8 @@ def test_position_size_hint_smaller_than_max():
 
 def test_position_size_hint_larger_than_max():
     """Hint larger than max_by_risk → max_by_risk wins (risk cap enforced)."""
-    gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=1.0,
-                   position_size_hint=200.0)  # max is 50.0
+    gate = _mk(risk_pct=1.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0, position_size_hint=200.0)  # max is 50.0
     ps = _portfolio(account_balance=10_000.0)
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "approve"
@@ -379,7 +394,7 @@ def test_position_size_hint_larger_than_max():
 def test_reject_position_size_zero_from_zero_balance():
     """account_balance=0 → risk_usd=0 → size=0 → reject."""
     gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=1.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0)
     ps = _portfolio(account_balance=0.0)
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "reject"
@@ -388,8 +403,7 @@ def test_reject_position_size_zero_from_zero_balance():
 def test_reject_negative_hint_produces_size_zero():
     """Negative hint → min(negative, positive) < 0 → size_zero reject."""
     gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=1.0,
-                   position_size_hint=-5.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0, position_size_hint=-5.0)
     ps = _portfolio(account_balance=10_000.0)
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "reject"
@@ -397,8 +411,7 @@ def test_reject_negative_hint_produces_size_zero():
 
 def test_reject_hint_size_zero():
     gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=1.0,
-                   position_size_hint=0.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0, position_size_hint=0.0)
     ps = _portfolio(account_balance=10_000.0)
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "reject"
@@ -413,11 +426,11 @@ def test_reject_size_below_broker_min_lot():
     """A risk budget too small to buy even lot_min -> reject, never rounded up."""
     gate = _mk(instrument_specs={
         _TEST_SYMBOL: {"contract_size": 1.0, "lot_step": 0.01, "lot_min": 1.0, "lot_max": 1e9},
-    })
-    # risk_capital_inr = 4.0 * 0.5% = 0.02 -> risk_usd 0.02 (rate 1.0) -> size_units
+    }, risk_pct=0.0002)
+    # SL_max = 10,000 * 0.0002 % = 0.02 INR -> risk_usd 0.02 (rate 1.0) -> size_units
     # 0.02/2.0 = 0.01 -> floored lots 0.01, which is below this spec's lot_min=1.0.
-    trade = _trade(entry_price=100.0, stop_loss=98.0, risk_percent=0.5, position_size_hint=None)
-    ps = _portfolio(account_balance=4.0)
+    trade = _trade(entry_price=100.0, stop_loss=98.0, position_size_hint=None)
+    ps = _portfolio()
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "reject"
     assert result["risk_reason"] == "size_below_min_lot"
@@ -471,14 +484,13 @@ def test_reject_preserves_portfolio_state():
 
 def test_custom_config_overrides_defaults():
     gate = _mk({
-        "max_risk_per_trade_pct": 2.0,
         "max_portfolio_risk_pct": 10.0,
         "max_trades_per_day": 20,
         "max_daily_loss_pct": 5.0,
         "min_rr_ratio": 1.0,
-    })
+    }, risk_pct=2.0)
     # With these loose limits, a normally-borderline trade passes
-    trade = _trade(rr_ratio=1.0, risk_percent=2.0)
+    trade = _trade(rr_ratio=1.0)
     ps = _portfolio(trades_today=15, daily_loss_pct=4.9, total_open_risk_pct=7.0)
     result = gate.evaluate(trade, ps)
     assert result["decision"] == "approve"
@@ -529,10 +541,10 @@ def test_missing_portfolio_value_rejects(key):
 
 def test_missing_values_reject_lists_all_and_gate_keeps_running():
     gate = _mk()
-    trade = {k: v for k, v in _trade().items() if k not in ("risk_percent", "rr_ratio")}
+    trade = {k: v for k, v in _trade().items() if k not in ("stop_loss", "rr_ratio")}
     r1 = gate.evaluate(trade, _portfolio())
     assert r1["decision"] == "reject"
-    assert r1["risk_reason"] == "config_key_missing:trade.rr_ratio,trade.risk_percent"
+    assert r1["risk_reason"] == "config_key_missing:trade.rr_ratio,trade.stop_loss"
     # the next complete trade is still approved — no raise, no stuck state
     r2 = gate.evaluate(_trade(), _portfolio())
     assert r2["decision"] == "approve"

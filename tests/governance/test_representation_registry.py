@@ -27,7 +27,7 @@ _FEATURE_UNMAPPED = (
     "rejection_bull_distance", "rejection_bear_distance",
 )
 _CRT_UNMAPPED = (
-    "CRTState.EXECUTION", "CRTState.RESOLUTION", "CRTState.EXPIRED",
+    "CRTState.EXPIRED",
     "CRTState.RANGE_C1", "CRTState.MANIPULATION_C2", "CRTState.DISTRIBUTION_C3",
     # slice 2: first coverage of the Trade type. Slice 3 mapped the position fields to DEX-*.
     "Trade.id", "Trade.runner_active", "Trade.partial_pnl", "Trade.cached_features",

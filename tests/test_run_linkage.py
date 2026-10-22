@@ -129,4 +129,7 @@ def test_latest_run_is_not_rewritten_to_registry_id():
     assert out["run_id"] != "run_20260906_013609"
     assert out["run_id"] != "run_20260909_190546"
     assert out["run_id"] != "run_20260909_202201"
-    assert str(out["run_id"]).endswith("_XAUUSD")
+    # Range-named runs (run_<ts>_XAUUSD__<range>_<cfg>) and nested ones
+    # (<sub>/run_...) are valid too; the id must be one the dashboard lists.
+    from control_plane.dashboard_api import _iter_run_dirs
+    assert out["run_id"] in {r.run_id for r in _iter_run_dirs("XAUUSD")}

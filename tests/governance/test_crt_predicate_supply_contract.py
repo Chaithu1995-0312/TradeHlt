@@ -22,11 +22,10 @@ directions: volatility_regime and volume_spike are declared-but-never-named (a
 superset of the vector-bound set because retest_flag/displacement_flag/
 rsi_state are named by `when:` blocks yet carry no vector slot at all.
 
-(FM-083 change_of_character was the third "vector-bound but legitimately
-unnamed" case until 2026-09-11 (LINK-001, crt_resolver_links.yaml): it is now
-DECLARED in feature_states: and named by a link-gated DISPLACEMENT clause --
-see test_the_naive_invariant_is_false_in_both_directions for the updated,
-still-asymmetric picture.)
+FM-083 change_of_character is declared in the CRT vocabulary (LINK-001), but
+schema-v9 FM-121/122/123 swing-sequence states are encoder inputs with no CRT
+predicate permission. Canonical input supply and predicate permission are separate
+contracts; the exact encoder-only set is adjudicated below.
 
 Authority: research/governance only. Grants nothing.
 """
@@ -175,37 +174,48 @@ def test_every_contract_entry_carries_a_substantive_reason(name):
     assert "FM-0" in reason, f"{name}: reason must cite the ontology identity"
 
 
-def test_the_naive_invariant_is_false_in_both_directions():
-    """Pins WHY the obvious `resolver_vocab == vector_keys` test is not written:
-    it would fail on legitimate cases in both directions. If this ever stops
-    being true, the simpler invariant becomes available and should replace the
-    ratchet above.
+# Schema-v9 swing-sequence identities are required encoder inputs, but no CRT
+# predicate uses them. Do not grant predicate permission just to match the vector.
+_VECTOR_ONLY_CONTRACT = {
+    "higher_low": ("FM-121", 72, "HigherLow"),
+    "lower_high": ("FM-122", 73, "LowerHigh"),
+    "sideways": ("FM-123", 74, "Sideways"),
+}
 
-    Narrowed 2026-09-11 (LINK-001): `change_of_character` used to be the live
-    example of "vector-bound but legitimately absent from vocab" -- it no
-    longer is (declared for real now). `vector_bound - vocab` is genuinely
-    EMPTY today (asserted below, not assumed) -- that specific asymmetry is
-    CLOSED. The invariant is still false overall for a DIFFERENT, untouched
-    reason: `vocab` names retest_flag/displacement_flag/rsi_state, none of
-    which carry a vector slot, so `vocab` is not a subset of `vector_bound`
-    either. Both directions still fail; the counter-examples changed."""
+
+def test_the_naive_invariant_is_false_in_both_directions():
+    """Pin both intentional boundaries; a new or retired exception needs review."""
     r = CRTStateResolver(instrument="XAUUSD")
     vocab = set(r._config["feature_states"])
     vector_bound = set(r._encoder.vector_bound_features)
-    # Direction 1 -- vocab not subset of required (declared, named by no
-    # predicate the default/link-off resolver requires -- dead permission).
-    # change_of_character joins this bucket now: declared, but its one
-    # predicate is LINK-001-gated off by default.
+    # Declared permissions can be unused by default/link-off predicates.
     assert {"volatility_regime", "volume_spike", "change_of_character"} <= (
         vocab - set(r.required_when_features)
     )
-    # Direction 2 -- vector_bound not subset of vocab is CLOSED (was the
-    # change_of_character asymmetry; verify it stays closed, don't just assume).
-    assert vector_bound <= vocab
-    # The invariant is still false in the OTHER direction, for an unrelated,
-    # pre-existing reason: vocab contains non-vector-bound names.
-    assert not (vocab <= vector_bound)
-    assert (vocab - vector_bound) & set(_NON_VECTOR_SUPPLY_CONTRACT)
+    # The encoder-wide supply contract can exceed CRT predicate permissions.
+    assert vector_bound - vocab == set(_VECTOR_ONLY_CONTRACT)
+    assert vocab - vector_bound == set(_NON_VECTOR_SUPPLY_CONTRACT)
+    for name, (fm_id, index, _) in _VECTOR_ONLY_CONTRACT.items():
+        spec = r._encoder.spec(name)
+        assert (spec.fm_id, spec.vector_index) == (fm_id, index)
+
+
+@pytest.mark.parametrize("name", sorted(_VECTOR_ONLY_CONTRACT))
+def test_encoder_only_feature_is_required_input_without_predicate_permission(name):
+    r = CRTStateResolver(instrument="XAUUSD")
+    assert name not in r.required_when_features
+    features = _full_features()
+    del features[name]
+    with pytest.raises(PredicateValidationError, match=name):
+        r.resolve(features)
+
+
+@pytest.mark.parametrize("name", sorted(_VECTOR_ONLY_CONTRACT))
+def test_encoder_only_feature_cannot_become_an_undeclared_predicate(tmp_path, name):
+    cfg = _states_cfg()
+    _state(cfg, "RANGE")["when"][name] = [_VECTOR_ONLY_CONTRACT[name][2]]
+    with pytest.raises(PredicateValidationError, match="not in feature_states block"):
+        CRTStateResolver(instrument="XAUUSD", config_path=_write(tmp_path, cfg))
 
 
 # == 3. The strict supply check ================================================

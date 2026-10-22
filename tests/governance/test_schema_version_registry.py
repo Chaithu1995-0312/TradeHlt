@@ -23,6 +23,7 @@ import importlib
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -98,9 +99,27 @@ def _all_locators(schema: dict):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _resolve_python_symbol(loc: dict):
-    mod = importlib.import_module(loc["module"])
-    importlib.reload(mod)  # never trust a cached prior-test import
-    return getattr(mod, loc["symbol"])
+    # Fresh declarations without reloading runtime classes in the pytest process.
+    # Reloading HANDOVER_SCHEMA_VERSION's module used to split HandoverError identity
+    # from the engine's imported class and made later rejection tests order-dependent.
+    probe = """
+import importlib, json, sys
+sys.path.insert(0, sys.argv[1])
+sys.path.insert(0, sys.argv[2])
+value = getattr(importlib.import_module(sys.argv[3]), sys.argv[4])
+def encode(value):
+    if isinstance(value, (set, frozenset)):
+        return sorted(value)
+    raise TypeError(type(value).__name__)
+print("SCHEMA_PROBE=" + json.dumps(value, default=encode))
+"""
+    result = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-c", probe, str(SRC), str(ROOT), loc["module"], loc["symbol"]],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60, check=True,
+    )
+    rows = [line[len("SCHEMA_PROBE="):] for line in result.stdout.splitlines() if line.startswith("SCHEMA_PROBE=")]
+    assert len(rows) == 1, "schema probe did not produce one declaration"
+    return json.loads(rows[0])
 
 
 def _check_ast_no_literal_dict_value(loc: dict) -> tuple[bool, str]:
@@ -303,3 +322,19 @@ def test_unregistered_pinned_list_only_shrinks():
         "unregistered_pinned grew — a new SCHEMA_VERSION symbol was added without being "
         "registered as a slot-aware schema; that is new debt, not existing debt shrinking."
     )
+
+
+def test_fresh_symbol_probe_preserves_runtime_exception_identity():
+    from config_layer import crt_setup_handover as handover
+    from config_layer import crt_engine_v2 as engine
+    original = handover.HandoverError
+    assert engine.HandoverError is original
+    assert _resolve_python_symbol({"module": "config_layer.crt_setup_handover", "symbol": "HANDOVER_SCHEMA_VERSION"}) == "1.0"
+    assert handover.HandoverError is original and engine.HandoverError is original
+
+
+def test_fresh_symbol_probe_ignores_a_cached_modified_declaration(monkeypatch):
+    from config_layer import crt_setup_handover as handover
+    monkeypatch.setattr(handover, "HANDOVER_SCHEMA_VERSION", "cached-stale-token")
+    assert _resolve_python_symbol({"module": "config_layer.crt_setup_handover", "symbol": "HANDOVER_SCHEMA_VERSION"}) == "1.0"
+    assert handover.HANDOVER_SCHEMA_VERSION == "cached-stale-token"

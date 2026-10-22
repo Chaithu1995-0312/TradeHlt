@@ -184,9 +184,13 @@ def test_missing_regime_factors_raises():
     assert ei.value.section == "ultron_risk_gate"
 
 
-def test_missing_risk_percent_forwarded_unscaled_and_real_gate_rejects():
-    """risk_percent absent is NOT invented as 0.0: the copy reaches the real gate without it
-    and the gate REJECTs with config_key_missing:trade.risk_percent (SR-1: wrapper never rejects)."""
+def test_missing_risk_percent_forwarded_unscaled_and_real_gate_no_longer_needs_it():
+    """risk_percent absent is NOT invented as 0.0: the copy reaches the real gate without it.
+    Since 2026-10-21 (account rules) the gate sizes from the selected account's stop budget and
+    no longer requires a trade `risk_percent`, so the trade is approved on the account budget
+    (SR-1: the wrapper never rejects). Consequence: the wrapper's regime pre-scaling of
+    risk_percent no longer changes the size the real gate computes."""
+    from core.position_sizing import AccountRules
     from core.ultron_risk_gate import UltronRiskGate
     captured = {}
 
@@ -196,19 +200,21 @@ def test_missing_risk_percent_forwarded_unscaled_and_real_gate_rejects():
             return super().evaluate(trade, portfolio_state)
 
     gate = Spy({
-        "disabled": False, "max_risk_per_trade_pct": 1.0, "max_portfolio_risk_pct": 5.0,
+        "disabled": False, "max_portfolio_risk_pct": 5.0,
         "max_trades_per_day": 10, "max_daily_loss_pct": 3.0, "min_rr_ratio": 1.5,
         "spread_pips": 0.0, "slippage_pips": 0.0, "pip_size": 0.0001, "min_sl_pips": 0.0,
-    })
+    }, instrument_specs={"TEST": {"contract_size": 1.0, "lot_step": 0.0001, "lot_min": 0.0001, "lot_max": 1e9}},
+        usd_inr_rate=1.0,
+        account_rules=AccountRules("T", 10_000.0, 0.1, 0.05))
     gate.reset_kill_switch()
     try:
         trade = _trade()
         del trade["risk_percent"]
+        trade["symbol"] = "TEST"
         result = UltronRiskGateWrapper(gate, regime_factors=_FACTORS).evaluate(
             trade, _portfolio(), regime="range",
         )
         assert captured["has_risk"] is False
-        assert result["decision"] == "reject"
-        assert result["risk_reason"] == "config_key_missing:trade.risk_percent"
+        assert result["decision"] == "approve", result
     finally:
         gate.reset_kill_switch()

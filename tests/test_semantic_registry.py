@@ -277,3 +277,28 @@ def test_sem_020_requires_an_explicit_mfe_basis(ont):
     invariants = " ".join(node["epistemic"]["known_invariants"])
     assert "FLATTERS" in invariants, (
         "the direction of the truncation bias is the point; a basis note without it is decorative")
+
+
+
+def test_btc_research_quantities_have_scoped_implementation(ont):
+    nodes = ont["regimes"]
+    expected = {
+        "trailing_price_change_moments": ("SEM-039", "FORMULA_DERIVED"),
+        "volatility_time_scaling": ("SEM-040", "MATHEMATICALLY_DEFINED"),
+        "eventual_brownian_barrier_null": ("SEM-041", "FORMULA_DERIVED"),
+    }
+    for name, (identifier, status) in expected.items():
+        record = nodes[name]
+        assert record["id"] == identifier
+        assert record["knowledge_status"] == status
+        assert record["status"] == "RESEARCH"
+        assert "lineage" not in record
+        if name == "volatility_time_scaling":
+            assert record["producers"] == []
+            assert record["consumers"] == []
+            assert "impl" not in record
+        else:
+            assert record["impl"].startswith("derived_math.")
+            assert "src/features/derived_math.py" in record["producers"]
+    assert "PROPOSED" in " ".join(nodes["volatility_time_scaling"]["validation_rules"])
+    assert "diagnostic_only" in " ".join(nodes["eventual_brownian_barrier_null"]["validation_rules"])

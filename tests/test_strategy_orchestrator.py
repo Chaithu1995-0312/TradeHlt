@@ -68,24 +68,29 @@ NEUTRAL_CANDLE = {
     "close": 1.1005, "volume": 100,
 }
 
+# Strategies read every schema slot STRICTLY (2026-10-21, no defaults in code): the fixture
+# carries all canonical slots (0.0 unless set below); session is the ORDINAL slot (1 = london).
+from features.feature_schema import CANONICAL_FEATURES as _CF   # noqa: E402
+
 NEUTRAL_FEATURES = {
-    "atr": 0.0015, "rsi_14": 50.0, "trend_bias": "neutral",
-    "sweep_detected": False, "break_of_structure": False,
+    **{_k: 0.0 for _k in _CF},
+    "atr": 0.0015, "rsi_14": 50.0, "trend_bias": 0.0,
+    "sweep_detected": False, "break_of_structure": 0.0,
     "higher_high": False, "lower_low": False,
-    "swing_high": 1.1050, "swing_low": 1.0950,
+    "last_swing_high_price": 1.1050, "swing_high": 1.0, "last_swing_low_price": 1.0950, "swing_low": 1.0,
     "disp_strength": 0.3, "retest_depth": 0.2,
     "candles_since_sweep": 5, "body_ratio": 0.3,
     "liquidity_sweep": False, "double_sweep": False,
     "volume_ratio": 1.0, "momentum_score": 0.0,
     "bb_upper": 1.1050, "bb_lower": 1.0950,
-    "rejection_wick": False, "is_inside_bar": False,
+    "rejection_wick": False, "inside_bar": 0.0,
     "ema_fast": 1.1000, "ema_slow": 1.0990,
     "ema_spread": 0.0010, "body_size": 0.0005,
     "wick_size": 0.0010, "pattern_score": 0.5,
-    "session": "london", "hour_of_day": 10.0,
-    "macd_line": 0.0, "macd_signal": 0.0, "macd_hist": 0.0,
+    "session": 1.0, "hour_of_day": 10.0,
+    "macd_line": 0.0, "macd_signal": 0.0, "macd_hist_z": 0.0,
     "zone_strength": 0.5, "trend_strength_z": 0.5,
-    "volatility_ratio": 1.0, "volatility_regime": "RANGING",
+    "volatility_ratio": 1.0, "volatility_regime": 0.0,
     "spread_pct": 0.0001,
 }
 
@@ -96,16 +101,16 @@ BULL_CANDLE = {
 
 BULL_FEATURES = {
     **NEUTRAL_FEATURES,
-    "trend_bias": "bullish", "trend_strength_z": 0.80,
-    "sweep_detected": True, "break_of_structure": True,
-    "higher_high": True, "swing_high": 1.1010,
+    "trend_bias": 1.0, "trend_strength_z": 0.80,
+    "sweep_detected": True, "break_of_structure": 1.0,
+    "higher_high": True, "last_swing_high_price": 1.1010, "swing_high": 1.0,
     "disp_strength": 0.80, "body_ratio": 0.70,
     "candles_since_sweep": 1, "liquidity_sweep": True,
     "double_sweep": True, "volume_ratio": 1.6,
     "momentum_score": 0.65, "rsi_14": 42.0,
-    "macd_hist": 0.00009, "zone_strength": 0.75,
+    "macd_hist_z": 0.00009,
     "ema_fast": 1.1015, "ema_slow": 1.0990,
-    "ema_spread": 0.0025, "volatility_regime": "TRENDING",
+    "ema_spread": 0.0025, "volatility_regime": 2.0,
 }
 
 
@@ -162,7 +167,7 @@ def test_s2_buy_signal():
     candle = {"open": 1.0903, "high": 1.0910, "low": 1.0895, "close": 1.0900, "volume": 80}
     feats = {
         **NEUTRAL_FEATURES,
-        "rsi_14": 25.0, "trend_bias": "neutral",
+        "rsi_14": 25.0, "trend_bias": 0.0,
         "bb_lower": 1.0900, "volume_ratio": 0.75, "rejection_wick": True,
     }
     r = S02MeanReversion(PAIR, TF).compute(feats, candle)
@@ -177,8 +182,8 @@ def test_s3_buy_signal():
     candle = {"open": 1.1050, "high": 1.1075, "low": 1.1045, "close": 1.1070, "volume": 300}
     feats = {
         **NEUTRAL_FEATURES,
-        "trend_bias": "bullish", "break_of_structure": True,
-        "higher_high": True, "swing_high": 1.1040,
+        "trend_bias": 1.0, "break_of_structure": 1.0,
+        "higher_high": True, "last_swing_high_price": 1.1040, "swing_high": 1.0,
         "disp_strength": 0.8, "volume_ratio": 1.5, "momentum_score": 0.7,
     }
     r = S03Breakout(PAIR, TF).compute(feats, candle)
@@ -191,7 +196,7 @@ def test_s10_bull_trap_sell():
     candle = {"open": 1.1030, "high": 1.1060, "low": 1.1005, "close": 1.1015, "volume": 200}
     feats = {
         **NEUTRAL_FEATURES,
-        "sweep_detected": True, "higher_high": True, "swing_high": 1.1040,
+        "sweep_detected": True, "higher_high": True, "last_swing_high_price": 1.1040, "swing_high": 1.0,
         "body_ratio": 0.65, "candles_since_sweep": 1,
         "liquidity_sweep": True, "double_sweep": True,
         "disp_strength": 0.75, "volume_ratio": 1.6,
@@ -250,7 +255,7 @@ def test_orchestrator_consensus_gate():
     orch = StrategyOrchestrator(PAIR, TF, config=cfg)
 
     # Patch the _aggregate directly with 1 BUY + 1 SELL
-    result = orch._aggregate([buy_result, sell_result], elapsed_ms=0.0)
+    result = orch._aggregate([buy_result, sell_result], elapsed_ms=0.0, features=NEUTRAL_FEATURES)
     assert result.signal == "NO_TRADE"
     assert "consensus_gate" in result.gate_reason
 
@@ -276,7 +281,7 @@ def test_orchestrator_buy_consensus():
         "fail_open": True,
     }
     orch = StrategyOrchestrator(PAIR, TF, config=cfg)
-    result = orch._aggregate(results, elapsed_ms=1.0)
+    result = orch._aggregate(results, elapsed_ms=1.0, features=NEUTRAL_FEATURES)
     assert result.signal == "BUY"
     assert result.agree_count == 3
     assert result.agreement_ratio == 1.0
@@ -300,7 +305,7 @@ def test_orchestrator_result_to_dict():
         "fail_open": True,
     }
     orch = StrategyOrchestrator(PAIR, TF, config=cfg)
-    res = orch._aggregate(results, elapsed_ms=2.5)
+    res = orch._aggregate(results, elapsed_ms=2.5, features=NEUTRAL_FEATURES)
     d = res.to_dict()
     assert isinstance(d, dict)
     assert d["signal"] in ("BUY", "SELL", "NO_TRADE")
@@ -367,22 +372,22 @@ def test_fuse_strategy_results_conflict():
      {**NEUTRAL_FEATURES, "rsi_14": 25.0, "bb_lower": 1.0900, "volume_ratio": 0.75, "rejection_wick": True},
      {"open": 1.0903, "high": 1.0910, "low": 1.0895, "close": 1.0900, "volume": 80}),
     (S03Breakout,
-     {**NEUTRAL_FEATURES, "trend_bias": "bullish", "break_of_structure": True,
-      "higher_high": True, "swing_high": 1.1050, "disp_strength": 0.8,
+     {**NEUTRAL_FEATURES, "trend_bias": 1.0, "break_of_structure": 1.0,
+      "higher_high": True, "last_swing_high_price": 1.1050, "swing_high": 1.0, "disp_strength": 0.8,
       "volume_ratio": 1.5, "momentum_score": 0.7},
      {"open": 1.1050, "high": 1.1075, "low": 1.1045, "close": 1.1070, "volume": 300}),
     (S04StatArb,
-     {**NEUTRAL_FEATURES, "ema_fast": 1.1040, "ema_slow": 1.1002, "trend_bias": "neutral",
+     {**NEUTRAL_FEATURES, "ema_fast": 1.1040, "ema_slow": 1.1002, "trend_bias": 0.0,
       "rsi_14": 58.0, "momentum_score": 0.35},
      NEUTRAL_CANDLE),
     (S07NewsSentiment,
-     {**NEUTRAL_FEATURES, "trend_bias": "bullish", "zone_strength": 0.70,
-      "trend_strength_z": 0.75, "momentum_score": 0.45, "break_of_structure": True,
+     {**NEUTRAL_FEATURES, "trend_bias": 1.0, "zone_strength": 0.70,
+      "trend_strength_z": 0.75, "momentum_score": 0.45, "break_of_structure": 1.0,
       "volume_ratio": 1.3},
      NEUTRAL_CANDLE),
     (S10TrapStrategy,
      {**NEUTRAL_FEATURES, "sweep_detected": True, "higher_high": True,
-      "swing_high": 1.1040, "body_ratio": 0.65, "candles_since_sweep": 1,
+      "last_swing_high_price": 1.1040, "swing_high": 1.0, "body_ratio": 0.65, "candles_since_sweep": 1,
       "liquidity_sweep": True, "double_sweep": True, "disp_strength": 0.75,
       "volume_ratio": 1.6},
      {"open": 1.1030, "high": 1.1060, "low": 1.1005, "close": 1.1015, "volume": 200}),

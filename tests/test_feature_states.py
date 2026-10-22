@@ -31,16 +31,14 @@ def test_vector_bound_set_is_exactly_the_declared_one(enc):
         "double_sweep", "trend_bias", "sweep_detected", "liquidity_sweep",
         "break_of_structure", "swing_high", "swing_low", "higher_high", "lower_low",
         "volatility_regime", "session", "volume_spike",
-        # Added by schema v5.0 (CH-htfcrt-parent-candle-smc-v1, 2026-08-15): FM-083
-        # change_of_character declares states in `structural_states` AND binds to vector
-        # index 47, so the encoder picks it up. This pin was left at 12 by that program and
-        # had been RED since; corrected 2026-09-05. NOTE it is stateful but named in no CRT
-        # `when:` clause — see tests/test_feature_surface_query.py
-        # ::test_stateful_but_unconsumed_slots_named_explicitly.
+        # Schema v5.0 / FM-083; CRT predicate use is separately link-gated.
         "change_of_character",
+        # Schema v9.0 / FM-121..123: canonical swing-sequence states. Their
+        # vector binding does not grant CRT predicate permission.
+        "higher_low", "lower_high", "sideways",
     }
     assert set(enc.vector_bound_features) == expected
-    assert len(expected) == 13
+    assert len(expected) == 16
 
 
 def test_nonvector_stateful_identities_are_known_but_not_vector_bound(enc):
@@ -179,7 +177,17 @@ def _synthetic(n: int = 400, seed: int = 7) -> pd.DataFrame:
 def test_states_round_trip_a_real_pipeline_run(enc):
     """For every bound feature: encoder(state) of the emitted value equals the ontology name for
     that exact raw value — across a full FeaturePipeline run, no X markers on real output."""
-    from features.feature_pipeline import FeaturePipeline
+    from features.market_calendar import UTC_CALENDAR
+    from features.feature_pipeline import FeaturePipeline as _FeaturePipeline
+
+
+    class FeaturePipeline(_FeaturePipeline):
+        """Synthetic frames carry no instrument; since 2026-10-21 a missing calendar raises, so these
+        tests state the UTC calendar explicitly (the previous silent default)."""
+
+        def __init__(self, df, *a, **kw):
+            kw.setdefault("calendar", UTC_CALENDAR)
+            super().__init__(df, *a, **kw)
 
     df, vectors = FeaturePipeline(_synthetic()).run()
     assert len(vectors) > 100

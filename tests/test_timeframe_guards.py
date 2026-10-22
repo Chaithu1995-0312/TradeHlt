@@ -69,7 +69,8 @@ def test_feature_pipeline_does_not_check_an_irregular_timestamp_list():
     f = _frame(5, 15)
     f["timestamp"] = pd.to_datetime(["2024-01-01 03:00", "2024-01-01 10:00", "2024-01-01 20:15",
                                      "2024-01-01 07:59", "2024-01-01 08:00"])
-    assert FeaturePipeline(f).timeframe == "M15"                  # unmeasurable, declaration trusted
+    from features.market_calendar import UTC_CALENDAR
+    assert FeaturePipeline(f, calendar=UTC_CALENDAR).timeframe == "M15"                  # unmeasurable, declaration trusted
 
 
 def test_modal_bar_minutes_is_none_without_two_distinct_timestamps():
@@ -89,8 +90,9 @@ def test_feature_pipeline_refuses_a_frame_of_another_bar_size():
 def test_feature_pipeline_accepts_the_declared_timeframe():
     from features.feature_pipeline import FeaturePipeline
 
-    assert FeaturePipeline(_frame(60, 240), timeframe="H4").timeframe == "H4"
-    assert FeaturePipeline(_frame(60, 15)).timeframe == "M15"
+    from features.market_calendar import UTC_CALENDAR
+    assert FeaturePipeline(_frame(60, 240), timeframe="H4", calendar=UTC_CALENDAR).timeframe == "H4"
+    assert FeaturePipeline(_frame(60, 15), calendar=UTC_CALENDAR).timeframe == "M15"
 
 
 def test_feature_pipeline_refuses_an_unknown_timeframe():

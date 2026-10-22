@@ -7,7 +7,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from features.feature_pipeline import FeaturePipeline
+from features.market_calendar import UTC_CALENDAR
+from features.feature_pipeline import FeaturePipeline as _FeaturePipeline
+
+
+class FeaturePipeline(_FeaturePipeline):
+    """Synthetic frames carry no instrument; since 2026-10-21 a missing calendar raises, so these
+    tests state the UTC calendar explicitly (the previous silent default)."""
+
+    def __init__(self, df, *a, **kw):
+        kw.setdefault("calendar", UTC_CALENDAR)
+        super().__init__(df, *a, **kw)
 
 
 def _synthetic(n: int = 500, seed: int = 11) -> pd.DataFrame:

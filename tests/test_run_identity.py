@@ -156,3 +156,8 @@ def test_dataset_hash_differs_between_files(tmp_path: Path):
     a.write_text("a", encoding="utf-8")
     b.write_text("b", encoding="utf-8")
     assert dataset_hash(a) != dataset_hash(b)
+
+def test_legacy_six_field_record_keeps_its_exact_shape_without_crt_selection():
+    record = _id().to_dict()
+    assert set(record) == {"run_id", "config_version", "config_hash", "dataset_hash", "artifact_timestamp", "identity_status"}
+    assert RunIdentity.from_dict(record).to_dict() == record

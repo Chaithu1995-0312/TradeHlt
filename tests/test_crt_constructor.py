@@ -78,7 +78,7 @@ def test_setup_fields_are_not_duplicated_on_engine_state():
     assert EngineState().setup is not EngineState().setup          # no shared default
 
 
-def test_only_engine_compatible_profile_exists():
+def test_unregistered_constructor_profile_is_rejected():
     with pytest.raises(ValueError):
         CRTConstructor(object(), profile="combined")
 

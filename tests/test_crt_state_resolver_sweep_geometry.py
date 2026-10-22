@@ -62,6 +62,10 @@ def _base_features(**overrides) -> dict:
         # registered structural_state with a states: block, so FeatureStateEncoder requires it
         # on every classify() call (no defaults, by design -- see feature_states.py's contract).
         "change_of_character": 0.0,
+        # Schema-v9 encoder inputs; these tests use neutral swing sequences.
+        "higher_low": 0.0,
+        "lower_high": 0.0,
+        "sideways": 0.0,
     }
     fv.update(overrides)
     return fv
@@ -421,8 +425,8 @@ def test_funnel_sweep_to_displacement_bypasses_pipeline_flag(tmp_path):
     )
     assert st == "SWEEP"
 
-    # Displacement: strong body, no pipeline flag
-    # atr_rel=0.001, close=2000 → atr_abs=2; move=3 >= 1.2*2; body=0.8; range=4 >= 1.0*2
+    # A high sweep establishes SHORT. Strength alone cannot admit the
+    # opposite bullish impulse, even with the pipeline displacement flag off.
     st2 = r.resolve(
         _base_features(
             open=1997.0, high=2001.0, low=1996.0, close=2000.0,
@@ -433,7 +437,21 @@ def test_funnel_sweep_to_displacement_bypasses_pipeline_flag(tmp_path):
         ),
         htf_id="HTF-1",
     )
-    assert st2 == "DISPLACEMENT"
+    assert st2 == "SWEEP"
+
+    # A matching bearish body passes the continuous gates without the flag.
+    # body=4, range=5, body_ratio=0.8; relative ATR=0.001 at close106.
+    st3 = r.resolve(
+        _base_features(
+            open=110.0, high=110.5, low=105.5, close=106.0,
+            atr=0.001,
+            body_ratio=0.8,
+            candle_range=5.0,
+            displacement_flag=0.0,
+        ),
+        htf_id="HTF-1",
+    )
+    assert st3 == "DISPLACEMENT"
 
 
 def test_engine_reset_rebuilds_range_from_buffer(tmp_path):

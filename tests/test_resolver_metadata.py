@@ -31,7 +31,7 @@ from features.crt_state_resolver import (  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURES, CANONICAL_FEATURE_DIM  # noqa: E402
 from features.feature_states import FeatureStateEncoder  # noqa: E402
 
-# The 6 non-vector stateful identities (lineage.vector_key: []). `classify()` cannot produce
+# Non-vector stateful identities (lineage.vector_key: []). `classify()` cannot produce
 # them; they exist only if the caller supplies them. Derived, not hardcoded, so an ontology
 # change surfaces here rather than silently shrinking the L2 map.
 _ENCODER = FeatureStateEncoder()
@@ -128,26 +128,30 @@ def test_metadata_does_not_advance_memory_on_its_own():
 
 
 # ── shape ─────────────────────────────────────────────────────────────────────────────────
-def test_l2_map_has_19_keys():
-    """The full L2 map, not `classify()`'s 13 vector-bound subset."""
+def test_l2_map_contains_all_supplied_stateful_identities():
+    """The full L2 map covers both canonical and explicitly supplied non-vector inputs."""
     md = CRTStateResolver(instrument="XAUUSD").resolve_metadata(_bar(3))
     assert set(md.l2_map) == set(_ENCODER.stateful_features)
-    assert len(md.l2_map) == 19
 
 
 def test_l2_map_is_wider_than_classify_alone():
-    """Pins the two-step construction: `classify()` alone would silently return 13."""
+    """Dropping the non-vector overlay must lose exactly those supplied identities."""
     feat = _bar(3)
-    assert len(_ENCODER.classify(feat)) == 13
-    assert len(CRTStateResolver(instrument="XAUUSD").resolve_metadata(feat).l2_map) == 19
+    classified = _ENCODER.classify(feat)
+    full = CRTStateResolver(instrument="XAUUSD").resolve_metadata(feat).l2_map
+    assert set(classified) == set(_ENCODER.vector_bound_features)
+    assert set(full) - set(classified) == set(_NON_VECTOR)
+    assert set(classified) <= set(full)
+    assert _NON_VECTOR
 
 
-def test_feature_vector_contains_canonical_48():
-    """The 48 canonical names are a SUBSET — the echoed dict also carries non-vector extras."""
-    md = CRTStateResolver(instrument="XAUUSD").resolve_metadata(_bar(1))
-    assert CANONICAL_FEATURE_DIM == 48
-    assert set(CANONICAL_FEATURES).issubset(md.feature_vector)
+def test_feature_vector_contains_current_canonical_schema_and_supplied_extras():
+    """The echoed row preserves canonical names and supplied non-vector extras."""
+    feat = _bar(1)
+    md = CRTStateResolver(instrument="XAUUSD").resolve_metadata(feat)
+    assert len(set(md.feature_vector) & set(CANONICAL_FEATURES)) == CANONICAL_FEATURE_DIM
     assert set(_NON_VECTOR).issubset(md.feature_vector)
+    assert md.feature_vector == feat
 
 
 def test_affinity_and_gate_keys_are_declared_states():
@@ -215,7 +219,7 @@ def test_supply_contract_can_report_instead_of_raising():
     assert md.supply_ok is False
     assert required[0] in md.missing_when
     # ...and evaluation still completed rather than dropping the row.
-    assert len(md.l2_map) == 18  # the popped non-vector identity is genuinely absent
+    assert set(md.l2_map) == set(_ENCODER.stateful_features) - {required[0]}
 
 
 def test_supply_ok_when_fully_supplied():

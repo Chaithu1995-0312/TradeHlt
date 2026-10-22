@@ -37,13 +37,17 @@ def test_no_zone_is_distinct_from_a_close_on_the_edge():
 def test_no_swing_is_undefined_not_inside():
     """Before a swing is confirmed the value is None. INSIDE is a later, different value.
 
-    A flat book does confirm swings once k bars exist on both sides of a pivot
-    (`causal_structure_series`). Those later bars are INSIDE, which must stay
-    distinguishable from the earlier None.
+    A pivot is a STRICT extreme (2026-10-21, MKT-L01: a tie is not a pivot), so a flat book
+    never confirms a swing and stays None throughout. A book with one real peak/trough at bar 3
+    confirms it k bars later; the bars after that are INSIDE, which must stay distinguishable
+    from the earlier None.
     """
     n = 12
+    flat = structural_position([10.0] * n, [9.0] * n, [9.5] * n, k=3)
+    assert all(value is None for value in flat.values)
     highs = [10.0] * n
     lows = [9.0] * n
+    highs[3], lows[3] = 11.0, 8.0
     closes = [9.5] * n
     series = structural_position(highs, lows, closes, k=3)
     assert all(value is None for value in series.values[:6])

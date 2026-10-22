@@ -302,3 +302,18 @@ def test_ownership_dispatch_map_provenance(tool):
     )
     v2 = _scan_snippet(tool, evil2)
     assert any(x["name"] == "displacement_atr_ratio" for x in v2), "evil-bound dispatch must be flagged"
+
+
+def test_research_names_are_policed_and_cannot_be_locally_derived(tool):
+    names = tool._registered_names()
+    assert {"trailing_price_change_moments", "eventual_brownian_barrier_null"} <= names
+    violations = _scan_snippet(tool, "eventual_brownian_barrier_null = numerator / denominator\n")
+    assert any(v["name"] == "eventual_brownian_barrier_null" for v in violations)
+
+
+def test_research_dispatch_has_proven_registry_authority(tool):
+    source = (
+        "from features.formula_registry import compute_research\n"
+        "eventual_brownian_barrier_null = compute_research('eventual_brownian_barrier_null')\n"
+    )
+    assert not _scan_snippet(tool, source)

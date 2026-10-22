@@ -19,13 +19,11 @@ from core.gate_intelligence import GateIntelligence, compute_crt_levels
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
-_BASE_CONFIG: dict = {
-    "gate_weight_intent":      0.35,
-    "gate_weight_vol":         0.20,
-    "gate_weight_liquidity":   0.20,
-    "gate_weight_structure":   0.25,
-    "gate_approval_threshold": 0.55,
-}
+# The gate takes EVERY number from config (2026-10-21 config-first, no defaults in code): the complete
+# gate section lives in the shared planner test fixture.
+from tests.helpers.planner_config import LEGACY_PLANNER_VALUES_2026_09_28 as _PLANNER_VALUES
+
+_BASE_CONFIG: dict = {k: v for k, v in _PLANNER_VALUES.items() if k in GateIntelligence.GATE_CONFIG_KEYS}
 
 
 def _gate(overrides: dict | None = None) -> GateIntelligence:

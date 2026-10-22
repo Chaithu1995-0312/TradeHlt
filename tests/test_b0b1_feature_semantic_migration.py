@@ -240,7 +240,7 @@ def test_ontology_machine_readable_identity_fields():
     # renamed, so the misnomer no longer exists to deprecate). semantic_quantity is unchanged —
     # it was always the truth this entry asserted.
     assert cr["status"] == "resolved_renamed_v4" and cr["semantic_quantity"] == "candle_range"
-    assert cr["vector_key"] == "candle_range" and "wick_size" in cr["aliases"]
+    assert cr["vector_key"] == "candle_range" and "wick_size" not in cr["aliases"]
 
 
 def test_indicator_identities_declare_sma_not_wilder():

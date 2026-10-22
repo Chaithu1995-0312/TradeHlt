@@ -9,7 +9,7 @@ Tests:
     - StrategyMetrics fields in valid ranges
     - too-short CSV returns empty dict
     - finalise() sets win_rate, profit_factor, expectancy correctly
-    - _row_to_features() maps trend_bias integers to strings
+    - _row_to_features() passes the numeric schema trend_bias through (no labels)
 
   MultiStrategyValidator
     - validate() with no CSV paths returns REJECT
@@ -131,7 +131,10 @@ class TestStrategyBacktester:
         _write_synthetic_csv(csv_path, n_rows=300)
         bt = StrategyBacktester(pair="EURUSD", timeframe="M15", warmup=50, max_forward_candles=20)
         results = bt.run(str(csv_path))
-        assert set(results.keys()) == {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"}
+        # every strategy the orchestrator registers (S11-S17 added 2026-10-21)
+        from strategies.strategy_orchestrator import _STRATEGY_CLASSES
+        assert set(results.keys()) == set(_STRATEGY_CLASSES)
+        assert {"S1", "S10", "S11", "S17"} <= set(results.keys())
 
     def test_metrics_in_valid_ranges(self, tmp_path):
         csv_path = tmp_path / "EURUSD_M15.csv"
@@ -162,8 +165,8 @@ class TestStrategyBacktester:
                          "close": 1.105, "volume": 1000.0, "atr": 0.001,
                          "session": 1, "volatility_regime": 0})
         feat = StrategyBacktester._row_to_features(row)
-        assert feat["trend_bias"] in ("bullish", "bearish", "neutral")
-        assert feat["trend_bias"] == "bearish"  # -1 → bearish
+        # 2026-10-21 one keyword, one meaning: the schema value passes through unchanged
+        assert feat["trend_bias"] == -1.0
 
     def test_row_to_features_trend_bias_bullish(self):
         import pandas as pd
@@ -171,7 +174,7 @@ class TestStrategyBacktester:
                          "close": 1.105, "volume": 1000.0, "atr": 0.001,
                          "session": 1, "volatility_regime": 0})
         feat = StrategyBacktester._row_to_features(row)
-        assert feat["trend_bias"] == "bullish"
+        assert feat["trend_bias"] == 1.0
 
 
 # ── MultiStrategyValidator ─────────────────────────────────────────────────────

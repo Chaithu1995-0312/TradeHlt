@@ -214,7 +214,7 @@ def test_resolver_envelope_is_none_when_switch_is_off(tmp_path):
 
 
 def test_resolver_envelope_populated_against_the_real_resolver(tmp_path):
-    """End-to-end with the REAL resolver: a fully-supplied bar yields the full 19-key L2 map."""
+    """End-to-end with the REAL resolver: a fully-supplied bar yields every declared stateful identity."""
     from features.crt_state_resolver import CRTStateResolver
     from features.feature_schema import CANONICAL_FEATURES
     from features.feature_states import FeatureStateEncoder
@@ -230,7 +230,7 @@ def test_resolver_envelope_populated_against_the_real_resolver(tmp_path):
     _emit(em, feature_dict=feat)
 
     row = _last_row(em)
-    assert len(row["resolver.l2_map"]) == 19
+    assert set(row["resolver.l2_map"]) == set(enc.stateful_features)
     assert row["resolver.supply_ok"] is True
     assert row["resolver.missing_when"] == []
     assert isinstance(row["resolver.predicate_affinity"], dict)

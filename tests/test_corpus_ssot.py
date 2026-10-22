@@ -337,3 +337,12 @@ def test_G_program_candidates_must_be_one_corpus(monkeypatch, tmp_path):
     NEWER = _newer(tmp_path)
     with pytest.raises(ValueError, match="different corpora"):
         io_util.resolve_ohlcv(["data/mt5/XAUUSD_M15.csv", str(NEWER)])
+
+def test_cached_corpus_preserves_declared_timeframe_per_view(tmp_path):
+    path = tmp_path / "native_h4.csv"
+    path.write_text("timestamp,open,high,low,close,volume\n2026-01-01 00:00:00,100,101,99,100,5\n2026-01-01 04:00:00,100,101,99,100,5\n", encoding="utf-8")
+    m15 = cs.load(path, "BTCUSDT", timeframe="M15", sequence_check=False)
+    h4 = cs.load(path, "BTCUSDT", timeframe="H4", sequence_check=False)
+    assert m15.timeframe == "M15" and h4.timeframe == "H4"
+    assert m15.sha256 == h4.sha256 and m15.data == h4.data
+    assert cs.load(path, "BTCUSDT", timeframe="H4", sequence_check=False) is h4

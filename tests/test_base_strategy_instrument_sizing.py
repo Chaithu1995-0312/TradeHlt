@@ -28,7 +28,11 @@ def test_xauusd_s6_reachable_bar_sizes_above_zero():
     s = _Probe("XAUUSD", "M15")
     dist = 5.54 * 0.5  # ATR * sl_atr_mult on the S6-reachable bar
     lot = s._get_lot_size(s._sl_pips(2000.0, 2000.0 - dist))
-    assert lot == pytest.approx(1.07)
+    # Derived from the configured INR budget (capital_management.max_risk_per_trade_inr), so a
+    # user change to the budget moves the expectation with it: 25000 -> 1.07, 3000 -> 0.12.
+    expect = math.floor(bs._MAX_RISK_PER_TRADE / (dist * 100.0 * bs._USD_TO_INR_RATE) * 100.0 + 1e-9) / 100.0
+    assert lot > 0.0
+    assert lot == pytest.approx(expect)
 
 
 def test_xauusd_sl_inr_is_within_risk_cap():
@@ -90,7 +94,10 @@ def test_legacy_lot_never_exceeds_risk_cap(sl_pips):
 
 def test_atr_price_is_relative_atr_times_close():
     assert BaseStrategy._atr_price({"atr": 0.0015}, 2000.0) == pytest.approx(3.0)
-    assert BaseStrategy._atr_price({}, 2000.0) == 0.0
+    # 2026-10-21 (no defaults in code): a missing atr slot raises instead of reading as 0.0
+    from strategies.base_strategy import MissingStrategyInput
+    with pytest.raises(MissingStrategyInput):
+        BaseStrategy._atr_price({}, 2000.0)
 
 
 def test_s6_gold_stop_is_dollars_not_fractions_of_a_cent():
@@ -100,7 +107,7 @@ def test_s6_gold_stop_is_dollars_not_fractions_of_a_cent():
     price = 2400.0
     atr_rel = 0.002  # close-relative canonical ATR ~ $4.8
     feats = {"atr": atr_rel, "macd_hist_z": 3.0, "momentum_score": 0.9, "body_ratio": 0.8,
-             "volume_ratio": 1.5, "hour_of_day": 10}
+             "volume_ratio": 1.5, "hour_of_day": 10, "volatility_ratio": 1.0, "spread_pct": 0.0001}
     candle = {"open": price - 1, "high": price + 1, "low": price - 2, "close": price,
               "volume": 100, "timestamp": 0}
     r = s.compute(feats, candle)

@@ -42,7 +42,11 @@ def test_a_second_break_on_a_different_level_on_the_next_bar_is_legal():
 
 def test_undefined_position_is_none_not_inside_and_not_zero():
     n = 8
-    values = structural_position([10.0] * n, [9.0] * n, [9.5] * n, k=2)
+    # strict pivots (2026-10-21, MKT-L01): a flat book confirms nothing, so give it one real
+    # peak/trough at bar 2, confirmed k=2 bars later.
+    highs, lows = [10.0] * n, [9.0] * n
+    highs[2], lows[2] = 11.0, 8.0
+    values = structural_position(highs, lows, [9.5] * n, k=2)
     assert values.values[0] is None
     assert values.values[0] is not StructuralPosition.INSIDE
     assert values.values[5] is StructuralPosition.INSIDE

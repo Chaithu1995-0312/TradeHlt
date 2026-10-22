@@ -13,7 +13,18 @@ import pandas as pd
 import pytest
 
 from features.causal_structure import causal_structure_series
-from features.feature_pipeline import FeaturePipeline, SWING_WINDOW
+from features.feature_pipeline import SWING_WINDOW
+from features.market_calendar import UTC_CALENDAR
+from features.feature_pipeline import FeaturePipeline as _FeaturePipeline
+
+
+class FeaturePipeline(_FeaturePipeline):
+    """Synthetic frames carry no instrument; since 2026-10-21 a missing calendar raises, so these
+    tests state the UTC calendar explicitly (the previous silent default)."""
+
+    def __init__(self, df, *a, **kw):
+        kw.setdefault("calendar", UTC_CALENDAR)
+        super().__init__(df, *a, **kw)
 from features.feature_identity import (
     get_by_feature_id,
     load_identity_registry,

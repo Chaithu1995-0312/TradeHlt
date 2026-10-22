@@ -169,19 +169,15 @@ def test_risk_authority_match(quality, expected_auth):
 
 def test_timeout_protection():
     """Simulate a slow _inference_base exceeding 100ms — should return fallback."""
-    import engines.tradenet_meta_engine as _mod
-
     engine = _make_engine()
     engine._load_failed = True
-
-    original_timeout = _mod._TIMEOUT_MS
 
     def _slow_inference(features):
         time.sleep(0.2)   # 200ms — exceeds any reasonable limit
         return 0.8
 
     try:
-        _mod._TIMEOUT_MS = 5   # drop to 5ms so the sleep reliably trips it
+        engine._p["timeout_ms"] = 5   # drop to 5ms so the sleep reliably trips it (config: tradenet_meta_blend.timeout_ms)
         engine._inference_base = _slow_inference
 
         g, r, z = _neutral_results()
@@ -192,4 +188,4 @@ def test_timeout_protection():
             "Expected fallback output after timeout, got: " + str(result)
         )
     finally:
-        _mod._TIMEOUT_MS = original_timeout
+        pass

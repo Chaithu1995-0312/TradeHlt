@@ -27,7 +27,19 @@ from features.feature_identity import (
     load_identity_registry,
     resolve_by_name,
 )
-from features.feature_pipeline import FeaturePipeline, SWING_WINDOW
+from features.feature_pipeline import SWING_WINDOW
+from features.market_calendar import UTC_CALENDAR
+from features.feature_pipeline import FeaturePipeline as _FeaturePipeline
+
+
+class FeaturePipeline(_FeaturePipeline):
+    """Synthetic frames carry no instrument; since 2026-10-21 a missing calendar raises, so these
+    tests state the UTC calendar explicitly (the previous silent default)."""
+
+    def __init__(self, df, *a, **kw):
+        if not df.attrs.get("instrument"):
+            kw.setdefault("calendar", UTC_CALENDAR)
+        super().__init__(df, *a, **kw)
 from data_ingestion.xauusd_phase1_candidate import require_phase1_frozen_candidate
 
 

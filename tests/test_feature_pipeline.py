@@ -19,7 +19,18 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from features.feature_pipeline import FeaturePipeline, build_features, build_feature_vector
+from features.feature_pipeline import build_features, build_feature_vector
+from features.market_calendar import UTC_CALENDAR
+from features.feature_pipeline import FeaturePipeline as _FeaturePipeline
+
+
+class FeaturePipeline(_FeaturePipeline):
+    """Synthetic frames carry no instrument; since 2026-10-21 a missing calendar raises, so these
+    tests state the UTC calendar explicitly (the previous silent default)."""
+
+    def __init__(self, df, *a, **kw):
+        kw.setdefault("calendar", UTC_CALENDAR)
+        super().__init__(df, *a, **kw)
 from features.feature_schema import CANONICAL_FEATURES, FEATURE_INDEX_MAP
 from features.schema_validator import validate_features
 
@@ -612,6 +623,25 @@ def test_pipeline_monitor_detects_extreme_drift():
     assert severity in ("soft", "hard"), (
         f"Expected soft/hard drift for extreme features, got '{severity}'"
     )
+
+
+def test_mt5_tick_count_stays_off_the_volume_column():
+    """Binance base volume and an MT5 tick count stay on separate columns."""
+    df = _make_synthetic_ohlcv(40)
+    exchange = df["volume"].to_numpy().copy()
+    ticks = exchange * 0.01 + 3.0
+    df["mt5_tick_count"] = ticks
+    pipe = FeaturePipeline(df)
+    pipe.compute_volume_features()
+    out = pipe.df
+    assert np.allclose(out["volume"].to_numpy(), exchange)
+    assert np.allclose(out["mt5_tick_count"].to_numpy(), ticks)
+    assert "mt5_tick_count" not in CANONICAL_FEATURES
+
+    bare = _make_synthetic_ohlcv(40, seed=7)
+    bare_pipe = FeaturePipeline(bare)
+    bare_pipe.compute_volume_features()
+    assert "mt5_tick_count" not in bare_pipe.df.columns
 
 
 if __name__ == "__main__":

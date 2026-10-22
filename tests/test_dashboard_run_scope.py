@@ -78,6 +78,58 @@ def test_resolve_run_none_when_instrument_has_no_runs():
     assert _resolve_run("NOT_A_REAL_INSTRUMENT_XYZ", None) is None
 
 
+def _make_run(path, inst, trades=True):
+    path.mkdir(parents=True)
+    name = f"{inst}_trades.csv" if trades else f"{inst}_summary.json"
+    (path / name).write_text("{}" if not trades else "trade_id\n", encoding="utf-8")
+
+
+def test_run_folder_shapes_legacy_range_named_and_nested(tmp_path, monkeypatch):
+    """Both ReportWriter folder shapes list and resolve; old ids are unchanged.
+
+    Synthetic tree (no real results/ needed): legacy ``run_<ts>_<INSTR>``,
+    config-suffixed, ``__<range>``-suffixed, a nested run (id ``<sub>/<name>``)
+    whose folder name repeats a top-level one, plus decoys that must NOT list
+    under XAUUSD (another instrument, a run with no trades/summary).
+    """
+    import src.control_plane.dashboard_api as dash
+
+    inst = "XAUUSD"
+    legacy = "run_20260916_101942_XAUUSD"
+    cfg = "run_20260922_044800_XAUUSD_v2_htfcrt_2026_08_7de09f62"
+    ranged = "run_20260923_072728_XAUUSD__20240522..20260521_v2_htfcrt_2026_08_7de09f62"
+    nested = "k23_shadow/run_20260924_194133_XAUUSD__20240522..20260521_v2_cfg_7de09f62"
+    dup = "run_fresh_stamp_20260916_2250_XAUUSD/run_20260916_101942_XAUUSD"
+    for rid in (legacy, cfg, ranged, nested):
+        _make_run(tmp_path / rid, inst)
+    _make_run(tmp_path / dup, inst, trades=False)  # summary-only still counts
+    _make_run(tmp_path / "run_20260930_000000_BTCUSDXAUUSD__20240101..20240201_x", "BTCUSDXAUUSD")
+    _make_run(tmp_path / "run_20260930_000000_EURUSD__20240101..20240201_x", "EURUSD")
+    (tmp_path / "run_20261001_000000_XAUUSD__20240101..20240201_empty").mkdir()
+    monkeypatch.setattr(dash, "RESULTS_DIR", tmp_path)
+
+    ids = [r.run_id for r in dash._iter_run_dirs(inst)]
+    # chronological by run folder name; a repeated name puts top-level first
+    assert ids == [legacy, dup, cfg, ranged, nested]
+
+    # legacy id resolves to the same top-level dir it always did
+    old = dash._resolve_run(inst, legacy)
+    assert old is not None and old.run_dir == tmp_path / legacy
+    # range-named + nested runs are openable by the id the picker shows
+    for rid in (ranged, nested, dup):
+        r = dash._resolve_run(inst, rid)
+        assert r is not None and r.run_dir == tmp_path / rid
+    assert dash._resolve_run(inst, None).run_id == nested  # latest
+    # a run of another instrument never resolves under XAUUSD
+    assert dash._resolve_run(inst, "run_20260930_000000_EURUSD__20240101..20240201_x") is None
+    assert [r.run_id for r in dash._iter_run_dirs("EURUSD")] == [
+        "run_20260930_000000_EURUSD__20240101..20240201_x"]
+
+    payload = dash.TradingDashboardAPI().runs_payload(inst)
+    assert [r["run_id"] for r in payload["runs"]] == list(reversed(ids))
+    assert payload["runs"][0]["started_at"].startswith("20260924_194133_XAUUSD")
+
+
 # ── executive_payload ───────────────────────────────────────────────────────
 
 def test_executive_payload_unknown_run_id_is_not_ok():
