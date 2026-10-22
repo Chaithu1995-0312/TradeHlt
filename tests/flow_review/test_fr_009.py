@@ -9,7 +9,6 @@ assembly is reproduced here. Tolerance allows float32 canonical-vector rounding.
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-009", raises=AssertionError)
 def test_backtest_atr_dict_preserves_price_atr(bounded_orchestrator_calls):
     from strategies.base_strategy import BaseStrategy
 

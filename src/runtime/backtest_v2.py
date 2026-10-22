@@ -2531,6 +2531,14 @@ class BacktestRunner:
                     c: (enriched_df[c].to_numpy() if c in enriched_df.columns else None)
                     for c in ("displacement_flag", "retest_flag", "rsi_state")
                 }
+                # FR-002: the canonical swing_high / swing_low vector slots are 0/1 confirmation flags;
+                # the swing PRICES S5 builds its grid from are non-vector columns of the same frame.
+                # Retained additively (same pattern as _resolver_extra_arrays above); an absent column
+                # stays None and is simply not supplied - never fabricated as 0.0.
+                self._swing_price_arrays = {
+                    c: (enriched_df[c].to_numpy() if c in enriched_df.columns else None)
+                    for c in ("last_swing_high_price", "last_swing_low_price")
+                }
                 # Build O(1) timestamp → row-index lookup.
                 # This replaces the broken candle_idx integer lookup which suffered from:
                 #   (a) 1-based vs 0-based offset, and
@@ -3850,7 +3858,17 @@ class BacktestRunner:
                                     if i < len(feature_vector)
                                 }
                                 _feat_dict["close"] = candle.close
-                                _feat_dict["atr"] = engine.state.atr_abs
+                                # FR-006b: S6 requires spread_pct; the caller supplies the configured fraction.
+                                _feat_dict["spread_pct"] = self.cfg.simulated_spread_pct
+                                # FR-002: swing PRICES for S5 (finite values only; a NaN warmup value is not supplied).
+                                for _sk, _sarr in (getattr(self, "_swing_price_arrays", None) or {}).items():
+                                    if _sarr is not None and _fv_idx >= 0:
+                                        _sv = float(_sarr[_fv_idx])
+                                        if _sv == _sv:
+                                            _feat_dict[_sk] = _sv
+                                # FR-009: keep the canonical CLOSE-RELATIVE atr from feature_vector. Strategies
+                                # convert to price units via BaseStrategy._atr_price (atr * close, FM-074); writing
+                                # engine.state.atr_abs here made that conversion multiply by close twice.
                                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
                                 # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).

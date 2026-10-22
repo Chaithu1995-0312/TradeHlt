@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-002")
 def test_grid_uses_swing_prices_with_canonical_flags(grid, candle):
     features = {"swing_high": np.int8(1), "swing_low": np.int8(0),
                 "last_swing_high_price": 2700.0,

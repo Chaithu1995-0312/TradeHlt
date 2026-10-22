@@ -100,8 +100,10 @@ class S05Grid(BaseStrategy):
         min_conf: float = float(cfg["min_confidence"])
         min_range_atr: float = float(cfg["min_range_atr"])
 
-        swing_high = float(features.get("swing_high", 0.0))
-        swing_low = float(features.get("swing_low", 0.0))
+        # FR-002: canonical swing_high/swing_low are 0/1 confirmation flags (feature_pipeline.py), not prices.
+        # Prefer the price columns; keep the legacy price-valued keys for strategy_backtest callers.
+        swing_high = float(features.get("last_swing_high_price", features.get("swing_high", 0.0)))
+        swing_low = float(features.get("last_swing_low_price", features.get("swing_low", 0.0)))
         close = float(candle["close"])
         atr = self._atr_price(features, close)
 

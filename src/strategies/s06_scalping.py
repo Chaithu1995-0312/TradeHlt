@@ -110,7 +110,7 @@ class S06Scalping(BaseStrategy):
         max_spread: float = float(cfg["max_spread_pct"])
 
         hour = float(features.get("hour_of_day", 12.0))
-        spread_pct = float(features.get("spread_pct", 0.0))
+        spread_pct = float(features["spread_pct"])   # FR-006: no silent 0.0; the caller must supply it
         volatility_ratio = float(features.get("volatility_ratio", 1.0))
 
         # Session + quality guards
