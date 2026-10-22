@@ -103,8 +103,10 @@ def bounded_orchestrator_calls(request, tmp_path, fr006_temp_patch):
         cache[key] = json.loads((output / "captured.json").read_text(encoding="utf-8"))
         request.config._review_replay_cache = cache
     payload = cache[key]
-    assert payload["calls"], "Real runner never called StrategyOrchestrator.compute"
-    assert all(call["original_called"] for call in payload["calls"])
+    if not payload["calls"]:
+        raise RuntimeError("BLOCKED: real runner never called StrategyOrchestrator.compute")
+    if not all(call["original_called"] for call in payload["calls"]):
+        raise RuntimeError("Invalid replay evidence: a captured call did not invoke original compute")
     print("REPLAY EVIDENCE:", {key: value for key, value in payload.items() if key != "calls"})
     first = payload["calls"][0]
     print(f"CAPTURED={len(payload['calls'])}; FIRST ATR_PRICE={first['atr_price']}; ATR_ABS={first['atr_abs']}; TIMESTAMP={first['timestamp']}")
