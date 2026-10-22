@@ -1,0 +1,192 @@
+
+============================== PACKET A-0312 ==============================
+
+Act as a strict senior engineer doing a SEMANTIC review (logic and intent, not style or formatting).
+
+CONTEXT
+- Project: Tradelatest: Python quantitative trading system - M15 OHLCV candles -> CRT state machine + feature pipeline -> 4-engine fusion -> ExecutionPlanner -> UltronRiskGate; research, governance and agent layers on top. File-backed, no database.
+- Flow under review: A-0312 (tier A) - root strategies.s06_scalping:S06Scalping.__init__
+- Intended behaviour (spec):
+  [strategies] (authority: CLAUDE.md F-115, F-116)
+  - Stop/target distances are PRICE distances: use BaseStrategy._atr_price (= atr*close), never the raw close-relative `atr`.
+  - Lot sizes are capped (floor, not nearest rounding) and instrument-spec aware.
+  - Strategies must read the columns/vocabulary their producers actually emit (a consumer reading a different vocabulary or scale than its producer is the F-116 defect class).
+- Call chain (from call graph; [i] = inferred edge, unique method name, unproven): S06Scalping.__init__ -> _load_s6_cfg -> S06Scalping.strategy_id [i] -> S06Scalping.compute [i] -> S06Scalping._detect_cross
+- Called from: (none in repo - entry point or dead code)
+
+CODE (only these functions are under review; STUBS are context only)
+### strategies.s06_scalping:S06Scalping.__init__  (src/strategies/s06_scalping.py:79-95)
+   79|     def __init__(
+   80|         self,
+   81|         pair: str,
+   82|         timeframe: str,
+   83|         config: Optional[dict] = None,
+   84|     ) -> None:
+   85|         super().__init__(pair, timeframe, config)
+   86|         self._macd_buf: deque = deque(maxlen=2)
+   87|         if config is not None:
+   88|             self._cfg_s6 = require_all(
+   89|                 config, _S06Scalping_KEYS,
+   90|                 section_name="strategy_engine.s06_scalping", consumer="S06Scalping",
+   91|             )
+   92|         else:
+   93|             if not S06Scalping._cfg_s6:
+   94|                 S06Scalping._cfg_s6 = _load_s6_cfg()
+   95|             self._cfg_s6 = S06Scalping._cfg_s6
+
+### strategies.s06_scalping:_load_s6_cfg  (src/strategies/s06_scalping.py:57-66)
+   57| def _load_s6_cfg() -> dict:
+   58|     se = get_prod_section("strategy_engine")
+   59|     if "s06_scalping" not in se:
+   60|         raise ConfigKeyMissingError(
+   61|             ["s06_scalping"], section="strategy_engine", consumer="S06Scalping",
+   62|         )
+   63|     return require_all(
+   64|         se["s06_scalping"], _S06Scalping_KEYS,
+   65|         section_name="strategy_engine.s06_scalping", consumer="S06Scalping",
+   66|     )
+
+### strategies.s06_scalping:S06Scalping.compute  (src/strategies/s06_scalping.py:101-200)
+  101|     def compute(self, features: dict, candle: dict) -> StrategyResult:
+  102|         cfg = self._cfg_s6
+  103|         macd_min: float = float(cfg["macd_hist_min"])
+  104|         mom_min: float = float(cfg["momentum_min"])
+  105|         sl_mult: float = float(cfg["sl_atr_mult"])
+  106|         tp_rr: float = float(cfg["tp_rr_ratio"])
+  107|         min_conf: float = float(cfg["min_confidence"])
+  108|         hour_start: int = int(cfg["session_hours_start"])
+  109|         hour_end: int = int(cfg["session_hours_end"])
+  110|         max_spread: float = float(cfg["max_spread_pct"])
+  111| 
+  112|         hour = float(features.get("hour_of_day", 12.0))
+  113|         spread_pct = float(features.get("spread_pct", 0.0))
+  114|         volatility_ratio = float(features.get("volatility_ratio", 1.0))
+  115| 
+  116|         # Session + quality guards
+  117|         if not (hour_start <= hour <= hour_end):
+  118|             return self._no_trade("UNKNOWN")
+  119|         if spread_pct > max_spread:
+  120|             return self._no_trade("UNKNOWN")
+  121|         if volatility_ratio > 2.0:
+  122|             return self._no_trade("VOLATILE")
+  123| 
+  124|         macd_hist = float(features.get("macd_hist_z", 0.0))   # v4.0: v3.0 emitted the z-score under `macd_hist`
+  125|         momentum = float(features.get("momentum_score", 0.0))
+  126| 
+  127|         self._macd_buf.append(macd_hist)
+  128|         cross_detected = self._detect_cross()
+  129| 
+  130|         signal: Optional[str] = None
+  131| 
+  132|         if macd_hist > macd_min and momentum > mom_min:
+  133|             signal = "BUY"
+  134|         elif macd_hist < -macd_min and momentum < -mom_min:
+  135|             signal = "SELL"
+  136| 
+  137|         if signal is None:
+  138|             return self._no_trade("RANGING")
+  139| 
+  140|         body_ratio = float(features.get("body_ratio", 0.0))
+  141|         volume_ratio = float(features.get("volume_ratio", 1.0))
+  142|         close = float(candle["close"])
+  143|         atr = self._atr_price(features, close)
+  144| 
+  145|         if close <= 0.0 or atr <= 0.0:
+  146|             return self._no_trade("RANGING")
+  147| 
+  148|         confidence = 0.55
+  149|         if cross_detected:
+  150|             confidence += 0.15
+  151|         if body_ratio > 0.6:
+  152|             confidence += 0.10
+  153|         if volume_ratio > 1.1:
+  154|             confidence += 0.05
+  155|         confidence = min(confidence, 1.0)
+  156| 
+  157|         if confidence < min_conf:
+  158|             return self._no_trade("RANGING")
+  159| 
+  160|         regime = "TRENDING"
+  161| 
+  162|         if signal == "BUY":
+  163|             sl = close - atr * sl_mult
+  164|             tp = close + (close - sl) * tp_rr
+  165|         else:
+  166|             sl = close + atr * sl_mult
+  167|             tp = close - (sl - close) * tp_rr
+  168| 
+  169|         sl_pips = self._sl_pips(close, sl)
+  170|         lot = self._get_lot_size(sl_pips)
+  171|         if lot <= 0.0:
+  172|             return self._no_trade(regime)
+  173| 
+  174|         sl_inr = self._calc_sl_inr(close, sl, lot)
+  175|         tp_inr = self._calc_tp_inr(close, tp, lot)
+  176|         score = min(abs(macd_hist) / (macd_min * 5), 1.0)
+  177| 
+  178|         result = StrategyResult(
+  179|             score=score,
+  180|             intent="BREAKOUT",
+  181|             regime=regime,
+  182|             signal=signal,
+  183|             confidence=confidence,
+  184|             entry=close,
+  185|             sl=sl,
+  186|             tp=tp,
+  187|             sl_inr=sl_inr,
+  188|             tp_inr=tp_inr,
+  189|             roi_min=self._calc_roi(close, tp, 0.4),
+  190|             roi_max=self._calc_roi(close, tp, 1.0),
+  191|             strategy_id=self.strategy_id,
+  192|             pair=self.pair,
+  193|             timeframe=self.timeframe,
+  194|         )
+  195|         result.validate()
+  196|         logger.info(
+  197|             "S6 Scalp signal: %s %s macd_hist=%.5f cross=%s conf=%.2f sl_inr=INR%.0f",
+  198|             signal, self.pair, macd_hist, cross_detected, confidence, sl_inr,
+  199|         )
+  200|         return result
+
+### strategies.s06_scalping:S06Scalping._detect_cross  (src/strategies/s06_scalping.py:202-207)
+  202|     def _detect_cross(self) -> bool:
+  203|         """True when MACD histogram changed sign this bar (fresh cross)."""
+  204|         if len(self._macd_buf) < 2:
+  205|             return False
+  206|         prev, curr = self._macd_buf[0], self._macd_buf[1]
+  207|         return (prev >= 0.0) != (curr >= 0.0)
+STUBS (callees outside this flow - signature + first docstring line only)
+- config_layer.strict_config:require_all  src/config_layer/strict_config.py:109  `def require_all(`  - Return ``{key: section[key]}`` for every key; raise once listing ALL absent keys.
+- config_layer.production_config:get_prod_section  src/config_layer/production_config.py:490  `def get_prod_section(section: str, version: Optional[str] = None) -> dict:`  - Return a raw dict section from the production config JSON.
+- config_layer.strict_config:ConfigKeyMissingError.__init__  src/config_layer/strict_config.py:45  `def __init__(`
+- strategies.base_strategy:BaseStrategy._no_trade  src/strategies/base_strategy.py:190  `def _no_trade(self, regime: str = "UNKNOWN") -> StrategyResult:`  - Standard NO_TRADE return — call when conditions are not met.
+- strategies.base_strategy:BaseStrategy._atr_price  src/strategies/base_strategy.py:220  `def _atr_price(features: dict, close: float) -> float:`  - ATR in PRICE units, for SL/TP/range distances.
+- strategies.base_strategy:BaseStrategy._sl_pips  src/strategies/base_strategy.py:231  `def _sl_pips(self, entry: float, sl: float) -> float:`
+- strategies.base_strategy:BaseStrategy._get_lot_size  src/strategies/base_strategy.py:135  `def _get_lot_size(self, sl_pips: float) -> float:`  - ATR-based position sizing: maximum lots before sl_inr exceeds cap.
+- strategies.base_strategy:BaseStrategy._calc_sl_inr  src/strategies/base_strategy.py:163  `def _calc_sl_inr(self, entry: float, sl: float, lot_size: float) -> float:`  - INR loss if SL is hit.
+- strategies.base_strategy:BaseStrategy._calc_tp_inr  src/strategies/base_strategy.py:171  `def _calc_tp_inr(self, entry: float, tp: float, lot_size: float) -> float:`  - INR gain if TP is hit.
+- strategies.base_strategy:BaseStrategy._calc_roi  src/strategies/base_strategy.py:179  `def _calc_roi(self, entry: float, tp: float, fill_fraction: float = 1.0) -> float:`  - Expected ROI as a percentage of capital deployed.
+TRIVIAL (omitted, <= 4 lines): S06Scalping.strategy_id
+
+UNRESOLVED CALLS (the call graph could not resolve these; list under "Need to see" if they matter):
+?.__init__[314], ?.validate[7], strategies.strategy_result.StrategyResult
+
+TASK
+Find places where the code's actual behaviour differs from the intended behaviour. Check:
+1. Wrong logic or formula (off-by-one, wrong operator, wrong unit, % vs fraction, ATR close-relative vs price-unit).
+2. Data passed between functions that changes meaning (wrong field, wrong type, None/empty, stale value).
+3. Missing edge cases (zero, negative, empty list, duplicates, timezone, rounding, concurrency, NaN).
+4. Error handling that hides failures (bare except, silent defaults, swallowed returns).
+5. Assumptions one function makes that its caller breaks.
+
+RULES
+- Only report issues you can point to in the code given. No style comments.
+- If something depends on code not shown, list it under "Need to see" instead of guessing.
+- If SPEC says UNKNOWN, a behaviour you cannot judge is a DOCUMENTATION GAP, not a bug.
+- different != wrong; unreachable != bug; configured != must be reachable.
+- If you're unsure, say so with a confidence level.
+
+OUTPUT (table)
+| # | File:line | What the code does | What it should do | Example input that breaks it | Severity (High/Med/Low) | Confidence (%) | Suggested fix |
+Then: "Need to see" list, and 1 pytest test per High issue that would FAIL on current code.
+

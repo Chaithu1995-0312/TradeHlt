@@ -1,0 +1,80 @@
+# Tier A (decision spine) spec cards for the EPIC-86 flow review.
+# Every bullet is taken from a repo authority named in `authority` (CLAUDE.md section / F-id); nothing is invented.
+# A module with no card here is rendered "SPEC: UNKNOWN" and mismatches there are DOCUMENTATION GAPs (CLAUDE.md 6.8).
+# Add cards only with a citable authority.
+
+- match: runtime.backtest_v2
+  authority: 'CLAUDE.md 1, 4 (no lookahead), 6.5 (no silent config defaults); F-056, F-058, F-103'
+  spec:
+    - 'Streams candle-by-candle; a feature builder that peeks ahead is a defect (no lookahead).'
+    - 'Behavioural knobs come from strict reads of the active config; a missing key/section must raise, never fall back to a literal (F-056, F-058).'
+    - 'Backtest reaches CRT/ParentCRT/HTFState but never ExecutionPlannerV1_2 or UltronRiskGate (F-103).'
+    - 'The engine gate (4-engine fusion) is enabled by backtest.engine_gate_enabled (strict-required key); env var is an override that must warn on disagreement (F-058).'
+
+- match: core.engine_runner
+  authority: 'CLAUDE.md 1, 4 (mandatory engines); F-037, F-070'
+  spec:
+    - 'EXPECTED_ENGINES = {crt, gaussian, zone_gate, rr}; all four are mandatory.'
+    - 'Fusion is gated by weighted completeness; a missing engine must not produce silent partial fusion.'
+    - 'EngineRunner is the scoring/filter authority; the planner only consumes its outputs.'
+
+- match: core.fusion_engine
+  authority: 'CLAUDE.md 1 (scores fused under a weighted-completeness gate)'
+  spec:
+    - 'Fuses the four engine scores under a weighted-completeness gate.'
+    - 'Weights and thresholds are config values, not code literals.'
+
+- match: core.decision_engine
+  authority: 'CLAUDE.md F-048 (RESOLVED 2026-07-24)'
+  spec:
+    - 'Semantic approval only: score, p_win, zone, weak-component checks.'
+    - 'Economic reward:risk is NOT evaluated here; it is owned solely by UltronRiskGate (decision_engine.rr_threshold is retained-but-RETIRED).'
+
+- match: config_layer.execution_planner
+  authority: 'CLAUDE.md 11 (Phase 4), F-072, F-108'
+  spec:
+    - 'Derives entry/SL/TP/RR/TTL from accepted signals; intent-specific TP multipliers and TTLs come from config.'
+    - 'SL/TP distances need a PRICE-UNIT ATR: canonical `atr` is close-relative (FM-041), price-unit is atr*close (FM-074).'
+    - 'Intent labels include REVERSAL and CONTINUATION; UNKNOWN is a rejection (F-108).'
+
+- match: core.ultron_risk_gate
+  authority: 'CLAUDE.md 1, F-048, F-082, F-111'
+  spec:
+    - 'Final position approval; returns a structured APPROVE/REJECT.'
+    - 'Owns cost-taxed min_rr_ratio, evaluated after the planner''s SL/TP (economic RR).'
+    - 'Percent-unit convention: `_pct` here is a PERCENT (backtest/portfolio_validation use a fraction) - mixing the two is a defect (F-111).'
+    - 'Spread/slippage tax keys are optional and only act when > 0 (F-082).'
+
+- match: config_layer
+  authority: 'CLAUDE.md 4.0, 6.5'
+  spec:
+    - 'ACTIVE_VERSION is the only runtime truth; a missing/unknown key must fail fast (RuntimeError / ValueError), never silently default.'
+    - 'Config reads use strict _require-style accessors; soft `.get(key, literal)` for new behavioural knobs is deprecated.'
+
+- match: features
+  authority: 'CLAUDE.md 4 (no lookahead; schema hash is load-bearing), F-029, F-051, F-061, F-107, F-118'
+  spec:
+    - 'Features must be point-in-time (no future bars); centered swings are known non-PIT (F-051).'
+    - 'Canonical vector order/length is pinned by the schema hash; a change requires re-baselining.'
+    - '`atr` is close-relative; price-unit ATR is atr*close. Names must match their values (F-107).'
+    - 'Pattern/geometry quantities have ONE producer (candle_math / derived_math); local re-derivations are defects (F-046, F-047).'
+
+- match: strategies
+  authority: 'CLAUDE.md F-115, F-116'
+  spec:
+    - 'Stop/target distances are PRICE distances: use BaseStrategy._atr_price (= atr*close), never the raw close-relative `atr`.'
+    - 'Lot sizes are capped (floor, not nearest rounding) and instrument-spec aware.'
+    - 'Strategies must read the columns/vocabulary their producers actually emit (a consumer reading a different vocabulary or scale than its producer is the F-116 defect class).'
+
+- match: engines
+  authority: 'CLAUDE.md 1; F-036, F-060, F-041'
+  spec:
+    - 'Each engine returns a score in its declared range plus component reasons; score weights come from config.'
+    - 'ZoneGate is a geometric HARD gate through models/zone_registry.json when zone_mode=hard.'
+    - 'Gaussian score must depend on its inputs (a constant channel is a defect class, F-060).'
+
+- match: inout
+  authority: 'CLAUDE.md 4 (LLM tie-breaker), F-073, F-085'
+  spec:
+    - 'Live-mode code; the live rail has no production execution path yet (F-073).'
+    - 'The canonical FeatureStore ingestion boundary must run on every live bar and fail closed (F-085).'

@@ -1,0 +1,417 @@
+============================== PACKET A-0263#3/5 ==============================
+
+Act as a strict senior engineer doing a SEMANTIC review (logic and intent, not style or formatting).
+
+CONTEXT
+- Project: Tradelatest: Python quantitative trading system - M15 OHLCV candles -> CRT state machine + feature pipeline -> 4-engine fusion -> ExecutionPlanner -> UltronRiskGate; research, governance and agent layers on top. File-backed, no database.
+- Flow under review: A-0263#3/5 (tier A) - root runtime.backtest_v2:BacktestRunner.run
+- Intended behaviour (spec):
+  [runtime.backtest_v2] (authority: CLAUDE.md 1, 4 (no lookahead), 6.5 (no silent config defaults); F-056, F-058, F-103)
+  - Streams candle-by-candle; a feature builder that peeks ahead is a defect (no lookahead).
+  - Behavioural knobs come from strict reads of the active config; a missing key/section must raise, never fall back to a literal (F-056, F-058).
+  - Backtest reaches CRT/ParentCRT/HTFState but never ExecutionPlannerV1_2 or UltronRiskGate (F-103).
+  - The engine gate (4-engine fusion) is enabled by backtest.engine_gate_enabled (strict-required key); env var is an override that must warn on disagreement (F-058).
+  [config_layer] (authority: CLAUDE.md 4.0, 6.5)
+  - ACTIVE_VERSION is the only runtime truth; a missing/unknown key must fail fast (RuntimeError / ValueError), never silently default.
+  - Config reads use strict _require-style accessors; soft `.get(key, literal)` for new behavioural knobs is deprecated.
+- Call chain (from call graph; [i] = inferred edge, unique method name, unproven): BacktestRunner.run -> get_full_config_dict -> SlippageModel.__init__ -> CapitalCurve.__init__ -> has_instrument_spec -> TradeJournal.__init__ -> MetricsEngine.__init__ -> ReportWriter.__init__
+- Called from: agent.modes.copilot_mode:_planner_plan, config_layer.production_bundle:load_production_bundle, config_layer.stack_version:compute_stack_version, runtime.backtest_v2:BacktestConfig.from_prod_config, runtime.backtest_v2:BacktestRunner._bar_structure_config_hash
+
+CODE (only these functions are under review; STUBS are context only)
+### runtime.backtest_v2:BacktestRunner.run  (src/runtime/backtest_v2.py:3023-4501)  [WINDOW 3663-4012 of a 1479-line function: names defined above line 3663 are out of view - list them under Need to see, do not guess]
+ 3023|     def run(self, candle_source: Iterator[Candle], total_candles: int,
+ 3024|             output_dir: str = "results") -> BacktestMetrics:
+ 3025|         self.log.info("Production config version: %s", PROD_VERSION)
+ 3026| 
+ 3027|         # [CH-run-identity-range-folder-manifest] recorded (not collapsed) ids from the
+ 3028|         # config-dump mint below — surfaced on run_manifest.json so the F-101 family is
+ 3029|         # traceable instead of re-derived by clock arithmetic.
+  ...
+ 3663|                 # feature_vectors (0-based, NaN warmup rows already dropped+reset),
+ 3664|                 # so the two indices were misaligned by ~50 bars AND ran OOB near EOF.
+ 3665|                 if self.feature_vectors is not None and self.feature_ts_to_idx:
+ 3666|                     _ts_key = candle.timestamp.strftime("%Y-%m-%d %H:%M:%S")
+ 3667|                     _fv_idx = self.feature_ts_to_idx.get(_ts_key, -1)
+ 3668|                     # ── ONE-TIME state dump (first trade only) ─────────────────
+ 3669|                     if not hasattr(self, "_fv_diag_done"):
+ 3670|                         self._fv_diag_done = True
+ 3671|                         _sample_dict_keys = list(self.feature_ts_to_idx.keys())[:3]
+ 3672|                         _fv_shape = getattr(self.feature_vectors, "shape", len(self.feature_vectors))
+ 3673|                         self.log.warning(
+ 3674|                             "FEATURE DIAG | dict_size=%d dict_sample=%s "
+ 3675|                             "candle_ts_key=%r fv_idx=%d fv_shape=%s",
+ 3676|                             len(self.feature_ts_to_idx), _sample_dict_keys,
+ 3677|                             _ts_key, _fv_idx, _fv_shape,
+ 3678|                         )
+ 3679|                     # ── T-16: FAIL CLOSED on a lookup miss ─────────────────────
+ 3680|                     # This used to substitute [0.0] * len(CANONICAL_FEATURES) and warn at most
+ 3681|                     # three times, so a mid-file NaN drop (finalize() tolerates up to
+ 3682|                     # max(300, 2%)) or a timestamp-format break produced a confidently-scored
+ 3683|                     # ZERO vector that flowed on into fusion, BitNet, the orchestrator and the
+ 3684|                     # trade ledger. The leading-warmup cause is now structurally impossible
+ 3685|                     # (the __init__ assert), so a miss here is real corruption.
+ 3686|                     if _fv_idx < 0:
+ 3687|                         _sample = list(self.feature_ts_to_idx.keys())[:1]
+ 3688|                         raise FeatureAlignmentError(
+ 3689|                             f"Feature-vector lookup MISS at candle_idx={candle_idx}: "
+ 3690|                             f"candle timestamp {_ts_key!r} is absent from the feature frame "
+ 3691|                             f"({len(self.feature_ts_to_idx)} rows, sample key "
+ 3692|                             f"{(_sample[0] if _sample else 'empty')!r}). Refusing to substitute a "
+ 3693|                             "zero vector: a zero-filled feature row is not a neutral input, it is "
+ 3694|                             "a fabricated observation that scores through fusion as if measured. "
+ 3695|                             "Causes: a CSV timestamp format the pipeline and loader parse "
+ 3696|                             "differently, or a row dropped mid-file by FeaturePipeline.finalize() "
+ 3697|                             "(NaN in a canonical column)."
+ 3698|                         )
+ 3699|                     feature_vector = self.feature_vectors[_fv_idx].tolist()
+ 3700|                 elif not self._features_expected:
+ 3701|                     # No features BY CONSTRUCTION (skip_features=True, or no csv_path — the
+ 3702|                     # programmatic tuner/embedder/test path). Zero vector is the documented
+ 3703|                     # contract for those modes, unchanged by T-16.
+ 3704|                     if not hasattr(self, "_fv_none_logged"):
+ 3705|                         self._fv_none_logged = True
+ 3706|                         self.log.info(
+ 3707|                             "FEATURE DIAG | no feature frame by construction "
+ 3708|                             "(skip_features or no csv_path): batch feature columns are "
+ 3709|                             "zero-filled by contract for this run."
+ 3710|                         )
+ 3711|                     feature_vector = [0.0] * len(CANONICAL_FEATURES)
+ 3712|                 else:
+ 3713|                     # Features WERE expected (csv_path set, skip_features=False) but the frame is
+ 3714|                     # absent. __init__ raises before reaching here, so this is a defensive floor
+ 3715|                     # against a future construction path that bypasses it — never a silent zero-fill.
+ 3716|                     raise FeatureAlignmentError(
+ 3717|                         f"Feature vectors are absent although a feature frame was expected "
+ 3718|                         f"(csv_path={self.csv_path!r}, "
+ 3719|                         f"feature_vectors={self.feature_vectors is not None}, "
+ 3720|                         f"ts_to_idx_len={len(self.feature_ts_to_idx)}). The pipeline must have "
+ 3721|                         "been built in __init__; refusing to score trades on zero-filled features."
+ 3722|                     )
+ 3723| 
+ 3724|                 # ── Phase-5 scorer gate ────────────────────────────────────
+ 3725|                 # Rejects trades whose predicted win-probability is below 0.35.
+ 3726|                 # No-op while self._scorer is CRTGaussianScorer (returns None).
+ 3727|                 # Active once swapped to CRTCalibratedScorer after --integrate.
+ 3728|                 _p5_rejected = False
+ 3729|                 _p5 = None
+ 3730|                 _lt_drift_cooldown_veto = False   # layer_trace only: cooldown reuses _p5_rejected
+ 3731|                 # ── Drift cooldown gate: veto trades during post-HARD-drift pause ──
+ 3732|                 if _drift_pause_remaining > 0:
+ 3733|                     _drift_pause_remaining -= 1
+ 3734|                     _lt_drift_cooldown_veto = True
+ 3735|                     journal.on_rejected(
+ 3736|                         "drift_cooldown", candle_idx, candle.timestamp, state_path, 0.0
+ 3737|                     )
+ 3738|                     self._episode_summarizer.on_rejected("drift_cooldown", candle.timestamp)
+ 3739|                     state_path = []
+ 3740|                     _p5_rejected = True
+ 3741|                 if not _p5_rejected and self._scorer is not None:
+ 3742|                     _feat_map_p5 = {
+ 3743|                         name: feature_vector[i]
+ 3744|                         for i, name in enumerate(CANONICAL_FEATURES)
+ 3745|                     }
+ 3746|                     _p5_dir = getattr(engine.state.direction, "value", "LONG").lower()
+ 3747|                     _p5 = self._scorer.compute(_feat_map_p5, candle_idx, direction=_p5_dir)
+ 3748|                     if _p5 is not None and _p5["p_win"] < _p5_min_pwin:
+ 3749|                         journal.on_rejected(
+ 3750|                             f"P5_SCORE_LOW:{_p5['p_win']:.3f}",
+ 3751|                             candle_idx, candle.timestamp,
+ 3752|                             state_path, _p5["score"],
+ 3753|                         )
+ 3754|                         self._episode_summarizer.on_rejected(
+ 3755|                             f"P5_SCORE_LOW:{_p5['p_win']:.3f}", candle.timestamp
+ 3756|                         )
+ 3757|                         state_path = []
+ 3758|                         _p5_rejected = True
+ 3759| 
+ 3760|                 # ── FeatureMonitor drift update ─────────────────────────────────
+ 3761|                 _drift_vetoed = False
+ 3762|                 if not _p5_rejected:
+ 3763|                     if self._monitor_available and self._monitor is not None:
+ 3764|                         try:
+ 3765|                             _feat_names = CANONICAL_FEATURES
+ 3766|                             _fv = feature_vector
+ 3767|                             _drift_dict = {}
+ 3768|                             for _fn in ("retest_depth", "body_ratio", "disp_strength"):
+ 3769|                                 _idx = _feat_names.index(_fn) if _fn in _feat_names else -1
+ 3770|                                 _drift_dict[_fn] = float(_fv[_idx]) if 0 <= _idx < len(_fv) else 0.0
+ 3771|                             self._monitor.update(_drift_dict)
+ 3772|                             _sev = self._monitor.detect_drift_severity(_drift_dict)
+ 3773|                             if _sev == "hard":
+ 3774|                                 self.log.warning(
+ 3775|                                     "FeatureMonitor: HARD drift at candle %d (%s) — "
+ 3776|                                     "features strongly OOD (Z>3.0). Pausing %d candles.",
+ 3777|                                     candle_idx, self.cfg.instrument, _drift_cooldown,
+ 3778|                                 )
+ 3779|                                 if _drift_pause_enabled:
+ 3780|                                     _drift_pause_remaining = _drift_cooldown
+ 3781|                                     _hard_drift_pauses += 1
+ 3782|                                     _drift_vetoed = True
+ 3783|                                     journal.on_rejected(
+ 3784|                                         "hard_drift_veto",
+ 3785|                                         candle_idx, candle.timestamp, state_path, 0.0,
+ 3786|                                     )
+ 3787|                                     self._episode_summarizer.on_rejected(
+ 3788|                                         "hard_drift_veto", candle.timestamp
+ 3789|                                     )
+ 3790|                                     self._episode_summarizer.on_drift(
+ 3791|                                         "hard_drift", candle.timestamp
+ 3792|                                     )
+ 3793|                                     state_path = []
+ 3794|                             elif _sev == "soft":
+ 3795|                                 self.log.debug(
+ 3796|                                     "FeatureMonitor: soft drift at candle %d (%s).",
+ 3797|                                     candle_idx, self.cfg.instrument,
+ 3798|                                 )
+ 3799|                         except Exception as _fm_drift_exc:
+ 3800|                             self.log.debug(
+ 3801|                                 "FeatureMonitor drift update failed at candle %d (non-fatal): %s",
+ 3802|                                 candle_idx, _fm_drift_exc,
+ 3803|                             )
+ 3804| 
+ 3805|                 # ── EngineRunner gate (adapter / fusion / dual / decision) ──
+ 3806|                 _engine_vetoed = False
+ 3807|                 _er_result = None   # default; set inside gate when BACKTEST_ENGINE_GATE=1
+ 3808|                 if not _p5_rejected and not _drift_vetoed and _engine_runner is not None:
+ 3809|                     try:
+ 3810|                         _feat_map_er = {
+ 3811|                             name: feature_vector[i]
+ 3812|                             for i, name in enumerate(CANONICAL_FEATURES)
+ 3813|                         }
+ 3814|                         _feat_map_er.setdefault("close",     candle.close)
+ 3815|                         _feat_map_er.setdefault("high",      candle.high)
+ 3816|                         _feat_map_er.setdefault("low",       candle.low)
+ 3817|                         _feat_map_er.setdefault("open",      candle.open)
+ 3818|                         _feat_map_er.setdefault("volume",    candle.volume)
+ 3819|                         _feat_map_er.setdefault("atr",       engine.state.atr_abs)
+ 3820|                         _feat_map_er.setdefault("timestamp", str(candle.timestamp))
+ 3821|                         # Map feature_vector's numeric session (0/1/2) → adapter's expected
+ 3822|                         # string ("asia"/"london"/"new_york"). FeaturePipeline encodes it
+ 3823|                         # int8; adapter session_map handles ints natively, so leave it.
+ 3824|                         # No override — the int will be correctly resolved by adapter_engine.
+ 3825|                         # Adapter requires this sentinel; FeatureStore adds it in live path.
+ 3826|                         if self.feature_vectors is not None and _fv_idx >= 0:
+ 3827|                             _feat_map_er["_data_integrity"] = "real"
+ 3828|                         # Pass CRT-determined direction so ultron_gate doesn't reject
+ 3829|                         # with "<regime>_no_direction" when breakout/trap are tied.
+ 3830|                         _dir_int = _crt_direction_to_int(engine.state.direction)
+ 3831|                         if _dir_int is not None:
+ 3832|                             _feat_map_er["direction"]       = _dir_int
+ 3833|                             _feat_map_er["signal_dir"]      = _dir_int
+ 3834|                             _feat_map_er["trade_direction"] = _dir_int
+ 3835|                         # ── StrategyOrchestrator consensus (runs once per candle) ──
+ 3836|                         _strat_consensus_score = -1.0
+ 3837|                         _strat_consensus_dir = 0
+ 3838|                         if self._orch_available and self.feature_vectors is not None:
+ 3839|                             try:
+ 3840|                                 _feat_dict = {
+ 3841|                                     name: feature_vector[i]
+ 3842|                                     for i, name in enumerate(CANONICAL_FEATURES)
+ 3843|                                     if i < len(feature_vector)
+ 3844|                                 }
+ 3845|                                 _feat_dict["close"] = candle.close
+ 3846|                                 _feat_dict["atr"] = engine.state.atr_abs
+ 3847|                                 # Phase A/B: inject CRT transition path so StrategyIntentBuilder
+ 3848|                                 # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
+ 3849|                                 # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
+ 3850|                                 if _phase_d_available:
+ 3851|                                     _feat_dict["_transition_path"] = _recent_path(engine.state)
+ 3852|                                 _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume}
+ 3853|                                 _orch_result = self._orch.compute(_feat_dict, _candle_dict)
+ 3854|                                 if _orch_result.is_actionable():
+ 3855|                                     _strat_consensus_score = _orch_result.score
+ 3856|                                     _strat_consensus_dir = 1 if _orch_result.signal == "BUY" else -1
+ 3857|                             except Exception:
+ 3858|                                 pass  # fail-open
+ 3859| 
+ 3860|                         _er_context = {
+ 3861|                             "instrument":                    self.cfg.instrument,
+ 3862|                             "timeframe":                     self.cfg.timeframe,
+ 3863|                             "strategy_consensus_direction":  int(_feat_map_er.get("direction", 0)),
+ 3864|                         }
+ 3865|                         if _strat_consensus_score >= 0.0:
+ 3866|                             _er_context["strategy_consensus_score"] = _strat_consensus_score
+ 3867|                         if self._runtime_ctx is not None:
+ 3868|                             _er_context["belief_registry"] = self._runtime_ctx.belief_registry
+ 3869|                         _er_result = _engine_runner.run(
+ 3870|                             _feat_map_er,
+ 3871|                             context=_er_context,
+ 3872|                         )
+ 3873|                         _decision = (_er_result or {}).get("decision") or (_er_result or {}).get("status", "")
+ 3874|                         _reason = (_er_result or {}).get("reason", "engine_runner_reject")
+ 3875|                         _stage  = (_er_result or {}).get("reject_stage", "?")
+ 3876|                         # Backtest-mode bypass: feature_cluster_similarity_invalid is a production-only
+ 3877|                         # rule that requires a populated zone_registry.json. With ≤5
+ 3878|                         # zones loaded (treated as "no zones") we can't fairly enforce
+ 3879|                         # it in backtest. Live behavior unchanged. Config-declared —
+ 3880|                         # see _bypass_zone_enabled above (F-058-class fix).
+ 3881|                         _bypass_zone = (
+ 3882|                             _bypass_zone_enabled
+ 3883|                             and "feature_cluster_similarity_invalid" in str(_reason)
+ 3884|                         )
+ 3885|                         if str(_decision).upper() in ("REJECT", "REJECTED", "HOLD") and not _bypass_zone:
+ 3886|                             _engine_vetoed = True
+ 3887|                             _engine_rejected_count += 1
+ 3888|                             if _engine_rejected_count <= 5:
+ 3889|                                 self.log.info(
+ 3890|                                     f"EngineRunner REJECT #{_engine_rejected_count} "
+ 3891|                                     f"stage={_stage} reason={_reason}"
+ 3892|                                 )
+ 3893|                             journal.on_rejected(
+ 3894|                                 f"engine_runner:{_stage}:{_reason}",
+ 3895|                                 candle_idx, candle.timestamp, state_path, last_risk_score,
+ 3896|                             )
+ 3897|                             self._episode_summarizer.on_rejected(
+ 3898|                                 f"engine_runner:{_stage}:{_reason}", candle.timestamp
+ 3899|                             )
+ 3900|                             state_path = []
+ 3901|                         # ── layer_trace: L5/L6 (EngineRunner evidence + fusion/decision) ──
+ 3902|                         if _layer_trace is not None and _lt_trace_id is not None:
+ 3903|                             _layer_trace.emit(
+ 3904|                                 trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+ 3905|                                 layer="L5", module="core.engine_runner.EngineRunner",
+ 3906|                                 status=("REJECT" if _engine_vetoed else "PASS"),
+ 3907|                                 output_hash=str(_decision) or None,
+ 3908|                                 trade_id=_lt_trade_id,
+ 3909|                                 note=f"stage={_stage} reason={_reason} bypass_zone={_bypass_zone}",
+ 3910|                             )
+ 3911|                             _layer_trace.emit(
+ 3912|                                 trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+ 3913|                                 layer="L6", module="core.fusion_engine+core.decision_engine",
+ 3914|                                 status=("REJECT" if _engine_vetoed else "PASS"),
+ 3915|                                 output_hash=None,
+ 3916|                                 trade_id=_lt_trade_id,
+ 3917|                                 note=f"veto_mode=post_commit engine_gate_enabled=true decision={_decision}",
+ 3918|                             )
+ 3919|                     except Exception as _er_exc:
+ 3920|                         # Fail-soft: log but allow trade through
+ 3921|                         self.log.debug(f"EngineRunner gate exception (allow): {_er_exc}")
+ 3922|                         # ── layer_trace H2: EngineRunner errored, trade allowed through ──
+ 3923|                         # `_engine_vetoed` stays False on this path (see the caller's `if not
+ 3924|                         # _p5_rejected and not _drift_vetoed and not _engine_vetoed:` below) —
+ 3925|                         # this row is the ONLY record of that fact; nothing else distinguishes
+ 3926|                         # "engine approved" from "engine never ran due to an exception".
+ 3927|                         if _layer_trace is not None and _lt_trace_id is not None:
+ 3928|                             _layer_trace.emit(
+ 3929|                                 trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+ 3930|                                 layer="L5", module="core.engine_runner.EngineRunner",
+ 3931|                                 status="EXCEPTION",
+ 3932|                                 trade_id=_lt_trade_id,
+ 3933|                                 note=f"fail-soft: {type(_er_exc).__name__}: {_er_exc} — trade allowed through unvetoed",
+ 3934|                             )
+ 3935| 
+ 3936|                 # ── layer_trace: post-commit outcome (L5 veto row for drift/P5, then L8) ──
+ 3937|                 # Drift and Phase-5 vetoes previously left NO trace row at all. They veto before
+ 3938|                 # EngineRunner runs, so their L5 row cannot collide with EngineRunner's.
+ 3939|                 if _layer_trace is not None and _lt_trace_id is not None:
+ 3940|                     if _drift_vetoed or _lt_drift_cooldown_veto:
+ 3941|                         _layer_trace.emit(
+ 3942|                             trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+ 3943|                             layer="L5", module="features.feature_monitor.drift",
+ 3944|                             status="REJECT", trade_id=_lt_trade_id,
+ 3945|                             note=("reason=hard_drift_veto" if _drift_vetoed else "reason=drift_cooldown"),
+ 3946|                         )
+ 3947|                     elif _p5_rejected:
+ 3948|                         _layer_trace.emit(
+ 3949|                             trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+ 3950|                             layer="L5", module="runtime.backtest_v2.phase5_scorer",
+ 3951|                             status="REJECT", trade_id=_lt_trade_id,
+ 3952|                             note=f"reason=P5_SCORE_LOW p_win={(_p5 or {}).get('p_win')}",
+ 3953|                         )
+ 3954|                     if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
+ 3955|                         _layer_trace.emit(
+ 3956|                             trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+ 3957|                             layer="L8", module="config_layer.crt_engine_v2.Trade", status="PASS",
+ 3958|                             output_hash=_lt_trade_id,
+ 3959|                             # Named trade_id column (L8 <-> trades.csv closure, invariants I5/I6).
+ 3960|                             trade_id=_lt_trade_id,
+ 3961|                             note=(
+ 3962|                                 f"birth_site=crt_engine_v2.TRADE_OPENED direction={getattr(getattr(_lt_at, 'direction', None), 'name', None)} "
+ 3963|                                 f"entry={getattr(_lt_at, 'entry_price', None)} sl={getattr(_lt_at, 'sl_price', None)} "
+ 3964|                                 f"tp1={getattr(_lt_at, 'tp1_price', None)} tp2={getattr(_lt_at, 'tp2_price', None)}"
+ 3965|                             ),
+ 3966|                         )
+ 3967| 
+ 3968|                 if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
+ 3969|                     # BitNet score recorded at approval time. crt_engine_v2 sets
+ 3970|                     # state.bitnet_main_score during compute_score()/approve() when
+ 3971|                     # use_bitnet is on and required features present; absent attr
+ 3972|                     # → BitNet was not evaluated → "" decision (adapter ignores).
+ 3973|                     _bn_score = getattr(engine.state, "bitnet_main_score", None)
+ 3974|                     if _bn_score is None:
+ 3975|                         _bn_score_val = 0.0
+ 3976|                         _bn_decision  = ""
+ 3977|                     else:
+ 3978|                         _bn_score_val = float(_bn_score)
+ 3979|                         # Trade reached this point ⇒ score cleared the engine's
+ 3980|                         # internal BitNet gate ⇒ implicit ACCEPT.
+ 3981|                         _bn_decision  = "ACCEPT"
+ 3982|                     journal.on_trade_opened(
+ 3983|                         trade          = engine.state.active_trade,
+ 3984|                         candle         = candle,
+ 3985|                         candle_index   = candle_idx,
+ 3986|                         risk_score     = last_risk_score,
+ 3987|                         state_path     = state_path,
+ 3988|                         htf_id         = htf.current_htf_id,
+ 3989|                         session        = last_session,
+ 3990|                         atr            = engine.state.atr_abs,
+ 3991|                         spread_half    = spread_half,
+ 3992|                         feature_vector = feature_vector,
+ 3993|                         # Universe-B live metrics injected from the result dict —
+ 3994|                         # CRTEngine.get_live_metrics() was called immediately after
+ 3995|                         # TRADE_OPENED so these reflect the entry-candle state exactly.
+ 3996|                         # NOTE: must read from `result` (the full dict), not `action`
+ 3997|                         # (which is just the string value of result["action"]).
+ 3998|                         live_metrics    = result.get("live_metrics", {}),
+ 3999|                         bitnet_score    = _bn_score_val,
+ 4000|                         bitnet_decision = _bn_decision,
+ 4001|                         shadow_used     = _is_shadow_trade,
+ 4002|                     )
+ 4003|                     # ── [Phase 3] Closed identity chain: row identity joins ─────
+ 4004|                     # candidate_id rides on `result` from the engine's ACCEPTED telemetry
+ 4005|                     # closure (action["candidate_id"]); execution_intent_id is the derived
+ 4006|                     # journal uuid (TradeIdentityV1.new, alert_id = engine CRT trade_id) —
+ 4007|                     # Option-A: trade_id stays the engine CRT id, the uuid never replaces it.
+ 4008|                     _row_rec = journal.open_trade
+ 4009|                     if _row_rec is not None:
+ 4010|                         _row_rec.candidate_id = str(result.get("candidate_id") or "")
+ 4011|                         try:
+ 4012|                             from journal.trade_identity_v1_0 import TradeIdentityV1 as _TIV1
+STUBS (callees outside this flow - signature + first docstring line only)
+- utils.config_dumper:_asdict_serializable  src/utils/config_dumper.py:45  `def _asdict_serializable(dc_instance) -> dict:`  - Convert a dataclass instance to a JSON-safe dict.
+- utils.config_dumper:dump_config  src/utils/config_dumper.py:54  `def dump_config(`  - Write config_dict to <output_dir>/<instrument>_<run_id>_config.json.
+- charts.resolver_overlay:load_founding_map  src/charts/resolver_overlay.py:107  `def load_founding_map(instrument: str, corpus_sha256: str,`  - Read the mode-C founding sidecar -> {retest bar timestamp isoformat: row}.
+- charts.resolver_overlay:_sha256_file  src/charts/resolver_overlay.py:41  `def _sha256_file(path: str | Path) -> str:`
+- config_layer.production_config:get_prod_section  src/config_layer/production_config.py:490  `def get_prod_section(section: str, version: Optional[str] = None) -> dict:`  - Return a raw dict section from the production config JSON.
+- config_layer.production_config:get_prod_metadata  src/config_layer/production_config.py:305  `def get_prod_metadata() -> dict:`  - Return the full production registry entry for the current version.
+- runtime.backtest_v2:_corpus_range_from_csv  src/runtime/backtest_v2.py:1923  `def _corpus_range_from_csv(filepath: Optional[str]) -> Optional[tuple[str, str]]:`  - [CH-run-identity-range-folder-manifest] First/last `timestamp` cell of the corpus CSV.
+- runtime.backtest_v2:BacktestRunner._build_bar_structure_emitter  src/runtime/backtest_v2.py:2667  `def _build_bar_structure_emitter(self, run_id: str, total_candles: Optional[int] = None):`  - Construct the per-bar snapshot emitter, or None when it is not enabled.
+- runtime.backtest_v2:BacktestRunner._build_construction_trace_emitter  src/runtime/backtest_v2.py:2878  `def _build_construction_trace_emitter(self, run_id: str):`  - Construct the engine-vs-ontology dual-construction trace emitter, or None.
+- runtime.backtest_v2:BacktestRunner._build_bar_clock_bridge  src/runtime/backtest_v2.py:2921  `def _build_bar_clock_bridge(self, run_id: str):`  - Construct the per-run bar-clock bridge emitter (`bar_identity.jsonl`), or None.
+- runtime.backtest_v2:BacktestRunner._build_layer_trace_emitter  src/runtime/backtest_v2.py:2755  `def _build_layer_trace_emitter(self, report_writer_run_id: str,`  - Construct the cross-layer LayerProof emitter, or None when not enabled.
+- runtime.backtest_v2:_require_bt_cfg  src/runtime/backtest_v2.py:149  `def _require_bt_cfg(cfg: dict, key: str, section: str) -> object:`  - Strict CONFIG accessor — raises if absent (T-22, CLAUDE.md Section 6.5: no silent
+TRIVIAL (omitted, <= 4 lines): SlippageModel.__init__, MetricsEngine.__init__
+
+UNRESOLVED CALLS (the call graph could not resolve these; list under "Need to see" if they matter):
+?.build[9], ?.compute[28], ?.emit[11], ?.emit_warmup[2], ?.from_prod_config[33], ?.is_actionable[2], ?.on_rejected[2], ?.on_trade_closed[2], ?.on_trade_opened[2], ?.process[4], ?.provenance[2], ?.sha256[2], ?.stats[2], data_ingestion.ohlcv_schema.FeatureAlignmentError, journal.trade_provenance_v1_0.TradeProvenanceV1
+
+TASK
+Find places where the code's actual behaviour differs from the intended behaviour. Check:
+1. Wrong logic or formula (off-by-one, wrong operator, wrong unit, % vs fraction, ATR close-relative vs price-unit).
+2. Data passed between functions that changes meaning (wrong field, wrong type, None/empty, stale value).
+3. Missing edge cases (zero, negative, empty list, duplicates, timezone, rounding, concurrency, NaN).
+4. Error handling that hides failures (bare except, silent defaults, swallowed returns).
+5. Assumptions one function makes that its caller breaks.
+
+RULES
+- Only report issues you can point to in the code given. No style comments.
+- If something depends on code not shown, list it under "Need to see" instead of guessing.
+- If SPEC says UNKNOWN, a behaviour you cannot judge is a DOCUMENTATION GAP, not a bug.
+- different != wrong; unreachable != bug; configured != must be reachable.
+- If you're unsure, say so with a confidence level.
+
+OUTPUT (table)
+| # | File:line | What the code does | What it should do | Example input that breaks it | Severity (High/Med/Low) | Confidence (%) | Suggested fix |
+Then: "Need to see" list, and 1 pytest test per High issue that would FAIL on current code.
+
+

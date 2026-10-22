@@ -1,0 +1,212 @@
+
+============================== PACKET A-0311 ==============================
+
+Act as a strict senior engineer doing a SEMANTIC review (logic and intent, not style or formatting).
+
+CONTEXT
+- Project: Tradelatest: Python quantitative trading system - M15 OHLCV candles -> CRT state machine + feature pipeline -> 4-engine fusion -> ExecutionPlanner -> UltronRiskGate; research, governance and agent layers on top. File-backed, no database.
+- Flow under review: A-0311 (tier A) - root strategies.s05_grid:S05Grid.__init__
+- Intended behaviour (spec):
+  [strategies] (authority: CLAUDE.md F-115, F-116)
+  - Stop/target distances are PRICE distances: use BaseStrategy._atr_price (= atr*close), never the raw close-relative `atr`.
+  - Lot sizes are capped (floor, not nearest rounding) and instrument-spec aware.
+  - Strategies must read the columns/vocabulary their producers actually emit (a consumer reading a different vocabulary or scale than its producer is the F-116 defect class).
+- Call chain (from call graph; [i] = inferred edge, unique method name, unproven): S05Grid.__init__ -> _load_s5_cfg -> S05Grid.strategy_id [i] -> S05Grid.compute [i] -> S05Grid._nearest_grid_level
+- Called from: (none in repo - entry point or dead code)
+
+CODE (only these functions are under review; STUBS are context only)
+### strategies.s05_grid:S05Grid.__init__  (src/strategies/s05_grid.py:73-88)
+   73|     def __init__(
+   74|         self,
+   75|         pair: str,
+   76|         timeframe: str,
+   77|         config: Optional[dict] = None,
+   78|     ) -> None:
+   79|         super().__init__(pair, timeframe, config)
+   80|         if config is not None:
+   81|             self._cfg_s5 = require_all(
+   82|                 config, _S05Grid_KEYS,
+   83|                 section_name="strategy_engine.s05_grid", consumer="S05Grid",
+   84|             )
+   85|         else:
+   86|             if not S05Grid._cfg_s5:
+   87|                 S05Grid._cfg_s5 = _load_s5_cfg()
+   88|             self._cfg_s5 = S05Grid._cfg_s5
+
+### strategies.s05_grid:_load_s5_cfg  (src/strategies/s05_grid.py:51-60)
+   51| def _load_s5_cfg() -> dict:
+   52|     se = get_prod_section("strategy_engine")
+   53|     if "s05_grid" not in se:
+   54|         raise ConfigKeyMissingError(
+   55|             ["s05_grid"], section="strategy_engine", consumer="S05Grid",
+   56|         )
+   57|     return require_all(
+   58|         se["s05_grid"], _S05Grid_KEYS,
+   59|         section_name="strategy_engine.s05_grid", consumer="S05Grid",
+   60|     )
+
+### strategies.s05_grid:S05Grid.compute  (src/strategies/s05_grid.py:94-189)
+   94|     def compute(self, features: dict, candle: dict) -> StrategyResult:
+   95|         cfg = self._cfg_s5
+   96|         n_levels: int = int(cfg["n_levels"])
+   97|         prox_mult: float = float(cfg["proximity_atr_mult"])
+   98|         sl_mult: float = float(cfg["sl_atr_mult"])
+   99|         tp_rr: float = float(cfg["tp_rr_ratio"])
+  100|         min_conf: float = float(cfg["min_confidence"])
+  101|         min_range_atr: float = float(cfg["min_range_atr"])
+  102| 
+  103|         swing_high = float(features.get("swing_high", 0.0))
+  104|         swing_low = float(features.get("swing_low", 0.0))
+  105|         close = float(candle["close"])
+  106|         atr = self._atr_price(features, close)
+  107| 
+  108|         if close <= 0.0 or atr <= 0.0 or swing_high <= swing_low:
+  109|             return self._no_trade("UNKNOWN")
+  110| 
+  111|         swing_range = swing_high - swing_low
+  112|         if swing_range < atr * min_range_atr:
+  113|             return self._no_trade("RANGING")
+  114| 
+  115|         grid_step = swing_range / n_levels
+  116|         # Avoid a degenerate grid where levels are closer than 2 ATR
+  117|         if grid_step < atr * 0.5:
+  118|             return self._no_trade("RANGING")
+  119| 
+  120|         # Find closest grid level
+  121|         level, signal = self._nearest_grid_level(
+  122|             close, swing_low, grid_step, n_levels, atr * prox_mult
+  123|         )
+  124|         if signal is None or level is None:
+  125|             return self._no_trade("RANGING")
+  126| 
+  127|         # Confirmation features
+  128|         zone_strength = float(features.get("zone_strength", 0.0))
+  129|         volume_ratio = float(features.get("volume_ratio", 1.0))
+  130|         rejection_wick = bool(features.get("rejection_wick", False))
+  131|         volatility_regime = str(features.get("volatility_regime", "UNKNOWN"))
+  132| 
+  133|         # Avoid strong trending moves — grid works in ranging markets
+  134|         if volatility_regime == "TRENDING":
+  135|             return self._no_trade("RANGING")
+  136| 
+  137|         confidence = 0.50
+  138|         if zone_strength > 0.6:
+  139|             confidence += 0.10
+  140|         if volume_ratio < 0.9:
+  141|             confidence += 0.10
+  142|         if rejection_wick:
+  143|             confidence += 0.10
+  144|         confidence = min(confidence, 1.0)
+  145| 
+  146|         if confidence < min_conf:
+  147|             return self._no_trade("RANGING")
+  148| 
+  149|         regime = "RANGING"
+  150| 
+  151|         if signal == "BUY":
+  152|             sl = close - atr * sl_mult
+  153|             tp = close + (close - sl) * tp_rr
+  154|         else:
+  155|             sl = close + atr * sl_mult
+  156|             tp = close - (sl - close) * tp_rr
+  157| 
+  158|         sl_pips = self._sl_pips(close, sl)
+  159|         lot = self._get_lot_size(sl_pips)
+  160|         if lot <= 0.0:
+  161|             return self._no_trade(regime)
+  162| 
+  163|         sl_inr = self._calc_sl_inr(close, sl, lot)
+  164|         tp_inr = self._calc_tp_inr(close, tp, lot)
+  165|         score = confidence
+  166| 
+  167|         result = StrategyResult(
+  168|             score=score,
+  169|             intent="PULLBACK",
+  170|             regime=regime,
+  171|             signal=signal,
+  172|             confidence=confidence,
+  173|             entry=close,
+  174|             sl=sl,
+  175|             tp=tp,
+  176|             sl_inr=sl_inr,
+  177|             tp_inr=tp_inr,
+  178|             roi_min=self._calc_roi(close, tp, 0.4),
+  179|             roi_max=self._calc_roi(close, tp, 1.0),
+  180|             strategy_id=self.strategy_id,
+  181|             pair=self.pair,
+  182|             timeframe=self.timeframe,
+  183|         )
+  184|         result.validate()
+  185|         logger.info(
+  186|             "S5 Grid signal: %s %s level=%.5f conf=%.2f sl_inr=INR%.0f",
+  187|             signal, self.pair, level, confidence, sl_inr,
+  188|         )
+  189|         return result
+
+### strategies.s05_grid:S05Grid._nearest_grid_level  (src/strategies/s05_grid.py:193-223)
+  193|     def _nearest_grid_level(
+  194|         self,
+  195|         close: float,
+  196|         swing_low: float,
+  197|         grid_step: float,
+  198|         n_levels: int,
+  199|         proximity: float,
+  200|     ) -> Tuple[Optional[float], Optional[str]]:
+  201|         """
+  202|         Find the grid level closest to close within proximity distance.
+  203|         Returns (level_price, signal) or (None, None).
+  204|         Levels in the lower half → BUY; upper half → SELL.
+  205|         """
+  206|         best_dist = float("inf")
+  207|         best_level: Optional[float] = None
+  208|         best_idx: int = -1
+  209| 
+  210|         for i in range(n_levels + 1):
+  211|             level = swing_low + i * grid_step
+  212|             dist = abs(close - level)
+  213|             if dist < best_dist:
+  214|                 best_dist = dist
+  215|                 best_level = level
+  216|                 best_idx = i
+  217| 
+  218|         if best_dist > proximity:
+  219|             return None, None
+  220| 
+  221|         midpoint = n_levels / 2.0
+  222|         signal = "BUY" if best_idx <= midpoint else "SELL"
+  223|         return best_level, signal
+STUBS (callees outside this flow - signature + first docstring line only)
+- config_layer.strict_config:require_all  src/config_layer/strict_config.py:109  `def require_all(`  - Return ``{key: section[key]}`` for every key; raise once listing ALL absent keys.
+- config_layer.production_config:get_prod_section  src/config_layer/production_config.py:490  `def get_prod_section(section: str, version: Optional[str] = None) -> dict:`  - Return a raw dict section from the production config JSON.
+- config_layer.strict_config:ConfigKeyMissingError.__init__  src/config_layer/strict_config.py:45  `def __init__(`
+- strategies.base_strategy:BaseStrategy._atr_price  src/strategies/base_strategy.py:220  `def _atr_price(features: dict, close: float) -> float:`  - ATR in PRICE units, for SL/TP/range distances.
+- strategies.base_strategy:BaseStrategy._no_trade  src/strategies/base_strategy.py:190  `def _no_trade(self, regime: str = "UNKNOWN") -> StrategyResult:`  - Standard NO_TRADE return — call when conditions are not met.
+- strategies.base_strategy:BaseStrategy._sl_pips  src/strategies/base_strategy.py:231  `def _sl_pips(self, entry: float, sl: float) -> float:`
+- strategies.base_strategy:BaseStrategy._get_lot_size  src/strategies/base_strategy.py:135  `def _get_lot_size(self, sl_pips: float) -> float:`  - ATR-based position sizing: maximum lots before sl_inr exceeds cap.
+- strategies.base_strategy:BaseStrategy._calc_sl_inr  src/strategies/base_strategy.py:163  `def _calc_sl_inr(self, entry: float, sl: float, lot_size: float) -> float:`  - INR loss if SL is hit.
+- strategies.base_strategy:BaseStrategy._calc_tp_inr  src/strategies/base_strategy.py:171  `def _calc_tp_inr(self, entry: float, tp: float, lot_size: float) -> float:`  - INR gain if TP is hit.
+- strategies.base_strategy:BaseStrategy._calc_roi  src/strategies/base_strategy.py:179  `def _calc_roi(self, entry: float, tp: float, fill_fraction: float = 1.0) -> float:`  - Expected ROI as a percentage of capital deployed.
+TRIVIAL (omitted, <= 4 lines): S05Grid.strategy_id
+
+UNRESOLVED CALLS (the call graph could not resolve these; list under "Need to see" if they matter):
+?.__init__[314], ?.validate[7], strategies.strategy_result.StrategyResult
+
+TASK
+Find places where the code's actual behaviour differs from the intended behaviour. Check:
+1. Wrong logic or formula (off-by-one, wrong operator, wrong unit, % vs fraction, ATR close-relative vs price-unit).
+2. Data passed between functions that changes meaning (wrong field, wrong type, None/empty, stale value).
+3. Missing edge cases (zero, negative, empty list, duplicates, timezone, rounding, concurrency, NaN).
+4. Error handling that hides failures (bare except, silent defaults, swallowed returns).
+5. Assumptions one function makes that its caller breaks.
+
+RULES
+- Only report issues you can point to in the code given. No style comments.
+- If something depends on code not shown, list it under "Need to see" instead of guessing.
+- If SPEC says UNKNOWN, a behaviour you cannot judge is a DOCUMENTATION GAP, not a bug.
+- different != wrong; unreachable != bug; configured != must be reachable.
+- If you're unsure, say so with a confidence level.
+
+OUTPUT (table)
+| # | File:line | What the code does | What it should do | Example input that breaks it | Severity (High/Med/Low) | Confidence (%) | Suggested fix |
+Then: "Need to see" list, and 1 pytest test per High issue that would FAIL on current code.
+

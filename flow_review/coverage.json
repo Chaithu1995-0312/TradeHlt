@@ -1,0 +1,42 @@
+{
+ "A": {
+  "flows": 323,
+  "functions": 1730,
+  "homed": 1730,
+  "homed_pct": 100.0,
+  "resolved_edges": 2018,
+  "skip_trivial": 446,
+  "unresolved_names": 316,
+  "unresolved_pct": 13.54
+ },
+ "B": {
+  "flows": 460,
+  "functions": 2319,
+  "homed": 2319,
+  "homed_pct": 100.0,
+  "resolved_edges": 2898,
+  "skip_trivial": 557,
+  "unresolved_names": 434,
+  "unresolved_pct": 13.03
+ },
+ "C": {
+  "flows": 240,
+  "functions": 1271,
+  "homed": 1271,
+  "homed_pct": 100.0,
+  "resolved_edges": 1391,
+  "skip_trivial": 341,
+  "unresolved_names": 183,
+  "unresolved_pct": 11.63
+ },
+ "D": {
+  "flows": 693,
+  "functions": 3333,
+  "homed": 3333,
+  "homed_pct": 100.0,
+  "resolved_edges": 5123,
+  "skip_trivial": 608,
+  "unresolved_names": 792,
+  "unresolved_pct": 13.39
+ }
+}
