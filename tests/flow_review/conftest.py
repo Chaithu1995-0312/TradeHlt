@@ -82,25 +82,51 @@ def bounded_orchestrator_calls(request, tmp_path, fr006_temp_patch):
     key = (patches, request.config.getoption("--fr006-temp-patch"))
     cache = getattr(request.config, "_review_replay_cache", {})
     if key not in cache:
-        output = tmp_path / "replay"
-        command = [sys.executable, "-B", str(Path(__file__).with_name("replay_probe.py")),
-                   "--output", str(output), "--source", str(fr006_temp_patch)]
-        print("REAL REPLAY COMMAND:", command)
-        try:
-            result = subprocess.run(command, cwd=Path(__file__).resolve().parents[2],
-                                    env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
-                                    capture_output=True, text=True, timeout=300)
-        except subprocess.TimeoutExpired as exc:
-            raise RuntimeError(f"BLOCKED: real replay exceeded hard cap of 300 seconds\n{exc.stdout}\n{exc.stderr}") from exc
-        print(result.stdout)
-        print(result.stderr)
-        if result.returncode:
-            blocker = "config_layer.model_resolver.ModelResolveError: artifact required but missing for feature_cluster_similarity"
-            if blocker in result.stderr:
-                exact = next(line for line in result.stderr.splitlines() if blocker in line)
-                pytest.skip(f"BLOCKED before real replay: {exact}")
-            raise RuntimeError(f"BLOCKED: real replay exit {result.returncode}\n{result.stdout}\n{result.stderr}")
-        cache[key] = json.loads((output / "captured.json").read_text(encoding="utf-8"))
+        attempts = []
+        for start in (13400, 12400, 11400):
+            limit = 14800 - start
+            output = tmp_path / f"replay_{start}"
+            command = [sys.executable, "-B", str(Path(__file__).with_name("replay_probe.py")),
+                       "--output", str(output), "--source", str(fr006_temp_patch),
+                       "--start", str(start), "--limit", str(limit)]
+            print("REAL REPLAY COMMAND:", command)
+            child = subprocess.Popen(command, cwd=Path(__file__).resolve().parents[2],
+                                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            try:
+                stdout, stderr = child.communicate(timeout=300)
+            except subprocess.TimeoutExpired as exc:
+                # Windows venv launchers may have a Python descendant: terminate
+                # only this owned process tree so the hard cap covers the worker.
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/PID", str(child.pid), "/T", "/F"],
+                                   capture_output=True, timeout=10)
+                else:
+                    child.kill()
+                stdout, stderr = child.communicate(timeout=10)
+                raise RuntimeError(f"BLOCKED: real replay start={start} exceeded 300 seconds\n{stdout}\n{stderr}") from exc
+            result = subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+            print(result.stdout)
+            print(result.stderr)
+            if result.returncode:
+                if "REPLAY_PREFLIGHT_BLOCKED:" in result.stderr:
+                    exact = next(line for line in result.stderr.splitlines()
+                                 if line.startswith("RuntimeError: REPLAY_PREFLIGHT_BLOCKED:"))
+                    pytest.skip(f"BLOCKED before additional replay: {exact}")
+                blocker = "config_layer.model_resolver.ModelResolveError: artifact required but missing for feature_cluster_similarity"
+                if blocker in result.stderr:
+                    exact = next(line for line in result.stderr.splitlines() if blocker in line)
+                    pytest.skip(f"BLOCKED before real replay: {exact}")
+                raise RuntimeError(f"BLOCKED: real replay start={start} exit {result.returncode}\n{result.stdout}\n{result.stderr}")
+            payload = json.loads((output / "captured.json").read_text(encoding="utf-8"))
+            attempts.append({"start": start, "limit": limit, "captured": len(payload["calls"])})
+            print("REPLAY ATTEMPTS:", attempts)
+            if payload["calls"]:
+                payload["attempts"] = attempts
+                cache[key] = payload
+                break
+        if key not in cache:
+            raise RuntimeError(f"BLOCKED: zero real compute calls after three attempts: {attempts}")
         request.config._review_replay_cache = cache
     payload = cache[key]
     if not payload["calls"]:

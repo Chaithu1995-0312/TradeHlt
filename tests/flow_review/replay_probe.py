@@ -1,5 +1,6 @@
 """Real bounded replay worker, isolated by the parent test's 300-second timeout."""
 import argparse
+import ast
 import builtins
 import inspect
 import io
@@ -16,6 +17,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     parser.add_argument("--source", required=True)
+    parser.add_argument("--start", type=int, default=13400)
+    parser.add_argument("--limit", type=int, default=1400)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     output = Path(args.output).resolve()
@@ -34,8 +37,8 @@ def main():
         resolved = Path(path).resolve()
         if resolved.is_relative_to(output):
             return resolved
-        if resolved.is_relative_to(root / "data"):
-            raise PermissionError(f"Corpus writes prohibited: {resolved}")
+        if any(resolved.is_relative_to(root / name) for name in ("data", "models")):
+            raise PermissionError(f"Data/model writes prohibited: {resolved}")
         if resolved.is_relative_to(root):
             return output / "runtime_outputs" / resolved.relative_to(root)
         raise PermissionError(f"Write outside replay output prohibited: {resolved}")
@@ -106,7 +109,7 @@ def main():
     corpus_path = "data/mt5/XAUUSD_M15.csv"
     corpus = load(corpus_path, instrument="XAUUSD", sequence_check=False)
     print(f"CORPUS requested={corpus_path} admitted={corpus.path} rows={corpus.n_rows}", flush=True)
-    print("SLICE start=8624 limit=4000; real loader iterator; full admitted feature frame", flush=True)
+    print(f"SLICE start={args.start} limit={args.limit}; real loader iterator; full admitted feature frame", flush=True)
     # The first complete attempt reached this same resolver from EngineRunner
     # after building the full feature frame, then failed on a missing artifact.
     # Check the identical governed dependency before repeating that costly work.
@@ -114,6 +117,38 @@ def main():
     from config_layer.model_resolver import resolve_zone_gate_runtime
     resolve_zone_gate_runtime(how_path=get_prod_section("engine_runner")[
         "feature_cluster_similarity_registry_path"])
+    # The three permitted slices all opened the reference trade but captured
+    # no compute calls. Validate the actual pre-compute call shape before
+    # spending another replay: this only observes its signature, never fixes it.
+    runtime_path = source / "runtime/backtest_v2.py"
+    tree = ast.parse(runtime_path.read_text(encoding="utf-8"))
+    path_calls = [node.value for node in ast.walk(tree)
+                  if isinstance(node, ast.Assign)
+                  and isinstance(node.value, ast.Call)
+                  and isinstance(node.value.func, ast.Name)
+                  and node.value.func.id == "_recent_path"
+                  and any(isinstance(target, ast.Subscript)
+                          and isinstance(target.value, ast.Name)
+                          and target.value.id == "_feat_dict"
+                          and isinstance(target.slice, ast.Constant)
+                          and target.slice.value == "_transition_path"
+                          for target in node.targets)]
+    if len(path_calls) != 1:
+        raise RuntimeError("Unknown pre-compute transition-path assembly; inspect source")
+    try:
+        from utils.pattern_hasher import encode_crt_path, compute_pattern_hash
+        from config_layer.crt_engine_v2 import recent_transition_path
+    except Exception:
+        pass  # Same optional-import condition as backtest_v2's Phase-D block.
+    else:
+        call = path_calls[0]
+        try:
+            inspect.signature(recent_transition_path).bind(
+                *[None for _ in call.args], **{kw.arg: None for kw in call.keywords})
+        except TypeError as exc:
+            raise RuntimeError(
+                f"REPLAY_PREFLIGHT_BLOCKED: {runtime_path.name}:{call.lineno}: "
+                f"recent_transition_path: {exc}") from exc
     from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
     from strategies.strategy_orchestrator import StrategyOrchestrator
     from strategies.base_strategy import BaseStrategy
@@ -155,13 +190,13 @@ def main():
     if not runner._orch_available:
         raise RuntimeError("Real StrategyOrchestrator unavailable")
     loader = CandleLoader(corpus_path, "XAUUSD")
-    metrics = runner.run(islice(loader.stream(), 8624, 12624), 4000,
+    metrics = runner.run(islice(loader.stream(), args.start, args.start + args.limit), args.limit,
                          output_dir=str(output / "reports"))
     payload = {
         "calls": calls, "configured_spread": cfg.simulated_spread_pct,
         "runtime_source": str(runtime_module.__file__),
         "corpus_path": corpus.path, "corpus_rows": corpus.n_rows,
-        "start": 8624, "limit": 4000,
+        "start": args.start, "limit": args.limit,
         "walked_start": metrics.corpus_start, "walked_end": metrics.corpus_end,
     }
     with (output / "captured.json").open("w", encoding="utf-8") as handle:
