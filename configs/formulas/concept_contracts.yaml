@@ -441,16 +441,154 @@ concepts:
     canonical_name: choch
     layer: MARKET
     kind: EVENT
-    status: PROPOSED
-    definition: "Change of character. Two candidate definitions, undecided: (B) a structure_break opposite the last structure_break; (C) a structure_break that ends a HH/HL or LH/LL swing sequence."
-    identity: {reference: UNKNOWN, timeframe: bar, clock: bar_close, availability_rule: bar_close}
-    parameterization: {}
-    inputs: [MKT-E02]
-    rule: "UNDEFINED. The repo's FM-083 meaning is MKT-C07, not this concept."
-    units: {domain: event}
+    status: ACCEPTED
+    definition: A structure_break satisfying either the previous-break reversal or confirmed swing-sequence reversal
+      definition, with distinct source identities retained.
+    identity:
+      reference: MKT-E13 OR MKT-E14 evaluated for the same current MKT-E02 event
+      timeframe: bar
+      clock: bar_close
+      availability_rule: bar_close; never before any referenced input available_at
+    parameterization:
+      k: &id001
+        domain: int
+        identity_bearing: true
+        default_ref: feature_pipeline.swing_window
+      consumption: &id002
+        domain:
+        - onset
+        identity_bearing: true
+      combination:
+        domain:
+        - OR
+        identity_bearing: true
+    inputs:
+    - MKT-E13
+    - MKT-E14
+    rule: 'Emit one CHoCH event on bar t iff MKT-E13 fires OR MKT-E14 fires on that bar for the same current
+      structure_break. Inherit that break direction; do not add signed values. Retain trigger identities: previous_break,
+      swing_sequence, or both. If one trigger fires while the other is UNDEFINED, emit and retain the other input
+      status as UNDEFINED. If both eligible evaluations are defined non-triggers, no event. If neither fires
+      and at least one evaluation is UNDEFINED, combined eligibility is UNDEFINED. No current structure_break
+      = no event. Require same founding, timeframe, clock, k and current-event reference; do not OR unrelated
+      breaks. Both matching variants are deduplicated into one combined event.'
+    units:
+      domain: event
+      sign_convention: +1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break
     lifecycle: null
-    absence: "n/a"
-    authority: {evidence: [TK], sources: [], lineage: []}
+    absence: No current break = no event. A defined positive branch is sufficient even if the other is UNDEFINED.
+      Neither positive with an UNDEFINED branch = UNDEFINED eligibility; never silently replace missing history
+      with zero.
+    authority:
+      evidence:
+      - USER_DECISION
+      - REPO
+      sources:
+      - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+      - src/semantics/market/events.py
+      - src/features/structure_sequence.py
+      lineage: []
+    divergences:
+    - surface: FM-083 change_of_character
+      current: Break/structural position opposing EMA momentum; MKT-C07.
+      contract: MKT-E03 combines two structural event definitions and does not rebind FM-083.
+      disposition: RECORDED
+    version: 2
+  MKT-E13:
+    canonical_name: choch_previous_break
+    layer: MARKET
+    kind: EVENT
+    status: ACCEPTED
+    definition: A structure_break whose direction is opposite the most recent strictly earlier structure_break.
+    identity:
+      reference: MKT-E02 current event and most recent earlier event of the same founding, timeframe, clock and
+        k
+      timeframe: bar
+      clock: bar_close
+      availability_rule: bar_close; never before any referenced input available_at
+    parameterization:
+      k: *id001
+      consumption: *id002
+      comparison:
+        domain:
+        - latest_strictly_prior_event
+        identity_bearing: true
+    inputs:
+    - MKT-E02
+    rule: Let b(t) be the signed direction of the current MKT-E02 event. Compare against the latest MKT-E02 event
+      at p<t in the same identity context, before updating the remembered direction. Emit b(t) iff b(t)=-b(p).
+      Bars without an event do not erase the last event. No repeated firing merely because structural_position
+      persists. A same-direction intervening break becomes the new previous event.
+    units:
+      domain: event
+      sign_convention: +1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break
+    lifecycle: null
+    absence: No current MKT-E02 event = no event. With a current event but no earlier comparable event, eligibility
+      is UNDEFINED (insufficient history), not false.
+    authority:
+      evidence:
+      - USER_DECISION
+      - REPO
+      sources:
+      - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+      - src/semantics/market/events.py
+      - src/features/structure_sequence.py
+      lineage: []
+    divergences: []
+    version: 1
+  MKT-E14:
+    canonical_name: choch_swing_sequence
+    layer: MARKET
+    kind: EVENT
+    status: ACCEPTED
+    definition: A structure_break opposing an established strict confirmed HH/HL or LH/LL swing sequence.
+    identity:
+      reference: MKT-L01 swing_pivot(k), confirmed sequence snapshot immediately before the current break bar
+      timeframe: bar
+      clock: bar_close
+      availability_rule: bar_close; never before any referenced input available_at
+    parameterization:
+      k: *id001
+      consumption: *id002
+      sequence_basis:
+        domain:
+        - latest_two_confirmed_highs_and_lows
+        identity_bearing: true
+      comparison:
+        domain:
+        - strict
+        identity_bearing: true
+      snapshot:
+        domain:
+        - previous_bar_close
+        identity_bearing: true
+    inputs:
+    - MKT-E02
+    - MKT-L01
+    rule: Use only pivots already published by t-1 under the same swing_pivot(k), timeframe and clock; freeze
+      this snapshot before evaluating the break at t. Let H0,H1 be the preceding and latest confirmed high prices
+      and L0,L1 the preceding and latest confirmed low prices. UP iff H1>H0 and L1>L0; DOWN iff H1<H0 and L1<L0.
+      Emit -1 iff UP and the current MKT-E02 event is bearish; emit +1 iff DOWN and that event is bullish. The
+      current MKT-E02 break uses the latest confirmed opposite-side swing reference from t-1. Equal prices or
+      a mixed sequence establish neither trend. Carry comparisons until another pivot of that side confirms.
+      FM-055/FM-056 one-bar pierces are not sequence inputs. Same-bar confirmations cannot rewrite the pre-break
+      sequence.
+    units:
+      domain: event
+      sign_convention: +1 bullish, -1 bearish; direction inherited from the current MKT-E02 structure_break
+    lifecycle: null
+    absence: No current MKT-E02 event = no event. Fewer than two confirmed highs or two confirmed lows at t-1
+      = UNDEFINED eligibility. Enough history but equal/mixed sequence = defined non-trigger, not an established
+      trend.
+    authority:
+      evidence:
+      - USER_DECISION
+      - REPO
+      sources:
+      - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+      - src/semantics/market/events.py
+      - src/features/structure_sequence.py
+      lineage: []
     divergences: []
     version: 1
 
@@ -643,13 +781,13 @@ concepts:
     identity: {reference: MKT-E02, timeframe: bar, clock: bar_close, availability_rule: bar_close}
     parameterization: {}
     inputs: [MKT-E02]
-    rule: "UNDEFINED until MKT-E03 is decided; no repository basis."
+    rule: "UNDEFINED: the standalone structural_trend contract is not accepted. MKT-E03 was resolved as two distinct event variants plus OR (2026-10-16); that decision does not accept this condition."
     units: {domain: [UP, DOWN]}
     lifecycle: null
     absence: "n/a"
     authority: {evidence: [TK], sources: [], lineage: []}
     divergences: []
-    version: 1
+    version: 2
 
   MKT-C03:
     canonical_name: momentum_bias
@@ -752,10 +890,9 @@ concepts:
     absence: "UNDEFINED if either input is UNDEFINED."
     authority: {evidence: [REPO], sources: [src/features/smc/choch.py, configs/formulas/market_ontology.yaml], lineage: [FM-083]}
     divergences:
-      - {surface: "name change_of_character / CHoCH", current: "suggests the conventional structure-reversal CHoCH", contract: "alias break_against_momentum; 'choch' reserved for MKT-E03 (PROPOSED)", disposition: RECORDED}
+      - {surface: "name change_of_character / CHoCH", current: "suggests the conventional structure-reversal CHoCH", contract: "alias break_against_momentum; 'choch' reserved for MKT-E03 (ACCEPTED OR of MKT-E13/MKT-E14, 2026-10-16)", disposition: RECORDED}
       - {surface: "input is MKT-C01 (a condition)", current: "inherits BOS re-firing (runs ~2 bars)", contract: "recorded", disposition: RECORDED}
-    version: 1
-
+    version: 2
   # ═══════════════════════════════ MARKET — EPISODE ═══════════════════════════════
 
   MKT-P01:
@@ -1164,8 +1301,10 @@ concepts:
     authority: {evidence: [REPO, USER_DECISION], sources: [src/config_layer/crt_engine_v2.py], lineage: [F-088, F-110]}
     divergences:
       - {surface: "Trade.status (crt_engine_v2.py:2710-2844)", current: "PENDING / OPEN / TP1 / TP2 / STOPPED / STOPPED_STRUCTURAL / TIMEOUT / UNCONFIRMED; STOPPED covers both the initial stop and the runner's trailed stop", contract: "state and exit_reason are separate; STOP and TRAIL_STOP are distinct reasons", disposition: RECORDED}
-      - {surface: "CRTState.EXECUTION / RESOLUTION", current: "position lifecycle carried as market CRT states", contract: "a position is not an episode stage (§3); remapping waits for L3 v2.0.0 (D-4)", disposition: RECORDED}
-    version: 1
+      - {"surface": "CRTState.EXECUTION / RESOLUTION", "current": "position lifecycle carried as market CRT states; RESOLUTION is also visited after TP1 while the runner remains live", "contract": "A position is not an episode stage (section 3). These labels are conditional DEX-05 display representations; fill/status evidence establishes lifecycle. D-4 topology separation remains deferred.", "disposition": "RECORDED", "decided_in": "CH-crt-b6d-execution-mapping", "resolution": "Mapping boundary settled by the user request on 2026-10-17. The former L3-v2 remapping deferral still applies to topology separation, not to these conditional registry bindings. Neither label alone proves a fill or a full close."}
+      - {"surface": "CRTEngine.process_candle TP1 and Post-resolution reset", "current": "TP1 calls try_execution_to_resolution and reset_to_range while Trade.status remains TP1; a partial runner can therefore continue in RANGE. Resting fills can be live in RETEST before approval.", "contract": "TP1 is PARTIAL, not CLOSED. Missing EXECUTION does not prove no position. RESOLUTION and legacy POST_RESOLUTION terminal classification do not prove POSITION_CLOSED without same-position lifecycle evidence.", "disposition": "RECORDED"}
+      - {"surface": "Trade.closed_at", "current": "ExecutionEngine.update_trade and scalar structural/timeout close services do not receive a timestamp or stamp closed_at; terminal Trade.status can coexist with closed_at=None.", "contract": "Do not infer OPEN or invent a close timestamp from missing closed_at. Determine lifecycle from same-position fill/status and close evidence; actual timestamp availability is separate.", "disposition": "RECORDED"}
+    version: 2
 
   DEX-06:
     canonical_name: exit_schedule
@@ -1254,3 +1393,176 @@ concepts:
       - {surface: "Trade.pnl (crt_engine_v2.py)", current: "price per unit, gross, blended by literal 0.5 weights", contract: "R, with basis and cost model in identity", disposition: RECORDED}
       - {surface: "F-110 ledger fix", current: "the TP1 partial was not booked in the ledger before 2026-10-01", contract: "every exit is part of the result", evidence: "F-110", disposition: RECORDED}
     version: 1
+
+  MKT-C08:
+    canonical_name: trailing_price_change_moments
+    layer: MARKET
+    kind: MEASUREMENT
+    status: ACCEPTED
+    definition: Point-in-time mean and sample variance of the preceding 256 closed-bar close-to-close price changes;
+      the signal bar is excluded.
+    identity:
+      reference: provider-bound closed prices
+      timeframe: declared bar timeframe
+      clock: canonical UTC from reviewed corpus clock
+      availability_rule: latest input close strictly before signal bar close
+    parameterization:
+      lookback_changes:
+        domain:
+        - 256
+        identity_bearing: true
+      exclude_signal_bar:
+        domain:
+        - true
+        identity_bearing: true
+      ddof:
+        domain:
+        - 1
+        identity_bearing: true
+      price_basis:
+        domain:
+        - price_changes
+        identity_bearing: true
+      provider:
+        domain:
+        - mt5
+        identity_bearing: true
+      instrument:
+        domain:
+        - BTCUSD
+        identity_bearing: true
+    inputs: []
+    rule: For signal index i, use close[i-256:i] - close[i-257:i-1]. Exactly 256 changes from 257 preceding prices;
+      mu = arithmetic mean, variance = sample variance with ddof=1. Never include close[i]. Canonical computation
+      dispatches through the registered research math authority.
+    units:
+      unit: price per bar; price squared per bar
+      normalization_basis: unscaled instrument price differences; one declared timeframe
+    absence: None for insufficient prior prices, any nonfinite input or nonpositive variance; never fill missing input
+      bars.
+    authority:
+      evidence:
+      - USER_DECISION
+      - REPO
+      sources:
+      - configs/formulas/market_ontology.yaml
+      - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+      - src/features/derived_math.py
+      lineage:
+      - SEM-039
+    divergences: []
+    version: 2
+  MKT-C09:
+    canonical_name: volatility_time_scaling
+    layer: MARKET
+    kind: MEASUREMENT
+    status: PROPOSED
+    definition: A proposed power-law approximation relating price-change volatility across declared complete timeframe
+      populations.
+    identity:
+      reference: provider-bound timeframe populations
+      timeframe: declared base and target
+      clock: canonical UTC and explicit market calendar
+      availability_rule: after all closed input bars are available; never before latest input
+    parameterization:
+      scaling_exponent:
+        domain: finite float
+        identity_bearing: true
+      estimation_rule:
+        domain:
+        - UNSPECIFIED
+        identity_bearing: true
+      volatility_basis:
+        domain:
+        - price_change_standard_deviation
+        identity_bearing: true
+    inputs:
+    - MKT-C08
+    rule: sigma(T) = sigma(base) * (T/base)^H. H and its estimation rule are not specified; no computation, representation
+      or consumer may bind to this PROPOSED concept. A disagreement is not automatically an ATR defect.
+    units:
+      unit: price standard deviation; H dimensionless
+      normalization_basis: ratio of declared target and base durations
+    absence: None until H, estimation populations, gap/completeness policy and point-in-time fit rule are defined.
+    authority:
+      evidence:
+      - USER_DECISION
+      sources:
+      - configs/formulas/market_ontology.yaml
+      - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+      lineage:
+      - SEM-040
+    divergences: []
+    version: 1
+  TRS-09:
+    canonical_name: eventual_brownian_barrier_null
+    layer: TRADING
+    kind: MEASUREMENT
+    status: ACCEPTED
+    definition: Diagnostic eventual-hitting probability and gross expected R for a continuous constant-drift Brownian
+      price process between one fixed stop and one fixed target.
+    identity:
+      reference: fixed positive stop/target distances and causal moments
+      timeframe: the moments' declared timeframe
+      clock: canonical UTC
+      availability_rule: at signal close, after causal moments and stop/target distances are known
+    parameterization:
+      direction:
+        domain:
+        - long
+        - short
+        identity_bearing: true
+      horizon:
+        domain:
+        - eventual
+        identity_bearing: true
+      basis:
+        domain:
+        - gross
+        identity_bearing: true
+      claim_mode:
+        domain:
+        - diagnostic_only
+        identity_bearing: true
+      lookback_changes:
+        domain:
+        - 256
+        identity_bearing: true
+      variance_ddof:
+        domain:
+        - 1
+        identity_bearing: true
+      censoring_policy:
+        domain:
+        - split_boundary_censored
+        identity_bearing: true
+    inputs:
+    - MKT-C08
+    - TRS-05
+    - TRS-06
+    rule: Let a > 0 be stop distance, b > 0 target distance, m=b/a, direction-adjusted mu from MKT-C08, variance >
+      0, nu=2*mu/variance. P(target first)=(1-exp(nu*a))/(exp(-nu*b)-exp(nu*a)); at mu=0 use P=a/(a+b). E_gross=P*m-(1-P).
+      This is an eventual continuous-path theoretical null, not a finite-horizon, jump-aware, conditional-on-settlement
+      or net-cost estimate. Numerically stable evaluation is required before a producer may publish values.
+    units:
+      unit: probability; R
+      normalization_basis: gross signed payoff divided by positive initial stop distance
+    absence: None for undefined moments, nonpositive distances or variance, nonfinite inputs. No net value until BTCUSD
+      costs are calibrated.
+    authority:
+      evidence:
+      - USER_DECISION
+      - REPO
+      sources:
+      - configs/formulas/market_ontology.yaml
+      - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+      - src/features/derived_math.py
+      lineage:
+      - SEM-041
+    divergences:
+    - surface: BTC-MTF-RR-EXPLORATORY-DEFINITION-V2
+      current: Empirical walk has gap-to-open stop fills and split-boundary censoring.
+      contract: Null has continuous paths and an eventual horizon; settled-only empirical mean minus null is not an
+        edge test.
+      disposition: RECORDED
+    version: 2

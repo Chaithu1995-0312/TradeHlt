@@ -3,6 +3,367 @@
   "config_id": "multi_strategy_v2_2026_05",
   "created_at": "2026-05-01T18:37:42.774313+00:00",
   "promoted_at": "2026-05-01T18:37:42.774313+00:00",
+  "tradenet_meta_blend": {
+    "timeout_ms": 100,
+    "neutral_score": 0.5,
+    "default_trap_probability": 0.3,
+    "default_state_persistence": 0.5,
+    "default_liquidity_pressure": 0.3,
+    "cq_weights": {
+      "base_p_win": 0.3,
+      "gaussian": 0.2,
+      "rr": 0.15,
+      "zone": 0.1,
+      "hist_winrate": 0.15,
+      "cluster_stability": 0.05,
+      "state_persistence": 0.05,
+      "trap_penalty": 0.05,
+      "liq_penalty": 0.05
+    },
+    "alloc_weights": {
+      "cluster_stability": 0.5,
+      "replay_density": 0.3,
+      "state_persistence": 0.2
+    },
+    "tier_premium": 0.75,
+    "tier_standard": 0.6,
+    "tier_marginal": 0.45
+  },
+  "backtest_telemetry": {
+    "fetch_gap_tolerance": 1.5,
+    "bitnet_max_debug_rows": 10,
+    "bitnet_progress_interval": 1000,
+    "bitnet_reject_high": 0.2,
+    "bitnet_reject_mid": 0.5,
+    "bar_minutes": 15,
+    "git_probe_timeout_s": 5,
+    "progress_log_every": 5000,
+    "engine_reject_log_limit": 5,
+    "rolling_win_rate_window": 10,
+    "corr_min_trades": 3,
+    "top_n_win_contribution": 5,
+    "gap_reset_modal_min_share": 0.5,
+    "toy_signal_threshold": 0.5,
+    "default_pip_size": 0.0001
+  },
+  "market_state_scoring": {
+    "min_cluster_samples": 5,
+    "cooldown_bars": 5,
+    "neutral_score": 0.5,
+    "cluster_conf_saturation_samples": 50.0,
+    "no_stats": {
+      "hist_winrate": 0.5,
+      "hist_mean_rr": 0.0,
+      "hist_std_rr": 1.0,
+      "trap_freq": 0.3,
+      "staleness": 0.0,
+      "entropy": 0.8,
+      "transition_prob": 0.3
+    },
+    "vol_high": 1.8,
+    "vol_low": 0.8,
+    "liq_pressure_compressed": 0.7,
+    "compression_dist_scale": 5.0,
+    "compression_atr_scale": 20.0,
+    "persistence_saturation_bars": 20.0,
+    "rr_norm": 2.0,
+    "disp_norm_trend": 1.5,
+    "staleness_norm_days": 30.0,
+    "breakout_recent_bars": 10,
+    "trend_expansion": {
+      "mean_rr": 0.35,
+      "win_rate": 0.25,
+      "bos": 0.2,
+      "disp": 0.1,
+      "trap_penalty": 0.1
+    },
+    "range_trap": {
+      "trap_freq": 0.4,
+      "sweep": 0.25,
+      "swept": 0.2,
+      "near_zero_rr": 0.15
+    },
+    "liquidity_compression": {
+      "compression": 0.5,
+      "low_vol": 0.25,
+      "no_bos": 0.15,
+      "no_sweep": 0.1
+    },
+    "breakout_continuation": {
+      "win_rate": 0.35,
+      "mean_rr": 0.25,
+      "bos": 0.2,
+      "disp": 0.2,
+      "recency_bonus": 0.1
+    },
+    "volatile_reversal": {
+      "std_rr": 0.35,
+      "sweep": 0.25,
+      "double_sweep": 0.25,
+      "vol_spike": 0.15
+    },
+    "transitional_chaos": {
+      "entropy": 0.4,
+      "transition_prob": 0.3,
+      "low_conf": 0.2,
+      "stale": 0.1
+    }
+  },
+  "regime_weight_search": {
+    "baseline_fusion_weights": {
+      "crt": 0.4,
+      "ema_momentum_kernel": 0.3,
+      "feature_cluster_similarity": 0.2,
+      "candle_commitment": 0.1
+    },
+    "baseline_bitnet_threshold": 0.5,
+    "fallback_fusion_weights": {
+      "crt": 0.25,
+      "ema_momentum_kernel": 0.25,
+      "feature_cluster_similarity": 0.25,
+      "candle_commitment": 0.25
+    },
+    "fallback_bitnet_threshold": 0.5,
+    "loss_cluster_zone_score": 0.4,
+    "loss_cluster_conf_score": 0.45,
+    "loss_cluster_share": 0.4,
+    "neutral_engine_score": 0.5,
+    "candidates_max_tokens": 512,
+    "analysis_max_tokens": 256,
+    "llm_temperature": 0.1
+  },
+  "control_plane_limits": {
+    "dashboard_window_hours": 24,
+    "model_default_n_features": 35,
+    "jsonl_scan_max_lines": 10000,
+    "scatter_target_points": 2000,
+    "scatter_rsi_neutral": 50,
+    "explain_max_tokens": 512,
+    "report_max_tokens": 768,
+    "report_temperature": 0.2,
+    "report_timeout_s": 30,
+    "tail_read_bytes": 65536,
+    "scan_read_bytes": 262144,
+    "instrument_code_min_len": 2,
+    "instrument_code_max_len": 10,
+    "context_source_priority_fallback": 9,
+    "flow_keyword_weight": 0.5,
+    "llm_max_tokens": 1024,
+    "keepalive_wait_s": 3600,
+    "opportunities_page_default": 20,
+    "opportunities_per_page_max": 500,
+    "trades_per_page_default": 50,
+    "trades_per_page_max": 200,
+    "chart_limit_default": 1500,
+    "run_trace_bars_limit_default": 1000,
+    "agent_list_default": 20,
+    "agent_findings_max": 200,
+    "agent_audit_max": 500,
+    "agent_llm_requests_max": 200,
+    "knowledge_top_k_default": 10,
+    "monitor_history_default": 50
+  },
+  "agent_tooling": {
+    "findings_head_lines": 200,
+    "findings_tail_lines": 100,
+    "snippet_min_cap": 2000,
+    "synth_max_tokens": 1024,
+    "explain_scan_limit": 500,
+    "goal_include_backtest_default": true,
+    "router_regex_confidence": 0.85,
+    "router_llm_max_tokens": 64,
+    "router_llm_temperature": 0.0,
+    "router_llm_default_confidence": 0.5,
+    "log_query_limit_max": 500,
+    "advise_max_tokens": 128,
+    "advise_temperature": 0.3,
+    "advise_default_factor": 1.0,
+    "resize_bands": [
+      [
+        0.75,
+        1.0
+      ],
+      [
+        0.6,
+        0.75
+      ],
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "resize_below_band_factor": 0.0,
+    "resize_error_factor": 0.5,
+    "resize_neutral_fusion": 0.5,
+    "findings_list_default": 10,
+    "findings_list_max": 200,
+    "throughput_default_n": 40,
+    "throughput_min_n": 5,
+    "throughput_max_n": 200,
+    "results_hits_max": 15,
+    "ops_subprocess_timeout_s": 120,
+    "tuner_timeout_s": 3600,
+    "truth_timeout_min_s": 30,
+    "construction_timeout_default_s": 240,
+    "construction_timeout_max_s": 900,
+    "lint_timeout_default_s": 120,
+    "lint_timeout_max_s": 600,
+    "check_timeout_default_s": 180,
+    "check_timeout_max_s": 600,
+    "recipe_collector_tail_rows": 30,
+    "argfiller_max_tokens": 128,
+    "argfiller_temperature": 0.0
+  },
+  "llm_research_params": {
+    "overfit_winrate_drop": 0.1,
+    "filter_quality_positive": 0.5,
+    "policy_default_factor": 1.0,
+    "extract_max_tokens": 1024,
+    "extract_temperature": 0.1,
+    "neutral_confidence": 0.5,
+    "tier1_confidence": 0.75,
+    "tier2_confidence": 0.55,
+    "factor_cap": 1.5,
+    "fallback_booster_factor": 1.2,
+    "fallback_weights": {
+      "fusion_score": 0.4,
+      "feature_cluster_similarity": 0.35,
+      "rr": 0.25
+    }
+  },
+  "replay_params": {
+    "drift_low_cluster_entropy": 0.2,
+    "drift_mean_rr_max": 1.8,
+    "drift_mean_rr_min": -1.5,
+    "drift_contamination_floor": 0.7,
+    "drift_contamination_span": 0.3,
+    "drift_mid_range_lo": 0.2,
+    "drift_mid_range_hi": 1.8,
+    "memory_found_max": 200,
+    "memory_density_divisor": 20.0,
+    "memory_neutral": 0.5,
+    "similarity_neutral_win_rate": 0.5,
+    "cluster_missing_zone": 1.0,
+    "cluster_missing_rr": 99.0,
+    "cluster_missing_confidence": 1.0
+  },
+  "governance_params": {
+    "score_min_trades": 5,
+    "score_wr_floor": 0.3,
+    "score_wr_span": 0.4,
+    "score_pf_span": 2.0,
+    "score_dd_scale_inr": 50000.0,
+    "score_vol_trades": 30.0,
+    "score_w_wr": 0.35,
+    "score_w_pf": 0.3,
+    "score_w_dd": 0.2,
+    "score_w_vol": 0.15,
+    "csv_length_margin": 10,
+    "warn_win_rate": 0.3,
+    "instrument_score_min_trades": 5,
+    "registry_missing_listing_max": 30,
+    "registry_logic_in_script_default": true
+  },
+  "expansion_params": {
+    "classify_safe_ratio": 1.3,
+    "classify_mid_ratio": 1.8,
+    "baseline_trades_default": 1,
+    "tier_score_sentinel": -999.0,
+    "extract_max_tokens": 512,
+    "extract_temperature": 0.1,
+    "step_default": 0.05,
+    "step_min": 0.01,
+    "step_max": 0.1,
+    "fallback_step": 0.05,
+    "feedback_win_rate_floor": 0.4
+  },
+  "sweep_trace_params": {
+    "neutral_quality": 0.5,
+    "bucket_weak": 0.1,
+    "bucket_normal": 0.3,
+    "bucket_strong": 0.8,
+    "band_very_low": 0.3,
+    "band_low": 0.5,
+    "band_medium": 0.7,
+    "band_high": 0.85,
+    "fallback_penalty_per_missing": 0.05,
+    "fallback_penalty_cap": 0.5,
+    "expired_confidence_factor": 0.5
+  },
+  "training_params": {
+    "neutral_score": 0.5,
+    "pearson_min_n": 3,
+    "cv_min_train": 30,
+    "cv_min_val_gap": 10,
+    "bucket_w_accuracy": 0.4,
+    "bucket_w_high": 0.3,
+    "bucket_w_elite": 0.3,
+    "regime_default_atr": 0.5,
+    "regime_default_trend": 0.5,
+    "min_feature_quality": 0.7
+  },
+  "bitnet_tooling": {
+    "neutral_score": 0.5,
+    "require_selection_default": true,
+    "holdout_min_n": 5,
+    "csv_warmup_margin": 20,
+    "train_split_min": 0.5,
+    "train_split_max": 0.9,
+    "imbalance_extreme": [
+      0.05,
+      0.95
+    ],
+    "imbalance_severe": [
+      0.15,
+      0.85
+    ],
+    "imbalance_moderate": [
+      0.3,
+      0.7
+    ],
+    "low_labeled_n": 100,
+    "timeout_rate_max": 0.5,
+    "stability_small_pass_score": 0.5,
+    "stability_insufficient_pass_score": 0.4,
+    "r25_n_seeds": 3,
+    "r25_synthetic_n": 400,
+    "zone_default_threshold": 0.7
+  },
+  "retrieval_params": {
+    "verify_top_k": 10,
+    "min_content_chars": 10,
+    "default_authority_rank": 99,
+    "upsert_batch": 1000,
+    "display_chunks": 5,
+    "excerpt_chars": 800,
+    "stem_min_len": 3,
+    "token_min_len": 4,
+    "short_token_len": 3,
+    "default_truth_class_weight": 1.0,
+    "rank_decay": 0.03,
+    "local_boost": 0.15,
+    "per_file_multiplier": 2,
+    "per_file_min": 8,
+    "json_snippet_max_chars": 96
+  },
+  "score_conventions": {
+    "_comment": "2026-10-21 config-first: numeric conventions shared by several modules (read via config_layer.conventions).",
+    "neutral_score": 0.5
+  },
+  "engine_fallbacks": {
+    "zone_gate_top_k_standalone": 3,
+    "zone_gate_min_samples_standalone": 50,
+    "zone_default_threshold": 0.7,
+    "alert_time_decay_rate": 0.05,
+    "zone_distance_default": 1.0,
+    "zone_freshness_default": 0.5,
+    "zone_strength_default": 0.5
+  },
+  "subprocess_timeouts": {
+    "git_probe_s": 5,
+    "git_ls_files_s": 120,
+    "measurement_log_s": 60
+  },
   "params": {
     "strategy_system": "10-strategy-v2"
   },
@@ -40,6 +401,9 @@
     "ultron_gate_enabled": false
   },
   "sl_tp_comparison": {
+    "legacy_tp2_multiple": 2.0,
+    "winner_epsilon": 0.0001,
+    "pip_size": 0.0001,
     "_comment": "Reference params for legacy SL/TP method — used ONLY by SLTPComparator, never in live path",
     "legacy_sl_atr_mult": 1.0,
     "legacy_tp_atr_mult_breakout": 2.0,
@@ -51,6 +415,11 @@
     "output_path": "results/sl_tp_comparison.json"
   },
   "execution_planner": {
+    "pullback_retest_depth_min": 0.3,
+    "pullback_retest_depth_max": 0.7,
+    "pullback_max_candles_since_sweep": 5,
+    "breakout_body_ratio_min": 0.6,
+    "liq_sweep_limit_offset_atr": 0.1,
     "min_rr_ratio": 1.5,
     "atr_mult_breakout_tp": 2.0,
     "atr_mult_pullback_tp": 1.5,
@@ -614,6 +983,8 @@
     }
   },
   "rr_model": {
+    "ml_rr_scale": 3.0,
+    "calibration_buckets": 10,
     "ridge_alpha": 10.0,
     "gnb_var_smoothing": 1e-09,
     "drift_threshold": 1.5,
@@ -630,6 +1001,10 @@
     "dataset_path": "models/rr_dataset.json"
   },
   "gaussian_scorer": {
+    "weight_retest": 0.35,
+    "weight_body": 0.3,
+    "weight_disp": 0.2,
+    "weight_time": 0.15,
     "retest_mu": 0.237,
     "retest_s2": 0.04,
     "body_mu": 0.847,
@@ -674,6 +1049,15 @@
     "phase2_min_iter": 20
   },
   "portfolio": {
+    "universality_overrides": {"score_threshold": 0.7, "max_sweep_age_candles": 30, "score_decay_lambda": 0.05, "atr_multiplier_min": 1.2, "confirmation_body_min": 0.5},
+    "verdict_min_profitable_instruments": 2,
+    "verdict_min_expectancy_rr": 0.1,
+    "verdict_predictive_correlation": 0.15,
+    "verdict_min_trades": 15,
+    "min_scored_trades": 5,
+    "win_rate_flag": 0.55,
+    "score_bucket_edges": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    "legacy_row_risk_pct": 0.01,
     "initial_capital": 100000.0,
     "risk_pct": 0.01,
     "slippage_atr_fraction": 0.08,
@@ -695,6 +1079,10 @@
     "groq_score_temperature": 0.0
   },
   "config_validator": {
+    "expectancy_norm_lo": -2.0,
+    "expectancy_norm_hi": 2.0,
+    "no_score_sentinel": -999.0,
+    "default_pip_size": 0.0001,
     "min_trades_per_instrument": 10,
     "max_drawdown_pct": 0.35,
     "min_win_rate": 0.35,
@@ -848,12 +1236,34 @@
     "batch_size": 1000,
     "connection_timeout_sec": 10
   },
+  "strategy_context": {
+    "invalidation_atr_multiple": 1.0,
+    "legacy_max_lots": 100.0,
+    "legacy_lot_step": 0.01,
+    "roi_fill_fraction_max": 1.0,
+    "roi_fill_fraction_min": 0.4,
+    "_comment": "2026-10-21 (user): shared strategy context. FM-144 pattern_evidence_score weights (versioned, each in [0,1]; evidence strength, not a win probability) and the FM-145 zone_proximity radius in ATR. DRAFT values, no evidence.",
+    "pattern_weights_version": "v1",
+    "pattern_weights": {
+      "hammer": 0.8,
+      "pin_lower": 0.7,
+      "dragonfly_doji": 0.6,
+      "engulfing_bull": 0.9,
+      "morning_star": 1.0,
+      "shooting_star": 0.8,
+      "pin_upper": 0.7,
+      "gravestone_doji": 0.6,
+      "engulfing_bear": 0.9
+    },
+    "zone_proximity_radius_atr": 1.0
+  },
   "strategy_engine": {
     "s01_crt": {
       "min_score": 0.65,
       "sl_atr_mult": 1.5,
       "tp_rr_ratio": 2.0,
-      "confidence_scale": 1.0
+      "confidence_scale": 1.0,
+      "pullback_retest_depth_min": 0.3
     },
     "s02_mean_reversion": {
       "rsi_oversold": 30.0,
@@ -861,21 +1271,41 @@
       "bb_proximity_pct": 0.002,
       "sl_atr_mult": 1.5,
       "tp_rr_ratio": 1.5,
-      "min_confidence": 0.55
+      "min_confidence": 0.55,
+      "base_confidence": 0.55,
+      "rsi_extreme_low": 20.0,
+      "rsi_extreme_high": 80.0,
+      "rsi_extreme_step": 0.1,
+      "rejection_step": 0.1,
+      "low_volume_ratio": 0.8,
+      "low_volume_step": 0.1,
+      "inside_bar_step": 0.05
     },
     "s03_breakout": {
       "breakout_atr_mult": 0.5,
       "min_volume_ratio": 1.3,
       "sl_atr_mult": 1.0,
       "tp_rr_ratio": 2.5,
-      "min_confidence": 0.55
+      "min_confidence": 0.55,
+      "base_confidence": 0.55,
+      "disp_strength_min": 0.7,
+      "disp_step": 0.15,
+      "momentum_min": 0.6,
+      "momentum_step": 0.1,
+      "structure_step": 0.1,
+      "ema_step": 0.05,
+      "score_without_displacement": 0.5
     },
     "s09_pattern_recog": {
-      "hammer_wick_mult": 2.0,
-      "engulf_body_mult": 1.1,
+      "min_pattern_score": 0.6,
       "sl_atr_mult": 1.2,
       "tp_rr_ratio": 1.8,
-      "min_confidence": 0.5
+      "min_confidence": 0.5,
+      "trend_step": 0.1,
+      "momentum_min": 0.5,
+      "momentum_step": 0.1,
+      "volume_ratio_min": 1.2,
+      "volume_step": 0.05
     },
     "s10_trap": {
       "trap_min_disp_strength": 0.6,
@@ -883,15 +1313,28 @@
       "sl_atr_mult": 1.0,
       "tp_rr_ratio": 2.0,
       "min_confidence": 0.6,
-      "max_candles_since_sweep": 3
+      "max_candles_since_sweep": 3,
+      "base_confidence": 0.55,
+      "liquidity_sweep_step": 0.15,
+      "disp_step": 0.1,
+      "double_sweep_step": 0.1,
+      "volume_ratio_min": 1.5,
+      "volume_step": 0.1
     },
     "s04_stat_arb": {
-      "z_entry_threshold": 1.5,
-      "z_exit_threshold": 0.5,
+      "spread_atr_entry": 1.5,
       "sl_atr_mult": 1.5,
       "tp_rr_ratio": 1.5,
       "min_confidence": 0.55,
-      "trend_filter": true
+      "base_confidence": 0.55,
+      "excess_step": 0.1,
+      "excess_cap": 0.2,
+      "rsi_confirm_buy": 45.0,
+      "rsi_confirm_sell": 55.0,
+      "rsi_step": 0.05,
+      "momentum_confirm": 0.2,
+      "momentum_step": 0.05,
+      "score_scale": 2.0
     },
     "s05_grid": {
       "n_levels": 5,
@@ -899,7 +1342,15 @@
       "sl_atr_mult": 0.8,
       "tp_rr_ratio": 1.2,
       "min_confidence": 0.5,
-      "min_range_atr": 3.0
+      "min_range_atr": 3.0,
+      "block_volatility_regime": 2,
+      "min_grid_step_atr": 0.5,
+      "base_confidence": 0.5,
+      "zone_proximity_threshold": 0.6,
+      "zone_step": 0.1,
+      "low_volume_ratio": 0.9,
+      "low_volume_step": 0.1,
+      "rejection_step": 0.1
     },
     "s06_scalping": {
       "macd_hist_min": 2e-05,
@@ -909,15 +1360,31 @@
       "min_confidence": 0.55,
       "session_hours_start": 7,
       "session_hours_end": 17,
-      "max_spread_pct": 0.0003
+      "max_spread_pct": 0.0003,
+      "max_volatility_ratio": 2.0,
+      "base_confidence": 0.55,
+      "cross_step": 0.15,
+      "body_ratio_min": 0.6,
+      "body_step": 0.1,
+      "volume_ratio_min": 1.1,
+      "volume_step": 0.05,
+      "score_scale": 5.0
     },
     "s07_news_sentiment": {
       "news_volatility_ratio": 2.0,
       "max_spread_pct": 0.0005,
-      "zone_strength_min": 0.55,
+      "zone_proximity_min": 0.55,
       "sl_atr_mult": 1.5,
       "tp_rr_ratio": 1.5,
-      "min_confidence": 0.55
+      "min_confidence": 0.55,
+      "base_confidence": 0.55,
+      "trend_strength_min": 0.7,
+      "trend_step": 0.15,
+      "momentum_min": 0.3,
+      "momentum_step": 0.1,
+      "bos_step": 0.1,
+      "volume_ratio_min": 1.2,
+      "volume_step": 0.05
     },
     "s08_ml_ensemble": {
       "rsi_weight": 0.2,
@@ -930,7 +1397,13 @@
       "tp_rr_ratio": 2.0,
       "min_confidence": 0.58,
       "bitnet_weight": 0.4,
-      "feature_weight": 0.6
+      "feature_weight": 0.6,
+      "conf_base": 0.5,
+      "conf_scale": 0.5,
+      "volume_score_scale": 2.0,
+      "macd_atr_scale": 0.1,
+      "rsi_vote_buy": 45.0,
+      "rsi_vote_sell": 55.0
     }
   },
   "config_hash": "37a62e091ece30cf8dd5b535c14a4a6a09ef03fb9610bde3a2530cd3e42be1ff",

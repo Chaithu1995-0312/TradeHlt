@@ -79,7 +79,7 @@
 
 identity:
   schema: crt_state_identity/v1
-  version: 1
+  version: 2
   authority: user_approved
   generated_artifact: src/config_layer/_crt_state_generated.py
   generator: scripts/maintenance/gen_crt_state_identity.py
@@ -728,7 +728,10 @@ identity:
       # above are capability gaps and are untouched by this.
       parameterization:
         determined: true
-        constructor_id: "4287ff44e44f5caddd4e6b729e2a0686895c64db7025862c245fee57a0db5d24"
+        # 2026-10-21: expansion_expiry_boundary ge_legacy_research -> gt_engine (resolver bug fix).
+        # Previous id: 4287ff44e44f5caddd4e6b729e2a0686895c64db7025862c245fee57a0db5d24
+        # -- occupancy / parity numbers recorded under that id do NOT carry over.
+        constructor_id: "f7e60cd70982d44a9deb8a3c2f38117abf446c03ccf4ced631e0f07794e33325"
         construction:
           states_config: configs/formulas/market_crt_states.yaml
           links_config: configs/formulas/crt_resolver_links.yaml
@@ -742,7 +745,7 @@ identity:
           # Previous id (pre-flip, no such fields): 61ef9dfe48ed4efb83615cf6c26c39ade0e8effaf0e46941aa9227de95691fe3
           # -- occupancy / parity numbers recorded under that id do NOT carry over.
           expansion_entry: continuous_engine_rule        # market_crt_states.yaml thresholds.continuous_disp_to_expansion: true
-          expansion_expiry_boundary: ge_legacy_research  # _check_expired: age >= limit (engine: >)
+          expansion_expiry_boundary: gt_engine  # 2026-10-21: _check_expired calls crt_transition_ops.expansion_ttl_exceeded (age > limit), was ge_legacy_research (age >= limit)
         invocation:
           supply_set: canonical_v5_plus_nonvector  # == resolver_supply.SUPPLY_SET_ID
           htf_source: phase_locked_timeline   # both callers phase-lock (build_htf_id_timeline)
@@ -796,3 +799,170 @@ identity:
           sticky: false
           reachable: false
           unreachable_reason: "No states[].name block; no trade-state model to detect resolution from (market_crt_states.yaml comment on RESOLUTION)."
+
+    # B6a: composition registration only; eligibility gaps are intentionally open.
+    composed:
+      entry_variants:
+        approval_bar_close:
+          constructor_id: 6847ad125a224fbaa129d3c393fd011744f66e880ec422da99dedadf1720197c
+      source: src/config_layer/crt_constructor.py
+      description: 'Engine composition only: declarative shared construction or recorded strict-source replay uses one
+        engine SetupContext and existing confirmation/risk/trade/position/reset services. Not a standalone resolver
+        capability or production grant.'
+      projection_allowances: []
+      capability_scope: engine_composition
+      capabilities:
+        produces_occupancy: true
+        produces_memory: true
+        covers_states:
+        - RANGE
+        - SHADOW_PENDING
+        - SWEEP
+        - DISPLACEMENT
+        - EXPANSION
+        - EXPIRED
+        - RETEST
+        - EXECUTION
+        - RESOLUTION
+        - RANGE_C1
+        - MANIPULATION_C2
+        - DISTRIBUTION_C3
+        reaches_signal_state: true
+        produces_trade_geometry: true
+        runtime_eligible: false
+        blocking_gaps:
+        - id: GAP-COMPOSED-001
+          capability: complete_run_and_feed_identity
+          summary: "Selected research runs bind route, effective configuration, complete ordered feed, features, capabilities/code and replay source; production consumer-wide identity propagation remains uncertified."
+          evidence: "src/runtime/crt_run_binding.py::CRTRunBinding; src/governance/run_identity.py::bind_crt_identity; CH-crt-b6b-run-binding completion audit."
+        - id: GAP-COMPOSED-002
+          capability: confirmed_position_input_validation
+          summary: "Strict native/replay engine paths admit raw bars and confirmed OPEN/TP1 position inputs before ingestion or exit pricing; complete consumer migration and execution certification remain pending."
+          evidence: "src/config_layer/crt_setup_handover.py::inspect_confirmed_position_inputs; tests/test_crt_position_admission.py; legacy direct service calls retain their historical behavior."
+        - id: GAP-COMPOSED-004
+          capability: runtime_selection_and_consumers
+          summary: No composed production selection or complete consumer migration/legacy retirement is certified.
+          evidence: BacktestRunner.use_recorded_foundings is explicit opt-in; SharedCRTStateResolver requires separately
+            selected native profile/adapter; chart frontend remains independent.
+        - id: GAP-COMPOSED-005
+          capability: governance_closure
+          summary: "Bridge schema and source-reviewed census/adjudication refresh are implemented; global shared-tree ownership and complete production governance closure remain pending."
+          evidence: "docs/governance/build_manifests/CH-crt-b6c-blocker-resolution.completion.json; shared-tree undeclared surfaces remain independently audited."
+      parameterization:
+        determined: true
+        constructor_id: e682678a659bb3680d62dd471670f8fb7d960918e4bc82eab60a0fd4bb1a60da
+        construction:
+          policy_source: configs/formulas/market_crt_states.yaml:construction_policy
+          constructor_source: config_layer.crt_constructor.CRTConstructor.step
+          transition_ops_source: config_layer.crt_transition_ops.OPS
+          setup_context_source: config_layer.crt_setup_context.SetupContext
+          execution_constructor: engine
+          execution_constructor_id: 965168941ce1e9030a268d70afaf6d7cf5f8f18ab67844e95690d6bab5b0a8e3
+        invocation:
+          supply_set: ohlcv_plus_canonical_intent
+          htf_source: internal_htf_builder
+          injection: none
+          routes:
+            shared_native:
+              decider: engine
+              profile: strict_founding_v1
+              entry_semantics: approval_bar_legacy
+              entry_point: config_layer.crt_engine_v2.CRTEngine.enable_shared_construction_resolver
+              adapter: features.crt_construction_resolver.SharedCRTStateResolver
+              founding_node: construction
+            recorded_replay:
+              decider: resolver
+              profile: engine_compatible
+              source_profile: strict_founding_v1
+              entry_semantics: approval_bar_legacy
+              entry_point: runtime.backtest_v2.BacktestRunner.use_recorded_foundings
+              source_reader: runtime.crt_replay_source.bind_recorded_source
+              schedule: config_layer.crt_replay_schedule.TypedFoundingSchedule
+              commit_source: config_layer.crt_replay_admission.commit_replay_founding
+              founding_node: recorded_founding
+      states:
+        RANGE:
+          owner: shared_constructor
+          binding_ref: construction_policy:RANGE
+        SHADOW_PENDING:
+          owner: shared_constructor
+          binding_ref: construction_policy:SHADOW_PENDING
+        SWEEP:
+          owner: shared_constructor
+          binding_ref: construction_policy:SWEEP
+        DISPLACEMENT:
+          owner: shared_constructor
+          binding_ref: construction_policy:DISPLACEMENT
+        EXPANSION:
+          owner: shared_constructor
+          binding_ref: construction_policy:EXPANSION
+        EXPIRED:
+          owner: shared_constructor
+          binding_ref: construction_policy:EXPIRED
+        RETEST:
+          owner: engine
+          binding_ref: identity.constructors.engine.states.RETEST
+        EXECUTION:
+          owner: engine
+          binding_ref: identity.constructors.engine.states.EXECUTION
+        RESOLUTION:
+          owner: engine
+          binding_ref: identity.constructors.engine.states.RESOLUTION
+        RANGE_C1:
+          owner: engine
+          binding_ref: identity.constructors.engine.states.RANGE_C1
+        MANIPULATION_C2:
+          owner: engine
+          binding_ref: identity.constructors.engine.states.MANIPULATION_C2
+        DISTRIBUTION_C3:
+          owner: engine
+          binding_ref: identity.constructors.engine.states.DISTRIBUTION_C3
+      dependencies:
+        input_admission:
+          owner: shared_inputs
+          source: config_layer.crt_construction_inputs.inspect_construction_inputs
+          requires: []
+        setup_memory:
+          owner: engine
+          source: config_layer.crt_setup_context.SetupContext
+          requires: []
+        construction:
+          owner: shared_constructor
+          source: config_layer.crt_constructor.CRTConstructor.step
+          requires:
+          - input_admission
+          - setup_memory
+        recorded_founding:
+          owner: engine
+          source: config_layer.crt_replay_admission.commit_replay_founding
+          requires:
+          - input_admission
+          - setup_memory
+          - construction
+        confirmation:
+          owner: engine
+          source: config_layer.crt_engine_v2.CRTEngine._begin_confirmation
+          requires:
+          - input_admission
+          - setup_memory
+        risk_approval:
+          owner: engine
+          source: config_layer.crt_engine_v2.UltronRiskEngine.approve_with_soft_conf
+          requires:
+          - confirmation
+        trade_geometry:
+          owner: engine
+          source: config_layer.crt_engine_v2.ExecutionEngine.build_trade
+          requires:
+          - risk_approval
+          - setup_memory
+        position_lifecycle:
+          owner: engine
+          source: config_layer.crt_engine_v2.ExecutionEngine.update_trade
+          requires:
+          - trade_geometry
+        reset:
+          owner: engine
+          source: config_layer.crt_engine_v2.StateMachine.reset_to_range
+          requires:
+          - setup_memory

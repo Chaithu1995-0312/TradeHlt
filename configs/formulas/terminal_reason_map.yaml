@@ -28,6 +28,7 @@ entries:
   - {match: prefix, reason: "Session gap detected:",  authority: OBSERVATION, class: AVAILABILITY_LAPSE, code: DATA_GAP,           source: "backtest_v2.py gap reset", note: "a timestamp jump cannot distinguish a scheduled closure from missing bars"}
 
   # ── PRODUCER: our construction acted (re-seed, consistency, patience) ────────
+  - {match: exact, reason: "construction_handover_invalid", authority: PRODUCER, class: CONSTRUCTION, code: CONSTRUCTION_HANDOVER_INVALID, source: "crt_engine_v2.py _reject_handover"}
   - {match: exact,  reason: "resolver_founding",                 authority: PRODUCER, class: CONSTRUCTION, code: RESOLVER_RESEED,         source: "crt_engine_v2.py _found_retest_from_resolver"}
   - {match: exact,  reason: "resolver_founding_inputs_missing",  authority: PRODUCER, class: CONSTRUCTION, code: RESOLVER_INPUTS_MISSING, source: "crt_engine_v2.py _found_retest_from_resolver"}
   - {match: prefix, reason: "SHADOW_LEAK:",                      authority: PRODUCER, class: CONSTRUCTION, code: SHADOW_LEAK,             source: "crt_engine_v2.py shadow resume"}

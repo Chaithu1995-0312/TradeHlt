@@ -1,0 +1,40 @@
+schema: representation_registry/v1
+producer_id: research_number_validation
+schema_version: research_number_validation/1
+representations:
+  MomentReading.value:
+    concept_id: MKT-C08
+    encoding: TrailingPriceChangeMoments; mean and sample variance with causal watermark
+    parameterization:
+      lookback_changes: 256
+      exclude_signal_bar: true
+      ddof: 1
+      price_basis: price_changes
+      provider: mt5
+      instrument: BTCUSD
+    absence: None for undefined inputs
+  NullReading.long.value:
+    concept_id: TRS-09
+    encoding: EventualBarrierNull; theoretical probability and gross R
+    parameterization:
+      direction: long
+      horizon: eventual
+      basis: gross
+      claim_mode: diagnostic_only
+      lookback_changes: 256
+      variance_ddof: 1
+      censoring_policy: split_boundary_censored
+    absence: None for undefined inputs; net_expected_r always None
+  NullReading.short.value:
+    concept_id: TRS-09
+    encoding: EventualBarrierNull; theoretical probability and gross R
+    parameterization:
+      direction: short
+      horizon: eventual
+      basis: gross
+      claim_mode: diagnostic_only
+      lookback_changes: 256
+      variance_ddof: 1
+      censoring_policy: split_boundary_censored
+    absence: None for undefined inputs; net_expected_r always None
+unmapped: {}

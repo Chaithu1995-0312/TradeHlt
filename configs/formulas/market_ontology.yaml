@@ -318,6 +318,7 @@ spec_schema:
     # adding one line HERE.
     lint_policed_sections:
       - structural_predicates
+      - regimes
     # RC-2 (2026-08-19): predicate nodes that legitimately carry NO `definition:` block yet.
     # SP-003 retest_band needs subtraction and abs, which v1's boolean-only operator set excludes
     # on purpose; and OQ7 (signed vs abs depth) is still AMBIGUOUS, so encoding it now would
@@ -385,6 +386,9 @@ base_inputs:
   - stop                     # bracket stop price
   - target                   # bracket target price
   - multiple                 # reward:risk multiple the bracket must clear (card value 3)
+  # CH-strategy-context (2026-10-21): leaves of FM-146 quote_spread_fraction (a synchronized quote).
+  - bid                      # quoted bid price
+  - ask                      # quoted ask price
 
 # ═══════════════════════════════════════════════════════════════════════════
 # SOURCE INPUTS (2026-09-16, FEATURE-NAME-IDENTITY-BINDING Step 1)
@@ -560,9 +564,9 @@ primitives:
     formula:   "high - low"
     impl:      candle_math.candle_range
     depends_on: [high, low]
-    # Exact equality — NOT a second formula identity. Pipeline CANONICAL_FEATURES
-    # key remains `wick_size` for schema stability; resolves to this identity.
-    aliases:   [wick_size, candle_high_low_range, candle_total_range, high_low_range, total_candle_range]  # READ-side only (historical records); never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    # Pipeline canonical name is candle_range. wick_size is excluded from accepted aliases;
+    # historical schema-v3 decoding records the former misnomer separately.
+    aliases:   [candle_high_low_range, candle_total_range, high_low_range, total_candle_range]  # READ-side only (historical records); never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     vector_key: candle_range                     # v4.0: the slot finally carries the honest name
     # ── B0/B1 wick_size misnomer governance (2026-07-12) — RESOLVED 2026-07-22 ──
     semantic_quantity: candle_range              # the REAL quantity: high - low (full range)
@@ -575,7 +579,8 @@ primitives:
       RESOLVED 2026-07-22 (SCHEMA-V4-VECTOR-MIGRATION): the canonical vector key is now
       `candle_range`, so the slot name and the quantity finally agree. The math NEVER changed —
       it was always high-low — which is why this was a rename and not a formula correction.
-      `wick_size` survives ONLY as a read-side alias for historical records; it must never be
+      `wick_size` was removed from accepted ontology aliases by user instruction (2026-10-16).
+      Historical schema-v3 decoding remains separate; this name must never be
       emitted. Do not register a separate FM-id for it. Actual wick magnitude remains FM-005
       total_wick (upper+lower). Original 2026-07-12 framing, kept per §6.2 rule 4: "the name
       `wick_size` is a DEPRECATED MISNOMER ... slot math is FROZEN (would break vector slot 28 /
@@ -1410,7 +1415,7 @@ derived_metrics:
     impl:        features.smc.order_block.order_block_distance
     depends_on:  [close, atr, order_block_zone_edge]
     active:      true
-    aliases:     [order_block_distance_score, tanh_signed_atr_distance_to_order_block, order_block_signed_tanh_atr, order_block_distance_score_normalized, order_block_distance_score_tanh, order_block_distance_score_tanh_normalized, order_block_distance_tanh, order_block_tanh_distance, tanh_signed_order_block_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [order_block_distance_score, tanh_signed_atr_distance_to_order_block, order_block_signed_tanh_atr, order_block_distance_score_normalized, order_block_distance_score_tanh, order_block_distance_score_tanh_normalized, order_block_distance_tanh, order_block_tanh_distance, tanh_signed_order_block_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/order_block.py
     taxonomy:
       category:        MarketStructure
@@ -1436,7 +1441,7 @@ derived_metrics:
     impl:        features.smc.fvg.fvg_distance
     depends_on:  [close, atr, fvg_zone_edge]
     active:      true
-    aliases:     [fvg_distance_score, tanh_signed_atr_distance_to_fvg, fvg_signed_tanh_atr, fair_value_gap_distance_score_normalized, fair_value_gap_distance_score_tanh, fair_value_gap_fvg_distance_score_tanh_normalized, fair_value_gap_tanh_distance, fvg_distance_tanh, tanh_signed_fvg_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [fvg_distance_score, tanh_signed_atr_distance_to_fvg, fvg_signed_tanh_atr, fair_value_gap_distance_score_normalized, fair_value_gap_distance_score_tanh, fair_value_gap_fvg_distance_score_tanh_normalized, fair_value_gap_tanh_distance, fvg_distance_tanh, tanh_signed_fvg_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/fvg.py
     taxonomy:
       category:        MarketStructure
@@ -1462,7 +1467,7 @@ derived_metrics:
     impl:        features.smc.breaker.breaker_distance
     depends_on:  [close, atr, breaker_zone_edge]
     active:      true
-    aliases:     [breaker_distance_score, tanh_signed_atr_distance_to_breaker, breaker_signed_tanh_atr, breaker_block_distance_score_normalized, breaker_block_distance_score_tanh, breaker_block_distance_score_tanh_normalized, breaker_distance_tanh, breaker_tanh_distance, tanh_signed_breaker_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [breaker_distance_score, tanh_signed_atr_distance_to_breaker, breaker_signed_tanh_atr, breaker_block_distance_score_normalized, breaker_block_distance_score_tanh, breaker_block_distance_score_tanh_normalized, breaker_distance_tanh, breaker_tanh_distance, tanh_signed_breaker_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/breaker.py
     taxonomy:
       category:        MarketStructure
@@ -1488,7 +1493,7 @@ derived_metrics:
     impl:        features.smc.mitigation.mitigation_block_distance
     depends_on:  [close, atr, mitigation_zone_edge]
     active:      true
-    aliases:     [mitigation_block_distance_score, tanh_signed_atr_distance_to_mitigation_block, mitigation_signed_tanh_atr, mitigation_block_distance_score_normalized, mitigation_block_distance_score_tanh, mitigation_block_distance_score_tanh_normalized, mitigation_block_distance_tanh, mitigation_block_tanh_distance, mitigation_distance_tanh, tanh_signed_mitigation_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [mitigation_block_distance_score, tanh_signed_atr_distance_to_mitigation_block, mitigation_signed_tanh_atr, mitigation_block_distance_score_normalized, mitigation_block_distance_score_tanh, mitigation_block_distance_score_tanh_normalized, mitigation_block_distance_tanh, mitigation_block_tanh_distance, mitigation_distance_tanh, tanh_signed_mitigation_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/mitigation.py
     taxonomy:
       category:        MarketStructure
@@ -1514,7 +1519,7 @@ derived_metrics:
     impl:        features.smc.levels.pdh_pdl_distance
     depends_on:  [close, atr, prev_day_high]
     active:      true
-    aliases:     [prev_day_high_distance_score, tanh_atr_distance_to_prior_day_high, prev_day_high_signed_tanh_atr, pdh_distance_tanh, prev_day_high_distance_tanh, previous_day_high_distance_score_normalized, previous_day_high_distance_score_tanh, previous_day_high_pdh_distance_score, previous_day_high_tanh_distance, tanh_prior_day_high_minus_close_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [prev_day_high_distance_score, tanh_atr_distance_to_prior_day_high, prev_day_high_signed_tanh_atr, pdh_distance_tanh, prev_day_high_distance_tanh, previous_day_high_distance_score_normalized, previous_day_high_distance_score_tanh, previous_day_high_pdh_distance_score, previous_day_high_tanh_distance, tanh_prior_day_high_minus_close_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1540,7 +1545,7 @@ derived_metrics:
     impl:        features.smc.levels.pdh_pdl_distance
     depends_on:  [close, atr, prev_day_low]
     active:      true
-    aliases:     [prev_day_low_distance_score, tanh_atr_distance_to_prior_day_low, prev_day_low_signed_tanh_atr, pdl_distance_tanh, prev_day_low_distance_tanh, previous_day_low_distance_score_normalized, previous_day_low_distance_score_tanh, previous_day_low_pdl_distance_score, previous_day_low_tanh_distance, tanh_close_minus_prior_day_low_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [prev_day_low_distance_score, tanh_atr_distance_to_prior_day_low, prev_day_low_signed_tanh_atr, pdl_distance_tanh, prev_day_low_distance_tanh, previous_day_low_distance_score_normalized, previous_day_low_distance_score_tanh, previous_day_low_pdl_distance_score, previous_day_low_tanh_distance, tanh_close_minus_prior_day_low_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1566,7 +1571,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_distance
     depends_on:  [close, atr, eqh_level]
     active:      true
-    aliases:     [equal_highs_distance_score, tanh_atr_distance_to_equal_highs, equal_highs_signed_tanh_atr, eqh_distance_tanh, equal_high_distance_tanh, equal_highs_distance_score_normalized, equal_highs_distance_score_tanh, equal_highs_distance_tanh, equal_highs_eqh_distance_score, equal_highs_tanh_distance, tanh_equal_highs_minus_close_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [equal_highs_distance_score, tanh_atr_distance_to_equal_highs, equal_highs_signed_tanh_atr, eqh_distance_tanh, equal_high_distance_tanh, equal_highs_distance_score_normalized, equal_highs_distance_score_tanh, equal_highs_distance_tanh, equal_highs_eqh_distance_score, equal_highs_tanh_distance, tanh_equal_highs_minus_close_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1592,7 +1597,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_distance
     depends_on:  [close, atr, eql_level]
     active:      true
-    aliases:     [equal_lows_distance_score, tanh_atr_distance_to_equal_lows, equal_lows_signed_tanh_atr, eql_distance_tanh, equal_low_distance_tanh, equal_lows_distance_score_normalized, equal_lows_distance_score_tanh, equal_lows_distance_tanh, equal_lows_eql_distance_score, equal_lows_tanh_distance, tanh_close_minus_equal_lows_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [equal_lows_distance_score, tanh_atr_distance_to_equal_lows, equal_lows_signed_tanh_atr, eql_distance_tanh, equal_low_distance_tanh, equal_lows_distance_score_normalized, equal_lows_distance_score_tanh, equal_lows_distance_tanh, equal_lows_eql_distance_score, equal_lows_tanh_distance, tanh_close_minus_equal_lows_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1622,7 +1627,7 @@ derived_metrics:
     impl:        features.smc.order_block.order_block_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_order_block, active_order_block_present, unmitigated_order_block_exists, unmitigated_order_block_active, active_order_block_existence, active_order_block_existence_flag, active_order_block_flag, active_order_block_indicator, order_block_active_flag, order_block_existence_flag, unmitigated_order_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_order_block, active_order_block_present, unmitigated_order_block_exists, unmitigated_order_block_active, active_order_block_existence, active_order_block_existence_flag, active_order_block_flag, active_order_block_indicator, order_block_active_flag, order_block_existence_flag, unmitigated_order_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/order_block.py
     taxonomy:
       category:        MarketStructure
@@ -1648,7 +1653,7 @@ derived_metrics:
     impl:        features.smc.fvg.fvg_present
     depends_on:  [high, low]
     active:      true
-    aliases:     [has_active_fvg, active_fvg_present, active_fair_value_gap_existence_flag, active_fair_value_gap_fvg_existence, active_fair_value_gap_indicator, active_fvg_flag, fair_value_gap_existence_flag, fair_value_gap_present, fvg_active_flag]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_fvg, active_fvg_present, active_fair_value_gap_existence_flag, active_fair_value_gap_fvg_existence, active_fair_value_gap_indicator, active_fvg_flag, fair_value_gap_existence_flag, fair_value_gap_present, fvg_active_flag]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/fvg.py
     taxonomy:
       category:        MarketStructure
@@ -1674,7 +1679,7 @@ derived_metrics:
     impl:        features.smc.breaker.breaker_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_breaker, active_breaker_present, unretested_breaker_exists, unretested_breaker_active, active_breaker_block_existence, active_breaker_block_existence_flag, active_breaker_block_indicator, active_breaker_flag, breaker_active_flag, breaker_existence_flag, unretested_breaker_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_breaker, active_breaker_present, unretested_breaker_exists, unretested_breaker_active, active_breaker_block_existence, active_breaker_block_existence_flag, active_breaker_block_indicator, active_breaker_flag, breaker_active_flag, breaker_existence_flag, unretested_breaker_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/breaker.py
     taxonomy:
       category:        MarketStructure
@@ -1700,7 +1705,7 @@ derived_metrics:
     impl:        features.smc.mitigation.mitigation_block_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_mitigation_block, active_mitigation_block_present, live_mitigation_block_exists, live_mitigation_block_active, active_mitigation_block_existence, active_mitigation_block_existence_flag, active_mitigation_block_flag, active_mitigation_block_indicator, has_active_mitigation, live_mitigation_block_present, mitigation_block_active_flag, mitigation_block_existence_flag]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_mitigation_block, active_mitigation_block_present, live_mitigation_block_exists, live_mitigation_block_active, active_mitigation_block_existence, active_mitigation_block_existence_flag, active_mitigation_block_flag, active_mitigation_block_indicator, has_active_mitigation, live_mitigation_block_present, mitigation_block_active_flag, mitigation_block_existence_flag]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/mitigation.py
     taxonomy:
       category:        MarketStructure
@@ -1726,7 +1731,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_present
     depends_on:  [high, low, atr]
     active:      true
-    aliases:     [has_active_equal_highs, equal_highs_present, equal_highs_cluster_exists, equal_highs_cluster_active, active_equal_highs_cluster_existence, active_equal_highs_cluster_existence_flag, active_equal_highs_indicator, equal_high_cluster_flag, equal_highs_cluster_existence_flag, equal_highs_cluster_flag, equal_highs_cluster_present, has_eqh_cluster]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_equal_highs, equal_highs_present, equal_highs_cluster_exists, equal_highs_cluster_active, active_equal_highs_cluster_existence, active_equal_highs_cluster_existence_flag, active_equal_highs_indicator, equal_high_cluster_flag, equal_highs_cluster_existence_flag, equal_highs_cluster_flag, equal_highs_cluster_present, has_eqh_cluster]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -1752,7 +1757,7 @@ derived_metrics:
     impl:        features.smc.levels.eqh_eql_present
     depends_on:  [high, low, atr]
     active:      true
-    aliases:     [has_active_equal_lows, equal_lows_present, equal_lows_cluster_exists, equal_lows_cluster_active, active_equal_lows_cluster_existence, active_equal_lows_cluster_existence_flag, active_equal_lows_indicator, equal_low_cluster_flag, equal_lows_cluster_existence_flag, equal_lows_cluster_flag, equal_lows_cluster_present, has_eql_cluster]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_equal_lows, equal_lows_present, equal_lows_cluster_exists, equal_lows_cluster_active, active_equal_lows_cluster_existence, active_equal_lows_cluster_existence_flag, active_equal_lows_indicator, equal_low_cluster_flag, equal_lows_cluster_existence_flag, equal_lows_cluster_flag, equal_lows_cluster_present, has_eql_cluster]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/levels.py
     taxonomy:
       category:        Liquidity
@@ -2250,7 +2255,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bull_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_bullish_rejection_block, bullish_rejection_block_present, bullish_rejection_block_exists, bullish_rejection_wick_active, active_bullish_rejection_block_existence, active_bullish_rejection_block_existence_flag, active_bullish_rejection_block_indicator, bullish_rejection_block_active_flag, bullish_rejection_block_existence_flag, bullish_rejection_block_flag, has_bullish_rejection_block, live_bullish_rejection_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_bullish_rejection_block, bullish_rejection_block_present, bullish_rejection_block_exists, bullish_rejection_wick_active, active_bullish_rejection_block_existence, active_bullish_rejection_block_existence_flag, active_bullish_rejection_block_indicator, bullish_rejection_block_active_flag, bullish_rejection_block_existence_flag, bullish_rejection_block_flag, has_bullish_rejection_block, live_bullish_rejection_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2276,7 +2281,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bear_present
     depends_on:  [open, high, low, close]
     active:      true
-    aliases:     [has_active_bearish_rejection_block, bearish_rejection_block_present, bearish_rejection_block_exists, bearish_rejection_wick_active, active_bearish_rejection_block_existence, active_bearish_rejection_block_existence_flag, active_bearish_rejection_block_indicator, bearish_rejection_block_active_flag, bearish_rejection_block_existence_flag, bearish_rejection_block_flag, has_bearish_rejection_block, live_bearish_rejection_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [has_active_bearish_rejection_block, bearish_rejection_block_present, bearish_rejection_block_exists, bearish_rejection_wick_active, active_bearish_rejection_block_existence, active_bearish_rejection_block_existence_flag, active_bearish_rejection_block_indicator, bearish_rejection_block_active_flag, bearish_rejection_block_existence_flag, bearish_rejection_block_flag, has_bearish_rejection_block, live_bearish_rejection_block_present]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2302,7 +2307,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bull_distance
     depends_on:  [open, high, low, close, atr]
     active:      true
-    aliases:     [bullish_rejection_distance_score, bullish_rejection_block_distance, bullish_rejection_block_distance_score, tanh_signed_bullish_rejection_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [bullish_rejection_distance_score, bullish_rejection_block_distance, bullish_rejection_block_distance_score, tanh_signed_bullish_rejection_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2328,7 +2333,7 @@ derived_metrics:
     impl:        features.smc.rejection.rejection_bear_distance
     depends_on:  [open, high, low, close, atr]
     active:      true
-    aliases:     [bearish_rejection_distance_score, bearish_rejection_block_distance, bearish_rejection_block_distance_score, tanh_signed_bearish_rejection_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [bearish_rejection_distance_score, bearish_rejection_block_distance, bearish_rejection_block_distance_score, tanh_signed_bearish_rejection_edge_distance_in_atr]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/rejection.py
     taxonomy:
       category:        Liquidity
@@ -2383,7 +2388,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [order_block_distance]
     active:      false
-    aliases:     [order_block_signed_atr_distance, atanh_clipped_order_block_distance, capped_atanh_order_block_distance, order_block_distance_artanh_transformed, order_block_distance_atanh, order_block_inverse_hyperbolic_tangent_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [order_block_signed_atr_distance, atanh_clipped_order_block_distance, capped_atanh_order_block_distance, order_block_distance_artanh_transformed, order_block_distance_atanh, order_block_inverse_hyperbolic_tangent_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. order_block_distance (FM-075) stores tanh of this number. Model reviews that
@@ -2415,7 +2420,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [fvg_distance]
     active:      false
-    aliases:     [fvg_signed_atr_distance, atanh_clipped_fair_value_gap_distance, capped_atanh_fvg_distance, fair_value_gap_distance_artanh_transformed, fair_value_gap_distance_atanh, fair_value_gap_signed_atr_distance, fvg_distance_atanh, fvg_inverse_hyperbolic_tangent_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [fvg_signed_atr_distance, atanh_clipped_fair_value_gap_distance, capped_atanh_fvg_distance, fair_value_gap_distance_artanh_transformed, fair_value_gap_distance_atanh, fair_value_gap_signed_atr_distance, fvg_distance_atanh, fvg_inverse_hyperbolic_tangent_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. fvg_distance (FM-076) stores tanh of this number. Model reviews that
@@ -2447,7 +2452,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [breaker_distance]
     active:      false
-    aliases:     [breaker_signed_atr_distance, atanh_clipped_breaker_distance, breaker_block_distance_artanh_transformed, breaker_block_inverse_hyperbolic_tangent_distance, breaker_distance_atanh, capped_atanh_breaker_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [breaker_signed_atr_distance, atanh_clipped_breaker_distance, breaker_block_distance_artanh_transformed, breaker_block_inverse_hyperbolic_tangent_distance, breaker_distance_atanh, capped_atanh_breaker_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. breaker_distance (FM-077) stores tanh of this number. Model reviews that
@@ -2479,7 +2484,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [mitigation_block_distance]
     active:      false
-    aliases:     [mitigation_block_signed_atr_distance, atanh_clipped_mitigation_block_distance, capped_atanh_mitigation_block_distance, mitigation_block_distance_artanh_transformed, mitigation_block_distance_atanh, mitigation_block_inverse_hyperbolic_tangent_distance, mitigation_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [mitigation_block_signed_atr_distance, atanh_clipped_mitigation_block_distance, capped_atanh_mitigation_block_distance, mitigation_block_distance_artanh_transformed, mitigation_block_distance_atanh, mitigation_block_inverse_hyperbolic_tangent_distance, mitigation_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. mitigation_block_distance (FM-078) stores tanh of this number. Model reviews that
@@ -2511,7 +2516,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [pdh_distance]
     active:      false
-    aliases:     [previous_day_high_atr_distance, atanh_clipped_previous_day_high_distance, capped_atanh_prior_day_high_distance, pdh_distance_atanh, prev_day_high_distance_atanh, previous_day_high_distance_artanh_transformed, previous_day_high_distance_atanh, previous_day_high_inverse_hyperbolic_tangent_distance, previous_day_high_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [previous_day_high_atr_distance, atanh_clipped_previous_day_high_distance, capped_atanh_prior_day_high_distance, pdh_distance_atanh, prev_day_high_distance_atanh, previous_day_high_distance_artanh_transformed, previous_day_high_distance_atanh, previous_day_high_inverse_hyperbolic_tangent_distance, previous_day_high_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. pdh_distance (FM-079) stores tanh of this number. Model reviews that
@@ -2543,7 +2548,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [pdl_distance]
     active:      false
-    aliases:     [previous_day_low_atr_distance, atanh_clipped_previous_day_low_distance, capped_atanh_prior_day_low_distance, pdl_distance_atanh, prev_day_low_distance_atanh, previous_day_low_distance_artanh_transformed, previous_day_low_distance_atanh, previous_day_low_inverse_hyperbolic_tangent_distance, previous_day_low_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [previous_day_low_atr_distance, atanh_clipped_previous_day_low_distance, capped_atanh_prior_day_low_distance, pdl_distance_atanh, prev_day_low_distance_atanh, previous_day_low_distance_artanh_transformed, previous_day_low_distance_atanh, previous_day_low_inverse_hyperbolic_tangent_distance, previous_day_low_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. pdl_distance (FM-080) stores tanh of this number. Model reviews that
@@ -2575,7 +2580,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [eqh_distance]
     active:      false
-    aliases:     [equal_highs_atr_distance, atanh_clipped_equal_highs_distance, capped_atanh_equal_highs_distance, eqh_distance_atanh, equal_high_distance_atanh, equal_highs_distance_artanh_transformed, equal_highs_distance_atanh, equal_highs_inverse_hyperbolic_tangent_distance, equal_highs_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [equal_highs_atr_distance, atanh_clipped_equal_highs_distance, capped_atanh_equal_highs_distance, eqh_distance_atanh, equal_high_distance_atanh, equal_highs_distance_artanh_transformed, equal_highs_distance_atanh, equal_highs_inverse_hyperbolic_tangent_distance, equal_highs_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. eqh_distance (FM-081) stores tanh of this number. Model reviews that
@@ -2607,7 +2612,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [eql_distance]
     active:      false
-    aliases:     [equal_lows_atr_distance, atanh_clipped_equal_lows_distance, capped_atanh_equal_lows_distance, eql_distance_atanh, equal_low_distance_atanh, equal_lows_distance_artanh_transformed, equal_lows_distance_atanh, equal_lows_inverse_hyperbolic_tangent_distance, equal_lows_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [equal_lows_atr_distance, atanh_clipped_equal_lows_distance, capped_atanh_equal_lows_distance, eql_distance_atanh, equal_low_distance_atanh, equal_lows_distance_artanh_transformed, equal_lows_distance_atanh, equal_lows_inverse_hyperbolic_tangent_distance, equal_lows_signed_atr_distance]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. eql_distance (FM-082) stores tanh of this number. Model reviews that
@@ -2639,7 +2644,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [rejection_bull_distance]
     active:      false
-    aliases:     [bullish_rejection_atr_distance, signed_atr_distance_to_bullish_rejection, bullish_rejection_signed_atr, atanh_clipped_bullish_rejection_distance, bullish_rejection_block_inverse_hyperbolic_tangent_distance, bullish_rejection_block_signed_atr_distance, bullish_rejection_distance_artanh_transformed, bullish_rejection_distance_atanh, bullish_rejection_distance_signed_atr, bullish_rejection_raw_atr_distance, bullish_rejection_signed_atr_distance, capped_atanh_bullish_rejection_distance, rejection_bull_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [bullish_rejection_atr_distance, signed_atr_distance_to_bullish_rejection, bullish_rejection_signed_atr, atanh_clipped_bullish_rejection_distance, bullish_rejection_block_inverse_hyperbolic_tangent_distance, bullish_rejection_block_signed_atr_distance, bullish_rejection_distance_artanh_transformed, bullish_rejection_distance_atanh, bullish_rejection_distance_signed_atr, bullish_rejection_raw_atr_distance, bullish_rejection_signed_atr_distance, capped_atanh_bullish_rejection_distance, rejection_bull_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. rejection_bull_distance (FM-126) stores tanh of this number. Model reviews that
@@ -2671,7 +2676,7 @@ derived_metrics:
     impl:        features.smc.raw_distance.atr_distance_from_tanh
     depends_on:  [rejection_bear_distance]
     active:      false
-    aliases:     [bearish_rejection_atr_distance, signed_atr_distance_to_bearish_rejection, bearish_rejection_signed_atr, atanh_clipped_bearish_rejection_distance, bearish_rejection_block_inverse_hyperbolic_tangent_distance, bearish_rejection_block_signed_atr_distance, bearish_rejection_distance_artanh_transformed, bearish_rejection_distance_atanh, bearish_rejection_distance_signed_atr, bearish_rejection_raw_atr_distance, bearish_rejection_signed_atr_distance, capped_atanh_bearish_rejection_distance, rejection_bear_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [bearish_rejection_atr_distance, signed_atr_distance_to_bearish_rejection, bearish_rejection_signed_atr, atanh_clipped_bearish_rejection_distance, bearish_rejection_block_inverse_hyperbolic_tangent_distance, bearish_rejection_block_signed_atr_distance, bearish_rejection_distance_artanh_transformed, bearish_rejection_distance_atanh, bearish_rejection_distance_signed_atr, bearish_rejection_raw_atr_distance, bearish_rejection_signed_atr_distance, capped_atanh_bearish_rejection_distance, rejection_bear_distance_atanh]  # model-review names; READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     source_of_truth: features/smc/raw_distance.py
     note: >
       2026-10-15, user-requested. rejection_bear_distance (FM-127) stores tanh of this number. Model reviews that
@@ -2696,6 +2701,121 @@ derived_metrics:
       vector_key:       []
       vector_index:     []
 
+  rejection_support:
+    id:          FM-143
+    version:     1
+    lifecycle:   registered
+    formula:     "BUY: pin_lower or hammer; SELL: pin_upper or shooting_star -> bool. Undirected wick flags never count for the other side."
+    impl:        features.strategy_context.rejection_support
+    depends_on:  [pin_lower, pin_upper, hammer, shooting_star]
+    active:      true
+    source_of_truth: features/strategy_context.py
+    note: >
+      2026-10-21 (user, CH-strategy-context): replaces the strategies' undirected boolean
+      `rejection_wick` (any wick flag on either side). Strategy context, not a vector slot.
+    taxonomy:
+      category:        CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description:   "Whether the bar carries a wick-rejection observation that supports the trade direction."
+      why_it_exists: "An undirected rejection flag rewarded a SELL for a lower-wick rejection. The side must match."
+      interpretation:
+        high: "A rejection that supports the direction is present."
+        low:  "None supporting this direction (there may be one for the other side)."
+    states: []
+    lineage:
+      derivation_depth: 2
+      produced_by:      features.strategy_context.rejection_support
+      consumed_by:      [strategies.s02_mean_reversion, strategies.s05_grid]
+      vector_key:       []
+      vector_index:     []
+  pattern_evidence_score:
+    id:          FM-144
+    version:     1
+    lifecycle:   registered
+    formula:     "max over the patterns pointing in direction d (LONG_ARM / SHORT_ARM of features.confirmation_state) of w_p * flag_p; weights w_p versioned in the strategy_context config section (pattern_weights_version), each in [0, 1]; 0 when no pattern points in d."
+    impl:        features.strategy_context.pattern_evidence_score
+    depends_on:  [hammer, pin_lower, dragonfly_doji, engulfing_bull, morning_star, shooting_star, pin_upper, gravestone_doji, engulfing_bear]
+    active:      true
+    source_of_truth: features/strategy_context.py
+    note: >
+      2026-10-21 (user): replaces the constant pattern_score 0.5 of the strategy back-tester and
+      S9's private pattern detector. Evidence strength, NOT a win probability.
+    taxonomy:
+      category:        CandleGeometry
+      knowledge_class: Derived
+    semantics:
+      description:   "How strong the canonical candle-pattern evidence for one direction is, from fixed versioned weights."
+      why_it_exists: "S9 re-detected patterns from raw candles with its own thresholds, a second copy of the pattern rules."
+      interpretation:
+        high: "A heavily weighted pattern points in this direction."
+        low:  "No pattern points in this direction."
+    states: []
+    lineage:
+      derivation_depth: 2
+      produced_by:      features.strategy_context.pattern_evidence_score
+      consumed_by:      [strategies.s09_pattern_recog]
+      vector_key:       []
+      vector_index:     []
+  zone_proximity:
+    id:          FM-145
+    version:     1
+    lifecycle:   registered
+    formula:     "max over the active zones whose side supports direction d of clip(1 - dist(reference, [low, high]) / (radius_atr * atr_absolute), 0, 1) with radius_atr = strategy_context.zone_proximity_radius_atr; dist = 0 inside the zone; 0 when no eligible zone; MISSING (None) when the zone context is not supplied."
+    impl:        features.strategy_context.zone_proximity
+    depends_on:  [active_zone_bounds, atr_absolute]
+    active:      true
+    source_of_truth: features/strategy_context.py
+    note: >
+      2026-10-21 (user): replaces the constant zone_strength 0.5. Named proximity on purpose: it does
+      not measure historical zone quality (no freshness / touch-count / volume weights). The reference
+      is candidate-specific (S5: its grid level; S7: its entry), so this is typed strategy context,
+      not a vector slot.
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description:   "How close a candidate price is to an active zone that supports the trade direction."
+      why_it_exists: "S5/S7 read a zone_strength key that no producer emitted (constant 0.5 in the back-tester)."
+      interpretation:
+        high: "The reference is inside, or within the radius of, a supporting zone."
+        low:  "No supporting zone within the radius."
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by:      features.strategy_context.zone_proximity
+      consumed_by:      [strategies.s05_grid, strategies.s07_news_sentiment]
+      vector_key:       []
+      vector_index:     []
+  quote_spread_fraction:
+    id:          FM-146
+    version:     1
+    lifecycle:   registered
+    formula:     "(ask - bid) / ((ask + bid) / 2), a FRACTION (0.0005 = 0.05 %); MISSING (None) without a valid synchronized quote (bid > 0, ask >= bid)."
+    impl:        features.strategy_context.quote_spread_fraction
+    depends_on:  [bid, ask]
+    active:      true
+    source_of_truth: features/strategy_context.py
+    note: >
+      2026-10-21 (user): replaces the constant spread_pct 0.0001. The OHLCV corpora carry no bid/ask,
+      so historically this is missing (a strategy that needs it does not trade); live it comes only
+      from a quote on the request.
+    taxonomy:
+      category:        Risk
+      knowledge_class: Derived
+    semantics:
+      description:   "The quoted bid/ask spread as a fraction of the mid price."
+      why_it_exists: "A missing spread must never read as a zero spread."
+      interpretation:
+        high: "A wide spread."
+        low:  "A tight spread."
+    states: []
+    lineage:
+      derivation_depth: 1
+      produced_by:      features.strategy_context.quote_spread_fraction
+      consumed_by:      [strategies.s07_news_sentiment]
+      vector_key:       []
+      vector_index:     []
 # ═══════════════════════════════════════════════════════════════════════════
 # ROLLING INDICATORS — first-class WINDOWED identities (bottom-up cert program, 2026-07-12)
 # ═══════════════════════════════════════════════════════════════════════════
@@ -3518,6 +3638,34 @@ rolling_indicators:
       consumed_by:      []
       vector_key:       []
       vector_index:     []
+  active_zone_bounds:
+    id:        FM-142
+    version:   1
+    lifecycle: registered
+    computation_class: rolling_stateful
+    formula:   "For kind in {order_block, fvg, breaker, mitigation_block, rejection_bull, rejection_bear}: {kind}_zone_side = +1 for a bullish (support) zone, -1 for a bearish (resistance) zone, 0 for none; {kind}_zone_high / {kind}_zone_low = the zone's edges in price (NaN when none). The zones are exactly the ones the SMC finders report for the *_distance / *_present slots on the same bar (same window of <feature_pipeline.smc_max_window> bars, same break events)."
+    config_key: feature_pipeline.smc_max_window
+    impl:      features.strategy_context.active_zone_bounds
+    depends_on: [order_block_present, fvg_present, breaker_present, mitigation_block_present, rejection_bull_present, rejection_bear_present]
+    units:     price
+    active:    true
+    source_of_truth: features/strategy_context.py
+    taxonomy:
+      category:        MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description:   "Side and edges of every active SMC zone and rejection block, as non-vector columns."
+      why_it_exists: "The distance slots carry no zone side, so a consumer could not tell support from resistance (S11, FM-130..133)."
+      interpretation:
+        high: "Not directional: side says support or resistance, high/low are the zone's prices."
+        low:  "Side 0 and NaN edges: no such zone."
+    states: []
+    lineage:
+      derivation_depth: 3
+      produced_by:      feature_pipeline.compute_smc_features
+      consumed_by:      [features.strategy_context.zone_proximity]
+      vector_key:       []
+      vector_index:     []
   # ── FM-065/FM-070 resolution history (2026-07-24 → 2026-07-31) ─────────────────────────────
   # DISCOVERED BY REGISTRATION, then withdrawn on 2026-07-24. Registering the name turned
   # tests/test_feature_math_lint.py::test_floor_is_green RED on two sites:
@@ -3614,7 +3762,7 @@ rolling_indicators:
 temporal_context:
   hour_of_day:
     id:        FM-051
-    aliases:   [bar_hour, hour_of_timestamp, timestamp_hour]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    aliases:   [bar_hour, timestamp_hour, hour_of_timestamp]  # UTC feature aliases from canonical_feature_atlas; read-side only
     version:   1
     lifecycle: registered
     computation_class: calendar
@@ -3637,12 +3785,12 @@ temporal_context:
     lineage:
       derivation_depth: 1
       produced_by:      feature_pipeline.compute_context
-      consumed_by:      [UNKNOWN]
+      consumed_by:      [session, s06_scalping, strategy_backtest, portfolio_validation, msip.market_state_vector]
       vector_key:       hour_of_day
       vector_index:     32
   session:
     id:        FM-052
-    aliases:   [session_label, session_state, session_window_code, trading_session, trading_session_bucket, trading_session_identifier, trading_session_indicator, trading_session_window_state, utc_session_window_code]  # model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
+    aliases:   [session_state, session_window_code, session_label, trading_session, trading_session_bucket, trading_session_identifier, trading_session_indicator, trading_session_window_state, utc_session_window_code]  # UTC feature aliases from canonical_feature_atlas; read-side only; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     version:   2                 # v2 (2026-07-22): 3-value hour partition -> 5-value window model
     lifecycle: registered
     computation_class: calendar
@@ -3654,16 +3802,19 @@ temporal_context:
     active:    true
     note: >
       KNOWN 4-WAY COLLISION -- registering this name is precisely to put it under lint enforcement.
-      This entry is the PIPELINE's hour-bucket definition (cutoffs 8/16, feature_pipeline:463-464).
+      This entry is the PIPELINE's UTC window-model definition (v2, 5-value; windows from
+      feature_pipeline.session_windows_utc, classified by features/session_classifier.py).
       It is NOT dataset_integrity's session-aware tradability calendar (a different concept: market
-      open/closed for gap accounting), NOT inout.scanner.s06_scalping.session_hours_start/end
+      open/closed for gap accounting), NOT CRTConfig.session_windows (the session FILTER: narrow
+      bands, text label, different windows), NOT inout.scanner.s06_scalping.session_hours_start/end
       (7/17 -- same concept, DIFFERENT values, different module, not read by the pipeline), and
       M16-WU-SESSION-ENCODING (P1, BLOCKS_ACTIVATION) records a further canonical-vs-consumer
-      encoding permutation against SESSION_MAP/dashboard. The hour cutoffs ARE config-driven via
-      config_keys above (session_asia_end_hour/session_london_end_hour) and the formula uses the
-      tokens. (CORRECTED 2026-07-19 per §6.2: this note previously asserted the cutoffs were
-      hardcoded and un-configurable, contradicting the declared config_keys at :550 -- a
-      documented-vs-actual drift now guarded by test_ontology_config_parity Rule F.)
+      encoding permutation against SESSION_MAP/dashboard. The window bounds ARE config-driven via
+      config_keys above and the formula uses the tokens.
+      CORRECTED 2026-10-21 per §6.2: this note previously described the v1 hour partition (cutoffs
+      8/16, keys session_asia_end_hour/session_london_end_hour); those keys were removed at
+      schema v4.0 and replaced by session_windows_utc. History: 2026-07-19 a prior correction
+      guarded config_keys vs formula by test_ontology_config_parity Rule F.
     taxonomy:
       category:        Time
       knowledge_class: Structural
@@ -3698,7 +3849,7 @@ temporal_context:
     lineage:
       derivation_depth: 2
       produced_by:      features.session_classifier.classify_session_feature
-      consumed_by:      [UNKNOWN]
+      consumed_by:      [crt_state_resolver, trap_validator_engine, strategy_backtest, live_engine_hook, msip.market_state_vector]
       vector_key:       session
       vector_index:     31
 
@@ -4448,7 +4599,7 @@ structural_states:
     depends_on: [break_of_structure, trend_bias]
     bounds:    "{-1, 0, 1}"
     active:    true
-    aliases:     [counter_trend_bos, counter_trend_bos_signal, countertrend_break_of_structure, counter_ema_trend_bos, break_of_structure_against_trend, counter_trend_break_of_structure, counter_trend_break_of_structure_flag, counter_trend_break_of_structure_signal, countertrend_structure_break, signed_structure_break_opposing_ema_bias]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml)
+    aliases:     [counter_trend_bos, counter_trend_bos_signal, countertrend_break_of_structure, counter_ema_trend_bos, break_of_structure_against_trend, counter_trend_break_of_structure, counter_trend_break_of_structure_flag, counter_trend_break_of_structure_signal, countertrend_structure_break, signed_structure_break_opposing_ema_bias]  # model-review names (Gemini/ChatGPT/Grok/DeepSeek, canonical_feature_atlas.html); READ-side only, never emitted; model-review names (provenance: configs/formulas/fm_review_ledger.yaml); READ-side only, never emitted
     note: >
       CH-htfcrt-parent-candle-smc-v1 (2026-08-15, user-authorized). market_ontology.yaml's own
       `structural_states` section header (see the boundary note above this section) excludes NEW
@@ -7155,3 +7306,143 @@ structural_walks:
     owner:                  structural-kernel-program
     traceability:           "SK-4 makes this a walk spec over the same engine as SP-010. parent_crt.enabled:true on v2_htfcrt_2026_08, so this walk is production-armed — its parity gate is not optional."
     notes:                  "F-077: this is NOT established as equivalent to the Romeo/Sujan 4H CRT or to an M15 episode. Registering the walk does not assert that equivalence."
+
+regimes:
+  trailing_price_change_moments:
+    id: SEM-039
+    canonical_name: TRAILING_PRICE_CHANGE_MOMENTS
+    aliases: []
+    semantic_category: DerivedMathematics
+    knowledge_status: FORMULA_DERIVED
+    description: Point-in-time mean and sample variance of the preceding 256 closed-bar close-to-close price changes;
+      the signal bar is excluded.
+    observed_behaviour: Numerical producer implemented; validation is restricted to numerical and causal conformance,
+      not market validity.
+    mathematical_definition: For signal index i, use close[i-256:i] - close[i-257:i-1]. Exactly 256 changes from 257
+      preceding prices; mu = arithmetic mean, variance = sample variance with ddof=1. Never include close[i]. This
+      is a definition, not an implementing producer.
+    units: price per bar; price squared per bar
+    formula: For signal index i, use close[i-256:i] - close[i-257:i-1]. Exactly 256 changes from 257 preceding prices;
+      mu = arithmetic mean, variance = sample variance with ddof=1. Never include close[i]. This is a definition,
+      not an implementing producer.
+    dependencies: []
+    required_inputs:
+    - provider-bound closed price history
+    - reviewed clock
+    - declared timeframe and market calendar
+    produced_outputs:
+    - MomentReading
+    producers:
+    - src/features/derived_math.py
+    consumers:
+    - src/research/number_validation/producers.py
+    transitions: []
+    validation_rules:
+    - 256 changes from 257 preceding closes; exclude the signal bar
+    - sample variance ddof=1; direction is applied to mean in the consumer, not to variance
+    - nonfinite or insufficient input is UNDEFINED, not zero
+    - meaning contract MKT-C08; numerical producer mapped
+    - Canonical dispatch through features.formula_registry.compute_research; no local formula copies
+    confidence: Possible
+    evidence:
+    - configs/formulas/market_ontology.yaml
+    - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+    - tests/research/test_number_validation_producers.py
+    origin: 'User 2026-10-15: Register and validate the resolved BTC exploratory definition.'
+    status: RESEARCH
+    version: 2
+    owner: btc-mtf-research
+    traceability: BTC-MTF-RR-EXPLORATORY-DEFINITION-V2; companion concept contract; declaration-only pin tests.
+    notes: Research-only numerical foundation. No feature-vector, production, promotion, G001 or censored economic-comparison
+      authority.
+    impl: derived_math.trailing_price_change_moments
+  volatility_time_scaling:
+    id: SEM-040
+    canonical_name: VOLATILITY_TIME_SCALING
+    aliases: []
+    semantic_category: VolatilityBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: A proposed power-law approximation relating price-change volatility across declared complete timeframe
+      populations.
+    observed_behaviour: DECLARATION ONLY; no BTC outcome or numerical implementation validated by registration.
+    mathematical_definition: sigma(T) = sigma(base) * (T/base)^H
+    units: price standard deviation; H dimensionless
+    formula: sigma(T) = sigma(base) * (T/base)^H
+    dependencies:
+    - SEM-039
+    required_inputs:
+    - provider-bound closed price history
+    - reviewed clock
+    - declared timeframe and market calendar
+    produced_outputs: []
+    producers: []
+    consumers: []
+    transitions: []
+    validation_rules:
+    - meaning contract MKT-C09 is PROPOSED and must stay unbound
+    - H estimator, populations and gap policy are unspecified
+    - power-law relation is not a universal law or an ATR correctness gate
+    - no implementing producer yet
+    confidence: Possible
+    evidence:
+    - configs/formulas/market_ontology.yaml
+    - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+    origin: 'User 2026-10-15: Register and validate the resolved BTC exploratory definition.'
+    status: RESEARCH
+    version: 1
+    owner: btc-mtf-research
+    traceability: BTC-MTF-RR-EXPLORATORY-DEFINITION-V2; companion concept contract; declaration-only pin tests.
+    notes: No feature-vector, production, promotion or G001 authority. Implementation remains absent, not silently
+      presumed.
+  eventual_brownian_barrier_null:
+    id: SEM-041
+    canonical_name: EVENTUAL_BROWNIAN_BARRIER_NULL
+    aliases: []
+    semantic_category: DerivedMathematics
+    knowledge_status: FORMULA_DERIVED
+    description: Diagnostic eventual-hitting probability and gross expected R for a continuous constant-drift Brownian
+      price process between one fixed stop and one fixed target.
+    observed_behaviour: Numerical producer implemented; validation is restricted to numerical and causal conformance,
+      not market validity.
+    mathematical_definition: Let a > 0 be stop distance, b > 0 target distance, m=b/a, direction-adjusted mu from
+      MKT-C08, variance > 0, nu=2*mu/variance. P(target first)=(1-exp(nu*a))/(exp(-nu*b)-exp(nu*a)); at mu=0 use P=a/(a+b).
+      E_gross=P*m-(1-P). This is an eventual continuous-path theoretical null, not a finite-horizon, jump-aware, conditional-on-settlement
+      or net-cost estimate. Numerically stable evaluation is required before a producer may publish values.
+    units: probability; R
+    formula: Let a > 0 be stop distance, b > 0 target distance, m=b/a, direction-adjusted mu from MKT-C08, variance
+      > 0, nu=2*mu/variance. P(target first)=(1-exp(nu*a))/(exp(-nu*b)-exp(nu*a)); at mu=0 use P=a/(a+b). E_gross=P*m-(1-P).
+      This is an eventual continuous-path theoretical null, not a finite-horizon, jump-aware, conditional-on-settlement
+      or net-cost estimate. Numerically stable evaluation is required before a producer may publish values.
+    dependencies:
+    - SEM-039
+    required_inputs:
+    - provider-bound closed price history
+    - reviewed clock
+    - declared timeframe and market calendar
+    produced_outputs:
+    - NullReading
+    producers:
+    - src/features/derived_math.py
+    consumers:
+    - src/research/number_validation/producers.py
+    transitions: []
+    validation_rules:
+    - meaning contract TRS-09; diagnostic_only is identity-bearing
+    - eventual horizon and continuous paths differ from censored gap-aware empirical outcomes
+    - zero drift limit P=a/(a+b), not evaluation of 0/0
+    - nonpositive variance or distances is UNDEFINED; extreme exponent inputs require stable evaluation
+    - gross only; uncalibrated net costs are absent, not zero
+    - Canonical dispatch through features.formula_registry.compute_research; no local formula copies
+    confidence: Possible
+    evidence:
+    - configs/formulas/market_ontology.yaml
+    - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
+    - tests/research/test_number_validation_producers.py
+    origin: 'User 2026-10-15: Register and validate the resolved BTC exploratory definition.'
+    status: RESEARCH
+    version: 2
+    owner: btc-mtf-research
+    traceability: BTC-MTF-RR-EXPLORATORY-DEFINITION-V2; companion concept contract; declaration-only pin tests.
+    notes: Research-only numerical foundation. No feature-vector, production, promotion, G001 or censored economic-comparison
+      authority.
+    impl: derived_math.eventual_brownian_barrier_null

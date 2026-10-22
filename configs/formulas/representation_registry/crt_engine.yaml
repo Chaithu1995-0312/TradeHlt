@@ -142,11 +142,27 @@ representations:
     divergence_ref: "DEX-05 Trade.status"
     absence: "n/a"
 
+  # Mapping-only boundary: labels classify displays, never establish a filled instance.
+  CRTState.EXECUTION:
+    concept_id: DEX-05
+    encoding: "conditional legacy enum display EXECUTION: same-position fill/status evidence is required; OPEN represents OPEN and TP1 represents PARTIAL. The approval transition can precede the fill event on its bar, so the label alone proves neither a fill nor CLOSED."
+    parameterization: {}
+    divergence_ref: "DEX-05 CRTState.EXECUTION / RESOLUTION"
+    absence: "Missing fill evidence leaves lifecycle UNKNOWN, not a fabricated position. A live position can also be in RETEST (resting fill) or RANGE (partial-runner reset); absence of this label is not absence of a position."
+
+  CRTState.RESOLUTION:
+    concept_id: DEX-05
+    encoding: "conditional legacy transient enum display RESOLUTION after position update: same-position TP1 evidence means PARTIAL; terminal status with filled-position/close evidence means CLOSED. The label alone never proves a full close or a close timestamp."
+    parameterization: {}
+    divergence_ref: "DEX-05 CRTEngine.process_candle TP1 and Post-resolution reset"
+    absence: "Often absent from post-bar occupancy because reset follows on the same bar. Missing fill/status context leaves lifecycle UNKNOWN; a reset or this label alone cannot certify POSITION_CLOSED."
+
   Trade.closed_at:
     concept_id: DEX-05
-    encoding: "datetime of the close bar"
+    encoding: "datetime of the close bar when actually recorded by the producer"
     parameterization: {}
-    absence: "None while open"
+    divergence_ref: "DEX-05 Trade.closed_at"
+    absence: "None while open and possibly after a terminal scalar update that never stamped this field. None alone does not establish OPEN; never invent a close timestamp."
 
   ExecutionEngine.update_trade:
     concept_id: DEX-06
@@ -177,8 +193,6 @@ deprecated:
 
 # Shrink-only ratchet.
 unmapped:
-  CRTState.EXECUTION: "position lifecycle (Execution layer) — needs L3 v2.0.0 and the Trading/Execution slice"
-  CRTState.RESOLUTION: "position lifecycle (Execution layer) — needs L3 v2.0.0 and the Trading/Execution slice"
   CRTState.EXPIRED: "TTL soft-archive state; termination authority PRODUCER — stage vs termination record undecided"
   CRTState.RANGE_C1: "parent track; stage mapping PROPOSED (F-075/F-077)"
   CRTState.MANIPULATION_C2: "parent track; stage mapping PROPOSED"

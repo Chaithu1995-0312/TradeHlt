@@ -562,3 +562,321 @@ threshold_refs:
       kind: crtconfig_read
       ref: pending_displacement_ttl_candles
       consumed: true
+
+# ───────────────────────────────────────────────────────────────────────────
+# CONSTRUCTION POLICY  (CH-crt-combined-constructor B3, 2026-10-16)
+# ───────────────────────────────────────────────────────────────────────────
+# What a CRT constructor evaluates, in which order, for which state. Read by
+# CRTConstructor (config_layer/crt_constructor.py), which DISPATCHES from this block: a rule's
+# priority is its evaluation order, so editing it changes behaviour. Validated fail-closed by
+# config_layer/crt_construction_schema.py (closed vocabularies; ops must be in
+# crt_transition_ops.OPS; hops must be VALID_TRANSITIONS edges; no Python, no formulas here).
+# The standalone resolver ignores this block. Schema version: registered as
+# CRT_CONSTRUCTION_POLICY in docs/governance/schema_version_registry.json.
+#
+# Profiles: `engine_compatible` is the engine's own construction, extracted unchanged (the
+# behaviour baseline). A stricter combined profile is a separate, later declaration.
+# Priority: ascending = evaluated first; the first rule that returns "fired" ends the candle's
+# evaluation for that state (`consumes_candle`). A dwell rule never fires.
+# `owner: engine_service` rules are declared so the lifecycle is one contract, and are executed
+# by the existing engine services at `evaluated_in`; the constructor does not dispatch them.
+construction_policy:
+  schema_version: "1.1"
+
+  profiles:
+    engine_compatible:
+      input_admission: legacy_v1
+      description: >
+        The engine's construction as extracted: reset precedence, protected states, shadow
+        transitions, RETEST over EXPIRED, the same-candle reset fall-through. Expansion expiry is
+        the engine's strict boundary (age > limit).
+      expansion_expiry_boundary: gt_engine
+      atr_producer:
+        id: engine_sma_true_range_v1
+        period_key: crt_engine.atr_period
+        smoothing: simple_moving_average_of_true_range
+        warmup: partial_window_from_2_candles_else_0.0
+        alignment: includes_the_decision_candle
+        availability: decision_bar_close
+      compat_modes_allowed: [engine_legacy_atr_zero_v1]
+      deciders: [engine, resolver]
+
+    strict_founding_v1:
+      input_admission: strict_founding_v1
+      description: >
+        Opt-in engine construction only. Founding rules reject invalid declared inputs.
+        Maintenance, termination and engine services keep their existing checks. This is not
+        an end-to-end strict engine or a runtime-eligibility grant.
+      expansion_expiry_boundary: gt_engine
+      atr_producer:
+        id: engine_sma_true_range_v1
+        period_key: crt_engine.atr_period
+        smoothing: simple_moving_average_of_true_range
+        warmup: partial_window_from_2_candles_else_0.0
+        alignment: includes_the_decision_candle
+        availability: decision_bar_close
+      # Compatibility is retained for the existing termination stop guard only.
+      # Founding rules explicitly override missing-input handling with reject.
+      compat_modes_allowed: [engine_legacy_atr_zero_v1]
+      deciders: [engine]
+
+  # A compatibility mode names a way a rule tolerates a missing input, so a skipped guard is
+  # never implicit. Versioned; a profile lists the modes it permits.
+  compat_modes:
+    engine_legacy_atr_zero_v1:
+      version: 1
+      description: >
+        An unavailable ATR is consumed as 0.0 (SMA of true range is 0.0 until 2 candles exist).
+        Guards that need ATR > 0 are skipped (wick / expansion-distance / retest ATR terms) or
+        collapse (stop buffer), exactly as the engine always did.
+
+  rules:
+    # ── RANGE ─────────────────────────────────────────────────────────────
+    - id: CR-RANGE-SHADOW-TTL
+      kind: dwell
+      owner: constructor
+      handler: shadow_ttl_tick
+      from_state: RANGE
+      priority: 10
+      consumes_candle: false
+      ops: [op.shadow.ttl_tick]
+      required_inputs: [candle.index, setup.shadow_memory]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: none
+      transitions: []
+      description: >
+        Tick the pending-displacement (shadow) TTL. The creating bar does not tick (F-068).
+
+    - id: CR-RANGE-SWEEP-FOUNDING
+      kind: founding
+      owner: constructor
+      handler: range_sweep_founding
+      from_state: RANGE
+      priority: 20
+      consumes_candle: true
+      ops: [op.shadow.direction_matches]
+      required_inputs: [candle.ohlc, candle.index, candle.timestamp, setup.active_range, setup.shadow_memory]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: transition
+      transitions: [[SWEEP], [SHADOW_PENDING]]
+      description: >
+        A sweep of the active range founds the setup: RANGE -> SWEEP, or -> SHADOW_PENDING when it
+        confirms a pending (shadow) displacement in the same direction.
+
+    # ── SHADOW_PENDING ────────────────────────────────────────────────────
+    - id: CR-SHADOW-LEAK
+      kind: termination
+      owner: constructor
+      handler: shadow_leak_check
+      from_state: SHADOW_PENDING
+      priority: 10
+      consumes_candle: true
+      ops: [op.shadow.direction_matches]
+      required_inputs: [setup.sweep_event, setup.shadow_memory]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: reset
+      transitions: [[RANGE]]
+      description: >
+        Integrity check: the stored sweep must match the pending direction, else SHADOW_LEAK reset.
+
+    - id: CR-SHADOW-RESUME
+      kind: founding
+      owner: constructor
+      handler: shadow_resume
+      from_state: SHADOW_PENDING
+      priority: 20
+      consumes_candle: true
+      ops: []
+      required_inputs: [candle.ohlc, candle.index, candle.timestamp, setup.direction, setup.shadow_memory, setup.active_range]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: transition
+      transitions: [[SWEEP, EXPANSION]]
+      description: >
+        Valid resume: restore the prior-window displacement and collapse SHADOW_PENDING -> SWEEP ->
+        EXPANSION in one candle (two committed hops; the displayed state is EXPANSION; strength
+        check skipped, it was validated in the previous window).
+
+    # ── SWEEP ─────────────────────────────────────────────────────────────
+    - id: CR-SWEEP-DISPLACEMENT
+      kind: founding
+      owner: constructor
+      handler: sweep_to_displacement
+      from_state: SWEEP
+      priority: 10
+      consumes_candle: true
+      ops: [op.displacement.from_sweep]
+      required_inputs: [candle.ohlc, candle.index, candle.timestamp, atr_abs, setup.sweep_event, setup.direction, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: legacy_skip
+      compat_mode: engine_legacy_atr_zero_v1
+      on_missing_by_profile: {strict_founding_v1: reject}
+      commit: transition
+      transitions: [[DISPLACEMENT]]
+      description: >
+        Directional impulse away from the swept side (F-074) with body, ATR-size, wick and
+        sweep-age gates.
+
+    - id: CR-SWEEP-AGE-EXPIRY
+      kind: termination
+      owner: constructor
+      handler: sweep_age_expiry
+      from_state: SWEEP
+      priority: 20
+      consumes_candle: true
+      ops: [op.sweep.age_exceeded]
+      required_inputs: [candle.index, setup.sweep_event, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: reset
+      transitions: [[RANGE]]
+      description: A sweep older than max_sweep_age_candles (strict >) ends the setup.
+
+    # ── DISPLACEMENT ──────────────────────────────────────────────────────
+    - id: CR-DISPLACEMENT-EXPANSION
+      kind: founding
+      owner: constructor
+      handler: displacement_to_expansion
+      from_state: DISPLACEMENT
+      priority: 10
+      consumes_candle: true
+      ops: [op.expansion.from_displacement]
+      required_inputs: [candle.ohlc, candle.index, candle.timestamp, atr_abs, setup.displacement_candle, setup.direction, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: legacy_skip
+      compat_mode: engine_legacy_atr_zero_v1
+      on_missing_by_profile: {strict_founding_v1: reject}
+      commit: transition
+      transitions: [[EXPANSION]]
+      description: Bar extends beyond the displacement close in the setup direction by an ATR distance.
+
+    # ── EXPANSION ─────────────────────────────────────────────────────────
+    - id: CR-EXPANSION-STOP-GUARD
+      kind: termination
+      owner: constructor
+      handler: expansion_stop_guard
+      from_state: EXPANSION
+      priority: 10
+      consumes_candle: true
+      ops: []
+      required_inputs: [candle.ohlc, atr_abs, engine.stop_price]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: legacy_skip
+      compat_mode: engine_legacy_atr_zero_v1
+      commit: reset
+      transitions: [[RANGE]]
+      description: >
+        retest_stop_guard (setup key, off by default): a close at or through the stop a trade built
+        now would use ends the setup before a RETEST can be founded on its bounce.
+
+    - id: CR-EXPANSION-RETEST
+      kind: founding
+      owner: constructor
+      handler: expansion_to_retest
+      from_state: EXPANSION
+      priority: 20
+      consumes_candle: true
+      ops: [op.retest.from_expansion]
+      required_inputs: [candle.ohlc, candle.index, candle.timestamp, atr_abs, setup.active_range, setup.displacement_candle, setup.direction, engine.config, engine.decider]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      deciders: [engine]
+      on_missing: legacy_skip
+      compat_mode: engine_legacy_atr_zero_v1
+      on_missing_by_profile: {strict_founding_v1: reject}
+      commit: transition
+      transitions: [[RETEST]]
+      description: >
+        RETEST (priority 4) beats EXPIRED (priority 3) on the same candle. Signed depth from the
+        swept boundary inside the ATR band, plus the FM-028 strength check (MKT-Z06 / SP-003).
+        Under decider "resolver" the engine does not found its own RETEST; the rule is skipped.
+
+    - id: CR-EXPANSION-TTL
+      kind: termination
+      owner: constructor
+      handler: expansion_ttl
+      from_state: EXPANSION
+      priority: 30
+      consumes_candle: true
+      ops: [op.expansion.ttl_exceeded]
+      required_inputs: [candle.index, candle.timestamp, setup.expansion_entry, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: transition
+      transitions: [[EXPIRED]]
+      description: >
+        Expansion TTL (candles and hours). Engine boundary: age strictly greater than the limit.
+        Runs only when no RETEST fired on this candle.
+
+    # ── EXPIRED ───────────────────────────────────────────────────────────
+    - id: CR-EXPIRED-RESET
+      kind: termination
+      owner: constructor
+      handler: expired_reset
+      from_state: EXPIRED
+      priority: 10
+      consumes_candle: true
+      ops: []
+      required_inputs: [candle.ohlc]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: reset
+      transitions: [[RANGE]]
+      description: >
+        One-candle soft archive; the EXPIRED label is committed, then the setup resets to RANGE.
+
+    # ── Engine services (declared; executed where `evaluated_in` says) ────
+    - id: ES-SETUP-RESET
+      kind: termination
+      owner: engine_service
+      evaluated_in: CRTEngine.process_candle (ResetLogic.should_reset)
+      phase: pre_step
+      from_state: "*"
+      priority: 10
+      ops: [op.reset.setup]
+      required_inputs: [candle.ohlc, engine.htf_clock_id, engine.position_status, setup.active_range, setup.direction, setup.displacement_candle, setup.sweep_event, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: reset
+      transitions: [[RANGE]]
+      description: >
+        Evaluated BEFORE the constructor each candle. No reset while a trade is OPEN/TP1. After an
+        HTF clock flip EXPANSION/RETEST are protected from every reset; SWEEP only when
+        htf_reset_exempt_sweep. Same clock: 50% retrace, then 1.618 extension. After a reset the
+        candle still falls through to the constructor ([DEADLOCK FIX]).
+
+    - id: ES-SOFT-CONFIRMATION
+      kind: confirmation_event
+      owner: engine_service
+      evaluated_in: CRTEngine.process_candle (UltronRiskEngine.approve_with_soft_conf)
+      phase: post_step
+      from_state: RETEST
+      priority: 10
+      ops: []
+      required_inputs: [candle.ohlc, setup.displacement_candle, engine.config]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: transition
+      transitions: [[EXECUTION]]
+      description: >
+        Opened by CRTEngine._begin_confirmation when the constructor reports retest_confirmed.
+        Approval, session / parent-bias / PD-location filters and trade construction stay here.
+
+    - id: ES-POSITION-LIFECYCLE
+      kind: position_event
+      owner: engine_service
+      evaluated_in: CRTEngine.process_candle (ExecutionEngine.update_trade, exits)
+      phase: pre_step
+      from_state: EXECUTION
+      priority: 20
+      ops: []
+      required_inputs: [candle.ohlc, engine.position_status]
+      supported_profiles: [engine_compatible, strict_founding_v1]
+      on_missing: reject
+      commit: transition
+      transitions: [[RESOLUTION]]
+      description: >
+        EXECUTION / RESOLUTION come from actual trade open and close events, never from a feature
+        score. The position stays owned by the execution service.
