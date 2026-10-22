@@ -8,7 +8,7 @@ OUT = os.path.join(ROOT, "results", "branch_mockup_rsi.html")    # same file -> 
 esc = html.escape
 W = D["window"]; NB = len(W["c"]); F = D["features"]; NE = D["rows"]
 GROUPS = [("trend", "Trend / EMA"), ("volatility", "Volatility"), ("momentum", "Momentum"), ("volume", "Volume"),
-          ("session", "Session / time"), ("structure", "Sweeps / structure"), ("displacement", "Displacement / retest"), ("liquidity", "Liquidity"), ("smc", "SMC zones"), ("rejection", "Rejection blocks"), ("ohlcv", "Raw OHLCV"), ("crt", "CRT state resolver")]
+          ("session", "Session / time"), ("structure", "Sweeps / structure"), ("displacement", "Displacement / retest"), ("liquidity", "Liquidity"), ("smc", "SMC zones"), ("rejection", "Rejection blocks"), ("ohlcv", "Raw OHLCV"), ("candle", "Candle geometry"), ("crt", "CRT state resolver")]
 FLAGS01 = {"swing_high", "swing_low", "higher_high", "lower_low", "higher_low", "lower_high", "sideways", "sweep_detected", "double_sweep",
            "order_block_present", "fvg_present", "breaker_present", "mitigation_block_present", "eqh_present", "eql_present",
            "rejection_bull_present", "rejection_bear_present"}
@@ -236,6 +236,64 @@ def candle_images_section():
             f'<div class="summary"><table><thead><tr><th>FM</th><th>Pattern</th><th>Card</th><th>Registered</th><th>Card rule</th><th>Registered only</th><th>Card only</th></tr></thead><tbody>{"".join(srow)}</tbody></table></div>'
             + "".join(blocks))
 
+# Formula health by group (2026-10-14 review). The verdict is a reviewer's judgment, checked against
+# source; every number shown is read from the JSON (lookups assert the key exists).
+BR = {b["id"]: b for f in F.values() for b in f["branches"]}
+def st(bid, key):
+    s = BR[bid]["stats"]; assert key in s, (bid, key); return s[key]
+HEALTH_CLASS = {"aligned": ("Aligned", "c-decided"), "open": ("Definition open", "c-definition"),
+                "contaminated": ("Contaminated", "c-implementation"), "cleaned": ("Cleaned", "c-data")}
+HEALTH = [
+    ("ohlcv", "aligned", "Raw prices equal the file; H4 equals its M15 buckets.",
+     [("ohlcv-h4-vs-m15", "open / high / low / close equal")], ""),
+    ("trend", "aligned", "EMA, spread, bias and z-score equal the recompute; the SMA-seed alternative changes no decision.",
+     [("ema_spread-float64", "Sign differs")], "ema_spread's trunk gaps are float32 rounding (max 2.6e-05 ATR)."),
+    ("momentum", "open", "Faithful to the registered formulas; Wilder smoothing changes RSI zones. MACD aligned.",
+     [("rsi_14-wilder", "30/70 zone differs"), ("momentum_score-wilder", "|score| > 1 class differs")], "User pick for RSI: research, record both."),
+    ("volatility", "open", "Faithful to the registered ATR (simple mean of TR); Wilder ATR moves the regime. ATR sets the stop in the RR layer, so this decision matters most.",
+     [("atr-wilder", "Average difference"), ("atr-wilder", "volatility_regime differs")], ""),
+    ("volume", "contaminated", "Data: the volume column counts price updates (MT5 tick volume, F-099), not traded volume, so every volume feature measures activity, not size.",
+     [("volume_spike-fixed-1_5", "Fires on (trunk)"), ("volume_spike-fixed-1_5", "Fires on (1.5×)")], "The spike threshold is also a definition choice."),
+    ("session", "cleaned", "Hour and session were read on server time until the clock was declared (F-120); fixed.",
+     [("hour-utc", "Hour was wrong on"), ("session-utc", "Session was wrong on"), ("session-bar-majority", "Session differs from open-hour label")], "The bar-majority label is still open."),
+    ("structure", "open", "Faithful to the registered per-bar rules, but a swing-to-swing reading of higher-high / lower-low disagrees on a large share of bars.",
+     [("hh-ll-swing-sequence", "higher_high differs"), ("hh-ll-swing-sequence", "lower_low differs")], ""),
+    ("displacement", "aligned", "Displacement and retest depth equal the recompute; measuring the retest to the swept level is an open alternative.",
+     [("retest_depth-float64", "Pipeline vs float32-EMA recompute"), ("retest-to-swept-level", "Retest flag differs")], ""),
+    ("liquidity", "contaminated", "Meaning: the distance is measured to the last swing high/low and the last break-of-structure level even after price has swept or closed through them (src/features/feature_pipeline.py:1205-1227), which conflicts with the active-level contract the sweep features follow (MKT-E01, F-112).",
+     [("liquidity-active-levels", "Trunk's nearest level is already swept or broken"), ("liquidity-active-levels", "'Compressed' (pressure > 0.7) differs")], "The 0.7 cut-off is read only by a sidecar (F-012); impact elsewhere not measured."),
+    ("smc", "open", "Faithful to the registered zone rules on the report's frames. One trap: a frame built without the instrument tag silently uses UTC days for PDH/PDL (src/features/feature_pipeline.py:475-478); the backtest passes the calendar explicitly. smc_max_window (100) is labelled a performance bound but decides which zones exist.",
+     [("calendar-untagged-utc", "pdh_distance differs"), ("smc-window-300", "mitigation block presence differs"), ("ob-first-break", "Presence or side (sign) differs")], "How many of the other pipeline callers pass untagged frames: not checked."),
+    ("rejection", "open", "Faithful to the registered rule; the rule ends a block on the first trade into its wick (src/features/smc/rejection.py:46, :53), so 'price inside a block' almost never fires. A definition choice, not a defect.",
+     [("rejection-textbook-invalidation", "Close inside a live bearish block (trunk → branch)"), ("rejection-window-300", "Bull or bear presence differs")], ""),
+    ("candle", "aligned", "body_size, candle_range and body_ratio equal the recompute and the engine's own scalar formula on every bar; float32 storage of body_ratio puts no bar on the wrong side of any threshold a consumer reads (0.5 / 0.6 / 0.65). Open data point: the two size slots are in dollars, so they grow with the gold price; the only model reading them (ZoneGate) was fit on another market.",
+     [("body_ratio-float32", "Bars where float32 and float64 disagree but float32 is right (exact decimal)"), ("candle_range-dollar-units", "Median, first 6 months → last 6 months ($)"), ("candle_range-dollar-units", "Same, divided by ATR")], ""),
+    ("crt", "aligned", "Equals the recompute, but on H4 the resolver is almost constant: it was built for M15.",
+     [("resolver-expansion-ttl-strict", "H4 trunk states")], ""),
+]
+assert {h[0] for h in HEALTH} == {g for g, _ in GROUPS}, "every group needs a verdict"
+
+def health_section():
+    rows = []
+    for g, cls, why, ev, extra in HEALTH:
+        feats = [f for f in F.values() if f["group"] == g]
+        exact = sum(1 for f in feats if f["trunk"]["mismatch_count"] == 0)
+        label, chip = HEALTH_CLASS[cls]
+        evid = "".join(f'<li>{esc(BR[b]["title"])}: <b>{esc(k)}</b> {esc(st(b, k))}</li>' for b, k in ev)
+        title = dict(GROUPS)[g]
+        rows.append(f'<tr><td><a href="#g-{g}">{esc(title)}</a></td><td><span class="chip {chip}">{label}</span></td>'
+                    f'<td>{exact} of {len(feats)} exact</td><td style="white-space:normal;min-width:280px">{esc(why)}'
+                    f'<ul class="note">{evid}</ul>{f"<p class=note>{esc(extra)}</p>" if extra else ""}</td></tr>')
+    uncovered = ("upper_wick_ratio, lower_wick_ratio, pin_lower, pin_upper, dragonfly_doji, gravestone_doji, "
+                 "compression_ratio, rejection_intensity_signed, rejection_intensity_lower, rejection_intensity_upper, engulfing_strength")
+    n_slots = sum(1 for c in F if c != "crt_state_resolved")
+    return (f'<section style="display:grid;gap:8px"><h2 id="g-health">Formula health by group</h2>'
+            f'<p class="lede">A reviewer\'s verdict per group, checked against source. <b>Aligned</b>: the chart\'s line equals the independent recompute and no alternative changes a decision. '
+            f'<b>Definition open</b>: the code follows its registered formula, but a common alternative changes decisions, so it is your choice, not a bug. '
+            f'<b>Contaminated</b>: the value does not mean what its name or contract says. <b>Cleaned</b>: was contaminated, already fixed. "Exact" counts features whose trunk equals the pipeline on every bar (within 1e-6 relative); the others differ only by float32 rounding.</p>'
+            f'<div class="summary"><table><thead><tr><th>Group</th><th>Verdict</th><th>Trunk</th><th>Why and evidence</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+            f'<p class="note">Not on this page yet (schema 9.0 has 79 slots, {n_slots} are here): {uncovered} have no check; hammer, shooting star, doji, engulfing, inside bar and morning star have only the one-month card comparison below. None of these feeds a model or an active decision today (removed from every model vector; the one strategy reading them votes with weight 0.0). Design for closing this: <code>docs/research/multi_timeframe_number_validation_design.md</code>.</p></section>')
+
 CSS = open(os.path.join(_HERE, "divergence.css"), encoding="utf-8").read() + \
     "\n.mk-repo{fill:var(--accent)} .mk-card{fill:none;stroke:var(--branch);stroke-width:1.6}\n"
 JS = open(os.path.join(_HERE, "divergence.js"), encoding="utf-8").read()
@@ -270,6 +328,8 @@ page = f"""<title>Divergence Branches</title>
     <div class="cols"><div class="col"><dl class="facts">{pbs}</dl><p class="note">{esc(PB["options"])}</p></div>
     <div class="bstack"><div class="col branch-col k-data">{decision_panel({"id": PB["id"], "kind": "data"})}</div></div></div>
   </section>
+
+  {health_section()}
 
   <section style="display:grid;gap:8px">
     <h2>Summary</h2>

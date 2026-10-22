@@ -33,3 +33,9 @@ MT5 must be running (the 10-day window is fetched live). Steps, in order:
   and the AUC event study.
 
 Generated files (`*.json`, `*.parquet`, `xau_bar_features.html`) are git-ignored.
+
+## Recorded run selection (2026-10-20)
+
+The published local page now uses the BTC chart selector shell. Run details switches the complete isolated view between the preserved 28 Sep-7 Oct snapshot (broker-server clock) and run_20261020_133943 (full UTC M15 replay, 3 completed trades). Selecting a trade focuses its recorded candles and entry/initial-stop/target/weighted-exit guides. Features and states come from the saved bar-structure trace; none is recalculated. Tables are paginated. Run counts, rejections, clock identity and evidence limits belong to the selected view.
+
+Rebuild only the HTML with `venv\Scripts\python.exe -B tools/xau_chart/render_xau.py`. This preserves the existing published snapshot and verifies the pinned replay evidence before updating both xau_bar_features.html and docs/artifacts/2026-10-08_xauusd-bar-features.html. Recorded evidence under results/client_trade_evidence_20261020 and its original isolated trace must remain available at build time. The resulting file embeds both views and needs no local JSON fetch; the existing chart CDN is optional for the recorded run's tables and details. No MT5 fetch or trading run occurs during this render step.

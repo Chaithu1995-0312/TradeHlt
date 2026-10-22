@@ -1,0 +1,35 @@
+{
+  "symbol": "BTCUSDT",
+  "timeframe": "H4",
+  "clock": "binance_utc",
+  "window": [
+    "2026-09-08 00:00:00",
+    "2026-10-08 20:00:00"
+  ],
+  "month_bars": 186,
+  "vector_shape": [
+    222,
+    79
+  ],
+  "schema_version": "9.0",
+  "pay": {
+    "long": {
+      "n": 170,
+      "win_rate": 0.4,
+      "gross_r": 0.2606181356287891,
+      "net_r": 0.13727168027464232
+    },
+    "short": {
+      "n": 170,
+      "win_rate": 0.16470588235294117,
+      "gross_r": -0.445812015026473,
+      "net_r": -0.5691584703806198
+    }
+  },
+  "oracle_long_n": 15,
+  "oracle_short_n": 13,
+  "bar_matches": 6,
+  "tick_bars_with_m15": 186,
+  "generated_utc": "2026-10-14 20:57 UTC",
+  "linked_long_n": 15
+}

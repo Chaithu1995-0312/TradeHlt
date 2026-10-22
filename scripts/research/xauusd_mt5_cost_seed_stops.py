@@ -40,7 +40,7 @@ except Exception:
 
 MAGIC = 520627  # distinct from trade_generator MAGIC=520626
 LOT_CAP = 0.10
-SYMBOL_ALLOWLIST = {"XAUUSD", "EURUSD", "GBPUSD", "USDJPY"}
+SYMBOL_ALLOWLIST = {"XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "BTCUSD"}  # BTCUSD: CFD cost calibration 2026-10-15
 
 
 def _p(*a):

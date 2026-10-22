@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Recorded XAUUSD run</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+body{font:13px/1.5 system-ui;color:#111;background:#fff;margin:0;padding:12px 0 24px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-block:1px solid #ddd;padding:10px 0;margin:12px 0}
+select,button{font:12px monospace;padding:7px;background:white;border:1px solid #111;color:#111;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #111;outline-offset:2px}
+#price{height:440px}#feature-chart{height:180px}.note{color:#555}.facts{display:flex;gap:12px 24px;flex-wrap:wrap}
+.scroll{overflow:auto;max-height:460px}table{border-collapse:collapse;font:12px monospace;width:100%}
+td,th{padding:7px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}th{background:#111;color:white;position:sticky;top:0}
+h2{font-size:15px;margin-top:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px monospace;background:#f6f6f6;padding:12px}
+#state{font:12px monospace}.selected{background:#eef4f7}
+</style>
+<details open id="run-details"><summary><b>Run details</b></summary><div id="facts" class="facts"></div><p id="scope" class="note"></p></details>
+<div class="bar"><b>Trades</b><select id="trade-focus" aria-label="Trade"></select><button id="all-bars">Full run</button><label><input type="checkbox" id="trade-levels" checked> Entry / stop / targets / exit</label></div>
+<div id="price"></div><p id="chart-status" role="status" class="note"></p><p id="state"></p>
+<div class="bar"><label for="feature-select">Recorded feature</label><select id="feature-select"></select><span id="feature-value"></span></div>
+<div id="feature-chart"></div>
+<h2>Completed trades</h2><div id="trades" class="scroll"></div>
+<h2>Rejected setups</h2><div id="rejections" class="scroll"></div>
+<details><summary>Evidence limits</summary><ul id="limits"></ul><pre id="identity"></pre></details>
+<h2>Recorded bars and features</h2>
+<div class="bar"><button id="previous">Previous</button><span id="page-status"></span><button id="next">Next</button><button id="selected-page">Selected candle</button></div>
+<div id="bars" class="scroll"></div><p class="note">100 rows per page. Click a candle or trade to inspect its recorded features and state. Warm-up bars have no feature values. Indicators, states, targets and trade outcomes are read from this run's saved artifacts.</p>
+<script type="application/json" id="recorded-run">__RECORDED_RUN__</script>
+<script>
+const RUN=JSON.parse(document.getElementById('recorded-run').textContent),$=id=>document.getElementById(id);
+const esc=value=>String(value??'Unavailable').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=value=>value==null?'Unavailable':typeof value==='number'?String(value):value;
+const epoch=t=>Date.parse(t.endsWith('Z')?t:t+'Z')/1000;
+function table(rows,fields){return '<table><thead><tr>'+fields.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+fields.map(k=>'<td>'+esc(fmt(r[k]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
+const S=RUN.summary,B=RUN.bars,F=RUN.features,byTime=new Map(B.map((b,i)=>[epoch(b[0]),i]));
+$('facts').innerHTML=[['Run',RUN.id],['Instrument','XAUUSD'],['Timeframe','M15'],['Clock','UTC'],['Candles',B.length],['Warm-up bars',RUN.warmup],['Closed trades',RUN.trades.length],['Rejected setups',S.rejected_trades],['Profile',S.config_version]].map(([k,v])=>'<p>'+esc(k)+': <b>'+esc(v)+'</b></p>').join('');
+$('scope').textContent=S.corpus_start+' → '+S.corpus_end+' UTC · Historical simulation · Recorded net total '+S.total_pnl_rr_net+'R · No live-performance claim.';
+$('trades').innerHTML=table(RUN.trades,['trade_id','direction','opened_at','closed_at','entry_fill','sl','tp1','tp2','exit_fill','exit_reason','pnl_rr_net']);
+$('rejections').innerHTML=table(Object.entries(S.rejection_reasons).map(([Reason,Count])=>({Reason,Count})),['Reason','Count']);
+$('limits').innerHTML=RUN.limits.map(v=>'<li>'+esc(v)+'</li>').join('');
+$('identity').textContent=JSON.stringify({run:RUN.id,corpus_sha256:RUN.corpus_sha256,trace_sha256:RUN.trace_sha256,source:RUN.trace},null,2);
+$('trade-focus').innerHTML=RUN.trades.map((t,i)=>'<option value="'+i+'">'+esc(t.trade_id+' · '+t.direction+' · '+t.opened_at+' UTC')+'</option>').join('');
+$('feature-select').innerHTML=F.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
+$('feature-select').value=String(F.indexOf('momentum_score'));
+let price=null,candles=null,featureChart=null,featureSeries=null,lines=[],selected=0,page=0,syncing=false;
+function readout(index){
+ selected=index;const b=B[index],k=Number($('feature-select').value);
+ $('state').textContent=b[0]+' · State '+(b[6]??'Warm-up')+' · Action '+(b[7]??'Unavailable')+' · Parent H4 '+(b[10]??'Unavailable')+(b[8]?' · '+b[8]:'');
+ $('feature-value').textContent=F[k]+': '+fmt(b[9]?.[k]);
+}
+function renderBars(){
+ const begin=page*100,rows=B.slice(begin,begin+100).map(b=>Object.fromEntries([['UTC',b[0]],['Open',b[1]],['High',b[2]],['Low',b[3]],['Close',b[4]],['Volume',b[5]],['State',b[6]],['Action',b[7]],...F.map((f,i)=>[f,b[9]?.[i]??null])])); 
+ $('bars').innerHTML=table(rows,['UTC','Open','High','Low','Close','Volume','State','Action',...F]);
+ $('page-status').textContent=(begin+1)+'–'+Math.min(begin+100,B.length)+' of '+B.length;
+ $('previous').disabled=page===0;$('next').disabled=(page+1)*100>=B.length;
+}
+function refreshFeature(){
+ const k=Number($('feature-select').value);
+ if(featureSeries)featureSeries.setData(B.map(b=>b[9]?.[k]==null?{time:epoch(b[0])}:{time:epoch(b[0]),value:b[9][k]}));
+ readout(selected);
+}
+function guides(){
+ if(!candles)return;
+ for(const line of lines)candles.removePriceLine(line);lines=[];
+ if(!$('trade-levels').checked)return;
+ const t=RUN.trades[Number($('trade-focus').value)];if(!t)return;
+ for(const [key,title,color] of [['entry_fill','Entry','#2563eb'],['sl','Initial SL','#b91c1c'],['tp1','TP1','#15803d'],['tp2','TP2','#047857'],['exit_fill','Exit fill (weighted)','#7c3aed']]){
+  const value=Number(t[key]);if(Number.isFinite(value))lines.push(candles.createPriceLine({price:value,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:t.trade_id+' '+title}));
+ }
+}
+function focusTrade(){
+ const t=RUN.trades[Number($('trade-focus').value)];if(!t)return;
+ const a=byTime.get(epoch(t.opened_at)),b=byTime.get(epoch(t.closed_at));
+ if(a==null||b==null)return;page=Math.floor(a/100);renderBars();readout(a);guides();
+ if(price)price.timeScale().setVisibleLogicalRange({from:Math.max(0,a-24),to:Math.min(B.length-1,b+24)});
+}
+$('feature-select').addEventListener('change',refreshFeature);
+$('trade-focus').addEventListener('change',focusTrade);
+$('trade-levels').addEventListener('change',guides);
+$('all-bars').addEventListener('click',()=>{if(price)price.timeScale().fitContent();});
+$('previous').addEventListener('click',()=>{if(page>0){page--;renderBars();}});
+$('next').addEventListener('click',()=>{if((page+1)*100<B.length){page++;renderBars();}});
+$('selected-page').addEventListener('click',()=>{page=Math.floor(selected/100);renderBars();});
+$('trades').addEventListener('click',event=>{const row=event.target.closest?.('tbody tr');if(!row)return;const i=[...row.parentNode.children].indexOf(row);$('trade-focus').value=String(i);focusTrade();});
+$('bars').addEventListener('click',event=>{const row=event.target.closest?.('tbody tr');if(row)readout(page*100+[...row.parentNode.children].indexOf(row));});
+if(typeof LightweightCharts!=='undefined'){
+ const options={layout:{background:{color:'#fff'},textColor:'#111'},timeScale:{timeVisible:true,secondsVisible:false},rightPriceScale:{borderColor:'#ddd'}};
+ price=LightweightCharts.createChart($('price'),options);candles=price.addCandlestickSeries({upColor:'#16a34a',downColor:'#dc2626',borderVisible:false,wickUpColor:'#16a34a',wickDownColor:'#dc2626'});
+ candles.setData(B.map(b=>({time:epoch(b[0]),open:b[1],high:b[2],low:b[3],close:b[4]})));
+ candles.setMarkers(RUN.trades.flatMap(t=>[{time:epoch(t.opened_at),position:t.direction==='LONG'?'belowBar':'aboveBar',shape:t.direction==='LONG'?'arrowUp':'arrowDown',color:'#2563eb',text:t.trade_id+' Entry'},{time:epoch(t.closed_at),position:'aboveBar',shape:'circle',color:'#7c3aed',text:t.trade_id+' Exit'}]).sort((a,b)=>a.time-b.time));
+ featureChart=LightweightCharts.createChart($('feature-chart'),options);featureSeries=featureChart.addLineSeries({color:'#111',lineWidth:1,priceLineVisible:false});
+ const sync=(a,b)=>a.timeScale().subscribeVisibleLogicalRangeChange(range=>{if(!range||syncing)return;syncing=true;try{b.timeScale().setVisibleLogicalRange(range);}finally{syncing=false;}});
+ sync(price,featureChart);sync(featureChart,price);
+ price.subscribeCrosshairMove(event=>{const i=byTime.get(event.time);if(i!=null)readout(i);});
+ new ResizeObserver(()=>{price.applyOptions({width:$('price').clientWidth});featureChart.applyOptions({width:$('feature-chart').clientWidth});}).observe(document.body);
+ $('chart-status').textContent='Recorded M15 candles · UTC · Select a trade to focus its entry and exit. Horizontal guides show the selected trade’s saved levels.';
+}else $('chart-status').textContent='Chart library unavailable. Recorded run details, trades, feature values and paginated bars remain available below.';
+renderBars();refreshFeature();focusTrade();
+</script></html>

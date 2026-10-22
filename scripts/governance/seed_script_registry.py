@@ -26,6 +26,8 @@ OUT = _ROOT / "data" / "script_registry.jsonl"
 
 # PRIMARY curated refinements (K11). Match by path or id. Overlay fields win.
 OVERLAYS: list[dict[str, Any]] = [
+    {'path': 'scripts/research/mode_c_btcusdt_h4_study.py', 'category': 'RESEARCH_RUNNER', 'lifecycle': 'ACTIVE', 'implementation_status': 'LOGIC_IN_SCRIPT', 'logic_in_script': True, 'purpose': 'Bounded two-month BTCUSDT native H4 research: default strict shared-native packets feed migrated typed Mode C; explicit legacy diagnostic remains available. Canonical features and engine entry/SL/TP only; static trace and provenance.', 'task_refs': ['CH-mode-c-btcusdt-h4-research-20261019', 'CH-mode-c-migrated-h4-20261019'], 'notes': 'Research only; explicit H4 typed route with unchanged strict feed/ATR/config admission and no CSV fallback. Rebuild-verified bounded source cache inherits reviewed parent UTC clock. No production or economic authority.'},
+    {'path': 'write_html.py', 'category': 'ORPHAN', 'lifecycle': 'EPHEMERAL', 'implementation_status': 'N_A', 'logic_in_script': False, 'purpose': 'UTF-8 BOM-only local placeholder: no Python statements or executable logic exist in the inspected file. Inventory visibility only; intended future use UNKNOWN.', 'notes': 'Source verified 2026-10-15: exactly efbbbf (3 bytes). Re-review purpose if content changes. This admission grants no execution, production or economic authority.', 'task_refs': ['CH-btc-construction-blocker-repair-v1']},
     # CH-trade-chart-tab: offline precompute for the dashboard's Trade Chart tab.
     {
         "path": "scripts/analysis/build_resolver_overlay.py",
@@ -1054,6 +1056,51 @@ OVERLAYS: list[dict[str, Any]] = [
         "notes": (
             "Thin CLI. production_behavior_changed: NO. Grants no G001. "
             "economic_claims_allowed stays false. No D1 ladder."
+        ),
+    },
+    {
+        "path": "scripts/research/btc_exit_fit.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/btc_exit_fit/run.py", "src/research/btc_exit_fit/walk.py"],
+        "purpose": (
+            "One-month BTCUSDT (2026-09-08..10-08) stop/target fit: every M15 bar and H4 signals "
+            "walked on M15 over a 5x4x3 stop/target/horizon grid, each cell against the passive "
+            "same-side hold (block bootstrap), then entry-feature AUC with BH-FDR on the best cell. "
+            "Declaration hashed before results. Costs: gross, measured MT5 BTCUSD spread (lower "
+            "bound), flat 12 bps. Writes results/btc_exit_fit/month_<utc>/."
+        ),
+        "task_refs": ["CH-btc-exit-fit-month-v1"],
+        "tests": ["tests/research/test_btc_exit_fit.py"],
+        "notes": "Thin CLI. Descriptive month, no holdout claim, no G001.",
+    },
+    {
+        "path": "scripts/research/run_bar_pipeline.py",
+        "category": "RESEARCH_RUNNER",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": [
+            "src/research/bar_pipeline/run.py",
+            "src/research/bar_pipeline/htf.py",
+            "src/research/bar_pipeline/fixed_rr.py",
+            "src/research/bar_pipeline/engine_trace.py",
+            "src/research/bar_pipeline/config_scope.py",
+        ],
+        "purpose": (
+            "One repeatable research pass: corpus_store load -> CRT engine layer-trace run -> "
+            "SEM-018 bar matrix (features + resolver/engine states) -> H1/H4/D1 layer joined by "
+            "completion time -> fixed-RR oracle (multi_tp_walk + reference_walk twin, open-gap "
+            "first, no timeout, UNRESOLVED kept). Writes results/bar_pipeline/<run>/. First used "
+            "on the MT5 BTCUSD pool under the non-promoted v2_htfcrt_btcusd_shadow_2026_10."
+        ),
+        "task_refs": ["CH-bar-pipeline-v1"],
+        "tests": ["tests/research/test_bar_pipeline.py"],
+        "notes": (
+            "Thin CLI. production_behavior_changed: NO. Gross R only (BTCUSD costs unmeasured). "
+            "Grants no G001."
         ),
     },
     # Research Navigator v0.1 — read-only derived index over the research/documentation

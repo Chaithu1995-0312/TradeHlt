@@ -1,10 +1,9 @@
 """
-gate2b_adjudication.py — F-049 FULL GATE 2B semantic adjudication over the frozen Census-v3 surface.
-
-Evidence-first records for EVERY governed Census-v3 record (110 = 108 derivation sites + 2 admitted
-executor_dispatch). The adjudication TABLE below was composed from independent source reads (session
-evidence; every row cites file:line); the census only supplies identity join keys. Closure is
-machine-checked: adjudicated ids == frozen governed ids (tests/test_gate2b_closure.py).
+gate2b_adjudication.py — F-049 semantic adjudication over the current governed census.
+Reviewed PRIMARY decisions live in geometry_adjudication_overrides.json, keyed by exact
+occurrence ID plus source identity. The legacy table below is historical evidence only.
+Missing or changed identities stop publication before either derived output is touched.
+Closure is machine-checked by tests/test_gate2b_closure.py and test_geometry_census.py.
 
 Hybrid granularity: SEMANTIC_FAMILY (math/units/operands/timeframe) → IMPLEMENTATION_VARIANT
 (zero-range policy/floors/guards/params) → DERIVATION_SITE (role, 6-dim reachability, consumers).
@@ -323,39 +322,56 @@ T = {
 ('xauusd_second_low_v1_controlled.py',69,'tr'): row('SUBEXPRESSION_OF_GOVERNED_QUANTITY', 'FAM-05-TRUE-RANGE', 'V-wilder', 'n/a', RESEARCH, 'TR kernel'),
 }
 
+
+# PRIMARY semantic decisions are stable-ID records, not this generator's outputs.
+# The legacy T table above is retained as historical evidence, never a fallback
+# for an unreviewed changed expression.
+DECISIONS = _ROOT / "docs" / "governance" / "geometry_adjudication_overrides.json"
+_IDENTITY_FIELDS = (
+    "file", "enclosing_qualname", "target_symbol", "feature_candidate", "rhs_fingerprint",
+)
+
+
+def load_decisions(path=None):
+    doc = json.loads((Path(path) if path is not None else DECISIONS).read_text(encoding="utf-8"))
+    return doc["records"]
+
+
+def build_adjudication(census_records, decisions):
+    """Compile reviewed identities; unknown or changed expressions never inherit by line."""
+    out, missing = [], []
+    for record in sorted(
+        (r for r in census_records if r["derivation_id_or_null"]),
+        key=lambda r: (r["file"], r["line_span"][0], r["occurrence_id"]),
+    ):
+        stored = decisions.get(record["occurrence_id"])
+        if stored is None:
+            missing.append(f'{record["file"]}:{record["line_span"][0]}::{record["target_symbol"]}')
+            continue
+        identity = {k: record[k] for k in _IDENTITY_FIELDS}
+        if stored["source_identity"] != identity:
+            raise ValueError(f'source identity mismatch: {record["occurrence_id"]}')
+        out.append({
+            "derivation_id": record["derivation_id_or_null"],
+            "occurrence_id": record["occurrence_id"],
+            "file": record["file"], "line": record["line_span"][0],
+            "enclosing_qualname": record["enclosing_qualname"],
+            "target_symbol": record["target_symbol"],
+            "census_form": record["feature_candidate"], "census_flags": record.get("flags", []),
+            **stored["classification"],
+        })
+    return out, missing
+
+
 def main() -> int:
     cen = [json.loads(l) for l in CENSUS.read_text(encoding="utf-8").splitlines() if l.strip()]
     gov = [r for r in cen if r["derivation_id_or_null"]]
-    out, missing = [], []
-    used = set()
-    for r in sorted(gov, key=lambda r: (r["file"], r["line_span"][0], r["occurrence_id"])):
-        key = None
-        for (fs, ln, sym), t in T.items():
-            if r["file"].endswith(fs) and r["line_span"][0] == ln and r["target_symbol"] == sym:
-                key = (fs, ln, sym)
-                break
-        if key is None:
-            missing.append(f'{r["file"]}:{r["line_span"][0]}::{r["target_symbol"]}')
-            continue
-        t = T[key]
-        used.add(key)
-        out.append({
-            "derivation_id": r["derivation_id_or_null"],
-            "occurrence_id": r["occurrence_id"],
-            "file": r["file"], "line": r["line_span"][0],
-            "enclosing_qualname": r["enclosing_qualname"],
-            "target_symbol": r["target_symbol"],
-            "census_form": r["feature_candidate"], "census_flags": r.get("flags", []),
-            "semantic_relation": t["relation"],
-            "semantic_family_id": t["family"],
-            "implementation_variant": t["variant"],
-            "zero_range_policy": t["zero_range_policy"],
-            **t["reach"],
-            "evidence": t["evidence"],
-            "hypothesis_comparison": t["hypothesis_comparison"],
-            "contradiction_status": t["contradiction_status"],
-            "gate5_followup": t["gate5_followup"],
-        })
+    out, missing = build_adjudication(cen, load_decisions())
+    if missing:
+        print("NOT PUBLISHED: unreviewed governed derivations:", len(missing))
+        for item in missing:
+            print("  MISSING:", item)
+        return 1
     with OUT.open("w", encoding="utf-8") as fh:
         for rec in out:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")

@@ -45,6 +45,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="base M15 corpus (default data/mt5/<INSTRUMENT>_M15.csv)")
     p.add_argument("--variant", default=ro.DEFAULT_VARIANT,
                    help="resolver link-set variant id (default: all links off)")
+    p.add_argument("--compose-run", default=None, metavar="RUN_DIR",
+                   help="skip the resolver pass; write RUN_DIR/lifecycle_track.csv for one "
+                        "mode-C backtest run from the existing cache (P1 composed track)")
     p.add_argument("-v", "--verbose", action="store_true")
     return p
 
@@ -58,6 +61,15 @@ def main(argv: list[str] | None = None) -> int:
 
     inst = args.instrument.upper()
     csv_path = args.csv or f"data/mt5/{inst}_M15.csv"
+
+    if args.compose_run:
+        from data_ingestion.corpus_store import load as corpus_load
+        sha = corpus_load(csv_path, inst).sha256
+        out = ro.compose_lifecycle_track(inst, sha, args.compose_run, variant=args.variant)
+        print(f"composed {out['bars']} bars {out['window'][0]}..{out['window'][1]} "
+              f"owners={out['owners']} sites_recorded={out['sites_recorded']}")
+        print(f"    -> {out['path']}")
+        return 0
 
     print(f"[1/2] resolving CRT states over {csv_path} (FeaturePipeline + CRTStateResolver, "
           f"multi-minute pass)")

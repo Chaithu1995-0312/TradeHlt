@@ -35,9 +35,23 @@ Classification (BEHAVIORAL is the doctrine's target class)
     GOAL_SEEKING  search/optimization knobs (tuner/expansion/search modules).
     UNCLASSIFIED  numeric constant whose name did not match — reported for a human.
 
+Inline layer (2026-10-21, user: "no hardcodes / no defaults in code, tunables live in config")
+    The module/class-level view above cannot see a literal used inside a function body
+    (``if rsi < 20.0``, ``confidence += 0.10``) nor a hidden default (``features.get("x", 0.0)``).
+    ``build_inline_report`` counts both for EVERY src package except ``research`` (sealed
+    pre-registration constants). Each item is STRUCTURAL / BEHAVIORAL / UNCLASSIFIED. A literal is
+    STRUCTURAL when its statement names a structural identifier, or when the line carries an
+    explicit ``# structural: <reason>`` marker (the only way to keep a number in code on purpose).
+    Debt = BEHAVIORAL + UNCLASSIFIED + GET_DEFAULT. A SHRINK-ONLY per-file baseline
+    (docs/governance/hardcode_baseline.json) is the ratchet: ``--check-inline`` fails if any file's
+    debt grew or a new file appeared with debt; ``--write-baseline`` refuses to raise a count.
+
 Usage
     python scripts/analysis/behavior_census.py            # writes JSON + MD report
     python scripts/analysis/behavior_census.py --check     # exit 1 if a migrated module regresses
+    python scripts/analysis/behavior_census.py --inline    # print the inline-literal / default census
+    python scripts/analysis/behavior_census.py --check-inline    # ratchet: exit 1 if debt grew
+    python scripts/analysis/behavior_census.py --write-baseline  # shrink-only baseline update
 """
 from __future__ import annotations
 
@@ -471,10 +485,279 @@ def _to_markdown(report: dict) -> str:
     return "\n".join(lines)
 
 
+# ═══════════════════════════════════════════════════════════════════════════════════════════
+# INLINE LAYER — literals in function bodies + hidden `.get(key, default)` defaults
+# ═══════════════════════════════════════════════════════════════════════════════════════════
+INLINE_BASELINE = _ROOT / "docs" / "governance" / "hardcode_baseline.json"
+_INLINE_SKIP_PACKAGES = ("research",   # sealed pre-registration constants
+                         "uat")        # test harness: its numbers are fixture INPUTS, not behavior
+_INLINE_SKIP_FILES = ("_smoke_test.py",)  # in-src self-tests (fixture data)
+_INLINE_TRIVIAL = {0, 1, -1, 2}                 # identities: zero, unit, sign, halves / pairs
+_INLINE_QUIET_CALLS = {"range", "round", "enumerate", "zip", "isinstance", "len", "deque", "print",
+                       "sleep", "exit", "ord", "chr", "format", "getLogger", "setLevel", "Path",
+                       "open", "reconfigure", "seek", "read", "tail", "head", "indent", "ljust",
+                       "rjust", "center"}
+_INLINE_LOG_ATTRS = {"debug", "info", "warning", "warn", "error", "exception", "critical", "log"}
+_STRUCT_MARK_RE = re.compile(r"#\s*structural\s*:\s*\S")
+# A ZERO-VALUE default (0, 0.0, False) is the identity element of a result / protocol / options dict
+# ("absent direction = no direction", "absent score = nothing") and is STRUCTURAL there. It is DEBT only
+# when the receiver is a FEATURE / INPUT dict: a missing market input must never read as 0 (the S6
+# spread default hid a veto this way). Any NON-zero default is debt wherever it sits.
+_FEATURE_RECEIVER_RE = re.compile(
+    r"^(features?|feats?|feature_(dict|row|frame|map)|input_data|engine_input|trade_data|inputs?|"
+    r"canonical|fv|_?feat(_dict)?|market_state|zonegate_input)$", re.IGNORECASE)
+_EPS = 1e-7
+
+
+def _inline_tier(rel: str) -> str:
+    pkg = rel.split("/")[0]
+    if pkg in ("core", "engines", "config_layer", "runtime", "features", "governance", "execution", "live",
+               "inout", "portfolio", "strategies", "journal", "structure", "semantics", "identity",
+               "data_ingestion"):
+        return "1_decision_path"
+    if pkg in ("bitnet", "training", "regime", "expansion", "search", "interpreters", "scanner", "replay",
+               "msip", "cognitive"):
+        return "2_models_training"
+    return "3_tooling"
+
+
+def _stmt_identifiers(stmt: ast.AST) -> list[str]:
+    ids: list[str] = []
+    for n in ast.walk(stmt):
+        if isinstance(n, ast.Name):
+            ids.append(n.id)
+        elif isinstance(n, ast.Attribute):
+            ids.append(n.attr)
+        elif isinstance(n, ast.keyword) and n.arg:
+            ids.append(n.arg)
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 48 \
+                and re.fullmatch(r"[A-Za-z_]\w*", n.value or ""):
+            ids.append(n.value)      # a quoted config/feature key, e.g. features.get("min_confidence", ...)
+    return ids
+
+
+def _collect_inline(tree: ast.AST, src_lines: list[str], rel: str) -> list[dict]:
+    items: list[dict] = []
+    parent: dict[int, ast.AST] = {}
+    for node in ast.walk(tree):
+        for ch in ast.iter_child_nodes(node):
+            parent[id(ch)] = node
+
+    skip: set[int] = set()
+    main_blocks: list[tuple[int, int]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If) and isinstance(node.test, ast.Compare) and \
+                isinstance(node.test.left, ast.Name) and node.test.left.id == "__name__":
+            main_blocks.append((node.lineno, getattr(node, "end_lineno", node.lineno)))
+        if isinstance(node, ast.Subscript):
+            skip.update(id(c) for c in ast.walk(node.slice))
+        if isinstance(node, ast.arguments):                       # signature defaults: reported apart
+            for d in list(node.defaults) + [x for x in node.kw_defaults if x is not None]:
+                skip.update(id(c) for c in ast.walk(d))
+        if isinstance(node, (ast.Assert, ast.Raise)):
+            skip.update(id(c) for c in ast.walk(node))
+        if isinstance(node, ast.Call):
+            f = node.func
+            name = getattr(f, "attr", None) or getattr(f, "id", None)
+            if name in _INLINE_QUIET_CALLS or (isinstance(f, ast.Attribute) and f.attr in _INLINE_LOG_ATTRS):
+                for a in list(node.args) + [k.value for k in node.keywords]:
+                    skip.update(id(c) for c in ast.walk(a))
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Mult, ast.Div, ast.FloorDiv)):
+            for side in (node.left, node.right):                  # percent / unit conversion, x100 /60 /1000
+                if isinstance(side, ast.Constant) and side.value in (100, 100.0, 60, 60.0, 1000, 1000.0, 3600, 86400):
+                    skip.add(id(side))
+        if isinstance(node, ast.JoinedStr):
+            skip.update(id(c) for c in ast.walk(node))
+
+    def in_main(line: int) -> bool:
+        return any(a <= line <= b for a, b in main_blocks)
+
+    def stmt_of(node: ast.AST) -> ast.AST:
+        cur = node
+        while id(cur) in parent and not isinstance(cur, ast.stmt):
+            cur = parent[id(cur)]
+        return cur
+
+    def scope_of(node: ast.AST) -> str:
+        names: list[str] = []
+        cur = node
+        while id(cur) in parent:
+            cur = parent[id(cur)]
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                names.append(cur.name)
+        return ".".join(reversed(names)) if names else "<module>"
+
+    def in_function(node: ast.AST) -> bool:
+        cur = node
+        while id(cur) in parent:
+            cur = parent[id(cur)]
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                return True
+        return False
+
+    for node in ast.walk(tree):
+        kind = None
+        neutral_on_protocol = False
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get" \
+                and len(node.args) == 2 and isinstance(node.args[1], ast.Constant) \
+                and node.args[1].value is not None and not isinstance(node.args[1].value, str):
+            kind, val, line, key = "GET_DEFAULT", node.args[1].value, node.args[1].lineno, None  # marker goes on the default's line
+            recv = node.func.value
+            recv_name = recv.id if isinstance(recv, ast.Name) else (recv.attr if isinstance(recv, ast.Attribute) else "")
+            neutral_on_protocol = (val in (0, 0.0, False)) and not _FEATURE_RECEIVER_RE.match(recv_name)
+            if isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                key = node.args[0].value
+            skip.add(id(node.args[1]))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) \
+                and not isinstance(node.value, bool) and id(node) not in skip and in_function(node):
+            v = node.value
+            if v in _INLINE_TRIVIAL or (v != 0 and abs(v) < _EPS):
+                continue
+            kind, val, line, key = "LITERAL", v, node.lineno, None
+        if kind is None or in_main(line):
+            continue
+        marked = bool(_STRUCT_MARK_RE.search(src_lines[line - 1])) if 0 < line <= len(src_lines) else False
+        stmt = stmt_of(node)
+        ids = _stmt_identifiers(stmt)
+        if marked:
+            verdict = "STRUCTURAL"
+        elif kind == "GET_DEFAULT" and neutral_on_protocol:
+            verdict = "STRUCTURAL"
+        elif kind == "GET_DEFAULT":
+            verdict = "GET_DEFAULT"
+        elif any(_STRUCTURAL_RE.search(i) for i in ids):
+            verdict = "STRUCTURAL"
+        elif any(_BEHAVIORAL_RE.search(i) for i in ids):
+            verdict = "BEHAVIORAL"
+        else:
+            verdict = "UNCLASSIFIED"
+        items.append({"kind": kind, "verdict": verdict, "value": repr(val), "line": line,
+                      "scope": scope_of(node), "key": key})
+    return items
+
+
+def _iter_inline_files() -> list[Path]:
+    out: list[Path] = []
+    for p in sorted(_SRC.rglob("*.py")):
+        rel = _rel(p)
+        if "__pycache__" in rel or p.name == "__init__.py":
+            continue
+        if rel.split("/")[0] in _INLINE_SKIP_PACKAGES or p.name in _INLINE_SKIP_FILES:
+            continue
+        out.append(p)
+    return out
+
+
+def build_inline_report() -> dict:
+    per_file: dict[str, dict] = {}
+    totals = {"LITERAL": 0, "GET_DEFAULT": 0, "BEHAVIORAL": 0, "UNCLASSIFIED": 0, "STRUCTURAL": 0, "DEBT": 0}
+    tiers: dict[str, dict] = {}
+    for p in _iter_inline_files():
+        rel = _rel(p)
+        try:
+            src = p.read_text(encoding="utf-8")
+            tree = ast.parse(src)
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        items = _collect_inline(tree, src.splitlines(), rel)
+        if not items:
+            continue
+        debt = [i for i in items if i["verdict"] in ("BEHAVIORAL", "UNCLASSIFIED", "GET_DEFAULT")]
+        per_file[rel] = {
+            "debt": len(debt),
+            "structural": sum(1 for i in items if i["verdict"] == "STRUCTURAL"),
+            "behavioral": sum(1 for i in items if i["verdict"] == "BEHAVIORAL"),
+            "unclassified": sum(1 for i in items if i["verdict"] == "UNCLASSIFIED"),
+            "get_default": sum(1 for i in items if i["verdict"] == "GET_DEFAULT"),
+            "items": [f"L{i['line']} {i['scope']} {i['verdict']} {i['value']}" +
+                      (f" key={i['key']}" if i["key"] else "") for i in debt],
+        }
+        tier = _inline_tier(rel)
+        td = tiers.setdefault(tier, {"files": 0, "debt": 0, "structural": 0})
+        td["files"] += 1
+        td["debt"] += len(debt)
+        td["structural"] += per_file[rel]["structural"]
+        for i in items:
+            totals[i["kind"]] += 1
+            if i["verdict"] != "GET_DEFAULT":
+                totals[i["verdict"]] += 1
+        totals["DEBT"] += len(debt)
+    return {"totals": totals, "tiers": dict(sorted(tiers.items())), "files": dict(sorted(per_file.items()))}
+
+
+def check_inline(report: dict | None = None) -> list[str]:
+    """Ratchet: debt per file may only shrink; a file absent from the baseline must have zero debt."""
+    rep = report or build_inline_report()
+    if not INLINE_BASELINE.exists():
+        return [f"{INLINE_BASELINE.relative_to(_ROOT).as_posix()} is missing; run --write-baseline"]
+    base = json.loads(INLINE_BASELINE.read_text(encoding="utf-8"))["files"]
+    problems: list[str] = []
+    for rel, d in rep["files"].items():
+        allowed = base.get(rel, 0)
+        if d["debt"] > allowed:
+            problems.append(f"{rel}: hard-coded literals/defaults grew {allowed} -> {d['debt']} "
+                            f"(move them to config, or mark a true identity `# structural: <reason>`)")
+    return problems
+
+
+def write_baseline(report: dict | None = None) -> list[str]:
+    """SHRINK-ONLY: counts are lowered to the current value; raising any count is refused."""
+    rep = report or build_inline_report()
+    old = json.loads(INLINE_BASELINE.read_text(encoding="utf-8"))["files"] if INLINE_BASELINE.exists() else None
+    refused: list[str] = []
+    new: dict[str, int] = {}
+    for rel, d in rep["files"].items():
+        cur = d["debt"]
+        if old is not None and cur > old.get(rel, 0):
+            refused.append(f"{rel}: {old.get(rel, 0)} -> {cur}")
+            new[rel] = old.get(rel, 0)
+        elif cur:
+            new[rel] = cur
+    if refused:
+        return refused
+    INLINE_BASELINE.parent.mkdir(parents=True, exist_ok=True)
+    INLINE_BASELINE.write_text(json.dumps(
+        {"_comment": "SHRINK-ONLY per-file debt (behavioral + unclassified literals in function bodies + "
+                     ".get(key, literal) defaults). Source: scripts/analysis/behavior_census.py --inline. "
+                     "Lower it with --write-baseline after migrating values to config; never raise.",
+         "totals": rep["totals"], "files": dict(sorted(new.items()))}, indent=1), encoding="utf-8")
+    return []
+
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Config-first behavior census (read-only).")
     ap.add_argument("--check", action="store_true", help="exit 1 if a migrated module regressed")
+    ap.add_argument("--inline", action="store_true", help="print the inline-literal / default census")
+    ap.add_argument("--check-inline", action="store_true", help="exit 1 if hard-coded debt grew")
+    ap.add_argument("--write-baseline", action="store_true", help="shrink-only baseline update")
     args = ap.parse_args()
+
+    if args.inline or args.check_inline or args.write_baseline:
+        rep = build_inline_report()
+        if args.write_baseline:
+            refused = write_baseline(rep)
+            if refused:
+                print("REFUSED (would raise a count):")
+                for r in refused:
+                    print("  -", r)
+                return 1
+            print(f"baseline written: debt {rep['totals']['DEBT']} in {len(rep['files'])} files")
+            return 0
+        if args.check_inline:
+            problems = check_inline(rep)
+            if problems:
+                print("HARDCODE RATCHET REGRESSION:")
+                for p_ in problems:
+                    print("  -", p_)
+                return 1
+            print(f"hardcode ratchet OK: debt {rep['totals']['DEBT']}")
+            return 0
+        print(json.dumps({"totals": rep["totals"], "tiers": rep["tiers"]}, indent=1))
+        top = sorted(rep["files"].items(), key=lambda kv: -kv[1]["debt"])[:30]
+        for rel, d in top:
+            print(f"{d['debt']:5d}  B{d['behavioral']:3d} U{d['unclassified']:3d} G{d['get_default']:3d} S{d['structural']:3d}  {rel}")
+        return 0
 
     report = build_report()
     problems = check_migrated(report)

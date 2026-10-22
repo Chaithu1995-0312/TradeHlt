@@ -1,0 +1,823 @@
+{
+  "meta": {
+    "symbol": "BTCUSDT",
+    "timeframe": "M15",
+    "clock": "binance_utc",
+    "window": [
+      "2026-09-08 00:00:00",
+      "2026-10-08 23:45:00"
+    ],
+    "month_bars": 2976,
+    "month_raw_bars": 2976,
+    "context_bars": 4800,
+    "schema_version": "9.0",
+    "schema_hash": "3883362033ca8cfcc5a263306dd6b5fe",
+    "n_features": 79,
+    "vector_shape": [
+      4722,
+      79
+    ],
+    "active_version": "v2_htfcrt_2026_08",
+    "generated_utc": "2026-10-14 20:31 UTC",
+    "binance_path": "D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_M15.csv",
+    "mt5_path": "D:\\Tradelatest\\data\\research\\btc_mt5_pool_20261014\\BTCUSD_M15.csv"
+  },
+  "volume": {
+    "canonical_column": "volume",
+    "canonical_meaning": "Binance base-asset size",
+    "tick_column": "mt5_tick_count",
+    "tick_meaning": "MT5 BTCUSD CFD tick count, joined on canonical UTC",
+    "month_tick_matches": 2964,
+    "month_raw_bars": 2976,
+    "rows_where_values_equal": 0,
+    "in_canonical_vector": false
+  },
+  "cost": {
+    "ruler": "research.costs.CostModel",
+    "round_trip_bps": 12.0,
+    "stop_atr": 1.0,
+    "target_atr": 2.0,
+    "horizon_bars": 16,
+    "xau_dollars_reused": false
+  },
+  "pay": {
+    "long": {
+      "n": 2960,
+      "win_rate": 0.2875,
+      "gross_r": 0.043294498856284454,
+      "net_r": -0.6338693340726047
+    },
+    "short": {
+      "n": 2960,
+      "win_rate": 0.2699324324324324,
+      "gross_r": -0.03713071107183775,
+      "net_r": -0.7142945440007271
+    }
+  },
+  "oracle": {
+    "long": {
+      "n": 32,
+      "max_gross_r": 9695.0
+    },
+    "short": {
+      "n": 26,
+      "max_gross_r": 13300.0
+    }
+  },
+  "amd": {
+    "asia_end_hour_utc": 9,
+    "n_days": 31,
+    "state_counts": {
+      "ACCUMULATION": 1519,
+      "DIRECT_EXPANSION": 1067,
+      "MANIPULATION": 236,
+      "DIST_EARLY": 23,
+      "DIST_CONFIRMED": 131
+    },
+    "last_day": {
+      "day": "2026-10-08",
+      "P0": 83321.81,
+      "PDH": 85598.22,
+      "PDL": 82787.25,
+      "D1_ATR": 1945.874285714286,
+      "events": [
+        [
+          "MANIP",
+          "2026-10-08 04:15:00",
+          1
+        ],
+        [
+          "EARLY",
+          "2026-10-08 14:15:00",
+          1
+        ],
+        [
+          "RESET",
+          "2026-10-08 15:15:00",
+          1
+        ]
+      ]
+    }
+  },
+  "smc": {
+    "k": 2,
+    "max_window": 100,
+    "parity_checked": 2976,
+    "parity_mismatch": {
+      "ob": 0,
+      "fvg": 0,
+      "brk": 0,
+      "mit": 0
+    },
+    "end": {
+      "ob": [
+        82556.13,
+        82776.01
+      ],
+      "fvg": [
+        81812.01,
+        81829.87
+      ],
+      "brk": [
+        81777.0,
+        81858.08
+      ],
+      "mit": null,
+      "rb_bull": [
+        80543.89,
+        80748.46
+      ],
+      "rb_bear": [
+        81924.0,
+        81948.03
+      ]
+    }
+  },
+  "counts": {
+    "higher_high": 802,
+    "lower_low": 748,
+    "higher_low": 1559,
+    "lower_high": 1387,
+    "break_of_structure": 1069,
+    "change_of_character": 174,
+    "liquidity_sweep": 306,
+    "sweep_detected": 306,
+    "inside_bar": 485,
+    "disp_strength": 2974,
+    "hammer": 42,
+    "shooting_star": 41,
+    "doji_material": 56,
+    "engulfing_bull": 286,
+    "engulfing_bear": 273,
+    "pin_lower": 105,
+    "pin_upper": 95,
+    "morning_star": 33,
+    "sideways": 1401,
+    "rejection_bull_present": 2610,
+    "rejection_bear_present": 2572
+  },
+  "patterns_present": [
+    "hammer",
+    "shooting_star",
+    "doji_material",
+    "engulfing_bull",
+    "engulfing_bear",
+    "pin_lower",
+    "pin_upper",
+    "inside_bar",
+    "morning_star",
+    "higher_low",
+    "lower_high",
+    "sideways",
+    "rejection_bull_present",
+    "rejection_bear_present"
+  ],
+  "patterns_absent": [],
+  "linked_longs": [
+    {
+      "entry_t": "2026-09-08 00:00",
+      "exit_t": "2026-09-21 20:15",
+      "entry": 79053.78,
+      "oracle_sl": 74967.96,
+      "oracle_tp": 87395.67,
+      "oracle_R_gross": 2.04,
+      "oracle_R_net": 2.02,
+      "bar_sl": 78919.48500199874,
+      "bar_tp": 79322.36999600251,
+      "bar_result": "target",
+      "bar_gross_r": 2.0,
+      "bar_net_r": 1.293610801504974
+    },
+    {
+      "entry_t": "2026-09-21 20:30",
+      "exit_t": "2026-09-23 04:30",
+      "entry": 86949.0,
+      "oracle_sl": 85113.99,
+      "oracle_tp": 87278.54,
+      "oracle_R_gross": 0.18,
+      "oracle_R_net": 0.12,
+      "bar_sl": 86660.85643178271,
+      "bar_tp": 87525.28713643458,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.3621069893925872
+    },
+    {
+      "entry_t": "2026-09-23 05:00",
+      "exit_t": "2026-10-02 12:30",
+      "entry": 86930.26,
+      "oracle_sl": 82562.99,
+      "oracle_tp": 87220.0,
+      "oracle_R_gross": 0.07,
+      "oracle_R_net": 0.04,
+      "bar_sl": 86707.3278669939,
+      "bar_tp": 87376.12426601218,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.4679285601109382
+    },
+    {
+      "entry_t": "2026-10-02 12:30",
+      "exit_t": "2026-10-02 13:30",
+      "entry": 86476.0,
+      "oracle_sl": 86455.99,
+      "oracle_tp": 87150.0,
+      "oracle_R_gross": 33.68,
+      "oracle_R_net": 28.5,
+      "bar_sl": 86264.47356317099,
+      "bar_tp": 86899.05287365802,
+      "bar_result": "target",
+      "bar_gross_r": 2.0,
+      "bar_net_r": 1.5094173496436967
+    },
+    {
+      "entry_t": "2026-10-02 13:45",
+      "exit_t": "2026-10-05 01:15",
+      "entry": 86565.05,
+      "oracle_sl": 83887.99,
+      "oracle_tp": 86999.11,
+      "oracle_R_gross": 0.16,
+      "oracle_R_net": 0.12,
+      "bar_sl": 86273.73786627201,
+      "bar_tp": 87147.67426745598,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.3565867946200787
+    },
+    {
+      "entry_t": "2026-10-05 01:45",
+      "exit_t": "2026-10-05 02:00",
+      "entry": 86615.31,
+      "oracle_sl": 86569.74,
+      "oracle_tp": 86728.52,
+      "oracle_R_gross": 2.48,
+      "oracle_R_net": 0.2,
+      "bar_sl": 86367.04285828161,
+      "bar_tp": 87111.84428343677,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.4186553696980881
+    },
+    {
+      "entry_t": "2026-10-05 02:15",
+      "exit_t": "2026-10-05 02:30",
+      "entry": 86511.78,
+      "oracle_sl": 86409.99,
+      "oracle_tp": 86726.33,
+      "oracle_R_gross": 2.11,
+      "oracle_R_net": 1.09,
+      "bar_sl": 86267.58642516391,
+      "bar_tp": 87000.16714967217,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.425130497678674
+    },
+    {
+      "entry_t": "2026-10-05 02:45",
+      "exit_t": "2026-10-05 14:00",
+      "entry": 86522.0,
+      "oracle_sl": 85411.99,
+      "oracle_tp": 86725.12,
+      "oracle_R_gross": 0.18,
+      "oracle_R_net": 0.09,
+      "bar_sl": 86277.59000770794,
+      "bar_tp": 87010.81998458412,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.4248042358101818
+    },
+    {
+      "entry_t": "2026-10-05 14:15",
+      "exit_t": "2026-10-06 15:00",
+      "entry": 86282.0,
+      "oracle_sl": 84972.0,
+      "oracle_tp": 86698.99,
+      "oracle_R_gross": 0.32,
+      "oracle_R_net": 0.24,
+      "bar_sl": 86013.39499732852,
+      "bar_tp": 86819.21000534296,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.385467131923204
+    },
+    {
+      "entry_t": "2026-10-06 15:15",
+      "exit_t": "2026-10-06 15:30",
+      "entry": 86272.11,
+      "oracle_sl": 86095.67,
+      "oracle_tp": 86484.0,
+      "oracle_R_gross": 1.2,
+      "oracle_R_net": 0.61,
+      "bar_sl": 86000.29357702653,
+      "bar_tp": 86815.74284594695,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.3808693046118938
+    },
+    {
+      "entry_t": "2026-10-06 15:45",
+      "exit_t": "2026-10-06 16:00",
+      "entry": 85720.65,
+      "oracle_sl": 85710.99,
+      "oracle_tp": 85854.3,
+      "oracle_R_gross": 13.84,
+      "oracle_R_net": 3.19,
+      "bar_sl": 85424.89713557457,
+      "bar_tp": 86312.15572885083,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.3478065384078113
+    },
+    {
+      "entry_t": "2026-10-06 16:45",
+      "exit_t": "2026-10-06 18:00",
+      "entry": 85587.22,
+      "oracle_sl": 85477.99,
+      "oracle_tp": 85814.01,
+      "oracle_R_gross": 2.08,
+      "oracle_R_net": 1.14,
+      "bar_sl": 85291.15927654447,
+      "bar_tp": 86179.34144691107,
+      "bar_result": "mtm",
+      "bar_gross_r": 0.08170621120445734,
+      "bar_net_r": -0.26519783875279845
+    },
+    {
+      "entry_t": "2026-10-06 18:45",
+      "exit_t": "2026-10-06 19:45",
+      "entry": 85507.07,
+      "oracle_sl": 85420.99,
+      "oracle_tp": 85682.95,
+      "oracle_R_gross": 2.04,
+      "oracle_R_net": 0.85,
+      "bar_sl": 85321.67213921747,
+      "bar_tp": 85877.8657215651,
+      "bar_result": "mtm",
+      "bar_gross_r": 0.14811389885560586,
+      "bar_net_r": -0.40533630583877
+    },
+    {
+      "entry_t": "2026-10-06 22:15",
+      "exit_t": "2026-10-06 23:45",
+      "entry": 85488.71,
+      "oracle_sl": 85346.76000000001,
+      "oracle_tp": 85619.21,
+      "oracle_R_gross": 0.92,
+      "oracle_R_net": 0.2,
+      "bar_sl": 85399.85213927693,
+      "bar_tp": 85666.42572144615,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -2.1545005828995523
+    },
+    {
+      "entry_t": "2026-10-07 00:15",
+      "exit_t": "2026-10-07 00:30",
+      "entry": 85414.02,
+      "oracle_sl": 85399.99,
+      "oracle_tp": 85572.92,
+      "oracle_R_gross": 11.33,
+      "oracle_R_net": 4.02,
+      "bar_sl": 85317.08856831951,
+      "bar_tp": 85607.882863361,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -2.057415765175591
+    },
+    {
+      "entry_t": "2026-10-07 01:45",
+      "exit_t": "2026-10-07 02:00",
+      "entry": 84391.56,
+      "oracle_sl": 83576.99,
+      "oracle_tp": 84533.27,
+      "oracle_R_gross": 0.17,
+      "oracle_R_net": 0.05,
+      "bar_sl": 84209.44427939848,
+      "bar_tp": 84755.79144120304,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.5560743008100038
+    },
+    {
+      "entry_t": "2026-10-07 02:00",
+      "exit_t": "2026-10-07 06:30",
+      "entry": 83942.07,
+      "oracle_sl": 83713.59000000001,
+      "oracle_tp": 84379.31,
+      "oracle_R_gross": 1.91,
+      "oracle_R_net": 1.47,
+      "bar_sl": 83697.53214529475,
+      "bar_tp": 84431.14570941053,
+      "bar_result": "mtm",
+      "bar_gross_r": 1.4506547480248289,
+      "bar_net_r": 1.0387329041802023
+    },
+    {
+      "entry_t": "2026-10-07 08:00",
+      "exit_t": "2026-10-07 08:30",
+      "entry": 84055.07,
+      "oracle_sl": 83967.39,
+      "oracle_tp": 84179.6,
+      "oracle_R_gross": 1.42,
+      "oracle_R_net": 0.27,
+      "bar_sl": 83935.27713884223,
+      "bar_tp": 84294.65572231557,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.8420041313409017
+    },
+    {
+      "entry_t": "2026-10-07 09:30",
+      "exit_t": "2026-10-07 10:15",
+      "entry": 83782.03,
+      "oracle_sl": 83441.99,
+      "oracle_tp": 83936.01,
+      "oracle_R_gross": 0.45,
+      "oracle_R_net": 0.16,
+      "bar_sl": 83640.56713965653,
+      "bar_tp": 84064.95572068694,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.7107055219716063
+    },
+    {
+      "entry_t": "2026-10-07 10:30",
+      "exit_t": "2026-10-07 10:45",
+      "entry": 83644.49,
+      "oracle_sl": 83644.47,
+      "oracle_tp": 83838.39,
+      "oracle_R_gross": 9695.0,
+      "oracle_R_net": 4676.33,
+      "bar_sl": 83472.52000094729,
+      "bar_tp": 83988.42999810544,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.583668015077639
+    },
+    {
+      "entry_t": "2026-10-07 11:30",
+      "exit_t": "2026-10-07 12:00",
+      "entry": 83654.47,
+      "oracle_sl": 83540.32,
+      "oracle_tp": 83766.55,
+      "oracle_R_gross": 0.98,
+      "oracle_R_net": 0.1,
+      "bar_sl": 83467.80643510043,
+      "bar_tp": 84027.79712979915,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.5377876719219796
+    },
+    {
+      "entry_t": "2026-10-07 12:15",
+      "exit_t": "2026-10-07 12:30",
+      "entry": 83482.12,
+      "oracle_sl": 83457.77,
+      "oracle_tp": 83726.39,
+      "oracle_R_gross": 10.03,
+      "oracle_R_net": 5.92,
+      "bar_sl": 83279.1728572777,
+      "bar_tp": 83888.01428544457,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.4936188933543297
+    },
+    {
+      "entry_t": "2026-10-07 12:30",
+      "exit_t": "2026-10-07 16:30",
+      "entry": 83514.44,
+      "oracle_sl": 82787.24,
+      "oracle_tp": 83681.91,
+      "oracle_R_gross": 0.23,
+      "oracle_R_net": 0.09,
+      "bar_sl": 83299.65143601806,
+      "bar_tp": 83944.0171279639,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.4665859584983385
+    },
+    {
+      "entry_t": "2026-10-07 16:30",
+      "exit_t": "2026-10-07 17:00",
+      "entry": 83464.03,
+      "oracle_sl": 83370.49,
+      "oracle_tp": 83630.02,
+      "oracle_R_gross": 1.77,
+      "oracle_R_net": 0.7,
+      "bar_sl": 83187.16357663684,
+      "bar_tp": 84017.76284672631,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.3617514712812486
+    },
+    {
+      "entry_t": "2026-10-07 17:15",
+      "exit_t": "2026-10-07 20:15",
+      "entry": 83214.0,
+      "oracle_sl": 83061.99,
+      "oracle_tp": 83606.01,
+      "oracle_R_gross": 2.58,
+      "oracle_R_net": 1.92,
+      "bar_sl": 82974.6892834995,
+      "bar_tp": 83692.62143300101,
+      "bar_result": "mtm",
+      "bar_gross_r": 0.5046577176569893,
+      "bar_net_r": 0.08738931672522854
+    },
+    {
+      "entry_t": "2026-10-07 20:30",
+      "exit_t": "2026-10-08 01:00",
+      "entry": 83393.1,
+      "oracle_sl": 83119.98000000001,
+      "oracle_tp": 83521.15,
+      "oracle_R_gross": 0.47,
+      "oracle_R_net": 0.1,
+      "bar_sl": 83221.0392888172,
+      "bar_tp": 83737.22142236559,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.5816070345872624
+    },
+    {
+      "entry_t": "2026-10-08 01:15",
+      "exit_t": "2026-10-08 01:30",
+      "entry": 83286.01,
+      "oracle_sl": 83249.99,
+      "oracle_tp": 83398.72,
+      "oracle_R_gross": 3.13,
+      "oracle_R_net": 0.35,
+      "bar_sl": 83152.90571623611,
+      "bar_tp": 83552.21856752777,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.7508639780315982
+    },
+    {
+      "entry_t": "2026-10-08 01:45",
+      "exit_t": "2026-10-08 02:45",
+      "entry": 83099.21,
+      "oracle_sl": 82912.0,
+      "oracle_tp": 83297.25,
+      "oracle_R_gross": 1.06,
+      "oracle_R_net": 0.53,
+      "bar_sl": 82962.23785452227,
+      "bar_tp": 83373.15429095547,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.7280243121855303
+    },
+    {
+      "entry_t": "2026-10-08 02:45",
+      "exit_t": "2026-10-08 07:15",
+      "entry": 83168.01,
+      "oracle_sl": 82227.55,
+      "oracle_tp": 83283.28,
+      "oracle_R_gross": 0.12,
+      "oracle_R_net": 0.02,
+      "bar_sl": 83013.8685671592,
+      "bar_tp": 83476.2928656816,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.6474677843631946
+    },
+    {
+      "entry_t": "2026-10-08 07:45",
+      "exit_t": "2026-10-08 10:00",
+      "entry": 82998.75,
+      "oracle_sl": 82787.18000000001,
+      "oracle_tp": 83170.0,
+      "oracle_R_gross": 0.81,
+      "oracle_R_net": 0.34,
+      "bar_sl": 82741.88786065351,
+      "bar_tp": 83512.47427869297,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.3877507999170324
+    },
+    {
+      "entry_t": "2026-10-08 11:00",
+      "exit_t": "2026-10-08 14:45",
+      "entry": 82472.77,
+      "oracle_sl": 81773.42,
+      "oracle_tp": 82776.01,
+      "oracle_R_gross": 0.43,
+      "oracle_R_net": 0.29,
+      "bar_sl": 82278.49499162204,
+      "bar_tp": 82861.32001675594,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.5094187092117224
+    },
+    {
+      "entry_t": "2026-10-08 15:15",
+      "exit_t": "2026-10-08 22:45",
+      "entry": 81356.2,
+      "oracle_sl": 80393.55,
+      "oracle_tp": 81948.03,
+      "oracle_R_gross": 0.61,
+      "oracle_R_net": 0.51,
+      "bar_sl": 80959.26714317333,
+      "bar_tp": 82150.06571365334,
+      "bar_result": "stop",
+      "bar_gross_r": -1.0,
+      "bar_net_r": -1.2459545445053222
+    }
+  ],
+  "long_row_count": 2960,
+  "last_bar": {
+    "timestamp": "2026-10-08 23:45:00",
+    "open": 81812.01,
+    "high": 81812.01,
+    "low": 81695.98,
+    "close": 81754.45,
+    "body": 57.55999999999767,
+    "range": 116.02999999999884,
+    "lower_wick": 58.470000000001164,
+    "upper_wick": 0.0,
+    "body_ratio": 0.49607861042022705,
+    "atr": 0.0014901242684572935,
+    "atr_price": 121.82428999937838,
+    "volume": 111.83626,
+    "mt5_tick_count": 9568.0,
+    "break_of_structure": 0.0,
+    "change_of_character": 0.0,
+    "higher_high": 0.0,
+    "lower_low": 0.0,
+    "liquidity_sweep": 0.0,
+    "hammer": 0.0,
+    "shooting_star": 0.0,
+    "doji_material": 0.0,
+    "pin_lower": 0.0,
+    "inside_bar": 0.0
+  },
+  "last24": [
+    [
+      "2026-10-08 18:00",
+      80748.46,
+      80825.47,
+      80543.89,
+      80806.88
+    ],
+    [
+      "2026-10-08 18:15",
+      80806.87,
+      81472.01,
+      80806.86,
+      81442.88
+    ],
+    [
+      "2026-10-08 18:30",
+      81442.88,
+      81562.0,
+      81335.63,
+      81534.0
+    ],
+    [
+      "2026-10-08 18:45",
+      81534.0,
+      81562.01,
+      81456.0,
+      81512.0
+    ],
+    [
+      "2026-10-08 19:00",
+      81512.01,
+      81624.01,
+      81425.5,
+      81507.04
+    ],
+    [
+      "2026-10-08 19:15",
+      81507.04,
+      81729.71,
+      81466.0,
+      81696.0
+    ],
+    [
+      "2026-10-08 19:30",
+      81696.0,
+      81836.91,
+      81687.97,
+      81744.0
+    ],
+    [
+      "2026-10-08 19:45",
+      81744.01,
+      81839.73,
+      81720.0,
+      81775.52
+    ],
+    [
+      "2026-10-08 20:00",
+      81775.52,
+      81891.35,
+      81775.52,
+      81891.0
+    ],
+    [
+      "2026-10-08 20:15",
+      81891.0,
+      81891.01,
+      81716.0,
+      81768.0
+    ],
+    [
+      "2026-10-08 20:30",
+      81768.01,
+      81845.18,
+      81706.0,
+      81822.67
+    ],
+    [
+      "2026-10-08 20:45",
+      81822.67,
+      81834.6,
+      81755.28,
+      81814.0
+    ],
+    [
+      "2026-10-08 21:00",
+      81814.0,
+      81814.01,
+      81636.7,
+      81753.36
+    ],
+    [
+      "2026-10-08 21:15",
+      81754.01,
+      81800.0,
+      81674.58,
+      81680.29
+    ],
+    [
+      "2026-10-08 21:30",
+      81680.29,
+      81746.01,
+      81649.83,
+      81699.54
+    ],
+    [
+      "2026-10-08 21:45",
+      81699.54,
+      81740.01,
+      81617.99,
+      81713.98
+    ],
+    [
+      "2026-10-08 22:00",
+      81713.98,
+      81852.01,
+      81680.5,
+      81834.0
+    ],
+    [
+      "2026-10-08 22:15",
+      81834.01,
+      81858.08,
+      81777.0,
+      81787.75
+    ],
+    [
+      "2026-10-08 22:30",
+      81787.75,
+      81930.01,
+      81770.0,
+      81924.0
+    ],
+    [
+      "2026-10-08 22:45",
+      81924.0,
+      81948.03,
+      81819.18,
+      81896.73
+    ],
+    [
+      "2026-10-08 23:00",
+      81896.72,
+      81939.45,
+      81832.48,
+      81842.01
+    ],
+    [
+      "2026-10-08 23:15",
+      81842.01,
+      81914.01,
+      81829.87,
+      81840.0
+    ],
+    [
+      "2026-10-08 23:30",
+      81840.0,
+      81917.52,
+      81800.0,
+      81812.0
+    ],
+    [
+      "2026-10-08 23:45",
+      81812.01,
+      81812.01,
+      81695.98,
+      81754.45
+    ]
+  ]
+}
