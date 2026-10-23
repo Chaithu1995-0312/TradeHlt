@@ -18,7 +18,7 @@ RANK = {"PENDING": 0, "PACKET_ISSUED": 1, "GROK_DONE": 2, "CROSSCHECKED": 3, "TE
 PRIORITY = ["runtime", "core", "engines", "execution", "strategies", "features", "config_layer",
             "inout", "live", "regime", "portfolio", "structure"]
 # batches whose Grok reply has been received and cross-checked
-REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED", "A_batch2.md": "CROSSCHECKED", "A_batch3.md": "CROSSCHECKED", "A_batch4.md": "CROSSCHECKED", "A_batch5.md": "CROSSCHECKED", "A_batch7.md": "CROSSCHECKED", "A_batch8.md": "CROSSCHECKED"}
+REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED", "A_batch2.md": "CROSSCHECKED", "A_batch3.md": "CROSSCHECKED", "A_batch4.md": "CROSSCHECKED", "A_batch5.md": "CROSSCHECKED", "A_batch7.md": "CROSSCHECKED", "A_batch8.md": "CROSSCHECKED", "A_batch6.md": "CROSSCHECKED", "A_batch9.md": "CROSSCHECKED", "A_batch10.md": "CROSSCHECKED", "A_batch11.md": "CROSSCHECKED", "A_batch12.md": "CROSSCHECKED", "A_batch13.md": "CROSSCHECKED"}
 
 
 TASK = """id: {tid}
