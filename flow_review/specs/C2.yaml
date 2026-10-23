@@ -1,0 +1,190 @@
+# Tier C spec cards, part 2 (batches 04+). Same rules as C.yaml: every bullet from a named repo authority; no card = SPEC: UNKNOWN.
+
+- match: agent.findings_synthesizer
+  authority: 'src/agent/findings_synthesizer.py module docstring; src/agent/modes/findings_mode.py docstring'
+  spec:
+    - 'Pulls run record + log tails + a relevant source slice, sends a REDACTED prompt to GroqClient, appends a structured finding to logs/agent_findings.jsonl. Invoked on demand by findings.synthesize only (no background poller).'
+    - 'findings.synthesize is write=True (appends a line) and inherits the Executor confirm-gate; findings.list_recent / explain are read-only.'
+
+- match: agent.log_query
+  authority: 'src/agent/log_query.py and agent/modes/log_query_mode.py module docstrings'
+  spec:
+    - 'Agent-readable query layer over the execution memory: logs/index/{run,instrument,trade}_index.jsonl with logs/run_{RUN_ID}/{instr}/{instr}_fusion.jsonl as primary source of truth.'
+    - 'log.get_run / log.get_trade / log.query are write=False; if log_query is not importable, handlers return an error dict rather than raising.'
+
+- match: agent.modes.ops_mode
+  authority: 'src/agent/modes/ops_mode.py module docstring'
+  spec:
+    - 'OpsDoctor tools: ops.throughput_snapshot (scan logs/results for recent trade/run signals), ops.funnel_diagnose, ops.fail_reasons, ops.incident_pack (WRITE results/incidents/{ts}_{instrument}.json). Never places trades; never mutates production configs.'
+
+- match: agent.state
+  authority: 'src/agent/state.py module docstring (agent-reference.md 7 says the opposite: in-memory only - code wins per agent-memory.md)'
+  spec:
+    - 'AgentState holds conversation memory, tool-call log and pending confirmations; persisted to logs/agent_sessions/<session_id>.json after every turn.'
+
+- match: agent.tool_registry
+  authority: 'src/agent/tool_registry.py module docstring; agent-reference.md 3, 11'
+  spec:
+    - 'REGISTRY is the global dict name -> ToolSpec; @register_tool registers a handler; get_tool(name) resolves it; get_schema_text() renders TOOL_SCHEMA for LLM prompts.'
+
+- match: control_plane.server
+  authority: 'docs/reference/control-plane.md; src/control_plane/server.py module docstring; CLAUDE.md 4'
+  spec:
+    - 'Stdlib HTTP server (localhost:8787): GET /commands, POST /commands/{id}/runs, GET /runs, /runs/{id}, /runs/{id}/logs, /runs/{id}/artifacts, POST /runs/{id}/stop. Localhost only, no auth/TLS.'
+
+- match: control_plane.dashboard_api
+  authority: 'src/control_plane/dashboard_api.py module docstring'
+  spec:
+    - 'Read-only data API for the Trading Dashboard: reads straight from disk files, no src.* imports (avoids import-time side effects), stateless and thread-safe.'
+
+- match: control_plane.code_context_extractor
+  authority: 'src/control_plane/code_context_extractor.py module docstring'
+  spec:
+    - 'AST-based extraction of the functions/classes likely executed in a run, from (1) the main script path in command_line (all top-level symbols) and (2) file paths in stdout/stderr tracebacks (only the hit functions). Pure stdlib, no src.* imports.'
+
+- match: control_plane.context_report
+  authority: 'src/control_plane/context_report.py module docstring'
+  spec:
+    - 'ContextReportAPI: stateless, optional-import guard for anthropic, operates on raw dicts passed from server routes; consumes the flow-context layer (dot_graph_context) to situate executed code in its subsystem.'
+
+- match: control_plane.dot_graph_context
+  authority: 'src/control_plane/dot_graph_context.py module docstring'
+  spec:
+    - 'Resolves which flow a run belongs to and loads that flow''s dependency-graph slice (flow_graphs/<flow>.dot from flow_context/<flow>.json); with no flow match, falls back to a bounded 1-hop neighbourhood of the executed modules from the global graph.dot. Edges are ARCHITECTURAL, not runtime call edges.'
+
+- match: control_plane.report_api
+  authority: 'src/control_plane/report_api.py module docstring'
+  spec:
+    - 'RunReportAPI: Excel generation + Groq LLM analysis for run-history reports; stdlib + openpyxl + urllib; no src.* imports; operates on raw dicts from server routes.'
+
+- match: control_plane.retrieval_api
+  authority: 'src/control_plane/retrieval_api.py module docstring'
+  spec:
+    - 'KnowledgeAPI: truth-tier RAG surface; returns {"ok": bool, ...} and never raises to the HTTP layer; pipeline is dependency-injected when provided.'
+
+- match: control_plane.run_trace_api
+  authority: 'src/control_plane/run_trace_api.py module docstring'
+  spec:
+    - 'Read-only API behind the Live Run Trace page: reads <root>/<run_id>/manifest.json and <INSTR>_bar_structure.jsonl (live runs from JSONL, parquet after close when present).'
+
+- match: charts.chart_api
+  authority: 'src/charts/chart_api.py module docstring; CLAUDE.md 6.5'
+  spec:
+    - 'Read-only payload builder for the dashboard Trade Chart tab; pure orchestration of already-governed libraries; descriptive/UI only - no economic claim, no G001.'
+    - 'Every failure mode fails CLOSED and VISIBLY (missing run, unbound corpus, ...) - the F-079/F-083/F-085 silent-gap class must not recur.'
+
+- match: charts.chart_series
+  authority: 'src/charts/chart_series.py module docstring'
+  spec:
+    - 'Pure series builder; the series file is the AUTHORITY for a chart export, the PNG is a view of it.'
+    - 'Timeframe ladder is DELEGATED: M15/H1/H4/D1 via research.resample.resample (causal: drops the trailing partial bucket, never fabricates candles across gaps); W1/MN1 via features.calendar_periods.aggregate_calendar.'
+
+- match: charts.resolver_overlay
+  authority: 'src/charts/resolver_overlay.py module docstring; F-069'
+  spec:
+    - 'Precomputes and caches the CRTStateResolver per-bar track. It is a DIFFERENT CONSTRUCTION from the engine (spine) track in charts.crt_overlay (F-069), so callers must present them as two ribbons, not one measurement.'
+
+- match: training
+  authority: 'docs/topics/training-calibration.md; CLAUDE.md 1, 4, 6.5; F-001'
+  spec:
+    - 'Training is OFFLINE: mine paired records -> fit -> Phase-5 calibration gate -> register -> promote only if it beats the active model by the GOV-3 margin (PROMOTION_MARGIN 2%). No automated live re-training loop exists.'
+    - 'Phase-5 hard gate: corr >= 0.10, calibration error <= 0.25, CV-stable, >= 30 validation samples; a rejected calibration raises (no silent registration).'
+    - 'Dataset/label quality: stream `outcome`/rr_achieved labels are F-022-contaminated; clean labels come from forward_walk(intrabar_fixed).'
+
+- match: training.train_pipeline
+  authority: 'src/training/train_pipeline.py module docstring; training-calibration.md'
+  spec:
+    - 'run_training_pipeline: load -> validate_dataset -> prepare_vectors -> model_fn -> Phase-5 calibration gate -> save. run_gaussian_update: 8-step Gaussian update (validate logs -> build dataset -> train -> CV -> Phase-5 gate -> register -> promote). Business logic only.'
+
+- match: training.trainer
+  authority: 'src/training/trainer.py module docstring'
+  spec:
+    - 'TradeNet (PyTorch, torch imported lazily) 6->32->16->1 sigmoid binary classifier; GaussianNBModel is pure-Python 4-class Gaussian NB for expected RR, saved/loaded as JSON; StandardScaler is the paired scaler.'
+
+- match: training.trade_net_v2
+  authority: 'src/training/trade_net_v2.py module docstring; F-005'
+  spec:
+    - 'TradeNet v2: 3 independent sigmoid heads (p_tp1, p_tp2, p_survives_be); pure-numpy inference; composite tradenet_score = weighted blend consumed by FusionEngine.neural. BUILT but UNWIRED (F-005): the fusion neural slot is a permanent stub.'
+
+- match: training.phase5_calibration
+  authority: 'src/training/phase5_calibration.py module docstring; training-calibration.md'
+  spec:
+    - 'Post-training quality gate before registration, parameterised by the phase5_calibration config section; hard defaults apply when the section is absent (fail-open on missing config, fail-fast on gate failures).'
+
+- match: training.evaluator
+  authority: 'src/training/evaluator.py module docstring'
+  spec:
+    - 'Model evaluation: accuracy, confidence buckets, score-outcome calibration. The selection composite weights high-confidence bucket win rates more than raw accuracy (you only trade when confidence is high). evaluate_gaussian evaluates a GaussianNBModel against raw paired data.'
+
+- match: training.stage1_dataset_builder
+  authority: 'src/training/stage1_dataset_builder.py module docstring'
+  spec:
+    - 'Reads opportunities.jsonl per (instrument, run_id), enriches with regime / RR-bucket / duration-bucket / win_flag / feature_quality / replay_ready, rejects malformed or low-quality records, and writes a DETERMINISTIC per-scope JSONL dataset plus four integrity reports. Pipeline: discovery -> validation -> transform -> shard write -> external merge -> hash -> reports; memory bound per instrument-run.'
+    - 'opportunities.jsonl is a DETECTION STREAM, not a trade ledger (F-022).'
+
+- match: training.bar_semantic_tracker
+  authority: 'src/training/bar_semantic_tracker.py module docstring'
+  spec:
+    - 'Versioned, append-only bar-level semantic journal. kind and reason_code are closed enums per SCHEMA_VERSION (no free-text codes mid-run). Default mode writes interesting bars fully; the journal is for later LLM explanation without re-deriving CRT state.'
+
+- match: training.training_trigger
+  authority: 'src/training/training_trigger.py module docstring'
+  spec:
+    - 'Programmatic gate asking "should we retrain now?" instead of a blind clock. Three independent gates, ALL must be open for should_trigger() to be True: enough new opportunity samples since last fire (n_min), drift gate open (integrity-event count over a window), and cooldown elapsed (wall-clock hours since last fire; first run opens). Marker file persists last_fired_ts / last_sample_count.'
+
+- match: bitnet
+  authority: 'docs/topics/bitnet-gate.md; docs/governance/bitnet_lineage_audit.md (AUDITED); CLAUDE.md F-004, F-055'
+  spec:
+    - 'BitNet is a small neural scorer; when use_bitnet is true it is a hard-reject gate (score < bitnet_main_threshold, default 0.55 -> LOW_SCORE). On active config use_bitnet is false, so the gate is INERT. It is not a fusion engine and not TradeNet.'
+    - 'Enabling the existing gate does not improve the spine (F-055); it is a state-machine-perturbing veto. No authority without measured delta-G001 (CLAUDE.md 6.5).'
+
+- match: bitnet.bitnet_runner
+  authority: 'src/bitnet/bitnet_runner.py module docstring'
+  spec:
+    - 'Fail-closed contract: NO silent slicing. Runtime feature count must equal model.input_dim, OR the model must be schema legacy_6input whose declared feature_order is a subset of CANONICAL_FEATURES (legacy bridge by NAME).'
+
+- match: bitnet.bitnet_inference
+  authority: 'src/bitnet/bitnet_inference.py module docstring; bitnet-gate.md'
+  spec:
+    - 'Supports two JSON schemas: legacy model.json (layer1_w/layer2_w/out_w) and the export envelope; bitnet_score maps a feature dict to a confidence in [0,1]; BitNetModel.predict takes the (24,) vector.'
+
+- match: bitnet.bitnet_registry
+  authority: 'src/bitnet/bitnet_registry.py module docstring'
+  spec:
+    - 'Version-registry governance: Exists != Selected != Enabled. Catalog models/bitnet/bitnet_registry.json; Exists = entry with a model_file that resolves; Selected = zero or one entry with active true.'
+
+- match: bitnet.model_contract
+  authority: 'src/bitnet/model_contract.py module docstring'
+  spec:
+    - 'Canonical serialization contract schema v3 (bitnet_v3), verified by schema_version + feature_dim + feature_order_hash; bitnet_export_v1 accepted via legacy bridge with a BITNET_LEGACY_LOAD event; legacy_6input also accepted.'
+
+- match: bitnet.composition
+  authority: 'src/bitnet/composition.py, adapters.py, backbones.py, encoders.py, heads.py docstrings; bitnet-gate.md (Spec v1.2.1)'
+  spec:
+    - 'IBitNetModel composition root: Encoder -> Backbone -> Heads -> Adapter; pure inference after load; does NOT enable CRT use_bitnet. Adapters expose a consumer-facing Prediction only.'
+
+- match: bitnet.contract_c_trainer
+  authority: 'src/bitnet/contract_c_trainer.py, label_contracts.py, model_bundle.py docstrings; project memory: ATR_RACE_BULL_V1 is DIAGNOSTIC_ONLY'
+  spec:
+    - 'CONTRACT-C trainer for the BitLinear residual family: governed dataset (default ATR-race bullish, DIAGNOSTIC_ONLY), float trunk matching bb_bitlinear_res_v1, PTQ export of a ternary+scale envelope into a self-contained model.bundle. Does NOT enable production use_bitnet.'
+
+- match: bitnet.r25_kill_test
+  authority: 'src/bitnet/r25_kill_test.py module docstring; bitnet-gate.md'
+  spec:
+    - 'R2.5 kill-test tries to FALSIFY that the model learns something; thresholds are pre-registered (R25_THRESHOLDS) and must not be tuned after seeing a run. PASS earns R3 only; failure means investigate the pipeline.'
+
+- match: bitnet.population_label_audit
+  authority: 'src/bitnet/population_label_audit.py module docstring'
+  spec:
+    - 'Read-only governed population + label balance audit across stages of the CONTRACT-C path; does NOT modify CONTRACT-C.'
+
+- match: bitnet.zone_validator
+  authority: 'src/bitnet/zone_validator.py, forward_tester.py, stability_checker.py, zone_cosine_searcher.py docstrings'
+  spec:
+    - 'ZoneValidator rejects zones that are too small, unprofitable (avg_rr too low), high-drawdown or below minimum winrate - the primary guard against weak zones entering the registry.'
+    - 'forward_tester: temporal (never random) train/test split to detect overfit zones. stability_checker: split into N temporal chunks; a zone working in only one period is overfit.'
+
+- match: utils.integrity_events
+  authority: 'src/utils/integrity_events.py module docstring'
+  spec:
+    - 'emit_integrity_event appends a machine-readable JSON record to logs/integrity_events.jsonl to make corruption, schema drift and fail-closed branches visible without breaking runtime.'
