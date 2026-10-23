@@ -97,6 +97,73 @@ brow = "".join(
     f"<td>{html.escape(b['verdict'])}</td><td>{html.escape((b.get('fix_status') or '—')[:46])}</td></tr>"
     for b in bugs)
 
+# ---------------- audit section (auditor-maintained constants + recomputed checks) ----------------
+AUDIT_DATE = "2026-10-24"
+AUDIT_VERSION_NOTE = "see AUDIT.md"
+RERUN = {  # re-run by the auditor with --runxfail on AUDIT_DATE
+    "pass (as claimed)": "FR-002 002b 005 006 006b 007 008 009 012 016 018 019 021 023 024",
+    "fail (as claimed: confirmed, awaiting approval)": "FR-020 FR-022",
+    "CONTRADICTS claim FIXED": "FR-001 (stale fixture, only strict-xfail keeps it green)",
+    "UNVERIFIED (420 s timeout)": "FR-014",
+    "no test exists": "FR-015 (FIXED claim)",
+}
+bugs_all = bugs
+ledger_rows = list(ledger.values())
+pk_files = {p.name for p in (R / "packets").glob("*.md")} | {p.name for p in (R / "pilot").glob("*.txt")}
+bid = {b["id"] for b in bugs_all}
+at = collections.defaultdict(collections.Counter)
+for r in ledger_rows:
+    if r["status"] in REVIEWED:
+        t_ = r["tier"]
+        at[t_]["claimed"] += 1
+        pk_ok = (r.get("packet") or "").split(" ")[0] in pk_files or (r.get("packet") or "").startswith("pilot")
+        has_bug = bool(r["bugs"]) and all(b in bid for b in r["bugs"])
+        if pk_ok and has_bug:
+            at[t_]["backed"] += 1
+        elif pk_ok:
+            at[t_]["no_bug_rows"] += 1
+conf = collections.defaultdict(lambda: [0, 0])
+for b in bugs_all:
+    tier_ = (b["id"].replace("FRB", "B").replace("FRC", "C").replace("FRD", "D")[0]) if not b["id"].startswith("FR-") else "A"
+    if b["verdict"].startswith("CONFIRMED"):
+        conf[tier_][0] += 1
+        tf = (b.get("codex_test") or "").split("::")[0]
+        if tf and (R.parent / tf).exists():
+            conf[tier_][1] += 1
+# handoff
+ho = R / "handoff"
+tasks = [p for a in ("codex", "grok") for p in sorted((ho / "inbox" / a).glob("T-*.md"))]
+tid_of = lambda p: re.match(r"(T-[a-z]+-\d+)", p.name).group(1)
+by_id = collections.defaultdict(list)
+for p in tasks:
+    by_id[tid_of(p)].append(p.name)
+collide = {k: v for k, v in by_id.items() if len(v) > 1}
+hs = collections.Counter()
+for k in by_id:
+    rp = ho / "outbox" / f"{k}.reply.md"
+    if not rp.exists():
+        hs["QUEUED"] += 1
+    else:
+        tx = rp.read_text(encoding="utf-8", errors="replace")
+        hs["CHECKED" if re.search(r"^checked:", tx, re.M) else "REPLIED, not cross-checked"] += 1
+        if "STATUS: BLOCKED" in tx:
+            hs["of which BLOCKED"] += 1
+arows = "".join(
+    f"<tr><td>{t_}</td><td class=n>{at[t_]['claimed']}</td><td class=n>{at[t_]['backed']}</td><td class=n>{at[t_]['no_bug_rows']}</td>"
+    f"<td class=n>{conf[t_][0]}</td><td class=n>{conf[t_][1]}</td></tr>" for t_ in "ABCD")
+rerun_rows = "".join(f"<tr><td>{html.escape(k)}</td><td class=mono>{html.escape(v)}</td></tr>" for k, v in RERUN.items())
+audit_html = f"""<section><h2>Audit ({AUDIT_DATE})</h2>
+<p>Independent check of the ledgers. Claimed = flows the ledger marks CROSSCHECKED/TESTED. Backed = packet file exists and every linked bug row exists. Tests = CONFIRMED rows that name a test file which exists (only a failing test confirms a bug).</p>
+<div class=scroll><table><tr><th>Tier</th><th class=n>Claimed flows</th><th class=n>Backed</th><th class=n>No bug rows / note</th><th class=n>CONFIRMED rows</th><th class=n>With test file</th></tr>{arows}</table></div>
+<h2 style="margin-top:18px">Test re-runs</h2><div class=scroll><table>{rerun_rows}</table></div>
+<h2 style="margin-top:18px">Handoff folder</h2>
+<p>{len(by_id)} task ids ({len(tasks)} task files): {html.escape(json.dumps(dict(hs)))}. Task ids shared by several files, whose single reply path would serve all of them: {len(collide)} ({html.escape(', '.join(sorted(collide)))}).</p>
+<h2 style="margin-top:18px">Discrepancies</h2>
+<p class=gap>FR-001 test is stale after the FR-002 fix. FR-014 test times out. FR-015 has no test. Tier B/C/D CONFIRMED rows have no failing test yet (Codex task T-codex-001 is BLOCKED on a git permission error). ledger.jsonl still holds stale B/C/D rows. Many PACKET_ISSUED rows carry no issue date. Packet ids T-grok-013..017, 022, 027, 040, 041 are reused across tiers.</p>
+<h2 style="margin-top:18px">UNVERIFIED</h2>
+<p class=gap>Grok reply receipt for flows reviewed before the handoff folder existed (no reply file; ledger claim only). Whether packets were delivered. FALSE ALARM rows in tiers B, C, D. FR-001, FR-014, FR-015 fixes.</p></section>
+"""
+
 page = f"""<title>Semantic Review Coverage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -150,6 +217,7 @@ th,td {{ text-align:left; padding:6px 10px; border-bottom:1px solid var(--line);
 <section><h2>Review results</h2><div class=scroll><table>
 <tr><th>Row</th><th>File</th><th>Verdict</th><th>Fix status</th></tr>{brow}</table></div></section>
 
+{audit_html}
 <section><h2>What this does not cover</h2>
 <p class=gap>A status is a ledger entry; Grok reply text is not stored in the repo, so reviewed counts are unverified against the replies. Flow A-0263 was reviewed in part (pilot part 3 only) but counts in full here, so Tier A reviewed is an upper bound. Dynamic dispatch and unresolved calls are outside the map.</p></section>
 </main>

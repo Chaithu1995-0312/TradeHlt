@@ -1,5 +1,7 @@
 # EPIC-86 coverage audit — 2026-10-24 (snapshot; lanes were still writing while this ran)
 
+Audit date: 2026-10-24. Coverage page: https://claude.ai/artifact/GHzkieeL3hfEtvUsr5XYwP — **artifact version 5** (includes the Audit section; regenerate with `flow_review/gen_coverage_report.py`, republish on every audit).
+
 Auditor: independent, read-only on `src/`, `tests/`, lane files. Every number below was recomputed from
 `flows.json`, `functions.json`, `coverage.json`, `ledger*.jsonl`, `bugs*.jsonl`, `packets/`, and by re-running the tests.
 Generator: `flow_review/gen_coverage_report.py` (writes `coverage_report.html` + `coverage_stats.json`).
@@ -52,3 +54,11 @@ Bug rows: 166 (A 60, B 40, C 52, D 14), 0 id collisions across `bugs*.jsonl`, 0 
 
 ## 6. Could not verify
 Grok reply content/receipt; whether any packet was actually delivered; FR-014 and FR-001 fixes; FR-015 fix; B/C/D FALSE ALARM rows; effect of fixes beyond the one-test-per-row scope; the 81 B/C/D CONFIRMED claims (no tests exist yet).
+
+## 7. Handoff folder (`flow_review/handoff/`)
+- 62 task files / 53 task ids: 4 codex + 58 grok files. Replies: **2** (`T-codex-001` BLOCKED, `T-grok-001` CHECKED); 51 ids QUEUED.
+- `T-grok-001` (D_batch00 → flows D-0273/0275/0277): reply exists, carries `checked: 2026-10-24`, 14 bug rows FRD-001..014 (origin `T-grok-001`) and the three flows are CROSSCHECKED in `ledger_D.jsonl`. Consistent; the ledger shows issue date 2026-10-23, a day before the task file was created (2026-10-24) — minor date mismatch.
+- `T-codex-001` replied BLOCKED (git `ORIG_HEAD.lock` permission denied, could not merge target b90a1c33, no tests written). `status.py` reports it as "REPLIED (BLOCKED)", correctly not counted as done; consequence: Tier C has 43 CONFIRMED rows and no tests.
+- **Defect — task-id collisions:** 9 ids are used by 2–3 different task files (T-grok-013/014/015/016/017/022/027 = Tier A batch + Tier C batch; 040 = B+C; 041 = A+B+C) and each pair shares ONE `reply_to` path. One reply file would mark every sharing task REPLIED/CHECKED in `status.py` (it keys on id), so a reply to one batch would hide that the other is unanswered. Ids must be unique per task.
+- Reviewed-before-checked rule: no flow is counted reviewed from a reply that lacks `checked:`; the only reply present is checked. But CROSSCHECKED flows in A (33), B (18), C (18) predate the folder and have **no reply artifact** (manual paste); their reply receipt stays UNVERIFIED.
+- `status.py` treats any `^checked:` line as CHECKED; it does not verify the cross-check actually produced bug rows or ledger updates (done by hand above).
