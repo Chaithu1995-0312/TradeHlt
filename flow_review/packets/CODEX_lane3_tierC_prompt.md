@@ -1,10 +1,12 @@
 You are Codex, TEST LANE 3 of EPIC-86 (Tier C: control_plane + agent packages). Tests only, no fixes.
 
-SETUP
-- Reuse worktree C:/Tradelatest-wt-fr86-codex2 (branch lane/fr86-codex2). Do not recreate or reset it. Preserve its
-  existing untracked test_fr_001.py / test_fr_003.py / test_fr_013.py.
-- Bring it to the current tip of semanticos_impl so you see the real tree, not the old BASE:
-  git merge --ff-only b90a1c33   (if not fast-forwardable, stop and report; do NOT reset or force).
+SETUP (UPDATED 2026-10-24: the old worktree C:/Tradelatest-wt-fr86-codex2 keeps its git dir under D:/Tradelatest/.git,
+which Codex cannot write -> "ORIG_HEAD.lock permission denied". Do NOT use it.)
+- Work in the standalone clone C:/Tradelatest-codex-clone (own .git, writable; remote origin = D:/Tradelatest).
+  git fetch origin && git switch -c lane/fr86-codex3 origin/semanticos_impl   (if the branch exists: git switch lane/fr86-codex3 && git merge --ff-only origin/semanticos_impl)
+  Never reset/force. Commit tests there; the tracker fetches your branch from the clone to import them.
+  Write the reply file in the clone's flow_review/handoff/outbox/ too and commit it (tests + reply in the same commit);
+  the tracker imports both from branch lane/fr86-codex3.
   The handoff file says BASE 75ef95ed; that is stale. Re-test every claim on THIS tree. A row already fixed
   since BASE shows up as a PASS = FALSE ALARM (say "already fixed").
 - Copy data/mt5 from D: only if a test needs it (none should). Interpreter: D:/Tradelatest/venv/Scripts/python.exe.

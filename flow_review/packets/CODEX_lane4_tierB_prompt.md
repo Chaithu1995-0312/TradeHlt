@@ -1,10 +1,11 @@
 You are Codex, TEST LANE 4 of EPIC-86 (Tier B: research measurement + data_ingestion + identity). Tests only, no fixes.
 
-SETUP
-- Reuse worktree C:/Tradelatest-wt-fr86-codex2 (branch lane/fr86-codex2). Do not recreate or reset it. Preserve its
-  existing untracked test files.
-- Bring it to the current tip of semanticos_impl: git merge --ff-only 94c7ad73 (or a later tip if the user gives one;
-  if not fast-forwardable, stop and report; never reset/force). The Tier B owner named BASE 75ef95ed, which is stale:
+SETUP (UPDATED 2026-10-24: the old worktree C:/Tradelatest-wt-fr86-codex2 keeps its git dir under D:/Tradelatest/.git,
+which Codex cannot write -> "ORIG_HEAD.lock permission denied". Do NOT use it.)
+- Work in the standalone clone C:/Tradelatest-codex-clone (own .git, writable; remote origin = D:/Tradelatest).
+  git fetch origin && git switch -c lane/fr86-codex3 origin/semanticos_impl   (if the branch exists: git switch lane/fr86-codex3 && git merge --ff-only origin/semanticos_impl)
+  Never reset/force. Commit tests there; the tracker fetches your branch from the clone to import them.
+  Write the reply file in the clone's flow_review/handoff/outbox/ too and commit it (tests + reply in the same commit). The Tier B owner named BASE 75ef95ed, which is stale:
   re-test every claim on THIS tree; a row already fixed shows as PASS = FALSE ALARM (say "already fixed").
 - Interpreter: D:/Tradelatest/venv/Scripts/python.exe. Rows: flow_review/bugs_B.jsonl (file:line, violated
   contract, source_check) - read each row before writing its test.
