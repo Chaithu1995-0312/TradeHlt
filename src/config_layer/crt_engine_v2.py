@@ -608,6 +608,7 @@ class TelemetryCollector:
         shadow_used: bool,                          # Phase 3a — was expansion shadow-sourced?
         candidate_age_at_entry: int,                # Phase 3a — candles from displacement → expansion
         htf_window_candles: int = 0,                # CH-timeframe-ssot-v2: window length in bars; 0 = not supplied
+        expansion_max_age_candles: int = 0,         # FR-023: expansion TTL in bars; 0 = no TTL active
     ) -> None:
         """Called from StateMachine.reset_to_range() before state changes."""
         state_age = candle_index - self._state_entered_idx
@@ -657,12 +658,17 @@ class TelemetryCollector:
         })
         # Close expansion episode if it was active (pass Phase 3a context for rich records)
         if from_state == "EXPANSION":
+            # FR-023: same age/TTL fraction the expiry path records (round(age/ttl,3) * 100)
+            _age_pct = (
+                round(round((candle_index - self._expansion_start_idx) / expansion_max_age_candles, 3) * 100.0, 1)
+                if expansion_max_age_candles > 0 else 0.0
+            )
             self.on_expansion_ended(
                 candle_index, reason,
                 end_ts=candle_ts,
                 shadow_used=shadow_used,
                 candidate_age_at_entry=candidate_age_at_entry,
-                age_pct_of_threshold=0.0,   # reset path: no TTL age measured here
+                age_pct_of_threshold=_age_pct,
             )
         # Classify and close active candidate
         if self._active_candidate is not None:
@@ -670,6 +676,7 @@ class TelemetryCollector:
                 "RESET_HTF"        if "HTF" in reason
                 else "RESET_RETRACE"   if "retrace" in reason.lower()
                 else "RESET_EXTENSION" if "extension" in reason.lower()
+                else "EXPANSION_TTL_EXPIRED" if "expansion_ttl" in reason   # FR-024
                 else "SWEEP_EXPIRED"   if "expired" in reason.lower() or "Sweep expired" in reason
                 else "SOFT_CONF_TIMEOUT" if ("confirmation" in reason.lower()
                                               or "timeout" in reason.lower())
@@ -2087,6 +2094,7 @@ class StateMachine:
                     state._expansion_entry_idx - state._displacement_entry_idx
                     if state.current_state == CRTState.EXPANSION else 0
                 ),
+                expansion_max_age_candles=self.config.max_expansion_age_candles,  # FR-023
             )
 
         if ev_logger and candle:

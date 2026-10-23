@@ -3,7 +3,6 @@ import pytest
 from additional_probe import bar, expanding_engine
 
 
-@pytest.mark.xfail(strict=True, reason="FR-024")
 def test_expansion_ttl_candidate_death_is_classified_as_expiry(monkeypatch):
     from config_layer import crt_constructor as constructor
     from config_layer.crt_engine_v2 import CRTState

@@ -3,7 +3,6 @@ import pytest
 from additional_probe import bar, expanding_engine
 
 
-@pytest.mark.xfail(strict=True, reason="FR-023")
 def test_reset_preserves_age_fraction_when_expansion_ttl_is_active():
     engine = expanding_engine()
     assert engine.config.max_expansion_age_candles == 10
