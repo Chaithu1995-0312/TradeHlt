@@ -4139,20 +4139,32 @@ class BacktestRunner:
                                 note=f"veto_mode=post_commit engine_gate_enabled=true decision={_decision}",
                             )
                     except Exception as _er_exc:
-                        # Fail-soft: log but allow trade through
-                        self.log.debug(f"EngineRunner gate exception (allow): {_er_exc}")
-                        # ── layer_trace H2: EngineRunner errored, trade allowed through ──
-                        # `_engine_vetoed` stays False on this path (see the caller's `if not
-                        # _p5_rejected and not _drift_vetoed and not _engine_vetoed:` below) —
-                        # this row is the ONLY record of that fact; nothing else distinguishes
-                        # "engine approved" from "engine never ran due to an exception".
+                        # FR-008 / F-102 (user-approved 2026-10-23): fail CLOSED. A gate that raised
+                        # cannot attest the trade, so it is vetoed and the failure is visible
+                        # (was DEBUG-only and fail-open).
+                        self.log.warning(
+                            f"EngineRunner gate exception at candle {candle_idx} — vetoing trade: {_er_exc}"
+                        )
+                        if not _engine_vetoed:
+                            _engine_vetoed = True
+                            _engine_rejected_count += 1
+                            journal.on_rejected(
+                                f"engine_runner:exception:{type(_er_exc).__name__}",
+                                candle_idx, candle.timestamp, state_path, last_risk_score,
+                            )
+                            self._episode_summarizer.on_rejected(
+                                f"engine_runner:exception:{type(_er_exc).__name__}", candle.timestamp
+                            )
+                            state_path = []
+                        # ── layer_trace H2: EngineRunner errored, trade vetoed ──
+                        # The EXCEPTION row distinguishes "engine rejected" from "engine never ran".
                         if _layer_trace is not None and _lt_trace_id is not None:
                             _layer_trace.emit(
                                 trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
                                 layer="L5", module="core.engine_runner.EngineRunner",
                                 status="EXCEPTION",
                                 trade_id=_lt_trade_id,
-                                note=f"fail-soft: {type(_er_exc).__name__}: {_er_exc} — trade allowed through unvetoed",
+                                note=f"fail-soft: {type(_er_exc).__name__}: {_er_exc} — trade vetoed (fail-closed)",
                             )
 
                 # ── layer_trace: post-commit outcome (L5 veto row for drift/P5, then L8) ──
