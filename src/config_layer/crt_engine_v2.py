@@ -2826,7 +2826,11 @@ class ExecutionEngine:
 
         # ── Priority order: TP2 > SL > TP1 (all on same candle, TP2 wins) ──
 
-        if hit_tp2 and trade.status == "TP1":
+        if hit_tp2:
+            # FR-016: a price already through TP2 on an OPEN trade (gap / close-only feed)
+            # books the TP1 half at TP1 and the runner at TP2 — same as TP1 then TP2.
+            if trade.status == "OPEN":
+                trade.partial_pnl = 0.5 * pnl_direction * (trade.tp1_price - trade.entry_price)
             # Runner (50%) reaches full target
             runner_pnl   = 0.5 * pnl_direction * (trade.tp2_price - trade.entry_price)
             trade.pnl    = trade.partial_pnl + runner_pnl

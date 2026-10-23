@@ -4,7 +4,6 @@ import pytest
 from additional_probe import bar, review_engine
 
 
-@pytest.mark.xfail(strict=True, reason="FR-016")
 def test_open_trade_gap_through_tp2_closes_both_halves():
     from config_layer.crt_engine_v2 import Trade, Direction
     engine = review_engine(displacement_origin_kill_enabled=False)
