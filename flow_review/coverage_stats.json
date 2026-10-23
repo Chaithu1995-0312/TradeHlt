@@ -1,0 +1,376 @@
+{
+ "files_total": 1112,
+ "files_touched": 82,
+ "flow_status": {
+  "A": {
+   "CROSSCHECKED": 33,
+   "PACKET_ISSUED": 48,
+   "PENDING": 218,
+   "SKIPPED_TRIVIAL": 18,
+   "TESTED": 6
+  },
+  "B": {
+   "CROSSCHECKED": 18,
+   "PACKET_ISSUED": 54,
+   "PENDING": 357,
+   "SKIPPED_TRIVIAL": 31
+  },
+  "C": {
+   "CROSSCHECKED": 18,
+   "PACKET_ISSUED": 208,
+   "SKIPPED_TRIVIAL": 14
+  },
+  "D": {
+   "CROSSCHECKED": 3,
+   "PACKET_ISSUED": 22,
+   "PENDING": 652,
+   "SKIPPED_TRIVIAL": 16
+  }
+ },
+ "packages": {
+  "A:src/config_layer": {
+   "issued": 27,
+   "mapped": 290,
+   "reviewed": 103,
+   "trivial": 91
+  },
+  "A:src/core": {
+   "issued": 35,
+   "mapped": 168,
+   "reviewed": 13,
+   "trivial": 73
+  },
+  "A:src/engines": {
+   "issued": 2,
+   "mapped": 57,
+   "reviewed": 2,
+   "trivial": 15
+  },
+  "A:src/execution": {
+   "mapped": 12,
+   "trivial": 9
+  },
+  "A:src/features": {
+   "issued": 4,
+   "mapped": 330,
+   "reviewed": 1,
+   "trivial": 122
+  },
+  "A:src/inout": {
+   "issued": 9,
+   "mapped": 80,
+   "trivial": 28
+  },
+  "A:src/live": {
+   "issued": 5,
+   "mapped": 20,
+   "trivial": 7
+  },
+  "A:src/portfolio": {
+   "mapped": 18,
+   "trivial": 11
+  },
+  "A:src/regime": {
+   "issued": 3,
+   "mapped": 21,
+   "reviewed": 1,
+   "trivial": 3
+  },
+  "A:src/runtime": {
+   "issued": 134,
+   "mapped": 210,
+   "reviewed": 71,
+   "trivial": 58
+  },
+  "A:src/strategies": {
+   "mapped": 75,
+   "reviewed": 8,
+   "trivial": 29
+  },
+  "A:src/structure": {
+   "mapped": 3,
+   "reviewed": 2
+  },
+  "B:src/data_ingestion": {
+   "issued": 94,
+   "mapped": 123,
+   "reviewed": 27,
+   "trivial": 37
+  },
+  "B:src/events": {
+   "mapped": 3,
+   "trivial": 4
+  },
+  "B:src/governance": {
+   "mapped": 366,
+   "trivial": 85
+  },
+  "B:src/identity": {
+   "issued": 4,
+   "mapped": 38,
+   "reviewed": 34,
+   "trivial": 15
+  },
+  "B:src/journal": {
+   "mapped": 7,
+   "trivial": 14
+  },
+  "B:src/research": {
+   "issued": 130,
+   "mapped": 1032,
+   "reviewed": 29,
+   "trivial": 322
+  },
+  "B:src/semantics": {
+   "mapped": 179,
+   "trivial": 76
+  },
+  "B:src/validation_access": {
+   "mapped": 14,
+   "trivial": 4
+  },
+  "C:src/agent": {
+   "issued": 40,
+   "mapped": 105,
+   "reviewed": 65,
+   "trivial": 31
+  },
+  "C:src/analytics": {
+   "issued": 30,
+   "mapped": 30,
+   "trivial": 18
+  },
+  "C:src/bitnet": {
+   "issued": 122,
+   "mapped": 122,
+   "trivial": 70
+  },
+  "C:src/charts": {
+   "issued": 40,
+   "mapped": 40,
+   "trivial": 8
+  },
+  "C:src/cognitive": {
+   "issued": 9,
+   "mapped": 9
+  },
+  "C:src/control_plane": {
+   "issued": 89,
+   "mapped": 111,
+   "reviewed": 22,
+   "trivial": 39
+  },
+  "C:src/expansion": {
+   "issued": 15,
+   "mapped": 15,
+   "trivial": 2
+  },
+  "C:src/feedback": {
+   "issued": 3,
+   "mapped": 3
+  },
+  "C:src/interpreters": {
+   "issued": 18,
+   "mapped": 18,
+   "trivial": 19
+  },
+  "C:src/llm_research": {
+   "issued": 24,
+   "mapped": 24,
+   "trivial": 8
+  },
+  "C:src/monitoring": {
+   "issued": 4,
+   "mapped": 4,
+   "trivial": 5
+  },
+  "C:src/msip": {
+   "issued": 22,
+   "mapped": 22,
+   "trivial": 5
+  },
+  "C:src/multi_llm": {
+   "issued": 12,
+   "mapped": 12,
+   "trivial": 13
+  },
+  "C:src/replay": {
+   "issued": 44,
+   "mapped": 44,
+   "trivial": 7
+  },
+  "C:src/retrieval": {
+   "issued": 91,
+   "mapped": 91,
+   "trivial": 38
+  },
+  "C:src/scanner": {
+   "issued": 14,
+   "mapped": 14,
+   "trivial": 2
+  },
+  "C:src/search": {
+   "issued": 7,
+   "mapped": 7,
+   "trivial": 1
+  },
+  "C:src/training": {
+   "issued": 96,
+   "mapped": 96,
+   "trivial": 13
+  },
+  "C:src/uat": {
+   "issued": 26,
+   "mapped": 26,
+   "trivial": 9
+  },
+  "C:src/utils": {
+   "issued": 137,
+   "mapped": 137,
+   "trivial": 53
+  },
+  "D:scripts/_tmp_measure_rag_ranking.py": {
+   "mapped": 3,
+   "trivial": 2
+  },
+  "D:scripts/analysis": {
+   "mapped": 996,
+   "trivial": 174
+  },
+  "D:scripts/auto_train_from_opportunities.py": {
+   "mapped": 9,
+   "trivial": 1
+  },
+  "D:scripts/backtest": {
+   "mapped": 10,
+   "trivial": 8
+  },
+  "D:scripts/build_consolidated_docs.py": {
+   "mapped": 3
+  },
+  "D:scripts/context": {
+   "mapped": 19,
+   "trivial": 2
+  },
+  "D:scripts/control_plane": {
+   "mapped": 1
+  },
+  "D:scripts/data": {
+   "mapped": 66,
+   "trivial": 6
+  },
+  "D:scripts/evaluation": {
+   "mapped": 13,
+   "trivial": 6
+  },
+  "D:scripts/export": {
+   "mapped": 2,
+   "trivial": 2
+  },
+  "D:scripts/governance": {
+   "issued": 110,
+   "mapped": 264,
+   "reviewed": 15,
+   "trivial": 66
+  },
+  "D:scripts/groq_bridge": {
+   "mapped": 27,
+   "trivial": 8
+  },
+  "D:scripts/live": {
+   "mapped": 1
+  },
+  "D:scripts/maintenance": {
+   "mapped": 38,
+   "trivial": 14
+  },
+  "D:scripts/metrics": {
+   "mapped": 3,
+   "trivial": 1
+  },
+  "D:scripts/misc": {
+   "mapped": 13,
+   "trivial": 4
+  },
+  "D:scripts/multi_llm": {
+   "mapped": 9,
+   "trivial": 2
+  },
+  "D:scripts/portfolio": {
+   "mapped": 2
+  },
+  "D:scripts/rag_index.py": {
+   "mapped": 6,
+   "trivial": 1
+  },
+  "D:scripts/research": {
+   "mapped": 971,
+   "trivial": 177
+  },
+  "D:scripts/tmp_cert_worktrees.py": {
+   "mapped": 4
+  },
+  "D:scripts/training": {
+   "mapped": 108,
+   "trivial": 53
+  },
+  "D:scripts/update_config_hash.py": {
+   "mapped": 3
+  },
+  "D:scripts/validate_integration.py": {
+   "trivial": 4
+  },
+  "D:tools/_fresh_stamp_backtest.py": {
+   "mapped": 1
+  },
+  "D:tools/_tmp_cost_audit_replay.py": {
+   "mapped": 1
+  },
+  "D:tools/btcusdt_crt_v3_replay.py": {
+   "mapped": 10,
+   "trivial": 5
+  },
+  "D:tools/feature_audit": {
+   "mapped": 46,
+   "trivial": 33
+  },
+  "D:tools/h4_long_holdout": {
+   "mapped": 12,
+   "trivial": 6
+  },
+  "D:tools/tv_forensic": {
+   "mapped": 72,
+   "trivial": 32
+  },
+  "D:tools/xau_chart": {
+   "mapped": 12,
+   "trivial": 1
+  }
+ },
+ "tiers": {
+  "A": {
+   "issued": 219,
+   "mapped": 1284,
+   "reviewed": 201,
+   "trivial": 446
+  },
+  "B": {
+   "issued": 228,
+   "mapped": 1762,
+   "reviewed": 90,
+   "trivial": 557
+  },
+  "C": {
+   "issued": 843,
+   "mapped": 930,
+   "reviewed": 87,
+   "trivial": 341
+  },
+  "D": {
+   "issued": 110,
+   "mapped": 2725,
+   "reviewed": 15,
+   "trivial": 608
+  }
+ }
+}
