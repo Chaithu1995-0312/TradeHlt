@@ -15,6 +15,8 @@ from pathlib import Path
 R = Path(__file__).resolve().parent
 RANK = {"PENDING": 0, "PACKET_ISSUED": 1, "GROK_DONE": 2, "CROSSCHECKED": 3, "TESTED": 4}
 TODAY = datetime.date.today().isoformat()
+# packets whose Grok reply was received and cross-checked against source
+REPLIED = {"B_batch01.md": "CROSSCHECKED", "B_batch02.md": "CROSSCHECKED", "B_batch03.md": "CROSSCHECKED"}
 
 
 def main():
@@ -47,7 +49,7 @@ def main():
         else:
             status = "PENDING"
             if f["id"] in batch_of:
-                status = "PACKET_ISSUED"
+                status = REPLIED.get(batch_of[f["id"]], "PACKET_ISSUED")
             if RANK.get(o.get("status"), 0) > RANK[status]:
                 status = o["status"]
         rows.append({
