@@ -3,7 +3,6 @@ import pytest
 from additional_probe import bar, expanding_engine
 
 
-@pytest.mark.xfail(strict=True, reason="FR-019")
 def test_expiry_retest_distance_uses_price_unit_ceiling(monkeypatch):
     from config_layer import crt_constructor as constructor
     from config_layer.retest_geometry import evaluate_retest_geometry

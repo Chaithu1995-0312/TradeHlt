@@ -56,6 +56,7 @@ from config_layer.crt_construction_inputs import (
 from config_layer.crt_identity_schema import derive_constructor_id
 
 from config_layer import crt_transition_ops as _OPS
+from config_layer.retest_geometry import evaluate_retest_geometry
 from config_layer.state_identity import CRTState, Direction
 from features import candle_math as _cm
 from structure.predicates import swept_high as _swept_high, swept_low as _swept_low
@@ -523,7 +524,20 @@ class CRTConstructor:
             # retest_distance: how far was price from triggering a retest at expiry?
             # depth proxy = max retrace seen during this episode (from telemetry tracker)
             _current_depth_abs   = h.telemetry._expansion_max_depth
-            _retest_ceiling      = h.config.retest_depth_max   # config fraction ceiling
+            # FR-019: the ceiling must be in PRICE units (same adaptive ceiling the RETEST rule
+            # applies); retest_depth_max is a range FRACTION and cannot be compared to a price depth.
+            _rng_exp = h.state.active_range
+            if _rng_exp is not None:
+                _retest_ceiling = evaluate_retest_geometry(
+                    is_long=True, close=candle.close, h_ref=_rng_exp.h_ref, l_ref=_rng_exp.l_ref,
+                    atr=h.state.atr_abs, displacement_range=None, displacement_atr=h.state.atr_abs,
+                    retest_depth_max=h.config.retest_depth_max,
+                    retest_atr_depth_fraction=h.config.retest_atr_depth_fraction,
+                    retest_min_depth_atr_fraction=h.config.retest_min_depth_atr_fraction,
+                    max_displacement_strength=h.config.max_displacement_strength,
+                ).adaptive_ceiling
+            else:
+                _retest_ceiling = 0.0   # no range -> no ceiling to measure distance against
             _retest_distance_abs = max(0.0, _retest_ceiling - _current_depth_abs)
             _retest_depth_pct    = (
                 round(_current_depth_abs / _retest_ceiling, 3)
