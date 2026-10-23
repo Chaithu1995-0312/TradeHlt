@@ -1,0 +1,87 @@
+# Tier B (research / data_ingestion / identity / governance / semantics ...) spec cards for the EPIC-86 flow review.
+# Same rules as A.yaml: every bullet comes from a repo authority named in `authority` (module docstring, CLAUDE.md section, F-id);
+# nothing is invented. A module with no card is rendered "SPEC: UNKNOWN" and mismatches there are DOCUMENTATION GAPs (CLAUDE.md 6.8).
+# Cards are added per batch, only with a citable authority.
+
+- match: research.costs
+  authority: 'src/research/costs.py module docstring; F-025, F-035, F-082'
+  spec:
+    - 'Flat conservative round-trip haircut for the falsification phase: entry 0.05% + exit 0.05% + slippage reserve 0.02% = 0.12% = 12 bps, applied symmetrically to every trade.'
+    - 'A model that slightly OVER-penalizes is preferred to one that under-estimates (it must not manufacture false edges).'
+    - 'forward_walk stays pure GROSS geometry; cost is converted to R units (cost_price / risk_distance) and subtracted so every gate qualifies on NET RR.'
+    - 'Measured per-instrument component costs (SEM-015 ComponentCostModel) are an additive, default-off alternative; the flat model must stay byte-identical when that is not selected (F-082).'
+
+- match: research.measurement
+  authority: 'forward_walk.py / metrics.py / trade_lifecycle_engine.py module docstrings; F-022, F-082, F-088'
+  spec:
+    - 'forward_walk receives ONLY bars strictly after the signal entry bar; every supplied bar must have .index > signal.entry_index or ValueError (no lookahead).'
+    - 'Tie-break when one bar touches both trailing stop and TP: the stop (SL) wins, unless the stop has already trailed past TP, in which case TP is honoured. Effective tie-break is SL-FIRST (F-088).'
+    - 'forward_walk is GROSS geometry; with AdverseFill (SEM-016) a stop gapped through fills at the adverse price (worse than -1R), default behaviour (no AdverseFill) stays bit-identical (F-082).'
+    - 'EdgeAggregator computes only measurable fields (win rate, profit factor, expectancy, MFE/MAE, continuation, time-to-failure, drawdown) from Outcomes; it is quarantined research telemetry and must not feed promotion/validation decisions.'
+    - 'TradeLifecycleEngine is emit-only: it wraps scanner._simulate (trail_mult=0.5), forward_walk(intrabar_fixed) and six frozen joint states; mismatch between them is state membership, not an error; it does not invent exit semantics.'
+    - 'opportunity outcome/rr fields are a DETECTION stream, not realized truth; realized truth is derived via the governing exit (F-022).'
+
+- match: research.oracle
+  authority: 'oracle/reference_walker.py + oracle/exit_sweep.py module docstrings; F-087, F-088, SEM-017, SEM-019'
+  spec:
+    - 'reference_walker is a deliberately naive TWIN of multi_tp_walk: two INDEPENDENT legs (partial leg to TP1, runner leg to TP2), each walked to its own exit and SUMMED; it must agree algebraically with the blended single-position kernel.'
+    - 'Production trade object: close 50% at TP1, reassign the stop to entry + 0.5*(tp1-entry), run the rest to TP2; effective intra-bar tie-break is SL-FIRST (F-088).'
+    - 'exit_sweep: every cell is the SAME entry population (every bar, one direction) under a different exit, so differences are attributable to the exit alone.'
+    - 'A structurally unreachable cell (trail wider than the remaining distance to target) is labelled STRUCTURALLY_INERT, never reported as a measured no-effect (SEM-019).'
+    - 'Passive same-direction exposure is carried on every cell and is the binding control (no benchmarking against zero on a drifting instrument).'
+    - 'Intervals are block bootstrap sized to the horizon (overlapping labels are not independent); same-bar ambiguity band is reported, ratchet/breakeven arms are unrankable from M15 OHLC (F-087).'
+    - 'Cost in R is set by stop WIDTH: cost_r = cost_price / risk_distance (F-087).'
+
+- match: data_ingestion.corpus_gate
+  authority: 'src/data_ingestion/corpus_gate.py module docstring; F-039, F-080, docs/governance/CORPUS_AUTHORITY.md'
+  spec:
+    - 'Single corpus admission seam, ordered: (1) IDENTITY via dataset_registry.admit_csv_path (always fail-closed, not softened by `enforce`), (2) whole-SEQUENCE integrity via dataset_integrity.validate_dataset, (3) PLAUSIBILITY checks D-1..D-4 (lattice phase is HARD).'
+    - 'Verify WHAT THE FILE IS before spending O(n) on what is in it (a forensic CSV is rejected before any candle is parsed).'
+    - '_preflight_dataset (backtest) delegates here so a research copy cannot drift from the backtest one (one behaviour, one authority).'
+
+- match: data_ingestion.dataset_integrity
+  authority: 'src/data_ingestion/dataset_integrity.py module docstring; F-039'
+  spec:
+    - 'Whole-dataset SEQUENCE integrity: path consistency ({symbol}_{timeframe}.csv under a canonical root), duplicate timestamps, strictly increasing order, no future timestamps, MODAL inter-bar delta == timeframe (mode, not mean), missing-candle THRESHOLD gate.'
+    - 'Small gaps are reported (not raised); large corruption (missing > max_missing_pct, single gap > max_single_gap_candles, gap span > max_gap_span_minutes) raises DatasetIntegrityError.'
+    - 'ohlcv_schema owns single-ROW correctness; this module owns whole-SEQUENCE correctness. HARD violations raise DatasetIntegrityError; a fingerprint report is written per file.'
+    - 'validate_dataset is a pre-flight gate NOT run by every CandleLoader.stream() consumer (F-039).'
+
+- match: data_ingestion.corpus_store
+  authority: 'src/data_ingestion/corpus_store.py module docstring; docs/governance/CORPUS_AUTHORITY.md (FROZEN v1.0.0); F-119, F-120'
+  spec:
+    - '"One admitted artifact, projections are functions": the admitted CSV (via corpus_gate.admit_corpus) is the sole L0 identity anchor; the Parquet payload is a disposable read-cache, never a second admitted corpus.'
+    - 'Every read re-verifies the cache manifest against the CSV sha256 (size+mtime+sha256) before serving a single candle; FRESH/STALE/ABSENT/UNAVAILABLE freshness contract; pyarrow import is optional.'
+    - 'The CSV is parsed via dataset_integrity._stream_candles (the SAME parser validate_dataset used), so the cache is what was validated.'
+    - 'Corpus identity is derived from the bytes consumed (dataset_id / sha256:<hex>); load() -> AdmittedCorpus normalizes the configured clock to canonical UTC exactly once and keeps source_timestamp for audit (F-119, F-120).'
+
+- match: data_ingestion.clock_contract
+  authority: 'src/data_ingestion/clock_contract.py module docstring; F-066, F-120'
+  spec:
+    - 'A clock is IANA `timezone` + `server_midnight_local`; one uniform rule local = server_wall - ((24h - server_midnight_local) mod 24h); utc = zoneinfo(timezone).localize(local). DST comes only from IANA rules.'
+    - 'No seasonal fixed offsets anywhere; the registry schema REJECTS offset-valued fields; observed_utc_offsets is evidence only and never read by the converter.'
+    - 'normalize_view() is the only entry that converts source-clock timestamps to canonical UTC and refuses an already-canonical view (DoubleNormalizationError).'
+    - 'Nothing is inferred; a dataset with no configured clock identity does not enter the research system.'
+
+- match: data_ingestion.clock_registry
+  authority: 'src/data_ingestion/clock_registry.py module docstring; F-066'
+  spec:
+    - 'Records, per corpus, WHICH CLOCK the timestamps are on and whether a human REVIEWED the declaration; a provenance gate, not a converter (never relabels timestamps).'
+    - 'require_reviewed_clock() raises unless a record exists, its SHA-256 matches the file on disk, and user_reviewed is true. No TTY branch and no environment escape hatch (fail-closed; a re-fetched corpus changes SHA and needs re-review).'
+
+- match: data_ingestion.clock_detector
+  authority: 'src/data_ingestion/clock_detector.py module docstring; F-066'
+  spec:
+    - 'ADVISORY evidence for a human clock review only; zero admission authority, never a verdict of record.'
+    - 'Tests: T2 reference cross-correlation vs a corpus declared UTC; T1 seasonal DST step over NY DST on/off dates (needs a reference); T4 NY-vs-EU DST disagreement windows; T3 daily boundary.'
+    - 'A zero within-file step is NOT proof of a fixed offset (the broker day boundary is defined in the broker clock, so the shift is absorbed).'
+
+- match: identity
+  authority: 'src/identity/{check,store,hashes,query,certify}.py module docstrings; docs/governance/CANONICAL_LAYER_IDENTITY_CONTRACT.md, STORAGE_PRESERVATION_CONTRACT.md, PHYSICAL_STORAGE_ARCHITECTURE.md (all CLOSED/FROZEN v1.0.0); CLAUDE.md invariant RECOMPUTE != RECOVER'
+  spec:
+    - 'Identity Check is the ONLY legal load path; hash comparison uses caller-supplied Class A snapshot bytes, never HEAD declarations.'
+    - 'A missing cost_model_id / fill_model_id / walk_kernel is UNIDENTIFIED, never a default.'
+    - 'Store is append-only; the writer will not emit a Class B record without the Class A snapshot the Identity Check requires; the reader returns PRESERVED records only.'
+    - 'Identity hash algorithms are frozen in the identity contract, not imported from HEAD schema.'
+    - 'Query joins are field equality of copied primary keys after Identity Check; no recompute of L1/L2 from L0, no folding occupancy from events, no import of feature_pipeline / encoder / crt_engine.'
+    - 'certify.py is SHADOW XAUUSD certification only: write-time producers may run there, query-time uses IdentityQuery only; not production, grants no G001.'
