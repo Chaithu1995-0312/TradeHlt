@@ -1,0 +1,116 @@
+# Tier C (support packages) spec cards for the EPIC-86 flow review.
+# Every bullet is taken from a repo authority named in `authority` (doc path / CLAUDE.md section); nothing is invented.
+# A module with no card here is rendered "SPEC: UNKNOWN" and mismatches there are DOCUMENTATION GAPs (CLAUDE.md 6.8).
+# Add cards only with a citable authority. Docs say "code wins on conflict" (agent-memory.md), so a doc/code mismatch alone is DOC_DRIFT, not a bug.
+
+- match: agent
+  authority: 'docs/memory/agent-memory.md (Important contracts); docs/reference/agent-reference.md 1, 6; CLAUDE.md 4'
+  spec:
+    - 'The LLM classifies intent (and may fill missing arg VALUES); it never chooses tools or their order. Planning is a deterministic PLAN_REGISTRY lookup / bounded seed recipe.'
+    - 'Write tools (ToolSpec.write=True) require confirmed=True; write paths must stay under configs/production/, logs/, results/.'
+    - 'Quality gates inside handlers (ConfigValidator, PromotionManager, ShadowPromotionGate) are NOT bypassed by the agent.'
+    - 'The agent is an async-kitchen operator surface, not part of the per-candle hot path.'
+
+- match: agent.agent_core
+  authority: 'src/agent/agent_core.py module docstring; agent-reference.md 10'
+  spec:
+    - 'Per turn: strip "Ask GrokAgenticAI" prefix and detect specialist; IntentRouter classifies; specialist intents (OpsDoctor / CampaignRunner) go to GoalLoop; legacy intents go to the PlanCompiler linear plan; write tools pause for y/N; session summary + intent log written on close.'
+
+- match: agent.cli
+  authority: 'src/agent/cli.py module docstring; agent-memory.md Entry points'
+  spec:
+    - 'Interactive REPL (python -m src.agent.cli [--resume <session>] [--agent ops_doctor|campaign_runner]); drives AgentCore.turn.'
+    - 'Config comes from production JSON key "agent"; soft defaults if absent apply in the CLI only (agent-memory.md contract 4).'
+
+- match: agent.intent_router
+  authority: 'agent-reference.md 4.1, 4.2'
+  spec:
+    - 'classify(): regex fast path first (confidence 0.85 on match); LLM fallback only if regex missed, accepted only if confidence >= confidence_floor (0.6); otherwise degenerate {mode: None, intent_key: ask_user, confidence: 0.0}.'
+    - 'The router returns {mode, intent_key, confidence} and never selects tools.'
+
+- match: agent.plan_compiler
+  authority: 'agent-reference.md 5, 5.5'
+  spec:
+    - 'PlanCompiler.build(intent_key) is a pure PLAN_REGISTRY lookup returning an ordered Plan; an unknown intent_key returns an ask_user Plan. Every registered intent has >= 1 step.'
+
+- match: agent.tool_planner
+  authority: 'src/agent/tool_planner.py module docstring'
+  spec:
+    - 'ArgFiller uses the LLM only to fill missing REQUIRED args for a single ToolStep from conversation context; it is not asked to pick tools or order.'
+    - 'LLM contract: {"args": {...}, "clarify": null} or {"args": {}, "clarify": "<question>"}.'
+
+- match: agent.executor
+  authority: 'src/agent/executor.py module docstring; agent-reference.md 6, 9'
+  spec:
+    - 'Safety layers applied in order: (1) allowlist - tool must be in REGISTRY with allowlist=True or listed in write_tools_enabled; (2) path guard - write-tool args must not reference paths outside configs/production/, logs/, results/; (3) confirm gate - write=True tools return PendingConfirmation until the operator answers y/N.'
+    - 'An audit record is written for every dispatch (success, fail, denied, refused).'
+
+- match: agent.goal
+  authority: 'src/agent/goal.py module docstring'
+  spec:
+    - 'AgentGoal / SuccessCriterion are goal-oriented campaign contracts. Meeting success criteria means the CAMPAIGN completed; it does NOT grant production/promotion authority (CLAUDE.md 6.5).'
+
+- match: agent.goal_loop
+  authority: 'src/agent/goal_loop.py module docstring'
+  spec:
+    - 'GoalLoop runs a specialist AgentGoal under the existing Executor fences: seed recipe -> dispatch (allowlist / path / confirm) -> observe -> Mode-B branch (campaign) -> stop on success / fail_fast / max_steps.'
+    - 'The LLM never chooses arbitrary tools (Mode D forbidden).'
+
+- match: agent.grok_agentic
+  authority: 'src/agent/grok_agentic.py module docstring'
+  spec:
+    - 'Registry of specialist agents differentiated by goal + tool allowlist: OpsDoctor (read-only diagnosis), CampaignRunner (tune -> validate -> confirm-promote -> backtest), TruthJanitor (hygiene pack). Planning stays bounded: seed recipes + optional branch tables.'
+
+- match: agent.recipes
+  authority: 'src/agent/recipes/*.py module docstrings; grok_agentic.py docstring'
+  spec:
+    - 'OpsDoctor seed recipe: fixed READ-ONLY chain + incident pack. TruthJanitor seed recipe: hygiene checks then rollup pack. CampaignRunner: seed + Mode-B branch table (metric -> next tools).'
+
+- match: agent.groq_client
+  authority: 'src/agent/groq_client.py module docstring; CLAUDE.md 4 (.env never read by assistants - runtime reads are the client''s own job)'
+  spec:
+    - 'Agent-tier Groq client for post-run reasoning (findings synthesizer); distinct from config_layer.llm_inference_client.llm_chat (BitNet-local, hot-path).'
+    - 'stdlib urllib only; circuit-breaker on consecutive failures; empty-string fallback so callers degrade gracefully; JSONL request log at logs/agent_llm_requests.jsonl, REDACTED.'
+
+- match: agent.modes.pipeline_mode
+  authority: 'src/agent/modes/pipeline_mode.py module docstring; agent-reference.md 2, 3.2'
+  spec:
+    - 'Tools: tuner.run_multi, validator.validate, promotion.promote_from_checkpoint, backtest.run_v2, live_hook.dry_run, live_hook.enable. write=True tools are confirmed per call by the Executor.'
+    - 'Existing quality gates (ConfigValidator hard gates, ShadowPromotionGate) run inside the handler and are NOT bypassed.'
+    - 'live_hook.dry_run is paper only (hook_submit_orders=False) and refuses if the feeder is not ready.'
+
+- match: agent.modes.copilot_mode
+  authority: 'src/agent/modes/copilot_mode.py module docstring; agent-reference.md 2, 3.3'
+  spec:
+    - 'Every copilot tool is READ-ONLY; the copilot never places or cancels trades. UltronRiskGate remains the final pre-execution authority.'
+    - 'Tools: engine.run, fusion.explain, planner.plan, risk.check, advise.veto, advise.resize, collector.tail (advise.* only recommend).'
+
+- match: agent.modes.governance_mode
+  authority: 'src/agent/modes/governance_mode.py module docstring; agent-reference.md 2, 3.4'
+  spec:
+    - 'Only governance.run_loop is write=True (may promote via ShadowPromotionGate). All other tools are read-only or write scratch files only.'
+    - 'Promotion goes through the gate; the agent never writes a promotion directly.'
+
+- match: agent.modes.truth_mode
+  authority: 'src/agent/modes/truth_mode.py module docstring; agent-reference.md 3.6; CLAUDE.md 6.7'
+  spec:
+    - 'TruthJanitor tools are read-first: truth.ground_claim (closed Semantic OS grounder, fail closed), construction_check, feature_math_lint, script_census, citation_floor; truth.hygiene_pack is the only WRITE (results/hygiene/, confirm-gated).'
+    - 'Never mutates production configs or ACTIVE_VERSION. A non-GROUNDED verdict must not be reported as grounded; callers read grounding_status, not the envelope status (CLAUDE.md 6.7).'
+
+- match: control_plane
+  authority: 'docs/reference/control-plane.md; CLAUDE.md 3.3, 4 (localhost-only, no auth/TLS)'
+  spec:
+    - 'Internal control plane that orchestrates EXISTING CLI workflows without changing engine internals. Localhost-only, no auth/TLS.'
+    - 'registry.py is the single source of truth for command metadata (args schema, category, tutorial stage, artifact patterns); jobs.py is a threaded subprocess executor with persisted run records, log capture and artifact discovery.'
+
+- match: control_plane.registry
+  authority: 'docs/reference/control-plane.md Components; CLAUDE.md 3.3 (CommandSpec: name / category / argv template / params); docs/reference/cli-matrix.md (generated from the registry)'
+  spec:
+    - 'CommandSpec entries drive the UI and the CLI matrix; the command line built for a run must follow the spec argv template with caller-supplied params merged over declared defaults.'
+    - 'docs/reference/cli-matrix.md is auto-generated from the registry and is authoritative for how to run a command.'
+
+- match: control_plane.jobs
+  authority: 'docs/reference/control-plane.md Components (jobs.py); src/control_plane/jobs.py module docstring'
+  spec:
+    - 'JobManager queues and runs commands as subprocesses on threads; run records are persisted; logs captured; artifacts discovered by the spec''s artifact patterns.'
+    - 'API supports run start, list, get, logs, artifacts and stop (docs/reference/control-plane.md routes).'
