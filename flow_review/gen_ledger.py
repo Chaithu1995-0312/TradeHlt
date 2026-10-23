@@ -21,6 +21,20 @@ PRIORITY = ["runtime", "core", "engines", "execution", "strategies", "features",
 REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED", "A_batch2.md": "CROSSCHECKED", "A_batch3.md": "CROSSCHECKED", "A_batch4.md": "CROSSCHECKED", "A_batch5.md": "CROSSCHECKED"}
 
 
+TASK = """id: {tid}
+to: grok
+created: 2026-10-24
+reply_to: flow_review/handoff/outbox/{tid}.reply.md
+
+Open `flow_review/packets/{packet}`. It holds several review packets; each starts with a banner line
+`PACKET <flow id>` and carries its own instructions, code, KNOWN list and reply format. Review EVERY packet in
+the file, one after the other, exactly as that packet instructs (semantic review, no style comments, do not
+re-report KNOWN items, say "no findings" if there are none). You may read the repo to resolve a "Need to see";
+do not edit any file except the reply. Write all replies into the reply file, one section per packet headed
+`## PACKET <flow id>`, in the packet's table format. Last line `STATUS: DONE` or `STATUS: BLOCKED - <reason>`.
+"""
+
+
 def pkg(fn, root):
     return fn[root]["file"].split("/")[1]
 
@@ -34,6 +48,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--packets", type=int, default=0, help="number of new batch files to pack (6 flows each)")
     ap.add_argument("--first", type=int, default=2, help="index of the first new batch file")
+    ap.add_argument("--queue", action="store_true", help="also write a Grok task file per new batch (handoff/inbox/grok)")
     a = ap.parse_args()
     flows = json.load(open(R / "flows.json", encoding="utf-8"))
     fn = json.load(open(R / "functions.json", encoding="utf-8"))
@@ -47,6 +62,13 @@ def main():
         for f in packet_flows(pf.name):
             where.setdefault(f, pf.name)
             derived[f] = REPLIED.get(pf.name, "PENDING")
+    # a packet named in a Grok handoff task file counts as issued (reply not yet cross-checked)
+    inbox = R / "handoff" / "inbox" / "grok"
+    issued = {m for t in inbox.glob("T-grok-*.md")
+              for m in re.findall(r"packets/(A_batch\d+\.md)", t.read_text(encoding="utf-8"))}
+    for f, name in where.items():
+        if name in issued and derived.get(f) == "PENDING":
+            derived[f] = "PACKET_ISSUED"
     for f in ("A-0311", "A-0312"):            # calibration pilot, full flows
         derived[f] = "CROSSCHECKED"; where[f] = "pilot"
     derived["A-0263"] = "GROK_DONE"; where["A-0263"] = "pilot (part 3 only)"
@@ -78,6 +100,13 @@ def main():
             derived.setdefault(f["id"], "PENDING")
         (R / "packets" / name).write_bytes(out)
         print(name, [f["id"] for f in chunk])
+        if a.queue:
+            nums = [int(m.group(1)) for t in inbox.glob("T-grok-*.md") for m in [re.match(r"T-grok-(\d+)", t.name)] if m]
+            tid = f"T-grok-{max(nums, default=0) + 1:03d}"
+            (inbox / f"{tid}_{name[:-3]}.md").write_text(
+                TASK.format(tid=tid, packet=name), encoding="utf-8", newline="\n")
+            for f in chunk:
+                derived[f["id"]] = "PACKET_ISSUED"
 
     with open(R / "ledger.jsonl", "w", encoding="utf-8", newline="\n") as fh:
         for f in sorted(flows, key=lambda f: f["id"]):
