@@ -109,6 +109,12 @@ class S06Scalping(BaseStrategy):
         hour_end: int = int(cfg["session_hours_end"])
         max_spread: float = float(cfg["max_spread_pct"])
 
+        # FR-007: observe the histogram on EVERY bar (before any guard return) so a cross is
+        # always between two adjacent stream bars, never against a stale accepted observation.
+        # FR-005: the RAW histogram, the scale macd_hist_min is declared in (z-scores are not).
+        macd_hist = self._x(features, "macd_hist_raw")
+        self._macd_buf.append(macd_hist)
+
         hour = self._x(features, "hour_of_day")
         # FM-146 quote spread (fraction). Unknown spread is NOT zero: no quote -> no trade.
         if features.get("spread_pct") is None:
@@ -124,10 +130,8 @@ class S06Scalping(BaseStrategy):
         if volatility_ratio > float(cfg["max_volatility_ratio"]):
             return self._no_trade("VOLATILE")
 
-        macd_hist = self._x(features, "macd_hist_z")   # v4.0: v3.0 emitted the z-score under `macd_hist`
         momentum = self._x(features, "momentum_score")
 
-        self._macd_buf.append(macd_hist)
         cross_detected = self._detect_cross()
 
         signal: Optional[str] = None

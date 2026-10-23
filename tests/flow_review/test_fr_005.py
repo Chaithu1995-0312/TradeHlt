@@ -6,7 +6,6 @@ The raw value is below the raw configured floor, despite z=0.05.
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-005")
 def test_tiny_macd_z_does_not_saturate_raw_floor(scalper, candle, scalp_features):
     scalp_features.update(macd_hist_z=0.05, macd_hist_raw=1e-6)
     result = scalper.compute(scalp_features, candle)

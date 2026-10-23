@@ -3997,10 +3997,22 @@ class BacktestRunner:
                                     candle_idx, self.cfg.instrument,
                                 )
                         except Exception as _fm_drift_exc:
-                            self.log.debug(
-                                "FeatureMonitor drift update failed at candle %d (non-fatal): %s",
+                            # FR-012 (user-approved): fail CLOSED. A monitor that raised cannot attest
+                            # the features are in-distribution, so the bar is vetoed and the failure
+                            # is visible (was DEBUG-only and fail-open; F-105 silent-except class).
+                            self.log.warning(
+                                "FeatureMonitor drift update failed at candle %d — vetoing bar: %s",
                                 candle_idx, _fm_drift_exc,
                             )
+                            _drift_vetoed = True
+                            journal.on_rejected(
+                                "feature_monitor_error",
+                                candle_idx, candle.timestamp, state_path, 0.0,
+                            )
+                            self._episode_summarizer.on_rejected(
+                                "feature_monitor_error", candle.timestamp
+                            )
+                            state_path = []
 
                 # ── EngineRunner gate (adapter / fusion / dual / decision) ──
                 _engine_vetoed = False
