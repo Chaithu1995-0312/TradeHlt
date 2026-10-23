@@ -1,7 +1,7 @@
-id: T-grok-040
+id: T-grok-056
 to: grok
 created: 2026-10-24
-reply_to: flow_review/handoff/outbox/T-grok-040.reply.md
+reply_to: flow_review/handoff/outbox/T-grok-056.reply.md
 
 Open `flow_review/packets/B_batch04.md`. It holds several review packets; each starts with a banner line
 `PACKET <flow id>` and carries its own instructions, code, KNOWN list and reply format. Review EVERY packet in
