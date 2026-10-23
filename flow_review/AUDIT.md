@@ -1,6 +1,6 @@
 # EPIC-86 coverage audit — 2026-10-24 (snapshot; lanes were still writing while this ran)
 
-Audit date: 2026-10-24. Coverage page: https://claude.ai/artifact/GHzkieeL3hfEtvUsr5XYwP — **artifact version 5** (includes the Audit section; regenerate with `flow_review/gen_coverage_report.py`, republish on every audit).
+Audit date: 2026-10-24. Coverage page: https://claude.ai/artifact/GHzkieeL3hfEtvUsr5XYwP — **artifact version 6** (includes the Audit section; regenerate with `flow_review/gen_coverage_report.py`, republish on every audit).
 
 Auditor: independent, read-only on `src/`, `tests/`, lane files. Every number below was recomputed from
 `flows.json`, `functions.json`, `coverage.json`, `ledger*.jsonl`, `bugs*.jsonl`, `packets/`, and by re-running the tests.
@@ -62,3 +62,9 @@ Grok reply content/receipt; whether any packet was actually delivered; FR-014 an
 - **Defect — task-id collisions:** 9 ids are used by 2–3 different task files (T-grok-013/014/015/016/017/022/027 = Tier A batch + Tier C batch; 040 = B+C; 041 = A+B+C) and each pair shares ONE `reply_to` path. One reply file would mark every sharing task REPLIED/CHECKED in `status.py` (it keys on id), so a reply to one batch would hide that the other is unanswered. Ids must be unique per task.
 - Reviewed-before-checked rule: no flow is counted reviewed from a reply that lacks `checked:`; the only reply present is checked. But CROSSCHECKED flows in A (33), B (18), C (18) predate the folder and have **no reply artifact** (manual paste); their reply receipt stays UNVERIFIED.
 - `status.py` treats any `^checked:` line as CHECKED; it does not verify the cross-check actually produced bug rows or ledger updates (done by hand above).
+
+## 8. Codex lane re-verification (2026-10-24, later pass)
+- Codex replies exist for T-codex-001/002/003, all `STATUS: BLOCKED` only because `.git` is read-only for Codex (`index.lock` denied); tests were written. The tracker imports them and commits (Tier C: 8ce29964).
+- I re-ran everything in the D tree with `--runxfail`: **68 fail** (Tier C 33, Tier B 29, Tier A 6 = FR-037/041/053/054/055/058), matching the claims exactly; normal run: 68 xfailed (strict). I read failure messages for 6 (FRC-003, FRC-014, FRB-040, FRC-049, FR-054, FRC-032): they fail on an assertion consistent with the claim, but I did not adjudicate each test's logic (FR-001 shows a test can fail for the wrong reason).
+- CONFIRMED rows still without a test file: B 16 (incl. FRB-024, a CONFIRMED DEFECT), C 11 (FRC-006/009/010/018/020/021/028/038/048/051), D 11 (T-codex-004 queued), Tier A FR-025/026/027/034/057. FR-057 and FR-059 files were never imported.
+- Artifact republished with these figures (version 6).

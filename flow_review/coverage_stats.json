@@ -1,13 +1,12 @@
 {
  "files_total": 1112,
- "files_touched": 82,
+ "files_touched": 114,
  "flow_status": {
   "A": {
-   "CROSSCHECKED": 33,
-   "PACKET_ISSUED": 48,
+   "CROSSCHECKED": 75,
    "PENDING": 218,
    "SKIPPED_TRIVIAL": 18,
-   "TESTED": 6
+   "TESTED": 12
   },
   "B": {
    "CROSSCHECKED": 18,
@@ -16,9 +15,9 @@
    "SKIPPED_TRIVIAL": 31
   },
   "C": {
-   "CROSSCHECKED": 18,
    "PACKET_ISSUED": 208,
-   "SKIPPED_TRIVIAL": 14
+   "SKIPPED_TRIVIAL": 14,
+   "TESTED": 18
   },
   "D": {
    "CROSSCHECKED": 3,
@@ -29,21 +28,18 @@
  },
  "packages": {
   "A:src/config_layer": {
-   "issued": 27,
    "mapped": 290,
-   "reviewed": 103,
+   "reviewed": 130,
    "trivial": 91
   },
   "A:src/core": {
-   "issued": 35,
    "mapped": 168,
-   "reviewed": 13,
+   "reviewed": 48,
    "trivial": 73
   },
   "A:src/engines": {
-   "issued": 2,
    "mapped": 57,
-   "reviewed": 2,
+   "reviewed": 4,
    "trivial": 15
   },
   "A:src/execution": {
@@ -51,19 +47,18 @@
    "trivial": 9
   },
   "A:src/features": {
-   "issued": 4,
    "mapped": 330,
-   "reviewed": 1,
+   "reviewed": 5,
    "trivial": 122
   },
   "A:src/inout": {
-   "issued": 9,
    "mapped": 80,
+   "reviewed": 9,
    "trivial": 28
   },
   "A:src/live": {
-   "issued": 5,
    "mapped": 20,
+   "reviewed": 5,
    "trivial": 7
   },
   "A:src/portfolio": {
@@ -71,15 +66,13 @@
    "trivial": 11
   },
   "A:src/regime": {
-   "issued": 3,
    "mapped": 21,
-   "reviewed": 1,
+   "reviewed": 4,
    "trivial": 3
   },
   "A:src/runtime": {
-   "issued": 134,
    "mapped": 210,
-   "reviewed": 71,
+   "reviewed": 205,
    "trivial": 58
   },
   "A:src/strategies": {
@@ -349,9 +342,8 @@
  },
  "tiers": {
   "A": {
-   "issued": 219,
    "mapped": 1284,
-   "reviewed": 201,
+   "reviewed": 420,
    "trivial": 446
   },
   "B": {

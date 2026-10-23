@@ -106,6 +106,8 @@ RERUN = {  # re-run by the auditor with --runxfail on AUDIT_DATE
     "CONTRADICTS claim FIXED": "FR-001 (stale fixture, only strict-xfail keeps it green)",
     "UNVERIFIED (420 s timeout)": "FR-014",
     "no test exists": "FR-015 (FIXED claim)",
+    "Codex tests, auditor re-run 2026-10-24 (all fail with --runxfail, all xfail strict normally)": "68 tests: Tier C 33 (test_frc_*), Tier B 29 (test_frb_*), Tier A 6 (FR-037 041 053 054 055 058); counts match the tracker's claims",
+    "still no test file": "B 16 CONFIRMED rows (FRB-024 is a CONFIRMED DEFECT), C 11 (FRC-006 009 010 018 020 021 028 038 048 051), D 11 (T-codex-004 not run), A FR-025 026 027 034 057",
 }
 bugs_all = bugs
 ledger_rows = list(ledger.values())
@@ -159,7 +161,7 @@ audit_html = f"""<section><h2>Audit ({AUDIT_DATE})</h2>
 <h2 style="margin-top:18px">Handoff folder</h2>
 <p>{len(by_id)} task ids ({len(tasks)} task files): {html.escape(json.dumps(dict(hs)))}. Task ids shared by several files, whose single reply path would serve all of them: {len(collide)} ({html.escape(', '.join(sorted(collide)))}).</p>
 <h2 style="margin-top:18px">Discrepancies</h2>
-<p class=gap>FR-001 test is stale after the FR-002 fix. FR-014 test times out. FR-015 has no test. Tier B/C/D CONFIRMED rows have no failing test yet (Codex task T-codex-001 is BLOCKED on a git permission error). ledger.jsonl still holds stale B/C/D rows. Many PACKET_ISSUED rows carry no issue date. Packet ids T-grok-013..017, 022, 027, 040, 041 are reused across tiers.</p>
+<p class=gap>FR-001 test is stale after the FR-002 fix. FR-014 test times out. FR-015 has no test. Codex tests now exist for 30 of 41 Tier C, 11 of 27 Tier B and 0 of 11 Tier D CONFIRMED rows; Codex cannot commit (read-only .git), the tracker imports and commits for it. I confirmed failure only, not that each fails for the stated reason (4 sampled, plausible). ledger.jsonl still holds stale B/C/D rows. Many PACKET_ISSUED rows carry no issue date. Packet ids T-grok-013..017, 022, 027, 040, 041 are reused across tiers.</p>
 <h2 style="margin-top:18px">UNVERIFIED</h2>
 <p class=gap>Grok reply receipt for flows reviewed before the handoff folder existed (no reply file; ledger claim only). Whether packets were delivered. FALSE ALARM rows in tiers B, C, D. FR-001, FR-014, FR-015 fixes.</p></section>
 """
