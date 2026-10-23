@@ -12,7 +12,6 @@ import pytest
 from additional_probe import bar, review_engine
 
 
-@pytest.mark.xfail(strict=True, reason="FR-020", raises=AssertionError)
 def test_inside_range_expiry_candle_has_no_boundary_penetration(monkeypatch, tmp_path):
     from config_layer import crt_engine_v2 as crt
     from config_layer.crt_constructor import CRTConstructor

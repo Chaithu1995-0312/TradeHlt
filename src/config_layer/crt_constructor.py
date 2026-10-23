@@ -419,7 +419,12 @@ class CRTConstructor:
                 _cross_high = _swept_high(candle.high, candle.close, rng.h_ref)
                 _cross_low  = _swept_low(candle.low, candle.close, rng.l_ref)
                 _ref        = rng.h_ref if _cross_high else rng.l_ref
-                _pen_pts    = abs(candle.high - _ref) if _cross_high else abs(candle.low - _ref)
+                if _cross_high:
+                    _pen_pts = abs(candle.high - _ref)
+                elif _cross_low:
+                    _pen_pts = abs(candle.low - _ref)
+                else:
+                    _pen_pts = 0.0  # expiry bar crossed neither boundary (FR-020)
                 _pen_atr    = _pen_pts / h.state.atr_abs if h.state.atr_abs > 0 else 0.0
                 h._sweep_tracer.emit(
                     candle_index      = candle.index,
