@@ -2,7 +2,6 @@
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-021")
 def test_ten_dwells_emit_unbounded_state_for_twenty_thousand_bar_outlier(monkeypatch):
     from config_layer import crt_engine_v2 as crt
     telemetry = crt.TelemetryCollector()

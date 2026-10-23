@@ -895,7 +895,10 @@ class TelemetryCollector:
         # P99 is self-referential with small N (the anomaly inflates P99, masking itself).
         # P95×3 is stable: normal episodes stay below, the 20k-candle outlier fires reliably.
         if len(_dwells) >= 10:  # structural: percentile identity (p95) with its minimum-sample count in a diagnostic
-            _p95    = _sorted_d[int(0.95 * len(_sorted_d))]
+            # FR-021: baseline P95 excludes the single largest dwell, otherwise at small n
+            # (int(0.95*n) == n-1 for n<=20) P95 IS the outlier and the rule can never fire.
+            _base   = _sorted_d[:-1]
+            _p95    = _base[int(0.95 * len(_base))]
             _median = _statistics.median(_dwells)
             _threshold = max(_p95 * 3, _median * 25)  # structural: diagnostic-only UNBOUNDED_STATE outlier rule (P95 x3, median x25)
             _unbounded = [d for d in _dwells if d > _threshold]
