@@ -117,3 +117,4 @@ Need to see:
 - none. `GapDetector.__init__` is `(gap_minutes, enabled=True)`, and `CRTBarDriver.__init__` passes `(gap_reset_minutes, gap_reset_enabled)` in that order. `htf_pos=0` is the pre-bar value; `advance` sets it to 1 on the first id change.
 
 STATUS: DONE
+checked: 2026-10-24
