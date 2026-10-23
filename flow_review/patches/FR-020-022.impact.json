@@ -1,0 +1,15 @@
+{
+  "change_id": "FR-020-022-test-evidence",
+  "objective": "Add diagnostic pytest evidence for two existing review claims; no runtime, config, formula, schema, or identity changes.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "classification_note": "Evidence-only review artifacts. The construction validator's DOCUMENTATION_ONLY guard admits tests while forbidding src/config/models changes. No production behavior surface is edited.",
+  "affected_files": ["tests/flow_review/test_fr_020.py", "tests/flow_review/test_fr_022.py"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the new diagnostic tests and their manifest.",
+  "declared_files": ["tests/flow_review/test_fr_020.py", "tests/flow_review/test_fr_022.py", "tests/flow_review/test_fr_001.py", "tests/flow_review/test_fr_003.py", "tests/flow_review/test_fr_013.py"],
+  "preexisting_unowned_files": ["tests/flow_review/test_fr_001.py", "tests/flow_review/test_fr_003.py", "tests/flow_review/test_fr_013.py"],
+  "checks_executed": ["pytest --runxfail: 2 failed at the intended assertions", "pytest normal: 2 xfailed", "required documentation floors: 1 failed, 16 passed; stale citations in unchanged active_models.yaml:55 and docs/architecture/entry-exit-map.md:44"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_PREEXISTING_DOC_CITATIONS"
+}
