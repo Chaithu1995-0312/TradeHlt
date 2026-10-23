@@ -30,7 +30,7 @@
 {"flow": "A-0030", "tier": "A", "package": "config_layer", "root": "config_layer.crt_setup_context:install_setup_delegation", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0031", "tier": "A", "package": "config_layer", "root": "config_layer.crt_sweep_taxonomy:wick_bonus", "functions": 2, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0032", "tier": "A", "package": "config_layer", "root": "config_layer.crt_transition_ops:DisplacementCheck.passed", "functions": 1, "reviewable": false, "status": "SKIPPED_TRIVIAL", "packet": null, "bugs": []}
-{"flow": "A-0033", "tier": "A", "package": "runtime", "root": "runtime.live_engine_hook:HookedLiveEngine.process", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch3.md", "bugs": []}
+{"flow": "A-0033", "tier": "A", "package": "runtime", "root": "runtime.live_engine_hook:HookedLiveEngine.process", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch3.md", "bugs": ["FR-039"]}
 {"flow": "A-0034", "tier": "A", "package": "config_layer", "root": "config_layer.expansion_geometry:ExpansionGeometry.passed", "functions": 1, "reviewable": false, "status": "SKIPPED_TRIVIAL", "packet": null, "bugs": []}
 {"flow": "A-0035", "tier": "A", "package": "config_layer", "root": "config_layer.config_validator:ConfigValidator.validate_production", "functions": 5, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0036", "tier": "A", "package": "config_layer", "root": "config_layer.goal_validator:GoalReport.failed_criteria", "functions": 4, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
@@ -62,14 +62,14 @@
 {"flow": "A-0062", "tier": "A", "package": "config_layer", "root": "config_layer.rr.rr_trained:train_and_save", "functions": 5, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0063", "tier": "A", "package": "config_layer", "root": "config_layer.setup:Setup.from_prod_config", "functions": 3, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0064", "tier": "A", "package": "config_layer", "root": "config_layer.setup:Setup.non_default_keys", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0065", "tier": "A", "package": "runtime", "root": "runtime.baseline_capture:main", "functions": 7, "reviewable": true, "status": "PENDING", "packet": "A_batch3.md", "bugs": []}
+{"flow": "A-0065", "tier": "A", "package": "runtime", "root": "runtime.baseline_capture:main", "functions": 7, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch3.md", "bugs": ["FR-040", "FR-041"]}
 {"flow": "A-0066", "tier": "A", "package": "config_layer", "root": "config_layer.stack_version:_ontology_full_slice", "functions": 4, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0067", "tier": "A", "package": "config_layer", "root": "config_layer.state_contract:StateContract.__post_init__", "functions": 3, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0068", "tier": "A", "package": "runtime", "root": "runtime.crt_bar_driver:CRTShadowEngine.from_prod_config", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch3.md", "bugs": []}
-{"flow": "A-0069", "tier": "A", "package": "runtime", "root": "runtime.crt_bar_driver:CRTShadowEngine.from_prod_config", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch3.md", "bugs": []}
+{"flow": "A-0068", "tier": "A", "package": "runtime", "root": "runtime.crt_bar_driver:CRTShadowEngine.from_prod_config", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch3.md", "bugs": []}
+{"flow": "A-0069", "tier": "A", "package": "runtime", "root": "runtime.crt_bar_driver:CRTShadowEngine.from_prod_config", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch3.md", "bugs": []}
 {"flow": "A-0070", "tier": "A", "package": "config_layer", "root": "config_layer.state_contract_loader:clear_state_contract_cache", "functions": 2, "reviewable": false, "status": "SKIPPED_TRIVIAL", "packet": null, "bugs": []}
 {"flow": "A-0071", "tier": "A", "package": "config_layer", "root": "config_layer.state_identity:CRTConfig.__post_init__", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0072", "tier": "A", "package": "runtime", "root": "runtime.crt_bar_driver:CRTShadowEngine.from_prod_config", "functions": 7, "reviewable": true, "status": "PENDING", "packet": "A_batch3.md", "bugs": []}
+{"flow": "A-0072", "tier": "A", "package": "runtime", "root": "runtime.crt_bar_driver:CRTShadowEngine.from_prod_config", "functions": 7, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch3.md", "bugs": []}
 {"flow": "A-0073", "tier": "A", "package": "config_layer", "root": "config_layer.state_topology:graphs_equal", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0074", "tier": "A", "package": "config_layer", "root": "config_layer.strict_config:ConfigKeyMissingError.__str__", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0075", "tier": "A", "package": "config_layer", "root": "config_layer.config_builder:ConfigBuilder.validate_divergence", "functions": 4, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
@@ -87,7 +87,7 @@
 {"flow": "A-0087", "tier": "A", "package": "core", "root": "core.feature_store:FeatureFrame.to_dict", "functions": 5, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0088", "tier": "A", "package": "core", "root": "core.feature_store:FeatureStore.process", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0089", "tier": "A", "package": "core", "root": "core.fusion_engine:ScoreNormalizer.n_samples", "functions": 5, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0090", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch3.md", "bugs": []}
+{"flow": "A-0090", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch3.md", "bugs": ["FR-042", "FR-043"]}
 {"flow": "A-0091", "tier": "A", "package": "core", "root": "core.fusion_engine:FusionEngine.compute", "functions": 7, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0092", "tier": "A", "package": "core", "root": "core.governance_mode:assert_isolated", "functions": 3, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0093", "tier": "A", "package": "core", "root": "core.hierarchical_meta_fusion:HMFResult.to_dict", "functions": 6, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
@@ -118,7 +118,7 @@
 {"flow": "A-0118", "tier": "A", "package": "engines", "root": "engines.feature_cluster_similarity:get_zone_gate_counters", "functions": 2, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0119", "tier": "A", "package": "core", "root": "core.engine_runner:EngineRunner.run", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0120", "tier": "A", "package": "engines", "root": "engines.live_engine:get_feature_cluster_similarity_registry_path", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0121", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch4.md", "bugs": []}
+{"flow": "A-0121", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch4.md", "bugs": ["FR-044", "FR-045"]}
 {"flow": "A-0122", "tier": "A", "package": "engines", "root": "engines.live_engine:LiveEngineConfig.validate", "functions": 7, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0123", "tier": "A", "package": "engines", "root": "engines.live_engine:LiveEngine.dry_run", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0124", "tier": "A", "package": "engines", "root": "engines.llm_engine:compute", "functions": 2, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
@@ -243,20 +243,20 @@
 {"flow": "A-0243", "tier": "A", "package": "portfolio", "root": "portfolio.replay:ReplayResult.to_dict", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0244", "tier": "A", "package": "portfolio", "root": "portfolio.replay:replay_allocator", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0245", "tier": "A", "package": "regime", "root": "regime.config_router:ConfigRouter.select_config", "functions": 6, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0246", "tier": "A", "package": "runtime", "root": "runtime.live_engine_hook:HookedLiveEngine.process", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch4.md", "bugs": []}
+{"flow": "A-0246", "tier": "A", "package": "runtime", "root": "runtime.live_engine_hook:HookedLiveEngine.process", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch4.md", "bugs": ["FR-046", "FR-047"]}
 {"flow": "A-0247", "tier": "A", "package": "regime", "root": "regime.market_state_cluster_engine:MarketStateClusterEngine.__init__", "functions": 1, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0248", "tier": "A", "package": "regime", "root": "regime.market_state_cluster_engine:MarketStateClusterEngine.classify", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0249", "tier": "A", "package": "regime", "root": "regime.regime_classifier:RegimeClassifier.classify", "functions": 4, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
-{"flow": "A-0250", "tier": "A", "package": "runtime", "root": "runtime.analyze_fusion_shadow:main", "functions": 4, "reviewable": true, "status": "PENDING", "packet": "A_batch4.md", "bugs": []}
-{"flow": "A-0251", "tier": "A", "package": "runtime", "root": "runtime.unified_replay_harness:main", "functions": 5, "reviewable": true, "status": "PENDING", "packet": "A_batch4.md", "bugs": []}
-{"flow": "A-0252", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:TradePathStats.to_dict", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch4.md", "bugs": []}
-{"flow": "A-0253", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:SlippageModel.compute_fill_prices", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch4.md", "bugs": []}
-{"flow": "A-0254", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:TradeJournal.on_trade_opened", "functions": 3, "reviewable": true, "status": "PENDING", "packet": "A_batch5.md", "bugs": []}
-{"flow": "A-0255", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:TradeJournal.on_trade_closed", "functions": 3, "reviewable": true, "status": "PENDING", "packet": "A_batch5.md", "bugs": []}
-{"flow": "A-0256", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestMetrics.win_rate", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch5.md", "bugs": []}
-{"flow": "A-0257", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:MetricsEngine.compute", "functions": 6, "reviewable": true, "status": "PENDING", "packet": "A_batch5.md", "bugs": []}
-{"flow": "A-0258", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:MetricsEngine.compute", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch5.md", "bugs": []}
-{"flow": "A-0259", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "PENDING", "packet": "A_batch5.md", "bugs": []}
+{"flow": "A-0250", "tier": "A", "package": "runtime", "root": "runtime.analyze_fusion_shadow:main", "functions": 4, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch4.md", "bugs": ["FR-048"]}
+{"flow": "A-0251", "tier": "A", "package": "runtime", "root": "runtime.unified_replay_harness:main", "functions": 5, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch4.md", "bugs": ["FR-049", "FR-050", "FR-051"]}
+{"flow": "A-0252", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:TradePathStats.to_dict", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch4.md", "bugs": ["FR-052"]}
+{"flow": "A-0253", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:SlippageModel.compute_fill_prices", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch4.md", "bugs": ["FR-058", "FR-059"]}
+{"flow": "A-0254", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:TradeJournal.on_trade_opened", "functions": 3, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch5.md", "bugs": ["FR-053", "FR-054"]}
+{"flow": "A-0255", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:TradeJournal.on_trade_closed", "functions": 3, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch5.md", "bugs": ["FR-053"]}
+{"flow": "A-0256", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestMetrics.win_rate", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch5.md", "bugs": []}
+{"flow": "A-0257", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:MetricsEngine.compute", "functions": 6, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch5.md", "bugs": []}
+{"flow": "A-0258", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:MetricsEngine.compute", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch5.md", "bugs": ["FR-055", "FR-056"]}
+{"flow": "A-0259", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch5.md", "bugs": ["FR-057"]}
 {"flow": "A-0260", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 7, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0261", "tier": "A", "package": "config_layer", "root": "config_layer.config_validator:ConfigValidator.validate_production", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
 {"flow": "A-0262", "tier": "A", "package": "runtime", "root": "runtime.backtest_v2:BacktestRunner.run", "functions": 8, "reviewable": true, "status": "PENDING", "packet": null, "bugs": []}
