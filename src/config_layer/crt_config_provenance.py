@@ -251,7 +251,7 @@ def compare_surfaces(instrument: str, version: Optional[str] = None) -> dict[str
     schema_fields = schema_fingerprint()
     prod = load_prod_config_from_registry(ver, instrument)
     market_class = classify_market(instrument)
-    profile = dict(get_prod_section("market_router")["classes"][market_class])
+    profile = dict(get_prod_section("market_router", ver)["classes"][market_class])
     differs = {
         k: (v, getattr(prod, k)) for k, v in profile.items() if getattr(prod, k) != v
     }

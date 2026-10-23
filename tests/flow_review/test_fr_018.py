@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-018")
 def test_compare_surfaces_uses_requested_router_version(monkeypatch, tmp_path):
     from config_layer import production_config as pc
     from config_layer.crt_config_provenance import compare_surfaces
