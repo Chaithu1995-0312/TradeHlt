@@ -1,0 +1,14 @@
+{
+  "change_id": "FR-020-022-tracker-evidence",
+  "objective": "Import only two diagnostic tests from lane commit 29d82842, reproduce against this tree, and refresh existing review ledger rows without a fix.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "classification_note": "Evidence-only review artifacts; tests are admitted by the documentation-only validator guard. No runtime/config/model behavior edits.",
+  "affected_files": ["tests/flow_review/test_fr_020.py", "tests/flow_review/test_fr_022.py", "flow_review/bugs.jsonl", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only imported tests and the two rows' review metadata, preserving all concurrent ledger rows.",
+  "declared_files": ["tests/flow_review/test_fr_020.py", "tests/flow_review/test_fr_022.py", "flow_review/bugs.jsonl", "assistant_project.md"],
+  "checks_executed": ["Imported tests from 29d82842; independent pytest --runxfail: 2 failed at intended assertions; normal pytest: 2 xfailed", "Required documentation floors: 1 failed, 16 passed; test_every_code_citation_resolves failed"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_DOC_CITATIONS"
+}
