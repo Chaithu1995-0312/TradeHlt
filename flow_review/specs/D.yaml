@@ -1,0 +1,87 @@
+# Tier D (thin wrappers: scripts/ and tools/) spec cards for the EPIC-86 flow review.
+# Review scope is ARGV -> call meaning ONLY: wrong default, wrong path, wrong unit passed,
+# wrong function called, silent swallow. Callee internals are Tier A/B/C and are NOT under review.
+# Every bullet is taken from a repo authority named in `authority` (CLAUDE.md section / F-id); nothing is invented.
+# A module with no card here is rendered "SPEC: UNKNOWN" and mismatches there are DOCUMENTATION GAPs (CLAUDE.md 6.8).
+# More specific `match` prefixes (e.g. scripts.research.weekly_sweep) may be added later; the packer unions all hits.
+
+- match: scripts
+  authority: 'CLAUDE.md 3.1 step 1, 3.3 (CLI entry point), 1.5, 6.5, 4 (Windows console encoding)'
+  spec:
+    - 'A script is a thin argparse wrapper: it imports from src/ and must not carry its own business logic or re-derive a formula that has a registered owner (CLAUDE.md 3.3, F-047).'
+    - 'Behavioural defaults come from the active config or a declared source; a missing key must raise, not fall back to a bare literal (CLAUDE.md 6.5 "NO silent config defaults").'
+    - 'Version truth is configs/production/ACTIVE_VERSION (CLAUDE.md 4.0); a script must not hard-code a config version string as if it were the active one.'
+    - 'Non-ASCII console output goes through src/utils/console_safe.py (cp1252 consoles) (CLAUDE.md 4).'
+    - 'XAUUSD M15 data/mt5/XAUUSD_M15.csv is the standing probe corpus (CLAUDE.md 1.5); the interpreter is venv\Scripts\python.exe.'
+    - 'A broad `except Exception` that swallows and continues hides failures (F-105 class); a skipped measurement must be distinguishable from an absent one (F-079, F-083, F-085).'
+
+- match: tools
+  authority: 'CLAUDE.md 3.1 step 1 (never put production logic in scripts/), 6.5; F-079'
+  spec:
+    - 'tools/ holds operator/inspection utilities. No tools/ spec beyond the generic scripts card exists unless a more specific card below names an authority.'
+    - 'A tool that reads a measurement or capture must fail closed, not report a skipped measurement as absent (F-079).'
+
+- match: scripts.governance
+  authority: 'CLAUDE.md 2 (machine-readable truth sources table), 6.2, 6.3, 6.4; closure_authority_index.json'
+  spec:
+    - 'GENERATED artifacts (data/findings.jsonl, hypothesis/framework/script registries, jsonl_claim_catalog, context/*.md) are regenerated from their declared PRIMARY source; the script must never hand-edit a GENERATED artifact, and must read the source listed in the CLAUDE.md 2 table (e.g. findings export reads docs/current-findings.md).'
+    - 'configs/promotion_log.jsonl and configs/research/measurement_result_log.jsonl are append-only: a script must only append, never rewrite or truncate.'
+    - 'A script that writes a registry/seed must be idempotent; running it twice must not renumber existing ids.'
+    - 'Findings are never deleted: superseded rows are marked SUPERSEDED/RETIRED and kept (CLAUDE.md 6.2 rule 4).'
+    - 'Semantic grounding returns GROUNDED/UNKNOWN/AMBIGUOUS/UNANSWERABLE/REFUSED; a non-GROUNDED verdict must make passed False (CLAUDE.md 6.7).'
+
+- match: scripts.maintenance
+  authority: 'CLAUDE.md 1.5, 3.1 steps 3-4, 11 Phase 5, 6.5'
+  spec:
+    - 'After a `params`-block edit the config hash must be recomputed (scripts/maintenance/_compute_hash.py); new top-level sections are hash-neutral (CLAUDE.md 6.5).'
+    - 'check_governance_invariants.py --all is the authoritative GREEN_FLOOR: the pre-commit hook and CI call the same script, so a wrapper must not narrow or reorder that floor (CLAUDE.md 1.5).'
+    - 'Promotion to production happens only through PromotionManager with an APPROVE ValidationReport; a maintenance script must not write configs/production/* around that gate (CLAUDE.md 1, 3.1 step 7).'
+
+- match: scripts.research
+  authority: 'CLAUDE.md 6.5 (Authority Ladder), MEASUREMENT_CONTRACT.md; F-019, F-022, F-025, F-035, F-082, F-083, F-119, F-120'
+  spec:
+    - 'Research authority only: a script result is information, never fusion/production authority (CLAUDE.md 6.5 Authority Ladder).'
+    - 'Corpora are read through the Corpus SSOT (corpus_store.load -> AdmittedCorpus); corpus identity is derived from the bytes consumed, not asserted as a hard-coded hash (F-119). Timestamps are canonical UTC; a configured clock identity is required, never inferred (F-120).'
+    - 'Outcomes are derived through forward_walk / multi_tp_walk under the governing exit (intrabar_fixed), not read from opportunities.jsonl, which is a DETECTION stream (F-022, F-088).'
+    - 'Cost basis is per asset class: the 12bps flat default is the crypto/FX research standard; XAUUSD/METALS uses the measured component cost model (SEM-015) and adverse stop fill (SEM-016) behind default-off gates (F-082). A wrapper must pass the cost basis its contract declares.'
+    - 'A sealed measurement contract (MC-*) declares splits, controls and evidence artifacts; a driver that does not execute a declared control/OOS split is a silent gap (F-083).'
+    - 'XAUUSD-only probes read data/mt5/XAUUSD_M15.csv; crypto majors are BNB/ETH/BTC/SOL; units: _pct vs fraction and close-relative atr vs price-unit atr*close (FM-074) must not be mixed (F-072, F-111).'
+
+- match: scripts.analysis
+  authority: 'CLAUDE.md 1.5 (lint is semantic), 6.1, 6.5; F-022, F-047, F-054'
+  spec:
+    - 'Analysis scripts are observation tools: READ-ONLY with respect to src/, configs/production/ and registries unless they declare a --write/--write-stubs flag.'
+    - 'feature_math_lint / behavior_census / script_census / config_reachability are the repo lint family; their CLI flags map to the documented modes in CLAUDE.md 1.5 and 2 (e.g. script_census --write-stubs then seed_script_registry.py).'
+    - 'Findings-citing probes must read the corpus/artifact the finding names (F-067 probe: full XAUUSD corpus; F-072: FM-074 atr_absolute).'
+    - 'Feature-DAG certification state is an append-only ledger; reseeding it wipes certification rows (F-054).'
+
+- match: scripts.training
+  authority: 'CLAUDE.md 4 (schema hash is load-bearing), 11 Phase 3; F-004, F-050, F-060, F-076, F-118'
+  spec:
+    - 'Any change to CANONICAL_FEATURES/FEATURE_SCHEMA invalidates the baseline; a trainer must read the active feature schema (currently v8.0, 71 dims after F-118) and record its hash, not assume 38/39/48/54 dims (CLAUDE.md 4; F-076, F-118).'
+    - 'Label sources must not be the F-022 detection stream without a forward_walk re-derive (F-041B, F-045, F-060).'
+    - 'Model registration goes through model_registry.py (GOV-3 atomic promotion, PROMOTION_MARGIN=2%) after the Phase-5 calibration gate (CLAUDE.md 11 Phase 3); a script that writes models/* directly bypasses that gate.'
+    - 'A trained artifact earns no runtime authority from existing (F-004 use_bitnet false on active; F-005 TradeNet unwired).'
+
+- match: scripts.data
+  authority: 'CLAUDE.md 1.5, 6.5; F-066, F-098, F-099, F-119, F-120'
+  spec:
+    - 'MT5 rates time is the bar OPEN (F-098); MT5 volume is TICK_VOLUME_APPROXIMATE (F-099); MT5 broker-server time must not be labeled UTC without the configured clock identity (F-066, F-120).'
+    - 'Fetchers write corpora that are then admitted via the Corpus SSOT; data/*.csv is gitignored (CLAUDE.md 1.5 strict MT5 fetch).'
+    - 'A fetch that silently drops or fills bars is a corpus defect: the gate is zero-tolerance (strict MT5 fetch + dataset_integrity L2 gap gate).'
+
+- match: tools.tv_forensic
+  authority: 'F-079, F-080'
+  spec:
+    - 'H4 TradingView OHLC reconciliation must fail closed: a skipped measurement is a status, not an absent key (F-079).'
+    - 'Engine vs TradingView OHLC differ only at the daily-open slot (broker 00:00 H4 / 01:00 M15); that is a cross-feed session-boundary artifact, not an engine defect (F-080). The H4 grid phase is MEASURED (phase 0), not assumed, failing closed to H4_GRID_UNRESOLVED; tolerance was pre-registered and is not widened.'
+
+- match: tools.feature_audit
+  authority: 'SPEC: no repo authority card; F-107, F-112, F-117 for feature names'
+  spec:
+    - 'Reads canonical feature names as declared by the active schema (renames at v6.0: trend_strength_z, candles_since_sweep; F-107). The H4 trunk-vs-branch comparison uses the declared clock identity (F-120).'
+
+- match: tools.xau_chart
+  authority: 'F-118, F-120'
+  spec:
+    - 'Chart tooling is a read-only presentation of corpus bars with the declared clock identity (F-120); candle-pattern markers use the registered FM-103..119 observations, not a local re-derivation (F-118, F-047).'

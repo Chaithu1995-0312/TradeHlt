@@ -1,0 +1,1804 @@
+[
+ {
+  "batch": 0,
+  "file": "D_batch00.md",
+  "wave": 1,
+  "lines": 1198,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0273",
+   "D-0275",
+   "D-0277"
+  ]
+ },
+ {
+  "batch": 1,
+  "file": "D_batch01.md",
+  "wave": 1,
+  "lines": 1317,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0278",
+   "D-0280",
+   "D-0281"
+  ]
+ },
+ {
+  "batch": 2,
+  "file": "D_batch02.md",
+  "wave": 1,
+  "lines": 1129,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0282",
+   "D-0283"
+  ]
+ },
+ {
+  "batch": 3,
+  "file": "D_batch03.md",
+  "wave": 1,
+  "lines": 1425,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0284",
+   "D-0285",
+   "D-0286",
+   "D-0287",
+   "D-0288"
+  ]
+ },
+ {
+  "batch": 4,
+  "file": "D_batch04.md",
+  "wave": 1,
+  "lines": 884,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0290",
+   "D-0291",
+   "D-0293",
+   "D-0294",
+   "D-0295",
+   "D-0297"
+  ]
+ },
+ {
+  "batch": 5,
+  "file": "D_batch05.md",
+  "wave": 1,
+  "lines": 1212,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0298",
+   "D-0299",
+   "D-0300",
+   "D-0301",
+   "D-0303",
+   "D-0304"
+  ]
+ },
+ {
+  "batch": 6,
+  "file": "D_batch06.md",
+  "wave": 1,
+  "lines": 1494,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0305",
+   "D-0306",
+   "D-0307",
+   "D-0310",
+   "D-0311",
+   "D-0312"
+  ]
+ },
+ {
+  "batch": 7,
+  "file": "D_batch07.md",
+  "wave": 1,
+  "lines": 1238,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0313",
+   "D-0314",
+   "D-0315",
+   "D-0316",
+   "D-0317",
+   "D-0318",
+   "D-0319",
+   "D-0320",
+   "D-0321",
+   "D-0322",
+   "D-0323",
+   "D-0324"
+  ]
+ },
+ {
+  "batch": 8,
+  "file": "D_batch08.md",
+  "wave": 1,
+  "lines": 1429,
+  "families": [
+   "scripts/governance"
+  ],
+  "flows": [
+   "D-0325",
+   "D-0326",
+   "D-0327",
+   "D-0328",
+   "D-0329",
+   "D-0330",
+   "D-0331",
+   "D-0332"
+  ]
+ },
+ {
+  "batch": 9,
+  "file": "D_batch09.md",
+  "wave": 1,
+  "lines": 1493,
+  "families": [
+   "scripts/governance",
+   "scripts/maintenance"
+  ],
+  "flows": [
+   "D-0334",
+   "D-0335",
+   "D-0343",
+   "D-0344",
+   "D-0348",
+   "D-0349",
+   "D-0350"
+  ]
+ },
+ {
+  "batch": 10,
+  "file": "D_batch10.md",
+  "wave": 1,
+  "lines": 1142,
+  "families": [
+   "scripts/data",
+   "scripts/maintenance"
+  ],
+  "flows": [
+   "D-0351",
+   "D-0352",
+   "D-0353",
+   "D-0354",
+   "D-0355",
+   "D-0356",
+   "D-0248",
+   "D-0249",
+   "D-0250",
+   "D-0251",
+   "D-0252",
+   "D-0253"
+  ]
+ },
+ {
+  "batch": 11,
+  "file": "D_batch11.md",
+  "wave": 1,
+  "lines": 1316,
+  "families": [
+   "scripts/data",
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0254",
+   "D-0255",
+   "D-0257",
+   "D-0258",
+   "D-0260",
+   "D-0261",
+   "D-0263",
+   "D-0614",
+   "D-0616",
+   "D-0620"
+  ]
+ },
+ {
+  "batch": 12,
+  "file": "D_batch12.md",
+  "wave": 1,
+  "lines": 1274,
+  "families": [
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0629",
+   "D-0630",
+   "D-0631",
+   "D-0632"
+  ]
+ },
+ {
+  "batch": 13,
+  "file": "D_batch13.md",
+  "wave": 1,
+  "lines": 1494,
+  "families": [
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0633",
+   "D-0636",
+   "D-0637",
+   "D-0638",
+   "D-0640"
+  ]
+ },
+ {
+  "batch": 14,
+  "file": "D_batch14.md",
+  "wave": 1,
+  "lines": 1300,
+  "families": [
+   "scripts/analysis",
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0641",
+   "D-0004",
+   "D-0009",
+   "D-0017",
+   "D-0018",
+   "D-0019",
+   "D-0021"
+  ]
+ },
+ {
+  "batch": 15,
+  "file": "D_batch15.md",
+  "wave": 1,
+  "lines": 1447,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0023",
+   "D-0028",
+   "D-0029",
+   "D-0033",
+   "D-0035",
+   "D-0037"
+  ]
+ },
+ {
+  "batch": 16,
+  "file": "D_batch16.md",
+  "wave": 1,
+  "lines": 1277,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0040",
+   "D-0044",
+   "D-0047",
+   "D-0048",
+   "D-0049"
+  ]
+ },
+ {
+  "batch": 17,
+  "file": "D_batch17.md",
+  "wave": 1,
+  "lines": 963,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0050",
+   "D-0051",
+   "D-0053"
+  ]
+ },
+ {
+  "batch": 18,
+  "file": "D_batch18.md",
+  "wave": 1,
+  "lines": 1487,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0054",
+   "D-0055",
+   "D-0056",
+   "D-0058",
+   "D-0059"
+  ]
+ },
+ {
+  "batch": 19,
+  "file": "D_batch19.md",
+  "wave": 1,
+  "lines": 1235,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0063",
+   "D-0065",
+   "D-0066",
+   "D-0068",
+   "D-0069",
+   "D-0070",
+   "D-0073",
+   "D-0075",
+   "D-0076",
+   "D-0077"
+  ]
+ },
+ {
+  "batch": 20,
+  "file": "D_batch20.md",
+  "wave": 1,
+  "lines": 1194,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0079",
+   "D-0081"
+  ]
+ },
+ {
+  "batch": 21,
+  "file": "D_batch21.md",
+  "wave": 1,
+  "lines": 1081,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0084",
+   "D-0088",
+   "D-0090"
+  ]
+ },
+ {
+  "batch": 22,
+  "file": "D_batch22.md",
+  "wave": 1,
+  "lines": 1312,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0091",
+   "D-0092",
+   "D-0093",
+   "D-0095",
+   "D-0099",
+   "D-0100",
+   "D-0107"
+  ]
+ },
+ {
+  "batch": 23,
+  "file": "D_batch23.md",
+  "wave": 1,
+  "lines": 1413,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0110",
+   "D-0113",
+   "D-0115",
+   "D-0117",
+   "D-0119"
+  ]
+ },
+ {
+  "batch": 24,
+  "file": "D_batch24.md",
+  "wave": 1,
+  "lines": 1404,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0120",
+   "D-0121",
+   "D-0125",
+   "D-0127",
+   "D-0131",
+   "D-0132",
+   "D-0136",
+   "D-0140"
+  ]
+ },
+ {
+  "batch": 25,
+  "file": "D_batch25.md",
+  "wave": 1,
+  "lines": 1170,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0146",
+   "D-0148",
+   "D-0150"
+  ]
+ },
+ {
+  "batch": 26,
+  "file": "D_batch26.md",
+  "wave": 1,
+  "lines": 692,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0151"
+  ]
+ },
+ {
+  "batch": 27,
+  "file": "D_batch27.md",
+  "wave": 1,
+  "lines": 1433,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0152",
+   "D-0157"
+  ]
+ },
+ {
+  "batch": 28,
+  "file": "D_batch28.md",
+  "wave": 1,
+  "lines": 1344,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0159",
+   "D-0161"
+  ]
+ },
+ {
+  "batch": 29,
+  "file": "D_batch29.md",
+  "wave": 1,
+  "lines": 1229,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0162",
+   "D-0163",
+   "D-0164",
+   "D-0165"
+  ]
+ },
+ {
+  "batch": 30,
+  "file": "D_batch30.md",
+  "wave": 1,
+  "lines": 1467,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0167",
+   "D-0177",
+   "D-0178",
+   "D-0181",
+   "D-0183",
+   "D-0184"
+  ]
+ },
+ {
+  "batch": 31,
+  "file": "D_batch31.md",
+  "wave": 1,
+  "lines": 1345,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0185",
+   "D-0186",
+   "D-0187",
+   "D-0188"
+  ]
+ },
+ {
+  "batch": 32,
+  "file": "D_batch32.md",
+  "wave": 1,
+  "lines": 1484,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0189",
+   "D-0192",
+   "D-0196",
+   "D-0198",
+   "D-0199"
+  ]
+ },
+ {
+  "batch": 33,
+  "file": "D_batch33.md",
+  "wave": 1,
+  "lines": 1264,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0200",
+   "D-0201",
+   "D-0203",
+   "D-0204",
+   "D-0215"
+  ]
+ },
+ {
+  "batch": 34,
+  "file": "D_batch34.md",
+  "wave": 1,
+  "lines": 1146,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0217",
+   "D-0218",
+   "D-0219",
+   "D-0221"
+  ]
+ },
+ {
+  "batch": 35,
+  "file": "D_batch35.md",
+  "wave": 1,
+  "lines": 874,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0223",
+   "D-0224"
+  ]
+ },
+ {
+  "batch": 36,
+  "file": "D_batch36.md",
+  "wave": 1,
+  "lines": 1496,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0225",
+   "D-0227",
+   "D-0229",
+   "D-0231"
+  ]
+ },
+ {
+  "batch": 37,
+  "file": "D_batch37.md",
+  "wave": 1,
+  "lines": 1223,
+  "families": [
+   "scripts/analysis",
+   "scripts/auto_train_from_opportunities.py",
+   "scripts/backtest",
+   "scripts/build_consolidated_docs.py",
+   "scripts/context",
+   "scripts/evaluation",
+   "scripts/export"
+  ],
+  "flows": [
+   "D-0234",
+   "D-0236",
+   "D-0237",
+   "D-0240",
+   "D-0242",
+   "D-0245",
+   "D-0267",
+   "D-0270"
+  ]
+ },
+ {
+  "batch": 38,
+  "file": "D_batch38.md",
+  "wave": 1,
+  "lines": 1268,
+  "families": [
+   "scripts/groq_bridge",
+   "scripts/live",
+   "scripts/multi_llm",
+   "scripts/portfolio",
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0338",
+   "D-0341",
+   "D-0342",
+   "D-0364",
+   "D-0365",
+   "D-0368"
+  ]
+ },
+ {
+  "batch": 39,
+  "file": "D_batch39.md",
+  "wave": 1,
+  "lines": 1245,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0370",
+   "D-0373",
+   "D-0378",
+   "D-0379",
+   "D-0382",
+   "D-0385",
+   "D-0386"
+  ]
+ },
+ {
+  "batch": 40,
+  "file": "D_batch40.md",
+  "wave": 1,
+  "lines": 1409,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0388",
+   "D-0390",
+   "D-0391",
+   "D-0393",
+   "D-0400",
+   "D-0402",
+   "D-0404",
+   "D-0406"
+  ]
+ },
+ {
+  "batch": 41,
+  "file": "D_batch41.md",
+  "wave": 1,
+  "lines": 1406,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0408",
+   "D-0410",
+   "D-0412",
+   "D-0413",
+   "D-0415"
+  ]
+ },
+ {
+  "batch": 42,
+  "file": "D_batch42.md",
+  "wave": 1,
+  "lines": 1448,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0418",
+   "D-0419",
+   "D-0421"
+  ]
+ },
+ {
+  "batch": 43,
+  "file": "D_batch43.md",
+  "wave": 1,
+  "lines": 1338,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0427",
+   "D-0429",
+   "D-0430",
+   "D-0431",
+   "D-0433",
+   "D-0435",
+   "D-0436"
+  ]
+ },
+ {
+  "batch": 44,
+  "file": "D_batch44.md",
+  "wave": 1,
+  "lines": 1404,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0438",
+   "D-0440",
+   "D-0442",
+   "D-0444"
+  ]
+ },
+ {
+  "batch": 45,
+  "file": "D_batch45.md",
+  "wave": 1,
+  "lines": 1069,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0446",
+   "D-0447",
+   "D-0449"
+  ]
+ },
+ {
+  "batch": 46,
+  "file": "D_batch46.md",
+  "wave": 1,
+  "lines": 1451,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0452",
+   "D-0454",
+   "D-0456",
+   "D-0457",
+   "D-0458",
+   "D-0459",
+   "D-0461"
+  ]
+ },
+ {
+  "batch": 47,
+  "file": "D_batch47.md",
+  "wave": 1,
+  "lines": 1125,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0466",
+   "D-0467",
+   "D-0472",
+   "D-0473",
+   "D-0474",
+   "D-0475"
+  ]
+ },
+ {
+  "batch": 48,
+  "file": "D_batch48.md",
+  "wave": 1,
+  "lines": 1263,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0477",
+   "D-0479"
+  ]
+ },
+ {
+  "batch": 49,
+  "file": "D_batch49.md",
+  "wave": 1,
+  "lines": 1420,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0480",
+   "D-0481",
+   "D-0482"
+  ]
+ },
+ {
+  "batch": 50,
+  "file": "D_batch50.md",
+  "wave": 1,
+  "lines": 1412,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0484",
+   "D-0485",
+   "D-0488",
+   "D-0493",
+   "D-0497"
+  ]
+ },
+ {
+  "batch": 51,
+  "file": "D_batch51.md",
+  "wave": 1,
+  "lines": 1477,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0498",
+   "D-0499",
+   "D-0500",
+   "D-0502",
+   "D-0504",
+   "D-0505",
+   "D-0507",
+   "D-0509",
+   "D-0515",
+   "D-0516"
+  ]
+ },
+ {
+  "batch": 52,
+  "file": "D_batch52.md",
+  "wave": 1,
+  "lines": 1388,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0517",
+   "D-0518",
+   "D-0519",
+   "D-0520",
+   "D-0522",
+   "D-0523",
+   "D-0525",
+   "D-0526",
+   "D-0527",
+   "D-0528",
+   "D-0529",
+   "D-0530"
+  ]
+ },
+ {
+  "batch": 53,
+  "file": "D_batch53.md",
+  "wave": 1,
+  "lines": 1227,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0531",
+   "D-0533",
+   "D-0534",
+   "D-0535",
+   "D-0536"
+  ]
+ },
+ {
+  "batch": 54,
+  "file": "D_batch54.md",
+  "wave": 1,
+  "lines": 1483,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0537",
+   "D-0538",
+   "D-0539",
+   "D-0541",
+   "D-0542",
+   "D-0544"
+  ]
+ },
+ {
+  "batch": 55,
+  "file": "D_batch55.md",
+  "wave": 1,
+  "lines": 1251,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0545",
+   "D-0546",
+   "D-0547"
+  ]
+ },
+ {
+  "batch": 56,
+  "file": "D_batch56.md",
+  "wave": 1,
+  "lines": 1443,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0550",
+   "D-0554"
+  ]
+ },
+ {
+  "batch": 57,
+  "file": "D_batch57.md",
+  "wave": 1,
+  "lines": 1433,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0555",
+   "D-0556",
+   "D-0558",
+   "D-0561",
+   "D-0562",
+   "D-0563",
+   "D-0565",
+   "D-0566",
+   "D-0567"
+  ]
+ },
+ {
+  "batch": 58,
+  "file": "D_batch58.md",
+  "wave": 1,
+  "lines": 1438,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0568",
+   "D-0569",
+   "D-0570",
+   "D-0573",
+   "D-0578"
+  ]
+ },
+ {
+  "batch": 59,
+  "file": "D_batch59.md",
+  "wave": 1,
+  "lines": 1353,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0580",
+   "D-0586",
+   "D-0587",
+   "D-0600"
+  ]
+ },
+ {
+  "batch": 60,
+  "file": "D_batch60.md",
+  "wave": 1,
+  "lines": 1286,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0602",
+   "D-0603",
+   "D-0604",
+   "D-0605"
+  ]
+ },
+ {
+  "batch": 61,
+  "file": "D_batch61.md",
+  "wave": 1,
+  "lines": 1023,
+  "families": [
+   "scripts/research",
+   "tools/_fresh_stamp_backtest.py",
+   "tools/tv_forensic"
+  ],
+  "flows": [
+   "D-0608",
+   "D-0609",
+   "D-0610",
+   "D-0644",
+   "D-0680"
+  ]
+ },
+ {
+  "batch": 62,
+  "file": "D_batch62.md",
+  "wave": 2,
+  "lines": 1392,
+  "families": [
+   "scripts/analysis",
+   "scripts/data",
+   "scripts/governance",
+   "scripts/maintenance",
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0292",
+   "D-0296",
+   "D-0346",
+   "D-0256",
+   "D-0259",
+   "D-0628",
+   "D-0639",
+   "D-0002",
+   "D-0003",
+   "D-0005",
+   "D-0008",
+   "D-0010"
+  ]
+ },
+ {
+  "batch": 63,
+  "file": "D_batch63.md",
+  "wave": 2,
+  "lines": 1313,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0015",
+   "D-0016",
+   "D-0020",
+   "D-0022",
+   "D-0025",
+   "D-0026",
+   "D-0032",
+   "D-0034"
+  ]
+ },
+ {
+  "batch": 64,
+  "file": "D_batch64.md",
+  "wave": 2,
+  "lines": 1375,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0041",
+   "D-0042",
+   "D-0043",
+   "D-0045",
+   "D-0052",
+   "D-0057",
+   "D-0060",
+   "D-0061",
+   "D-0062",
+   "D-0064",
+   "D-0067"
+  ]
+ },
+ {
+  "batch": 65,
+  "file": "D_batch65.md",
+  "wave": 2,
+  "lines": 1489,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0072",
+   "D-0074",
+   "D-0078",
+   "D-0080",
+   "D-0082",
+   "D-0083",
+   "D-0087",
+   "D-0094"
+  ]
+ },
+ {
+  "batch": 66,
+  "file": "D_batch66.md",
+  "wave": 2,
+  "lines": 1466,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0096",
+   "D-0097",
+   "D-0098",
+   "D-0102",
+   "D-0103",
+   "D-0104",
+   "D-0105"
+  ]
+ },
+ {
+  "batch": 67,
+  "file": "D_batch67.md",
+  "wave": 2,
+  "lines": 1476,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0108",
+   "D-0116",
+   "D-0118",
+   "D-0122",
+   "D-0123",
+   "D-0124"
+  ]
+ },
+ {
+  "batch": 68,
+  "file": "D_batch68.md",
+  "wave": 2,
+  "lines": 1463,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0126",
+   "D-0129",
+   "D-0130",
+   "D-0133",
+   "D-0135",
+   "D-0141",
+   "D-0143",
+   "D-0145",
+   "D-0147"
+  ]
+ },
+ {
+  "batch": 69,
+  "file": "D_batch69.md",
+  "wave": 2,
+  "lines": 984,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0149",
+   "D-0153",
+   "D-0154"
+  ]
+ },
+ {
+  "batch": 70,
+  "file": "D_batch70.md",
+  "wave": 2,
+  "lines": 1439,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0158",
+   "D-0166",
+   "D-0168",
+   "D-0169",
+   "D-0171",
+   "D-0174"
+  ]
+ },
+ {
+  "batch": 71,
+  "file": "D_batch71.md",
+  "wave": 2,
+  "lines": 1196,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0176",
+   "D-0179",
+   "D-0180",
+   "D-0182",
+   "D-0191",
+   "D-0194",
+   "D-0207",
+   "D-0208",
+   "D-0209"
+  ]
+ },
+ {
+  "batch": 72,
+  "file": "D_batch72.md",
+  "wave": 2,
+  "lines": 1296,
+  "families": [
+   "scripts/analysis",
+   "scripts/auto_train_from_opportunities.py",
+   "scripts/context",
+   "scripts/evaluation"
+  ],
+  "flows": [
+   "D-0226",
+   "D-0228",
+   "D-0230",
+   "D-0233",
+   "D-0235",
+   "D-0241",
+   "D-0246",
+   "D-0266"
+  ]
+ },
+ {
+  "batch": 73,
+  "file": "D_batch73.md",
+  "wave": 2,
+  "lines": 1227,
+  "families": [
+   "scripts/evaluation",
+   "scripts/groq_bridge",
+   "scripts/misc"
+  ],
+  "flows": [
+   "D-0268",
+   "D-0269",
+   "D-0336",
+   "D-0337",
+   "D-0339",
+   "D-0340",
+   "D-0359",
+   "D-0360"
+  ]
+ },
+ {
+  "batch": 74,
+  "file": "D_batch74.md",
+  "wave": 2,
+  "lines": 1478,
+  "families": [
+   "scripts/misc",
+   "scripts/multi_llm",
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0362",
+   "D-0363",
+   "D-0367",
+   "D-0369",
+   "D-0374",
+   "D-0375",
+   "D-0387",
+   "D-0389",
+   "D-0392",
+   "D-0394",
+   "D-0395",
+   "D-0396"
+  ]
+ },
+ {
+  "batch": 75,
+  "file": "D_batch75.md",
+  "wave": 2,
+  "lines": 1415,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0397",
+   "D-0398",
+   "D-0399",
+   "D-0405",
+   "D-0409",
+   "D-0416",
+   "D-0417",
+   "D-0424",
+   "D-0425",
+   "D-0426",
+   "D-0428",
+   "D-0432"
+  ]
+ },
+ {
+  "batch": 76,
+  "file": "D_batch76.md",
+  "wave": 2,
+  "lines": 1324,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0434",
+   "D-0437",
+   "D-0445",
+   "D-0448",
+   "D-0450",
+   "D-0463"
+  ]
+ },
+ {
+  "batch": 77,
+  "file": "D_batch77.md",
+  "wave": 2,
+  "lines": 1392,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0464",
+   "D-0465",
+   "D-0483",
+   "D-0486",
+   "D-0487",
+   "D-0489",
+   "D-0492"
+  ]
+ },
+ {
+  "batch": 78,
+  "file": "D_batch78.md",
+  "wave": 2,
+  "lines": 1460,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0496",
+   "D-0501",
+   "D-0503",
+   "D-0506",
+   "D-0508",
+   "D-0510",
+   "D-0511"
+  ]
+ },
+ {
+  "batch": 79,
+  "file": "D_batch79.md",
+  "wave": 2,
+  "lines": 1387,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0512",
+   "D-0513",
+   "D-0514",
+   "D-0521",
+   "D-0524",
+   "D-0540",
+   "D-0551",
+   "D-0553",
+   "D-0557",
+   "D-0564"
+  ]
+ },
+ {
+  "batch": 80,
+  "file": "D_batch80.md",
+  "wave": 2,
+  "lines": 1393,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0571",
+   "D-0572",
+   "D-0574",
+   "D-0575",
+   "D-0576",
+   "D-0579",
+   "D-0581",
+   "D-0582",
+   "D-0584",
+   "D-0585"
+  ]
+ },
+ {
+  "batch": 81,
+  "file": "D_batch81.md",
+  "wave": 2,
+  "lines": 1396,
+  "families": [
+   "scripts/research",
+   "scripts/update_config_hash.py"
+  ],
+  "flows": [
+   "D-0598",
+   "D-0599",
+   "D-0612",
+   "D-0642"
+  ]
+ },
+ {
+  "batch": 82,
+  "file": "D_batch82.md",
+  "wave": 3,
+  "lines": 1395,
+  "families": [
+   "scripts/data",
+   "scripts/governance",
+   "scripts/maintenance"
+  ],
+  "flows": [
+   "D-0274",
+   "D-0276",
+   "D-0279",
+   "D-0289",
+   "D-0302",
+   "D-0308",
+   "D-0309",
+   "D-0333",
+   "D-0345",
+   "D-0347",
+   "D-0357",
+   "D-0262"
+  ]
+ },
+ {
+  "batch": 83,
+  "file": "D_batch83.md",
+  "wave": 3,
+  "lines": 1491,
+  "families": [
+   "scripts/data",
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0264",
+   "D-0265",
+   "D-0615",
+   "D-0617",
+   "D-0618",
+   "D-0619",
+   "D-0621",
+   "D-0622",
+   "D-0623",
+   "D-0624",
+   "D-0625"
+  ]
+ },
+ {
+  "batch": 84,
+  "file": "D_batch84.md",
+  "wave": 3,
+  "lines": 1187,
+  "families": [
+   "scripts/_tmp_measure_rag_ranking.py",
+   "scripts/analysis",
+   "scripts/training"
+  ],
+  "flows": [
+   "D-0626",
+   "D-0627",
+   "D-0634",
+   "D-0635",
+   "D-0001",
+   "D-0006",
+   "D-0007",
+   "D-0011",
+   "D-0012",
+   "D-0013",
+   "D-0014",
+   "D-0024"
+  ]
+ },
+ {
+  "batch": 85,
+  "file": "D_batch85.md",
+  "wave": 3,
+  "lines": 1131,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0030",
+   "D-0031",
+   "D-0036",
+   "D-0038",
+   "D-0039",
+   "D-0046",
+   "D-0071",
+   "D-0085",
+   "D-0086",
+   "D-0089",
+   "D-0101",
+   "D-0109"
+  ]
+ },
+ {
+  "batch": 86,
+  "file": "D_batch86.md",
+  "wave": 3,
+  "lines": 1177,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0111",
+   "D-0112",
+   "D-0128",
+   "D-0134",
+   "D-0137",
+   "D-0138",
+   "D-0139",
+   "D-0142",
+   "D-0144",
+   "D-0155",
+   "D-0156",
+   "D-0160"
+  ]
+ },
+ {
+  "batch": 87,
+  "file": "D_batch87.md",
+  "wave": 3,
+  "lines": 1366,
+  "families": [
+   "scripts/analysis"
+  ],
+  "flows": [
+   "D-0170",
+   "D-0172",
+   "D-0173",
+   "D-0175",
+   "D-0190",
+   "D-0193",
+   "D-0195",
+   "D-0197",
+   "D-0202",
+   "D-0205",
+   "D-0206"
+  ]
+ },
+ {
+  "batch": 88,
+  "file": "D_batch88.md",
+  "wave": 3,
+  "lines": 1203,
+  "families": [
+   "scripts/analysis",
+   "scripts/backtest"
+  ],
+  "flows": [
+   "D-0211",
+   "D-0212",
+   "D-0213",
+   "D-0214",
+   "D-0216",
+   "D-0220",
+   "D-0222",
+   "D-0238"
+  ]
+ },
+ {
+  "batch": 89,
+  "file": "D_batch89.md",
+  "wave": 3,
+  "lines": 1322,
+  "families": [
+   "scripts/backtest",
+   "scripts/context",
+   "scripts/control_plane",
+   "scripts/export",
+   "scripts/metrics",
+   "scripts/misc",
+   "scripts/rag_index.py",
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0239",
+   "D-0243",
+   "D-0244",
+   "D-0247",
+   "D-0272",
+   "D-0358",
+   "D-0361",
+   "D-0366",
+   "D-0371",
+   "D-0372",
+   "D-0376",
+   "D-0377"
+  ]
+ },
+ {
+  "batch": 90,
+  "file": "D_batch90.md",
+  "wave": 3,
+  "lines": 1089,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0380",
+   "D-0381",
+   "D-0383",
+   "D-0401",
+   "D-0403",
+   "D-0407",
+   "D-0414",
+   "D-0422",
+   "D-0423",
+   "D-0439",
+   "D-0441",
+   "D-0443"
+  ]
+ },
+ {
+  "batch": 91,
+  "file": "D_batch91.md",
+  "wave": 3,
+  "lines": 646,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0451",
+   "D-0453",
+   "D-0455",
+   "D-0460",
+   "D-0462",
+   "D-0468",
+   "D-0469",
+   "D-0470",
+   "D-0471",
+   "D-0476",
+   "D-0478",
+   "D-0490"
+  ]
+ },
+ {
+  "batch": 92,
+  "file": "D_batch92.md",
+  "wave": 3,
+  "lines": 1405,
+  "families": [
+   "scripts/research"
+  ],
+  "flows": [
+   "D-0491",
+   "D-0494",
+   "D-0495",
+   "D-0532",
+   "D-0543",
+   "D-0549",
+   "D-0552",
+   "D-0560",
+   "D-0577",
+   "D-0583",
+   "D-0588",
+   "D-0590"
+  ]
+ },
+ {
+  "batch": 93,
+  "file": "D_batch93.md",
+  "wave": 3,
+  "lines": 941,
+  "families": [
+   "scripts/research",
+   "scripts/tmp_cert_worktrees.py",
+   "tools/_tmp_cost_audit_replay.py"
+  ],
+  "flows": [
+   "D-0591",
+   "D-0592",
+   "D-0593",
+   "D-0594",
+   "D-0595",
+   "D-0597",
+   "D-0601",
+   "D-0606",
+   "D-0607",
+   "D-0611",
+   "D-0613",
+   "D-0645"
+  ]
+ },
+ {
+  "batch": 94,
+  "file": "D_batch94.md",
+  "wave": 3,
+  "lines": 802,
+  "families": [
+   "tools/btcusdt_crt_v3_replay.py",
+   "tools/feature_audit"
+  ],
+  "flows": [
+   "D-0646",
+   "D-0647",
+   "D-0648",
+   "D-0649",
+   "D-0650",
+   "D-0651",
+   "D-0652",
+   "D-0653",
+   "D-0654",
+   "D-0656",
+   "D-0657",
+   "D-0658"
+  ]
+ },
+ {
+  "batch": 95,
+  "file": "D_batch95.md",
+  "wave": 3,
+  "lines": 777,
+  "families": [
+   "tools/feature_audit",
+   "tools/h4_long_holdout",
+   "tools/tv_forensic"
+  ],
+  "flows": [
+   "D-0659",
+   "D-0660",
+   "D-0661",
+   "D-0662",
+   "D-0663",
+   "D-0664",
+   "D-0665",
+   "D-0666",
+   "D-0667",
+   "D-0668",
+   "D-0669",
+   "D-0670"
+  ]
+ },
+ {
+  "batch": 96,
+  "file": "D_batch96.md",
+  "wave": 3,
+  "lines": 1392,
+  "families": [
+   "tools/tv_forensic"
+  ],
+  "flows": [
+   "D-0671",
+   "D-0672",
+   "D-0673",
+   "D-0674",
+   "D-0675",
+   "D-0676",
+   "D-0677",
+   "D-0679",
+   "D-0686",
+   "D-0681",
+   "D-0682"
+  ]
+ },
+ {
+  "batch": 97,
+  "file": "D_batch97.md",
+  "wave": 3,
+  "lines": 822,
+  "families": [
+   "tools/tv_forensic",
+   "tools/xau_chart"
+  ],
+  "flows": [
+   "D-0683",
+   "D-0684",
+   "D-0685",
+   "D-0687",
+   "D-0688",
+   "D-0689",
+   "D-0690",
+   "D-0691",
+   "D-0692",
+   "D-0693"
+  ]
+ }
+]
