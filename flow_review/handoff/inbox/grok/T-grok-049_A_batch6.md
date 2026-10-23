@@ -1,9 +1,9 @@
-id: T-grok-017
+id: T-grok-049
 to: grok
 created: 2026-10-24
-reply_to: flow_review/handoff/outbox/T-grok-017.reply.md
+reply_to: flow_review/handoff/outbox/T-grok-049.reply.md
 
-Open `flow_review/packets/A_batch10.md`. It holds several review packets; each starts with a banner line
+Open `flow_review/packets/A_batch6.md`. It holds several review packets; each starts with a banner line
 `PACKET <flow id>` and carries its own instructions, code, KNOWN list and reply format. Review EVERY packet in
 the file, one after the other, exactly as that packet instructs (semantic review, no style comments, do not
 re-report KNOWN items, say "no findings" if there are none). You may read the repo to resolve a "Need to see";
