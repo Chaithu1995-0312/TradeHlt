@@ -21,11 +21,22 @@
     - 'TradeLifecycleEngine is emit-only: it wraps scanner._simulate (trail_mult=0.5), forward_walk(intrabar_fixed) and six frozen joint states; mismatch between them is state membership, not an error; it does not invent exit semantics.'
     - 'opportunity outcome/rr fields are a DETECTION stream, not realized truth; realized truth is derived via the governing exit (F-022).'
 
-- match: research.oracle
-  authority: 'oracle/reference_walker.py + oracle/exit_sweep.py module docstrings; F-087, F-088, SEM-017, SEM-019'
+- match: research.oracle.multi_tp_walk
+  authority: 'oracle/multi_tp_walk.py + reference_walker.py module docstrings; F-088, SEM-017'
   spec:
     - 'reference_walker is a deliberately naive TWIN of multi_tp_walk: two INDEPENDENT legs (partial leg to TP1, runner leg to TP2), each walked to its own exit and SUMMED; it must agree algebraically with the blended single-position kernel.'
     - 'Production trade object: close 50% at TP1, reassign the stop to entry + 0.5*(tp1-entry), run the rest to TP2; effective intra-bar tie-break is SL-FIRST (F-088).'
+    - 'multi_tp_walk rejects a bad direction, a wrong-side stop, a non-positive risk and partial_fraction outside [0,1]; trail_fraction=None means no stop move.'
+
+- match: research.oracle.reference_walker
+  authority: 'oracle/reference_walker.py module docstring; F-088, SEM-017'
+  spec:
+    - 'reference_walker is a deliberately naive TWIN of multi_tp_walk: two INDEPENDENT legs (partial leg to TP1, runner leg to TP2), each walked to its own exit and SUMMED; it must agree algebraically with the blended single-position kernel.'
+    - 'reference_walk states "Same contract as multi_tp_walk" (same input validation and None-trail semantics).'
+
+- match: research.oracle.exit_sweep
+  authority: 'oracle/exit_sweep.py module docstring; F-087, SEM-019'
+  spec:
     - 'exit_sweep: every cell is the SAME entry population (every bar, one direction) under a different exit, so differences are attributable to the exit alone.'
     - 'A structurally unreachable cell (trail wider than the remaining distance to target) is labelled STRUCTURALLY_INERT, never reported as a measured no-effect (SEM-019).'
     - 'Passive same-direction exposure is carried on every cell and is the binding control (no benchmarking against zero on a drifting instrument).'

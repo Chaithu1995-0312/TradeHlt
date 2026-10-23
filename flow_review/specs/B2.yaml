@@ -1,0 +1,143 @@
+# Tier B spec cards, part 2 (batches 04+). Same rules as B.yaml: every bullet from a named repo authority
+# (module docstring / CLAUDE.md / F-id); nothing invented; no card => SPEC: UNKNOWN => DOCUMENTATION GAP.
+
+- match: data_ingestion.ohlcv_schema
+  authority: 'src/data_ingestion/ohlcv_schema.py module docstring'
+  spec:
+    - 'Single source of truth for the historical-data column contract: six mandatory fields, no defaults, no auto-generation, no column substitution, no zero/one-fill.'
+    - 'Missing column, or NaN / non-numeric / negative volume / inconsistent high-low values, is a schema violation and must fail fast.'
+    - 'Three phases: PRESENCE (six columns exist), INTEGRITY (no NaN, volume >= 0, high/low consistent), PROVENANCE (require_reviewed_clock).'
+    - 'parse_ohlcv_timestamp accepts only OHLCV_DATE_FORMATS (the %d/%m/%Y %H:%M entry is day-first); an unparseable timestamp is a schema violation.'
+
+- match: data_ingestion.historical_fetcher
+  authority: 'src/data_ingestion/historical_fetcher.py module docstring; config section data_ingestion'
+  spec:
+    - 'Per pair and timeframe the priority chain is: (1) local TimescaleDB serves existing rows and only the missing range is fetched, (2) MT5 Python API if connected and mt5_enabled, (3) CSV fallback {pair}_{timeframe}.csv from csv_fallback_dir.'
+    - 'Settings come from the production config section "data_ingestion" (strict reads; no silent defaults, CLAUDE.md 6.5).'
+    - 'NOTE: this module predates the Corpus SSOT; its output is not an admitted corpus (CORPUS_AUTHORITY.md: only corpus_gate.admit_corpus admits).'
+
+- match: data_ingestion.dataset_registry
+  authority: 'src/data_ingestion/dataset_registry.py module docstring'
+  spec:
+    - 'Dataset Identity is the authority: one canonical admitted artifact per bound dataset; coarser frames are direct ParentCandleBuilder projections.'
+    - 'Bound XAUUSD M15 loads reuse xauusd_phase1_candidate for hash/range; unbound instruments are path-passthrough (R3 v1 scope).'
+    - 'Native HTF CSVs listed as FORENSIC on a bound dataset cannot enter CandleLoader as a corpus.'
+    - 'Grants no APPROVED / AUTHORITATIVE / ECONOMICALLY_ADMISSIBLE status and does not close OHLCV.'
+
+- match: data_ingestion.xauusd_phase1_candidate
+  authority: 'src/data_ingestion/xauusd_phase1_candidate.py module docstring; docs/governance/xauusd_m15_phase1_frozen_candidate.json'
+  spec:
+    - 'Fail-closed identity verification of the frozen XAUUSD M15 Phase-1 candidate; scope freeze only (not AUTHORITATIVE / VALIDATED / ECONOMICALLY_ADMISSIBLE).'
+    - 'Drift of path, hash, row count or time range versus the frozen JSON is a hard failure; Phase-1 validation paths must call require_phase1_frozen_candidate / verify_phase1_frozen_candidate before treating bytes as the candidate.'
+
+- match: research.oracle.labeler
+  authority: 'src/research/oracle/labeler.py module docstring; SEM-018, SEM-017'
+  spec:
+    - 'Simulates a hypothetical trade at EVERY bar in BOTH directions under the production Entry/SL/TP1/TP2 geometry (SEM-017); label set = bars x {long,short} x {disp_bar,fixed_atr} x {production,optimistic} (~378,000 units on XAUUSD M15).'
+    - 'Labels describe the past; selecting bars by realised outcome is lookahead BY CONSTRUCTION - they are not an edge and need a forward rule on an unselected partition.'
+
+- match: research.oracle.scan
+  authority: 'src/research/oracle/scan.py module docstring'
+  spec:
+    - 'Oracle labels OVERLAP (bar t and t+1 share horizon-1 forward bars): effective n is about bars/horizon, so every interval is a BLOCK bootstrap over _pos // horizon, never i.i.d.'
+    - 'A cell must beat the DIRECTION-MATCHED base rate and the long_only control (binding on a drifting corpus), not zero.'
+
+- match: research.oracle.exit_analysis
+  authority: 'src/research/oracle/exit_analysis.py module docstring; SEM-020, SEM-017, SEM-015'
+  spec:
+    - 'Exit-capture decomposition against the object and cost that actually apply: the SEM-017 two-target object and the measured component cost (SEM-015), not forward_walk + flat 12bps.'
+    - 'Three ceilings, only one is headroom: perfect_information (E[MFE_r] - min_cost, unattainable), causal (best net E over the declared policy grid using past bars only), incumbent (what production realises).'
+
+- match: research.oracle.stop_policy
+  authority: 'src/research/oracle/stop_policy.py module docstring; SEM-019; F-087'
+  spec:
+    - 'Causal dynamic stop policies for the two-target object: the stop applied to bar i may depend ONLY on bars strictly before i.'
+    - 'tighten_only: a proposed stop may only move toward price, never away; enforced centrally so a policy bug cannot widen risk.'
+    - 'Ratchet-type rules cannot be faithfully simulated from OHLC when the ratchet condition and the stop touch fall in the same bar (within-bar order unknowable); such arms are reported as a band.'
+
+- match: research.path
+  authority: 'src/research/path/ambiguity_census.py module docstring; F-025, F-087'
+  spec:
+    - 'Measure-only census of how often the same-bar SL-before-TP tie-break fires and the worst case it could cost; reads forward_walk, never edits it; mirrors exit_grid.sweep_instrument cell-for-cell (same Entry population/grid/kernel call).'
+    - 'reality_gap == mfe_capture - e_gross: mfe_capture is tie-break IMMUNE, e_gross is tie-break EXPOSED, so a pessimistic tie-break inflates F-025 reality_gap one-for-one.'
+    - 'Three populations are counted separately; conflating them is the primary way the census could lie.'
+
+- match: research.mc_kit
+  authority: 'src/research/mc_kit/stats.py module docstring'
+  spec:
+    - 'trade_stats returns {n, gross_mean, net_mean, win_rate, pf} from y_R_gross / y_R_net rows and replaces byte-identical copies in the sujan_crt and mother_range drivers.'
+    - 'arm_cells replaces computationally identical agree/disagree cell bodies (same four statistics per side, same null/zero handling), proven equal by a parity floor.'
+    - 'sign() is the shared >/</0/None classifier used by the asymmetry, magnitude and mother_range contracts.'
+
+- match: research.k23_table
+  authority: 'src/research/k23_table/table.py module docstring (pre-registration v1 sections 4-8)'
+  spec:
+    - 'Cells = (heuristic, bin, direction). S1 is vs the direction-matched pooled base, S2 vs the pooled long-only control; joint block bootstrap under two block schemes (A episode, B fixed 40-bar); reported CI = the LOWER of the two lower bounds, reported p = the LARGER p.'
+    - 'BH-FDR over eligible discovery cells; the holdout is read only after discovery verdicts exist.'
+
+- match: research.clean_labels
+  authority: 'src/research/clean_labels/builder.py module docstring; F-022'
+  spec:
+    - 'Governing path truth is research.measurement.forward_walk(exit_model=intrabar_fixed) and horizon_excursion; stream fields (opportunities.jsonl outcome/rr) are diagnostics only (F-022).'
+    - 'Builds TradeNet Bernoulli heads and Envelope continuous targets from the same unit population as the episodes detection projector (geometry extraction mirrors clean_labels.builder._geometry).'
+
+- match: research.episodes.events
+  authority: 'src/research/episodes/events.py module docstring'
+  spec:
+    - 'EventEngine derives sparse milestones from an episode timeline: PURE (same episode + rulepack -> same EventSet; no I/O/randomness/clock), POLICY-FREE (a detector may read the entry geometry and the observation prefix, never an exit policy; TP_TOUCH means price reached the level, not that the trade won), NON-MUTATING.'
+    - 'Detectors consume the Derived layer (mfe_r / mae_r / unrealized_pnl_r / distance_to_sl_raw), recomputed on the fly if the episode was stored observation-only.'
+
+- match: research.episodes.policy
+  authority: 'src/research/episodes/policy.py module docstring; substrate section 18'
+  spec:
+    - 'PolicyEvaluator wraps research.measurement.forward_walk and contains NO exit logic of its own (no SL/TP comparison, tie-break or trailing ratchet); its labels must be field-identical to what clean_labels produces from the same units.'
+    - 'The Signal is reconstructed as in clean_labels.builder: atr = risk_distance, sl_atr_mult = 1.0, tp_atr_mult = |tp-entry|/risk. Multi-level exits (TP1/TP2 + partial, F-056) are a declared non-goal. The episode is never mutated.'
+
+- match: research.episodes.projectors.detection
+  authority: 'src/research/episodes/projectors/detection.py module docstring; F-022'
+  spec:
+    - 'Takes ONLY entry GEOMETRY (timestamp, direction, entry, sl, tp) from opportunities.jsonl; every stream label goes to metadata.diagnostics and may not be read as truth. Canonical labels come from PolicyEvaluator re-walking the timeline.'
+    - 'Geometry extraction mirrors clean_labels.builder._geometry so both builders select the IDENTICAL unit population.'
+
+- match: research.episodes.projectors.spine
+  authority: 'src/research/episodes/projectors/spine.py module docstring'
+  spec:
+    - 'OFFLINE ONLY: reads {INSTRUMENT}_trades.csv after the fact; nothing in TradeJournal or the backtest hot loop writes an episode.'
+    - 'TradePathStats (mfe_price/mae_price/bars_to_peak/bars_to_trough) is NOT persisted per trade in the CSV (only aggregate percentiles in summary.json); probe_ledger() reports this and per-trade MFE/MAE parity is not executable.'
+    - 'candle_idx is offset +1 from opened_at (measured uniformly on the reference run); the join must account for it.'
+
+- match: research.episodes.query
+  authority: 'src/research/episodes/query.py module docstring'
+  spec:
+    - 'Library API (no string DSL). Results are VIEWS, never new truth; chaining is immutable (every builder method returns a NEW query); query_hash() is a stable digest of the ordered predicate list.'
+    - 'Selection on a DERIVED path (where_derived) uses information after entry and is forward-looking: it is NOT an edge.'
+
+- match: research.episodes.schema
+  authority: 'src/research/episodes/schema.py module docstring (protocol OE_L1)'
+  spec:
+    - 'Canonical episode = ENTRY SNAPSHOT + OBSERVATION TIMELINE + PROVENANCE only; labels/events/annotations are derived artifacts with their own provenance.'
+    - 'EpisodeProvenance has NO exit_policy_hash (policy identity lives on the LabelSet); Derived has NO stop/tp (policy state). Derived is a recomputable cache (EpisodeStep.derived may be None in storage and is rebuilt via recompute_derived()).'
+
+- match: research.episodes.store
+  authority: 'src/research/episodes/store.py module docstring'
+  spec:
+    - 'Canonical serialization + I/O, format-agnostic (v1 = gzipped JSONL). Round-trip contract: from_dict(to_dict(ep)) preserves content_hash() exactly.'
+    - 'The derived layer is a regenerable cache: write_episodes(cache_derived=False) drops it, read_episodes(rebuild_derived=True) reconstructs it.'
+
+- match: research.episodes.flat
+  authority: 'src/research/episodes/flat.py module docstring'
+  spec:
+    - 'Tier-2 projection: one row per (episode, timestep), derived idempotently from Tier 1 (same episodes -> byte-identical rows); never a source of truth; stable ordered columns. Label and event columns are OPT-IN.'
+
+- match: research.episodes.tensors
+  authority: 'src/research/episodes/tensors.py module docstring'
+  spec:
+    - '[N,T,D] views are never canonical (regenerable cache). Channels are R-NORMALIZED by default (divide by risk_distance); price channels are direction-signed so a long and a short with identical geometry produce identical rows.'
+    - 'Variable-length episodes are padded to T with an explicit mask (mask[n,t]==1 marks a real observation).'
+
+- match: research.episode_agreement
+  authority: 'src/research/episode_agreement.py module docstring (Phase 2C, AGR-v0)'
+  spec:
+    - 'Agreement only FOLDS propositions (it discovers no new relationship). Prime law: it must preserve conflict and never turn conflict into false agreement.'
+    - 'Verdict AGR-v0: BREAK = any unresolved exit-claim CONFLICT or missing O11/O12 propositions; PARTIAL = no CONFLICT but exit INSUFFICIENT/SILENT or zero SAME_EVENT on exit claims; COHERENT = O11 SAME_EVENT, O12 ORTHOGONAL|SAME_EVENT, zero CONFLICT, exit claims present.'
+    - 'Authority research_shadow; PRODUCTION_BEHAVIOR_CHANGED=NO.'
