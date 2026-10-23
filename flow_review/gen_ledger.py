@@ -18,7 +18,7 @@ RANK = {"PENDING": 0, "PACKET_ISSUED": 1, "GROK_DONE": 2, "CROSSCHECKED": 3, "TE
 PRIORITY = ["runtime", "core", "engines", "execution", "strategies", "features", "config_layer",
             "inout", "live", "regime", "portfolio", "structure"]
 # batches whose Grok reply has been received and cross-checked
-REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED"}
+REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED", "A_batch2.md": "CROSSCHECKED"}
 
 
 def pkg(fn, root):
