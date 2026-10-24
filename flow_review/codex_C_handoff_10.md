@@ -1,0 +1,74 @@
+# Tier C hand-off 10 to Codex - C_batch30..32 (T-grok-033..035), FRC-523+ (2026-10-24)
+
+One failing pytest per row under tests/flow_review/test_frc_NNN.py. Use tmp_path/monkeypatch; never write the real tree. Only a failing test confirms;
+a passing one is a FALSE ALARM; if the intended behaviour is not established by a repo authority, say INSUFFICIENT EVIDENCE.
+The check text says what I verified myself ('Not re-verified' = Grok's claim only). Full rows: flow_review/bugs_C.jsonl.
+
+- **FRC-523** [Med] C-0120 `src/interpreters/reference.py:109-116 + research/indicators.py:33-36` - MovingAverageCross accepts fast_period 0 or negative (guard compares raw args only) and sma() with period 0 averages the whole window
+  - check: Code read reference.py:108-112 (only 'fast >= slow' raises) and indicators.py:33-36 (list(window)[-period:]; -0 is the whole list).
+- **FRC-525** [Med] C-0121 `src/interpreters/regime_observer.py:227-235` - the observer computes terciles over the whole window while RegimeLabeler.label_series uses the trailing tercile_window, so labels/confidence differ
+  - check: Not re-verified by me; Grok source read only.  Not a restatement of F-030/F-043.
+- **FRC-527** [High] C-0202 `src/uat/kill_switch.py:211-217,170-174` - _save_state swallows OSError, so a trip that cannot be persisted reloads as clear on the next process; reset() logs success regardless
+  - check: Code read kill_switch.py:165-175 (reset calls _save_state then logs success) and :210-217 (except OSError: log only). Fail-open class (F-102/F-105).
+- **FRC-528** [Med] C-0202 `src/uat/kill_switch.py:176-187` - status_dict indexes state keys without defaults, so a partial state file raises KeyError
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-529** [High] C-0203 `src/uat/monte_carlo.py:160-175,248` - MonteCarloEngine returns p_ruin_pass=True with status INSUFFICIENT_DATA when fewer than MIN_TRADES trades, and the area-5 summary reads only that bit
+  - check: Code read monte_carlo.py:160-175: INSUFFICIENT_DATA return has p_ruin=0.0, p_ruin_pass=True. llm_logger consumption (:469,406) per Grok.
+- **FRC-530** [Med] C-0203 `src/uat/monte_carlo.py:218-241` - p05/p50/p95 equity curves are sampled by simulation index, not ranked by final equity, and the stride drops the last point
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-534** [High] C-0204 `src/uat/kill_switch.py:203-209,220-228` - a corrupt or unreadable kill-switch state file loads as the default (untripped, zero losses) instead of failing closed
+  - check: Code read kill_switch.py:203-209: except (JSONDecodeError, OSError): warning 'resetting'; return self._default_state() (tripped False). A valid-JSON partial dict is returned unmerged.
+- **FRC-535** [Med] C-0204 `src/uat/kill_switch.py:46-54` - current_week uses %Y-W%W (calendar year, Monday week) and a local-date day bucket while trip_ts is UTC
+  - check: Not re-verified by me; Grok source read only.  Clock-label class.
+- **FRC-537** [Med] C-0205 `src/utils/llm_logger.py:476-484` - Area 6 summary sets kill_switch_triggered True when any kill event exists and copies loss/threshold from the last event only
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-541** [Med] C-0206 `src/uat/uat_runner.py:440-446,200` - the per-area logger persists across runs, so a second run_all is scored on the first run's signals
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-545** [Med] C-0207 `src/uat/monte_carlo.py:160-175 + llm_logger.py:332` - an INSUFFICIENT_DATA Monte Carlo result raises no anomaly in log_monte_carlo
+  - check: Not re-verified by me; Grok source read only.  Related to the confirmed p_ruin_pass=True row.
+- **FRC-547** [Med] C-0207 `src/uat/uat_runner.py:276-278` - profit_factor is 0 when gross_loss == 0, even for an all-win book, so the overfit check never fires
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-548** [Med] C-0207 `src/uat/uat_runner.py:248-257 + llm_logger.py:286-293` - a missing sl_inr becomes -1 and passes the INR check; log_alert flags only latency
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-549** [Med] C-0207 `src/uat/uat_runner.py:245-256` - one malformed alert record raises and aborts later areas
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-552** [High] C-0208 `src/uat/kill_switch.py:46-54,129-131` - the weekly loss key is %Y-W%W (calendar year, Monday week 0) though documented as ISO week; the accumulator resets whenever the string changes, e.g. across a year boundary inside one ISO week
+  - check: Code read kill_switch.py:46 (_ISO_WEEK = '%Y-W%W'), :53-54, :129-131 (reset on change). Reachable from live_engine_hook.register_trade_outcome (live_engine_hook.py:846). Same row as the earlier kill_switch clock-label finding, now confirmed.
+- **FRC-554** [Med] C-0208 `src/uat/uat_runner.py:322-339,376-384` - area 6 writes real state files under logs/ks_uat_test*_state.json, treats a False register_trade return as 'did not trip', and records threshold 1000 for every scenario
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-555** [Med] C-0208 `src/uat/uat_runner.py:402-404` - a NO_TRADE edge case passes for BUY with confidence 0
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-556** [Med] C-0208 `src/uat/uat_runner.py:493-499,404` - EC-07 expects 'ANY' signal so the 25k stop-cap check never runs
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-558** [Med] C-0084 `src/cognitive/cognitive_bus.py:106-126` - stop() does not join the consumer thread, so a quick start() can run two consumers
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-561** [Med] C-0085 `src/events/event_fabric.py:153 + cognitive_bus.py:358` - event envelope timestamp uses local strftime with a literal Z
+  - check: Code read: same time.strftime('%Y-%m-%dT%H:%M:%SZ') pattern as the engine_telemetry fallback (event_fabric.py:153 per Grok; cognitive_bus.py:358 not re-opened). Clock-label class (F-066/F-120).
+- **FRC-562** [Med] C-0085 `src/cognitive/cognitive_bus.py:204-207,282-283` - after 3 failed engine inits every snapshot is silently discarded without counting as dropped
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-564** [High] C-0146 `src/utils/parquet_store.py:615-624 + replay_memory_engine.py:387-392` - iter_records yields decoded Parquet rows inside the try; a later failure yields the whole JSONL as well, so a consumer receives the prefix twice
+  - check: Code read parquet_store.py:606-625: rows yielded inside 'try', 'except Exception: yield from _iter_jsonl_projected(...)'. Replay is sidecar-only (F-012), but the iterator is shared.
+- **FRC-565** [Med] C-0146 `src/replay/replay_memory_engine.py:312-318` - a corrupt or unreadable zone registry returns None like a missing one, and the load log still reports success
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-568** [Med] C-0147 `src/replay/replay_memory_engine.py:502-518` - _assign_cluster reads only center/centroid + zone_id; the default models/zone_registry.json is v2_gaussian (id + mu), so every zone is skipped and every record gets cluster 0
+  - check: Code read replay_memory_engine.py:498-518 (continue when no center/centroid or no zone_id); head of models/zone_registry.json shows schema_version v2_gaussian. Whether zones carry id/mu (not zone_id/center) is Grok's read of the file, not fully re-opened. cognitive_layer is disabled on the active config.
+- **FRC-569** [Med] C-0147 `src/replay/replay_memory_engine.py:494-496` - a feature missing from the record is scored as 0.0 although the producer drops such records
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-570** [Med] C-0147 `src/utils/registry_refresh.py:71-75` - a failed mark_loaded leaves the watcher unable to report the file first appearance
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-574** [Med] C-0228 `src/replay/replay_memory_engine.py:366,375` - float(rec['rr_achieved']) / features_dict.values() raise TypeError/AttributeError which the (KeyError, ValueError) handler does not catch, so one malformed line aborts the whole file
+  - check: Code read replay_memory_engine.py:360-377: handler is 'except (KeyError, ValueError)'; float(None) raises TypeError.
+- **FRC-575** [Med] C-0228 `src/replay/replay_memory_engine.py:437-449` - an unparseable timestamp returns age 0.0 and gets the maximum decay weight
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-577** [Med] C-0228 `src/utils/jsonl_writer.py:64-67` - iter_jsonl skips corrupt lines without a JSONL_CORRUPTION event on the fallback path
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-578** [Med] C-0230 `src/replay/replay_memory_engine.py:259-264,216-218` - get_replay_features fills five fields from the raw cluster even below min_cluster_samples while others are neutral
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-581** [Med] C-0230 `src/utils/registry_refresh.py:56-63` - the first successful needs_reload after construction returns False and swallows the file first appearance
+  - check: Not re-verified by me; Grok source read only.  Related to the mark_loaded row.
+- **FRC-582** [High] C-0123 `src/llm_research/evaluator.py:137-143,70` - estimated_bad_trades_removed is the estimated WINNER count (removed*win_rate) though documented as losers
+  - check: Code read evaluator.py:137-143 (returns int(removed * baseline.win_rate); docstring says bad trades/losers) and :64-70 (stored as estimated_bad_trades_removed).
+- **FRC-583** [High] C-0123 `src/llm_research/evaluator.py:126-134` - _filter_quality_score ignores removed_wins and returns 1.0 whenever hybrid win rate >= baseline, so a filter that removed only winners can score POSITIVE
+  - check: Code read evaluator.py:126-134: removed_wins unused; verdict POSITIVE above filter_quality_positive.
+- **FRC-584** [Med] C-0123 `src/llm_research/evaluator.py:87-99` - keep_policy passes with an UNKNOWN overfitting verdict and next_step names hybrid regardless of preferred_mode
+  - check: Not re-verified by me; Grok source read only. 
