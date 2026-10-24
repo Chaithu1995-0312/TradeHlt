@@ -1,0 +1,117 @@
+{
+ "date": "2026-10-24",
+ "source": "T-codex-037..039; tracker re-ran with --runxfail on the D tree (35 files fail as claimed, 4 pass); normal run 35 xfailed (strict). Helper tests/flow_review/_t037_support.py imported (tmp_path sandbox, blocks .env).",
+ "failing_confirmed": {
+  "FRC-053": [
+   "tests/flow_review/test_frc_053.py::test_unknown_step_does_not_report_plan_success"
+  ],
+  "FRC-055": [
+   "tests/flow_review/test_frc_055.py::test_spaced_product_prefix_is_removed"
+  ],
+  "FRC-057": [
+   "tests/flow_review/test_frc_057.py::test_export_prefixed_key_is_preserved"
+  ],
+  "FRC-058": [
+   "tests/flow_review/test_frc_058.py::test_quoted_dotenv_hash_is_preserved"
+  ],
+  "FRC-061": [
+   "tests/flow_review/test_frc_061.py::test_run_lookup_respects_full_id"
+  ],
+  "FRC-063": [
+   "tests/flow_review/test_frc_063.py::test_zero_line_tail_is_empty"
+  ],
+  "FRC-064": [
+   "tests/flow_review/test_frc_064.py::test_numeric_anomalies_do_not_escape"
+  ],
+  "FRC-067": [
+   "tests/flow_review/test_frc_067.py::test_longer_finding_prefix_disambiguates"
+  ],
+  "FRC-068": [
+   "tests/flow_review/test_frc_068.py::test_empty_id_does_not_match_any_finding"
+  ],
+  "FRC-070": [
+   "tests/flow_review/test_frc_070.py::test_explain_skips_non_mapping_json"
+  ],
+  "FRC-072": [
+   "tests/flow_review/test_frc_072.py::test_run_query_skips_nonobject_json"
+  ],
+  "FRC-073": [
+   "tests/flow_review/test_frc_073.py::test_trade_seek_miss_falls_back"
+  ],
+  "FRC-075": [
+   "tests/flow_review/test_frc_075.py::test_run_query_accepts_unenveloped_entry"
+  ],
+  "FRC-076": [
+   "tests/flow_review/test_frc_076.py::test_query_limits_after_global_timestamp_order"
+  ],
+  "FRC-077": [
+   "tests/flow_review/test_frc_077.py::test_incident_paths_stay_under_incidents"
+  ],
+  "FRC-078": [
+   "tests/flow_review/test_frc_078.py::test_snapshot_filter_does_not_count_other_instruments"
+  ],
+  "FRC-079": [
+   "tests/flow_review/test_frc_079.py::test_fail_reason_filter_does_not_relabel_other_instrument"
+  ],
+  "FRC-083": [
+   "tests/flow_review/test_frc_083.py::test_tool_result_survives_session_roundtrip"
+  ],
+  "FRC-086": [
+   "tests/flow_review/test_frc_086.py::test_copilot_schema_excludes_pipeline_promotion"
+  ],
+  "FRC-087": [
+   "tests/flow_review/test_frc_087.py::test_backtest_defaults_preserve_production_crt_knobs"
+  ],
+  "FRC-088": [
+   "tests/flow_review/test_frc_088.py::test_backtest_accepts_explicit_xauusd"
+  ],
+  "FRC-089": [
+   "tests/flow_review/test_frc_089.py::test_from_report_forwards_required_data_dir"
+  ],
+  "FRC-090": [
+   "tests/flow_review/test_frc_090.py::test_ui_one_percent_reaches_config_as_fraction"
+  ],
+  "FRC-091": [
+   "tests/flow_review/test_frc_091.py::test_live_runner_module_exists"
+  ],
+  "FRC-092": [
+   "tests/flow_review/test_frc_092.py::test_promote_rejects_missing_checkpoint"
+  ],
+  "FRC-097": [
+   "tests/flow_review/test_frc_097.py::test_auto_train_forwards_required_identity"
+  ],
+  "FRC-098": [
+   "tests/flow_review/test_frc_098.py::test_gaussian_rejects_missing_logs_and_version"
+  ],
+  "FRC-100": [
+   "tests/flow_review/test_frc_100.py::test_default_rag_job_requests_work"
+  ],
+  "FRC-101": [
+   "tests/flow_review/test_frc_101.py::test_historical_fetch_rejects_missing_required_inputs"
+  ],
+  "FRC-106": [
+   "tests/flow_review/test_frc_106.py::test_unresolved_corpus_is_not_reported_as_cache_miss"
+  ],
+  "FRC-107": [
+   "tests/flow_review/test_frc_107.py::test_missing_clock_pin_records_why"
+  ],
+  "FRC-110": [
+   "tests/flow_review/test_frc_110.py::test_missing_trades_differs_from_zero_trades"
+  ],
+  "FRC-119": [
+   "tests/flow_review/test_frc_119.py::test_promote_preserves_registry_metadata"
+  ],
+  "FRC-123": [
+   "tests/flow_review/test_frc_123.py::test_status_active_model_agrees_with_registry"
+  ],
+  "FRC-125": [
+   "tests/flow_review/test_frc_125.py::test_unreadable_trades_are_distinguishable_from_zero"
+  ]
+ },
+ "passing_probe_false_alarm_or_insufficient": [
+  "FRC-093",
+  "FRC-104",
+  "FRC-111",
+  "FRC-113"
+ ]
+}
