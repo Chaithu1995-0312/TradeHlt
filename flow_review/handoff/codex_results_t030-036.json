@@ -1,0 +1,206 @@
+{
+ "date": "2026-10-24",
+ "source": "T-codex-030..036 replies; tracker re-ran every file with --runxfail on the D tree (60 files fail as claimed, 4 pass) and normally (74 strict xfail)",
+ "failing_confirmed": {
+  "FR-027": [
+   "tests/flow_review/test_fr_027.py::test_discovery_covers_declared_router_symbols"
+  ],
+  "FR-028": [
+   "tests/flow_review/test_fr_028.py::test_candidate_session_override_is_canonical"
+  ],
+  "FR-036": [
+   "tests/flow_review/test_fr_036.py::test_enabled_bitnet_does_not_approve_without_required_cache[none]",
+   "tests/flow_review/test_fr_036.py::test_enabled_bitnet_does_not_approve_without_required_cache[incomplete]"
+  ],
+  "FR-040": [
+   "tests/flow_review/test_fr_040.py::test_corrupt_registry_is_reported_instead_of_counted_empty"
+  ],
+  "FR-045": [
+   "tests/flow_review/test_fr_045.py::test_nan_pipeline_join_reports_unavailable"
+  ],
+  "FR-046": [
+   "tests/flow_review/test_fr_046.py::test_orchestrator_lookup_respects_pair_and_timeframe"
+  ],
+  "FR-049": [
+   "tests/flow_review/test_fr_049.py::test_month_filter_rejects_partial_timestamp_parse_failure"
+  ],
+  "FR-050": [
+   "tests/flow_review/test_fr_050.py::test_missing_raw_decision_does_not_count_as_score_acceptance"
+  ],
+  "FRB-013": [
+   "tests/flow_review/test_frb_013.py::test_unknown_pricing_rejected[runner_stop_pricing]",
+   "tests/flow_review/test_frb_013.py::test_unknown_pricing_rejected[timeout_pricing]"
+  ],
+  "FRB-014": [
+   "tests/flow_review/test_frb_014.py::test_reachable_policy_not_structurally_inert"
+  ],
+  "FRB-021": [
+   "tests/flow_review/test_frb_021.py::test_ensure_fresh_follows_admitted_path"
+  ],
+  "FRB-022": [
+   "tests/flow_review/test_frb_022.py::test_build_rejects_dataset_clock_disagreement"
+  ],
+  "FRB-024": [
+   "tests/flow_review/test_frb_024.py::test_normalize_frame_uses_schema_date_interpretation"
+  ],
+  "FRB-026": [
+   "tests/flow_review/test_frb_026.py::test_duplicate_report_carries_effective_reject"
+  ],
+  "FRB-041": [
+   "tests/flow_review/test_frb_041.py::test_registry_keys_are_independent_of_cwd"
+  ],
+  "FRB-042": [
+   "tests/flow_review/test_frb_042.py::test_to_source_rows_refuses_another_corpus"
+  ],
+  "FRB-043": [
+   "tests/flow_review/test_frb_043.py::test_source_rows_do_not_claim_utc"
+  ],
+  "FRB-047": [
+   "tests/flow_review/test_frb_047.py::test_forward_walk_rejects_nan_atr"
+  ],
+  "FRB-048": [
+   "tests/flow_review/test_frb_048.py::test_forward_walk_rejects_nan_gap_open"
+  ],
+  "FRB-049": [
+   "tests/flow_review/test_frb_049.py::test_label_one_unit_locates_unrounded_mfe"
+  ],
+  "FRB-056": [
+   "tests/flow_review/test_frb_056.py::test_unmeasured_exit_axis_is_not_closed[empty]",
+   "tests/flow_review/test_frb_056.py::test_unmeasured_exit_axis_is_not_closed[none-ceiling]"
+  ],
+  "FRB-058": [
+   "tests/flow_review/test_frb_058.py::test_labeler_refuses_matrix_without_corpus_hash"
+  ],
+  "FRB-060": [
+   "tests/flow_review/test_frb_060.py::test_labeler_rejects_all_null_lt_id"
+  ],
+  "FRB-069": [
+   "tests/flow_review/test_frb_069.py::test_unequal_blocks_are_permuted_intact"
+  ],
+  "FRB-071": [
+   "tests/flow_review/test_frb_071.py::test_insufficient_cell_cannot_drive_stop_gate"
+  ],
+  "FRB-073": [
+   "tests/flow_review/test_frb_073.py::test_census_matches_kernel_when_entry_ttl_exceeds_exit_horizon"
+  ],
+  "FRB-075": [
+   "tests/flow_review/test_frb_075.py::test_registered_rulepack_detaches_nested_caller_params"
+  ],
+  "FRB-078": [
+   "tests/flow_review/test_frb_078.py::test_evaluate_rejects_nan_geometry[risk]",
+   "tests/flow_review/test_frb_078.py::test_evaluate_rejects_nan_geometry[tp_multiple]"
+  ],
+  "FRB-080": [
+   "tests/flow_review/test_frb_080.py::test_invalid_tp_has_identical_population_selection[none]",
+   "tests/flow_review/test_frb_080.py::test_invalid_tp_has_identical_population_selection[missing]",
+   "tests/flow_review/test_frb_080.py::test_invalid_tp_has_identical_population_selection[nan]"
+  ],
+  "FRB-084": [
+   "tests/flow_review/test_frb_084.py::test_project_trade_rejects_nan_geometry[entry_raw]",
+   "tests/flow_review/test_frb_084.py::test_project_trade_rejects_nan_geometry[sl]"
+  ],
+  "FRB-085": [
+   "tests/flow_review/test_frb_085.py::test_nan_advisory_index_does_not_raise_outside_projector"
+  ],
+  "FRB-086": [
+   "tests/flow_review/test_frb_086.py::test_parity_accepts_direction_normalized_by_projector"
+  ],
+  "FRB-088": [
+   "tests/flow_review/test_frb_088.py::test_aggregate_path_parity_uses_runtime_percentile"
+  ],
+  "FRB-089": [
+   "tests/flow_review/test_frb_089.py::test_partial_path_oracle_does_not_claim_parity_executable"
+  ],
+  "FRB-091": [
+   "tests/flow_review/test_frb_091.py::test_first_label_join_keeps_its_policy"
+  ],
+  "FRB-092": [
+   "tests/flow_review/test_frb_092.py::test_label_join_does_not_replace_first_duplicate_id_label"
+  ],
+  "FRB-097": [
+   "tests/flow_review/test_frb_097.py::test_mirrored_episodes_have_identical_price_channels"
+  ],
+  "FRB-098": [
+   "tests/flow_review/test_frb_098.py::test_non_exit_conflict_is_preserved_in_agreement"
+  ],
+  "FRB-099": [
+   "tests/flow_review/test_frb_099.py::test_liquidity_grabs_use_catalog_direction"
+  ],
+  "FRB-101": [
+   "tests/flow_review/test_frb_101.py::test_non_csv_filename_is_not_approved[.csv.bak]",
+   "tests/flow_review/test_frb_101.py::test_non_csv_filename_is_not_approved[.txt]"
+  ],
+  "FRB-104": [
+   "tests/flow_review/test_frb_104.py::test_stream_reads_split_date_time"
+  ],
+  "FRB-105": [
+   "tests/flow_review/test_frb_105.py::test_short_row_returns_structured_reject"
+  ],
+  "FRB-107": [
+   "tests/flow_review/test_frb_107.py::test_closed_session_extras_do_not_offset_missing"
+  ],
+  "FRB-113": [
+   "tests/flow_review/test_frb_113.py::test_header_only_csv_is_not_approved_by_either_gate"
+  ],
+  "FRB-114": [
+   "tests/flow_review/test_frb_114.py::test_h4_lattice_is_independent_of_host_dst"
+  ],
+  "FRB-118": [
+   "tests/flow_review/test_frb_118.py::test_parent_relative_path_is_not_exact_canonical_match"
+  ],
+  "FRB-119": [
+   "tests/flow_review/test_frb_119.py::test_forced_m15_resolver_rejects_explicit_h4"
+  ],
+  "FRB-121": [
+   "tests/flow_review/test_frb_121.py::test_blank_instrument_does_not_make_btc_m15_xauusd_forensic"
+  ],
+  "FRB-127": [
+   "tests/flow_review/test_frb_127.py::test_raw_loader_combines_split_date_and_time"
+  ],
+  "FRB-128": [
+   "tests/flow_review/test_frb_128.py::test_raw_loader_uses_canonical_slash_date_order",
+   "tests/flow_review/test_frb_128.py::test_raw_loader_reports_unparseable_timestamp"
+  ],
+  "FRB-129": [
+   "tests/flow_review/test_frb_129.py::test_reference_also_needs_minimum_days"
+  ],
+  "FRB-132": [
+   "tests/flow_review/test_frb_132.py::test_empty_database_falls_back_to_csv"
+  ],
+  "FRB-133": [
+   "tests/flow_review/test_frb_133.py::test_parse_canonical_space_timestamp",
+   "tests/flow_review/test_frb_133.py::test_csv_fallback_keeps_all_three_canonical_rows"
+  ],
+  "FRB-134": [
+   "tests/flow_review/test_frb_134.py::test_csv_load_returns_ascending_timestamps"
+  ],
+  "FRB-138": [
+   "tests/flow_review/test_frb_138.py::test_fetch_and_store_rejects_nan_mt5_candle"
+  ],
+  "FRC-006": [
+   "tests/flow_review/test_frc_006.py::test_false_string_does_not_enable_boolean[false]",
+   "tests/flow_review/test_frc_006.py::test_false_string_does_not_enable_boolean[0]",
+   "tests/flow_review/test_frc_006.py::test_false_string_does_not_enable_boolean[no]"
+  ],
+  "FRC-018": [
+   "tests/flow_review/test_frc_018.py::test_refused_read_tool_is_audited_as_read"
+  ],
+  "FRC-028": [
+   "tests/flow_review/test_frc_028.py::test_unknown_llm_intent_resets_confidence"
+  ],
+  "FRC-048": [
+   "tests/flow_review/test_frc_048.py::test_h1_dry_run_builds_hour_long_bar"
+  ],
+  "FRC-051": [
+   "tests/flow_review/test_frc_051.py::test_unrelated_word_is_not_pass_signal[TOKEN]",
+   "tests/flow_review/test_frc_051.py::test_unrelated_word_is_not_pass_signal[BROKEN]",
+   "tests/flow_review/test_frc_051.py::test_unrelated_word_is_not_pass_signal[BYPASS]"
+  ]
+ },
+ "passing_probe_false_alarm_or_insufficient": [
+  "FRB-072",
+  "FRB-079",
+  "FRB-130",
+  "FRB-135"
+ ]
+}
