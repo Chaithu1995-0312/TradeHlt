@@ -1,0 +1,62 @@
+# Tier C hand-off 03 to Codex - C_batch07..09 (2026-10-24)
+
+One failing pytest per row under tests/flow_review/test_frc_NNN.py. Use tmp_path/monkeypatch; never write the real tree. Only a failing test confirms;
+a passing one is a FALSE ALARM; if the intended behaviour is not established by a repo authority, say INSUFFICIENT EVIDENCE.
+The check text says what I verified myself ('Not re-verified' = Grok's claim only). Full rows: flow_review/bugs_C.jsonl.
+
+- **FRC-127** [Med] C-0089 `src/control_plane/dashboard_api.py:641-660` - tradenet_models_payload lists the registry meta object __active__ (a dict) as a model row with version '__active__' (same loop in zone_gate/rr payloads)
+  - check: Code read dashboard_api.py:646-660 (only isinstance dict check); models/tradenet_registry.json:56 has '__active__': {...}.
+- **FRC-129** [Med] C-0089 `src/control_plane/dashboard_api.py:115-120` - _instruments_from_disk takes the last '_' segment of results/run_* names, missing instruments when folders carry __range/_descriptor suffixes
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-132** [Med] C-0090 `src/control_plane/dashboard_api.py:726-738` - _find_opportunity_file / scan_jobs_payload join LOGS_DIR with the unvalidated instrument query (.. escapes logs/)
+  - check: Not re-verified by me; Grok source read only. Same family as FRC-003/FRC-014.
+- **FRC-133** [Med] C-0090 `src/control_plane/dashboard_api.py:811-825` - an exception mid-scan is swallowed and partial tallies returned with no error key
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-134** [Med] C-0090 `src/control_plane/dashboard_api.py:936-937` - scatter[:300] keeps the first 300 points (earliest part of the file), not a uniform sample
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-137** [Med] C-0090 `src/control_plane/dashboard_api.py:984-985` - trades_payload negative page becomes a real middle slice
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-138** [High] C-0091 `src/utils/run_linkage.py:133-149` - resolve_artifacts keeps the last logs/<instr>/<subdir> containing an artifact name regardless of run_id and then returns method 'named', so the registry link for this run is never read
+  - check: Code read run_linkage.py:131-152: loop assigns result['logs']['dir'] for every matching sub with no run check; 'if logs dir or parquet: method = named; return'.
+- **FRC-140** [Med] C-0091 `src/control_plane/dashboard_api.py:1145-1148` - executive KPIs: losses = n - wins counts pnl==0 as a loss, so avg_rr_loss divides by too many
+  - check: Code read lines 1145-1148.
+- **FRC-141** [Med] C-0091 `src/control_plane/dashboard_api.py:1129-1132` - executive cumulative PnL accumulates in CSV order, equity curve sorts by opened_at
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-142** [Med] C-0091 `src/control_plane/dashboard_api.py:1103-1104,1185` - an unreadable trades file yields ok true with zeroed KPIs
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-145** [Med] C-0092 `src/control_plane/retrieval_api.py:56 + retrieval/retriever.py:116` - top_k=0 becomes the default and a negative top_k slices hits[:-k]
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-155** [Med] C-0102 `src/control_plane/retrieval_api.py:38 + retrieval/index_store.py:180` - status_payload spreads IndexStore.status(), whose ok=bool(manifest) overwrites ok:True, so a missing manifest returns ok false with no error (same flag as the failure branch)
+  - check: Code read retrieval_api.py:34-40 and index_store.py:175-182.
+- **FRC-157** [Med] C-0103 `src/control_plane/run_trace_api.py:121` - manifest 'jsonl' value is joined unvalidated: path outside the run dir can be read
+  - check: Code read line 121: jsonl = d / m.get('jsonl', '') with no containment check.
+- **FRC-159** [Med] C-0103 `src/control_plane/dot_graph_context.py:49-60` - _file_to_module ignores repo_root: any path containing a 'src' segment maps to a module
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-161** [Med] C-0104 `src/control_plane/code_context_extractor.py:157-169` - phase 3 adds every remaining top-level symbol of a traceback file although docs say only hit functions
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-165** [Med] C-0106 `src/control_plane/report_api.py:131-139` - excel_bytes writes every log line into a cell without length cap or illegal-char strip; one bad line fails the workbook
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-166** [Med] C-0107 `src/control_plane/context_report.py:330-334` - provider=api: _env_required raises ConfigKeyMissingError (a KeyError) outside the try, so a missing ANTHROPIC_API_KEY becomes HTTP 404 instead of the ok:false body
+  - check: Code read context_report.py:24-27,330-333; strict_config.py:40 ConfigKeyMissingError(KeyError); server.py:2233-2234 maps KeyError to 404. The `if not api_key` branch is unreachable for an absent var.
+- **FRC-167** [Med] C-0107 `src/control_plane/context_report.py:239-253` - valid non-object JSON from the model (list/null) skips the fallback and raises AttributeError
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-169** [Med] C-0107 `src/control_plane/jobs.py:488` - monitor_history command_id interpolated into a filename (../ traversal)
+  - check: Code read line 487-488: self._history_dir / f'{command_id}.jsonl', no segment check.
+- **FRC-181** [High] C-0109 `src/control_plane/server.py:1876-1897` - GET /ui_kits/... joins REPO_ROOT with the raw path and reads any file with no containment check (/ui_kits/../.env with a non-normalising client)
+  - check: Code read server.py:1865-1897: _fp = REPO_ROOT / path.lstrip('/'); is_file(); read_bytes(). No resolve()/is_relative_to. Needs a client that does not normalise '..' (browsers do; curl --path-as-is does). Localhost-only per CLAUDE.md 4.
+- **FRC-187** [Med] C-0110 `src/control_plane/jobs.py:137` - _load_existing restores running/queued records with no process, so stop cannot clear them
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-189** [Med] C-0110 `src/control_plane/monitors.py:76` - a non-dict extractor raises outside the KeyError handler and JobManager clears ALL monitor specs silently
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-190** [Med] C-0110 `src/control_plane/server.py:2304` - run_server accepts any host (0.0.0.0) although the control plane is localhost-only with no auth
+  - check: Code read server.py:2304-2306: no loopback check; CLAUDE.md 4 'do not expose localhost:8787 externally'.
+- **FRC-192** [Med] C-0183 `src/training/bar_semantic_tracker.py:459` - warmup journaling does n % heartbeat_every with no <=0 guard (ZeroDivisionError when heartbeat_every is 0)
+  - check: Code read line 458-459 (modulo); _maybe_heartbeat guard claim not re-read.
+- **FRC-193** [Med] C-0184 `src/training/bar_semantic_tracker.py:384,411` - fields.update(extra) runs before the payload filter 'if k not in fields', so non-whitelisted extra keys never reach the JSON event
+  - check: Code read lines 384-385 and 411: payload comprehension excludes keys already in fields (all of extra).
+- **FRC-194** [High] C-0185 `src/training/evaluator.py:242` - EvalResult.print sends the reporter corr_expected_rr=composite_score and calibration_error=1-accuracy, so the narrative reports composite as correlation
+  - check: Code read evaluator.py:246-254 (eval_dict).
+- **FRC-195** [Med] C-0185 `src/training/evaluator.py:156` - should_update documents n>=3 for both correlations but never reads n; missing corr defaults to 0.0
+  - check: Code read should_update lines 138-190; docstring item 3 'n >= 3' has no code.
+- **FRC-196** [Med] C-0185 `src/training/evaluator.py:289` - n=len(preds_raw) but counts use zip: a length mismatch silently drops pairs
+  - check: Not re-verified by me; Grok source read only. 
