@@ -16,7 +16,7 @@ R = Path(__file__).resolve().parent
 RANK = {"PENDING": 0, "PACKET_ISSUED": 1, "GROK_DONE": 2, "CROSSCHECKED": 3, "TESTED": 4}
 TODAY = datetime.date.today().isoformat()
 # packets whose Grok reply was received and cross-checked against source
-REPLIED = {"B_batch01.md": "CROSSCHECKED", "B_batch02.md": "CROSSCHECKED", "B_batch03.md": "CROSSCHECKED"}
+REPLIED = {f"B_batch{n:02d}.md": "CROSSCHECKED" for n in range(1, 13)}
 
 
 def main():
