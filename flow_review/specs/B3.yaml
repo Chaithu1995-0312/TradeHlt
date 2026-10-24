@@ -1,0 +1,1371 @@
+# Tier B spec cards, part 3: AUTO-EXTRACTED module-docstring excerpts for modules without a hand-written card.
+# Authority = the module's own docstring; nothing is added. A module with no docstring renders SPEC: UNKNOWN.
+
+- match: events.event_fabric
+  authority: src/events/event_fabric.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - event_fabric.py =============== Canonical Event Fabric for the Tradelatest runtime.
+  - 'Every cross-component event (decision, cognitive telemetry, engine telemetry, decision lineage, drift audit) is wrapped in a canonical envelope that provides: - event_id : 8-char hex UUID fragment — unique per event - generation : monotonic per-process counter — total ordering within session - event_type : one of EventType constants — filter/route by type - instrument : symbol (e.g. "ETHUSDT") — filter by instrument - source : originating component name — causal attribution - timestamp : ISO-8601 UTC string - schema_hash : FEATURE_ORDER_HASH at emission time — detect schema drift - parent_even'
+  - Generation counter is per-process, monotonic, thread-safe. It is NOT cross-process — do not use it to correlate events across restarts. Use event_id for correlation; use generation for ordering within one session.
+  - 'Schema hash: FEATURE_ORDER_HASH from feature_schema.py. If a downstream record''s schema_hash differs from the current FEATURE_ORDER_HASH, that record was produced under a different schema — truncation or retraining needed.'
+  - 'Usage: from events.event_fabric import make_event_envelope, EventType record = make_event_envelope( event_type = EventType.DECISION_SNAPSHOT, instrument = "ETHUSDT", source = "EngineRunner", payload = {"decision": "ACCEPT", "score": 0.72}, parent_event_id = "", ) # record["event_id"], record["generation"], record["schema_hash"] all populated'
+- match: governance.archive_manifest
+  authority: src/governance/archive_manifest.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Archive manifest ledger — every file under ``archive/`` is accounted for, nothing is deleted.
+  - 'WHY THIS EXISTS --------------- The research-framework consolidation (plan: shim-in-place, 2026-09-14) shrinks ``scripts/analysis`` + ``scripts/research`` by extracting duplicated helpers into ``src/research``. Its one hard promise is **zero loss**: before a live file is edited or reduced to a shim, a byte-exact copy goes to ``archive/<batch>/<original path>`` and a manifest row records its SHA-256. Before this module, that promise was prose — 26 archived files already had no manifest row, two manifest schemas coexisted, and nothing checked either. A skipped copy was indistinguishable from a r'
+  - 'WHAT IT CHECKS (``verify``) --------------------------- Violations (fail the floor): * a manifest header that is neither the canonical nor the legacy-B schema; * an unknown ``action``; * a row''s archive copy is missing, or its bytes do not hash to the recorded SHA; * a live ``original_path`` is missing for any action other than ``moved_to_archive`` / ``backfill_archive_copy`` / ``inventory`` (i.e. a delete); * a file under ``archive/`` that no archive-copy row (``copied_before_edit`` / ``shimmed`` / ``moved_to_archive`` / ``backfill_archive_copy`` / ``inventory``) names — a post-edit row that '
+  - 'Warnings (reported, never fail): the LATEST post-edit hash recorded for a live path no longer matches the live file. A later edit by another session does not falsify "this was the hash at time T", but it is an edit the ledger did not see, so it is surfaced.'
+  - 'SCHEMAS ------- Canonical (new rows)::'
+- match: governance.concept_grounding
+  authority: src/governance/concept_grounding.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Grounding for the Semantic OS v2 meaning plane (SEMANTIC_OS_V2_MEANING_PLANE.md §15).
+  - 'Two claim kinds and two relations, reached through SemanticGrounder.ground:'
+  - CONCEPT concept id (incl. stage ids), canonical_name or alias -> the concept contract REPRESENTATION `producer:key` or a bare key unique across shards -> the representation represents representation --represents--> concept input_of concept --input_of--> concept
+  - 'The registries are read through `semantics.registry` loaders (one parser, I-8). G-1: a PROPOSED concept grounds with a caveat. G-2: unmapped -> UNKNOWN, deprecated -> REFUSED. G-3: NOUN never falls through to here. G-4: consumers are HEURISTIC. Advisory only; grants no runtime authority (CLAUDE.md §6.5).'
+- match: governance.config_integrity
+  authority: src/governance/config_integrity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - config_integrity.py — governance guards for production-config lineage.
+  - 'Catches the two failure classes the `v2_multi_2026_04 - deepdeektry` incident exposed (see docs/analysis intelligence-artifact / lineage notes):'
+  - 1. **Stale validation evidence** — a config's `validation_summary` describes *different* params than the config currently carries. The existing `config_hash` check does NOT catch this (it only hashes params↔themselves), so a hand-edited config keeps a self-consistent hash while its validation record silently describes the old params. 2. **Ungoverned active config** — `ACTIVE_VERSION` points at a version with no `PROMOTED` entry in `promotion_log.jsonl` (it bypassed the governance gate), and/or a non-clean version key (spaces / ad-hoc suffixes).
+  - Pure functions + a CLI audit. No side effects. Designed so the freshness anchor (`validation_summary.params_fingerprint`) is written at validation time by the promotion path and re-checked on every load/audit.
+- match: governance.findings_export
+  authority: src/governance/findings_export.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Findings export — GENERATED machine-readable derived view of docs/current-findings.md.
+  - 'Parses the living findings doc into one JSON record per finding for LLM/tool consumption (``data/findings.jsonl``). This is a **derived view** under CLAUDE.md §6.2: the markdown doc stays the single authoritative conclusions store; the JSONL is regenerated, never hand-edited (the §6.2 rule-1/rule-5 defense against truth duplication — same discipline as the Portable Mind ``context/*.md``, machine-consumer flavor).'
+  - 'Grammar is reused, not reinvented (CLAUDE.md §3.1): the block regexes mirror ``tests/test_current_findings.py`` (``### F-NNN`` headers, ``- Field:`` lines, section split on ``## Findings`` / ``## Funding Ledger`` / ``## Terminal``) — the same grammar ``governance.framework_registry.valid_finding_ids`` trusts. Values are copied verbatim; the only normalization is the em-dash placeholder ``—`` → ``None``.'
+  - 'Deterministic by construction: no timestamps are generated (the meta line is static), records follow doc order, and ``json.dumps(..., sort_keys=True)`` pins key order — rendering twice is byte-identical (proved by ``tests/test_findings_export.py``).'
+  - 'CLI: ``python scripts/governance/export_findings.py`` (regenerate) / ``--check`` (print only). Schema doc: ``docs/reference/schemas.md §9.5``.'
+- match: governance.framework_registry
+  authority: src/governance/framework_registry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - FrameworkRegistry — queryable, append-only map of the trading-system architecture.
+  - Every component (kernel / domain / style / strategy / implementation / intent / risk / execution / component) is one JSONL line at ``data/framework_registry.jsonl``, linked to its code evidence, parent/children, and research findings (``docs/current-findings.md``).
+  - 'Schema + contract: ``docs/reference/framework_registry_schema.md``. Enforced by ``tests/test_framework_registry.py``. CI gate: ``python scripts/governance/query_registry.py --validate``.'
+  - 'Design notes (reuse, don''t reinvent — CLAUDE.md §3.1): - persistence via ``src/utils/jsonl_writer`` (the canonical append-only helper); - evidence validation mirrors ``tests/test_doc_citations.py`` (±30-line symbol-drift window); - finding validation mirrors ``tests/test_current_findings.py`` (``### F-NNN`` block regex).'
+  - 'Append-only (§6.2 rule 4): a status change is a NEW line with a new ``last_validated``; prior lines are never mutated. ``load()`` keeps the latest line per ``id``.'
+- match: governance.hypothesis_registry
+  authority: src/governance/hypothesis_registry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - HypothesisRegistry — queryable, append-only registry of research hypotheses (H-ids).
+  - 'One JSONL line per hypothesis at ``data/hypothesis_registry.jsonl``, linking each falsifiable statement to its findings (``docs/current-findings.md``), the ``active_models.yaml`` models it speaks about, its in-code twins (research ``HYPOTHESIS_REGISTRY``), and pre-registration docs. Sibling of ``governance.framework_registry`` — same persistence (``utils.jsonl_writer``), same seed-script committed-truth pattern (``scripts/governance/seed_hypothesis_registry.py``), same append-only discipline (§6.2 rule 4: a status flip is a NEW line; ``load()`` keeps latest per id).'
+  - 'Authority (CLAUDE.md §6.5 Authority Ladder — non-negotiable): every record''s ``authority`` is the pinned literal ``"research"``. ``status: validated`` is a *research* verdict only; this registry defines NO promotion thresholds — the only promotion path remains the M4 ``QualificationGate`` (``src/research/qualification.py``) → ``ConfigValidator`` → ``PromotionManager``. ``validate_record`` rejects unknown keys so authority-granting fields (``promotion_requirements``, ``min_delta_g001``, …) can never enter the schema.'
+  - 'Schema doc: ``docs/reference/schemas.md §9.6``. Enforced by ``tests/test_hypothesis_registry.py``. CI gate: ``python scripts/governance/query_hypotheses.py --validate``.'
+- match: governance.identity_chain
+  authority: src/governance/identity_chain.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - identity_chain.py — the Phase 3 closed identity chain, 7-invariant fail-loud checker.
+  - The single entry point that MECHANICALLY verifies the identity chain across the Spine journal (trades.csv), Oracle labeler (labels.csv), layer-trace (L8), journal, and engine telemetry (crt_telemetry.jsonl), all joined through the canonical bar-clock bridge.
+  - INVARIANTS ---------- I1 telemetry_envelope_uniformity every crt_telemetry record carries non-empty run_id / instrument / timeframe / corpus_sha256. I2 accepted_lifecycle_completeness every CANDIDATE_LIFECYCLE row has candidate_id; every ACCEPTED row additionally has trade_id + bar_ts. I3 bridge_monotonicity DECISION_DISTANCE bar_ts is non-decreasing with candle_index; bar-identity rows are non-decreasing with bar_index (the clock never runs backwards). I4 trade_lifecycle_bidirectional every trades.csv candidate_id maps to EXACTLY ONE lifecycle row (missing or duplicated = FAIL). I5 strict_acc
+  - 'SKIP semantics: an invariant whose input file was not supplied is recorded SKIP (graceful partial activation); FAIL is reserved for a real invariant violation and forces a non-zero CLI exit. Nothing here computes a market quantity — it only verifies identity joins.'
+  - 'Two verdict modes (``check_run(..., require_all=...)``): - default (``require_all=False``): a run is CLOSED iff no invariant FAILs. SKIP passes. This is the graceful-partial-activation mode for step-by-step wiring (e.g. telemetry-only) and is unchanged behavior. - strict (``require_all=True``): a run is CLOSED iff every invariant is PASS. A SKIP is treated as a violation. Use this once all five input streams are expected to be present — it is the only mode that actually proves the chain is closed end to end; the default mode proves only that nothing *checked* failed, which is a materially weak'
+- match: governance.identity_spine
+  authority: src/governance/identity_spine.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - identity_spine.py — the canonical bar-clock bridge + identity hierarchy (Phase 3).
+  - 'The single authority that turns the four index dialects and four timestamp dialects of this repo''s trace streams into ONE comparable clock: ``bar_open_ts``, feeding the frozen primary key::'
+  - (instrument, timeframe, bar_open_ts, corpus_sha256)
+  - 'WHY THIS EXISTS --------------- Every stream in the identity chain names the same bar differently:'
+  - stream index alias timestamp alias bar_structure_snapshot bar_index, timestamp engine_candle_index layer_trace bar_idx bar_ts crt_telemetry candle_index bar_ts (additive, this phase) trades.csv (journal) candle_open opened_at bar_matrix / labeler _pos timestamp
+- match: governance.jsonl_claim_catalog
+  authority: src/governance/jsonl_claim_catalog.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - JSONL claim catalog — loader + admissibility over the PRIMARY CAN/CANNOT vocabulary.
+  - 'Reads ``docs/governance/jsonl_claim_catalog.yaml`` (PRIMARY, hand-authored) and renders the GENERATED projection ``data/jsonl_claim_catalog.jsonl``. Same PRIMARY -> GENERATED discipline as ``governance.findings_export`` (CLAUDE.md machine-readable truth table): the YAML is the authority, the JSONL is regenerated and never hand-edited, and rendering twice is byte-identical.'
+  - 'This module answers *admissibility* only — "may this stream close this claim class?" It is deliberately NOT the grounder: ``ADMITTED`` is not ``GROUNDED``. ``SemanticGrounder.ground_jsonl`` (PR-2) layers the per-class extra checks on top and owns the final status.'
+  - 'SCOPE (CLAUDE.md §6.5): advisory. Cataloguing a stream neither identifies it nor grants it authority. ``catalog_stream_status`` is the identity-contract §11 census label and is NEVER an ``identity.check.CheckResult.status`` — the two vocabularies are named apart on purpose.'
+  - 'Schema doc: ``docs/reference/schemas.md`` §9.15. Spec: ``docs/governance/JSONL_CLAIM_SURFACE.md``.'
+- match: governance.measurement_basis
+  authority: src/governance/measurement_basis.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - measurement_basis.py — the declared measurement-basis vocabulary + comparator (CH-measurement-basis-declaration, Phase 3 of the identity-chain program).
+  - 'WHY THIS EXISTS --------------- The join spine (``identity_spine.py`` / invariant I8) made a spine bar and an oracle label JOINABLE: both carry ``lt_id``/``trace_id``/``bar_open_ts``. Joinable is not comparable. Two rows can name the exact same bar and still be two different measurements, because the number on each was produced under a different ruler:'
+  - axis spine (trades.csv) labeler (labels.csv) cost_model_id stamped (CH-cost-model- absent (id lives only in a identity-stamp) sidecar manifest.json) tie_break absent stamped (labeler.py) reference_level absent partial (sl_geom column) walk_kernel implicit (backtest_ledger) implicit (multi_tp_walk) fill_model_id implicit (engine_intrabar) stamped (adverse-fill flag)
+  - 'The repo already has a basis triple — ``identity.tokens.L5_BASIS = ("walk_kernel", "cost_model_id", "fill_model_id")`` — enforced against closed vocabularies. Its defect is that two of those three axes are COARSER than the quantities that actually move the number: ``walk_kernel`` does not distinguish ``tie_break`` (measured +0.0866R on 6.81% of units, SEM-017), and no axis distinguishes ``reference_level`` (moves ``risk_distance``, hence every R, SEM-017). So two L5 records can carry an IDENTICAL declared basis and still be non-comparable. That is this module''s failure class: not "skipped != a'
+  - This module does not unify the rulers (that is deliberately deferred — see the plan's follow-up backlog item 1). It only names them precisely enough that two rows can be mechanically compared, and refuses comparison — rather than silently returning a number — whenever they are not the same ruler.
+- match: governance.measurement_result_log
+  authority: src/governance/measurement_result_log.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Measurement result log — the committed record that a sealed MC-* contract actually EXECUTED.
+  - 'Closes the F-083 silent gap: a `measurement_contract.schema.json` instance can declare an `evidence_artifacts` map and a `trust_status.mt00` of `PASS` while the run never happened, and nothing in the repository could tell the two apart. `tests/test_measurement_contract.py` validates contract SHAPE; it never compares an instance to the artifacts its run produced.'
+  - 'This module adds the missing half: an append-only committed log (sibling of `configs/promotion_log.jsonl`) binding a `contract_id` to artifact SHA-256 hashes and an optional run-level basis declaration. A scanned instance whose `mt00` is not `UNRUN` must have a line here.'
+  - '**A result line is NOT an L5 object.** Do not call `identity_check("L5", line["l5_basis"])` — `identity.check._check_l5` requires a full L4 parent plus the L5 payload (`y_R_gross`, `mfe`, `mae`, `duration_bars`, `exit_reason`), which do not exist at run grain. Calling it would mark every line `UNIDENTIFIED` and `CC-MC-RESULT-BINDING` could never ground. `basis_status` is `UNIDENTIFIED | BASIS_DECLARED | N_A` and is never `PRESERVED`.'
+  - '**Import discipline (AST-pinned by tests/test_measurement_result_log.py):** import `identity.tokens` DIRECTLY. Never `import identity` — `identity/__init__.py` re-exports `identity_check`, and pulling the check machinery in here is the grain error this module exists to avoid. Never import a walk / cost / fill kernel.'
+- match: governance.module_attribution
+  authority: src/governance/module_attribution.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Module attribution registry core — governance-surface ownership for every ``src/`` module.
+  - 'Sibling of :mod:`governance.script_registry` (which does the same job for runnable paths and sits at 371/371). The denominator here is ``src/**/*.py``; the claim this registry supports is:'
+  - 100% ATTRIBUTED = every src/ module is claimed by exactly one surface.
+  - That is deliberately **not** "every surface is CLOSED". Statuses stay honestly mixed and advance only through the Closure & Authority Index (``docs/governance/closure_authority_index.json``), never through this ledger.
+  - Inventory/governance authority only — grants no production, activation, or economic authority (CLAUDE.md §6.5). Never import from the trading spine (engine_runner / live_engine_hook / backtest_v2).
+- match: governance.module_census
+  authority: src/governance/module_census.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Module attribution census core — discovery + path-stable stub merge for ``src/**/*.py``.
+  - 'Mirrors :mod:`governance.script_census` (SITS) one-for-one; the CLI wrapper is thin at ``scripts/analysis/module_census.py``. Stdlib-only by design: the ratchet this feeds is a CI floor and must never fail for environment reasons (no pandas / openpyxl).'
+  - Inventory authority only — never import from the trading spine.
+- match: governance.multi_strategy_validator
+  authority: src/governance/multi_strategy_validator.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - multi_strategy_validator.py ================================================================================ MultiStrategyValidator — governance ValidationReport for the 10-strategy system.
+  - 'Runs StrategyBacktester across all supplied CSV instruments, applies quality gates, and returns a ValidationReport dict compatible with: - PromotionManager.promote_from_report() - PromotionManager._execute_promotion()'
+  - 'Hard gates (any failure → REJECT) ----------------------------------- 1. min_strategy_trades: each strategy must have >= 5 trades 2. min_portfolio_win_rate: portfolio-weighted win rate >= 0.30 3. max_portfolio_drawdown_inr: worst per-strategy drawdown <= 75,000 INR'
+  - Soft gates (logged as warnings, do not block) ---------------------------------------------- - Any single strategy win_rate < 0.30 → warning - profit_factor < 1.0 for any strategy → warning - timeout_count > 50% of trades for any strategy → warning
+  - 'Usage ----- validator = MultiStrategyValidator() report = validator.validate( csv_paths={"EURUSD": "data/EURUSD_M15.csv", ...}, config_id="v2_multi_2026_04_strategies", ) # write report to disk and pass to PromotionManager.promote_from_report()'
+- match: governance.orchestrator
+  authority: src/governance/orchestrator.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - governance/orchestrator.py ════════════════════════════════════════════════════════════════════════════ GovernanceOrchestrator — full 4-step governance loop.
+  - Replaces the pseudocode outline in the deleted exectue_governance_scripts.py.
+  - Pipeline ──────── Step 1 ReflectionBuffer.load_and_merge() Joins collector.jsonl (decisions) with trades CSV (outcomes). Step 2 ReflectionBuffer.generate_prompt_payload() Analyses feature divergence between wins/losses → meta_prompt.txt Step 3 MetaGovernorExecutor.run_inference() Runs BitNet LLM on the prompt → raw config patch JSON. MetaGovernorExecutor.extract_and_validate_config() Parses and validates the patch (requires fusion_min_score key). MetaGovernorExecutor.log_governance_event() Appends event to governance_audit.jsonl. Step 4 ShadowPromotionGate.stage_candidate() Writes candidate.js
+  - CLI ─── python src/governance/orchestrator.py \ --collector-log logs/collector.jsonl \ --trades-csv results/AUDUSD_trades.csv \ --baseline-pnl 5.23
+  - 'Optional overrides: --active-config configs/production/v1_multi_2026_03.json --bitnet-bin ./bitnet/bin/main --model-path ./models/bitnet_b1_58_70b.gguf --audit-log logs/governance_audit.jsonl --prompt-path logs/meta_prompt.txt'
+- match: governance.portfolio_validation
+  authority: src/governance/portfolio_validation.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - '╔══════════════════════════════════════════════════════════════════════╗ ║ CRT ENGINE — PORTFOLIO VALIDATION v1.0 ║ ║ Multi-market edge universality test ║ ║ ║ ║ Question: Is CRT + Gaussian a pattern or a law of markets? ║ ╚══════════════════════════════════════════════════════════════════════╝'
+  - 'Usage: python portfolio_validation.py python portfolio_validation.py --output results/portfolio'
+- match: governance.promotion_manager
+  authority: src/governance/promotion_manager.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - promotion_manager.py ═══════════════════════════════════════════════════════════════════════════════ PROMOTION GATE — Human-aware, logged, auditable.
+  - 'Purpose: Moves a validated config from research → production registry. Every promotion (and rejection) is logged. Nothing happens silently.'
+  - 'Architecture contract: - ONLY approved ValidationReports (decision == "APPROVE") can be promoted. - Promoted configs are written to production_configs/{version}.json. - promotion_manager.py NEVER directly calls ConfigBuilder or CRTEngine. It only moves approved JSON files and updates the registry index. - Rejected configs are logged with full reasons — user is always informed. - Every registry entry includes a SHA-256 config_hash (Fix 2). - validation_summary includes score_std_dev for drift detection (Fix 5).'
+  - 'Workflow: 1. Auto-tuner produces checkpoint_multi.json 2. config_validator.py validates top config → ValidationReport 3. promotion_manager.py promotes approved config to production_configs/'
+  - 'Usage: # Promote from a tuner checkpoint (full automated workflow) from promotion_manager import PromotionManager'
+- match: governance.provenance_derivation
+  authority: src/governance/provenance_derivation.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - provenance_derivation.py — the backfill engine (MPA v1, Phase 3).
+  - '**The rule this module exists to obey:** backfill writes `DERIVED` or `ATTESTED`. It NEVER writes `EXPLICIT`, and it never converts a recorded UNKNOWN into anything. An unresolvable slot is OMITTED, and the omission is the result.'
+  - That is the 2026-08-26 audit's cardinal rule — *"GAPS ARE THE RESULT. No edge is backfilled, guessed, or filled from a sibling artifact"* — honoured rather than argued with. The audit measures the ORIGINAL records and is not modified; this module writes a SEPARATE, additive ledger of links a named rule or a named person stands behind. Two instruments. The audit's UNKNOWN percentages stay byte-identical after a backfill run, and `tests/test_provenance_ledger.py` asserts exactly that.
+  - '**Every rule is named, versioned, and re-runnable.** A DERIVED binding carries `rule_id` + `rule_version` + the inputs it consumed, so anyone can re-compute it and get the same answer. A rule that cannot be re-run is a guess wearing a label, and `provenance_record._validate_binding` rejects a binding naming an unregistered rule.'
+  - '**Rules are not equally strong, and the weak ones say so.** D3/D4 reconstruct a hypothesis through `hypothesis_registry`, whose 18-of-20 records were authored on 2026-07-03 about work already completed. Reproducible is not contemporaneous. Those bindings carry that caveat in their `derivation.inputs` so a reader cannot mistake a reconstruction for a record.'
+- match: governance.provenance_record
+  authority: src/governance/provenance_record.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - provenance_record.py — the Provenance Spine's append-only record (MPA v1, Phase 1).
+  - 'Closes the hole the 2026-08-26 research-DAG audit measured: the repository had no PLACE to record why a decision was made. Provenance lived as free text scattered across artifacts never designed to carry it, so `originating_measurement_basis` was 100% UNKNOWN and `DECISION_PROMOTION` — the only surface that changes what production runs — was 96.67% UNKNOWN.'
+  - 'A record binds one claim-bearing decision to four typed slots:'
+  - EVIDENCE · HYPOTHESIS · MEASUREMENT CONTRACT · MEASUREMENT EXECUTION
+  - '**The contract/execution split is the point.** The audit had ONE `originating_measurement_basis` slot, so naming a contract and running it were indistinguishable (its `U4_DECLARED_NOT_EXECUTED` rule fired 56 times). Separating them makes "declared but never executed" a queryable state instead of a footnote — the same F-083 defect class, promoted to a first-class field.'
+- match: governance.provenance_resolver
+  authority: src/governance/provenance_resolver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - provenance_resolver.py — read-only slot resolution over the EXISTING record systems (Phase 2).
+  - 'Answers, for one claim-bearing decision, "what does its own record already say?" — without writing anything and without touching the findings architecture. The resolver only ever produces EXPLICIT bindings or nothing: it reports what a subject literally carries. Backfill (DERIVED/ATTESTED) is a separate module, `provenance_derivation.py`, so the two can never be confused.'
+  - 'Result shape deliberately mirrors `src/validation_access/ladder.py` (`RungResult` / `LadderResult`): per-slot `status` + `summary` + `details` + `blockers` + `evidence_paths`, and an `overall_status` with an `authority_note`. Reusing that shape means an operator reading a provenance chain reads the same object they already read for the validation ladder.'
+  - 'Sources, all pre-existing and unmodified:'
+  - 'FINDING docs/current-findings.md (Contract: / Family: / Evidence:) DECISION docs/governance/build_manifests/*.impact.json (objective / affected_files) PROMOTION configs/promotion_log.jsonl (10 keys, ZERO evidence binding) CLOSURE docs/governance/closure_authority_index.json (authoritative_artifact)'
+- match: governance.run_identity
+  authority: src/governance/run_identity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - run_identity.py — the canonical Run-Identity authority (EFAP Stage 0/2).
+  - The single source of truth for a run's identity record and for the join gate that prevents Run A + Run B artifacts from being treated as one object.
+  - 'Identity record (written as ``run_identity.json`` inside every run dir and carried on every derived report):'
+  - 'run_id: <run_YYYYMMDD_HHMMSS_INSTRUMENT> — minted once per run config_version: <ACTIVE_VERSION> — human config version config_hash: <sha256 from config registry meta> dataset_hash: <sha256 of the consumed CSV/candle range (registered formula, never inlined / never invented)> artifact_timestamp: <UTC ISO8601> identity_status: VERIFIED | UNVERIFIED'
+  - 'VERIFIED ⇔ all five data fields present and non-empty. UNVERIFIED ⇔ any field missing/unprovable (e.g. historic pre-2026-09-16 runs that never recorded hashes). RECOMPUTE != RECOVER: an UNVERIFIED record is never silently upgraded, and UNVERIFIED inherits down to every derived report built on it.'
+- match: governance.script_census
+  authority: src/governance/script_census.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SITS script census core (PR-6 extract from scripts/analysis/script_census.py).
+  - Library API for discovery + path-stable stub merge. CLI wrapper remains at ``scripts/analysis/script_census.py`` (thin). Inventory authority only — never import from trading spine (engine_runner / live_engine_hook / backtest_v2).
+- match: governance.script_registry
+  authority: src/governance/script_registry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - ScriptRegistry — inventory / debt visibility for scripts (SITS).
+  - 'One JSONL line per script at ``data/script_registry.jsonl`` (GENERATED), seeded from hybrid PRIMARY truth: committed stubs (``docs/governance/script_registry_stubs.jsonl``) + optional Python overlays in ``scripts/governance/seed_script_registry.py``.'
+  - 'Sibling of ``governance.hypothesis_registry`` / ``governance.framework_registry``: same persistence (``utils.jsonl_writer``), same closed-schema / pinned-authority discipline.'
+  - 'Authority (CLAUDE.md §6.5): every record''s ``authority`` is the pinned literal ``"inventory"``. This registry grants **no** promote / economic / production authority.'
+  - 'Schema: ``docs/reference/schemas.md §9.8``. Design: ``docs/implementation_plan/script-implementation-traceability-sits-design.md``. Enforced by ``tests/test_script_registry.py``. Query/CI: ``python scripts/governance/query_scripts.py --validate``.'
+- match: governance.script_seed
+  authority: src/governance/script_seed.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SITS seed pipeline core (PR-6 extract from scripts/governance/seed_script_registry.py).
+  - Applies curated overlays + control-plane reverse-map. Overlay *lists* remain PRIMARY in the seed CLI (hand-maintained); this module is the pure merge engine.
+  - Inventory authority only — never import from trading spine.
+- match: governance.semantic_grounding
+  authority: src/governance/semantic_grounding.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - semantic_grounding — closed-world claim grounder (Semantic OS L5 companion).
+  - The LLM may reason and communicate freely. It may not introduce a repository noun, relationship, implementation claim, or evidence claim that this module did not return.
+  - 'Claim kinds, closed:'
+  - NOUN a name/id that must resolve to one authority record (v1 vocabulary only) RELATIONSHIP a typed join between two already-grounded endpoints IMPLEMENTATION a path (and optional symbol) that must exist on disk EVIDENCE a finding / hypothesis / test / closure surface JSONL whether a JSONL stream may close a claim (relation = CC-* id) CONCEPT a v2 concept contract (governance.concept_grounding, spec §15) REPRESENTATION a v2 representation (`producer:key`)
+  - 'Statuses, closed: GROUNDED | UNKNOWN | AMBIGUOUS | UNANSWERABLE'
+- match: governance.semantic_identity
+  authority: src/governance/semantic_identity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - semantic_identity — Tier-3 derivation for the Semantic File Identity Layer.
+  - Pure, dependency-light module. Computes the machine-derived (Tier 3, LOW confidence) slice of ``file_identity`` records for every code-universe path NOT already claimed by a curated (Tier 1/2) record in ``docs/governance/semantic_os/file_identities.yaml``.
+  - 'Why Tier 3 is generated here rather than materialized in the YAML: a Tier-3 row asserts nothing a human decided — it is a pure path transform. Writing ~700+ of them into a tracked, hand-authored file is exactly the "generated content in a hand-authored source" anti-pattern ``SemanticOSRegistry.validate_no_derived_in_source`` exists to prevent; a deleted file would leave a dangling ``physical_path`` if materialized; and ``git diff`` on the curated YAML then shows only human decisions. See ``docs/governance/SEMANTIC_FILE_IDENTITY_REPORT.md`` §3.'
+  - 'Importable only by ``governance.semantic_os`` and ``governance.semantic_objects`` — this module is never on the runtime spine (enforced by ``tests/test_semantic_identity.py:: test_identity_layer_touches_no_runtime_module``).'
+- match: governance.semantic_objects
+  authority: src/governance/semantic_objects.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - semantic_objects — the GENERATED Object layer of the Semantic OS.
+  - Every Python file in the repository becomes one Object record. **Nothing here is hand-authored.** Purpose, dependencies, consumers, config keys, tests, ownership, and entry points are all computed by joining artifacts that already exist, and every emitted field carries an explicit evidence class so a reader can tell a proven edge from a name-match.
+  - PROVEN derived from the artifact that owns the fact (AST, an exact-path registry join) HEURISTIC a curated classification, or a name-based match that could be wrong TEXT_REFERENCE a textual hit — evidence that a string appears, nothing more
+  - 'The universe is **disk enumeration**, never an artifact''s row count. Artifacts are *enrichments*. This matters: the encyclopedia''s 813 rows are stale against 844 code files on disk, and ``module_attribution`` covers 463 of 472 ``src/`` modules. Taking any of them as the denominator would silently under-report. ``coverage_report()`` publishes each gap instead of hiding it.'
+  - 'Import edges come from a fresh ``ast`` walk (``ast_import_census``), NOT from ``graph.dot``. ``graph.dot`` is ``src/``-scoped AND independently stale (measured 2026-08-08: 347 nodes vs 472 files), so it is kept only as a corroborating cross-check in ``graph_dot_agreement``.'
+- match: governance.semantic_os
+  authority: src/governance/semantic_os.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SemanticOSRegistry — the hand-authored semantic layer (Concepts / Boundaries / Journeys).
+  - 'The Semantic OS answers the questions code cannot: *why does this exist*, *what invariant must never break*, *why this design*, *why was the alternative rejected*, *which finding justifies it*. Everything code CAN answer — imports, consumers, package, ownership, size, tests, reachability — is GENERATED by ``src/governance/semantic_objects.py`` and is a **schema violation** if hand-written here (see ``_FORBIDDEN_HAND_FIELDS`` + ``validate_no_derived_in_source``).'
+  - 'Five hand-authored record kinds, one generated:'
+  - ============ ============== ============================================================== Kind Id Role ============ ============== ============================================================== Concept ``CN-`` Stable meaning. REFERENCES miar / closure / ontology / book / findings by validated foreign key; owns none of them. Boundary ``BD-`` An architectural seam, **not a file list**. Owner + member GLOBS + consumers + the invariant it protects. Survives churn. Journey ``JN-`` An ordered semantic path across concepts. Machine twin of ``docs/architecture/signal-flow.md``. Contract ``CT-`` First
+  - 'Authority (CLAUDE.md §6.5): every record pins ``authority = "advisory"``. Concept ownership and boundary membership grant *navigability*, never *production authority* — only demonstrated G001 improvement does. ``validate_record`` rejects ``"production"`` outright.'
+- match: governance.semantic_query
+  authority: src/governance/semantic_query.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - semantic_query — L5, the Semantic Query Engine.
+  - Generalizes ``scripts/governance/feature_surface_query.py`` beyond the feature surface. Where that tool answers questions about a FEATURE, this answers questions about a CONCEPT, a BOUNDARY, a JOURNEY, or an OBJECT, by joining the hand-authored semantic layer to every registry that already exists.
+  - 'Three properties carried over deliberately from the feature-surface prototype:'
+  - 1. **Every row carries an evidence class.** ``PROVEN`` / ``HEURISTIC`` / ``TEXT_REFERENCE``. An ``Answer`` also reports ``weakest_evidence_class`` so nobody over-trusts the aggregate. 2. **Ambiguity fails closed.** A name that resolves to more than one record raises ``AmbiguousAliasError`` rather than silently picking the first. 3. **A question that cannot be answered honestly returns PARTIAL or UNANSWERABLE**, with the reason attached. Verdicts are never inflated to look complete.
+  - '``QUESTION_REGISTRY`` is a CLOSED slug vocabulary — there is no natural-language parsing here, for the same reason CLAUDE.md §3.3 keeps agent planning deterministic.'
+- match: governance.shadow_promotion_gate
+  authority: src/governance/shadow_promotion_gate.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - governance/shadow_promotion_gate.py ════════════════════════════════════════════════════════════════════════════ Shadow Promotion Gate
+  - 'Stages a candidate config, runs a shadow backtest, and promotes the candidate to active only if it meets two conditions: 1. Shadow run produced >= min_shadow_trades trades (sample-size guard). 2. Shadow PnL exceeds the baseline PnL.'
+  - 'Configuration ───────────── All tunable parameters are read from the governance config section:'
+  - '{ "governance": { "min_shadow_trades": 30, ← minimum trades required to consider promoting "shadow_data_csv": "...", ← backtest input data "shadow_output_csv": "...", ← backtest output trades } }'
+  - The `governance_config` dict is typically the `governance` sub-section of configs/production/v1_multi_2026_03.json.
+- match: governance.strategy_backtest
+  authority: src/governance/strategy_backtest.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - strategy_backtest.py ================================================================================ StrategyBacktester — per-strategy historical performance measurement.
+  - 'Loads M15 OHLCV CSV data, runs the FeaturePipeline to derive indicators, then simulates each of the 10 strategies candle-by-candle. Trades are forward- simulated: for each BUY/SELL signal the next max_forward_candles bars are scanned to see if price hits TP (win) or SL (loss) first.'
+  - Returns per-strategy metrics compatible with MultiStrategyValidator and the governance ValidationReport format.
+  - Usage ----- from governance.strategy_backtest import StrategyBacktester
+  - 'bt = StrategyBacktester(pair="EURUSD", timeframe="M15") results = bt.run("data/EURUSD_M15.csv") # results: {strategy_id: StrategyMetrics}'
+- match: journal.trade_execution_link_v1_0
+  authority: src/journal/trade_execution_link_v1_0.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - trade_execution_link_v1_0 — transport correlation layer (Tier 0B, disposable).
+  - 'Answers "how did the identity map onto broker reality?" — the ONLY place venue / magic / comment / tickets live. Per ``docs/reference/trade_identity_contract.md`` invariant #5 (**`magic != identity`**): this record is *best-effort*; its loss or mutation must NEVER change a ``TradeIdentityV1``. Swapping MT5 → FIX rewrites THIS schema; identity is untouched.'
+  - 'Append model: one correlation row per (trade_id, order attempt). Broker retries share a `trade_id` and emit additional rows (contract: ``1 trade_id : 1..N order attempts``). Optional fields fill in as reality resolves (order → deal → position → reconstructed episode). Frozen value object; field evolution bumps SCHEMA_VERSION + migration.'
+- match: journal.trade_identity_v1_0
+  authority: src/journal/trade_identity_v1_0.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - trade_identity_v1_0 — the sacred minimum trade identity (Tier 0A).
+  - '`TradeIdentityV1` is the SMALLEST IMMUTABLE TRUTH that links a prediction (alert) to everything that later references a trade. It carries ONLY fields that no future venue / config / model / workflow change can ever touch — `trade_id`, `alert_id`, `created_at`.'
+  - 'Deliberately NOT here (each is a separate bounded context keyed by `trade_id`, added in Tier 0B so identity stays permanent while they churn): * symbol / direction → recoverable via `alert_id`; not duplicated here * magic / comment / tickets / episode_id / position_id → transport (TradeExecutionLinkV1) * config_hash / model_version / promotion / strategy_id → governance (TradeProvenanceV1) * approval state machine → human workflow (ExecutionIntentV1)'
+  - Frozen value object. Field evolution MUST bump SCHEMA_VERSION and add a migration (schema-stable pillar), mirroring ``mt5_analytics/schemas/position_episode_v1_0.py``. Reconciles with the existing ``TradeRecord.trade_id`` (``src/journal/schema.py``) — this is the canonical minter of that id, not a second notion.
+- match: research.adapters.shape_signal_source
+  authority: src/research/adapters/shape_signal_source.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - shape_signal_source.py — precompute MarketShape directional signals per bar (Program 11 / B1).
+  - 'Like ProductionSpineSource: run the heavy FeaturePipeline + MarketShape classification ONCE per instrument and cache it, so the research `Hypothesis.detect()` is a pure O(1) index lookup that satisfies the no-lookahead / purity contract.'
+  - INDEX CONTRACT (load-bearing). The research runner assigns `c.index = i` = the 0-based CandleLoader stream position, and `detect()` looks up by that index. This source builds the FeaturePipeline input frame DIRECTLY FROM the same CandleLoader stream and carries `_pos` = stream position, so the join from a pipeline row (FeaturePipeline drops ~78 warmup rows + resets the index) back to the stream index is position-identical BY CONSTRUCTION — no timestamp parsing, no off-by-one.
+  - 'Direction is the shape''s DECLARED, non-fitted bias (frozen: Program 11 pre-registration §11a). Non-directional shapes (Compression, DoubleSweepTrap, UNNAMED) emit nothing.'
+- match: research.adapters.spine_signal_source
+  authority: src/research/adapters/spine_signal_source.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - spine_signal_source.py — run the production CRT spine, harvest its entries.
+  - 'SCOPE — CRT-only by design (F-037), when the gate is OFF. The backtest''s 4-engine fusion veto (`EngineRunner` → CRT/Gaussian/ZoneGate/RR → Fusion → RegimeGovernor → Decision) is controlled by `backtest.engine_gate_enabled` in the production config (STRICT key, F-058, shipped 2026-07-23) — **the active config sets this `true`**, so the fusion gate runs by default; `BACKTEST_ENGINE_GATE` is now an explicit env-var OVERRIDE only, and only if set (it WARNs when it disagrees with config, `backtest_v2.py:2054-2063`). Pre-2026-07-23 this adapter''s corpus was produced with an untracked `.env` forcing '
+  - 'The production backtest, at its core, is a signal generator: at the `EXECUTE`/`TRADE_OPENED` bar it commits an entry with a planned SL/TP. This adapter runs that spine once per instrument, deterministically (invariant #1: replay is deterministic), and exposes each committed entry as a `SpineEntry` keyed by the candle''s *research index* (0-based `CandleLoader` stream position).'
+  - 'WHY run the real BacktestRunner instead of re-implementing the loop: * faithfulness — every layer + all 35-dim features are forced through the actual spine; * zero drift — the entries ARE the backtest''s trades, so the equivalence check is exact; * isolation — we import the spine as a proven primitive (like `CandleLoader`), in local scope, behind the `SpineSignalSource` Protocol; the spine never imports research.'
+  - 'INDEX CONTRACT (load-bearing — see backtest_v2.py:1627): the backtest increments `candle_idx` BEFORE the warmup skip, so its `candle_open` is 1-based over the CandleLoader stream, while the research runner assigns `c.index = i` (0-based). Therefore:'
+- match: research.adapters.structural_event_source
+  authority: src/research/adapters/structural_event_source.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'structural_event_source.py — Phase E1 harvester: the full CRT structural-event population.'
+  - Runs ONE deterministic backtest (reusing the execution_planner_replay backtest runner) and parses the `{INSTR}_events.jsonl` STATE_TRANSITION stream into a `StructuralEvent` list, tracking episodes so each event carries its CONTINUATION direction (derived causally from the displacement candle body) and a `completed` flag (did the sweep's episode reach RETEST). Yields BOTH the completed sweep→displacement→retest population (the test) AND the sweep-only population (control D), plus the funnel counts. Measure-only, deterministic, no spine state run inline — pure artifact parse.
+  - 'Direction & entry are NULL in the transition records, so: entry = the event candle''s close (matched by TIMESTAMP to the CandleLoader stream, avoiding index-base ambiguity), continuation direction = the displacement candle''s body sign (sweep-only uses the sweep candle''s body sign = implied reversal).'
+- match: research.band_tables
+  authority: src/research/band_tables.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - band_tables.py — strict loader + classifiers for configs/research/band_tables.json.
+  - 'That file is DATA, not ontology (CLAUDE.md 6.6 — a partition of a stored float''s axis is not a market concept; SEM-037 / SEM-020 own the market meaning, this module owns the arithmetic). Two table kinds exist and this module implements both, matching the shape `test_band_tables.py` already pins:'
+  - single_axis_interval — a flat, ordered, half-open [lo,hi) partition of ONE value. `classify()`. Used by BT-RR-STAGE1-V1 / BT-RR-ECON-V1. guarded_two_stage — named guards over TWO inputs, evaluated in declared priority order, THEN an interval partition of the surviving domain. `classify_capture()`. Used by BT-CAPTURE-V1.
+  - 'Config-First Doctrine (CLAUDE.md 6.5): every threshold a guard reads (epsilon, unstable_threshold, violation_threshold) comes from the table''s own `params`, never a Python literal. A missing key is an error (`_require`), never a silent default.'
+  - 'Grounding note (CLAUDE.md 6.7 / the layered-outcome-ontology plan step 4): the RESULT of `classify()` against BT-RR-ECON-V1 is exactly the claim CC-OPP-BAND-RESTATEMENT admits and CC-OPP-BAND-NOT-ECONOMIC refuses any world-reading of. This module computes the number; it grants no meaning beyond what those two claim classes already bound.'
+- match: research.band_validation
+  authority: src/research/band_validation.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - band_validation.py — do candidate band thresholds correspond to STABLE BEHAVIORAL REGIMES?
+  - 'WHY THIS EXISTS (user directive 2026-07-24) Quantile edges partition a continuous feature by FREQUENCY. Frequency is not meaning: a cut at the 20th percentile is arbitrary unless the market actually BEHAVES differently on either side. This module decides whether a candidate partition''s semantic labels ("StrongBull" ...) are earned by behavior — before any ontology freeze. The existing volatility_regime terciles (0.33/0.66) were only ever certified for computational parity, never behaviorally; this does not repeat that.'
+  - THREE BEHAVIORAL BATTERIES (per candidate partition) 1. PERSISTENCE — do band labels persist (k-bar stickiness) far above an i.i.d.-shuffle null? A regime is temporally coherent; bar-to-bar flicker is not a regime. 2. TRANSITION — is the between-band transition matrix ADJACENCY-DOMINANT (ordered), i.e. the mean band-distance of transitions is smaller than a shuffle null? An ordered partition of a continuous process rarely jumps StrongBull->StrongBear. 3. FORWARD-RET — are per-band forward returns MONOTONE in band index, with adjacent-band CIs SEPARATED at each claimed boundary, and the orderin
+  - AUTHORITY (§6.5 — read before citing) DESCRIPTIVE ONLY, Authority-Ladder Level <= 1. A PASS licenses the semantic LABEL (naming honesty) — it is NOT an economic-edge claim and grants NO trading/production authority. Whether a band carries tradeable edge is a separate question owned by the M4 qualification gate.
+  - FORWARD RETURN IS DIRECTION-AGNOSTIC ATR-UNIT DRIFT (not forward_walk SL/TP) Bands are bar-level descriptions with no declared trade direction; simulating a directional trade would invent policy. We measure signed forward drift (close[t+h]-close[t])/ATR_abs[t] — the same rationale shape_statistics.py documents — from the RAW price path, never opportunities.jsonl (F-022).
+- match: research.candle_state.encoder
+  authority: src/research/candle_state/encoder.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'encoder.py — CandleStateEncoder: a candle window -> discrete state + continuous features.'
+  - 'Pure, no-lookahead: `encode(window)` reads only `window` (past + current bar), never future bars — mirroring `research.indicators` discipline. It reuses the audited research ATR (`research.indicators.atr`) so the true-range definition is byte-identical to what every hypothesis/control already uses.'
+  - 'The state vocabulary is the user''s Stage-1 alphabet, split into four orthogonal axes so the multi-timeframe conjunction can pick the aspect that matters per timeframe:'
+  - '* direction — BULL_STRONG | BULL_WEAK | BEAR_STRONG | BEAR_WEAK | DOJI (body sign + size) * vol — COMPRESSION | NORMAL | EXPANSION (current TR / trailing ATR) * structure — INSIDE_BAR | OUTSIDE_BAR | NORMAL (range vs previous bar) * trend — UP | DOWN | FLAT (close vs trailing SMA)'
+  - All thresholds are constructor args (declared in the Program-4b/c/d pre-registration, NOT a production config — this is research land, like `conditional_entropy_grid`). Defaults are the pre-registered values. NO magic numbers leak into call sites.
+- match: research.candle_state.info_robustness
+  authority: src/research/candle_state/info_robustness.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - info_robustness.py — Stage-1 information-robustness kernels (FROZEN thresholds in pre-reg).
+  - 'A conjunction may show a significant in-sample information gain by luck. Before it earns a Stage-2 economic test it must survive three pre-registered robustness gates (Program 4b/c/d pre-registration):'
+  - 1. mi_stability — MI/IG retention from train (2024) to test (2025) ≥ 50%. 2. info_half_life — IG must still be ≥ 50% of its horizon-1 value at horizon ≥ 4 bars. 3. cross_market — crypto PASS + FX PASS ⇒ UNIVERSAL; crypto PASS + FX FAIL ⇒ DOMAIN_SPECIFIC; else ⇒ REJECTED.
+  - 'All three reuse the audited information-gain primitive (`conditional_entropy_grid.partition_stat`, which itself reuses the audited entropy primitive). Pure & deterministic: numpy + stdlib.'
+- match: research.candle_state.m5_incremental
+  authority: src/research/candle_state/m5_incremental.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'm5_incremental.py — Program-9 Stage-1 kernels: M5-base keys + the incremental gate.'
+  - 'Program 9 (docs/research/preregistration-program-9.md) asks two Stage-1 questions:'
+  - Gate A (raw) — does the M5-base conjunction K5 = "M5=…|M15=…|H1=…|H4=…" carry information about the forward target? (Program-4 machinery, wall-clock-rescaled thresholds.) Gate B (incremental) — does K5 carry information BEYOND the coarse key K15 (= K5 with the M5 component stripped — the M15-base information causally available at the same M5 instant)?
+  - 'Gate B is the F-043 lesson made structural: a statistically real signal that is fully explained by already-known information earns the first-class FAIL verdict `M15_REDUNDANT`, never a PASS. The null is a WITHIN-K15-CELL permutation of the target: it preserves every K15-level association exactly and destroys only the M5 refinement — conditional-MI significance by stratified permutation (mirrors the Program-4b/F-043 within-tercile 5th control pattern).'
+  - 'Pure & deterministic: numpy + the audited IG/permutation primitives (`conditional_entropy_grid.partition_stat` / `seed_for`, same as `info_robustness`).'
+- match: research.candle_state.mtf_conjunction
+  authority: src/research/candle_state/mtf_conjunction.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'mtf_conjunction.py — MultiTFConjunctionBuilder: M15 window -> {M15,H1,H4} state key.'
+  - 'The genuinely-untested frontier: does the SIMULTANEOUS conjunction of the M15 state AND the last-closed H1 state AND the last-closed H4 state carry information a single timeframe does not?'
+  - 'NO-LOOKAHEAD IS STRUCTURAL (not asserted, guaranteed by construction): * `detect()` already hands us only `window` = bars up to & including the current M15 bar. * `research.resample` emits a higher-timeframe bucket ONLY when the first child of the NEXT bucket arrives, and drops the trailing in-progress bucket unconditionally. The current M15 bar lives in the in-progress H1/H4 bucket, so that bucket is dropped — the last emitted H1/H4 candle is the most recent FULLY-CLOSED hour/4-hour, whose close is already known. We can never see a not-yet-closed higher-timeframe bar.'
+  - 'Pure & deterministic: reuses `research.resample.resample` + `CandleStateEncoder` verbatim; no config, no I/O, no spine import.'
+- match: research.candle_state.reporting
+  authority: src/research/candle_state/reporting.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - reporting.py — REPORTING-ONLY trade metrics (win-rate, losing streak, rolling-10).
+  - The user wants WR ≥ 70%, max losing streak ≤ 3, and a rolling 10-trade window check surfaced alongside every result. Per the approved plan these are **reporting only** — they NEVER gate a promotion. The promote authority remains the expectancy-first `QualificationGate` (intrabar_fixed + 12bps). Nothing in this module imports or touches `research.qualification`; these functions consume a list of per-trade NET R floats and return a dict.
+  - 'Pure & deterministic: stdlib only.'
+- match: research.candle_state.transition_target
+  authority: src/research/candle_state/transition_target.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - transition_target.py — non-directional FORWARD target labelers (Stage-1 only).
+  - 'Program 4b/4c/4d targets are deliberately NON-DIRECTIONAL — they ask "does *something* happen" (volatility expands / range expands / the state persists / a regime transition occurs), never "does price go up or down." That is the whole point: the directional channel is falsified (F-019…F-027/F-035); these probe a different information channel (F-030''s untested TRANSITION successor).'
+  - 'Each labeler returns `(target, valid)` aligned 1:1 with the input bars: * target[t] ∈ {0,1} — the forward event at bar t (0 where invalid) * valid[t] ∈ {F,T} — whether bar t has a well-defined forward target'
+  - 'Pure & deterministic: numpy + stdlib. ATR reuses `research.indicators.atr` (identical TR def).'
+- match: research.cli
+  authority: src/research/cli.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - cli.py — thin entrypoint for the research harness.
+  - python -m research.cli run --hypothesis ALL --config configs/research/research_config.json
+  - Business logic lives in HypothesisRunner; this only wires argparse → runner → disk.
+- match: research.conditional_entropy_grid
+  authority: src/research/conditional_entropy_grid.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'conditional_entropy_grid.py — Phase B (B1): where, if anywhere, does next-direction become conditionally predictable?'
+  - MEASURE-ONLY, fully spine-free (candle-only proxies — no CRT/sweep/telemetry labels; that is B2). Generalises `process_diagnostics.direction_conditional_entropy` (vol-band only) to a configurable partition `session x vol-tercile x momentum-regime`, measured at multiple horizons, across instruments.
+  - 'The inferential object is the PARTITION, not the cell (the key statistical discipline): * per cell we report H(sign r_{t+h} | cell), n, p_up -> EXPLANATORY (interpretation) * per (instrument, horizon) PARTITION we test the information gain IG = H(sign r_{t+h}) - H(sign r_{t+h} | partition) against a label-permutation null (shuffle the direction labels, preserving cell cardinalities), so adding cells cannot trivially "win" -> INFERENTIAL (p-value) The caller (driver) BH-corrects the partition p-values within each family (per-instrument vs pooled) and only then interprets cells inside significan'
+  - 'Pure & deterministic: numpy + stdlib, seeded permutations, no wall-clock, no spine import. Reuses the audited entropy primitive `process_diagnostics._conditional_entropy_bits`, the research ATR, and the same tercile cuts as `process_characterization`.'
+- match: research.config
+  authority: src/research/config.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'config.py — ResearchConfig: the single source of truth for the research harness.'
+  - Loaded from configs/research/research_config.json. No tunable lives in Python. The config's SHA-256 (over its canonical JSON) is stamped into every EdgeReport so any result is reproducible and the M5 ledger can verify provenance trivially.
+- match: research.controls.always_long
+  authority: src/research/controls/always_long.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - always_long.py — the anti-drift control.
+  - 'Answers the most dangerous question in crypto research: *does the apparent edge merely capture the market''s structural upward drift?* In a bull market everything long looks smart. A candidate hypothesis must beat always-long in the qualification gate (M4) — so `PF 1.15` vs always-long `PF 1.14` correctly resolves to REJECT.'
+- match: research.controls.random_baseline
+  authority: src/research/controls/random_baseline.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'random_baseline.py — null controls: random entries.'
+  - 'Answers "does anything beat noise?" Two parametrized variants are registered: * uniform 50/50 long-short * biased 70/30 long (does a directional tilt alone explain an apparent edge?)'
+  - Direction is deterministic given (seed, instrument, entry_index) so runs are reproducible regardless of call order. A real hypothesis must beat these in the qualification gate (M4).
+- match: research.cross_family_join
+  authority: src/research/cross_family_join.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Pure cross-family join helpers (layer-trace / interpreter / opportunity).
+  - DRAFT support for docs/implementation_plan/cross-family-run-join.md.
+  - '- Primary key: recorded run_id (exact string match, or via alias_map). - Secondary key: (instrument, bar_ts) with per-family field aliases. - F-101: never invent equality by clock arithmetic; alias_map must be recorded evidence (e.g. layer_trace.preexisting_run_ids values), not recomputed timestamps.'
+  - No I/O. No economic claims. Does not mutate family trace_id meanings.
+- match: research.cross_sectional
+  authority: src/research/cross_sectional.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'cross_sectional.py — Program 5: cross-sectional relative-value (dispersion) measurement.'
+  - 'The object under test is **dispersion**, not momentum: at each rebalance bar `t` the N coins are ranked by an interpreter''s score, the top-k are bought and the bottom-k sold (equal-weight, market-neutral), held `H` bars, and the long-short spread is measured NET of a flat round-trip cost. Momentum / reversal / inverse-vol are merely candidate *interpreters* of the dispersion.'
+  - 'Why a new module and not a `Hypothesis`: the M3 `Hypothesis.detect()` → `forward_walk()` path is single-instrument SL/TP geometry whose statistical unit is a trade `Outcome`. A market-neutral fixed-horizon spread has no per-leg SL/TP — its unit is *one spread return per rebalance*. So this reuses the M4 **statistics** (`permutation_p_value`, `benjamini_hochberg`) and the **cost standard** (`DEFAULT_ROUND_TRIP_BPS`) on a native panel, never the trade geometry.'
+  - 'ISOLATION: pure stdlib + research-internal imports only — never the live spine. DETERMINISM: panels iterate symbols/timestamps in sorted order; every RNG is seeded from a stable string; the serialized report carries NO wall-clock — byte-comparable across runs. NO-LOOKAHEAD: a score at bar `t` reads only closes ≤ `t`; the position is entered at `close[t]` and exited at `close[t+H]` (future bars strictly `> t`).'
+  - 'Full design: docs/research-readiness/program-5-cross-sectional-preregistration.md.'
+- match: research.envelope_offline.shadow
+  authority: src/research/envelope_offline/shadow.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Envelope shadow weight-0 logging — ENV_SHADOW_W0_V1.
+  - Batch observe-only. Never imported by EngineRunner / Fusion / Planner. Every emitted line hard-codes decision_weight=0.0.
+- match: research.envelope_offline.train
+  authority: src/research/envelope_offline/train.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Narrow multi-head Envelope offline trainer — ENV_OFFLINE_TRAIN_V1.
+  - Trains independent HistGradientBoostingRegressor heads on TN_ENV_CLEAN_L2 labels. Research artifacts only.
+- match: research.episode_propositions
+  authority: src/research/episode_propositions.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Phase 2B — typed same-event propositions (research shadow).
+  - 'Converts co-present episode surfaces into closed-vocabulary relations:'
+  - SAME_EVENT | ORTHOGONAL | CONFLICT | SILENT | INSUFFICIENT
+  - 'Exit claims for 2B: O11 DIRECTION_ALIGNMENT CRT.dir × trend_bias × shape dir O12 CHAPTER_VS_STRUCTURE_SCORE CRT.state × crt structure_rule_score testimony'
+  - 'Diagnostic (not exit-blocking): QUALITY_VS_DIRECTION gaussian/rr quality × CRT.dir MAGNITUDE_SUBSTRATE Phase 2A magnitude states (substrate ≠ integration)'
+- match: research.evidence.__main__
+  authority: src/research/evidence/__main__.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - python -m research.evidence --out results/research/parquet_evidence_layer
+- match: research.evidence.asymmetry_contract
+  authority: src/research/evidence/asymmetry_contract.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-ASYM-XAUUSD-M15-V1 — same-timestamp ΔMFE holdout.
+  - Object frozen in docs/research/asymmetry_object.md. Do not retune PRIMARY after seeing y.
+- match: research.evidence.atlases
+  authority: src/research/evidence/atlases.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Three atlases over the bar×direction outcome surface.
+  - 1. Opportunity leakage — path excursion that did not become unit TP. 2. State value — E[MFE], E[MAE], E[time], E[TP1], E[TP2] per already-emitted state. 3. Asymmetry — Long MFE − Short MFE at the same timestamp.
+  - Not a training set. Path-conditioned counts are not t=0 policies. CRT engine states are a different grain and are not attached here.
+- match: research.evidence.catalog
+  authority: src/research/evidence/catalog.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Grain catalog for the XAUUSD parquet evidence layer.
+  - JSONL remains the system of record (`utils.parquet_store`). Parquet is a derived projection. This module names what each projection *is*, what grain it sits on, and which joins are legal. It does not load data and does not train anything.
+  - 'SCOPE — one program''s 4 fixed exemplars, not a general join registry. ----------------------------------------------------------------------- `SURFACES` pins each id to ONE canonical jsonl path (this evidence program''s specific 94k-bar opportunities/clean_labels ledger + one specific `run_20260822_162108_XAUUSD` spine run). That model does not fit `crt_construction` / `bar_structure` (`src/runtime/crt_construction_trace.py` / `bar_structure_snapshot.py`): they are per-RUN trace sidecars with many instances on disk and no canonical exemplar — pinning one path here would misrepresent it as "the"'
+- match: research.evidence.context_attribution
+  authority: src/research/evidence/context_attribution.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-CTXATTR-XAUUSD-M15-V1 — does any context family add value beyond CRT state alone?
+  - CH-v3-unified-market-structure-v1. SEM-036. Object frozen in `docs/research/context_attribution_object.md`. Contract sealed and floor-green BEFORE this module existed (the F-083 lesson).
+  - 'THE QUESTION, AND WHY IT IS ASKED THIS WAY ------------------------------------------ "Which context features improve expectancy beyond CRT alone?" cannot be asked of CRT''s own trade ledger: that ledger holds **3 trades** across 47,275 XAUUSD M15 bars. Eleven families against n=3 is not an underpowered study, it is not a study.'
+  - 'So the population is inverted, exactly as F-086 did: every bar, both directions, labelled at source by `multi_tp_walk` under the production two-target geometry (SEM-017) — 94,314 units on the PRIMARY arm. The CRT state is not discarded, it becomes the STRATUM.'
+  - '"BEYOND CRT ALONE" IS A CONSTRUCTION, NOT A CAVEAT -------------------------------------------------- The primary metric is `delta_within_stratum`: the mean-preserving size overlay (`rnet_overlay.overlay`''s formula, k=0.5 frozen) computed INSIDE each `crt_state_after` stratum, then aggregated stratum-size-weighted. Because the weights average to 1 within every stratum, a family cannot score by proxying for CRT state — the CRT contribution is differenced out by construction rather than argued away in prose.'
+- match: research.evidence.driver
+  authority: src/research/evidence/driver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Load the four projections and emit an evidence report.
+  - JSONL is the system of record. When the parquet sidecar is FRESH we read it for column pruning; otherwise `iter_records` falls back to JSONL.
+- match: research.evidence.magnitude_prior
+  authority: src/research/evidence/magnitude_prior.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-MAGPRIOR-XAUUSD-M15-V1 — trend_bias as magnitude/time prior on a given side.
+  - Object frozen in docs/research/magnitude_prior_object.md. Do not retune PRIMARY after seeing y. Not SEM-027. Not a side picker.
+- match: research.evidence.mother_range_prior
+  authority: src/research/evidence/mother_range_prior.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-MRPRIOR-XAUUSD-M15-V1 — sparse mother-range inside signal x FM-054 trend prior.
+  - 'Object frozen in docs/research/mother_range_prior_object.md. Do not retune PRIMARY after seeing y. P-EVID-01: the sparse independent SIGNAL is the causal SEM-026 mother inside-close entry set (not every-bar x side, the F-092/F-093 grain that collapsed); the prior is the SEM-028 agree rule. Not SEM-026 trade ledger (no walk, no SL/TP).'
+- match: research.evidence.queries
+  authority: src/research/evidence/queries.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Named evidence queries over column maps.
+  - Input is a dict[str, list] of equal length (already flattened `features.*` keys). Output is EvidenceRecord list. No model. No re-detection. No new market formula.
+- match: research.evidence.records
+  authority: src/research/evidence/records.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Evidence records — measurements, not predictions.
+- match: research.evidence.rnet_overlay
+  authority: src/research/evidence/rnet_overlay.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-RNET-OVERLAY-XAUUSD-M15-V1 — y_R_net size overlay on independent entry.
+  - Object frozen in docs/research/rnet_size_overlay_object.md. Do not retune PRIMARY after seeing y. Not SEM-028. Not a side picker. k is PRIMARY and frozen.
+- match: research.evidence.run_close_out
+  authority: src/research/evidence/run_close_out.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - run_close_out.py — the shared close-out every sealed-contract experiment runs.
+  - 'Named `run_close_out`, NOT `provenance`: `research/provenance.py` already exists and stamps a different thing (truth-standard / cost-model / production-config versions onto an edge_report). Two `provenance` modules one package apart is the name-collision class this repo has been bitten by before (F-063), so the ambiguity is avoided rather than documented.'
+  - 'Replaces the identical placeholder tail that all four `research/evidence/*` modules carried:'
+  - '(out_dir / "mt00.json").write_text(json.dumps({"status": "UNRUN", ...}))'
+  - That wrote the file the contract declares as `mt00_report_path` and put `UNRUN` inside it. The artifact existed, was git-tracked, and proved nothing — a declared measurement was indistinguishable from an executed one (F-056 / F-079 / F-083 / F-085 silent-gap class, found 2026-08-26 by the research-provenance audit).
+- match: research.evidence.visual_crt_prior
+  authority: src/research/evidence/visual_crt_prior.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-VCRTPRIOR-XAUUSD-M15-V1 — sparse Visual CRT entries x FM-054 trend prior.
+  - Object frozen in docs/research/visual_crt_prior_object.md. Do not retune PRIMARY after seeing y. Sparse independent SIGNAL = SEM-012 Arm A and Arm B entries (visual_crt.driver.run_arm). Prior = SEM-028 agree rule. Not F-081 walk R. Not SEM-030 mother-range.
+- match: research.exit_grid
+  authority: src/research/exit_grid.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'exit_grid.py — Phase D pure core: SL/TP exit-geometry grid + the recoverable-value ceilings.'
+  - MEASURE-ONLY, deterministic. Holds entries FIXED and sweeps (sl_atr_mult × tp_atr_mult) under the governing intrabar_fixed exit model + 12bps cost, reusing the audited `forward_walk` + `CostModel`. Reports per-cell IS/OOS expectancy / PF / win-rate / MaxDD(R), the `max_recoverable_E` vs the incumbent cell, and the strict-bar lead test.
+  - 'The ceilings (computed in D1, BEFORE any grid ranking) gate interpretation: * structural_upper_bound = E_gross − min_achievable_cost (realistically attainable) * perfect_information_upper_bound = E[MFE_r] − min_achievable_cost (unattainable foresight) * reality_gap = perfect − structural (value locked behind information) * ceiling_utilization = structural / perfect (fraction exits can reach) If structural_upper_bound ≤ 0 the run is the ENGINEERING regime: grid cells are cost/risk shaping, never alpha; only E>0 AND OOS counts as success.'
+- match: research.experiment_spec
+  authority: src/research/experiment_spec.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - experiment_spec.py — the immutable execution specification for the research platform.
+  - 'WHY THIS EXISTS (Research Runtime Step 1c, before Step 2). Every one of the 194 existing drivers re-implements the same five things in Python: which corpus, which instrument, which models, how to measure, where to write. That duplication is what makes each new question a new script. `ExperimentSpec` names those five things ONCE, as data, so implementation validation / benchmarking / explainability / comparison / ablation all consume the same contract instead of forking a driver.'
+  - 'DESIGN RULES (each one closes a specific failure this repo has already had):'
+  - '* **References, never redefines.** Measurement policy is a POINTER to a research config (`ResearchConfig`, already frozen + SHA-hashed); production behavior is a POINTER to a production config version. A spec that inlined engine params would become a second config system - the exact risk flagged in the architecture review. * **Corpus pins live in the spec, not in Python.** A SHA hardcoded in a driver forces a fork per instrument; that is the mechanism that produced the 194. * **Compared against the bundle, not the registry.** `model_selection.mode` resolves through `ProductionBundle` so "the s'
+- match: research.forensics
+  authority: src/research/forensics.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'forensics.py — Layer-6 root-cause analysis: WHY a behavior loses under intrabar truth.'
+  - Single-instrument, single-behavior forensic replay. For each detected signal it forward-walks the SAME future bars under both the governing `intrabar_fixed` model and the measure-only `close_only` optimistic bound, then attributes WHERE expectancy is destroyed (loss-mechanism ranking, intrabar-damage conversion matrix, clustering, concentration cuts).
+  - EXPLANATION ONLY — no optimization, no new hypotheses, no promotion. `close_only` is a counterfactual instrument; the governing model remains `intrabar_fixed`. Isolated from the live spine (reuses CandleLoader + research primitives only).
+- match: research.goal_alignment
+  authority: src/research/goal_alignment.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - goal_alignment.py ================================================================================ Research-loop G001 alignment (target-strategy-architecture.md §13 item6 / §14.D "Expectancy/PF/DD/trades-per-month vs G001 reported every candidate").
+  - Generalizes the ad-hoc mapping already proven in `scripts/research/run_h_g001_001_sweep_veto.py` (`_metrics_dict` / `_goal_metrics_for_validator`) into a reusable module so every research driver can report the same gap-to-G001 the backtest side already does via `config_layer.goal_validator.GoalValidator` / `BacktestMetrics.distribution["goal_report"]`.
+  - 'Unit-honesty (matches the established precedent, not a new convention): - `trades_per_month` requires an explicit observation window — EdgeReport carries a trade COUNT, not a corpus duration, so callers that know the corpus span (via `corpus_span_months`) pass it in; otherwise this criterion SKIPs rather than guessing a duration. - `avg_rr` has no faithful EdgeReport field; `expectancy_rr` (net mean R) is used as the same documented proxy the sweep-veto driver uses. - `max_drawdown_pct` is intentionally OMITTED: EdgeReport''s `max_drawdown_rr` is a sequence-of-trades R-multiple drawdown, not an'
+  - This module is measure-only — it never gates a research run and never writes production config (§4 research/isolation invariant).
+- match: research.hypotheses.compression_box_straddle
+  authority: src/research/hypotheses/compression_box_straddle.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - compression_box_straddle.py — Program-9 Stage-2 economic consumer (transition family).
+  - 'The SOLE permitted Stage-2 consumer of Program 9 (pre-reg D7, docs/research/preregistration-program-9.md). F-040 proved the expansion forecast is real but a spot DIRECTIONAL consumer cannot express its long-volatility payoff. This hypothesis is the non-directional construction: on the FIRST bar of an M5 COMPRESSION run, arm a both-sided stop-entry straddle at the compression box edges — long stop above the box high, short stop below the box low, first touch wins, other side cancelled (OCO). Payoff ≈ long volatility: it profits iff the forecast expansion actually leaves the box, in either direc'
+  - 'It is genuinely NEW, not the falsified `compression_breakout`: * `compression_breakout` (Program 4b) requires the CURRENT bar to already break the box in a specific direction — a directional close-through entry (Stage-2 FAIL, F-040). * `compression_box_straddle` emits at the COMPRESSION bar itself with direction "oco"; the side is decided later, intrabar, by the first edge touch — no directional bet at detect time, and no lookahead (the fill is simulated by `forward_walk_oco`, D1–D3).'
+  - 'Flows through the IDENTICAL frozen machinery (forward_walk_oco delegates every filled straddle''s exit to the unchanged forward_walk intrabar_fixed + CostModel + the M4 QualificationGate). Per the Authority Ladder it earns NO authority unless the gate PROMOTEs it. Pure, no-lookahead: detect() reads only `window`.'
+- match: research.hypotheses.compression_breakout
+  authority: src/research/hypotheses/compression_breakout.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - compression_breakout.py — Program-4b Stage-2 economic consumer (transition family).
+  - 'The non-directional Stage-1 gate asks "does a compression state predict forward expansion?". This hypothesis is the ONLY thing that may convert a Stage-1 survivor into an economic claim: after a low-volatility COMPRESSION regime, take the FIRST range break in the break direction — the standard "energy stored → expansion leg" construction.'
+  - 'It is a genuinely NEW trigger, NOT the falsified `expansion_breakout`: * `expansion_breakout` fires when the CURRENT bar is itself a strong expansion bar closing beyond a lookback range (no regime precondition). * `compression_breakout` fires only when the bar BEFORE the break was a COMPRESSION state (a volatility-cycle precondition) and the current bar breaks the compression range.'
+  - 'It flows through the IDENTICAL frozen machinery (forward_walk intrabar_fixed + CostModel + the M4 QualificationGate) as every other hypothesis — promotion stays expectancy-first. Per the Authority Ladder it earns NO authority unless the gate PROMOTEs it. Pure, no-lookahead: detect() reads only `window`.'
+- match: research.hypotheses.expansion_breakout
+  authority: src/research/hypotheses/expansion_breakout.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'expansion_breakout.py — continuation behavior (hypothesis #1, NOT privileged).'
+  - A strong expansion bar that closes beyond the recent range is taken as a continuation signal in the bar's direction. This is just one plugin among many; it flows through the identical measurement/qualification machinery as every other behavior (incl. its opposite, mean_reversion).
+- match: research.hypotheses.market_shape_hypothesis
+  authority: src/research/hypotheses/market_shape_hypothesis.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - market_shape_hypothesis.py — the semantic Market-Shape layer as a research Hypothesis (P11/B1).
+  - Tests, on a CLEAN substrate, whether the directionally-named Market Shapes carry a directional edge net of cost through the UNCHANGED M4 gate — the fresh re-derivation of F-023/F-041B (never their premise). `detect()` is a PURE index lookup against `ShapeSignalSource` (one FeaturePipeline + classification pass), so it inspects only past+current bars and never re-runs the pipeline per window (same purity idiom as spine_hypothesis).
+  - 'CONTAMINATION GUARDS (frozen by the pre-registration): * F-022: labels come only from the research forward_walk; `detect()` reads NO stream outcome field and FAIL-FASTS if any is injected into `features`/`ctx`. * F-051: shape features derive from causal (post-FC1-A) swings; PIT is proven by prefix-invariance in tests/test_shape_hypothesis_pit.py. * SL/TP geometry is config-authoritative (apply_signal_defaults=true) — the hypothesis SELECTS entries+direction only; the shape must earn its keep by SELECTION, not by a bespoke exit.'
+- match: research.hypotheses.mean_reversion
+  authority: src/research/hypotheses/mean_reversion.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - mean_reversion.py — the OPPOSITE behavior, shipped at M2 to prove no continuation bias.
+  - 'Price stretched far from its moving average is taken as a reversion signal AGAINST the stretch. This exists to demonstrate that the architecture privileges no behavior: it implements the identical Hypothesis interface and runs through the identical pipeline as expansion_breakout. If continuation is real, this should fail to qualify — and vice versa. The platform earns no edge from *believing* in either.'
+- match: research.hypotheses.spine_hypothesis
+  authority: src/research/hypotheses/spine_hypothesis.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - spine_hypothesis.py — the production spine, wrapped as a research Hypothesis.
+  - 'This is the "backconstruction": instead of a toy detector, the hypothesis IS the full 8-layer production decision spine. Its `detect()` is a PURE lookup against entries the `SpineSignalSource` committed in a single deterministic backtest pass — so the stateful spine runs exactly once (not re-run per 64-bar window), and detect() satisfies the research purity/no-lookahead contract.'
+  - 'It plugs into the UNCHANGED research machinery (HypothesisRunner forward-walk, EdgeAggregator, the 7-gate QualificationGate, and forensics.py): every one of those already speaks `Signal`, so the spine is now measured under the identical brutal truth standard the toy hypotheses faced — intrabar_fixed exits, 12 bps cost, beats-control, OOS retention, permutation + BH.'
+  - 'GEOMETRY: the spine plans absolute prices, not ATR multiples. We compute the research ATR over the window (the same `indicators.atr` the toy hypotheses use) and express the spine''s SL/TP as multiples of it — `risk_distance = sl_atr_mult * atr` round-trips byte-exact while the multiple is comparable across hypotheses (and keeps forensics'' ATR-normalized trend proxy meaningful). Requires `apply_signal_defaults=false` in the spine config so the runner does not overwrite these multiples.'
+- match: research.hypotheses.weekly_sweep_reversal
+  authority: src/research/hypotheses/weekly_sweep_reversal.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - weekly_sweep_reversal.py — Program 8 economic consumer of the weekly liquidity-sweep ontology.
+  - 'The ICT/CRT weekly liquidity theory: Monday+Tuesday form an accumulation range; Wed-Fri is a sweep of that range (a stop-hunt) followed by the real directional move in the OPPOSITE direction of the sweep (the classic "judas swing" / stop-hunt-then-reverse reading — matching `config_layer.crt_engine_v2.RangeDetector.detect_sweep`''s own `short-on-high-sweep / long-on-low-sweep` convention). This is the ONLY consumer built in Program 8''s first pass; a continuation variant is explicitly out of scope (see the pre-registration doc).'
+  - 'Flows through the IDENTICAL frozen machinery (forward_walk intrabar_fixed + CostModel + the M4 QualificationGate) as every other Edge Discovery hypothesis. Per the Authority Ladder (CLAUDE.md §6.5) it earns NO authority unless the gate PROMOTEs it. Pure, no-lookahead: detect() reads only `window`.'
+  - 'Exit geometry is RANGE-WIDTH-DERIVED (target the opposite boundary of the swept weekly range), not a flat ATR multiple — this is the one place Program 8''s research config diverges from the FX toy-family pattern (`apply_signal_defaults: false`, see the config''s `_doc`).'
+  - 'The Direction x Volatility 3x3 diagnostic (see the driver script) uses a SPLIT-AXIS encoding deliberately different from `CandleStateEncoder`''s own bundled `.vol` field: `.vol` classifies from a single bar''s true range against a short (14-bar) trailing ATR — local/noisy, not a macro-liquidity baseline. The volatility axis here instead uses `RegimeLabeler` (`interpreters.regime_observer`) constructed with a WIDENED `tercile_window` (config-driven, not RegimeLabeler''s own 480-bar default) to capture genuine macro regime state. Direction still comes from `CandleStateEncoder` (its 5-state directio'
+- match: research.ic002_entry_evolution.build_trajectories
+  authority: src/research/ic002_entry_evolution/build_trajectories.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Build IC-002 path-relative trajectories — one FeaturePipeline pass, then slice.
+- match: research.ic002_entry_evolution.evaluate_separation
+  authority: src/research/ic002_entry_evolution/evaluate_separation.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'IC-002 primary evaluation: path vs static baseline under time-ordered OOS.'
+- match: research.ic002_entry_evolution.io_util
+  authority: src/research/ic002_entry_evolution/io_util.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Load prereg JSON, entries, OHLCV path resolution, save trajectory batches.
+- match: research.ic002_entry_evolution.schema
+  authority: src/research/ic002_entry_evolution/schema.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - IC-002 / RC-005 frozen schema — must match h-ic002 experiment definition JSON.
+- match: research.ic003_shapes.build_library
+  authority: src/research/ic003_shapes/build_library.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Build IC-003 shape library from IC-002 trajectory batches.
+- match: research.ic003b_sequence_geometry.build_all
+  authority: src/research/ic003b_sequence_geometry/build_all.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Orchestrate IC-003B arms S / T / C and write artifacts.
+  - 'Supports safe pause/resume via on-disk per-arm checkpoints under out_dir: arm_{S|T}_N{N}/shapes.json (+ assignment.jsonl) arm_C_N{N}.json checkpoint.json - machine-readable resume state RUN_STATUS.md - human pause/complete note'
+  - Incomplete in-memory work is discarded on kill; only written artifacts survive.
+- match: research.ic003b_sequence_geometry.cluster_dtw
+  authority: src/research/ic003b_sequence_geometry/cluster_dtw.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Arm T: DTW + k-medoids on 3-channel paths.'
+- match: research.ic003b_sequence_geometry.cluster_euclid
+  authority: src/research/ic003b_sequence_geometry/cluster_euclid.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Arm S: Euclidean library on path-summary vectors (IC-003 v1 gates).'
+- match: research.ic003b_sequence_geometry.continuum
+  authority: src/research/ic003b_sequence_geometry/continuum.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Arm C: PCA continuum diagnostic.'
+- match: research.ic003b_sequence_geometry.dtw
+  authority: src/research/ic003b_sequence_geometry/dtw.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Deterministic DTW with Sakoe-Chiba band (Arm T).
+- match: research.ic003b_sequence_geometry.summarize
+  authority: src/research/ic003b_sequence_geometry/summarize.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Arm S: path-summary vectorization (7 stats × D).'
+- match: research.indicators
+  authority: src/research/indicators.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - indicators.py — small, dependency-light technical helpers for hypotheses/controls.
+  - 'Pure stdlib, no lookahead: every helper consumes only the bars it is given (the past window up to and including the current bar). Hypotheses call these inside detect().'
+- match: research.model_runners.adapters
+  authority: src/research/model_runners/adapters.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Model adapters — call production engines only.
+- match: research.model_runners.adapters.bitnet
+  authority: src/research/model_runners/adapters/bitnet.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - BitNet hard-reject gate adapter (off-spine observe; does not flip use_bitnet).
+- match: research.model_runners.adapters.crt_state_machine
+  authority: src/research/model_runners/adapters/crt_state_machine.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Full CRTEngine state machine on sequential candles (not fusion crt_structure_rule_score).
+- match: research.model_runners.adapters.crt_structure_rule_score
+  authority: src/research/model_runners/adapters/crt_structure_rule_score.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Fusion CRT scorer adapter — engines.crt_engine.compute → compute_scores.
+- match: research.model_runners.adapters.decision
+  authority: src/research/model_runners/adapters/decision.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Stage-4 approval adapter (A4) — fusion evidence -> DecisionEngine.evaluate.
+  - 'Closes the largest observability hole in the harness: ``fusion_compute`` deliberately stops BEFORE Stage 4, so the actual approve/reject decision — the thing the whole spine exists to produce — had no offline surface.'
+  - 'Call shape is copied from the live spine (``core/engine_runner.py:1011-1050``):'
+  - 'p_win = gaussian engine score <- MIAR-flagged drift, see below feature_cluster_similarity = {valid: zone.passed, score: zone.score} fusion = {candle_polarity, weak_component: 1 - fusion.final_score} score = fusion final_score'
+  - 'TWO DECLARED DIVERGENCES from the live call (both recorded in artifact_info, neither silent):'
+- match: research.model_runners.adapters.dual_engine
+  authority: src/research/model_runners/adapters/dual_engine.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Stage-1 dual-engine adapters: regime / trap / breakout (A1-A3).'
+  - These three wrap the module-level functions in ``core.engine_runner`` (``detect_regime``, ``trap_engine``, ``breakout_engine``) that the live spine calls at :839 and :953-954. All three read ``engine_runner.dual_engine``.
+  - STRICTNESS NOTE (deliberate divergence from the wrapped engines) --------------------------------------------------------------- The production functions read features with ``features.get(name)`` wrapped in ``_safe_float(..., 0.0)`` — a **missing feature silently becomes 0.0**, which would make an offline observation quietly wrong rather than loudly broken. These adapters therefore require their input keys STRICTLY before delegating. The engines' own config reads are already strict (``_cfg_require``).
+  - 'This is observation only: the wrapped functions are called unmodified, so the numbers are the production numbers. Authority: research only (CLAUDE.md §6.5).'
+- match: research.model_runners.adapters.envelope_net
+  authority: src/research/model_runners/adapters/envelope_net.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - EnvelopeNet offline adapter — requires --artifact (bundle dir or envelope_bundle.json).
+  - Uses 38-dim LEGACY feature order (TN_ENV_CLEAN_L2 / ENV_OFFLINE_TRAIN_V1). Does not depend on production fusion flags.
+- match: research.model_runners.adapters.execution_plan
+  authority: src/research/model_runners/adapters/execution_plan.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Stage-5 execution-plan adapter (A5) — the full candle -> executable-trade chain.
+  - 'RETRACTION NOTE (2026-07-29) --------------------------- This adapter was previously registered BLOCKED_BY_DESIGN on the reasoning that "ExecutionPlanner does not produce SL/TP/RR". That statement is true of ``ExecutionPlannerV1_2.plan()`` **in isolation**, but it described a COMPONENT and presented it as the PIPELINE. The composition that yields a complete executable trade lives in ``src/runtime/live_engine_hook.py`` ``process()``:'
+  - :860 trade_plan = planner.plan(engine_outputs, engine_input, trade_context) :891 _crt = compute_crt_levels(entry, direction, low, high, atr, ...) :902 trade_plan["stop_loss"] / ["take_profit_1"] / ["take_profit_2"] :914 trade_plan["rr_ratio"] = |TP1 - entry| / |entry - SL| <- TRUE geometric RR :919 trade_plan["rr_source"] = "sl_tp_geometry" :923 trade_plan["position_size_hint"] = (balance * risk_pct/100) / risk_dist
+  - 'This adapter mirrors that exact order. The second original objection — "selected_direction requires RegimeGovernor, so this means re-implementing EngineRunner.run()" — was also overstated: the governor''s *selection* step is a pure deterministic function of (regime, dual_results) with no state (``core/regime_governor.py:214-246``); only its ``allow`` decision uses the rolling-percentile / daily-quota machinery, which this adapter does not need.'
+  - DECLARED DIVERGENCES from the live path (all surfaced in ``artifact_info``; none silent) --------------------------------------------------------------------------------------- 1. ``account_balance`` is read from ``execution_planner.default_account_balance`` (a declared config constant), NOT from a live portfolio/broker balance. 2. ``UltronRiskGate`` is NOT invoked — this adapter stops at the trade plan, which is the object Ultron consumes. No approval is implied. 3. No MT5 / order placement of any kind. 4. RegimeGovernor's ``allow`` gate (percentile band + daily quota) is not applied; only it
+- match: research.model_runners.adapters.feature_cluster_similarity
+  authority: src/research/model_runners/adapters/feature_cluster_similarity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Production ZoneGate cluster scorer adapter.
+- match: research.model_runners.adapters.fusion_compute
+  authority: src/research/model_runners/adapters/fusion_compute.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Compose four live engines → FusionEngine.compute (no DecisionEngine).
+- match: research.model_runners.adapters.gaussian
+  authority: src/research/model_runners/adapters/gaussian.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Live EmaMomentumKernel adapter (spine gaussian slot).
+- match: research.model_runners.adapters.gaussian_ml
+  authority: src/research/model_runners/adapters/gaussian_ml.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - OFF-spine ML Gaussian (GaussianNB) adapter.
+  - The fusion slot is fixed to EmaMomentumKernel. This adapter does not read engine_runner and is not a fusion slot. Scoring requires an explicit ``--artifact`` path to a trained GaussianNB bundle under models/.
+- match: research.model_runners.adapters.rr_polarity
+  authority: src/research/model_runners/adapters/rr_polarity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Live CandleCommitment (candle polarity) adapter.
+- match: research.model_runners.adapters.rr_trained
+  authority: src/research/model_runners/adapters/rr_trained.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - OFF-spine trained RR (NanoInference rr_model.json) — observe-only.
+  - Not the live fusion RR slot (that is candle polarity). F-038 rr_fusion disabled.
+  - 'Schema handling (R1/A8): the trained order comes from ``research.model_runners.schema_resolver`` — the single live->trained authority — selected by the artifact''s OWN declared ``feature_schema``. Both generations are supported (v3 38-dim ``canonical_38`` and v4 39-dim ``canonical_39``); an undeclared or unknown schema raises rather than assuming one.'
+- match: research.model_runners.adapters.tradenet
+  authority: src/research/model_runners/adapters/tradenet.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TradeNet v2 observe adapter (UNWIRED on spine; requires --artifact).
+- match: research.model_runners.contracts
+  authority: src/research/model_runners/contracts.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Model catalog — all audit models; phase marks implement status.
+  - 'Phase 0 model-registry join (2026-09-23, design plan: docs/implementation_plan/dont-read-codebase-yet-lovely-clarke.md). MODEL_CATALOG is the hub — the only surface bound to code (entry_point / required_feature_keys / spine_active). Seven new fields join it to the other two declarative surfaces (docs/governance/miar_registry.json, active_models.yaml) via one semantic_id, so the same model can no longer carry three different names across three files with nothing checking they agree (the rr / candle_commitment / rr_model collision that motivated this). Verified by tests/test_model_registry_join.'
+  - This is a DATA-ONLY addition. No runner reads the seven new fields; runtime behaviour is unchanged. Declaring a semantic_id/authority here grants NO production authority — only measured ΔG001 does (CLAUDE.md §6.5 Authority Ladder). `authority` here mirrors what a model already does in production (spine_active + EXPECTED_ENGINES membership + any historical shadow measurement); it does not grant anything new.
+  - 'Tier vocabulary (semantic_id prefix, distinct from feature-DAG L0-L6 and layer_trace L0-L9 — see the plan''s "naming collision" section): M0 spine-family engine — a single scoring/state engine, wired or dormant M1 block specialist — Phase 3, not yet built (19-block ensemble) M2 state specialist — Phase 3, not yet built M3 temporal tracker — Phase 3, not yet built M4 arbiter / fusion — combines other models'' votes into one decision M9 orchestration — runs the pipeline; not itself a vote'
+  - '`authority` derivation rule (mechanical, not per-row judgment): FUSION_VOTE — model_id''s engine is one of core.engine_runner.EXPECTED_ENGINES ({"crt","ema_momentum_kernel","feature_cluster_similarity","candle_commitment"}) — the four fusion-completeness votes. SPINE — spine_active=True but not an EXPECTED_ENGINES vote (runs live, not a fusion input/veto in its own right). SHADOW — spine_active=False but historically measured via a shadow A/B (bitnet, F-055). NONE — spine_active=False, no shadow measurement (dormant/experimental/dead). VETO — reserved; no current catalog row is a standalone har'
+- match: research.model_runners.envelope
+  authority: src/research/model_runners/envelope.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Output envelope schemas for model_runners (single serialization authority).
+- match: research.model_runners.require_config
+  authority: src/research/model_runners/require_config.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Strict config accessors for model_runners — single source of truth only.
+  - No soft-get. No defaults. Missing keys raise KeyError with a full path.
+- match: research.model_runners.runner
+  authority: src/research/model_runners/runner.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Orchestrate substrate × adapter → artifacts (OBSERVATION_ONLY).
+- match: research.model_runners.schema_resolver
+  authority: src/research/model_runners/schema_resolver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Single live->trained feature-schema authority for model_runners (R1).
+  - 'Problem this closes ------------------- Before this module three adapters each answered "which features was this model trained on, and in what order?" independently:'
+  - '* ``rr_trained`` — a local ``_v3_order_from_v4()`` with hardcoded rename literals * ``envelope`` — ``research.clean_labels.builder.LEGACY_FEATURE_NAMES`` * ``nb_outcome_classifier`` — ``meta[''feature_schema_resolved'']`` via ``gaussian_schema_contract``'
+  - Two of those produce a **38-name** order that disagree on NAMING (``rr_trained`` renames ``macd_hist_z``->``macd_hist`` and ``candle_range``->``wick_size``; ``envelope`` keeps the live v4 names). Same dimension, different convention, no shared authority — so "which schema is this artifact?" was only answerable by opening and diffing JSON.
+  - 'Contract -------- 1. A schema is identified by a stable ``schema_id`` (see ``SCHEMA_REGISTRY``) or is **declared by the artifact itself** (``resolve_declared``). 2. Every trained name resolves to a live canonical name. The alias table is ``features.feature_schema.SCHEMA_V3_ALIASES`` — the single alias authority. This module never defines its own rename literals. 3. Vectors are built **by name, in trained order** (never positional slicing of the ambient live vector, never zero-fill, never pad/truncate). 4. No defaults anywhere: an unknown ``schema_id``, an unresolvable trained name, a duplicate'
+- match: research.model_runners.stats
+  authority: src/research/model_runners/stats.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Pure summary stats over collected numeric arrays (no fill / no imputation).
+- match: research.model_runners.substrate
+  authority: src/research/model_runners/substrate.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Historical OHLCV + FeaturePipeline substrate (one load path).
+  - 'Warmup policy (invariant): FeaturePipeline runs on the full loaded CSV; scoring window is applied after enrichment.'
+- match: research.mother_range.__main__
+  authority: src/research/mother_range/__main__.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - python -m research.mother_range --out results/mother_range/mc_mrange_xauusd_m15_v1
+- match: research.mother_range.driver
+  authority: src/research/mother_range/driver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Single-pass mother-range measurement. Bindings = MC-MRANGE-XAUUSD-M15-V1.
+  - Geometry is frozen. Do not retune after seeing y.
+- match: research.mother_range.geometry
+  authority: src/research/mother_range/geometry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - t=0 mother-range inside-close geometry (SEM-026).
+  - No CRT engine. No TradeLib. No outcomes. Thresholds are frozen in docs/research/mother_range_trade_object.md / MC-MRANGE-XAUUSD-M15-V1.
+- match: research.mt5_cost_calibration
+  authority: src/research/mt5_cost_calibration.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - mt5_cost_calibration ================================================================================ READ-ONLY MT5 broker cost extraction for XAUUSD (ZONE-X programme, item O-1).
+  - 'ZONE-X (external spec, `ZONE-X-SPEC-v0.8.md`, not part of the Tradelatest governed pipeline) assumed a round-trip trading cost of `c = 0.07 ATR/side` ($0.51/oz/side at the spec''s own test-year median ATR) and flagged that number as NEVER VERIFIED and now BLOCKING (spec §8). This module pulls the four real components from a locally running MT5 terminal so `c` stops being an estimate:'
+  - 1. spread (ask - bid), tick-level, aggregated by hour-of-day (UTC) 2. commission per lot per side, from real historical deal records 3. slippage (requested vs filled price), split by order type -- STOP orders are the metric that matters here, since every ZONE-X barrier is a stop order and the spec measured 29% of bars gapping from the prior close 4. swap/rollover, from the symbol's contract spec
+  - 'Authority: RESEARCH_ONLY. Standalone diagnostic -- does not touch production config, ACTIVE_VERSION, the promotion pipeline, or any governed engine.'
+  - 'Never fabricates a number: every quantity carries an explicit `Status` -- MEASURED / INSUFFICIENT_DATA / UNKNOWN. Commission and stop-order slippage need real trade history the account may not have yet; those degrade honestly instead of silently defaulting to 0. See `docs/governance/EPISTEMIC_INTEGRITY.md`''s "write UNKNOWN, never invent" doctrine (this module is outside that governance tree but follows the same discipline by request).'
+- match: research.ohlcv_open_close_label
+  authority: src/research/ohlcv_open_close_label.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - BC-2 executable open-vs-close label scorer.
+  - 'Rules: docs/research/preregistration-bc2-open-close-label.md Live MT5 capture is optional. Synthetic scoring never flips G-06.'
+  - The discriminator is the SIGN of ``fetched_at_A - T_last``. Mutation of bar T is a liveness precondition (it proves the bar was still forming), and the 15-minute lattice check is a shape guard. See the prereg amendment (section 9) for the emission-layer contract this module implements.
+- match: research.ohlcv_probe_report
+  authority: src/research/ohlcv_probe_report.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Shared emission contract for OHLCV corpus-authority probes (BC-2, BC-4, ...).
+  - Extracted from src/research/ohlcv_open_close_label.py after that scorer's emission-layer hardening (2026-09-03 prereg amendment section 9). ohlcv_open_close_label.py is left byte-identical -- its F-098 evidence artifact must stay reproducible -- so this module duplicates rather than imports from it. A later, separately-authorized turn may migrate BC-2 onto this shared module.
+  - 'Contract this module provides, proven by the BC-2 probe: - one report shape from every exit path (_base_report) - fail-closed snapshot provenance: only a live capture may claim source=live_mt5 - a checked (not merely asserted) admitted-artifact hash binding - a one-directional staleness guard (can only downgrade a result, never manufacture one) - terminal provenance recorded WITHOUT the account login'
+- match: research.ohlcv_tick_attribution
+  authority: src/research/ohlcv_tick_attribution.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'BC-4 residual attribution: what explains tick_volume vs len(copy_ticks_range)?'
+  - 'Rules: docs/research/preregistration-bc4-residual-attribution.md Probe id: BC4-RESIDUAL-ATTRIBUTION-XAUUSD-MT5-V1'
+  - F-099 measured a consistent 0.548%-0.676% gap (diffs 45/46/52/31 on tick_volumes 6654/7478/9483/4924). This module decomposes that gap WITHIN the returned tick stream.
+  - 'It cannot be decomposed ACROSS tick classes: COPY_TICKS_INFO == COPY_TICKS_ALL == 9535 and COPY_TICKS_TRADE == 0 on the 22:45 bar (BC-4 Phase 0). Only one class is populated.'
+  - The candidate list below is FROZEN. No candidate may be added, tuned, or parameterised after seeing discovery output; exact integer equality is required, with no tolerance band. Zero survivors is UNATTRIBUTED -- a real outcome, not a prompt to widen the list.
+- match: research.ohlcv_volume_semantics
+  authority: src/research/ohlcv_volume_semantics.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'BC-4 volume-semantics scorer: does MT5 `volume` count ticks?'
+  - 'Rules: docs/research/preregistration-bc4-volume-semantics.md Test 1 (semantic identity) needs a LIVE tick capture within the freshness window (section 3.1). Test 2 (artifact binding) needs only M15 rate bars and can run against any capture that includes timestamps sampled across the frozen corpus range.'
+  - 'Depends on BC-2/F-098: the tick window [T, T+15m) is only well-defined because T is proven to be the bar OPEN, not the close.'
+- match: research.opportunity_bands
+  authority: src/research/opportunity_bands.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - opportunity_bands.py — Phase-1 arithmetic derivation over one SEM-037 kernel row.
+  - 'Computes the layered-outcome-ontology fields (plan: docs/implementation_plan/ i-have-everything-i-crispy-dawn.md) for one row of `opportunities.jsonl`: `exit_mechanism`, `trail_state`, `risk_distance`, `mfe_r`/`mae_r`, `exit_bounded_capture` + its state/band, `rr_band`. Pure arithmetic on already-stored fields — no re-simulation of the SEM-037 kernel, no re-derivation from OHLC. Governed by CC-OPP-BAND-RESTATEMENT (CAN) / CC-OPP-BAND-NOT-ECONOMIC (CANNOT), `docs/governance/jsonl_claim_catalog.yaml`.'
+  - 'STRUCTURAL vs BEHAVIORAL (CLAUDE.md 6.5): TRAIL_MULT below is not a new threshold this module invents — it is opportunity_scanner.py''s own `_simulate(trail_mult: float = 0.5)` kernel parameter (SEM-037 `formula`), named here so it is traceable rather than a bare literal. Every genuinely BEHAVIORAL threshold (the band edges, the capture-guard epsilons) lives in configs/research/band_tables.json and is read through `research.band_tables`, never hardcoded here.'
+  - 'FORBIDDEN AS CANONICAL (mirrors src/research/episodes/protocol.py''s own tuple): this module reads `outcome`/`rr_achieved`/`mfe`/`mae` from the F-022 stream, which is exactly what CC-F022-CONTAMINATED refuses an ECONOMIC reading of — this module computes NUMBER-WORD restatements only (CC-OPP-BAND-RESTATEMENT) and asserts nothing about profitability, win rate, or trade quality.'
+- match: research.probes.atlas_io
+  authority: src/research/probes/atlas_io.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Decision-atlas IO helpers extracted from build_decision_atlas.py.
+- match: research.probes.corpus
+  authority: src/research/probes/corpus.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Candle corpus loading shared by analysis probes.
+- match: research.probes.costs_path
+  authority: src/research/probes/costs_path.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SEM-015 cost + TIMEOUT net-R path shared by economic probes.
+- match: research.probes.excursion
+  authority: src/research/probes/excursion.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Uncapped ATR excursion via governed forward_walk (from p001 probe).
+- match: research.probes.governance
+  authority: src/research/probes/governance.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Probe artifact governance helpers.
+- match: research.probes.horizon
+  authority: src/research/probes/horizon.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Hold-to-horizon gross R scoring shared by economic probes.
+- match: research.probes.persistence
+  authority: src/research/probes/persistence.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Episode-chain persistence helpers shared by sweep/state probes.
+- match: research.probes.phase1_replay
+  authority: src/research/probes/phase1_replay.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Phase-1 resolver replay helpers shared by evidence + sample_acquisition CLIs.
+- match: research.probes.scoreboard
+  authority: src/research/probes/scoreboard.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Generic probe scoreboard rows (n / coverage / expectancy / PF / win rate).
+- match: research.probes.scriptmod
+  authority: src/research/probes/scriptmod.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Load a sibling .py file as a module (single importlib choke-point).
+- match: research.process_characterization
+  authority: src/research/process_characterization.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - process_characterization.py — statistical fingerprint of a raw OHLCV series.
+  - MEASURE-ONLY research module, fully decoupled from the live spine (no config, no governance, no decision path). Tests the thesis "volatility has memory; direction mostly does not" by characterising the *process* itself rather than any entry/exit edge — which is why it does not implement the research-layer `Hypothesis` protocol.
+  - 'Three measurements, all whole-series statistics computed offline (no lookahead leaks into any live feature because nothing here feeds the spine):'
+  - A. Autocorrelation (ACF) of log-returns, |log-returns| and the ATR series. B. Rescaled-Range (R/S) Hurst exponent + Lo-MacKinlay variance ratio, per series. C. 6-state Markov transition matrix over {Compression/Normal/Expansion}x{Up/Down}, volatility axis split at data-driven terciles of ATR.
+  - 'Pure & deterministic: numpy + stdlib only (no scipy), sorted/rounded outputs, no wall-clock — mirroring the determinism discipline of `research.runner` / `research.provenance`. The thin CLI in `scripts/analysis/process_characterizer.py` owns all I/O; this module owns only the math.'
+- match: research.process_diagnostics
+  authority: src/research/process_diagnostics.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - process_diagnostics.py — significance tests over the Phase-1 process fingerprint.
+  - 'MEASURE-ONLY, BNBUSDT-scoped research (decoupled from the live spine: no config, no governance, no decision path). Phase 1 (`process_characterization.py`) described the series; this module turns each "it looks like X" into a statistic with a verdict, and answers the real open question: *after volatility state is known, is there any (even nonlinear) information left in direction?* ACF/Hurst catch only linear structure — mutual information + conditional entropy catch what they miss.'
+  - 'Four diagnostics: 1. Ljung-Box Q — is the linear autocorrelation jointly zero? (returns / e^2 / ATR) 2. ARCH-LM — is there volatility clustering? (LM = T*R^2 on lagged e^2) 3. Mutual information — nonlinear dependence ACF cannot see (3 pairs, vs shuffled surrogate) 4. Direction entropy — H(sign r_{t+1} | sign r_t) within the same vol band (coin-flip test)'
+  - 'Pure & deterministic: numpy + stdlib only (no scipy — chi^2 verdicts use a hardcoded critical-value table; OLS via numpy.linalg.lstsq; MI via contingency counts). Composes the Phase-1 series builders rather than recomputing them. The thin CLI (`scripts/analysis/process_diagnostics.py`) owns all I/O.'
+- match: research.provenance
+  authority: src/research/provenance.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - provenance.py — versioned realism/method stamps for research artifacts.
+  - 'Every `edge_report.json` carries these so a stored verdict is permanently interpretable: the assumed execution reality, the cost model, and (at M4) the qualification method. The research↔spine realism difference is therefore self-documenting and greppable — it can never drift unnoticed. Bump a version whenever the thing it names changes.'
+  - 'target-strategy-architecture.md §14.D also asks for "config hash, feature schema hash" on every experiment record — `production_config_block()` below closes that: it stamps which PRODUCTION config (ACTIVE_VERSION + its hash) and which canonical feature schema were live when the research ran, so a finding can be tied back to the spine truth it was measured against. This is DISTINCT from `cfg.sha256()` (the research config''s own hash, stamped separately at each call site) — one says "which research recipe", this says "which spine truth". `strategy_id` is deliberately NOT stamped here: no researc'
+- match: research.qualification
+  authority: src/research/qualification.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - qualification.py — M4 QualificationGate for the Edge Discovery Program.
+  - 'The rejection gate. A hypothesis is PROMOTE only if it clears **seven ordered gates**:'
+  - 1. sample size — n >= min_samples (else INSUFFICIENT) 2. expectancy (NET) — E[R] >= expectancy_min 3. profit factor (NET) — PF >= pf_min 4. beats control — E[R] > the WINNING control's E[R] (baseline_delta > 0) 5. OOS retention — IS & OOS both E[R] > 0 AND oos/is >= oos_retention_min 6. permutation sig. — one-sided two-sample permutation p (vs winning control) <= alpha 7. Benjamini-Hochberg — survives FDR correction across all hypotheses in the cohort
+  - Gates 1–6 are per-hypothesis and short-circuit (the first failure is `reject_reasons[0]`, i.e. the nearest failure gate). Gate 7 is a cohort-level multiple-comparison correction — **the single most important defense against a broad search becoming a false-discovery engine.** Everything is NET of costs (EdgeAggregator already nets).
+  - 'ISOLATION: pure stdlib + research-internal imports only — never the live spine. DETERMINISM: the permutation RNG is seeded from the hypothesis name, so verdicts are byte-reproducible.'
+- match: research.qualify_matrix
+  authority: src/research/qualify_matrix.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - qualify_matrix.py — shared scope-loop helpers for the QUALIFY family of research drivers.
+  - 'Research-framework consolidation Phase 2 (2026-09-14). The `scripts/research/qualify_*.py` drivers (Programs 1/3/3A/5/6/6b/7/8/…) each build the same two primitives before running the M4 gate (`research.qualification`): a `{instrument: csv_path}` map filtered to the requested instruments, and "which control wins this scope by pooled net expectancy" (== the CLI''s own `cli.cmd_qualify` semantics). Both were copy-pasted byte-for-byte (AST-normalized) across 6–10 drivers each. This module names them once; each duplicate was replaced in place by a same-named import (`from research.qualify_matrix im'
+  - Adds NO statistics — `winning_control` only calls `research.qualification._net_rrs` and `EdgeAggregator.aggregate`, exactly as every replaced copy did.
+  - 'Originals: archive/research_framework_phase2*_2026-09-14/. Parity pinned by tests/research/test_qualify_matrix.py against verbatim copies of every replaced variant.'
+- match: research.rc003_distinct_object.driver
+  authority: src/research/rc003_distinct_object/driver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - RC-003 driver — executes the frozen pre-registration, nothing more.
+  - Every population rule, test, referent, alpha, and stop condition below is fixed by ``docs/research/preregistration-rc003-distinct-object.md``. Nothing here may be tuned after a result is seen; a null is registered, not re-cut.
+- match: research.regime_conditioning
+  authority: src/research/regime_conditioning.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - regime_conditioning.py — Program 4 conditioning harness (the only new measurement).
+  - 'Tests whether a NON-DIRECTIONAL target (volatility regime) carries economic value by **conditioning a directional consumer** on the regime label at its entry bar, and asking whether any regime cell clears the UNCHANGED M4 gate while beating the pre-registered controls. It adds NO new oracle: it partitions a consumer''s `forward_walk` Outcomes and runs each cell through `research.qualification` (evaluate_pre_bh / benjamini_hochberg / finalize) VERBATIM — i.e. Program 4 competes in Program 1''s court.'
+  - 'The regime claim''s significance is a LABEL-PERMUTATION test (not a point comparison): the statistic is `S = max over regimes of (cell_E − unconditioned_E)` (the best concentration of edge into a regime), and the null is `S` recomputed over many seeded random/shuffled relabelings. This honestly handles "one of three cells might get lucky" — the null maxes over regimes too — and prevents a consumer''s unconditioned edge from masquerading as a regime edge. The lagged-regime control separates persistence from forecast skill (REGIME_REDUNDANT).'
+  - 'See docs/research-readiness/program-4-nondirectional-preregistration.md. Grants no authority (§6.5): a positive result is information → shadow, never production weight.'
+  - 'PROGRAM 4B EXTENSION (additive, backward-compatible): `evaluate_scope()` accepts an optional trailing `current_level_series` argument (default `None`, preserving Program 4''s original behavior byte-for-byte at every existing call site — see `test_evaluate_scope_without_current_level_series_matches_pre_4b_behavior` in `tests/test_regime_conditioning.py`). When supplied, `label_series` is understood to carry a PREDICTED regime (e.g. `interpreters.regime_observer.MarkovRegimeForecaster.forecast_series`) rather than the contemporaneous one, and a 5th control — `_within_tercile_relabeler` — is activ'
+- match: research.registry
+  authority: src/research/registry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - registry.py — hypothesis plugin registry (mirrors src/agent/tool_registry.py).
+  - A new market-behavior hypothesis (or control) becomes available by registering one instance — no core edits, no control-flow branch on what *kind* of behavior it is. The registry stores instances (not classes) so parametrized variants — e.g. random_baseline uniform 50/50 vs biased 70/30 — coexist under distinct names.
+  - 'The registry is intentionally behavior-blind: it never inspects `.family`. Anything that implements the Hypothesis protocol (name, family, economic_rationale, detect()) is treated identically.'
+- match: research.resample
+  authority: src/research/resample.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - resample.py — deterministic calendar OHLCV resampler (Program 3 harness; Program 9 adds the minute-grid "M15" rule so an M5 base can build the M5->{M15,H1,H4} ladder).
+  - Behaviour-agnostic, measure-only. Takes a chronologically-ordered list of M15 `Candle`s and aggregates them into higher-timeframe candles by CALENDAR boundary (floor-to-hour for H1, floor-to-4h-aligned-to-00:00 for H4). The output candles are re-read by the SAME `CandleLoader` the rest of the research harness uses, so the audited measurement spine (`forward_walk` intrabar_fixed + `CostModel` + the M4 gate) consumes resampled files with zero changes.
+  - 'WHY A SEPARATE FILE (additive, isolated): Program 3 is a NEW horizon ontology, not a Program-1 parameter pass. It must not touch `runner.py` / `forward_walk.py` / `qualification.py` or any live-spine module. This resampler only produces input data.'
+  - THE LOAD-BEARING INVARIANT — CAUSALITY (no exceptions) ------------------------------------------------------ A bucket is emitted ONLY when the first child of the NEXT bucket arrives. The current (in-progress) bucket is never finalized from inside itself, and the TRAILING partial bucket is dropped UNCONDITIONALLY (it is never flushed because no later candle triggers it). This is conservative on purpose — it is impossible to leak a not-yet-closed bar's information into a higher-timeframe candle, and it makes the resampler associative (see below). At most one trailing bucket per file is dropped,
+  - 'NEVER FABRICATE CANDLES. Only the M15 children that actually exist in a bucket are aggregated (intra-hour gaps -> fewer children, still a valid bucket). A weekend/holiday gap simply yields no bucket for the empty spans: Friday''s bucket flushes when the next (Monday) candle arrives, and no synthetic bars are emitted between them.'
+- match: research.runner
+  authority: src/research/runner.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'runner.py — HypothesisRunner: stream CSVs → detect → forward_walk → EdgeReport.'
+  - 'The M3 deliverable. Its single most important property is **determinism**: the same candles + the same config + the same hypothesis source ⇒ byte-identical `edge_report`. That matters more than profit factor — reproducible evidence is the foundation the qualification gate (M4) and the ledger (M5) stand on.'
+  - 'Determinism is achieved by: * loading candles deterministically via the existing `CandleLoader`, * iterating instruments in sorted order, * controls/hypotheses being pure + seeded, * the serialized `edge_report` carrying NO wall-clock (run_id / timestamp / git live only in the separate `run_manifest`), * numeric fields pre-rounded in `EdgeAggregator`.'
+  - 'Provenance: `config_sha256` and `hypothesis_sha256` ARE deterministic, so they live in `edge_report` itself — making M5 ledger integrity trivial.'
+- match: research.secondlow_v1.depth_metrics
+  authority: src/research/secondlow_v1/depth_metrics.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Alternative purge-depth metrics (descriptive / pre-reg only — not production defaults).
+- match: research.secondlow_v1.detector
+  authority: src/research/secondlow_v1/detector.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SECONDLOW-v1 purge detector (trading-day second_low_20d ladder).
+  - Canonical ladder uses trading days with at least one M15 bar. Calendar-day resample returns zero events on the MT5 corpus; see tests/research/test_secondlow_v1_detector_regression.py.
+- match: research.secondlow_v1.regime_metrics
+  authority: src/research/secondlow_v1/regime_metrics.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Lightweight volatility regime descriptors at purge time (descriptive only).
+- match: research.selection_effect
+  authority: src/research/selection_effect.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'selection_effect.py — Phase S1 pure core: the spine''s RETEST selection effect.'
+  - Measures ΔE = E[net-RR | selected retests] − E[net-RR | rejected retests], decomposed by reject-reason class and **pooled by EFFECT, not raw entries** (weight w_i = min(n_sel, n_rej)) so per-instrument microstructure never mixes (respects F-009). Significance is a **stratified permutation** — labels are shuffled WITHIN each instrument (preserving per-instrument counts), then the effect is pooled — so a result cannot be manufactured by cross-instrument imbalance.
+  - 'Pure & deterministic: numpy + stdlib, seeded permutations, no spine import, no I/O. The driver (scripts/research/phase_s_selection_effect.py) supplies net-RR via the governing forward_walk(intrabar_fixed)+CostModel and owns all backtest/harvest/disk work.'
+- match: research.shape_statistics
+  authority: src/research/shape_statistics.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Historical Statistics layer — Layer 6 of the semantic pipeline (roadmap Phase 5, statistics).
+  - '"Statistics summarize." For every Market Shape (Layer 5), this module measures how the market historically behaved AFTER bars carrying that shape: forward return and path excursions over explicit horizons, in ATR units.'
+  - 'WHY THIS LIVES IN research/ AND NOT features/ The computation is FORWARD-LOOKING BY DESIGN — bar t''s statistics read bars t+1..t+h. That is outcome measurement (a label), never a feature. Keeping it out of src/features/ makes the no-lookahead boundary structural: nothing on the feature path can import "just a helper" from here by accident.'
+  - 'WHY DIRECTION-AGNOSTIC HORIZON STATS AND NOT forward_walk SL/TP OUTCOMES research.measurement.forward_walk simulates a TRADE and therefore requires a direction and an exit geometry. Shapes are bar-level descriptions with no declared trade direction; assigning one per shape would be policy invention. The profile instead reports, per (shape, horizon): fwd_ret — (close[t+h] − close[t]) / ATR_abs[t] signed drift up_exc — (max(high[t+1..t+h]) − close[t]) / ATR_abs[t] best upside reached down_exc — (close[t] − min(low[t+1..t+h])) / ATR_abs[t] worst downside reached All in ATR units, so cells are com'
+  - AUTHORITY (E-001 / §6.5 — read before citing numbers from this module) DESCRIPTIVE ONLY, Authority-Ladder Level ≤ 1 (information). No significance testing lives here — qualification is the M4 gate's job, and a well-populated cell is NOT evidence of an edge. Cells below `min_samples` carry insufficient=True and support NO claim of any kind. The optional bootstrap CI (BootstrapSpec) describes SAMPLING UNCERTAINTY on a cell mean; it is still a description — a CI excluding zero is NOT a significance test and NOT an edge claim, and `insufficient` continues to govern whether any claim is licensed.
+- match: research.state_entry.evaluate
+  authority: src/research/state_entry/evaluate.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Split, family correction, controls and verdicts (MC-STATEENTRY splits + metrics).
+  - 'Verdict ladder for one PRIMARY-arm cell (entry_kind x direction x geometry x horizon), evaluated in order and short-circuiting at the first failure — the controls are only drawn for cells that already cleared (1)-(3), which is equivalent to the contract''s "POSITIVE only if ALL hold" and keeps 100 random draws off cells that cannot pass:'
+  - INSUFFICIENT train n < 30 (outside the BH family) or holdout n < 30 NEGATIVE train mean_net <= 0 NOT_SIGNIFICANT does not survive BH-FDR (q=0.10) on train HOLDOUT_FAIL holdout mean_net <= 0 FAILS_CONTROL (short cells) holdout mean_net does not beat long_only, or beats random_entry in fewer than 95 of 100 seeded draws POSITIVE every clause holds. Information only (Authority Ladder rung 1).
+- match: research.state_entry.extract
+  authority: src/research/state_entry/extract.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Engine events -> hypothetical entry units (MC-STATEENTRY population).
+  - A SETUP starts at an engine ``SWEEP`` event — its direction is the setup direction (``crt_engine_v2.try_range_to_sweep`` sets ``state.direction = sweep.direction``) — and ends at the next ``SWEEP`` event. Every later event of the setup inherits that direction, the sweep candle and (once seen) the displacement candle.
+  - Events are joined to corpus bars by TIMESTAMP. The engine's ``candle_index`` is its own counter and does not equal the corpus row, so joining by index would silently shift every entry.
+- match: research.state_entry.walk
+  authority: src/research/state_entry/walk.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - EntryUnit -> R under the SEM-017 two-target object (MC-STATEENTRY labels + exits).
+  - 'Two exit ARMS, one kernel (``research.oracle.multi_tp_walk``):'
+  - close_only (PRIMARY) every forward bar is fed with open=high=low=close plus AdverseFill(model_gaps=True). A stop fires only when a bar CLOSES at/through it and fills at that close (losses can exceed -1R); a target fires only on a close at/through it and fills at the level. No intrabar ordering is assumed. sl_first (REFERENCE) real high/low, tie_break="production" (SL-first, F-088).
+  - 'Two GEOMETRY arms: ``structural`` (the engine''s own stop arithmetic) and ``fixed_atr`` (the oracle labeler''s fixed_atr arm). Both are mirrored, not imported, so this module stays a pure function of its inputs.'
+- match: research.structural_asymmetry
+  authority: src/research/structural_asymmetry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'structural_asymmetry.py — Program 2 / Phase E1 pure core: forward asymmetry of a structural-event population, measured PURELY (no exits, no RR, no expectancy).'
+  - 'Measures only raw forward price geometry from an anchor t0, in the continuation direction: * multi-horizon MFE_r / MAE_r at h ∈ {1,2,4,8,16} bars (running max-favorable / min-adverse ÷ ATR), * symmetric first-hit barrier race at L ∈ {0.25,0.5,1.0}R — does price touch +L or −L first (conservative SL-before-TP tie-break inside a bar) within the barrier window.'
+  - 'The question is asymmetry, never profitability: E[MFE] vs E[MAE], and P(+L first) vs P(−L first), of the COMPLETED sweep→displacement→retest population vs four controls (esp. the sweep-only control D).'
+  - 'Pure & deterministic: numpy + stdlib, seeded permutations, no spine import, no I/O.'
+- match: research.sujan_crt.__main__
+  authority: src/research/sujan_crt/__main__.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - python -m research.sujan_crt --out docs/research-readiness/sujan_crt/mc_sujan_xauusd_m15_v1
+- match: research.sujan_crt.driver
+  authority: src/research/sujan_crt/driver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MC-SUJAN-XAUUSD-M15-V1 driver. Bindings frozen in the sealed instance.
+  - 'PRIMARY admission is SEM-031 R4 (nested vetoes). SEM-023 score is diagnostic. F-083: split, embargo, purge, and controls are executed here, not merely declared.'
+- match: research.sujan_crt.geometry
+  authority: src/research/sujan_crt/geometry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'SEM-031 primitives: calendar parents, SP-001 sweep, SP-002 displacement, return, RR.'
+  - No CRT engine. No ParentCRT C1/C2/C3. No visual_crt. Thresholds live on VetoParams (docs/research/sujan_veto_chain_object.md). No silent defaults.
+- match: research.sujan_crt.score
+  authority: src/research/sujan_crt/score.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SEM-023 comparison arm. Never admits or rejects a SEM-031 candidate.
+  - Weights are the registered Score B cartoon (15+15+20+15+10+10+10+5 = 100). An unevaluable component returns None (UNDEFINED), never a silent 0.
+- match: research.sujan_crt.vetoes
+  authority: src/research/sujan_crt/vetoes.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SEM-031 nested veto chain. Conjunction is admission. SEM-023 never gates.
+- match: research.sujan_manipulation.__main__
+  authority: src/research/sujan_manipulation/__main__.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SEM-033 Phase-1 CLI. Two modes, deliberately separate.
+  - 'Detect (the original path) — parents must already exist:'
+  - python -m research.sujan_manipulation detect --corpus data/mt5/XAUUSD_M15.csv --parents confirmed_parents.json
+  - 'Shortlist candidates under the SEM-034 proxy, for you to confirm:'
+  - python -m research.sujan_manipulation candidates --corpus data/mt5/XAUUSD_M15.csv --top-n 50 --verify-parquet
+- match: research.sujan_manipulation.bulk_proxy
+  authority: src/research/sujan_manipulation/bulk_proxy.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SEM-034 — the bulk-candle proxy. APPROVED by the human bridge, UNVALIDATED.
+  - 'WHAT THIS IS ------------ UNK-007 (`UNKNOWN_FOUNDING__SUJAN_BULK_CANDLE`) asks which candle counts as the "parent bulk candle" SEM-033 monitors. The recorded evidence is four statements and no threshold:'
+  - visually dominant / often large-bodied / may also be wick-dominant / no approved percentage threshold exists
+  - 'This module does NOT answer that question. It is a **mechanical proxy** the human bridge approved on 2026-08-29 (drift log Record 6) to produce a SHORTLIST for visual confirmation. Its status is `UNVALIDATED`: no agreement check against a hand-labelled set exists yet, because this build is what finally produces that set.'
+  - 'The identity charter permits a proxy only when it is (1) bridge-approved, (2) recorded, and (3) still linked to the original. All three hold: the approval is in Record 6, the node is SEM-034, and UNK-007 stays OPEN pointing at it.'
+- match: research.sujan_manipulation.driver
+  authority: src/research/sujan_manipulation/driver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SUJAN_MANIPULATION_RESEARCH_PHASE_1 run driver (SEM-033). Research only.
+  - Loads a corpus, resolves EXTERNALLY-SUPPLIED parent bulk candles, streams bars through the Phase-1 state machine, and writes the alert stream plus a manifest recording exactly what was measured and what was not.
+  - 'NOT IN THIS FILE, BY SPECIFICATION ---------------------------------- No entry, no stop, no target, no ``forward_walk``, no cost model, no controls, no split, no expectancy, no measurement contract. Phase 1 emits an alert and stops. The alert COUNT is an observation, never a result: nothing here derives a rate, a quality, or an economic reading from it.'
+  - '``runtime.backtest_v2`` is deliberately not used for loading — the CSV parse is local, matching the isolation idiom every ``src/research/`` program uses.'
+- match: research.sujan_manipulation.geometry
+  authority: src/research/sujan_manipulation/geometry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - SUJAN_MANIPULATION_RESEARCH_PHASE_1 primitives (SEM-033). Research only.
+  - Phase 1 is DETECTION ONLY. There is no entry, no target, no stop, no outcome, no economic reading anywhere in this package.
+  - 'The frozen definitions (human bridge, 2026-08-28 — drift log Record 5):'
+  - Parent Range Range High = parent candle HIGH, Range Low = parent candle LOW. Full wick-to-wick extent. Body-only interpretations are REJECTED.
+  - Manipulation A LATER candle that (1) purges the parent range high OR the parent range low, AND (2) closes back INSIDE the parent range.
+- match: research.sujan_manipulation.label_page
+  authority: src/research/sujan_manipulation/label_page.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Render the bulk-candle confirmation page — a CURATION TOOL, not a measurement instrument.
+  - The SEM-034 proxy produces a shortlist; this page lets the human bridge look at each candidate on a chart and say whether it is actually a parent bulk candle. That confirmation is the only thing that turns a candidate into a parent, and it is also the hand-labelled set UNK-007's `resolution_metric` asks for in order to ever validate the proxy.
+  - 'DELIBERATELY NOT BLINDED. `scripts/analysis/blind_label_sample.py` is the visual precedent for this page (its SVG candle renderer and frozen-question pattern), but it is a measurement instrument and hides timestamps to protect an inference. This page is the opposite: the bridge needs the timestamps, because the output IS a parents file. Saying so on the page prevents anyone later mistaking a curated list for a blind label set.'
+  - 'That module is also NOT imported: it transitively pulls in `features.feature_pipeline`, which is on this package''s forbidden-import list. The renderer below is stdlib-only.'
+- match: research.sujan_manipulation.parent
+  authority: src/research/sujan_manipulation/parent.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - The FOUNDING layer for SEM-033 — still incomplete, now with an approved proxy.
+  - 'BULK_CANDLE_SELECTOR = APPROVED_PROXY_UNVALIDATED ------------------------------------------------- A "parent bulk candle" is, on current evidence, a VISUAL CONCEPT: a visually dominant candle that defines a range. The evidence says it is *often* large-bodied and *may* be wick-dominant, and **no approved percentage threshold exists**.'
+  - 'Until 2026-08-29 this package shipped NO selector at all and the constant read ``UNRESOLVED``. The human bridge then approved a **mechanical proxy** (drift log Record 6): top-N over the whole corpus by ``candle_range`` and, separately, by ``body_size``. That proxy is SEM-034 and its status is ``UNVALIDATED`` — it has never been agreement-checked against a hand-labelled set, so it shortlists for confirmation and does not define the concept. **UNK-007 stays OPEN.**'
+  - The charter permits a proxy only when it is bridge-approved, recorded, and still linked to the original; all three hold. What is still forbidden is a SECOND selector appearing here without its own recorded freeze.
+  - 'Two conforming implementations therefore ship:'
+- match: research.sujan_manipulation.parquet_check
+  authority: src/research/sujan_manipulation/parquet_check.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Cross-check the proxy's CSV-derived magnitudes against the Parquet projection.
+  - WHY THIS EXISTS --------------- The bulk-candle proxy ranks over `data/mt5/XAUUSD_M15.csv` — the tracked, complete, label-free corpus. The Parquet layer independently carries the SAME two quantities as precomputed columns (`features.candle_range` = FM-002, `features.body_size` = FM-001, both recorded MATCH_EXACT against `candle_math`). Comparing them turns "the two agree" from an assumption into a measurement.
+  - 'Parquet is the CHECK, not the source. Three reasons it is not the source:'
+  - '1. `data/mt5/XAUUSD_M15.csv` has NO Parquet twin — nothing exists under `data/` at all. The XAUUSD projections live under `logs/` and `results/`, both gitignored, and the Sujan measurement contract forbids citing evidence inside a gitignored tree. 2. Grain differs: one row per (bar x direction), 47,166 timestamps x 2 sides, which is ~109 bars SHORT of the CSV''s 47,275 (78-bar feature warmup plus edge trim). 3. `clean_labels` carries `y_R_net` / `y_tp1` / `y_mfe_r` in the same table. Selecting the founding from a label-bearing ledger puts forward outcomes in the read path.'
+  - 'FAIL CLOSED ----------- `parquet_store.iter_records` silently degrades to reading the JSONL source when pyarrow is missing — and pyarrow is installed only in the project venvs, not the bare `python` on PATH. A silent degrade here would make a SKIPPED check indistinguishable from a PASSED one: the F-079 / F-083 / F-085 failure class. So this module refuses to run without pyarrow rather than quietly reading a 299 MB JSONL and reporting success.'
+- match: research.sujan_manipulation.state
+  authority: src/research/sujan_manipulation/state.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - The Phase-1 state machine, implemented literally.
+  - IDLE -> BULK_FOUND -> WAIT_FOR_MANIPULATION -> MANIPULATION_DETECTED -> ALERT
+  - The specification draws exactly these five states, so they exist as five states rather than being collapsed into a boolean. Every transition is recorded, so "the machine ran" is an observation in the artifact and not a claim in prose.
+  - BRIDGE RULINGS ENCODED HERE (drift log Record 5, 2026-08-28) ------------------------------------------------------------ * After ``ALERT`` the monitor returns to ``WAIT_FOR_MANIPULATION``. The parent range remains the reference object and alerts on every later qualifying candle. * There is NO expiry. The specification says "any later candle may qualify" and names no TTL, so none is invented; a parent stays armed to the end of the corpus. * Every supplied parent is monitored independently and in parallel. Monitors never interact and never retire one another.
+- match: research.synthetic.ontology
+  authority: src/research/synthetic/ontology.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - ontology.py — loader + six-layer binder for the market-story ontology.
+  - 'Reads configs/research/market_story_ontology.yaml (descriptive-only; §6.5 grants NO runtime or promotion authority) and validates a StorySpec against the real executable substrate:'
+  - L1 family — family exists & active; phase structure-skeleton ⊆ canonical_state_sequence L2 states — every declared/used market state exists; phase tags are structure-layer states L3 crt_states — phase-derived CRT path == expected AND is a legal walk in VALID_TRANSITIONS L4 features — expected_feature_signature ⊆ CANONICAL_FEATURES ∩ (union of state signatures) L5 engines — produced engine scores map to the declared bands L6 outcome — produced forward_walk outcome == expected (+ rr floor when TP_HIT)
+  - CRT-path truth is read from config_layer (the authoritative enum + seed graph) — never duplicated.
+- match: research.synthetic.story_builder
+  authority: src/research/synthetic/story_builder.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - story_builder.py — turn a StorySpec into an intended-vs-produced golden trace + six-layer binding.
+  - 'Generalizes scripts/research/erp_synth_4h_trace.py: the warmup pattern, geometry consistency, designed engine feature contract, closed-form intended scores, and the REAL engine callables are reused verbatim. Nothing is written to disk here — `build_story()` returns in-memory artifacts; the driver (scripts/research/story_library_build.py) is the sole writer.'
+- match: research.synthetic.story_registry
+  authority: src/research/synthetic/story_registry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - story_registry.py — the single collection point for every registered StorySpec.
+  - Adding a story = adding a StorySpec to its family module under stories/ (geometry in CODE, D-23).
+- match: research.timeframe_ladder.clusters
+  authority: src/research/timeframe_ladder/clusters.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Cluster id for one sweep→displacement episode, plus overlapping holds.
+  - Two trades share a cluster when they name the same sweep bar, or when their holding windows overlap (inclusive). The power floor counts clusters, not trades.
+- match: research.timeframe_ladder.config_clone
+  authority: src/research/timeframe_ladder/config_clone.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Research clones of v2_htfcrt_2026_08 for the Program 12 ladder.
+  - The params block is copied unchanged, so the stored config_hash still verifies. This module does not write configs/production and does not change ACTIVE_VERSION.
+- match: research.timeframe_ladder.controls
+  authority: src/research/timeframe_ladder/controls.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Pre-registered verdict, cluster bootstrap, and matched controls.
+  - CONTINUE needs n_clusters >= 30. Below that the verdict is INSUFFICIENT and these functions must not be asked to publish a gate. They exist so the rule is tested on synthetic numbers before any corpus result is read.
+- match: research.timeframe_ladder.parity
+  authority: src/research/timeframe_ladder/parity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - One-month XAUUSD projector parity (Program 12 Slice 1).
+  - 'Loads a parent M15 CSV by explicit path (no R3 admission), projects H1/H4 with ``research.resample.resample``, and compares to a native HTF series on the same dates. Method: F-080 (exact OHLC on overlap; daily-open slot classified; do not widen tolerance). Certifies the projector. Not the ladder population.'
+  - Do not import CandleLoader or admit_csv_path. A CandleLoader XAUUSD-M15 request rewrites ``data/XAUUSD_M15.csv`` to the 2-year Phase-1 artifact.
+- match: research.timeframe_ladder.run
+  authority: src/research/timeframe_ladder/run.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Program 12 Slice 2 runner. Research only.
+  - The CLI writes ``ladder_bars.csv`` and declares its clock. This module does not call declare_in_process, admit_csv_path, or CandleLoader. It does not edit configs/production. Journal pnl_rr is not ladder y.
+  - Below n_clusters 30 the returned report has no mean, no CI, and no expectancy.
+- match: research.timeframe_ladder.stop_floor
+  authority: src/research/timeframe_ladder/stop_floor.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 1.5×ATR stop floor for the research walker. Not an engine key.
+  - Widens the stop only when the structural distance is strictly inside the floor, then rebuilds TP1/TP2 from the multipliers already on that trade.
+- match: research.visual_crt.controls
+  authority: src/research/visual_crt/controls.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - controls.py — the OOS split and control benchmarks MC-VCRT-XAUUSD-M15-V1 declared.
+  - 'WHY THIS EXISTS --------------- V1''s sealed contract declared both of these and its run produced neither:'
+  - '* ``splits.scheme = single_holdout_chronologic`` — embargo 96 M15 bars (24h), purge train units whose 40-bar exit horizon overlaps the test start, seed 20260817, "exact dates locked in split_manifest at run time". No ``split_manifest.json`` was ever written. * ``metrics.success_gate`` — "…AND beats the pre-registered controls (random_entry, long_only)". No control was ever run.'
+  - '``driver.py`` contained no split, embargo, purge, or control code at all. This module is the first execution of those sealed definitions; it does not invent them. Every parameter is read from the contract, never redeclared here.'
+  - This does NOT reopen F-081. Controls and an OOS split are hurdles a POSITIVE result must clear — an arm rejected at the absolute-expectancy stage never reaches them, so their absence cannot have turned an edge into a null. They bind precisely when something comes back positive.
+- match: research.visual_crt.driver
+  authority: src/research/visual_crt/driver.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - driver.py — Visual CRT ledger driver. Default bindings = MC-VCRT-XAUUSD-M15-V1.
+  - Walks a corpus bar-by-bar, emits SEM-012 v2 entries for BOTH pre-registered arms, and resolves each through ``forward_walk(exit_model="intrabar_fixed")``.
+  - 'CONTRACT BINDINGS. The frozen GEOMETRY below is never changed here — change the contract, with a new MC id. The COST and EXIT models are injected per run (``cost_model`` / ``adverse_fill``) precisely so a new contract can rebind them without editing this module; both default to V1''s bindings, so calling ``run_arm`` without them reproduces V1 byte-for-byte (verified against the committed V1 ledgers before MC-VCRT-XAUUSD-M15-V2 was built). * corpus : measurement population only; the visual-audit corpus is a separate run * L3 pre-flight : ``dataset_integrity.validate_dataset`` is BINDING, not the'
+  - 'ISOLATION: no runtime import of the live spine from this package (AST-enforced). Note the one measured transitive touch: ``features.parent_candle._aggregate`` lazily imports ``crt_engine_v2.Candle`` when a parent period closes, so the spine''s *Candle dataclass* is loaded as an OHLC container. No spine geometry, state machine, config, or decision is imported or called. ``runtime.backtest_v2.CandleLoader`` is deliberately NOT used — it lives behind a forbidden module — so this driver parses the CSV itself.'
+  - Outputs go only under ``results/visual_crt/``.
+- match: research.visual_crt.geometry
+  authority: src/research/visual_crt/geometry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - geometry.py — Visual CRT sweep + directional-displacement geometry (SEM-012).
+  - Pure, no-lookahead primitives. Every function inspects only the bar(s) it is handed and returns a value; no config reads, no I/O, no state.
+  - 'Two geometries are re-expressed here against a chart-visible ``LiquidityPool`` instead of the engine''s own envelope, following the ``research.weekly_sweep`` isolation precedent (reimplement the small shared arithmetic locally; never import the live spine):'
+  - '* SWEEP — ``crt_engine_v2.RangeDetector.detect_sweep``''s boundary-cross-then-close-back- inside test (``high > ref and close < ref``, symmetric for the low side), and its short-on-high-sweep / long-on-low-sweep convention. * DISPLACEMENT — the F-074 directional contract (``CH-directional-displacement-contract``, user-authorized 2026-08-13) as implemented in ``StateMachine.try_sweep_to_displacement``: the impulse must travel AWAY from the swept side. Unsigned energy-only displacement is not legal.'
+  - '``body_ratio`` is imported from ``features.candle_math`` — the single source of truth for candle geometry (F-046/F-047). It is never re-derived here; the ownership lint would flag a local re-derivation, and correctly.'
+- match: research.visual_crt.measure
+  authority: src/research/visual_crt/measure.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - measure.py — run a sealed Visual CRT measurement contract end to end.
+  - Reads an ``MC-VCRT-*`` instance, binds the cost and exit models it declares, walks both pre-registered arms, runs the declared controls, applies the declared OOS split, and writes every evidence artifact the contract names.
+  - The contract is the authority. Nothing here declares a threshold, a seed, a split fraction, or a cost component — each is read from the sealed JSON, so running V1 and running V2 differ only by which file is passed in.
+  - 'AUTHORITY: diagnostic only. ``economic_claims_allowed`` is false on every instance to date; a calibrated cost model does not change that (MEASUREMENT_CONTRACT.md section 2, E4).'
+- match: research.visual_crt.pools
+  authority: src/research/visual_crt/pools.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - pools.py — chart-visible liquidity pools for the Visual CRT trade object (SEM-012).
+  - 'A *pool* is a price level a trader could already have drawn on the chart BEFORE the sweep bar printed: the high/low of a prior CLOSED calendar H4, or the prior day''s high/low.'
+  - 'This is deliberately NOT ``M15StructuralLiquidityRange`` (SEM-011). M15-SLR is the engine''s trailing 14-bar (first-seed 16-bar) count-window envelope — a local extreme, not a level anyone marked in advance. The monthly TV↔production comparison measured the divergence: of 84 M15-SLR pierces, only 4/84 sat on a prior closed H4 high/low or PDH/PDL at spread tolerance, and 51/84 touched no SMC level at all. Founding on pools instead of M15-SLR is what makes this a NEW ontology rather than a re-run of F-019…F-042.'
+  - 'ISOLATION (Hypothesis Protocol, following the ``research.weekly_sweep`` precedent): this package never imports the live spine at runtime. ``Candle`` is a TYPE_CHECKING-only import. Enforced by ``tests/research/test_visual_crt_trade_object.py``.'
+  - 'NO-LOOKAHEAD: pools are derived only from parent candles that have already CLOSED. ``features.parent_candle.ParentCandleBuilder.parent_history`` guarantees this — its in-progress accumulator is never exposed. This module adds no state of its own.'
+- match: research.visual_crt.retest
+  authority: src/research/visual_crt/retest.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - retest.py — Arm B retest predicate for the Visual CRT trade object (SEM-012 v2).
+  - Pure, no-lookahead. Mirrors ``crt_engine_v2.StateMachine.try_expansion_to_retest``'s adaptive-ceiling shape against a chart-visible pool.
+  - 'DECLARED MODELLING SUBSTITUTION (MC-VCRT-XAUUSD-M15-V1, Arm B) -------------------------------------------------------------- The engine''s static ceiling is ``retest_depth_max * rng.size``. A pool is a **level**, not a range, so ``rng.size`` is undefined here. This module substitutes::'
+  - impulse = abs(displacement.close - sweep.sweep_price)
+  - That is a substitution, not a discovery. It must never be restated as "the canonical CRT retest formula". A positive Arm B result validates *this research object under this substitution*; it does not certify ``try_expansion_to_retest`` and grants that engine path no authority. Enforced as ``FC-PIPELINE-SUBSTITUTION-LAUNDERED-AS-CANON`` in the sealed contract.
+- match: research.weekly_sweep.weekly_range
+  authority: src/research/weekly_sweep/weekly_range.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'weekly_range.py — Program 8: weekly accumulation range + sweep geometry.'
+  - 'Tests the ICT/CRT weekly liquidity theory: Monday+Tuesday form an accumulation range; Wednesday-Friday is when a sweep of that range (a stop-hunt) resolves into the real directional move. `crt_engine_v2.RangeDetector` has ZERO weekly memory (its SWEEP state is purely intraday/local-range, see `crt_engine_v2.py:1017-1066`), so this module reimplements the identical boundary-cross-then-close-back-inside geometry test against a WEEKLY range instead — locally, not by importing the live spine (Hypothesis-Protocol isolation).'
+  - 'Every function here is pure and no-lookahead: it inspects only the `window` (or the accumulation-bar subset of it) it is given, never anything outside. No config reads, no I/O. Unit-testable with synthetic candle lists (see tests/research/test_weekly_sweep.py).'
+- match: research.xau_metals_protocol
+  authority: src/research/xau_metals_protocol.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - xau_metals_protocol.py ====================== Loader + pure helpers for **xau_metals_protocol_v1** (pre-registered).
+  - Frozen BEFORE re-measurement. Changing economics requires a new protocol_id and a new JSON file — do not mutate v1 constants in place after OOS is seen.
+  - 'Authority: research-only. Does not wire live spine.'
+- match: research.zone_label_audit
+  authority: src/research/zone_label_audit.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - zone_label_audit.py — F-041B Phase-5 ZoneGate label-provenance audit (MEASURE-ONLY).
+  - 'Answers the deferred F-041 Go/No-Go: are the stored `models/zone_registry.json` zone labels (~98% SL-hit / 6-of-8 negative mean_rr) HONEST intrabar_fixed outcomes, or an artifact inherited from `opportunities.jsonl` (the stream F-022 found only 36.8% self-consistent)? And, on honestly re-derived outcomes, does any zone''s geometry separate positive expectancy at all?'
+  - 'DISCIPLINE (the #1 methodological risk — isolate contamination from re-partition drift): * Stored labels were computed under the ORIGINAL seeded KMeans membership (discover_zones.py). The honest relabel therefore runs over the SAME reconstructed membership — a delta then means label contamination, never re-clustering. * Membership identity is PROVEN, not assumed, by a tiered gate (`verify_membership`): reproducing the stored per-zone (mean_rr, sl_hit_rate) from the reconstructed members using the ORIGINAL labels rules out a permuted partition without needing a historical member-hash. * Runtime'
+  - 'Authority: research/docs + governance-hygiene only (§6.5). The live gate is purely geometric and never reads these labels (F-036 NON_PIVOTAL); this audit grants ZoneGate no production authority.'
+  - Pure logic module — all file I/O lives in the thin driver `scripts/research/zone_label_audit.py`. Exit truth is the UNCHANGED `research.measurement.forward_walk(exit_model="intrabar_fixed")`.
+- match: research.zone_mapping.boundary_hypothesis_eval
+  authority: src/research/zone_mapping/boundary_hypothesis_eval.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Geometry-boundary hypothesis test.
+  - 'H1: DISPLACEMENT is enriched near zone *boundaries* (small best−second margin), not near zone *centers* (large margin / high center similarity).'
+  - 'H2: Under CRT-context conditioning (esp. SWEEP), margin explains DISPLACEMENT better than cluster_score — which can invert (high score → lower hit rate).'
+  - Measures -------- margin = best_zone_score − second_best_score (from top-2 Gaussian similarities) cluster_score = EngineRunner hard-path cluster aggregate
+  - '- Mean margin / score for DISPLACEMENT bars vs non-DISPLACEMENT - Same for DISPLACEMENT *starts* - Quintile enrichment: P(DISPLACEMENT | margin quintile) vs P(DISPLACEMENT | score quintile) - Conditioned on crt_state ∈ {RANGE, SWEEP, ALL} - Rank-style lift: top-20% lowest margin vs top-20% highest cluster_score'
+- match: research.zone_mapping.build_corpus_zone_map
+  authority: src/research/zone_mapping/build_corpus_zone_map.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Map every bar of a CSV corpus with HistoricalZoneMapper and compute zone census.
+  - Research-only; no CRT / EngineRunner admission path.
+- match: research.zone_mapping.collect_trade_opened_features
+  authority: src/research/zone_mapping/collect_trade_opened_features.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Collect TRADE_OPENED-shaped feature dicts from a real XAUUSD CRT path.
+  - Research-only helper for P1a.5 corpus parity. Does not run EngineRunner. Builds the same feature map shape BacktestRunner builds at TRADE_OPENED (CANONICAL_FEATURES + OHLCV setdefault + direction).
+- match: research.zone_mapping.crt_zone_crosstab
+  authority: src/research/zone_mapping/crt_zone_crosstab.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - CRT State × Zone cross-tabulation — relevance of geometry to CRT structure.
+  - 'Streams Phase-1 (or any) OHLCV through FeaturePipeline + CRTEngine + HistoricalZoneMapper on the same bars, then builds:'
+  - '- count matrix: state × zone - P(zone | state) and P(state | zone) - concentration / lift vs marginal zone occupancy - zone-entry events: CRT state distribution when best_zone_id changes into Z - CRT state-entry events: zone distribution when CRT state changes into S'
+  - Research-only. No admission authority.
+- match: research.zone_mapping.displacement_zone_event_study
+  authority: src/research/zone_mapping/displacement_zone_event_study.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Lead/lag event study: CRT DISPLACEMENT starts vs zone assignments.'
+  - 'For each bar where CRT state first enters DISPLACEMENT: - window [t-H, t+H] of best_zone_id (default H=10) - occupancy of rare geometry zones {zone_1, zone_4, zone_5, zone_6} - timing of transitions *into* those zones relative to t=0'
+  - Research-only. No admission authority.
+- match: research.zone_mapping.gaussian_delta_gap_eval
+  authority: src/research/zone_mapping/gaussian_delta_gap_eval.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - H-GAUSS-DELTA-001 — calibration gap Δ = ML − H evaluation (measure-only).
+  - 'Implements the frozen protocol in: docs/research-readiness/h-gauss-delta-001-preregistration.md'
+  - 'Primary signal: signed delta = score_ml - score_h NOT consensus / coordinator. No fusion authority.'
+  - Reuses dual-score bar collection from gaussian_family_shadow_eval.
+- match: research.zone_mapping.gaussian_family_shadow_eval
+  authority: src/research/zone_mapping/gaussian_family_shadow_eval.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Gaussian family shadow measurement (H + ML via EngineRunner shadow_ml contract).
+  - Research-only. No fusion wiring, no config promote, no ΔG001 authority.
+  - 'Measures -------- 1. Agreement rate: sign(H>=0.5) == sign(ML>=0.5) 2. Disagreement magnitude: |score_ml - score_h| 3. Same metrics conditioned on Market Geometry contexts: - CRT state (RANGE / SWEEP / …) - rare zone occupancy (zone ∈ RARE_ZONES) - rare-zone *entry* bars - boundary (lowest margin quintile) 4. Economic performance (honest forward_walk intrabar_fixed + 12 bps) of subsets: - H_pass, ML_pass, agree_high, agree_low, disagree on a fixed candidate base (default: SWEEP bars + rare-zone entries)'
+  - 'Uses the same dual-score contract as ``EngineRunner`` ``removed_selector=shadow_ml``: primary H score + shadow ML with delta + agreement.'
+- match: research.zone_mapping.historical_zone_mapper
+  authority: src/research/zone_mapping/historical_zone_mapper.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - HistoricalZoneMapper — every-bar (or batch) zone cluster assignment.
+  - 'P1a: pure feature-dict mapping. Does NOT import CRT, EngineRunner, Fusion, or DecisionEngine. Reuses engines.zone_cluster_score.score_zone_cluster so scores match the EngineRunner hard zone stage under identical knobs + registry.'
+- match: research.zone_mapping.rare_zone_context_filter_eval
+  authority: src/research/zone_mapping/rare_zone_context_filter_eval.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Context-filter experiment: rare-zone entry × CRT state at signal time.'
+  - Compares RANGE vs SWEEP (and residual contexts) without changing zone thresholds.
+  - Precision (by context S) P(DISPLACEMENT start in [t, t+K] | rare-zone entry at t AND crt_state(t)=S)
+  - Recall (by context S) P(∃ rare entry in [t0−K, t0] with crt_state(entry)=S | DISPLACEMENT start at t0)
+  - 'Also reports: - overall rare-zone detector metrics (same as detection eval) - interaction: precision_SWEEP − precision_RANGE, odds ratios - calibration: precision by cluster_score tercile within each context'
+- match: research.zone_mapping.rare_zone_detection_eval
+  authority: src/research/zone_mapping/rare_zone_detection_eval.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Event-detection evaluation: rare-zone entry → CRT DISPLACEMENT within K bars.'
+  - 'Signal definition ----------------- Rare-zone *entry* at bar t: best_zone_id ∈ RARE and best_zone_id ≠ previous bar. (Same transition notion as the lead/lag study.)'
+  - 'Target definition ----------------- DISPLACEMENT *start* at bar t0: CRT state first enters DISPLACEMENT.'
+  - 'Detection window ---------------- Forward (precision / false alarms): signal at t is a TRUE POSITIVE if some DISPLACEMENT start ∈ [t, t+K]. Backward (recall): DISPLACEMENT start at t0 is RECALLED if some rare-zone entry ∈ [t0−K, t0].'
+  - Lead time (true positives only) ------------------------------- lead = t0 − t_signal (≥ 0 when signal is at or before the CRT start; if multiple DISPLACEMENT starts in window, use the *first*).
+- match: research.zone_mapping.rare_zone_fa_characterization
+  authority: src/research/zone_mapping/rare_zone_fa_characterization.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - False-alarm characterization for rare-zone → DISPLACEMENT detection.
+  - 'For a fixed horizon K: - Partition signals by entered rare zone (1/4/5/6) - Label TP vs FA (DISPLACEMENT start in [t, t+K]?) - Follow CRT state path for the next H bars (default 20) - Taxonomy of post-signal CRT evolution - Compare FA vs TP evolution distributions (overall and per zone)'
+  - Research-only.
+- match: research.zone_mapping.zone_census
+  authority: src/research/zone_mapping/zone_census.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Zone geometry census — baseline description of market geometry from a bar map.
+  - 'Metrics (per zone id, plus corpus-level summary): - n_bars / occupancy - coverage_pct - mean_cluster_score (confidence) - mean_dwell_length (persistence of consecutive same-zone runs) - transition matrix (dynamics: P[from→to] over consecutive bars)'
+  - 'Assignment rule (baseline): each bar is assigned to ``best_zone_id`` from HistoricalZoneMapper (argmax per-zone similarity), independent of pass/fail threshold. Separate ``passed`` stats are reported for threshold occupancy.'
+- match: semantics.consumers
+  authority: src/semantics/consumers.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Derived consumers of v2 concepts (I-14, spec §15 G-4). Evidence class HEURISTIC, never PROVEN.
+  - 'A module under src/ (outside src/semantics/) consumes a concept when its AST reads one of the concept''s representations:'
+  - feature slot (producer feature_pipeline) a string constant equal to the slot name `Owner.MEMBER` with an upper-case member the attribute access Owner.MEMBER `Owner.attr` with a capitalised owner an access .attr in a module that also names Owner `lower.KIND` (e.g. events.RESET) a string constant equal to KIND bare `Owner` the name Owner
+  - 'A homonym (another class''s .status, a string "atr" meaning something else) can produce a false consumer. That is why the result is HEURISTIC: it lists where to look, not what is proven.'
+- match: semantics.execution.approval
+  authority: src/semantics/execution/approval.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-04 approval. A rail's verdict on one plan, supplied by the caller (no rail is run here).
+  - 'The rail is identity-bearing: the CRT engine and planner+Ultron approve different populations (F-103). A FILTERED verdict ends the plan or position only; it never touches the thesis (I-3).'
+- match: semantics.execution.carry
+  authority: src/semantics/execution/carry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-08 carry. Overnight swap for the broker days a position is held.
+  - 'A night is a broker-server rollover: each broker date that has bars, after the fill bar''s date, up to and including the exit bar''s date (weekends without bars add none; MT5 bar stamps are server time, F-066). The calibration''s triple-swap weekday counts 3. Unmeasured swap or weekday with at least one night is None, never 0; zero nights is a real 0. The price comes from ComponentCostModel.cost_price itself: (with nights) - (without nights).'
+- match: semantics.execution.fill
+  authority: src/semantics/execution/fill.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-03 fill. An admitted plan becomes a position at the TRS-04 entry's bar and price.
+  - Entry slippage is a TRS-07 cost, never folded into the price, so it is charged once.
+- match: semantics.execution.portfolio
+  authority: src/semantics/execution/portfolio.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-02 portfolio admission. Over a cap the plan is FILTERED, never trimmed (D3-4).
+  - 'Open risk is each open position''s risk_fraction at entry; a stop moved after TP1 does not lower it. Positions of the same thesis count like any other and may overlap (D3-5). `PortfolioAllocator` is deliberately not called: it trims risk to fit (recorded divergence).'
+- match: semantics.execution.position
+  authority: src/semantics/execution/position.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-05 position under DEX-06 exit schedule and DEX-07 exit rule.
+  - 'The resting exits (stop, TP1 partial, trailed runner, TP2, stop first on a shared bar) ARE `research.oracle.multi_tp_walk`; nothing here re-walks them. A DEX-07 rule that fires on the k-th bar after the fill closes the position at that bar''s close AFTER the bar''s resting fills (after_resting_fills). That is exactly a walk truncated to k bars with TIMEOUT_MARK_TO_CLOSE: the walk settles every bar''s stop/targets first and marks the remainder at the last close.'
+  - The thesis invalidation is recorded on the thesis by slice-2 code (mark_failed) whatever the rule says; this module only reads it (D3-1). Closing a position never changes the thesis.
+- match: semantics.execution.result
+  authority: src/semantics/execution/result.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-09 position result. gross R from the bar replay; net subtracts TRS-07 cost and DEX-08 carry.
+  - walk is bar_replay here (OHLC bars). broker_fills (live / paper fills) is a different walk and is never pooled with it (F-010). The identity also names the position's DEX-01 size, DEX-06 schedule and DEX-07 rule parameterizations.
+- match: semantics.execution.size
+  authority: src/semantics/execution/size.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - DEX-01 position size. quantity = risk_fraction * equity / R.
+  - risk_fraction is a FRACTION (0.01 = 1 percent). A percent passed by mistake would size the position 100x too large, so anything outside (0, 1) raises (F-111).
+- match: semantics.geometry
+  authority: src/semantics/geometry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Geometry primitives GP-01..GP-06 (concept_contracts.yaml). Pure bar-vs-price predicates.
+  - 'Equality table (frozen in the contracts, enforced by tests/semantics/test_geometry.py):'
+  - GP-01 PIERCE high > L (UPPER) low < L (LOWER) GP-02 BEYOND close > L close < L strict GP-03 REACH close >= L close <= L inclusive GP-04 PIERCE_AND_REJECT PIERCE and close < L PIERCE and close > L strict (SP-001) GP-05 OVERLAP bar range intersects [zone_low, zone_high], edges inclusive GP-06 DIRECTIONAL_IMPULSE F-074 contract (SP-002)
+  - A close exactly AT L is neither BEYOND nor PIERCE_AND_REJECT — it is "at the level". GP-07 IN_BAND is PROPOSED (SP-003 deferred on OQ7) and deliberately not implemented.
+  - 'GP-04 / GP-05 / GP-06 delegate to the existing authorities whose meaning matches: structure.predicates (SP-001, SP-002) and features.smc._geometry.is_mitigated.'
+- match: semantics.identity
+  authority: src/semantics/identity.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Identity contract (SEMANTIC_OS_V2_MEANING_PLANE.md §5).
+  - 'SEMANTIC = (concept_id, kind, reference, timeframe, clock, availability_rule) PARAMETERIZATION= identity-bearing parameters only -> parameterization_id SETTINGS = config_hash / config_version (lineage; never identity) REPRESENTATION = SEMANTIC + parameterization_id + producer_id + encoding + schema_version INSTANCE = SEMANTIC + parameterization_id + instance_key (NO producer: engine and resolver describing the same bar are two representations, never one id — L3 §7.2 forbidden equality)'
+  - '`parameterization_id` reuses `crt_identity_schema.derive_constructor_id` (the canonical-JSON sha256 the frozen L3 contract already uses for constructor identity) so both ids share one discipline.'
+- match: semantics.integration.checks
+  authority: src/semantics/integration/checks.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Comparators: what the engine did on each bar vs what the v2 concept contracts say.'
+  - 'Verdicts (closed): AGREE engine and contract say the same thing EXPECTED_DIVERGENCE they differ, and the difference is a divergence already RECORDED on the concept (named by an explicit (concept_id, surface) attribution that must exist in concept_contracts.yaml, or attribution raises) UNEXPLAINED they differ and no recorded divergence explains it: a candidate semantic defect, in the engine OR in the contract OR in the semantics implementation NOT_CHECKABLE no comparator can decide (missing input, no implementation)'
+  - 'Every comparator reads engine facts recorded by observe.py and computes the contract side with the src/semantics implementations; nothing here re-implements engine logic. Not a performance run: no row aggregates P&L.'
+- match: semantics.integration.observe
+  authority: src/semantics/integration/observe.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Observe the REAL backtest on a corpus, bar by bar, without editing the engine.
+  - '`runtime.backtest_v2.main` is run exactly as the CLI runs it. The only intervention is that the engine it constructs gets an instance-level wrapper around `process_candle` which calls the real method and then copies read-only facts out of `engine.state`; and `BacktestRunner.__init__` is wrapped only to remember the runner, whose own feature frame is read afterwards (`export_features`). Nothing is written back.'
+  - 'Faithfulness is not assumed: `replay_gate` compares the observed run''s event stream with a plain, unwrapped run of the same command. Any difference is REPLAY_NOT_FAITHFUL and no verdict may be drawn. The gate is a run-identity check, not a meaning oracle (decision O-1).'
+- match: semantics.integration.report
+  authority: src/semantics/integration/report.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Integration report: verdict counts per concept, every UNEXPLAINED row, and the D-level table (C8).'
+  - 'D-levels (how far Semantic OS can detect a semantic defect for a concept, in THIS run): D1 named only: a concept contract, no representation D2 mapped: representations exist, so registry checks (V-6..V-12) apply D4 run-witnessed: a comparator produced at least one decidable row on the real corpus (D3, a synthetic behaviour comparator, is not enumerated here; a D4 concept has one by construction) No P&L, expectancy or win rate is computed or written.'
+- match: semantics.integration.select_window
+  authority: src/semantics/integration/select_window.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'R1-C: deterministic selection of a trade-exercising corpus window (spec §16).'
+  - 'Provenance rule: the selection reads ONLY the engine''s own output of a plain backtest of the full corpus (the trades CSV and events.jsonl). It never reads a Semantic OS verdict, an UNEXPLAINED row or a contract disagreement, so the chosen window cannot be biased toward or away from a semantic result.'
+  - 'Algorithm (deterministic, no randomness): 1. Classify each closed engine trade by lifecycle: LONG/SHORT, stop exit, TP1 reached, TP2 reached. 2. Enumerate every contiguous run of trades (in open order). Its window starts `lead_bars` before the SWEEP that founded its first trade and ends on the bar after its last close. 3. Pick the run that satisfies the most HARD criteria (trade, LONG, SHORT, stop, TP1, TP2), then the PREFERENCE (>= 2 trades), then the fewest bars, then the earliest start. 4. Verify by a plain backtest of the cut slice that the engine reproduces the same trades (opened_at, dir'
+- match: semantics.market.conditions
+  authority: src/semantics/market/conditions.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Market CONDITIONS: per-bar truths that persist until a defined market change.'
+  - MKT-C01 structural_position = FM-057 break_of_structure (what that slot actually measures) MKT-C03 momentum_bias = FM-054 trend_bias (EMA momentum sign, not structure) MKT-C04 two_sided_sweep{k,W} = MKT-E01 events of both sides within W (contract v2; the double_sweep slot's FM-060 rule is a recorded divergence) MKT-C06 session{basis} = FM-052 session (clock declared via basis) MKT-C07 break_against_momentum = FM-083 change_of_character (its documented meaning)
+  - 'MKT-C02 structural_trend is PROPOSED and not implemented (I-18). Absence: a bar with no confirmed reference has value None, never 0 (I-7).'
+- match: semantics.market.episodes
+  authority: src/semantics/market/episodes.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MKT-P01 projection over a run-scoped events.jsonl.
+  - Reads records the engine already wrote. Does not re-run or edit the engine.
+  - 'Market stages are RANGE/SWEEP/SHADOW_PENDING/DISPLACEMENT/EXPANSION/RETEST. EXECUTION and RESOLUTION are a separate raw display track. Their conditional registry bindings point to DEX-05, but these enum-only marks retain concept_id=None: without same-position fill/status context they do not establish position instances. EXPIRED and the parent C1/C2/C3 states are unmapped: the market stage is left as it was.'
+  - A RESET terminates the open episode and is classified by terminal_reason_map.yaml. An unmatched reason raises. The successor AWAITING opened by that RESET is kept only if a later market stage arrives.
+- match: semantics.market.events
+  authority: src/semantics/market/events.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Market EVENTS: things that happen on one bar, always with a reference.'
+  - MKT-E01 sweep GP-04 on a liquidity level (strict tie, founding is a parameter) MKT-E02 structure_break onset of a structural_position change (consumption = "onset"; "once_per_level" is PROPOSED and not implemented) MKT-E06 zone_touch GP-05, first bar strictly after the zone is available MKT-E07 zone_break GP-02 on the zone's far edge (same bar as availability is allowed) MKT-E08 level_pierce GP-01 on a level (today's higher_high / lower_low) MKT-E10 retrace_breach GP-02 against the move, on a MKT-L02 retracement MKT-E11 extension_reach GP-03 with the move, on a MKT-L02 extension MKT-E12 clock_
+  - 'An EVENT never persists (I-1): it is emitted for exactly one bar. This module takes primitives (prices, available_at). It does not import zones.'
+- match: semantics.market.levels
+  authority: src/semantics/market/levels.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - MKT-L01 liquidity_level and MKT-L02 derived_level.
+  - 'A LEVEL is a price the market defined. It never carries a role (objective / stop): roles are Trading-layer bindings onto a level (I-10).'
+- match: semantics.market.zones
+  authority: src/semantics/market/zones.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Market ZONES MKT-Z01..Z05.
+  - 'Lifecycle (FILLED is PROPOSED and is not emitted):'
+  - MKT-Z01 range ACTIVE -> REFOUNDED on MKT-E12 MKT-Z02 fvg ACTIVE -> TOUCHED; available_at = close of bar i+1 MKT-Z03 order_block ACTIVE -> TOUCHED -> BROKEN; one zone per break onset MKT-Z04 breaker FLIPPED -> TOUCHED; available_at = first bar the finder returns it MKT-Z05 ob_body_zone ACTIVE -> TOUCHED; available_at = first bar the finder returns it
+  - Absence is `present=False` with low/high None. A zone that has been touched or broken stays present. The per-bar view is the most recently available zone of that type.
+- match: semantics.registry
+  authority: src/semantics/registry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Loaders and validators for the Semantic OS v2 slice-1 registries.
+  - Checks V-1..V-12 from docs/implementation_plan/semantic-os-v2-slice1-handoff.md. Problems are strings. An empty list means the check passed. Mutation tests pass altered documents in; this module does not write the registries.
+- match: semantics.trading.cost
+  authority: src/semantics/trading/cost.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-07 cost. UNKNOWN is None, never 0. The R figure is the cost model's own cost_r.
+  - A component cost depends on the exit kind, so it is available on the exit bar. A flat bps cost does not, so it stays on the plan bar.
+- match: semantics.trading.entry
+  authority: src/semantics/trading/entry.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-04 entry. resting_order is the contract value. approval_bar_legacy is recorded.
+- match: semantics.trading.outcome
+  authority: src/semantics/trading/outcome.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-08 outcome. Identity is walk + basis + cost_model + walk_params (I-15).
+  - On a net basis the identity also names cost_source. gross_r is the walk's own R. net_r subtracts a TRS-07 cost_r computed after the walk, from the exit the walk took. An empty future is absence (the contract's missing rule), not a manufactured timeout.
+- match: semantics.trading.plan
+  authority: src/semantics/trading/plan.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TradePlan. A composition of a thesis, an entry, a stop and targets. Not a new concept id.
+  - 'I-11: no invalidation or no stop raises. An inverted stop is no plan (None).'
+- match: semantics.trading.roles
+  authority: src/semantics/trading/roles.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-02 objective and TRS-03 invalidation.
+  - A role names a market level. It never calls Level.with_status and never writes a level's status (I-10). Whether an invalidation closes an open position is slice 3.
+- match: semantics.trading.stop
+  authority: src/semantics/trading/stop.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-05 stop. The price is ExecutionEngine.stop_price. This module does not recompute it.
+- match: semantics.trading.target
+  authority: src/semantics/trading/target.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-06 target.
+  - fixed_r arithmetic is the contract rule (no callable authority owns it). structural_tp2 rejection reasons match ExecutionEngine.build_trade. Intent is ExecutionEngine._derive_trade_intent. CRTEngine does not define that method (crt_engine_v2.py); the brief names CRTEngine, the callable authority is ExecutionEngine.
+- match: semantics.trading.thesis
+  authority: src/semantics/trading/thesis.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - TRS-01 thesis. Born on the MKT-E04 bar, or not at all.
+  - A sweep with no directional displacement is an episode, not a failed thesis (D2-1). FAILED / SPENT / EXPIRED record the thesis lifecycle. They do not close a position.
+- match: semantics.types
+  authority: src/semantics/types.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - Closed vocabularies of the meaning plane (SEMANTIC_OS_V2_MEANING_PLANE.md §3, §7).
+- match: validation_access.ladder
+  authority: src/validation_access/ladder.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'VA-XAUUSD-M15 sequential validation ladder: S → I → F → E.'
+  - 'Design freeze: docs/governance/VALIDATION_ACCESS_VA_XAUUSD_M15.md'
+  - 'Authority: access/packaging only — no runtime, fusion, sizing, or promotion.'
+- match: validation_access.surfaces
+  authority: src/validation_access/surfaces.py module docstring (verbatim excerpt; auto-extracted, nothing added)
+  spec:
+  - 'Dual surfaces for VA-XAUUSD-M15: Surface A (CLI) and Surface B (evidence pack).'
+  - Separated by design — never merge pack JSON into CLI narrative or vice versa.
