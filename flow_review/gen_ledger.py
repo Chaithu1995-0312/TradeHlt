@@ -18,7 +18,7 @@ RANK = {"PENDING": 0, "PACKET_ISSUED": 1, "GROK_DONE": 2, "CROSSCHECKED": 3, "TE
 PRIORITY = ["runtime", "core", "engines", "execution", "strategies", "features", "config_layer",
             "inout", "live", "regime", "portfolio", "structure"]
 # batches whose Grok reply has been received and cross-checked
-REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED", "A_batch2.md": "CROSSCHECKED", "A_batch3.md": "CROSSCHECKED", "A_batch4.md": "CROSSCHECKED", "A_batch5.md": "CROSSCHECKED", "A_batch7.md": "CROSSCHECKED", "A_batch8.md": "CROSSCHECKED", "A_batch6.md": "CROSSCHECKED", "A_batch9.md": "CROSSCHECKED", "A_batch10.md": "CROSSCHECKED", "A_batch11.md": "CROSSCHECKED", "A_batch12.md": "CROSSCHECKED", "A_batch13.md": "CROSSCHECKED"}
+REPLIED = {"A_batch0.md": "CROSSCHECKED", "A_batch1.md": "CROSSCHECKED", "A_batch2.md": "CROSSCHECKED", "A_batch3.md": "CROSSCHECKED", "A_batch4.md": "CROSSCHECKED", "A_batch5.md": "CROSSCHECKED", "A_batch7.md": "CROSSCHECKED", "A_batch8.md": "CROSSCHECKED", "A_batch6.md": "CROSSCHECKED", "A_batch9.md": "CROSSCHECKED", "A_batch10.md": "CROSSCHECKED", "A_batch11.md": "CROSSCHECKED", "A_batch12.md": "CROSSCHECKED", "A_batch13.md": "CROSSCHECKED", "A_batch14.md": "CROSSCHECKED", "A_batch15.md": "CROSSCHECKED", "A_batch16.md": "CROSSCHECKED", "A_batch17.md": "CROSSCHECKED", "A_batch18.md": "CROSSCHECKED", "A_batch19.md": "CROSSCHECKED", "A_batch20.md": "CROSSCHECKED", "A_batch21.md": "CROSSCHECKED"}
 
 
 TASK = """id: {tid}
@@ -69,6 +69,15 @@ def main():
     for f, name in where.items():
         if name in issued and derived.get(f) == "PENDING":
             derived[f] = "PACKET_ISSUED"
+    # a Grok reply whose last line is `checked: <date>` has been cross-checked against source
+    outbox = R / "handoff" / "outbox"
+    for t in inbox.glob("T-grok-*.md"):
+        pk = re.findall(r"packets/(A_batch\d+\.md)", t.read_text(encoding="utf-8"))
+        rep = outbox / (t.name.split("_")[0] + ".reply.md")
+        if pk and rep.exists() and rep.read_text(encoding="utf-8").rstrip().splitlines()[-1].startswith("checked:"):
+            for f, name in where.items():
+                if name == pk[0] and RANK.get(derived.get(f), 0) < RANK["CROSSCHECKED"]:
+                    derived[f] = "CROSSCHECKED"
     for f in ("A-0311", "A-0312"):            # calibration pilot, full flows
         derived[f] = "CROSSCHECKED"; where[f] = "pilot"
     derived["A-0263"] = "GROK_DONE"; where["A-0263"] = "pilot (part 3 only)"
