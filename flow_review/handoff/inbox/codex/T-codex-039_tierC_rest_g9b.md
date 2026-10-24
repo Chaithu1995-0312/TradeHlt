@@ -1,0 +1,8 @@
+id: T-codex-039
+to: codex
+created: 2026-10-24
+reply_to: flow_review/handoff/outbox/T-codex-039.reply.md
+
+Read `flow_review/packets/CODEX_lane9_tierC_rest_prompt.md` and do GROUP 9b ONLY (registry / charts / dashboard, 11 rows): failing tests only, no fixes.
+Rules in `flow_review/handoff/README.md` apply, except: you cannot write .git, so DO NOT commit; create only the
+test files named in the prompt and list them in the reply. Last line `STATUS: DONE` or `STATUS: BLOCKED - <reason>`.
