@@ -131,9 +131,9 @@
 {"flow": "A-0131", "tier": "A", "package": "engines", "root": "engines.trap_validator_engine:TrapValidatorEngine.compute", "functions": 3, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch21.md", "bugs": ["FR-187", "FR-188"]}
 {"flow": "A-0132", "tier": "A", "package": "execution", "root": "execution.alert_manager:AlertManager.__init__", "functions": 2, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch21.md", "bugs": ["FR-189"]}
 {"flow": "A-0133", "tier": "A", "package": "execution", "root": "execution.execution_intent_v1_0:ExecutionIntentV1.__post_init__", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch21.md", "bugs": []}
-{"flow": "A-0134", "tier": "A", "package": "execution", "root": "execution.loop:SystemState.pause", "functions": 4, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch22.md", "bugs": []}
-{"flow": "A-0135", "tier": "A", "package": "execution", "root": "execution.loop:ExecutionLoop.run", "functions": 8, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch22.md", "bugs": []}
-{"flow": "A-0136", "tier": "A", "package": "execution", "root": "execution.override_handler:OverrideHandler.__init__", "functions": 1, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch22.md", "bugs": []}
+{"flow": "A-0134", "tier": "A", "package": "execution", "root": "execution.loop:SystemState.pause", "functions": 4, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch22.md", "bugs": []}
+{"flow": "A-0135", "tier": "A", "package": "execution", "root": "execution.loop:ExecutionLoop.run", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch22.md", "bugs": ["FR-190", "FR-191", "FR-192", "FR-193"]}
+{"flow": "A-0136", "tier": "A", "package": "execution", "root": "execution.override_handler:OverrideHandler.__init__", "functions": 1, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch22.md", "bugs": []}
 {"flow": "A-0137", "tier": "A", "package": "features", "root": "features.bar_feature_frame:BarFeatureFrame.from_csv", "functions": 4, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch25.md", "bugs": []}
 {"flow": "A-0138", "tier": "A", "package": "features", "root": "features.broker_clock:mt5_server_to_utc", "functions": 4, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch25.md", "bugs": []}
 {"flow": "A-0139", "tier": "A", "package": "features", "root": "features.calendar_periods:aggregate_calendar", "functions": 2, "reviewable": false, "status": "SKIPPED_TRIVIAL", "packet": null, "bugs": []}
@@ -237,8 +237,8 @@
 {"flow": "A-0237", "tier": "A", "package": "live", "root": "live.telegram_bridge:TelegramBridge.__init__", "functions": 8, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch48.md", "bugs": []}
 {"flow": "A-0238", "tier": "A", "package": "portfolio", "root": "portfolio.allocator:PortfolioAllocator.close_position", "functions": 2, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch49.md", "bugs": []}
 {"flow": "A-0239", "tier": "A", "package": "portfolio", "root": "portfolio.allocator:PortfolioAllocator.current_exposure", "functions": 2, "reviewable": false, "status": "SKIPPED_TRIVIAL", "packet": null, "bugs": []}
-{"flow": "A-0240", "tier": "A", "package": "execution", "root": "execution.loop:ExecutionLoop.run", "functions": 8, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch22.md", "bugs": []}
-{"flow": "A-0241", "tier": "A", "package": "execution", "root": "execution.loop:ExecutionLoop.run", "functions": 3, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch22.md", "bugs": []}
+{"flow": "A-0240", "tier": "A", "package": "execution", "root": "execution.loop:ExecutionLoop.run", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch22.md", "bugs": ["FR-194", "FR-195"]}
+{"flow": "A-0241", "tier": "A", "package": "execution", "root": "execution.loop:ExecutionLoop.run", "functions": 3, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch22.md", "bugs": ["FR-196", "FR-197"]}
 {"flow": "A-0242", "tier": "A", "package": "portfolio", "root": "portfolio.replay:replay_allocator", "functions": 4, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch49.md", "bugs": []}
 {"flow": "A-0243", "tier": "A", "package": "portfolio", "root": "portfolio.replay:ReplayResult.to_dict", "functions": 1, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch50.md", "bugs": []}
 {"flow": "A-0244", "tier": "A", "package": "portfolio", "root": "portfolio.replay:replay_allocator", "functions": 8, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch50.md", "bugs": []}
@@ -300,7 +300,7 @@
 {"flow": "A-0300", "tier": "A", "package": "runtime", "root": "runtime.parent_crt_feed:ParentCRTFeed.push", "functions": 7, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch12.md", "bugs": []}
 {"flow": "A-0301", "tier": "A", "package": "runtime", "root": "runtime.parent_crt_feed:ParentCRTFeed.from_prod_config", "functions": 2, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch12.md", "bugs": ["FR-123"]}
 {"flow": "A-0302", "tier": "A", "package": "runtime", "root": "runtime.unified_replay_harness:main", "functions": 8, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch12.md", "bugs": ["FR-124", "FR-125", "FR-126", "FR-127", "FR-128"]}
-{"flow": "A-0303", "tier": "A", "package": "strategies", "root": "strategies.base_strategy:_load_capital_cfg", "functions": 7, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch22.md", "bugs": []}
+{"flow": "A-0303", "tier": "A", "package": "strategies", "root": "strategies.base_strategy:_load_capital_cfg", "functions": 7, "reviewable": true, "status": "CROSSCHECKED", "packet": "A_batch22.md", "bugs": ["FR-198"]}
 {"flow": "A-0304", "tier": "A", "package": "strategies", "root": "strategies.base_strategy:BaseStrategy._tp_pips", "functions": 3, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch23.md", "bugs": []}
 {"flow": "A-0305", "tier": "A", "package": "strategies", "root": "strategies.intent_builder:StrategyIntentBuilder.build", "functions": 3, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch23.md", "bugs": []}
 {"flow": "A-0306", "tier": "A", "package": "strategies", "root": "strategies.s01_crt_wrapper:S01CRTWrapper.__init__", "functions": 4, "reviewable": true, "status": "PACKET_ISSUED", "packet": "A_batch23.md", "bugs": []}
