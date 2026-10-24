@@ -101,8 +101,10 @@ def main():
         (R / "packets" / name).write_bytes(out)
         print(name, [f["id"] for f in chunk])
         if a.queue:
-            nums = [int(m.group(1)) for t in inbox.glob("T-grok-*.md") for m in [re.match(r"T-grok-(\d+)", t.name)] if m]
-            tid = f"T-grok-{max(nums, default=0) + 1:03d}"
+            # lane A owns T-grok-100..299 (other lanes use other ranges)
+            nums = [int(m.group(1)) for t in inbox.glob("T-grok-*.md") for m in [re.match(r"T-grok-(\d+)", t.name)]
+                    if m and 100 <= int(m.group(1)) <= 299]
+            tid = f"T-grok-{max(nums, default=99) + 1:03d}"
             (inbox / f"{tid}_{name[:-3]}.md").write_text(
                 TASK.format(tid=tid, packet=name), encoding="utf-8", newline="\n")
             for f in chunk:
