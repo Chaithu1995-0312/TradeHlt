@@ -17,6 +17,11 @@ RANK = {"PENDING": 0, "PACKET_ISSUED": 1, "GROK_DONE": 2, "CROSSCHECKED": 3, "TE
 TODAY = datetime.date.today().isoformat()
 # packets whose Grok reply was received and cross-checked against source
 REPLIED = {f"B_batch{n:02d}.md": "CROSSCHECKED" for n in range(1, 13)}
+# batches 13+: Grok task T-grok-(300 + batch - 13); checked == its reply file carries a `checked:` line
+for _n in range(13, 73):
+    _r = R / "handoff" / "outbox" / f"T-grok-{300 + _n - 13:03d}.reply.md"
+    if _r.is_file() and any(l.startswith("checked:") for l in _r.read_text(encoding="utf-8", errors="replace").splitlines()):
+        REPLIED[f"B_batch{_n:02d}.md"] = "CROSSCHECKED"
 
 
 def main():
