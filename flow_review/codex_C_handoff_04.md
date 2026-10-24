@@ -1,0 +1,202 @@
+# Tier C hand-off 04 to Codex - C_batch10..20 (T-grok-013..023) (2026-10-24)
+
+One failing pytest per row under tests/flow_review/test_frc_NNN.py. Use tmp_path/monkeypatch; never write the real tree. Only a failing test confirms;
+a passing one is a FALSE ALARM; if the intended behaviour is not established by a repo authority, say INSUFFICIENT EVIDENCE.
+The check text says what I verified myself ('Not re-verified' = Grok's claim only). Full rows: flow_review/bugs_C.jsonl.
+
+- **FRC-201** [Med] C-0188 `src/training/stage1_dataset_builder.py:482-493` - non-numeric duration_candles is forced to 0, bucket FAST, replay_ready stays true
+  - check: Code read lines 482-488: except -> duration = 0, then duration_bucket(duration).
+- **FRC-203** [Med] C-0188 `src/training/stage1_dataset_builder.py:512-514,415-419` - missing entry/sl/tp/mfe/mae become 0.0 and the record is kept
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-204** [Med] C-0188 `src/training/stage1_dataset_builder.py:339-348` - regime_for compares abs(trend_strength_z) (a z-score) against a 0-1 trend threshold 0.7
+  - check: Not re-verified by me; Grok source read only.  Unit-mixing class (F-111).
+- **FRC-205** [High] C-0190 `src/training/stage1_dataset_builder.py:447-451` - a null canonical feature value becomes 0.0 at every validation level incl. STRICT, contradicting the never-zero-fill decision
+  - check: Code read lines 444-452: float(v) if v is not None else 0.0, non-numeric -> 0.0 unless STRICT. Docstring decision 3 (:33-34) not re-read.
+- **FRC-206** [Med] C-0190 `src/training/stage1_dataset_builder.py:457-461` - STRICT rejects session ordinal 4.0 (CLOSED) though the domain is {0..4}
+  - check: Code read: allowed set (-1,0,1,2,3); F-085 notes SessionOrdinal.CLOSED=4.
+- **FRC-207** [Med] C-0190 `src/training/stage1_dataset_builder.py:268-276,105-108` - forex scope globs EUR*/GBP*/USD*/AUD*/XAU* also match USDT crypto names
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-211** [Med] C-0192 `src/training/trade_net_v2.py:216-228,243-245` - only FeatureSemanticIncompatible enters missing mode; a malformed contract or linear layer raises
+  - check: Not re-verified by me; Grok source read only.  TradeNet is UNWIRED (F-005).
+- **FRC-214** [Med] C-0193 `src/training/trade_net_v2.py:416-421` - legacy-mode scaler failure is swallowed ('except Exception: pass') and the RAW vector is scored
+  - check: Code read lines 415-421. TradeNet is UNWIRED (F-005), so no live effect today.
+- **FRC-215** [Med] C-0193 `src/training/trade_net_v2.py:422-433` - a failed legacy forward is replaced by training_params.neutral_score and returned as a real tradenet_score, while a length mismatch returns None
+  - check: Code read lines 422-428 vs the length-mismatch branch above it (returns None). F-005 unwired.
+- **FRC-217** [Med] C-0193 `src/training/trade_net_v2.py:377-380` - a v2 envelope with no scaler block runs the trunk on the raw vector
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-218** [Med] C-0194 `src/training/trade_net_v2.py:309-329` - a legacy scaler file that fails to parse leaves _v1_scaler None while mode stays legacy_v1 (unscaled inference)
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-222** [High] C-0195 `src/training/train_pipeline.py:197` - the Phase-5 calibration gate runs only if calibration_fn is not None; the shipped CLI calls run_training_pipeline without one, so TradeNet training completes with no gate
+  - check: Code read train_pipeline.py:197 ('if calibration_fn is not None'). Caller scripts/training/train_pipeline.py:79-80 per Grok (not re-opened). Contract: training-calibration.md 'every model passes the Phase-5 gate before registration'.
+- **FRC-223** [Med] C-0195 `src/training/train_pipeline.py:187,199` - calibration_fn(X, y) receives the binary label y, but make_calibration_fn treats y as pnl_rr_net (win = r >= 1.0)
+  - check: Not re-verified by me; Grok source read only.  Unit/target mixing class.
+- **FRC-226** [High] C-0196 `src/training/train_pipeline.py:300` - missing pnl_rr_net becomes 0.0 and is trained as class 1 (small win)
+  - check: Code read line 300: float(r['outcome'].get('pnl_rr_net', 0.0)).
+- **FRC-227** [High] C-0196 `src/training/trainer.py:386-435 + core/model_registry register_gaussian` - save_gaussian_model overwrites an existing file (docstring says NEVER overwrites) while register_gaussian keeps the old entry, so promotion judges old metrics against new weights
+  - check: Code read trainer.py:389 docstring vs :435 write_text (no exists check). register_gaussian no-overwrite claim (model_registry.py:444-446) not re-opened.
+- **FRC-228** [Med] C-0196 `src/training/train_pipeline.py:353-367` - register_gaussian / promote_gaussian are called without instrument, so the active pointer lands under __active__['_default']
+  - check: Call sites read (lines 353-367: no instrument argument). The _default bucket behaviour is Grok's reading of model_registry.py:544-566, not re-opened.
+- **FRC-229** [Med] C-0196 `src/training/train_pipeline.py:299-311` - paired rows keep file order, not timestamp order, before the 70% prefix split
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-232** [Med] C-0196 `src/features/dataset_builder.py:168-186` - rr_to_class sends NaN to the big-win class
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-234** [Med] C-0197 `src/training/trainer.py:80-83` - StandardScaler.fit with a NaN column gives mean NaN and std 1.0
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-235** [Med] C-0197 `src/training/trainer.py:240-257` - GaussianNBModel.from_dict ignores the saved rr_weights; predict_expected_rr uses the module _RR_WEIGHTS
+  - check: Code read: to_dict writes 'rr_weights' (trainer.py:252); from_dict (:255 on) does not restore it.
+- **FRC-236** [Med] C-0197 `src/training/trainer.py:101-107` - StandardScaler.from_dict keeps a 0.0 std (fit floors it at 1e-8), so transform divides by zero
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-239** [Med] C-0198 `src/training/trainer.py:625-671` - with fewer than two scored CV folds corr_std is 0 and stable is True
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-240** [Med] C-0198 `src/training/trainer.py:420-434` - a failed semantic-contract build is logged, the bundle is written with semantic_contract null, and the loader will refuse it
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-242** [Med] C-0199 `src/training/trainer.py:857-859` - save_model auto-promotes the first TradeNet version via promote_tradenet with no phase-5 read (in-sample accuracy only)
+  - check: Code read trainer.py:857-859 ('if get_active_tradenet() is None: promote_tradenet(version)'). Contract: training-calibration.md (promotion after Phase-5 gate). TradeNet is UNWIRED (F-005).
+- **FRC-244** [Med] C-0199 `src/training/trainer.py:857` - the auto-promote guard get_active_tradenet() ignores instrument
+  - check: Code read: get_active_tradenet() called with no argument at line 857 while register_tradenet receives instrument.
+- **FRC-246** [High] C-0200 `src/training/training_trigger.py:220-225` - a corrupt marker file is read as {} so _cooldown_elapsed returns True (cooldown opens) though the module design notes say a corrupt marker closes the gate
+  - check: Code read training_trigger.py:50-57 (design notes), :218-238 (_cooldown_elapsed returns True for falsy marker; _read_marker returns {} on JSONDecodeError).
+- **FRC-248** [Med] C-0200 `src/training/training_trigger.py:206-209` - a non-object JSON line in the integrity log raises AttributeError in the drift gate
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-250** [High] C-0201 `src/training/training_trigger.py:179-180,235-238` - a corrupt marker gives baseline 0 so the sample gate opens; a non-object marker raises AttributeError
+  - check: Code read lines 178-188: baseline = int(marker.get(...)) if marker else 0; corrupt -> {} -> baseline 0 -> delta = total. Docstring says gate closed on any disk error.
+- **FRC-251** [Med] C-0201 `src/training/training_trigger.py:186-187,240-255` - after log rotation total < baseline so delta is negative and the sample gate stays closed
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-252** [Med] C-0201 `src/training/training_trigger.py:248-254` - an OSError on one opportunity file is skipped and a partial total is returned
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-253** [Med] C-0201 `src/training/training_trigger.py:156-169` - mark_fired swallows write failures so cooldown never starts
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-257** [Med] C-0037 `src/bitnet/zone_cosine_searcher.py:329-344` - max drawdown only updates while peak > 0, so a loss sequence before the first positive cumulative RR contributes 0
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-260** [Med] C-0038 `src/bitnet/adapters.py:44-49` - CrtGateAdapter clamps +inf confidence to 1.0 (only NaN raises), so an infinite head output clears the hard-reject gate
+  - check: Code read adapters.py:44-52: NaN raises; c > 1.0 -> clamp to 1.0 incl. +inf; comment says clamp is for non-finite safety. use_bitnet is false on the active config (F-004), so inert today.
+- **FRC-261** [Med] C-0039 `src/bitnet/adapters.py:117-118,128-141` - IdentityAdapter delegates to CrtGateAdapter, keeping only confidence (dropping win_probability, expected_rr, embedding, extras) though the spec calls ad_identity_v1 a pass-through
+  - check: Not re-verified by me; Grok source read only.  Frozen spec line cited by Grok (bitnet-cpp-specification-v1:594) not opened.
+- **FRC-263** [Med] C-0041 `src/bitnet/backbones.py:99-111` - __init__ checks stage 0 and the last stage shapes only; residual stages (H,H) are not verified
+  - check: Code read backbones.py:96-111: only W0 and Wl shapes compared. use_bitnet is false on the active config (F-004), model loader path only.
+- **FRC-264** [Med] C-0041 `src/bitnet/backbones.py:101 + layers.py:91-98` - ragged/empty weight matrices pass because only len(W[0]) is checked
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-265** [Med] C-0041 `src/bitnet/layers.py:80-83,60-70` - the 'weights' path maps 2*v-1 with no {0,1} check, so 0.5 becomes 0.0
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-267** [Med] C-0042 `src/bitnet/backbones.py:142-147,161 + layers.py:33` - forward trusts encoded.dim and zip-truncates mismatched buffers instead of raising
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-268** [Med] C-0043 `src/bitnet/bitnet_inference.py:230-234,302-307` - predict documents a signed score in (-1,1) but legacy models return sigmoid in (0,1), so 'score < -0.5' (bearish) is unreachable on legacy files
+  - check: Code read bitnet_inference.py:192-200 (docstring), :230-234 (legacy -> float(self.forward(x))), :298-308 (_sigmoid). Caller reach (backtest_v2 toy signal) per Grok, not re-opened. use_bitnet false.
+- **FRC-269** [Med] C-0043 `src/bitnet/bitnet_inference.py:224-228` - input guard rejects NaN only; +inf passes and saturates
+  - check: Code read lines 224-228 (np.isnan only).
+- **FRC-271** [Med] C-0043 `src/bitnet/bitnet_inference.py:292-294` - _linear zips rows and bias; unequal lengths silently drop inputs/neurons
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-274** [Med] C-0044 `src/bitnet/model_contract.py:209-217` - legacy models with layer1_w get feature_dim=6 as a literal without checking the row width
+  - check: Code read model_contract.py:209-217 ('dim = 6' for layer1_w). Width mismatch consequence not exercised.
+- **FRC-275** [Med] C-0044 `src/bitnet/bitnet_inference.py:127-132` - the feature_order_hash check is skipped when the stored hash is empty
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-276** [Med] C-0044 `src/bitnet/bitnet_inference.py:130,64-67` - when the runtime FEATURE_ORDER_HASH import fails the hash comparison is skipped for every model
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-279** [Med] C-0045 `src/bitnet/composition.py:319` - any exception from resolve_composition_model_path (incl. BitNetRegistryError for a missing selected artifact) is logged at debug and replaced with model.json
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-280** [Med] C-0045 `src/bitnet/bitnet_registry.py:187` - the registry checks the repo-rooted artifact path but returns the raw relative model_file, which the loader opens relative to cwd
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-281** [Med] C-0046 `src/bitnet/bitnet_registry.py:107` - entries[ver] overwrites a repeated version, so two active entries collapse and the exactly-zero-or-one-active check passes
+  - check: Code read bitnet_registry.py:100-124: ver = version or key; entries[ver] = ... with no duplicate check; active-count check runs on the collapsed dict (line 124 per Grok). Reach: hand-edited registry; use_bitnet false.
+- **FRC-283** [Med] C-0047 `src/bitnet/composition.py:136 + encoders.py` - Legacy6Encoder always encodes LEGACY6_KEYS (candles_since_sweep) while model.json feature_order names candles_since_retest, so predict on the artifact's own keys raises KeyError
+  - check: model.json:11 lists candles_since_retest; feature_schema.py:157-160 maps it to candles_since_sweep. composition.py:136 not re-opened.
+- **FRC-286** [Med] C-0049 `src/bitnet/bitnet_runner.py:83` - for legacy_6input the declared feature_order is tested for membership in CANONICAL_FEATURES; model.json's candles_since_retest is a read-side alias, not a canonical key, so init raises for the shipped model.json
+  - check: Code read bitnet_runner.py:76-90: unknown = [n for n in decl if n not in canonical_set]; model.json:11 candles_since_retest; feature_schema.py:157-160 alias map. use_bitnet false on active config.
+- **FRC-287** [Med] C-0049 `src/bitnet/bitnet_runner.py:228` - predict catches the dimension-mismatch RuntimeError and returns a REJECT dict at score 0.0, contradicting the module docstring (emit event and raise)
+  - check: Not re-verified by me; Grok source read only.  Docstring lines 8-9 per Grok.
+- **FRC-288** [Med] C-0049 `src/bitnet/bitnet_runner.py:129` - a missing thresholds file returns {} with no integrity event although the docstring says CRITICAL and never silent
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-289** [Med] C-0052 `src/bitnet/encoders.py:167` - when candles_since_sweep is absent the encoder fills it from candles_since_retest_state (FM-070, bars since the retest candle) - a different quantity from the sweep-count slot
+  - check: Code read encoders.py:166-168. CLAUDE.md F-063: FM-070 is a distinct quantity from the pipeline's bars-since-sweep (FM-065). The v5 alias candles_since_retest is not applied here.
+- **FRC-291** [Med] C-0055 `src/bitnet/contract_c_trainer.py:423-425,432-434` - backprop multiplies by the layer weights AFTER the SGD step (d_u1 = W_f1_new.T @ d_z2), unlike the latent projection which multiplies before its update
+  - check: Code read contract_c_trainer.py:420-434: 'net.layers_W[lin_idx] -= lr*d_W2' then 'd_u1 = net.layers_W[lin_idx].T @ d_z2'. Contract: gradient of the forward pass uses the forward-pass weights.
+- **FRC-293** [High] C-0058 `src/bitnet/contract_c_trainer.py:222-238` - label barriers are close +/- atr*mult but the pipeline 'atr' column is close-relative (atr_14_raw/close), so the take-profit sits a fraction of a price unit away and is almost always hit (also TP checked before SL on a same-bar touch)
+  - check: Code read contract_c_trainer.py:222-238 (tp = close + atr * tp_m) and feature_pipeline.py:992-996 (df['atr'] = atr_14_raw / close). F-072/FM-074 class (price-unit ATR is atr*close). Consistent with the stored memory note that the Contract-C label is ~95.8% positive; not proven to be the same root cause.
+- **FRC-294** [Med] C-0058 `src/bitnet/contract_c_trainer.py:463-467` - 'SGD minibatch' updates after every sample; batch_size only slices the index
+  - check: Code read lines 460-466: _backward_net (which steps) is called inside the per-sample loop.
+- **FRC-295** [Med] C-0058 `src/bitnet/contract_c_trainer.py:199-213` - a missing CSV or pipeline failure is logged and skipped; the report can still say pass true
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-296** [Med] C-0058 `src/bitnet/contract_c_trainer.py:624-630` - a failed feature_schema import falls back to f0..fN names and zero-filled rows
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-299** [Med] C-0060 `src/bitnet/encoders.py:120-122` - Canonical38Encoder normalisation does not reject NaN or negative std (std != 0.0 test), so a NaN std yields a NaN tensor
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-300** [Med] C-0060 `src/bitnet/encoders.py:120` - normalisation runs only when both mean and std are set; a half-specified normaliser silently leaves raw values
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-301** [Med] C-0061 `src/bitnet/forward_tester.py:126-139` - a non-finite train avg_rr falls through every comparison (NaN <= 0 false) to status 'passed'
+  - check: Code read forward_tester.py:126-139: status branches are all comparisons that are false for NaN; the else is 'passed'. Reach needs a non-finite label in y_rr.
+- **FRC-305** [Med] C-0062 `src/bitnet/heads.py:89-97` - win_probability/expected_rr/embedding heads get no width check against latent_dim
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-308** [High] C-0066 `src/bitnet/composition.py:185-187` - envelope.get('heads') or {random confidence head}: an empty/null heads value becomes an untrained random head
+  - check: Code read composition.py:185-187; model_bundle.py validate only requires the key (Grok). random_linear_head is a test helper.
+- **FRC-309** [High] C-0066 `src/bitnet/model_bundle.py:128-146` - validate_model_bundle verifies only the files listed in sha256.txt; an empty/short manifest leaves envelope.json unverified
+  - check: Code read model_bundle.py:128-141: expected built only from lines with >=2 tokens; files absent from the manifest are only existence-checked (:123-125).
+- **FRC-310** [Med] C-0066 `src/bitnet/model_bundle.py:142-146 + composition.py:240-245` - validated label_contract / feature identities are discarded; loaded metadata can disagree with them
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-311** [Med] C-0066 `src/bitnet/composition.py:203-211 + encoders.py:90-94` - omitted feature_names/empty hash silently take the live canonical order/hash
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-315** [Med] C-0068 `src/bitnet/population_label_audit.py:154 vs contract_c_trainer.py:204-220` - the audit sorts the CSV by timestamp but the trainer does not, though S6 says it follows the trainer's time-ordered prefix
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-317** [Med] C-0068 `src/bitnet/population_label_audit.py:153-154,407-409` - read_csv/sort_values errors are not wrapped; one bad CSV aborts audit_many
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-321** [High] C-0070 `scripts/research/bitnet_r25_kill_test.py:76-86` - the CLI builds TrainerConfig with only 9 fields; the dataclass has 16 required fields without defaults, so the CLI raises TypeError
+  - check: Code read contract_c_trainer.py:69-86 (no defaults) vs bitnet_r25_kill_test.py:76-86 (missing label_contract_id, input_dim, defaults_profile, warmup, bar_filter_*, weight_decay).
+- **FRC-322** [Med] C-0070 `src/bitnet/r25_kill_test.py:163-171,191-202` - on a CSV run the names fall back to f0..f37 (38 != live width) and missing columns are zero-filled
+  - check: Not re-verified by me; Grok source read only.  Same family as the contract_c_trainer fallback row.
+- **FRC-326** [Med] C-0073 `src/bitnet/stability_checker.py:133-136` - the too-few-positive-splits reject score divides by N_SPLITS (5) while the pass score divides by the qualified split count
+  - check: Code read stability_checker.py:133-141 (n_positive / cls.N_SPLITS vs n_positive / len(rr_values)).
+- **FRC-328** [Med] C-0074 `src/bitnet/zone_cosine_searcher.py:264,282` - list-form sigma/weights shorter than mu raise IndexError out of a float-returning scorer
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-329** [Med] C-0074 `src/bitnet/zone_cosine_searcher.py:253,260-261` - dict-form zone with a missing sigma/weights key becomes a list and .get raises AttributeError
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-332** [Med] C-0075 `src/bitnet/zone_cosine_searcher.py:402 + bitnet/__init__.py:20-26` - the package quick start constructs BitNetSearchEngine(X, y_rr, y_win) and calls run_search()/save_zones(); the class takes an index_path and has neither method
+  - check: grep: no def run_search / save_zones in zone_cosine_searcher.py; bitnet/__init__.py:20-26 documents them. Contract: documented public entry point. No in-repo caller of BitNetSearchEngine (per Grok).
+- **FRC-335** [High] C-0076 `src/bitnet/zone_validator.py:59-68` - ZoneValidator.check uses raw comparisons that are all False for NaN, so a NaN avg_rr/winrate/drawdown/trade_count is accepted
+  - check: Code read zone_validator.py:54-68: every gate is a comparison (<, <=, >); NaN falls through to (True, 'accepted'). Module docstring: primary guard against weak zones entering the registry.
+- **FRC-338** [Med] C-0152 `src/retrieval/index_store.py:306-319,147-149` - _project_parquet returns on an empty JSONL or any projection failure and leaves an older .parquet sidecar in place, which LexicalIndex.load prefers
+  - check: Code read index_store.py:306-319 (silent return paths) and :147-149 (called after rewrite). Preference for the parquet sidecar in lexical.py:331 is Grok's read, not re-opened. SPEC UNKNOWN for retrieval.
+- **FRC-339** [Med] C-0152 `src/retrieval/monitor.py:58-70` - record_index never advances _indexed_commit (set only in __init__), so embedding staleness stays at the process-start baseline
+  - check: Code read monitor.py:58,64-70: _indexed_commit assigned in __init__ only (rest of record_index not re-read).
+- **FRC-340** [Med] C-0153 `src/retrieval/__init__.py:104 + retriever.py:116 + lexical.py:444,520` - top_k=0 is replaced by the default (k = top_k or default) and a negative top_k tail-slices
+  - check: Not re-verified by me; Grok source read only.  Same root as FRC for retrieval_api.top_k.
+- **FRC-341** [Med] C-0154 `src/retrieval/chunking.py:355,373-374` - every sub-chunk copies the parent's start_line/end_line
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-343** [High] C-0155 `src/retrieval/chunking.py:107-111,121,162` - AST chunking emits the leading span only while prev_end == 1; module-level statements between top-level defs belong to no chunk (and nested defs rewind prev_end via ast.walk)
+  - check: Code read chunking.py:106-170: nodes from ast.walk (nested included), 'if start > prev_end and prev_end == 1', prev_end = end + 1 (not a high-water mark), tail only after the last node. SPEC UNKNOWN for retrieval; contract: a chunker for a retrieval index should not lose source lines (Chunk docstring: chunk location).
+- **FRC-344** [Med] C-0155 `src/retrieval/chunking.py:107-111,162` - a method visited after its class moves prev_end backwards so the tail re-ingests the class remainder as <module-tail>
+  - check: Same loop as above; ast.walk collects nested ClassDef/FunctionDef nodes sorted by lineno.
+- **FRC-345** [Med] C-0155 `src/retrieval/chunking.py:314-333` - _chunk_with_overlap never uses chunk_overlap_chars and shifts start_line by one blank line per paragraph
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-346** [Med] C-0155 `src/retrieval/chunking.py:191` - markdown heading regex also fires inside fenced code blocks
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-347** [Med] C-0155 `src/retrieval/chunking.py:295` - a JSON/JSONL line longer than chunk_max_chars is truncated and the tail dropped
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-348** [Med] C-0155 `src/retrieval/chunking.py:289` - registry_sources skip uses endswith on the path, so notes/old_findings.jsonl is skipped
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-351** [Med] C-0156 `src/retrieval/claude_integration.py:46-53` - get_context accepts ensure_domains but never forwards it
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-352** [Med] C-0156 `src/retrieval/retriever.py:242,253` - compact context prints chunks[:5] but the 'and N more' footer uses display_chunks
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-354** [Med] C-0157 `src/retrieval/claude_integration.py:210-211` - rag_grounded always injects _rag_context/_rag_context_str keyword arguments, so a function without **kwargs raises TypeError
+  - check: Code read claude_integration.py:200-215: kwargs['_rag_context'] = ... then task_fn(*args, **kwargs) unconditionally.
+- **FRC-355** [Med] C-0157 `src/retrieval/claude_integration.py:207-209` - task_description falls back to args[0], which is self for methods
+  - check: Code read line 207: kwargs.get('task_description', args[0] if args else '').
+- **FRC-356** [High] C-0158 `src/retrieval/claude_integration.py:92-102,194` - _ground_ids looks for module-level ground/ground_id/verify_id/lookup/adjudicate in semantic_grounding, which has none (only the SemanticGrounder.ground method), so every id is UNKNOWN; EnterpriseGate.verify still sets grounded=True and score=1.0 when no id is REFUSED and spans >= min_chunks
+  - check: Code read claude_integration.py:92-102 (UNKNOWN branch) and :185-198 (grounded = not refused and spans >= min_chunks); grep semantic_grounding.py: only 'def ground(' at :418 (a method). CLAUDE.md 6.7: a non-GROUNDED verdict must not be treated as grounded (F-079/F-083 silent-gap class).
+- **FRC-358** [Med] C-0158 `src/retrieval/monitor.py:87-96,181` - latency events are appended to the same deque as queries, doubling total_queries
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-359** [Med] C-0158 `src/retrieval/claude_integration.py:126-129` - any status containing the substring REFUSED (e.g. NOT_REFUSED) is rewritten to REFUSED
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-361** [Med] C-0161 `src/retrieval/corpus.py:164-167` - a bare exclude token like 'venv' also matches any filename containing it (docs/plans/venv-ps-*.md is excluded)
+  - check: Code read corpus.py:155-167: after the segment test, 'if pat in segments[-1]' applies to every bare token.
+- **FRC-365** [High] C-0163 `src/retrieval/index_store.py:127` - classify_status runs once on the whole document and the resulting lifecycle status is stamped on every chunk, so one KILLED/SUPERSEDED marker demotes the live sections (and 2+ markers make the whole doc CONFLICTED)
+  - check: Code read index_store.py:127-131: status = classify_status(doc.content) before the chunk loop; _chunk_to_row(ch, doc, status). Penalty application (non_live_penalty) per Grok. SPEC UNKNOWN; contract: lifecycle_status is a chunk column.
+- **FRC-370** [Med] C-0165 `src/retrieval/lexical.py:1098` - _record_matches accepts any id whose lowercase is a substring of the query (findings.jsonl:1 matches in 'findings.jsonl:12') and limit fills in file order
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-371** [Med] C-0167 `src/retrieval/lexical.py:326-347` - load opens the parquet backend whenever both sidecars exist (no projection_status/staleness check, no fallback on read error), so a stale or corrupt sidecar shadows the JSONL
+  - check: Code read lexical.py:326-337: 'if chunks_pq.exists() and postings_pq.exists(): self._load_parquet(...); return' with no try/staleness check; JSONL branch is only reached otherwise.
+- **FRC-373** [Med] C-0168 `src/retrieval/lexical.py:881` - the id-route loop appends file paths without _passes_filters, so a filtered-out file can occupy the max_files cap
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-374** [Med] C-0168 `src/retrieval/lexical.py:657` - symbol boost also fires when the whole query is a substring of the symbol (query 'gate' boosts UltronRiskGate)
+  - check: Not re-verified by me; Grok source read only. 
+- **FRC-375** [Med] C-0168 `src/retrieval/lexical.py:644,651-675` - non_live_penalty multiplies BM25 only; additive boosts are applied after it
+  - check: Not re-verified by me; Grok source read only. 
