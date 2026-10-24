@@ -34,12 +34,17 @@ def main():
         for fid in dict.fromkeys(re.findall(r"PACKET (B-\d{4})", p.read_text(encoding="utf-8"))):
             batch_of.setdefault(fid, p.name)
     bugs = collections.defaultdict(list)
-    bp = R / "bugs_B.jsonl"
+    tested = collections.defaultdict(list)
+    untested = collections.defaultdict(list)
+    bp =R / "bugs_B.jsonl"
     if bp.exists():
         for line in bp.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 b = json.loads(line)
-                bugs[b["flow"]].append(b["id"])
+                for fid in b["flow"].split("/"):
+                    bugs[fid].append(b["id"])
+                    if b.get("test_needed"):
+                        (tested if b.get("codex_test") else untested)[fid].append(b["id"])
     rows = []
     for f in flows:
         reviewable = any(not funcs[q]["skip"] for q in f["functions"])
@@ -52,6 +57,8 @@ def main():
                 status = REPLIED.get(batch_of[f["id"]], "PACKET_ISSUED")
             if RANK.get(o.get("status"), 0) > RANK[status]:
                 status = o["status"]
+            if status == "CROSSCHECKED" and tested.get(f["id"]) and not untested.get(f["id"]):
+                status = "TESTED"      # every test_needed row of this flow has a recorded failing test
         rows.append({
             "flow": f["id"], "tier": "B", "package": f["functions"][0].split(".")[0], "root": f["root"],
             "functions": len(f["functions"]), "reviewable": reviewable, "status": status,
