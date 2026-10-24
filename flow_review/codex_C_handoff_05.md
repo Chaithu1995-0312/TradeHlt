@@ -1,21 +1,9 @@
-# Tier C hand-off 05 to Codex - C_batch21 (T-grok-024) (2026-10-24)
+# Tier C hand-off 05 to Codex - C_batch21 (T-grok-024), FRC-377+ (2026-10-24)
 
 One failing pytest per row under tests/flow_review/test_frc_NNN.py. Use tmp_path/monkeypatch; never write the real tree. Only a failing test confirms;
 a passing one is a FALSE ALARM; if the intended behaviour is not established by a repo authority, say INSUFFICIENT EVIDENCE.
 The check text says what I verified myself ('Not re-verified' = Grok's claim only). Full rows: flow_review/bugs_C.jsonl.
 
-- **FRC-365** [High] C-0163 `src/retrieval/index_store.py:127` - classify_status runs once on the whole document and the resulting lifecycle status is stamped on every chunk, so one KILLED/SUPERSEDED marker demotes the live sections (and 2+ markers make the whole doc CONFLICTED)
-  - check: Code read index_store.py:127-131: status = classify_status(doc.content) before the chunk loop; _chunk_to_row(ch, doc, status). Penalty application (non_live_penalty) per Grok. SPEC UNKNOWN; contract: lifecycle_status is a chunk column.
-- **FRC-370** [Med] C-0165 `src/retrieval/lexical.py:1098` - _record_matches accepts any id whose lowercase is a substring of the query (findings.jsonl:1 matches in 'findings.jsonl:12') and limit fills in file order
-  - check: Not re-verified by me; Grok source read only. 
-- **FRC-371** [Med] C-0167 `src/retrieval/lexical.py:326-347` - load opens the parquet backend whenever both sidecars exist (no projection_status/staleness check, no fallback on read error), so a stale or corrupt sidecar shadows the JSONL
-  - check: Code read lexical.py:326-337: 'if chunks_pq.exists() and postings_pq.exists(): self._load_parquet(...); return' with no try/staleness check; JSONL branch is only reached otherwise.
-- **FRC-373** [Med] C-0168 `src/retrieval/lexical.py:881` - the id-route loop appends file paths without _passes_filters, so a filtered-out file can occupy the max_files cap
-  - check: Not re-verified by me; Grok source read only. 
-- **FRC-374** [Med] C-0168 `src/retrieval/lexical.py:657` - symbol boost also fires when the whole query is a substring of the symbol (query 'gate' boosts UltronRiskGate)
-  - check: Not re-verified by me; Grok source read only. 
-- **FRC-375** [Med] C-0168 `src/retrieval/lexical.py:644,651-675` - non_live_penalty multiplies BM25 only; additive boosts are applied after it
-  - check: Not re-verified by me; Grok source read only. 
 - **FRC-377** [Med] C-0169 `src/retrieval/lexical.py:809-818` - parquet file-route admits id hits first and stops at max_files before path-alias stems get a slot (memory path does stems first)
   - check: Not re-verified by me; Grok source read only. 
 - **FRC-378** [Med] C-0169 `src/retrieval/lexical.py:761-770,932-960` - parquet routing helpers never receive truth_class_filter/include_historical, so filtered-out rows fill the cap
