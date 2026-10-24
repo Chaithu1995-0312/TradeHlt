@@ -1,0 +1,70 @@
+# Tier C hand-off 02 to Codex - C_batch04..06 (2026-10-24)
+
+One failing pytest per row under tests/flow_review/test_frc_NNN.py. Use tmp_path/monkeypatch; never write the real tree. Only a failing test confirms;
+a passing one is a FALSE ALARM; if the intended behaviour is not established by a repo authority, say INSUFFICIENT EVIDENCE.
+Rows' check text says what I verified; Grok drafts are hints only. Full rows: flow_review/bugs_C.jsonl.
+
+- **FRC-055** [Med] C-0008 `src/agent/grok_agentic.py:190-195` - strip_product_prefix strips only 'ask grok agentic' for input 'Ask grok agentic ai to ...' leaving 'ai to ...' as the body (and 'AI' as an instrument token)
+  - check: Code read: PRODUCT_ALIASES has 'grok agentic ai' and 'ask grok agentic' but not 'ask grok agentic ai'; longest-first startswith picks 'ask grok agentic'; the mid-string regex branch is never reached.
+- **FRC-058** [Med] C-0010 `src/agent/groq_client.py:58` - val.split('#')[0] cuts a quoted value at '#' (GROQ_API_KEY="ab#cd" -> ab)
+  - check: Code read line 58: split before quote strip.
+- **FRC-061** [Med] C-0015 `src/agent/findings_synthesizer.py:99-102` - _load_run_record matches any payload whose run_id starts with the first 8 chars of the requested id; the finding is stored under the requested id
+  - check: Code read: glob '**/*{run_id[:8]}*.json' and startswith(run_id[:8]). Severity Med: needs two runs sharing 8 hex chars (uuid4 collision, ~1 in 4e9) or hand-made ids.
+- **FRC-064** [Med] C-0015 `src/agent/findings_synthesizer.py:279-280` - anomalies / recommended_next are iterated directly: a JSON string becomes a list of characters, a number raises TypeError
+  - check: Code read: [str(a)[:300] for a in (parsed.get('anomalies') or [])]. LLM output robustness; contract: finding schema has anomalies[] (module docstring).
+- **FRC-067** [Med] C-0017 `src/agent/findings_synthesizer.py:338-340` - explain() matches only the first 8 chars of the queried run_id, so a longer id cannot disambiguate cousins
+  - check: Code read: startswith(run_id[:8]). Tool schema calls the argument a prefix of at least 8 chars, so a longer prefix should narrow.
+- **FRC-072** [Med] C-0019 `src/agent/log_query.py:69-73,163-165` - _iter_jsonl yields non-dict JSON and does not catch UnicodeDecodeError, so get_run raises AttributeError/UnicodeDecodeError though the module contract says public functions never raise
+  - check: Code read: only JSONDecodeError and OSError caught (:70-72); get_run calls rec.get; log_query.py:22-25 says 'Never raises'.
+- **FRC-073** [Med] C-0020 `src/agent/log_query.py:231-244` - get_trade returns None after the first trade_index row for the id misses in its file, skipping later rows and the fusion scan
+  - check: Code read: 'return None  # index pointed to a real path but trade not found there'. Docstring says an index miss falls through to a scan. Grok notes write_trade_index has no call site, so reach needs an index already on disk.
+- **FRC-075** [High] C-0021 `src/agent/log_query.py:336-339` - query(run_id=...) post-filters on record['_ctx']['run_id'], but no ENTRY writer adds _ctx (utils/log_identity.py is imported nowhere), so a run_id query returns []
+  - check: Code read log_query.py:336-339; grep for '_ctx' writers in src/ finds only utils/log_identity.py, which nothing imports; agent audit records carry _ctx, not fusion ENTRY rows.
+- **FRC-076** [Med] C-0021 `src/agent/log_query.py:325-346` - query stops reading files once limit rows are collected, then sorts: the result is not the most recent N across runs
+  - check: Code read: 'if len(results) >= limit: break' before the timestamp sort. Docstring says most recent limit ENTRY rows across runs.
+- **FRC-077** [High] C-0022 `src/agent/modes/ops_mode.py:250-269` - incident_pack builds the output path from the uppercased instrument unsanitised; a results/../.. instrument passes the executor prefix guard and escapes results/incidents/
+  - check: Code read: inst=(instrument or ...).upper(); rel=f'results/incidents/{slug}_{inst}.json'; path=_REPO/Path(rel). Same guard-prefix family as FRC-014.
+- **FRC-078** [Med] C-0022 `src/agent/modes/ops_mode.py:93-99` - when no tail row mentions the instrument, the snapshot falls back to the last unfiltered rows but still labels them with the instrument
+  - check: Code read: rows = filtered or rows[-min(5,len(rows)):].
+- **FRC-079** [Med] C-0022 `src/agent/modes/ops_mode.py:205-228` - fail_reasons returns the newest crt_fail_reason*.json (XAUUSD-only writer) labelled with the requested instrument
+  - check: Code read: artifacts[0] chosen without instrument; return carries 'instrument': instrument. The XAUUSD-only writer claim is Grok's (not re-opened).
+- **FRC-083** [Med] C-0026 `src/agent/state.py:81-88,69` - AgentState._to_dict omits ToolCall.result, so a saved and reloaded session loses every tool result
+  - check: Code read: serialised keys are tool,args,outcome,latency_ms,error; state.py docstring says tool call log persisted.
+- **FRC-086** [Med] C-0027 `src/agent/tool_registry.py:63-76` - get_schema_text(mode) ignores mode and renders every registered tool
+  - check: Code read: parameter never referenced; docstring says only tools relevant to that mode.
+- **FRC-087** [High] C-0097 `src/control_plane/registry.py:414-416` - backtest.v2 declares --sweep-age 20, --decay 0.10, --threshold 0.75 defaults, so every control-plane run passes CLI overrides that replace the production JSON CRT knobs
+  - check: Probe of registry: defaults 20/0.1/0.75 emitted; backtest_v2.py:5098-5108 applies any non-None flag as an override (max_sweep_age_candles, score_decay_lambda, score_threshold). Contract: orchestrate the existing CLI without changing behaviour (control-plane.md).
+- **FRC-088** [Med] C-0097 `src/control_plane/registry.py:16-19 (+221,258,281,404,478)` - _KNOWN_INSTRUMENTS is eight FX names, so choice args reject XAUUSD/BTCUSDT/ETHUSDT (backtest default AUTO still works)
+  - check: Probe: backtest.v2 instrument choices begin EURUSD,GBPUSD,AUDUSD; merge_command_args rejects values outside choices. Standing probe corpus is XAUUSD (CLAUDE.md 1.5).
+- **FRC-089** [High] C-0097 `src/control_plane/registry.py:336` - promotion.manager --data-dir applies only to 'promote', but the from-report CLI requires --data-dir
+  - check: Probe: data_dir applies ('promote',); promotion_manager.py from-report parser has --data-dir required=True (:645-646).
+- **FRC-090** [High] C-0097 `src/control_plane/registry.py:410` - backtest.v2 --risk-pct is documented and ranged (0.01-5.0) as a percent, but backtest_v2.main assigns it unchanged to cfg.risk_pct_per_trade, which is a fraction
+  - check: registry.py:410 help/min/max; backtest_v2.py:5133-5134; config_unit_registry.json:36 backtest.risk_pct_per_trade unit fraction. F-111 unit-mixing class.
+- **FRC-091** [Med] C-0097 `src/control_plane/registry.py:453-458` - live.inout_runner runs 'python -m inout.runner' but no inout.runner module exists
+  - check: importlib find_spec('inout.runner') is None on the D tree (src on path). F-073: no production live rail, so reach is the UI button only.
+- **FRC-092** [Med] C-0097 `src/control_plane/registry.py:328-331` - promotion.manager --checkpoint is optional although the promote subcommand requires it
+  - check: Probe: checkpoint required False; promotion_manager.py:633 --checkpoint required=True. Loud failure (argparse exit 2).
+- **FRC-094** [Med] C-0097 `src/control_plane/registry.py:508-522` - training.discover_zones exposes no --no-promote (script default promote=True), so the UI always promotes into the zone registry
+  - check: Probe shows only 'output' among promote-related keys; discover_zones.py:246 --no-promote store_false default True.
+- **FRC-097** [High] C-0097 `src/control_plane/registry.py:604-613` - training.auto_train declares no --trace-id/--analysis-id; the script requires both, so the UI command cannot run
+  - check: Probe: auto_train schema has no trace/analysis keys; auto_train_from_opportunities.py:224-229 both required=True.
+- **FRC-098** [Med] C-0097 `src/control_plane/registry.py:586-591` - training.train_pipeline gaussian --logs and --version default empty/None; the script requires both
+  - check: Probe logs file-multi default [], version None; train_pipeline.py:57-61 required=True. Loud failure (merge does not enforce).
+- **FRC-100** [Med] C-0097 `src/control_plane/registry.py:1134-1137` - knowledge.rag_index with rebuild False runs scripts/rag_index.py with no args, which prints its docstring and exits 0, so the job 'succeeds' as a no-op
+  - check: Probe rebuild default False; rag_index.py main(): 'if not argv: print(__doc__); return'.
+- **FRC-101** [Med] C-0097 `src/control_plane/registry.py:869-874` - data.historical_fetcher pair/start/end are optional in the spec; the script requires all four
+  - check: Probe pair/start/end default None req False; historical_fetcher.py:607-610 required=True.
+- **FRC-102** [Med] C-0097 `src/control_plane/registry.py:898-902` - fetch_alphavantage passes --config default v1_multi_2026_03.json and --out data; the script's own default out is data/alphavantage
+  - check: Probe config default v1_multi_2026_03.json, out 'data'; fetch_candles_alphavantage.py:103 default None (help data/alphavantage). The stale config default is also the script's own (per Grok, not re-opened).
+- **FRC-110** [Med] C-0079 `src/charts/chart_api.py:126-127,401` - a run without a trades file yields trades [] with ok True, indistinguishable from zero trades
+  - check: Code read: _read_trades returns [] when the path is missing; chart_api module docstring requires every failure mode to fail closed and visibly.
+- **FRC-111** [Med] C-0079 `src/charts/chart_api.py:165-166` - a missing events file yields no pins with no status
+  - check: Same class; not separately opened.
+- **FRC-119** [Med] C-0087 `src/control_plane/dashboard_api.py:576-591` - _promote_registry sets active False on every dict entry including meta keys (the gaussian helper skips '_' keys)
+  - check: Code read: only isinstance(e, dict) is checked at :584-586, unlike :558-560.
+- **FRC-121** [Med] C-0087 `src/control_plane/report_api.py:260-313` - llm_analysis POSTs the raw excel_context to Groq with no redaction, request log or circuit breaker
+  - check: grep of llm_analysis shows no redact call; GroqClient.chat redacts and logs (groq_client.py). Contract: groq_client docstring (redacted request log).
+- **FRC-122** [Med] C-0088 `src/control_plane/dashboard_api.py:275-280` - an unreadable/corrupt kill_switch_state.json leaves tripped False, so Status shows SAFE
+  - check: Code read: ks defaults tripped False; only isinstance(raw_ks, dict) overwrites it. A missing file legitimately means not tripped; a corrupt one should not.
+- **FRC-123** [Med] C-0088 `src/control_plane/dashboard_api.py:208-230` - Status 'active model' is the lexicographically last models/<instrument>/ dir and ignores gaussian_registry.json active flag
+  - check: Code read lines 208-230 (sorted dirs, except Exception: pass).
