@@ -61,4 +61,5 @@ Need to see: None for this static inconsistency. Any consumer treating this diag
 
 High-issue pytest tests: None required. Example execution is **UNVERIFIED**.
 
-STATUS: DONEchecked: 2026-10-26
+STATUS: DONE
+checked: 2026-10-26
