@@ -39,5 +39,6 @@ Omit `--runxfail` and use fresh basetemp paths to verify strict XFAILs.
 
 Only the 11 new test files remain untracked; no source/config edits or changes under `D:/Tradelatest` were made. Existing other-lane files were left untouched.
 
-STATUS: BLOCKED - tests verified, but read-only .git permissions prevent the requested commitschecked: 2026-10-24 tracker imported the 11 test_frb files into D tree, re-ran with --runxfail (per-file failed counts match: 002:1 009:3 010:6 011:2 012:9 016:2 018:1 023:1 029:1 033:2 040:1 = 29) and normally (29 xfailed). All 11 FRB rows reproduce.
+STATUS: BLOCKED - tests verified, but read-only .git permissions prevent the requested commits
+checked: 2026-10-24 tracker imported the 11 test_frb files into D tree, re-ran with --runxfail (per-file failed counts match: 002:1 009:3 010:6 011:2 012:9 016:2 018:1 023:1 029:1 033:2 040:1 = 29) and normally (29 xfailed). All 11 FRB rows reproduce.
 checked: 2026-10-24

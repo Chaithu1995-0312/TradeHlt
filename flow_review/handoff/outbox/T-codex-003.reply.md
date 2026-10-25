@@ -21,4 +21,5 @@ FR-055: `_roi_block` has no timeframe/config argument; duration comes from `_BT_
 
 Construction floor: 139 setup errors, including session-log `PermissionError`. No source/config edits or writes to `D:/Tradelatest`.
 
-STATUS: BLOCKED - tests verified, but read-only .git prevents staging and committingchecked: 2026-10-24 tracker imported test_fr_{037,041,053,054,055,058} into D tree; --runxfail: 6 failed for the stated reasons, normal: 6 xfailed. FR-057 and FR-059 probes (clone .tmp_t003) re-run: 2 passed (FALSE ALARM candidates, not imported).
+STATUS: BLOCKED - tests verified, but read-only .git prevents staging and committing
+checked: 2026-10-24 tracker imported test_fr_{037,041,053,054,055,058} into D tree; --runxfail: 6 failed for the stated reasons, normal: 6 xfailed. FR-057 and FR-059 probes (clone .tmp_t003) re-run: 2 passed (FALSE ALARM candidates, not imported).

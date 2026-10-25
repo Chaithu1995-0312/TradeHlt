@@ -71,4 +71,5 @@ PROMPT_FOR_NEXT_MODEL: Cross-check the 11 listed failures against production sou
 CONFIRMATION: YES — Codex performed the explicitly assigned test lane under the user's standalone-clone and no-commit overrides.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests from the clone and re-ran each file with --runxfail on the D tree (failures match; the 4 passing probes FRB-072/079/130/135 match the FALSE ALARM claims); failing files normally: 74 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t030-036.json
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests from the clone and re-ran each file with --runxfail on the D tree (failures match; the 4 passing probes FRB-072/079/130/135 match the FALSE ALARM claims); failing files normally: 74 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t030-036.json

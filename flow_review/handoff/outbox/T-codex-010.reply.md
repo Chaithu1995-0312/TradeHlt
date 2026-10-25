@@ -73,4 +73,5 @@ as a false alarm and preserve insufficient-evidence/dormant qualifications.
 CONFIRMATION: YES — Codex test lane performed the explicitly assigned work.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests from the clone into the D tree and re-ran each with --runxfail (failures match the reply; passing probes match the FALSE ALARM / INSUFFICIENT EVIDENCE claims); failing files normally: 63 xfailed (strict).
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests from the clone into the D tree and re-ran each with --runxfail (failures match the reply; passing probes match the FALSE ALARM / INSUFFICIENT EVIDENCE claims); failing files normally: 63 xfailed (strict).

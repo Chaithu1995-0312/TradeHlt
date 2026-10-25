@@ -60,4 +60,5 @@ PROMPT_FOR_NEXT_MODEL: Re-run the 12 Group 7b files using the commands above. Re
 CONFIRMATION: YES — Codex performed the explicitly assigned test-only lane; Claude cross-check is next.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests from the clone into the D tree and re-ran each with --runxfail (failures match the reply; passing probes match the FALSE ALARM / INSUFFICIENT EVIDENCE claims); failing files normally: 63 xfailed (strict).
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests from the clone into the D tree and re-ran each with --runxfail (failures match the reply; passing probes match the FALSE ALARM / INSUFFICIENT EVIDENCE claims); failing files normally: 63 xfailed (strict).

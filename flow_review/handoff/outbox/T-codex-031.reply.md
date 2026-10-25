@@ -60,4 +60,5 @@ PROMPT_FOR_NEXT_MODEL: Review the eight listed files in C:/Tradelatest-codex-clo
 CONFIRMATION: YES — Codex acted as the explicitly assigned test lane.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests from the clone and re-ran each file with --runxfail on the D tree (failures match; the 4 passing probes FRB-072/079/130/135 match the FALSE ALARM claims); failing files normally: 74 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t030-036.json
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests from the clone and re-ran each file with --runxfail on the D tree (failures match; the 4 passing probes FRB-072/079/130/135 match the FALSE ALARM claims); failing files normally: 74 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t030-036.json

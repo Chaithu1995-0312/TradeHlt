@@ -91,4 +91,5 @@ PROMPT_FOR_NEXT_MODEL: Rerun the listed nodeids with --runxfail. Preserve unreso
 CONFIRMATION: YES — standalone clone only; no refresh, merge, worktree operation, or commit. Commit SHAs: NONE / NONE / NONE.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests (and _t037_support.py helper) from the clone and re-ran every file with --runxfail on the D tree: 35 fail as claimed, 4 probes pass (FRC-093/104/111/113, matching FALSE ALARM claims); failing files normally: 35 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t037-039.json
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests (and _t037_support.py helper) from the clone and re-ran every file with --runxfail on the D tree: 35 fail as claimed, 4 probes pass (FRC-093/104/111/113, matching FALSE ALARM claims); failing files normally: 35 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t037-039.json

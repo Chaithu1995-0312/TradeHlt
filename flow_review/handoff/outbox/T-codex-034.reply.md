@@ -67,4 +67,5 @@ PROMPT_FOR_NEXT_MODEL: Cross-check only GROUP 8d results above against source an
 CONFIRMATION: YES — produced by Codex in the explicitly assigned test lane.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests from the clone and re-ran each file with --runxfail on the D tree (failures match; the 4 passing probes FRB-072/079/130/135 match the FALSE ALARM claims); failing files normally: 74 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t030-036.json
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests from the clone and re-ran each file with --runxfail on the D tree (failures match; the 4 passing probes FRB-072/079/130/135 match the FALSE ALARM claims); failing files normally: 74 xfailed (strict). Per-row nodeids: flow_review/handoff/codex_results_t030-036.json

@@ -73,4 +73,5 @@ PROMPT_FOR_NEXT_MODEL: Review the 14 listed GROUP 7c test files. Reproduce indiv
 CONFIRMATION: YES — produced by Codex in the explicitly assigned test-only role.
 ```
 
-STATUS: DONEchecked: 2026-10-24 tracker imported the failing tests from the clone into the D tree and re-ran each with --runxfail (failures match the reply; passing probes match the FALSE ALARM / INSUFFICIENT EVIDENCE claims); failing files normally: 63 xfailed (strict).
+STATUS: DONE
+checked: 2026-10-24 tracker imported the failing tests from the clone into the D tree and re-ran each with --runxfail (failures match the reply; passing probes match the FALSE ALARM / INSUFFICIENT EVIDENCE claims); failing files normally: 63 xfailed (strict).
