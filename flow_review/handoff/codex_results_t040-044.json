@@ -1,0 +1,387 @@
+{
+ "date": "2026-10-26",
+ "source": "T-codex-040,041,042,044 (Tier C); tracker re-ran with --runxfail on the D tree: 110 files fail as claimed; 49 files are skip placeholders (INSUFFICIENT EVIDENCE, not committed); normal run 110 xfailed (strict). Helpers _t040/_t041/_t042/_t044_support.py (tmp_path sandboxes).",
+ "failing_confirmed": {
+  "FRC-127": [
+   "tests/flow_review/test_frc_127.py::test_registry_metadata_is_not_a_model"
+  ],
+  "FRC-129": [
+   "tests/flow_review/test_frc_129.py::test_instrument_discovery_accepts_range_run"
+  ],
+  "FRC-132": [
+   "tests/flow_review/test_frc_132.py::test_opportunity_paths_stay_inside_logs"
+  ],
+  "FRC-133": [
+   "tests/flow_review/test_frc_133.py::test_partial_scan_discloses_read_error"
+  ],
+  "FRC-134": [
+   "tests/flow_review/test_frc_134.py::test_scatter_sample_covers_late_records"
+  ],
+  "FRC-138": [
+   "tests/flow_review/test_frc_138.py::test_linkage_uses_registry_for_unrelated_scanner"
+  ],
+  "FRC-140": [
+   "tests/flow_review/test_frc_140.py::test_breakeven_does_not_dilute_average_loss"
+  ],
+  "FRC-141": [
+   "tests/flow_review/test_frc_141.py::test_executive_curve_agrees_with_equity_curve"
+  ],
+  "FRC-142": [
+   "tests/flow_review/test_frc_142.py::test_executive_discloses_unreadable_trades"
+  ],
+  "FRC-157": [
+   "tests/flow_review/test_frc_157.py::test_manifest_jsonl_cannot_escape_run"
+  ],
+  "FRC-159": [
+   "tests/flow_review/test_frc_159.py::test_foreign_src_path_has_no_repo_module"
+  ],
+  "FRC-165": [
+   "tests/flow_review/test_frc_165.py::test_excel_export_handles_terminal_control_character"
+  ],
+  "FRC-166": [
+   "tests/flow_review/test_frc_166.py::test_missing_api_key_returns_error_payload"
+  ],
+  "FRC-167": [
+   "tests/flow_review/test_frc_167.py::test_nonobject_model_json_preserves_response_envelope"
+  ],
+  "FRC-169": [
+   "tests/flow_review/test_frc_169.py::test_monitor_history_rejects_parent_path"
+  ],
+  "FRC-181": [
+   "tests/flow_review/test_frc_181.py::test_static_route_cannot_serve_parent_file"
+  ],
+  "FRC-187": [
+   "tests/flow_review/test_frc_187.py::test_restored_run_can_be_stopped"
+  ],
+  "FRC-189": [
+   "tests/flow_review/test_frc_189.py::test_bad_extractor_preserves_valid_monitor"
+  ],
+  "FRC-190": [
+   "tests/flow_review/test_frc_190.py::test_run_server_rejects_nonloopback_binding"
+  ],
+  "FRC-192": [
+   "tests/flow_review/test_frc_192.py::test_zero_heartbeat_survives_second_warmup_bar"
+  ],
+  "FRC-193": [
+   "tests/flow_review/test_frc_193.py::test_note_preserves_custom_structured_payload"
+  ],
+  "FRC-194": [
+   "tests/flow_review/test_frc_194.py::test_reporter_does_not_receive_fabricated_correlation"
+  ],
+  "FRC-195": [
+   "tests/flow_review/test_frc_195.py::test_update_gate_rejects_undersampled_correlation"
+  ],
+  "FRC-196": [
+   "tests/flow_review/test_frc_196.py::test_evaluator_rejects_label_length_mismatch"
+  ],
+  "FRC-201": [
+   "tests/flow_review/test_frc_201.py::test_contract"
+  ],
+  "FRC-205": [
+   "tests/flow_review/test_frc_205.py::test_contract"
+  ],
+  "FRC-206": [
+   "tests/flow_review/test_frc_206.py::test_contract"
+  ],
+  "FRC-214": [
+   "tests/flow_review/test_frc_214.py::test_contract"
+  ],
+  "FRC-218": [
+   "tests/flow_review/test_frc_218.py::test_contract"
+  ],
+  "FRC-222": [
+   "tests/flow_review/test_frc_222.py::test_contract"
+  ],
+  "FRC-223": [
+   "tests/flow_review/test_frc_223.py::test_contract"
+  ],
+  "FRC-226": [
+   "tests/flow_review/test_frc_226.py::test_contract"
+  ],
+  "FRC-227": [
+   "tests/flow_review/test_frc_227.py::test_contract"
+  ],
+  "FRC-229": [
+   "tests/flow_review/test_frc_229.py::test_contract"
+  ],
+  "FRC-232": [
+   "tests/flow_review/test_frc_232.py::test_contract"
+  ],
+  "FRC-242": [
+   "tests/flow_review/test_frc_242.py::test_contract"
+  ],
+  "FRC-244": [
+   "tests/flow_review/test_frc_244.py::test_contract"
+  ],
+  "FRC-246": [
+   "tests/flow_review/test_frc_246.py::test_contract"
+  ],
+  "FRC-248": [
+   "tests/flow_review/test_frc_248.py::test_contract"
+  ],
+  "FRC-250": [
+   "tests/flow_review/test_frc_250.py::test_contract"
+  ],
+  "FRC-252": [
+   "tests/flow_review/test_frc_252.py::test_contract"
+  ],
+  "FRC-261": [
+   "tests/flow_review/test_frc_261.py::test_contract"
+  ],
+  "FRC-263": [
+   "tests/flow_review/test_frc_263.py::test_contract"
+  ],
+  "FRC-264": [
+   "tests/flow_review/test_frc_264.py::test_contract"
+  ],
+  "FRC-265": [
+   "tests/flow_review/test_frc_265.py::test_contract"
+  ],
+  "FRC-267": [
+   "tests/flow_review/test_frc_267.py::test_contract"
+  ],
+  "FRC-268": [
+   "tests/flow_review/test_frc_268.py::test_contract"
+  ],
+  "FRC-271": [
+   "tests/flow_review/test_frc_271.py::test_contract"
+  ],
+  "FRC-274": [
+   "tests/flow_review/test_frc_274.py::test_contract"
+  ],
+  "FRC-275": [
+   "tests/flow_review/test_frc_275.py::test_contract"
+  ],
+  "FRC-276": [
+   "tests/flow_review/test_frc_276.py::test_contract"
+  ],
+  "FRC-280": [
+   "tests/flow_review/test_frc_280.py::test_contract"
+  ],
+  "FRC-281": [
+   "tests/flow_review/test_frc_281.py::test_contract"
+  ],
+  "FRC-283": [
+   "tests/flow_review/test_frc_283.py::test_contract"
+  ],
+  "FRC-286": [
+   "tests/flow_review/test_frc_286.py::test_contract"
+  ],
+  "FRC-287": [
+   "tests/flow_review/test_frc_287.py::test_contract"
+  ],
+  "FRC-288": [
+   "tests/flow_review/test_frc_288.py::test_contract"
+  ],
+  "FRC-291": [
+   "tests/flow_review/test_frc_291.py::test_contract"
+  ],
+  "FRC-293": [
+   "tests/flow_review/test_frc_293.py::test_contract"
+  ],
+  "FRC-296": [
+   "tests/flow_review/test_frc_296.py::test_contract"
+  ],
+  "FRC-299": [
+   "tests/flow_review/test_frc_299.py::test_contract"
+  ],
+  "FRC-301": [
+   "tests/flow_review/test_frc_301.py::test_contract"
+  ],
+  "FRC-305": [
+   "tests/flow_review/test_frc_305.py::test_contract"
+  ],
+  "FRC-308": [
+   "tests/flow_review/test_frc_308.py::test_contract"
+  ],
+  "FRC-309": [
+   "tests/flow_review/test_frc_309.py::test_contract"
+  ],
+  "FRC-310": [
+   "tests/flow_review/test_frc_310.py::test_contract"
+  ],
+  "FRC-311": [
+   "tests/flow_review/test_frc_311.py::test_contract"
+  ],
+  "FRC-315": [
+   "tests/flow_review/test_frc_315.py::test_contract"
+  ],
+  "FRC-321": [
+   "tests/flow_review/test_frc_321.py::test_contract"
+  ],
+  "FRC-322": [
+   "tests/flow_review/test_frc_322.py::test_contract"
+  ],
+  "FRC-332": [
+   "tests/flow_review/test_frc_332.py::test_contract"
+  ],
+  "FRC-335": [
+   "tests/flow_review/test_frc_335.py::test_contract"
+  ],
+  "FRC-338": [
+   "tests/flow_review/test_frc_338.py::test_contract"
+  ],
+  "FRC-339": [
+   "tests/flow_review/test_frc_339.py::test_contract"
+  ],
+  "FRC-341": [
+   "tests/flow_review/test_frc_341.py::test_contract"
+  ],
+  "FRC-343": [
+   "tests/flow_review/test_frc_343.py::test_contract"
+  ],
+  "FRC-344": [
+   "tests/flow_review/test_frc_344.py::test_contract"
+  ],
+  "FRC-345": [
+   "tests/flow_review/test_frc_345.py::test_contract"
+  ],
+  "FRC-347": [
+   "tests/flow_review/test_frc_347.py::test_contract"
+  ],
+  "FRC-351": [
+   "tests/flow_review/test_frc_351.py::test_contract"
+  ],
+  "FRC-352": [
+   "tests/flow_review/test_frc_352.py::test_contract"
+  ],
+  "FRC-356": [
+   "tests/flow_review/test_frc_356.py::test_contract"
+  ],
+  "FRC-358": [
+   "tests/flow_review/test_frc_358.py::test_contract"
+  ],
+  "FRC-365": [
+   "tests/flow_review/test_frc_365.py::test_contract"
+  ],
+  "FRC-373": [
+   "tests/flow_review/test_frc_373.py::test_contract"
+  ],
+  "FRC-374": [
+   "tests/flow_review/test_frc_374.py::test_contract"
+  ],
+  "FRC-377": [
+   "tests/flow_review/test_frc_377.py::test_contract"
+  ],
+  "FRC-378": [
+   "tests/flow_review/test_frc_378.py::test_contract"
+  ],
+  "FRC-379": [
+   "tests/flow_review/test_frc_379.py::test_contract"
+  ],
+  "FRC-384": [
+   "tests/flow_review/test_frc_384.py::test_contract"
+  ],
+  "FRC-390": [
+   "tests/flow_review/test_frc_390.py::test_contract"
+  ],
+  "FRC-391": [
+   "tests/flow_review/test_frc_391.py::test_contract"
+  ],
+  "FRC-392": [
+   "tests/flow_review/test_frc_392.py::test_contract"
+  ],
+  "FRC-396": [
+   "tests/flow_review/test_frc_396.py::test_contract"
+  ],
+  "FRC-397": [
+   "tests/flow_review/test_frc_397.py::test_contract"
+  ],
+  "FRC-401": [
+   "tests/flow_review/test_frc_401.py::test_contract"
+  ],
+  "FRC-402": [
+   "tests/flow_review/test_frc_402.py::test_contract"
+  ],
+  "FRC-403": [
+   "tests/flow_review/test_frc_403.py::test_contract"
+  ],
+  "FRC-405": [
+   "tests/flow_review/test_frc_405.py::test_contract"
+  ],
+  "FRC-441": [
+   "tests/flow_review/test_frc_441.py::test_contract"
+  ],
+  "FRC-442": [
+   "tests/flow_review/test_frc_442.py::test_contract"
+  ],
+  "FRC-443": [
+   "tests/flow_review/test_frc_443.py::test_contract"
+  ],
+  "FRC-445": [
+   "tests/flow_review/test_frc_445.py::test_contract"
+  ],
+  "FRC-447": [
+   "tests/flow_review/test_frc_447.py::test_contract"
+  ],
+  "FRC-449": [
+   "tests/flow_review/test_frc_449.py::test_contract"
+  ],
+  "FRC-451": [
+   "tests/flow_review/test_frc_451.py::test_contract"
+  ],
+  "FRC-455": [
+   "tests/flow_review/test_frc_455.py::test_contract"
+  ],
+  "FRC-464": [
+   "tests/flow_review/test_frc_464.py::test_contract"
+  ],
+  "FRC-465": [
+   "tests/flow_review/test_frc_465.py::test_contract"
+  ],
+  "FRC-471": [
+   "tests/flow_review/test_frc_471.py::test_contract"
+  ]
+ },
+ "insufficient_evidence_placeholders": [
+  "FRC-203",
+  "FRC-204",
+  "FRC-207",
+  "FRC-211",
+  "FRC-215",
+  "FRC-217",
+  "FRC-228",
+  "FRC-234",
+  "FRC-235",
+  "FRC-236",
+  "FRC-239",
+  "FRC-240",
+  "FRC-251",
+  "FRC-253",
+  "FRC-257",
+  "FRC-260",
+  "FRC-269",
+  "FRC-279",
+  "FRC-289",
+  "FRC-294",
+  "FRC-295",
+  "FRC-300",
+  "FRC-317",
+  "FRC-326",
+  "FRC-328",
+  "FRC-329",
+  "FRC-340",
+  "FRC-346",
+  "FRC-348",
+  "FRC-354",
+  "FRC-355",
+  "FRC-359",
+  "FRC-361",
+  "FRC-370",
+  "FRC-371",
+  "FRC-375",
+  "FRC-380",
+  "FRC-386",
+  "FRC-394",
+  "FRC-398",
+  "FRC-407",
+  "FRC-444",
+  "FRC-452",
+  "FRC-457",
+  "FRC-458",
+  "FRC-460",
+  "FRC-466",
+  "FRC-467",
+  "FRC-470"
+ ]
+}
