@@ -98,20 +98,16 @@ brow = "".join(
     for b in bugs)
 
 # ---------------- audit section (auditor-maintained constants + recomputed checks) ----------------
-AUDIT_DATE = "2026-10-24"
+AUDIT_DATE = "2026-10-26"
 AUDIT_VERSION_NOTE = "see AUDIT.md"
 RERUN = {  # re-run by the auditor with --runxfail on AUDIT_DATE
-    "pass (as claimed)": "FR-002 002b 005 006 006b 007 008 009 012 016 018 019 021 023 024",
-    "fail (as claimed: confirmed, awaiting approval)": "FR-020 FR-022",
-    "CONTRADICTS claim FIXED": "FR-001 (stale fixture, only strict-xfail keeps it green)",
-    "UNVERIFIED (420 s timeout)": "FR-014",
-    "no test exists": "FR-015 (FIXED claim)",
-    "Committed Codex tests, auditor re-run (2nd pass)": "68 fail with --runxfail (Tier C 33, B 29, A 6): unchanged",
-    "NEW uncommitted Codex tests (T-codex-004..010), auditor re-run 2026-10-24": "64 files / 80 cases: 63 fail with --runxfail, 17 pass; by row 49 rows fail, 15 rows pass (normal run: 63 xfailed, 17 passed)",
-    "passing tests = no defect shown": "FR-080 081 083 092 095 096 108 115 124 127 135 137 139 141 142",
-    "CONTRADICTS row verdict CONFIRMED": "FR-108, FR-135 (Codex test passes; its reply calls both non-defects; bug rows still CONFIRMED until tracker adjudicates)",
-    "tests fail but row still UNSURE": "16 rows (verdict not yet upgraded)",
-    "still no test file": "D: FRD-001..014 tests exist only as untracked files (no Tier D test committed); B 16, C 11 CONFIRMED rows; A FR-025 026 027 034 057",
+    "Full re-run 2026-10-26 (all test_fr*_*.py except the 7 slow replay files, 117 s)": "278 cases: 241 fail, 37 pass; by row 192 fail, 34 pass. Fail by tier: A 54, B 58, C 70, D 10 rows",
+    "Slow replay files verified earlier (2026-10-24), NOT re-run this pass": "FR-001 (stale fixture, fails), 002 002b 006b 008 009 pass, 014 times out",
+    "Passing rows that are FIXED (expected)": "FR-005 006 007 012 016 018 019 020 021 023 024",
+    "Passing rows = characterization, no defect shown": "FR-080 081 083 092 095 096 115 124 127 137 139 141 142, FRB-079 130, FRC-093 111 113",
+    "CONTRADICT a CONFIRMED verdict (test passes)": "FR-108, FR-135, FRB-072 (numerically inert), FRB-135, FRC-104: rows stale until adjudicated",
+    "Failing but row still UNSURE": "30 rows (verdict not yet upgraded)",
+    "CONFIRMED CONFIRMED-DEFECT rows with no test run": "C 185, A 28, B 8, D 3 (of 472 CONFIRMED-verdict rows, 178 have a test that ran)",
 }
 bugs_all = bugs
 ledger_rows = list(ledger.values())
@@ -154,6 +150,33 @@ for k in by_id:
         hs["CHECKED" if re.search(r"^checked:", tx, re.M) else "REPLIED, not cross-checked"] += 1
         if "STATUS: BLOCKED" in tx:
             hs["of which BLOCKED"] += 1
+import subprocess
+stub_dir = ho / "outbox" / "_402_stubs"
+stub_ids = {re.match(r"(T-grok-\d+)", p.name).group(1) for p in stub_dir.glob("*.reply.md")} if stub_dir.exists() else set()
+def head_genuine(tid):
+    try:
+        out = subprocess.run(["git", "show", f"HEAD:flow_review/handoff/outbox/{tid}.reply.md"], cwd=R.parent,
+                             capture_output=True, timeout=30).stdout.decode("utf-8", "replace")
+    except Exception:
+        return False
+    return len(out) > 1000 and "402 Payment Required" not in out
+glane = collections.defaultdict(collections.Counter)
+for p in sorted((ho / "inbox" / "grok").glob("T-grok-*.md")):
+    tid = tid_of(p)
+    m_ = re.search(r"packets/([A-D])_batch", p.read_text(encoding="utf-8"))
+    ln = m_.group(1) if m_ else "?"
+    rp = ho / "outbox" / f"{tid}.reply.md"
+    if rp.exists():
+        s_ = "checked" if re.search(r"^checked:", rp.read_text(encoding="utf-8", errors="replace"), re.M) else "replied, unchecked"
+    elif tid in stub_ids:
+        s_ = "genuine at HEAD, file moved with stubs" if head_genuine(tid) else "pending (402 stub)"
+    else:
+        s_ = "queued"
+    glane[ln][s_] += 1
+cols = ["checked", "replied, unchecked", "genuine at HEAD, file moved with stubs", "pending (402 stub)", "queued"]
+grow = "".join(f"<tr><td>{ln}</td>" + "".join(f"<td class=n>{glane[ln][c]}</td>" for c in cols) + f"<td class=n>{sum(glane[ln].values())}</td></tr>" for ln in "ABCD")
+grok_html = ("<h2 style=\"margin-top:18px\">Grok tasks per lane</h2><div class=scroll><table><tr><th>Lane</th>" + "".join(f"<th class=n>{c}</th>" for c in cols)
+    + f"<th class=n>Total</th></tr>{grow}</table></div><p class=gap>Blocked by Grok balance: HTTP 402 Payment Required on headless runs; {len(stub_ids)} reply files were stubs and were moved to outbox/_402_stubs/. Stub tasks count as NOT reviewed, except the ones whose genuine, cross-checked reply is still committed at HEAD (the 402 re-run had overwritten them).</p>")
 arows = "".join(
     f"<tr><td>{t_}</td><td class=n>{at[t_]['claimed']}</td><td class=n>{at[t_]['backed']}</td><td class=n>{at[t_]['no_bug_rows']}</td>"
     f"<td class=n>{conf[t_][0]}</td><td class=n>{conf[t_][1]}</td></tr>" for t_ in "ABCD")
@@ -162,10 +185,11 @@ audit_html = f"""<section><h2>Audit ({AUDIT_DATE})</h2>
 <p>Independent check of the ledgers. Claimed = flows the ledger marks CROSSCHECKED/TESTED. Backed = packet file exists and every linked bug row exists. Tests = CONFIRMED rows that name a test file which exists (only a failing test confirms a bug).</p>
 <div class=scroll><table><tr><th>Tier</th><th class=n>Claimed flows</th><th class=n>Backed</th><th class=n>No bug rows / note</th><th class=n>CONFIRMED rows</th><th class=n>With test file</th></tr>{arows}</table></div>
 <h2 style="margin-top:18px">Test re-runs</h2><div class=scroll><table>{rerun_rows}</table></div>
+{grok_html}
 <h2 style="margin-top:18px">Handoff folder</h2>
 <p>{len(by_id)} task ids ({len(tasks)} task files): {html.escape(json.dumps(dict(hs)))}. Task ids shared by several files, whose single reply path would serve all of them: {len(collide)} ({html.escape(', '.join(sorted(collide)))}).</p>
 <h2 style="margin-top:18px">Discrepancies</h2>
-<p class=gap>FR-001 test is stale after the FR-002 fix. FR-014 test times out. FR-015 has no test. Codex tests T-codex-004..010 are untracked in the D tree (replies not yet cross-checked); only Tier A/B/C tests are committed, none for Tier D. Codex cannot commit, so the tracker commits for it. I confirmed failure only, not that each fails for the stated reason (4 sampled, plausible). ledger.jsonl still holds stale B/C/D rows. Many PACKET_ISSUED rows carry no issue date. Packet ids T-grok-013..017, 022, 027, 040, 041 are reused across tiers.</p>
+<p class=gap>FR-001 test is stale after the FR-002 fix. FR-014 test times out. FR-015 has no test. 25 genuine Tier C Grok replies (T-grok-013..037) were overwritten by 402 stubs and moved; the ledger still marks their 150 flows reviewed and that is backed by the committed replies. Codex tests T-codex-004..010 are untracked in the D tree (replies not yet cross-checked); only Tier A/B/C tests are committed, none for Tier D. Codex cannot commit, so the tracker commits for it. I confirmed failure only, not that each fails for the stated reason (4 sampled, plausible). ledger.jsonl still holds stale B/C/D rows. Many PACKET_ISSUED rows carry no issue date. Task-id reuse was fixed by the lanes. A-0320 is CROSSCHECKED with 3 bug rows but reviewable:false and no packet (all functions trivial): unexplained.</p>
 <h2 style="margin-top:18px">UNVERIFIED</h2>
 <p class=gap>Grok reply receipt for flows reviewed before the handoff folder existed (no reply file; ledger claim only). Whether packets were delivered. FALSE ALARM rows in tiers B, C, D. FR-001, FR-014, FR-015 fixes.</p></section>
 """
