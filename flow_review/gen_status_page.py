@@ -252,6 +252,25 @@ code {{ font-family:var(--mono); font-size:.92em }}
 </section>
 
 <section>
+  <h2>Glossary</h2>
+  <div class=scroll><table>
+    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+    <tr><th scope=row class=mono>FR-NNN</th><td>Flow Review bug row, Tier A (decision spine: runtime, core, engines, execution, strategies, features, config_layer, inout, live). Logged in <code>flow_review/bugs.jsonl</code>.</td></tr>
+    <tr><th scope=row class=mono>FRB-NNN</th><td>Flow Review bug row, Tier B (measurement and governance: research, data_ingestion, identity, journal, governance, semantics, validation_access, events). Logged in <code>bugs_B.jsonl</code>.</td></tr>
+    <tr><th scope=row class=mono>FRC-NNN</th><td>Flow Review bug row, Tier C (support packages: agent, control_plane, training, bitnet, analytics, retrieval, utils and others). Logged in <code>bugs_C.jsonl</code>.</td></tr>
+    <tr><th scope=row class=mono>FRD-NNN</th><td>Flow Review bug row, Tier D (scripts and tools; only the command-line arguments to call meaning is reviewed). Logged in <code>bugs_D.jsonl</code>.</td></tr>
+    <tr><th scope=row class=mono>A-0001, B-0162 …</th><td>Flow ids: tier letter plus number. A flow is a call chain of at most 8 functions; <code>#1/2</code> marks a long flow split into parts.</td></tr>
+    <tr><th scope=row class=mono>T-grok-NNN</th><td>First-pass review task file in <code>handoff/inbox/grok/</code>. Answered by Grok, or by Codex in read-only mode when Grok's balance ran out (reply starts with <code>reviewer: codex</code>).</td></tr>
+    <tr><th scope=row class=mono>T-codex-NNN</th><td>Test-writing task for Codex: one failing pytest per bug row, under <code>tests/flow_review/</code>.</td></tr>
+    <tr><th scope=row class=mono>F-NNN</th><td>A registered repository finding in <code>docs/current-findings.md</code>. Bug rows only become findings after the user accepts them.</td></tr>
+    <tr><th scope=row>Confirmed / Unsure / False alarm</th><td>Cross-check verdict against source. A bug counts as proven only when its test fails on current code.</td></tr>
+    <tr><th scope=row>Strict xfail</th><td>A committed failing test marked expected-to-fail; when the fix lands it passes, the marker is removed, and the suite stays green.</td></tr>
+    <tr><th scope=row>Tested / Cross-checked / Packet issued</th><td>Flow status: tested = reviewed, cross-checked and every Medium+ row has a failing test; cross-checked = review verified against source; packet issued = waiting for a reviewer.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
   <h2>Coverage by tier</h2>
   <p class=mut>A flow is a call chain of at most 8 functions; each function is reviewed in exactly one flow.</p>
   <div class=scroll><table>
@@ -307,6 +326,30 @@ code {{ font-family:var(--mono); font-size:.92em }}
 <section>
   <h2>Agentic design and implementation</h2>
   <h3>How it works today</h3>
+  <pre class="mermaid">
+flowchart TD
+  U([User: approves each fix]) -.-> O
+  O[Claude orchestrator] --> G1[gen_call_flows.py: 1,716 flows]
+  G1 --> P[pack_flow_review.py: packets with spec card, code, KNOWN list]
+  P --> IG[(handoff/inbox/grok: T-grok tasks)]
+  IG --> RG[run_grok.py: Grok, read-only]
+  IG --> RC[run_codex_review.py: Codex, read-only fallback]
+  RG --> OB[(handoff/outbox: replies)]
+  RC --> OB
+  OB --> L[Claude lane sessions A, B, C, D: cross-check against source]
+  L --> BUGS[(bugs*.jsonl and ledger*.jsonl)]
+  BUGS --> IC[(handoff/inbox/codex: T-codex tasks)]
+  IC --> RT[run_codex.py: Codex writes failing tests in a standalone clone]
+  RT --> OB
+  OB --> CT[Codex tracker: import, re-run with --runxfail, commit]
+  CT --> T[(tests/flow_review: strict xfail)]
+  T --> TR[triage.py: rank by impact]
+  TR --> U
+  U --> FX[Fix: remove xfail, minimal change, test passes]
+  BUGS --> AU[Coverage auditor: recompute, re-run tests]
+  AU --> PG[This page]
+  </pre>
+  <p class=mut>Text version of the same pipeline:</p>
   <pre>Claude (orchestrator)
   ├─ gen_call_flows.py ─▶ flows.json (1,716 flows, each function homed once)
   ├─ pack_flow_review.py ─▶ packets/*.md (spec card + code + KNOWN list), {packets_mb:.0f} MB
