@@ -18,6 +18,27 @@ def jl(name):
     return [json.loads(x) for x in (R / name).read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
+def auditor_sections():
+    """Run the coverage auditor's own generator (it writes coverage_report.html) and lift its detailed
+    sections, so this page carries the audit instead of replacing it."""
+    import subprocess
+    import sys
+    gen = R / "gen_coverage_report.py"
+    if not gen.exists():
+        return ""
+    import os
+    res = subprocess.run([sys.executable, str(gen)], cwd=str(R.parent), capture_output=True,
+                         env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    if res.returncode:
+        raise RuntimeError(f"gen_coverage_report.py failed:\n{res.stderr.decode('utf-8', 'replace')[-1500:]}")
+    src = (R / "coverage_report.html").read_text(encoding="utf-8")
+    keep = ("Per tier and package", "Review results", "Audit (", "What this does not cover")
+    blocks = re.findall(r"<section>.*?</section>", src, re.S)
+    picked = [b for b in blocks if any(f"<h2>{k}" in b for k in keep)]
+    return "\n".join(picked).replace("class=bar", 'class="bar abar"')
+
+
+AUDIT_HTML = auditor_sections()
 flows = {f["id"]: f for f in json.loads((R / "flows.json").read_text(encoding="utf-8"))}
 funcs = json.loads((R / "functions.json").read_text(encoding="utf-8"))
 ledgers = {"A": [r for r in jl("ledger.jsonl") if r.get("tier") == "A"],
@@ -205,6 +226,10 @@ th[scope=row] {{ font-weight:600; white-space:nowrap }} .sub {{ display:block; f
 pre {{ font:12px/1.5 var(--mono); background:var(--surface); border:1px solid var(--line); border-radius:6px;
   padding:12px; overflow-x:auto; margin:8px 0 }}
 code {{ font-family:var(--mono); font-size:.92em }}
+.abar {{ width:140px; height:8px }} .abar i {{ background:var(--tested) }} .abar b {{ display:block; background:var(--issued) }}
+.gap {{ border-left:3px solid var(--high); padding:4px 0 4px 12px }}
+.appendix > section {{ display:flex; flex-direction:column; gap:8px; margin-bottom:24px }}
+.appendix th, .appendix td {{ white-space:nowrap }}
 </style>
 <main>
 <header>
@@ -324,6 +349,12 @@ code {{ font-family:var(--mono); font-size:.92em }}
       <li>No polling sessions: a script aggregates outbox events and wakes the orchestrator only at thresholds (a batch of Medium+ rows, an error, a finished tier).</li>
       <li>Success metric on this page: defects fixed and findings revalidated, not rows logged.</li></ul></div>
   </div>
+</section>
+<section>
+  <h2>Appendix: detailed tables from the coverage auditor</h2>
+  <p class=mut>Produced by <code>flow_review/gen_coverage_report.py</code> (the independent auditor's generator), embedded unchanged:
+  per-package coverage, every bug row, and the audit of the ledgers' claims.</p>
+  <div class=appendix>{AUDIT_HTML}</div>
 </section>
 <p class=dim>Generated {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')} by flow_review/gen_status_page.py.</p>
 </main>
