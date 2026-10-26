@@ -21,7 +21,6 @@ def rail_case(tmp_path, monkeypatch, result=None):
     return rail, ctx
 
 
-@pytest.mark.xfail(strict=True, reason="FR-112")
 def test_tripped_hook_result_does_not_submit_paper_order(tmp_path, monkeypatch):
     engine, data, seen, lines = hook_case(tmp_path, monkeypatch)
     result = engine.process(data, None, None)

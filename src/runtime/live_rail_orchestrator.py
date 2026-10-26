@@ -401,6 +401,7 @@ class LiveRailOrchestrator:
         plan = result.get("trade_plan") or {}
         if (
             decision == "approve"
+            and not result.get("ks_blocked", False)
             and cfg.order_manager.enabled
             and not cfg.hook_submit_orders
             and cfg.order_venue is OrderVenue.PAPER
