@@ -1,0 +1,5 @@
+{"dedupe_key": "review:D_batch01.md", "hash": "432e5de17f49caea", "kind": "queued", "prev": "genesis", "prompt_sha": "ce912436c1f359c8", "task": "T-REVIEW-0001", "ts": "2026-10-26T19:44:50"}
+{"hash": "7ba1a7026e813542", "kind": "started", "mode": "read-only", "prev": "432e5de17f49caea", "task": "T-REVIEW-0001", "ts": "2026-10-26T19:45:03", "workdir": "D:\\Tradelatest"}
+{"hash": "6e307def183957a3", "kind": "result", "prev": "7ba1a7026e813542", "result_sha": "0fcedc259deeabef", "status": "DONE", "task": "T-REVIEW-0001", "ts": "2026-10-26T19:46:45"}
+{"duplicates": 0, "flows_advanced": 3, "hash": "a36308bc90f6644a", "kind": "ingested", "prev": "6e307def183957a3", "rows_added": ["FRD-015", "FRD-016"], "task": "T-REVIEW-0001", "ts": "2026-10-26T19:46:45"}
+{"hash": "8a2539be68ada3a4", "kind": "complete", "prev": "a36308bc90f6644a", "task": "T-REVIEW-0001", "ts": "2026-10-26T19:46:46"}

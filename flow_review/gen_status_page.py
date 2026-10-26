@@ -138,6 +138,20 @@ codex_tasks = sorted(re.match(r"(T-codex-\d+)", f.name).group(1) for f in (H / "
 codex_done = sum(1 for t in codex_tasks if (H / "outbox" / f"{t}.reply.md").exists())
 stubs = len(list((H / "outbox" / "_402_stubs").glob("*.md"))) if (H / "outbox" / "_402_stubs").exists() else 0
 n_tests = len(list((R.parent / "tests" / "flow_review").glob("test_fr*_*.py")))
+_agent = R / "agent"
+_ev = [json.loads(x) for x in (_agent / "events.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()] \
+    if (_agent / "events.jsonl").exists() else []
+_tasks = {}
+for _p in sorted((_agent / "tasks").glob("T-*.json")) if (_agent / "tasks").exists() else []:
+    _t = json.loads(_p.read_text(encoding="utf-8"))
+    _tasks[_t["id"]] = _t["type"]
+_state = {}
+for _e in _ev:
+    _state[_e["task"]] = _e["kind"]
+_agent_counts = collections.Counter((_tasks[i], s) for i, s in _state.items() if i in _tasks)
+agent_rows = "".join(f"<tr><th scope=row>{t}</th><td>{esc(s)}</td><td class=n>{n}</td></tr>"
+                     for (t, s), n in sorted(_agent_counts.items())) or \
+    "<tr><td colspan=3 class=mut>No harness tasks yet.</td></tr>"
 packets_mb = sum(p.stat().st_size for p in (R / "packets").glob("*.md")) / 1e6
 today = datetime.date.today().isoformat()
 
@@ -443,6 +457,12 @@ flowchart TD
     <thead><tr><th>Lane</th><th class=n>Review tasks</th><th class=n>Checked</th><th class=n>Replied, unchecked</th><th class=n>Pending</th><th class=n>Blocked</th><th class=n>Reviewed by Codex</th></tr></thead>
     <tbody>{lane_html}</tbody></table></div>
   <p class=mut>Codex test-writing tasks: {codex_done} of {len(codex_tasks)} have a reply. {stubs} Grok replies were HTTP 402 error stubs (balance exhausted) and were moved to <code>outbox/_402_stubs/</code>; 25 of those had overwritten genuine replies, which were restored from git.</p>
+
+  <h3>Codex harness (replaces the file handoff)</h3>
+  <p class=mut>Built 2026-10-26 in <code>flow_review/agent/</code>: typed JSON tasks and results, fail-closed Codex runs, a diff gate,
+  test-based verification and a hash-chained event log. Fixes only for bugs the user approved. See its <code>README.md</code>.</p>
+  <div class=scroll><table><thead><tr><th>Task type</th><th>Last state</th><th class=n>Tasks</th></tr></thead>
+  <tbody>{agent_rows}</tbody></table></div>
 
   <h3>What worked</h3><ul>
     <li>Only a failing test counts as confirmation: false alarms get caught (54 so far) and fixes are provable (strict xfail flips to pass).</li>
