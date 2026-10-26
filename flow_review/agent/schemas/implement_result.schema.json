@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IMPLEMENT result (codex exec --output-schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "blocked_reason", "summary", "changed_files", "tests_run"],
+  "properties": {
+    "status": {"enum": ["DONE", "BLOCKED"]},
+    "blocked_reason": {"type": "string"},
+    "summary": {"type": "string"},
+    "changed_files": {"type": "array", "items": {"type": "string"}},
+    "tests_run": {"type": "array", "items": {"type": "string"}}
+  }
+}

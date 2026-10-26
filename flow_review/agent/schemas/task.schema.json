@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EPIC-86 harness task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "created", "dedupe_key", "source", "prompt", "allowed_paths", "tests", "bug_ids",
+               "claimed_by", "tier"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^T-(REVIEW|TEST|IMPLEMENT)-[0-9]{4}$"},
+    "type": {"enum": ["REVIEW", "TEST", "IMPLEMENT"]},
+    "created": {"type": "string", "minLength": 10},
+    "dedupe_key": {"type": "string", "minLength": 3},
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "ref"],
+      "properties": {"kind": {"enum": ["packet", "bug_row", "approval"]}, "ref": {"type": "string", "minLength": 1}}
+    },
+    "prompt": {"type": "string", "minLength": 20},
+    "allowed_paths": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "tests": {
+      "type": "object", "additionalProperties": false, "required": ["target", "regression"],
+      "properties": {"target": {"type": "array", "items": {"type": "string"}},
+                     "regression": {"type": "array", "items": {"type": "string"}}}
+    },
+    "bug_ids": {"type": "array", "items": {"type": "string", "pattern": "^FR[BCD]?-[0-9]+[a-z]?$"}},
+    "claimed_by": {"enum": ["codex", "claude"]},
+    "tier": {"enum": ["A", "B", "C", "D"]}
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TEST result (codex exec --output-schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "blocked_reason", "files", "tests"],
+  "properties": {
+    "status": {"enum": ["DONE", "BLOCKED"]},
+    "blocked_reason": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "string"}},
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["bug_id", "nodeid", "runxfail_outcome", "reason"],
+        "properties": {
+          "bug_id": {"type": "string"},
+          "nodeid": {"type": "string"},
+          "runxfail_outcome": {"enum": ["failed", "passed", "error"]},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}

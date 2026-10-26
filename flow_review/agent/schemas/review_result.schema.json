@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REVIEW result (codex exec --output-schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "blocked_reason", "flows_reviewed", "findings"],
+  "properties": {
+    "status": {"enum": ["DONE", "BLOCKED"]},
+    "blocked_reason": {"type": "string"},
+    "flows_reviewed": {"type": "array", "items": {"type": "string"}},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["flow", "file", "line", "contract_violated", "claim", "breaking_input", "severity", "confidence"],
+        "properties": {
+          "flow": {"type": "string"},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "contract_violated": {"type": "string", "minLength": 3},
+          "claim": {"type": "string", "minLength": 10},
+          "breaking_input": {"type": "string"},
+          "severity": {"enum": ["High", "Med", "Low"]},
+          "confidence": {"type": "integer", "minimum": 0, "maximum": 100}
+        }
+      }
+    }
+  }
+}

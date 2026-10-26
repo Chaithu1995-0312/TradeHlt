@@ -1,4 +1,8 @@
-# EPIC-86 file handoff (Claude <-> Codex <-> Grok)
+# EPIC-86 file handoff (Claude <-> Codex <-> Grok) — LEGACY
+
+> **LEGACY since 2026-10-26.** Superseded by the typed, fail-closed Codex harness in `flow_review/agent/`
+> (`README.md` there). Codex is the only worker agent; Grok and the Claude lane sessions are retired from the loop.
+> Nothing in this folder is deleted or moved: its tasks, replies and logs stay as the record of the first sweep.
 
 All three agents can read this repo, so tasks and replies travel as files instead of copy-paste.
 Claude writes tasks and cross-checks replies. Codex and Grok only do what a task file says.
