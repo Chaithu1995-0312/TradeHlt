@@ -16,6 +16,7 @@ def _load():
     spec = importlib.util.spec_from_file_location("epic86_harness", AGENT / "harness.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules["epic86_harness"] = mod
+    sys.modules["harness"] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -23,6 +24,15 @@ def _load():
 @pytest.fixture(scope="session")
 def H():
     return _load()
+
+
+@pytest.fixture(scope="session")
+def P(H):
+    spec = importlib.util.spec_from_file_location("epic86_pipeline", AGENT / "pipeline.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["epic86_pipeline"] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _git(cwd, *args):
