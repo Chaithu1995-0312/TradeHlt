@@ -260,6 +260,29 @@ def test_processing_resumes_from_stored_patches_after_clone_reset(H, P, pctx, mo
     assert len(runner.calls) == 1
 
 
+def test_result_without_stored_patches_is_refused_not_guessed(H, P, pctx):
+    rel = seed_confirmed_test(H, P, pctx)
+    P.record_approval(pctx, "FR-001", "approved: fix FR-001", ["src/mod.py", rel], [rel], [])
+    t = P.queue_implement(pctx)[0]
+    H.write_new(pctx.results / f"{t['id']}.json", json.dumps(DONE_IMPL))      # a result with no .patches.json
+    out = P.execute(pctx, t, codex(DONE_IMPL, {"src/mod.py": "def f():\n    return 2\n"}))
+    assert out["outcome"] == "REJECTED" and "requeue" in out["rejected"][0]
+    assert (pctx.repo / "src/mod.py").read_text(encoding="utf-8").strip().endswith("return 1")
+
+
+def test_requeue_creates_new_attempt_only_for_rejected_or_blocked(H, P, pctx):
+    rel = seed_confirmed_test(H, P, pctx)
+    P.record_approval(pctx, "FR-001", "approved: fix FR-001", ["src/mod.py", rel], [rel], [])
+    t = P.queue_implement(pctx)[0]
+    with pytest.raises(H.HarnessError):
+        P.requeue(pctx, t["id"])                                            # still queued
+    H.append_event(pctx, "rejected", t["id"], reasons=["x"])
+    again = P.requeue(pctx, t["id"])
+    assert again["id"] != t["id"] and again["bug_ids"] == ["FR-001"] and again["dedupe_key"].endswith(":retry2")
+    assert P.requeue(pctx, t["id"])["id"] != again["id"]                    # attempts count up
+    assert P.queue_implement(pctx) == []                                    # approvals do not duplicate tasks
+
+
 def test_implement_outside_scope_is_rejected_and_tree_untouched(H, P, pctx):
     rel = seed_confirmed_test(H, P, pctx)
     P.record_approval(pctx, "FR-001", "approved: fix FR-001", ["src/mod.py", rel], [rel], [])

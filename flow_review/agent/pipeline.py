@@ -279,6 +279,24 @@ def queue_implement(ctx) -> list[dict]:
     return created
 
 
+def requeue(ctx, task_id: str) -> dict:
+    """New attempt for a task that ended rejected/blocked. The old task and its result stay as the record.
+    IMPLEMENT keeps its approval: the new task is built from the same approved scope."""
+    old = H.load_task(ctx, task_id)
+    state = H.task_state(ctx, task_id)
+    if state not in ("rejected", "blocked"):
+        raise H.HarnessError(f"{task_id} is {state!r}; only rejected or blocked tasks can be requeued")
+    attempt = 2 + sum(1 for t in H.list_tasks(ctx) if t["dedupe_key"].startswith(old["dedupe_key"].split(":retry")[0] + ":retry"))
+    base = old["dedupe_key"].split(":retry")[0]
+    if old["type"] == "IMPLEMENT" and not any(a["bug_id"] == old["bug_ids"][0] for a in read_approvals(ctx)):
+        raise H.HarnessError("no approval on file for this bug")
+    task, _ = H.create_task(ctx, type=old["type"], dedupe_key=f"{base}:retry{attempt}", source_kind=old["source"]["kind"],
+                            source_ref=old["source"]["ref"], prompt=old["prompt"], allowed_paths=old["allowed_paths"],
+                            tier=old["tier"], bug_ids=old["bug_ids"], target_tests=old["tests"]["target"],
+                            regression=old["tests"]["regression"])
+    return task
+
+
 # ── processing results ───────────────────────────────────────────────────────
 
 def clone_snapshot(ctx) -> tuple[set[str], dict[str, str]]:
@@ -377,14 +395,17 @@ def execute(ctx, task: dict, runner: Callable) -> dict:
                 result = json.loads(result_path.read_text(encoding="utf-8"))
                 patches = json.loads(patches_path.read_text(encoding="utf-8"))
             else:
-                if result_path.exists():         # result without stored patches: read whatever the clone still holds
-                    before, hashes = set(), {}
-                else:
-                    before, hashes = clone_snapshot(ctx)
-                    out = H.run_codex(ctx, task, runner=runner)
-                    outcome_kind = out.kind
-                    if out.kind not in ("OK", "BLOCKED"):
-                        return {"id": task["id"], "outcome": out.kind, "reset_at": out.reset_at, "detail": out.detail}
+                if result_path.exists():
+                    # A result without stored patches cannot be verified: the clone is no baseline (it holds other
+                    # tasks' leftovers). Refuse instead of guessing; `requeue` creates a fresh task.
+                    H.append_event(ctx, "rejected", task["id"], reasons=["result has no stored patches; requeue"])
+                    return {"id": task["id"], "outcome": "REJECTED", "applied": [],
+                            "rejected": ["result has no stored patches; requeue"]}
+                before, hashes = clone_snapshot(ctx)
+                out = H.run_codex(ctx, task, runner=runner)
+                outcome_kind = out.kind
+                if out.kind not in ("OK", "BLOCKED"):
+                    return {"id": task["id"], "outcome": out.kind, "reset_at": out.reset_at, "detail": out.detail}
                 result = json.loads(result_path.read_text(encoding="utf-8"))
                 if result["status"] == "BLOCKED":
                     H.append_event(ctx, "blocked", task["id"], reason=result.get("blocked_reason", ""))

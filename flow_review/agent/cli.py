@@ -63,6 +63,7 @@ def main(argv=None) -> int:
     q.add_argument("--regression", nargs="*", default=[])
     q = sub.add_parser("run"); q.add_argument("--types", nargs="+", default=["REVIEW", "TEST", "IMPLEMENT"])
     q.add_argument("--max", type=int, default=10 ** 6); q.add_argument("--loop", action="store_true")
+    q = sub.add_parser("requeue"); q.add_argument("task_id")
     sub.add_parser("status"); sub.add_parser("verify")
     a = ap.parse_args(argv)
     ctx = H.Ctx(cfg=H.load_config()).ensure()
@@ -81,6 +82,9 @@ def main(argv=None) -> int:
     elif a.cmd == "run":
         done = P.run_pending(ctx, set(a.types), max_tasks=a.max, loop=a.loop)
         print(f"{len(done)} task run(s)")
+    elif a.cmd == "requeue":
+        t = P.requeue(ctx, a.task_id)
+        print(f"requeued {a.task_id} as {t['id']}")
     elif a.cmd == "status":
         print(json.dumps(status(ctx), indent=1))
     elif a.cmd == "verify":
