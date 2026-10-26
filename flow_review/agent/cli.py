@@ -13,6 +13,7 @@ import argparse
 import collections
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -34,7 +35,7 @@ def status(ctx) -> dict:
         with_test += sum(1 for r in rows if r.get("codex_test"))
         fixed += sum(1 for r in rows if str(r.get("fix_status") or "").upper().startswith("FIXED"))
     return {"tasks": len(tasks), "by_type_state": {f"{a}:{b}": n for (a, b), n in sorted(by.items())},
-            "results": len(list(ctx.results.glob("T-*.json"))), "events": len(events),
+            "results": len([p for p in ctx.results.glob("T-*.json") if re.fullmatch(r"T-[A-Z]+-\d{4}\.json", p.name)]), "events": len(events),
             "chain_problems": H.verify_events(ctx), "untested_medium_plus": untested, "rows_with_test": with_test,
             "rows_fixed": fixed}
 
@@ -42,6 +43,8 @@ def status(ctx) -> dict:
 def verify(ctx) -> list[str]:
     problems = H.verify_events(ctx)
     for p in sorted(ctx.results.glob("T-*.json")):
+        if not re.fullmatch(r"T-[A-Z]+-\d{4}\.json", p.name):    # skip <id>.patches.json and similar artifacts
+            continue
         tid = p.stem
         try:
             task = H.load_task(ctx, tid)

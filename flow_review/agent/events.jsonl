@@ -20,3 +20,9 @@
 {"files": ["src/runtime/live_rail_orchestrator.py", "tests/flow_review/test_fr_112.py"], "hash": "8349d34a89d8b71c", "kind": "patches", "patches_sha": "48266fc63e0b405e", "prev": "64a3bc2a6641d6b5", "task": "T-IMPLEMENT-0002", "ts": "2026-10-26T21:08:31"}
 {"bug": "FR-112", "commit": "d14c9f89", "diff_sha": "b7e47ee28581d6b2", "hash": "3c1e7775d106168b", "kind": "applied", "prev": "8349d34a89d8b71c", "task": "T-IMPLEMENT-0002", "ts": "2026-10-26T21:08:43"}
 {"hash": "901e6f569b49aee7", "kind": "complete", "prev": "3c1e7775d106168b", "task": "T-IMPLEMENT-0002", "ts": "2026-10-26T21:08:43"}
+{"dedupe_key": "impl:FR-107:retry2", "hash": "e5a839717f888a86", "kind": "queued", "prev": "901e6f569b49aee7", "prompt_sha": "3ea40c45ccc5f205", "task": "T-IMPLEMENT-0003", "ts": "2026-10-26T21:10:31"}
+{"hash": "c5a4f4e2e9e9df97", "kind": "started", "mode": "workspace-write", "prev": "e5a839717f888a86", "task": "T-IMPLEMENT-0003", "ts": "2026-10-26T21:10:35", "workdir": "C:\\Tradelatest-codex-clone"}
+{"hash": "e45b9f943c26b272", "kind": "result", "prev": "c5a4f4e2e9e9df97", "result_sha": "ab9671821f35a7dc", "status": "DONE", "task": "T-IMPLEMENT-0003", "ts": "2026-10-26T21:12:12"}
+{"files": ["src/live/mt5_bridge.py", "tests/flow_review/test_fr_107.py"], "hash": "e1701633b231389c", "kind": "patches", "patches_sha": "a019fe1bd5363d46", "prev": "e45b9f943c26b272", "task": "T-IMPLEMENT-0003", "ts": "2026-10-26T21:12:13"}
+{"bug": "FR-107", "commit": "91032868", "diff_sha": "5d821915160d5ecd", "hash": "772806d39c6b3550", "kind": "applied", "prev": "e1701633b231389c", "task": "T-IMPLEMENT-0003", "ts": "2026-10-26T21:12:22"}
+{"hash": "134bdd883d7e09c0", "kind": "complete", "prev": "772806d39c6b3550", "task": "T-IMPLEMENT-0003", "ts": "2026-10-26T21:12:22"}
