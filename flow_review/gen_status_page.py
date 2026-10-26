@@ -359,5 +359,83 @@ code {{ font-family:var(--mono); font-size:.92em }}
 <p class=dim>Generated {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')} by flow_review/gen_status_page.py.</p>
 </main>
 """
+TABLE_CSS = """
+.tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line);
+  background:var(--surface); font-size:12.5px }
+.tools input, .tools select, .tools button { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line);
+  border-radius:4px; padding:4px 8px; min-height:30px }
+.tools input[type=search] { flex:1 1 200px; min-width:140px }
+.tools button { cursor:pointer } .tools button:disabled { opacity:.45; cursor:default }
+.tools :focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+.tools .count { color:var(--mut); margin-left:auto; font-variant-numeric:tabular-nums }
+.tools label { color:var(--mut); display:flex; align-items:center; gap:4px }
+"""
+TABLE_JS = r"""
+(function () {
+  var MIN_ROWS = 12;
+  function text(c) { return (c.textContent || '').replace(/\s+/g, ' ').trim(); }
+  document.querySelectorAll('table').forEach(function (table, ti) {
+    var all = Array.prototype.slice.call(table.querySelectorAll('tr'));
+    var head = table.querySelector('thead tr');
+    if (!head && all.length && all[0].querySelectorAll('td').length === 0) head = all[0];
+    var rows = all.filter(function (r) { return r !== head && r.querySelectorAll('th,td').length; });
+    if (rows.length <= MIN_ROWS) return;
+    var wrap = table.closest('.scroll') || table.parentNode;
+    var state = { q: '', size: 15, page: 0, cols: {} };
+    var tools = document.createElement('div');
+    tools.className = 'tools';
+    var id = 'tbl' + ti;
+    var search = document.createElement('input');
+    search.type = 'search'; search.placeholder = 'Filter rows'; search.id = id + 'q';
+    search.setAttribute('aria-label', 'Filter rows');
+    tools.appendChild(search);
+    var headers = head ? Array.prototype.slice.call(head.children) : [];
+    headers.forEach(function (h, ci) {
+      var vals = {};
+      rows.forEach(function (r) { var c = r.children[ci]; if (c) vals[text(c)] = 1; });
+      var keys = Object.keys(vals);
+      if (keys.length < 2 || keys.length > 8 || h.classList.contains('n')) return;
+      if (keys.some(function (k) { return k.length > 28; })) return;
+      var sel = document.createElement('select');
+      sel.id = id + 'c' + ci;
+      sel.setAttribute('aria-label', 'Filter by ' + text(h));
+      var all0 = document.createElement('option'); all0.value = ''; all0.textContent = text(h) + ': all';
+      sel.appendChild(all0);
+      keys.sort().forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = k; sel.appendChild(o); });
+      sel.addEventListener('change', function () { state.cols[ci] = sel.value; state.page = 0; render(); });
+      tools.appendChild(sel);
+    });
+    var size = document.createElement('select'); size.id = id + 's'; size.setAttribute('aria-label', 'Rows per page');
+    [10, 15, 25, 50, 100].forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n + ' / page'; if (n === 15) o.selected = true; size.appendChild(o); });
+    var prev = document.createElement('button'); prev.type = 'button'; prev.textContent = 'Prev'; prev.setAttribute('aria-label', 'Previous page');
+    var next = document.createElement('button'); next.type = 'button'; next.textContent = 'Next'; next.setAttribute('aria-label', 'Next page');
+    var count = document.createElement('span'); count.className = 'count'; count.setAttribute('aria-live', 'polite');
+    tools.appendChild(size); tools.appendChild(prev); tools.appendChild(next); tools.appendChild(count);
+    wrap.parentNode.insertBefore(tools, wrap);
+    var haystack = rows.map(function (r) { return text(r).toLowerCase(); });
+    function render() {
+      var q = state.q.toLowerCase();
+      var hits = [];
+      rows.forEach(function (r, i) {
+        var ok = !q || haystack[i].indexOf(q) !== -1;
+        if (ok) for (var ci in state.cols) { if (state.cols[ci] && (!r.children[ci] || text(r.children[ci]) !== state.cols[ci])) { ok = false; break; } }
+        if (ok) hits.push(r); else r.hidden = true;
+      });
+      var pages = Math.max(1, Math.ceil(hits.length / state.size));
+      if (state.page >= pages) state.page = pages - 1;
+      var lo = state.page * state.size, hi = lo + state.size;
+      hits.forEach(function (r, i) { r.hidden = !(i >= lo && i < hi); });
+      prev.disabled = state.page === 0; next.disabled = state.page >= pages - 1;
+      count.textContent = hits.length ? (lo + 1) + '–' + Math.min(hi, hits.length) + ' of ' + hits.length + (hits.length !== rows.length ? ' (filtered from ' + rows.length + ')' : '') : 'No matching rows';
+    }
+    search.addEventListener('input', function () { state.q = search.value; state.page = 0; render(); });
+    size.addEventListener('change', function () { state.size = parseInt(size.value, 10); state.page = 0; render(); });
+    prev.addEventListener('click', function () { state.page--; render(); });
+    next.addEventListener('click', function () { state.page++; render(); });
+    render();
+  });
+})();
+"""
+page = page.replace("</style>", TABLE_CSS + "</style>", 1).replace("</main>", "</main>\n<script>" + TABLE_JS + "</script>", 1)
 (R / "coverage_report.html").write_text(page, encoding="utf-8", newline="\n")
 print("written", len(page), "bytes;", total_flows, "flows;", bug_tot["rows"], "rows")
