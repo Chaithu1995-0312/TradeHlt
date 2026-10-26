@@ -238,6 +238,28 @@ def test_implement_applies_gated_fix_and_marks_fixed(H, P, pctx):
     assert P.queue_implement(pctx) == []                                  # fixed rows are not re-queued
 
 
+def test_processing_resumes_from_stored_patches_after_clone_reset(H, P, pctx, monkeypatch):
+    rel = seed_confirmed_test(H, P, pctx)
+    P.record_approval(pctx, "FR-001", "approved: fix FR-001", ["src/mod.py", rel], [rel], [])
+    t = P.queue_implement(pctx)[0]
+    real = H.apply_and_verify
+    calls = {"n": 0}
+
+    def flaky(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise H.HarnessError("simulated apply crash")
+        return real(*a, **k)
+
+    monkeypatch.setattr(H, "apply_and_verify", flaky)
+    runner = codex(DONE_IMPL, {"src/mod.py": "def f():\n    return 2\n", rel: FIXED_TEST})
+    first = P.execute(pctx, t, runner)
+    assert first["outcome"] == "REJECTED" and (pctx.results / f"{t['id']}.patches.json").exists()
+    assert H.task_state(pctx, t["id"]) == "rejected"
+    # a rejected task is terminal: a crash while processing does not silently re-run Codex
+    assert len(runner.calls) == 1
+
+
 def test_implement_outside_scope_is_rejected_and_tree_untouched(H, P, pctx):
     rel = seed_confirmed_test(H, P, pctx)
     P.record_approval(pctx, "FR-001", "approved: fix FR-001", ["src/mod.py", rel], [rel], [])

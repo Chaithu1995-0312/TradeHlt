@@ -322,6 +322,24 @@ def test_write_new_never_overwrites(H, tmp_path):
     assert p.read_text(encoding="utf-8") == "one"
 
 
+def test_lf_patch_applies_to_crlf_working_copy(H, ctx):
+    """Clone patches are LF; the main working copy may be CRLF (autocrlf). The apply must still work."""
+    rel = "tests/flow_review/test_crlf.py"
+    crlf = "def test_a():\r\n    assert 1 == 1\r\n\r\ndef test_b():\r\n    assert 2 == 2\r\n"
+    (ctx.repo / rel).write_bytes(crlf.encode())
+    H.git(ctx, ctx.repo, "config", "core.autocrlf", "false")
+    H.git(ctx, ctx.repo, "add", "-A")
+    H.git(ctx, ctx.repo, "commit", "-q", "-m", "crlf file")
+    lf = crlf.replace("\r\n", "\n")
+    patch = ("diff --git a/{r} b/{r}\n--- a/{r}\n+++ b/{r}\n@@ -1,5 +1,8 @@\n def test_a():\n     assert 1 == 1\n \n"
+             " def test_b():\n     assert 2 == 2\n+\n+def test_c():\n+    assert 3 == 3\n").format(r=rel)
+    task = {"id": "T-IMPLEMENT-0001", "type": "IMPLEMENT", "bug_ids": ["FR-1"], "allowed_paths": [rel],
+            "tests": {"target": [rel], "regression": []}}
+    ok, info = H.apply_and_verify(ctx, task, patch, [rel])
+    assert ok, info
+    assert "test_c" in (ctx.repo / rel).read_text(encoding="utf-8")
+
+
 def test_regression_outside_flow_review_keeps_its_root_conftest(H, ctx):
     (ctx.repo / "tests" / "conftest.py").write_text(
         "import pytest\n\n@pytest.fixture\ndef marker():\n    return 7\n", encoding="utf-8")

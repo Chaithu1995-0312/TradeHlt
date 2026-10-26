@@ -371,20 +371,36 @@ def execute(ctx, task: dict, runner: Callable) -> dict:
     outcome_kind = "RESULT_EXISTS"
     before = hashes = None
     if task["type"] != "REVIEW":
+        patches_path = ctx.results / f"{task['id']}.patches.json"
         with H.lock(ctx, "clone"):
-            before, hashes = clone_snapshot(ctx)
-            if not result_path.exists():
-                out = H.run_codex(ctx, task, runner=runner)
-                outcome_kind = out.kind
-                if out.kind not in ("OK", "BLOCKED"):
-                    return {"id": task["id"], "outcome": out.kind, "reset_at": out.reset_at, "detail": out.detail}
-            result = json.loads(result_path.read_text(encoding="utf-8"))
+            if patches_path.exists():            # resume: the verification input is the stored artifact, not the clone
+                result = json.loads(result_path.read_text(encoding="utf-8"))
+                patches = json.loads(patches_path.read_text(encoding="utf-8"))
+            else:
+                if result_path.exists():         # result without stored patches: read whatever the clone still holds
+                    before, hashes = set(), {}
+                else:
+                    before, hashes = clone_snapshot(ctx)
+                    out = H.run_codex(ctx, task, runner=runner)
+                    outcome_kind = out.kind
+                    if out.kind not in ("OK", "BLOCKED"):
+                        return {"id": task["id"], "outcome": out.kind, "reset_at": out.reset_at, "detail": out.detail}
+                result = json.loads(result_path.read_text(encoding="utf-8"))
+                if result["status"] == "BLOCKED":
+                    H.append_event(ctx, "blocked", task["id"], reason=result.get("blocked_reason", ""))
+                    return {"id": task["id"], "outcome": "BLOCKED", "detail": result.get("blocked_reason", "")}
+                patches = patches_by_file(ctx, before, hashes)
+                H.write_new(patches_path, json.dumps(patches, indent=1, sort_keys=True))
+                H.append_event(ctx, "patches", task["id"], files=sorted(patches),
+                               patches_sha=H.sha(json.dumps(patches, sort_keys=True)))
             if result["status"] == "BLOCKED":
-                H.append_event(ctx, "blocked", task["id"], reason=result.get("blocked_reason", ""))
                 return {"id": task["id"], "outcome": "BLOCKED", "detail": result.get("blocked_reason", "")}
-            patches = patches_by_file(ctx, before, hashes)
-            with H.lock(ctx, "main_apply"):
-                summary = (process_test if task["type"] == "TEST" else process_implement)(ctx, task, result, patches)
+            try:
+                with H.lock(ctx, "main_apply"):
+                    summary = (process_test if task["type"] == "TEST" else process_implement)(ctx, task, result, patches)
+            except H.HarnessError as exc:        # a patch that cannot be applied is a rejection, never a crash
+                H.append_event(ctx, "rejected", task["id"], reasons=[str(exc)[:400]])
+                return {"id": task["id"], "outcome": "REJECTED", "rejected": [str(exc)[:400]], "applied": []}
         if task["type"] == "IMPLEMENT" and summary.get("applied"):
             H.append_event(ctx, "complete", task["id"])
         return {"id": task["id"], "outcome": outcome_kind, **summary}

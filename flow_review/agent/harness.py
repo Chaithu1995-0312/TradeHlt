@@ -206,6 +206,8 @@ def verify_events(ctx: Ctx) -> list[str]:
     return problems
 
 
+# CRLF working copies (autocrlf) must accept LF patches produced in the clone
+APPLY_FLAGS = ("--whitespace=nowarn", "--ignore-whitespace")
 TERMINAL = {"applied", "rejected", "false_alarm", "ingested", "blocked"}
 
 
@@ -469,8 +471,8 @@ def apply_and_verify(ctx: Ctx, task: dict, patch: str, names: list[str]) -> tupl
     dirty = _dirty(ctx, names)
     if dirty:
         return False, f"main tree has uncommitted changes on {dirty}: not touching another session's work"
-    git(ctx, ctx.repo, "apply", "--check", "--whitespace=nowarn", "-", input=patch)
-    git(ctx, ctx.repo, "apply", "--whitespace=nowarn", "-", input=patch)
+    git(ctx, ctx.repo, "apply", "--check", *APPLY_FLAGS, "-", input=patch)
+    git(ctx, ctx.repo, "apply", *APPLY_FLAGS, "-", input=patch)
     ok, why = False, ""
     try:
         if task["type"] == "TEST":
@@ -505,7 +507,7 @@ def apply_and_verify(ctx: Ctx, task: dict, patch: str, names: list[str]) -> tupl
     finally:
         if not ok:
             # reverse the patch: tracked files are restored, files the patch created are removed again
-            git(ctx, ctx.repo, "apply", "-R", "--whitespace=nowarn", "-", input=patch, check=False)
+            git(ctx, ctx.repo, "apply", "-R", *APPLY_FLAGS, "-", input=patch, check=False)
 
 
 # ── bug rows / ledgers ───────────────────────────────────────────────────────
