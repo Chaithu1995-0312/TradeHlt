@@ -1,9 +1,7 @@
 """FR-107: unknown order actions must not turn into sell orders."""
-import pytest
 from test_fr_103 import bridge
 
 
-@pytest.mark.xfail(strict=True, reason="FR-107")
 def test_unknown_action_does_not_submit_sell(tmp_path, monkeypatch):
     mt5, requests = bridge(tmp_path, monkeypatch)
     try:

@@ -195,6 +195,10 @@ class MT5Bridge:
             logger.debug("MT5Bridge: disabled — order not sent.")
             return None
 
+        if action.upper() not in ("BUY", "SELL"):
+            logger.warning("MT5Bridge: invalid order action %s", action)
+            return None
+
         lot_size = max(self._lot_min, min(self._lot_max, round(lot_size, 2)))
         order_type = self._ORDER_BUY if action.upper() == "BUY" else self._ORDER_SELL
 
