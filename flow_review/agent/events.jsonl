@@ -3,3 +3,9 @@
 {"hash": "6e307def183957a3", "kind": "result", "prev": "7ba1a7026e813542", "result_sha": "0fcedc259deeabef", "status": "DONE", "task": "T-REVIEW-0001", "ts": "2026-10-26T19:46:45"}
 {"duplicates": 0, "flows_advanced": 3, "hash": "a36308bc90f6644a", "kind": "ingested", "prev": "6e307def183957a3", "rows_added": ["FRD-015", "FRD-016"], "task": "T-REVIEW-0001", "ts": "2026-10-26T19:46:45"}
 {"hash": "8a2539be68ada3a4", "kind": "complete", "prev": "a36308bc90f6644a", "task": "T-REVIEW-0001", "ts": "2026-10-26T19:46:46"}
+{"dedupe_key": "test:FRD-015,FRD-016", "hash": "f55db42b80346175", "kind": "queued", "prev": "8a2539be68ada3a4", "prompt_sha": "df8886e7f352d648", "task": "T-TEST-0001", "ts": "2026-10-26T19:47:06"}
+{"hash": "d3096058f11a9def", "kind": "started", "mode": "workspace-write", "prev": "f55db42b80346175", "task": "T-TEST-0001", "ts": "2026-10-26T19:47:15", "workdir": "C:\\Tradelatest-codex-clone"}
+{"hash": "8b1a1bd7caf544de", "kind": "result", "prev": "d3096058f11a9def", "result_sha": "28ae3a2fe5d82773", "status": "DONE", "task": "T-TEST-0001", "ts": "2026-10-26T19:49:30"}
+{"bug": "FRD-015", "commit": "28ca1e6a", "diff_sha": "4a8d3c48b25461ad", "hash": "32f4c5ff1355dc6d", "kind": "applied", "prev": "8b1a1bd7caf544de", "task": "T-TEST-0001", "ts": "2026-10-26T19:49:41"}
+{"bug": "FRD-016", "commit": "2d749839", "diff_sha": "b5921ad56a4c0daf", "hash": "886f78b052a2386d", "kind": "applied", "prev": "32f4c5ff1355dc6d", "task": "T-TEST-0001", "ts": "2026-10-26T19:49:55"}
+{"hash": "ff785f50cbf8fb79", "kind": "complete", "prev": "886f78b052a2386d", "task": "T-TEST-0001", "ts": "2026-10-26T19:49:55"}
