@@ -303,6 +303,86 @@ code {{ font-family:var(--mono); font-size:.92em }}
 </section>
 
 <section>
+  <h2>Application flows, with review findings</h2>
+  <p class=mut>How the trading system itself runs, drawn from <code>docs/architecture/signal-flow.md</code>, finding F-103 (backtest and live run on
+  separate rails) and the code read during this review. Each step carries the bug rows found there.
+  <b>Green</b> = fixed, <b>red</b> = open High, <b>amber</b> = open Medium, grey = no open Medium+ row from this review.</p>
+
+  <h3>1. Backtest rail (BacktestRunner)</h3>
+  <pre class="mermaid">
+flowchart TD
+  C[("XAUUSD M15 corpus<br/>corpus_store.load")] --> FP["FeaturePipeline<br/>71-dim canonical vector"]
+  FP --> CRT["CRT state machine<br/>crt_engine_v2.process_candle<br/>RANGE → SWEEP → DISPLACEMENT → EXPANSION → RETEST"]
+  CRT -->|TRADE_OPENED| P5["Phase-5 scorer gate"]
+  P5 --> FM["FeatureMonitor drift gate<br/>FR-012 fixed: fails closed"]
+  FM --> SO["StrategyOrchestrator consensus S1-S10<br/>FR-014 fixed · FR-002, 005, 007 fixed (S5, S6)"]
+  SO --> ER["EngineRunner gate<br/>crt · gaussian · zone_gate · rr → Fusion → Decision<br/>FR-008 fixed: exception vetoes"]
+  ER --> DE["DecisionEngine<br/>FR-140 open: NaN evidence approves"]
+  DE -->|approved| TJ["TradeJournal fills and costs<br/>FR-053 fixed: short-side spread · FR-054 open: zero-lot trade booked"]
+  TJ --> EX["ExecutionEngine.update_trade<br/>TP1 partial · trail · TP2<br/>FR-016 fixed: gap through TP2"]
+  EX --> RM["Metrics and reports<br/>FR-055 open: H4 ROI uses 15-min bars · FR-087 open: cost hash"]
+  CLI["backtest_v2 CLI"] --> C
+  CLI -.->|--instrument AUTO| BAD1["FR-085 open (High): instrument specs lost"]
+  CLI -.->|run_all batch| BAD2["FR-088 open: HTF clock guard skipped"]
+  CRT --> TEL["CRT telemetry<br/>FR-019, 021, 023, 024 fixed"]
+  classDef fixed fill:#d6efe6,stroke:#1d6b57,color:#17201c
+  classDef high fill:#f6d5cf,stroke:#b2412e,color:#17201c
+  classDef med fill:#f6e6c4,stroke:#b07a1c,color:#17201c
+  class FM,SO,ER,EX,TEL fixed
+  class TJ,DE,RM,BAD2 med
+  class BAD1 high
+  </pre>
+
+  <h3>2. Live / paper rail (LiveRailOrchestrator)</h3>
+  <pre class="mermaid">
+flowchart TD
+  T["Ticks"] --> BB["BarBuilder<br/>FR-119 unsure: reversed tick stops the pump"]
+  BB --> LF["LiveRailFeeder<br/>FR-116 unsure: failed build cached as warmup"]
+  LF --> LH["live_engine_hook<br/>FeatureStore boundary"]
+  LH --> ORC["StrategyOrchestrator pre-run<br/>supplies consensus direction (FR-010 closed by decision)"]
+  ORC --> ER2["EngineRunner → Fusion → DecisionEngine"]
+  ER2 --> PL["ExecutionPlannerV1_2<br/>entry · SL · TP · TTL"]
+  PL --> UG["UltronRiskGate<br/>FR-106 / FR-113 open: daily counters reset on first call"]
+  UG --> KS["Kill switch<br/>FR-112 open (High): tripped switch leaves decision approve"]
+  KS --> MT["mt5_bridge order<br/>FR-107 open (High): any non-BUY sent as SELL"]
+  LR["run_until_exhausted / bar queue<br/>FR-118, FR-121 open: consumer exception hangs the drain"] -.-> LF
+  NOTE["F-073: no production live rail yet<br/>paper callers only"] -.-> MT
+  classDef high fill:#f6d5cf,stroke:#b2412e,color:#17201c
+  classDef med fill:#f6e6c4,stroke:#b07a1c,color:#17201c
+  class KS,MT high
+  class UG,LR med
+  </pre>
+
+  <h3>3. Research and measurement (Tier B)</h3>
+  <pre class="mermaid">
+flowchart TD
+  RAW[("MT5 / Binance CSV")] --> CS["corpus_store.load → AdmittedCorpus<br/>FRB-018 (High): plausibility checks skipped on own-identity files<br/>FRB-023 (High): non-identity timestamps parsed month-first"]
+  CS --> BM["Bar matrix and labels<br/>oracle labeler · FRB-058 (High): corpus identity check optional"]
+  BM --> WK["Reference walkers<br/>FRB-009, 010, 011 (High): bad direction / inverted stop / None trail accepted"]
+  WK --> SC["Scans and null models<br/>FRB-069 (High): block permutation wrong for unequal blocks · FRB-345: p-value"]
+  SC --> MC["Measurement contracts and results"]
+  MC --> FD["Findings F-NNN<br/>docs/current-findings.md"]
+  CS --> ID["Identity certify / check / query<br/>FRB-029, 033, 040 (High): PASS despite producer errors"]
+  classDef high fill:#f6d5cf,stroke:#b2412e,color:#17201c
+  class CS,BM,WK,SC,ID high
+  </pre>
+
+  <h3>4. Governance, agent and control plane (Tier C)</h3>
+  <pre class="mermaid">
+flowchart LR
+  CV["ConfigValidator.validate<br/>FR-025 (High): warmup 30 overrides 78 · FR-026: wrong version params"] --> PM["PromotionManager"] --> PC[("production config + promotion_log")]
+  NL["Agent: natural-language command"] --> AC["AgentCore / goal loop<br/>FRC-012, 013 (High) open"] --> IR["IntentRouter<br/>FRC-030 open: injected LLM never called"] --> PCo["PlanCompiler"] --> EXE["Executor + path guard<br/>FRC-014 (High) open: path traversal accepted"]
+  CP["Control plane jobs<br/>FRC-002, 003, 004 open"] --> EXE
+  EXE --> TOOLS["Agent modes and tools: engine, fusion, risk, backtest, promotion<br/>FRC-032 to 045 open (High): wrong config types / APIs"]
+  classDef high fill:#f6d5cf,stroke:#b2412e,color:#17201c
+  classDef med fill:#f6e6c4,stroke:#b07a1c,color:#17201c
+  class CV,AC,EXE,TOOLS high
+  class IR,CP med
+  </pre>
+  <p class=mut>Severities in diagrams 3 and 4 are the cross-checker's ratings; FRC rows were not individually re-verified for this page. Exact claims and tests are in the tables below.</p>
+</section>
+
+<section>
   <h2>Pending plan</h2>
   <div class=cols>
     <div class=card><h3>1. Fix what matters (now)</h3><ol>
