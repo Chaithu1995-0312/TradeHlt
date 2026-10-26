@@ -448,7 +448,10 @@ def gate_diff(ctx: Ctx, task: dict, patch: str, names: list[str]) -> list[str]:
 
 
 def run_pytest(ctx: Ctx, nodeids: list[str], runxfail: bool) -> tuple[int, str]:
-    argv = [ctx.cfg["python"], "-m", "pytest", "-q", "-p", "no:cacheprovider", "--confcutdir=tests/flow_review"]
+    argv = [ctx.cfg["python"], "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    # flow_review tests are isolated from the root conftest; any other test needs its normal conftest chain
+    if nodeids and all(n.replace("\\", "/").startswith("tests/flow_review/") for n in nodeids):
+        argv.append("--confcutdir=tests/flow_review")
     if runxfail:
         argv.append("--runxfail")
     proc = subprocess.run(argv + nodeids, cwd=str(ctx.repo), capture_output=True, text=True, encoding="utf-8",

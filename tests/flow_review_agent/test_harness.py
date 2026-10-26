@@ -320,3 +320,12 @@ def test_write_new_never_overwrites(H, tmp_path):
     with pytest.raises(FileExistsError):
         H.write_new(p, "two")
     assert p.read_text(encoding="utf-8") == "one"
+
+
+def test_regression_outside_flow_review_keeps_its_root_conftest(H, ctx):
+    (ctx.repo / "tests" / "conftest.py").write_text(
+        "import pytest\n\n@pytest.fixture\ndef marker():\n    return 7\n", encoding="utf-8")
+    (ctx.repo / "tests" / "test_root.py").write_text("def test_uses_root(marker):\n    assert marker == 7\n",
+                                                     encoding="utf-8")
+    rc, out = H.run_pytest(ctx, ["tests/test_root.py"], runxfail=False)
+    assert rc == 0, out                      # would fail with --confcutdir=tests/flow_review
