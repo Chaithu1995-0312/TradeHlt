@@ -72,6 +72,7 @@ def test_w1_delegates_exactly_to_existing_calendar_aggregation():
 def test_atr_independent_recompute_respects_absent_prior_close():
     frame=pd.DataFrame({"timestamp":pd.date_range("2026-01-01",periods=30,freq="15min"),
                        "open":100.,"high":102.,"low":98.,"close":101.,"volume":1.})
+    frame.attrs["instrument"]="BTCUSD"   # same tag data_layer.load_pool sets; FeaturePipeline needs it for the D1 grid
     root=Path(__file__).resolve().parents[2]
     active=(root/"configs/production/ACTIVE_VERSION").read_text().strip()
     cfg=json.loads((root/"configs/production"/(active+".json")).read_text(encoding="utf-8"))["feature_pipeline"]

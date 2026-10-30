@@ -13,7 +13,15 @@ import numpy as np
 import pandas as pd
 import yaml
 from features.feature_pipeline import FeaturePipeline
-from h4_loader import load_h4_utc
+from h4_loader import load_h4_utc, load_h4_file_time   # native H4 is FORENSIC/NOT_ADMITTED: the SSOT refuses it
+from data_ingestion.corpus_store import load as _corpus_load
+
+
+def _m15_file_time():
+    """Admitted M15 through the SSOT, timestamps back in the file's own server time (the audit buckets server-time 4h)."""
+    df = _corpus_load(os.path.join(ROOT, "data", "mt5", "XAUUSD_M15.csv"), "XAUUSD", "M15", sequence_check=False).frame()
+    df["timestamp"] = pd.to_datetime(df.pop("source_timestamp"))
+    return df
 
 ACTIVE = open(os.path.join(ROOT, "configs", "production", "ACTIVE_VERSION"), encoding="utf-8").read().strip()   # §4.0
 raw, CLOCK_ID = load_h4_utc()
@@ -58,7 +66,7 @@ o, h, l, c, v = (raw[k].to_numpy(float) for k in ("open", "high", "low", "close"
 # ---- data check 1: candle consistency + timestamps (whole file, before warmup drop) ----
 bad_hi = int((h < np.maximum(o, c)).sum()); bad_lo = int((l > np.minimum(o, c)).sum())
 flat = int((h == l).sum()); zero_v = int((v <= 0).sum())
-ts_srv = pd.to_datetime(pd.read_csv(os.path.join(ROOT, "data", "mt5", "XAUUSD_H4.csv"), usecols=["timestamp"])["timestamp"])
+ts_srv = load_h4_file_time()["timestamp"]
 dup = int(ts_srv.duplicated().sum()); nonmono = int((ts_srv.diff().dt.total_seconds() <= 0).sum())
 step_h = ts_srv.diff().dt.total_seconds().div(3600)
 gaps = step_h[(step_h > 4)]
@@ -73,11 +81,10 @@ add("high", {"id": "ohlcv-candle-consistency", "kind": "data", "title": "Every b
     "open": bool(bad_hi + bad_lo + dup + nonmono > 0)})
 
 # ---- data check 2: H4 == 4h buckets of the M15 file (both are server time on the same clock) ----
-m = pd.read_csv(os.path.join(ROOT, "data", "mt5", "XAUUSD_M15.csv"))
-m["timestamp"] = pd.to_datetime(m["timestamp"]); m["b"] = m["timestamp"].dt.floor("4h")
+m = _m15_file_time(); m["b"] = m["timestamp"].dt.floor("4h")
 agg = m.groupby("b").agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"),
                          volume=("volume", "sum"), slots=("open", "size"), first=("timestamp", "min"))
-h4s = pd.read_csv(os.path.join(ROOT, "data", "mt5", "XAUUSD_H4.csv")); h4s["timestamp"] = pd.to_datetime(h4s["timestamp"])
+h4s = load_h4_file_time()
 h4s = h4s.set_index("timestamp")
 ov = h4s.index.intersection(agg.index)
 eq = {k: int((np.abs(h4s.loc[ov, k].to_numpy(float) - agg.loc[ov, k].to_numpy(float)) < 1e-9).sum()) for k in ("open", "high", "low", "close", "volume")}

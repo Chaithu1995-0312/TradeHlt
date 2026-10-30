@@ -22,6 +22,9 @@ from data_ingestion.ohlcv_schema import ClockProvenanceError
 
 REPO = Path(__file__).resolve().parents[1]
 XAU = REPO / "data" / "mt5" / "XAUUSD_M15.csv"
+# Every corpus_load (tmp corpora too) validates the bound datasets' files, which are gitignored:
+# on a clone without data/mt5 these tests cannot run, so they skip instead of failing (CI).
+needs_bound_data = pytest.mark.skipif(not XAU.is_file(), reason="bound XAUUSD corpora absent (data/ is gitignored)")
 
 MT5 = {"provider": "mt5", "broker": "ICMarkets", "timezone": "America/New_York",
        "server_midnight_local": "17:00"}
@@ -54,6 +57,7 @@ def _rec(path: Path, **kw) -> dict:
 
 
 # ── A: broker-local XAUUSD -> correct UTC ────────────────────────────────────────────────────
+@needs_bound_data
 def test_A_xau_server_time_to_utc_and_full_corpus_parity_with_legacy_reference():
     clock = _clock()
     # winter (EST, UTC-5): server 00:00 == 17:00 NY == 22:00 UTC the previous day => +2h server offset
@@ -71,6 +75,7 @@ def test_A_xau_server_time_to_utc_and_full_corpus_parity_with_legacy_reference()
 
 
 # ── B: UTC feed unchanged ────────────────────────────────────────────────────────────────────
+@needs_bound_data
 def test_B_utc_feed_is_not_converted(tmp_path):
     p = _write(tmp_path / "BTCUSDT_M5.csv", [("2026-03-10 00:00:00", 100.0), ("2026-03-10 00:05:00", 101.0)])
     c = corpus_load(p, "BTCUSDT", sequence_check=False)    # tmp tree is declared constructed_utc
@@ -126,6 +131,7 @@ def test_D_session_filter_reads_utc_directly():
 
 
 # ── E: canonical UTC cannot be normalized twice ──────────────────────────────────────────────
+@needs_bound_data
 def test_E_double_normalization_refused(tmp_path):
     p = _write(tmp_path / "x_M15.csv", [("2026-03-10 00:00:00", 1.0)])
     c = corpus_load(p, "XAUUSD", sequence_check=False)
@@ -150,6 +156,14 @@ _BOUNDARY_FILES = {
 _ALLOWED_OUTSIDE = {
     "tools/xau_chart/xau_10d_features.py":
         "fresh MT5 pull (not a corpus) normalized through the CONFIGURED clock",
+    "tools/feature_audit/h4_loader.py":
+        "read-only audit loader: require_reviewed_clock checks record + SHA, then the one converter",
+    # number_validation: sealed BTCUSD pool experiment; each file is SHA- and row-count-pinned and
+    # require_reviewed_clock-gated (clock must be mt5_icmarkets_xau) before the one converter runs.
+    "src/research/number_validation/data_layer.py":
+        "SHA/rows-pinned, reviewed-clock-gated pool load through the one converter",
+    "src/research/number_validation/experiment.py":
+        "split boundaries declared in source clock, converted with the pool's reviewed clock",
 }
 
 
@@ -210,6 +224,7 @@ def _restore_session_declarations():
 
 
 # ── G: identity and clock stay attached to the same corpus ───────────────────────────────────
+@needs_bound_data
 def test_G_provenance_carries_identity_and_clock():
     c = corpus_load(XAU, "XAUUSD", sequence_check=False)
     prov = c.provenance()
@@ -322,6 +337,7 @@ def test_N_detector_cannot_admit_or_write():
 
 
 # ── H: market calendar reproduces the broker HTF grid exactly ────────────────────────────────
+@needs_bound_data
 def test_H_calendar_wall_equals_broker_grid_on_the_standing_corpus():
     from features.market_calendar import calendar_for_instrument
     c = corpus_load(XAU, "XAUUSD", sequence_check=False)

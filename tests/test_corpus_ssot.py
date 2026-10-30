@@ -235,6 +235,7 @@ _SCRIPT_ALLOWED = {
     "analyze_crt_pipeline.py": "reads decision logs, not OHLCV",
     "scripts/training/phase5_calibration.py": "reads trade ledgers, not OHLCV",
     "scripts/research/candle_state_report.py": "writes a report CSV (mode 'w'), not a read",
+    "tools/btc_chart/extract_ranges.py": "reads a frozen, SHA-checked label CSV (all_bar_reference.csv), not OHLCV",
 }
 
 
@@ -338,6 +339,7 @@ def test_G_program_candidates_must_be_one_corpus(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="different corpora"):
         io_util.resolve_ohlcv(["data/mt5/XAUUSD_M15.csv", str(NEWER)])
 
+@needs   # load() validates the bound corpora, absent on a clone without data/
 def test_cached_corpus_preserves_declared_timeframe_per_view(tmp_path):
     path = tmp_path / "native_h4.csv"
     path.write_text("timestamp,open,high,low,close,volume\n2026-01-01 00:00:00,100,101,99,100,5\n2026-01-01 04:00:00,100,101,99,100,5\n", encoding="utf-8")

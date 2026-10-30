@@ -33,14 +33,14 @@ def test_intrabar_trigger_sl_on_wick():
                             tp1_price=105.0, tp2_price=110.0, status="OPEN")
     candle = SimpleNamespace(high=101.0, low=98.5, close=100.0)
     # Intrabar model exits at the SL level; close-only (candle.close=100) would not.
-    assert CRTEngine._intrabar_trigger_price(trade, candle) == 99.0
+    assert crt_engine_for_test(_cfg())._intrabar_trigger_price(trade, candle)  # instance method since TP2-final (2026-10-29) == 99.0
 
 
 def test_intrabar_trigger_no_touch_returns_close():
     trade = SimpleNamespace(direction=Direction.LONG, sl_price=95.0,
                             tp1_price=110.0, tp2_price=120.0, status="OPEN")
     candle = SimpleNamespace(high=101.0, low=99.0, close=100.0)  # nothing touched
-    assert CRTEngine._intrabar_trigger_price(trade, candle) == 100.0
+    assert crt_engine_for_test(_cfg())._intrabar_trigger_price(trade, candle)  # instance method since TP2-final (2026-10-29) == 100.0
 
 
 # ── exit-model resolution precedence: arg > env > config > default ───────────

@@ -1,7 +1,7 @@
 """Program 12 Slice 2 runner. Research only.
 
 The CLI writes ``ladder_bars.csv`` and declares its clock. This module does not
-call declare_in_process, admit_csv_path, or CandleLoader. It does not edit
+call the in-process clock declaration helper, admit_csv_path, or CandleLoader. It does not edit
 configs/production. Journal pnl_rr is not ladder y.
 
 Below n_clusters 30 the returned report has no mean, no CI, and no expectancy.

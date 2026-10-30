@@ -42,6 +42,22 @@
       "qualname": "<module>"
     },
     {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "9d3facdc96345aa3",
+      "file": "multi_llm/bridge_layer/_build/run1_fvg_join.py",
+      "line": 137,
+      "qualname": "load_trades"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "8c650afd78ac479f",
+      "file": "multi_llm/bridge_layer/_tmp_replay_run1_paths.py",
+      "line": 51,
+      "qualname": "load_trades"
+    },
+    {
       "call": "load_workbook",
       "class": "UNKNOWN",
       "durable_key": "4056bdc0efdc61ba",
@@ -54,24 +70,8 @@
       "class": "UNKNOWN",
       "durable_key": "e6e8420abdd6ffc8",
       "file": "scripts/analysis/all_states_persistence_probe.py",
-      "line": 142,
+      "line": 137,
       "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "46f19a00ad22f68e",
-      "file": "scripts/analysis/b2a_feature_candidate_certification.py",
-      "line": 105,
-      "qualname": "_load_corpus"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "34005ef00341431b",
-      "file": "scripts/analysis/blind_label_sample.py",
-      "line": 58,
-      "qualname": "_load_frame"
     },
     {
       "call": "DictReader",
@@ -86,32 +86,8 @@
       "class": "UNKNOWN",
       "durable_key": "413bb7a0ce77f37e",
       "file": "scripts/analysis/bnbusdt_trade_anatomy.py",
-      "line": 113,
+      "line": 124,
       "qualname": "load_spine"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "55bd7d28dabfb559",
-      "file": "scripts/analysis/crt_episode_number_trace.py",
-      "line": 182,
-      "qualname": "build_ftr_context"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "336acdfd55a5078d",
-      "file": "scripts/analysis/crt_local_math_authority_probe.py",
-      "line": 27,
-      "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "17936832ec922dd8",
-      "file": "scripts/analysis/crt_state_transition_audit_4m.py",
-      "line": 465,
-      "qualname": "main"
     },
     {
       "call": "DictReader",
@@ -124,50 +100,10 @@
     {
       "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "8a9bf40e6e7dc2d6",
-      "file": "scripts/analysis/feature_dag_rolling_certification.py",
-      "line": 58,
-      "qualname": "_load"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "58e6120976da099a",
-      "file": "scripts/analysis/feature_dag_structural_certification.py",
-      "line": 153,
-      "qualname": "_load"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "13f9dd14f48e987d",
-      "file": "scripts/analysis/feature_math_decision_flip_probe.py",
-      "line": 150,
-      "qualname": "run_probe"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "e6c139f4c6966b21",
-      "file": "scripts/analysis/feature_math_drift_probe.py",
-      "line": 86,
-      "qualname": "run_probe"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
       "durable_key": "7f7f086073197115",
       "file": "scripts/analysis/feature_semantic_adjudication_pass_a.py",
-      "line": 54,
+      "line": 49,
       "qualname": "_load_ohlcv"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "d9efbbb14ab0aca5",
-      "file": "scripts/analysis/feature_trace_report.py",
-      "line": 997,
-      "qualname": "main"
     },
     {
       "call": "DictReader",
@@ -180,25 +116,9 @@
     {
       "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "c47674c508459cb1",
-      "file": "scripts/analysis/gd004_disp_rescale_probe.py",
-      "line": 67,
-      "qualname": "run_probe"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "202e0faf03ed865f",
-      "file": "scripts/analysis/gen_dummy_trades.py",
-      "line": 12,
-      "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
       "durable_key": "f372dbe128166018",
       "file": "scripts/analysis/implementation_model_validation_xauusd.py",
-      "line": 239,
+      "line": 234,
       "qualname": "load_corpus"
     },
     {
@@ -210,36 +130,12 @@
       "qualname": "build_fingerprint"
     },
     {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "9edafcc16c05e8b1",
-      "file": "scripts/analysis/mature_semantic_audit.py",
-      "line": 130,
-      "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "194614b0939742dd",
-      "file": "scripts/analysis/mother_range_inside_close.py",
-      "line": 297,
-      "qualname": "main"
-    },
-    {
       "call": "reader",
       "class": "UNKNOWN",
       "durable_key": "7faa4238d2b039c0",
       "file": "scripts/analysis/ohlcv_census.py",
       "line": 199,
       "qualname": "_scan_csv"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "fd20ec8aff640ab9",
-      "file": "scripts/analysis/p001_excursion_probe.py",
-      "line": 105,
-      "qualname": "load_corpus"
     },
     {
       "call": "read_csv",
@@ -262,71 +158,39 @@
       "class": "UNKNOWN",
       "durable_key": "c35212b00511428e",
       "file": "scripts/analysis/phase1_resolver_replay_evidence.py",
-      "line": 214,
+      "line": 389,
       "qualname": "_load_trend_bias_by_ts"
     },
     {
-      "call": "<syntax-error>",
+      "call": "read_table",
       "class": "UNKNOWN",
-      "durable_key": "36f1592c7ee958cd",
-      "file": "scripts/analysis/phase1_resolver_replay_sample_acquisition.py",
-      "line": 1,
-      "qualname": "<module>"
+      "durable_key": "8bc6c695698ead92",
+      "file": "scripts/analysis/phase1_resolver_replay_evidence.py",
+      "line": 717,
+      "qualname": "_engine_atlas_entries"
+    },
+    {
+      "call": "read_table",
+      "class": "UNKNOWN",
+      "durable_key": "c0b12d5cab9caa19",
+      "file": "scripts/analysis/phase1_resolver_replay_evidence.py",
+      "line": 722,
+      "qualname": "_engine_atlas_entries"
     },
     {
       "call": "read_csv",
       "class": "UNKNOWN",
       "durable_key": "d0ee99843260aaf7",
       "file": "scripts/analysis/phase1_run1_feature_truth.py",
-      "line": 134,
+      "line": 129,
       "qualname": "verify_legacy_baseline"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "1225a343d9877570",
-      "file": "scripts/analysis/pit_phaseC_feature_certification.py",
-      "line": 62,
-      "qualname": "_load_corpus"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "ea935807b5aa892c",
-      "file": "scripts/analysis/pit_swing_blast_radius.py",
-      "line": 203,
-      "qualname": "_load_corpus"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "26039c32be5a7578",
-      "file": "scripts/analysis/pit_swing_gateon_ab.py",
-      "line": 121,
-      "qualname": "prove_corpus_parity"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "588566d7dda07bb8",
-      "file": "scripts/analysis/pit_swing_gateon_ab.py",
-      "line": 132,
-      "qualname": "prove_intervention_isolation"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "6673ed6ebc698a13",
-      "file": "scripts/analysis/pit_swing_gateon_ab.py",
-      "line": 197,
-      "qualname": "prove_pc1_local_channel"
     },
     {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "ef517b6dada4588b",
       "file": "scripts/analysis/pit_swing_gateon_ab.py",
-      "line": 333,
+      "line": 336,
       "qualname": "_load_ledger"
     },
     {
@@ -358,7 +222,7 @@
       "class": "UNKNOWN",
       "durable_key": "751971dbba4a9a70",
       "file": "scripts/analysis/run_crt_local_math_parity_audit.py",
-      "line": 41,
+      "line": 36,
       "qualname": "_load_ohlcv"
     },
     {
@@ -374,7 +238,7 @@
       "class": "UNKNOWN",
       "durable_key": "ab5dc88823ad602d",
       "file": "scripts/analysis/run_msip_shadow.py",
-      "line": 68,
+      "line": 63,
       "qualname": "_load_ohlcv"
     },
     {
@@ -386,20 +250,20 @@
       "qualname": "_read_csv_schema"
     },
     {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "e545b0aa74d43f7c",
-      "file": "scripts/analysis/semantic_layer_validation.py",
-      "line": 397,
-      "qualname": "main"
-    },
-    {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "1362150af96569e3",
       "file": "scripts/analysis/session_cost_audit.py",
       "line": 23,
       "qualname": "load_trades"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "5194ed6365490422",
+      "file": "scripts/analysis/set2_consumer_scale_probe.py",
+      "line": 93,
+      "qualname": "main"
     },
     {
       "call": "load_workbook",
@@ -414,7 +278,7 @@
       "class": "UNKNOWN",
       "durable_key": "8515425355b0e4b1",
       "file": "scripts/analysis/v3_config_parity.py",
-      "line": 153,
+      "line": 186,
       "qualname": "_compare_trades"
     },
     {
@@ -422,7 +286,7 @@
       "class": "UNKNOWN",
       "durable_key": "0e9cd8cbdef06afd",
       "file": "scripts/analysis/v3_config_parity.py",
-      "line": 153,
+      "line": 186,
       "qualname": "_compare_trades"
     },
     {
@@ -430,7 +294,7 @@
       "class": "UNKNOWN",
       "durable_key": "c593d5a2d37a52c8",
       "file": "scripts/analysis/xauusd_excel_feature_state_trace.py",
-      "line": 188,
+      "line": 183,
       "qualname": "load_from_xlsx"
     },
     {
@@ -438,7 +302,7 @@
       "class": "UNKNOWN",
       "durable_key": "a89126e0ce51d05d",
       "file": "scripts/analysis/xauusd_excel_feature_state_trace.py",
-      "line": 208,
+      "line": 203,
       "qualname": "load_from_csv"
     },
     {
@@ -454,16 +318,8 @@
       "class": "UNKNOWN",
       "durable_key": "319b233a2be7836a",
       "file": "scripts/backtest/manual_backtest.py",
-      "line": 206,
+      "line": 207,
       "qualname": "load_csv"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "f876af0b5984966b",
-      "file": "scripts/backtest/manual_backtest.py",
-      "line": 757,
-      "qualname": "<module>"
     },
     {
       "call": "read_csv",
@@ -580,9 +436,9 @@
     {
       "call": "<syntax-error>",
       "class": "UNKNOWN",
-      "durable_key": "84fd4c069d0307db",
-      "file": "scripts/governance/build_g001_consumer_attribution.py",
-      "line": 1,
+      "durable_key": "334b01a804f274e3",
+      "file": "scripts/governance/crt_config_construction_census.py",
+      "line": 117,
       "qualname": "<module>"
     },
     {
@@ -616,6 +472,38 @@
       "file": "scripts/governance/enrich_workbooks_with_semantic_identity.py",
       "line": 384,
       "qualname": "main"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "4befd1f135b6d7ca",
+      "file": "scripts/governance/nav_reconcile.py",
+      "line": 123,
+      "qualname": "_iter_sheet"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "84cca80e246a0ae7",
+      "file": "scripts/governance/nav_reconcile.py",
+      "line": 145,
+      "qualname": "_read_csv"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "db707548226c1f12",
+      "file": "scripts/governance/nav_reconcile.py",
+      "line": 154,
+      "qualname": "_first_present_sheet"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "dc23567058e67440",
+      "file": "scripts/governance/nav_reconcile.py",
+      "line": 486,
+      "qualname": "_workbook_sheetnames"
     },
     {
       "call": "DictReader",
@@ -703,17 +591,9 @@
     {
       "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "46319c83146f54e8",
-      "file": "scripts/research/build_bar_matrix.py",
-      "line": 154,
-      "qualname": "build_bar_matrix"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
       "durable_key": "c673a8515c8ba097",
       "file": "scripts/research/crt_range_rebuild_probe.py",
-      "line": 96,
+      "line": 97,
       "qualname": "load_ohlcv"
     },
     {
@@ -725,67 +605,11 @@
       "qualname": "load_engine_trades"
     },
     {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "f49b39240426cd40",
-      "file": "scripts/research/crt_resolver_economic_comparison.py",
-      "line": 235,
-      "qualname": "drive_resolver_with_memory"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "f5055cfe78ef387b",
-      "file": "scripts/research/crt_state_confusion_matrix.py",
-      "line": 109,
-      "qualname": "remap_event_indices_to_ohlcv"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "034cad426558874a",
-      "file": "scripts/research/crt_state_confusion_matrix.py",
-      "line": 281,
-      "qualname": "compute_enriched_frame"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "10b2c84348b00b19",
-      "file": "scripts/research/crt_state_confusion_matrix.py",
-      "line": 364,
-      "qualname": "build_resolver_timeline"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "8bdb8e7b0d35b7cf",
-      "file": "scripts/research/crt_state_confusion_matrix.py",
-      "line": 1068,
-      "qualname": "prepare_engine_context"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "162606e98a0305c5",
-      "file": "scripts/research/crt_state_window_trace.py",
-      "line": 100,
-      "qualname": "_frame_definition"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "45f4c40a1538be80",
-      "file": "scripts/research/crt_state_window_trace.py",
-      "line": 137,
-      "qualname": "_engine_to_raw_offsets"
-    },
-    {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "e5c77956c033b2e0",
       "file": "scripts/research/execution_planner_replay.py",
-      "line": 211,
+      "line": 497,
       "qualname": "main"
     },
     {
@@ -803,22 +627,6 @@
       "file": "scripts/research/exit_geometry_scan.py",
       "line": 100,
       "qualname": "_load_inputs"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "ce0dd8ef63b51c5c",
-      "file": "scripts/research/gaussian_rr_scatter.py",
-      "line": 69,
-      "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "a74392d921f5fb17",
-      "file": "scripts/research/high_acceptance_scan.py",
-      "line": 64,
-      "qualname": "load_raw"
     },
     {
       "call": "DictReader",
@@ -861,28 +669,12 @@
       "qualname": "main"
     },
     {
-      "call": "<syntax-error>",
+      "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "dc4add3d5a03ff7e",
+      "durable_key": "efd3a5cfdec3fb08",
       "file": "scripts/research/jse003_engine_context_history_path_geometry.py",
-      "line": 1,
-      "qualname": "<module>"
-    },
-    {
-      "call": "<syntax-error>",
-      "class": "UNKNOWN",
-      "durable_key": "bc45f07e7c3c400c",
-      "file": "scripts/research/l003h_trail_exit_transition_replay.py",
-      "line": 1,
-      "qualname": "<module>"
-    },
-    {
-      "call": "<syntax-error>",
-      "class": "UNKNOWN",
-      "durable_key": "2ab232ceb042bff8",
-      "file": "scripts/research/l003i_trail_baseline_inversion.py",
-      "line": 1,
-      "qualname": "<module>"
+      "line": 513,
+      "qualname": "main"
     },
     {
       "call": "DictReader",
@@ -893,12 +685,12 @@
       "qualname": "_load_trades"
     },
     {
-      "call": "read_csv",
+      "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "dfbd395ddafdf226",
-      "file": "scripts/research/mc_cpr_l0_residual_harness.py",
-      "line": 60,
-      "qualname": "_load_ohlcv"
+      "durable_key": "3d68b53b9f314a15",
+      "file": "scripts/research/mode_c_btcusdt_h4_study.py",
+      "line": 62,
+      "qualname": "read_trade_rows"
     },
     {
       "call": "read_csv",
@@ -912,17 +704,9 @@
     {
       "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "833e813c0626e454",
-      "file": "scripts/research/opportunity_scanner.py",
-      "line": 43,
-      "qualname": "_load_csv"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
       "durable_key": "09f239e8b9877b0a",
       "file": "scripts/research/oracle_pattern_scan.py",
-      "line": 123,
+      "line": 125,
       "qualname": "main"
     },
     {
@@ -930,79 +714,39 @@
       "class": "UNKNOWN",
       "durable_key": "04f571acfedb4aa5",
       "file": "scripts/research/oracle_pattern_scan.py",
-      "line": 124,
+      "line": 126,
       "qualname": "main"
     },
     {
-      "call": "read_csv",
+      "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "404ef86cb6e894aa",
-      "file": "scripts/research/p_struct_01_displacement_evidence.py",
-      "line": 151,
-      "qualname": "official_volume_by_ts"
+      "durable_key": "2e3dcd780ebe1dcf",
+      "file": "scripts/research/parity_v5.py",
+      "line": 255,
+      "qualname": "_csv_rows"
     },
     {
       "call": "read_csv",
       "class": "UNKNOWN",
       "durable_key": "47772d18082e13a9",
       "file": "scripts/research/rr_l2_feature_truth.py",
-      "line": 82,
+      "line": 81,
       "qualname": "_load_candles"
     },
     {
-      "call": "read_csv",
+      "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "662104db467978d8",
-      "file": "scripts/research/run_h_g001_001_sweep_veto.py",
-      "line": 115,
-      "qualname": "_load_ohlcv"
+      "durable_key": "2bf9f7ca4257d765",
+      "file": "scripts/research/setup_grid_s4.py",
+      "line": 99,
+      "qualname": "cross_check_basis_against_trades"
     },
     {
       "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "26bcda69c09174d2",
-      "file": "scripts/research/run_h_msip_001.py",
-      "line": 185,
-      "qualname": "build_panel"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "fdcacea93d376db5",
-      "file": "scripts/research/shape_statistics_survey.py",
-      "line": 37,
-      "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "7a9418c28fe963c0",
-      "file": "scripts/research/smc_feature_month_extract.py",
-      "line": 94,
-      "qualname": "main"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "682aaf680f7aff1a",
-      "file": "scripts/research/smc_visual_verification.py",
-      "line": 130,
-      "qualname": "load_bars"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "59bed96bbf31872d",
-      "file": "scripts/research/trace_sweep_geometry.py",
-      "line": 223,
-      "qualname": "analyze"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "369bd94a7bd5e7dc",
-      "file": "scripts/research/trace_zone_gate_xauusd.py",
-      "line": 79,
+      "durable_key": "ca6f1adf28ce30c6",
+      "file": "scripts/research/ultron_sem_r_shadow.py",
+      "line": 22,
       "qualname": "main"
     },
     {
@@ -1010,7 +754,7 @@
       "class": "UNKNOWN",
       "durable_key": "094047932eb392e0",
       "file": "scripts/research/validate_crt_state_resolver.py",
-      "line": 409,
+      "line": 412,
       "qualname": "_load_dataframe"
     },
     {
@@ -1018,23 +762,15 @@
       "class": "UNKNOWN",
       "durable_key": "fe24832211c7aeac",
       "file": "scripts/research/validate_crt_state_resolver.py",
-      "line": 411,
+      "line": 414,
       "qualname": "_load_dataframe"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "d5f14f81e752a651",
-      "file": "scripts/research/validate_fm030_bands.py",
-      "line": 55,
-      "qualname": "main"
     },
     {
       "call": "read_csv",
       "class": "UNKNOWN",
       "durable_key": "72e6284a848a51c6",
       "file": "scripts/research/validate_oracle_harness.py",
-      "line": 249,
+      "line": 250,
       "qualname": "main"
     },
     {
@@ -1042,7 +778,7 @@
       "class": "UNKNOWN",
       "durable_key": "65ae7e52d6164ecd",
       "file": "scripts/research/validate_oracle_harness.py",
-      "line": 250,
+      "line": 251,
       "qualname": "main"
     },
     {
@@ -1050,7 +786,7 @@
       "class": "UNKNOWN",
       "durable_key": "f6754e037f3765ff",
       "file": "scripts/research/visual_state_sample.py",
-      "line": 205,
+      "line": 200,
       "qualname": "load_csv_rows"
     },
     {
@@ -1058,7 +794,7 @@
       "class": "UNKNOWN",
       "durable_key": "11350f570aa5a857",
       "file": "scripts/research/xauusd_episode_semantic_reconstruction.py",
-      "line": 63,
+      "line": 58,
       "qualname": "_load_csv"
     },
     {
@@ -1066,7 +802,7 @@
       "class": "UNKNOWN",
       "durable_key": "0cdb1184801a2638",
       "file": "scripts/research/zone_x_o4_gap_study.py",
-      "line": 113,
+      "line": 107,
       "qualname": "load_ohlcv"
     },
     {
@@ -1082,7 +818,7 @@
       "class": "UNKNOWN",
       "durable_key": "12a8983cbb136e59",
       "file": "src/analytics/sl_tp_comparator.py",
-      "line": 493,
+      "line": 518,
       "qualname": "SLTPComparator.load_candles_from_csv"
     },
     {
@@ -1090,7 +826,7 @@
       "class": "UNKNOWN",
       "durable_key": "8b6823f686a1c396",
       "file": "src/analytics/sl_tp_comparator.py",
-      "line": 555,
+      "line": 580,
       "qualname": "_load_trades_from_csv"
     },
     {
@@ -1098,7 +834,7 @@
       "class": "UNKNOWN",
       "durable_key": "ab6588fd06d0b6d4",
       "file": "src/bitnet/contract_c_trainer.py",
-      "line": 177,
+      "line": 204,
       "qualname": "build_dataset_from_csv"
     },
     {
@@ -1106,7 +842,7 @@
       "class": "UNKNOWN",
       "durable_key": "ba27aad376fb743d",
       "file": "src/bitnet/population_label_audit.py",
-      "line": 136,
+      "line": 153,
       "qualname": "audit_csv"
     },
     {
@@ -1114,25 +850,65 @@
       "class": "UNKNOWN",
       "durable_key": "86489f78bd4f3ae4",
       "file": "src/charts/chart_api.py",
-      "line": 130,
+      "line": 131,
       "note": "DERIVED, not a corpus read: reads `<INSTR>_trades.csv`, a BacktestRunner OUTPUT artifact (same kind as the pre-existing unannotated dashboard_api.py trades_payload/equity_curve_payload/executive_payload entries above). Unresolvable to the census's literal-path heuristics because the path arrives through a `trades_path: Path` function parameter, not a module constant. Adjudicated 2026-09-10, CH-trade-chart-tab.",
       "qualname": "_read_trades"
     },
     {
       "call": "DictReader",
       "class": "UNKNOWN",
+      "durable_key": "175a3bece3e0adee",
+      "file": "src/charts/chart_api.py",
+      "line": 236,
+      "qualname": "_lifecycle_full"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "c1a0e9bca2e3ded7",
+      "file": "src/charts/resolver_overlay.py",
+      "line": 134,
+      "qualname": "load_founding_map"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
       "durable_key": "c404175ddbc9d02a",
       "file": "src/charts/resolver_overlay.py",
-      "line": 188,
+      "line": 287,
       "note": "DERIVED, not a corpus read: reads `states.csv`, this module's OWN precomputed cache artifact under results/charts/_resolver_cache/ (written by build_and_cache, whose pd.read_csv of the raw OHLCV corpus at line 92 is already traced GATED via admit_corpus/admission). Unresolvable to the census's literal-path heuristics because the path arrives through a `states_path` local built from a function parameter, not a module constant. Adjudicated 2026-09-10, CH-trade-chart-tab.",
       "qualname": "load_cached_track"
     },
     {
       "call": "DictReader",
       "class": "UNKNOWN",
+      "durable_key": "4770978d11976a2e",
+      "file": "src/charts/resolver_overlay.py",
+      "line": 356,
+      "qualname": "compose_lifecycle_track"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "4770978d11976a2e-occ1",
+      "file": "src/charts/resolver_overlay.py",
+      "line": 364,
+      "qualname": "compose_lifecycle_track"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "ba8e7a8a07390ce0",
+      "file": "src/control_plane/backtest_lab_api.py",
+      "line": 128,
+      "qualname": "_load_trades"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
       "durable_key": "e83a00e0dd0e1c14",
       "file": "src/control_plane/dashboard_api.py",
-      "line": 252,
+      "line": 290,
       "qualname": "TradingDashboardAPI.status_payload"
     },
     {
@@ -1140,7 +916,7 @@
       "class": "UNKNOWN",
       "durable_key": "2ca16a296c86d96d",
       "file": "src/control_plane/dashboard_api.py",
-      "line": 962,
+      "line": 999,
       "qualname": "TradingDashboardAPI.trades_payload"
     },
     {
@@ -1148,7 +924,7 @@
       "class": "UNKNOWN",
       "durable_key": "85af4cf19b0b51a0",
       "file": "src/control_plane/dashboard_api.py",
-      "line": 1009,
+      "line": 1046,
       "qualname": "TradingDashboardAPI.equity_curve_payload"
     },
     {
@@ -1156,7 +932,7 @@
       "class": "UNKNOWN",
       "durable_key": "7fb1894605c3b520",
       "file": "src/control_plane/dashboard_api.py",
-      "line": 1099,
+      "line": 1136,
       "qualname": "TradingDashboardAPI.executive_payload"
     },
     {
@@ -1176,19 +952,11 @@
       "qualname": "load_raw_ohlcv"
     },
     {
-      "call": "read_table",
-      "class": "UNKNOWN",
-      "durable_key": "3461332d7f0e18dd",
-      "file": "src/data_ingestion/corpus_store.py",
-      "line": 330,
-      "qualname": "read"
-    },
-    {
       "call": "reader",
       "class": "UNKNOWN",
       "durable_key": "098b5e1ea78b33b6",
       "file": "src/data_ingestion/dataset_integrity.py",
-      "line": 536,
+      "line": 576,
       "qualname": "_stream_candles"
     },
     {
@@ -1196,15 +964,47 @@
       "class": "UNKNOWN",
       "durable_key": "ba8b0da63b852b20",
       "file": "src/data_ingestion/historical_fetcher.py",
-      "line": 509,
+      "line": 523,
       "qualname": "HistoricalFetcher._load_from_csv"
+    },
+    {
+      "call": "reader",
+      "class": "UNKNOWN",
+      "durable_key": "f874062852332df1",
+      "file": "src/governance/archive_manifest.py",
+      "line": 175,
+      "qualname": "read_manifest"
+    },
+    {
+      "call": "reader",
+      "class": "UNKNOWN",
+      "durable_key": "38b4f05d0b00804f",
+      "file": "src/governance/archive_manifest.py",
+      "line": 307,
+      "qualname": "append_rows"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "e67888df4015ed56",
+      "file": "src/governance/identity_chain.py",
+      "line": 126,
+      "qualname": "read_trades_csv"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "a3a4f86211d81c60",
+      "file": "src/governance/identity_chain.py",
+      "line": 690,
+      "qualname": "_read_labels"
     },
     {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "60a5bd4acc8561fa",
       "file": "src/governance/portfolio_validation.py",
-      "line": 493,
+      "line": 517,
       "qualname": "_patch_runner_for_journal_access.patched_run"
     },
     {
@@ -1216,28 +1016,20 @@
       "qualname": "ReflectionBuffer.load_and_merge"
     },
     {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "6271544c8aa2a802",
+      "file": "src/governance/run_identity.py",
+      "line": 446,
+      "qualname": "_validate_crt_output_rows"
+    },
+    {
       "call": "read_csv",
       "class": "UNKNOWN",
       "durable_key": "1071060dfd8decb6",
       "file": "src/governance/shadow_promotion_gate.py",
-      "line": 180,
+      "line": 181,
       "qualname": "ShadowPromotionGate.execute_shadow_test"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "9d9a2eff1e69b629",
-      "file": "src/governance/strategy_backtest.py",
-      "line": 147,
-      "qualname": "StrategyBacktester.run"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "e5153584c16db845",
-      "file": "src/identity/certify.py",
-      "line": 97,
-      "qualname": "run_certification"
     },
     {
       "call": "DictReader",
@@ -1252,7 +1044,7 @@
       "class": "UNKNOWN",
       "durable_key": "c14acd5a469483ef",
       "file": "src/llm_research/forward_tester.py",
-      "line": 223,
+      "line": 234,
       "qualname": "_read_csv"
     },
     {
@@ -1260,7 +1052,7 @@
       "class": "UNKNOWN",
       "durable_key": "1e2ef43213a0ba2a",
       "file": "src/llm_research/pattern_extractor.py",
-      "line": 95,
+      "line": 100,
       "qualname": "_load_trades"
     },
     {
@@ -1276,8 +1068,24 @@
       "class": "UNKNOWN",
       "durable_key": "635377398d3591bc",
       "file": "src/research/adapters/spine_signal_source.py",
-      "line": 203,
+      "line": 244,
       "qualname": "ProductionSpineSource._parse_trades"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "d9bdd3651344dc44",
+      "file": "src/research/btc_exit_fit/run.py",
+      "line": 91,
+      "qualname": "_spread_usd"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "57f8631a8ef0184e",
+      "file": "src/research/btc_exit_fit/run.py",
+      "line": 264,
+      "qualname": "run"
     },
     {
       "call": "DictReader",
@@ -1316,7 +1124,7 @@
       "class": "UNKNOWN",
       "durable_key": "790cce71cb4a9964",
       "file": "src/research/evidence/context_attribution.py",
-      "line": 250,
+      "line": 251,
       "qualname": "unit_rows"
     },
     {
@@ -1324,32 +1132,8 @@
       "class": "UNKNOWN",
       "durable_key": "247aa4fae78111a5",
       "file": "src/research/evidence/driver.py",
-      "line": 43,
+      "line": 58,
       "qualname": "_read_parquet_cols"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "505b32a658596ab0",
-      "file": "src/research/evidence/mother_range_prior.py",
-      "line": 39,
-      "qualname": "load_bars"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "663f4b20155605fc",
-      "file": "src/research/goal_alignment.py",
-      "line": 42,
-      "qualname": "corpus_span_months"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "9c76b0996d01e489",
-      "file": "src/research/ic002_entry_evolution/build_trajectories.py",
-      "line": 32,
-      "qualname": "_load_ohlcv_df"
     },
     {
       "call": "read_csv",
@@ -1362,82 +1146,42 @@
     {
       "call": "read_csv",
       "class": "UNKNOWN",
-      "durable_key": "c5be678231fd70ce",
-      "file": "src/research/model_runners/substrate.py",
-      "line": 84,
-      "qualname": "load_ohlcv_csv"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "e28f9a6d6ffba4f7",
-      "file": "src/research/mother_range/driver.py",
-      "line": 46,
-      "qualname": "load_bars"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "aecf5ff858abc5b0",
-      "file": "src/research/ohlcv_volume_semantics.py",
-      "line": 424,
-      "qualname": "main"
+      "durable_key": "ede702eb87350f87",
+      "file": "src/research/number_validation/data_layer.py",
+      "line": 31,
+      "qualname": "load_pool"
     },
     {
       "call": "read_csv",
       "class": "UNKNOWN",
       "durable_key": "f3d7e899d8e64bd4",
       "file": "src/research/oracle/labeler.py",
-      "line": 293,
+      "line": 403,
       "qualname": "main"
     },
     {
-      "call": "read_csv",
+      "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "f6a4164113e2473d",
-      "file": "src/research/oracle/labeler.py",
-      "line": 296,
-      "qualname": "main"
+      "durable_key": "b29df914b068137d",
+      "file": "src/research/oracle/lifecycle_alignment.py",
+      "line": 242,
+      "qualname": "load_recorded"
     },
     {
-      "call": "read_csv",
+      "call": "read_table",
       "class": "UNKNOWN",
-      "durable_key": "76d5d534f85785d5",
-      "file": "src/research/rc003_distinct_object/driver.py",
-      "line": 98,
-      "qualname": "build_populations"
+      "durable_key": "7250460374890eed",
+      "file": "src/research/probes/phase1_replay.py",
+      "line": 126,
+      "qualname": "_load_trend_bias_by_ts"
     },
     {
       "call": "read_excel",
       "class": "UNKNOWN",
       "durable_key": "2677c24c654f4d28",
       "file": "src/research/secondlow_v1/detector.py",
-      "line": 47,
+      "line": 59,
       "qualname": "load_ohlcv"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "89172d39eee71e3e",
-      "file": "src/research/secondlow_v1/detector.py",
-      "line": 49,
-      "qualname": "load_ohlcv"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "58376739b48ff600",
-      "file": "src/research/sujan_crt/driver.py",
-      "line": 72,
-      "qualname": "load_bars"
-    },
-    {
-      "call": "DictReader",
-      "class": "UNKNOWN",
-      "durable_key": "48e7c36ffc0c5c22",
-      "file": "src/research/sujan_manipulation/driver.py",
-      "line": 76,
-      "qualname": "load_bars"
     },
     {
       "call": "DictReader",
@@ -1450,74 +1194,50 @@
     {
       "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "3c86be92afc75934",
-      "file": "src/research/visual_crt/driver.py",
-      "line": 116,
-      "qualname": "load_bars"
+      "durable_key": "5b68ed1a622387d4",
+      "file": "src/research/timeframe_ladder/parity.py",
+      "line": 39,
+      "qualname": "load_ohlcv_csv"
     },
     {
-      "call": "read_csv",
+      "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "7ce64a607e5d67e0",
-      "file": "src/research/zone_mapping/build_corpus_zone_map.py",
-      "line": 60,
-      "qualname": "map_corpus_frame"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "bf2f5e31154680b3",
-      "file": "src/research/zone_mapping/crt_zone_crosstab.py",
-      "line": 80,
-      "qualname": "collect_crt_zone_joint_labels"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "ee0aade2eacacea8",
-      "file": "src/research/zone_mapping/gaussian_family_shadow_eval.py",
-      "line": 174,
-      "qualname": "collect_gaussian_shadow_bars"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "f638a16580e08061",
-      "file": "src/research/zone_mapping/gaussian_family_shadow_eval.py",
-      "line": 673,
-      "qualname": "_load_candles"
-    },
-    {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "a0af04f26cbf9c66",
-      "file": "src/runtime/backtest_bitnet.py",
-      "line": 199,
-      "qualname": "run_backtest"
+      "durable_key": "ad84d26bb9401ae7",
+      "file": "src/research/timeframe_ladder/run.py",
+      "line": 460,
+      "qualname": "_read_artifacts"
     },
     {
       "call": "reader",
       "class": "UNKNOWN",
       "durable_key": "e463b68aa8cef8fe",
       "file": "src/runtime/backtest_v2.py",
-      "line": 782,
+      "line": 1216,
       "qualname": "CandleLoader.stream"
+    },
+    {
+      "call": "reader",
+      "class": "UNKNOWN",
+      "durable_key": "6ddb18ea73291a69",
+      "file": "src/runtime/backtest_v2.py",
+      "line": 1311,
+      "qualname": "CandleLoader.count"
     },
     {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "751a14c0bccc632b",
       "file": "src/runtime/exit_model_band.py",
-      "line": 39,
+      "line": 45,
       "qualname": "_read_rr"
     },
     {
-      "call": "read_csv",
+      "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "d9eb7dd3c7ae085e",
-      "file": "src/runtime/unified_replay_harness.py",
-      "line": 73,
-      "qualname": "_materialize_month_window_csv"
+      "durable_key": "dcd9b9a55ab37cf3",
+      "file": "src/semantics/integration/select_window.py",
+      "line": 75,
+      "qualname": "read_trades"
     },
     {
       "call": "DictReader",
@@ -1528,6 +1248,62 @@
       "qualname": "_read_ledger"
     },
     {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "88fd60fd4dc2d001",
+      "file": "tests/flow_review/test_fr_079.py",
+      "line": 37,
+      "qualname": "test_report_carriers_share_supplied_identity"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "300b45b9d44ec24b",
+      "file": "tests/flow_review/test_fr_127.py",
+      "line": 39,
+      "qualname": "test_month_window_silently_excludes_partial_nat"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "987b666cefe919c1",
+      "file": "tests/flow_review/test_frb_023.py",
+      "line": 25,
+      "qualname": "test_nonidentity_clock_parses_slash_dates_day_first"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "56c80c790e858203",
+      "file": "tests/flow_review/test_frc_165.py",
+      "line": 14,
+      "qualname": "test_excel_export_handles_terminal_control_character"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "174a44e8b4d4a33e",
+      "file": "tests/flow_review/test_frc_165.py",
+      "line": 19,
+      "qualname": "test_excel_export_handles_terminal_control_character"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "ca620651744dc7cc",
+      "file": "tests/flow_review/test_frd_001.py",
+      "line": 28,
+      "qualname": "test_family_primary_respects_authority_before_mtime"
+    },
+    {
+      "call": "load_workbook",
+      "class": "UNKNOWN",
+      "durable_key": "4414ba316a03731b",
+      "file": "tests/flow_review/test_frd_003.py",
+      "line": 35,
+      "qualname": "test_stat_failure_is_reported"
+    },
+    {
       "call": "reader",
       "class": "UNKNOWN",
       "durable_key": "d91184e59b2dd856",
@@ -1536,12 +1312,52 @@
       "qualname": "test_real_ledger_has_no_path_oracle_columns"
     },
     {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "106a1d4a3cb77b97",
+      "file": "tests/research/test_lifecycle_alignment.py",
+      "line": 175,
+      "qualname": "test_report_has_nonempty_selected_arm_for_accepted_fixture"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "b66cf62e9ea9e4f9",
+      "file": "tests/research/test_mc_kit.py",
+      "line": 58,
+      "qualname": "_orig_load_bars_required"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "c2b3ae4e1e36d11d",
+      "file": "tests/research/test_mc_kit.py",
+      "line": 71,
+      "qualname": "_orig_load_bars_zero_default"
+    },
+    {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "2766aabff90557ca",
       "file": "tests/research/test_sujan_crt_contract.py",
       "line": 285,
       "qualname": "test_declared_corpus_window_is_measured_not_asserted"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "747cce5f18886c0d",
+      "file": "tests/research/test_trade_lifecycle_engine_v0.py",
+      "line": 34,
+      "qualname": "test_specimen_ac95_joint_state_sl_tp"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "fe5a653df6eccc73",
+      "file": "tests/test_backtest_strategy_observation_schedule.py",
+      "line": 96,
+      "qualname": "_outputs"
     },
     {
       "call": "DictReader",
@@ -1556,7 +1372,7 @@
       "class": "CORPUS",
       "durable_key": "1a872c9fd1f4b9ac",
       "file": "tests/test_chart_series.py",
-      "line": 284,
+      "line": 295,
       "note": "DELIBERATE EXCEPTION, not pending migration. Independent oracle verifying chart_series.load_base_candles (which already goes through CandleLoader) did not silently mangle a value -- routing this read through the same corpus_store/admit_corpus chain the gated loader uses would make the comparison tautological. Adjudicated 2026-09-10, CORPUS-READ-SEAM P3.",
       "qualname": "test_aac1_exported_m15_bars_match_source_csv_exactly"
     },
@@ -1565,7 +1381,7 @@
       "class": "UNKNOWN",
       "durable_key": "13e1514e42cb45ab",
       "file": "tests/test_chart_series.py",
-      "line": 285,
+      "line": 296,
       "qualname": "test_aac1_exported_m15_bars_match_source_csv_exactly"
     },
     {
@@ -1577,11 +1393,19 @@
       "qualname": "_sheet_rows"
     },
     {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "8588e14ad7f340ed",
+      "file": "tests/test_crt_replay_runner.py",
+      "line": 213,
+      "qualname": "_artifacts"
+    },
+    {
       "call": "read_csv",
       "class": "UNKNOWN",
       "durable_key": "3dab6a34146ec85d",
       "file": "tests/test_feature_layer_freeze.py",
-      "line": 123,
+      "line": 127,
       "qualname": "_run_vector"
     },
     {
@@ -1613,7 +1437,7 @@
       "class": "UNKNOWN",
       "durable_key": "23060b8850a20ac6",
       "file": "tests/test_phase1_duplicate_formula_identity_closure.py",
-      "line": 90,
+      "line": 102,
       "qualname": "test_source_tick_volume_identity_on_xauusd"
     },
     {
@@ -1623,6 +1447,46 @@
       "file": "tests/test_predicate_definition_binding.py",
       "line": 51,
       "qualname": "bars"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "21a9f59e5b4c7759",
+      "file": "tests/test_report_writer_run_id_stamp.py",
+      "line": 80,
+      "qualname": "test_write_trades_appends_run_id_as_last_column"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "8255e768ace7ec35",
+      "file": "tests/test_report_writer_run_id_stamp.py",
+      "line": 94,
+      "qualname": "test_write_trades_without_run_id_adds_no_column"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "ef35eddbe8157b72",
+      "file": "tests/test_report_writer_run_id_stamp.py",
+      "line": 132,
+      "qualname": "test_write_all_threads_run_id_through_all_three_writers"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "3170431c79ef4358",
+      "file": "tests/test_resolver_lifecycle_track.py",
+      "line": 73,
+      "qualname": "run"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "1bff4bb72019c462",
+      "file": "tests/test_resolver_lifecycle_track.py",
+      "line": 112,
+      "qualname": "test_missing_sites_sidecar_reads_unrecorded"
     },
     {
       "call": "load_workbook",
@@ -1689,14 +1553,6 @@
       "qualname": "test_covers_semantic_id_join_method_is_honest"
     },
     {
-      "call": "read_csv",
-      "class": "UNKNOWN",
-      "durable_key": "6e8490649a070667",
-      "file": "tests/test_session_timestamp_basis.py",
-      "line": 55,
-      "qualname": "raw"
-    },
-    {
       "call": "DictReader",
       "class": "UNKNOWN",
       "durable_key": "51a60a291dbfb5ef",
@@ -1709,8 +1565,104 @@
       "class": "UNKNOWN",
       "durable_key": "f86548fe6f5020ab",
       "file": "tests/test_tv_forensic_smoke.py",
-      "line": 637,
+      "line": 746,
       "qualname": "test_month_legible_preset_tiles_the_corpus_at_legible_width"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "8333761ccc1a35f5",
+      "file": "tests/tools/test_btc_account_table.py",
+      "line": 68,
+      "qualname": "test_outputs_are_complete_and_links_resolve"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "b01f309d1fd0a5b1",
+      "file": "tests/tools/test_btc_equation_check.py",
+      "line": 102,
+      "qualname": "test_saved_report_and_audit_match_exact_labels"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "90e0af63f3070e9d",
+      "file": "tests/tools/test_btc_run_selector.py",
+      "line": 304,
+      "qualname": "test_analysis_joins_recorded_amd_and_preserves_frozen_hypotheses"
+    },
+    {
+      "call": "reader",
+      "class": "UNKNOWN",
+      "durable_key": "e361f43a77399607",
+      "file": "tests/tools/test_h113_intrabar.py",
+      "line": 30,
+      "qualname": "test_missing_or_wrong_epoch_rejected"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "43084234f51aefaf",
+      "file": "tools/_fresh_stamp_backtest.py",
+      "line": 61,
+      "qualname": "main"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "4e96bc7aa405dc4e",
+      "file": "tools/btc_chart/check_equation.py",
+      "line": 98,
+      "qualname": "inventory"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "6d57657fdcea895f",
+      "file": "tools/btc_chart/extract_ranges.py",
+      "line": 54,
+      "qualname": "read_inputs"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "c2ca70c982729053",
+      "file": "tools/btc_chart/render_btc.py",
+      "line": 227,
+      "qualname": "hypothetical_reference"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "a0b194cd533f0940",
+      "file": "tools/btc_chart/render_btc.py",
+      "line": 285,
+      "qualname": "load_run"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "25b6765dd498d97a",
+      "file": "tools/btc_chart/render_btc.py",
+      "line": 317,
+      "qualname": "load_run"
+    },
+    {
+      "call": "reader",
+      "class": "UNKNOWN",
+      "durable_key": "062a6fbe37d4b0d4",
+      "file": "tools/btc_chart/resolve_h113.py",
+      "line": 45,
+      "qualname": "parse_archive"
+    },
+    {
+      "call": "DictReader",
+      "class": "UNKNOWN",
+      "durable_key": "b278c403946e3ee8",
+      "file": "tools/btc_chart/trade_account_table.py",
+      "line": 112,
+      "qualname": "export"
     },
     {
       "call": "DictReader",
@@ -1721,17 +1673,41 @@
       "qualname": "load_csv"
     },
     {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "1b82888ddf6ec2bd",
+      "file": "tools/feature_audit/h4_loader.py",
+      "line": 17,
+      "qualname": "load_h4_utc"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "3c05aa4ff6f8fa02",
+      "file": "tools/feature_audit/h4_loader.py",
+      "line": 25,
+      "qualname": "load_h4_file_time"
+    },
+    {
+      "call": "read_csv",
+      "class": "UNKNOWN",
+      "durable_key": "64b5d81a5fb5f498",
+      "file": "tools/h4_long_holdout/replica.py",
+      "line": 25,
+      "qualname": "load"
+    },
+    {
       "call": "DictReader",
       "class": "UNKNOWN",
-      "durable_key": "c2eb495dcb1ffb8d",
-      "file": "tools/tv_forensic/build_disp_exp_plan.py",
-      "line": 65,
-      "qualname": "main"
+      "durable_key": "00068303028afe87",
+      "file": "tools/xau_chart/render_xau.py",
+      "line": 44,
+      "qualname": "load_run"
     }
   ],
-  "entry_count": 215,
-  "frozen_at": "2026-09-10T00:00:00Z",
+  "entry_count": 212,
+  "frozen_at": "2026-10-29T20:26:15Z",
   "match_key": "durable_key",
-  "source_census": "docs/governance/build_manifests/corpus_read_census_2026-09-10.json",
+  "source_census": "docs/governance/build_manifests/corpus_read_census_2026-10-29.json",
   "version": 2
 }
