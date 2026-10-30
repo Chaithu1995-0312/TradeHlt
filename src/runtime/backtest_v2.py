@@ -1350,6 +1350,13 @@ class TradeJournal:
                 )
                 self.on_rejected(_nt_reason, candle_index, candle.timestamp, state_path, risk_score)
                 return
+        if size <= 0:
+            # FR-054: no position could be bought (below the broker's minimum lot, or zero
+            # stop distance), so there is no trade to book -- with or without the net-target
+            # policy. Counting it would book R and wins on a position that never existed.
+            self.log.info("SIZE REJECT %s | %s", trade.id, REASON_SIZE_BELOW_MIN_LOT)
+            self.on_rejected(REASON_SIZE_BELOW_MIN_LOT, candle_index, candle.timestamp, state_path, risk_score)
+            return
 
         lm = live_metrics or {}
         self.open_trade = TradeRecord(
@@ -1521,13 +1528,6 @@ class TradeJournal:
             # Detecting this here surfaces the problem in the log rather than
             # silently writing a useless all-zero row.
             _zero_count = sum(1 for v in r.features.values() if v == 0.0)
-        if size <= 0:
-            # FR-054: no position could be bought (below the broker's minimum lot, or zero
-            # stop distance), so there is no trade to book -- with or without the net-target
-            # policy. Counting it would book R and wins on a position that never existed.
-            self.log.info("SIZE REJECT %s | %s", trade.id, REASON_SIZE_BELOW_MIN_LOT)
-            self.on_rejected(REASON_SIZE_BELOW_MIN_LOT, candle_index, candle.timestamp, state_path, risk_score)
-            return
             if _zero_count > len(r.features) // 2:
                 self.log.warning(
                     "ZERO FEATURES | trade=%s candle_open=%d "
@@ -1821,6 +1821,9 @@ class MetricsEngine:
     def __init__(self, instrument: str, *, bar_minutes: Optional[int] = None):
         self.instrument = instrument
         self.dist = DistributionAnalyser()
+        # FR-055: the run's bar length drives years/weeks. None keeps the declared
+        # backtest_telemetry.bar_minutes (M15) for callers that do not know their timeframe.
+        self.bar_minutes = bar_minutes if bar_minutes is not None else _BT_TELEMETRY["bar_minutes"]
 
     def compute(
         self, journal: TradeJournal, capital: CapitalCurve,
@@ -2073,9 +2076,6 @@ class ReportWriter:
             from datetime import datetime
             run_id = datetime.now().strftime("run_%Y%m%d_%H%M%S")
         self.run_id = run_id
-        # FR-055: the run's bar length drives years/weeks. None keeps the declared
-        # backtest_telemetry.bar_minutes (M15) for callers that do not know their timeframe.
-        self.bar_minutes = bar_minutes if bar_minutes is not None else _BT_TELEMETRY["bar_minutes"]
         self._lazy_folder = bool(lazy_folder)
         self._cfg_descriptor = config_descriptor
 
