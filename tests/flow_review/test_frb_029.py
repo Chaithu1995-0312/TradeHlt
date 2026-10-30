@@ -7,7 +7,6 @@ from identity.certify import run_certification
 from identity.hashes import sha256_bytes
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-029")
 def test_producer_exception_prevents_pass(tmp_path, monkeypatch):
     from data_ingestion import corpus_store
     from features import feature_pipeline

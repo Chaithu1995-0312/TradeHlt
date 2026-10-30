@@ -476,8 +476,11 @@ def run_certification(corpus_path: Path, store_root: Path) -> dict[str, Any]:
     # L5 may be 0 (no closed outcomes in this shadow). Gate names L0–L5 recoverable
     # of what was written. L5=0 is recorded, not silently filled.
 
+    # FRB-029: a recorded producer/writer failure means a layer was not (fully) produced;
+    # "recoverable of what was written" cannot certify a run whose writers aborted.
     cert_pass = (
         l0_l5_recoverable
+        and not errors
         and mismatch == 0
         and (reset_present if transitions else True)
         and not incomplete_series

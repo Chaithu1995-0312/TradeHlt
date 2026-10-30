@@ -6,7 +6,6 @@ from identity.query import IdentityQuery
 from identity.store import IdentityStore
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-040")
 def test_bar_query_uses_complete_event_series(tmp_path):
     corpus = b"synthetic two-bar corpus"
     topology = b'{"RANGE":["SWEEP"]}'

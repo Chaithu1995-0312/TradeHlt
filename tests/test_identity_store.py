@@ -213,10 +213,11 @@ def test_l3_occupancy_not_folded_from_events(tmp_path: Path):
 
 def test_l3_reset_required_in_event_series():
     rec, _ = _l0()
+    topo = json.dumps(TOPOLOGY, sort_keys=True, separators=(",", ":")).encode()
     rec = {
         **rec,
         "producer_id": "engine",
-        "topology_id": "abc",
+        "topology_id": sha256_bytes(topo),
         "track_id": "execution_tf",
         "state_from": "RANGE",
         "state_to": "SWEEP",
@@ -225,8 +226,14 @@ def test_l3_reset_required_in_event_series():
     r = identity_check_event_series([rec])
     assert r.status == STATUS_IDENTITY_INCOMPLETE
     reset = {**rec, "state_from": "SWEEP", "state_to": "RANGE", "event_kind": "RESET"}
-    r2 = identity_check_event_series([rec, reset])
+
+    def with_topology(ev):
+        return identity_check("L3_EVENT", ev, snapshots={"topology": topo})
+
+    r2 = identity_check_event_series([rec, reset], check=with_topology)
     assert r2.status == STATUS_PRESERVED
+    # FRB-033: without topology bytes a complete series is still UNIDENTIFIED, never PRESERVED.
+    assert identity_check_event_series([rec, reset]).status == STATUS_UNIDENTIFIED
 
 
 def test_l3_engine_and_resolver_are_distinct(tmp_path: Path):

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from identity.hashes import feature_order_hash, sha256_bytes
 from identity.tokens import (
@@ -94,8 +94,17 @@ def identity_check(
     return _fail(layer, STATUS_UNIDENTIFIED, f"unknown layer {layer!r}")
 
 
-def identity_check_event_series(events: Sequence[Mapping[str, Any]]) -> CheckResult:
-    """Fold-completeness on a stored event series. Does not produce occupancy."""
+def identity_check_event_series(
+    events: Sequence[Mapping[str, Any]],
+    *,
+    check: Callable[[Mapping[str, Any]], CheckResult] | None = None,
+) -> CheckResult:
+    """Fold-completeness on a stored event series. Does not produce occupancy.
+
+    Every event also passes the Identity Check through `check` (the store passes its bound
+    read, so each event is validated against its own Class A topology bytes). Without
+    `check` no topology bytes are available, so the events are UNIDENTIFIED (FRB-033).
+    """
     if not events:
         return _fail("L3_EVENT", STATUS_UNIDENTIFIED, "empty event series")
     kinds = {e.get("event_kind") for e in events}
@@ -106,7 +115,7 @@ def identity_check_event_series(events: Sequence[Mapping[str, Any]]) -> CheckRes
             "STATE_TRANSITION present and RESET absent",
         )
     for ev in events:
-        r = identity_check("L3_EVENT", ev, snapshots={})
+        r = check(ev) if check is not None else identity_check("L3_EVENT", ev, snapshots={})
         if not r.preserved:
             return r
     return CheckResult(status=STATUS_PRESERVED, layer="L3_EVENT", reasons=("series complete",), record=None)
@@ -218,7 +227,9 @@ def _check_l3_event(record: Mapping[str, Any], snaps: Mapping[str, bytes]) -> Ch
     if bad:
         return bad
     topo = snaps.get("topology")
-    if topo is not None and sha256_bytes(topo) != record["topology_id"]:
+    if topo is None:  # FRB-033: same rule as occupancy -- absence is UNIDENTIFIED, never PRESERVED
+        return _fail("L3_EVENT", STATUS_UNIDENTIFIED, "topology snapshot absent; cannot validate topology_id")
+    if sha256_bytes(topo) != record["topology_id"]:
         return _fail("L3_EVENT", STATUS_IDENTITY_MISMATCH, "topology_id does not match topology snapshot")
     return CheckResult(status=STATUS_PRESERVED, layer="L3_EVENT", record=dict(record))
 

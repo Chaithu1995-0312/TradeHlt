@@ -5,7 +5,6 @@ from identity.check import identity_check, identity_check_event_series
 from identity.hashes import sha256_bytes
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-033")
 @pytest.mark.parametrize("entrypoint", ["event", "series"])
 def test_missing_topology_is_unidentified(entrypoint):
     topology = b'{"RANGE":["SWEEP"]}'

@@ -198,8 +198,9 @@ class IdentityStore:
         return identity_check(layer, record, snapshots=snaps)
 
     def read_event_series(self, events: list[Mapping[str, Any]]) -> CheckResult:
-        """Series completeness. Does not fold into occupancy."""
-        return identity_check_event_series(events)
+        """Series completeness. Does not fold into occupancy. Each event is re-checked through
+        `read` (its bound Class A topology bytes), never with an empty snapshot set."""
+        return identity_check_event_series(events, check=lambda ev: self.read("L3_EVENT", ev))
 
     def close(self) -> None:
         for fh in self._record_fhs.values():

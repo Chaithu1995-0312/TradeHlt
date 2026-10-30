@@ -8,7 +8,6 @@ from data_ingestion import clock_registry, corpus_gate, corpus_store, dataset_in
 from data_ingestion.clock_contract import ClockDef
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-018")
 def test_own_identity_runs_plausibility(tmp_path, monkeypatch):
     source = tmp_path / "XAUUSD_M15_own.csv"
     source.write_text("timestamp,open,high,low,close,volume\n2024-06-05 10:15:00,100,101,99,100,1\n",

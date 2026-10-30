@@ -36,6 +36,14 @@ def occupancy_series_key(record: Mapping[str, Any]) -> tuple:
     )
 
 
+def event_series_key(record: Mapping[str, Any]) -> tuple:
+    """`occupancy_series_identity` (identity contract §7.4.1): the grouping a RESET-completeness
+    check runs on. Not a bar key; a missing component stays None, it is never inferred."""
+    return tuple(record.get(k) for k in (
+        "producer_id", "topology_id", "track_id", "corpus_sha256", "run_id",
+    ))
+
+
 @dataclass
 class BarReplay:
     """PRESERVED objects sharing one L0 PK. Occupancy is not an event fold."""
@@ -80,9 +88,16 @@ class IdentityQuery:
         replay.l1 = [r for r in self.preserved("L1") if l0_key(r) == key]
         replay.l2 = [r for r in self.preserved("L2") if l0_key(r) == key]
         replay.l3_occupancy = [r for r in self.preserved("L3_OCCUPANCY") if l0_key(r) == key]
-        replay.l3_events = [r for r in self.preserved("L3_EVENT") if l0_key(r) == key]
+        all_events = self.preserved("L3_EVENT")
+        replay.l3_events = [r for r in all_events if l0_key(r) == key]
         if replay.l3_events:
-            replay.l3_event_series = self.store.read_event_series(replay.l3_events)
+            # FRB-040: completeness is a property of the whole stored series this bar's events
+            # belong to (§7.4.1), not of the one-bar slice. First non-PRESERVED series wins.
+            for skey in dict.fromkeys(event_series_key(r) for r in replay.l3_events):
+                series = [r for r in all_events if event_series_key(r) == skey]
+                replay.l3_event_series = self.store.read_event_series(series)
+                if not replay.l3_event_series.preserved:
+                    break
         replay.l4 = [r for r in self.preserved("L4") if l0_key(r) == key]
         replay.l5 = [r for r in self.preserved("L5") if l0_key(r) == key]
         return replay

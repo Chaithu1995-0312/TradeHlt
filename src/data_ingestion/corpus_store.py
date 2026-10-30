@@ -585,7 +585,19 @@ class AdmittedCorpus:
         if self.clock.is_identity or cells.empty:
             canon = list(cells)                   # identity clock: values unchanged, never re-parsed
         else:
-            parsed = pd.to_datetime(cells.str.strip(), errors="coerce")
+            # FRB-023: the schema parser is the one timestamp authority (load() parses start/end
+            # with it too); pandas inference would read `05/06/2024` month-first. A cell no
+            # schema format matches stays NaT -> passes through as written -> downstream raises.
+            from data_ingestion.ohlcv_schema import parse_ohlcv_timestamp
+
+            def _schema_ts(cell: str):
+                try:
+                    return parse_ohlcv_timestamp(cell)
+                except ValueError:
+                    return None
+
+            parsed = pd.Series([_schema_ts(c) for c in cells], index=cells.index,
+                               dtype="datetime64[ns]")
             good = parsed.notna()
             conv = normalize_view(CLOCK_STATE_SOURCE, self.clock, parsed[good]).dt.strftime("%Y-%m-%d %H:%M:%S")
             canon_s = cells.copy()
@@ -774,6 +786,18 @@ def load(
                     f"{admitted}: own-identity corpus REJECTED by validate_dataset: "
                     f"{rep.get('hard_failures')}"
                 )
+            if plausibility:
+                # FRB-018: a requested D-1..D-4 pass runs on THIS file's own bytes, with the
+                # same decision rule as corpus_gate.admit_corpus (hard -> REJECT, warn -> WARN).
+                from data_ingestion.corpus_gate import plausibility_for_file
+
+                _metrics, p_hard, p_warn = plausibility_for_file(admitted)
+                if p_hard:
+                    raise DatasetIntegrityError(
+                        f"{admitted}: own-identity corpus REJECTED by plausibility: {p_hard}"
+                    )
+                if p_warn and decision == "APPROVE":
+                    decision = "WARN"
         else:
             decision = admit_corpus(
                 requested, instrument, write_report=False, check_plausibility=plausibility

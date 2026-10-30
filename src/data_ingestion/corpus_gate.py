@@ -231,6 +231,26 @@ def _plausibility(
     return metrics, hard, warnings
 
 
+def plausibility_for_file(filepath: str | Path) -> tuple[dict, list[str], list[str]]:
+    """D-1..D-4 for one PHYSICAL file, no identity step: (metrics, hard, warnings).
+
+    The one place the bar size for the plausibility pass is resolved (filename
+    timeframe, else ``dataset_integrity.default_bar_minutes``). ``admit_corpus``
+    and ``corpus_store.load``'s own-identity branch both call this, so the two
+    admission paths cannot drift (FRB-018).
+    """
+    path = Path(filepath)
+    _sym, tf = _parse_symbol_tf(path)
+    cfg = _cfg()
+    di = require_all(
+        cfg, ["default_bar_minutes"],
+        section_name="dataset_integrity", consumer="admit_corpus",
+    )
+    mapped = _TF_MINUTES.get((tf or "").upper())
+    bar_minutes = int(mapped) if mapped else int(di["default_bar_minutes"])
+    return _plausibility(path, bar_minutes, cfg)
+
+
 def admit_corpus(
     filepath: str | Path,
     instrument: str = "",
@@ -303,16 +323,7 @@ def admit_corpus(
     # -- 3. PLAUSIBILITY ------------------------------------------------------
     metrics: dict = {}
     if check_plausibility:
-        path = Path(adm.filepath)
-        _sym, tf = _parse_symbol_tf(path)
-        cfg = _cfg()
-        di = require_all(
-            cfg, ["default_bar_minutes"],
-            section_name="dataset_integrity", consumer="admit_corpus",
-        )
-        mapped = _TF_MINUTES.get((tf or "").upper())
-        bar_minutes = int(mapped) if mapped else int(di["default_bar_minutes"])
-        metrics, p_hard, p_warn = _plausibility(path, bar_minutes, cfg)
+        metrics, p_hard, p_warn = plausibility_for_file(adm.filepath)
         hard.extend(p_hard)
         warns.extend(p_warn)
         if p_hard:

@@ -10,7 +10,6 @@ from data_ingestion.ohlcv_schema import parse_ohlcv_timestamp
 from identity.hashes import sha256_bytes
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-023")
 def test_nonidentity_clock_parses_slash_dates_day_first(tmp_path):
     stamp = "05/06/2024 10:15"
     blob = f"timestamp,open,high,low,close,volume\n{stamp},100,101,99,100,1\n".encode()
