@@ -6,7 +6,6 @@ from types import ModuleType, SimpleNamespace
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-097")
 def test_zero_trade_intrabar_does_not_reuse_close_only_ledger(tmp_path, monkeypatch):
     from runtime import exit_model_band as band
 

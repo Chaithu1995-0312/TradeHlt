@@ -55,6 +55,9 @@ _ONTOLOGY_FROZEN_KEYS: tuple[str, ...] = (
 # _ITERATED_SECTIONS, minus the two that are pure temporal/structural context — those
 # don't feed candle_math/derived_math dispatch and are provenance-only).
 _ONTOLOGY_BEHAVIOR_SECTIONS: tuple[str, ...] = (
+    # source_inputs joined _ITERATED_SECTIONS later (OHLCV identities: formula + ingestion impl)
+    # and was missed here, so a source formula edit could not move behavior_hash (sweep 2026-10-30).
+    "source_inputs",
     "primitives",
     "feature_compositions",
     "derived_metrics",
@@ -210,17 +213,21 @@ def compute_stack_version(
         raise StackVersionError(f"cannot read {derived_math_path}")
 
     # ── WHO-enabled: only families that actually execute a checkpoint ───────
-    who_enabled = tuple(
-        sorted(
-            (
-                m.family,
-                m.selected_version,
-                _sha256_file(m.artifact_path) if m.artifact_path else None,
+    # FR-041: an executing checkpoint that cannot be read is a required source
+    # missing from the stack — fail closed, same as config/ontology/candle_math,
+    # instead of folding None into behavior_hash.
+    who_enabled_rows = []
+    for m in bundle.members.values():
+        if not m.executes_checkpoint:
+            continue
+        artifact_sha256 = _sha256_file(m.artifact_path) if m.artifact_path else None
+        if artifact_sha256 is None:
+            raise StackVersionError(
+                f"cannot read executing checkpoint for family {m.family!r} "
+                f"(version {m.selected_version!r}): {m.artifact_path}"
             )
-            for m in bundle.members.values()
-            if m.executes_checkpoint
-        )
-    )
+        who_enabled_rows.append((m.family, m.selected_version, artifact_sha256))
+    who_enabled = tuple(sorted(who_enabled_rows))
 
     behavior_components = {
         "active_version": version,

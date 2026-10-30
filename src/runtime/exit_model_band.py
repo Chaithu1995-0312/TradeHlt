@@ -23,6 +23,7 @@ from __future__ import annotations
 import csv
 import glob
 import os
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -56,6 +57,12 @@ def _run_one(csv_path: str, instrument: str, env_val: str, tmp_dir: str) -> dict
     return oracle-recomputed metrics. Restores the prior env afterwards."""
     from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
 
+    # FR-097: each run writes into its OWN fresh directory. A zero-trade run writes
+    # no ledger, so a shared directory would let it adopt the other model's (or a
+    # stale earlier invocation's) trades CSV.
+    os.makedirs(tmp_dir, exist_ok=True)
+    run_dir = tempfile.mkdtemp(prefix=f"{instrument}_{env_val}_", dir=tmp_dir)
+
     prev = os.environ.get("TRUST_INTRABAR_TOUCH")
     os.environ["TRUST_INTRABAR_TOUCH"] = env_val
     try:
@@ -63,14 +70,14 @@ def _run_one(csv_path: str, instrument: str, env_val: str, tmp_dir: str) -> dict
         loader = CandleLoader(csv_path, instrument)
         n = loader.count()
         runner = BacktestRunner(bt_cfg, csv_path=csv_path)
-        m = runner.run(loader.stream(), n, output_dir=tmp_dir)
+        m = runner.run(loader.stream(), n, output_dir=run_dir)
     finally:
         if prev is None:
             os.environ.pop("TRUST_INTRABAR_TOUCH", None)
         else:
             os.environ["TRUST_INTRABAR_TOUCH"] = prev
 
-    pattern = str(Path(tmp_dir) / "**" / f"{instrument}_trades.csv")
+    pattern = str(Path(run_dir) / "**" / f"{instrument}_trades.csv")
     matches = sorted(glob.glob(pattern, recursive=True),
                      key=lambda p: Path(p).stat().st_mtime)
     rr = _read_rr(matches[-1]) if matches else []

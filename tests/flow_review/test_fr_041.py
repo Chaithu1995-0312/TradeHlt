@@ -7,7 +7,6 @@ from config_layer import production_bundle, production_config
 from config_layer.stack_version import StackVersionError, compute_stack_version
 
 
-@pytest.mark.xfail(strict=True, reason='FR-041')
 def test_missing_executing_checkpoint_fails_closed(monkeypatch, tmp_path):
     missing = tmp_path / "missing-checkpoint.pkl"
     assert not missing.exists()

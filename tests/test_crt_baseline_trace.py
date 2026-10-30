@@ -180,15 +180,20 @@ def test_artifact_invariants_if_present():
         pytest.skip("trace artifact not generated yet")
     rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(rows) == 16
-    from features.feature_schema import CANONICAL_FEATURES
+    # The trace is FROZEN historical evidence (XAUUSD_CRT_BASELINE_TRACE_V1_FREEZE.json:
+    # "HISTORICAL_COMPARISON_EVIDENCE_NOT_GOLDEN_FUTURE_OUTPUT", overwrite FORBIDDEN). Check it
+    # against the schema it recorded (manifest canonical_feature_count), not the live schema,
+    # which has moved on (v4.0 39 -> v9.0 79) and would fail a correct frozen artifact.
+    manifest = json.loads((path.parent / "xauusd_crt_baseline_trace_v1.manifest.json").read_text(encoding="utf-8"))
+    recorded_n = int(manifest["canonical_feature_count"])
 
     for r in rows:
         cf = r["canonical_features"]
-        assert cf["feature_count"] == len(CANONICAL_FEATURES)
-        assert list(cf["feature_names_in_canonical_order"]) == list(CANONICAL_FEATURES)
-        assert len(cf["values_in_canonical_order"]) == len(CANONICAL_FEATURES)
-        assert set(cf["values_by_name"].keys()) == set(CANONICAL_FEATURES)
-        for i, name in enumerate(CANONICAL_FEATURES):
+        names = list(cf["feature_names_in_canonical_order"])
+        assert cf["feature_count"] == recorded_n == len(names) == len(set(names))
+        assert len(cf["values_in_canonical_order"]) == recorded_n
+        assert set(cf["values_by_name"].keys()) == set(names)
+        for i, name in enumerate(names):
             assert cf["values_in_canonical_order"][i] == cf["values_by_name"][name]
         assert r["trace_identity"]["canonical_schema_hash"]
         assert r["state_transition"]["state_before"] is not None

@@ -30,6 +30,23 @@ from config_layer.stack_version import (
 _REPO = Path(__file__).resolve().parents[1]
 
 
+def _missing_executing_checkpoints() -> list[str]:
+    """Executing-checkpoint files the active bundle needs. `models/*` is gitignored, so a fresh
+    clone (CI) has none; compute_stack_version then fails closed by design (FR-041)."""
+    from config_layer.production_bundle import load_production_bundle
+    bundle = load_production_bundle()
+    return [str(m.artifact_path) for m in bundle.members.values()
+            if m.executes_checkpoint and m.artifact_path and not Path(m.artifact_path).is_file()]
+
+
+# FR-041 (user decision 2026-10-30, DevOps): production stays fail-closed; CI without the
+# gitignored model artifacts skips these tests instead of failing.
+pytestmark = pytest.mark.skipif(
+    bool(_missing_executing_checkpoints()),
+    reason="executing model checkpoint(s) absent (models/ is gitignored): fresh clone / CI",
+)
+
+
 def test_determinism():
     a = compute_stack_version()
     b = compute_stack_version()
@@ -61,6 +78,15 @@ def test_churn_guarantee(tmp_path, monkeypatch):
         )
     finally:
         ontology_path.write_text(original, encoding="utf-8")
+
+
+def test_behavior_sections_mirror_the_registry_iteration():
+    """The behavior slice must cover every runtime-iterated ontology section except the two
+    pure-context ones; a section added to the registry and not here goes silently unhashed."""
+    from config_layer.stack_version import _ONTOLOGY_BEHAVIOR_SECTIONS
+    from features.registry import _ITERATED_SECTIONS
+    context_only = {"temporal_context", "structural_states"}
+    assert set(_ONTOLOGY_BEHAVIOR_SECTIONS) == set(_ITERATED_SECTIONS) - context_only
 
 
 def test_sensitivity_to_active_formula_change():

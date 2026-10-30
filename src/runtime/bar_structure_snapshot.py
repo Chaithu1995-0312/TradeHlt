@@ -89,6 +89,7 @@ import json
 import logging
 from collections import OrderedDict
 from dataclasses import dataclass
+from dataclasses import replace as _dc_replace
 from pathlib import Path
 from typing import Any, Optional
 
@@ -242,11 +243,17 @@ def _zone_block(
     distance: float,
     close: float,
     atr_abs: float,
-    bar_index: int,
+    engine_index: int,
     window_truncated: bool,
 ) -> "OrderedDict[str, Any]":
     """The uniform 11-field sub-record for one Zone family. See the module docstring on null
-    semantics: `{f}_distance` is never null; everything else is null iff not present."""
+    semantics: `{f}_distance` is never null; everything else is null iff not present.
+
+    FR-063 (user decision 2026-10-30): `{f}_age_bars` = closed bars since the formation bar,
+    with BOTH ends on the CRT engine's candle counter (`engine_index` = the current bar's
+    engine index; `zone.formed_at_index` is on the same clock because the emitter's window
+    copies are stamped with it -- see `BarStructureEmitter._advance_window`). The formation
+    bar itself is age 0."""
     present = zone is not None
     if not present:
         return OrderedDict(
@@ -274,7 +281,7 @@ def _zone_block(
             (f"{name}_low", lo),
             (f"{name}_mid", (hi + lo) / 2.0),
             (f"{name}_formed_at_index", int(zone.formed_at_index)),
-            (f"{name}_age_bars", int(bar_index - zone.formed_at_index)),
+            (f"{name}_age_bars", int(engine_index - zone.formed_at_index)),
             # width in ATR multiples; None (not 0.0) when ATR is degenerate, because a
             # zero-ATR width is UNDEFINED rather than "no width" — the opposite of the
             # *_distance convention, and the distinction matters to the attribution program.
@@ -321,7 +328,11 @@ class BarStructureEmitter:
         self.cfg = cfg
         self._k = int(swing_window)
         self._max_window = int(smc_max_window)
+        # Snapshot-owned Candle COPIES whose `.index` is the CRT engine's candle counter (FR-063).
         self._window: list = []
+        self._engine_clock_anchored = False
+        self._last_engine_index: Optional[int] = None
+        self._engine_clock_warned = False
         from features.market_calendar import calendar_for_instrument
         # bars are canonical UTC; the D1 grid follows the INSTRUMENT's market calendar
         self._d1 = ParentCandleBuilder("D1", keep=2, calendar=calendar_for_instrument(instrument))
@@ -437,11 +448,57 @@ class BarStructureEmitter:
         """
         self._parent_closed_this_bar = bool(closed)
 
-    def _advance_window(self, candle) -> None:
-        self._window.append(candle)
+    # ---- FR-063: one clock (the CRT engine's candle counter) for every window candle ---------
+    #
+    # Before 2026-10-30 the window held the caller's Candle objects. Their `.index` was on two
+    # clocks: LIVE candles had been restamped by `process_candle` with the engine counter
+    # (`crt_engine_v2.py` "[PATCH 4] Auto-assign candle index"), while warmup/INIT candles kept
+    # their loader position -- and `initialise_range` starts the engine counter at
+    # `len(seed) - 1`, not at the loader position, so the clocks overlapped. Ages were then taken
+    # against `bar_index` (a third, occupancy, clock). Now the window holds COPIES stamped with
+    # the engine clock, so `formed_at_index`, `age_bars` and every detector's index match agree.
+    #
+    # Warmup/INIT bars have no engine index of their own (the engine never processes them). They
+    # are stamped when the first LIVE bar arrives, by counting closed bars back from it: the bar
+    # k positions before the first live bar gets `first_live_index - k`. That keeps "age = closed
+    # bars since formation" exact for zones formed during warmup; such a zone's
+    # `formed_at_index` can be <= the engine's init index and may be negative (formed before the
+    # engine counter's origin). Copies only: the caller's candles (shared with the engine's own
+    # buffers) are never mutated, so this stays observation-only.
+
+    def _push_window(self, copy, original) -> None:
+        self._window.append(copy)
         if len(self._window) > self._max_window:
             self._window = self._window[-self._max_window :]
-        self._d1.push(candle)
+        self._d1.push(original)
+
+    def _advance_window(self, candle) -> None:
+        """A LIVE bar, called after `process_candle` -- `candle.index` is the engine counter."""
+        engine_index = int(candle.index)
+        if not self._engine_clock_anchored:
+            n = len(self._window)
+            for k, c in enumerate(self._window):  # stamp the warmup copies back from this bar
+                c.index = engine_index - (n - k)
+            self._engine_clock_anchored = True
+        elif engine_index != self._last_engine_index + 1:
+            self._warn_clock(f"engine index {engine_index} after {self._last_engine_index}")
+        self._last_engine_index = engine_index
+        self._push_window(_dc_replace(candle, index=engine_index), candle)
+
+    def _advance_warmup_window(self, candle) -> None:
+        """A WARMUP/INIT bar: no engine index yet; the copy is stamped at the first LIVE bar."""
+        copy = _dc_replace(candle)
+        if self._engine_clock_anchored:  # not produced by the backtest loop; keep counting bars
+            self._warn_clock("warmup bar after the first live bar")
+            self._last_engine_index += 1
+            copy.index = self._last_engine_index
+        self._push_window(copy, candle)
+
+    def _warn_clock(self, detail: str) -> None:
+        if not self._engine_clock_warned:
+            self._engine_clock_warned = True
+            logger.warning("bar-structure engine clock is not +1 per closed bar (%s); "
+                           "zone ages follow the engine counter as given", detail)
 
     def emit_warmup(self, candle, bar_index: int) -> None:
         """Identity + bar block only, for bars consumed before the engine starts.
@@ -454,7 +511,7 @@ class BarStructureEmitter:
         """
         if not self.cfg.enabled:
             return
-        self._advance_window(candle)
+        self._advance_warmup_window(candle)
         if not self.cfg.emit_on_warmup_bars:
             return
         rec = OrderedDict(self._identity)
@@ -525,7 +582,7 @@ class BarStructureEmitter:
         rec.update(self._parent_block(parent_feed))
 
         # ---- SMC ----
-        rec.update(self._smc_block(close, atr_abs, bar_index, break_of_structure, trend_bias))
+        rec.update(self._smc_block(close, atr_abs, break_of_structure, trend_bias))
 
         # ---- features (Live Run Trace; trailing so every earlier key keeps its position) ----
         if self.cfg.include_features:
@@ -655,12 +712,14 @@ class BarStructureEmitter:
         self,
         close: float,
         atr_abs: float,
-        bar_index: int,
         break_of_structure: Optional[float],
         trend_bias: Optional[float],
     ) -> "OrderedDict[str, Any]":
         win = self._window
         k = self._k
+        # FR-063: "now" is the current bar's ENGINE index (the window tail -- `emit` advances the
+        # window before this runs), never the occupancy `bar_index`.
+        now = int(win[-1].index) if win else 0
         # Window SATURATION, not "too short to look": once the trailing window is full, older
         # structure scrolls out and a False presence reading may be a boundary artifact. True
         # for all but the first ~smc_max_window bars, so it marks warmup, not a filterable
@@ -674,7 +733,7 @@ class BarStructureEmitter:
 
         if len(win) < 3:  # structural: three-bar swing window
             for fam in ZONE_FAMILIES:
-                out.update(_zone_block(fam, None, 0.0, close, atr_abs, bar_index, truncated))
+                out.update(_zone_block(fam, None, 0.0, close, atr_abs, now, truncated))
             out.update(self._level_block(close, atr_abs, empty=True))
             out.update(self._choch_block(break_of_structure, trend_bias))
             return out
@@ -683,7 +742,7 @@ class BarStructureEmitter:
 
         fvg_zone = find_active_fvg(win)
         out.update(
-            _zone_block("fvg", fvg_zone, fvg_distance(win, atr_abs), close, atr_abs, bar_index, truncated)
+            _zone_block("fvg", fvg_zone, fvg_distance(win, atr_abs), close, atr_abs, now, truncated)
         )
 
         ob_zone = find_active_order_block(win, k, events)
@@ -694,7 +753,7 @@ class BarStructureEmitter:
                 order_block_distance(win, k, atr_abs, events),
                 close,
                 atr_abs,
-                bar_index,
+                now,
                 truncated,
             )
         )
@@ -707,7 +766,7 @@ class BarStructureEmitter:
                 breaker_distance(win, k, atr_abs, events),
                 close,
                 atr_abs,
-                bar_index,
+                now,
                 truncated,
             )
         )
@@ -720,7 +779,7 @@ class BarStructureEmitter:
                 mitigation_block_distance(win, k, atr_abs, events),
                 close,
                 atr_abs,
-                bar_index,
+                now,
                 truncated,
             )
         )

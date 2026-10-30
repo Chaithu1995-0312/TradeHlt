@@ -426,8 +426,13 @@ def git_meta(root: Path) -> dict:
 
     commit = run(["git", "rev-parse", "HEAD"])
     dirty = run(["git", "status", "--porcelain"])
+    # FR-076: a failed git inspection is UNKNOWN, not an affirmative DIRTY claim.
+    if dirty == "UNKNOWN":
+        dirty_status = "UNKNOWN"
+    else:
+        dirty_status = "DIRTY" if dirty else "CLEAN"
     return {
         "repository_commit": commit,
-        "dirty_worktree_status": "DIRTY" if dirty else "CLEAN",
+        "dirty_worktree_status": dirty_status,
         "dirty_worktree_detail_lines": len(dirty.splitlines()) if dirty and dirty != "UNKNOWN" else 0,
     }

@@ -7,7 +7,6 @@ from runtime.crt_baseline_trace import git_meta
 
 
 @pytest.mark.parametrize("failure", ["missing_git", "git_error"])
-@pytest.mark.xfail(strict=True, reason="FR-076")
 def test_git_failure_does_not_claim_dirty(tmp_path, monkeypatch, failure):
     def fail(args, **kwargs):
         if failure == "missing_git":

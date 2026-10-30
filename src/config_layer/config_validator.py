@@ -356,7 +356,7 @@ class ConfigValidator:
         csv_paths: dict,
         config_id: str = "unnamed",
         use_llm: bool = False,
-        warmup_candles: int = 30,
+        warmup_candles: int | None = None,
         engine_runner: dict | None = None,
     ) -> dict:
         """
@@ -372,8 +372,10 @@ class ConfigValidator:
             Human label for this validation run.
         use_llm : bool
             Reserved for future LLM gate integration (currently unused).
-        warmup_candles : int
-            Warmup candles for each backtest run.
+        warmup_candles : int or None
+            Explicit warmup override for each backtest run. None (default) keeps the
+            declared ``backtest.warmup_candles`` (FR-025: the former literal 30 sat
+            below the T-16 floor ``required_warmup_rows()`` and REJECTed every run).
 
         Returns
         -------
@@ -506,12 +508,24 @@ class ConfigValidator:
         Parameters
         ----------
         version : str or None
-            Production version to load. Defaults to PROD_VERSION.
+            Production version to validate. Must be PROD_VERSION (the default):
+            params, the CRT base and the backtest sections all resolve from
+            ACTIVE_VERSION, so any other version is REJECTed rather than validated
+            under the wrong label (FR-026).
         csv_paths : dict or None
             Override instrument CSV paths. Falls back to data/ directory.
         """
         from config_layer.production_config import PROD_VERSION, get_prod_metadata
         target_version = version or PROD_VERSION
+        if target_version != PROD_VERSION:
+            return ConfigValidator._reject(
+                target_version, {},
+                hard_failures=[
+                    f"Cannot validate non-active version '{target_version}': params, CRT base "
+                    f"and backtest sections resolve from ACTIVE_VERSION '{PROD_VERSION}'. "
+                    f"Make '{target_version}' the active version to validate it."
+                ],
+            )
         meta = get_prod_metadata()
         params = (meta or {}).get("params", {})
 
