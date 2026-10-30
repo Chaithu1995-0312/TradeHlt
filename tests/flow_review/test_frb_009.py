@@ -5,7 +5,6 @@ from research.oracle.multi_tp_walk import multi_tp_walk
 from research.oracle.reference_walker import reference_walk
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-009")
 @pytest.mark.parametrize("tie_break", ["production", "optimistic", "observable_only"])
 def test_invalid_direction_rejected(tie_break):
     args = (100.0, "sideways", 101.0, 99.0, 98.0, [])

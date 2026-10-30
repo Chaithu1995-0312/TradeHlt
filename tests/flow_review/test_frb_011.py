@@ -7,7 +7,6 @@ from research.oracle.multi_tp_walk import multi_tp_walk
 from research.oracle.reference_walker import reference_walk
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-011")
 @pytest.mark.parametrize("tie_break", ["production", "optimistic"])
 def test_none_trail_matches_fixed_stop(tie_break):
     bars = [SimpleNamespace(index=1, high=101.2, low=99.5, close=101.0),

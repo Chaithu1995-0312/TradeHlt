@@ -491,6 +491,9 @@ def l3_permutation_null(
 
     Returns the real count alongside the permuted counts, which is the comparison that
     licenses (or refuses) a statement about conditional structure.
+
+    KNOWN LIMITATION (FRB-069): with unequal block row counts labels are spliced across
+    block boundaries; frozen as v1 for reproducibility -- use `l3_permutation_null_v2`.
     """
     rng = np.random.default_rng(seed)
     blocks = _blocks_of(df, horizon)
@@ -533,6 +536,145 @@ def l3_permutation_null(
         "excess_ratio_base": (
             round(real_base / np.mean(perm_base), 2)
             if perm_base and np.mean(perm_base) > 0 else None),
+        "interpretation": (
+            "A real count comfortably above the permuted counts means the declared state "
+            "vocabulary carries conditional information about the outcome. It says nothing "
+            "about whether that information is economically consumable — that is the "
+            "separate beats-ZERO question."),
+    }
+
+
+def size_stratified_block_label_index(
+    blocks: np.ndarray, pos: np.ndarray, rng: np.random.Generator,
+) -> tuple[np.ndarray, dict]:
+    """One draw of the FRB-069 v2 null: a source-row index `src` with `y_new = y[src]`.
+
+    Every block's label vector moves WHOLE, in `_pos` order, to another block that has
+    exactly the same row count (blocks are permuted only within equal-size strata), so no
+    destination block ever receives labels from two source blocks and offset k of the
+    destination receives offset k of the source. Row order of the frame is irrelevant.
+
+    Blocks alone in their size stratum cannot move and keep their own labels; they are
+    counted in the returned diagnostics because they carry their real state-label
+    association into the null (conservative: pulls the null toward the real count).
+    """
+    blocks = np.asarray(blocks)
+    pos = np.asarray(pos)
+    n = int(blocks.size)
+    src = np.arange(n, dtype=np.int64)
+    if n == 0:
+        return src, {"n_blocks": 0, "n_size_strata": 0, "blocks_fixed_singleton": 0,
+                     "rows_fixed_singleton": 0}
+    # Rows grouped by block, ordered by position inside it (ties: original row order).
+    order = np.lexsort((np.arange(n), pos, blocks))
+    _, starts, counts = np.unique(blocks[order], return_index=True, return_counts=True)
+    blocks_fixed = rows_fixed = 0
+    sizes = np.unique(counts)            # ascending -> deterministic draw order for a seed
+    for size in sizes:
+        members = np.flatnonzero(counts == size)
+        if members.size == 1:
+            blocks_fixed += 1
+            rows_fixed += int(size)
+            continue
+        donors = rng.permutation(members)
+        for dest, donor in zip(members, donors):
+            src[order[starts[dest]:starts[dest] + size]] = order[starts[donor]:starts[donor] + size]
+    return src, {
+        "n_blocks": int(counts.size),
+        "n_size_strata": int(sizes.size),
+        "blocks_fixed_singleton": int(blocks_fixed),
+        "rows_fixed_singleton": int(rows_fixed),
+    }
+
+
+def l3_permutation_null_v2(
+    df: pd.DataFrame,
+    state_cols: list[str],
+    *,
+    y_value: str = "y_R_net",
+    y_binary: str = "y_win",
+    horizon: int = DEFAULT_HORIZON,
+    max_depth: int = 3,
+    min_eff_n: int = 30,
+    n_perm: int = 3,
+    n_boot: int = 200,
+    seed: int = 20260820,
+) -> dict:
+    """FRB-069 v2 of `l3_permutation_null`: an exact whole-block label permutation.
+
+    Scheme: size-stratified block permutation (`size_stratified_block_label_index`). The
+    state columns stay on their bars; each block's (y_value, y_binary) vector is moved
+    intact to a block with the same row count, a fresh draw per permutation.
+
+    Exchangeability assumed under H0 (labels independent of states): label vectors of
+    blocks WITH THE SAME ROW COUNT are exchangeable. It does not assume a shortened block
+    (rejected rows, the final partial block) behaves like a full one. Not preserved:
+    dependence BETWEEN adjacent blocks (a label near a block edge shares forward bars with
+    the next block) -- that makes the null somewhat too narrow, as in v1.
+
+    Output keys are v1's plus diagnostics; `mc_p_*` is the Monte-Carlo p-value
+    (1 + #perm >= real) / (n_perm + 1), whose floor is 1/(n_perm + 1).
+    """
+    rng = np.random.default_rng(seed)
+    blocks = _blocks_of(df, horizon)
+    pos = df["_pos"].to_numpy()
+
+    real = l3_conjunctions(df, state_cols, y_value=y_value, y_binary=y_binary,
+                           horizon=horizon, max_depth=max_depth, min_eff_n=min_eff_n,
+                           n_boot=n_boot, seed=seed, top_k=1)
+    real_scored = int(real.attrs.get("total_scored", 0))
+    real_base = int(real.attrs.get("total_beating_base", 0))
+    real_zero = int(real.attrs.get("total_beating_zero", 0))
+
+    y_val = df[y_value].to_numpy()
+    y_bin = df[y_binary].to_numpy()
+    perm_base, perm_zero, perm_scored = [], [], []
+    diag: dict = {}
+    for i in range(n_perm):
+        src, diag = size_stratified_block_label_index(blocks, pos, rng)
+        perm_df = df.copy()
+        perm_df[y_value] = y_val[src]
+        perm_df[y_binary] = y_bin[src]
+        out = l3_conjunctions(perm_df, state_cols, y_value=y_value, y_binary=y_binary,
+                              horizon=horizon, max_depth=max_depth, min_eff_n=min_eff_n,
+                              n_boot=n_boot, seed=seed + 1 + i, top_k=1)
+        perm_scored.append(int(out.attrs.get("total_scored", 0)))
+        perm_base.append(int(out.attrs.get("total_beating_base", 0)))
+        perm_zero.append(int(out.attrs.get("total_beating_zero", 0)))
+    if not diag:  # n_perm == 0: diagnostics still describe the frame
+        _, diag = size_stratified_block_label_index(blocks, pos, np.random.default_rng(seed))
+
+    def _mc_p(real_count: int, perms: list[int]) -> float | None:
+        if not perms:
+            return None
+        return round((1 + sum(1 for c in perms if c >= real_count)) / (len(perms) + 1), 4)
+
+    n_rows = int(len(df))
+    return {
+        "version": "v2",
+        "scheme": "size_stratified_block_permutation",
+        "n_perm": n_perm,
+        "real_scored": real_scored,
+        "real_beating_base": real_base,
+        "real_beating_zero": real_zero,
+        "perm_scored": perm_scored,
+        "perm_beating_base": perm_base,
+        "perm_beating_zero": perm_zero,
+        "perm_beating_base_mean": round(float(np.mean(perm_base)), 1) if perm_base else None,
+        "perm_beating_zero_mean": round(float(np.mean(perm_zero)), 1) if perm_zero else None,
+        "excess_ratio_base": (
+            round(real_base / np.mean(perm_base), 2)
+            if perm_base and np.mean(perm_base) > 0 else None),
+        "mc_p_base": _mc_p(real_base, perm_base),
+        "mc_p_zero": _mc_p(real_zero, perm_zero),
+        "n_rows": n_rows,
+        **diag,
+        "rows_fixed_fraction": (round(diag["rows_fixed_singleton"] / n_rows, 6)
+                                if n_rows else None),
+        "exchangeability": (
+            "H0: block label-vectors are exchangeable among blocks with the same row count. "
+            "Blocks alone in their size stratum keep their labels (conservative, see "
+            "rows_fixed_fraction); cross-block dependence at block edges is not preserved."),
         "interpretation": (
             "A real count comfortably above the permuted counts means the declared state "
             "vocabulary carries conditional information about the outcome. It says nothing "

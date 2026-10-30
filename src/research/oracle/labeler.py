@@ -428,7 +428,13 @@ def main(argv=None) -> int:
     from data_ingestion.corpus_store import load as corpus_load
 
     corpus = corpus_load(bm_manifest["corpus_path"], bm_manifest.get("instrument", ""))
-    if bm_manifest.get("corpus_sha256") and corpus.sha256 != bm_manifest["corpus_sha256"]:
+    if not bm_manifest.get("corpus_sha256"):
+        print(f"[FATAL] {matrix_dir / 'manifest.json'} lacks corpus_sha256 -- the labels "
+              "cannot be tied to the corpus the matrix was built from.\n"
+              "        Regenerate: python scripts/research/build_bar_matrix.py "
+              f"--instrument {args.instrument} --timeframe {args.timeframe} --lt-id <LT_ID>")
+        return 2
+    if corpus.sha256 != bm_manifest["corpus_sha256"]:
         print(f"[FATAL] SSOT corpus {corpus.sha256} != bar-matrix corpus "
               f"{bm_manifest['corpus_sha256']} -- labels would describe a different corpus")
         return 2

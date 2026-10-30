@@ -183,8 +183,15 @@ def reference_walk(
     entry_index: int,
 ) -> OracleOutcome:
     """Same contract as `multi_tp_walk`, computed by summing two independent legs."""
+    if direction not in ("long", "short"):
+        raise ValueError(f"reference_walk: bad direction {direction!r}")
     if entry_index is None:
         raise ValueError("reference_walk: entry_index is required (entry-bar exclusion guard)")
+    # Same construction-error guard as the kernel: a wrong-side stop is not a trade.
+    if direction == "long" and sl >= entry:
+        raise ValueError(f"reference_walk: long stop {sl} >= entry {entry}")
+    if direction == "short" and sl <= entry:
+        raise ValueError(f"reference_walk: short stop {sl} <= entry {entry}")
     if tie_break == TIE_BREAK_OBSERVABLE:
         return _reference_observable(
             entry, direction, sl, tp1, tp2, future, partial_fraction=partial_fraction,
@@ -196,7 +203,8 @@ def reference_walk(
     d = 1.0 if is_long else -1.0
     risk = abs(entry - sl)
     f = float(partial_fraction)
-    trail_level = entry + trail_fraction * (tp1 - entry)
+    # None disables the TP1 stop move (kernel contract): the stop stays at sl.
+    trail_level = float(sl) if trail_fraction is None else entry + trail_fraction * (tp1 - entry)
     # See multi_tp_walk: a zero partial makes TP1 a non-event, collapsing the ladder to a
     # single fixed-stop walk to TP2.
     tp1_active = f > 0.0

@@ -8,7 +8,6 @@ from data_ingestion import corpus_store
 from research.oracle import labeler
 
 
-@pytest.mark.xfail(strict=True, reason="FRB-058")
 def test_labeler_refuses_matrix_without_corpus_hash(tmp_path, monkeypatch):
     matrix_dir = tmp_path / "matrix"
     matrix_dir.mkdir()

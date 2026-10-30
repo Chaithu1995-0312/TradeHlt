@@ -224,6 +224,9 @@ def pool_census(per_instrument: dict, sl_grid: Sequence[float], tp_grid: Sequenc
     Rates pool on TOTALS (sum n_p1 / sum n_signals), not as a mean of per-instrument rates, so an
     instrument with few signals cannot dominate. Only POWERED cells contribute to the pooled
     bias claim; INSUFFICIENT cells are reported but excluded.
+
+    KNOWN LIMITATION (FRB-071): the code pools ALL cells, INSUFFICIENT included, contrary to
+    the sentence above; frozen as v1 for reproducibility -- use `pool_census_v2`.
     """
     pooled: dict[str, dict] = {}
     for sl_m in sl_grid:
@@ -256,6 +259,89 @@ def pool_census(per_instrument: dict, sl_grid: Sequence[float], tp_grid: Sequenc
                 "max_bias_R": round(max_bias, 6) if max_bias is not None else None,
                 "instruments_powered": powered,
                 "instruments_insufficient": insufficient,
+            }
+    return pooled
+
+
+#: Carried on every pool_census_v2 record so the conditioning cannot be read past.
+POWER_SELECTION_CAVEAT = (
+    "POWERED is defined on n_p1 >= MIN_CELL_N, i.e. on the NUMERATOR of ambiguity_rate. "
+    "Selecting instruments by their own collision count truncates low realized rates, so the "
+    "powered-only rate (and max_bias_R) is biased - in expectation upward at a fixed n_signals - "
+    "relative to the population rate; on any one dataset the sign is not guaranteed (a small, "
+    "high-rate INSUFFICIENT instrument can be the one excluded). Compare *_all_cells, which "
+    "pools every instrument's totals and is not conditioned on n_p1."
+)
+
+
+def pool_census_v2(per_instrument: dict, sl_grid: Sequence[float],
+                   tp_grid: Sequence[float]) -> dict:
+    """FRB-071 v2 of `pool_census`: implements the documented contract.
+
+    Claim fields (`n_signals`, `n_p1`, `ambiguity_rate`, `mean_r_swing`, `max_bias_R`) pool
+    POWERED instruments only (frozen definition, preregistration-program-10 E-001 item 2), so
+    `max_bias_R == ambiguity_rate * mean_r_swing` within one record and an all-INSUFFICIENT
+    cell yields `max_bias_R = None` -> `stop_gate` verdict INSUFFICIENT. `mean_r_swing` is
+    the event-weighted mean (the prereg's `mean(per_event_r_swing)`); it equals v1's
+    mean-of-means because the swing is constant per cell (FRB-072).
+
+    Descriptive fields `*_all_cells` keep every instrument's totals so the size of the
+    selection effect named in `selection_caveat` is visible on the same record.
+    """
+    pooled: dict[str, dict] = {}
+    for sl_m in sl_grid:
+        for tp_m in tp_grid:
+            key = _cell_key(sl_m, tp_m)
+            pw_sig = pw_p1 = all_sig = all_p1 = 0
+            pw_swing_w = all_swing_w = 0.0
+            pw_swing_n = all_swing_n = 0
+            powered = insufficient = 0
+            for inst in sorted(per_instrument):
+                c = per_instrument[inst].get(key)
+                if not c:
+                    continue
+                all_sig += c["n_signals"]
+                all_p1 += c["n_p1"]
+                has_swing = c["mean_r_swing"] is not None and c["n_p1"] > 0
+                if has_swing:
+                    all_swing_w += c["mean_r_swing"] * c["n_p1"]
+                    all_swing_n += c["n_p1"]
+                if c["power"] == "POWERED":
+                    powered += 1
+                    pw_sig += c["n_signals"]
+                    pw_p1 += c["n_p1"]
+                    if has_swing:
+                        pw_swing_w += c["mean_r_swing"] * c["n_p1"]
+                        pw_swing_n += c["n_p1"]
+                else:
+                    insufficient += 1
+
+            def _bound(sig, p1, sw, sn):
+                rate = (p1 / sig) if sig else None
+                swing = (sw / sn) if sn else None
+                bias = (rate * swing) if (rate is not None and swing is not None) else None
+                return rate, swing, bias
+
+            rate, swing, bias = _bound(pw_sig, pw_p1, pw_swing_w, pw_swing_n)
+            a_rate, _, a_bias = _bound(all_sig, all_p1, all_swing_w, all_swing_n)
+
+            def _r(x):
+                return round(x, 6) if x is not None else None
+
+            pooled[key] = {
+                "sl": sl_m, "tp": tp_m,
+                "version": "v2",
+                "n_signals": pw_sig, "n_p1": pw_p1,
+                "ambiguity_rate": _r(rate),
+                "mean_r_swing": _r(swing),
+                "max_bias_R": _r(bias),
+                "instruments_powered": powered,
+                "instruments_insufficient": insufficient,
+                "n_signals_all_cells": all_sig, "n_p1_all_cells": all_p1,
+                "ambiguity_rate_all_cells": _r(a_rate),
+                "max_bias_R_all_cells": _r(a_bias),
+                "power_definition": f"per-instrument POWERED iff n_p1 >= {MIN_CELL_N}",
+                "selection_caveat": POWER_SELECTION_CAVEAT,
             }
     return pooled
 
