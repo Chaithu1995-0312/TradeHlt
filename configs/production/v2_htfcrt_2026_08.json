@@ -1923,6 +1923,10 @@
       "XRPUSDT": "CRYPTO"
     }
   },
+  "collector": {
+    "_comment": "FR-134 (sweep 2026-10-30): core.collector._declared_zonegate_score_key strictly reads this key (EPIC-84 STORY-84.2 removed the env default). The value is that removed literal, so behavior is unchanged: the ZoneGate payload is read as zone first, then score. COLLECTOR_ZONEGATE_SCORE_KEY remains an operator override. Hash-neutral (not params).",
+    "zonegate_score_key": "zone"
+  },
   "layer_trace": {
     "_comment": "OBSERVATION ONLY (CLAUDE.md 6.5). Default ON (2026-09-16). Read by src/runtime/layer_trace.py ONLY — no engine/gate/fusion/risk reads this. Hash-neutral (params-only config_hash). Set enabled:false to opt out.",
     "enabled": true,

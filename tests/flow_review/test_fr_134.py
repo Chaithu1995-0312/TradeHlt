@@ -1,4 +1,4 @@
-"""FR-134: collecting with the active profile fails without an env override."""
+"""FR-134: collecting with the active profile works without an env override."""
 import json
 import logging
 from pathlib import Path
@@ -7,12 +7,11 @@ from types import SimpleNamespace
 import pytest
 
 
-@pytest.mark.xfail(strict=True, reason="FR-134")
 def test_collect_works_with_active_profile_without_override(tmp_path, monkeypatch):
     root = Path(__file__).resolve().parents[2]
     version = (root / "configs/production/ACTIVE_VERSION").read_text().strip()
     config = json.loads((root / "configs/production" / (version + ".json")).read_text(encoding="utf-8"))
-    assert "collector" not in config, "recheck FR-134: active profile now declares collector"
+    assert config["collector"]["zonegate_score_key"] == "zone"   # FR-134: declared in the active profile
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(logging, "FileHandler", lambda *a, **kw: logging.NullHandler())
     from core import collector
