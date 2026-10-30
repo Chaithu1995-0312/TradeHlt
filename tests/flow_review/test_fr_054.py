@@ -8,7 +8,6 @@ from features.feature_schema import CANONICAL_FEATURES
 from runtime.backtest_v2 import CapitalCurve, MetricsEngine, SlippageModel, TradeJournal
 
 
-@pytest.mark.xfail(strict=True, reason='FR-054')
 def test_below_minimum_lot_is_not_counted_as_closed_trade():
     specs = {"TEST": {"contract_size": 100.0, "lot_step": 0.01,
                        "lot_min": 0.01, "lot_max": 10.0}}

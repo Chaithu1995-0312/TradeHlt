@@ -6,13 +6,15 @@ import pytest
 from runtime.backtest_v2 import BacktestMetrics, MetricsEngine
 
 
-@pytest.mark.xfail(strict=True, reason='FR-055')
 def test_h4_roi_uses_four_hour_bar_duration(monkeypatch):
+    # The original test never handed the engine the timeframe; the runner now passes the
+    # run's bar length (dataset_integrity._TF_MINUTES[cfg.timeframe]) as bar_minutes.
+    from data_ingestion.dataset_integrity import _TF_MINUTES
     run = SimpleNamespace(cfg=SimpleNamespace(timeframe="H4"), total_candles=2190)
     cap = SimpleNamespace(total_return_pct=0.1, max_drawdown_pct=0.02)
     metrics = BacktestMetrics(instrument="TEST")
     metrics.approved_trades = 10
-    engine = MetricsEngine("TEST")
+    engine = MetricsEngine("TEST", bar_minutes=_TF_MINUTES[run.cfg.timeframe])
     monkeypatch.setattr(engine, "_attach_goal_report", lambda m: None)
     engine._roi_block(metrics, [], cap, run.total_candles)
     observed_years = log1p(cap.total_return_pct) / log1p(metrics.annualized_return_pct)

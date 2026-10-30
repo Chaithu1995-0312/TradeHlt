@@ -27,6 +27,7 @@ MT5 magic:     unique EA identifier to distinguish our orders.
 
 from __future__ import annotations
 
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -182,7 +183,7 @@ class MT5Bridge:
         ----------
         symbol    MT5 symbol string (e.g. "EURUSD")
         action    "BUY" or "SELL"
-        lot_size  Position size in lots (clamped to [lot_min, lot_max])
+        lot_size  Position size in lots (floored to 0.01, capped at lot_max; NaN/<=0/below lot_min refused)
         sl_price  Stop-loss price
         tp_price  Take-profit price
         comment   Order comment (visible in MT5 trade history)
@@ -199,7 +200,22 @@ class MT5Bridge:
             logger.warning("MT5Bridge: invalid order action %s", action)
             return None
 
-        lot_size = max(self._lot_min, min(self._lot_max, round(lot_size, 2)))
+        # FR-108 (user decision 2026-10-30, Risk Manager): refuse a bad size, never round it up.
+        # NaN/inf, zero, negative or below-minimum sizes send nothing (NaN used to go out as
+        # lot_max, because min(lot_max, nan) is lot_max). Oversize is still capped DOWN to
+        # lot_max, and the step is floored, the same "never rounded up" rule as UltronRiskGate.
+        try:
+            lot_size = float(lot_size)
+        except (TypeError, ValueError):
+            logger.warning("MT5Bridge: refused non-numeric lot size %r", lot_size)
+            return None
+        if not math.isfinite(lot_size) or lot_size <= 0:
+            logger.warning("MT5Bridge: refused invalid lot size %r", lot_size)
+            return None
+        lot_size = min(self._lot_max, math.floor(lot_size * 100 + 1e-9) / 100)
+        if lot_size < self._lot_min:
+            logger.warning("MT5Bridge: refused lot size %.4f below lot_min %.2f", lot_size, self._lot_min)
+            return None
         order_type = self._ORDER_BUY if action.upper() == "BUY" else self._ORDER_SELL
 
         logger.info(

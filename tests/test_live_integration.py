@@ -138,11 +138,11 @@ class TestMT5Bridge:
         info = mt5.get_account_info()
         assert info.get("dry_run") is True
 
-    def test_lot_clamped_to_min(self):
+    def test_lot_below_min_is_refused(self):
         mt5 = MT5Bridge(enabled=True, dry_run=True, lot_min=0.01, lot_max=5.0)
-        # Passing 0.001 (below min) should clamp to 0.01 and still return sentinel
+        # FR-108 (user decision 2026-10-30): below the minimum lot is refused, never rounded up.
         ticket = mt5.send_order("EURUSD", "BUY", 0.001, 1.1000, 1.1100)
-        assert ticket == -1
+        assert ticket is None
 
     def test_lot_clamped_to_max(self):
         mt5 = MT5Bridge(enabled=True, dry_run=True, lot_min=0.01, lot_max=2.0)

@@ -72,6 +72,7 @@ from data_ingestion.xauusd_phase1_candidate import Phase1CandidateError
 from data_ingestion.corpus_gate import admit_corpus
 from data_ingestion.dataset_integrity import (
     DatasetDecision,
+    _TF_MINUTES,
     validate_dataset,
     validate_universe,
 )
@@ -1520,6 +1521,13 @@ class TradeJournal:
             # Detecting this here surfaces the problem in the log rather than
             # silently writing a useless all-zero row.
             _zero_count = sum(1 for v in r.features.values() if v == 0.0)
+        if size <= 0:
+            # FR-054: no position could be bought (below the broker's minimum lot, or zero
+            # stop distance), so there is no trade to book -- with or without the net-target
+            # policy. Counting it would book R and wins on a position that never existed.
+            self.log.info("SIZE REJECT %s | %s", trade.id, REASON_SIZE_BELOW_MIN_LOT)
+            self.on_rejected(REASON_SIZE_BELOW_MIN_LOT, candle_index, candle.timestamp, state_path, risk_score)
+            return
             if _zero_count > len(r.features) // 2:
                 self.log.warning(
                     "ZERO FEATURES | trade=%s candle_open=%d "
@@ -1810,7 +1818,7 @@ def _top_n_contribution_pct(rrs: list[float], n: int = 5) -> Optional[float]:
 
 
 class MetricsEngine:
-    def __init__(self, instrument: str):
+    def __init__(self, instrument: str, *, bar_minutes: Optional[int] = None):
         self.instrument = instrument
         self.dist = DistributionAnalyser()
 
@@ -1895,7 +1903,7 @@ class MetricsEngine:
         m.return_to_max_dd = round(m.total_return_pct / max_dd, 6) if max_dd > 0 else 0.0
 
         # span-aware CAGR: years = total_candles × 15 min / minutes-in-a-year
-        years = (total_candles * _BT_TELEMETRY["bar_minutes"]) / (365 * 24 * 60) if total_candles > 0 else 0.0  # structural: 365 d × 24 h × 60 min calendar identity
+        years = (total_candles * self.bar_minutes) / (365 * 24 * 60) if total_candles > 0 else 0.0  # structural: 365 d × 24 h × 60 min calendar identity
         if years > 0 and (1.0 + m.total_return_pct) > 0:
             m.annualized_return_pct = (1.0 + m.total_return_pct) ** (1.0 / years) - 1.0
         else:
@@ -1903,7 +1911,7 @@ class MetricsEngine:
 
         # span-derived trade frequency (Goal Layer): trades / calendar-month & week
         months = years * 12.0  # structural: months per year
-        weeks  = (total_candles * _BT_TELEMETRY["bar_minutes"]) / (7 * 24 * 60) if total_candles > 0 else 0.0  # structural: 7 d × 24 h × 60 min calendar identity
+        weeks  = (total_candles * self.bar_minutes) / (7 * 24 * 60) if total_candles > 0 else 0.0  # structural: 7 d × 24 h × 60 min calendar identity
         m.trades_per_month = round(m.approved_trades / months, 6) if months > 0 else 0.0
         m.trades_per_week  = round(m.approved_trades / weeks, 6) if weeks > 0 else 0.0
 
@@ -2065,6 +2073,9 @@ class ReportWriter:
             from datetime import datetime
             run_id = datetime.now().strftime("run_%Y%m%d_%H%M%S")
         self.run_id = run_id
+        # FR-055: the run's bar length drives years/weeks. None keeps the declared
+        # backtest_telemetry.bar_minutes (M15) for callers that do not know their timeframe.
+        self.bar_minutes = bar_minutes if bar_minutes is not None else _BT_TELEMETRY["bar_minutes"]
         self._lazy_folder = bool(lazy_folder)
         self._cfg_descriptor = config_descriptor
 
@@ -3309,7 +3320,10 @@ class BacktestRunner:
             instrument_specs=_instrument_specs_cfg,
             usd_inr_rate=_usd_inr_rate_cfg,
         )
-        met_eng = MetricsEngine(self.cfg.instrument)
+        _run_bar_minutes = _TF_MINUTES.get(str(self.cfg.timeframe).upper())
+        if _run_bar_minutes is None:   # FR-055: never annualize an unknown bar length as M15
+            raise ValueError(f"MetricsEngine: no bar length for timeframe {self.cfg.timeframe!r}")
+        met_eng = MetricsEngine(self.cfg.instrument, bar_minutes=_run_bar_minutes)
 
         # ── Canonical output-content run_id (2026-09-16, user-authorized) ──────
         # Minted ONCE, UTC, BEFORE the ReportWriter exists — so the writer's folder name
