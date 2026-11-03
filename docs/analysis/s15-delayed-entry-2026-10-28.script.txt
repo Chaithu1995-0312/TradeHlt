@@ -1,0 +1,114 @@
+"""S15 with entry, SL and TP set m bars after the signal bar t (m = 0 .. 8).
+
+Equation (long; short mirrors):
+  m = 0 : E = C(t),     a = A(t),      walk bars t+1 .. t+N          (section 9)
+  m >= 1: E = O(t+m),   a = A(t+m-1),  walk bars t+m .. t+m+N-1      (fill at the open, so the
+          entry bar's own high/low happen after the fill; a = last ATR known before the fill)
+  SL = E - a, TP = E + 2a, then the section-9 first-passage equation.
+Checked against forward_walk(entry_index = t+m-1, future = bars from t+m).
+Control: every bar from row 300 entered at the next open (m = 1); blind entry delayed is still blind.
+usage: s15_delay.py <csv> <signals.json> <out.json>
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+SP = Path(r"C:\Users\Hi\AppData\Local\Temp\claude\D--Tradelatest\ca11e131-ecb4-4423-938b-c677679caf8e\scratchpad")
+sys.path.insert(0, str(ROOT / "src"))
+from research.contracts import Signal  # noqa: E402
+from research.costs import xau_measured_cost_model  # noqa: E402
+from research.measurement.forward_walk import forward_walk  # noqa: E402
+
+csv, sig_path, out_path = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+g = {"__name__": "delay"}
+sys.argv = ["x", csv, sig_path, str(SP / "unused.json")]
+exec(compile(open(SP / "s15_fw_equation.py").read().split("sd = json.load")[0], "eq", "exec"), g)
+O, H, L, C, ATR, N, df, row_of, SPLIT, bars = (g[k] for k in ("O", "H", "L", "C", "ATR", "N", "df", "row_of",
+                                                              "SPLIT", "bars"))
+n = len(C)
+COST = xau_measured_cost_model()
+MS = range(0, 9)
+KIND = {"S": "SL_HIT", "T": "TP_HIT", "X": "TIMEOUT"}
+
+
+def walk(first, e, a, d):
+    """First-passage equation over bars first .. first+N-1 (price-unit level tests, SL first)."""
+    sl, tp = e - d * a, e + d * 2 * a
+    for j in range(first, first + N):
+        if (L[j] <= sl) if d > 0 else (H[j] >= sl):
+            return -1.0, "S"
+        if (H[j] >= tp) if d > 0 else (L[j] <= tp):
+            return 2.0, "T"
+    return d * (C[first + N - 1] - e) / a, "X"
+
+
+def trade(r, m, d, a_sig, check):
+    if r + max(m, 1) + N > n:
+        return None
+    if m == 0:
+        e, a, first = C[r], a_sig, r + 1
+    else:
+        e, a, first = O[r + m], ATR[r + m - 1], r + m
+    if first + N > n or not a > 0:
+        return None
+    R, k = walk(first, e, a, d)
+    if check is not None:
+        s = Signal(instrument="XAUUSD", timestamp=bars[first - 1].timestamp, entry_index=first - 1,
+                   direction="long" if d > 0 else "short", entry=float(e), sl_atr_mult=1.0,
+                   tp_atr_mult=2.0, atr=float(a))
+        kr = forward_walk(s, bars[first:first + N], max_forward=N).rr_achieved
+        check.append(abs(kr - R))
+    c = COST.cost_r(e, a, exit_kind=KIND[k], direction="long" if d > 0 else "short")
+    return {"gross": R, "net": R - c, "kind": k}
+
+
+sd = json.load(open(sig_path))
+sig = []
+for s in sd["signals"]:
+    r = row_of[pd.Timestamp(s["ts"]).to_pydatetime()]
+    assert abs(abs(s["entry"] - s["sl"]) - ATR[r]) <= 1e-6 * ATR[r], (r, s)  # float32 storage
+    sig.append((r, 1 if s["direction"] == "BUY" else -1, abs(s["entry"] - s["sl"])))
+is_in = (df["ts"] < SPLIT).to_numpy()
+
+rng = np.random.default_rng(20261028)
+res = {"N": N, "split": str(SPLIT), "cells": {}, "parity_max_abs_diff": {}}
+
+
+def summ(rows):
+    if not rows:
+        return {"n": 0}
+    y = np.array([x["net"] for x in rows])
+    bs = [rng.choice(y, len(y)).mean() for _ in range(1000)]
+    return {"n": len(rows), "net": float(y.mean()), "gross": float(np.mean([x["gross"] for x in rows])),
+            "p_target": float(np.mean([x["kind"] == "T" for x in rows])),
+            "ci95_net": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]}
+
+
+for m in MS:
+    chk = []
+    out = {(dn, p): [] for dn in ("BUY", "SELL") for p in ("insample", "holdout")}
+    for r, d, a in sig:
+        t = trade(r, m, d, a, chk)
+        if t:
+            out[("BUY" if d > 0 else "SELL", "insample" if is_in[r] else "holdout")].append(t)
+    res["parity_max_abs_diff"][m] = float(max(chk))
+    for (dn, p), rows in out.items():
+        res["cells"][f"m{m}|{dn}|{p}"] = summ(rows)
+    print("m", m, "parity", max(chk), {f"{dn}|{p}": (len(v), round(float(np.mean([x['net'] for x in v])), 3))
+                                        for (dn, p), v in out.items()}, flush=True)
+
+for d, dn in ((1, "LONG"), (-1, "SHORT")):
+    out = {"insample": [], "holdout": []}
+    for r in range(300, n - N - 1):
+        t = trade(r, 1, d, None, None)
+        if t:
+            out["insample" if is_in[r] else "holdout"].append(t)
+    for p, rows in out.items():
+        res["cells"][f"control_m1|{dn}|{p}"] = summ(rows)
+    print("control", dn, {p: (len(v), round(float(np.mean([x['net'] for x in v])), 3)) for p, v in out.items()},
+          flush=True)
+out_path.write_text(json.dumps(res, indent=1, default=str))

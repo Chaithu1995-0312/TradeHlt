@@ -1,0 +1,895 @@
+{
+  "month": "2026-08",
+  "run_dir": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62",
+  "bars": 1940,
+  "evaluated_bars": 1862,
+  "source_rows": 3578,
+  "first_utc": "2026-08-02 22:00:00",
+  "last_utc": "2026-08-31 23:45:00",
+  "daily": [
+    {
+      "date_utc": "2026-08-01",
+      "bars": 0,
+      "evaluated_bars": 0,
+      "first_bar_utc": null,
+      "last_bar_utc": null,
+      "state_distribution": {},
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {},
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-02",
+      "bars": 8,
+      "evaluated_bars": 0,
+      "first_bar_utc": "2026-08-02 22:00:00",
+      "last_bar_utc": "2026-08-02 23:45:00",
+      "state_distribution": {},
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {},
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-03",
+      "bars": 92,
+      "evaluated_bars": 22,
+      "first_bar_utc": "2026-08-03 00:00:00",
+      "last_bar_utc": "2026-08-03 23:45:00",
+      "state_distribution": {
+        "RANGE": 15,
+        "SWEEP": 7
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 1,
+        "STATE_TRANSITION": 1,
+        "RESET": 1
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-04",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-04 00:00:00",
+      "last_bar_utc": "2026-08-04 23:45:00",
+      "state_distribution": {
+        "RANGE": 49,
+        "SWEEP": 40,
+        "DISPLACEMENT": 2,
+        "EXPANSION": 1
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 5,
+        "STATE_TRANSITION": 8,
+        "RESET": 7
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-05",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-05 00:00:00",
+      "last_bar_utc": "2026-08-05 23:45:00",
+      "state_distribution": {
+        "RANGE": 38,
+        "SWEEP": 52,
+        "DISPLACEMENT": 1,
+        "EXPANSION": 1
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 6,
+        "STATE_TRANSITION": 8,
+        "RESET": 7
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-06",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-06 00:00:00",
+      "last_bar_utc": "2026-08-06 23:45:00",
+      "state_distribution": {
+        "RANGE": 47,
+        "SWEEP": 37,
+        "DISPLACEMENT": 3,
+        "EXPANSION": 5
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 7,
+        "SWEEP": 5,
+        "STATE_TRANSITION": 7
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-07",
+      "bars": 84,
+      "evaluated_bars": 84,
+      "first_bar_utc": "2026-08-07 00:00:00",
+      "last_bar_utc": "2026-08-07 20:45:00",
+      "state_distribution": {
+        "SWEEP": 17,
+        "DISPLACEMENT": 4,
+        "EXPANSION": 3,
+        "RANGE": 60
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 3,
+        "STATE_TRANSITION": 6,
+        "RESET": 7
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-08",
+      "bars": 0,
+      "evaluated_bars": 0,
+      "first_bar_utc": null,
+      "last_bar_utc": null,
+      "state_distribution": {},
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {},
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-09",
+      "bars": 8,
+      "evaluated_bars": 8,
+      "first_bar_utc": "2026-08-09 22:00:00",
+      "last_bar_utc": "2026-08-09 23:45:00",
+      "state_distribution": {
+        "RANGE": 7,
+        "SWEEP": 1
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 2,
+        "SWEEP": 1,
+        "STATE_TRANSITION": 1
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-10",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-10 00:00:00",
+      "last_bar_utc": "2026-08-10 23:45:00",
+      "state_distribution": {
+        "DISPLACEMENT": 2,
+        "RANGE": 34,
+        "SWEEP": 49,
+        "EXPANSION": 7
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "STATE_TRANSITION": 9,
+        "RESET": 8,
+        "SWEEP": 6
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-11",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-11 00:00:00",
+      "last_bar_utc": "2026-08-11 23:45:00",
+      "state_distribution": {
+        "SWEEP": 36,
+        "RANGE": 52,
+        "DISPLACEMENT": 3,
+        "EXPANSION": 1
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 8,
+        "SWEEP": 4,
+        "STATE_TRANSITION": 7
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-12",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-12 00:00:00",
+      "last_bar_utc": "2026-08-12 23:45:00",
+      "state_distribution": {
+        "SWEEP": 20,
+        "RANGE": 7,
+        "DISPLACEMENT": 3,
+        "EXPANSION": 62
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 3,
+        "STATE_TRANSITION": 5,
+        "RESET": 2
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-13",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-13 00:00:00",
+      "last_bar_utc": "2026-08-13 23:45:00",
+      "state_distribution": {
+        "EXPANSION": 16,
+        "RETEST": 1,
+        "RANGE": 46,
+        "SWEEP": 29
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "STATE_TRANSITION": 5,
+        "BEGIN_SOFT_CONF": 1,
+        "FILTER_REJECTED": 1,
+        "RESET": 7,
+        "SWEEP": 4
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-14",
+      "bars": 84,
+      "evaluated_bars": 84,
+      "first_bar_utc": "2026-08-14 00:00:00",
+      "last_bar_utc": "2026-08-14 20:45:00",
+      "state_distribution": {
+        "SWEEP": 41,
+        "DISPLACEMENT": 3,
+        "RANGE": 40
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "STATE_TRANSITION": 5,
+        "RESET": 5,
+        "SWEEP": 4
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-15",
+      "bars": 0,
+      "evaluated_bars": 0,
+      "first_bar_utc": null,
+      "last_bar_utc": null,
+      "state_distribution": {},
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {},
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-16",
+      "bars": 8,
+      "evaluated_bars": 8,
+      "first_bar_utc": "2026-08-16 22:00:00",
+      "last_bar_utc": "2026-08-16 23:45:00",
+      "state_distribution": {
+        "RANGE": 3,
+        "SWEEP": 5
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 2,
+        "SWEEP": 1,
+        "STATE_TRANSITION": 1
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-17",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-17 00:00:00",
+      "last_bar_utc": "2026-08-17 23:45:00",
+      "state_distribution": {
+        "SWEEP": 42,
+        "RANGE": 50
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 6,
+        "SWEEP": 4,
+        "STATE_TRANSITION": 4
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-18",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-18 00:00:00",
+      "last_bar_utc": "2026-08-18 23:45:00",
+      "state_distribution": {
+        "SWEEP": 34,
+        "RANGE": 58
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 6,
+        "SWEEP": 3,
+        "STATE_TRANSITION": 3
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-19",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-19 00:00:00",
+      "last_bar_utc": "2026-08-19 23:45:00",
+      "state_distribution": {
+        "DISPLACEMENT": 4,
+        "RANGE": 56,
+        "SWEEP": 32
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "STATE_TRANSITION": 4,
+        "RESET": 6,
+        "SWEEP": 3
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-20",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-20 00:00:00",
+      "last_bar_utc": "2026-08-20 23:45:00",
+      "state_distribution": {
+        "RANGE": 64,
+        "SWEEP": 28
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 6,
+        "SWEEP": 3,
+        "STATE_TRANSITION": 3
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-21",
+      "bars": 84,
+      "evaluated_bars": 84,
+      "first_bar_utc": "2026-08-21 00:00:00",
+      "last_bar_utc": "2026-08-21 20:45:00",
+      "state_distribution": {
+        "SWEEP": 40,
+        "RANGE": 44
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 5,
+        "SWEEP": 3,
+        "STATE_TRANSITION": 3
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-22",
+      "bars": 0,
+      "evaluated_bars": 0,
+      "first_bar_utc": null,
+      "last_bar_utc": null,
+      "state_distribution": {},
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {},
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-23",
+      "bars": 8,
+      "evaluated_bars": 8,
+      "first_bar_utc": "2026-08-23 22:00:00",
+      "last_bar_utc": "2026-08-23 23:45:00",
+      "state_distribution": {
+        "RANGE": 8
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 2
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-24",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-24 00:00:00",
+      "last_bar_utc": "2026-08-24 23:45:00",
+      "state_distribution": {
+        "RANGE": 36,
+        "SWEEP": 56
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 6,
+        "STATE_TRANSITION": 6,
+        "RESET": 6
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-25",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-25 00:00:00",
+      "last_bar_utc": "2026-08-25 23:45:00",
+      "state_distribution": {
+        "RANGE": 68,
+        "SWEEP": 22,
+        "DISPLACEMENT": 2
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 7,
+        "SWEEP": 4,
+        "STATE_TRANSITION": 5
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-26",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-26 00:00:00",
+      "last_bar_utc": "2026-08-26 23:45:00",
+      "state_distribution": {
+        "SWEEP": 43,
+        "DISPLACEMENT": 2,
+        "RANGE": 47
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "STATE_TRANSITION": 4,
+        "RESET": 6,
+        "SWEEP": 3
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-27",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-27 00:00:00",
+      "last_bar_utc": "2026-08-27 23:45:00",
+      "state_distribution": {
+        "RANGE": 41,
+        "SWEEP": 27,
+        "DISPLACEMENT": 8,
+        "EXPANSION": 16
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "SWEEP": 5,
+        "STATE_TRANSITION": 9,
+        "RESET": 6
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-28",
+      "bars": 84,
+      "evaluated_bars": 84,
+      "first_bar_utc": "2026-08-28 00:00:00",
+      "last_bar_utc": "2026-08-28 20:45:00",
+      "state_distribution": {
+        "EXPANSION": 27,
+        "RETEST": 1,
+        "EXECUTION": 27,
+        "RANGE": 4,
+        "SWEEP": 25
+      },
+      "engine_candidates": 1,
+      "vetoes": 1,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "STATE_TRANSITION": 5,
+        "BEGIN_SOFT_CONF": 1,
+        "TRADE_OPENED": 1,
+        "TRADE_STOPPED": 1,
+        "RESET": 3,
+        "SWEEP": 2
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-29",
+      "bars": 0,
+      "evaluated_bars": 0,
+      "first_bar_utc": null,
+      "last_bar_utc": null,
+      "state_distribution": {},
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {},
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-30",
+      "bars": 8,
+      "evaluated_bars": 8,
+      "first_bar_utc": "2026-08-30 22:00:00",
+      "last_bar_utc": "2026-08-30 23:45:00",
+      "state_distribution": {
+        "RANGE": 8
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 2
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    },
+    {
+      "date_utc": "2026-08-31",
+      "bars": 92,
+      "evaluated_bars": 92,
+      "first_bar_utc": "2026-08-31 00:00:00",
+      "last_bar_utc": "2026-08-31 23:45:00",
+      "state_distribution": {
+        "RANGE": 75,
+        "SWEEP": 16,
+        "DISPLACEMENT": 1
+      },
+      "engine_candidates": 0,
+      "vetoes": 0,
+      "accepted_trades": 0,
+      "booked_closes": 0,
+      "realized_pnl_inr": 0.0,
+      "end_balance_inr": 100000.0,
+      "event_counts": {
+        "RESET": 7,
+        "SWEEP": 2,
+        "STATE_TRANSITION": 3
+      },
+      "balance_basis": "Inferred constant: whole parent run has zero journal trades, no L8 acceptance, no trades CSV, capital curve length one. No per-day capital snapshots are claimed."
+    }
+  ],
+  "summary": {
+    "opening_balance_inr": 100000.0,
+    "closing_balance_inr": 100000.0,
+    "realized_pnl_inr": 0.0,
+    "return_pct": 0.0,
+    "accepted_trades": 0,
+    "engine_candidates": 1,
+    "gate_vetoes": 1
+  },
+  "checks": {
+    "canonical_corpus_hash_matches_run": true,
+    "daily_bars_reconcile": true,
+    "daily_evaluated_reconcile": true,
+    "bar_timestamps_unique": true,
+    "daily_ordered": true,
+    "no_acceptance_on_entire_parent_run": true,
+    "recorded_config_and_summary_opening_balance_match": true,
+    "daily_realized_pnl_reconciles_with_account_delta": true,
+    "chronology_ordered": true,
+    "engine_stop_not_booked_as_account_loss": true
+  },
+  "generated_at_utc": "2026-10-28T22:27:37.316751+00:00",
+  "method": "Calendar-month extract of an existing continuous backtest, not an independently restarted month. Canonical UTC records come from corpus_store.load; recorded run artifacts are read without rerunning decisions.",
+  "month_selection": "August 2026, stated default inside reviewed window; optional preference not answered at preparation.",
+  "interval": {
+    "start_inclusive": "2026-08-01T00:00:00+00:00",
+    "end_exclusive": "2026-09-01T00:00:00+00:00",
+    "clock": "UTC"
+  },
+  "source_run_id": "run_20261028_220044",
+  "trace_run_id": "lt_20261028_220046_XAUUSD",
+  "account_currency": "INR",
+  "currency_basis": {
+    "recorded_config_dump": "logs/config_dumps/XAUUSD_run_20261028_220044_config.json",
+    "recorded_initial_capital": 100000.0,
+    "source": [
+      "src/runtime/backtest_v2.py:453",
+      "src/runtime/backtest_v2.py:486",
+      "src/core/position_sizing.py:269"
+    ],
+    "note": "BacktestConfig reads AccountRules.capital_inr; dump/summary agree at 100000. No currency conversion is inferred from the engine price-unit stop."
+  },
+  "input_sha256": {
+    "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/run_manifest.json": "17aeba8e4f1156dfbd8b6cf42d467df3d7f5006ceaf735d1c7ab380d5f40b0f7",
+    "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/run_identity.json": "81114383d9d2c6f0ec35e220e7d668d5eb0eceab267d53f41ebbf9c06bd5dd63",
+    "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_summary.json": "3c3ce8bb8624134c3751ffc60aac8bbc584d1fe8b7fc45e4402fb585d4619cfa",
+    "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl": "3c110d66c729d8c87799d5bba5737cc83cb0b8579d6fe325ea8432902e86938f",
+    "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/layer_trace.jsonl": "d46e244ae726c3dd4ac4cd89de48ee3ae6755277620a0073476665428c42f019",
+    "D:/Tradelatest/data/mt5/W2026-08-03_to_2026-09-24/XAUUSD_M15.csv": "abdad91e99100635d4f5ebf8f6c760ad2a7f8be97ed0bb032e0d891394453448",
+    "logs/config_dumps/XAUUSD_run_20261028_220044_config.json": "002efb8b96ca68cf73003b512106cf2df7791b3ae68a7ea2d02a3accb1c80e7b",
+    "src/runtime/backtest_v2.py": "667f8363809c501f83764e2560f34d5bfb25e575e80268c092aa406fc937adc9",
+    "src/config_layer/crt_engine_v2.py": "0d88006bcbd438fdba375a50e95f21118708415c595853c5b7edc3d26677773d",
+    "src/data_ingestion/corpus_store.py": "9d0f50929e55e03788c6003d92d7585d3494ceedf3b40c6d5e6989b292af048a",
+    "src/core/position_sizing.py": "5c8fce513c5af354cbc17ac14bea945e875f4f515fa6037cbda802d6706e8dc5"
+  },
+  "source_snapshot_note": "Source hashes are taken at analysis time; the original run records tree_dirty=true. No equality of the complete current source tree with runtime source is claimed.",
+  "chronology": [
+    {
+      "timestamp_utc": "2026-08-13T04:00:00+00:00",
+      "event": "BEGIN_SOFT_CONF",
+      "evidence_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl",
+      "evidence_line": 137,
+      "reason": "Retest locked — evaluating soft confirmation manifold",
+      "direction": null,
+      "price": null,
+      "trade_id": null,
+      "entry": null,
+      "sl": null,
+      "tp1": null,
+      "tp2": null,
+      "account_pnl_inr": 0.0,
+      "end_account_balance_inr": 100000.0,
+      "recorded_engine_pnl_price_units": null,
+      "phase_order": 10,
+      "timestamp_ist": "2026-08-13T09:30:00+05:30"
+    },
+    {
+      "timestamp_utc": "2026-08-13T04:15:00+00:00",
+      "event": "FILTER_REJECTED",
+      "evidence_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl",
+      "evidence_line": 138,
+      "reason": "off_session:OFF_SESSION",
+      "direction": null,
+      "price": null,
+      "trade_id": null,
+      "entry": null,
+      "sl": null,
+      "tp1": null,
+      "tp2": null,
+      "account_pnl_inr": 0.0,
+      "end_account_balance_inr": 100000.0,
+      "recorded_engine_pnl_price_units": null,
+      "phase_order": 10,
+      "timestamp_ist": "2026-08-13T09:45:00+05:30"
+    },
+    {
+      "timestamp_utc": "2026-08-28T06:45:00+00:00",
+      "event": "BEGIN_SOFT_CONF",
+      "evidence_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl",
+      "evidence_line": 304,
+      "reason": "Retest locked — evaluating soft confirmation manifold",
+      "direction": null,
+      "price": null,
+      "trade_id": null,
+      "entry": null,
+      "sl": null,
+      "tp1": null,
+      "tp2": null,
+      "account_pnl_inr": 0.0,
+      "end_account_balance_inr": 100000.0,
+      "recorded_engine_pnl_price_units": null,
+      "phase_order": 10,
+      "timestamp_ist": "2026-08-28T12:15:00+05:30"
+    },
+    {
+      "timestamp_utc": "2026-08-28T07:00:00+00:00",
+      "event": "TRADE_OPENED",
+      "evidence_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl",
+      "evidence_line": 306,
+      "reason": null,
+      "direction": "SHORT",
+      "price": 4600.8,
+      "trade_id": "CRT-0001",
+      "entry": 4600.8,
+      "sl": 4617.953,
+      "tp1": 4583.647,
+      "tp2": 4566.494,
+      "account_pnl_inr": 0.0,
+      "end_account_balance_inr": 100000.0,
+      "recorded_engine_pnl_price_units": null,
+      "phase_order": 10,
+      "interpretation": "Engine candidate created; subsequently vetoed before journal acceptance.",
+      "timestamp_ist": "2026-08-28T12:30:00+05:30"
+    },
+    {
+      "timestamp_utc": "2026-08-28T07:00:00+00:00",
+      "event": "ACCOUNT_ADMISSION_VETO",
+      "trade_id": "CRT-0001",
+      "reason": "stage=decision reason=weak_setup bypass_zone=False",
+      "evidence_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/layer_trace.jsonl",
+      "evidence_line": 3418,
+      "account_pnl_inr": 0.0,
+      "end_account_balance_inr": 100000.0,
+      "phase_order": 20,
+      "timestamp_ist": "2026-08-28T12:30:00+05:30"
+    },
+    {
+      "timestamp_utc": "2026-08-28T13:45:00+00:00",
+      "event": "TRADE_STOPPED",
+      "evidence_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl",
+      "evidence_line": 307,
+      "reason": "Trade CRT-0001 closed: STOPPED",
+      "direction": null,
+      "price": null,
+      "trade_id": null,
+      "entry": null,
+      "sl": null,
+      "tp1": null,
+      "tp2": null,
+      "account_pnl_inr": 0.0,
+      "end_account_balance_inr": 100000.0,
+      "recorded_engine_pnl_price_units": -17.153000000000247,
+      "phase_order": 10,
+      "interpretation": "Internal engine closure of a vetoed candidate. Recorded -17.153 is a raw price move, not an account loss; journal had no open trade.",
+      "timestamp_ist": "2026-08-28T19:15:00+05:30"
+    }
+  ],
+  "funnel": {
+    "bars": 1940,
+    "without_l3_evaluation": 78,
+    "evaluated_state_bars": 1862,
+    "soft_confirmation_starts": 2,
+    "off_session_rejections": 1,
+    "engine_candidates": 1,
+    "account_admission_vetoes": 1,
+    "accepted_account_trades": 0,
+    "closed_account_trades": 0,
+    "realized_pnl_inr": 0.0
+  },
+  "limitations": [
+    "Daily P&L and constant account balances are reconciled inferences from the zero-trade parent run, not emitted daily balance records.",
+    "An internal TRADE_OPENED or TRADE_STOPPED event is not a journal acceptance or account booking.",
+    "The monthly window contains 78 startup/warmup bars; this is a slice of the recorded run with its original warmup, not a fresh start with July warmup.",
+    "Dates without corpus bars mean no recorded rows; this report does not assign a market-calendar explanation.",
+    "Source/config have concurrent uncommitted changes. No new backtest was run, no gate disabled, and no comparison with historical findings was performed.",
+    "All event timestamps are recorded candle labels. approval_bar_close means the entry price becomes known at candle completion, not at candle-label open.",
+    "The vetoed candidate's continued engine occupancy is an open design question (EQV-01/EQC-07), not newly authorized behavior change."
+  ]
+}

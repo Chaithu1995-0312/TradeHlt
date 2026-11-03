@@ -1,0 +1,51 @@
+"""Direct S15 replay: FeaturePipeline over an admitted corpus, then S15.compute on every
+feature row in order, with the same (features, candle) shape backtest_v2._strategy_inputs
+builds for S15 (canonical slots + close; S15 reads no context keys). No backtest, no logs.
+
+usage: s15_direct_replay.py <csv> <out.json>
+"""
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+from features.feature_pipeline import FeaturePipeline  # noqa: E402
+from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
+from strategies.s15_structure_momentum import S15StructureMomentum  # noqa: E402
+
+csv, out = sys.argv[1], Path(sys.argv[2])
+corp = load(csv, "XAUUSD", "M15", sequence_check=False)
+raw = corp.frame()
+raw.columns = [c.strip().lower() for c in raw.columns]
+print("corpus", corp.identity, "rows", len(raw), raw["timestamp"].iloc[0], raw["timestamp"].iloc[-1], flush=True)
+enriched, vectors = FeaturePipeline(raw, calendar=corp.calendar, timeframe="M15").run()
+ts = pd.to_datetime(enriched["timestamp"], utc=True)
+print("feature rows", len(vectors), flush=True)
+
+s15 = S15StructureMomentum("XAUUSD", "M15")
+sig, counts, missing = [], {}, 0
+cols = list(CANONICAL_FEATURES)
+for i in range(len(vectors)):
+    v = vectors[i].tolist()
+    feat = {name: v[k] for k, name in enumerate(cols) if k < len(v)}
+    r = enriched.iloc[i]
+    feat["close"] = float(r["close"])
+    candle = {"close": float(r["close"]), "high": float(r["high"]), "low": float(r["low"]),
+              "open": float(r["open"]), "volume": float(r["volume"]), "timestamp": ts.iloc[i].to_pydatetime()}
+    try:
+        res = s15.compute(feat, candle)
+    except Exception as exc:  # MissingStrategyInput etc.: the orchestrator treats it as no signal
+        missing += 1
+        counts[type(exc).__name__] = counts.get(type(exc).__name__, 0) + 1
+        continue
+    counts[res.signal] = counts.get(res.signal, 0) + 1
+    if res.signal in ("BUY", "SELL"):
+        sig.append({"ts": ts.iloc[i].isoformat(), "direction": res.signal, "entry": res.entry,
+                    "sl": res.sl, "tp": res.tp, "momentum_score": feat["momentum_score"]})
+print("counts", counts, flush=True)
+out.write_text(json.dumps({"corpus": corp.identity, "csv": csv, "rows": len(raw),
+                           "feature_rows": len(vectors), "counts": counts, "signals": sig}, indent=0))

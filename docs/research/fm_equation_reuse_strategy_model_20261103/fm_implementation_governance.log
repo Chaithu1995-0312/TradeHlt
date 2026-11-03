@@ -1,0 +1,32 @@
+.................................F...F.................................. [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+______________________ test_disk_coverage_full_universe _______________________
+tests\test_script_registry.py:543: in test_disk_coverage_full_universe
+    assert not cov["unregistered"], (
+E   AssertionError: Unregistered scripts on disk — run --write-stubs + seed, then re-commit stubs.
+E       unregistered (4): ['audit_artifacts.py', 'build_fm_vocab.py', 'scan_region.py', 'scan_vars.py']
+E   assert not ['audit_artifacts.py', 'build_fm_vocab.py', 'scan_region.py', 'scan_vars.py']
+___________________ test_grandfather_ratchet_live_universe ____________________
+tests\test_script_registry.py:656: in test_grandfather_ratchet_live_universe
+    assert result["ok"], (
+E   AssertionError: Phase-2 grandfather ratchet failed — new paths must be registered via overlay (purpose ≠ GRANDFATHER_UNCLASSIFIED).
+E       unregistered: ['audit_artifacts.py', 'build_fm_vocab.py', 'scan_region.py', 'scan_vars.py']
+E       unclassified: []
+E       new_path_count: 10
+E   assert False
+============================== warnings summary ===============================
+tests/test_script_registry.py::test_disk_coverage_full_universe
+tests/test_script_registry.py::test_grandfather_ratchet_live_universe
+  D:\Tradelatest\scripts\_tmp_measure_rag_ranking.py:5: SyntaxWarning: invalid escape sequence '\T'
+    $env:PYTHONPATH='D:\Tradelatest\src'
+
+tests/test_current_findings.py::test_nonterminal_findings_are_fresh
+  D:\Tradelatest\tests\test_current_findings.py:217: StaleFindingWarning: 30 stale finding(s) — re-verify and bump Revalidate-by, or mark SUPERSEDED/RETIRED: F-016 (revalidate-by 2026-09-09), F-017 (revalidate-by 2026-09-09), F-018 (revalidate-by 2026-09-10), F-019 (revalidate-by 2026-09-25), F-020 (revalidate-by 2026-09-10), F-021 (revalidate-by 2026-09-25), F-022 (revalidate-by 2026-09-11), F-023 (revalidate-by 2026-09-25), F-024 (revalidate-by 2026-09-11), F-025 (revalidate-by 2026-09-11), F-026 (revalidate-by 2026-09-11), F-027 (revalidate-by 2026-09-11), F-028 (revalidate-by 2026-09-12), F-029 (revalidate-by 2026-09-13), F-031 (revalidate-by 2026-09-15), F-030 (revalidate-by 2026-09-15), F-032 (revalidate-by 2026-09-16), F-033 (revalidate-by 2026-09-16), F-034 (revalidate-by 2026-09-16), F-035 (revalidate-by 2026-09-17), F-036 (revalidate-by 2026-09-22), F-039 (revalidate-by 2026-09-24), F-041 (revalidate-by 2026-09-25), F-059 (revalidate-by 2026-10-31), F-050 (revalidate-by 2026-10-31), F-051 (revalidate-by 2026-10-09), F-052 (revalidate-by 2026-10-09), F-055 (revalidate-by 2026-10-16), F-056 (revalidate-by 2026-10-16), F-058 (revalidate-by 2026-10-21)
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_script_registry.py::test_disk_coverage_full_universe - Asse...
+FAILED tests/test_script_registry.py::test_grandfather_ratchet_live_universe
+2 failed, 74 passed, 3 warnings in 45.18s

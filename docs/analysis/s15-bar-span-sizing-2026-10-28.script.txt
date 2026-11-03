@@ -1,0 +1,37 @@
+"""Per bar span: price ATR distribution and how often each account can size a 1-ATR stop at >= 0.01 lot."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from config_layer.crt_engine_v2 import Candle  # noqa: E402
+from core.position_sizing import AccountRules, size_trade_lots  # noqa: E402
+from data_ingestion.corpus_store import load  # noqa: E402
+from research.resample import resample  # noqa: E402
+
+cfg = json.load(open(ROOT / "configs/production/v2_htfcrt_2026_08.json"))
+cm, spec = cfg["capital_management"], cfg["instrument_specs"]["XAUUSD"]
+corp = load(r"data\mt5\XAUUSD_M15.csv", "XAUUSD", "M15", sequence_check=False)
+raw = corp.frame()
+raw.columns = [c.strip().lower() for c in raw.columns]
+ts = pd.to_datetime(raw["timestamp"], utc=True)
+candles = [Candle(timestamp=t.to_pydatetime(), open=float(o), high=float(h), low=float(l), close=float(c),
+                  volume=float(v), index=i)
+           for i, (t, o, h, l, c, v) in enumerate(zip(ts, raw["open"], raw["high"], raw["low"], raw["close"], raw["volume"]))]
+for rule in ("M15", "H1", "H4", "D1", "W1"):
+    cs = candles if rule == "M15" else resample(candles, rule, corp.calendar)
+    H = np.array([c.high for c in cs]); L = np.array([c.low for c in cs]); C = np.array([c.close for c in cs])
+    pc = np.r_[np.nan, C[:-1]]
+    tr = np.nanmax(np.c_[H - L, np.abs(H - pc), np.abs(L - pc)], axis=1)
+    A = pd.Series(tr).rolling(14).mean().dropna().to_numpy()
+    line = f"{rule:4s} bars={len(cs):6d} ATR$ p10={np.percentile(A,10):7.2f} med={np.median(A):7.2f} p90={np.percentile(A,90):7.2f}"
+    for acc in ("A", "B"):
+        ru = AccountRules.from_capital_management({**cm, "active_account": acc}, consumer="tf_atr_lots")
+        ok = [size_trade_lots(ru.max_sl_inr, float(cm["usd_to_inr_rate"]), a, float(spec["contract_size"]),
+                              float(spec["lot_step"]), float(spec["lot_min"]), float(spec["lot_max"]))[0] is not None for a in A]
+        line += f"  {acc}: sizable {np.mean(ok):.3f}"
+    print(line)

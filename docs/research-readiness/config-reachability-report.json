@@ -1,15 +1,25 @@
 {
-  "generated_at": "2026-10-08T16:44:53+00:00",
+  "generated_at": "2026-11-02T08:32:12+00:00",
   "active_version": "v2_htfcrt_2026_08",
   "crtconfig_field_count": 53,
   "section_loaded_via_get_prod_section": {
     "setup": [
       "scripts/analysis/session_filter_funnel_probe.py",
+      "scripts/research/mode_c_btcusdt_h4_study.py",
       "scripts/research/setup_grid_s4.py",
       "src/config_layer/crt_engine_v2.py",
       "src/config_layer/crt_gaussian_scorer.py",
       "src/config_layer/setup.py",
-      "src/runtime/backtest_v2.py"
+      "src/control_plane/research_execution.py",
+      "src/features/crt_state_resolver.py",
+      "src/research/equation_chain.py",
+      "src/research/oracle/lifecycle_alignment.py",
+      "src/research/paper_sessions.py",
+      "src/research/strategy_execution.py",
+      "src/research/timeframe_ladder/config_clone.py",
+      "src/research/timeframe_ladder/run.py",
+      "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py"
     ],
     "version": [
       "scripts/analysis/config_reachability.py",
@@ -32,6 +42,7 @@
       "scripts/research/jse003_engine_context_history_path_geometry.py",
       "scripts/research/l003h_trail_exit_transition_replay.py",
       "scripts/research/l003i_trail_baseline_inversion.py",
+      "scripts/research/mode_c_btcusdt_h4_study.py",
       "scripts/research/parent_crt_pivotality_probe.py",
       "scripts/research/parity_v5.py",
       "scripts/research/promotion_dryrun.py",
@@ -47,11 +58,15 @@
       "src/agent/modes/pipeline_mode.py",
       "src/bitnet/bitnet_registry.py",
       "src/config_layer/crt_config_provenance.py",
+      "src/config_layer/crt_construction_schema.py",
       "src/config_layer/crt_identity_schema.py",
       "src/config_layer/model_resolver.py",
       "src/config_layer/stack_version.py",
       "src/control_plane/dashboard_api.py",
+      "src/control_plane/dashboard_observability.py",
       "src/control_plane/registry.py",
+      "src/control_plane/research_capabilities.py",
+      "src/control_plane/research_execution.py",
       "src/control_plane/server.py",
       "src/core/model_registry.py",
       "src/engines/ema_momentum_kernel.py",
@@ -59,13 +74,18 @@
       "src/features/crt_state_resolver.py",
       "src/features/feature_schema.py",
       "src/features/registry/__init__.py",
+      "src/features/registry/semantic_contracts.py",
+      "src/features/semantic_equivalence.py",
       "src/governance/config_integrity.py",
       "src/governance/expansion_integration.py",
       "src/governance/promotion_manager.py",
       "src/identity/certify.py",
       "src/monitoring/health_checker.py",
       "src/research/model_runners/adapters/crt_state_machine.py",
+      "src/research/oracle/scan.py",
+      "src/research/path/ambiguity_census.py",
       "src/research/provenance.py",
+      "src/research/timeframe_ladder/config_clone.py",
       "src/retrieval/index_store.py",
       "src/runtime/backtest_v2.py",
       "src/runtime/bar_structure_snapshot.py",
@@ -86,6 +106,7 @@
       "scripts/maintenance/_promote_v4_bnb_cutover.py",
       "scripts/maintenance/g1_build_v4_crt_sot_config.py",
       "scripts/maintenance/g3_append_v4_crt_sot_registration.py",
+      "scripts/research/mode_c_btcusdt_h4_study.py",
       "scripts/research/parent_crt_pivotality_probe.py",
       "scripts/research/parity_v5.py",
       "scripts/research/promotion_dryrun.py",
@@ -115,7 +136,9 @@
       "src/governance/promotion_manager.py",
       "src/journal/trade_execution_link_v1_0.py",
       "src/journal/trade_identity_v1_0.py",
-      "src/research/model_runners/runner.py"
+      "src/research/model_runners/runner.py",
+      "src/research/mt5_demo.py",
+      "src/research/paper_sessions.py"
     ],
     "promoted_at": [
       "scripts/analysis/config_reachability.py",
@@ -124,6 +147,109 @@
       "scripts/research/parent_crt_pivotality_probe.py",
       "src/governance/promotion_manager.py",
       "src/strategies/strategy_package.py"
+    ],
+    "tradenet_meta_blend": [
+      "src/engines/tradenet_meta_engine.py"
+    ],
+    "backtest_telemetry": [
+      "src/agent/modes/pipeline_mode.py",
+      "src/charts/crt_overlay.py",
+      "src/data_ingestion/historical_fetcher.py",
+      "src/features/feature_pipeline.py",
+      "src/runtime/backtest_bitnet.py",
+      "src/runtime/backtest_v2.py",
+      "src/runtime/crt_bar_driver.py",
+      "src/runtime/crt_replay_source.py",
+      "src/runtime/exit_model_band.py",
+      "src/runtime/unified_replay_harness.py"
+    ],
+    "market_state_scoring": [
+      "src/regime/market_state_cluster_engine.py"
+    ],
+    "regime_weight_search": [
+      "src/search/regime_weight_searcher.py"
+    ],
+    "control_plane_limits": [
+      "src/control_plane/code_context_extractor.py",
+      "src/control_plane/dashboard_api.py",
+      "src/control_plane/dot_graph_context.py",
+      "src/control_plane/jobs.py",
+      "src/control_plane/monitors.py",
+      "src/control_plane/report_api.py",
+      "src/control_plane/server.py"
+    ],
+    "agent_tooling": [
+      "src/agent/findings_synthesizer.py",
+      "src/agent/goal_loop.py",
+      "src/agent/intent_router.py",
+      "src/agent/log_query.py",
+      "src/agent/modes/copilot_mode.py",
+      "src/agent/modes/findings_mode.py",
+      "src/agent/modes/ops_mode.py",
+      "src/agent/modes/pipeline_mode.py",
+      "src/agent/modes/truth_mode.py",
+      "src/agent/recipes/ops_diagnose.py",
+      "src/agent/tool_planner.py"
+    ],
+    "llm_research_params": [
+      "src/llm_research/evaluator.py",
+      "src/llm_research/forward_tester.py",
+      "src/llm_research/pattern_extractor.py",
+      "src/llm_research/policy_builder.py"
+    ],
+    "replay_params": [
+      "src/analytics/clustering.py",
+      "src/replay/replay_drift_governor.py",
+      "src/replay/replay_memory_engine.py",
+      "src/replay/replay_similarity_index.py"
+    ],
+    "governance_params": [
+      "src/governance/multi_strategy_validator.py",
+      "src/governance/script_registry.py",
+      "src/governance/strategy_backtest.py"
+    ],
+    "expansion_params": [
+      "src/expansion/evaluator.py",
+      "src/expansion/expansion_engine.py",
+      "src/expansion/llm_pattern_extractor.py",
+      "src/feedback/ai_feedback.py"
+    ],
+    "sweep_trace_params": [
+      "src/utils/sweep_trace_logger.py"
+    ],
+    "training_params": [
+      "src/training/evaluator.py",
+      "src/training/stage1_dataset_builder.py",
+      "src/training/trade_net_v2.py",
+      "src/training/trainer.py"
+    ],
+    "bitnet_tooling": [
+      "src/bitnet/bitnet_registry.py",
+      "src/bitnet/bitnet_runner.py",
+      "src/bitnet/contract_c_trainer.py",
+      "src/bitnet/forward_tester.py",
+      "src/bitnet/population_label_audit.py",
+      "src/bitnet/r25_kill_test.py",
+      "src/bitnet/stability_checker.py",
+      "src/bitnet/zone_cosine_searcher.py"
+    ],
+    "retrieval_params": [
+      "src/retrieval/claude_integration.py",
+      "src/retrieval/corpus.py",
+      "src/retrieval/index_store.py",
+      "src/retrieval/lexical.py",
+      "src/retrieval/retriever.py",
+      "src/retrieval/vector_store.py"
+    ],
+    "engine_fallbacks": [
+      "src/engines/feature_cluster_similarity.py",
+      "src/engines/live_engine.py"
+    ],
+    "subprocess_timeouts": [
+      "src/governance/measurement_result_log.py",
+      "src/governance/provenance_record.py",
+      "src/retrieval/monitor.py",
+      "src/utils/run_manifest.py"
     ],
     "params": [
       "scripts/analysis/build_pattern_library.py",
@@ -147,6 +273,8 @@
       "scripts/research/parent_crt_pivotality_probe.py",
       "scripts/research/promotion_dryrun.py",
       "scripts/research/rr_l3_label_generation.py",
+      "scripts/research/xau_1009_pattern_info_test.py",
+      "scripts/research/xau_1009_pattern_pay_test.py",
       "scripts/training/auto_tuner.py",
       "scripts/training/auto_tuner_gemini_gate.py",
       "scripts/training/auto_tuner_multi.py",
@@ -164,6 +292,7 @@
       "src/research/episodes/events.py",
       "src/research/model_runners/adapters/crt_state_machine.py",
       "src/research/sujan_crt/driver.py",
+      "src/research/timeframe_ladder/config_clone.py",
       "src/runtime/unified_replay_harness.py",
       "src/strategies/strategy_package.py"
     ],
@@ -203,43 +332,65 @@
       "src/research/model_runners/adapters/gaussian.py",
       "src/research/model_runners/adapters/rr_trained.py",
       "src/research/model_runners/contracts.py",
+      "src/research/timeframe_ladder/config_clone.py",
       "src/research/zone_mapping/historical_zone_mapper.py",
       "src/runtime/backtest_bitnet.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py"
     ],
     "execution_planner": [
+      "scripts/analysis/build_equation_map.py",
       "scripts/analysis/feature_math_decision_flip_probe.py",
       "scripts/analysis/xauusd_excel_feature_state_trace.py",
       "scripts/research/exit_geometry_scan.py",
+      "scripts/research/state_entry_walk.py",
       "src/agent/modes/pipeline_mode.py",
       "src/config_layer/execution_planner.py",
+      "src/config_layer/setup.py",
+      "src/control_plane/research_execution.py",
+      "src/core/position_sizing.py",
+      "src/core/ultron_risk_gate.py",
       "src/research/model_runners/adapters/execution_plan.py",
       "src/research/oracle/labeler.py",
       "src/runtime/backtest_bitnet.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py",
+      "src/runtime/live_rail_orchestrator.py",
       "src/strategies/strategy_package.py"
     ],
     "sl_tp_comparison": [
       "scripts/research/execution_planner_replay.py",
       "scripts/research/exit_geometry_scan.py",
+      "scripts/research/state_entry_walk.py",
       "src/analytics/sl_tp_comparator.py",
       "src/research/oracle/labeler.py"
+    ],
+    "scoring_engine": [
+      "scripts/governance/build_fm_ownership_matrix.py",
+      "src/engines/scoring_engine.py"
+    ],
+    "score_conventions": [
+      "src/config_layer/conventions.py"
     ],
     "gate_intelligence": [
       "scripts/analysis/set2_consumer_scale_probe.py",
       "src/config_layer/execution_planner.py",
+      "src/core/gate_intelligence.py",
       "src/research/model_runners/adapters/execution_plan.py",
       "src/runtime/live_engine_hook.py"
     ],
     "ultron_risk_gate": [
+      "scripts/analysis/build_equation_map.py",
       "scripts/analysis/feature_math_decision_flip_probe.py",
       "scripts/analysis/xauusd_excel_feature_state_trace.py",
       "scripts/governance/build_g001_consumer_attribution.py",
       "scripts/research/live_path_replay.py",
       "src/core/ultron_risk_gate.py",
       "src/core/ultron_risk_gate_wrapper.py",
+      "src/research/mt5_demo.py",
+      "src/research/paper_sessions.py",
       "src/runtime/backtest_bitnet.py",
       "src/runtime/live_engine_hook.py",
       "src/runtime/live_rail_orchestrator.py",
@@ -264,6 +415,7 @@
       "scripts/analysis/feature_surface_closure_audit.py",
       "scripts/analysis/fm021_retest_depth_certification.py",
       "scripts/analysis/fm027_displacement_retrace_certification.py",
+      "scripts/analysis/gate2b_adjudication.py",
       "scripts/analysis/gd004_disp_rescale_probe.py",
       "scripts/analysis/generate_script_matrix.py",
       "scripts/analysis/geometry_census.py",
@@ -318,6 +470,7 @@
       "src/data_ingestion/dataset_registry.py",
       "src/data_ingestion/xauusd_phase1_candidate.py",
       "src/features/feature_identity.py",
+      "src/features/semantic_equivalence.py",
       "src/governance/expansion_integration.py",
       "src/governance/jsonl_claim_catalog.py",
       "src/governance/module_attribution.py",
@@ -334,6 +487,7 @@
       "src/validation_access/ladder.py"
     ],
     "strategy_orchestrator": [
+      "src/monitoring/health_checker.py",
       "src/strategies/strategy_orchestrator.py",
       "src/uat/uat_runner.py"
     ],
@@ -347,12 +501,29 @@
       "src/agent/findings_synthesizer.py",
       "src/agent/goal_loop.py",
       "src/agent/groq_client.py",
+      "src/agent/intent_router.py",
+      "src/agent/log_query.py",
+      "src/agent/modes/copilot_mode.py",
+      "src/agent/modes/findings_mode.py",
+      "src/agent/modes/ops_mode.py",
+      "src/agent/modes/pipeline_mode.py",
+      "src/agent/modes/truth_mode.py",
+      "src/agent/recipes/ops_diagnose.py",
+      "src/agent/tool_planner.py",
       "src/governance/module_census.py"
     ],
     "bitnet": [
+      "scripts/analysis/behavior_census.py",
       "scripts/research/run_xauusd_all_models_report.py",
       "scripts/training/train_bitnet.py",
+      "src/bitnet/bitnet_registry.py",
       "src/bitnet/bitnet_runner.py",
+      "src/bitnet/contract_c_trainer.py",
+      "src/bitnet/forward_tester.py",
+      "src/bitnet/population_label_audit.py",
+      "src/bitnet/r25_kill_test.py",
+      "src/bitnet/stability_checker.py",
+      "src/bitnet/zone_cosine_searcher.py",
       "src/config_layer/model_paths.py",
       "src/config_layer/model_resolver.py",
       "src/config_layer/production_bundle.py",
@@ -360,6 +531,7 @@
       "src/research/model_runners/adapters/__init__.py",
       "src/research/model_runners/contracts.py",
       "src/search/regime_weight_searcher.py",
+      "src/strategies/s08_ml_ensemble.py",
       "src/strategies/strategy_package.py"
     ],
     "context_report": [
@@ -378,6 +550,7 @@
       "src/retrieval/lexical.py",
       "src/runtime/backtest_bitnet.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py",
       "src/search/regime_weight_searcher.py"
     ],
@@ -391,6 +564,7 @@
       "src/research/model_runners/adapters/decision.py",
       "src/runtime/backtest_bitnet.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py"
     ],
     "regime_governor": [
@@ -427,12 +601,15 @@
       "scripts/research/exit_geometry_scan.py",
       "scripts/research/live_path_replay.py",
       "scripts/research/promotion_dryrun.py",
+      "scripts/research/state_entry_walk.py",
       "scripts/training/train_gaussian_xauusd.py",
+      "src/config_layer/crt_constructor.py",
       "src/config_layer/crt_engine_v2.py",
       "src/config_layer/execution_planner.py",
       "src/config_layer/production_bundle.py",
       "src/config_layer/production_config.py",
       "src/config_layer/setup.py",
+      "src/control_plane/backtest_lab_api.py",
       "src/core/engine_runner.py",
       "src/engines/crt_engine.py",
       "src/research/k23_table/heuristics.py",
@@ -441,8 +618,11 @@
       "src/research/model_runners/adapters/crt_structure_rule_score.py",
       "src/research/model_runners/adapters/execution_plan.py",
       "src/research/oracle/labeler.py",
+      "src/research/strategy_execution.py",
+      "src/research/timeframe_ladder/config_clone.py",
       "src/research/zone_mapping/collect_trade_opened_features.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py",
       "src/semantics/execution/approval.py",
       "src/semantics/registry.py",
@@ -457,10 +637,13 @@
       "scripts/analysis/phase1_shadow_create_economic_census.py",
       "scripts/analysis/phase1_shadow_memory_create_expire_mine.py",
       "scripts/analysis/phase1_shadow_memory_timing_race_mine.py",
+      "scripts/research/mode_c_btcusdt_h4_study.py",
       "scripts/research/parent_crt_pivotality_probe.py",
       "src/config_layer/crt_engine_v2.py",
       "src/research/evidence/context_attribution.py",
+      "src/research/timeframe_ladder/config_clone.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/parent_crt_feed.py",
       "src/semantics/registry.py"
     ],
@@ -484,6 +667,7 @@
       "src/config_layer/production_config.py"
     ],
     "training": [
+      "scripts/analysis/behavior_census.py",
       "scripts/auto_train_from_opportunities.py",
       "scripts/groq_bridge/apply_llm_suggestions.py",
       "scripts/training/train_gaussian_xauusd.py",
@@ -491,11 +675,16 @@
       "src/config_layer/production_config.py",
       "src/features/dataset_validator.py",
       "src/governance/module_census.py",
-      "src/training/stage1_dataset_builder.py"
+      "src/training/evaluator.py",
+      "src/training/stage1_dataset_builder.py",
+      "src/training/trade_net_v2.py",
+      "src/training/trainer.py"
     ],
     "phase5_calibration": [
       "src/runtime/backtest_v2.py",
-      "src/training/phase5_calibration.py"
+      "src/runtime/crt_run_binding.py",
+      "src/training/phase5_calibration.py",
+      "src/training/trainer.py"
     ],
     "tuner": [
       "scripts/training/auto_tuner_gemini_gate.py",
@@ -503,6 +692,7 @@
       "src/config_layer/production_config.py"
     ],
     "portfolio": [
+      "scripts/analysis/behavior_census.py",
       "src/config_layer/production_config.py",
       "src/governance/module_census.py",
       "src/governance/portfolio_validation.py",
@@ -514,9 +704,11 @@
       "src/config_layer/production_config.py"
     ],
     "config_validator": [
-      "src/config_layer/config_validator.py"
+      "src/config_layer/config_validator.py",
+      "src/governance/promotion_manager.py"
     ],
     "goal": [
+      "scripts/analysis/build_equation_map.py",
       "src/agent/agent_core.py",
       "src/config_layer/goal_schema.py"
     ],
@@ -534,20 +726,27 @@
       "scripts/governance/seed_asset_coverage.py",
       "scripts/research/build_bar_matrix.py",
       "scripts/research/live_path_replay.py",
+      "scripts/research/mode_c_btcusdt_h4_study.py",
       "scripts/research/run_crt_state_on_mt5_xauusd.py",
       "scripts/research/run_xau_metals_protocol_v1.py",
       "scripts/research/setup_grid_s4.py",
       "scripts/training/train_gaussian_xauusd.py",
       "src/charts/resolver_overlay.py",
       "src/config_layer/setup.py",
+      "src/control_plane/backtest_lab_api.py",
+      "src/control_plane/research_execution.py",
       "src/identity/certify.py",
+      "src/research/equation_chain.py",
       "src/research/k23_table/heuristics.py",
       "src/research/oracle/labeler.py",
       "src/research/rc003_distinct_object/driver.py",
-      "src/runtime/backtest_v2.py"
+      "src/research/timeframe_ladder/config_clone.py",
+      "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py"
     ],
     "feature_monitor": [
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py"
     ],
     "feature_store": [
@@ -577,8 +776,12 @@
       "scripts/governance/semantic_os_integration.py",
       "scripts/research/build_bar_matrix.py",
       "scripts/research/smc_visual_verification.py",
+      "scripts/research/xau_1009_h4_next_high_walk.py",
+      "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
       "scripts/training/train_gaussian_xauusd.py",
+      "src/control_plane/research_capabilities.py",
       "src/features/feature_pipeline.py",
+      "src/research/number_validation/experiment.py",
       "src/runtime/backtest_v2.py",
       "src/semantics/consumers.py",
       "src/semantics/integration/checks.py",
@@ -625,6 +828,7 @@
       "src/identity/certify.py",
       "src/research/episode_agreement.py",
       "src/research/experiment_spec.py",
+      "src/research/timeframe_ladder/run.py",
       "src/research/zone_mapping/gaussian_delta_gap_eval.py",
       "src/research/zone_mapping/gaussian_family_shadow_eval.py"
     ],
@@ -675,15 +879,21 @@
       "src/bitnet/composition.py",
       "src/bitnet/contract_c_trainer.py",
       "src/bitnet/model_contract.py",
+      "src/charts/shared_construction_overlay.py",
+      "src/config_layer/crt_construction_schema.py",
+      "src/config_layer/crt_constructor.py",
+      "src/config_layer/crt_setup_handover.py",
       "src/config_layer/stack_version.py",
       "src/control_plane/dashboard_api.py",
       "src/core/model_registry.py",
       "src/data_ingestion/clock_registry.py",
       "src/execution/execution_intent_v1_0.py",
+      "src/features/feature_pipeline.py",
       "src/features/market_reality_contract.py",
       "src/governance/concept_grounding.py",
       "src/governance/jsonl_claim_catalog.py",
       "src/governance/promotion_manager.py",
+      "src/governance/run_identity.py",
       "src/governance/semantic_grounding.py",
       "src/governance/semantic_os.py",
       "src/identity/certify.py",
@@ -695,6 +905,7 @@
       "src/msip/market_state_vector.py",
       "src/msip/shadow_emitter.py",
       "src/replay/replay_memory_engine.py",
+      "src/research/bar_pipeline/run.py",
       "src/research/episodes/schema.py",
       "src/research/measurement/mt00.py",
       "src/research/model_runners/adapters/rr_trained.py",
@@ -724,31 +935,56 @@
       "src/utils/zone_schema_migrator.py"
     ],
     "inout": [
+      "scripts/analysis/behavior_census.py",
       "src/control_plane/dashboard_api.py",
       "src/governance/module_census.py",
       "src/portfolio/correlation_engine.py"
     ],
     "capital_management": [
+      "scripts/analysis/build_equation_map.py",
+      "src/control_plane/research_execution.py",
       "src/core/position_sizing.py",
+      "src/governance/portfolio_validation.py",
+      "src/research/equation_chain.py",
+      "src/research/model_runners/adapters/execution_plan.py",
+      "src/research/mt5_demo.py",
+      "src/research/paper_sessions.py",
+      "src/research/passive_benchmark.py",
+      "src/research/strategy_execution.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py",
       "src/runtime/live_rail_orchestrator.py",
-      "src/strategies/base_strategy.py"
+      "src/strategies/base_strategy.py",
+      "src/strategies/strategy_result.py"
     ],
     "instrument_specs": [
+      "src/control_plane/research_execution.py",
       "src/core/position_sizing.py",
       "src/core/ultron_risk_gate.py",
+      "src/research/mt5_demo.py",
+      "src/research/paper_sessions.py",
+      "src/research/passive_benchmark.py",
+      "src/research/strategy_execution.py",
       "src/runtime/backtest_v2.py",
+      "src/runtime/crt_run_binding.py",
       "src/runtime/live_engine_hook.py",
       "src/runtime/live_rail_orchestrator.py"
     ],
     "data_ingestion": [
+      "scripts/analysis/behavior_census.py",
       "src/control_plane/dashboard_api.py",
       "src/data_ingestion/historical_fetcher.py",
       "src/governance/module_census.py",
       "src/portfolio/correlation_engine.py"
     ],
+    "strategy_context": [
+      "src/features/strategy_context.py",
+      "src/strategies/base_strategy.py"
+    ],
     "strategy_engine": [
+      "src/control_plane/research_capabilities.py",
+      "src/strategies/base_strategy.py",
       "src/strategies/s01_crt_wrapper.py",
       "src/strategies/s02_mean_reversion.py",
       "src/strategies/s03_breakout.py",
@@ -776,8 +1012,11 @@
       "src/runtime/live_engine_hook.py"
     ],
     "uat": [
+      "scripts/analysis/behavior_census.py",
       "scripts/analysis/config_reachability.py",
       "src/governance/module_census.py",
+      "src/research/mt5_demo.py",
+      "src/research/paper_sessions.py",
       "src/uat/kill_switch.py",
       "src/uat/monte_carlo.py",
       "src/uat/uat_runner.py"
@@ -813,12 +1052,14 @@
       "scripts/research/promotion_dryrun.py",
       "scripts/update_config_hash.py",
       "src/charts/chart_series.py",
+      "src/charts/shared_construction_overlay.py",
       "src/config_layer/production_config.py",
       "src/data_ingestion/dataset_integrity.py",
       "src/governance/promotion_manager.py",
       "src/governance/run_identity.py",
       "src/monitoring/health_checker.py",
       "src/research/provenance.py",
+      "src/research/timeframe_ladder/config_clone.py",
       "src/runtime/backtest_v2.py",
       "src/runtime/bar_structure_snapshot.py",
       "src/runtime/crt_construction_trace.py",
@@ -832,9 +1073,14 @@
       "scripts/analysis/crt_threshold_authority_census.py",
       "src/config_layer/crt_config_provenance.py",
       "src/config_layer/market_router.py",
-      "src/control_plane/dashboard_api.py"
+      "src/control_plane/dashboard_api.py",
+      "src/runtime/backtest_v2.py"
+    ],
+    "collector": [
+      "src/core/collector.py"
     ],
     "layer_trace": [
+      "scripts/analysis/equation_validation.py",
       "scripts/analysis/layer_trace/h2_engine_runner_failsoft.py",
       "scripts/analysis/layer_trace/h2b_synthetic_injection.py",
       "scripts/analysis/layer_trace/h3_crt_htf_decision_grid.py",
@@ -856,21 +1102,33 @@
     ]
   },
   "summary": {
-    "READ_AND_USED": 420,
-    "READ_BUT_INERT": 35,
+    "READ_AND_USED": 707,
+    "READ_BUT_INERT": 52,
     "METADATA": 8,
-    "SHADOW_ONLY": 21,
-    "TOOLING_ONLY": 12
+    "SHADOW_ONLY": 78,
+    "TOOLING_ONLY": 13
   },
   "keys": [
+    {
+      "section": "setup",
+      "key": "construction_route",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/setup.py",
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
     {
       "section": "setup",
       "key": "target_policy",
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/research/setup_grid_s4.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/config_layer/setup.py",
         "src/runtime/backtest_v2.py",
+        "src/runtime/crt_run_binding.py",
         "src/semantics/trading/target.py"
       ],
       "note": ""
@@ -882,7 +1140,16 @@
       "evidence": [
         "scripts/research/setup_grid_s4.py",
         "src/config_layer/setup.py",
-        "src/runtime/backtest_v2.py"
+        "src/control_plane/research_execution.py",
+        "src/research/equation_chain.py",
+        "src/research/gpu/cpu_reference.py",
+        "src/research/gpu/exit_parity.py",
+        "src/research/paper_sessions.py",
+        "src/research/strategy_execution.py",
+        "src/research/timeframe_ladder/config_clone.py",
+        "src/research/timeframe_ladder/run.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_run_binding.py"
       ],
       "note": ""
     },
@@ -891,9 +1158,13 @@
       "key": "decider",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/setup_grid_s4.py",
+        "src/config_layer/crt_constructor.py",
+        "src/config_layer/crt_identity_schema.py",
         "src/config_layer/setup.py",
-        "src/runtime/backtest_v2.py"
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_run_binding.py"
       ],
       "note": ""
     },
@@ -976,6 +1247,2171 @@
       "note": "bookkeeping, not a tunable"
     },
     {
+      "section": "tradenet_meta_blend",
+      "key": "timeout_ms",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "neutral_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/bitnet_runner.py",
+        "src/config_layer/conventions.py",
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py",
+        "src/regime/market_state_cluster_engine.py",
+        "src/training/trade_net_v2.py",
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "default_trap_probability",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "default_state_persistence",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "default_liquidity_pressure",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "cq_weights",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "alloc_weights",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "tier_premium",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "tier_standard",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "tradenet_meta_blend",
+      "key": "tier_marginal",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/tradenet_meta_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "fetch_gap_tolerance",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/data_ingestion/historical_fetcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "bitnet_max_debug_rows",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_bitnet.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "bitnet_progress_interval",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_bitnet.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "bitnet_reject_high",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_bitnet.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "bitnet_reject_mid",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_bitnet.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "bar_minutes",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/xauusd_corpus_timestamp_gap_analysis.py",
+        "src/agent/modes/pipeline_mode.py",
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "git_probe_timeout_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "progress_log_every",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "engine_reject_log_limit",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "rolling_win_rate_window",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "corr_min_trades",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "top_n_win_contribution",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "gap_reset_modal_min_share",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/features/feature_pipeline.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_replay_source.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "toy_signal_threshold",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest_telemetry",
+      "key": "default_pip_size",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/charts/crt_overlay.py",
+        "src/config_layer/config_validator.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_bar_driver.py",
+        "src/runtime/exit_model_band.py",
+        "src/runtime/unified_replay_harness.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "min_cluster_samples",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/cognitive/cognitive_bus.py",
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "cooldown_bars",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "neutral_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/bitnet_runner.py",
+        "src/config_layer/conventions.py",
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py",
+        "src/regime/market_state_cluster_engine.py",
+        "src/training/trade_net_v2.py",
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "cluster_conf_saturation_samples",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "no_stats",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "vol_high",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "vol_low",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "liq_pressure_compressed",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "compression_dist_scale",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "compression_atr_scale",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "persistence_saturation_bars",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "rr_norm",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "disp_norm_trend",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "staleness_norm_days",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "breakout_recent_bars",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "trend_expansion",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "range_trap",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "liquidity_compression",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "breakout_continuation",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "volatile_reversal",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "market_state_scoring",
+      "key": "transitional_chaos",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/regime/market_state_cluster_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "baseline_fusion_weights",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "baseline_bitnet_threshold",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "fallback_fusion_weights",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "fallback_bitnet_threshold",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "loss_cluster_zone_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "loss_cluster_conf_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "loss_cluster_share",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "neutral_engine_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "candidates_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "analysis_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_weight_search",
+      "key": "llm_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/search/regime_weight_searcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "dashboard_window_hours",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dashboard_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "model_default_n_features",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dashboard_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "jsonl_scan_max_lines",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dashboard_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "scatter_target_points",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dashboard_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "scatter_rsi_neutral",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dashboard_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "explain_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dashboard_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "report_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/report_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "report_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/report_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "report_timeout_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/report_api.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "tail_read_bytes",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/monitors.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "scan_read_bytes",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/monitors.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "instrument_code_min_len",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/jobs.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "instrument_code_max_len",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/jobs.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "context_source_priority_fallback",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/code_context_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "flow_keyword_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/dot_graph_context.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "llm_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "keepalive_wait_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "opportunities_page_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "opportunities_per_page_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "trades_per_page_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "trades_per_page_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "chart_limit_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "run_trace_bars_limit_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "agent_list_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "agent_findings_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "agent_audit_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "agent_llm_requests_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "knowledge_top_k_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "control_plane_limits",
+      "key": "monitor_history_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/server.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "findings_head_lines",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/findings_synthesizer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "findings_tail_lines",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/findings_synthesizer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "snippet_min_cap",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/findings_synthesizer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "synth_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/findings_synthesizer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "explain_scan_limit",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/findings_synthesizer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "goal_include_backtest_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/goal_loop.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "router_regex_confidence",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/intent_router.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "router_llm_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/intent_router.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "router_llm_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/intent_router.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "router_llm_default_confidence",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/intent_router.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "log_query_limit_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/log_query.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "advise_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "advise_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "advise_default_factor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "resize_bands",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "resize_below_band_factor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "resize_error_factor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "resize_neutral_fusion",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/copilot_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "findings_list_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/findings_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "findings_list_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/findings_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "throughput_default_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/ops_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "throughput_min_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/ops_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "throughput_max_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/ops_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "results_hits_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/ops_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "ops_subprocess_timeout_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/ops_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "tuner_timeout_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/pipeline_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "truth_timeout_min_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "construction_timeout_default_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "construction_timeout_max_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "lint_timeout_default_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "lint_timeout_max_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "check_timeout_default_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "check_timeout_max_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/modes/truth_mode.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "recipe_collector_tail_rows",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/recipes/ops_diagnose.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "argfiller_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/tool_planner.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "agent_tooling",
+      "key": "argfiller_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/agent/tool_planner.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "overfit_winrate_drop",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/llm_research/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "filter_quality_positive",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/llm_research/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "policy_default_factor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/forward_tester.py",
+        "src/llm_research/policy_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "extract_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py",
+        "src/llm_research/pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "extract_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py",
+        "src/llm_research/pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "neutral_confidence",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/policy_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "tier1_confidence",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/policy_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "tier2_confidence",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/policy_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "factor_cap",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/policy_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "fallback_booster_factor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "llm_research_params",
+      "key": "fallback_weights",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/llm_research/pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_low_cluster_entropy",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_mean_rr_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_mean_rr_min",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_contamination_floor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_contamination_span",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_mid_range_lo",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "drift_mid_range_hi",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_drift_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "memory_found_max",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/replay/replay_memory_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "memory_density_divisor",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/replay/replay_memory_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "memory_neutral",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/replay/replay_memory_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "similarity_neutral_win_rate",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/replay/replay_similarity_index.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "cluster_missing_zone",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/analytics/clustering.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "cluster_missing_rr",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/analytics/clustering.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "replay_params",
+      "key": "cluster_missing_confidence",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/analytics/clustering.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_min_trades",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_wr_floor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_wr_span",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_pf_span",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_dd_scale_inr",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_vol_trades",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_w_wr",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_w_pf",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_w_dd",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "score_w_vol",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "csv_length_margin",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/strategy_backtest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "warn_win_rate",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/multi_strategy_validator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "instrument_score_min_trades",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/multi_strategy_validator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "registry_missing_listing_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/script_registry.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "governance_params",
+      "key": "registry_logic_in_script_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/script_registry.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "classify_safe_ratio",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/expansion/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "classify_mid_ratio",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/expansion/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "baseline_trades_default",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/expansion/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "tier_score_sentinel",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/expansion_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "extract_max_tokens",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py",
+        "src/llm_research/pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "extract_temperature",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py",
+        "src/llm_research/pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "step_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "step_min",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "step_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "fallback_step",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/expansion/llm_pattern_extractor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "expansion_params",
+      "key": "feedback_win_rate_floor",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/feedback/ai_feedback.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "neutral_quality",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "bucket_weak",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "bucket_normal",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "bucket_strong",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "band_very_low",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "band_low",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "band_medium",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "band_high",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "fallback_penalty_per_missing",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "fallback_penalty_cap",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sweep_trace_params",
+      "key": "expired_confidence_factor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/utils/sweep_trace_logger.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "neutral_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/bitnet_runner.py",
+        "src/config_layer/conventions.py",
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py",
+        "src/regime/market_state_cluster_engine.py",
+        "src/training/trade_net_v2.py",
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "pearson_min_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/training/evaluator.py",
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "cv_min_train",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "cv_min_val_gap",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "bucket_w_accuracy",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/training/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "bucket_w_high",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/training/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "bucket_w_elite",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/training/evaluator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "regime_default_atr",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/training/stage1_dataset_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "regime_default_trend",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/training/stage1_dataset_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "training_params",
+      "key": "min_feature_quality",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/training/stage1_dataset_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "neutral_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/bitnet_runner.py",
+        "src/config_layer/conventions.py",
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py",
+        "src/regime/market_state_cluster_engine.py",
+        "src/training/trade_net_v2.py",
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "require_selection_default",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/bitnet_registry.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "holdout_min_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/contract_c_trainer.py",
+        "src/bitnet/population_label_audit.py",
+        "src/bitnet/r25_kill_test.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "csv_warmup_margin",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/contract_c_trainer.py",
+        "src/bitnet/population_label_audit.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "train_split_min",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/forward_tester.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "train_split_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/forward_tester.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "imbalance_extreme",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/population_label_audit.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "imbalance_severe",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/population_label_audit.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "imbalance_moderate",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/population_label_audit.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "low_labeled_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/population_label_audit.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "timeout_rate_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/population_label_audit.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "stability_small_pass_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/stability_checker.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "stability_insufficient_pass_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/stability_checker.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "r25_n_seeds",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/r25_kill_test.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "r25_synthetic_n",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/r25_kill_test.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "bitnet_tooling",
+      "key": "zone_default_threshold",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/zone_cosine_searcher.py",
+        "src/engines/live_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "verify_top_k",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/claude_integration.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "min_content_chars",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/corpus.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "default_authority_rank",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/index_store.py",
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "upsert_batch",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/vector_store.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "display_chunks",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/retriever.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "excerpt_chars",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/retriever.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "stem_min_len",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "token_min_len",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "short_token_len",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "default_truth_class_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "rank_decay",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "local_boost",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "per_file_multiplier",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "per_file_min",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "retrieval_params",
+      "key": "json_snippet_max_chars",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/lexical.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "zone_gate_top_k_standalone",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/live_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "zone_gate_min_samples_standalone",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/live_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "zone_default_threshold",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/zone_cosine_searcher.py",
+        "src/engines/live_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "alert_time_decay_rate",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/live_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "zone_distance_default",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/feature_cluster_similarity.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "zone_freshness_default",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/feature_cluster_similarity.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "engine_fallbacks",
+      "key": "zone_strength_default",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/engines/feature_cluster_similarity.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "subprocess_timeouts",
+      "key": "git_probe_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/retrieval/monitor.py",
+        "src/utils/run_manifest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "subprocess_timeouts",
+      "key": "git_ls_files_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/provenance_record.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "subprocess_timeouts",
+      "key": "measurement_log_s",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/measurement_result_log.py"
+      ],
+      "note": ""
+    },
+    {
       "section": "params",
       "key": "retest_depth_max",
       "verdict": "READ_AND_USED",
@@ -988,6 +3424,7 @@
         "scripts/research/e1_retest_depth_max_probe.py",
         "scripts/research/retest_divergence_probe.py",
         "src/config_layer/crt_config_provenance.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py",
         "src/config_layer/production_config.py"
       ],
@@ -1004,6 +3441,7 @@
         "scripts/analysis/soft_conf_ema_double_update_probe.py",
         "scripts/research/crt_parity_sweep.py",
         "src/config_layer/crt_config_provenance.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py"
       ],
       "note": ""
@@ -1021,6 +3459,7 @@
         "scripts/research/crt_parity_sweep.py",
         "scripts/research/e1_retest_depth_max_probe.py",
         "src/config_layer/crt_config_provenance.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py",
         "src/config_layer/production_config.py",
         "src/research/hypotheses/expansion_breakout.py",
@@ -1128,6 +3567,7 @@
         "src/config_layer/production_config.py",
         "src/core/engine_runner.py",
         "src/engines/trap_validator_engine.py",
+        "src/research/timeframe_ladder/config_clone.py",
         "src/research/zone_mapping/collect_trade_opened_features.py",
         "src/runtime/live_engine_hook.py"
       ],
@@ -1226,7 +3666,9 @@
         "src/core/convergence_controller.py",
         "src/core/decision_engine.py",
         "src/core/engine_runner.py",
+        "src/core/execution_state_equation.py",
         "src/core/fusion_engine.py",
+        "src/engines/feature_cluster_similarity.py",
         "src/expansion/policy_schema.py",
         "src/llm_research/pattern_extractor.py",
         "src/regime/config_router.py",
@@ -1261,7 +3703,8 @@
       "key": "convergence_window",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/core/engine_runner.py"
+        "src/core/engine_runner.py",
+        "src/core/hierarchical_meta_fusion.py"
       ],
       "note": ""
     },
@@ -1364,6 +3807,56 @@
     },
     {
       "section": "execution_planner",
+      "key": "pullback_retest_depth_min",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py",
+        "src/config_layer/execution_planner.py",
+        "src/strategies/s01_crt_wrapper.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
+      "key": "pullback_retest_depth_max",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py",
+        "src/config_layer/execution_planner.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
+      "key": "pullback_max_candles_since_sweep",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py",
+        "src/config_layer/execution_planner.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
+      "key": "breakout_body_ratio_min",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py",
+        "src/config_layer/execution_planner.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
+      "key": "liq_sweep_limit_offset_atr",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/execution_planner.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
       "key": "ttl_breakout_sec",
       "verdict": "READ_AND_USED",
       "evidence": [
@@ -1409,6 +3902,23 @@
     },
     {
       "section": "execution_planner",
+      "key": "live_sl_anchor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/live_engine_hook.py",
+        "src/runtime/live_rail_orchestrator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
+      "key": "_comment_live_sl_anchor",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
       "key": "risk_percent",
       "verdict": "READ_AND_USED",
       "evidence": [
@@ -1447,9 +3957,18 @@
       "key": "partial_tp_breakeven_enabled",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/build_equation_map.py",
         "scripts/research/live_path_replay.py",
+        "src/core/position_sizing.py",
         "src/runtime/backtest_v2.py"
       ],
+      "note": ""
+    },
+    {
+      "section": "execution_planner",
+      "key": "_comment_partial_tp_off_2026_10_29",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
       "note": ""
     },
     {
@@ -1459,6 +3978,9 @@
       "evidence": [
         "scripts/research/exit_geometry_scan.py",
         "scripts/research/live_path_replay.py",
+        "scripts/research/state_entry_walk.py",
+        "src/core/position_sizing.py",
+        "src/core/ultron_risk_gate.py",
         "src/research/oracle/labeler.py",
         "src/runtime/backtest_v2.py"
       ],
@@ -1507,9 +4029,38 @@
     },
     {
       "section": "sl_tp_comparison",
+      "key": "legacy_tp2_multiple",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sl_tp_comparison",
+      "key": "winner_epsilon",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sl_tp_comparison",
+      "key": "pip_size",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/analytics/sl_tp_comparator.py",
+        "src/core/ultron_risk_gate.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "sl_tp_comparison",
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -1521,6 +4072,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/research/exit_geometry_scan.py",
+        "scripts/research/state_entry_walk.py",
         "src/analytics/sl_tp_comparator.py",
         "src/research/oracle/labeler.py"
       ],
@@ -1593,11 +4145,495 @@
       "note": ""
     },
     {
+      "section": "scoring_engine",
+      "key": "_comment",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/behavior_census.py",
+        "scripts/research/parent_crt_pivotality_probe.py",
+        "src/analytics/sl_tp_comparator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "time_decay_lambda",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "sweep_single_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "breakout_body_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "breakout_disp_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "breakout_disp_cap",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "retest_center",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "retest_variance",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "kernel_retest_center",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "kernel_retest_variance",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "kernel_body_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "kernel_disp_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "kernel_retest_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "kernel_disp_scale",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "p_win_slope",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "p_win_midpoint",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "blend_kernel_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "blend_neural_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "blend_llm_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "llm_block_floor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "neural_rescue_floor",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "neural_weak_ceiling",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "borderline_margin",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "model_disagreement",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "fallback_gaussian_mu",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "fallback_gaussian_sigma",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "llm_trigger_margin",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/engines/scoring_engine.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "scoring_engine",
+      "key": "threshold",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/build_crt_input_authority_matrix.py",
+        "scripts/analysis/crt_state_transition_audit_4m.py",
+        "scripts/analysis/implementation_model_validation_xauusd.py",
+        "scripts/analysis/pit_swing_blast_radius.py",
+        "scripts/analysis/run_zonegate_xauusd_2m.py",
+        "scripts/analysis/zone_registry_provenance_probe.py",
+        "scripts/governance/behavioral_constant_authority_trace.py",
+        "scripts/groq_bridge/ingest_response.py",
+        "scripts/groq_bridge/prepare_retrospective.py",
+        "scripts/research/ablate_zone_thr_xauusd_fusion.py",
+        "scripts/research/convert_zones_v1_to_gaussian.py",
+        "scripts/research/diagnose_zone_inertness.py",
+        "scripts/research/high_acceptance_scan.py",
+        "scripts/research/inspect_old_runs.py",
+        "scripts/research/jse001_crt_context_join.py",
+        "scripts/research/run_xauusd_all_models_report.py",
+        "scripts/research/trace_zone_gate_xauusd.py",
+        "scripts/research/zone_gate_threshold_sweep.py",
+        "src/bitnet/_smoke_test.py",
+        "src/bitnet/r25_kill_test.py",
+        "src/bitnet/zone_cosine_searcher.py",
+        "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/rr/rr_fusion.py",
+        "src/control_plane/backtest_lab_api.py",
+        "src/control_plane/registry.py",
+        "src/core/convergence_controller.py",
+        "src/core/engine_runner.py",
+        "src/core/fusion_engine.py",
+        "src/core/signal_audit.py",
+        "src/engines/feature_cluster_similarity.py",
+        "src/engines/live_engine.py",
+        "src/engines/scoring_engine.py",
+        "src/research/model_runners/adapters/bitnet.py",
+        "src/search/regime_weight_searcher.py",
+        "src/utils/zone_schema_migrator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "score_conventions",
+      "key": "_comment",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/behavior_census.py",
+        "scripts/research/parent_crt_pivotality_probe.py",
+        "src/analytics/sl_tp_comparator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "score_conventions",
+      "key": "neutral_score",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/bitnet/bitnet_runner.py",
+        "src/config_layer/conventions.py",
+        "src/core/hierarchical_meta_fusion.py",
+        "src/engines/tradenet_meta_engine.py",
+        "src/regime/market_state_cluster_engine.py",
+        "src/training/trade_net_v2.py",
+        "src/training/trainer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_breakout_body_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_breakout_disp_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_breakout_disp_scale",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_pullback_depth_center",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_pullback_depth_slope",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_pullback_recency_bars",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_pullback_depth_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_pullback_recency_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_sweep_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "intent_double_sweep_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "vol_peak_ratio",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "vol_decay_span",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "liquidity_volume_saturation_ratio",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "liquidity_sweep_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "liquidity_volume_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "structure_alignment_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "structure_disp_weight",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "structure_disp_scale",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gate_intelligence",
+      "key": "absent_input_values",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/gate_intelligence.py"
+      ],
+      "note": ""
+    },
+    {
       "section": "gate_intelligence",
       "key": "gate_weight_intent",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/config_layer/execution_planner.py",
         "src/core/gate_intelligence.py"
       ],
       "note": ""
@@ -1607,7 +4643,6 @@
       "key": "gate_weight_vol",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/config_layer/execution_planner.py",
         "src/core/gate_intelligence.py"
       ],
       "note": ""
@@ -1617,7 +4652,6 @@
       "key": "gate_weight_liquidity",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/config_layer/execution_planner.py",
         "src/core/gate_intelligence.py"
       ],
       "note": ""
@@ -1627,7 +4661,6 @@
       "key": "gate_weight_structure",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/config_layer/execution_planner.py",
         "src/core/gate_intelligence.py"
       ],
       "note": ""
@@ -1637,7 +4670,6 @@
       "key": "gate_approval_threshold",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/config_layer/execution_planner.py",
         "src/core/gate_intelligence.py"
       ],
       "note": ""
@@ -1679,16 +4711,16 @@
         "scripts/governance/seed_framework_registry.py",
         "scripts/research/live_path_replay.py",
         "src/config_layer/rr/rr_fusion.py",
-        "src/core/ultron_risk_gate.py"
+        "src/core/ultron_risk_gate.py",
+        "src/research/mt5_demo.py"
       ],
       "note": ""
     },
     {
       "section": "ultron_risk_gate",
       "key": "max_risk_per_trade_pct",
-      "verdict": "READ_AND_USED",
+      "verdict": "SHADOW_ONLY",
       "evidence": [
-        "src/core/ultron_risk_gate.py",
         "src/strategies/strategy_package.py"
       ],
       "note": ""
@@ -1698,6 +4730,8 @@
       "key": "max_portfolio_risk_pct",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/build_equation_map.py",
+        "src/core/position_sizing.py",
         "src/core/ultron_risk_gate.py",
         "src/strategies/strategy_package.py"
       ],
@@ -1719,6 +4753,9 @@
       "key": "max_daily_loss_pct",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/build_equation_map.py",
+        "src/core/position_sizing.py",
+        "src/core/ultron_live_adapter.py",
         "src/core/ultron_risk_gate.py",
         "src/strategies/strategy_package.py"
       ],
@@ -1803,6 +4840,7 @@
       "key": "pip_size",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "src/analytics/sl_tp_comparator.py",
         "src/core/ultron_risk_gate.py"
       ],
       "note": ""
@@ -1902,6 +4940,7 @@
         "src/bitnet/layers.py",
         "src/bitnet/model_contract.py",
         "src/bitnet/zone_cosine_searcher.py",
+        "src/core/hierarchical_meta_fusion.py",
         "src/engines/live_engine.py",
         "src/engines/scoring_engine.py",
         "src/llm_research/pattern_extractor.py",
@@ -1915,6 +4954,7 @@
       "key": "enabled_strategies",
       "verdict": "SHADOW_ONLY",
       "evidence": [
+        "src/monitoring/health_checker.py",
         "src/strategies/strategy_orchestrator.py"
       ],
       "note": ""
@@ -2076,7 +5116,8 @@
         "src/control_plane/server.py",
         "src/data_ingestion/clock_contract.py",
         "src/data_ingestion/clock_registry.py",
-        "src/data_ingestion/dataset_registry.py"
+        "src/data_ingestion/dataset_registry.py",
+        "src/research/number_validation/producers.py"
       ],
       "note": ""
     },
@@ -2297,11 +5338,11 @@
         "src/config_layer/config_builder.py",
         "src/config_layer/config_validator.py",
         "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/state_identity.py",
         "src/core/acceptance_controller.py",
         "src/core/decision_engine.py",
         "src/features/crt_state_resolver.py",
         "src/features/registry/predicate_registry.py",
-        "src/governance/portfolio_validation.py",
         "src/research/model_runners/adapters/decision.py",
         "src/runtime/backtest_v2.py"
       ],
@@ -2402,6 +5443,24 @@
     },
     {
       "section": "regime_governor",
+      "key": "regime_penalty_unknown",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/regime_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_governor",
+      "key": "regime_accept_percentile_unknown",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/regime_governor.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "regime_governor",
       "key": "max_trades_per_batch",
       "verdict": "READ_AND_USED",
       "evidence": [
@@ -2465,12 +5524,25 @@
     },
     {
       "section": "convergence_controller",
+      "key": "zone_dampening_power",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/convergence_controller.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "convergence_controller",
       "key": "warmup_bars",
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/research/erp_synth_4h_trace.py",
         "scripts/research/story_library_build.py",
+        "src/control_plane/backtest_lab_api.py",
+        "src/control_plane/research_execution.py",
         "src/core/convergence_controller.py",
+        "src/research/equation_chain.py",
+        "src/research/strategy_execution.py",
         "src/research/synthetic/story_builder.py"
       ],
       "note": ""
@@ -2525,7 +5597,8 @@
       "key": "abs_quality_floor",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/core/convergence_controller.py"
+        "src/core/convergence_controller.py",
+        "src/core/execution_state_equation.py"
       ],
       "note": ""
     },
@@ -2712,6 +5785,7 @@
       "evidence": [
         "src/config_layer/crt_engine_v2.py",
         "src/config_layer/state_identity.py",
+        "src/research/oracle/crt_exit_walk.py",
         "src/semantics/integration/checks.py"
       ],
       "note": ""
@@ -2758,7 +5832,9 @@
         "scripts/research/qualify_regime_conditioning.py",
         "scripts/research/qualify_regime_transition.py",
         "scripts/research/trace_sweep_geometry.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/crt_replay_admission.py",
         "src/features/crt_state_resolver.py",
         "src/features/feature_pipeline.py",
         "src/interpreters/point_and_figure.py",
@@ -2795,6 +5871,7 @@
         "scripts/analysis/crt_predicate_failure_census_6m.py",
         "scripts/analysis/crt_state_transition_audit_4m.py",
         "scripts/research/crt_parity_sweep.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py",
         "src/features/crt_state_resolver.py"
       ],
@@ -2839,7 +5916,10 @@
         "scripts/research/crt_resolver_economic_comparison.py",
         "src/config_layer/crt_engine_v2.py",
         "src/research/model_runners/adapters/execution_plan.py",
+        "src/research/oracle/crt_exit_walk.py",
+        "src/research/state_entry/walk.py",
         "src/runtime/backtest_v2.py",
+        "src/runtime/crt_bar_driver.py",
         "src/semantics/integration/checks.py",
         "src/semantics/trading/stop.py"
       ],
@@ -2856,7 +5936,8 @@
         "scripts/research/crt_resolver_economic_comparison.py",
         "scripts/training/train_gaussian_xauusd.py",
         "src/config_layer/crt_engine_v2.py",
-        "src/research/model_runners/adapters/execution_plan.py"
+        "src/research/model_runners/adapters/execution_plan.py",
+        "src/research/state_entry/walk.py"
       ],
       "note": ""
     },
@@ -2869,6 +5950,8 @@
         "scripts/analysis/xauusd_excel_feature_state_trace.py",
         "src/config_layer/crt_engine_v2.py",
         "src/research/model_runners/adapters/execution_plan.py",
+        "src/research/state_entry/event_link.py",
+        "src/research/state_entry/walk.py",
         "src/semantics/integration/checks.py"
       ],
       "note": ""
@@ -2951,6 +6034,7 @@
       "evidence": [
         "src/config_layer/crt_engine_v2.py",
         "src/config_layer/setup.py",
+        "src/features/crt_state_resolver.py",
         "src/semantics/integration/checks.py"
       ],
       "note": ""
@@ -3090,7 +6174,8 @@
         "src/config_layer/crt_engine_v2.py",
         "src/features/session_classifier.py",
         "src/research/zone_mapping/collect_trade_opened_features.py",
-        "src/runtime/backtest_v2.py"
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_bar_driver.py"
       ],
       "note": ""
     },
@@ -3102,6 +6187,7 @@
         "scripts/analysis/crt_predicate_failure_census_6m.py",
         "scripts/analysis/crt_state_transition_audit_4m.py",
         "scripts/analysis/crt_xauusd_runtime_trace.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py"
       ],
       "note": ""
@@ -3187,6 +6273,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/config_layer/crt_engine_v2.py",
+        "src/features/crt_state_resolver.py",
         "src/semantics/integration/checks.py"
       ],
       "note": ""
@@ -3211,6 +6298,7 @@
       "evidence": [
         "scripts/research/crt_parity_sweep.py",
         "scripts/research/e1_retest_depth_max_probe.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py"
       ],
       "note": ""
@@ -3221,7 +6309,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/research/crt_parity_sweep.py",
-        "src/config_layer/crt_engine_v2.py"
+        "src/config_layer/crt_constructor.py"
       ],
       "note": ""
     },
@@ -3270,6 +6358,7 @@
         "scripts/analysis/crt_predicate_failure_census_6m.py",
         "scripts/analysis/crt_state_transition_audit_4m.py",
         "scripts/governance/behavioral_constant_authority_trace.py",
+        "src/config_layer/crt_constructor.py",
         "src/config_layer/crt_engine_v2.py",
         "src/config_layer/state_identity.py"
       ],
@@ -3338,6 +6427,7 @@
         "src/inout/live_rail/config.py",
         "src/live/mt5_bridge.py",
         "src/live/telegram_bridge.py",
+        "src/monitoring/health_checker.py",
         "src/msip/interpretation_config.py",
         "src/replay/timing_advisor.py",
         "src/research/model_runners/adapters/rr_trained.py",
@@ -3346,6 +6436,7 @@
         "src/runtime/bar_structure_snapshot.py",
         "src/runtime/crt_construction_trace.py",
         "src/runtime/crt_fail_reason_counters.py",
+        "src/runtime/crt_run_binding.py",
         "src/runtime/layer_trace.py",
         "src/runtime/parent_crt_feed.py",
         "src/strategies/strategy_package.py"
@@ -3375,20 +6466,26 @@
         "scripts/research/exit_geometry_scan.py",
         "scripts/research/high_acceptance_scan.py",
         "scripts/research/mc_cpr_l0_residual_harness.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/qualify_htf.py",
         "scripts/research/story_library_build.py",
         "scripts/validate_integration.py",
         "src/agent/modes/pipeline_mode.py",
         "src/charts/chart_api.py",
         "src/charts/chart_series.py",
+        "src/charts/recorded_foundings.py",
+        "src/charts/shared_construction_overlay.py",
         "src/config_layer/goal_schema.py",
         "src/control_plane/registry.py",
+        "src/control_plane/research_execution.py",
         "src/control_plane/server.py",
+        "src/control_plane/strategy_playground.py",
         "src/core/engine_runner.py",
         "src/data_ingestion/corpus_store.py",
         "src/data_ingestion/dataset_integrity.py",
         "src/data_ingestion/dataset_registry.py",
         "src/data_ingestion/historical_fetcher.py",
+        "src/features/strategy_context.py",
         "src/governance/identity_chain.py",
         "src/governance/identity_spine.py",
         "src/governance/measurement_result_log.py",
@@ -3400,18 +6497,31 @@
         "src/inout/mt5_candle_fetcher.py",
         "src/msip/disagreement.py",
         "src/msip/market_state_vector.py",
+        "src/research/adapters/spine_signal_source.py",
+        "src/research/bar_pipeline/run.py",
         "src/research/clean_labels/protocol.py",
         "src/research/episodes/flat.py",
         "src/research/episodes/protocol.py",
         "src/research/episodes/schema.py",
         "src/research/episodes/store.py",
+        "src/research/equation_chain.py",
         "src/research/evidence/run_close_out.py",
+        "src/research/number_validation/data_layer.py",
+        "src/research/number_validation/experiment.py",
         "src/research/oracle/labeler.py",
+        "src/research/oracle/lifecycle_alignment.py",
+        "src/research/paper_sessions.py",
+        "src/research/passive_benchmark.py",
+        "src/research/strategy_execution.py",
         "src/research/synthetic/story_builder.py",
+        "src/research/timeframe_ladder/config_clone.py",
+        "src/research/timeframe_ladder/run.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/bar_clock_bridge.py",
         "src/runtime/bar_structure_snapshot.py",
         "src/runtime/crt_construction_trace.py",
+        "src/runtime/crt_replay_source.py",
+        "src/runtime/crt_run_binding.py",
         "src/runtime/layer_trace.py",
         "src/runtime/live_engine_hook.py",
         "src/runtime/live_rail_feeder.py",
@@ -3463,6 +6573,24 @@
         "src/config_layer/crt_engine_v2.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/parent_crt_feed.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "rr_model",
+      "key": "ml_rr_scale",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/rr/rr_trained.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "rr_model",
+      "key": "calibration_buckets",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/rr/rr_trained.py"
       ],
       "note": ""
     },
@@ -3600,6 +6728,42 @@
         "scripts/research/rr_kill_test_clean_l3.py",
         "scripts/research/rr_l4_research_execution.py",
         "src/config_layer/rr/rr_trained.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gaussian_scorer",
+      "key": "weight_retest",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/crt_gaussian_scorer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gaussian_scorer",
+      "key": "weight_body",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/crt_gaussian_scorer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gaussian_scorer",
+      "key": "weight_disp",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/crt_gaussian_scorer.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "gaussian_scorer",
+      "key": "weight_time",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/crt_gaussian_scorer.py"
       ],
       "note": ""
     },
@@ -3752,7 +6916,8 @@
       "key": "cv_corr_std_max",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/training/phase5_calibration.py"
+        "src/training/phase5_calibration.py",
+        "src/training/trainer.py"
       ],
       "note": ""
     },
@@ -3845,10 +7010,91 @@
     },
     {
       "section": "portfolio",
+      "key": "universality_overrides",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "verdict_min_profitable_instruments",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "verdict_min_expectancy_rr",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "verdict_predictive_correlation",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "verdict_min_trades",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "min_scored_trades",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "win_rate_flag",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "score_bucket_edges",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
+      "key": "legacy_row_risk_pct",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/governance/portfolio_validation.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "portfolio",
       "key": "initial_capital",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/governance/portfolio_validation.py",
+        "scripts/analysis/equation_validation.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/exit_model_band.py",
         "src/semantics/execution/size.py",
@@ -3871,6 +7117,7 @@
         "scripts/backtest/manual_backtest.py",
         "scripts/governance/behavioral_constant_authority_trace.py",
         "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/control_plane/registry.py",
         "src/governance/portfolio_validation.py",
         "src/semantics/integration/observe.py",
@@ -3897,6 +7144,7 @@
         "scripts/analysis/implementation_model_validation_xauusd.py",
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/training/train_gaussian_xauusd.py",
+        "src/control_plane/backtest_lab_api.py",
         "src/control_plane/registry.py",
         "src/governance/portfolio_validation.py",
         "src/identity/certify.py",
@@ -3910,6 +7158,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/analysis/crt_xauusd_runtime_trace.py",
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/layer_trace/h2_engine_runner_failsoft.py",
         "scripts/analysis/layer_trace/h2b_synthetic_injection.py",
         "scripts/analysis/layer_trace/h3_crt_htf_decision_grid.py",
@@ -3921,6 +7170,7 @@
         "scripts/data/fetch_candles_mt5.py",
         "scripts/research/emit_bar_structure_snapshots.py",
         "scripts/research/emit_dual_construction_trace.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/setup_grid_s4.py",
         "src/control_plane/jobs.py",
         "src/control_plane/registry.py",
@@ -3942,7 +7192,8 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/live/mt5_bridge.py",
-        "src/research/mt5_cost_calibration.py"
+        "src/research/mt5_cost_calibration.py",
+        "src/research/mt5_demo.py"
       ],
       "note": ""
     },
@@ -3989,7 +7240,6 @@
       "key": "chat_max_tokens",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/agent/cli.py",
         "src/config_layer/llm_inference_client.py"
       ],
       "note": ""
@@ -3999,7 +7249,6 @@
       "key": "chat_temperature",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/agent/cli.py",
         "src/config_layer/llm_inference_client.py"
       ],
       "note": ""
@@ -4019,7 +7268,6 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/agent/agent_core.py",
-        "src/agent/cli.py",
         "src/config_layer/llm_inference_client.py"
       ],
       "note": ""
@@ -4029,7 +7277,6 @@
       "key": "server_url",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/agent/cli.py",
         "src/config_layer/llm_inference_client.py"
       ],
       "note": ""
@@ -4139,6 +7386,48 @@
     },
     {
       "section": "config_validator",
+      "key": "expectancy_norm_lo",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/config_validator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "config_validator",
+      "key": "expectancy_norm_hi",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/config_validator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "config_validator",
+      "key": "no_score_sentinel",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/config_layer/config_validator.py",
+        "src/governance/promotion_manager.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "config_validator",
+      "key": "default_pip_size",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/charts/crt_overlay.py",
+        "src/config_layer/config_validator.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_bar_driver.py",
+        "src/runtime/exit_model_band.py",
+        "src/runtime/unified_replay_harness.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "config_validator",
       "key": "min_trades_per_instrument",
       "verdict": "READ_AND_USED",
       "evidence": [
@@ -4214,11 +7503,11 @@
         "src/config_layer/config_builder.py",
         "src/config_layer/config_validator.py",
         "src/config_layer/crt_engine_v2.py",
+        "src/config_layer/state_identity.py",
         "src/core/acceptance_controller.py",
         "src/core/decision_engine.py",
         "src/features/crt_state_resolver.py",
         "src/features/registry/predicate_registry.py",
-        "src/governance/portfolio_validation.py",
         "src/research/model_runners/adapters/decision.py",
         "src/runtime/backtest_v2.py"
       ],
@@ -4253,6 +7542,7 @@
         "scripts/analysis/implementation_model_validation_xauusd.py",
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/training/train_gaussian_xauusd.py",
+        "src/control_plane/backtest_lab_api.py",
         "src/control_plane/registry.py",
         "src/governance/portfolio_validation.py",
         "src/identity/certify.py",
@@ -4385,6 +7675,10 @@
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/research/setup_grid_s4.py",
         "scripts/research/trace_knn.py",
+        "scripts/research/xau_1009_mt5_page_extract.py",
+        "scripts/research/xau_1009_prereg_feature_direction_decode.py",
+        "scripts/research/xau_1009_prereg_h1_pdl_sweep_3r.py",
+        "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
         "scripts/research/xauusd_gaussian_econ_ledger.py",
         "scripts/research/xauusd_gaussian_m4_qualify.py",
         "scripts/training/auto_tuner.py",
@@ -4400,6 +7694,7 @@
         "src/config_layer/insight_reporter.py",
         "src/config_layer/llm_narrative.py",
         "src/config_layer/llm_scorer.py",
+        "src/control_plane/backtest_lab_api.py",
         "src/control_plane/dashboard_api.py",
         "src/expansion/expansion_engine.py",
         "src/feedback/ai_feedback.py",
@@ -4409,11 +7704,14 @@
         "src/governance/strategy_backtest.py",
         "src/llm_research/evaluator.py",
         "src/llm_research/pattern_extractor.py",
+        "src/regime/market_state_cluster_engine.py",
         "src/replay/replay_memory_engine.py",
         "src/replay/replay_similarity_index.py",
         "src/replay/timing_advisor.py",
+        "src/research/btc_exit_fit/run.py",
         "src/research/candle_state/reporting.py",
         "src/research/cross_sectional.py",
+        "src/research/equation_chain.py",
         "src/research/exit_grid.py",
         "src/research/forensics.py",
         "src/research/goal_alignment.py",
@@ -4492,6 +7790,7 @@
         "src/config_layer/config_validator.py",
         "src/config_layer/goal_schema.py",
         "src/config_layer/goal_validator.py",
+        "src/control_plane/backtest_lab_api.py",
         "src/research/goal_alignment.py",
         "src/runtime/backtest_v2.py"
       ],
@@ -4520,20 +7819,26 @@
         "scripts/research/exit_geometry_scan.py",
         "scripts/research/high_acceptance_scan.py",
         "scripts/research/mc_cpr_l0_residual_harness.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/qualify_htf.py",
         "scripts/research/story_library_build.py",
         "scripts/validate_integration.py",
         "src/agent/modes/pipeline_mode.py",
         "src/charts/chart_api.py",
         "src/charts/chart_series.py",
+        "src/charts/recorded_foundings.py",
+        "src/charts/shared_construction_overlay.py",
         "src/config_layer/goal_schema.py",
         "src/control_plane/registry.py",
+        "src/control_plane/research_execution.py",
         "src/control_plane/server.py",
+        "src/control_plane/strategy_playground.py",
         "src/core/engine_runner.py",
         "src/data_ingestion/corpus_store.py",
         "src/data_ingestion/dataset_integrity.py",
         "src/data_ingestion/dataset_registry.py",
         "src/data_ingestion/historical_fetcher.py",
+        "src/features/strategy_context.py",
         "src/governance/identity_chain.py",
         "src/governance/identity_spine.py",
         "src/governance/measurement_result_log.py",
@@ -4545,18 +7850,31 @@
         "src/inout/mt5_candle_fetcher.py",
         "src/msip/disagreement.py",
         "src/msip/market_state_vector.py",
+        "src/research/adapters/spine_signal_source.py",
+        "src/research/bar_pipeline/run.py",
         "src/research/clean_labels/protocol.py",
         "src/research/episodes/flat.py",
         "src/research/episodes/protocol.py",
         "src/research/episodes/schema.py",
         "src/research/episodes/store.py",
+        "src/research/equation_chain.py",
         "src/research/evidence/run_close_out.py",
+        "src/research/number_validation/data_layer.py",
+        "src/research/number_validation/experiment.py",
         "src/research/oracle/labeler.py",
+        "src/research/oracle/lifecycle_alignment.py",
+        "src/research/paper_sessions.py",
+        "src/research/passive_benchmark.py",
+        "src/research/strategy_execution.py",
         "src/research/synthetic/story_builder.py",
+        "src/research/timeframe_ladder/config_clone.py",
+        "src/research/timeframe_ladder/run.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/bar_clock_bridge.py",
         "src/runtime/bar_structure_snapshot.py",
         "src/runtime/crt_construction_trace.py",
+        "src/runtime/crt_replay_source.py",
+        "src/runtime/crt_run_binding.py",
         "src/runtime/layer_trace.py",
         "src/runtime/live_engine_hook.py",
         "src/runtime/live_rail_feeder.py",
@@ -4619,7 +7937,8 @@
       "key": "constraints",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/config_layer/goal_schema.py"
+        "src/config_layer/goal_schema.py",
+        "src/config_layer/semantic_parameters.py"
       ],
       "note": ""
     },
@@ -4628,6 +7947,7 @@
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -4663,6 +7983,7 @@
         "src/inout/live_rail/config.py",
         "src/live/mt5_bridge.py",
         "src/live/telegram_bridge.py",
+        "src/monitoring/health_checker.py",
         "src/msip/interpretation_config.py",
         "src/replay/timing_advisor.py",
         "src/research/model_runners/adapters/rr_trained.py",
@@ -4671,6 +7992,7 @@
         "src/runtime/bar_structure_snapshot.py",
         "src/runtime/crt_construction_trace.py",
         "src/runtime/crt_fail_reason_counters.py",
+        "src/runtime/crt_run_binding.py",
         "src/runtime/layer_trace.py",
         "src/runtime/parent_crt_feed.py",
         "src/strategies/strategy_package.py"
@@ -4728,15 +8050,21 @@
         "src/bitnet/composition.py",
         "src/bitnet/contract_c_trainer.py",
         "src/bitnet/model_contract.py",
+        "src/charts/shared_construction_overlay.py",
+        "src/config_layer/crt_construction_schema.py",
+        "src/config_layer/crt_constructor.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/config_layer/stack_version.py",
         "src/control_plane/dashboard_api.py",
         "src/core/model_registry.py",
         "src/data_ingestion/clock_registry.py",
         "src/execution/execution_intent_v1_0.py",
+        "src/features/feature_pipeline.py",
         "src/features/market_reality_contract.py",
         "src/governance/concept_grounding.py",
         "src/governance/jsonl_claim_catalog.py",
         "src/governance/promotion_manager.py",
+        "src/governance/run_identity.py",
         "src/governance/semantic_grounding.py",
         "src/governance/semantic_os.py",
         "src/identity/certify.py",
@@ -4748,6 +8076,7 @@
         "src/msip/market_state_vector.py",
         "src/msip/shadow_emitter.py",
         "src/replay/replay_memory_engine.py",
+        "src/research/bar_pipeline/run.py",
         "src/research/episodes/schema.py",
         "src/research/measurement/mt00.py",
         "src/research/model_runners/adapters/rr_trained.py",
@@ -4802,6 +8131,7 @@
         "scripts/analysis/gen_bridge_layer.py",
         "scripts/analysis/hour_of_day_certification.py",
         "scripts/analysis/p001_excursion_probe.py",
+        "scripts/analysis/pack_flow_review.py",
         "scripts/analysis/phase1_resolver_replay_evidence.py",
         "scripts/analysis/phase1_resolver_replay_sample_acquisition.py",
         "scripts/analysis/phase1_shadow_create_economic_census.py",
@@ -4823,6 +8153,7 @@
         "scripts/governance/build_msip_shadow_design_contract_v1.py",
         "scripts/governance/feature_certification_state.py",
         "scripts/governance/feature_dag_certify.py",
+        "scripts/governance/nav_reconcile.py",
         "scripts/governance/provenance_query.py",
         "scripts/governance/query_scripts.py",
         "scripts/governance/remap_registries_v6.py",
@@ -4865,6 +8196,7 @@
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/research/run_xauusd_all_models_report.py",
         "scripts/research/setup_grid_s4.py",
+        "scripts/research/sujan_trade_decode.py",
         "scripts/research/ultron_sem_r_shadow.py",
         "scripts/research/vcrt_remeasure_v2.py",
         "scripts/research/visual_state_score.py",
@@ -4900,6 +8232,8 @@
         "src/governance/semantic_os.py",
         "src/portfolio/replay.py",
         "src/research/band_validation.py",
+        "src/research/bar_pipeline/run.py",
+        "src/research/btc_exit_fit/run.py",
         "src/research/clean_labels/builder.py",
         "src/research/clean_labels/protocol.py",
         "src/research/envelope_offline/shadow.py",
@@ -4919,6 +8253,7 @@
         "src/research/ic003_shapes/build_library.py",
         "src/research/ic003b_sequence_geometry/build_all.py",
         "src/research/measurement/mt00.py",
+        "src/research/number_validation/experiment.py",
         "src/research/oracle/labeler.py",
         "src/research/shape_statistics.py",
         "src/research/sujan_manipulation/driver.py",
@@ -4927,6 +8262,7 @@
         "src/research/zone_label_audit.py",
         "src/research/zone_mapping/gaussian_delta_gap_eval.py",
         "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+        "src/runtime/crt_replay_source.py",
         "src/semantics/integration/checks.py",
         "src/semantics/market/episodes.py",
         "src/semantics/registry.py"
@@ -4956,6 +8292,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/analysis/crt_xauusd_runtime_trace.py",
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/layer_trace/h2_engine_runner_failsoft.py",
         "scripts/analysis/layer_trace/h2b_synthetic_injection.py",
         "scripts/analysis/layer_trace/h3_crt_htf_decision_grid.py",
@@ -4967,6 +8304,7 @@
         "scripts/data/fetch_candles_mt5.py",
         "scripts/research/emit_bar_structure_snapshots.py",
         "scripts/research/emit_dual_construction_trace.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/setup_grid_s4.py",
         "src/control_plane/jobs.py",
         "src/control_plane/registry.py",
@@ -5074,6 +8412,60 @@
     },
     {
       "section": "backtest",
+      "key": "cost_basis",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/control_plane/research_execution.py",
+        "src/research/band_tables.py",
+        "src/research/bar_pipeline/run.py",
+        "src/research/opportunity_bands.py",
+        "src/research/oracle/exit_analysis.py",
+        "src/research/paper_sessions.py",
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "_comment_cost_basis_2026_10_29",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "_comment_transition_path_window",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "transition_path_window",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "_comment_strategy_observation_schedule",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "strategy_observation_schedule",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "backtest",
       "key": "timeframe",
       "verdict": "READ_AND_USED",
       "evidence": [
@@ -5095,20 +8487,26 @@
         "scripts/research/exit_geometry_scan.py",
         "scripts/research/high_acceptance_scan.py",
         "scripts/research/mc_cpr_l0_residual_harness.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/qualify_htf.py",
         "scripts/research/story_library_build.py",
         "scripts/validate_integration.py",
         "src/agent/modes/pipeline_mode.py",
         "src/charts/chart_api.py",
         "src/charts/chart_series.py",
+        "src/charts/recorded_foundings.py",
+        "src/charts/shared_construction_overlay.py",
         "src/config_layer/goal_schema.py",
         "src/control_plane/registry.py",
+        "src/control_plane/research_execution.py",
         "src/control_plane/server.py",
+        "src/control_plane/strategy_playground.py",
         "src/core/engine_runner.py",
         "src/data_ingestion/corpus_store.py",
         "src/data_ingestion/dataset_integrity.py",
         "src/data_ingestion/dataset_registry.py",
         "src/data_ingestion/historical_fetcher.py",
+        "src/features/strategy_context.py",
         "src/governance/identity_chain.py",
         "src/governance/identity_spine.py",
         "src/governance/measurement_result_log.py",
@@ -5120,18 +8518,31 @@
         "src/inout/mt5_candle_fetcher.py",
         "src/msip/disagreement.py",
         "src/msip/market_state_vector.py",
+        "src/research/adapters/spine_signal_source.py",
+        "src/research/bar_pipeline/run.py",
         "src/research/clean_labels/protocol.py",
         "src/research/episodes/flat.py",
         "src/research/episodes/protocol.py",
         "src/research/episodes/schema.py",
         "src/research/episodes/store.py",
+        "src/research/equation_chain.py",
         "src/research/evidence/run_close_out.py",
+        "src/research/number_validation/data_layer.py",
+        "src/research/number_validation/experiment.py",
         "src/research/oracle/labeler.py",
+        "src/research/oracle/lifecycle_alignment.py",
+        "src/research/paper_sessions.py",
+        "src/research/passive_benchmark.py",
+        "src/research/strategy_execution.py",
         "src/research/synthetic/story_builder.py",
+        "src/research/timeframe_ladder/config_clone.py",
+        "src/research/timeframe_ladder/run.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/bar_clock_bridge.py",
         "src/runtime/bar_structure_snapshot.py",
         "src/runtime/crt_construction_trace.py",
+        "src/runtime/crt_replay_source.py",
+        "src/runtime/crt_run_binding.py",
         "src/runtime/layer_trace.py",
         "src/runtime/live_engine_hook.py",
         "src/runtime/live_rail_feeder.py",
@@ -5151,8 +8562,10 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/research/setup_grid_s4.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/config_layer/setup.py",
-        "src/runtime/backtest_v2.py"
+        "src/runtime/backtest_v2.py",
+        "src/runtime/crt_run_binding.py"
       ],
       "note": ""
     },
@@ -5182,8 +8595,17 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/charts/chart_api.py",
+        "src/control_plane/backtest_lab_api.py",
+        "src/research/timeframe_ladder/config_clone.py",
         "src/runtime/backtest_v2.py"
       ],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "_comment_htf_clock_basis",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
       "note": ""
     },
     {
@@ -5198,6 +8620,7 @@
       "key": "htf_candles_per_range",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/implementation_model_validation_xauusd.py",
         "scripts/analysis/xauusd_excel_feature_state_trace.py",
         "scripts/research/build_bar_matrix.py",
@@ -5211,8 +8634,10 @@
         "scripts/training/train_gaussian_xauusd.py",
         "src/charts/chart_api.py",
         "src/charts/resolver_overlay.py",
+        "src/control_plane/backtest_lab_api.py",
         "src/features/crt_state_resolver.py",
         "src/identity/certify.py",
+        "src/research/equation_chain.py",
         "src/research/k23_table/heuristics.py",
         "src/research/oracle/labeler.py",
         "src/research/rc003_distinct_object/driver.py",
@@ -5236,6 +8661,7 @@
         "scripts/analysis/implementation_model_validation_xauusd.py",
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/training/train_gaussian_xauusd.py",
+        "src/control_plane/backtest_lab_api.py",
         "src/control_plane/registry.py",
         "src/governance/portfolio_validation.py",
         "src/identity/certify.py",
@@ -5255,6 +8681,7 @@
       "key": "engine_gate_enabled",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "src/research/timeframe_ladder/config_clone.py",
         "src/runtime/backtest_v2.py"
       ],
       "note": ""
@@ -5301,7 +8728,7 @@
       "key": "initial_capital",
       "verdict": "READ_AND_USED",
       "evidence": [
-        "src/governance/portfolio_validation.py",
+        "scripts/analysis/equation_validation.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/exit_model_band.py",
         "src/semantics/execution/size.py",
@@ -5312,10 +8739,9 @@
     {
       "section": "backtest",
       "key": "risk_pct_per_trade",
-      "verdict": "READ_AND_USED",
+      "verdict": "TOOLING_ONLY",
       "evidence": [
-        "scripts/research/setup_grid_s4.py",
-        "src/runtime/backtest_v2.py"
+        "scripts/research/setup_grid_s4.py"
       ],
       "note": ""
     },
@@ -5326,6 +8752,13 @@
       "evidence": [
         "src/runtime/backtest_v2.py"
       ],
+      "note": ""
+    },
+    {
+      "section": "backtest",
+      "key": "_comment_fixed_budget_2026_10_29",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
       "note": ""
     },
     {
@@ -5344,6 +8777,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/features/crt_state_resolver.py",
+        "src/research/timeframe_ladder/config_clone.py",
         "src/runtime/backtest_v2.py"
       ],
       "note": ""
@@ -5454,9 +8888,28 @@
     },
     {
       "section": "feature_pipeline",
+      "key": "drop_budget_rows",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/features/feature_pipeline.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "feature_pipeline",
+      "key": "drop_budget_fraction",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/features/feature_pipeline.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "feature_pipeline",
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -5492,8 +8945,11 @@
         "scripts/research/qualify_weekly_sweep.py",
         "scripts/research/smc_visual_verification.py",
         "scripts/research/trace_sweep_geometry.py",
+        "scripts/research/xau_1009_h4_next_high_walk.py",
+        "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
         "src/features/crt_state_resolver.py",
         "src/features/feature_pipeline.py",
+        "src/research/number_validation/experiment.py",
         "src/research/regime_conditioning.py",
         "src/research/sujan_crt/driver.py"
       ],
@@ -5567,14 +9023,18 @@
         "scripts/research/feature_formula_coverage_report.py",
         "scripts/research/trace_geometry.py",
         "scripts/research/validate_crt_state_resolver.py",
+        "scripts/research/xau_1009_prereg_feature_direction_decode.py",
+        "scripts/research/xau_1009_prereg_range_decode.py",
+        "scripts/research/xau_1009_winner_feature_repeat.py",
         "scripts/training/phase5_calibration.py",
         "src/core/model_registry.py",
         "src/features/crt_feature_builder.py",
         "src/features/feature_pipeline.py",
         "src/features/feature_schema.py",
-        "src/governance/strategy_backtest.py",
+        "src/research/btc_exit_fit/run.py",
         "src/runtime/live_engine_hook.py",
         "src/runtime/live_rail_feeder.py",
+        "src/strategies/s15_structure_momentum.py",
         "src/uat/uat_runner.py"
       ],
       "note": ""
@@ -5905,8 +9365,14 @@
         "scripts/analysis/semantic_layer_validation.py",
         "scripts/analysis/xauusd_excel_feature_state_trace.py",
         "scripts/research/smc_visual_verification.py",
+        "src/control_plane/strategy_playground.py",
         "src/features/feature_pipeline.py",
-        "src/runtime/backtest_v2.py"
+        "src/governance/strategy_backtest.py",
+        "src/research/equation_chain.py",
+        "src/research/paper_sessions.py",
+        "src/research/strategy_execution.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/live_rail_feeder.py"
       ],
       "note": ""
     },
@@ -5934,6 +9400,7 @@
         "scripts/analysis/set2_consumer_scale_probe.py",
         "scripts/analysis/xauusd_excel_feature_state_trace.py",
         "scripts/research/build_bar_matrix.py",
+        "src/control_plane/research_capabilities.py",
         "src/features/feature_pipeline.py",
         "src/semantics/registry.py"
       ],
@@ -5959,6 +9426,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/governance/semantic_os_integration.py",
+        "src/control_plane/research_capabilities.py",
         "src/features/feature_pipeline.py"
       ],
       "note": ""
@@ -5987,6 +9455,8 @@
       "key": "candle_patterns",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/research/xau_1009_h4_next_high_walk.py",
+        "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
         "src/features/feature_pipeline.py"
       ],
       "note": ""
@@ -6013,9 +9483,11 @@
         "scripts/analysis/behavior_census.py",
         "scripts/analysis/config_reachability.py",
         "src/control_plane/dashboard_api.py",
+        "src/control_plane/research_execution.py",
         "src/governance/module_census.py",
         "src/portfolio/correlation_engine.py",
         "src/research/measurement/trade_lifecycle_engine.py",
+        "src/research/strategy_execution.py",
         "src/scanner/spine_adapter.py"
       ],
       "note": ""
@@ -6025,6 +9497,8 @@
       "key": "exit",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
+        "scripts/analysis/build_equation_map.py",
         "scripts/analysis/search_xauusd_candidate_window.py",
         "scripts/governance/seed_hypothesis_registry.py",
         "scripts/live/run_live_rail.py",
@@ -6033,8 +9507,13 @@
         "scripts/research/crt_state_window_trace.py",
         "scripts/research/crt_variant_surface.py",
         "scripts/research/link001_choch_measurement.py",
+        "scripts/research/xau_1009_prereg_h1_pdl_sweep_3r.py",
+        "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
+        "scripts/research/xau_1009_winner_feature_repeat.py",
         "src/agent/cli.py",
+        "src/research/bar_pipeline/fixed_rr.py",
         "src/research/evidence/queries.py",
+        "src/research/gpu/exit_parity.py",
         "src/semantics/integration/checks.py"
       ],
       "note": ""
@@ -6053,6 +9532,7 @@
         "scripts/analysis/test_functionality_excel.py",
         "scripts/analysis/xauusd_corpus_timestamp_gap_analysis.py",
         "scripts/analysis/xauusd_phase1_finish_validation.py",
+        "scripts/data/mt5_history_probe.py",
         "scripts/data/prepare_data.py",
         "scripts/research/crt_range_rebuild_probe.py",
         "scripts/research/crt_resolver_economic_comparison.py",
@@ -6065,6 +9545,8 @@
         "scripts/research/run_h_g001_001_sweep_veto.py",
         "scripts/research/validate_crt_state_resolver.py",
         "scripts/research/visual_state_sample.py",
+        "scripts/research/xau_1009_prereg_h1_pdl_sweep_3r.py",
+        "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
         "scripts/training/auto_tuner.py",
         "src/charts/chart_api.py",
         "src/charts/chart_series.py",
@@ -6079,13 +9561,16 @@
         "src/engines/scoring_engine.py",
         "src/features/bar_feature_frame.py",
         "src/features/broker_clock.py",
+        "src/features/mt5_measurements.py",
         "src/inout/mt5_candle_fetcher.py",
         "src/replay/timing_reconstructor.py",
         "src/research/model_runners/substrate.py",
         "src/research/mt5_cost_calibration.py",
+        "src/research/mt5_demo.py",
         "src/research/ohlcv_open_close_label.py",
         "src/research/ohlcv_tick_attribution.py",
         "src/research/ohlcv_volume_semantics.py",
+        "src/research/paper_sessions.py",
         "src/research/visual_crt/driver.py",
         "src/research/zone_mapping/build_corpus_zone_map.py",
         "src/research/zone_mapping/collect_trade_opened_features.py",
@@ -6108,7 +9593,11 @@
         "scripts/governance/patch_msip_shadow_design_consistency_v1.py",
         "scripts/governance/seed_framework_registry.py",
         "scripts/research/gate0_tn_env_feasibility.py",
+        "scripts/research/xau_1009_h4_next_high_walk.py",
+        "scripts/research/xau_1009_prereg_h1_pdl_sweep_3r.py",
+        "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py",
         "src/core/signal_audit.py",
+        "src/core/ultron_risk_gate.py",
         "src/execution/alert_manager.py",
         "src/execution/loop.py",
         "src/governance/framework_registry.py",
@@ -6116,9 +9605,17 @@
         "src/portfolio/allocator.py",
         "src/portfolio/exposure_tracker.py",
         "src/portfolio/replay.py",
+        "src/research/bar_pipeline/fixed_rr.py",
+        "src/research/gpu/cpu_reference.py",
+        "src/research/gpu/exit_parity.py",
         "src/research/measurement/trade_lifecycle_engine.py",
         "src/research/mother_range/driver.py",
-        "src/research/sujan_crt/driver.py"
+        "src/research/state_entry/event_link.py",
+        "src/research/sujan_crt/driver.py",
+        "src/research/timeframe_ladder/controls.py",
+        "src/research/timeframe_ladder/run.py",
+        "src/research/timeframe_ladder/stop_floor.py",
+        "src/uat/safety_state.py"
       ],
       "note": ""
     },
@@ -6150,18 +9647,17 @@
     {
       "section": "capital_management",
       "key": "total_capital_inr",
-      "verdict": "SHADOW_ONLY",
+      "verdict": "READ_AND_USED",
       "evidence": [
-        "src/strategies/base_strategy.py"
+        "src/core/position_sizing.py"
       ],
       "note": ""
     },
     {
       "section": "capital_management",
       "key": "max_risk_per_trade_pct",
-      "verdict": "READ_AND_USED",
+      "verdict": "SHADOW_ONLY",
       "evidence": [
-        "src/core/ultron_risk_gate.py",
         "src/strategies/strategy_package.py"
       ],
       "note": ""
@@ -6169,10 +9665,8 @@
     {
       "section": "capital_management",
       "key": "max_risk_per_trade_inr",
-      "verdict": "SHADOW_ONLY",
-      "evidence": [
-        "src/strategies/base_strategy.py"
-      ],
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
       "note": ""
     },
     {
@@ -6208,7 +9702,13 @@
       "key": "usd_to_inr_rate",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/build_equation_map.py",
         "src/core/position_sizing.py",
+        "src/research/equation_chain.py",
+        "src/research/mt5_demo.py",
+        "src/research/paper_sessions.py",
+        "src/research/passive_benchmark.py",
+        "src/research/strategy_execution.py",
         "src/runtime/backtest_v2.py",
         "src/runtime/live_engine_hook.py",
         "src/runtime/live_rail_orchestrator.py",
@@ -6228,10 +9728,8 @@
     {
       "section": "capital_management",
       "key": "unknown_pair_pip_value",
-      "verdict": "SHADOW_ONLY",
-      "evidence": [
-        "src/strategies/base_strategy.py"
-      ],
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
       "note": ""
     },
     {
@@ -6240,7 +9738,8 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/live/mt5_bridge.py",
-        "src/research/mt5_cost_calibration.py"
+        "src/research/mt5_cost_calibration.py",
+        "src/research/mt5_demo.py"
       ],
       "note": ""
     },
@@ -6263,8 +9762,10 @@
     {
       "section": "capital_management",
       "key": "per_trade_investment_pct",
-      "verdict": "READ_BUT_INERT",
-      "evidence": [],
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/position_sizing.py"
+      ],
       "note": ""
     },
     {
@@ -6273,6 +9774,132 @@
       "verdict": "TOOLING_ONLY",
       "evidence": [
         "scripts/research/setup_grid_s4.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "_comment_user_account_rules_2026_10_17",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "active_account",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/build_equation_map.py",
+        "src/core/position_sizing.py",
+        "src/research/equation_chain.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "accounts",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/position_sizing.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "max_sl_fraction_of_trade",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/position_sizing.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "min_net_target_fraction_of_trade",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/position_sizing.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "min_net_target_is_after",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "_comment_daily_loss_2026_10_17",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "planned_trades_per_day",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "planned_wins_per_10_trades",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "_comment_tax_2026_10_17",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "tax_rate_on_profit",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/build_equation_map.py",
+        "src/core/position_sizing.py",
+        "src/research/paper_sessions.py",
+        "src/research/passive_benchmark.py",
+        "src/research/strategy_execution.py",
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "tax_basis",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "_comment_tax_basis_2026_11_02",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "_comment_net_target_check_2026_10_17",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "section": "capital_management",
+      "key": "net_target_check_enabled",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/position_sizing.py"
       ],
       "note": ""
     },
@@ -6288,6 +9915,7 @@
       "key": "XAUUSD",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/build_equation_map.py",
         "scripts/analysis/build_resolver_overlay.py",
         "scripts/analysis/crt_declare_all_knobs_parity.py",
         "scripts/analysis/crt_episode_number_trace.py",
@@ -6297,6 +9925,7 @@
         "scripts/analysis/crt_state_transition_audit_4m.py",
         "scripts/analysis/crt_threshold_authority_census.py",
         "scripts/analysis/crt_xauusd_runtime_trace.py",
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/export_xauusd_window.py",
         "scripts/analysis/feature_38_lineage_census.py",
         "scripts/analysis/feature_pipeline_fc05_closure.py",
@@ -6335,6 +9964,7 @@
         "scripts/data/check_yfinance.py",
         "scripts/data/fetch_and_verify_mt5.py",
         "scripts/data/fetch_forex_yfinance.py",
+        "scripts/data/mt5_history_probe.py",
         "scripts/data/unified_data_builder.py",
         "scripts/governance/crt_config_construction_census.py",
         "scripts/governance/feature_surface_query.py",
@@ -6392,6 +10022,8 @@
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/research/run_xauusd_all_models_report.py",
         "scripts/research/setup_grid_s4.py",
+        "scripts/research/state_entry_walk.py",
+        "scripts/research/sujan_trade_decode.py",
         "scripts/research/trace_geometry.py",
         "scripts/research/trace_knn.py",
         "scripts/research/trace_sweep_geometry.py",
@@ -6438,6 +10070,7 @@
         "src/research/ic002_entry_evolution/build_trajectories.py",
         "src/research/ic002_entry_evolution/io_util.py",
         "src/research/mother_range/driver.py",
+        "src/research/mt5_demo.py",
         "src/research/ohlcv_open_close_label.py",
         "src/research/ohlcv_tick_attribution.py",
         "src/research/ohlcv_volume_semantics.py",
@@ -6447,6 +10080,8 @@
         "src/research/rc003_distinct_object/driver.py",
         "src/research/secondlow_v1/detector.py",
         "src/research/sujan_crt/driver.py",
+        "src/research/timeframe_ladder/config_clone.py",
+        "src/research/timeframe_ladder/run.py",
         "src/research/visual_crt/measure.py",
         "src/research/zone_mapping/boundary_hypothesis_eval.py",
         "src/research/zone_mapping/build_corpus_zone_map.py",
@@ -6460,6 +10095,72 @@
         "src/runtime/unified_replay_harness.py",
         "src/semantics/integration/observe.py",
         "src/validation_access/ladder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "instrument_specs",
+      "key": "BTCUSDT",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/b2a_feature_candidate_certification.py",
+        "scripts/analysis/crt_threshold_authority_census.py",
+        "scripts/analysis/feature_dag_rolling_certification.py",
+        "scripts/analysis/feature_dag_structural_certification.py",
+        "scripts/analysis/pit_swing_gateon_ab.py",
+        "scripts/analysis/session_override_scoping_proof.py",
+        "scripts/auto_train_from_opportunities.py",
+        "scripts/backtest/backtest_debug_harness.py",
+        "scripts/data/build_m15_unified.py",
+        "scripts/data/fetch_and_verify_binance.py",
+        "scripts/data/fetch_crypto_ccxt.py",
+        "scripts/data/mt5_history_probe.py",
+        "scripts/data/unified_data_builder.py",
+        "scripts/research/bitnet_shadow_diagnostic.py",
+        "scripts/research/build_gaussian_delta_gap_eval.py",
+        "scripts/research/build_resampled_data.py",
+        "scripts/research/diagnose_gaussian_pivotality.py",
+        "scripts/research/edge_attribution_study.py",
+        "scripts/research/gate_measurement_m_gate_01.py",
+        "scripts/research/l003h_trail_exit_transition_replay.py",
+        "scripts/research/m5_mtf_information.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
+        "scripts/research/phase0_economic_edge_diagnosis.py",
+        "scripts/research/promotion_dryrun.py",
+        "scripts/research/qualify_htf.py",
+        "scripts/research/qualify_m5_straddle.py",
+        "scripts/research/qualify_majors.py",
+        "scripts/research/qualify_regime_conditioning.py",
+        "scripts/research/qualify_regime_transition.py",
+        "scripts/research/qualify_transitions.py",
+        "scripts/research/qualify_zone_topk.py",
+        "scripts/research/transition_information.py",
+        "scripts/research/verify_m5_resample_parity.py",
+        "scripts/training/auto_tuner.py",
+        "scripts/training/auto_tuner_gemini_gate.py",
+        "scripts/training/auto_tuner_multi.py",
+        "src/config_layer/config_builder.py",
+        "src/config_layer/config_validator.py",
+        "src/config_layer/production_config.py",
+        "src/control_plane/dashboard_api.py",
+        "src/control_plane/registry.py",
+        "src/control_plane/strategy_playground.py",
+        "src/data_ingestion/dataset_integrity.py",
+        "src/engines/live_engine.py",
+        "src/governance/portfolio_validation.py",
+        "src/governance/promotion_manager.py",
+        "src/portfolio/correlation_engine.py",
+        "src/portfolio/exposure_tracker.py",
+        "src/research/btc_exit_fit/run.py",
+        "src/research/mt5_demo.py",
+        "src/research/oracle/lifecycle_alignment.py",
+        "src/research/paper_sessions.py",
+        "src/runtime/backtest_v2.py",
+        "src/runtime/unified_replay_harness.py",
+        "src/scanner/universe.py",
+        "src/utils/log_identity.py",
+        "src/utils/log_index_writer.py",
+        "src/utils/trade_logger.py"
       ],
       "note": ""
     },
@@ -6506,6 +10207,9 @@
         "src/bitnet/model_contract.py",
         "src/config_layer/crt_config_provenance.py",
         "src/config_layer/crt_identity_schema.py",
+        "src/control_plane/research_capabilities.py",
+        "src/control_plane/research_execution.py",
+        "src/control_plane/research_readiness.py",
         "src/data_ingestion/historical_fetcher.py",
         "src/features/registry/__init__.py",
         "src/features/registry/predicate_registry.py",
@@ -6518,8 +10222,10 @@
         "src/research/evidence/run_close_out.py",
         "src/research/measurement/mt00.py",
         "src/research/model_runners/envelope.py",
+        "src/research/paper_sessions.py",
         "src/runtime/backtest_v2.py",
-        "src/runtime/baseline_capture.py"
+        "src/runtime/baseline_capture.py",
+        "src/uat/safety_state.py"
       ],
       "note": ""
     },
@@ -6550,8 +10256,10 @@
       "key": "timeframes",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/research/timeframe_ladder.py",
         "src/data_ingestion/dataset_registry.py",
-        "src/data_ingestion/historical_fetcher.py"
+        "src/data_ingestion/historical_fetcher.py",
+        "src/research/timeframe_ladder/run.py"
       ],
       "note": ""
     },
@@ -6589,6 +10297,114 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/data_ingestion/historical_fetcher.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "invalidation_atr_multiple",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py",
+        "src/strategies/intent_builder.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "legacy_max_lots",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "legacy_lot_step",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "roi_fill_fraction_max",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py",
+        "src/strategies/s01_crt_wrapper.py",
+        "src/strategies/s02_mean_reversion.py",
+        "src/strategies/s03_breakout.py",
+        "src/strategies/s04_stat_arb.py",
+        "src/strategies/s05_grid.py",
+        "src/strategies/s06_scalping.py",
+        "src/strategies/s07_news_sentiment.py",
+        "src/strategies/s08_ml_ensemble.py",
+        "src/strategies/s09_pattern_recog.py",
+        "src/strategies/s10_trap_strategy.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "roi_fill_fraction_min",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py",
+        "src/strategies/s01_crt_wrapper.py",
+        "src/strategies/s02_mean_reversion.py",
+        "src/strategies/s03_breakout.py",
+        "src/strategies/s04_stat_arb.py",
+        "src/strategies/s05_grid.py",
+        "src/strategies/s06_scalping.py",
+        "src/strategies/s07_news_sentiment.py",
+        "src/strategies/s08_ml_ensemble.py",
+        "src/strategies/s09_pattern_recog.py",
+        "src/strategies/s10_trap_strategy.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "_comment",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/behavior_census.py",
+        "scripts/research/parent_crt_pivotality_probe.py",
+        "src/analytics/sl_tp_comparator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "pattern_weights_version",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py",
+        "src/strategies/s09_pattern_recog.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "pattern_weights",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py",
+        "src/strategies/s09_pattern_recog.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_context",
+      "key": "zone_proximity_radius_atr",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/base_strategy.py",
+        "src/strategies/s05_grid.py",
+        "src/strategies/s07_news_sentiment.py"
       ],
       "note": ""
     },
@@ -6634,6 +10450,69 @@
       "verdict": "SHADOW_ONLY",
       "evidence": [
         "src/strategies/s10_trap_strategy.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s11_zone_retest",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s11_zone_retest.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s12_liquidity_magnet",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s12_liquidity_magnet.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s13_rejection_block",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s13_rejection_block.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s14_schema_patterns",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s14_schema_patterns.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s15_structure_momentum",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s15_structure_momentum.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s16_structural_target",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s16_structural_target.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "strategy_engine",
+      "key": "s17_active_range",
+      "verdict": "SHADOW_ONLY",
+      "evidence": [
+        "src/strategies/s17_active_range.py"
       ],
       "note": ""
     },
@@ -6861,9 +10740,12 @@
         "scripts/research/xauusd_episode_semantic_reconstruction.py",
         "scripts/research/zone_x_o4_gap_study.py",
         "src/charts/chart_api.py",
+        "src/control_plane/backtest_lab_api.py",
+        "src/control_plane/dashboard_observability.py",
         "src/inout/live_rail/types.py",
         "src/live/mt5_bridge.py",
         "src/monitoring/health_checker.py",
+        "src/research/number_validation/producers.py",
         "src/semantics/integration/observe.py"
       ],
       "note": ""
@@ -6874,6 +10756,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/analysis/crt_xauusd_runtime_trace.py",
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/layer_trace/h2_engine_runner_failsoft.py",
         "scripts/analysis/layer_trace/h2b_synthetic_injection.py",
         "scripts/analysis/layer_trace/h3_crt_htf_decision_grid.py",
@@ -6885,6 +10768,7 @@
         "scripts/data/fetch_candles_mt5.py",
         "scripts/research/emit_bar_structure_snapshots.py",
         "scripts/research/emit_dual_construction_trace.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/setup_grid_s4.py",
         "src/control_plane/jobs.py",
         "src/control_plane/registry.py",
@@ -6906,8 +10790,11 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/control_plane/dashboard_api.py",
+        "src/control_plane/dashboard_observability.py",
         "src/core/ultron_risk_gate.py",
         "src/monitoring/health_checker.py",
+        "src/research/mt5_demo.py",
+        "src/research/paper_sessions.py",
         "src/uat/kill_switch.py",
         "src/uat/uat_runner.py",
         "src/utils/episode_summarizer.py"
@@ -6917,8 +10804,9 @@
     {
       "section": "uat",
       "key": "monte_carlo",
-      "verdict": "SHADOW_ONLY",
+      "verdict": "READ_AND_USED",
       "evidence": [
+        "src/control_plane/backtest_lab_api.py",
         "src/uat/monte_carlo.py",
         "src/uat/uat_runner.py"
       ],
@@ -7070,6 +10958,7 @@
         "scripts/research/run_xauusd_all_models_report.py",
         "scripts/research/train_envelope_offline.py",
         "src/inout/perp_funding_fetcher.py",
+        "src/research/bar_pipeline/engine_trace.py",
         "src/research/envelope_offline/shadow.py",
         "src/research/envelope_offline/train.py",
         "src/research/evidence/driver.py",
@@ -7102,6 +10991,7 @@
         "scripts/analysis/gen_bridge_layer.py",
         "scripts/analysis/hour_of_day_certification.py",
         "scripts/analysis/p001_excursion_probe.py",
+        "scripts/analysis/pack_flow_review.py",
         "scripts/analysis/phase1_resolver_replay_evidence.py",
         "scripts/analysis/phase1_resolver_replay_sample_acquisition.py",
         "scripts/analysis/phase1_shadow_create_economic_census.py",
@@ -7123,6 +11013,7 @@
         "scripts/governance/build_msip_shadow_design_contract_v1.py",
         "scripts/governance/feature_certification_state.py",
         "scripts/governance/feature_dag_certify.py",
+        "scripts/governance/nav_reconcile.py",
         "scripts/governance/provenance_query.py",
         "scripts/governance/query_scripts.py",
         "scripts/governance/remap_registries_v6.py",
@@ -7165,6 +11056,7 @@
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/research/run_xauusd_all_models_report.py",
         "scripts/research/setup_grid_s4.py",
+        "scripts/research/sujan_trade_decode.py",
         "scripts/research/ultron_sem_r_shadow.py",
         "scripts/research/vcrt_remeasure_v2.py",
         "scripts/research/visual_state_score.py",
@@ -7200,6 +11092,8 @@
         "src/governance/semantic_os.py",
         "src/portfolio/replay.py",
         "src/research/band_validation.py",
+        "src/research/bar_pipeline/run.py",
+        "src/research/btc_exit_fit/run.py",
         "src/research/clean_labels/builder.py",
         "src/research/clean_labels/protocol.py",
         "src/research/envelope_offline/shadow.py",
@@ -7219,6 +11113,7 @@
         "src/research/ic003_shapes/build_library.py",
         "src/research/ic003b_sequence_geometry/build_all.py",
         "src/research/measurement/mt00.py",
+        "src/research/number_validation/experiment.py",
         "src/research/oracle/labeler.py",
         "src/research/shape_statistics.py",
         "src/research/sujan_manipulation/driver.py",
@@ -7227,6 +11122,7 @@
         "src/research/zone_label_audit.py",
         "src/research/zone_mapping/gaussian_delta_gap_eval.py",
         "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+        "src/runtime/crt_replay_source.py",
         "src/semantics/integration/checks.py",
         "src/semantics/market/episodes.py",
         "src/semantics/registry.py"
@@ -7275,6 +11171,7 @@
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -7304,7 +11201,28 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "src/config_layer/market_router.py",
-        "src/control_plane/dashboard_api.py"
+        "src/control_plane/dashboard_api.py",
+        "src/runtime/backtest_v2.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "collector",
+      "key": "_comment",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "scripts/analysis/behavior_census.py",
+        "scripts/research/parent_crt_pivotality_probe.py",
+        "src/analytics/sl_tp_comparator.py"
+      ],
+      "note": ""
+    },
+    {
+      "section": "collector",
+      "key": "zonegate_score_key",
+      "verdict": "READ_AND_USED",
+      "evidence": [
+        "src/core/collector.py"
       ],
       "note": ""
     },
@@ -7313,6 +11231,7 @@
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -7348,6 +11267,7 @@
         "src/inout/live_rail/config.py",
         "src/live/mt5_bridge.py",
         "src/live/telegram_bridge.py",
+        "src/monitoring/health_checker.py",
         "src/msip/interpretation_config.py",
         "src/replay/timing_advisor.py",
         "src/research/model_runners/adapters/rr_trained.py",
@@ -7356,6 +11276,7 @@
         "src/runtime/bar_structure_snapshot.py",
         "src/runtime/crt_construction_trace.py",
         "src/runtime/crt_fail_reason_counters.py",
+        "src/runtime/crt_run_binding.py",
         "src/runtime/layer_trace.py",
         "src/runtime/parent_crt_feed.py",
         "src/strategies/strategy_package.py"
@@ -7413,15 +11334,21 @@
         "src/bitnet/composition.py",
         "src/bitnet/contract_c_trainer.py",
         "src/bitnet/model_contract.py",
+        "src/charts/shared_construction_overlay.py",
+        "src/config_layer/crt_construction_schema.py",
+        "src/config_layer/crt_constructor.py",
+        "src/config_layer/crt_setup_handover.py",
         "src/config_layer/stack_version.py",
         "src/control_plane/dashboard_api.py",
         "src/core/model_registry.py",
         "src/data_ingestion/clock_registry.py",
         "src/execution/execution_intent_v1_0.py",
+        "src/features/feature_pipeline.py",
         "src/features/market_reality_contract.py",
         "src/governance/concept_grounding.py",
         "src/governance/jsonl_claim_catalog.py",
         "src/governance/promotion_manager.py",
+        "src/governance/run_identity.py",
         "src/governance/semantic_grounding.py",
         "src/governance/semantic_os.py",
         "src/identity/certify.py",
@@ -7433,6 +11360,7 @@
         "src/msip/market_state_vector.py",
         "src/msip/shadow_emitter.py",
         "src/replay/replay_memory_engine.py",
+        "src/research/bar_pipeline/run.py",
         "src/research/episodes/schema.py",
         "src/research/measurement/mt00.py",
         "src/research/model_runners/adapters/rr_trained.py",
@@ -7487,6 +11415,7 @@
         "scripts/analysis/gen_bridge_layer.py",
         "scripts/analysis/hour_of_day_certification.py",
         "scripts/analysis/p001_excursion_probe.py",
+        "scripts/analysis/pack_flow_review.py",
         "scripts/analysis/phase1_resolver_replay_evidence.py",
         "scripts/analysis/phase1_resolver_replay_sample_acquisition.py",
         "scripts/analysis/phase1_shadow_create_economic_census.py",
@@ -7508,6 +11437,7 @@
         "scripts/governance/build_msip_shadow_design_contract_v1.py",
         "scripts/governance/feature_certification_state.py",
         "scripts/governance/feature_dag_certify.py",
+        "scripts/governance/nav_reconcile.py",
         "scripts/governance/provenance_query.py",
         "scripts/governance/query_scripts.py",
         "scripts/governance/remap_registries_v6.py",
@@ -7550,6 +11480,7 @@
         "scripts/research/run_xau_metals_protocol_v1.py",
         "scripts/research/run_xauusd_all_models_report.py",
         "scripts/research/setup_grid_s4.py",
+        "scripts/research/sujan_trade_decode.py",
         "scripts/research/ultron_sem_r_shadow.py",
         "scripts/research/vcrt_remeasure_v2.py",
         "scripts/research/visual_state_score.py",
@@ -7585,6 +11516,8 @@
         "src/governance/semantic_os.py",
         "src/portfolio/replay.py",
         "src/research/band_validation.py",
+        "src/research/bar_pipeline/run.py",
+        "src/research/btc_exit_fit/run.py",
         "src/research/clean_labels/builder.py",
         "src/research/clean_labels/protocol.py",
         "src/research/envelope_offline/shadow.py",
@@ -7604,6 +11537,7 @@
         "src/research/ic003_shapes/build_library.py",
         "src/research/ic003b_sequence_geometry/build_all.py",
         "src/research/measurement/mt00.py",
+        "src/research/number_validation/experiment.py",
         "src/research/oracle/labeler.py",
         "src/research/shape_statistics.py",
         "src/research/sujan_manipulation/driver.py",
@@ -7612,6 +11546,7 @@
         "src/research/zone_label_audit.py",
         "src/research/zone_mapping/gaussian_delta_gap_eval.py",
         "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+        "src/runtime/crt_replay_source.py",
         "src/semantics/integration/checks.py",
         "src/semantics/market/episodes.py",
         "src/semantics/registry.py"
@@ -7631,6 +11566,7 @@
       "verdict": "READ_AND_USED",
       "evidence": [
         "scripts/analysis/crt_xauusd_runtime_trace.py",
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/layer_trace/h2_engine_runner_failsoft.py",
         "scripts/analysis/layer_trace/h2b_synthetic_injection.py",
         "scripts/analysis/layer_trace/h3_crt_htf_decision_grid.py",
@@ -7642,6 +11578,7 @@
         "scripts/data/fetch_candles_mt5.py",
         "scripts/research/emit_bar_structure_snapshots.py",
         "scripts/research/emit_dual_construction_trace.py",
+        "scripts/research/mode_c_btcusdt_h4_study.py",
         "scripts/research/setup_grid_s4.py",
         "src/control_plane/jobs.py",
         "src/control_plane/registry.py",
@@ -7693,6 +11630,7 @@
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -7730,6 +11668,7 @@
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -7749,6 +11688,7 @@
       "key": "_comment",
       "verdict": "READ_AND_USED",
       "evidence": [
+        "scripts/analysis/behavior_census.py",
         "scripts/research/parent_crt_pivotality_probe.py",
         "src/analytics/sl_tp_comparator.py"
       ],
@@ -7788,6 +11728,7 @@
       "evidence": [
         "scripts/analysis/b2a_feature_candidate_certification.py",
         "scripts/analysis/build_feature_contract_v1_seed.py",
+        "scripts/analysis/equation_validation.py",
         "scripts/analysis/feature_pipeline_fc05_closure.py",
         "scripts/analysis/run_gaussian_xauusd_2m.py",
         "scripts/analysis/run_rr_xauusd_2m.py",
@@ -7798,7 +11739,11 @@
         "scripts/research/phase_d_exit_grid.py",
         "src/bitnet/contract_c_trainer.py",
         "src/bitnet/population_label_audit.py",
+        "src/config_layer/crt_construction_inputs.py",
+        "src/config_layer/crt_construction_schema.py",
         "src/control_plane/registry.py",
+        "src/features/registry/semantic_contracts.py",
+        "src/features/semantic_equivalence.py",
         "src/governance/multi_strategy_validator.py",
         "src/research/config.py",
         "src/research/cross_sectional.py",
@@ -7819,23 +11764,11 @@
       "note": ""
     },
     {
-      "section": "setup",
-      "key": "construction_route",
-      "verdict": "READ_AND_USED",
-      "evidence": [
-        "src/config_layer/setup.py",
-        "src/runtime/backtest_v2.py"
-      ],
+      "section": "_comment_fm_structural_alignment",
+      "key": "<scalar>",
+      "verdict": "READ_BUT_INERT",
+      "evidence": [],
       "note": ""
     }
-  ],
-  "scoped_acceptance": {
-    "change_id": "CH-required-combined-route-20261020",
-    "updated_keys": [
-      "setup.construction_route",
-      "setup.entry_semantics",
-      "setup.retest_stop_guard"
-    ],
-    "note": "Only these route-related rows accepted. Other existing rows and their unresolved baseline drift are preserved; this is not a full refresh."
-  }
+  ]
 }

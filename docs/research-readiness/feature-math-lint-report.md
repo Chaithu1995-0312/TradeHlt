@@ -1,8 +1,8 @@
 # Feature-Math Ownership Lint
 
-_Generated 2026-08-20T18:52:30.741170+00:00 by `scripts/analysis/feature_math_lint.py` (read-only)._
+_Generated 2026-10-31T03:01:36.892335+00:00 by `scripts/analysis/feature_math_lint.py` (read-only)._
 
-**Modules scanned** 108 · **registered features** 75 · **derivations found** 1 (NEW 0 · pins 1 · retired 9 · stale-pins 0)
+**Modules scanned** 145 · **registered features** 140 · **derivations found** 1 (NEW 0 · pins 1 · retired 9 · stale-pins 0)
 
 ## NEW violations (must be empty — fix by routing through the registry)
 
@@ -12,7 +12,7 @@ _none — floor is green_
 
 | GD | site | semantic | formula_equiv | exec_reach | decision_reach |
 |---|---|---|---|---|---|
-| GD-010 | `engines/rr_engine.py` RREngine.compute::candle_range | same_quantity | byte_identical | conditional | conditional |
+| GD-010 | `engines/candle_commitment.py` CandleCommitment.compute::candle_range | same_quantity | byte_identical | conditional | conditional |
 
 _Ledger: baseline 10 · current 1 · retired 9. Full evidence + call-chains: `docs/analysis/feature-math-divergence-adjudication.md`._
 

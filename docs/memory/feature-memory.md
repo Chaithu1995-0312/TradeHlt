@@ -1,5 +1,25 @@
 # Feature Memory (navigation)
 
+> 2026-11-02 residual semantic fixes: FM-154/182/167/243 declarations advance to v2;
+> no new FM identity or vector slot. Model artifact compatibility stays separate from
+> registry selection and source fingerprints. Named rule sessions remain approved;
+> encoding belongs to the requested model-vector boundary.
+> [Scope and contracts](../implementation_plan/fm-residual-fixes-2026-11-02.md).
+
+> 2026-10-28 S16 integration: `ExactTargetPublisher` joins registered FM-149..152
+> prices and FM-142 rejection near edges to stable source IDs and causal UTC times.
+> FeaturePipeline emits them as non-vector context; existing live/replay transports
+> carry them to S16, which rejects missing/future provenance and selects exact prices.
+> FM-129 remains the predicate. Live rail bar-delivery coverage is still separate.
+> [Integration scope](../analysis/strategy-fm-policy-boundary-review-2026-10-27.md#11-s16-exact-price-integration).
+
+> 2026-10-27 strategy price registration: FM-147/148 now declare existing non-vector Bollinger
+> band prices (sample std, ddof=1). FM-149..152 register optional exact PDH/PDL/EQH/EQL price
+> readers in `features.smc.levels`, exposed by the public formula registry. Exact-price caller
+> publication and formation/availability envelopes were pending in that batch; the
+> 2026-10-28 follow-up above implements them for S16. Model vectors are unchanged.
+> See [registration scope and validation](../analysis/strategy-fm-policy-boundary-review-2026-10-27.md#10-first-price-fm-registration-batch).
+
 > **Last generation:** 2026-08-07  
 > **Code-first:** `src/features/**` + `configs/formulas/market_ontology.yaml` on conflict (ontology owns meaning; code owns emission).
 

@@ -1,0 +1,1176 @@
+{
+  "total_fms": 279,
+  "direct_strategy_fms": 71,
+  "additional_indirect_fms": 13,
+  "direct_or_indirect_fms": 84,
+  "remaining_without_unique_strategy_path": 195,
+  "ambiguous_possible_path_fms": 25,
+  "no_strategy_path_found": 170,
+  "newly_counted_indirect_ids": [
+    "FM-002",
+    "FM-040",
+    "FM-045",
+    "FM-046",
+    "FM-074",
+    "FM-084",
+    "FM-086",
+    "FM-087",
+    "FM-097",
+    "FM-098",
+    "FM-099",
+    "FM-100",
+    "FM-142"
+  ],
+  "unique_dependency_edges": 431,
+  "ambiguous_dependency_edges": 5,
+  "unresolved_non_fm_inputs": [
+    {
+      "consumer_id": "FM-023",
+      "key": "close_delta",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-025",
+      "key": "ref_high",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-025",
+      "key": "ref_low",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-025",
+      "key": "bos_level",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-027",
+      "key": "retest_close",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-027",
+      "key": "disp_open",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-027",
+      "key": "disp_close",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-031",
+      "key": "close_delta",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-051",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-070",
+      "key": "current_candle_index",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-070",
+      "key": "retest_candle_index",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-075",
+      "key": "order_block_zone_edge",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-076",
+      "key": "fvg_zone_edge",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-077",
+      "key": "breaker_zone_edge",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-078",
+      "key": "mitigation_zone_edge",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-079",
+      "key": "prev_day_high",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-080",
+      "key": "prev_day_low",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-085",
+      "key": "source observation identified by impl and measurement_basis",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-086",
+      "key": "source observation identified by impl and measurement_basis",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-087",
+      "key": "source observation identified by impl and measurement_basis",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-088",
+      "key": "source observation identified by impl and measurement_basis",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-089",
+      "key": "source observation identified by impl and measurement_basis",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-096",
+      "key": "retest_close",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-096",
+      "key": "disp_open",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-096",
+      "key": "disp_close",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-112",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-113",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-114",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-115",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-118",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-120",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-128",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-129",
+      "key": "entry",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-129",
+      "key": "stop",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-129",
+      "key": "target",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-129",
+      "key": "multiple",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-153",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "trade",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "exit_price_raw",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "exit_reason",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "candle_index",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-154",
+      "key": "spread_half",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-155",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-155",
+      "key": "candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-155",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-156",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-156",
+      "key": "candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-156",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-157",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-157",
+      "key": "candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-157",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-158",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-158",
+      "key": "candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-158",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-159",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-160",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-161",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-161",
+      "key": "input_data",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-162",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-162",
+      "key": "input_data",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-163",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-163",
+      "key": "input_data",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-164",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-164",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-164",
+      "key": "risk_engine",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-165",
+      "key": "constructor fields",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-166",
+      "key": "entry",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-166",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-166",
+      "key": "sl_atr_buffer",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-166",
+      "key": "tp1_mult",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-166",
+      "key": "tp2_mult",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-166",
+      "key": "sl_override",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-167",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-167",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-168",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-168",
+      "key": "displacement_candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-169",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-169",
+      "key": "sweep",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-169",
+      "key": "active_range",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-170",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-170",
+      "key": "timestamp",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-171",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-171",
+      "key": "features",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-171",
+      "key": "intent",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-172",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-172",
+      "key": "features",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-172",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-173",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-173",
+      "key": "features",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-173",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-174",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-174",
+      "key": "features",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-175",
+      "key": "config",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-175",
+      "key": "csv_path",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-176",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-176",
+      "key": "intent",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-176",
+      "key": "features",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-176",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-177",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-177",
+      "key": "features",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-177",
+      "key": "engine_result",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "candle_index",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "reason",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "end_ts",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "shadow_used",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "candidate_age_at_entry",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-178",
+      "key": "age_pct_of_threshold",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-179",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-180",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "from_state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "reason",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "candle_index",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "displacement_age_candles",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "ema_aligned",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "remaining_htf_candles",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "direction_consistent",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "candle_ts",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "shadow_used",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "candidate_age_at_entry",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-181",
+      "key": "htf_window_candles",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-182",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-182",
+      "key": "trade",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-182",
+      "key": "portfolio_state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-183",
+      "key": "cfg",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-183",
+      "key": "timestamps",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-190",
+      "key": "SP-014",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-191",
+      "key": "SP-014",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-192",
+      "key": "SP-014",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-193",
+      "key": "SP-014",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-239",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-239",
+      "key": "retest_candle",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-239",
+      "key": "active_range",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-239",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-240",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-240",
+      "key": "open_",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-240",
+      "key": "disp_close",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-240",
+      "key": "atr_abs",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-240",
+      "key": "expansion_atr_min_distance",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-241",
+      "key": "direction",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-241",
+      "key": "disp_open",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-241",
+      "key": "disp_close",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-241",
+      "key": "sweep_price",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-241",
+      "key": "retrace_reset_pct",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-241",
+      "key": "extension_reset_fib",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-244",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-244",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-245",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-245",
+      "key": "state",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-245",
+      "key": "risk_engine",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-246",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-246",
+      "key": "trade",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-246",
+      "key": "current_price",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-247",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-247",
+      "key": "trade",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-247",
+      "key": "current_price",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-248",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-249",
+      "key": "risk_capital_inr",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-249",
+      "key": "usd_inr_rate",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-249",
+      "key": "price_risk_distance",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-249",
+      "key": "lot_step",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-249",
+      "key": "lot_min",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-249",
+      "key": "lot_max",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-250",
+      "key": "price_move_usd_per_unit",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-250",
+      "key": "lots",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-250",
+      "key": "usd_inr_rate",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-251",
+      "key": "self",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-251",
+      "key": "pnl_per_unit",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-251",
+      "key": "position_size",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-262",
+      "key": "tick.bid / SYMBOL_BID",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-263",
+      "key": "tick.ask / SYMBOL_ASK",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-264",
+      "key": "tick.last / SYMBOL_LAST",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-265",
+      "key": "symbol_info.bidhigh / SYMBOL_BIDHIGH",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-266",
+      "key": "symbol_info.bidlow / SYMBOL_BIDLOW",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-267",
+      "key": "symbol_info.askhigh / SYMBOL_ASKHIGH",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-268",
+      "key": "symbol_info.asklow / SYMBOL_ASKLOW",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-269",
+      "key": "symbol_info.lasthigh / SYMBOL_LASTHIGH",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-270",
+      "key": "symbol_info.lastlow / SYMBOL_LASTLOW",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-271",
+      "key": "rates.real_volume / MqlRates.real_volume",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-272",
+      "key": "tick.volume / SYMBOL_VOLUME",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-273",
+      "key": "tick.volume_real / SYMBOL_VOLUME_REAL",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-274",
+      "key": "SYMBOL_VOLUMEHIGH / symbol_info.volumehigh",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-275",
+      "key": "SYMBOL_VOLUMELOW / symbol_info.volumelow",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-276",
+      "key": "SYMBOL_VOLUMEHIGH_REAL / symbol_info.volumehigh_real",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-277",
+      "key": "SYMBOL_VOLUMELOW_REAL / symbol_info.volumelow_real",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-278",
+      "key": "SYMBOL_SESSION_DEALS / symbol_info.session_deals",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-279",
+      "key": "SYMBOL_SESSION_VOLUME / symbol_info.session_volume",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-280",
+      "key": "tick.time",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-281",
+      "key": "tick.time_msc",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-282",
+      "key": "tick.flags",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-283",
+      "key": "rates.time",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-284",
+      "key": "SYMBOL_CHART_MODE / symbol_info.chart_mode",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-286",
+      "key": "SYMBOL_SPREAD / symbol_info.spread",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-288",
+      "key": "rates.spread",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-289",
+      "key": "SYMBOL_POINT / symbol_info.point",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-290",
+      "key": "SYMBOL_TRADE_TICK_SIZE / symbol_info.trade_tick_size",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-291",
+      "key": "SYMBOL_TRADE_CONTRACT_SIZE / symbol_info.trade_contract_size",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-292",
+      "key": "SYMBOL_VOLUME_MIN / symbol_info.volume_min",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-293",
+      "key": "SYMBOL_VOLUME_MAX / symbol_info.volume_max",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-294",
+      "key": "SYMBOL_VOLUME_STEP / symbol_info.volume_step",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    },
+    {
+      "consumer_id": "FM-295",
+      "key": "terminal build + account.server/company + exact symbol name",
+      "status": "NON_FM_OR_UNRESOLVED_INPUT"
+    }
+  ],
+  "classification_counts": {
+    "DIRECT_STRATEGY_REFERENCE": 71,
+    "INDIRECT_STRATEGY_DEPENDENCY": 13,
+    "AMBIGUOUS_POSSIBLE_STRATEGY_PATH": 25,
+    "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 170
+  },
+  "group_counts": {
+    "decision_chain_formulas": {
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 46
+    },
+    "decision_chain_thresholds": {
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 52
+    },
+    "derived_metrics": {
+      "DIRECT_STRATEGY_REFERENCE": 38,
+      "AMBIGUOUS_POSSIBLE_STRATEGY_PATH": 8,
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 32,
+      "INDIRECT_STRATEGY_DEPENDENCY": 4
+    },
+    "feature_compositions": {
+      "DIRECT_STRATEGY_REFERENCE": 1,
+      "AMBIGUOUS_POSSIBLE_STRATEGY_PATH": 2,
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 1
+    },
+    "primitives": {
+      "DIRECT_STRATEGY_REFERENCE": 1,
+      "INDIRECT_STRATEGY_DEPENDENCY": 1,
+      "AMBIGUOUS_POSSIBLE_STRATEGY_PATH": 2,
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 1
+    },
+    "report_metrics": {
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 1
+    },
+    "rolling_indicators": {
+      "INDIRECT_STRATEGY_DEPENDENCY": 6,
+      "DIRECT_STRATEGY_REFERENCE": 18,
+      "AMBIGUOUS_POSSIBLE_STRATEGY_PATH": 2,
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 2
+    },
+    "source_inputs": {
+      "DIRECT_STRATEGY_REFERENCE": 3,
+      "INDIRECT_STRATEGY_DEPENDENCY": 2,
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 32
+    },
+    "structural_states": {
+      "DIRECT_STRATEGY_REFERENCE": 8,
+      "AMBIGUOUS_POSSIBLE_STRATEGY_PATH": 11,
+      "NO_STRATEGY_PATH_FOUND_IN_REVIEWED_GRAPH": 3
+    },
+    "temporal_context": {
+      "DIRECT_STRATEGY_REFERENCE": 2
+    }
+  },
+  "per_strategy": {
+    "S1": {
+      "direct": 5,
+      "direct_plus_dependencies": 15
+    },
+    "S10": {
+      "direct": 9,
+      "direct_plus_dependencies": 18
+    },
+    "S11": {
+      "direct": 3,
+      "direct_plus_dependencies": 8
+    },
+    "S12": {
+      "direct": 11,
+      "direct_plus_dependencies": 18
+    },
+    "S13": {
+      "direct": 11,
+      "direct_plus_dependencies": 16
+    },
+    "S14": {
+      "direct": 16,
+      "direct_plus_dependencies": 23
+    },
+    "S15": {
+      "direct": 11,
+      "direct_plus_dependencies": 22
+    },
+    "S16": {
+      "direct": 12,
+      "direct_plus_dependencies": 18
+    },
+    "S17": {
+      "direct": 7,
+      "direct_plus_dependencies": 14
+    },
+    "S2": {
+      "direct": 9,
+      "direct_plus_dependencies": 21
+    },
+    "S3": {
+      "direct": 12,
+      "direct_plus_dependencies": 20
+    },
+    "S4": {
+      "direct": 5,
+      "direct_plus_dependencies": 8
+    },
+    "S5": {
+      "direct": 8,
+      "direct_plus_dependencies": 27
+    },
+    "S6": {
+      "direct": 7,
+      "direct_plus_dependencies": 16
+    },
+    "S7": {
+      "direct": 8,
+      "direct_plus_dependencies": 29
+    },
+    "S8": {
+      "direct": 9,
+      "direct_plus_dependencies": 22
+    },
+    "S9": {
+      "direct": 5,
+      "direct_plus_dependencies": 22
+    }
+  },
+  "all_atlas_source_fingerprints_current": true,
+  "all_definition_hashes_current": true,
+  "path_records": 317,
+  "claim_limit": "Static source-root and declared-dependency connectivity, accepted as indirect strategy use for inventory. Not runtime activation, semantic equality, economic impact, or repository-wide non-use proof.",
+  "criterion": "Count direct strategy reads and every uniquely resolved transitive FM input as strategy-connected; never count ambiguous candidate edges as proven paths"
+}

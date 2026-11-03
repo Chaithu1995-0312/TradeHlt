@@ -1,0 +1,277 @@
+{
+ "corpus": "XAUUSD_MT5_PHASE1_20260521",
+ "rows": 47275,
+ "split": "2025-10-14 21:07:30+00:00",
+ "N": 40,
+ "sl_atr": 1.0,
+ "tp_atr": 2.0,
+ "basis": "GROSS R, no cost",
+ "parity": {
+  "BUY|wick": {
+   "n": 2831,
+   "max_abs_diff": 4.966213648172069e-05
+  },
+  "BUY|gap": {
+   "n": 2831,
+   "max_abs_diff": 4.966213648172069e-05
+  },
+  "BUY|close": {
+   "n": 2831,
+   "max_abs_diff": 4.966213648172069e-05
+  },
+  "SELL|wick": {
+   "n": 2707,
+   "max_abs_diff": 4.955993940372605e-05
+  },
+  "SELL|gap": {
+   "n": 2707,
+   "max_abs_diff": 4.955993940372605e-05
+  },
+  "SELL|close": {
+   "n": 2707,
+   "max_abs_diff": 4.999968572630409e-05
+  },
+  "EVERY_BAR_LONG|wick": {
+   "n": 46935,
+   "max_abs_diff": 4.999999999732996e-05
+  },
+  "EVERY_BAR_LONG|gap": {
+   "n": 46935,
+   "max_abs_diff": 4.999999999732996e-05
+  },
+  "EVERY_BAR_LONG|close": {
+   "n": 46935,
+   "max_abs_diff": 4.999999999732996e-05
+  },
+  "EVERY_BAR_SHORT|wick": {
+   "n": 46935,
+   "max_abs_diff": 4.9964311182731924e-05
+  },
+  "EVERY_BAR_SHORT|gap": {
+   "n": 46935,
+   "max_abs_diff": 4.9970184745617985e-05
+  },
+  "EVERY_BAR_SHORT|close": {
+   "n": 46935,
+   "max_abs_diff": 4.9999999979344345e-05
+  }
+ },
+ "cells": {
+  "BUY|wick|insample": {
+   "n": 2138,
+   "mean_R": 0.01677295119026542,
+   "p_target": 0.3264733395696913,
+   "p_stop": 0.6482694106641721,
+   "p_timeout": 0.025257249766136577,
+   "mean_timeout_R": 0.47889943786643446,
+   "mean_stop_R": -1.0
+  },
+  "BUY|wick|holdout": {
+   "n": 693,
+   "mean_R": 0.1100770531090419,
+   "p_target": 0.36363636363636365,
+   "p_stop": 0.6233766233766234,
+   "p_timeout": 0.012987012987012988,
+   "mean_timeout_R": 0.4759330893962266,
+   "mean_stop_R": -1.0
+  },
+  "BUY|gap|insample": {
+   "n": 2138,
+   "mean_R": 0.014063787956312345,
+   "p_target": 0.3264733395696913,
+   "p_stop": 0.6482694106641721,
+   "p_timeout": 0.025257249766136577,
+   "mean_timeout_R": 0.47889943786643446,
+   "mean_stop_R": -1.0041790699813793
+  },
+  "BUY|gap|holdout": {
+   "n": 693,
+   "mean_R": 0.10992446134961413,
+   "p_target": 0.36363636363636365,
+   "p_stop": 0.6233766233766234,
+   "p_timeout": 0.012987012987012988,
+   "mean_timeout_R": 0.4759330893962266,
+   "mean_stop_R": -1.0002447826140821
+  },
+  "BUY|close|insample": {
+   "n": 2138,
+   "mean_R": 0.14133788329155036,
+   "p_target": 0.3545369504209542,
+   "p_stop": 0.5893358278765201,
+   "p_timeout": 0.05612722170252572,
+   "mean_timeout_R": 0.38483662064445595,
+   "mean_stop_R": -1.0
+  },
+  "BUY|close|holdout": {
+   "n": 693,
+   "mean_R": 0.2020347169882106,
+   "p_target": 0.3852813852813853,
+   "p_stop": 0.5800865800865801,
+   "p_timeout": 0.03463203463203463,
+   "mean_timeout_R": 0.333752453034581,
+   "mean_stop_R": -1.0
+  },
+  "SELL|wick|insample": {
+   "n": 1839,
+   "mean_R": -0.12300033830091625,
+   "p_target": 0.2805872756933116,
+   "p_stop": 0.6905927134312126,
+   "p_timeout": 0.028820010875475803,
+   "mean_timeout_R": 0.22268637480405667,
+   "mean_stop_R": -1.0
+  },
+  "SELL|wick|holdout": {
+   "n": 868,
+   "mean_R": 0.021402184624042992,
+   "p_target": 0.33755760368663595,
+   "p_stop": 0.6555299539170507,
+   "p_timeout": 0.0069124423963133645,
+   "mean_timeout_R": 0.26284937561155236,
+   "mean_stop_R": -1.0
+  },
+  "SELL|gap|insample": {
+   "n": 1839,
+   "mean_R": -0.12327430556346611,
+   "p_target": 0.2805872756933116,
+   "p_stop": 0.6905927134312126,
+   "p_timeout": 0.028820010875475803,
+   "mean_timeout_R": 0.22268637480405667,
+   "mean_stop_R": -1.0003967132250624
+  },
+  "SELL|gap|holdout": {
+   "n": 868,
+   "mean_R": 0.01692890769663789,
+   "p_target": 0.33755760368663595,
+   "p_stop": 0.6555299539170507,
+   "p_timeout": 0.0069124423963133645,
+   "mean_timeout_R": 0.26284937561155236,
+   "mean_stop_R": -1.0068239092671138
+  },
+  "SELL|close|insample": {
+   "n": 1839,
+   "mean_R": -0.04289523646508951,
+   "p_target": 0.2963567156063078,
+   "p_stop": 0.6476345840130505,
+   "p_timeout": 0.05600870038064165,
+   "mean_timeout_R": 0.21471514699709135,
+   "mean_stop_R": -1.0
+  },
+  "SELL|close|holdout": {
+   "n": 868,
+   "mean_R": 0.06004976874465643,
+   "p_target": 0.33986175115207373,
+   "p_stop": 0.631336405529954,
+   "p_timeout": 0.02880184331797235,
+   "mean_timeout_R": 0.4049279708144716,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_LONG|wick|insample": {
+   "n": 32866,
+   "mean_R": 0.08070381765555883,
+   "p_target": 0.34856690805087326,
+   "p_stop": 0.6290999817440516,
+   "p_timeout": 0.022333110205075155,
+   "mean_timeout_R": 0.5673183529531282,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_LONG|wick|holdout": {
+   "n": 14069,
+   "mean_R": -0.006368888455295079,
+   "p_target": 0.32511194825502876,
+   "p_stop": 0.6632312175705452,
+   "p_timeout": 0.011656834174426043,
+   "mean_timeout_R": 0.5694884653808138,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_LONG|gap|insample": {
+   "n": 32866,
+   "mean_R": 0.0756674882953753,
+   "p_target": 0.34856690805087326,
+   "p_stop": 0.6290999817440516,
+   "p_timeout": 0.022333110205075155,
+   "mean_timeout_R": 0.5673183529531282,
+   "mean_stop_R": -1.008005610405871
+  },
+  "EVERY_BAR_LONG|gap|holdout": {
+   "n": 14069,
+   "mean_R": -0.01586077272485973,
+   "p_target": 0.32511194825502876,
+   "p_stop": 0.6632312175705452,
+   "p_timeout": 0.011656834174426043,
+   "mean_timeout_R": 0.5694884653808138,
+   "mean_stop_R": -1.0143115764428792
+  },
+  "EVERY_BAR_LONG|close|insample": {
+   "n": 32866,
+   "mean_R": 0.22184085751844407,
+   "p_target": 0.3854743503925029,
+   "p_stop": 0.5721414227469117,
+   "p_timeout": 0.042384226860585406,
+   "mean_timeout_R": 0.5434469656864195,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_LONG|close|holdout": {
+   "n": 14069,
+   "mean_R": 0.15162904606600588,
+   "p_target": 0.36676380695145355,
+   "p_stop": 0.6009666642973914,
+   "p_timeout": 0.03226952875115502,
+   "mean_timeout_R": 0.5909009892128567,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_SHORT|wick|insample": {
+   "n": 32866,
+   "mean_R": -0.08925083510937762,
+   "p_target": 0.2952291121523763,
+   "p_stop": 0.687062617903,
+   "p_timeout": 0.017708269944623625,
+   "mean_timeout_R": 0.4152612599573798,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_SHORT|wick|holdout": {
+   "n": 14069,
+   "mean_R": 0.002450947523339136,
+   "p_target": 0.3303006610277916,
+   "p_stop": 0.6619518089416447,
+   "p_timeout": 0.0077475300305636504,
+   "mean_timeout_R": 0.49066404317301243,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_SHORT|gap|insample": {
+   "n": 32866,
+   "mean_R": -0.0956484448971735,
+   "p_target": 0.2952291121523763,
+   "p_stop": 0.687062617903,
+   "p_timeout": 0.017708269944623625,
+   "mean_timeout_R": 0.4152612599573798,
+   "mean_stop_R": -1.0093115381641957
+  },
+  "EVERY_BAR_SHORT|gap|holdout": {
+   "n": 14069,
+   "mean_R": -0.006811780071502751,
+   "p_target": 0.3303006610277916,
+   "p_stop": 0.6619518089416447,
+   "p_timeout": 0.0077475300305636504,
+   "mean_timeout_R": 0.49066404317301243,
+   "mean_stop_R": -1.0139930542823827
+  },
+  "EVERY_BAR_SHORT|close|insample": {
+   "n": 32866,
+   "mean_R": -0.026824758915997886,
+   "p_target": 0.3082516886752267,
+   "p_stop": 0.6568794498874216,
+   "p_timeout": 0.03486886143735167,
+   "mean_timeout_R": 0.3886365388017569,
+   "mean_stop_R": -1.0
+  },
+  "EVERY_BAR_SHORT|close|holdout": {
+   "n": 14069,
+   "mean_R": 0.062092093618876555,
+   "p_target": 0.3430947473167958,
+   "p_stop": 0.63408913213448,
+   "p_timeout": 0.022816120548724145,
+   "mean_timeout_R": 0.43792419041736547,
+   "mean_stop_R": -1.0
+  }
+ }
+}

@@ -1,0 +1,1244 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="28" skipped="0" tests="300" time="23.200" timestamp="2026-11-03T11:33:39.340530+05:30" hostname="DESKTOP-UC5M671"><testcase classname="tests.test_fm_structural_alignment" name="test_union_identity_contracts_are_unique_and_complete" time="0.145" /><testcase classname="tests.test_fm_structural_alignment" name="test_historical_ambiguous_ids_need_origin" time="0.002" /><testcase classname="tests.test_fm_structural_alignment" name="test_giveback_semantics_in_both_directions[110-0]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_giveback_semantics_in_both_directions[105-0.5]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_giveback_semantics_in_both_directions[100-1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_giveback_semantics_in_both_directions[95-1.5]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_giveback_semantics_in_both_directions[115--0.5]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_zero_body_giveback_is_unavailable" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_price_unit_conversion_does_not_change_momentum" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_geometry_and_singular_compositions" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_raw_distance_is_direct_and_does_not_saturate" time="0.089" /><testcase classname="tests.test_fm_structural_alignment" name="test_wrong_side_bracket_cannot_pass_magnitude_ratio[1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_wrong_side_bracket_cannot_pass_magnitude_ratio[-1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_terminal_bar_count_is_not_deal_size_or_real_volume" time="0.034" /><testcase classname="tests.test_fm_structural_alignment" name="test_future_terminal_clock_does_not_become_fresh" time="0.033" /><testcase classname="tests.test_fm_structural_alignment" name="test_percentiles_require_causal_full_window_and_ignore_future" time="0.022" /><testcase classname="tests.test_fm_structural_alignment" name="test_stopped_runner_contributes_actual_partial_fraction[0.5-7.5-1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_stopped_runner_contributes_actual_partial_fraction[0.5-7.5--1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_stopped_runner_contributes_actual_partial_fraction[0.3-6.5-1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_stopped_runner_contributes_actual_partial_fraction[0.3-6.5--1]" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_tp2_only_never_books_tp1" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_invalid_score_override_cannot_increase_risk" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_sma_rsi_flat_and_all_gain_cases" time="0.070" /><testcase classname="tests.test_fm_structural_alignment" name="test_all_52_parameter_roles_have_typed_domains_and_order_constraints" time="0.002" /><testcase classname="tests.test_fm_structural_alignment" name="test_positive_generic_volume_does_not_certify_native_mt5_tick_count" time="0.019" /><testcase classname="tests.test_fm_structural_alignment" name="test_sweep_score_uses_founding_reference_when_active_range_changes" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_breakout_quality_uses_full_bar_range_not_total_wicks" time="0.060" /><testcase classname="tests.test_fm_structural_alignment" name="test_counterfactual_missing_htf_window_is_unavailable" time="0.001" /><testcase classname="tests.test_fm_structural_alignment" name="test_dwell_includes_zero_and_separates_censored_observation" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[nan-account_balance]" time="0.011" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[nan-total_open_risk_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[nan-daily_loss_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[nan-trades_today]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[nan-open_positions]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[inf-account_balance]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[inf-total_open_risk_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[inf-daily_loss_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[inf-trades_today]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[inf-open_positions]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-inf-account_balance]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-inf-total_open_risk_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-inf-daily_loss_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-inf-trades_today]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-inf-open_positions]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[None-account_balance]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[None-total_open_risk_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[None-daily_loss_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[None-trades_today]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[None-open_positions]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[True-account_balance]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[True-total_open_risk_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[True-daily_loss_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[True-trades_today]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[True-open_positions]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[unknown-account_balance]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[unknown-total_open_risk_pct]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[unknown-daily_loss_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[unknown-trades_today]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[unknown-open_positions]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-1-account_balance]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-1-total_open_risk_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-1-daily_loss_pct]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-1-trades_today]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_invalid_portfolio_measurement_rejects[-1-open_positions]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_counts_are_integral[trades_today]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr01_counts_are_integral[open_positions]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.0-BACKTEST_END-Direction.LONG]" time="0.203" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.0-BACKTEST_END-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.0-GAP_RESET_CLOSE-Direction.LONG]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.0-GAP_RESET_CLOSE-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.25-BACKTEST_END-Direction.LONG]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.25-BACKTEST_END-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.25-GAP_RESET_CLOSE-Direction.LONG]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.25-GAP_RESET_CLOSE-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.5-BACKTEST_END-Direction.LONG]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.5-BACKTEST_END-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.5-GAP_RESET_CLOSE-Direction.LONG]" time="0.002" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.5-GAP_RESET_CLOSE-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.75-BACKTEST_END-Direction.LONG]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.75-BACKTEST_END-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.75-GAP_RESET_CLOSE-Direction.LONG]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_forced_close_preserves_filled_quantity_and_per_leg_cost[0.75-GAP_RESET_CLOSE-Direction.SHORT]" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_partial_carry_stops_at_its_fill_date" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_unfilled_partial_does_not_receive_a_target_fill" time="0.001" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr03_selected_existing_artifact_is_not_semantic_proof" time="0.061" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr03_current_hash_cannot_self_certify_unreviewed_input" time="0.093" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr03_artifact_binding_calls_existing_compatibility_authority" time="0.011" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr04_new_setup_and_new_inputs_always_use_a_current_score" time="0.004" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr04_artifact_replacement_at_same_path_reloads_composition" time="0.021" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_array_backend_preserves_partial_at_feed_end[long-values0-102.25]" time="0.021" /><testcase classname="tests.test_fm_residual_fixes" name="test_cr02_array_backend_preserves_partial_at_feed_end[short-values1-97.75]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_valid_long_and_short_brackets_approve" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_wrong_side_bracket_rejects[trade0]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_wrong_side_bracket_rejects[trade1]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_wrong_side_bracket_rejects[trade2]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_wrong_side_bracket_rejects[trade3]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_nonfinite_or_undeclared_input_rejects[trade0]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_nonfinite_or_undeclared_input_rejects[trade1]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_nonfinite_or_undeclared_input_rejects[trade2]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_nonfinite_or_undeclared_input_rejects[trade3]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_nonfinite_or_undeclared_input_rejects[trade4]" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_supplied_rr_cannot_inflate_the_bracket" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr01_bracket_rr_is_judged_on_tp2_the_final_target" time="0.002" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr02_stop_slippage_charged_only_to_the_stopped_runner" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr02_partial_fraction_domain_is_enforced" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr02_every_blended_close_passes_its_fraction" time="0.178" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr03_enabled_model_rejects_missing_cache[approve_with_soft_conf]" time="0.021" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr03_enabled_model_rejects_missing_cache[approve]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr03_out_of_domain_model_score_rejects[nan]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr03_out_of_domain_model_score_rejects[1.5]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr03_out_of_domain_model_score_rejects[-0.1]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_complete_inputs_still_score" time="0.087" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_missing_input_is_unavailable[bad0]" time="0.034" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_missing_input_is_unavailable[bad1]" time="0.034" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_missing_input_is_unavailable[bad2]" time="0.031" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_missing_input_is_unavailable[bad3]" time="0.034" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_missing_input_is_unavailable[bad4]" time="0.030" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_missing_input_is_unavailable[bad5]" time="0.033" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr04_unavailable_confirmation_rejects_without_crashing" time="0.059" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr05_invalid_fusion_domain_refused[bad0]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr05_invalid_fusion_domain_refused[bad1]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr05_invalid_fusion_domain_refused[bad2]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr05_invalid_fusion_domain_refused[bad3]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr05_invalid_fusion_domain_refused[bad4]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr06_off_grid_cap_is_floored_to_the_grid" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr06_invalid_spec_rejects[args0]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr06_invalid_spec_rejects[args1]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr06_invalid_spec_rejects[args2]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr08_flat_bar_has_no_observed_position" time="0.018" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr09_nonfinite_geometry_is_invalid_not_neutral[bar0]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr09_nonfinite_geometry_is_invalid_not_neutral[bar1]" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr09_valid_bar_is_marked_valid" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr10_enabled_gap_guard_needs_interval_evidence" time="0.001" /><testcase classname="tests.test_fm_rereview_fixes" name="test_rr11_score_is_required_finite_before_classification" time="0.130" /><testcase classname="tests.test_candle_math" name="test_worked_example_primitives" time="0.001" /><testcase classname="tests.test_candle_math" name="test_body_ratio_is_bounded_zero_one" time="0.027" /><testcase classname="tests.test_candle_math" name="test_total_wick_identity" time="0.039" /><testcase classname="tests.test_candle_math" name="test_degenerate_flat_bar_returns_zero" time="0.001" /><testcase classname="tests.test_candle_math" name="test_crt_candle_property_matches_primitive" time="0.021" /><testcase classname="tests.test_candle_math" name="test_pipeline_vectorized_equals_scalar_primitive" time="0.035" /><testcase classname="tests.test_derived_math" name="test_disp_strength_matches_pipeline" time="0.052" /><testcase classname="tests.test_derived_math" name="test_retest_depth_matches_pipeline" time="0.020" /><testcase classname="tests.test_derived_math" name="test_ema_spread_matches_pipeline" time="0.020" /><testcase classname="tests.test_derived_math" name="test_momentum_score_matches_pipeline" time="0.024" /><testcase classname="tests.test_derived_math" name="test_volatility_ratio_matches_pipeline" time="0.020" /><testcase classname="tests.test_derived_math" name="test_atr_unavailable_fallbacks" time="0.001" /><testcase classname="tests.test_derived_math" name="test_clip_bounds" time="0.001" /><testcase classname="tests.test_derived_math" name="test_liquidity_distance_nearest_level" time="0.001" /><testcase classname="tests.test_derived_math" name="test_liquidity_pressure_score_bounds" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_schema_v8_layout" time="0.001"><failure message="AssertionError: assert ('10.0' == '9.0'&#10;  &#10;  - 9.0&#10;  + 10.0)">def test_schema_v8_layout():
+&gt;       assert SCHEMA_VERSION == "9.0" and CANONICAL_FEATURE_DIM == 79
+E       AssertionError: assert ('10.0' == '9.0'
+E         
+E         - 9.0
+E         + 10.0)
+
+tests\test_candle_patterns.py:25: AssertionError</failure></testcase><testcase classname="tests.test_candle_patterns" name="test_params_strict" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_shares_sum_to_one_and_zero_range_undefined" time="0.001"><failure message="assert (nan, nan, nan) == (0.0, 0.0, 0.0)&#10;  &#10;  At index 0 diff: nan != 0.0&#10;  Use -v to get more diff">def test_shares_sum_to_one_and_zero_range_undefined():
+        b, u, d = cp.wick_ratios(10.0, 12.0, 9.0, 11.0)
+        assert b + u + d == pytest.approx(1.0)
+&gt;       assert cp.wick_ratios(5.0, 5.0, 5.0, 5.0) == (0.0, 0.0, 0.0)
+E       assert (nan, nan, nan) == (0.0, 0.0, 0.0)
+E         
+E         At index 0 diff: nan != 0.0
+E         Use -v to get more diff
+
+tests\test_candle_patterns.py:40: AssertionError</failure></testcase><testcase classname="tests.test_candle_patterns" name="test_pins" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_hammer_needs_prior_low_excluding_current_bar" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_shooting_star_needs_prior_high_excluding_current_bar" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_doji_size_gate_rejects_a_quiet_bar" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_engulfing_covers_the_previous_body" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_card_names_without_an_identity_stay_out_of_the_vector" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_doji_variants" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_engulfing_inclusive_and_gap" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_inside_bar_and_compression" time="0.001" /><testcase classname="tests.test_candle_patterns" name="test_contiguous_mask_marks_gaps" time="0.004" /><testcase classname="tests.test_candle_patterns" name="test_vectorized_mirror_equals_scalar_identities" time="0.005"><failure message="AssertionError: (50, 'upper_wick_ratio', np.float32(nan), nan)&#10;assert np.float32(nan) == np.float32(nan)&#10; +  where np.float32(nan) = &lt;class 'numpy.float32'&gt;(nan)&#10; +    where &lt;class 'numpy.float32'&gt; = np.float32&#10; +    and   nan = float(nan)">def test_vectorized_mirror_equals_scalar_identities():
+        rng = np.random.default_rng(7)
+        n = 600
+        c = 100 + np.cumsum(rng.normal(0, 0.5, n))
+        o = np.r_[c[0], c[:-1]] + rng.normal(0, 0.1, n)
+        h = np.maximum(o, c) + rng.exponential(0.3, n)
+        l = np.minimum(o, c) - rng.exponential(0.3, n)
+        o[50], h[50], l[50], c[50] = 100.0, 100.0, 100.0, 100.0          # zero-range bar
+        atr = pd.Series(h - l).rolling(14).mean().to_numpy()               # NaN warmup
+        contig = np.ones(n, bool)
+        contig[0] = contig[200] = False                                    # a gap
+        out = cp.compute_all(o, h, l, c, atr, contig, P)
+        k = P.swing_lookback
+        # argument shape per scalar identity (dispatched by name, so this test never binds a
+        # registered feature name to a computed value itself)
+        shapes = {"ohlc": ("upper_wick_ratio", "lower_wick_ratio"),
+                  "ohlc_atr": ("pin_lower", "pin_upper", "doji_material", "dragonfly_doji", "gravestone_doji",
+                               "rejection_intensity_signed", "rejection_intensity_lower",
+                               "rejection_intensity_upper"),
+                  "probe_low": ("hammer",), "probe_high": ("shooting_star",),
+                  "body_pair": ("engulfing_bull", "engulfing_bear"),
+                  "body_pair_p": ("engulfing_strength",),
+                  "range_pair": ("inside_bar",), "range_pair_p": ("compression_ratio",)}
+        assert sorted(sum(shapes.values(), ())) == sorted(cp.PATTERN_COLUMNS)
+        for i in range(n):
+            pl = np.min(l[i - k:i]) if i &gt;= k else float("nan")
+            ph = np.max(h[i - k:i]) if i &gt;= k else float("nan")
+            po, ph1, pl1, pc = (o[i - 1], h[i - 1], l[i - 1], c[i - 1]) if i else (np.nan,) * 4
+            args = {"ohlc": (o[i], h[i], l[i], c[i]),
+                    "ohlc_atr": (o[i], h[i], l[i], c[i], atr[i], P),
+                    "probe_low": (o[i], h[i], l[i], c[i], pl, atr[i], P),
+                    "probe_high": (o[i], h[i], l[i], c[i], ph, atr[i], P),
+                    "body_pair": (o[i], c[i], po, pc, contig[i]),
+                    "body_pair_p": (o[i], c[i], po, pc, contig[i], P),
+                    "range_pair": (h[i], l[i], ph1, pl1, contig[i]),
+                    "range_pair_p": (h[i], l[i], ph1, pl1, contig[i], P)}
+            for shape, names in shapes.items():
+                for fn_name in names:
+                    v = getattr(cp, fn_name)(*args[shape])
+&gt;                   assert out[fn_name][i] == np.float32(float(v)), (i, fn_name, out[fn_name][i], v)
+E                   AssertionError: (50, 'upper_wick_ratio', np.float32(nan), nan)
+E                   assert np.float32(nan) == np.float32(nan)
+E                    +  where np.float32(nan) = &lt;class 'numpy.float32'&gt;(nan)
+E                    +    where &lt;class 'numpy.float32'&gt; = np.float32
+E                    +    and   nan = float(nan)
+
+tests\test_candle_patterns.py:165: AssertionError</failure></testcase><testcase classname="tests.test_magnitude_states" name="test_registry_accepts_phase2a_magnitude_identities" time="0.040" /><testcase classname="tests.test_magnitude_states" name="test_ontology_declares_all_magnitude_identities" time="0.033" /><testcase classname="tests.test_magnitude_states" name="test_bin_ordered_half_open_edges" time="0.001" /><testcase classname="tests.test_magnitude_states" name="test_body_commitment_identity_bins_crt_coherent" time="0.001" /><testcase classname="tests.test_magnitude_states" name="test_body_ratio_vector_slot_remains_continuous" time="0.022" /><testcase classname="tests.test_magnitude_states" name="test_atr_and_momentum_require_series_for_percentile" time="0.001"><failure message="AssertionError: assert 'X_UNMAPPED(0.005)' == 'HighAtrMagnitude'&#10;  &#10;  - HighAtrMagnitude&#10;  + X_UNMAPPED(0.005)">mag = &lt;features.magnitude_states.MagnitudeStateEncoder object at 0x0000022029698740&gt;
+
+    def test_atr_and_momentum_require_series_for_percentile(mag):
+        # Without series → X_ (fail closed; no invented ranks)
+        assert mag.classify_value("atr_magnitude", 0.002).startswith(X_PREFIX)
+        assert mag.classify_value("momentum_magnitude", 100.0).startswith(X_PREFIX)
+    
+        atr_series = [0.001, 0.002, 0.003, 0.004, 0.005]
+        # 0.005 is max → high percentile
+&gt;       assert mag.classify_value("atr_magnitude", 0.005, series=atr_series) == "HighAtrMagnitude"
+E       AssertionError: assert 'X_UNMAPPED(0.005)' == 'HighAtrMagnitude'
+E         
+E         - HighAtrMagnitude
+E         + X_UNMAPPED(0.005)
+
+tests\test_magnitude_states.py:76: AssertionError</failure></testcase><testcase classname="tests.test_magnitude_states" name="test_f061_no_fixed_absolute_momentum_edges_in_ontology" time="0.001" /><testcase classname="tests.test_magnitude_states" name="test_classify_features_full_map" time="0.001"><failure message="assert not True&#10; +  where True = any(&lt;generator object test_classify_features_full_map.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002202B2D7850&gt;)">mag = &lt;features.magnitude_states.MagnitudeStateEncoder object at 0x0000022029698740&gt;
+
+    def test_classify_features_full_map(mag):
+        features = {
+            "body_ratio": 0.80,
+            "atr": 0.004,
+            "momentum_score": 50.0,
+        }
+        series_context = {
+            "atr": [0.001, 0.002, 0.003, 0.004, 0.005],
+            "momentum_score": [0.0, 10.0, 20.0, 50.0, 100.0],
+        }
+        out = mag.classify_features(features, series_context=series_context)
+        assert set(out) == set(MAGNITUDE_STATE_NAMES)
+        assert out["body_commitment"] == "HighCommitment"
+&gt;       assert not any(v.startswith(X_PREFIX) for v in out.values())
+E       assert not True
+E        +  where True = any(&lt;generator object test_classify_features_full_map.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002202B2D7850&gt;)
+
+tests\test_magnitude_states.py:113: AssertionError</failure></testcase><testcase classname="tests.test_magnitude_states" name="test_classify_features_missing_source_raises" time="0.001" /><testcase classname="tests.test_magnitude_states" name="test_percentile_rank_midrank" time="0.001" /><testcase classname="tests.test_magnitude_states" name="test_non_finite_continuous_is_x_marker" time="0.001" /><testcase classname="tests.test_magnitude_states" name="test_encoder_deterministic" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_rejection_matches_direction_only" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_pattern_score_is_the_max_weight_on_the_matching_side" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_pattern_weights_must_be_complete_and_bounded" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_zone_proximity_direction_inside_and_radius" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_zone_proximity_missing_is_none_not_zero" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_quote_spread_fraction_and_missing" time="0.001" /><testcase classname="tests.test_strategy_context" name="test_pipeline_emits_zone_bounds_that_agree_with_the_presence_slots" time="5.461" /><testcase classname="tests.test_strategy_context" name="test_strategy_backtester_uses_schema_values_and_no_constants" time="0.005" /><testcase classname="tests.test_strategy_context" name="test_s2_needs_registered_bands_and_directional_rejection" time="0.008" /><testcase classname="tests.test_strategy_context" name="test_s4_fades_a_contracting_spread_even_with_the_trend" time="0.006" /><testcase classname="tests.test_strategy_context" name="test_s4_rejects[3.5-2026-04-01 10:15:00]" time="0.002" /><testcase classname="tests.test_strategy_context" name="test_s4_rejects[2.5-2026-04-01 11:00:00]" time="0.002" /><testcase classname="tests.test_strategy_context" name="test_s4_rejects[1.0-2026-04-01 10:15:00]" time="0.002" /><testcase classname="tests.test_strategy_context" name="test_s5_needs_zone_context_and_uses_proximity" time="0.003" /><testcase classname="tests.test_strategy_context" name="test_s7_needs_a_quote_spread" time="0.004" /><testcase classname="tests.test_strategy_context" name="test_s9_reads_canonical_patterns_and_ties_do_not_trade" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_only_derived_prefix_is_excluded_and_history_is_unchanged" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_later_invalid_row_is_refused_without_compressing_time[nan]" time="0.007" /><testcase classname="tests.test_feature_readiness" name="test_later_invalid_row_is_refused_without_compressing_time[inf]" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_later_invalid_row_is_refused_without_compressing_time[-inf]" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_unavailable_optional_reference_does_not_remove_an_observation" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_warmup_covers_longer_dependency_windows" time="0.002" /><testcase classname="tests.test_feature_readiness" name="test_float32_overflow_is_not_a_finite_model_input" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_strategy_strict_read_rejects_nonfinite_values[nan]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_strategy_strict_read_rejects_nonfinite_values[inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_strategy_strict_read_rejects_nonfinite_values[-inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_missing_context_side_is_not_fabricated_as_no_zone[nan]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_missing_context_side_is_not_fabricated_as_no_zone[inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_missing_context_side_is_not_fabricated_as_no_zone[-inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_resolver_supply_refuses_invalid_canonical_and_extra_values[nan-body_ratio]" time="0.005" /><testcase classname="tests.test_feature_readiness" name="test_resolver_supply_refuses_invalid_canonical_and_extra_values[nan-needed_flag]" time="0.005" /><testcase classname="tests.test_feature_readiness" name="test_resolver_supply_refuses_invalid_canonical_and_extra_values[inf-body_ratio]" time="0.005" /><testcase classname="tests.test_feature_readiness" name="test_resolver_supply_refuses_invalid_canonical_and_extra_values[inf-needed_flag]" time="0.005" /><testcase classname="tests.test_feature_readiness" name="test_resolver_supply_refuses_invalid_canonical_and_extra_values[not_numeric-body_ratio]" time="0.005" /><testcase classname="tests.test_feature_readiness" name="test_resolver_supply_refuses_invalid_canonical_and_extra_values[not_numeric-needed_flag]" time="0.005" /><testcase classname="tests.test_feature_readiness" name="test_missing_sweep_dependency_cannot_substitute_a_retest_event" time="0.007" /><testcase classname="tests.test_feature_readiness" name="test_volume_warmup_does_not_seed_the_adaptive_rule_with_neutral_ratios" time="0.007" /><testcase classname="tests.test_feature_readiness" name="test_zero_volume_is_not_neutral_participation" time="0.008" /><testcase classname="tests.test_feature_readiness" name="test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[nan]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[-0.5]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[0.5]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_unknown_or_nonbinary_patterns_cannot_become_no_pattern[2.0]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_eligible_zone_with_missing_bounds_is_not_zero_proximity[None]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_eligible_zone_with_missing_bounds_is_not_zero_proximity[nan]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_eligible_zone_with_missing_bounds_is_not_zero_proximity[inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_liquidity_without_a_reference_has_no_synthetic_distance_or_pressure" time="0.065" /><testcase classname="tests.test_feature_readiness" name="test_range_proxy_ratio_is_not_one_before_its_reference_is_known" time="0.006" /><testcase classname="tests.test_feature_readiness" name="test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[0.0]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[-1.0]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[nan]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_undefined_ratio_scalars_do_not_fabricate_neutral_observations[inf]" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_zero_displacement_has_no_numeric_retrace" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_missing_gaussian_implementation_does_not_invent_a_model_score" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_event_age_zero_requires_a_founding_event_on_that_bar" time="0.010" /><testcase classname="tests.test_feature_readiness" name="test_scorer_refuses_unknown_event_age_instead_of_clamping_it_to_zero" time="0.001" /><testcase classname="tests.test_feature_readiness" name="test_unavailable_sweep_flag_cannot_found_an_event[nan]" time="0.007" /><testcase classname="tests.test_feature_readiness" name="test_unavailable_sweep_flag_cannot_found_an_event[inf]" time="0.007" /><testcase classname="tests.test_feature_readiness" name="test_unavailable_sweep_flag_cannot_found_an_event[2.0]" time="0.007" /><testcase classname="tests.test_feature_readiness" name="test_scorer_does_not_treat_nan_as_a_true_event_flag" time="0.001" /><testcase classname="tests.test_fm030_031_normalization_basis" name="test_active_config_default_is_legacy_basis" time="0.002" /><testcase classname="tests.test_fm030_031_normalization_basis" name="test_legacy_arm_reproduces_legacy_formula" time="0.089"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+
+    def test_legacy_arm_reproduces_legacy_formula(raw, base_cfg):
+&gt;       out = _run(raw, base_cfg, "atr_relative")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A159820&gt;
+df =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_corrected_equals_legacy_over_close[ema_spread]" time="0.003"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+col = 'ema_spread'
+
+    @pytest.mark.parametrize("col", COLS)
+    def test_corrected_equals_legacy_over_close(raw, base_cfg, col):
+&gt;       legacy = _run(raw, base_cfg, "atr_relative")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A15AC30&gt;
+df =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_corrected_equals_legacy_over_close[momentum_score]" time="0.003"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+col = 'momentum_score'
+
+    @pytest.mark.parametrize("col", COLS)
+    def test_corrected_equals_legacy_over_close(raw, base_cfg, col):
+&gt;       legacy = _run(raw, base_cfg, "atr_relative")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A168980&gt;
+df =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_scale_invariance_corrected_and_defect_legacy[ema_spread]" time="0.004"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+col = 'ema_spread'
+
+    @pytest.mark.parametrize("col", COLS)
+    def test_scale_invariance_corrected_and_defect_legacy(raw, base_cfg, col):
+        scaled = raw.copy()
+        for c in ("open", "high", "low", "close"):
+            scaled[c] = scaled[c] * 100.0
+    
+        def med(df, basis):
+            v = _run(df, base_cfg, basis)[col].to_numpy(np.float64)
+            return float(np.nanmedian(np.abs(v)))
+    
+&gt;       corr_ratio = med(scaled, "atr_absolute") / med(raw, "atr_absolute")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:108: in med
+    v = _run(df, base_cfg, basis)[col].to_numpy(np.float64)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A168620&gt;
+df =                 timestamp     open     high      low    close    volume
+0     2024-05-22 00:00:00  61850.0  61980.0  6...0.0  58630.0  1245.092
+2999  2024-06-22 05:45:00  58630.0  58730.0  58630.0  58720.0   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_scale_invariance_corrected_and_defect_legacy[momentum_score]" time="0.004"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+col = 'momentum_score'
+
+    @pytest.mark.parametrize("col", COLS)
+    def test_scale_invariance_corrected_and_defect_legacy(raw, base_cfg, col):
+        scaled = raw.copy()
+        for c in ("open", "high", "low", "close"):
+            scaled[c] = scaled[c] * 100.0
+    
+        def med(df, basis):
+            v = _run(df, base_cfg, basis)[col].to_numpy(np.float64)
+            return float(np.nanmedian(np.abs(v)))
+    
+&gt;       corr_ratio = med(scaled, "atr_absolute") / med(raw, "atr_absolute")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:108: in med
+    v = _run(df, base_cfg, basis)[col].to_numpy(np.float64)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A1685C0&gt;
+df =                 timestamp     open     high      low    close    volume
+0     2024-05-22 00:00:00  61850.0  61980.0  6...0.0  58630.0  1245.092
+2999  2024-06-22 05:45:00  58630.0  58730.0  58630.0  58720.0   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_missing_basis_key_raises" time="0.003"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+
+    def test_missing_basis_key_raises(raw, base_cfg):
+        cfg = {k: v for k, v in base_cfg.items() if k != "normalization_basis"}
+        with pytest.raises(KeyError, match="normalization_basis"):
+&gt;           FeaturePipeline(raw, cfg=cfg)
+
+tests\test_fm030_031_normalization_basis.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A169D30&gt;
+df =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_unrecognised_basis_raises" time="0.003"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'normalization_basis'&#10;  Actual message: &quot;FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.&quot;">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+
+    def test_unrecognised_basis_raises(raw, base_cfg):
+&gt;       with pytest.raises(ValueError, match="normalization_basis"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'normalization_basis'
+E         Actual message: "FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly."
+
+tests\test_fm030_031_normalization_basis.py:132: AssertionError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_scalar_matches_pipeline_under_atr_absolute[ema_spread-ema_spread_atr-args0]" time="0.003"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+col = 'ema_spread', scalar = &lt;function ema_spread_atr at 0x000002202754B600&gt;
+args = ('ema_fast', 'ema_slow', 'atr', 'close')
+
+    @pytest.mark.parametrize(
+        "col,scalar,args",
+        [
+            ("ema_spread", dm.ema_spread_atr, ("ema_fast", "ema_slow", "atr", "close")),
+            ("momentum_score", dm.momentum_score_atr, ("close_delta", "atr", "close")),
+        ],
+    )
+    def test_scalar_matches_pipeline_under_atr_absolute(raw, base_cfg, col, scalar, args):
+&gt;       out = _run(raw, base_cfg, "atr_absolute")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A168BF0&gt;
+df =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_scalar_matches_pipeline_under_atr_absolute[momentum_score-momentum_score_atr-args1]" time="0.003"><failure message="ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.">raw =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+base_cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+col = 'momentum_score'
+scalar = &lt;function momentum_score_atr at 0x000002202754B6A0&gt;
+args = ('close_delta', 'atr', 'close')
+
+    @pytest.mark.parametrize(
+        "col,scalar,args",
+        [
+            ("ema_spread", dm.ema_spread_atr, ("ema_fast", "ema_slow", "atr", "close")),
+            ("momentum_score", dm.momentum_score_atr, ("close_delta", "atr", "close")),
+        ],
+    )
+    def test_scalar_matches_pipeline_under_atr_absolute(raw, base_cfg, col, scalar, args):
+&gt;       out = _run(raw, base_cfg, "atr_absolute")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fm030_031_normalization_basis.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_fm030_031_normalization_basis.py:58: in _run
+    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_pipeline.FeaturePipeline object at 0x000002202A1690D0&gt;
+df =                 timestamp   open   high    low  close    volume
+0     2024-05-22 00:00:00  618.5  619.8  618.1  618.8 ... 586.7  585.7  586.3  1245.092
+2999  2024-06-22 05:45:00  586.3  587.3  586.3  587.2   482.838
+
+[3000 rows x 6 columns]
+monitor = None
+cfg = {'drop_budget_rows': 300, 'drop_budget_fraction': 0.02, '_comment': 'src/features/feature_pipeline.py indicator period...able. Values below equal the prior hardcoded literals byte-for-byte (parity-proven migration).', 'rsi_period': 14, ...}
+calendar = None, timeframe = 'M15'
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        monitor: Optional[FeatureMonitor] = None,
+        cfg: Optional[dict] = None,
+        calendar=None,
+        timeframe: str = "M15",
+    ):
+        # CH-timeframe-ssot-v1: every window below is a BAR COUNT tuned on M15, and the candle-pattern
+        # and indicator features describe ONE bar of the frame given. The declared timeframe must
+        # therefore equal the bar size actually measured in `df["timestamp"]`, else the features would
+        # silently describe a different candle than the caller thinks (fail closed).
+        from features.calendar_periods import BAR_MINUTES, modal_bar_minutes
+        if timeframe not in BAR_MINUTES:
+            raise ValueError(f"FeaturePipeline: unknown timeframe {timeframe!r}; expected one of {sorted(BAR_MINUTES)}")
+        # min_share: only a REGULAR series has a bar size to measure; an irregular list of timestamps is not checked
+        _measured = modal_bar_minutes(df["timestamp"], min_share=_modal_min_share()) if "timestamp" in df.columns else None
+        if _measured is not None and _measured != BAR_MINUTES[timeframe]:
+            raise ValueError(
+                f"FeaturePipeline: declared timeframe {timeframe!r} ({BAR_MINUTES[timeframe]} min) but the frame's "
+                f"measured bar size is {_measured} min. Declare the real timeframe "
+                f"(FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident."
+            )
+        if timeframe != "M15":
+            logger.warning(
+                "FeaturePipeline on %s bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS "
+                "tuned on M15, so they span a different amount of time here.", timeframe)
+        self.timeframe = timeframe
+        # CH-corpus-clock-contract-v1: `df["timestamp"]` is canonical UTC. Day-of-week and the D1
+        # grid (PDH/PDL) are CALENDAR concepts: `calendar` (a features.market_calendar.CalendarSpec)
+        # is passed explicitly, else taken from the instrument the SSOT frame carries
+        # (`df.attrs["instrument"]`). 2026-10-21 (user: bug fix, MKT-E12 declared clock): a frame
+        # with neither no longer falls back to the UTC calendar silently -- it raises. Synthetic
+        # frames pass `calendar=features.market_calendar.UTC_CALENDAR` explicitly.
+        if calendar is None:
+            from features.market_calendar import calendar_for_instrument
+            _inst = df.attrs.get("instrument")
+            if not _inst:
+&gt;               raise ValueError(
+                    "FeaturePipeline: no calendar passed and the frame carries no "
+                    "df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. "
+                    "Load through corpus_store (it tags the frame) or pass calendar=... explicitly.")
+E               ValueError: FeaturePipeline: no calendar passed and the frame carries no df.attrs['instrument']; the D1 grid (PDH/PDL) would silently use UTC days. Load through corpus_store (it tags the frame) or pass calendar=... explicitly.
+
+src\features\feature_pipeline.py:504: ValueError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_registry_dispatch_resolves_new_identities" time="0.028"><failure message="AssertionError: ema_spread_atr must stay inactive — registration is not activation&#10;assert True is False">def test_registry_dispatch_resolves_new_identities():
+        """The identities must execute through the registry facade (NO eval), like every other FM."""
+        ont = load_ontology()
+        for name, fid in (("ema_spread_atr", "FM-030"), ("momentum_score_atr", "FM-031")):
+            spec = ont["derived_metrics"][name]
+            assert spec["id"] == fid
+&gt;           assert spec["active"] is False, f"{name} must stay inactive — registration is not activation"
+E           AssertionError: ema_spread_atr must stay inactive — registration is not activation
+E           assert True is False
+
+tests\test_fm030_031_normalization_basis.py:166: AssertionError</failure></testcase><testcase classname="tests.test_fm030_031_normalization_basis" name="test_scalar_nan_discipline_mirrors_legacy" time="0.001" /><testcase classname="tests.test_feature_states" name="test_vector_bound_set_is_exactly_the_declared_one" time="0.028"><failure message="AssertionError: assert {'break_of_st...eep_e01', ...} == {'break_of_st...y_sweep', ...}&#10;  &#10;  Extra items in the left set:&#10;  'double_sweep_e01'&#10;  'liquidity_sweep_e01'&#10;  'sweep_detected_e01'&#10;  Extra items in the right set:&#10;  'double_sweep'...&#10;  &#10;  ...Full output truncated (3 lines hidden), use '-vv' to show">enc = &lt;features.feature_states.FeatureStateEncoder object at 0x000002202A168B00&gt;
+
+    def test_vector_bound_set_is_exactly_the_declared_one(enc):
+        expected = {
+            "double_sweep", "trend_bias", "sweep_detected", "liquidity_sweep",
+            "break_of_structure", "swing_high", "swing_low", "higher_high", "lower_low",
+            "volatility_regime", "session", "volume_spike",
+            # Schema v5.0 / FM-083; CRT predicate use is separately link-gated.
+            "change_of_character",
+            # Schema v9.0 / FM-121..123: canonical swing-sequence states. Their
+            # vector binding does not grant CRT predicate permission.
+            "higher_low", "lower_high", "sideways",
+        }
+&gt;       assert set(enc.vector_bound_features) == expected
+E       AssertionError: assert {'break_of_st...eep_e01', ...} == {'break_of_st...y_sweep', ...}
+E         
+E         Extra items in the left set:
+E         'double_sweep_e01'
+E         'liquidity_sweep_e01'
+E         'sweep_detected_e01'
+E         Extra items in the right set:
+E         'double_sweep'...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests\test_feature_states.py:40: AssertionError</failure></testcase><testcase classname="tests.test_feature_states" name="test_nonvector_stateful_identities_are_known_but_not_vector_bound" time="0.001" /><testcase classname="tests.test_feature_states" name="test_bindings_derive_from_ontology_not_a_local_list" time="0.026" /><testcase classname="tests.test_feature_states" name="test_continuous_features_partition_the_vector" time="0.001"><failure message="AssertionError: assert {'atr', 'body...present', ...} == {'atr', 'body...present', ...}&#10;  &#10;  Extra items in the left set:&#10;  'double_sweep_e01'&#10;  'liquidity_sweep_e01'&#10;  'sweep_detected_e01'&#10;  Use -v to get more diff">enc = &lt;features.feature_states.FeatureStateEncoder object at 0x000002202A168B00&gt;
+
+    def test_continuous_features_partition_the_vector(enc):
+        bound = set(enc.vector_bound_features)
+        cont = set(enc.continuous_features)
+&gt;       assert bound | cont == set(CANONICAL_FEATURES)
+E       AssertionError: assert {'atr', 'body...present', ...} == {'atr', 'body...present', ...}
+E         
+E         Extra items in the left set:
+E         'double_sweep_e01'
+E         'liquidity_sweep_e01'
+E         'sweep_detected_e01'
+E         Use -v to get more diff
+
+tests\test_feature_states.py:72: AssertionError</failure></testcase><testcase classname="tests.test_feature_states" name="test_vector_bound_emission_order_is_canonical_index_order" time="0.001"><failure message="KeyError: 'double_sweep_e01'">enc = &lt;features.feature_states.FeatureStateEncoder object at 0x000002202A168B00&gt;
+
+    def test_vector_bound_emission_order_is_canonical_index_order(enc):
+&gt;       idx = [FEATURE_INDEX_MAP[n] for n in enc.vector_bound_features]
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'double_sweep_e01'
+
+tests\test_feature_states.py:91: KeyError</failure></testcase><testcase classname="tests.test_feature_states" name="test_known_values_map_to_declared_names" time="0.001" /><testcase classname="tests.test_feature_states" name="test_out_of_domain_values_become_greppable_x_markers" time="0.001" /><testcase classname="tests.test_feature_states" name="test_float_representation_of_a_declared_value_still_maps" time="0.001" /><testcase classname="tests.test_feature_states" name="test_unknown_feature_name_raises" time="0.001" /><testcase classname="tests.test_feature_states" name="test_classify_raises_on_missing_inputs_listing_them_all" time="0.001" /><testcase classname="tests.test_feature_states" name="test_classify_vector_rejects_wrong_dimension" time="0.001" /><testcase classname="tests.test_feature_states" name="test_malformed_ontology_states_fail_at_construction" time="0.034" /><testcase classname="tests.test_feature_states" name="test_states_round_trip_a_real_pipeline_run" time="1.829"><failure message="KeyError: 'double_sweep_e01'">enc = &lt;features.feature_states.FeatureStateEncoder object at 0x000002202A168B00&gt;
+
+    def test_states_round_trip_a_real_pipeline_run(enc):
+        """For every bound feature: encoder(state) of the emitted value equals the ontology name for
+        that exact raw value — across a full FeaturePipeline run, no X markers on real output."""
+        from features.market_calendar import UTC_CALENDAR
+        from features.feature_pipeline import FeaturePipeline as _FeaturePipeline
+    
+    
+        class FeaturePipeline(_FeaturePipeline):
+            """Synthetic frames carry no instrument; since 2026-10-21 a missing calendar raises, so these
+            tests state the UTC calendar explicitly (the previous silent default)."""
+    
+            def __init__(self, df, *a, **kw):
+                kw.setdefault("calendar", UTC_CALENDAR)
+                super().__init__(df, *a, **kw)
+    
+        df, vectors = FeaturePipeline(_synthetic()).run()
+        assert len(vectors) &gt; 100
+    
+        for row in vectors[:: max(1, len(vectors) // 50)]:  # ~50 sampled bars
+            states = enc.classify_vector(row)
+            for name, state in states.items():
+&gt;               raw = row[FEATURE_INDEX_MAP[name]]
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'double_sweep_e01'
+
+tests\test_feature_states.py:198: KeyError</failure></testcase><testcase classname="tests.test_feature_states" name="test_encoder_is_deterministic" time="0.001" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_shipped_config_constructs_clean" time="0.115" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_feature_states_naming_a_non_stateful_feature_raises" time="0.242" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_feature_states_naming_an_unknown_ontology_state_raises" time="0.264" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_when_naming_a_feature_outside_the_vocabulary_raises" time="0.247" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_when_naming_an_invalid_state_for_that_feature_raises" time="0.222" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_every_non_vector_when_feature_is_adjudicated" time="0.131"><failure message="AssertionError: `when:`-named features with no vector slot and no declared supply contract: ['double_sweep', 'liquidity_sweep', 'sweep_detected']. Every resolve() caller must inject these -- record who, and why, before shipping the predicate.&#10;assert not ['double_sweep', 'liquidity_sweep', 'sweep_detected']">def test_every_non_vector_when_feature_is_adjudicated():
+        """A NEW non-vector `when:` name must be declared here, not defaulted."""
+        undeclared = sorted(
+            _non_vector_when_features(CRTStateResolver(instrument="XAUUSD")) - set(_NON_VECTOR_SUPPLY_CONTRACT)
+        )
+&gt;       assert not undeclared, (
+            f"`when:`-named features with no vector slot and no declared supply "
+            f"contract: {undeclared}. Every resolve() caller must inject these -- "
+            "record who, and why, before shipping the predicate."
+        )
+E       AssertionError: `when:`-named features with no vector slot and no declared supply contract: ['double_sweep', 'liquidity_sweep', 'sweep_detected']. Every resolve() caller must inject these -- record who, and why, before shipping the predicate.
+E       assert not ['double_sweep', 'liquidity_sweep', 'sweep_detected']
+
+tests\governance\test_crt_predicate_supply_contract.py:154: AssertionError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_no_stale_supply_contract_entries" time="0.116" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_every_contract_entry_carries_a_substantive_reason[displacement_flag]" time="0.001" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_every_contract_entry_carries_a_substantive_reason[retest_flag]" time="0.001" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_every_contract_entry_carries_a_substantive_reason[rsi_state]" time="0.001" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_the_naive_invariant_is_false_in_both_directions" time="0.113"><failure message="AssertionError: assert {'double_swee...detected_e01'} == {'higher_low'...', 'sideways'}&#10;  &#10;  Extra items in the left set:&#10;  'double_sweep_e01'&#10;  'liquidity_sweep_e01'&#10;  'sweep_detected_e01'&#10;  Use -v to get more diff">def test_the_naive_invariant_is_false_in_both_directions():
+        """Pin both intentional boundaries; a new or retired exception needs review."""
+        r = CRTStateResolver(instrument="XAUUSD")
+        vocab = set(r._config["feature_states"])
+        vector_bound = set(r._encoder.vector_bound_features)
+        # Declared permissions can be unused by default/link-off predicates.
+        assert {"volatility_regime", "volume_spike", "change_of_character"} &lt;= (
+            vocab - set(r.required_when_features)
+        )
+        # The encoder-wide supply contract can exceed CRT predicate permissions.
+&gt;       assert vector_bound - vocab == set(_VECTOR_ONLY_CONTRACT)
+E       AssertionError: assert {'double_swee...detected_e01'} == {'higher_low'...', 'sideways'}
+E         
+E         Extra items in the left set:
+E         'double_sweep_e01'
+E         'liquidity_sweep_e01'
+E         'sweep_detected_e01'
+E         Use -v to get more diff
+
+tests\governance\test_crt_predicate_supply_contract.py:196: AssertionError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_encoder_only_feature_is_required_input_without_predicate_permission[higher_low]" time="0.116" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_encoder_only_feature_is_required_input_without_predicate_permission[lower_high]" time="0.129" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_encoder_only_feature_is_required_input_without_predicate_permission[sideways]" time="0.128" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_encoder_only_feature_cannot_become_an_undeclared_predicate[higher_low]" time="0.253" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_encoder_only_feature_cannot_become_an_undeclared_predicate[lower_high]" time="0.223" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_encoder_only_feature_cannot_become_an_undeclared_predicate[sideways]" time="0.222" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_vector_only_caller_now_raises_naming_all_three" time="0.128"><failure message="AssertionError: retest_flag missing from the error&#10;assert 'retest_flag' in 'Missing required features for state resolution: &quot;classify(): required stateful features absent from input: [\'double_sweep_e01\', \'sweep_detected_e01\', \'liquidity_sweep_e01\'] (no defaults — pass the full canonical mapping)&quot;'">def test_vector_only_caller_now_raises_naming_all_three():
+        """The defect this closes: a CANONICAL_FEATURES-only dict silently produced
+        a degraded run. It must now fail on bar 0."""
+        r = CRTStateResolver(instrument="XAUUSD")
+        with pytest.raises(PredicateValidationError) as ei:
+            r.resolve({n: 0.0 for n in CANONICAL_FEATURES})
+        msg = str(ei.value)
+        for name in ("retest_flag", "displacement_flag", "rsi_state"):
+&gt;           assert name in msg, f"{name} missing from the error"
+E           AssertionError: retest_flag missing from the error
+E           assert 'retest_flag' in 'Missing required features for state resolution: "classify(): required stateful features absent from input: [\'double_sweep_e01\', \'sweep_detected_e01\', \'liquidity_sweep_e01\'] (no defaults — pass the full canonical mapping)"'
+
+tests\governance\test_crt_predicate_supply_contract.py:230: AssertionError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_error_names_the_requiring_states_and_the_producer" time="0.112"><failure message="assert 'rsi_state' in 'Missing required features for state resolution: &quot;classify(): required stateful features absent from input: [\'double_sweep_e01\', \'sweep_detected_e01\', \'liquidity_sweep_e01\'] (no defaults — pass the full canonical mapping)&quot;'">def test_error_names_the_requiring_states_and_the_producer():
+        r = CRTStateResolver(instrument="XAUUSD")
+        feats = _full_features()
+        del feats["rsi_state"]
+        with pytest.raises(PredicateValidationError) as ei:
+            r.resolve(feats)
+        msg = str(ei.value)
+&gt;       assert "rsi_state" in msg
+E       assert 'rsi_state' in 'Missing required features for state resolution: "classify(): required stateful features absent from input: [\'double_sweep_e01\', \'sweep_detected_e01\', \'liquidity_sweep_e01\'] (no defaults — pass the full canonical mapping)"'
+
+tests\governance\test_crt_predicate_supply_contract.py:240: AssertionError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_complete_input_resolves_normally" time="0.096"><failure message="features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: &quot;classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)&quot;">self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A1D5F70&gt;
+feat_dict = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+&gt;           feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\features\crt_state_resolver.py:1624: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_states.FeatureStateEncoder object at 0x0000022029635730&gt;
+features = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def classify(self, features: Mapping[str, float]) -&gt; dict[str, str]:
+        """Interpret every vector-bound stateful feature present in *features*.
+    
+        Every vector-bound stateful feature MUST be present — a missing key raises with the full
+        missing list. Non-vector stateful identities (rsi_state, displacement_flag, retest_flag)
+        are classified only via ``classify_value`` by callers that actually computed them; this
+        method never invents them from their inputs (that would be re-derivation).
+        """
+        missing = [sf.name for sf in self._vector_bound if sf.name not in features]
+        if missing:
+&gt;           raise KeyError(
+                f"classify(): required stateful features absent from input: {missing} "
+                "(no defaults — pass the full canonical mapping)"
+            )
+E           KeyError: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\feature_states.py:184: KeyError
+
+The above exception was the direct cause of the following exception:
+
+    def test_complete_input_resolves_normally():
+        """The green half: the check must not fire on an honest caller."""
+        r = CRTStateResolver(instrument="XAUUSD")
+&gt;       assert r.resolve(_full_features()) in set(r._config["feature_states"]) | {
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            s["name"] for s in r._config["states"]
+        }
+
+tests\governance\test_crt_predicate_supply_contract.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\features\crt_state_resolver.py:738: in resolve
+    feature_states: dict[str, str] = self._classify_l2_map(feat_dict)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A1D5F70&gt;
+feat_dict = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+            feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+        except KeyError as e:
+&gt;           raise PredicateValidationError(
+                f"Missing required features for state resolution: {e}"
+            ) from e
+E           features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\crt_state_resolver.py:1626: PredicateValidationError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_out_of_domain_value_is_a_value_failure_not_a_supply_failure" time="0.110"><failure message="features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: &quot;classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)&quot;">self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A1C9670&gt;
+feat_dict = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+&gt;           feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\features\crt_state_resolver.py:1624: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_states.FeatureStateEncoder object at 0x000002202A198980&gt;
+features = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def classify(self, features: Mapping[str, float]) -&gt; dict[str, str]:
+        """Interpret every vector-bound stateful feature present in *features*.
+    
+        Every vector-bound stateful feature MUST be present — a missing key raises with the full
+        missing list. Non-vector stateful identities (rsi_state, displacement_flag, retest_flag)
+        are classified only via ``classify_value`` by callers that actually computed them; this
+        method never invents them from their inputs (that would be re-derivation).
+        """
+        missing = [sf.name for sf in self._vector_bound if sf.name not in features]
+        if missing:
+&gt;           raise KeyError(
+                f"classify(): required stateful features absent from input: {missing} "
+                "(no defaults — pass the full canonical mapping)"
+            )
+E           KeyError: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\feature_states.py:184: KeyError
+
+The above exception was the direct cause of the following exception:
+
+    def test_out_of_domain_value_is_a_value_failure_not_a_supply_failure():
+        """A garbage VALUE must not be reported as a missing feature. classify_value
+        returns an X_UNMAPPED marker, which fails the predicate normally -- the two
+        failure modes must stay distinguishable."""
+        r = CRTStateResolver(instrument="XAUUSD")
+&gt;       state = r.resolve(_full_features(rsi_state=0.5))   # 0.5 maps to no state
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\governance\test_crt_predicate_supply_contract.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\features\crt_state_resolver.py:738: in resolve
+    feature_states: dict[str, str] = self._classify_l2_map(feat_dict)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A1C9670&gt;
+feat_dict = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+            feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+        except KeyError as e:
+&gt;           raise PredicateValidationError(
+                f"Missing required features for state resolution: {e}"
+            ) from e
+E           features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\crt_state_resolver.py:1626: PredicateValidationError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_waiver_restores_the_previous_tolerance" time="0.106"><failure message="features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: &quot;classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)&quot;">self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A19BC80&gt;
+feat_dict = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+&gt;           feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\features\crt_state_resolver.py:1624: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_states.FeatureStateEncoder object at 0x0000022020B5F3E0&gt;
+features = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def classify(self, features: Mapping[str, float]) -&gt; dict[str, str]:
+        """Interpret every vector-bound stateful feature present in *features*.
+    
+        Every vector-bound stateful feature MUST be present — a missing key raises with the full
+        missing list. Non-vector stateful identities (rsi_state, displacement_flag, retest_flag)
+        are classified only via ``classify_value`` by callers that actually computed them; this
+        method never invents them from their inputs (that would be re-derivation).
+        """
+        missing = [sf.name for sf in self._vector_bound if sf.name not in features]
+        if missing:
+&gt;           raise KeyError(
+                f"classify(): required stateful features absent from input: {missing} "
+                "(no defaults — pass the full canonical mapping)"
+            )
+E           KeyError: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\feature_states.py:184: KeyError
+
+The above exception was the direct cause of the following exception:
+
+    def test_waiver_restores_the_previous_tolerance():
+        r = CRTStateResolver(instrument="XAUUSD", allow_missing_when_features=["rsi_state"])
+        feats = _full_features()
+        del feats["rsi_state"]
+&gt;       assert isinstance(r.resolve(feats), str)          # no raise
+                          ^^^^^^^^^^^^^^^^
+
+tests\governance\test_crt_predicate_supply_contract.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\features\crt_state_resolver.py:738: in resolve
+    feature_states: dict[str, str] = self._classify_l2_map(feat_dict)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A19BC80&gt;
+feat_dict = {'open': 100.0, 'high': 101.0, 'low': 99.0, 'close': 100.5, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+            feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+        except KeyError as e:
+&gt;           raise PredicateValidationError(
+                f"Missing required features for state resolution: {e}"
+            ) from e
+E           features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\crt_state_resolver.py:1626: PredicateValidationError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_waiver_is_narrow_not_a_blanket" time="0.112"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'retest_flag'&#10;  Actual message: 'Missing required features for state resolution: &quot;classify(): required stateful features absent from input: [\'double_sweep_e01\', \'sweep_detected_e01\', \'liquidity_sweep_e01\'] (no defaults — pass the full canonical mapping)&quot;'">def test_waiver_is_narrow_not_a_blanket():
+        """Waiving one feature must not tolerate the others going missing."""
+        r = CRTStateResolver(instrument="XAUUSD", allow_missing_when_features=["rsi_state"])
+        feats = _full_features()
+        del feats["rsi_state"]
+        del feats["retest_flag"]
+&gt;       with pytest.raises(PredicateValidationError, match="retest_flag"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'retest_flag'
+E         Actual message: 'Missing required features for state resolution: "classify(): required stateful features absent from input: [\'double_sweep_e01\', \'sweep_detected_e01\', \'liquidity_sweep_e01\'] (no defaults — pass the full canonical mapping)"'
+
+tests\governance\test_crt_predicate_supply_contract.py:278: AssertionError</failure></testcase><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_stale_waiver_raises_at_construction" time="0.112" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_waived_feature_still_fails_its_predicate_rather_than_defaulting" time="0.136" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_no_waiver_is_the_default" time="0.108" /><testcase classname="tests.governance.test_crt_predicate_supply_contract" name="test_red_green_guard_proof" time="0.229"><failure message="features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: &quot;classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)&quot;">self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A188C20&gt;
+feat_dict = {'open': 0.0, 'high': 0.0, 'low': 0.0, 'close': 0.0, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+&gt;           feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\features\crt_state_resolver.py:1624: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.feature_states.FeatureStateEncoder object at 0x000002202A2045C0&gt;
+features = {'open': 0.0, 'high': 0.0, 'low': 0.0, 'close': 0.0, ...}
+
+    def classify(self, features: Mapping[str, float]) -&gt; dict[str, str]:
+        """Interpret every vector-bound stateful feature present in *features*.
+    
+        Every vector-bound stateful feature MUST be present — a missing key raises with the full
+        missing list. Non-vector stateful identities (rsi_state, displacement_flag, retest_flag)
+        are classified only via ``classify_value`` by callers that actually computed them; this
+        method never invents them from their inputs (that would be re-derivation).
+        """
+        missing = [sf.name for sf in self._vector_bound if sf.name not in features]
+        if missing:
+&gt;           raise KeyError(
+                f"classify(): required stateful features absent from input: {missing} "
+                "(no defaults — pass the full canonical mapping)"
+            )
+E           KeyError: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\feature_states.py:184: KeyError
+
+The above exception was the direct cause of the following exception:
+
+    def test_red_green_guard_proof():
+        """Emulate REMOVING the supply check and prove the silent degradation
+        returns -- i.e. the guard is load-bearing, not decorative.
+    
+        Unguarded, a vector-only caller produces a state with no error at all; the
+        RANGE `when:` block simply never matches on its retest_flag/
+        displacement_flag clauses and the run looks clean.
+        """
+        r = CRTStateResolver(instrument="XAUUSD")
+        vector_only = {n: 0.0 for n in CANONICAL_FEATURES}
+    
+        # Guarded: raises.
+        with pytest.raises(PredicateValidationError):
+            r.resolve(dict(vector_only))
+    
+        # Unguarded equivalent: waive exactly what the check would have caught.
+        lax = CRTStateResolver(
+            instrument="XAUUSD",
+            allow_missing_when_features=["retest_flag", "displacement_flag", "rsi_state"]
+        )
+&gt;       silent = lax.resolve(dict(vector_only))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\governance\test_crt_predicate_supply_contract.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\features\crt_state_resolver.py:738: in resolve
+    feature_states: dict[str, str] = self._classify_l2_map(feat_dict)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;features.crt_state_resolver.CRTStateResolver object at 0x000002202A188C20&gt;
+feat_dict = {'open': 0.0, 'high': 0.0, 'low': 0.0, 'close': 0.0, ...}
+
+    def _classify_l2_map(self, feat_dict: Mapping[str, float]) -&gt; dict[str, str]:
+        """The full L2 feature-state map for one bar.
+    
+        Extracted verbatim from `resolve()` so `resolve()` and `resolve_metadata()` cannot
+        drift apart — the two-step construction here is load-bearing and easy to get wrong:
+    
+        1. `_encoder.classify()` covers only the VECTOR-BOUND stateful identities (13 of the
+           encoder's 19). It fails closed on a missing one.
+        2. The remaining 6 are non-vector (`lineage.vector_key: []` — retest_flag, rsi_state,
+           displacement_flag, body_commitment, atr_magnitude, momentum_magnitude). They exist
+           only if the CALLER supplied them, so they are classified opportunistically from the
+           caller's keys and overlaid. A reader who assumes `classify()` alone returns all 19
+           gets a 13-key map and a predicate that silently never fires.
+        """
+        try:
+            feature_states: dict[str, str] = self._encoder.classify(feat_dict)
+        except KeyError as e:
+&gt;           raise PredicateValidationError(
+                f"Missing required features for state resolution: {e}"
+            ) from e
+E           features.crt_state_resolver.PredicateValidationError: Missing required features for state resolution: "classify(): required stateful features absent from input: ['double_sweep_e01', 'sweep_detected_e01', 'liquidity_sweep_e01'] (no defaults — pass the full canonical mapping)"
+
+src\features\crt_state_resolver.py:1626: PredicateValidationError</failure></testcase><testcase classname="tests.test_resolver_supply" name="test_plan_sources_canonical_from_vector_and_only_nonvector_from_enriched" time="0.116" /><testcase classname="tests.test_resolver_supply" name="test_nothing_beyond_the_contract_is_passed" time="0.003" /><testcase classname="tests.test_resolver_supply" name="test_missing_nonvector_feature_fails_closed" time="0.004" /><testcase classname="tests.test_resolver_supply" name="test_rejects_unknown_nan_policy" time="0.003" /><testcase classname="tests.test_resolver_supply" name="test_canonical_values_come_from_the_vector_not_the_frame" time="0.004" /><testcase classname="tests.test_resolver_supply" name="test_nan_is_rejected_before_resolver_consumption" time="0.004" /><testcase classname="tests.test_resolver_supply" name="test_legacy_zero_and_propagation_policies_are_removed[zero]" time="0.003" /><testcase classname="tests.test_resolver_supply" name="test_legacy_zero_and_propagation_policies_are_removed[propagate]" time="0.003" /><testcase classname="tests.test_resolver_supply" name="test_length_mismatch_fails_closed" time="0.003" /><testcase classname="tests.test_resolver_supply" name="test_supply_is_accepted_by_the_resolvers_own_contract" time="0.004" /><testcase classname="tests.test_resolver_supply" name="test_fingerprint_is_stable_and_policy_sensitive" time="0.003" /><testcase classname="tests.test_resolver_supply" name="test_extra_enriched_columns_do_not_move_the_fingerprint" time="0.004" /></testsuite></testsuites>

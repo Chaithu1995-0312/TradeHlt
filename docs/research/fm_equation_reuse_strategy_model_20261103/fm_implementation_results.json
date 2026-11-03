@@ -1,0 +1,642 @@
+{
+  "updated_at": "2026-11-03T20:29:03.971187+05:30",
+  "status": "IMPLEMENTED_WITH_EXTERNAL_CERTIFICATION_BLOCKERS",
+  "authorization": "User explicitly approved Implement documented fixes; no historical-output parity criterion.",
+  "summary": {
+    "registered_fms": 279,
+    "contracts_revised": 34,
+    "new_fm_ids": 0,
+    "fixed_code_findings": 11,
+    "external_evidence_findings": 4,
+    "end_to_end_certificates": 0,
+    "used_fms": 197,
+    "used_strategy_state": 137,
+    "used_other": 60,
+    "use_not_established": 82,
+    "global_unused_count": "UNVERIFIED",
+    "independent_probes": {
+      "cases": 1979,
+      "passed": 1979,
+      "failed": 0
+    },
+    "tests": {
+      "tests": 543,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 543
+    }
+  },
+  "issues": [
+    {
+      "id": "CERT-01",
+      "title": "Native clock needs an admitted broker-specific interpretation",
+      "fm_ids": [
+        "FM-262",
+        "FM-263",
+        "FM-280",
+        "FM-281",
+        "FM-282",
+        "FM-285",
+        "FM-287"
+      ],
+      "status": "BLOCKED_EXTERNAL_EVIDENCE",
+      "implementation": "Explicit server/native-field clock profiles, UTC/declared broker DST conversion, bounded validity, ambiguous-time refusal, raw/normalized/receipt retention and separate bar clock/completion guards implemented.",
+      "remaining_evidence": "Native MqlTick/MqlRates field mapping and historical interval evidence are not established by a broker timezone policy. No broker profile is auto-enabled."
+    },
+    {
+      "id": "CERT-02",
+      "title": "S15 caller omits causal magnitude-window arguments",
+      "fm_ids": [
+        "FM-072",
+        "FM-073"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "BaseStrategy transports explicit causal index/window; S15 supplies its configured full admitted trailing window and retains gap resets.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-03",
+      "title": "State encoder key supply and resolver identity projection disagree",
+      "fm_ids": [
+        "FM-058",
+        "FM-059",
+        "FM-060",
+        "FM-061",
+        "FM-065",
+        "FM-090",
+        "FM-091",
+        "FM-092",
+        "FM-093",
+        "FM-094",
+        "FM-095"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "Canonical vector keys select current FM-090/091/092 identities; historical classify_value identities stay distinct. Resolver explicitly consumes FM-094 retest_flag_e01; supply profile and definition fingerprint are required.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-04",
+      "title": "Relative ATR argument versus price-unit prose remains contradictory",
+      "fm_ids": [
+        "FM-020",
+        "FM-021",
+        "FM-024",
+        "FM-025",
+        "FM-030",
+        "FM-031",
+        "FM-095"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "ATR declarations bind atr to close-relative FM-041 and atr*close to price-unit ATR. Scalar/pipeline callers retain that conversion; engine ATR is not relabelled as pipeline ATR.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-05",
+      "title": "Range proxy / position declaration retains retired numeric fallbacks",
+      "fm_ids": [
+        "FM-159",
+        "FM-160"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "FM-159 uses configured volume_ma_window and unavailable invalid mean; FM-160 flat-bar position is unavailable. Neutral declaration fallbacks removed.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-06",
+      "title": "Broker cap/grid declaration differs from current legal lot order",
+      "fm_ids": [
+        "FM-249"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "FM-249 declares floor_to_step(min(raw,lot_max)), with minimum-lot refusal and explicit currency/contract units. Independent off-grid cap and budget boundaries verified.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-07",
+      "title": "Z-score epsilon and zero-variance policy need an explicit identity",
+      "fm_ids": [
+        "FM-064"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "Exact sample z-score with ddof=1 and no epsilon; full finite window and positive variance required. FM-049 and FM-064 contracts revised; zero-variance windows remain unavailable.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-08",
+      "title": "Some confirmation formulas still describe zero fills for missing inputs",
+      "fm_ids": [
+        "FM-156",
+        "FM-157",
+        "FM-158",
+        "FM-237",
+        "FM-242"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "Complete structural score is required, omitted components/decay remain unavailable, override cannot mask missing components. Confirmation requires admitted components and positive adaptive ceiling.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-09",
+      "title": "Parameter roles are not all actually injectable",
+      "fm_ids": [
+        "FM-189",
+        "FM-189",
+        "FM-198",
+        "FM-199",
+        "FM-200",
+        "FM-217",
+        "FM-218",
+        "FM-227",
+        "FM-234"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "FM-189 and FM-234 read exact policy roles; FM-217/218 are separate cutoff roles. Actual gate/planner config inputs are validated against role domains. FM-197..200 default/linear-risk roles retired and injection refused. FM-227 stays retired.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-10",
+      "title": "Historical corpus, day reset and real-volume coverage are not proved by a snapshot",
+      "fm_ids": [
+        "FM-264",
+        "FM-265",
+        "FM-266",
+        "FM-267",
+        "FM-268",
+        "FM-269",
+        "FM-270",
+        "FM-271",
+        "FM-272",
+        "FM-273",
+        "FM-274",
+        "FM-275",
+        "FM-276",
+        "FM-277",
+        "FM-278",
+        "FM-279",
+        "FM-085",
+        "FM-086",
+        "FM-087",
+        "FM-088",
+        "FM-089"
+      ],
+      "status": "BLOCKED_EXTERNAL_EVIDENCE",
+      "implementation": "Native bars require their own clock/period/completion; zero real volume, absent Last and unverified provider-day/session coverage remain explicitly unavailable. Tick count is never substituted for trade quantity.",
+      "remaining_evidence": "Historical corpus feed/price/volume coverage, day reset and completion provenance are still required. Current terminal observations cannot establish old source history."
+    },
+    {
+      "id": "CERT-11",
+      "title": "Quote and exact-reference transport lacks a certified complete caller envelope",
+      "fm_ids": [
+        "FM-075",
+        "FM-076",
+        "FM-077",
+        "FM-078",
+        "FM-095",
+        "FM-103",
+        "FM-104",
+        "FM-129",
+        "FM-142",
+        "FM-143",
+        "FM-144",
+        "FM-146",
+        "FM-149",
+        "FM-150",
+        "FM-151",
+        "FM-152",
+        "FM-249",
+        "FM-252",
+        "FM-253",
+        "FM-254",
+        "FM-255",
+        "FM-256",
+        "FM-257",
+        "FM-258",
+        "FM-259",
+        "FM-260",
+        "FM-261",
+        "FM-262",
+        "FM-263",
+        "FM-291"
+      ],
+      "status": "BLOCKED_EXTERNAL_EVIDENCE",
+      "implementation": "Native quote reader validates FM/revision/hash/origin, symbol/server, sequence, clock, synchronized receipt and decision freshness; live hook accepts that envelope and removes bare request Bid/Ask substitution. Exact S16 source targets carry current FM/revision/hash, source-price identity, instrument/timeframe and observation-time admission; stale/cross-profile/altered packets are refused.",
+      "remaining_evidence": "Complete producer-to-caller proof for every supported source/reference route remains required. MT5Bridge.get_measurements is not yet a verified live feed into the request path; two native FMs remain outside established-use totals. Config contract size is not native FM-291. No equality inferred from names or packet shape."
+    },
+    {
+      "id": "CERT-12",
+      "title": "Learned artifacts do not have admitted matching measurement snapshots",
+      "fm_ids": [
+        "FM-029",
+        "FM-175",
+        "FM-243"
+      ],
+      "status": "BLOCKED_EXTERNAL_EVIDENCE",
+      "implementation": "Existing fail-closed learned-artifact selection retained. Revised feature definitions invalidate stale semantic bindings; no training metadata or freeze hashes invented.",
+      "remaining_evidence": "Matching training/serving measurement snapshots, frozen chronology and selected artifact evidence are missing. No retraining, promotion or deployment performed."
+    },
+    {
+      "id": "CERT-13",
+      "title": "Verification has stale fixtures as well as real state/caller incompatibilities",
+      "fm_ids": [
+        "FM-022",
+        "FM-023",
+        "FM-030",
+        "FM-031",
+        "FM-071",
+        "FM-072",
+        "FM-073",
+        "FM-090",
+        "FM-091",
+        "FM-092",
+        "FM-103",
+        "FM-104",
+        "FM-120"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "Stale schema, unavailable ratio, NaN comparison, explicit calendar/window, active-identity and qualified state-supply fixtures corrected against declared semantics. New independent boundary cases added.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-14",
+      "title": "Caller-side defaults remain outside a certified invalid-domain contract",
+      "fm_ids": [
+        "FM-164",
+        "FM-165",
+        "FM-175",
+        "FM-180",
+        "FM-183",
+        "FM-234"
+      ],
+      "status": "FIXED_CODE",
+      "implementation": "Missing/partial score, absent policy, invalid warmup ATR/entry/stop reject build; no no-score/linear/default risk stamps. Resting construction computes a complete structural score without granting confirmation approval. Existing finite signal rejection, diagnostic zero distinction and ordered/unique gap admission verified. Account rules untouched.",
+      "remaining_evidence": ""
+    },
+    {
+      "id": "CERT-15",
+      "title": "One source file cannot be parsed by the static consumer census",
+      "fm_ids": [],
+      "status": "FIXED_CODE",
+      "implementation": "Malformed governance-script entrypoint repaired and complete source census reparsed without errors.",
+      "remaining_evidence": ""
+    }
+  ],
+  "contract_revisions": [
+    {
+      "id": "FM-020",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "81df63e8a740f6fc0fbf5da83c5be82c7aef07eab936751a4c8d1dfd46318fda"
+    },
+    {
+      "id": "FM-021",
+      "before_version": 2,
+      "after_version": 3,
+      "definition_hash": "f6376fe17fb06604bdd0ba35327ef30dafd6574cf4fc6c908df3842feee3310c"
+    },
+    {
+      "id": "FM-095",
+      "before_version": 3,
+      "after_version": 4,
+      "definition_hash": "9e0435661465a86b64e3c97d6eb57bad7a1cc75dc96af4c489ced554475ddc10"
+    },
+    {
+      "id": "FM-030",
+      "before_version": 2,
+      "after_version": 3,
+      "definition_hash": "d2021a88a20426337159b6cd9cde70024cad2d5dd8b64cee49a00e83b4dc4045"
+    },
+    {
+      "id": "FM-031",
+      "before_version": 2,
+      "after_version": 3,
+      "definition_hash": "d7a4005044c3475f8095148236d0f658e4a66d6a3b78905f159109b2f5262220"
+    },
+    {
+      "id": "FM-024",
+      "before_version": 2,
+      "after_version": 3,
+      "definition_hash": "6392156f140461c8d502f29c2750481fc5da1eec8c3ba6a0253d51543a376fef"
+    },
+    {
+      "id": "FM-025",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "bdf96861fb4e67c6ae4d9cebed86a79db9c8ba5d44d59028192cf314b768d494"
+    },
+    {
+      "id": "FM-064",
+      "before_version": 3,
+      "after_version": 4,
+      "definition_hash": "713f6b5e660d233b13138b03b12741cb1e1991a7b84267f06080ebecb91ff36a"
+    },
+    {
+      "id": "FM-242",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "74ef9794274a4ae58d8c71027f0bebc13dd19f8d7ad49c4c0d0f9d6b8d18d39f"
+    },
+    {
+      "id": "FM-249",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "5b03c2a0b74b5a32865da15919afac851ed17dcb3791bc6cf5878916d6f15bb8"
+    },
+    {
+      "id": "FM-156",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "166a1b26439c475e5a0bae69ceeb74d03cf7b56c2e77e42f3a9056a78592c0a3"
+    },
+    {
+      "id": "FM-157",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "0c3eacff4719732ff565a81a383948b194d447efba315142ab35da07e3498fc9"
+    },
+    {
+      "id": "FM-158",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "d7c445d3f3e347abd16f9f164edd66ba6645f73c13cb5088aa9db9e42ee6012b"
+    },
+    {
+      "id": "FM-159",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "7fee48af0c49505a1ae63e1231eaea0ab0f7e303188bbc5977795a81e5f16a49"
+    },
+    {
+      "id": "FM-160",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "657e34e008428c30d6912f881e3c209820117f0aab71b2ff3da1652534010c69"
+    },
+    {
+      "id": "FM-164",
+      "before_version": 2,
+      "after_version": 3,
+      "definition_hash": "d093785c38007b37ffa1fa599bd59eb345c45cceab64cf5a5305c858ff5df4b7"
+    },
+    {
+      "id": "FM-165",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "dcd53eb124223286d9324911a7680680ab219e82f1ad9ee79b3bedba217feed3"
+    },
+    {
+      "id": "FM-237",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "758affefccb59c53604f8aa7aa11ab01988457079eefb101f2d3f84568a8701f"
+    },
+    {
+      "id": "FM-262",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "2dc779bd30cdbaa0c80638b7abc2b78c01a39f9d58e191267c7792c4fcefbb72"
+    },
+    {
+      "id": "FM-263",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "36c6c31cd87d99a2d6271c1dc634f26462c34996d44b7cc6ddcb3c3bb5975c76"
+    },
+    {
+      "id": "FM-280",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "c78f9bab1e9612823b421cbbd9f7f00bc7e5bc6347218f788a26d423aabb4865"
+    },
+    {
+      "id": "FM-281",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "f2ecec6bd66f8489509c394d9fbf39198083fc6bf8513c946bfdb2f6b3f0d881"
+    },
+    {
+      "id": "FM-282",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "3820f172c01f81633ced558b058f6e80e33145eec3fa2a257425d30ed6342cd1"
+    },
+    {
+      "id": "FM-149",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "689cddebf8ddd5b124931952cbbf9862e159112c12e047d1c32c86f2d41e82d9"
+    },
+    {
+      "id": "FM-150",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "4a1789f9db500044f407f771c8b545eb74888c90b1f22c3b64914ef115f3b4af"
+    },
+    {
+      "id": "FM-151",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "4d788e897e1894e550b6d0ecf18c808ce917b0cdbfeede70c4419504eb6f030b"
+    },
+    {
+      "id": "FM-152",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "7e4c0502e4e98a654fdf83cabccc7e57ec3049b29c0bf0abc67c84f6a0fdf1e1"
+    },
+    {
+      "id": "FM-285",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "7e00fc527c9788ee6d89ceb19da76b628a1e8e231d7f31e666ef25c44d2c44ae"
+    },
+    {
+      "id": "FM-049",
+      "before_version": 2,
+      "after_version": 3,
+      "definition_hash": "004d2fe196d40e5d221ae4f921d0ef18e7148a4863a77f5d04bfeafe3284b581"
+    },
+    {
+      "id": "FM-142",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "264a24c50a376200480307fdc91f891c57e5fa6dcdbf7f171f11498da6a4a46f"
+    },
+    {
+      "id": "FM-197",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "2ad77886f814a71cdb8cfddfe9266ebfe706374a3b40ddc347607d2a06cc68d3"
+    },
+    {
+      "id": "FM-198",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "334268d94e6028bbfe1290133e2da74e6057812544ec90e1aca337d30d507cda"
+    },
+    {
+      "id": "FM-199",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "7bddb45ce0ad0ace648080040e1af7d6cced05a908b30253e4e62987f5f79987"
+    },
+    {
+      "id": "FM-200",
+      "before_version": 1,
+      "after_version": 2,
+      "definition_hash": "9c412c4da2199da88dd2bc8e6efc318493debc7a4ebac9b950ee9fccfab0891f"
+    }
+  ],
+  "producer_source_snapshots_refreshed": [
+    "FM-242",
+    "FM-243",
+    "FM-244",
+    "FM-245",
+    "FM-246",
+    "FM-247",
+    "FM-248",
+    "FM-251",
+    "FM-154",
+    "FM-155",
+    "FM-156",
+    "FM-157",
+    "FM-158",
+    "FM-159",
+    "FM-160",
+    "FM-164",
+    "FM-165",
+    "FM-166",
+    "FM-167",
+    "FM-168",
+    "FM-169",
+    "FM-170",
+    "FM-171",
+    "FM-172",
+    "FM-173",
+    "FM-174",
+    "FM-175",
+    "FM-176",
+    "FM-177",
+    "FM-178",
+    "FM-179",
+    "FM-180",
+    "FM-181",
+    "FM-182",
+    "FM-183",
+    "FM-236",
+    "FM-237",
+    "FM-238",
+    "FM-239",
+    "FM-184",
+    "FM-185",
+    "FM-186",
+    "FM-187",
+    "FM-188",
+    "FM-189",
+    "FM-190",
+    "FM-191",
+    "FM-192",
+    "FM-193",
+    "FM-194",
+    "FM-195",
+    "FM-196",
+    "FM-197",
+    "FM-198",
+    "FM-199",
+    "FM-200",
+    "FM-201",
+    "FM-202",
+    "FM-203",
+    "FM-204",
+    "FM-205",
+    "FM-206",
+    "FM-207",
+    "FM-208",
+    "FM-209",
+    "FM-210",
+    "FM-211",
+    "FM-212",
+    "FM-213",
+    "FM-214",
+    "FM-215",
+    "FM-216",
+    "FM-217",
+    "FM-218",
+    "FM-219",
+    "FM-220",
+    "FM-221",
+    "FM-222",
+    "FM-223",
+    "FM-224",
+    "FM-225",
+    "FM-226",
+    "FM-227",
+    "FM-228",
+    "FM-229",
+    "FM-230",
+    "FM-231",
+    "FM-232",
+    "FM-233",
+    "FM-234",
+    "FM-235"
+  ],
+  "limitations": [
+    "No end-to-end semantic certificates or repository approval granted.",
+    "Established use counts include internal strategy/state dependencies and other implemented execution/reporting consumers; 82 are not a proven global unused count.",
+    "GPU is the final phase; profitable zone ratio remains pending.",
+    "Pixel/browser layout verification remains unverified."
+  ],
+  "source_sha256": {
+    "src/features/crt_state_resolver.py": "217a899059e4c8aca82939a807cc076658702a380b1d93e5d20890037716c705",
+    "tests/test_fm_rereview_fixes.py": "ee44d9aed1b0105cf838fc747a24cb641c1893ddc566d3e4c17a31f572af04b3",
+    "src/runtime/live_engine_hook.py": "1d1273c24856daab793589021720aaf562bfcbb6902a0c8834a5744bd8780618",
+    "configs/formulas/crt_resolver_links.yaml": "6a367ffae44f903e435a12d5e7843bf0f99b203022a2de90c32de48ac5665a26",
+    "tests/test_feature_states.py": "66e033942e3677e347274e990ae904013cb2db8a7be58870309ee6322a14a251",
+    "tests/test_feature_lineage.py": "71a81a496b5c6f4394d9f9937ee746e7a4003c4c1dc139d5d7eb0d1aea28a87d",
+    "tests/test_candle_patterns.py": "ada9088b5882df7a3a53037c3fc0824c240ba2c30da7705efbb6d2ad49e9cfa6",
+    "scripts/governance/crt_config_construction_census.py": "61c9e41f877fe3aba736914470c1a649fe74101beea2696aed281f298129d337",
+    "tests/test_strategies_s11_s15.py": "a894b3fe83c579eaeb401714189d67883a7cd32502604d844b4cefa2d680d319",
+    "tests/test_feature_readiness.py": "5c64ff38c453ef2f7a787669e4e32ba59e43c0d47f53bd7b07bb5dac9e5b9326",
+    "src/features/structural_target_context.py": "317fa18e0fa0f4be812ae97a976b4bbb7bc0b6271b610f70c30b8d49ecf6dc30",
+    "tests/test_fm_residual_fixes.py": "7a2837fee08bda8eb58fffaf72a1e1289a3f0db5595bcf5d3d5724ad8b2f293b",
+    "src/core/ultron_risk_gate.py": "77b3bdd23b00bb49002790eb05a659e8971f249cfef9eb6fbea09edad4a65677",
+    "configs/formulas/market_ontology.yaml": "87d923620494650b057cf3335da90eaa9075ba846a516fdb74a656b4c160d424",
+    "src/features/feature_states.py": "3611490d4e21fd203973e19621e011034052351f5263b718a94055cd03db485d",
+    "src/strategies/s15_structure_momentum.py": "1caf4371c959685a8d39593676bba6b1c4ce9e2c9e970fb3baad37f630ddd93a",
+    "src/live/mt5_bridge.py": "46487d49765c19e15f1563b75659aa09df785bf6651db34e54ca06f9a7bb59d7",
+    "tests/test_fm030_031_normalization_basis.py": "f930332aa849a2f10054569ae5271a59ddbdf1e0f0cb460d795d70b7f1a2729f",
+    "src/features/strategy_context.py": "605894b8f3997262ffd36fb34b2049e2919e0a33a23274fd49bf9948ce112966",
+    "configs/production/v2_htfcrt_2026_08.json": "85a64c03f2e32fb1b1f4e4960845e8f8e71ee361bbecec1ba1de2e38d62a2cf3",
+    "tests/test_ultron_risk_gate.py": "1a34ba28633a59cbe38618caf92452dbebbc1b6923c6f2f6cd92754f7264c6c8",
+    "tests/governance/test_crt_predicate_supply_contract.py": "06784e2f5620017b30f70ce09ec203f0db085a5d150f2a09fca612c5ddbc583f",
+    "tests/test_magnitude_states.py": "190cb0e66440c17e298e1e7cae4d66db7dd2e4533820d1a1422aa37c3aafa97e",
+    "configs/formulas/mt5_measurement_contract.json": "f4aa283008fcb2ef44d7e20dba3cf56cbd1a613653031edea48d15a6eac29616",
+    "tests/test_gate_intelligence.py": "e26d27d215a6703f5e7b13e05b921d426bd3c8b9a7c5c973443e48740c30a08b",
+    "tests/test_derived_math.py": "70d536aedd21d8bb652c8ffd4a0a4f44e48a7143f08afa64ed5082e1f033644a",
+    "src/strategies/base_strategy.py": "1a72bbd3fa037c8aa3eca1d9b1b7890c571e6e0d88044ee97d0b5072da1e528f",
+    "tests/test_resolver_supply.py": "6e5eb034bd59994f6acb359678f2bf88695ebd1b57948d6a3d3510efeddcff69",
+    "tests/test_fm_documented_semantic_fixes.py": "ec9e1f3254d06bf5765ebf7ec82e4c57d33264db1a6190b7b9f64cc433dcb401",
+    "configs/formulas/market_crt_states.yaml": "37f067f2971fbedddba1c74fbd0697c01f48b4c50361cd1ce17ed279a8a81122",
+    "src/features/candle_math.py": "e5278776f8049427f56c33242e26c3705ed8e6177bf886cd621cfd46875e1590",
+    "src/runtime/backtest_v2.py": "00a5b1de09d2d1fc34985a1618bea456fd9ead5764006eda2c46416717575b3f",
+    "src/config_layer/execution_planner.py": "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff",
+    "src/config_layer/semantic_parameters.py": "cbd1e3d8746d90711a4f93780493aeb11795abb041b2ec1432308440cace6d81",
+    "tests/test_formula_registry.py": "3be3c56b3eb2175843a63d42eed1258dc11bc27274b12ce5c0d0728c3d0b30f4",
+    "src/features/feature_pipeline.py": "ea534bb1f5aa01fd029d7c8e927ef928c40705ad533d9dfedd46044fc3aedbab",
+    "src/config_layer/crt_engine_v2.py": "47866d4fae169dd3a9682cc8d6240bee59cfd760737846dcdeea08ca85666b2b",
+    "src/features/derived_math.py": "a70becd320362bef3e3978fee98c53fd6a6b473b0e4b38e8e3fc5e31fb2c3b57",
+    "tests/test_candle_math.py": "dd7f3d25d2b1add22eb97a7b4886a9a065f94c897f9f7c0883f6fba7dc40c6e0",
+    "configs/production/ACTIVE_VERSION": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889",
+    "tests/test_fm_structural_alignment.py": "62f6f46ef2dab0d65ce41a862c791c80402bc62df87e383b057461311b07430b",
+    "src/features/mt5_measurements.py": "6f746713726993b086bec11747e11fe71f343aea31d7d8d5b4e5ed855a0ccfb3",
+    "src/core/gate_intelligence.py": "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3",
+    "src/features/resolver_supply.py": "4cd20b9c316115179be9e97b47363d39e27c6ed79a9d30c86fdcb2c3231ab5b2",
+    "configs/formulas/decision_parameter_contracts.json": "4f3a629fdf5f201588387e9de775bd110ffad1fe9cd28760cf1ed9b91d3691a7",
+    "src/strategies/s16_structural_target.py": "fd854a6715e4c2660978dc32af79f4f9c95643c020a9ff8d922273a0da0c451d",
+    "tests/test_strategy_context.py": "ec318b81ec1b05cdbee015b3d91e7103d5f8aba7d153c00059d135826d4be7e1"
+  },
+  "test_binding": "fm_implementation_test_binding.json",
+  "test_ledger": "fm_implementation_checks.xml",
+  "probe_ledger": "fm_implementation_independent_probes.json",
+  "preimplementation_review": "fm_consumer_semantic_review.json"
+}

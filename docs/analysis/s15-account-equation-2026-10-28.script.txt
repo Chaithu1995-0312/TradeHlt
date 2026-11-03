@@ -1,0 +1,141 @@
+"""S15 trade equation -> account money, with the declared account rules (active config).
+
+Account equation (core.position_sizing.AccountRules + size_trade_lots + evaluate_net_target):
+  K = accounts[acc].total_capital_inr      I = per_trade_investment_pct * K
+  SL_max = max_sl_fraction_of_trade * I    (INR lost at the stop, = 3% of K)
+  lots = floor_0.01( SL_max / u / (100 * A) )   reject if < 0.01        (u = usd_to_inr_rate)
+  net-target: (2A - c_T) * 100 * lots * u * (1 - tax) >= min_net_target_fraction_of_trade * I
+  money(t) = (R_t * A - c_exit) * 100 * lots * u       c_exit = measured USD/oz round trip
+Two books: EVERY = every signal that passes sizing + net target, independent;
+           ACCOUNT = one open trade at a time, max trades/day, day stops at max_daily_loss_pct.
+usage: s15_account.py <csv> <signals.json> <out.json>
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+SP = Path(r"C:\Users\Hi\AppData\Local\Temp\claude\D--Tradelatest\ca11e131-ecb4-4423-938b-c677679caf8e\scratchpad")
+sys.path.insert(0, str(ROOT / "src"))
+from core.position_sizing import (AccountRules, NetTargetPolicy, evaluate_net_target,  # noqa: E402
+                                  instrument_spec, size_trade_lots)
+from research.costs import ComponentCostModel  # noqa: E402
+
+csv, sig_path, out_path = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+g = {"__name__": "acct"}
+sys.argv = ["x", csv, sig_path, str(SP / "unused.json")]
+exec(compile(open(SP / "s15_fw_equation.py").read().split("sd = json.load")[0], "eq", "exec"), g)
+C, H, L, O, N, df, row_of, SPLIT = (g[k] for k in ("C", "H", "L", "O", "N", "df", "row_of", "SPLIT"))
+
+cfg = json.load(open(ROOT / "configs/production/v2_htfcrt_2026_08.json"))
+cm, specs, ur = cfg["capital_management"], cfg["instrument_specs"], cfg["ultron_risk_gate"]
+u = float(cm["usd_to_inr_rate"])
+spec = instrument_spec(specs, "XAUUSD", consumer="s15_account")
+cost = ComponentCostModel.from_spec_block(dict(specs["XAUUSD"]["round_trip_cost"]), instrument="XAUUSD")
+c_exit = {k: cost.cost_price(exit_kind=e) for k, e in (("S", "SL_HIT"), ("T", "TP_HIT"), ("X", "TIMEOUT"))}
+policy = NetTargetPolicy.from_capital_management(cm, consumer="s15_account")
+MAX_PER_DAY = int(ur["max_trades_per_day"])
+DAY_STOP = float(ur["max_daily_loss_pct"]) / 100.0
+print("u", u, "cost USD/oz", c_exit, "max/day", MAX_PER_DAY, "day stop", DAY_STOP, flush=True)
+
+
+def walk(r, d, a):
+    """Equation of section 9 (wick, SL first) with the exit bar."""
+    e = C[r]
+    sl, tp = e - d * a, e + d * 2 * a
+    for k in range(1, N + 1):
+        j = r + k
+        s_hit = L[j] <= sl if d > 0 else H[j] >= sl
+        t_hit = H[j] >= tp if d > 0 else L[j] <= tp
+        if s_hit:
+            return -1.0, "S", j
+        if t_hit:
+            return 2.0, "T", j
+    return d * (C[r + N] - e) / a, "X", r + N
+
+
+sd = json.load(open(sig_path))
+trades = []
+for s in sd["signals"]:
+    r = row_of[pd.Timestamp(s["ts"]).to_pydatetime()]
+    if r + N >= len(C):
+        continue
+    d = 1 if s["direction"] == "BUY" else -1
+    a = abs(s["entry"] - s["sl"])
+    R, kind, xj = walk(r, d, a)
+    trades.append({"row": r, "exit_row": xj, "ts": df["ts"].iloc[r], "dir": s["direction"], "A": a,
+                   "entry": s["entry"], "tp": s["tp"], "R": R, "kind": kind})
+trades.sort(key=lambda t: t["row"])
+
+res = {"config": "v2_htfcrt_2026_08", "usd_to_inr": u, "cost_usd_per_oz": c_exit,
+       "max_trades_per_day": MAX_PER_DAY, "max_daily_loss_frac": DAY_STOP, "accounts": {}}
+for acc in ("A", "B"):
+    rules = AccountRules.from_capital_management({**cm, "active_account": acc}, consumer="s15_account")
+    K, SLmax = rules.capital_inr, rules.max_sl_inr
+    priced = []
+    reasons = {"size_below_min_lot": 0, "net_target_below_min": 0}
+    for t in trades:
+        lots, why = size_trade_lots(SLmax, u, t["A"], float(spec["contract_size"]), float(spec["lot_step"]),
+                                    float(spec["lot_min"]), float(spec["lot_max"]))
+        if lots is None:
+            reasons["size_below_min_lot"] += 1
+            continue
+        ok, why, det = evaluate_net_target(policy, instrument_specs=specs, instrument="XAUUSD", entry=t["entry"],
+                                           target=t["tp"], lots=lots, capital_inr=K, usd_inr_rate=u,
+                                           consumer="s15_account")
+        if not ok:
+            reasons["net_target_below_min"] += 1
+            continue
+        money = (t["R"] * t["A"] - c_exit[t["kind"]]) * float(spec["contract_size"]) * lots * u
+        priced.append({**t, "lots": lots, "risk_inr": t["A"] * 100 * lots * u, "inr": money})
+
+    # ACCOUNT book: one open trade, day limits (UTC calendar day).
+    book, open_until, day, day_n, day_pnl = [], -1, None, 0, 0.0
+    for t in priced:
+        dd = t["ts"].date()
+        if dd != day:
+            day, day_n, day_pnl = dd, 0, 0.0
+        if t["row"] <= open_until or day_n >= MAX_PER_DAY or day_pnl <= -DAY_STOP * K:
+            continue
+        book.append(t)
+        open_until, day_n, day_pnl = t["exit_row"], day_n + 1, day_pnl + t["inr"]
+
+    def stats(rows):
+        if not rows:
+            return {"n": 0}
+        x = np.array([r["inr"] for r in rows])
+        eq = K + np.cumsum(x)
+        peak = np.maximum.accumulate(np.r_[K, eq])[1:]
+        months = (rows[-1]["ts"] - rows[0]["ts"]).days / 30.44 or 1
+        tot = float(x.sum())
+        broke = np.where(eq <= 0)[0]
+        return {"min_equity_inr": float(eq.min()),
+                "ruined_at": str(rows[broke[0]]["ts"]) if len(broke) else None,
+                "ruined_after_trades": int(broke[0] + 1) if len(broke) else None,"n": len(rows), "wins": int((x > 0).sum()), "total_inr": tot, "mean_inr": float(x.mean()),
+                "mean_risk_inr": float(np.mean([r["risk_inr"] for r in rows])),
+                "mean_lots": float(np.mean([r["lots"] for r in rows])),
+                "max_drawdown_inr": float((peak - eq).max()), "return_pct_of_K": 100 * tot / K,
+                "after_tax_inr": tot * (1 - policy.tax_rate_on_profit) if tot > 0 else tot,
+                "trades_per_month": len(rows) / months}
+
+    out = {"K": K, "I": rules.investment_inr, "SL_max": SLmax,
+           "min_net_target_inr": policy.min_net_target_inr(K), "rejected": reasons, "books": {}}
+    for bname, rows in (("EVERY", priced), ("ACCOUNT", book)):
+        for p, f in (("all", lambda t: True), ("insample", lambda t: t["ts"] < SPLIT),
+                     ("holdout", lambda t: t["ts"] >= SPLIT)):
+            for dname in ("BUY", "SELL", "BOTH"):
+                rr = [t for t in rows if f(t) and (dname == "BOTH" or t["dir"] == dname)]
+                out["books"][f"{bname}|{dname}|{p}"] = stats(rr)
+    res["accounts"][acc] = out
+    print(acc, "K", K, "SLmax", SLmax, "rejected", reasons, flush=True)
+    for k, v in out["books"].items():
+        if v["n"]:
+            print(f"  {k:24s} n={v['n']:5d} win={v['wins']/v['n']:.3f} total={v['total_inr']:+12,.0f} "
+                  f"mean={v['mean_inr']:+8,.0f} risk={v['mean_risk_inr']:7,.0f} lots={v['mean_lots']:.2f} "
+                  f"maxDD={v['max_drawdown_inr']:10,.0f} ret={v['return_pct_of_K']:+.1f}% /mo={v['trades_per_month']:.1f} "
+                  f"minEq={v['min_equity_inr']:,.0f} ruined={v['ruined_at']} after={v['ruined_after_trades']}")
+out_path.write_text(json.dumps(res, indent=1, default=str))

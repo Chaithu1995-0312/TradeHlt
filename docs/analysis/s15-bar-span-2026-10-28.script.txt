@@ -1,0 +1,148 @@
+"""S15 replayed and walked on several bar spans built from the same M15 bytes.
+
+Bar span D in {M15 (native), H1, H4, D1, W1}: HTF bars from research.resample (the one merging
+authority, corpus market calendar) via research.bar_pipeline.htf.build_htf_frame. Per span:
+FeaturePipeline(timeframe=D) -> S15StructureMomentum(D).compute on every row -> section-9 equation
+(entry C(t), SL C-A, TP C+2A, N=40 bars of THAT span, wick, SL first) -> F-082 cost (no swap: XAUUSD
+swap is not measured; nights held reported). Control: every bar of that span, same geometry.
+Split: same 70/30 time split as section 8 (2025-10-14 21:07:30 UTC), by signal bar label.
+usage: s15_tf.py <csv> <out.json>
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from config_layer.crt_engine_v2 import Candle  # noqa: E402
+from data_ingestion.corpus_store import load  # noqa: E402
+from features.feature_pipeline import FeaturePipeline  # noqa: E402
+from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
+from research.bar_pipeline.htf import build_htf_frame  # noqa: E402
+from research.costs import xau_measured_cost_model  # noqa: E402
+from strategies.s15_structure_momentum import S15StructureMomentum  # noqa: E402
+
+csv, out_path = sys.argv[1], Path(sys.argv[2])
+N, CTRL_FROM = 40, 300
+SPLIT = pd.Timestamp("2025-10-14 21:07:30", tz="UTC")
+COST = xau_measured_cost_model()
+KIND = {"S": "SL_HIT", "T": "TP_HIT", "X": "TIMEOUT"}
+
+corp = load(csv, "XAUUSD", "M15", sequence_check=False)
+raw = corp.frame()
+raw.columns = [c.strip().lower() for c in raw.columns]
+raw["timestamp"] = pd.to_datetime(raw["timestamp"], utc=True)
+print("corpus", corp.identity, len(raw), raw["timestamp"].iloc[0], raw["timestamp"].iloc[-1], flush=True)
+candles = [Candle(timestamp=t.to_pydatetime(), open=float(o), high=float(h), low=float(l), close=float(c),
+                  volume=float(v), index=i)
+           for i, (t, o, h, l, c, v) in enumerate(zip(raw["timestamp"], raw["open"], raw["high"], raw["low"],
+                                                       raw["close"], raw["volume"]))]
+
+
+def frame_for(rule):
+    if rule == "M15":
+        return raw[["timestamp", "open", "high", "low", "close", "volume"]].copy(), {"rule": "M15"}
+    f, st = build_htf_frame(candles, rule, corp.calendar)
+    f["timestamp"] = pd.to_datetime(f["timestamp"], utc=True)
+    return f[["timestamp", "open", "high", "low", "close", "volume"]].copy(), st
+
+
+def walk(Hs, Ls, Cs, r, e, a, d):
+    sl, tp = e - d * a, e + d * 2 * a
+    for j in range(r + 1, r + 1 + N):
+        if (Ls[j] <= sl) if d > 0 else (Hs[j] >= sl):
+            return -1.0, "S", j
+        if (Hs[j] >= tp) if d > 0 else (Ls[j] <= tp):
+            return 2.0, "T", j
+    return d * (Cs[r + N] - e) / a, "X", r + N
+
+
+rng = np.random.default_rng(20261028)
+
+
+def summ(rows):
+    if not rows:
+        return {"n": 0}
+    y = np.array([x["net"] for x in rows])
+    bs = [rng.choice(y, len(y)).mean() for _ in range(1000)]
+    return {"n": len(rows), "net": float(y.mean()), "gross": float(np.mean([x["gross"] for x in rows])),
+            "cost_r": float(np.mean([x["cost"] for x in rows])),
+            "p_target": float(np.mean([x["kind"] == "T" for x in rows])),
+            "mean_bars_held": float(np.mean([x["bars"] for x in rows])),
+            "mean_nights_held": float(np.mean([x["nights"] for x in rows])),
+            "ci95_net": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]}
+
+
+res = {"corpus": corp.identity, "N_bars": N, "split": str(SPLIT), "swap": "UNMEASURED, not charged", "spans": {}}
+for rule in ("M15", "H1", "H4", "D1", "W1"):
+    frame, st = frame_for(rule)
+    entry = {"bars": len(frame), "first": str(frame["timestamp"].iloc[0]), "last": str(frame["timestamp"].iloc[-1])}
+    try:
+        fin = frame.copy()
+        fin["timestamp"] = fin["timestamp"].dt.tz_convert(None)  # pipeline takes naive UTC, as corp.frame() gives
+        enriched, vectors = FeaturePipeline(fin, calendar=corp.calendar, timeframe=rule).run()
+    except Exception as exc:  # reported, not swallowed
+        entry["status"] = f"FEATURES_UNAVAILABLE: {type(exc).__name__}: {str(exc).splitlines()[0][:200]}"
+        res["spans"][rule] = entry
+        print(rule, entry, flush=True)
+        continue
+    ts = pd.to_datetime(enriched["timestamp"], utc=True)
+    Ts = frame["timestamp"].reset_index(drop=True)
+    pos = {t: i for i, t in enumerate(Ts)}
+    Os, Hs, Ls, Cs = (frame[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+    s15 = S15StructureMomentum("XAUUSD", rule)
+    cols = list(CANONICAL_FEATURES)
+    counts, sig = {}, []
+    for i in range(len(vectors)):
+        v = vectors[i].tolist()
+        feat = {name: v[k] for k, name in enumerate(cols) if k < len(v)}
+        rr = enriched.iloc[i]
+        feat["close"] = float(rr["close"])
+        candle = {"close": float(rr["close"]), "high": float(rr["high"]), "low": float(rr["low"]),
+                  "open": float(rr["open"]), "volume": float(rr["volume"]), "timestamp": ts.iloc[i].to_pydatetime()}
+        try:
+            out = s15.compute(feat, candle)
+        except Exception as exc:  # orchestrator treats it as no signal
+            counts[type(exc).__name__] = counts.get(type(exc).__name__, 0) + 1
+            continue
+        counts[out.signal] = counts.get(out.signal, 0) + 1
+        if out.signal in ("BUY", "SELL"):
+            sig.append((pos[ts.iloc[i]], 1 if out.signal == "BUY" else -1, float(out.entry), abs(out.entry - out.sl)))
+    entry["features_rows"] = len(vectors)
+    entry["s15_counts"] = counts
+
+    def trade(r, d, e, a):
+        if r + N >= len(Cs) or not a > 0:
+            return None
+        R, k, j = walk(Hs, Ls, Cs, r, e, a, d)
+        c = COST.cost_r(e, a, exit_kind=KIND[k], direction="long" if d > 0 else "short")
+        nights = int((Ts[j].normalize() - Ts[r].normalize()).days)
+        return {"gross": R, "net": R - c, "cost": c, "kind": k, "bars": j - r, "nights": nights,
+                "period": "insample" if Ts[r] < SPLIT else "holdout"}
+
+    cells = {}
+    for dn, d in (("BUY", 1), ("SELL", -1)):
+        rows = [t for t in (trade(r, dd, e, a) for r, dd, e, a in sig if dd == d) if t]
+        for p in ("insample", "holdout"):
+            cells[f"{dn}|{p}"] = summ([t for t in rows if t["period"] == p])
+    prevC = np.r_[np.nan, Cs[:-1]]
+    TR = np.nanmax(np.c_[Hs - Ls, np.abs(Hs - prevC), np.abs(Ls - prevC)], axis=1)
+    ATR = pd.Series(TR).rolling(14).mean().to_numpy()
+    start = CTRL_FROM if rule == "M15" else 14
+    for dn, d in (("CONTROL_LONG", 1), ("CONTROL_SHORT", -1)):
+        rows = [t for t in (trade(r, d, Cs[r], ATR[r]) for r in range(start, len(Cs))) if t]
+        for p in ("insample", "holdout"):
+            cells[f"{dn}|{p}"] = summ([t for t in rows if t["period"] == p])
+    entry["cells"] = cells
+    entry["htf_stats"] = st
+    res["spans"][rule] = entry
+    print(rule, {k: entry[k] for k in ("bars", "features_rows", "s15_counts")}, flush=True)
+    for k, v in cells.items():
+        if v["n"]:
+            print(f"  {k:22s} n={v['n']:6d} net={v['net']:+.3f} [{v['ci95_net'][0]:+.3f},{v['ci95_net'][1]:+.3f}] "
+                  f"gross={v['gross']:+.3f} cost={v['cost_r']:.3f} pT={v['p_target']:.3f} "
+                  f"bars={v['mean_bars_held']:.1f} nights={v['mean_nights_held']:.1f}", flush=True)
+out_path.write_text(json.dumps(res, indent=1, default=str))

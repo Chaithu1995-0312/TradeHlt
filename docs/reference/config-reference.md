@@ -159,8 +159,10 @@ Consumed by `src/config_layer/execution_planner.py` (`ExecutionPlannerV1_2`).
 
 | Key                           | Type  | Active value | Read by |
 | ----------------------------- | ----- | ------------ | ------- |
-| `partial_tp_breakeven_enabled`| bool  | `true`       | `src/runtime/backtest_v2.py:2094` (strict `_require_bt_cfg`) |
-| `partial_tp_fraction`         | float | `0.5`        | `src/runtime/backtest_v2.py:2095` (strict; see F-056) |
+| `partial_tp_breakeven_enabled`| bool  | `false` in every config — HARD RULE (user 2026-10-29) | `src/runtime/backtest_v2.py:475` (strict, `BacktestConfig.tp1_partial`), `config_layer.setup.Setup`, `live.order_manager.OrderManager`, `core.position_sizing.tp1_fraction_from_execution_planner` |
+| `partial_tp_fraction`         | float | `0.5` (unused while the partial is off) | `src/runtime/backtest_v2.py:3480` (strict; see F-056) |
+
+> **Partial OFF (active since 2026-10-29, user decision).** With `partial_tp_breakeven_enabled: false` TP1 is **not an event**: `ExecutionEngine` (`tp1_partial=False`) keeps the original stop and the whole position exits at TP2 or the stop; the backtest ledger books the full position; the min-net-target check prices the whole trade at TP2; the live `OrderManager` sends `take_profit_2` as the single take profit. **Hard rule:** TP2 is the final target in every config — `core.position_sizing.require_tp2_final` (read by `Setup`, `BacktestConfig`, the live hook and the live-rail orchestrator) refuses `true`, and `tests/test_tp2_final_all_configs.py` pins every non-archived config to `false`. Ultron's `min_rr_ratio` judges `trade_plan["rr_ratio"]` = reward to **TP2** (TP1 ratio kept as the audit field `rr_ratio_tp1`). The text below describes the old `true` behaviour (engine unit tests only).
 
 > **The key name and the behaviour disagree, and the code is what runs.**
 > `partial_tp_breakeven_enabled` reads as *"move the stop to breakeven"*. **It does not.**
@@ -400,14 +402,16 @@ Written by `PromotionManager._execute_promotion()` on every successful promote.
 | `slippage_enabled`         | bool  | `true`     |
 | `slippage_atr_fraction`    | float | `0.10`     |
 | `slippage_seed`            | int   | `42`       |
+| `cost_basis`               | str   | `measured_component` (active) / `simulated` | Strict (2026-10-29). `measured_component`: the ledger books fills from `instrument_specs.<SYM>.round_trip_cost` (the min-net-target admission's cost block), commission included, exit cost by order type, tax on winning trades — a same-session TP2 trade books exactly its admission estimate (`docs/architecture/execution_state_equation.md` §13). `simulated`: the legacy `simulated_spread_pct` + `slippage_*` knobs below, no commission/tax (ignored on the measured basis). |
 | `simulated_spread_pct`     | float | `0.0002`   |
 | `initial_capital`          | float | `100000.0` |
 | `risk_pct_per_trade`       | float | `0.03` (active, 2026-10-17 user account rules; fraction of capital) |
-| `use_compounding`          | bool  | `true`     |
+| `use_compounding`          | bool  | `false` (hard rule) | User 2026-10-29 "Fixed ₹3,000": the stop budget and minimum net target are fixed rupees of the selected account, never a share of a moving balance. `core.position_sizing.require_fixed_account_budget` refuses `true`. Sizing also adds a full stop's measured round-trip cost (backtest journal, UltronRiskGate, live hook). |
 | `gap_reset_enabled`        | bool  | `true`     |
 | `gap_reset_minutes`        | int   | `120`      |
 | `event_flush_every`        | int   | `100`      |
 | `transition_path_window`   | int   | `16`       |
+| `strategy_observation_schedule` | str | `candidate` (strict, `candidate` \| `every_bar`; SB-03: when strategy state advances — only on CRT trade-candidate bars vs once per closed candle with a feature row. `every_bar` on the active config needs separate approval) |
 
 ✅ **Runtime status**: Confirmed consumed by `src/runtime/backtest_v2.py` via `BacktestConfig.from_prod_config()`.
 
@@ -579,7 +583,9 @@ SQLite-like trade store for live mode: `path`, `wal_mode`, `timeout`.
 
 **User account rules (2026-10-17).** Two INR accounts, A = ₹10,00,000 and B = ₹1,00,000. Per trade: invest 10% of capital, max stop loss 30% of the trade (3% of capital), min target 30% of the trade net of taxes and round-trip costs. The per-trade risk keys elsewhere are aligned to 3% of capital: `backtest.risk_pct_per_trade` 0.03, `portfolio.risk_pct` 0.03, `execution_planner.risk_percent` 3.0, `ultron_risk_gate.max_risk_per_trade_pct` 3.0. Not yet enforced by code: choosing account A vs B, and the 10% investment as a position cap.
 
-**Minimum net target (enforced 2026-10-17).** A trade is rejected when its TP2 profit at the sized lots, minus the measured round-trip cost (`instrument_specs.XAUUSD.round_trip_cost`: half spread 0.045, commission 0.04 per leg, entry slippage 0.09 USD/oz → 0.26 USD/oz for a target exit) and minus 31.2% tax, is below `min_net_target_fraction_of_trade` × `per_trade_investment_pct` × capital (₹3,000 on ₹1 lakh, ₹30,000 on ₹10 lakh). Checked in the backtest (`TradeJournal.on_trade_opened`, reason `net_target_below_min`) and the live gate (`UltronRiskGate` Check 8). Function: `core.position_sizing.evaluate_net_target`. A config that cannot price a trade in INR declares the rule off.
+**Minimum net target (enforced 2026-10-17; basis changed 2026-10-29 by user decision to the completed trade).** A trade is rejected when its completed profit — `execution_planner.partial_tp_fraction` (0.5) of the sized lots at TP1 plus the runner at TP2 — minus the measured round-trip cost (`instrument_specs.XAUUSD.round_trip_cost`: half spread 0.045, commission 0.04 per leg, entry slippage 0.09 USD/oz → 0.26 USD/oz for a target exit) and minus 31.2% tax, is below `min_net_target_fraction_of_trade` × `per_trade_investment_pct` × capital (₹3,000 on ₹1 lakh, ₹30,000 on ₹10 lakh). Checked in the backtest (`TradeJournal.on_trade_opened`, reason `net_target_below_min`) and the live gate (`UltronRiskGate` Check 8). Function: `core.position_sizing.evaluate_net_target`. A config that cannot price a trade in INR declares the rule off.
+
+**Per-account limits (2026-11-02, user decision).** An entry in `accounts` may declare its own `per_trade_investment_pct`, `max_sl_fraction_of_trade`, `min_net_target_fraction_of_trade`, `tax_rate_on_profit` (replacing the flat value for that account) and `max_daily_loss_pct`, `max_portfolio_risk_pct` (replacing the `ultron_risk_gate` value, percent of capital). Anything else on an account (besides `label`, `total_capital_inr`, `source`, `_`-comments) is refused. Read by `core.position_sizing.active_account_view` / `AccountRules` / `NetTargetPolicy` and `UltronRiskGate.gate_limit`. A and B declare none. **Active account is `C`**: the FundedNext $6,000 free trial (login 35325025, ends 2026-11-14), `total_capital_inr` 504000 ($6,000 × 84), stop share 0.15 (1.5% of capital = $90 all-in), min net share 0.15 ($90, tax 31.2% kept), daily 4.5% (3 full losses = $270 < FundedNext's $300), open risk 1.5% (one full-size trade at a time). Not enforced: FundedNext's 10% ($600) overall loss and its daily-limit basis/reset; `uat.kill_switch` rupee limits stay account-B values (stricter for C).
 
 **Daily stop (2026-10-17).** Plan: up to 10 trades a day, expecting 7 wins and 3 losses. The day stops after the 3rd full loss: `ultron_risk_gate.max_daily_loss_pct` 9.0 (enforced; trips at ≥ 9%), `kill_switch_daily_loss_inr` 9000, `uat.kill_switch.daily_loss_limit_inr` 9000. Applied to every production config that carries these keys; `*_archived_*` rollback snapshots and the `.bak` file are left as history.
 

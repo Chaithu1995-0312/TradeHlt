@@ -1,5 +1,10 @@
 # Runtime Memory (navigation)
 
+> 2026-11-02 FM residual fixes: forced gap/end-of-feed closes pass a remaining-quantity
+> price to the journal, which retains the filled TP1 leg and its carry date. Enabled
+> BitNet requires artifact semantic compatibility; legacy approval scores fresh inputs.
+> [Scope and contracts](../implementation_plan/fm-residual-fixes-2026-11-02.md).
+
 > **Last generation:** 2026-09-05  
 > **Code-first:** `src/runtime/**` is authoritative on conflict.
 
@@ -74,13 +79,24 @@ artifacts use the existing file-hash authority, never OHLCV clock admission.
 
 ## Important contracts
 
+L8 ledger-entry trace evidence is emitted only after `TradeJournal.on_trade_opened`
+has produced the matching admitted `TradeRecord`. A zero-size or minimum-net refusal
+must not emit an L8 PASS. A same-bar journal refusal is handed back to the engine's
+guarded `reject_unbooked_trade`: record `TRADE_ADMISSION_REJECTED`, discard the unrealised
+intent and reset through the existing state-machine authority, without a fill or PnL.
+The user's EQV-01 choice (2026-10-31) applies the same guarded cancellation to actual
+EngineRunner fusion vetoes, including fail-closed errors. A configured bypass remains
+a pass; drift and phase-5 policies are unchanged by this fusion-only change.
+Integration coverage: `tests/test_backtest_admission_trace.py`, `tests/test_journal_refusal_lifecycle.py`, `tests/test_fusion_veto_lifecycle.py`; runner timeframe propagation
+and unknown-timeframe refusal: `tests/flow_review/test_fr_055.py`.
+
 1. **No lookahead** in stream consumers — generator + integrity conjunction.  
 2. **L3** `dataset_integrity` is **not** universal (F-039): many research paths are L1/L2 only.  
 3. **`backtest.engine_gate_enabled`** controls whether EngineRunner fusion gate runs in backtest.  
 4. Live capital path: EngineRunner → ExecutionPlanner → **UltronRiskGate** (not RegimeGovernor).  
 5. Config: `backtest` section + ACTIVE production version; programmatic `BacktestRunner` without CRTConfig can hit ConfigBuilder split-brain (F-057 — see findings).
 6. **`crt_construction_trace` is OBSERVATION ONLY** (CH-resolver-engine-envelope). Section absent on ACTIVE_VERSION `v2_htfcrt_2026_08`; present and default-off on non-active `v4_dual_construction_2026_09`. Emit runs AFTER `process_candle`. Schema v2.0.0 joins engine `S_t` (state + this-bar `transition_log` slice + `get_live_metrics()`) beside resolver `F_t | S_t` (`resolve_metadata()` — no rival state label). Injection stays `"none"` (F-069). Decision-neutrality of the v2 envelope: 3-arm A/B/C at `logs/dual_construction_v2/XAUUSD_dual_construction_run_summary.json`. Grants no G001.
-7. **Engine-state path = `runtime/crt_bar_driver.CRTBarDriver`** (2026-10-15). HTF reset clock, ParentCRT push, warmup/init, [G4] gap reset, spread and `process_candle` live there; `BacktestRunner.run` keeps only its journal/observation code around the driver calls (`HTFBuilder`/`GapDetector` re-exported from `backtest_v2`). Nothing after `process_candle` writes engine state. The live rail's optional shadow engine (`CRTShadowEngine`, `execution_planner.live_sl_anchor=crt_engine_stop`) uses the same driver.
+7. **Engine-state path = `runtime/crt_bar_driver.CRTBarDriver`** (2026-10-15). HTF reset clock, ParentCRT push, warmup/init, [G4] gap reset, spread and `process_candle` live there; `BacktestRunner.run` keeps its journal/observation code around the driver calls (`HTFBuilder`/`GapDetector` re-exported from `backtest_v2`). After a same-bar journal refusal or actual fusion veto, the runner calls the engine-owned `reject_unbooked_trade` handover rather than assigning engine state itself (2026-10-31). The live rail's optional shadow engine (`CRTShadowEngine`, `execution_planner.live_sl_anchor=crt_engine_stop`) uses the same driver.
 
 ## Reading order
 

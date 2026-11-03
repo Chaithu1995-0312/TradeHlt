@@ -1,0 +1,134 @@
+"""S15 signals -> forward_walk, written as closed-form OHLC equations and checked against the kernel.
+
+Equation (long; short mirrors), A = entry - sl (price ATR), k = 1..N bars after the signal bar t:
+  u_k = (H_{t+k} - C_t)/A   d_k = (L_{t+k} - C_t)/A   c_k = (C_{t+k} - C_t)/A   o_k = (O_{t+k} - C_t)/A
+  tau_S = min{k : d_k <= -1}   tau_T = min{k : u_k >= 2}        (inf when none in 1..N)
+  R = -1        if tau_S <= tau_T  (a bar touching both -> stop)
+  R = +2        if tau_T <  tau_S
+  R = c_N       if both inf (timeout, marked to the last close)
+Variants: gap  -> stop R = min(o_{tau_S}, -1)  (AdverseFill(model_gaps=True), slippage 0)
+          close-> u_k, d_k replaced by c_k      (exit_model="close_only", fills at the level)
+usage: s15_fw_equation.py <csv> <signals.json> <out.json>
+"""
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+from research.contracts import Signal  # noqa: E402
+from research.measurement.forward_walk import AdverseFill, forward_walk  # noqa: E402
+from research.state_entry.extract import Bar  # noqa: E402
+
+csv, sig_path, out_path = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+N, SL_M, TP_M, CTRL_FROM = 40, 1.0, 2.0, 300
+
+corp = load(csv, "XAUUSD", "M15", sequence_check=False)
+df = corp.frame()
+df.columns = [c.strip().lower() for c in df.columns]
+df["ts"] = pd.to_datetime(df["timestamp"], utc=True)
+O, H, L, C = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+n = len(C)
+bars = [Bar(timestamp=t.to_pydatetime(), open=o, high=h, low=l, close=c, index=i)
+        for i, (t, o, h, l, c) in enumerate(zip(df["ts"], O, H, L, C))]
+row_of = {b.timestamp: b.index for b in bars}
+t0, t1 = df["ts"].iloc[0], df["ts"].iloc[-1]
+SPLIT = t0 + (t1 - t0) * 0.7
+print("corpus", corp.identity, n, t0, t1, "split", SPLIT, flush=True)
+
+prevC = np.r_[np.nan, C[:-1]]
+TR = np.nanmax(np.c_[H - L, np.abs(H - prevC), np.abs(L - prevC)], axis=1)
+ATR = pd.Series(TR).rolling(14).mean().to_numpy()
+
+
+def equation(rows, d, A, variant):
+    """Closed-form R for entries at C[rows], direction d (+1 long / -1 short), risk A."""
+    k = np.arange(1, N + 1)
+    idx = rows[:, None] + k[None, :]                                   # (m, N)
+    e = C[rows][:, None]
+    a = A[:, None]
+    if d > 0:
+        fav, adv = (H[idx] - e) / a, (L[idx] - e) / a
+    else:
+        fav, adv = (e - L[idx]) / a, (e - H[idx]) / a
+    c = d * (C[idx] - e) / a
+    o = d * (O[idx] - e) / a
+    # Level tests in PRICE (L <= C_t - A, H >= C_t + 2A), as the kernel does: dividing by A first
+    # loses bars that land exactly on a level to the cent (3 of 94k control rows in the first run).
+    sl, tp = e - d * SL_M * a, e + d * TP_M * a
+    if d > 0:
+        lo, hi = (C[idx], C[idx]) if variant == "close" else (L[idx], H[idx])
+        hit_s, hit_t = lo <= sl, hi >= tp
+    else:
+        lo, hi = (C[idx], C[idx]) if variant == "close" else (L[idx], H[idx])
+        hit_s, hit_t = hi >= sl, lo <= tp
+    inf = N + 1
+    tau_s = np.where(hit_s.any(1), hit_s.argmax(1) + 1, inf)
+    tau_t = np.where(hit_t.any(1), hit_t.argmax(1) + 1, inf)
+    stop_r = -SL_M * np.ones(len(rows))
+    if variant == "gap":
+        stop_r = np.minimum(o[np.arange(len(rows)), np.clip(tau_s, 1, N) - 1], -SL_M)
+    r = np.where((tau_s <= tau_t) & (tau_s <= N), stop_r,
+                 np.where(tau_t < tau_s, TP_M / SL_M, c[:, -1]))
+    kind = np.where((tau_s <= tau_t) & (tau_s <= N), "S", np.where(tau_t < tau_s, "T", "X"))
+    return r, kind
+
+
+def kernel(rows, d, A, variant):
+    out = []
+    for r, a in zip(rows, A):
+        s = Signal(instrument="XAUUSD", timestamp=bars[r].timestamp, entry_index=int(r),
+                   direction="long" if d > 0 else "short", entry=float(C[r]),
+                   sl_atr_mult=SL_M, tp_atr_mult=TP_M, atr=float(a))
+        oc = forward_walk(s, bars[r + 1:r + 1 + N], max_forward=N,
+                          exit_model="close_only" if variant == "close" else "intrabar_fixed",
+                          adverse_fill=AdverseFill(model_gaps=True) if variant == "gap" else None)
+        out.append(oc.rr_achieved)
+    return np.array(out)
+
+
+sd = json.load(open(sig_path))
+sets = {}
+for dname, d in (("BUY", 1), ("SELL", -1)):
+    rows, A = [], []
+    for s in sd["signals"]:
+        if s["direction"] != dname:
+            continue
+        r = row_of[pd.Timestamp(s["ts"]).to_pydatetime()]
+        if r + N < n:
+            rows.append(r)
+            A.append(abs(s["entry"] - s["sl"]))
+            assert abs(s["entry"] - C[r]) < 1e-9 and abs(s["tp"] - (C[r] + d * TP_M * A[-1])) < 1e-6
+    sets[dname] = (np.array(rows), np.array(A), d)
+ctl = np.arange(CTRL_FROM, n - N)
+ctl = ctl[np.isfinite(ATR[ctl]) & (ATR[ctl] > 0)]
+sets["EVERY_BAR_LONG"] = (ctl, ATR[ctl], 1)
+sets["EVERY_BAR_SHORT"] = (ctl, ATR[ctl], -1)
+
+is_in = (df["ts"] < SPLIT).to_numpy()
+res = {"corpus": corp.identity, "rows": n, "split": str(SPLIT), "N": N, "sl_atr": SL_M, "tp_atr": TP_M,
+       "basis": "GROSS R, no cost", "parity": {}, "cells": {}}
+for name, (rows, A, d) in sets.items():
+    for variant in ("wick", "gap", "close"):
+        r_eq, kind = equation(rows, d, A, variant)
+        r_k = kernel(rows, d, A, variant)
+        diff = float(np.max(np.abs(r_eq - r_k)))
+        res["parity"][f"{name}|{variant}"] = {"n": int(len(rows)), "max_abs_diff": diff}
+        for p, m in (("insample", is_in[rows]), ("holdout", ~is_in[rows])):
+            rr, kk = r_eq[m], kind[m]
+            x = kk == "X"
+            res["cells"][f"{name}|{variant}|{p}"] = {
+                "n": int(m.sum()), "mean_R": float(rr.mean()),
+                "p_target": float(np.mean(kk == "T")), "p_stop": float(np.mean(kk == "S")),
+                "p_timeout": float(np.mean(x)),
+                "mean_timeout_R": float(rr[x].mean()) if x.any() else None,
+                "mean_stop_R": float(rr[kk == "S"].mean()) if (kk == "S").any() else None,
+            }
+        print(name, variant, "parity", diff, {p: round(res["cells"][f"{name}|{variant}|{p}"]["mean_R"], 3)
+                                               for p in ("insample", "holdout")}, flush=True)
+out_path.write_text(json.dumps(res, indent=1, default=str))

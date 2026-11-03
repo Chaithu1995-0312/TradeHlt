@@ -23,7 +23,7 @@ tool. The runtime harnesses (backtest / live) are programmatic entries; candle f
 |---|---|---|---|---|
 | **CLI scripts** (~48) | `scripts/**/*.py` (`__main__`/argparse) | `python scripts/<cat>/<x>.py …` | [`cli-matrix.md`](../reference/cli-matrix.md) (registered cmds) | MATCH — 3 dev scripts (`manual_backtest.py`, `backtest_debug_harness.py`, `maintenance/fix_bom.py`) unregistered **BY-DESIGN** |
 | **Control-plane commands** (45) | `src/control_plane/registry.py:197 · core_command_specs` | `localhost:8787` UI / `POST /commands/{id}/runs` | [`control-plane.md`](../reference/control-plane.md) | MATCH |
-| **Control-plane HTTP routes** (~40) | `src/control_plane/server.py:1658 · do_GET`, `src/control_plane/server.py:2087 · do_POST` | GET/POST `/runs`,`/commands`,`/api/*`,`/catalog`,… | [`control-plane.md`](../reference/control-plane.md) (full route table) | was DRIFT-DOC → now MATCH (route table added; re-verified 2026-09-15) |
+| **Control-plane HTTP routes** (~40) | `src/control_plane/server.py:1689 · do_GET`, `src/control_plane/server.py:2217 · do_POST` | GET/POST `/runs`,`/commands`,`/api/*`,`/catalog`,… | [`control-plane.md`](../reference/control-plane.md) (full route table) | was DRIFT-DOC → now MATCH (route table added; re-verified 2026-09-15) |
 | **Agent tools** (25 / 17 intents) | `src/agent/cli.py:49 · main` (REPL) | `python -m src.agent.cli` | [`agent-reference.md`](../reference/agent-reference.md) | MATCH |
 | **Backtest replay** | `src/runtime/backtest_v2.py:2419 · run` (→ `src/core/engine_runner.py:640 · run`) | CSV in `data/` → metrics; cmd `backtest.v2` | [`signal-flow.md`](signal-flow.md) §1 | MATCH (exercised path; re-verified 2026-09-15 after layer_trace instrumentation shifted `run` +656 lines) |
 | **Live tick** | `src/runtime/live_engine_hook.py:961 · process` | one candle → engines → planner → Ultron → order | [`live-execution.md`](../topics/live-execution.md) | **NO-CALLER** — no production loop invokes it today (F-010 live unverified; F-013) |
@@ -34,7 +34,7 @@ tool. The runtime harnesses (backtest / live) are programmatic entries; candle f
 
 | Exit | Writer (`path:line · Symbol`) | Artifact path | Doc | Verdict |
 |---|---|---|---|---|
-| **Broker order** | `src/live/mt5_bridge.py:150 · send_order`, `src/live/mt5_bridge.py:266 · close_position` | MetaTrader 5 (broker; dry-run-gated) | [`live-execution.md`](../topics/live-execution.md) | MATCH |
+| **Broker order** | `src/live/mt5_bridge.py:185 · send_order`, `src/live/mt5_bridge.py:266 · close_position` | MetaTrader 5 (broker; dry-run-gated) | [`live-execution.md`](../topics/live-execution.md) | MATCH |
 | **Telegram alert** | `src/live/telegram_bridge.py:152 · send_signal_alert`, `:181 · send_kill_switch`, `:200 · send_daily_summary` | Telegram Bot API | [`live-execution.md`](../topics/live-execution.md) | DRIFT-DOC — method list now noted |
 | **Decision audit (spine)** | `src/core/collector.py:73 · collect` | `logs/collector.jsonl` | [`schemas.md`](../reference/schemas.md) §9 | MATCH |
 | **Trade journal** | `src/journal/trade_logger.py` (`TradeLogger.log`) | `logs/trade_journal.jsonl` | [`schemas.md`](../reference/schemas.md) §9 | was DRIFT → catalogued |
@@ -44,7 +44,7 @@ tool. The runtime harnesses (backtest / live) are programmatic entries; candle f
 | **Backtest outputs** | `src/runtime/backtest_v2.py:2486 · _write_trades`, `:2463 · _write_summary`, `:2509 · _write_events` | `results/…/{instrument}_{trades.csv,summary.json,events.jsonl}` | [`schemas.md`](../reference/schemas.md) §9 | was DRIFT → catalogued (re-verified 2026-09-15, layer_trace instrumentation + prior HTF-clock additions shifted these +52 lines since 2026-09-10; re-verified 2026-10-15 after HTFBuilder/GapDetector moved to `runtime/crt_bar_driver.py`, −147 lines) |
 | **Model artifacts** | `src/core/model_registry.py` (`register`/`_save_atomic`, GOV-3) | `models/{registry.json,gaussian_*.json,zone_registry.json,rr_model*}` | [`governance.md`](../reference/governance.md), [`training-calibration.md`](../topics/training-calibration.md) | DRIFT-DOC — atomic/active.txt details thin |
 | **Config promotion** | `src/governance/promotion_manager.py:499 · _write_to_registry`, `:723 · _log_event` | `configs/production/{version}.json`, `configs/promotion_log.jsonl`, `ACTIVE_VERSION` | [`governance.md`](../reference/governance.md) | MATCH |
-| **HTTP responses** | `src/control_plane/server.py:1651 · do_GET` / `:2050 · do_POST` | JSON to `localhost:8787` clients | [`control-plane.md`](../reference/control-plane.md) | MATCH |
+| **HTTP responses** | `src/control_plane/server.py:1689 · do_GET` / `:2217 · do_POST` | JSON to `localhost:8787` clients | [`control-plane.md`](../reference/control-plane.md) | MATCH |
 | **Generated docs** | `scripts/analysis/gen_code_map.py`, `scripts/analysis/gen_citation_map.py` | `graph.dot`, `docs/architecture/*.generated.md` | [`code-map.md`](code-map.md), `CLAUDE.md §6.3` | MATCH (tooling output) |
 
 ## Drift summary (post-reconciliation)

@@ -1,0 +1,23 @@
+{
+  "threshold_fms": 52,
+  "id_range": "FM-184..FM-235",
+  "design_role_counts": {
+    "GPU_FINAL_PHASE_REVIEW_CANDIDATE_ONLY": 34,
+    "CONSTRAINT_FIXED_NOT_GPU_PROFIT_SEARCH": 6,
+    "LEGACY_COMPATIBILITY_REVIEW_NOT_NEW_MODEL_THRESHOLD": 2,
+    "DIAGNOSTIC_NOT_GPU_PROFIT_TARGET": 9,
+    "RETIRED_EXCLUDED": 1
+  },
+  "source_binding_counts": {
+    "VERSIONED_POLICY_READ": 21,
+    "SOURCE_LITERAL_OR_DIFFERENT_BINDING": 8,
+    "CONFIG_KEY_READ": 22,
+    "RETIRED_NO_CURRENT_PARAMETER_READ": 1
+  },
+  "all_search_enabled": false,
+  "profitable_zone_ratio": "PENDING_USER_DISCUSSION_AFTER_REMAINING_REVIEW",
+  "gpu_phase": "FINAL_PHASE_ONLY",
+  "gpu_executed": false,
+  "static_config_pointer": "v2_htfcrt_2026_08",
+  "claim_limit": "Source-bound parameter-role documentation, not semantic certification, search eligibility, runtime reachability or economic approval"
+}

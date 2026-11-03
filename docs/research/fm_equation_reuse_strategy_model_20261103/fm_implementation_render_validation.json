@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "279 current FM rows",
+      "actual": 279
+    },
+    {
+      "name": "Seven feature columns",
+      "actual": 7
+    },
+    {
+      "name": "543 scoped checks",
+      "actual": 543
+    },
+    {
+      "name": "1979 independent cases",
+      "actual": 1979
+    },
+    {
+      "name": "No caller probe failures",
+      "actual": 0
+    },
+    {
+      "name": "No end-to-end certificates",
+      "actual": 0
+    },
+    {
+      "name": "11 fixed and four evidence findings",
+      "actual": "11:4"
+    },
+    {
+      "name": "Filter review-used",
+      "actual": 197
+    },
+    {
+      "name": "Filter review-not-used",
+      "actual": 82
+    },
+    {
+      "name": "Filter review-failed",
+      "actual": 0
+    },
+    {
+      "name": "Filter review-certified",
+      "actual": 0
+    },
+    {
+      "name": "Filter review-adapter",
+      "actual": 32
+    },
+    {
+      "name": "Filter review-historical",
+      "actual": 32
+    },
+    {
+      "name": "Filter review-transport",
+      "actual": 10
+    },
+    {
+      "name": "Revised contract summary",
+      "actual": true
+    },
+    {
+      "name": "All findings inspectable",
+      "actual": 15
+    },
+    {
+      "name": "Qualified current retest permission",
+      "actual": true
+    },
+    {
+      "name": "Current resolver rule",
+      "actual": true
+    },
+    {
+      "name": "Exact sample z-score declaration",
+      "actual": true
+    },
+    {
+      "name": "Retired policy",
+      "actual": "retired"
+    },
+    {
+      "name": "Current target provenance",
+      "actual": true
+    },
+    {
+      "name": "Fixed issue drawer",
+      "actual": true
+    },
+    {
+      "name": "Blocked clock drawer",
+      "actual": true
+    },
+    {
+      "name": "FM-094 source state link",
+      "actual": true
+    },
+    {
+      "name": "No old retest alias permission",
+      "actual": 0
+    },
+    {
+      "name": "Native identities conservatively held",
+      "actual": true
+    },
+    {
+      "name": "279 current drawers render",
+      "actual": true
+    },
+    {
+      "name": "All nine views render",
+      "actual": true
+    },
+    {
+      "name": "Exact FM search",
+      "actual": 1
+    },
+    {
+      "name": "335 registry identities retained",
+      "actual": 335
+    },
+    {
+      "name": "79 vector positions retained",
+      "actual": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78"
+    },
+    {
+      "name": "Pending GPU metric",
+      "actual": true
+    },
+    {
+      "name": "Prior review is labelled historical",
+      "actual": true
+    }
+  ],
+  "static_rows": 279,
+  "identities": 335,
+  "browser_layout_verified": false
+}

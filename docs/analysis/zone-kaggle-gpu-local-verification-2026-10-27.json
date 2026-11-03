@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "reference_rows": 32,
+  "zones": 8,
+  "dimension": 38,
+  "zone_comparisons": 256,
+  "max_score_abs_error": 3.3306690738754696e-16,
+  "max_cluster_abs_error": 2.220446049250313e-16,
+  "decision_mismatches": 0,
+  "atol": 1e-12,
+  "source_sha256": {
+    "src\\bitnet\\zone_cosine_searcher.py": "73fc2120f5dc2740d8d3ea1ec2c3b8aa78bcf1e834060c0155e3d2e2cf12c714",
+    "src\\engines\\feature_cluster_similarity.py": "d4e7de33ad9560ff907bbec495158c750558d29efe9b18e9572b3f625eadb30b"
+  },
+  "reference_sha256": "45b301ac0a1eb9f03b38ffc329c4ee30b9f6255f372287caf44de2a0050a2fda",
+  "results_sha256": "e2d03e40f145c6c10baa04f61446c1bcf12f26588767f2dea3853a443c26879f",
+  "scope": "Local actual repository CPU functions vs returned Kaggle GPU synthetic cases; no repository source/model uploaded; no live integration."
+}

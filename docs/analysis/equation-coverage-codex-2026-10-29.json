@@ -1,0 +1,2076 @@
+{
+  "snapshot_utc": "2026-10-28T22:13:42.776440+00:00",
+  "scope": "Static entry-point mapping for 13 draft EQ terms; not an exhaustive function partition, coverage refresh, test run, behavior change or semantic/economic certification.",
+  "head": "d23701efbcc24b2f129cefc9556b3f2c8a2490a0",
+  "branch": "semanticos_impl",
+  "tracked_diff_sha256": "434b36a6afb4dbd7b104eef170b8235bd2d788d381b50c3a46c34b9545e0cc80",
+  "active_version_file": "v2_htfcrt_2026_08",
+  "input_sha256": {
+    "flow_review/functions.json": "229b1b68eff75d39275730d4227c125e191614cec7b974f240a9755fe34ae31a",
+    "flow_review/flows.json": "5506c10e9a9605c5d46d1cc58354c98b016901ca56938ed09690bea21d1a2c66",
+    "flow_review/coverage.json": "6ef9d75d58c7271026b369d58bee102c023f7a9bef39943a9388b5895464f0c1",
+    "flow_review/coverage_stats.json": "b0e5af7f49107562968cf39e2183ee6f85c062e6e4580140eea5d00e12b53f65",
+    "flow_review/ledger.jsonl": "d7a646cbfe017ff2cc23ff0402bfbded64638db41d122a82bf55bd563fca2e39",
+    "flow_review/ledger_B.jsonl": "bb6322e3060a3af088ebe6be9077b80b9adda632c43c791e8468b88e6ae265be",
+    "flow_review/ledger_C.jsonl": "8956d7812604f60d32f80de3ba4cd5393a4da0aa0c89dc890675a14bd2151436",
+    "flow_review/ledger_D.jsonl": "82dce0a1340d8ae17f2c643bcb6c19266b43736a37967678aa1fac92a704517a",
+    "flow_review/bugs.jsonl": "5297a527ee1821118370332e13fb0e7adc213cc26acfa218154c5a20da2067bf",
+    "flow_review/bugs_B.jsonl": "f27e70986f0ee11e2f6e079d0e01b5cceadf24a3f2f27dce3056261523114b72",
+    "flow_review/bugs_C.jsonl": "783325821cbefb7f0c13693d77686c00dcda4c5e729f5a9891614f9a4392a906",
+    "flow_review/bugs_D.jsonl": "fb7fa5be7c1dbc36db27f9569776d457ca5c4d8071be43e6eb6210439d052fd4"
+  },
+  "source_sha256": {
+    "src/config_layer/crt_engine_v2.py": "0d88006bcbd438fdba375a50e95f21118708415c595853c5b7edc3d26677773d",
+    "src/config_layer/execution_planner.py": "1aaf07f16496fb49d7f65a48309a1da1c2d4b19b53990ed33c027251f408f5da",
+    "src/core/convergence_controller.py": "e6955846a67c2d77a974616059e1ab65c3f1d32bbcb331ee550a2261f8200bf7",
+    "src/core/decision_engine.py": "76ed0e0b69cd3f8b9370baec6d17ec053dd04f52e02f608f62817ae9a2867203",
+    "src/core/engine_runner.py": "03fdb3e261a348758d019a1333bc26472210e14962e99194f67c7cc97558bf11",
+    "src/core/feature_store.py": "5f64aa8a48b3b113dc1719e9ca3f49b5e52ef81522c3190e58031336f53b6b3a",
+    "src/core/fusion_engine.py": "68f105c6536c5bb3b634e3a42ac6c829196f1a297aace4f338103e0a479c3c17",
+    "src/core/position_sizing.py": "5c8fce513c5af354cbc17ac14bea945e875f4f515fa6037cbda802d6706e8dc5",
+    "src/core/ultron_risk_gate_wrapper.py": "4cbc0e151c8c72aabdf0b961fc09738e9b7404630b319c6a70121bb48dc9d452",
+    "src/data_ingestion/corpus_store.py": "9d0f50929e55e03788c6003d92d7585d3494ceedf3b40c6d5e6989b292af048a",
+    "src/engines/live_engine.py": "8b4247e073bf576137de1fbd4f7b1abf0972943c850cd43bae50edda299d4bf1",
+    "src/features/feature_monitor.py": "e32df62be8cb0d6e3a9c1f0ebe028e20dfe7fa080a846da675387e68fa960c70",
+    "src/features/feature_pipeline.py": "ed9788b7b016d0723ca3360e54a790000418088c88ca4dec5e3cda82a1cdc456",
+    "src/runtime/backtest_v2.py": "667f8363809c501f83764e2560f34d5bfb25e575e80268c092aa406fc937adc9",
+    "src/runtime/crt_bar_driver.py": "da47080383149295012ed22d117052fb248ddfe29fb5a48204af3cd4a5fd627d",
+    "src/runtime/live_rail_orchestrator.py": "129bd36d721d345c07019063a745786155aedc27baef7f4ae1984c188f6bf8c6",
+    "src/runtime/parent_crt_feed.py": "b1b751bbbe683fd8097340ff707f4a8adc5f5b9e0ea14914745a10cc25ec5379",
+    "src/strategies/bar_observer.py": "31c928ce0421bd9e4e521567ad0387a27e673afc97285d6bf499c7da05846f73",
+    "src/strategies/strategy_orchestrator.py": "a00fad5b92253b758ece9c0289cfe025a84f5c902d2003ba50d7b9dfd8ae17f3",
+    "scripts/analysis/equation_validation.py": "a9ec619c60cdf6fbba33dd0ffe1bcfa89b3448c1aceb0c97c19a6a93544643c4"
+  },
+  "terms": [
+    {
+      "term_id": "EQ-T01",
+      "label": "Bars in",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L0"
+      ],
+      "anchors": [
+        {
+          "file": "src/runtime/backtest_v2.py",
+          "symbol": "CandleLoader.stream",
+          "inventory_key": "runtime.backtest_v2:CandleLoader.stream",
+          "source_exists": true,
+          "current": {
+            "line": 1082,
+            "end": 1173,
+            "ast_sha256": "3e9ff7c86d834cd5a31cba33200dfa12301aa49c2f970ad7d669c5e57eab7d7e"
+          },
+          "inventory": {
+            "line": 1039,
+            "end": 1130,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0253",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch4.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-058",
+              "flow": "A-0253",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-059",
+              "flow": "A-0253",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            }
+          ]
+        },
+        {
+          "file": "src/data_ingestion/corpus_store.py",
+          "symbol": "load",
+          "inventory_key": "data_ingestion.corpus_store:load",
+          "source_exists": true,
+          "current": {
+            "line": 707,
+            "end": 837,
+            "ast_sha256": "6d0a8d1ebbfb97e09a2a63942f0f00e2e01b0922c25d7d84cc5f94ff5cf2c6e8"
+          },
+          "inventory": {
+            "line": 707,
+            "end": 836,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "B-0014",
+              "review_status_recorded": "TESTED",
+              "packet": "B_batch02.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FRB-018",
+              "flow": "B-0014",
+              "source": "flow_review/bugs_B.jsonl",
+              "fix_status": "none",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FRB-019",
+              "flow": "B-0014",
+              "source": "flow_review/bugs_B.jsonl",
+              "fix_status": "none",
+              "verdict": "UNSURE"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 2,
+      "flows": [
+        "A-0253",
+        "B-0014"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T02",
+      "label": "Features",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L1"
+      ],
+      "anchors": [
+        {
+          "file": "src/features/feature_pipeline.py",
+          "symbol": "FeaturePipeline.run",
+          "inventory_key": "features.feature_pipeline:FeaturePipeline.run",
+          "source_exists": true,
+          "current": {
+            "line": 1610,
+            "end": 1679,
+            "ast_sha256": "eee1991f5a79f33843373e66a16d9991b74ff00d828d86adfbbbcc233b105993"
+          },
+          "inventory": {
+            "line": 1559,
+            "end": 1628,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0170",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch30.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-241",
+              "flow": "A-0170",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED in working tree 2026-10-26: explicit per-call config; shared holder/setter removed. Repository completion BLOCKED by pre-existing lineage/census failures and unrelated shared-tree changes.",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-242",
+              "flow": "A-0170",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED",
+              "verdict": "CONFIRMED"
+            }
+          ]
+        },
+        {
+          "file": "src/core/feature_store.py",
+          "symbol": "FeatureStore.process",
+          "inventory_key": "core.feature_store:FeatureStore.process",
+          "source_exists": true,
+          "current": {
+            "line": 80,
+            "end": 119,
+            "ast_sha256": "eb58364b4bebe135dd51d799f2f0bbc1ba0baad3d26ec858f03fbe1f39f1f5dd"
+          },
+          "inventory": {
+            "line": 80,
+            "end": 119,
+            "skip": false
+          },
+          "line_range_matches_inventory": true,
+          "flows": [
+            {
+              "id": "A-0088",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch14.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-152",
+              "flow": "A-0088",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 1,
+      "flow_count": 2,
+      "flows": [
+        "A-0088",
+        "A-0170"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T03",
+      "label": "Parent / HTF input",
+      "path": "B",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L4"
+      ],
+      "anchors": [
+        {
+          "file": "src/runtime/crt_bar_driver.py",
+          "symbol": "HTFBuilder.push",
+          "inventory_key": "runtime.crt_bar_driver:HTFBuilder.push",
+          "source_exists": true,
+          "current": {
+            "line": 88,
+            "end": 118,
+            "ast_sha256": "7f629fa563c72cc2454dba49a4f600058d7fe5c707d8f5902b26a688d3db967e"
+          },
+          "inventory": {
+            "line": 83,
+            "end": 113,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0272",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch7.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-069",
+              "flow": "A-0272",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-070",
+              "flow": "A-0272",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-071",
+              "flow": "A-0272",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "FALSE ALARM"
+            }
+          ]
+        },
+        {
+          "file": "src/runtime/parent_crt_feed.py",
+          "symbol": "ParentCRTFeed.push",
+          "inventory_key": "runtime.parent_crt_feed:ParentCRTFeed.push",
+          "source_exists": true,
+          "current": {
+            "line": 123,
+            "end": 151,
+            "ast_sha256": "2eccba72d3cc1cf65dca7920df1b1ba7b21133b071312d43fdca183559cfad71"
+          },
+          "inventory": {
+            "line": 123,
+            "end": 151,
+            "skip": false
+          },
+          "line_range_matches_inventory": true,
+          "flows": [
+            {
+              "id": "A-0300",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch12.md"
+            }
+          ],
+          "flow_issue_refs": []
+        },
+        {
+          "file": "src/runtime/crt_bar_driver.py",
+          "symbol": "CRTBarDriver.advance",
+          "inventory_key": "runtime.crt_bar_driver:CRTBarDriver.advance",
+          "source_exists": true,
+          "current": {
+            "line": 328,
+            "end": 366,
+            "ast_sha256": "07820698f6df9aeb92e7ea004f830f328385c66bd6f8a398ea53209bfdce7ab7"
+          },
+          "inventory": {
+            "line": 321,
+            "end": 358,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0021",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch2.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-038",
+              "flow": "A-0021",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "FALSE ALARM"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 3,
+      "anchors_present": 3,
+      "anchors_in_inventory": 3,
+      "line_range_drift_count": 2,
+      "flow_count": 3,
+      "flows": [
+        "A-0021",
+        "A-0272",
+        "A-0300"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T04",
+      "label": "CRT state",
+      "path": "B; live shadow",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L3"
+      ],
+      "anchors": [
+        {
+          "file": "src/runtime/crt_bar_driver.py",
+          "symbol": "CRTBarDriver.process",
+          "inventory_key": "runtime.crt_bar_driver:CRTBarDriver.process",
+          "source_exists": true,
+          "current": {
+            "line": 390,
+            "end": 400,
+            "ast_sha256": "dde75b74017337596288362373c19bf051dc80ca00dbb662dfb4bb1d2b09cbd0"
+          },
+          "inventory": {
+            "line": 382,
+            "end": 392,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0275",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch8.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-072",
+              "flow": "A-0275",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-073",
+              "flow": "A-0275",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-074",
+              "flow": "A-0275",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        },
+        {
+          "file": "src/config_layer/crt_engine_v2.py",
+          "symbol": "CRTEngine.process_candle",
+          "inventory_key": "config_layer.crt_engine_v2:CRTEngine.process_candle",
+          "source_exists": true,
+          "current": {
+            "line": 3848,
+            "end": 4327,
+            "ast_sha256": "0d27819bb0c5d3bd0f64c24331b6bec9b2fe7bdd0d21979f4eb3226152a67bb4"
+          },
+          "inventory": {
+            "line": 3657,
+            "end": 4115,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0275",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch8.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-072",
+              "flow": "A-0275",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-073",
+              "flow": "A-0275",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-074",
+              "flow": "A-0275",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 1,
+      "flows": [
+        "A-0275"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T05",
+      "label": "CRT approval",
+      "path": "B",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L3"
+      ],
+      "anchors": [
+        {
+          "file": "src/config_layer/crt_engine_v2.py",
+          "symbol": "UltronRiskEngine.compute_score",
+          "inventory_key": "config_layer.crt_engine_v2:UltronRiskEngine.compute_score",
+          "source_exists": true,
+          "current": {
+            "line": 2246,
+            "end": 2268,
+            "ast_sha256": "fa711f7905ef19de4e095ec7dcfac884a2059977233b355f003425924cff15bd"
+          },
+          "inventory": {
+            "line": 2204,
+            "end": 2226,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0017",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch37.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-265",
+              "flow": "A-0017",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            }
+          ]
+        },
+        {
+          "file": "src/config_layer/crt_engine_v2.py",
+          "symbol": "UltronRiskEngine.approve",
+          "inventory_key": "config_layer.crt_engine_v2:UltronRiskEngine.approve",
+          "source_exists": true,
+          "current": {
+            "line": 2427,
+            "end": 2508,
+            "ast_sha256": "ec786baca95e7a0d928374bc9211288d7a605ad7533ac87ec38a7f87918c9112"
+          },
+          "inventory": {
+            "line": 2385,
+            "end": 2466,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0017",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch37.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-265",
+              "flow": "A-0017",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 1,
+      "flows": [
+        "A-0017"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T06",
+      "label": "Trade geometry / plan",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L3",
+        "L7"
+      ],
+      "anchors": [
+        {
+          "file": "src/config_layer/crt_engine_v2.py",
+          "symbol": "ExecutionEngine.build_trade",
+          "inventory_key": "config_layer.crt_engine_v2:ExecutionEngine.build_trade",
+          "source_exists": true,
+          "current": {
+            "line": 2663,
+            "end": 2814,
+            "ast_sha256": "828f8bae8c32f7cf87b61ea55c657b3ae8202d704cbf5b26422a3e6ce8c03d2e"
+          },
+          "inventory": {
+            "line": 2621,
+            "end": 2765,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0022",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch2.md"
+            }
+          ],
+          "flow_issue_refs": []
+        },
+        {
+          "file": "src/config_layer/execution_planner.py",
+          "symbol": "ExecutionPlannerV1_2.plan",
+          "inventory_key": "config_layer.execution_planner:ExecutionPlannerV1_2.plan",
+          "source_exists": true,
+          "current": {
+            "line": 191,
+            "end": 336,
+            "ast_sha256": "1a07a9267e55e8b5dd6875c079c73a1f8c66b8370477867cd652e93e8ecb36e8"
+          },
+          "inventory": {
+            "line": 189,
+            "end": 334,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0287",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch10.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-107",
+              "flow": "A-0287",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED by harness T-IMPLEMENT-0003 commit 91032868 (user-approved)",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-108",
+              "flow": "A-0287",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-109",
+              "flow": "A-0287",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-110",
+              "flow": "A-0287",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 2,
+      "flows": [
+        "A-0022",
+        "A-0287"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T07",
+      "label": "Post-open vetoes",
+      "path": "B",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L5"
+      ],
+      "anchors": [
+        {
+          "file": "src/runtime/backtest_v2.py",
+          "symbol": "BacktestRunner.run",
+          "inventory_key": "runtime.backtest_v2:BacktestRunner.run",
+          "source_exists": true,
+          "current": {
+            "line": 3176,
+            "end": 4821,
+            "ast_sha256": "74fa435447e812c91194f79ae1cc1871eb41d910faa5b94beaefa35a31ea0268"
+          },
+          "inventory": {
+            "line": 3023,
+            "end": 4501,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0263",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "pilot (part 3 only)"
+            }
+          ],
+          "flow_issue_refs": []
+        },
+        {
+          "file": "src/features/feature_monitor.py",
+          "symbol": "FeatureMonitor.detect_drift_severity",
+          "inventory_key": "features.feature_monitor:FeatureMonitor.detect_drift_severity",
+          "source_exists": true,
+          "current": {
+            "line": 183,
+            "end": 229,
+            "ast_sha256": "95d56d72f4c07a58cd27b9a0992c88724cb96f636a3c16a6acd45914aae55277"
+          },
+          "inventory": {
+            "line": 180,
+            "end": 228,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0274",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch8.md"
+            }
+          ],
+          "flow_issue_refs": []
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 2,
+      "flows": [
+        "A-0263",
+        "A-0274"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T08",
+      "label": "Strategy signals",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [],
+      "anchors": [
+        {
+          "file": "src/strategies/bar_observer.py",
+          "symbol": "StrategyBarObserver.observe",
+          "inventory_key": "strategies.bar_observer:StrategyBarObserver.observe",
+          "source_exists": true,
+          "current": {
+            "line": 41,
+            "end": 68,
+            "ast_sha256": "df8a3003276f63a3f8cf135399a0aeb1b11a8d967a1eb08e6ae66d2464f9ce3d"
+          },
+          "inventory": null,
+          "line_range_matches_inventory": null,
+          "flows": [],
+          "flow_issue_refs": []
+        },
+        {
+          "file": "src/strategies/strategy_orchestrator.py",
+          "symbol": "StrategyOrchestrator.compute",
+          "inventory_key": "strategies.strategy_orchestrator:StrategyOrchestrator.compute",
+          "source_exists": true,
+          "current": {
+            "line": 277,
+            "end": 301,
+            "ast_sha256": "71527e0c5713c31ed36dd2e1397439f31e320656b52b1eec3482bcfe38dc7316"
+          },
+          "inventory": {
+            "line": 247,
+            "end": 271,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0319",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch25.md"
+            }
+          ],
+          "flow_issue_refs": []
+        },
+        {
+          "file": "src/strategies/strategy_orchestrator.py",
+          "symbol": "StrategyOrchestrator._aggregate",
+          "inventory_key": "strategies.strategy_orchestrator:StrategyOrchestrator._aggregate",
+          "source_exists": true,
+          "current": {
+            "line": 309,
+            "end": 409,
+            "ast_sha256": "8f3b417f8f6176892e143cefb0da84d325b0435e973e763906f6c90d32ea35b4"
+          },
+          "inventory": {
+            "line": 279,
+            "end": 379,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0319",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch25.md"
+            }
+          ],
+          "flow_issue_refs": []
+        }
+      ],
+      "anchor_count": 3,
+      "anchors_present": 3,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 1,
+      "flows": [
+        "A-0319"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T09",
+      "label": "Fusion and decision",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L5",
+        "L6"
+      ],
+      "anchors": [
+        {
+          "file": "src/core/engine_runner.py",
+          "symbol": "EngineRunner.run",
+          "inventory_key": "core.engine_runner:EngineRunner.run",
+          "source_exists": true,
+          "current": {
+            "line": 649,
+            "end": 1200,
+            "ast_sha256": "7be7e849e51e536fa7cdc3108258d2f811421ab3295d3847dc2dd876b6fc3614"
+          },
+          "inventory": {
+            "line": 646,
+            "end": 1192,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0086",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch14.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-145",
+              "flow": "A-0086",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-149",
+              "flow": "A-0086",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-150",
+              "flow": "A-0086",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        },
+        {
+          "file": "src/core/fusion_engine.py",
+          "symbol": "FusionEngine.compute",
+          "inventory_key": "core.fusion_engine:FusionEngine.compute",
+          "source_exists": true,
+          "current": {
+            "line": 336,
+            "end": 621,
+            "ast_sha256": "b3d06a266df89f040aece81e55d983b4992dd5788c75cafa875c2ce5268009da"
+          },
+          "inventory": {
+            "line": 334,
+            "end": 588,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0091",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch15.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-156",
+              "flow": "A-0091",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        },
+        {
+          "file": "src/core/fusion_engine.py",
+          "symbol": "FusionEngine.evaluate",
+          "inventory_key": "core.fusion_engine:FusionEngine.evaluate",
+          "source_exists": true,
+          "current": {
+            "line": 625,
+            "end": 736,
+            "ast_sha256": "7b4babb16cd218656d6dafc84e3bc1fd29b2f7bba37aad969c69a0b46cdaf781"
+          },
+          "inventory": {
+            "line": 592,
+            "end": 703,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0091",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch15.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-156",
+              "flow": "A-0091",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        },
+        {
+          "file": "src/core/convergence_controller.py",
+          "symbol": "ConvergenceController.apply",
+          "inventory_key": "core.convergence_controller:ConvergenceController.apply",
+          "source_exists": true,
+          "current": {
+            "line": 176,
+            "end": 304,
+            "ast_sha256": "5a2165097a3ba302e68cfbff142341e052a904af9689600d29c3aa1e0ba521e8"
+          },
+          "inventory": {
+            "line": 170,
+            "end": 297,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0081",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch13.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-139",
+              "flow": "A-0081",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        },
+        {
+          "file": "src/core/decision_engine.py",
+          "symbol": "DecisionEngine.evaluate",
+          "inventory_key": "core.decision_engine:DecisionEngine.evaluate",
+          "source_exists": true,
+          "current": {
+            "line": 138,
+            "end": 198,
+            "ast_sha256": "019937d9f3f8677dd58e77e280e0826fcc1cc22004f50044a430c2ddfba3ddc4"
+          },
+          "inventory": {
+            "line": 138,
+            "end": 191,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0082",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch13.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-140",
+              "flow": "A-0082",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED in working tree; user-authorized strict semantics 2026-10-26",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-141",
+              "flow": "A-0082",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-142",
+              "flow": "A-0082",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-143",
+              "flow": "A-0082",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "FALSE ALARM"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 5,
+      "anchors_present": 5,
+      "anchors_in_inventory": 5,
+      "line_range_drift_count": 5,
+      "flow_count": 4,
+      "flows": [
+        "A-0081",
+        "A-0082",
+        "A-0086",
+        "A-0091"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T10",
+      "label": "Live advisory scoring",
+      "path": "L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [],
+      "anchors": [
+        {
+          "file": "src/engines/live_engine.py",
+          "symbol": "LiveEngine.process",
+          "inventory_key": "engines.live_engine:LiveEngine.process",
+          "source_exists": true,
+          "current": {
+            "line": 849,
+            "end": 1096,
+            "ast_sha256": "3bd85b5c368195cb0423ba55be0d57de738bef69737da25b23b3c5df9794addb"
+          },
+          "inventory": {
+            "line": 840,
+            "end": 1082,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0123",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch20.md"
+            }
+          ],
+          "flow_issue_refs": []
+        }
+      ],
+      "anchor_count": 1,
+      "anchors_present": 1,
+      "anchors_in_inventory": 1,
+      "line_range_drift_count": 1,
+      "flow_count": 1,
+      "flows": [
+        "A-0123"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T11",
+      "label": "Risk and sizing",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [
+        "L7"
+      ],
+      "anchors": [
+        {
+          "file": "src/runtime/backtest_v2.py",
+          "symbol": "CapitalCurve.position_size",
+          "inventory_key": "runtime.backtest_v2:CapitalCurve.position_size",
+          "source_exists": true,
+          "current": {
+            "line": 739,
+            "end": 757,
+            "ast_sha256": "fe43dd54292c8cd4c8a3ff9f8b6d7cf5f0890ca49ee026f6d741069c439f2c64"
+          },
+          "inventory": {
+            "line": 708,
+            "end": 726,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0254",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch5.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-054",
+              "flow": "A-0254",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "CONFIRMED"
+            }
+          ]
+        },
+        {
+          "file": "src/core/position_sizing.py",
+          "symbol": "size_trade_lots",
+          "inventory_key": "core.position_sizing:size_trade_lots",
+          "source_exists": true,
+          "current": {
+            "line": 101,
+            "end": 150,
+            "ast_sha256": "56d0a18eb0ff9fb77cfe7c8704f7280a59dfdd34fa7ae08c44c8fe5a2c091701"
+          },
+          "inventory": {
+            "line": 91,
+            "end": 140,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0113",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch18.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-174",
+              "flow": "A-0113",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            },
+            {
+              "id": "FR-175",
+              "flow": "A-0113",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        },
+        {
+          "file": "src/core/ultron_risk_gate_wrapper.py",
+          "symbol": "UltronRiskGateWrapper.evaluate",
+          "inventory_key": "core.ultron_risk_gate_wrapper:UltronRiskGateWrapper.evaluate",
+          "source_exists": true,
+          "current": {
+            "line": 92,
+            "end": 145,
+            "ast_sha256": "44a4a29fb8d2272e8ae5a67c1489a5e9b0df805fadaf3e6a90ef0fa18559ec73"
+          },
+          "inventory": {
+            "line": 92,
+            "end": 145,
+            "skip": false
+          },
+          "line_range_matches_inventory": true,
+          "flows": [
+            {
+              "id": "A-0114",
+              "review_status_recorded": "CROSSCHECKED",
+              "packet": "A_batch18.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-176",
+              "flow": "A-0114",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": null,
+              "verdict": "UNSURE"
+            }
+          ]
+        }
+      ],
+      "anchor_count": 3,
+      "anchors_present": 3,
+      "anchors_in_inventory": 3,
+      "line_range_drift_count": 2,
+      "flow_count": 3,
+      "flows": [
+        "A-0113",
+        "A-0114",
+        "A-0254"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T12",
+      "label": "Position life",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [],
+      "anchors": [
+        {
+          "file": "src/config_layer/crt_engine_v2.py",
+          "symbol": "ExecutionEngine.update_trade",
+          "inventory_key": "config_layer.crt_engine_v2:ExecutionEngine.update_trade",
+          "source_exists": true,
+          "current": {
+            "line": 2821,
+            "end": 2887,
+            "ast_sha256": "87ecd1cac4fb755ca903e98d00168d815d14d14c0fa9079f584b4117802e19f4"
+          },
+          "inventory": {
+            "line": 2772,
+            "end": 2831,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0014",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch1.md"
+            }
+          ],
+          "flow_issue_refs": [
+            {
+              "id": "FR-015",
+              "flow": "A-0014",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED in working tree (F-122)",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-016",
+              "flow": "A-0014",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "FIXED on semanticos_impl (user-approved 2026-10-23); strict xfail removed, test passes",
+              "verdict": "CONFIRMED"
+            },
+            {
+              "id": "FR-017",
+              "flow": "A-0014",
+              "source": "flow_review/bugs.jsonl",
+              "fix_status": "DOCUMENTATION GAP",
+              "verdict": "FALSE ALARM"
+            }
+          ]
+        },
+        {
+          "file": "src/runtime/live_rail_orchestrator.py",
+          "symbol": "LiveRailOrchestrator.settle_paper_trade",
+          "inventory_key": "runtime.live_rail_orchestrator:LiveRailOrchestrator.settle_paper_trade",
+          "source_exists": true,
+          "current": {
+            "line": 259,
+            "end": 310,
+            "ast_sha256": "53c1d3c8052fdf47879f15c11e1239975416b6629efb5898a638643243ef19a2"
+          },
+          "inventory": null,
+          "line_range_matches_inventory": null,
+          "flows": [],
+          "flow_issue_refs": []
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 1,
+      "line_range_drift_count": 1,
+      "flow_count": 1,
+      "flows": [
+        "A-0014"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    },
+    {
+      "term_id": "EQ-T13",
+      "label": "Outcome and account",
+      "path": "B,L",
+      "mapping_status": "DRAFT_SOURCE_ANCHORS",
+      "trace_layers_candidate": [],
+      "anchors": [
+        {
+          "file": "src/runtime/backtest_v2.py",
+          "symbol": "TradeJournal.on_trade_closed",
+          "inventory_key": "runtime.backtest_v2:TradeJournal.on_trade_closed",
+          "source_exists": true,
+          "current": {
+            "line": 1402,
+            "end": 1474,
+            "ast_sha256": "01628bb9b9f29b098aa7a82c223c37e227144caa70909dd2eb8b23ae0ede9b5a"
+          },
+          "inventory": {
+            "line": 1314,
+            "end": 1385,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0255",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch5.md"
+            }
+          ],
+          "flow_issue_refs": []
+        },
+        {
+          "file": "src/runtime/backtest_v2.py",
+          "symbol": "CapitalCurve.apply_trade",
+          "inventory_key": "runtime.backtest_v2:CapitalCurve.apply_trade",
+          "source_exists": true,
+          "current": {
+            "line": 759,
+            "end": 774,
+            "ast_sha256": "9f479bf7b2be8b187e2c6599487b86401f535fc428d30b7e7e6bf0729e39c47c"
+          },
+          "inventory": {
+            "line": 728,
+            "end": 743,
+            "skip": false
+          },
+          "line_range_matches_inventory": false,
+          "flows": [
+            {
+              "id": "A-0255",
+              "review_status_recorded": "TESTED",
+              "packet": "A_batch5.md"
+            }
+          ],
+          "flow_issue_refs": []
+        }
+      ],
+      "anchor_count": 2,
+      "anchors_present": 2,
+      "anchors_in_inventory": 2,
+      "line_range_drift_count": 2,
+      "flow_count": 1,
+      "flows": [
+        "A-0255"
+      ],
+      "semantic_verification": "UNVERIFIED",
+      "economic_validation": "UNVERIFIED"
+    }
+  ],
+  "observed_run": {
+    "artifact_root": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62",
+    "summary": {
+      "total_candles": 3578,
+      "approved_trades": 0,
+      "rejected_trades": 1,
+      "rejection_reasons": {
+        "engine_runner:decision:weak_setup": 1
+      }
+    },
+    "trace_sha256": "d46e244ae726c3dd4ac4cd89de48ee3ae6755277620a0073476665428c42f019",
+    "trace_rows": 7005,
+    "trace_run_ids": [
+      "lt_20261028_220046_XAUUSD"
+    ],
+    "layer_status_counts": [
+      {
+        "layer": "L0",
+        "status": "PASS",
+        "rows": 1
+      },
+      {
+        "layer": "L1",
+        "status": "PASS",
+        "rows": 1
+      },
+      {
+        "layer": "L3",
+        "status": "PASS",
+        "rows": 3499
+      },
+      {
+        "layer": "L3",
+        "status": "REJECT",
+        "rows": 1
+      },
+      {
+        "layer": "L4",
+        "status": "PASS",
+        "rows": 3500
+      },
+      {
+        "layer": "L5",
+        "status": "REJECT",
+        "rows": 1
+      },
+      {
+        "layer": "L6",
+        "status": "REJECT",
+        "rows": 1
+      },
+      {
+        "layer": "L7",
+        "status": "NOT_REACHED",
+        "rows": 1
+      }
+    ],
+    "tree_dirty_recorded": [
+      true
+    ],
+    "report_run_id": "run_20261028_220044",
+    "limitation": "No accepted trade in this run; successful fill, sizing, close and realized-account paths are not established by this sample. Layer PASS is recorded emitter status, not semantic certification.",
+    "working_tree_at_execution": "Run identity contains component hashes; inspected trace records commit plus tree_dirty=true. Current source hashes below are a later snapshot, not proof of the exact dirty runtime state.",
+    "check_report_path": "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/equation_validation.json",
+    "check_report_sha256": "6fde50555ee11c7a2fbfbd586c5187a05b3a7b6075f1612b2f1b5d9941b68c04",
+    "reported_checks": [
+      {
+        "term": "EQ-T01",
+        "check": "bars run == admitted corpus rows",
+        "status": "PASS",
+        "value": {
+          "run": 3578,
+          "corpus": 3578
+        },
+        "evidence": "run_manifest.json corpus.rows; summary total_candles",
+        "note": ""
+      },
+      {
+        "term": "EQ-T01",
+        "check": "trace L0 records corpus row count",
+        "status": "PASS",
+        "value": {
+          "trace_corpus_rows": 3578,
+          "note": "corpus admitted for this run: XAUUSD rows≈UNKNOWN"
+        },
+        "evidence": "layer_trace L0 row (backtest_v2.py:3406)",
+        "note": ""
+      },
+      {
+        "term": "EQ-T02",
+        "check": "bars without features == leading warmup only",
+        "status": "PASS",
+        "value": {
+          "warmup": 78,
+          "first_state_bar": 78,
+          "state_rows": 3500,
+          "bars": 3578
+        },
+        "evidence": "feature_pipeline.required_warmup_rows; layer_trace L3",
+        "note": ""
+      },
+      {
+        "term": "EQ-T03",
+        "check": "parent bias row on every evaluated bar",
+        "status": "PASS",
+        "value": {
+          "L4": 3500,
+          "L3": 3500,
+          "bias_values": [
+            "LONG",
+            "NONE",
+            "SHORT"
+          ]
+        },
+        "evidence": "layer_trace L4 (backtest_v2.py:3878)",
+        "note": ""
+      },
+      {
+        "term": "EQ-T04",
+        "check": "every state transition is a legal edge",
+        "status": "PASS",
+        "value": {
+          "transitions": 207,
+          "illegal": [],
+          "resets": 250
+        },
+        "evidence": "XAUUSD_events.jsonl vs state_identity.VALID_TRANSITIONS",
+        "note": ""
+      },
+      {
+        "term": "EQ-T04",
+        "check": "state dwell total == evaluated bars",
+        "status": "PASS",
+        "value": {
+          "state_distribution": {
+            "RANGE": 1886,
+            "SWEEP": 1296,
+            "DISPLACEMENT": 70,
+            "EXPANSION": 219,
+            "RETEST": 2,
+            "EXECUTION": 27
+          },
+          "sum": 3500,
+          "L3": 3500
+        },
+        "evidence": "summary state_distribution; layer_trace L3",
+        "note": ""
+      },
+      {
+        "term": "EQ-T05",
+        "check": "each trade-open bar entered EXECUTION",
+        "status": "PASS",
+        "value": {
+          "trade_opened": 1,
+          "filter_rejected": 1,
+          "risk_rejected": 0
+        },
+        "evidence": "XAUUSD_events.jsonl",
+        "note": ""
+      },
+      {
+        "term": "EQ-T09",
+        "check": "gates run only on trade-open bars",
+        "status": "PASS",
+        "value": {
+          "gate_rows": 1,
+          "trade_open_bars": 1,
+          "modules": [
+            "core.engine_runner.EngineRunner"
+          ]
+        },
+        "evidence": "layer_trace L5 vs L3 TRADE_OPENED",
+        "note": ""
+      },
+      {
+        "term": "EQ-T09",
+        "check": "veto count == summary rejected_trades",
+        "status": "PASS",
+        "value": {
+          "veto_rows": 1,
+          "summary_rejected": 1,
+          "reasons": {
+            "engine_runner:decision:weak_setup": 1
+          }
+        },
+        "evidence": "layer_trace L5; summary",
+        "note": ""
+      },
+      {
+        "term": "EQ-T09",
+        "check": "after a veto the engine is released (proposed goal)",
+        "status": "FAIL",
+        "value": [
+          {
+            "veto_bar": "2026-08-28T07:00:00+00:00",
+            "bars_engine_stayed_in_execution": 26
+          }
+        ],
+        "evidence": "layer_trace L3 after each L5 REJECT; backtest_v2.py veto block keeps engine.state.active_trade",
+        "note": "goal not yet confirmed by user"
+      },
+      {
+        "term": "EQ-T11",
+        "check": "risk per trade == configured risk",
+        "status": "NOT_REACHED",
+        "value": {
+          "approved_trades": 0
+        },
+        "evidence": "summary",
+        "note": ""
+      },
+      {
+        "term": "EQ-T12",
+        "check": "position life follows TP1/trail rules",
+        "status": "NOT_REACHED",
+        "value": {
+          "approved_trades": 0
+        },
+        "evidence": "summary",
+        "note": ""
+      },
+      {
+        "term": "EQ-T13",
+        "check": "final - initial capital == sum of trade PnL",
+        "status": "NOT_REACHED",
+        "value": {
+          "initial": 100000.0,
+          "final": 100000.0
+        },
+        "evidence": "summary",
+        "note": ""
+      },
+      {
+        "term": "EQ-T06",
+        "check": "reached on backtest path",
+        "status": "NOT_REACHED",
+        "value": null,
+        "evidence": "trade plan: live planner not imported by backtest (L7 NOT_REACHED)",
+        "note": ""
+      },
+      {
+        "term": "EQ-T08",
+        "check": "reached on backtest path",
+        "status": "NOT_REACHED",
+        "value": null,
+        "evidence": "strategy signals: no trace layer",
+        "note": ""
+      },
+      {
+        "term": "EQ-T10",
+        "check": "reached on backtest path",
+        "status": "NOT_REACHED",
+        "value": null,
+        "evidence": "live advisory scoring: live path only",
+        "note": ""
+      }
+    ],
+    "check_status_counts": {
+      "PASS": 9,
+      "FAIL": 1,
+      "NOT_REACHED": 6
+    }
+  },
+  "limitations": [
+    "Existing ledger review statuses are historical claims, not revalidated current-source results.",
+    "Matching source line ranges do not prove that a body is unchanged: the inventory has no body hash.",
+    "A flow can support multiple terms; summing term counts double-counts shared flows.",
+    "Issue references are linked through flow membership; they do not prove every anchor has that defect.",
+    "Candidate trace-layer joins are not one-to-one term coverage.",
+    "No independent backtest was run; this is inspection of Claude-produced artifacts."
+  ],
+  "baseline_checks": {
+    "command": "venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider --tb=short tests/test_current_findings.py tests/test_doc_citations.py tests/test_topic_docs.py",
+    "passed": 16,
+    "failed": 1,
+    "warnings": 1,
+    "failure": "tests/test_doc_citations.py::test_every_code_citation_resolves",
+    "locations": [
+      "active_models.yaml:55",
+      "docs/architecture/entry-exit-map.md:44",
+      "docs/topics/scoring-engines.md:37"
+    ],
+    "note": "Executed before this lane's artifact writes. Initial sandbox attempt could not create a temp capture file; elevated rerun produced this result."
+  },
+  "review_tasks": [
+    {
+      "id": "EQC-01",
+      "terms": [
+        "EQ-T06"
+      ],
+      "category": "CONFIRMED DEFECT",
+      "status": "OPEN",
+      "observation": "Report classifies the whole T06 as NOT_REACHED because the live planner is absent. T06 also includes CRT-built geometry; TRADE_OPENED metadata records entry, stop and targets.",
+      "next_action": "Separate CRT geometry from the unreachable live-planner subpath.",
+      "evidence": [
+        "scripts/analysis/equation_validation.py:203",
+        "src/config_layer/crt_engine_v2.py:4260",
+        "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl"
+      ]
+    },
+    {
+      "id": "EQC-02",
+      "terms": [
+        "EQ-T08"
+      ],
+      "category": "CONFIRMED DEFECT",
+      "status": "OPEN",
+      "observation": "Missing strategy trace layer is reported as NOT_REACHED. Current source calls StrategyBarObserver into StrategyOrchestrator; execution for this exact run remains UNVERIFIED.",
+      "next_action": "Record UNVERIFIED until run/bar-bound strategy evidence is available; missing observation cannot establish unreachable code.",
+      "evidence": [
+        "scripts/analysis/equation_validation.py:204",
+        "src/runtime/backtest_v2.py:3906",
+        "src/runtime/backtest_v2.py:4131",
+        "src/strategies/bar_observer.py:41"
+      ]
+    },
+    {
+      "id": "EQC-03",
+      "terms": [
+        "EQ-T07"
+      ],
+      "category": "TEST / CONTRACT GAP",
+      "status": "OPEN",
+      "observation": "The generated report has no T07 row; grouped T07/T09 source comments emit T09 rows only.",
+      "next_action": "Expose post-open drift/P5 checks under T07 with appropriate evidence and status.",
+      "evidence": [
+        "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/equation_validation.json",
+        "scripts/analysis/equation_validation.py:160"
+      ]
+    },
+    {
+      "id": "EQC-04",
+      "terms": [
+        "EQ-T08",
+        "EQ-T12"
+      ],
+      "category": "TEST / CONTRACT GAP",
+      "status": "OPEN",
+      "observation": "StrategyBarObserver.observe and LiveRailOrchestrator.settle_paper_trade exist in current AST but not in the stored function inventory.",
+      "next_action": "Refresh through the existing inventory owner and workflow, then join flow IDs; do not hand-edit generated inventory.",
+      "evidence": [
+        "src/strategies/bar_observer.py:41",
+        "src/runtime/live_rail_orchestrator.py:259",
+        "flow_review/functions.json"
+      ]
+    },
+    {
+      "id": "EQC-05",
+      "terms": [
+        "EQ-T01",
+        "EQ-T02",
+        "EQ-T03",
+        "EQ-T04",
+        "EQ-T05",
+        "EQ-T06",
+        "EQ-T07",
+        "EQ-T08",
+        "EQ-T09",
+        "EQ-T10",
+        "EQ-T11",
+        "EQ-T12",
+        "EQ-T13"
+      ],
+      "category": "INSUFFICIENT EVIDENCE",
+      "status": "OPEN",
+      "observation": "26 of 29 inventoried selected entry points have different current start/end ranges. The inventory has no body hashes; matching lines also do not prove unchanged bodies.",
+      "next_action": "Retain ledger statuses as history; recheck current source/contract evidence before claiming semantic coverage.",
+      "evidence": [
+        "flow_review/functions.json",
+        "docs/analysis/equation-coverage-codex-2026-10-29.json"
+      ]
+    },
+    {
+      "id": "EQC-06",
+      "terms": [
+        "EQ-T11",
+        "EQ-T12",
+        "EQ-T13"
+      ],
+      "category": "INSUFFICIENT EVIDENCE",
+      "status": "OPEN",
+      "observation": "Run accepted zero trades. Accepted-trade validations are NOT_REACHED; script uses TODO when approved trades are present.",
+      "next_action": "Implement checks against existing authorities, then use approved bounded successful-trade evidence.",
+      "evidence": [
+        "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/equation_validation.json",
+        "scripts/analysis/equation_validation.py:191"
+      ]
+    },
+    {
+      "id": "EQC-07",
+      "terms": [
+        "EQ-T09"
+      ],
+      "category": "INSUFFICIENT EVIDENCE",
+      "status": "OPEN",
+      "observation": "Report measures 26 EXECUTION bars after veto and labels FAIL under an explicitly proposed release goal. That measurement alone does not establish an accepted reset requirement.",
+      "next_action": "Verify sequence and settle intended veto/state contract before changing behavior.",
+      "evidence": [
+        "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/equation_validation.json",
+        "scripts/analysis/equation_validation.py:175",
+        "src/runtime/backtest_v2.py:4162"
+      ]
+    }
+  ],
+  "semantic_grounding": "No new concept contracts. EQ labels are draft source-ownership labels. Grounding CLI produced no usable payload here; semantic certification remains UNVERIFIED.",
+  "audit_source": {
+    "path": "C:\\Users\\Hi\\.claude\\projects\\d--Tradelatest\\b4896b25-25d1-45fc-a04d-ea5b2e580a8f.jsonl",
+    "sha256_at_read": "3940f5b3bf8c6d7038552e54c347aebefaf5611924155229d5ae6b0c1ae7f62d"
+  },
+  "chronology": [
+    {
+      "timestamp": "2026-10-28T21:06:01.496Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "87e72e74-2a86-46c8-a957-d9249dd27b06",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "User submitted equation completion report for review.",
+      "event_id": "EQ-AUDIT-0001"
+    },
+    {
+      "timestamp": "2026-10-28T21:11:23.904Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "53fa5877-795c-4885-b566-ebc19b1274e6",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CLAUDE_REPORT",
+      "summary": "**Verdict: the report overclaims. Both files exist, and they compile and run. But the module isn't a faithful model of the system, and its central idea (that fused score drives the CRT state) is backwards.**\n\nBoth files are untracked: [execution_state_equation.py](src/core/execution_state_equation.py) and [execution_state_equation.md](docs/architecture/execution_state_equation.md). Nothing in the repo imports the module, and there's no test file. The \"All tests pass\" table was ad-hoc checks the ",
+      "verification": "Recorded statement only; verify separately.",
+      "event_id": "EQ-AUDIT-0002"
+    },
+    {
+      "timestamp": "2026-10-28T21:29:20.949Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "00c05a66-be87-4a1c-8b61-ec497208a11d",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "Whayvis forbid explain again\nSee if we can add numbering to semantic meaning that is goal\nBecause for later llm closure fir reasoning.\n\nList out all issues you listed in flow and add an tracker in doc\n\nOnce diecussion completed will fix in order\nBugs need to be fixed mandate add all\n\n",
+      "event_id": "EQ-AUDIT-0003"
+    },
+    {
+      "timestamp": "2026-10-28T21:30:20.835Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "b2dba93a-b5a2-48c6-b4f4-fd1e5e36aee2",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\docs\\architecture\\execution_state_equation.md",
+      "summary": "Edit D:\\Tradelatest\\docs\\architecture\\execution_state_equation.md",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0004"
+    },
+    {
+      "timestamp": "2026-10-28T21:35:04.962Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "66edadc6-645c-4d72-887d-a66b9e5ab62c",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "What does invented transition table has\n",
+      "event_id": "EQ-AUDIT-0005"
+    },
+    {
+      "timestamp": "2026-10-28T21:37:47.314Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "554ae32d-2291-4db5-956e-f3da7517d00d",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "Whats your recommendation ",
+      "event_id": "EQ-AUDIT-0006"
+    },
+    {
+      "timestamp": "2026-10-28T21:40:56.951Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "72cb611c-5d36-4329-94e6-5806ab1e5155",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "Yes to design equation i has some many designs incorporated in codebase those you can find few imolemented in codebase \nWe need to revise those \n\nThat's why I am doing coverage analysis but we need to surround it with equation \n\nDiscuss ",
+      "event_id": "EQ-AUDIT-0007"
+    },
+    {
+      "timestamp": "2026-10-28T21:44:05.289Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "a1f6b6fe-fa5f-44b7-8296-445c6abf6cd1",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "And docs may be stale we need to have evidence eeports that you will get only from code \n\nAnd we need to work on design completion tasks\n\nOtherwise over engineering would happen",
+      "event_id": "EQ-AUDIT-0008"
+    },
+    {
+      "timestamp": "2026-10-28T21:46:21.092Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "c23c9af9-5618-4ffc-8729-2e4925f74d45",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "1\n Start\n2 add in both what would happen ?discuss",
+      "event_id": "EQ-AUDIT-0009"
+    },
+    {
+      "timestamp": "2026-10-28T21:47:55.348Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "3a2efaa4-0dd7-4702-81d0-2f857fa49332",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CLAUDE_REPORT",
+      "summary": "Below is the draft term list. It's traced from code only: I followed the actual calls in `backtest_v2.py`, `live_engine_hook.py`, `live_engine.py`, `live_rail_orchestrator.py` and `crt_bar_driver.py`. I confirmed the *call sites*, not yet what each term computes; that's the evidence-report step. Nothing has been written to a doc.\n\n**Draft equation terms (B = backtest path, L = live path)**\n\n| ID | Term | Authority in code | Path |\n|---|---|---|---|\n| EQ-T01 | Bars in | B: `corpus_store.load` (`b",
+      "verification": "Recorded statement only; verify separately.",
+      "event_id": "EQ-AUDIT-0010"
+    },
+    {
+      "timestamp": "2026-10-28T21:49:12.091Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "f73043cb-d622-4c16-87ba-448694d05d86",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "But to make quick\n\nLets bring globe smaller\n\nIf we design proper its all about equation \n\nSo a small dynamic script \nThat will execute results and bring values for equations as validstion rsuslts right?",
+      "event_id": "EQ-AUDIT-0011"
+    },
+    {
+      "timestamp": "2026-10-28T21:51:20.433Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "09017daa-1846-4c2f-99d0-9e4f99f60fde",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "user",
+      "kind": "USER_INSTRUCTION",
+      "summary": "1\napproved\n2 recent tow months of xauusd",
+      "event_id": "EQ-AUDIT-0012"
+    },
+    {
+      "timestamp": "2026-10-28T21:52:26.622Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "59c09aa0-ef32-481f-9d30-340d6bc813b1",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Write D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0013"
+    },
+    {
+      "timestamp": "2026-10-28T21:59:12.969Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "4d18330c-568a-4c2c-ba7c-85eea2c76aa0",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Edit D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0014"
+    },
+    {
+      "timestamp": "2026-10-28T21:59:16.919Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "437d398a-a944-41d7-94d1-57d165595da0",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Edit D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0015"
+    },
+    {
+      "timestamp": "2026-10-28T21:59:18.330Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "a8330ab7-0338-425e-9f7e-f4999e2e5f1a",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Edit D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0016"
+    },
+    {
+      "timestamp": "2026-10-28T21:59:22.135Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "cd8ddc9d-d660-45b0-a7e1-1057a8667644",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Edit D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0017"
+    },
+    {
+      "timestamp": "2026-10-28T22:01:45.518Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "56d631b7-840c-48fd-93ba-502e06e5161a",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CLAUDE_REPORT",
+      "summary": "Ran clean on 3,578 bars (2026-08-02 → 09-24, UTC), with no corpus swap. Now reading what the run wrote, and pulling this run's rows out of the shared layer-trace file (read-only).",
+      "verification": "Recorded statement only; verify separately.",
+      "event_id": "EQ-AUDIT-0018"
+    },
+    {
+      "timestamp": "2026-10-28T22:03:12.628Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "379b1a1f-63b1-4558-be35-64939260f18d",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CLAUDE_REPORT",
+      "summary": "Now writing the check step.",
+      "verification": "Recorded statement only; verify separately.",
+      "event_id": "EQ-AUDIT-0019"
+    },
+    {
+      "timestamp": "2026-10-28T22:03:41.135Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "6c0e8e2b-4974-43b9-addc-45ccfa80ba3b",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Edit D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0020"
+    },
+    {
+      "timestamp": "2026-10-28T22:03:42.683Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "bbf01f99-dddb-4ae2-8f50-3b08a00db100",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "summary": "Edit D:\\Tradelatest\\scripts\\analysis\\equation_validation.py",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0021"
+    },
+    {
+      "timestamp": "2026-10-28T22:05:08.144Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "eb463e7b-4be4-4142-a7c6-0f51568fbe69",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CLAUDE_REPORT",
+      "summary": "Registering the script: fixing the category (the registry has no `ANALYSIS`, so I'm using `DIAGNOSTIC`), then reseeding.",
+      "verification": "Recorded statement only; verify separately.",
+      "event_id": "EQ-AUDIT-0022"
+    },
+    {
+      "timestamp": "2026-10-28T22:09:42.817Z",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": true,
+      "source_uuid": "3ff7cbdf-80c9-4e0d-80c5-58d624e2fc6c",
+      "source_session": "b4896b25-25d1-45fc-a04d-ea5b2e580a8f",
+      "actor": "assistant",
+      "kind": "CHANGE_ATTEMPT",
+      "path": "D:\\Tradelatest\\docs\\architecture\\execution_state_equation.md",
+      "summary": "Edit D:\\Tradelatest\\docs\\architecture\\execution_state_equation.md",
+      "verification": "Tool invocation; successful application not inferred.",
+      "event_id": "EQ-AUDIT-0023"
+    },
+    {
+      "event_id": "EQ-AUDIT-0024",
+      "timestamp": "2026-10-28T22:13:42.776440+00:00",
+      "recorded_at": "2026-10-28T22:13:42.776440+00:00",
+      "backfilled": false,
+      "actor": "codex",
+      "kind": "SOURCE_AND_ARTIFACT_REVIEW",
+      "summary": "Mapped 13 draft terms, 31 source entry points, 29 inventory entries and 24 unique flows; inspected existing run; recorded EQC-01..07; baseline 16 passed/1 failed.",
+      "evidence": "docs/analysis/equation-coverage-codex-2026-10-29.json"
+    }
+  ]
+}

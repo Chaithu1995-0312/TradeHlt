@@ -91,6 +91,8 @@ python scripts/analysis/generate_script_matrix.py
 - **PR-3:** grandfather **ratchet** — paths *outside*
   `docs/governance/script_registry_grandfather.json` must have
   `purpose ≠ GRANDFATHER_UNCLASSIFIED` (overlay required; `--write-stubs` alone is not enough).
+  The frozen pin remains a subset of current stubs. Post-freeze stubs must have
+  real classifications; adding a reviewed script does not expand its legacy exemption.
   Change class: `SCRIPT_LIFECYCLE_CHANGE` in `docs/governance/change_contracts.json`.
 - **PR-4:** **CANONICAL_CLI ↔ CommandSpec parity** — seed reverse-maps
   `CommandSpec.script` → `category=CANONICAL_CLI` + `control_plane_id` (intentional catalog

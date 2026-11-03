@@ -1,0 +1,101 @@
+"""One-off current-account strategy measurement; no strategy or contract substitution."""
+import csv, hashlib, json, logging, math
+from collections import Counter
+from pathlib import Path
+from types import MethodType
+import pandas as pd
+logging.disable(logging.CRITICAL)
+from data_ingestion.corpus_store import load
+from features.feature_pipeline import FeaturePipeline
+from features.feature_schema import CANONICAL_FEATURES
+from features.strategy_context import context_arrays, row_context_values
+from strategies.strategy_orchestrator import _STRATEGY_CLASSES
+from research.oracle.multi_tp_walk import multi_tp_walk
+from research.oracle.labeler import Bar
+
+ROOT=Path.cwd();OUT=ROOT/'docs/analysis/btc-strategy-zone-winrates-20261030'
+START=pd.Timestamp('2024-10-09');END=pd.Timestamp('2026-10-09');HORIZON=40
+cfg_path=ROOT/'configs/production/v2_htfcrt_2026_08.json'
+cfg=json.loads(cfg_path.read_text(encoding='utf-8'))
+zone_path=ROOT/'results/research/accumulation_long_schema_ranges_20261020/report.json'
+zones=json.loads(zone_path.read_text(encoding='utf-8'))['zones']
+intervals=[(z['id'],pd.Timestamp(z['start']).tz_localize(None),pd.Timestamp(z['end']).tz_localize(None)) for z in zones]
+def zone_at(t): return next((name for name,a,b in intervals if a<=t<=b),None)
+paths=list((ROOT/'src').rglob('*.py'))+[cfg_path,zone_path]
+def dig(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+before={str(p.relative_to(ROOT)):dig(p) for p in paths}
+corpus=load(ROOT/'data/binance/btcusdt_2020_2026/BTCUSDT_H4.csv','BTCUSDT','H4',sequence_check=False)
+raw=corpus.frame(parse_dates=['timestamp'])
+raw.timestamp=pd.to_datetime(raw.timestamp).dt.tz_localize(None)
+raw=raw[(raw.timestamp>=START-pd.Timedelta(days=60))&(raw.timestamp<END)].copy().reset_index(drop=True)
+raw['_pos']=range(len(raw));raw.attrs['instrument']='BTCUSDT'
+print('SOURCE',corpus.path,'sha256',corpus.sha256,'loaded',len(raw),'H4 bars',raw.timestamp.min(),raw.timestamp.max(),flush=True)
+pipe=FeaturePipeline(raw.copy(),timeframe='H4')
+enriched,vectors=pipe.run()
+print('FEATURES',len(enriched),'building canonical strategy context',flush=True)
+ctx=context_arrays(enriched,pipe._fp_cfg['swing_window'])
+summary={};objects={};signals=[];current={'eval':False,'zone':None}
+def instrument_lots(sid,obj):
+    original=obj._get_lot_size
+    def observed(self,distance):
+        result=original(distance)
+        if current['eval']:
+            summary[sid]['sizing_attempts']+=1
+            if result<=0:
+                summary[sid]['sizing_zero']+=1
+                if current['zone']:summary[sid]['zone_sizing_zero']+=1
+        return result
+    obj._get_lot_size=MethodType(observed,obj)
+for sid,cls in _STRATEGY_CLASSES.items():
+    summary[sid]=dict(name=cls.__name__,enabled=sid in cfg['strategy_orchestrator']['enabled_strategies'],bars=0,no_trade=0,errors=0,error_examples={},reasons={},sizing_attempts=0,sizing_zero=0,zone_sizing_zero=0,signals=0,tail_excluded=0)
+    try:objects[sid]=cls('BTCUSDT','H4');instrument_lots(sid,objects[sid])
+    except Exception as e:summary[sid]['initialization_error']=type(e).__name__+': '+str(e)
+bars=[Bar(open=float(r.open),high=float(r.high),low=float(r.low),close=float(r.close),index=i) for i,r in enumerate(raw.itertuples())]
+evaluated=0;zone_bars=0
+for i,row in enumerate(enriched.to_dict('records')):
+    t=pd.Timestamp(row['timestamp']);p=int(row['_pos']);current.update(eval=START<=t<END,zone=zone_at(t))
+    if current['eval']:evaluated+=1;zone_bars+=bool(current['zone'])
+    features={k:float(row[k]) for k in CANONICAL_FEATURES}
+    features.update(row_context_values(ctx,i,{'instrument':'BTCUSDT','timeframe':'H4','timestamp':t.to_pydatetime()},features))
+    candle={k:float(row[k]) for k in ('open','high','low','close','volume')};candle['timestamp']=t.tz_localize('UTC').to_pydatetime()
+    for sid,obj in objects.items():
+        if not summary[sid]['enabled']:continue
+        try:
+            res=obj.compute(features,candle)
+            if not current['eval']:continue
+            s=summary[sid];s['bars']+=1
+            if res.signal not in ('BUY','SELL'):
+                s['no_trade']+=1
+                if res.reason:s['reasons'][res.reason]=s['reasons'].get(res.reason,0)+1
+                continue
+            s['signals']+=1
+            if p+HORIZON>=len(raw):s['tail_excluded']+=1;continue
+            out=multi_tp_walk(float(res.entry),'long' if res.signal=='BUY' else 'short',float(res.sl),float(res.tp),float(res.tp),bars[p+1:p+1+HORIZON],partial_fraction=0.0,trail_fraction=None,tie_break='production',max_forward=HORIZON,entry_index=p)
+            signals.append(dict(strategy=sid,name=s['name'],pos=p,timestamp=t.isoformat(),zone=current['zone'],signal=res.signal,entry=res.entry,sl=res.sl,tp=res.tp,outcome=out.outcome,gross_r=out.rr_gross,duration=out.duration_candles))
+        except Exception as e:
+            if current['eval']:
+                s=summary[sid];s['errors']+=1;msg=type(e).__name__+': '+str(e)
+                if msg in s['error_examples'] or len(s['error_examples'])<5:s['error_examples'][msg]=s['error_examples'].get(msg,0)+1
+    if i%500==0:print('BAR',i,'/',len(enriched),'signals',len(signals),flush=True)
+def stats(rows,nonoverlap=False):
+    selected=[];busy=-1
+    for r in rows:
+        if nonoverlap and r['pos']<=busy:continue
+        selected.append(r);busy=r['pos']+r['duration']
+    wins=sum(r['gross_r']>0 for r in selected);n=len(selected)
+    return dict(trades=n,wins=wins,losses=sum(r['gross_r']<0 for r in selected),win_rate_pct=100*wins/n if n else None,gross_r=sum(r['gross_r'] for r in selected),outcomes=dict(Counter(r['outcome'] for r in selected)))
+for sid,s in summary.items():
+    r=[x for x in signals if x['strategy']==sid]
+    s['all']=stats(r);s['one_at_a_time']=stats(r,True);s['winning_stretches']=stats([x for x in r if x['zone']]);s['per_zone']={z['id']:stats([x for x in r if x['zone']==z['id']]) for z in zones}
+    s['status']='SIGNALS_EVALUATED' if r else ('INITIALIZATION_ERROR' if 'initialization_error' in s else 'SIZING_BLOCKED' if s['sizing_zero'] else 'MISSING_SPREAD' if s['reasons'].get('MISSING_SPREAD')==s['bars'] and s['bars'] else 'NO_ACTIONABLE_SIGNALS')
+assert before=={str(p.relative_to(ROOT)):dig(p) for p in paths},'Source changed during measurement'
+result=dict(instrument='BTCUSDT',timeframe='H4',start=str(START),end_exclusive=str(END),bars=evaluated,winning_stretch_bars=zone_bars,zones=zones,account=cfg['capital_management']['active_account'],account_settings=cfg['capital_management'],btc_contract_declared='BTCUSDT' in cfg['instrument_specs'],corpus=dict(path=corpus.path,sha256=corpus.sha256,clock=corpus.clock.clock_id,rows_loaded=len(raw)),source_fingerprints=before,strategies=summary,signals=signals,economic_claims_allowed=False,limitations=['Actual current account B restrictions, including the existing FX pip fallback for missing BTCUSDT specification; no sizing override.','All enabled strategies advance once per H4 bar; warm-up precedes evaluation. Current feature config, not the historical research profile.','Original ten winning-stretch intervals (47 entry bars) are hindsight labels; in-zone win rates are descriptive only.','Missing historical bid/ask/news/full CRT transition traces are not fabricated; individual refusals and exceptions are retained.','Strategy-native SL/target, full exit, stop-first, 40 bars; gross outcomes only, no BTC fee/tax/account-equity claim.','No-signal strategies have N/A win rates, never 0%. No parameter search or production changes.'])
+OUT.with_suffix('.json').write_text(json.dumps(result,indent=2,default=str,allow_nan=False)+'\n',encoding='utf-8')
+fields=['strategy','name','pos','timestamp','zone','signal','entry','sl','tp','outcome','gross_r','duration']
+with OUT.with_suffix('.csv').open('w',newline='',encoding='utf-8') as f:w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(signals)
+lines=['# Current BTCUSDT H4 strategies and saved winning stretches','',f'Window {START} to {END} exclusive; {evaluated} H4 evaluation bars; {zone_bars} original hindsight-zone entry bars. Current account B; no contract or sizing substitution.','','| Strategy | Status | Sizing attempts / rejected | Signals | Full-period win rate | Zone trades | Zone win rate | Errors |','|---|---|---:|---:|---:|---:|---:|---:|']
+fmt=lambda v:'N/A' if v is None else f'{v:.2f}%'
+for sid,s in summary.items():lines.append(f'| {sid} {s["name"]} | {s["status"]} | {s["sizing_attempts"]} / {s["sizing_zero"]} | {s["signals"]} | {fmt(s["all"]["win_rate_pct"])} | {s["winning_stretches"]["trades"]} | {fmt(s["winning_stretches"]["win_rate_pct"])} | {s["errors"]} |')
+lines+=['','## Limits']+['- '+x for x in result['limitations']]
+OUT.with_suffix('.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+print('\n'.join(lines),flush=True)

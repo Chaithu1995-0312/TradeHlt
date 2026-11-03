@@ -1,0 +1,100 @@
+"""Every bar where a 2R trade would have won, by the section-9 equation (wick rule, stop first).
+
+Entry = C_t, A = ATR14 (SMA of true range, price units), SL = C_t -/+ A, TP = C_t +/- 2A, N = 40.
+Same equation and control rows as docs/analysis/s15-forward-walk-equation-2026-10-28.script.txt
+(checked there against forward_walk to 0.00005 on every bar). Joined to the per-bar state replay.
+usage: twor_bars.py <csv> <replay_csv> <out_dir>
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+
+csv, rep_csv, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+N, SL_M, TP_M, CTRL_FROM = 40, 1.0, 2.0, 300
+
+corp = load(csv, "XAUUSD", "M15", sequence_check=False)
+df = corp.frame()
+df.columns = [c.strip().lower() for c in df.columns]
+df["ts"] = pd.to_datetime(df["timestamp"], utc=True)
+O, H, L, C = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+n = len(C)
+t0, t1 = df["ts"].iloc[0], df["ts"].iloc[-1]
+SPLIT = t0 + (t1 - t0) * 0.7
+prevC = np.r_[np.nan, C[:-1]]
+TR = np.nanmax(np.c_[H - L, np.abs(H - prevC), np.abs(L - prevC)], axis=1)
+ATR = pd.Series(TR).rolling(14).mean().to_numpy()
+print("corpus", corp.identity, n, t0, t1, flush=True)
+
+
+def equation(rows, d, A):
+    k = np.arange(1, N + 1)
+    idx = rows[:, None] + k[None, :]
+    e = C[rows][:, None]
+    a = A[:, None]
+    sl, tp = e - d * SL_M * a, e + d * TP_M * a
+    if d > 0:
+        hit_s, hit_t = L[idx] <= sl, H[idx] >= tp
+    else:
+        hit_s, hit_t = H[idx] >= sl, L[idx] <= tp
+    inf = N + 1
+    tau_s = np.where(hit_s.any(1), hit_s.argmax(1) + 1, inf)
+    tau_t = np.where(hit_t.any(1), hit_t.argmax(1) + 1, inf)
+    kind = np.where((tau_s <= tau_t) & (tau_s <= N), "S", np.where(tau_t < tau_s, "T", "X"))
+    return kind, tau_t
+
+
+rows = np.arange(CTRL_FROM, n - N)
+rows = rows[np.isfinite(ATR[rows]) & (ATR[rows] > 0)]
+rep = pd.read_csv(rep_csv)
+rep["ts"] = pd.to_datetime(rep["ts"], utc=True)
+rep = rep.set_index("ts")
+sids = [c for c in rep.columns if c.startswith("S") and c[1:].isdigit()]
+
+lists, summary = [], {"corpus": corp.identity, "rows": n, "eligible_bars": int(len(rows)), "N": N,
+                      "split": str(SPLIT), "basis": "gross, wick rule, stop first on a shared bar"}
+for dname, d, want in (("LONG", 1, "BUY"), ("SHORT", -1, "SELL")):
+    kind, tau_t = equation(rows, d, ATR[rows])
+    win = kind == "T"
+    r = rows[win]
+    t = df["ts"].iloc[r].reset_index(drop=True)
+    part = pd.DataFrame({
+        "ts": t, "direction": dname, "entry": C[r], "atr": ATR[r],
+        "sl": C[r] - d * SL_M * ATR[r], "tp": C[r] + d * TP_M * ATR[r],
+        "bars_to_target": tau_t[win], "period": np.where(t < SPLIT, "insample", "holdout")})
+    j = rep.reindex(part["ts"])
+    part["engine_state"] = j["engine_state"].to_numpy()
+    part["legacy_resolver_state"] = j["resolver_state"].to_numpy()
+    part["strategies_same_side"] = [",".join(s for s in sids if row[s] == want) for _, row in j.iterrows()]
+    lists.append(part)
+    summary[dname] = {"wins": int(win.sum()), "stops": int((kind == "S").sum()),
+                      "timeouts": int((kind == "X").sum()), "win_rate": float(win.mean()),
+                      "wins_by_engine_state": part["engine_state"].value_counts().to_dict(),
+                      "win_rate_by_engine_state": {}}
+    allj = rep.reindex(df["ts"].iloc[rows])["engine_state"].to_numpy()
+    for s in pd.unique(allj):
+        m = allj == s
+        summary[dname]["win_rate_by_engine_state"][str(s)] = [int(m.sum()), float(win[m].mean())]
+    per = {}
+    for s in sids:
+        sig = rep.reindex(df["ts"].iloc[rows])[s].to_numpy() == want
+        per[s] = [int(sig.sum()), float(win[sig].mean()) if sig.any() else None]
+    summary[dname]["win_rate_when_strategy_signals"] = per
+allw = pd.concat(lists).sort_values("ts")
+allw.to_csv(out / "two_r_bars.csv", index=False)
+(out / "two_r_summary.json").write_text(json.dumps(summary, indent=1, default=str))
+print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk in ("wins", "stops", "timeouts", "win_rate")}
+                  for k, v in summary.items() if k in ("LONG", "SHORT")}))
+for dname in ("LONG", "SHORT"):
+    print(dname, "win rate by engine state", {k: (v[0], round(v[1], 3))
+                                              for k, v in summary[dname]["win_rate_by_engine_state"].items()})
+    print(dname, "win rate when strategy signals", {k: (v[0], round(v[1], 3) if v[1] is not None else None)
+                                                    for k, v in summary[dname]["win_rate_when_strategy_signals"].items()})
+print(allw.head(8).to_string(index=False))

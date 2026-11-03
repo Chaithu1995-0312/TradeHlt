@@ -1,5 +1,236 @@
 # SCHEMAS.md
 
+## S9 observation and pattern-score evidence correction (2026-10-29)
+
+S9 reuses optional `StrategyResult.score_evidence`; no shared schema or vector
+change. `pattern_weights_version`, `configured_pattern_weights` and
+`pattern_flags` snapshot the inputs to FM-144. `directional_scores` contains
+the two authority scores. `active_patterns` lists positive flags per side;
+`winning_patterns` lists active patterns whose weight equals that side's
+maximum score, including tied maxima (empty when none are active). These
+lists do not add votes or identify a temporal setup.
+
+`selected_direction` is `None` before the score/tie gates pass, then BUY/SELL.
+`confidence_increments` is `None` before that stage, then actual applied trend,
+momentum and volume increments, including zeros. `confidence_before_clip`
+and `confidence` record the bonus-adjusted value before and after upper
+clipping; both are `None` when unreached. Diagnostic confidence remains
+available after a later rejection while the NO_TRADE result retains its
+existing zero score/confidence convention. Result JSON and populated saved
+per-strategy audit preserve the evidence; aggregation/admission do not read it.
+
+Supplied candle time normalizes to UTC, naive time means UTC and missing or
+invalid time gives `ts=""`; it does not infer bar close or feature availability.
+`reason` records `PATTERN_SCORE_BELOW_MINIMUM`, `TIED_PATTERN_SCORES`,
+`CONFIDENCE_BELOW_MINIMUM`, `INVALID_PRICE_OR_ATR`, or `SIZING_REJECTED`.
+Successful results retain an empty reason. Missing required features still
+raise under the existing exception policy. Weights, thresholds, same-bar
+selection, confidence arithmetic and geometry are preserved.
+See [S9 tests](../../tests/test_s9_observation_evidence.py).
+
+## S8 observation and model-path evidence correction (2026-10-29)
+
+The existing unversioned `StrategyResult` gains optional `score_evidence: dict`,
+defaulting independently to `{}`. Old records remain readable. Result JSON
+includes it; saved per-strategy audit includes it only when populated. It is
+diagnostic metadata and is not read by scoring, aggregation or admission.
+
+S8 fills `feature_score`, `model_status`, `model_attempted`, `model_score`,
+`model_error_type`, `fallback_stage`, `configured_weights`, `effective_weights`,
+`ensemble_score`, and `votes`. Status is `not_attempted` before price admission,
+`import_unavailable` when the facade cannot import, `succeeded` after the call,
+decode and blend complete, or `fallback_error` after a caught exception.
+`model_attempted` means the facade was called, not that its artifact was loaded
+or a numerical forward pass completed. Fallback stages distinguish
+`input_projection`, `inference`, `score_decode`, and `blend`; only exception
+class is retained. Model scores are the decoded pre-blend values, not newly
+calibrated probabilities. Missing/unreached evidence stays `None`; a failed
+model path uses effective feature weight 1.0, independently of configured blend
+weights. `votes` is absent (`None`) before voting, then records the exact trend,
+RSI, MACD-z and momentum contributions. No model parameters are stored here.
+
+S8 retains supplied UTC candle identity; naive time is UTC and missing/invalid
+time is `ts=""`. Existing `reason` retains `INVALID_PRICE_OR_ATR`,
+`SCORE_BELOW_MINIMUM`, `NO_DIRECTIONAL_VOTE`, `CONFIDENCE_BELOW_MINIMUM`, or
+`SIZING_REJECTED`. Successful fallback keeps an empty rejection reason while
+its model status explains the degraded path. The broad model fallback and
+strict ordinary numeric-input exceptions are preserved. No versioned feature
+schema, vector, FM, model artifact/selection, config or trading policy change.
+See [S8 tests](../../tests/test_s8_observation_evidence.py).
+
+## S7 observation evidence correction (2026-10-29)
+
+S7 retains the supplied candle key normalized to UTC; naive runtime time is UTC,
+missing/invalid time is `ts=""`. This identifies the observed bar and does not
+infer close/availability time. Existing optional `StrategyResult.reason` and
+saved audit fields retain eleven explicit vetoes: `MISSING_SPREAD`,
+`NONFINITE_SPREAD`, `NONFINITE_VOLATILITY_RATIO`,
+`VOLATILITY_AT_OR_ABOVE_MAXIMUM`, `SPREAD_ABOVE_MAXIMUM`,
+`NO_DIRECTIONAL_TREND`, `ZONE_PROXIMITY_UNAVAILABLE`,
+`ZONE_PROXIMITY_BELOW_MINIMUM`, `CONFIDENCE_BELOW_MINIMUM`,
+`INVALID_PRICE_OR_ATR`, and `SIZING_REJECTED`. Success has an empty reason.
+
+NaN and infinities in spread/volatility guards now reject explicitly; all finite
+guard thresholds and score/BOS/geometry policy remain unchanged. Unavailable
+proximity includes missing context or invalid radius/price ATR; it does not
+always establish missing zones. Other missing numeric inputs still raise under
+the existing strict-input/orchestrator fallback policy. No model-vector,
+formula, concept binding, config activation or observation schedule changes.
+See [S7 tests](../../tests/test_s7_observation_evidence.py).
+
+## S6 observation evidence correction (2026-10-28)
+
+S6 adopts supplied UTC candle-key output identity; naive runtime time is UTC,
+missing/invalid time is `ts=""`, never processing time. Raw candle timestamps
+still drive existing buffer contiguity; normalization does not alter state or
+infer close/availability time. Existing optional `StrategyResult.reason` retains
+`MISSING_SPREAD`, `OUTSIDE_SESSION_HOURS`, `SPREAD_ABOVE_MAXIMUM`,
+`VOLATILITY_ABOVE_MAXIMUM`, `NO_MACD_MOMENTUM_SIGNAL`, `INVALID_PRICE_OR_ATR`,
+`CONFIDENCE_BELOW_MINIMUM`, or `SIZING_REJECTED`. JSON and saved per-strategy
+audits retain timestamp/reason; success has an empty reason.
+
+Histogram observation still precedes quality vetoes; zero remains nonnegative
+for the optional cross bonus. A gap removes that bonus, not necessarily entry
+eligibility. Missing numeric inputs preserve exception/fallback semantics;
+their diagnostic coverage remains open. No model-input, formula, activation or
+schedule change. See [S6 tests](../../tests/test_s6_observation_evidence.py).
+
+## S5 observation evidence correction (2026-10-28)
+
+S5 adopts the existing supplied-candle-key contract: normalize `timestamp` to UTC,
+treat naive runtime time as UTC, and retain missing/invalid time as `ts=""`.
+It never substitutes processing time or infers candle-close availability. Legacy
+decisions remain unchanged when time is unavailable, without causal certification.
+
+Existing optional `StrategyResult.reason` now distinguishes S5's explicit vetoes:
+`MISSING_SWING_CONTEXT`, `INVALID_PRICE_ATR_OR_RANGE`, `RANGE_BELOW_MINIMUM`,
+`GRID_STEP_BELOW_MINIMUM`, `NO_NEARBY_GRID_LEVEL`, `MISSING_ZONE_CONTEXT`,
+`VOLATILITY_BLOCKED`, `CONFIDENCE_BELOW_MINIMUM`, and `SIZING_REJECTED`.
+JSON and saved per-strategy audits retain both fields; success retains an empty
+reason. Numeric/pattern-input exceptions preserve existing propagation/fallback;
+their reason coverage remains open. No new model input, FM, config activation
+or order/position-management authority. See [S5 tests](../../tests/test_s5_observation_evidence.py).
+
+## S4 canonical spread and observation evidence (2026-10-28)
+
+S4 resolves existing FM-030 from raw EMA prices, relative ATR and close. It does
+not infer that identity from the `ema_spread` slot, which other configs can bind
+to legacy FM-022. No registered formula, vector or artifact changes.
+Its output `ts` now uses the supplied candle key normalized to UTC; naive
+runtime time is UTC, unavailable/invalid time is empty. Raw timestamps still
+drive the existing exact-bar contiguity checks; metadata normalization does not
+change state eligibility or infer candle-close availability.
+
+Existing optional `StrategyResult.reason` retains `INVALID_PRICE_ATR_OR_EMA`,
+`PREVIOUS_BAR_UNAVAILABLE`, `NONCONTIGUOUS_BAR`, `SPREAD_BELOW_MINIMUM`,
+`NO_ELIGIBLE_CONTRACTION`, `CONFIDENCE_BELOW_MINIMUM`, or `SIZING_REJECTED`.
+When the original combined gate rejects on both continuity and magnitude,
+the continuity reason takes precedence. JSON and saved per-strategy audits
+retain timestamp/reason; success has an empty reason. Exceptions and prior-state
+update order remain unchanged. No schedule activation or full reason coverage
+for orchestrator exception fallback is claimed. See [S4 tests](../../tests/test_s4_canonical_observation.py).
+
+## S2 observation evidence correction (2026-10-28)
+
+S2 adopts the existing S1/S3 observation contract: supplied candle `timestamp`
+normalized to UTC, with naive runtime timestamps treated as UTC; missing or
+invalid time is `ts=""`, never processing time. This is the supplied bar key,
+not an inferred close/availability time. Legacy decisions remain unchanged
+when time is unavailable, without establishing causal observation identity.
+
+Existing optional `StrategyResult.reason` retains S2's five explicit vetoes:
+`MISSING_BAND_CONTEXT`, `INVALID_PRICE_OR_ATR`, `NO_ELIGIBLE_REVERSION`,
+`CONFIDENCE_BELOW_MINIMUM`, and `SIZING_REJECTED`. Success retains an empty
+reason. JSON and saved per-strategy audits retain `ts` and `reason`. Missing
+numeric/pattern input exceptions preserve their existing propagation and
+orchestrator fallback; their diagnostic coverage is not closed here.
+Scoring, canonical measurements, model inputs and activation are unchanged.
+See [S2 regression tests](../../tests/test_s2_observation_evidence.py).
+
+## S3 observation evidence correction (2026-10-28)
+
+S3 now adopts S1's observation-time contract: `ts` is the supplied candle key
+normalized to UTC (naive runtime time is UTC); missing/invalid time is `""`,
+never processing time. This does not infer close/availability time or change a
+legacy caller's trading decision when time is unavailable.
+Existing optional `StrategyResult.reason` carries S3's explicit vetoes:
+`NO_STRUCTURE_BREAK`, `VOLUME_BELOW_MINIMUM`, `MISSING_SWING_CONTEXT`,
+`INVALID_PRICE_OR_ATR`, `NO_ELIGIBLE_BREAKOUT`, `CONFIDENCE_BELOW_MINIMUM`,
+and `SIZING_REJECTED`. Success retains an empty reason. JSON round-trips and
+the existing per-strategy audit retain both fields. Missing numeric-input
+exceptions keep existing propagation/orchestrator `fail_open` semantics;
+this correction does not certify reason coverage for that fallback.
+No schema declaration, model input, FM calculation, scoring policy or production
+config changes. See [S3 regression tests](../../tests/test_s3_observation_evidence.py).
+
+## S1 observation evidence correction (2026-10-28)
+
+The unversioned `StrategyResult` has an additive optional `reason: str = ""`.
+`to_dict`/`to_json` retain it; `from_dict` accepts older records without it.
+It is diagnostic evidence, not another score or execution authority.
+S1 now sets `ts` from the supplied candle timestamp, normalized to UTC (naive
+runtime timestamps are UTC). Missing or invalid candle time yields `ts=""`,
+explicitly unavailable; it never fabricates historical identity from processing time.
+Legacy callers retain their trading decision when time is unavailable; those results
+do not establish causal observation identity. S3 now adopts the same contract;
+uncorrected strategies retain their existing
+timestamp defaults. This records the supplied bar key, not a guessed close/availability time.
+
+S1 no-trade reasons distinguish `CRT_SCORER_ERROR: <detail>`, `SCORE_BELOW_MINIMUM`,
+`NO_DIRECTIONAL_SETUP`, `INVALID_PRICE_OR_ATR`, and `SIZING_REJECTED`.
+Both scorer-returned failures and raised scorer exceptions retain their detail.
+Success retains an empty reason. Strategy policy, model inputs and feature schema
+are unchanged. See [focused regression tests](../../tests/test_s1_observation_evidence.py).
+The saved strategy audit's per-strategy entries also retain `ts` and `reason`.
+The audit envelope's existing timestamp remains separate from each observation time.
+
+## S16 exact structural target context (2026-10-28)
+
+The strategy-only context envelope retains `bar: {instrument, timeframe, timestamp}`
+and a typed `values` mapping. FM-149..152 publish optional `pdh_level`, `pdl_level`,
+`eqh_level`, `eql_level` prices. Every published price has sibling `_id`,
+`_formed_at`, `_available_at` fields. IDs bind source kind, instrument, timeframe,
+originating timestamp and exact source price; they do not use rolling array offsets.
+Timestamps are canonical UTC ISO strings. Availability is the first causal producer
+observation of that selected source, never a guessed timestamp from a future bar.
+
+Rejection target prices remain FM-142 `rejection_bear_zone_low` (BUY) and
+`rejection_bull_zone_high` (SELL), with `rejection_{bear,bull}_zone_id`,
+`_formed_at`, `_available_at` metadata. Presence and side still come from their
+existing registered producers. Missing prices/metadata are omitted by the context
+reader. Nonfinite prices, malformed timestamps and future-available candidates do
+not qualify for S16; another valid candidate may still qualify.
+
+These columns are outside `CANONICAL_FEATURES` and every trained vector. S16 takes
+the nearest eligible price ahead of entry and retains FM-129 for its reward/risk
+predicate. It never falls back to inverse-tanh targets. Raw `StrategyResult` shape,
+configuration thresholds, execution sizing and risk/planner authorities are unchanged.
+See [the source/context/strategy integration tests](../../tests/test_s16_exact_target_context.py)
+and [scoped correction record](../analysis/strategy-fm-policy-boundary-review-2026-10-27.md#11-s16-exact-price-integration).
+
+## Consensus handoff and fusion weight audit (2026-10-27)
+
+`OrchestratorResult.to_fusion_context()` returns an empty mapping for non-actionable
+results; otherwise `strategy_consensus_score: float` is the aggregate **score** and
+`strategy_consensus_direction: int` is BUY=1 or SELL=-1. Both live and replay callers
+use this adapter; confidence remains separate.
+
+On weighted aggregation, `FusionEngine.compute()` returns `final_score_path: "compute"`
+and `weight_audit: {source, regime, resolved_weights, effective_weights, contributions,
+consensus_present, consensus_score, weighted_score, scope}`. Source is `explicit`,
+`regime` or `scalar`; regime is the normalized lookup key or null when no lookup ran.
+Weight/contribution maps use the four canonical engine keys plus `strategy_consensus`.
+Values retain full precision; scope is `compute_pre_convergence`. Contributions explain
+the weighted score before convergence and final rounding. Dead-zone exclusion changes
+effective weights; absent consensus is separately flagged and retains the existing
+zero-score denominator behavior. Early rejection has no aggregation audit.
+
+EngineRunner retains this mapping in `fusion` and its audit. If the optional evaluate
+path replaces the score, `final_score_path: "evaluate"`; the retained compute audit is
+shadow evidence and cannot explain that final score. See the
+[design](../implementation_plan/strategy-feature-model-design-2026-10-27.md) for planned
+research envelopes, distinct from this implemented return shape.
+
 > Canonical data shapes of the Tradelatest codebase.
 > This is **not** an ORM schema — there is no database. Shapes live in Python
 > dataclasses, enums, JSON configs, and JSONL audit lines.
@@ -346,10 +577,21 @@ Changes to `CANONICAL_FEATURES` or `FEATURE_SCHEMA` **break backward compatibili
 ### 4.2 SchemaObject wrapper
 
 ```python
-class SchemaObject:
-    """Dict-like container with attribute access used by feature builders."""
-    __getitem__ / __setitem__ / __getattr__
+SchemaObject(name: str, n_features: int, version: str, features: list)
+# Read-only metadata: name, n_features, version, checksum
+# List-shaped copies: features, feature_names, schema["features"], schema.get("features")
+# Mapping reads: __getitem__, get, __contains__, keys, values, items
 ```
+
+The descriptor stores an immutable snapshot of the ordered model-input names. Construction
+rejects a dimension that differs from the supplied name count. Public list and mapping reads
+return detached feature lists; caller mutation cannot change the descriptor or invalidate its
+checksum. Metadata cannot be reassigned. Valid descriptors retain the existing checksum format.
+
+Model descriptors bind their own declared names, order and dimension; they do not require every
+model to use the full canonical vector. Named rule inputs retain their separate explicit field
+contracts. FR-243 (2026-10-27) also makes canonical generation reject duplicate `vector_key`
+names at distinct indices. Canonical names, order, dimension, schema version and hashes are unchanged.
 
 ---
 
@@ -1407,3 +1649,14 @@ Shared-chart identity_evidence is LEGACY_UNBOUND, INVALID_BOUND, BOUND_UNVERIFIE
 BOUND_VERIFIED or UNAVAILABLE. Only verified bound identities pass the canonical
 join gate; historical evidence remains explicitly unbound. Content provenance
 is not authenticity, position closure or production approval.
+
+## FM structural alignment — 2026-11-02
+
+Current feature schema: 10.0, 79 vector slots. Meaning/definition hashes are required in addition to width/name order. MT5_BAR_TICK_COUNT is FM-089 v2; Last-deal volume, real bar volume, point spread and price spread remain distinct. Historical models are not automatically compatible.
+### CRT setup handover extension
+
+Current feature schema is `10.0` with 79 slots. Same width does not preserve old
+measurement meaning or model compatibility. Current CRT setup handover schema is
+`1.1`: its sweep record includes the frozen founding reference and range size;
+old packets without those measurements require explicit historical handling.
+

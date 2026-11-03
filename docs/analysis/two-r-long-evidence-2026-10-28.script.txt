@@ -1,0 +1,83 @@
+"""LONG 2R evidence: seeded sample of long wins, raw OHLC entry->target, each re-walked by forward_walk.
+Sample: 2 wins per calendar quarter (seed 20261028), so the evidence spans the whole corpus.
+usage: twor_long_evidence.py <corpus_csv> <two_r_csv> <out_txt>
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+from research.contracts import Signal  # noqa: E402
+from research.measurement.forward_walk import forward_walk  # noqa: E402
+from research.state_entry.extract import Bar  # noqa: E402
+
+csv, list_csv, out_txt = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+N = 40
+corp = load(csv, "XAUUSD", "M15", sequence_check=False)
+df = corp.frame()
+df.columns = [c.strip().lower() for c in df.columns]
+df["ts"] = pd.to_datetime(df["timestamp"], utc=True)
+O, H, L, C = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+bars = [Bar(timestamp=t.to_pydatetime(), open=o, high=h, low=l, close=c, index=i)
+        for i, (t, o, h, l, c) in enumerate(zip(df["ts"], O, H, L, C))]
+row_of = {t: i for i, t in enumerate(df["ts"])}
+
+w = pd.read_csv(list_csv)
+w["ts"] = pd.to_datetime(w["ts"], utc=True)
+lw = w[w.direction == "LONG"].copy()
+lw["q"] = lw["ts"].dt.tz_localize(None).dt.to_period("Q")
+rng = np.random.default_rng(20261028)
+picks = []
+for q, sub in lw.groupby("q"):
+    picks += list(sub.iloc[rng.choice(len(sub), min(2, len(sub)), replace=False)].itertuples(index=False))
+picks.sort(key=lambda p: p.ts)
+
+lines, summ = [], []
+for n_, p in enumerate(picks, 1):
+    r = row_of[p.ts]
+    s = Signal(instrument="XAUUSD", timestamp=bars[r].timestamp, entry_index=int(r), direction="long",
+               entry=float(p.entry), sl_atr_mult=1.0, tp_atr_mult=2.0, atr=float(p.atr))
+    oc = forward_walk(s, bars[r + 1:r + 1 + N], max_forward=N, exit_model="intrabar_fixed")
+    tau = int(p.bars_to_target)
+    lows = L[r + 1:r + 1 + tau]
+    min_low = lows.min()
+    margin = (min_low - p.sl) / p.atr  # how far (in R) the lowest low stayed above the stop
+    strat = p.strategies_same_side if isinstance(p.strategies_same_side, str) else "-"
+    summ.append(f"{n_:>2} {str(p.ts)[:16]:<17} {p.period:<8} {p.engine_state:<14} {p.entry:>9.2f} "
+                f"{p.sl:>9.2f} {p.tp:>9.2f} {tau:>4} {min_low:>9.2f} {margin:>6.2f}  "
+                f"{oc.outcome} {oc.rr_achieved:+.1f}R  {strat}")
+    lines.append(f"\n=== #{n_} LONG entry {p.ts} ({p.period}) engine_state={p.engine_state} "
+                 f"strategies_same_side={strat}")
+    lines.append(f"entry close {p.entry:.2f}  ATR14 {p.atr:.3f}  stop {p.sl:.2f}  target {p.tp:.2f}  "
+                 f"| forward_walk: {oc.outcome} {oc.rr_achieved:+.4f}R time_to_tp={oc.time_to_tp}")
+    lines.append(f"{'k':>3} {'time (UTC)':<20} {'open':>9} {'high':>9} {'low':>9} {'close':>9}  "
+                 f"{'low R':>6} {'high R':>6}  note")
+    for k in range(0, tau + 1):
+        i = r + k
+        note = "entry bar" if k == 0 else ""
+        if k == tau:
+            note = "TARGET TOUCHED (high >= target)"
+        elif k and L[i] == min_low:
+            note = "lowest low before target"
+        lr = (L[i] - p.entry) / p.atr if k else 0.0
+        hr = (H[i] - p.entry) / p.atr if k else 0.0
+        lines.append(f"{k:>3} {str(df['ts'].iloc[i])[:19]:<20} {O[i]:>9.2f} {H[i]:>9.2f} {L[i]:>9.2f} "
+                     f"{C[i]:>9.2f}  {lr:>6.2f} {hr:>6.2f}  {note}")
+
+head = ("LONG 2R evidence, XAUUSD M15 (corpus " + corp.identity + "), 2026-10-28\n"
+        "Rule: buy at the bar close; stop = close - 1xATR14; target = close + 2xATR14; up to 40 bars;\n"
+        "win = a later bar's HIGH reaches the target before any bar's LOW reaches the stop (gross, no cost).\n"
+        f"Sample: 2 random long wins per calendar quarter, seed 20261028 -> {len(picks)} trades.\n"
+        f"Population: {len(lw)} long wins listed in docs/analysis/two-r-bars-2026-10-28.csv; all re-walked\n"
+        "by forward_walk earlier: 30,380/30,380 TP_HIT at +2.0R (both directions).\n"
+        "'stop margin R' = how far the lowest low before the target stayed above the stop, in ATRs.\n\n"
+        f"{'#':>2} {'entry (UTC)':<17} {'period':<8} {'engine_state':<14} {'entry':>9} {'stop':>9} "
+        f"{'target':>9} {'bars':>4} {'min low':>9} {'margin':>6}  kernel  strategies")
+text = head + "\n" + "\n".join(summ) + "\n\nBAR-BY-BAR PATHS" + "\n".join(lines) + "\n"
+out_txt.write_text(text, encoding="utf-8")
+print(head)
+print("\n".join(summ))

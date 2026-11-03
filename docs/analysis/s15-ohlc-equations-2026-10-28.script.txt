@@ -1,0 +1,162 @@
+﻿"""Rebuild every S15 input from OHLC and test the joining equations against the logged replay.
+
+Read-only: reads data/XAUUSD_mt5_1month.csv (via corpus_store) and the prior analysis JSON.
+Writes one JSON of measurements to the path given as argv[1].
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+
+out_path = Path(sys.argv[1])
+corp = load(str(ROOT / "data" / "XAUUSD_mt5_1month.csv"), "XAUUSD", "M15", sequence_check=False)
+df = corp.frame()
+tcol = [c for c in df.columns if c.lower() in ("timestamp", "time", "datetime")][0]
+df["ts"] = pd.to_datetime(df[tcol], utc=True)
+df = df.reset_index(drop=True)
+O, H, L, C = (df[c].astype(float) for c in ("open", "high", "low", "close"))
+print("corpus", corp.identity if not callable(corp.identity) else corp.identity(), "rows", len(df),
+      df["ts"].iloc[0], df["ts"].iloc[-1])
+
+# ---- FM rebuilds (formulas copied from configs/formulas/market_ontology.yaml) ----
+cfg = json.load(open(ROOT / "configs/production/v2_htfcrt_2026_08.json"))["feature_pipeline"]
+atr_p, ef, es = cfg["atr_period"], cfg["ema_fast_span"], cfg["ema_slow_span"]
+mf, ms, msig = cfg["macd_fast"], cfg["macd_slow"], cfg["macd_signal"]
+prevC = C.shift(1)
+TR = pd.concat([H - L, (H - prevC).abs(), (L - prevC).abs()], axis=1).max(axis=1)        # FM-040
+ATRabs = TR.rolling(atr_p).mean()                                                        # FM-074
+ATRrel = ATRabs / C                                                                      # FM-041
+ema = lambda s, n: s.ewm(span=n, adjust=False).mean()
+D = ema(C, ef) - ema(C, es)
+ema_spread = D / (ATRrel * C)                                                            # FM-030
+dC = C.diff()
+mom = dC / (ATRrel * C)                                                                  # FM-031
+M = ema(C, mf) - ema(C, ms)                                                              # FM-047
+Sg = ema(M, msig)                                                                        # FM-048
+Hh = M - Sg                                                                              # FM-049
+rng = H - L
+body_ratio = ((C - O).abs() / rng).where(rng > 0, 0.0)                                   # FM-010
+rebuilt = pd.DataFrame({"ts": df["ts"], "close": C, "atr": ATRrel, "ema_spread": ema_spread,
+                        "momentum_score": mom, "macd_line": M, "macd_signal": Sg,
+                        "macd_hist_raw": Hh, "body_ratio": body_ratio, "atr_abs": ATRabs,
+                        "O": O, "H": H, "L": L})
+
+prior = json.load(open(ROOT / "docs/analysis/s15-buy-fm-sequencing-2026-10-28.json"))
+obs = prior["observations"]
+od = pd.DataFrame([{"ts": pd.Timestamp(o["timestamp"]), "signal": o["signal"], "close": o["close"],
+                    "disp": o["first_disposition"], **o["features"],
+                    **{f"band_{k}": v for k, v in (o.get("bands") or {}).items()}} for o in obs])
+od["ts"] = pd.to_datetime(od["ts"], utc=True)
+j = od.merge(rebuilt, on="ts", suffixes=("_log", "_ohlc"), how="left")
+res = {"corpus_rows": len(df), "observations": len(od), "joined": int(j["close_ohlc"].notna().sum())}
+
+# 1. Formula check: OHLC rebuild vs logged value (relative error)
+chk = {}
+for k in ("atr", "ema_spread", "momentum_score", "macd_line", "macd_signal", "macd_hist_raw", "body_ratio"):
+    a, b = j[f"{k}_log"].astype(float), j[f"{k}_ohlc"].astype(float)
+    err = (a - b).abs() / np.maximum(b.abs(), 1e-9)
+    chk[k] = {"max_rel_err": float(err.max()), "p99_rel_err": float(err.quantile(0.99))}
+res["rebuild_check"] = chk
+
+# 2. Return-kernel identity: EMA_f - EMA_s = sum_k [(1-a_s)^(k+1) - (1-a_f)^(k+1)] dC_{t-k} (+ start term)
+def kern_diff(nf, ns, K):
+    af, as_ = 2 / (nf + 1), 2 / (ns + 1)
+    k = np.arange(K)
+    return (1 - as_) ** (k + 1) - (1 - af) ** (k + 1)
+K = 400
+hD, hM = kern_diff(ef, es, K), kern_diff(mf, ms, K)
+# hist kernel: H = (1-a9)-weighted sum of dM ; dM_t = sum_k hM(k) d2... -> numerically: impulse response
+imp = np.zeros(K + 200); imp[200] = 1.0  # unit step in dC at t=200 means C steps by 1
+Cimp = pd.Series(np.cumsum(imp))
+Mi = ema(Cimp, mf) - ema(Cimp, ms)
+Hi = (Mi - ema(Mi, msig)).values[200:200 + K]
+hH = Hi  # response of H to a unit close change k bars ago
+dCv = dC.fillna(0).values
+recon = {}
+for name, h, target in (("ema_diff", hD, D), ("macd_line", hM, M), ("macd_hist", hH, Hh)):
+    r = np.convolve(dCv, h)[: len(dCv)]
+    idx = j.index[j["close_ohlc"].notna()]
+    pos = df.index[df["ts"].isin(j["ts"])]
+    tv, rv = target.values[pos], r[pos]
+    recon[name] = {"max_abs_err": float(np.max(np.abs(tv - rv))), "scale_median_abs": float(np.median(np.abs(tv))),
+                   "sign_agree": float(np.mean(np.sign(tv) == np.sign(rv)))}
+res["kernel_reconstruction"] = recon
+cos = lambda a, b: float(a @ b / np.sqrt((a @ a) * (b @ b)))
+res["kernel"] = {
+    "hD_first8": hD[:8].round(4).tolist(), "hM_first8": hM[:8].round(4).tolist(), "hH_first8": hH[:8].round(4).tolist(),
+    "hD_sum": float(hD.sum()), "hM_sum": float(hM.sum()), "hH_sum": float(hH.sum()),
+    "hD_peak_lag": int(np.argmax(hD)), "hM_peak_lag": int(np.argmax(hM)),
+    "hH_zero_cross_lag": int(np.argmax(hH < 0)),
+    "cos_D_M": cos(hD, hM), "cos_D_H": cos(hD, hH), "cos_M_H": cos(hM, hH),
+    "weight_on_lag0_D": float(hD[0] / np.abs(hD).sum()),
+}
+
+# 3. Empirical joint behaviour over the 2038 evaluated bars
+e = j.dropna(subset=["close_ohlc"])
+sD, sM, sH, sm = (np.sign(e[c]) for c in ("ema_spread_log", "macd_line_log", "macd_hist_raw_log", "momentum_score_log"))
+pear = lambda a, b: float(np.corrcoef(a, b)[0, 1])
+res["joint"] = {
+    "corr_emaspread_macdline_scaled": pear(e["ema_spread_log"], e["macd_line_log"] / (e["atr_log"] * e["close_ohlc"])),
+    "corr_emaspread_hist_scaled": pear(e["ema_spread_log"], e["macd_hist_raw_log"] / (e["atr_log"] * e["close_ohlc"])),
+    "sign_agree_D_M": float(np.mean(sD == sM)), "sign_agree_D_H": float(np.mean(sD == sH)),
+    "sign_agree_D_mom": float(np.mean(sD == sm)),
+    "P_D_pos_given_H_pos": float(np.mean(sD[sH > 0] > 0)), "P_H_pos_given_D_pos": float(np.mean(sH[sD > 0] > 0)),
+    "share_H_pos": float(np.mean(sH > 0)), "share_D_pos": float(np.mean(sD > 0)),
+    "line_gt_signal_vs_hist_pos_disagree": int(np.sum((e["macd_line_log"] > e["macd_signal_log"]) != (e["macd_hist_raw_log"] > 0))),
+}
+# which BUY sub-condition is binding among bars that pass bands+sideways+volume+higher_low
+gate = e[(e["higher_low"] > 0) & (e["sideways"] == 0) & (e["volume"] > 0)
+         & ~e["disp"].isin(["200-bar history not ready", "Magnitude band veto"])]
+res["buy_conditional"] = {
+    "n_pass_structure_and_bands": int(len(gate)),
+    "D_pos": int((gate["ema_spread_log"] > 0).sum()), "H_pos": int((gate["macd_hist_raw_log"] > 0).sum()),
+    "both": int(((gate["ema_spread_log"] > 0) & (gate["macd_hist_raw_log"] > 0)).sum()),
+    "buy_signals_in_set": int((gate["signal"] == "BUY").sum()),
+}
+# higher_low & sideways==0 joint: does HL=1,S=0 imply both swing pairs known (i.e. HH & HL)?
+res["structure"] = {
+    "HL1_S0": int(((e["higher_low"] > 0) & (e["sideways"] == 0)).sum()),
+    "HL1_S0_and_LH1": int(((e["higher_low"] > 0) & (e["sideways"] == 0) & (e["lower_high"] > 0)).sum()),
+    "HL1_S1": int(((e["higher_low"] > 0) & (e["sideways"] > 0)).sum()),
+}
+
+# 4. Price levels: target distance == 2*ATR_abs, stop == 1*ATR_abs, for all 136 BUYs
+rb = pd.DataFrame(prior["ranked_buys"])
+print("ranked_buys cols", list(rb.columns))
+tcolb = [c for c in rb.columns if "utc" in c.lower() or c.lower() in ("timestamp", "ts")][0]
+rb["ts"] = pd.to_datetime(rb[tcolb], utc=True)
+rbj = rb.merge(rebuilt[["ts", "atr_abs", "close"]], on="ts", how="left")
+ent = [c for c in rb.columns if c.lower() in ("entry",)][0]
+tp = [c for c in rb.columns if c.lower() in ("tp", "take_profit")][0]
+sl = [c for c in rb.columns if c.lower() in ("sl", "stop_loss")][0]
+res["levels"] = {
+    "n": int(len(rbj)), "max_abs_err_target_minus_2ATR": float(((rbj[tp] - rbj[ent]) - 2 * rbj["atr_abs"]).abs().max()),
+    "max_abs_err_stop_minus_ATR": float(((rbj[ent] - rbj[sl]) - rbj["atr_abs"]).abs().max()),
+    "entry_eq_close_max_err": float((rbj[ent] - rbj["close"]).abs().max()),
+    "spearman_target_vs_ATR": float(rbj[[tp]].assign(t=rbj[tp] - rbj[ent])["t"].rank().corr(rbj["atr_abs"].rank())),
+}
+# Ranking top-5 decomposed: ATR_abs = mean of last 14 TR -> which bars drove #159
+top = rbj.sort_values(by=rbj.columns[rbj.columns.get_loc(tp)], key=lambda s: -(rbj[tp] - rbj[ent])).head(5)
+dec = []
+for _, r in top.iterrows():
+    i = int(df.index[df["ts"] == r["ts"]][0])
+    trs = TR.iloc[i - atr_p + 1: i + 1]
+    dec.append({"ts": str(r["ts"]), "atr_abs": float(r["atr_abs"]), "max_TR_in_window": float(trs.max()),
+                "max_TR_ts": str(df["ts"].iloc[int(trs.idxmax())]), "share_of_sum_from_max": float(trs.max() / trs.sum()),
+                "median_TR_window": float(trs.median())})
+res["top5_atr_decomposition"] = dec
+
+# 5. OHLC usage map: which raw field each S15 input touches
+res["ohlc_usage"] = {"open": ["body_ratio"], "high": ["true_range->atr", "swing_high->lower_high,sideways", "body_ratio (range)"],
+                     "low": ["true_range->atr", "swing_low->higher_low,sideways", "body_ratio (range)"],
+                     "close": ["every EMA/MACD", "momentum_score", "true_range (prev close)", "atr normaliser", "entry/SL/TP"]}
+out_path.write_text(json.dumps(res, indent=1, default=str))
+print(json.dumps(res, indent=1, default=str))
+
+bad=(np.sign(j['ema_spread_log'])!=np.sign(j['ema_spread_ohlc'])).sum(); w=((j['ema_spread_log']-j['ema_spread_ohlc']).abs()/j['ema_spread_ohlc'].abs()).idxmax(); print('SIGNCHK', int(bad), float(j.loc[w,'ema_spread_ohlc']), float(j.loc[w,'ema_spread_log']))

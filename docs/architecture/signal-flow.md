@@ -7,6 +7,27 @@
 This doc is a *map*, not a spec. It does not redefine APIs, schemas, or config
 keys — it links to the docs that already do.
 
+**Operator entry safety (2026-11-01):** `uat.safety_state` owns the shared,
+versioned operator and automatic-loss latches. `OrderManager.submit` and
+`MT5Bridge.send_order` serialize their final entry send with this authority;
+missing/invalid safety state blocks those entry boundaries. Protective closes
+do not use the entry guard. Risk and UAT loss gates merge their own latch rather
+than overwrite other reasons. The dashboard reports durability separately from
+worker acknowledgements. Forward research-paper sessions use the same entry
+guard and the canonical account journal, with isolated registered strategies;
+they do not route through a funded venue or claim full Fusion-stack execution.
+See [dashboard operations](../../ui_kits/crt_dashboard/README.md).
+
+**Backtest account-refusal handover (2026-10-31):** engine `TRADE_OPENED` is a
+candidate entry until `TradeJournal.on_trade_opened` admits its position. If that
+call records a refusal and produces no row, the runner invokes the engine-owned
+`reject_unbooked_trade` for that same-bar intent. The engine records
+`TRADE_ADMISSION_REJECTED`, releases the active slot and resets to RANGE without
+an exit fill or PnL. L8 PASS requires an admitted matching row. The user's EQV-01
+decision also sends actual EngineRunner fusion vetoes through this same guarded
+cancellation, freeing the engine before the next bar. Admitted positions and the
+existing explicit bypass remain unchanged; see the [event contract](event-taxonomy.md).
+
 ---
 
 ## 0. Reading order

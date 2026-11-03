@@ -1,0 +1,47 @@
+{
+  "venue": "Binance spot",
+  "instrument": "BTCUSDT",
+  "timeframe": "H4",
+  "horizon_bars": 40,
+  "account": "B",
+  "capital_inr": 100000.0,
+  "investment_inr": 10000.0,
+  "min_net_target_inr": 3000.0,
+  "tax_rate_on_profit": 0.312,
+  "required_zero_cost_return_fraction": 0.43604651162790703,
+  "start": "2024-10-09",
+  "end_exclusive": "2026-10-09",
+  "bars": 4380,
+  "complete_horizon_entry_bars": 4340,
+  "tail_excluded": 40,
+  "hindsight_zone_entry_bars": 47,
+  "best": {
+    "timestamp": "2024-11-05T16:00:00",
+    "entry": 68995.99,
+    "future_high": 89940.0,
+    "return_fraction": 0.30355401813931493,
+    "upper_net_inr": 2088.4516447984865,
+    "zone": null
+  },
+  "entry_bars_capable_of_min_net": 0,
+  "zone_bars_capable_of_min_net": 0,
+  "corpus_sha256": "ea3ef9af495fd81536f205b5ccd8bf9814c1b005f2ea1dd273bcde84507a61d7",
+  "source_fingerprints": {
+    "configs\\production\\v2_htfcrt_2026_08.json": "761f9f17676de96dcf134ba5e36c70e1f78374e59ec16c4c7dad4ed6009e5245",
+    "results\\research\\accumulation_long_schema_ranges_20261020\\report.json": "8f82ae7dd9c1b6e38e90cceaa33c357745018ad4bf5843bb7e488d6cb47dbe0d",
+    "src\\core\\position_sizing.py": "b8a09a414f9a1daedab2d31367912a8b693cf68936ffcb9aae1db13f2e94e028",
+    "docs\\analysis\\btc-spot-feasibility-20261030.script.txt": "e5479b88e7f6aa037bc15c4720541a5f36028bac07414d23a086dc6b83d4c3e6"
+  },
+  "actual_admitted_trades": null,
+  "actual_strategy_win_rates": null,
+  "limitations": [
+    "Optimistic upper bound over every close entry, not a strategy backtest or admission count.",
+    "Fully funded long position limited to configured investment; no borrowing, leverage or new short position.",
+    "Perfect exit at the highest subsequent high, no stop-first penalties, no lot rounding, zero fees/spread/slippage.",
+    "Zero costs are an upper-bound assumption only, never a measured zero or permission to book trades.",
+    "Uses the configured tax-on-positive-profit and constant quote conversion basis, not advice on actual taxes.",
+    "Current exchange filters are dated evidence, not a reconstruction of historical rules.",
+    "Targets beyond observed highs may be admitted in principle and then lose or time out; this bound does not claim zero admissions.",
+    "Does not measure strategy profitability, other horizons, other markets or other position allocation rules."
+  ]
+}

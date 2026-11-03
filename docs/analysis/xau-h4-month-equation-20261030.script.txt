@@ -1,0 +1,123 @@
+"""One-off report recipe; calls existing producers, does not modify runtime or data."""
+import csv, hashlib, importlib.util, json, logging
+from collections import Counter
+from pathlib import Path
+import pandas as pd
+from config_layer.config_builder import ConfigBuilder
+from config_layer.crt_engine_v2 import CRTEngine, Candle
+from config_layer.setup import Setup
+from data_ingestion.corpus_store import load
+from features.feature_pipeline import FeaturePipeline
+from features.market_calendar import UTC_CALENDAR
+from research.resample import resample
+from research.oracle.labeler import label_corpus
+from research.gpu.cpu_reference import reference_rows, book_sequence
+from research.gpu.exit_parity import walk_cases, compare_walk
+from core.position_sizing import AccountRules, NetTargetPolicy
+
+logging.disable(logging.CRITICAL)
+ROOT=Path.cwd()
+OUT=ROOT/'docs/analysis/xau-h4-month-equation-20261030'
+MONTH=ROOT/'data/mt5/W2026-08-17_to_2026-09-16/XAUUSD_M15.csv'
+HISTORY=ROOT/'data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv'
+PROFILE=ROOT/'results/research/h4_confirmation_close_20261019/source_profile.json'
+CONTRACT=ROOT/'results/research/accumulation_long_equation_check_20261020/contract.json'
+sources=list((ROOT/'src').rglob('*.py'))+[PROFILE,CONTRACT,ROOT/'configs/production/v2_htfcrt_2026_08.json',ROOT/'tools/btc_chart/amd_btc.py',ROOT/'tools/xau_chart/amd_state.py']
+def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+before={str(p.relative_to(ROOT)):digest(p) for p in sources}
+month=load(MONTH,'XAUUSD','M15',sequence_check=False)
+history=load(HISTORY,'XAUUSD','M15',sequence_check=False)
+m=month.frame(parse_dates=['timestamp'])
+h=history.frame(parse_dates=['timestamp'])
+start,end=m.timestamp.min(),m.timestamp.max()+pd.Timedelta(minutes=15)
+match=m.merge(h,on='timestamp',suffixes=('_m','_h'))
+assert len(match)==len(m) and all((match[k+'_m']==match[k+'_h']).all() for k in ['open','high','low','close'])
+raw=h[(h.timestamp>=start-pd.Timedelta(days=55))&(h.timestamp<end+pd.Timedelta(days=12))].copy().reset_index(drop=True)
+print('SOURCE',MONTH,'rows',len(m),'UTC',start,'through',end,flush=True)
+print('CONTEXT/FORWARD',HISTORY,'loaded rows',len(raw),flush=True)
+children=[Candle(timestamp=r.timestamp.to_pydatetime(),open=float(r.open),high=float(r.high),low=float(r.low),close=float(r.close),volume=float(r.volume),index=i) for i,r in enumerate(raw.itertuples())]
+bars=resample(children,'H4')
+frame=pd.DataFrame([dict(timestamp=b.timestamp,open=b.open,high=b.high,low=b.low,close=b.close,volume=b.volume) for b in bars])
+frame['_pos']=range(len(frame))
+profile=json.loads(PROFILE.read_text(encoding='utf-8'))
+active=json.loads((ROOT/'configs/production/v2_htfcrt_2026_08.json').read_text(encoding='utf-8'))
+fp_cfg=dict(profile['feature_pipeline'])
+admission_keys={k:active['feature_pipeline'][k] for k in ('drop_budget_rows','drop_budget_fraction') if k not in fp_cfg}
+fp_cfg.update(admission_keys)
+print('Explicit current pipeline admission keys',admission_keys,flush=True)
+contract=json.loads(CONTRACT.read_text(encoding='utf-8'))
+spec=importlib.util.spec_from_file_location('study_amd',ROOT/'tools/btc_chart/amd_btc.py')
+amd=importlib.util.module_from_spec(spec);spec.loader.exec_module(amd)
+amd.get_prod_section=lambda name:profile[name]
+raw['utc']=raw.timestamp
+states,_,_,asia_end=amd.run(raw)
+state_at=dict(zip(raw.timestamp,states))
+raw_times=raw.timestamp.tolist()
+import bisect
+def state_at_close(t):
+    k=bisect.bisect_left(raw_times,pd.Timestamp(t)+pd.Timedelta(hours=4))-1
+    assert k>=0 and raw_times[k]>=pd.Timestamp(t)
+    return state_at[raw_times[k]]
+features,_=FeaturePipeline(frame.drop(columns='_pos'),cfg=fp_cfg,calendar=UTC_CALENDAR,timeframe='H4').run()
+engine=CRTEngine.from_setup(ConfigBuilder.from_production('XAUUSD'),Setup.from_prod_config('v2_htfcrt_2026_08'),intrabar_exits=True)
+by_time={pd.Timestamp(t):i for i,t in enumerate(frame.timestamp)}
+window=features[(features.timestamp>=start)&(features.timestamp+pd.Timedelta(hours=4)<=end)].copy()
+window['_pos']=[by_time[pd.Timestamp(t)] for t in window.timestamp]
+window['amd']=[state_at_close(t) for t in window.timestamp]
+window['atr_abs']=[engine.detector.compute_atr(bars[:p+1],engine.config.atr_period) for p in window['_pos']]
+window['trade_intent_long']='declared_reference';window['trade_intent_short']='declared_reference'
+prefix=frame[frame.timestamp+pd.Timedelta(hours=4)<=end].drop(columns='_pos')
+prefix_features,_=FeaturePipeline(prefix,cfg=fp_cfg,calendar=UTC_CALENDAR,timeframe='H4').run()
+check=window[['timestamp','fvg_present','lower_wick_ratio']].merge(prefix_features[['timestamp','fvg_present','lower_wick_ratio']],on='timestamp',suffixes=('_full','_prefix'))
+assert len(check)==len(window) and all((check[k+'_full']==check[k+'_prefix']).all() for k in ['fvg_present','lower_wick_ratio']),'Forward outcome tail changed decision features'
+labels,stats=label_corpus(window,frame,cost_model=None,adverse_fill=None,gross_only=True,charge_swap=False,max_forward=40,sl_atr_buffer=0.2,tp2_mult=2.0,crt_cfg={'tp1_atr_multiplier':1.0},partial_fraction=0.0,trail_fraction=None,sl_geometries=('disp_bar',),tie_breaks=('production',))
+levels={int(r['_pos']):r for r in labels.to_dict('records') if r['direction']=='long'}
+lo=contract['predicate']['lower_wick_ratio']['low_exclusive'];hi=contract['predicate']['lower_wick_ratio']['high_inclusive']
+all_records=window.to_dict('records')
+candidates=[r for r in all_records if r['amd']=='ACCUMULATION' and r['fvg_present']==1 and lo<float(r['lower_wick_ratio'])<=hi]
+eligible=[r for r in candidates if int(r['_pos']) in levels]
+def bar_dict(i):
+    r=frame.iloc[i]
+    return dict(timestamp=pd.Timestamp(r.timestamp).tz_localize('UTC').isoformat(),open=float(r.open),high=float(r.high),low=float(r.low),close=float(r.close),volume=float(r.volume),index=i)
+cases=[]
+for row in eligible:
+    p=int(row['_pos']);lev=levels[p]
+    cases.append(dict(name=f'XAU-H4-{p}',direction='long',entry=float(lev['entry']),sl=float(lev['sl']),tp1=float(lev['tp1']),tp2=float(lev['tp2']),entry_index=p,max_forward=40,entry_candle=bar_dict(p),entry_atr=float(row['atr_abs']),displacement_origin=None,intrabar_exits=True,structural_enabled=False,structural_precedence='after_resting_fills',trade_ttl_candles=None,partial_tp_enabled=False,partial_fraction=0.0,end_of_feed=True,future=[bar_dict(i) for i in range(p+1,p+41)]))
+reference=reference_rows(cases,engine)
+kernel=walk_cases(cases,backend='numpy') if cases else []
+parity=compare_walk(reference,kernel,exit_abs_tol=1e-9,rr_abs_tol=1e-9)
+assert parity['n_categorical_mismatches']==0 and parity['max_abs_rr']<=1e-9 and parity['max_abs_exit']<=1e-9,parity
+selected=[];busy=-1;audit=[]
+for row,case,ref in zip(eligible,cases,reference):
+    p=int(row['_pos']);o=ref['expected']['outcome'];assert o is not None
+    take=p>busy
+    record=dict(name=case['name'],entry_bar_utc=case['entry_candle']['timestamp'],known_at_utc=(pd.Timestamp(case['entry_candle']['timestamp'])+pd.Timedelta(hours=4)).isoformat(),amd=row['amd'],fvg_present=int(row['fvg_present']),lower_wick_ratio=float(row['lower_wick_ratio']),entry=case['entry'],sl=case['sl'],tp2=case['tp2'],outcome=o['outcome'],gross_r=o['rr_gross'],duration=o['duration_candles'],selected=take)
+    audit.append(record)
+    if take:
+        selected.append((case,o,record));busy=p+int(o['duration_candles'])
+def summary(records):
+    return dict(trades=len(records),outcomes=dict(Counter(r['outcome'] for r in records)),gross_r=sum(r['gross_r'] for r in records),positive=sum(r['gross_r']>0 for r in records))
+active=json.loads((ROOT/'configs/production/v2_htfcrt_2026_08.json').read_text(encoding='utf-8'))
+policy=NetTargetPolicy.from_capital_management(active['capital_management'],consumer='one_off_xau_study')
+accounts={}
+for key in ('A','B'):
+    cm=dict(active['capital_management'],active_account=key);rule=AccountRules.from_capital_management(cm,consumer='one_off_xau_study')
+    booked=book_sequence([c for c,o,r in selected],[o for c,o,r in selected],instrument='XAUUSD',instrument_specs=active['instrument_specs'],usd_inr_rate=float(cm['usd_to_inr_rate']),tax_rate=policy.tax_rate_on_profit,net_target_policy=policy,capital_inr=rule.capital_inr,risk_fraction=rule.max_sl_fraction_of_capital)
+    accounts[key]=dict(capital=rule.capital_inr,allocation=rule.investment_inr,stop_budget=rule.max_sl_inr,gross_full_risk_illustration=summary([r for c,o,r in selected])['gross_r']*rule.max_sl_inr,booked=booked)
+after={str(p.relative_to(ROOT)):digest(p) for p in sources}
+assert before==after,'Source changed during run; refuse comparison'
+result=dict(status='RESEARCH_TRANSFER_CURRENT_SNAPSHOT',economic_claims_allowed=False,instrument='XAUUSD',timeframe='H4',window=dict(start=str(start),end_exclusive=str(end),m15_rows=len(m),closed_h4_bars=int(((frame.timestamp>=start)&(frame.timestamp+pd.Timedelta(hours=4)<=end)).sum()),feature_eligible_h4=len(window)),funnel=dict(accumulation=sum(r['amd']=='ACCUMULATION' for r in all_records),accumulation_fvg=sum(r['amd']=='ACCUMULATION' and r['fvg_present']==1 for r in all_records),equation_candidates=len(candidates),full_horizon_candidates=len(eligible)),overlapping=summary(audit),one_at_a_time=summary([r for c,o,r in selected]),parity=parity,accounts=accounts,rows=audit,provenance=dict(month_path=str(MONTH),month_sha256=month.sha256,history_path=str(HISTORY),history_sha256=history.sha256,matching_month_rows=len(match),recipe_sha256=digest(Path(__file__)),source_fingerprints=before,amd_asia_end_utc=asia_end),assumptions=['Frozen BTC predicate and BTC AMD helper unchanged; M15 AMD sampled at H4 close, UTC H4 grids and UTC feature calendar.','Feature periods from saved BTC profile; current implementation. No threshold tuning.','Bar-local stop with 0.2 absolute ATR buffer; TP2 at 2R; TP1 ignored; stop-first; 40 H4 bars; horizon-end close.','Warm-up and outcome tail from exact-matching reviewed longer feed; entries only inside requested month.','Measured gold account booking is supplementary and outside the original gross study; unknown overnight carry prevents complete net certification.','No structural kill, full CRT entry gate, GPU CUDA execution or profitable-strategy claim.'])
+OUT.with_suffix('.json').write_text(json.dumps(result,indent=2,default=str,allow_nan=False)+'\n',encoding='utf-8')
+with OUT.with_suffix('.csv').open('w',encoding='utf-8',newline='') as f:
+    fields=list(audit[0]) if audit else ['name','entry_bar_utc','outcome','gross_r','selected']
+    writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader();writer.writerows(audit)
+lines=['# XAUUSD H4 frozen-equation month study','',f'UTC window: {start} to {end} (exclusive).',f'Input: {len(m)} M15 rows; {len(window)} feature-eligible closed H4 bars.','',f'Funnel: {result["funnel"]}',f'Overlapping candidates: {result["overlapping"]}',f'One trade at a time: {result["one_at_a_time"]}','',f'CPU/kernel parity: {parity}','', '## Selected trades','', '| Entry bar UTC | Entry known at UTC | Entry | SL | TP2 | Outcome | Gross R | H4 bars |','|---|---|---:|---:|---:|---|---:|---:|']
+for c,o,r in selected:
+    lines.append(f'| {r["entry_bar_utc"]} | {r["known_at_utc"]} | {r["entry"]:.2f} | {r["sl"]:.2f} | {r["tp2"]:.2f} | {r["outcome"]} | {r["gross_r"]:.2f} | {r["duration"]} |')
+lines += ['', '## Accounts']
+for key,a in accounts.items():
+    money=sum(r.get('pnl_inr_net',0) for r in a['booked'])
+    lines += [f'- {key}: starting INR {a["capital"]:,.2f}; gross full-risk illustration INR {a["gross_full_risk_illustration"]:,.2f}; journal statuses {dict(Counter(r["status"] for r in a["booked"]))}; booked net excluding unmeasured carry INR {money:,.2f}.']
+lines += ['', '## Measurement boundaries']+['- '+x for x in result['assumptions']]+[f'- Missing saved-profile admission keys explicitly sourced from current config: {admission_keys}.', '- Prefix check: removing all forward-tail H4 bars leaves every evaluated FVG/wick input identical.', '- Account projection uses the same six gross-selected entries; it does not reselect skipped overlap entries after an account admission rejection.', '- Market-calendar daily risk stops, full fusion gates and actual broker execution are not applied by this separate research booking projection.']
+OUT.with_suffix('.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+print(json.dumps({k:v for k,v in result.items() if k not in ('provenance','rows')},indent=2,default=str),flush=True)

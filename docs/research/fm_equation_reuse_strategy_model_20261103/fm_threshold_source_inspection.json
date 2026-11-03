@@ -1,0 +1,1643 @@
+[
+  {
+    "fm_id": "FM-184",
+    "key": "engine.approval.double_sweep_bonus",
+    "unit": "score",
+    "declared_value": 0.1,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-167",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2566,
+        "expression": "_policy('engine.approval.double_sweep_bonus')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Bonus added to approval score for a double-confirmed sweep.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-185",
+    "key": "engine.approval.off_session_penalty",
+    "unit": "score",
+    "declared_value": 0.1,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-167",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2561,
+        "expression": "_policy('engine.approval.off_session_penalty')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Penalty subtracted from approval score when the reference candle has zero time score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-186",
+    "key": "engine.breakout.atr_saturation",
+    "unit": "ATR multiples",
+    "declared_value": 3,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-168",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2241,
+        "expression": "_policy('engine.breakout.atr_saturation')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Wick-size/ATR level at which the breakout ATR component saturates.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-187",
+    "key": "engine.breakout.atr_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-168",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2242,
+        "expression": "_policy('engine.breakout.atr_weight')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Weight of the ATR component in the breakout score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-188",
+    "key": "engine.breakout.body_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-168",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2242,
+        "expression": "_policy('engine.breakout.body_weight')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Weight of the body-ratio component in the breakout score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-189",
+    "key": "engine.confirmation.displacement_scale",
+    "unit": "ATR multiples",
+    "declared_value": 1.5,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-156",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Displacement size at which the soft-confirmation displacement component saturates.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-190",
+    "key": "engine.intent.breakout.body_min",
+    "unit": "body/range fraction",
+    "declared_value": 0.6,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "SP-014",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2743,
+        "expression": "_policy('engine.intent.breakout.body_min')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Minimum body ratio for breakout intent.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-191",
+    "key": "engine.intent.pullback.lower",
+    "unit": "fraction",
+    "declared_value": 0.3,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "SP-014",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2739,
+        "expression": "_policy('engine.intent.pullback.lower')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Lower inclusive bound on cached displacement_retrace for pullback intent.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-192",
+    "key": "engine.intent.pullback.recency",
+    "unit": "bars",
+    "declared_value": 5,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "SP-014",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2739,
+        "expression": "_policy('engine.intent.pullback.recency')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Maximum candles_since_sweep permitted for pullback intent.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-193",
+    "key": "engine.intent.pullback.upper",
+    "unit": "fraction",
+    "declared_value": 0.7,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "SP-014",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2739,
+        "expression": "_policy('engine.intent.pullback.upper')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Upper inclusive bound on cached displacement_retrace for pullback intent.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-194",
+    "key": "engine.sweep.base_score",
+    "unit": "score",
+    "declared_value": 0.6,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-169",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2227,
+        "expression": "_policy('engine.sweep.base_score')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Base sweep score before double-sweep bonus and proximity penalty.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-195",
+    "key": "engine.sweep.proximity_penalty_cap",
+    "unit": "score",
+    "declared_value": 0.2,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-169",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2233,
+        "expression": "_policy('engine.sweep.proximity_penalty_cap')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Maximum overshoot/range penalty applied to the sweep score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-196",
+    "key": "engine.time_score.overlap_count",
+    "unit": "sessions",
+    "declared_value": 2,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-170",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_time",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 2274,
+        "expression": "_policy('engine.time_score.overlap_count')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Session match count required for the maximum time score.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 2,
+      "lower_inclusive": true,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-197",
+    "key": "engine.trade.default_risk",
+    "unit": "capital fraction",
+    "declared_value": 0.01,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-165",
+    "lifecycle": "registered",
+    "effect_scope": "trade_metadata",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::Trade",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Default risk_pct for a Trade instance whose caller omits the field.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-198",
+    "key": "engine.trade.risk_cap",
+    "unit": "capital fraction",
+    "declared_value": 0.015,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-164",
+    "lifecycle": "registered",
+    "effect_scope": "trade_metadata",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Upper bound on the fallback risk_pct stamp.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-199",
+    "key": "engine.trade.risk_floor",
+    "unit": "capital fraction",
+    "declared_value": 0.005,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-164",
+    "lifecycle": "registered",
+    "effect_scope": "trade_metadata",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Minimum risk_pct stamped onto the constructed trade, including no-band and no-score branches.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-200",
+    "key": "engine.trade.risk_gain",
+    "unit": "capital fraction per score",
+    "declared_value": 0.015,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-164",
+    "lifecycle": "registered",
+    "effect_scope": "trade_metadata",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Scale converting the risk score to the fallback risk_pct stamp.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-201",
+    "key": "gate.intent.breakout.body_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_breakout_body_weight"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 288,
+        "expression": "k[\"intent_breakout_body_weight\"]"
+      }
+    ],
+    "role": "Weight of body ratio in the component score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-202",
+    "key": "gate.intent.breakout.displacement_scale",
+    "unit": "displacement/ATR ratio",
+    "declared_value": 3,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_breakout_disp_scale"
+    ],
+    "active_file_value": 3.0,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 287,
+        "expression": "k[\"intent_breakout_disp_scale\"]"
+      }
+    ],
+    "role": "Displacement strength at which the BREAKOUT component saturates.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-203",
+    "key": "gate.intent.breakout.displacement_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_breakout_disp_weight"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 289,
+        "expression": "k[\"intent_breakout_disp_weight\"]"
+      }
+    ],
+    "role": "Weight of displacement quality in the component score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-204",
+    "key": "gate.intent.pullback.depth_weight",
+    "unit": "weight",
+    "declared_value": 0.6,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_pullback_depth_weight"
+    ],
+    "active_file_value": 0.6,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 299,
+        "expression": "k[\"intent_pullback_depth_weight\"]"
+      }
+    ],
+    "role": "Weight of triangular depth quality in the PULLBACK score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-205",
+    "key": "gate.intent.pullback.recency_scale",
+    "unit": "bars",
+    "declared_value": 10,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_pullback_recency_bars"
+    ],
+    "active_file_value": 10.0,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 298,
+        "expression": "k[\"intent_pullback_recency_bars\"]"
+      }
+    ],
+    "role": "Candles-since-sweep scale over which pullback recency decays to zero.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-206",
+    "key": "gate.intent.pullback.recency_weight",
+    "unit": "weight",
+    "declared_value": 0.4,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_pullback_recency_weight"
+    ],
+    "active_file_value": 0.4,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 300,
+        "expression": "k[\"intent_pullback_recency_weight\"]"
+      }
+    ],
+    "role": "Weight of recency in the PULLBACK score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-207",
+    "key": "gate.intent.sweep.double_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_double_sweep_weight"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 304,
+        "expression": "k[\"intent_double_sweep_weight\"]"
+      }
+    ],
+    "role": "Weight of double-sweep flag in the component score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-208",
+    "key": "gate.intent.sweep.single_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": [
+      "gate_intelligence",
+      "intent_sweep_weight"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-171",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._intent_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 303,
+        "expression": "k[\"intent_sweep_weight\"]"
+      }
+    ],
+    "role": "Weight of sweep flag in the component score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-209",
+    "key": "gate.liquidity.sweep_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": [
+      "gate_intelligence",
+      "liquidity_sweep_weight"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-172",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._liquidity_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 361,
+        "expression": "k[\"liquidity_sweep_weight\"]"
+      }
+    ],
+    "role": "Weight of sweep extent in the component score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-210",
+    "key": "gate.liquidity.volume_saturation",
+    "unit": "volume/mean-volume ratio",
+    "declared_value": 2,
+    "config_binding": [
+      "gate_intelligence",
+      "liquidity_volume_saturation_ratio"
+    ],
+    "active_file_value": 2.0,
+    "owner": "FM-172",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._liquidity_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 355,
+        "expression": "k[\"liquidity_volume_saturation_ratio\"]"
+      }
+    ],
+    "role": "Relative-volume scale at which the volume component saturates.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-211",
+    "key": "gate.liquidity.volume_weight",
+    "unit": "weight",
+    "declared_value": 0.5,
+    "config_binding": [
+      "gate_intelligence",
+      "liquidity_volume_weight"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-172",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._liquidity_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 362,
+        "expression": "k[\"liquidity_volume_weight\"]"
+      }
+    ],
+    "role": "Weight of volume quality in the component score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-212",
+    "key": "gate.structure.alignment_weight",
+    "unit": "weight",
+    "declared_value": 0.6,
+    "config_binding": [
+      "gate_intelligence",
+      "structure_alignment_weight"
+    ],
+    "active_file_value": 0.6,
+    "owner": "FM-173",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._structure_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 385,
+        "expression": "k[\"structure_alignment_weight\"]"
+      }
+    ],
+    "role": "Weight of EMA alignment in structure quality.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-213",
+    "key": "gate.structure.displacement_scale",
+    "unit": "displacement/ATR ratio",
+    "declared_value": 3,
+    "config_binding": [
+      "gate_intelligence",
+      "structure_disp_scale"
+    ],
+    "active_file_value": 3.0,
+    "owner": "FM-173",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._structure_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 383,
+        "expression": "k[\"structure_disp_scale\"]"
+      }
+    ],
+    "role": "Displacement strength at which structure quality saturates.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-214",
+    "key": "gate.structure.displacement_weight",
+    "unit": "weight",
+    "declared_value": 0.4,
+    "config_binding": [
+      "gate_intelligence",
+      "structure_disp_weight"
+    ],
+    "active_file_value": 0.4,
+    "owner": "FM-173",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._structure_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 386,
+        "expression": "k[\"structure_disp_weight\"]"
+      }
+    ],
+    "role": "Weight of displacement quality in structure quality.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-215",
+    "key": "gate.volatility.decay_width",
+    "unit": "bar-range/ATR ratio",
+    "declared_value": 2,
+    "config_binding": [
+      "gate_intelligence",
+      "vol_decay_span"
+    ],
+    "active_file_value": 2.0,
+    "owner": "FM-174",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._vol_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 335,
+        "expression": "self._k[\"vol_decay_span\"]"
+      }
+    ],
+    "role": "Width of the descending volatility-quality limb.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-216",
+    "key": "gate.volatility.peak",
+    "unit": "bar-range/ATR ratio",
+    "declared_value": 1,
+    "config_binding": [
+      "gate_intelligence",
+      "vol_peak_ratio"
+    ],
+    "active_file_value": 1.0,
+    "owner": "FM-174",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/gate_intelligence.py::GateIntelligence._vol_score",
+    "producer_present": true,
+    "current_source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 334,
+        "expression": "self._k[\"vol_peak_ratio\"]"
+      }
+    ],
+    "role": "Bar-range/ATR breakpoint and origin of the descending volatility-quality limb.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-217",
+    "key": "legacy_backtest.signal.long_cutoff",
+    "unit": "model score",
+    "declared_value": 0.5,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-175",
+    "lifecycle": "registered",
+    "effect_scope": "legacy_helper",
+    "search_range": null,
+    "producer": "src/runtime/backtest_v2.py::run_backtest",
+    "producer_present": true,
+    "current_source_sha256": "66d86049ffd7d75228f77e3f209489b899d2a7e60e4dbcfeed4c834bc744053d",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Minimum score for a long signal in the legacy run_backtest helper.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": -1,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-218",
+    "key": "legacy_backtest.signal.short_cutoff",
+    "unit": "model score",
+    "declared_value": -0.5,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-175",
+    "lifecycle": "registered",
+    "effect_scope": "legacy_helper",
+    "search_range": null,
+    "producer": "src/runtime/backtest_v2.py::run_backtest",
+    "producer_present": true,
+    "current_source_sha256": "66d86049ffd7d75228f77e3f209489b899d2a7e60e4dbcfeed4c834bc744053d",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Maximum score for a short signal in the legacy run_backtest helper.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": -1,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-219",
+    "key": "planner.entry.sweep_offset",
+    "unit": "ATR multiples",
+    "declared_value": 0.1,
+    "config_binding": [
+      "execution_planner",
+      "liq_sweep_limit_offset_atr"
+    ],
+    "active_file_value": 0.1,
+    "owner": "FM-176",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/execution_planner.py::ExecutionPlannerV1_2._compute_entry",
+    "producer_present": true,
+    "current_source_sha256": "ab793127b22f4f545256a2271c1d56d2450c89caab3422247423bea7eafac74c",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 488,
+        "expression": "self.config[\"liq_sweep_limit_offset_atr\"]"
+      },
+      {
+        "line": 491,
+        "expression": "self.config[\"liq_sweep_limit_offset_atr\"]"
+      }
+    ],
+    "role": "Offset from the swept low/high used for a liquidity-sweep limit entry.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-220",
+    "key": "planner.intent.breakout.body_min",
+    "unit": "body/range fraction",
+    "declared_value": 0.6,
+    "config_binding": [
+      "execution_planner",
+      "breakout_body_ratio_min"
+    ],
+    "active_file_value": 0.6,
+    "owner": "FM-177",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent",
+    "producer_present": true,
+    "current_source_sha256": "ab793127b22f4f545256a2271c1d56d2450c89caab3422247423bea7eafac74c",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 444,
+        "expression": "cfg[\"breakout_body_ratio_min\"]"
+      }
+    ],
+    "role": "Minimum body ratio for breakout intent.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-221",
+    "key": "planner.intent.pullback.lower",
+    "unit": "absolute ATR multiples of EMA distance",
+    "declared_value": 0.3,
+    "config_binding": [
+      "execution_planner",
+      "pullback_retest_depth_min"
+    ],
+    "active_file_value": 0.3,
+    "owner": "FM-177",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent",
+    "producer_present": true,
+    "current_source_sha256": "ab793127b22f4f545256a2271c1d56d2450c89caab3422247423bea7eafac74c",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 435,
+        "expression": "cfg[\"pullback_retest_depth_min\"]"
+      }
+    ],
+    "role": "Lower inclusive bound on planner retest_depth for PULLBACK intent.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-222",
+    "key": "planner.intent.pullback.recency",
+    "unit": "bars",
+    "declared_value": 5,
+    "config_binding": [
+      "execution_planner",
+      "pullback_max_candles_since_sweep"
+    ],
+    "active_file_value": 5,
+    "owner": "FM-177",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent",
+    "producer_present": true,
+    "current_source_sha256": "ab793127b22f4f545256a2271c1d56d2450c89caab3422247423bea7eafac74c",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 438,
+        "expression": "cfg[\"pullback_max_candles_since_sweep\"]"
+      }
+    ],
+    "role": "Maximum candles_since_sweep permitted for pullback intent.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-223",
+    "key": "planner.intent.pullback.upper",
+    "unit": "absolute ATR multiples of EMA distance",
+    "declared_value": 0.7,
+    "config_binding": [
+      "execution_planner",
+      "pullback_retest_depth_max"
+    ],
+    "active_file_value": 0.7,
+    "owner": "FM-177",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent",
+    "producer_present": true,
+    "current_source_sha256": "ab793127b22f4f545256a2271c1d56d2450c89caab3422247423bea7eafac74c",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 435,
+        "expression": "cfg[\"pullback_retest_depth_max\"]"
+      }
+    ],
+    "role": "Upper inclusive bound on planner retest_depth for PULLBACK intent.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-224",
+    "key": "telemetry.age_drift.notice",
+    "unit": "relative age difference",
+    "declared_value": 0.1,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-178",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 581,
+        "expression": "_policy('telemetry.age_drift.notice')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Relative age drift above which an integrity event is emitted.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-225",
+    "key": "telemetry.age_drift.warning",
+    "unit": "relative age difference",
+    "declared_value": 0.25,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-178",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 582,
+        "expression": "_policy('telemetry.age_drift.warning')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Relative age drift above which the integrity event becomes WARNING.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-226",
+    "key": "telemetry.dwell.minimum_sample",
+    "unit": "episodes",
+    "declared_value": 10,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-179",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.flush",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 904,
+        "expression": "_policy('telemetry.dwell.minimum_sample')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Minimum dwell sample count for percentile reporting and unbounded-state detection.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-227",
+    "key": "telemetry.feature_zero.warning_divisor",
+    "unit": "divisor",
+    "declared_value": 2,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-180",
+    "lifecycle": "retired",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/runtime/backtest_v2.py::TradeJournal.to_csv_rows",
+    "producer_present": true,
+    "current_source_sha256": "66d86049ffd7d75228f77e3f209489b899d2a7e60e4dbcfeed4c834bc744053d",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Divisor of feature count that sets the all-zero-feature warning threshold.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-228",
+    "key": "telemetry.unbounded.median_multiplier",
+    "unit": "multiplier",
+    "declared_value": 25,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-179",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.flush",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 941,
+        "expression": "_policy('telemetry.unbounded.median_multiplier')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Multiplier of median dwell used for unbounded-state alerts.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-229",
+    "key": "telemetry.unbounded.p95_multiplier",
+    "unit": "multiplier",
+    "declared_value": 3,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-179",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.flush",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 941,
+        "expression": "_policy('telemetry.unbounded.p95_multiplier')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Multiplier of the 95th-percentile dwell used for unbounded-state alerts.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-230",
+    "key": "telemetry.would_expand.age_scale",
+    "unit": "bars",
+    "declared_value": 3,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-181",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 651,
+        "expression": "_policy('telemetry.would_expand.age_scale')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Displacement-age scale in the counterfactual expansion score.",
+    "domain": {
+      "type": "integer",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-231",
+    "key": "telemetry.would_expand.age_weight",
+    "unit": "weight",
+    "declared_value": 0.3,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-181",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 651,
+        "expression": "_policy('telemetry.would_expand.age_weight')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Weight of normalized displacement age in the counterfactual expansion score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-232",
+    "key": "telemetry.would_expand.cutoff",
+    "unit": "score",
+    "declared_value": 0.55,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-181",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 672,
+        "expression": "_policy('telemetry.would_expand.cutoff')"
+      },
+      {
+        "line": 673,
+        "expression": "_policy('telemetry.would_expand.cutoff')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Score cutoff labeling a reset episode as would_expand.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-233",
+    "key": "telemetry.would_expand.remaining_weight",
+    "unit": "weight",
+    "declared_value": 0.15,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-181",
+    "lifecycle": "registered",
+    "effect_scope": "diagnostic",
+    "search_range": null,
+    "producer": "src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset",
+    "producer_present": true,
+    "current_source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "policy_calls": [
+      {
+        "line": 654,
+        "expression": "_policy('telemetry.would_expand.remaining_weight')"
+      }
+    ],
+    "config_key_reads": [],
+    "role": "Weight of remaining HTF-window share in the counterfactual expansion score.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": true,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-234",
+    "key": "ultron.stop.spread_multiplier",
+    "unit": "spread multiples",
+    "declared_value": 2,
+    "config_binding": null,
+    "active_file_value": null,
+    "owner": "FM-182",
+    "lifecycle": "registered",
+    "effect_scope": "decision",
+    "search_range": null,
+    "producer": "src/core/ultron_risk_gate.py::UltronRiskGate.evaluate",
+    "producer_present": true,
+    "current_source_sha256": "3ed1bd1d122e656099dee7bae1b22677da57f5e96767e6f758f0d3e37ed6b63e",
+    "policy_calls": [],
+    "config_key_reads": [],
+    "role": "Spread multiplier used to impose the effective minimum stop distance.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": null,
+      "upper_inclusive": true
+    }
+  },
+  {
+    "fm_id": "FM-235",
+    "key": "validation.bar_interval.minimum_share",
+    "unit": "interval fraction",
+    "declared_value": 0.5,
+    "config_binding": [
+      "backtest_telemetry",
+      "gap_reset_modal_min_share"
+    ],
+    "active_file_value": 0.5,
+    "owner": "FM-183",
+    "lifecycle": "registered",
+    "effect_scope": "input_validation",
+    "search_range": null,
+    "producer": "src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size",
+    "producer_present": true,
+    "current_source_sha256": "66d86049ffd7d75228f77e3f209489b899d2a7e60e4dbcfeed4c834bc744053d",
+    "policy_calls": [],
+    "config_key_reads": [
+      {
+        "line": 5378,
+        "expression": "_BT_TELEMETRY[\"gap_reset_modal_min_share\"]"
+      }
+    ],
+    "role": "Minimum share of repeated timestamp intervals admitted by the modal bar-size check.",
+    "domain": {
+      "type": "real",
+      "finite": true,
+      "lower": 0,
+      "lower_inclusive": false,
+      "upper": 1,
+      "upper_inclusive": true
+    }
+  }
+]

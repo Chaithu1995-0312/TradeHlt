@@ -1,0 +1,588 @@
+{
+ "config": "v2_htfcrt_2026_08",
+ "corpus": "XAUUSD_MT5_PHASE1_20260521",
+ "csv": "data\\mt5\\XAUUSD_M15.csv",
+ "bars": 47275,
+ "engine_states": {
+  "RANGE": 22698,
+  "SWEEP": 16414,
+  "EXPANSION": 7159,
+  "DISPLACEMENT": 895,
+  "WARMUP_OR_INIT": 78,
+  "RETEST": 13,
+  "SHADOW_PENDING": 10,
+  "EXECUTION": 8
+ },
+ "resolver_states": {
+  "RANGE": 21380,
+  "SWEEP": 14898,
+  "EXPANSION": 10030,
+  "DISPLACEMENT": 804,
+  "NO_FEATURE_ROW": 78,
+  "RETEST": 78,
+  "SHADOW_PENDING": 7
+ },
+ "agreement_engine_resolver": {
+  "bars": 47197,
+  "agree": 23776
+ },
+ "per_strategy": {
+  "S1": {
+   "signals": {
+    "NO_TRADE": 44222,
+    "BUY": 1693,
+    "SELL": 1282,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 49,
+    "DISPLACEMENT|SELL": 26,
+    "EXPANSION|BUY": 266,
+    "EXPANSION|SELL": 198,
+    "RANGE|BUY": 602,
+    "RANGE|SELL": 500,
+    "RETEST|SELL": 2,
+    "SHADOW_PENDING|BUY": 2,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 774,
+    "SWEEP|SELL": 555
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 39,
+    "DISPLACEMENT|SELL": 29,
+    "EXPANSION|BUY": 363,
+    "EXPANSION|SELL": 275,
+    "RANGE|BUY": 598,
+    "RANGE|SELL": 449,
+    "RETEST|BUY": 2,
+    "RETEST|SELL": 1,
+    "SHADOW_PENDING|BUY": 1,
+    "SHADOW_PENDING|SELL": 2,
+    "SWEEP|BUY": 690,
+    "SWEEP|SELL": 526
+   }
+  },
+  "S2": {
+   "signals": {
+    "NO_TRADE": 46979,
+    "SELL": 112,
+    "BUY": 106,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 2,
+    "EXPANSION|BUY": 16,
+    "EXPANSION|SELL": 20,
+    "RANGE|BUY": 64,
+    "RANGE|SELL": 72,
+    "SWEEP|BUY": 24,
+    "SWEEP|SELL": 20
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 1,
+    "DISPLACEMENT|SELL": 1,
+    "EXPANSION|BUY": 17,
+    "EXPANSION|SELL": 37,
+    "RANGE|BUY": 63,
+    "RANGE|SELL": 54,
+    "SWEEP|BUY": 25,
+    "SWEEP|SELL": 20
+   }
+  },
+  "S3": {
+   "signals": {
+    "NO_TRADE": 43602,
+    "BUY": 2020,
+    "SELL": 1575,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 40,
+    "DISPLACEMENT|SELL": 49,
+    "EXECUTION|BUY": 1,
+    "EXPANSION|BUY": 289,
+    "EXPANSION|SELL": 220,
+    "RANGE|BUY": 1013,
+    "RANGE|SELL": 746,
+    "RETEST|BUY": 1,
+    "SHADOW_PENDING|BUY": 2,
+    "SWEEP|BUY": 674,
+    "SWEEP|SELL": 560
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 51,
+    "DISPLACEMENT|SELL": 60,
+    "EXPANSION|BUY": 494,
+    "EXPANSION|SELL": 382,
+    "RANGE|BUY": 811,
+    "RANGE|SELL": 580,
+    "RETEST|BUY": 8,
+    "RETEST|SELL": 8,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 656,
+    "SWEEP|SELL": 544
+   }
+  },
+  "S4": {
+   "signals": {
+    "NO_TRADE": 46690,
+    "SELL": 372,
+    "BUY": 135,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 4,
+    "DISPLACEMENT|SELL": 1,
+    "EXPANSION|BUY": 6,
+    "EXPANSION|SELL": 48,
+    "RANGE|BUY": 67,
+    "RANGE|SELL": 175,
+    "SWEEP|BUY": 58,
+    "SWEEP|SELL": 148
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 2,
+    "DISPLACEMENT|SELL": 3,
+    "EXPANSION|BUY": 41,
+    "EXPANSION|SELL": 87,
+    "RANGE|BUY": 57,
+    "RANGE|SELL": 172,
+    "SWEEP|BUY": 35,
+    "SWEEP|SELL": 110
+   }
+  },
+  "S5": {
+   "signals": {
+    "NO_TRADE": 40330,
+    "SELL": 3843,
+    "BUY": 3024,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 76,
+    "DISPLACEMENT|SELL": 84,
+    "EXECUTION|SELL": 1,
+    "EXPANSION|BUY": 449,
+    "EXPANSION|SELL": 595,
+    "RANGE|BUY": 1495,
+    "RANGE|SELL": 1883,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 1004,
+    "SWEEP|SELL": 1279
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 61,
+    "DISPLACEMENT|SELL": 85,
+    "EXPANSION|BUY": 623,
+    "EXPANSION|SELL": 769,
+    "RANGE|BUY": 1370,
+    "RANGE|SELL": 1733,
+    "RETEST|BUY": 6,
+    "RETEST|SELL": 4,
+    "SHADOW_PENDING|BUY": 1,
+    "SWEEP|BUY": 963,
+    "SWEEP|SELL": 1252
+   }
+  },
+  "S6": {
+   "signals": {
+    "NO_TRADE": 40066,
+    "BUY": 3710,
+    "SELL": 3421,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 53,
+    "DISPLACEMENT|SELL": 79,
+    "EXECUTION|BUY": 2,
+    "EXPANSION|BUY": 653,
+    "EXPANSION|SELL": 522,
+    "RANGE|BUY": 1602,
+    "RANGE|SELL": 1456,
+    "RETEST|BUY": 1,
+    "RETEST|SELL": 3,
+    "SWEEP|BUY": 1399,
+    "SWEEP|SELL": 1361
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 35,
+    "DISPLACEMENT|SELL": 70,
+    "EXPANSION|BUY": 862,
+    "EXPANSION|SELL": 757,
+    "RANGE|BUY": 1586,
+    "RANGE|SELL": 1397,
+    "RETEST|BUY": 7,
+    "RETEST|SELL": 9,
+    "SHADOW_PENDING|BUY": 1,
+    "SWEEP|BUY": 1219,
+    "SWEEP|SELL": 1188
+   }
+  },
+  "S7": {
+   "signals": {
+    "NO_TRADE": 32121,
+    "BUY": 8402,
+    "SELL": 6674,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 171,
+    "DISPLACEMENT|SELL": 123,
+    "EXECUTION|BUY": 2,
+    "EXECUTION|SELL": 1,
+    "EXPANSION|BUY": 1250,
+    "EXPANSION|SELL": 1000,
+    "RANGE|BUY": 3989,
+    "RANGE|SELL": 3145,
+    "RETEST|BUY": 2,
+    "RETEST|SELL": 1,
+    "SHADOW_PENDING|BUY": 2,
+    "SWEEP|BUY": 2986,
+    "SWEEP|SELL": 2404
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 126,
+    "DISPLACEMENT|SELL": 113,
+    "EXPANSION|BUY": 1790,
+    "EXPANSION|SELL": 1376,
+    "RANGE|BUY": 3790,
+    "RANGE|SELL": 3154,
+    "RETEST|BUY": 2,
+    "RETEST|SELL": 11,
+    "SHADOW_PENDING|BUY": 1,
+    "SHADOW_PENDING|SELL": 2,
+    "SWEEP|BUY": 2693,
+    "SWEEP|SELL": 2018
+   }
+  },
+  "S8": {
+   "signals": {
+    "NO_TRADE": 18059,
+    "BUY": 15273,
+    "SELL": 13865,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 280,
+    "DISPLACEMENT|SELL": 316,
+    "EXECUTION|BUY": 6,
+    "EXECUTION|SELL": 1,
+    "EXPANSION|BUY": 2348,
+    "EXPANSION|SELL": 2068,
+    "RANGE|BUY": 7408,
+    "RANGE|SELL": 6639,
+    "RETEST|BUY": 4,
+    "RETEST|SELL": 5,
+    "SHADOW_PENDING|BUY": 3,
+    "SHADOW_PENDING|SELL": 3,
+    "SWEEP|BUY": 5224,
+    "SWEEP|SELL": 4833
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 226,
+    "DISPLACEMENT|SELL": 279,
+    "EXPANSION|BUY": 3329,
+    "EXPANSION|SELL": 3009,
+    "RANGE|BUY": 7030,
+    "RANGE|SELL": 6111,
+    "RETEST|BUY": 21,
+    "RETEST|SELL": 34,
+    "SHADOW_PENDING|BUY": 2,
+    "SHADOW_PENDING|SELL": 2,
+    "SWEEP|BUY": 4665,
+    "SWEEP|SELL": 4430
+   }
+  },
+  "S9": {
+   "signals": {
+    "NO_TRADE": 35258,
+    "BUY": 6328,
+    "SELL": 5611,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 117,
+    "DISPLACEMENT|SELL": 140,
+    "EXPANSION|BUY": 911,
+    "EXPANSION|SELL": 868,
+    "RANGE|BUY": 2992,
+    "RANGE|SELL": 2579,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 2308,
+    "SWEEP|SELL": 2023
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 107,
+    "DISPLACEMENT|SELL": 129,
+    "EXPANSION|BUY": 1326,
+    "EXPANSION|SELL": 1215,
+    "RANGE|BUY": 2805,
+    "RANGE|SELL": 2441,
+    "RETEST|BUY": 11,
+    "RETEST|SELL": 10,
+    "SHADOW_PENDING|BUY": 1,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 2078,
+    "SWEEP|SELL": 1815
+   }
+  },
+  "S10": {
+   "signals": {
+    "NO_TRADE": 46192,
+    "SELL": 567,
+    "BUY": 438,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 12,
+    "DISPLACEMENT|SELL": 16,
+    "EXPANSION|BUY": 72,
+    "EXPANSION|SELL": 77,
+    "RANGE|BUY": 156,
+    "RANGE|SELL": 201,
+    "SHADOW_PENDING|BUY": 2,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 196,
+    "SWEEP|SELL": 272
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 8,
+    "DISPLACEMENT|SELL": 16,
+    "EXPANSION|BUY": 93,
+    "EXPANSION|SELL": 123,
+    "RANGE|BUY": 154,
+    "RANGE|SELL": 182,
+    "SHADOW_PENDING|BUY": 1,
+    "SWEEP|BUY": 182,
+    "SWEEP|SELL": 246
+   }
+  },
+  "S11": {
+   "signals": {
+    "NO_TRADE": 40383,
+    "BUY": 3671,
+    "SELL": 3143,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 102,
+    "DISPLACEMENT|SELL": 82,
+    "EXECUTION|BUY": 1,
+    "EXPANSION|BUY": 559,
+    "EXPANSION|SELL": 472,
+    "RANGE|BUY": 1652,
+    "RANGE|SELL": 1432,
+    "RETEST|SELL": 2,
+    "SHADOW_PENDING|BUY": 3,
+    "SWEEP|BUY": 1354,
+    "SWEEP|SELL": 1155
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 88,
+    "DISPLACEMENT|SELL": 63,
+    "EXPANSION|BUY": 802,
+    "EXPANSION|SELL": 669,
+    "RANGE|BUY": 1535,
+    "RANGE|SELL": 1405,
+    "RETEST|BUY": 4,
+    "RETEST|SELL": 9,
+    "SHADOW_PENDING|BUY": 1,
+    "SHADOW_PENDING|SELL": 2,
+    "SWEEP|BUY": 1241,
+    "SWEEP|SELL": 995
+   }
+  },
+  "S12": {
+   "signals": {
+    "NO_TRADE": 40834,
+    "BUY": 3576,
+    "SELL": 2787,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 74,
+    "DISPLACEMENT|SELL": 47,
+    "EXECUTION|BUY": 2,
+    "EXECUTION|SELL": 1,
+    "EXPANSION|BUY": 531,
+    "EXPANSION|SELL": 406,
+    "RANGE|BUY": 1740,
+    "RANGE|SELL": 1302,
+    "RETEST|BUY": 1,
+    "RETEST|SELL": 3,
+    "SHADOW_PENDING|BUY": 1,
+    "SWEEP|BUY": 1227,
+    "SWEEP|SELL": 1028
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 55,
+    "DISPLACEMENT|SELL": 45,
+    "EXPANSION|BUY": 827,
+    "EXPANSION|SELL": 573,
+    "RANGE|BUY": 1561,
+    "RANGE|SELL": 1261,
+    "RETEST|BUY": 8,
+    "RETEST|SELL": 5,
+    "SHADOW_PENDING|BUY": 1,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 1124,
+    "SWEEP|SELL": 902
+   }
+  },
+  "S13": {
+   "signals": {
+    "NO_TRADE": 46574,
+    "BUY": 339,
+    "SELL": 284,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 4,
+    "DISPLACEMENT|SELL": 6,
+    "EXPANSION|BUY": 53,
+    "EXPANSION|SELL": 59,
+    "RANGE|BUY": 156,
+    "RANGE|SELL": 129,
+    "SWEEP|BUY": 126,
+    "SWEEP|SELL": 90
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 10,
+    "DISPLACEMENT|SELL": 11,
+    "EXPANSION|BUY": 71,
+    "EXPANSION|SELL": 59,
+    "RANGE|BUY": 135,
+    "RANGE|SELL": 127,
+    "SWEEP|BUY": 123,
+    "SWEEP|SELL": 87
+   }
+  },
+  "S14": {
+   "signals": {
+    "NO_TRADE": 44074,
+    "BUY": 1720,
+    "SELL": 1403,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 24,
+    "DISPLACEMENT|SELL": 44,
+    "EXPANSION|BUY": 282,
+    "EXPANSION|SELL": 209,
+    "RANGE|BUY": 779,
+    "RANGE|SELL": 602,
+    "SWEEP|BUY": 635,
+    "SWEEP|SELL": 548
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 31,
+    "DISPLACEMENT|SELL": 41,
+    "EXPANSION|BUY": 366,
+    "EXPANSION|SELL": 332,
+    "RANGE|BUY": 769,
+    "RANGE|SELL": 570,
+    "RETEST|BUY": 1,
+    "RETEST|SELL": 3,
+    "SHADOW_PENDING|BUY": 1,
+    "SWEEP|BUY": 552,
+    "SWEEP|SELL": 457
+   }
+  },
+  "S15": {
+   "signals": {
+    "NO_TRADE": 42749,
+    "BUY": 2303,
+    "SELL": 2145,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 36,
+    "DISPLACEMENT|SELL": 24,
+    "EXECUTION|BUY": 2,
+    "EXPANSION|BUY": 246,
+    "EXPANSION|SELL": 257,
+    "RANGE|BUY": 987,
+    "RANGE|SELL": 959,
+    "RETEST|BUY": 1,
+    "RETEST|SELL": 2,
+    "SHADOW_PENDING|BUY": 2,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 1029,
+    "SWEEP|SELL": 902
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 33,
+    "DISPLACEMENT|SELL": 34,
+    "EXPANSION|BUY": 580,
+    "EXPANSION|SELL": 564,
+    "RANGE|BUY": 902,
+    "RANGE|SELL": 784,
+    "RETEST|BUY": 3,
+    "RETEST|SELL": 6,
+    "SWEEP|BUY": 785,
+    "SWEEP|SELL": 757
+   }
+  },
+  "S16": {
+   "signals": {
+    "NO_TRADE": 43024,
+    "BUY": 2152,
+    "SELL": 2021,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 37,
+    "DISPLACEMENT|SELL": 34,
+    "EXPANSION|BUY": 332,
+    "EXPANSION|SELL": 306,
+    "RANGE|BUY": 910,
+    "RANGE|SELL": 881,
+    "SHADOW_PENDING|BUY": 1,
+    "SHADOW_PENDING|SELL": 2,
+    "SWEEP|BUY": 872,
+    "SWEEP|SELL": 798
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 30,
+    "DISPLACEMENT|SELL": 37,
+    "EXPANSION|BUY": 523,
+    "EXPANSION|SELL": 414,
+    "RANGE|BUY": 867,
+    "RANGE|SELL": 851,
+    "RETEST|SELL": 5,
+    "SHADOW_PENDING|SELL": 1,
+    "SWEEP|BUY": 732,
+    "SWEEP|SELL": 713
+   }
+  },
+  "S17": {
+   "signals": {
+    "NO_TRADE": 46709,
+    "BUY": 265,
+    "SELL": 223,
+    "NO_FEATURE_ROW": 78
+   },
+   "by_engine_state": {
+    "DISPLACEMENT|BUY": 3,
+    "DISPLACEMENT|SELL": 7,
+    "EXPANSION|BUY": 26,
+    "EXPANSION|SELL": 31,
+    "RANGE|BUY": 105,
+    "RANGE|SELL": 92,
+    "SWEEP|BUY": 131,
+    "SWEEP|SELL": 93
+   },
+   "by_resolver_state": {
+    "DISPLACEMENT|BUY": 5,
+    "DISPLACEMENT|SELL": 7,
+    "EXPANSION|BUY": 69,
+    "EXPANSION|SELL": 44,
+    "RANGE|BUY": 93,
+    "RANGE|SELL": 94,
+    "RETEST|SELL": 1,
+    "SWEEP|BUY": 98,
+    "SWEEP|SELL": 77
+   }
+  }
+ }
+}

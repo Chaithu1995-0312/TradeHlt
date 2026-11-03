@@ -1,5 +1,7 @@
 # Target Strategy Architecture
 
+> 2026-10-27 implementation companion: [strategy, feature and model end-to-end design](../implementation_plan/strategy-feature-model-design-2026-10-27.md). Covers all 17 strategy review candidates, distinct named/model inputs, current effective consensus contribution, experiment contracts and rollout gates. This companion supersedes this document's historical feature-dimension examples for the current work; it does not grant semantic certification or promotion.
+
 > **What this is.** The **city plan** for evolving Tradelatest without violating the North Star.
 > Freezes **strategy vs market semantics**, config authority, research/live separation, BitNet’s role,
 > Strategy Registry, decision ledger, and the **Strategy Lifecycle** that ties research to production.

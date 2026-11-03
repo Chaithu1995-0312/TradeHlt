@@ -1,0 +1,32 @@
+"""Why S15 emits nothing on H4/D1: how often its contiguity test accepts adjacent HTF bars."""
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from config_layer.crt_engine_v2 import Candle  # noqa: E402
+from data_ingestion.corpus_store import load  # noqa: E402
+from research.bar_pipeline.htf import build_htf_frame  # noqa: E402
+from strategies.s15_structure_momentum import S15StructureMomentum  # noqa: E402
+
+corp = load(r"data\mt5\XAUUSD_M15.csv", "XAUUSD", "M15", sequence_check=False)
+raw = corp.frame()
+raw.columns = [c.strip().lower() for c in raw.columns]
+ts = pd.to_datetime(raw["timestamp"], utc=True)
+candles = [Candle(timestamp=t.to_pydatetime(), open=float(o), high=float(h), low=float(l), close=float(c),
+                  volume=float(v), index=i)
+           for i, (t, o, h, l, c, v) in enumerate(zip(ts, raw["open"], raw["high"], raw["low"], raw["close"], raw["volume"]))]
+for rule in ("H1", "H4", "D1"):
+    f, _ = build_htf_frame(candles, rule, corp.calendar)
+    t = pd.to_datetime(f["timestamp"], utc=True).tolist()
+    s = S15StructureMomentum("XAUUSD", rule)
+    ok = [s._contiguous(a, b, across_closures=True) for a, b in zip(t[:-1], t[1:])]
+    run, best = 0, 0
+    for x in ok:
+        run = run + 1 if x else 0
+        best = max(best, run)
+    bad = [(str(a), str(b)) for (a, b), x in zip(zip(t[:-1], t[1:]), ok) if not x][:4]
+    print(rule, "pairs", len(ok), "accepted", sum(ok), f"{sum(ok)/len(ok):.3f}", "longest run", best + 1,
+          "first rejected", bad)

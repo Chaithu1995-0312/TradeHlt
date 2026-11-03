@@ -1,0 +1,207 @@
+{
+  "cases": 33,
+  "all_passed": true,
+  "examples": [
+    {
+      "case": "upper wick",
+      "result": "1",
+      "expected": "1",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "lower wick",
+      "result": "2",
+      "expected": "2",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "upper ratio",
+      "result": "1/4",
+      "expected": "1/4",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "lower ratio",
+      "result": "1/2",
+      "expected": "1/2",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "prior lower wick strictly dominates",
+      "result": "True",
+      "expected": "True",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "equal wicks do not qualify",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "valid OHLC geometry domain",
+      "result": "True",
+      "expected": "True",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "flat ratio domain unavailable",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "bullish signed fraction given back",
+      "result": "2/5",
+      "expected": "2/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "bearish signed fraction given back",
+      "result": "2/5",
+      "expected": "2/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "beyond-open signed retracement",
+      "result": "3/2",
+      "expected": "3/2",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "legacy retained fraction folds overshoot",
+      "result": "1/2",
+      "expected": "1/2",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "extension signed retracement",
+      "result": "-1/5",
+      "expected": "-1/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "zero displacement body is outside domain",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "distance alone not directional expansion",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "expansion boundary inclusive",
+      "result": "True",
+      "expected": "True",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "wrong candle direction fails bullish expansion",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "swept-edge depth",
+      "result": "3",
+      "expected": "3",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retest lower floor",
+      "result": "1/5",
+      "expected": "1/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retest upper ceiling",
+      "result": "5",
+      "expected": "5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retest geometry band",
+      "result": "True",
+      "expected": "True",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "displacement ATR ratio",
+      "result": "3/2",
+      "expected": "3/2",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retest below floor rejected",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retest quality",
+      "result": "2/5",
+      "expected": "2/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "reset fraction equality invalidates",
+      "result": "True",
+      "expected": "True",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "extension reset level",
+      "result": "583/5",
+      "expected": "583/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "reset applies before otherwise valid retest",
+      "result": "True",
+      "expected": "True",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retest age",
+      "result": "4",
+      "expected": "4",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "age zero decay is equation identity",
+      "result": "1.0",
+      "expected": "1.0",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "retained fraction complements retrace only inside body",
+      "result": "3/5",
+      "expected": "3/5",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "incomplete component record refuses admission",
+      "result": "False",
+      "expected": "False",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "complete weighted structural score before decay",
+      "result": "23/40",
+      "expected": "23/40",
+      "scope": "independent equation/domain example; not native producer conformance"
+    },
+    {
+      "case": "soft-confirmation weak-link assembly",
+      "result": "16/25",
+      "expected": "16/25",
+      "scope": "independent equation/domain example; not native producer conformance"
+    }
+  ],
+  "not_a_backtest": true,
+  "not_producer_conformance": true,
+  "not_profitability_evidence": true
+}

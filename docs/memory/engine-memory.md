@@ -1,5 +1,12 @@
 # Engine Memory (navigation)
 
+> 2026-10-27 consensus boundary: live/replay use `OrchestratorResult.to_fusion_context()`
+> for actionable score and consensus direction. `FusionEngine.compute` resolves explicit
+> weights, then matched regime, then scalars; base consensus 0.0 does not disable regime
+> overrides. `weight_audit` explains pre-convergence arithmetic; `final_score_path` marks
+> compute versus optional evaluate replacement. Missing consensus keeps a zero score and
+> its denominator weight. See [design and attribution limits](../implementation_plan/strategy-feature-model-design-2026-10-27.md).
+
 > **Last generation:** 2026-08-07  
 > **Code-first:** `src/engines/**` + `src/core/engine_runner.py` + `src/config_layer/crt_engine_v2.py` on conflict.
 

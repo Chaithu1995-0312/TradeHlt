@@ -1,0 +1,723 @@
+{
+  "design_name": "ema_pullback_recovery",
+  "design_revision": "proposal-20261103-v3-equations",
+  "status": "DESIGN_ONLY; NOT_REGISTERED_OR_EXECUTED",
+  "research_scope": {
+    "instrument": "XAUUSD",
+    "timeframe": "M15",
+    "direction": "BUY_ONLY",
+    "shorts": "separate future hypothesis only if account permits",
+    "activation": "none"
+  },
+  "hypothesis": "After a negative-momentum close below the fast EMA within a positive EMA regime, a close back above it with body commitment and elevated recorded tick activity has positive net outcome expectancy; logistic selection improves account-level outcomes versus the identical rule alone.",
+  "fm_contract_pins": {
+    "FM-001": {
+      "version": 1,
+      "definition_sha256": "e078de37d2db2df6adc2e64d132f7f233b36e9b06d09d814b3468f4d15668431"
+    },
+    "FM-002": {
+      "version": 1,
+      "definition_sha256": "84cd7b9cdfcf644ab1b9121417bdc8a9dd701200563c037d2ce2ea8ddc7eca6f"
+    },
+    "FM-003": {
+      "version": 1,
+      "definition_sha256": "8877ec95e50b1a8cf6da558ec2ffeaf86a485933c3c5955f5be285b01fd1e2b7"
+    },
+    "FM-004": {
+      "version": 1,
+      "definition_sha256": "c2640dfdaea585fe8a49ca48df76a441a67e3b14d4f2a87677aae7d038c8fdf4"
+    },
+    "FM-010": {
+      "version": 2,
+      "definition_sha256": "dd65564472c2bce485f9111445b35ca06b200cca1e183ab5537e06f292e3061a"
+    },
+    "FM-028": {
+      "version": 3,
+      "definition_sha256": "1aee1506f06911d45300f2cce2d14282efd9806c21e3b582fb971bf52400cc3b"
+    },
+    "FM-030": {
+      "version": 2,
+      "definition_sha256": "58ba0daa1ab26471876ccfb4120c32a051361badf8e392e39f3cc24998773894"
+    },
+    "FM-031": {
+      "version": 2,
+      "definition_sha256": "8d189bbea263d72a5bec05a4ff9e588bb5bfae5003269e295559a98501597d35"
+    },
+    "FM-040": {
+      "version": 1,
+      "definition_sha256": "466a54eb74b2251773b44d862d3b57a33797b2135b3fa5de7153eaa64ded7939"
+    },
+    "FM-041": {
+      "version": 1,
+      "definition_sha256": "51cc36c4bf0e174a37df5c8aab17418b5b1798ca25de2a05e47d0cdcba94ac64"
+    },
+    "FM-043": {
+      "version": 1,
+      "definition_sha256": "473f176bdf9ba984cc8086cc08037a79c779fdff42599c1600347b48643a635b"
+    },
+    "FM-044": {
+      "version": 1,
+      "definition_sha256": "e1854ef027c4c566e88813c33d156621c70ef0ec7602707697b859518bcbcd88"
+    },
+    "FM-062": {
+      "version": 3,
+      "definition_sha256": "bda874997bada145095f2adb12de3e6612e9c2656793d05e8bb5793e5a05d55b"
+    },
+    "FM-070": {
+      "version": 1,
+      "definition_sha256": "aae53a5f396a3073de7cac41537957f13c19e8ab4701206eb6fec254e072c6e0"
+    },
+    "FM-074": {
+      "version": 1,
+      "definition_sha256": "2d0702a3a39409174faee55ee022529327cee07f8817f9c88ddece4254df3cee"
+    },
+    "FM-085": {
+      "version": 2,
+      "definition_sha256": "85d7271270475ce6edd5e0772beafb6ec0f29e1ca2eb40e1d958b968353fc156"
+    },
+    "FM-086": {
+      "version": 2,
+      "definition_sha256": "2ad049f556e8964f51de143a406b31603d506d987b3615403f153534c4f8d508"
+    },
+    "FM-087": {
+      "version": 2,
+      "definition_sha256": "d13fdc5906d1387c2f9654e8537b03ee29373bb2cd963657f53da8c13d0fb855"
+    },
+    "FM-088": {
+      "version": 2,
+      "definition_sha256": "3a591e94c0c7ba62da0d107a9b1f28f319775288eb8020332b3b7af127f5c0a4"
+    },
+    "FM-089": {
+      "version": 2,
+      "definition_sha256": "629dedddfcc23297fd6588433ce43ff99d5eb7e7691bc56be116a5a733f1985a"
+    },
+    "FM-096": {
+      "version": 2,
+      "definition_sha256": "000a99c668324cc60df2a9d284dad313cbdf0be57472474e0ae099269adebde3"
+    },
+    "FM-103": {
+      "version": 2,
+      "definition_sha256": "8ddc1b6a847ccf7973cb9b0bee44a7a815a24d15b5dc24914ac81cf4fa0ed749"
+    },
+    "FM-104": {
+      "version": 2,
+      "definition_sha256": "70898fb66003c1027eba2a6c70f98a11e4f56b407871118611f0e98a89e7b54b"
+    },
+    "FM-129": {
+      "version": 2,
+      "definition_sha256": "1496d9ae3423635b0d9781d433282c024169a43c29f9eaf12a484b281081c496"
+    },
+    "FM-146": {
+      "version": 1,
+      "definition_sha256": "b276e90520a40386a1538aae7232e6ca6f082405d92326cdde86725fc8b06f86"
+    },
+    "FM-155": {
+      "version": 1,
+      "definition_sha256": "00bc08de46bec4b849f17cb5790d4082b8cd2ce749214630e77d7ddcf7c5858d"
+    },
+    "FM-156": {
+      "version": 1,
+      "definition_sha256": "3c478be264fc6a6dec5a8a37fbd8ffc813cc3613c4d42db47ee3df383e46ca8d"
+    },
+    "FM-157": {
+      "version": 1,
+      "definition_sha256": "bf23bd37ba61647629d13fc7714f66817b0d5087bb5966b4f45b24455f35a4b5"
+    },
+    "FM-158": {
+      "version": 1,
+      "definition_sha256": "a27c02d4739168d041bc2f1655a0f2ebf87e4dd7bce7a75a9dfea6d7f92058ab"
+    },
+    "FM-168": {
+      "version": 1,
+      "definition_sha256": "ac9744344b311c4d1b46d48f82b80d54eb5f4b96720192f8161cc1cfa5e12955"
+    },
+    "FM-169": {
+      "version": 1,
+      "definition_sha256": "677d959f444c89171f27ffd8c2ca4e1a749bbf9ca384f83e433b4b97b95a7aa8"
+    },
+    "FM-170": {
+      "version": 1,
+      "definition_sha256": "03907ff415bd699daf88a3468cacb2ed1b77c0cfddcda9221d9542ec1d4da453"
+    },
+    "FM-186": {
+      "version": 1,
+      "definition_sha256": "576a099b81671daa011f151da4a57c0cdc8225662188eda6a7befb4ba9adf252"
+    },
+    "FM-187": {
+      "version": 1,
+      "definition_sha256": "a84ad7f659977171009f8a2196a4278cfb2370e68a829254b52af11d3b0fa02b"
+    },
+    "FM-188": {
+      "version": 1,
+      "definition_sha256": "f680adae856f46bb5c644fa2fc86873015abc2d312a8d59220594fca1f493a12"
+    },
+    "FM-189": {
+      "version": 1,
+      "definition_sha256": "6d02f60b1b89df39e1b4f505a14a449bf665ecc1d7ca437d0520da4fd8a26b86"
+    },
+    "FM-194": {
+      "version": 1,
+      "definition_sha256": "c1c92ba4844f6c1c9c19882a51451bd904fd96c4e424a73a40f704cf079875b4"
+    },
+    "FM-195": {
+      "version": 1,
+      "definition_sha256": "b69a2dd79c6c3172e4ca93aeb94fbe6c0200f73ed882e1a4c22364ff507fdec4"
+    },
+    "FM-196": {
+      "version": 1,
+      "definition_sha256": "aebfeeb0341f1b1e447de8bf81a5620343fbf37d48ffeb466a4ba66f58eb486c"
+    },
+    "FM-236": {
+      "version": 1,
+      "definition_sha256": "6ce122f682f0616e8b55a47c10b9e8ba520a95327c5e365195c9fa8debe42082"
+    },
+    "FM-237": {
+      "version": 1,
+      "definition_sha256": "27a1c7b573ed8a076469af7745544298d62f2b8ff5b559a5dd0a1483d83e4c11"
+    },
+    "FM-238": {
+      "version": 2,
+      "definition_sha256": "16cbd6b3dda4a10cd3651713a74952f32698473816fdb403f8dd3ea73961def3"
+    },
+    "FM-239": {
+      "version": 1,
+      "definition_sha256": "da2c6eaf0a9306d604413561d596b9788cd8d7b4ed9b44a708ff54cf01f7df6e"
+    },
+    "FM-240": {
+      "version": 1,
+      "definition_sha256": "9e4408e63cb369c00e75018c2d66bebcbf3aa76e04de5ba23b4e2af31da4987e"
+    },
+    "FM-241": {
+      "version": 1,
+      "definition_sha256": "136d677bd2c2fe976c89dd4e171f11913ace53edacb6e8325f2b44c29940fa97"
+    },
+    "FM-242": {
+      "version": 1,
+      "definition_sha256": "d74a0eb10c9a1aa1a93d07e62e93e6b7f3247a05e3d694fa13562759d4bed240"
+    },
+    "FM-243": {
+      "version": 2,
+      "definition_sha256": "79b6101578c8af348c0908804bbf535cdb728ca87a9d318b4f25deafd37db8c5"
+    },
+    "FM-262": {
+      "version": 1,
+      "definition_sha256": "15530f8efac4c27a8c0e4c57f8b8c5b0d0035112585c153883204b1e51e2eb47"
+    },
+    "FM-263": {
+      "version": 1,
+      "definition_sha256": "93d5000433bb4c041aee05884434e3bde32fd29b817e5a4dc4f77e90bce6a8ce"
+    },
+    "FM-281": {
+      "version": 1,
+      "definition_sha256": "6aa2db6c0cefcfed3bcf5c940bfc7f350b34e3102ed1503fc0593382fa80c574"
+    },
+    "FM-284": {
+      "version": 1,
+      "definition_sha256": "3c52d5e4cc9623de8af17f2a87965c84c6cf1bcef3db6a378c02c42e019935cd"
+    },
+    "FM-289": {
+      "version": 1,
+      "definition_sha256": "415d16e37e933bfbe73bd9019e69743f02787d0af335a545d85aa4c4c8bb508d"
+    },
+    "FM-290": {
+      "version": 1,
+      "definition_sha256": "b5014ef2f35f398b80872a5b669517d66964278670c65760f7b0854d2842928e"
+    },
+    "FM-291": {
+      "version": 1,
+      "definition_sha256": "474e0ea1047f4a50943cf389009758b9f3538d4e5e4dd5d80486a30a6b1a92cc"
+    },
+    "FM-292": {
+      "version": 1,
+      "definition_sha256": "e8987935ceeba8e58cf4b7de0fd950ed2507846bc83f2f807e65a4679d2e4cc5"
+    },
+    "FM-293": {
+      "version": 1,
+      "definition_sha256": "300e549a77d4ec58c9f05b27d5e03448cab32338abf22773ed524c7357c3af4f"
+    },
+    "FM-294": {
+      "version": 1,
+      "definition_sha256": "91519415099176149798f7f85b8b55cf35f4da2e4d6d84d44851c36996c5555c"
+    },
+    "FM-295": {
+      "version": 1,
+      "definition_sha256": "40a09f700ca6ea6c2e331349a3f56f81fba8a2e67926857990014d60d93b891e"
+    }
+  },
+  "signal_inputs": [
+    "FM-010",
+    "FM-030",
+    "FM-031",
+    "FM-043",
+    "FM-044",
+    "FM-062",
+    "FM-074",
+    "FM-088",
+    "FM-103",
+    "FM-104"
+  ],
+  "declared_ancestry": [
+    "FM-001",
+    "FM-002",
+    "FM-003",
+    "FM-004",
+    "FM-040",
+    "FM-041",
+    "FM-085",
+    "FM-086",
+    "FM-087",
+    "FM-089"
+  ],
+  "execution_and_provenance": [
+    "FM-129",
+    "FM-146",
+    "FM-262",
+    "FM-263",
+    "FM-281",
+    "FM-284",
+    "FM-289",
+    "FM-290",
+    "FM-291",
+    "FM-292",
+    "FM-293",
+    "FM-294",
+    "FM-295"
+  ],
+  "parameters": {
+    "values": {
+      "ema_fast_span": 9,
+      "ema_slow_span": 21,
+      "atr_period": 14,
+      "volume_ma_window": 20,
+      "minimum_ema_spread_atr": 0.1,
+      "minimum_recovery_momentum_atr": 0.05,
+      "minimum_body_ratio": 0.5,
+      "minimum_volume_ratio": 1.2,
+      "stop_atr_multiple": 1.5,
+      "target_reward_risk": 2.0,
+      "max_holding_completed_bars": 16,
+      "max_entry_delay_bars": 1
+    },
+    "status": "Illustrative seeds only; marked fields await final-phase GPU design/search after remaining reviews and metric discussion. Not selected or live defaults.",
+    "field_ownership": {
+      "parameters.values.ema_fast_span": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.ema_slow_span": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.atr_period": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.volume_ma_window": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.minimum_ema_spread_atr": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.minimum_recovery_momentum_atr": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.minimum_body_ratio": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.minimum_volume_ratio": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.stop_atr_multiple": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.target_reward_risk": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.max_holding_completed_bars": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "parameters.values.max_entry_delay_bars": {
+        "gpu_specific": false,
+        "execution_role": "FIXED_EXECUTION_CONTRACT",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      },
+      "model.proposal.selection_threshold": {
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_MODEL_SELECTION_THRESHOLD_PENDING",
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "search_enabled": false
+      }
+    }
+  },
+  "eligibility": "consecutive admitted closed bars; s[t-1]>=s_min and s[t]>=s_min; C[t-1]<=EMAfast[t-1]; C[t]>EMAfast[t]; m[t-1]<=0; m[t]>=m_min; body_ratio[t]>=b_min; volume_ratio[t]>=v_min; all dependencies available_at<=decision_at; additionally FM-104[t-1] > FM-103[t-1] on the same valid prior OHLC and uncompressed consecutive timeline",
+  "entry": "first admitted executable Ask strictly after decision/publication, no later than the next admitted M15 bar close; otherwise expire; retain actual receipt/latency",
+  "exit": {
+    "object": "research single-target fixed bracket plus time stop, not production partial/trailing trade",
+    "stop": "entry_fill-1.5*FM-074[t]",
+    "target": "entry_fill+2.0*(entry_fill-stop)",
+    "timeout": "after 16 completed eligible trading bars; sell at next admitted Bid",
+    "intrabar": "ordered admitted quotes when available; ambiguous OHLC touches cannot be invented",
+    "entry_bar": "include all post-fill ticks, never the pre-fill part of that bar"
+  },
+  "costs": "Actual fill-side spread accounted in executable prices; apply only nonduplicated commissions/slippage/financing and currency conversion from a frozen broker/instrument contract; missing component => no claim",
+  "model": {
+    "name": "fm_recovery_logit",
+    "status": "DESIGN_ONLY; NO_CHECKPOINT",
+    "family": "L2 binary logistic regression",
+    "feature_order": [
+      "FM-030",
+      "FM-031",
+      "FM-010",
+      "FM-062",
+      "FM-041"
+    ],
+    "target": "1 iff the frozen research trade net R>0; else 0 when a valid outcome exists; unavailable/ambiguous outcomes excluded with reason, never labelled zero",
+    "equation": "p=1/(1+exp(-(beta0+sum(beta_j*z_j)))); z_j=(x_j-train_mean_j)/train_std_j",
+    "preprocessing": "training-only mean and population std ddof=0; no imputation; zero variance blocks the fixed feature contract",
+    "proposal": {
+      "C": 1.0,
+      "solver": "lbfgs",
+      "penalty": "L2",
+      "fit_intercept": true,
+      "class_weight": null,
+      "max_iter": 1000,
+      "tol": 0.0001,
+      "selection_threshold": 0.55
+    },
+    "hyperparameters": "Training/search recipe is pending final-phase review. Present values are illustrative. No search or fit occurs in this documentation pass.",
+    "calibration": "Raw estimated probability; report Brier/log loss/calibration. No claim of calibration and no production confidence injection without separate validation",
+    "model_failure": "NO_MODEL_EVALUATION with reason; never substitute coefficients, constant probability or another model",
+    "selection_threshold_status": "GPU_FINAL_PHASE_PENDING; illustrative 0.55 is not a selected cutoff",
+    "population_revision": "Wick-qualified eligibility differs from v2 even with the same five columns; no old artifact compatibility or calibration inferred."
+  },
+  "evaluation": {
+    "training": "chronological training only, with five expanding event-time folds if sufficient data; purge overlapping outcome intervals; transform fits on each training fold only",
+    "split": "exact dataset hash and development/holdout UTC boundaries must be frozen before fitting; no random shuffle",
+    "label_purge": "outcome_end including entry delay, timeout and final fill availability strictly before validation start; no split gap shorter than actual possible label overlap",
+    "holdout": "one untouched later window beyond every touched end for this trial family; no holdout reuse after rejection",
+    "controls": [
+      "A: original EMA recovery without model",
+      "B: A plus prior wick-dominance equation without model",
+      "C: B plus the five-FM logistic selector; finalist frozen before holdout",
+      "Report arithmetic-only and full sequential account evaluation separately"
+    ],
+    "acceptance": "At least 30 valid holdout trades and positive 95% block-bootstrap lower bound on mean net R, using 2000 resamples and bootstrap seed 20261101; also positive matched-window account net improvement over rule baseline with positive lower confidence bound, measured drawdown/cost/tail sensitivity, and unchanged account restrictions. Insufficient => no promotion.",
+    "multiplicity": "All three arms, thresholds, windows and later GPU candidates belong in the same preregistered search/trial family; no best-of-holdout selection. Final metric and multiple-comparison policy remain pending before GPU."
+  },
+  "unresolved_execution_inputs": [
+    "corpus admission/hash and untouched UTC windows",
+    "quote-tick archive and clock/calendar proof",
+    "source/receipt/entry latency bounds",
+    "complete broker costs and lot/account restriction snapshot",
+    "subset supply path and consumer conformance",
+    "canonical walker same-entry-bar handling and expiry support"
+  ],
+  "python_strategy_implemented": false,
+  "model_trained": false,
+  "trading_or_repository_approval": false,
+  "gpu_research": {
+    "status": "PENDING_FINAL_PHASE; DOCUMENTATION_ONLY",
+    "gpu_executed": false,
+    "model_trained": false,
+    "search_started": false,
+    "sequencing": "GPU is the final research compute phase after all remaining scoped equation, threshold-role, dependency, consumer, source, execution and label reviews are completed or explicitly excluded",
+    "profitable_zone_ratio": {
+      "status": "PENDING_USER_DISCUSSION_AFTER_REMAINING_WORK",
+      "equation": null,
+      "units": null,
+      "selection_rule": null,
+      "discussion_deferred_by_user": true
+    },
+    "prerequisites": [
+      "Dispose of the remaining scoped review queue, including 195 unresolved strategy-path cases and 15 equation cases; no unresolved blocker in selected dependency closure",
+      "Complete 52 threshold-role reuse/binding review and classify fixed risk/data/telemetry fields",
+      "Admit source clock/calendar, quote/receipt/fill coverage and full broker/account costs",
+      "Freeze exact target, exit and same-entry-bar behavior, consumer validity and model/preprocessing contracts",
+      "Discuss and freeze profitable-zone-ratio equation/objective and selection constraints",
+      "Declare parameter ranges/sampler, cross-role constraints, candidate/trial budget, seeds and touched development/holdout windows",
+      "Verify GPU backend computation against independently specified current equation/domain/decision-boundary cases"
+    ],
+    "phase_outputs": [
+      "Source-bound calculated FM values with validity and timestamps",
+      "All candidate parameter sets and rejection reasons",
+      "Full development search/trial records with costs/coverage/risk metrics",
+      "Selected candidate and independent later holdout results or explicit negative/insufficient result"
+    ],
+    "execution_boundary": "GPU evaluates a predeclared design; it does not invent FM meaning, raw terminal prices, volume, risk limits, metric definitions or profitable values",
+    "device_admission": "Record actual device/backend/dtype; CPU-only execution is never reported as GPU. No silent hardware fallback for a GPU-labelled massive search.",
+    "numerical_admission": "Current GPU exit prototype uses float64 touch tests. Any new kernel needs equation/domain and boundary conformance; historical outcome/hash parity is not the economic criterion.",
+    "current_kernel_limit": "research.gpu.exit_parity is a confirmed-position CRT gross-exit prototype; CPU reference books money. It is not admitted for the proposed EMA strategy, next-quote entry or complete net profitable-zone scoring.",
+    "safety": "No NaN-to-zero/one or padding-as-measurement; retain per-candidate readiness and original timeline. No risk/data/telemetry threshold relaxation to improve profit.",
+    "field_annotations": [
+      {
+        "field_path": "parameters.values.ema_fast_span",
+        "related_fm_ids": "FM-043 | FM-030",
+        "illustrative_numeric_seed": 9,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "MEASUREMENT_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.ema_slow_span",
+        "related_fm_ids": "FM-044 | FM-030",
+        "illustrative_numeric_seed": 21,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "MEASUREMENT_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.atr_period",
+        "related_fm_ids": "FM-041 | FM-074 | FM-030 | FM-031",
+        "illustrative_numeric_seed": 14,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "MEASUREMENT_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.volume_ma_window",
+        "related_fm_ids": "FM-062",
+        "illustrative_numeric_seed": 20,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "MEASUREMENT_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.minimum_ema_spread_atr",
+        "related_fm_ids": "FM-030",
+        "illustrative_numeric_seed": 0.1,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.minimum_recovery_momentum_atr",
+        "related_fm_ids": "FM-031",
+        "illustrative_numeric_seed": 0.05,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.minimum_body_ratio",
+        "related_fm_ids": "FM-010",
+        "illustrative_numeric_seed": 0.5,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.minimum_volume_ratio",
+        "related_fm_ids": "FM-062",
+        "illustrative_numeric_seed": 1.2,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.stop_atr_multiple",
+        "related_fm_ids": "FM-074 | FM-129",
+        "illustrative_numeric_seed": 1.5,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.target_reward_risk",
+        "related_fm_ids": "FM-129",
+        "illustrative_numeric_seed": 2.0,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.max_holding_completed_bars",
+        "related_fm_ids": "",
+        "illustrative_numeric_seed": 16,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_PARAMETER_SEARCH_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "parameters.values.max_entry_delay_bars",
+        "related_fm_ids": "",
+        "illustrative_numeric_seed": 1,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": false,
+        "execution_role": "FIXED_EXECUTION_CONTRACT",
+        "allowed_phase": "FROZEN_BEFORE_ANY_SEARCH",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "NOT_A_PROFIT_SEARCH_TARGET",
+        "field_kind": "STRATEGY_POLICY_PARAMETER",
+        "required_before_use": "Exact role/units/bounds/parameterization and consumer admission; no live defaults or absent measurements supplied"
+      },
+      {
+        "field_path": "model.proposal.selection_threshold",
+        "related_fm_ids": "FM-030 | FM-031 | FM-010 | FM-062 | FM-041",
+        "illustrative_numeric_seed": 0.55,
+        "numeric_status": "ILLUSTRATIVE_NOT_GPU_SELECTED",
+        "gpu_specific": true,
+        "execution_role": "GPU_FINAL_PHASE_MODEL_SELECTION_THRESHOLD_PENDING",
+        "allowed_phase": "FINAL_GPU_PHASE_AFTER_REVIEW",
+        "search_enabled": false,
+        "search_min": null,
+        "search_max": null,
+        "search_step_or_sampler": null,
+        "selection_metric": "PENDING_PROFITABLE_ZONE_RATIO_DISCUSSION",
+        "field_kind": "MODEL_POLICY_PARAMETER",
+        "required_before_use": "Exact target/calibration/cost/holdout contract; do not reuse telemetry FM-232 because its numeric value is also 0.55"
+      }
+    ]
+  },
+  "prior_eligibility_v2": "consecutive admitted closed bars; s[t-1]>=s_min and s[t]>=s_min; C[t-1]<=EMAfast[t-1]; C[t]>EMAfast[t]; m[t-1]<=0; m[t]>=m_min; body_ratio[t]>=b_min; volume_ratio[t]>=v_min; all dependencies available_at<=decision_at",
+  "state_engine_equation_inputs": [
+    "FM-028",
+    "FM-070",
+    "FM-096",
+    "FM-155",
+    "FM-156",
+    "FM-157",
+    "FM-158",
+    "FM-168",
+    "FM-169",
+    "FM-170",
+    "FM-186",
+    "FM-187",
+    "FM-188",
+    "FM-189",
+    "FM-194",
+    "FM-195",
+    "FM-196",
+    "FM-236",
+    "FM-237",
+    "FM-238",
+    "FM-239",
+    "FM-240",
+    "FM-241",
+    "FM-242",
+    "FM-243"
+  ],
+  "state_equation_separation": "State engine module is a separately typed existing-route equation assembly; its founding refs are not mandatory inputs to the standalone EMA strategy.",
+  "equation_assembly": "fm_equation_assembly_proposal.json"
+}

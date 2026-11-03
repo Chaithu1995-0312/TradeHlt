@@ -1,0 +1,151 @@
+"""Walk direct-replay S15 signals through multi_tp_walk over a corpus, with a holdout split.
+
+Pre-declared (written before the full-corpus signals were seen):
+  * split: first 70% of the corpus time span = in-sample, last 30% = holdout
+  * exit: production split (TP1 1R half, half-way trail, TP2 2R) + S15 single 2R comparison
+  * arms: close_only (primary) and sl_first; cost xau_measured_cost_model (F-082)
+  * horizons 16/40/96 for signals; control (every bar from row 300, same direction, same ATR
+    geometry) at h40 only
+  * sets: all, first-of-run, momentum_score > 0 (BUY) / < 0 (SELL)
+usage: s15_walk_full.py <csv> <signals.json> <out.json>
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+from research.costs import xau_measured_cost_model  # noqa: E402
+from research.oracle.multi_tp_walk import TIE_BREAK_PRODUCTION, multi_tp_walk  # noqa: E402
+from research.state_entry.extract import Bar  # noqa: E402
+from research.state_entry.walk import _CLOSE_ONLY_FILL, close_only_bars  # noqa: E402
+
+csv, sig_path, out_path = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+cfg = json.load(open(ROOT / "configs/production/v2_htfcrt_2026_08.json"))
+TP1_M, TP2_M = float(cfg["crt_engine"]["tp1_atr_multiplier"]), float(cfg["crt_engine"]["tp2_atr_multiplier"])
+PART, TRAIL = float(cfg["execution_planner"]["partial_tp_fraction"]), 0.5
+HORIZONS, CTRL_H, CTRL_FROM = (16, 40, 96), 40, 300
+COST = xau_measured_cost_model()
+
+corp = load(csv, "XAUUSD", "M15", sequence_check=False)
+df = corp.frame()
+df.columns = [c.strip().lower() for c in df.columns]
+df["ts"] = pd.to_datetime(df["timestamp"], utc=True)
+bars = [Bar(timestamp=t.to_pydatetime(), open=float(o), high=float(h), low=float(l), close=float(c), index=i)
+        for i, (t, o, h, l, c) in enumerate(zip(df["ts"], df["open"], df["high"], df["low"], df["close"]))]
+views = {"close_only": close_only_bars(bars), "sl_first": bars}
+row_of = {b.timestamp: b.index for b in bars}
+t0, t1 = df["ts"].iloc[0], df["ts"].iloc[-1]
+SPLIT = t0 + (t1 - t0) * 0.7
+print("corpus", corp.identity, len(bars), t0, t1, "split", SPLIT, flush=True)
+
+prevC = df["close"].shift(1)
+TR = pd.concat([df["high"] - df["low"], (df["high"] - prevC).abs(), (df["low"] - prevC).abs()], axis=1).max(axis=1)
+ATR = TR.rolling(14).mean().values
+
+sd = json.load(open(sig_path))
+sig = []
+for s in sd["signals"]:
+    t = pd.Timestamp(s["ts"]).to_pydatetime()
+    sig.append({"row": row_of[t], "ts": t, "dir": "long" if s["direction"] == "BUY" else "short",
+                "entry": s["entry"], "sl": s["sl"], "mom": s["momentum_score"]})
+sig.sort(key=lambda s: s["row"])
+rid, prev = 0, None
+for s in sig:  # run = strictly adjacent 15-min bars, same direction (same rule as the month note)
+    if not (prev and prev["dir"] == s["dir"] and s["row"] == prev["row"] + 1
+            and bars[s["row"]].timestamp - bars[prev["row"]].timestamp == pd.Timedelta(minutes=15)):
+        rid += 1
+        s["first"] = True
+    else:
+        s["first"] = False
+    s["run"] = rid
+    prev = s
+
+
+def walk(entry, direction, sl, row, arm, h, single):
+    risk = abs(entry - sl)
+    sign = 1 if direction == "long" else -1
+    future = views[arm][row + 1: row + 1 + h]
+    if len(future) < h:
+        return None
+    tp2 = entry + sign * TP2_M * risk
+    tp1 = tp2 if single else entry + sign * TP1_M * risk
+    o = multi_tp_walk(entry, direction, sl, tp1, tp2, future,
+                      partial_fraction=0.0 if single else PART, tie_break=TIE_BREAK_PRODUCTION,
+                      trail_fraction=None if single else TRAIL, max_forward=h,
+                      adverse_fill=_CLOSE_ONLY_FILL if arm == "close_only" else None, entry_index=row)
+    c = COST.cost_r(entry, risk, exit_kind=o.exit_kind, direction=direction)
+    return {"outcome": o.outcome, "y_gross": o.rr_gross, "cost_r": c, "y_net": o.rr_gross - c}
+
+
+rng = np.random.default_rng(20261028)
+
+
+def summarize(rows, clustered):
+    if not rows:
+        return {"n": 0}
+    y = np.array([r["y_net"] for r in rows])
+    out = {"n": int(len(y)), "mean_net": float(y.mean()),
+           "mean_gross": float(np.mean([r["y_gross"] for r in rows])),
+           "mean_cost": float(np.mean([r["cost_r"] for r in rows])), "win_share": float(np.mean(y > 0)),
+           "outcomes": pd.Series([r["outcome"] for r in rows]).value_counts().to_dict()}
+    if clustered:
+        cl = np.array([r["run"] for r in rows]); ids = np.unique(cl)
+        sums = pd.Series(y).groupby(cl).sum().reindex(ids).values
+        cnts = pd.Series(y).groupby(cl).size().reindex(ids).values
+        bs = []
+        for _ in range(4000):
+            k = rng.integers(0, len(ids), len(ids))
+            bs.append(sums[k].sum() / cnts[k].sum())
+        out["runs"] = int(len(ids))
+    else:
+        bs = [rng.choice(y, len(y)).mean() for _ in range(2000)]
+    out["ci95_net"] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
+    return out
+
+
+res = {"corpus": corp.identity, "rows": len(bars), "window": [str(t0), str(t1)], "split": str(SPLIT),
+       "signals_counts": sd["counts"], "geometry": {"tp1_R": TP1_M, "tp2_R": TP2_M, "partial": PART, "trail": TRAIL},
+       "cost_model": "xau_measured_cost_model (F-082)", "cells": {}}
+periods = {"insample": lambda t: t < SPLIT, "holdout": lambda t: t >= SPLIT}
+for single in (False, True):
+    obj = "s15_single_2R" if single else "production_split"
+    for arm in ("close_only", "sl_first"):
+        for h in HORIZONS:
+            walked = []
+            for s in sig:
+                w = walk(s["entry"], s["dir"], s["sl"], s["row"], arm, h, single)
+                if w:
+                    walked.append({**s, **w})
+            for pname, pin in periods.items():
+                ws = [w for w in walked if pin(pd.Timestamp(w["ts"]))]
+                sets = {
+                    "BUY_all": [w for w in ws if w["dir"] == "long"],
+                    "BUY_first_of_run": [w for w in ws if w["dir"] == "long" and w["first"]],
+                    "BUY_momentum_pos": [w for w in ws if w["dir"] == "long" and w["mom"] > 0],
+                    "SELL_all": [w for w in ws if w["dir"] == "short"],
+                    "SELL_first_of_run": [w for w in ws if w["dir"] == "short" and w["first"]],
+                    "SELL_momentum_neg": [w for w in ws if w["dir"] == "short" and w["mom"] < 0],
+                }
+                cell = {k: summarize(v, "first" not in k) for k, v in sets.items()}
+                res["cells"][f"{obj}|{arm}|h{h}|{pname}"] = cell
+                print(obj, arm, h, pname, {k: (v["n"], round(v.get("mean_net", float("nan")), 3)) for k, v in cell.items()}, flush=True)
+        # control at h40 only
+        for d in ("long", "short"):
+            ctl = {p: [] for p in periods}
+            for row in range(CTRL_FROM, len(bars)):
+                a = ATR[row]
+                if not a > 0:
+                    continue
+                e = bars[row].close
+                w = walk(e, d, e - a if d == "long" else e + a, row, arm, CTRL_H, single)
+                if w:
+                    ctl["insample" if bars[row].timestamp < SPLIT else "holdout"].append(w)
+            for p, v in ctl.items():
+                res["cells"][f"{obj}|{arm}|h{CTRL_H}|{p}"][f"CONTROL_every_bar_{d}"] = summarize(v, False)
+                print("control", obj, arm, d, p, len(v), round(float(np.mean([x["y_net"] for x in v])), 3), flush=True)
+out_path.write_text(json.dumps(res, indent=1, default=str))

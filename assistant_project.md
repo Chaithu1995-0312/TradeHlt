@@ -415,3 +415,47 @@ Belief Update / ROI / Goal: none (mechanics).
 Open Questions: 5291c39c's control-plane modules import engine code that is still uncommitted, so that commit does not run from a clean checkout yet.
 Next Step: Get the floor green (or a user call), then commit the deferred engine and docs batches.
 ---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 02:05 IST
+Topic: Committed the ungoverned half of the engine batch (user: "Yes, commit it")
+Decision/Output: d0527f32 — 242 files (src/config_layer, core, strategies, runtime, engines, live, uat, charts, bitnet, identity; configs/production + data_provenance + research; tests incl. tests/flow_review; registered scripts; tools/equation_map; this log). Split by the hook's own GOVERNED_PREFIXES/GOVERNED_FILES, so the floor did not run. Still deferred: 51 governed paths (src/features 26, src/research 11, configs/formulas 5, scripts/analysis 3, tests/governance 3, src/semantics, test_script_registry.py, seed_script_registry.py) plus active_models.yaml and docs/governance/current-findings. Other session's two staged tests untouched. 656 paths remain uncommitted (governed work, docs batch, leave-out list, new files from active sessions).
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: Committed tests that exercise uncommitted src/features / src/research modules fail from a clean checkout until the governed batch lands.
+Next Step: Green the floor (other sessions' reds), then commit the governed engine and docs batches.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 IST
+Topic: Count of files still uncommitted (user question)
+Decision/Output: 657 paths uncommitted (77 modified, 578 untracked, 2 staged by another session). By category: 278 governed (51 engine paths + 227 under docs/governance incl. build_manifests and current-findings), 207 leave-out list, 169 ungoverned docs, 2 staged by another session, 1 new since survey (HtmlArtifacts/xau_pullback_r75_chart.html).
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: Whether to commit the 169 ungoverned docs now.
+Next Step: User call.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 IST
+Topic: Committed the ungoverned docs batch (user: "Yes, commit docs")
+Decision/Output: 169 files, 20.7 MB — docs/analysis 79, docs/research 57, implementation_plan 8, architecture 5, artifacts 5, research-readiness 4, memory 3, reference 3, topics 3, CLAUDE.md, this log. Filtered by the hook's GOVERNED_PREFIXES/GOVERNED_FILES (docs/governance, current-findings, script-matrix.md stay deferred), so the floor did not run.
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: none new.
+Next Step: Governed batch waits on the floor going green.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 01:51 IST
+Topic: Correct atlas file link
+Decision/Output: Verified the atlas exists. Supplied a fragment-free file link because %23first-transition was interpreted as part of the filename.
+Belief Update / ROI / Goal: Goal: open the completed review. Action: use the atlas navigation to select First state transition.
+Open Questions: none for file access.
+Next Step: Open the atlas and select First state transition.
+---

@@ -1,0 +1,34 @@
+{
+  "construction_required_checks_passed": true,
+  "problems": [],
+  "detail": {
+    "undeclared_changed_files": [],
+    "script_declared": [
+      "scripts/atlas_update.py",
+      "scripts/check_tag.py",
+      "scripts/governance/seed_script_registry.py",
+      "scripts/governance/nav_reconcile.py",
+      "scripts/analysis/equation_validation.py",
+      "scripts/fix_tags.py",
+      "scripts/final_verify.py",
+      "scripts/analysis/build_equation_map.py",
+      "scripts/verify_update.py",
+      "scripts/backtest/backtest_debug_harness.py",
+      "scripts/governance/crt_config_construction_census.py"
+    ],
+    "repo_state_hash_now": "33f00164abc7+21bad7c9a949",
+    "required_checks": [
+      "tests/test_active_models_registry.py",
+      "tests/test_candle_math.py",
+      "tests/test_current_findings.py",
+      "tests/test_derived_math.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_formula_registry.py",
+      "tests/test_gate2b_closure.py",
+      "tests/test_geometry_census.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n131 passed, 4 warnings in 225.90s (0:03:45)"
+  },
+  "repository_approval": "NOT_GRANTED; script inventory and external certification evidence remain outstanding"
+}

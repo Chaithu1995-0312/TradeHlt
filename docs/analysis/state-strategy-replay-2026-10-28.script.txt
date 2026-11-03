@@ -1,0 +1,134 @@
+"""Per-bar CRT states (engine + resolver) beside every enabled strategy's signal. Read-only.
+
+No backtest, no repo code change. Reuses the existing authorities:
+  features  FeaturePipeline(raw, calendar, timeframe)       (as backtest_v2:2622)
+  resolver  create_resolver + resolve_batch + build_htf_id_timeline   (as build_bar_matrix)
+  engine    CRTShadowEngine.from_prod_config -> CRTBarDriver.step     (backtest-identical driver)
+  strategy  StrategyOrchestrator's own strategy objects, inputs shaped like
+            backtest_v2._strategy_inputs, called once per bar AFTER the engine step
+            (the SB-03 every_bar schedule).
+The engine's transition envelope log is redirected to the output folder (never logs/ in repo).
+
+usage: state_strategy_replay.py <csv> <out_dir>
+"""
+import collections
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(r"D:\Tradelatest")
+sys.path.insert(0, str(ROOT / "src"))
+csv, out = sys.argv[1], Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+
+import config_layer.crt_engine_v2 as _crt  # noqa: E402
+_crt._CRT_TRANSITIONS_LOG = out / "crt_transitions.jsonl"
+
+from config_layer.crt_engine_v2 import Candle, recent_transition_path  # noqa: E402
+from config_layer.production_config import PROD_VERSION, get_prod_section  # noqa: E402
+from data_ingestion.corpus_store import load  # noqa: E402
+from features.bar_feature_frame import BarFeatureFrame  # noqa: E402
+from features.crt_state_resolver import build_htf_id_timeline, create_resolver  # noqa: E402
+from features.feature_pipeline import FeaturePipeline  # noqa: E402
+from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
+from features.strategy_context import context_arrays, row_context_values  # noqa: E402
+from runtime.crt_bar_driver import CRTShadowEngine  # noqa: E402
+from strategies.strategy_orchestrator import StrategyOrchestrator  # noqa: E402
+
+INSTR, TF = "XAUUSD", "M15"
+bt = get_prod_section("backtest")
+path_n = int(bt["transition_path_window"])
+spread_pct = float(bt["simulated_spread_pct"])
+
+corp = load(csv, INSTR, TF, sequence_check=False)
+raw = corp.frame(parse_dates=["timestamp"]).reset_index(drop=True)
+raw.columns = [c.strip().lower() for c in raw.columns]
+raw["_pos"] = range(len(raw))
+print("config", PROD_VERSION, "| corpus", corp.identity, "rows", len(raw),
+      raw["timestamp"].iloc[0], "->", raw["timestamp"].iloc[-1], flush=True)
+
+pipe = FeaturePipeline(raw.copy(), calendar=corp.calendar, timeframe=TF)
+enriched, vectors = pipe.run()
+print("feature rows", len(vectors), flush=True)
+ts_key = pd.to_datetime(enriched["timestamp"]).dt.strftime("%Y-%m-%d %H:%M:%S")
+ts_to_idx = {k: i for i, k in enumerate(ts_key)}
+pos_to_idx = dict(zip(enriched["_pos"].astype(int), range(len(enriched))))
+
+# resolver: one state per feature row
+cfg_bt_htf = int(bt["htf_candles_per_range"])
+htf_tl = build_htf_id_timeline(len(raw), candles_per_htf=cfg_bt_htf, instrument=INSTR)
+rows = enriched.to_dict("records")
+resolver_states = create_resolver(instrument=INSTR).resolve_batch(
+    rows, enriched["timestamp"].tolist(), htf_ids=[htf_tl[p] for p in enriched["_pos"].astype(int)])
+print("resolver done", collections.Counter(resolver_states).most_common(), flush=True)
+
+shadow = CRTShadowEngine.from_prod_config(INSTR)
+engine = shadow.driver.engine
+frame = BarFeatureFrame(vectors, ts_to_idx)
+ctx = context_arrays(enriched, pipe._fp_cfg["swing_window"])
+strategies = StrategyOrchestrator(pair=INSTR, timeframe=TF)._strategies
+sids = list(strategies)
+cols = list(CANONICAL_FEATURES)
+print("strategies", sids, flush=True)
+
+recs = []
+for p, r in raw.iterrows():
+    # canonical naive-UTC corpus time declared UTC, as runtime.crt_replay_source.canonical_replay_candle
+    t = r["timestamp"]
+    t = (t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")).to_pydatetime()
+    candle = Candle(timestamp=t, open=float(r["open"]), high=float(r["high"]),
+                    low=float(r["low"]), close=float(r["close"]), volume=float(r["volume"]), index=p)
+    fv = frame.for_candle(candle)
+    stepped = shadow.on_bar(candle, fv)
+    eng_state = engine.state.current_state.name if stepped is not None else "WARMUP_OR_INIT"
+    i = pos_to_idx.get(p)
+    rec = {"ts": r["timestamp"].isoformat(), "engine_state": eng_state,
+           "resolver_state": resolver_states[i] if i is not None else "NO_FEATURE_ROW"}
+    if i is not None:
+        v = vectors[i].tolist()
+        feat = {name: v[k] for k, name in enumerate(cols) if k < len(v)}
+        feat["close"] = candle.close
+        feat.update(row_context_values(ctx, i, {"instrument": INSTR, "timeframe": TF,
+                                                "timestamp": candle.timestamp}, feat))
+        feat["spread_pct"] = spread_pct
+        feat["_transition_path"] = recent_transition_path(engine.state, n=path_n)
+        cd = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open,
+              "volume": candle.volume, "timestamp": candle.timestamp}
+        for sid in sids:
+            try:
+                res = strategies[sid].compute(feat, cd)
+                rec[sid] = res.signal
+                if res.signal in ("BUY", "SELL"):
+                    rec[sid + "_entry"], rec[sid + "_sl"], rec[sid + "_tp"] = res.entry, res.sl, res.tp
+            except Exception as exc:  # the orchestrator's fail_open would call this NO_TRADE
+                rec[sid] = "ERR:" + type(exc).__name__
+    recs.append(rec)
+    if p and p % 5000 == 0:
+        print("bar", p, flush=True)
+
+df = pd.DataFrame(recs)
+df.to_csv(out / "bars_states_strategies.csv", index=False)
+
+summary = {"config": PROD_VERSION, "corpus": corp.identity, "csv": csv, "bars": len(df),
+           "engine_states": df["engine_state"].value_counts().to_dict(),
+           "resolver_states": df["resolver_state"].value_counts().to_dict(),
+           "agreement_engine_resolver": None, "per_strategy": {}}
+both = df[(df.engine_state != "WARMUP_OR_INIT") & (df.resolver_state != "NO_FEATURE_ROW")]
+summary["agreement_engine_resolver"] = {"bars": len(both),
+                                        "agree": int((both.engine_state == both.resolver_state).sum())}
+for sid in sids:
+    s = df[sid].fillna("NO_FEATURE_ROW")
+    entry = {"signals": s.value_counts().to_dict()}
+    fired = df[s.isin(["BUY", "SELL"])]
+    entry["by_engine_state"] = {f"{a}|{b}": int(n) for (a, b), n in
+                                fired.groupby(["engine_state", sid]).size().items()}
+    entry["by_resolver_state"] = {f"{a}|{b}": int(n) for (a, b), n in
+                                  fired.groupby(["resolver_state", sid]).size().items()}
+    summary["per_strategy"][sid] = entry
+(out / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
+print(json.dumps({k: summary[k] for k in ("bars", "engine_states", "resolver_states",
+                                          "agreement_engine_resolver")}, default=str))
+for sid in sids:
+    print(sid, summary["per_strategy"][sid]["signals"])

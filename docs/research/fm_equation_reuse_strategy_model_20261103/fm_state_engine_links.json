@@ -1,0 +1,161 @@
+{
+  "captured_at_utc": "2026-11-02T20:35:51.513499+00:00",
+  "scope": "195 FMs without a uniquely resolved strategy path; documentation linking only",
+  "rows": 195,
+  "role_counts": {
+    "ANNOTATION_CANDIDATE_ONLY": 48,
+    "REFERENCE_CONTEXT_CANDIDATE": 15,
+    "LEGACY_NOT_STATE_PREDICATE": 2,
+    "DECLARED_RESOLVER_REFERENCE": 2,
+    "DECLARED_RESOLVER_LINK_TAG": 1,
+    "SOURCE_OR_EXECUTION_CONTEXT": 7,
+    "REPORTING_ONLY": 5,
+    "EXISTING_CONFIRMATION_FORMULA": 5,
+    "RISK_OR_EXECUTION_SUPPORT": 15,
+    "EXISTING_APPROVAL_FORMULA": 4,
+    "EXISTING_ENGINE_SCORE": 5,
+    "DECISION_CONTEXT_ONLY": 5,
+    "DIAGNOSTIC_ONLY": 4,
+    "SOURCE_ADMISSION_CONTEXT": 23,
+    "PARAMETER_SUPPORT_ONLY": 51,
+    "RETIRED_EXCLUDED": 1,
+    "EXISTING_TRANSITION_GEOMETRY": 1,
+    "EXISTING_INVALIDATION_GEOMETRY": 1
+  },
+  "execution_timeframe_states": [
+    "RANGE",
+    "SHADOW_PENDING",
+    "SWEEP",
+    "DISPLACEMENT",
+    "EXPANSION",
+    "EXPIRED",
+    "RETEST",
+    "EXECUTION",
+    "RESOLUTION"
+  ],
+  "parent_timeframe_states": [
+    "RANGE_C1",
+    "MANIPULATION_C2",
+    "DISTRIBUTION_C3"
+  ],
+  "existing_engine_anchors": {
+    "RANGE": {
+      "file": "src/config_layer/crt_constructor.py",
+      "qualname": "CRTConstructor._range_sweep_founding",
+      "line": 248,
+      "sha256": "963c1b8e96853182f1ceea3dbccc16a90551c7569a60aae78d197dd10f0a8f6f",
+      "href": "D:/Tradelatest/src/config_layer/crt_constructor.py:248"
+    },
+    "SHADOW_PENDING": {
+      "file": "src/config_layer/crt_constructor.py",
+      "qualname": "CRTConstructor._shadow_resume",
+      "line": 373,
+      "sha256": "963c1b8e96853182f1ceea3dbccc16a90551c7569a60aae78d197dd10f0a8f6f",
+      "href": "D:/Tradelatest/src/config_layer/crt_constructor.py:373"
+    },
+    "SWEEP": {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "qualname": "StateMachine.try_range_to_sweep",
+      "line": 1209,
+      "sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "href": "D:/Tradelatest/src/config_layer/crt_engine_v2.py:1209"
+    },
+    "DISPLACEMENT": {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "qualname": "StateMachine.try_sweep_to_displacement",
+      "line": 1260,
+      "sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "href": "D:/Tradelatest/src/config_layer/crt_engine_v2.py:1260"
+    },
+    "EXPANSION": {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "qualname": "StateMachine.try_displacement_to_expansion",
+      "line": 1604,
+      "sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "href": "D:/Tradelatest/src/config_layer/crt_engine_v2.py:1604"
+    },
+    "EXPIRED": {
+      "file": "src/config_layer/crt_constructor.py",
+      "qualname": "CRTConstructor._expansion_ttl",
+      "line": 497,
+      "sha256": "963c1b8e96853182f1ceea3dbccc16a90551c7569a60aae78d197dd10f0a8f6f",
+      "href": "D:/Tradelatest/src/config_layer/crt_constructor.py:497"
+    },
+    "RETEST": {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "qualname": "StateMachine.try_expansion_to_retest",
+      "line": 1787,
+      "sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "href": "D:/Tradelatest/src/config_layer/crt_engine_v2.py:1787"
+    },
+    "EXECUTION": {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "qualname": "StateMachine.try_retest_to_execution",
+      "line": 2077,
+      "sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "href": "D:/Tradelatest/src/config_layer/crt_engine_v2.py:2077"
+    },
+    "RESOLUTION": {
+      "file": "src/config_layer/crt_engine_v2.py",
+      "qualname": "StateMachine.try_execution_to_resolution",
+      "line": 2087,
+      "sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "href": "D:/Tradelatest/src/config_layer/crt_engine_v2.py:2087"
+    },
+    "RANGE_C1": {
+      "file": "src/config_layer/parent_crt.py",
+      "qualname": "ParentCRTTrack.on_parent_close",
+      "line": 112,
+      "sha256": "e8e4db6b51cd9b2e9371adaa48f6166d9e99a5177383a9a1d5fb946489e49380",
+      "href": "D:/Tradelatest/src/config_layer/parent_crt.py:112"
+    },
+    "MANIPULATION_C2": {
+      "file": "src/config_layer/parent_crt.py",
+      "qualname": "ParentCRTTrack._detect_parent_sweep",
+      "line": 157,
+      "sha256": "e8e4db6b51cd9b2e9371adaa48f6166d9e99a5177383a9a1d5fb946489e49380",
+      "href": "D:/Tradelatest/src/config_layer/parent_crt.py:157"
+    },
+    "DISTRIBUTION_C3": {
+      "file": "src/config_layer/parent_crt.py",
+      "qualname": "ParentCRTTrack._directional_impulse_confirmed",
+      "line": 169,
+      "sha256": "e8e4db6b51cd9b2e9371adaa48f6166d9e99a5177383a9a1d5fb946489e49380",
+      "href": "D:/Tradelatest/src/config_layer/parent_crt.py:169"
+    }
+  },
+  "source_sha256": {
+    "src/config_layer/crt_constructor.py": "963c1b8e96853182f1ceea3dbccc16a90551c7569a60aae78d197dd10f0a8f6f",
+    "src/config_layer/crt_engine_v2.py": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "src/config_layer/parent_crt.py": "e8e4db6b51cd9b2e9371adaa48f6166d9e99a5177383a9a1d5fb946489e49380",
+    "src/runtime/backtest_v2.py": "66d86049ffd7d75228f77e3f209489b899d2a7e60e4dbcfeed4c834bc744053d",
+    "src/features/feature_pipeline.py": "4516c6d88a33724d42d62b90dc100005d0d0cb653f49095b8a3cb118375b7a65",
+    "src/engines/candle_commitment.py": "db7aabf723c77abe6edd56ee02089b439b9d7ed78d1c785279badc858dea1d3d",
+    "src/core/gate_intelligence.py": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+    "src/config_layer/execution_planner.py": "ab793127b22f4f545256a2271c1d56d2450c89caab3422247423bea7eafac74c",
+    "src/core/ultron_risk_gate.py": "3ed1bd1d122e656099dee7bae1b22677da57f5e96767e6f758f0d3e37ed6b63e",
+    "src/config_layer/expansion_geometry.py": "ff58d286a4fd639ce3aaffc3dd20a4337471f0f1d9ce532c7015a18cec15b662",
+    "src/config_layer/reset_geometry.py": "89718d17151393c207dc0ef7b430bf0ff536522d88d914f2184fc11fe023bf75",
+    "src/core/position_sizing.py": "0382bf869b68567e6f3f5894a8cead07da72e448671f6d528e9d51e0bf649033",
+    "src/config_layer/state_identity.py": "8b9da928b39c1e6623356c9bdc7f6fae5061ee92aa2de617c8da5e26390586e0",
+    "src/config_layer/_crt_state_generated.py": "00aca902d12afe8a1a0c7f0a3a695a8fe4165c96ed88ebc367553a3d7b3dce10",
+    "active_models.yaml": "aa0db1ff8827d4468d753e14f39bb9516f8638d2ffe42f69ad747c9a6de76d55",
+    "configs/formulas/market_crt_states.yaml": "a6c75aa44d299d6a22d14b2462186c1cd510c2e382883c98a1936b9ca82cfa02",
+    "configs/formulas/crt_resolver_links.yaml": "6a367ffae44f903e435a12d5e7843bf0f99b203022a2de90c32de48ac5665a26",
+    "configs/formulas/concept_contracts.yaml": "8a98e9dd3069ffc2cac32a4908da995f088a5422b3bdf438607dbc1eade30b89",
+    "src/features/crt_state_resolver.py": "fde9b3dabb02d8fc86b4b17717b2e0623c7ee3047d39bf94e46870df1afe3712",
+    "src/features/crt_construction_resolver.py": "ab3ce4c55db6ea618254f75d394c2b5ba3a3ce1bd0d968bc45d67a86cf41541a",
+    "configs/formulas/market_ontology.yaml": "c988bdd4aa1c9032200be83832398c334804e439970b92991a1149cd4837c60c",
+    "configs/formulas/decision_parameter_contracts.json": "3a97247c82a85cb8497b20aba812681f7531ceb96be188e3d1df058947c107f8"
+  },
+  "all_atlas_source_fingerprints_current": true,
+  "all_definition_hashes_current": true,
+  "new_fm_ids": [],
+  "new_state_ids": [],
+  "runtime_wiring_changed": false,
+  "strategy_connected_count_unchanged": 84,
+  "remaining_strategy_path_review_count_unchanged": 195,
+  "semantic_mapping_complete": false,
+  "gpu_executed": false,
+  "claim_limit": "A documentation link records an existing owner/predicate or proposed annotation/context role. It does not create a consumer, prove state-founding equality, enable a resolver switch, certify runtime activation or reduce the unused/review count."
+}

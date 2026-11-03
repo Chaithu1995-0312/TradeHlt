@@ -6,7 +6,7 @@
 > This is the **canonical authority** the feature-expansion program (plan
 > `d-tradelatest-reports-ohlcv-lineage…`) defers to. Link, don't inline.
 >
-> Created: 2026-06-27 · Updated: 2026-10-07 · Status: living
+> Created: 2026-06-27 · Updated: 2026-10-27 · Status: living
 >
 > **Intent authority (higher than this topic for *why* engines exist):**  
 > [`docs/governance/MODEL_INTENT_AUTHORITY_REGISTER.md`](../governance/MODEL_INTENT_AUTHORITY_REGISTER.md)
@@ -444,6 +444,16 @@ Sits at the engine-scoring layer of [`docs/architecture/signal-flow.md`](../arch
 `CLAUDE.md §4.0`.
 
 ## Discussion (filled in-session)
+
+- **2026-10-27 (zone session model projection):** Zone input extraction uses the canonical session owner's name-to-ordinal map only when the model requests `session`. Rules retain named labels; numeric values, selected feature order and other fields keep existing behavior. This corrects the audited live-hook/FeatureStore join without changing canonical values, model artifacts or activation. Regression: `tests/test_zone_session_projection.py`.
+
+- **2026-10-27 (FR-243):** Canonical schema generation rejects duplicate vector names, and `SchemaObject` stores immutable model descriptors with detached list-shaped reads. Caller/read-view mutation cannot change declared features or stale the checksum; inconsistent descriptor dimensions raise. Model contracts retain their own names/order/dimension; no vector requirement is added to named rules or non-vector identities. Existing canonical identities/hashes remain unchanged. Regression: `tests/flow_review/test_fr_243.py`.
+
+- **2026-10-26 (FR-241):** Session vector classification now receives each pipeline's config explicitly, matching the scalar API. The module-wide config holder/setter is removed; standalone calls retain registered defaults. Deterministic regression coverage in `tests/flow_review/test_fr_241.py` forces both overwrite and clear interleavings through the real `compute_context` stage. FM-052 windows, precedence, ordinals and feature identity are unchanged.
+
+- **2026-10-26 (FR-242):** Batch drift detection and its warning now use the injected monitor's `soft_threshold`. The detector's standalone default/API and feature production are unchanged. Regression: `tests/flow_review/test_fr_242.py` exercises low, default and high thresholds with the real monitor, including warning values and the clean-batch path.
+
+- **2026-10-26 (FR-240):** `compute_canonical_temporal_features` preserves the sweep-anchored elapsed-bar count as `int64`; the former `int16` cast wrapped 32768 to -32768. Formula, sweep anchor and feature-vector identity are unchanged. Regression: `tests/flow_review/test_fr_240.py` covers long gaps, both signed sweep events, reset, pre-sweep zeros and the existing partial-pipeline retest fallback. Market impact unmeasured.
 
 > Standing parallel-discussion surface. Append dated entries; never delete — supersede.
 

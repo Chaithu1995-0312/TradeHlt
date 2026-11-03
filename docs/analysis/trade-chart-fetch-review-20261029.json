@@ -1,0 +1,127 @@
+{
+  "review_id": "UI-FETCH-20261029",
+  "review_date": "2026-10-29",
+  "timezone": "Asia/Calcutta",
+  "status": "HISTORICAL_FAILURE_NOT_REPRODUCED",
+  "revision": "d23701ef",
+  "working_tree": "dirty; concurrent source and config changes present",
+  "page_url": "http://localhost:8787/ui_kits/crt_dashboard/",
+  "viewport": {
+    "width": 1366,
+    "height": 585
+  },
+  "browser": "Chrome 156 Windows",
+  "request_url": "http://localhost:8787/api/chart_series?instrument=XAUUSD&run_id=run_20260916_101942_XAUUSD&timeframe=M15&limit=1500",
+  "http_status": 200,
+  "payload_ok": true,
+  "bars": 1500,
+  "first_bar": {
+    "time": "2026-04-29T14:00:00",
+    "open": 4521.87,
+    "high": 4528.28,
+    "low": 4517.86,
+    "close": 4526.25,
+    "volume": 13570.0
+  },
+  "last_bar": {
+    "time": "2026-05-21T20:45:00",
+    "open": 4540.64,
+    "high": 4543.12,
+    "low": 4539.72,
+    "close": 4543.05,
+    "volume": 1251.0
+  },
+  "integrity": {
+    "decision": "WARN",
+    "missing_pct": 0.0,
+    "hard_failures": [],
+    "warnings": [
+      "504 intra-session gap(s); 0 missing candle(s) (0.00%), largest 12 candle(s) -- within thresholds, reported only"
+    ]
+  },
+  "config_pin": {
+    "active_version": "v2_htfcrt_2026_08",
+    "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+    "corpus_path": "data/mt5/XAUUSD_M15.csv",
+    "corpus_sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+    "instrument": "XAUUSD",
+    "timestamp_clock": "UTC",
+    "clock_id": "mt5_icmarkets_xau",
+    "run_config_version": "v2_htfcrt_2026_08",
+    "run_htf_clock_basis": "count",
+    "run_htf_candles_per_range": 16,
+    "dataset_id": "XAUUSD_MT5_PHASE1_20260521"
+  },
+  "legend": {
+    "crt_aliasing": {
+      "change_rate": 0.0,
+      "mean_dwell_base_bars": null,
+      "bars_per_bucket": null,
+      "aliased": false,
+      "note": "CRT state changes on 0% of M15 bars. Aliasing UNDETERMINED: base-series dwell was not supplied, so undersampling could not be checked. Treat HTF colour with caution."
+    },
+    "design_id": "INFRA-CPC-V1",
+    "workstream": "A0",
+    "layers": {
+      "V0_bars": true,
+      "V1_crt_state_color": true,
+      "V2_story_tags": false,
+      "V3_fm_panel": false
+    },
+    "instrument": "XAUUSD",
+    "timeframe": "M15",
+    "bars": 1500,
+    "crt_state_source": "UNAVAILABLE:alignment failed (alignment failed closed: 212/5269 event timestamps are absent from the base series (wrong corpus).)",
+    "crt_color_tokens": {},
+    "crt_token_hex": {},
+    "states_present": [
+      "UNAVAILABLE"
+    ],
+    "timestamp_clock": "UTC",
+    "clock_note": "Timestamps are canonical UTC (the corpus SSOT normalized the declared source clock mt5_icmarkets_xau once); the raw broker stamp is source_timestamp on the SSOT frame.",
+    "ema_label_guard": "FM-043/FM-044 (pipeline ema_fast/ema_slow, spans 9/21) are DISTINCT from crt_live_ema_fast/slow (CRTConfig ema_fast/ema_slow, spans ~2/5). A0 draws neither."
+  },
+  "track_metadata": {
+    "engine": {
+      "source": "UNAVAILABLE:alignment failed (alignment failed closed: 212/5269 event timestamps are absent from the base series (wrong corpus).)",
+      "transitions": 0
+    },
+    "resolver": {
+      "source": "RESOLVED:default",
+      "transitions": 4061
+    },
+    "lifecycle": {
+      "source": "UNAVAILABLE:no lifecycle_track.csv for this run (build_resolver_overlay.py --compose-run)"
+    },
+    "shared_construction": {
+      "source": "UNAVAILABLE:shared construction ([Errno 2] No such file or directory: 'D:\\\\Tradelatest\\\\results\\\\run_20260916_101942_XAUUSD\\\\run_manifest.json')",
+      "identity_evidence": "UNAVAILABLE",
+      "founding_source": "UNAVAILABLE:recorded foundings unavailable: [Errno 2] No such file or directory: 'D:\\\\Tradelatest\\\\results\\\\run_20260916_101942_XAUUSD\\\\run_manifest.json'"
+    }
+  },
+  "captured_response_sha256": "70914c3cb5963ae69696284ce9a6ef388cefbcf6bc62a8413591414d2c3d4599",
+  "evidence": [
+    ".playwright-mcp/trade-chart-review-20261029-response.json",
+    ".playwright-mcp/trade-chart-review-20261029-network.txt",
+    ".playwright-mcp/trade-chart-review-20261029-m15.png",
+    ".playwright-mcp/trade-chart-review-20261029-h1.yml"
+  ],
+  "historical_root_cause": "UNVERIFIED; screenshot has no request-level evidence",
+  "runtime_changes": false,
+  "hub_change": "Corrected legacy dashboard link and added review findings",
+  "limitations": [
+    "No claim that historical failure is fixed",
+    "Overlay alignment and missing run artifacts not repaired",
+    "No full chart interaction or numerical correctness certification"
+  ],
+  "timeframe_requests": [
+    {
+      "http_status": 200,
+      "timeframe": "M15"
+    },
+    {
+      "http_status": 200,
+      "timeframe": "H1"
+    }
+  ]
+}

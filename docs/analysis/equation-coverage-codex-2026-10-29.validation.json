@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-10-28T22:21:08.297079+00:00",
+  "impact": {
+    "returncode": 0,
+    "stdout": "IMPACT: APPROVED\n",
+    "stderr": ""
+  },
+  "completion": {
+    "returncode": 1,
+    "stdout": "COMPLETION: BLOCKED\n  - UNDECLARED governed surfaces changed: ['configs/data_provenance/market_calendar.json', 'configs/formulas/market_ontology.yaml', 'configs/production/v1_multi_2026_03.json', 'configs/production/v2_dispkill_shadow_2026_08.json', 'configs/production/v2_htfcrt_2026_08.json', 'configs/production/v2_htfcrt_btcusd_shadow_2026_10.json', 'configs/production/v2_htfcrt_e01lifecycle_shadow_2026_10.json', 'configs/production/v2_htfcrt_k23_shadow_2026_09.json']\n  - DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['src/features/strategy_context.py', 'configs/data_provenance/market_calendar.json', 'configs/production/v2_htfcrt_k23_shadow_2026_09.json', 'src/runtime/live_engine_hook.py', 'src/features/smc/levels.py']\n  - required checks FAILED: =========================== short test summary info ===========================\nFAILED tests/test_doc_citations.py::test_every_code_citation_resolves - Asser...\n1 failed, 16 passed, 1 warning in 3.56s\nrepo_state: d23701efbcc2+e03af7924321\n",
+    "stderr": ""
+  },
+  "completion_status": "BLOCKED",
+  "log_prefix_sha256": "6ca936357aac3b0ec03d931f5ce58c97af872b8a51508ec118687951e0e6eaf7",
+  "log_prefix_preserved": true
+}

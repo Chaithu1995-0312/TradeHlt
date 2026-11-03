@@ -1,0 +1,205 @@
+[
+  {
+    "case_id": "DOC-U01",
+    "topic": "ATR argument units and denominator wording",
+    "fm_ids": [
+      "FM-020",
+      "FM-021",
+      "FM-024",
+      "FM-025",
+      "FM-030",
+      "FM-031",
+      "FM-041",
+      "FM-074",
+      "FM-095"
+    ],
+    "observed_or_unknown": "FM-041 declares a close-relative ATR a=A/C; FM-074 is price-unit A. FM-021/024/095 prose says price-unit ATR while still multiplying atr*close. Current scalar/pipeline formulas reconstruct A from a*C.",
+    "proposed_resolution": "Use typed a=FM-041 and A=FM-074. Preserve intended numerical equation; fix contradictory prose/argument binding together, version the changed contract, and independently verify price scaling. Never pass A into an a*C denominator.",
+    "blocking_scope": "REQUIRED_BEFORE_SELECTED_ROUTE",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U02",
+    "topic": "Legacy versus normalized slot selectors",
+    "fm_ids": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031"
+    ],
+    "observed_or_unknown": "Same ema_spread/momentum_score keys can represent price-scaled or dimensionless measurements. Active file selects atr_absolute, but this does not prove injected caller selection.",
+    "proposed_resolution": "Bind actual instance normalization_basis and definition hashes at every supply boundary; reject a legacy or ambiguous binding. Preserve historical identities; do not remap by active pointer alone.",
+    "blocking_scope": "REQUIRED_BEFORE_SELECTED_ROUTE",
+    "review_classification": "INSUFFICIENT EVIDENCE"
+  },
+  {
+    "case_id": "DOC-U03",
+    "topic": "Wick-ratio duplicate identity",
+    "fm_ids": [
+      "FM-011",
+      "FM-012",
+      "FM-103",
+      "FM-104"
+    ],
+    "observed_or_unknown": "Declarations share U/(H-L) or D/(H-L); duplicate names/aliases remain distinct IDs. Declared equality is conditional on the same admitted OHLC, guards, rounding and timing.",
+    "proposed_resolution": "Compare complete domains and actual caller selectors. Reuse one canonical implementation only after route-specific admission; retain explicit historical migration instead of deleting IDs.",
+    "blocking_scope": "NOT_SELECTED_FOR_NEW_CANDIDATE",
+    "review_classification": "INSUFFICIENT EVIDENCE"
+  },
+  {
+    "case_id": "DOC-U04",
+    "topic": "EMA distance versus displacement-body retrace",
+    "fm_ids": [
+      "FM-021",
+      "FM-027",
+      "FM-095"
+    ],
+    "observed_or_unknown": "EMA distance divided by price ATR and displacement-body fraction measure different reference objects. Active E01 and legacy masks are also distinct.",
+    "proposed_resolution": "Keep all meanings distinct. Require founding displacement/EMA event provenance and selected mask; no alias equivalence. A proposed new consumer must name the exact reference.",
+    "blocking_scope": "NOT_SELECTED_FOR_NEW_CANDIDATE",
+    "review_classification": "INTENTIONAL SEMANTIC SEPARATION"
+  },
+  {
+    "case_id": "DOC-U05",
+    "topic": "Signed versus per-side sweep events",
+    "fm_ids": [
+      "FM-060",
+      "FM-065",
+      "FM-090",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-296",
+      "FM-297"
+    ],
+    "observed_or_unknown": "Signed legacy events, per-side E01 events and overshoot magnitudes are separate constructions. Zero-before-founding age was corrected, but complete event-source/timing and consumer compatibility are not certified.",
+    "proposed_resolution": "Use admitted per-side event IDs and available_at for E01; preserve valid zero overshoot on known no-event bars; verify reset, expiry, same-bar two-sided events and founding absence.",
+    "blocking_scope": "NOT_SELECTED_FOR_NEW_CANDIDATE",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U06",
+    "topic": "MT5 volume source and inclusive window",
+    "fm_ids": [
+      "FM-062",
+      "FM-063",
+      "FM-089",
+      "FM-276",
+      "FM-277",
+      "FM-278",
+      "FM-279"
+    ],
+    "observed_or_unknown": "FM-062 source is bar tick count, not real bar volume or tick Last-deal volume. Producer mean and adaptive quantile include the current completed bar; abbreviated declarations do not spell out all window/quantile conventions.",
+    "proposed_resolution": "Pin MT5_BAR_TICK_COUNT and full n-bar inclusive SMA for selected FM-062. Document current quantile interpolation/inclusivity for FM-063; a lagged threshold is a distinct variant, not a silent fix. Do not replace missing source with range proxy.",
+    "blocking_scope": "FM062_REQUIRED; FM063_NOT_SELECTED",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U07",
+    "topic": "Z-score regularization absent from abbreviated equation",
+    "fm_ids": [
+      "FM-064"
+    ],
+    "observed_or_unknown": "compute_normalization divides by rolling_std(ddof=1)+1e-9. The FM-064 abbreviated z-score declaration omits this regularization. Zero/near-zero standard deviation can therefore produce finite output rather than unavailable.",
+    "proposed_resolution": "Adjudicate intended exact z-score versus explicit regularized variant. Specify epsilon units, scale sensitivity, zero-variance policy and tests before reuse. Do not treat the earlier positive-std native check as producer conformance.",
+    "blocking_scope": "NOT_SELECTED_FOR_NEW_CANDIDATE",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U08",
+    "topic": "Predicate validity versus false",
+    "fm_ids": [
+      "FM-129",
+      "FM-143",
+      "FM-144"
+    ],
+    "observed_or_unknown": "FM-129 returns false for invalid geometry; unavailable inputs and valid failed predicates must remain distinguishable. Pattern helper binary guards were added, but end-to-end validity/weight-version transport remains open.",
+    "proposed_resolution": "Validate source availability first and carry reason separately from false. Require finite binary flags and exact weight version where pattern scores are used. Treat pattern evidence as policy score, not probability.",
+    "blocking_scope": "FM129_REQUIRED; PATTERNS_NOT_SELECTED",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U09",
+    "topic": "Quote synchrony, spread and observed versus assumed costs",
+    "fm_ids": [
+      "FM-146",
+      "FM-262",
+      "FM-263",
+      "FM-280",
+      "FM-281",
+      "FM-282",
+      "FM-285",
+      "FM-286",
+      "FM-287",
+      "FM-288",
+      "FM-289"
+    ],
+    "observed_or_unknown": "A finite bid/ask pair and a bar spread field do not establish a coherent executable quote or fill. Price spread, point spread and spread fraction are distinct units. Cached native bar sample contains no executable bid/ask sequence.",
+    "proposed_resolution": "Join one admitted native tick snapshot, source and receipt times, age/latency bounds and symbol. Preserve flags/stale carried fields. Record each cost component and avoid charging spread twice when bid/ask fill prices already include it.",
+    "blocking_scope": "REQUIRED_BEFORE_EXECUTABLE_LABELS",
+    "review_classification": "INSUFFICIENT EVIDENCE"
+  },
+  {
+    "case_id": "DOC-U10",
+    "topic": "Source clock, calendar and seed state",
+    "fm_ids": [
+      "FM-043",
+      "FM-044",
+      "FM-283",
+      "FM-284",
+      "FM-295"
+    ],
+    "observed_or_unknown": "Cached native times were preserved without an admitted clock/calendar conversion. EMA adjust=False depends on the actual start/seed, not just span. Seventy-eight bars is the current full-vector finite prefix, not EMA convergence or every consumer readiness.",
+    "proposed_resolution": "Freeze admitted clock/calendar, closed-bar publication/receipt, corpus prefix and EMA seed. Compare the same reference history. No hardcoded offset or convergence claim from finite output.",
+    "blocking_scope": "REQUIRED_BEFORE_SELECTED_ROUTE",
+    "review_classification": "INSUFFICIENT EVIDENCE"
+  },
+  {
+    "case_id": "DOC-U11",
+    "topic": "Per-consumer readiness and internal unavailability",
+    "fm_ids": [],
+    "observed_or_unknown": "Current finalizer rejects any later unavailable canonical field. Optional/reference-specific missing values are not erased. A strategy needing a subset can still be stopped by an unrelated full-vector field.",
+    "proposed_resolution": "Introduce explicit consumer manifests/masks through existing supply/context, retaining timeline and reason codes. Selective admission requires actual route implementation and contract tests; never pad a 79-slot vector or drop interior rows.",
+    "blocking_scope": "REQUIRED_FOR_SUBSET_ROUTE",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U12",
+    "topic": "Historical scorer declaration and model target",
+    "fm_ids": [
+      "FM-028",
+      "FM-029"
+    ],
+    "observed_or_unknown": "FM-029 lineage names scoring_engine.compute_scores, but the inspected scorer uses move directly, with no move/ATR rescale. FM-028 denominator identity and generic unit metadata also need exact caller qualification.",
+    "proposed_resolution": "Mark the source-bound lineage stale where appropriate, audit remaining callers before retirement, and reconcile units. Do not restore the old rescale merely to pass historical output assertions.",
+    "blocking_scope": "NOT_SELECTED_FOR_NEW_CANDIDATE",
+    "review_classification": "STALE / LEGACY ARTIFACT"
+  },
+  {
+    "case_id": "DOC-U13",
+    "topic": "Model train/serve contract and confidence semantics",
+    "fm_ids": [],
+    "observed_or_unknown": "A declaration hash or equal vector width does not verify producer/consumer meaning. Existing StrategyResult documents confidence as calibrated probability, whereas many adapters emit heuristic scores.",
+    "proposed_resolution": "Stamp exact feature identities/order/preprocessing/target/exit/cost hashes. New logistic raw probabilities require a separate calibration verdict; research scores must not be silently published as calibrated production confidence.",
+    "blocking_scope": "REQUIRED_BEFORE_MODEL_INFERENCE",
+    "review_classification": "TEST / CONTRACT GAP"
+  },
+  {
+    "case_id": "DOC-U14",
+    "topic": "Full usage and no-use adjudication",
+    "fm_ids": [],
+    "observed_or_unknown": "Bounded inventory has 71 referenced, 21 ambiguous and 187 with no reference found. Fifty-five of the 208 no-link identities have declared dependents; five declared dependency edges are ambiguous.",
+    "proposed_resolution": "Reconcile engines, gates, train/serve, research, execution/report readers and dynamic dispatch; resolve declarations by route, not first alias. Publish USED / SCOPED_UNUSED / UNRESOLVED with source-bound scope.",
+    "blocking_scope": "REQUIRED_BEFORE_UNUSED_COUNT",
+    "review_classification": "INSUFFICIENT EVIDENCE"
+  },
+  {
+    "case_id": "DOC-U15",
+    "topic": "Economic labels, broker costs and account constraints",
+    "fm_ids": [],
+    "observed_or_unknown": "No prospective edge, trained checkpoint or admitted executable label set has been produced for the proposed candidate. Native bar-only indicator readiness is not a trading result.",
+    "proposed_resolution": "Freeze actual corpus/time split and measurement contract, cost and account specs. Walk outcomes from post-decision observable prices; no old scanner outcome/rr labels, guessed commission or relaxed account guards.",
+    "blocking_scope": "REQUIRED_BEFORE_TRAINING_OR_ECONOMIC_CLAIM",
+    "review_classification": "INSUFFICIENT EVIDENCE"
+  }
+]

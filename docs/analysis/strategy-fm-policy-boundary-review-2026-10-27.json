@@ -1,0 +1,710 @@
+{
+  "review_date": "2026-10-27",
+  "scope": "FM/policy boundary; source plus controlled synthetic probes; no historical performance experiment",
+  "active_version": "v2_htfcrt_2026_08",
+  "source_hashes": {
+    "src/strategies/s01_crt_wrapper.py": "e67b4508021f3b46becc57e0cd6a7983449d687ee3eb848a020fe5b6f8c79e2b",
+    "src/strategies/s02_mean_reversion.py": "1691b3407de3cbf576d2497b2a3d49cbc2080694b43483a1a1e00f15eaccc8a3",
+    "src/strategies/s03_breakout.py": "1c790be40ac85c4276a6d366de39b753db28ea7673468f8990b36e03766b514f",
+    "src/strategies/s04_stat_arb.py": "0c12b2a7e91109de43146949e146c757edc4efb6b5684a85903f10c6aa991f34",
+    "src/strategies/s05_grid.py": "36b3a7b33527d2885042b4c5a7e5f33ca0d6aec497b4e41ce81371400cc1748a",
+    "src/strategies/s06_scalping.py": "bc3a06ea9d8d3e99e19b5a2f544f3672718e2b0af59cdb5e33115503ced68d49",
+    "src/strategies/s07_news_sentiment.py": "058ced39ca38342925155e6a397b0942aa32be1f3e23787bc8a452f7db860004",
+    "src/strategies/s08_ml_ensemble.py": "f989671557dda6d775c9206e4f93f4755b4a491ae7bd45f41c96e4ee431a64f4",
+    "src/strategies/s09_pattern_recog.py": "0069b687a91568b69ea6f9c54406bb3d95bdb89ae0372c827c1291d534699a94",
+    "src/strategies/s10_trap_strategy.py": "f5cbf015d3dfdf6bcf0f467b7af642b2535556b00b017df771412da8703f5bea",
+    "src/strategies/s11_zone_retest.py": "cd81a0ee5602bfca82bd07eb8f68cb0f561304aa8f12183a247f23f7d9b3a54d",
+    "src/strategies/s12_liquidity_magnet.py": "b2598207584caf6fcec2910125b0228674e3b5715cf87411aa11ac70d0d5132e",
+    "src/strategies/s13_rejection_block.py": "6d7c9b4bcb06abc9890b7274492c99a579f1d5d03b9ce00bc155811d6a1fc899",
+    "src/strategies/s14_schema_patterns.py": "44c1427ceb8b037f1e5a4e924cd007e32492715d0f5443dfc15708db1c72cfe4",
+    "src/strategies/s15_structure_momentum.py": "167f2960eef4f1e227d78eba035f0257a40bc50264e0932efba4ad8304f6e404",
+    "src/strategies/s16_structural_target.py": "c37039b06983261dba5c217882aa5062e475079b7690fef8c63fbca658d56b26",
+    "src/strategies/s17_active_range.py": "d63c6a76d2caca625c207058bbd59e93ea50988bf516c8b0d089c0df110977d4",
+    "src/strategies/base_strategy.py": "208f77134997bca5efe41ec420b08e1f29a681416ff14ddb79c5d8f23f762675",
+    "src/strategies/strategy_orchestrator.py": "48ce4317b99671de39392952cccfde6334718bfdb7075cf5d7fa531fe2f313a3",
+    "src/strategies/strategy_result.py": "0e468a78e19898ecef2db49fdabde5ed7830eb8c7029795b826d3a09e9a01504",
+    "src/strategies/intent_builder.py": "617bda3f721bd1a3a0acf46b2deffa23a576eac5f215d2da9b1d510b3af037cd",
+    "src/engines/crt_engine.py": "373e33898ef2156e987d73b842b00cc2aac535ae0815c3b931646901bd304af5",
+    "src/engines/scoring_engine.py": "3a1f00d103a317481068800bb15d6a1d3de5fa911eafd1b8b9e2e34edaaaec85",
+    "src/features/fm_resolve.py": "dc54d5afd3bebf2a4e87300a3a4a6a657adbe4d710f6ea2e3790a16cceb8f7fa",
+    "src/features/derived_math.py": "d913e6a10b5c6151c2a9ae3bc9fdf30cfcabfc1038cac1d890ba9ca1def1f449",
+    "src/features/strategy_context.py": "a20da359ec433fbb13777e522044fc4a1994a9ed43a3897266d6a944b1a29a21",
+    "src/features/confirmation_state.py": "9badc2f47217e3d57bbece4f566b3db7d5dac19c308abccc8c68c60226ba1ec2",
+    "src/features/magnitude_states.py": "f523a7726cd754476778438e25555ac8366a16e86c610ef6dac3f4ab582e8089",
+    "src/features/level_lifecycle.py": "690a2e99a35604ae6642bd1570e70f8184c4128efcd74700733b37a4a5243509",
+    "src/features/reward_bracket.py": "d6bb531547e4cb9dc807ab442791bf875af0425a85a478e852d20a1aaaa846e3",
+    "src/features/smc/raw_distance.py": "169d05061e34e0ab8cb51db85c3f36b1dba31fa22dcb4153fc9c5c650bba3fa9",
+    "src/features/smc/_geometry.py": "54a3729571242d51e5e5a13fc71eb3a4bf6ae7df5c2d1cd1a4d8a03a08972c75",
+    "src/features/smc/levels.py": "0f38a74b4b5bc6130b234db55adc6aa1f2d7eda17d838c541c1679d1fec4eb2f",
+    "src/features/smc/rejection.py": "e47f8ce440998ee3e3d7bca8cab33a2142128bc5d2538339d35f05250190bb28",
+    "src/features/smc/order_block.py": "a1a9c141d20ac7be2805f02d399cbfdc945b600447ee28abe3f9aa4155a1344b",
+    "src/features/registry/derived_registry.py": "bbd037ec55b269dd4d9cc96d257f2ee701bf75646c8e037b16ae215a09bed88a",
+    "src/core/feature_store.py": "5f64aa8a48b3b113dc1719e9ca3f49b5e52ef81522c3190e58031336f53b6b3a",
+    "src/runtime/live_engine_hook.py": "23a4a460e18d0ac0ac45ff3a1cb41b1895d4f40cef01f033b47a2fd106f99064",
+    "src/runtime/backtest_v2.py": "3884c9f58700d28cae4f9a66f883fad05d29942c635d2e7d2452416714c4f62e",
+    "src/features/feature_pipeline.py": "14872a0c13736bf73aba7fcf1fabb1885f7cca789ccca43fcf08d1c740941ad7",
+    "src/features/feature_schema.py": "43b2b0a2839bf947151ed1b9daf74b0cc7eba922f8b8aa79d7e9672b79a2a428",
+    "configs/formulas/market_ontology.yaml": "9ad90d7dd92663532b6464ec951c414f7f7ceef9ff5acfcc0b0d19b100dcc11f",
+    "configs/formulas/concept_contracts.yaml": "8a98e9dd3069ffc2cac32a4908da995f088a5422b3bdf438607dbc1eade30b89",
+    "configs/formulas/representation_registry/feature_pipeline.yaml": "c9556db38121356650d7ff76ba83eb2ceedd4984aa4b220e1afe36f4fcc3e05b",
+    "configs/production/ACTIVE_VERSION": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889",
+    "configs/production/v2_htfcrt_2026_08.json": "f90fb16fc66e80886ae1f5d81907d8cdef5182887d8bea15ceefb5ecc3d3da53"
+  },
+  "strategy_inventory": [
+    {
+      "file": "src/strategies/s01_crt_wrapper.py",
+      "compute_start": 101,
+      "compute_end": 182,
+      "literal_feature_reads": [
+        "retest_depth",
+        "session",
+        "sweep_detected"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Correction: SB-01",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s02_mean_reversion.py",
+      "compute_start": 95,
+      "compute_end": 203,
+      "literal_feature_reads": [
+        "bb_lower",
+        "bb_upper",
+        "inside_bar",
+        "rsi_14",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-02",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s03_breakout.py",
+      "compute_start": 97,
+      "compute_end": 211,
+      "literal_feature_reads": [
+        "disp_strength",
+        "ema_fast",
+        "ema_slow",
+        "higher_high",
+        "last_swing_high_price",
+        "last_swing_low_price",
+        "lower_low",
+        "momentum_score",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-02",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s04_stat_arb.py",
+      "compute_start": 90,
+      "compute_end": 192,
+      "literal_feature_reads": [
+        "atr",
+        "ema_fast",
+        "ema_slow",
+        "momentum_score",
+        "rsi_14"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Corrections: SB-03/04",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s05_grid.py",
+      "compute_start": 94,
+      "compute_end": 197,
+      "literal_feature_reads": [
+        "last_swing_high_price",
+        "last_swing_low_price",
+        "volatility_regime",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller + policy: SB-02/08",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s06_scalping.py",
+      "compute_start": 101,
+      "compute_end": 207,
+      "literal_feature_reads": [
+        "body_ratio",
+        "hour_of_day",
+        "macd_hist_raw",
+        "momentum_score",
+        "spread_pct",
+        "volatility_ratio",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-03",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s07_news_sentiment.py",
+      "compute_start": 99,
+      "compute_end": 207,
+      "literal_feature_reads": [
+        "momentum_score",
+        "spread_pct",
+        "trend_strength_z",
+        "volatility_ratio",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-02",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s08_ml_ensemble.py",
+      "compute_start": 112,
+      "compute_end": 203,
+      "literal_feature_reads": [
+        "atr",
+        "body_ratio",
+        "candles_since_sweep",
+        "disp_strength",
+        "double_sweep",
+        "macd_hist_z",
+        "momentum_score",
+        "retest_depth",
+        "rsi_14",
+        "trend_strength_z",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Policy decision: SB-07",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s09_pattern_recog.py",
+      "compute_start": 96,
+      "compute_end": 179,
+      "literal_feature_reads": [
+        "momentum_score",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Local boundary coherent; shared caller caveat",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s10_trap_strategy.py",
+      "compute_start": 103,
+      "compute_end": 220,
+      "literal_feature_reads": [
+        "body_ratio",
+        "candles_since_sweep",
+        "disp_strength",
+        "double_sweep",
+        "higher_high",
+        "last_swing_high_price",
+        "last_swing_low_price",
+        "liquidity_sweep",
+        "lower_low",
+        "sweep_detected",
+        "volume_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-02",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s11_zone_retest.py",
+      "compute_start": 59,
+      "compute_end": 83,
+      "literal_feature_reads": [],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Correction: SB-05",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s12_liquidity_magnet.py",
+      "compute_start": 60,
+      "compute_end": 89,
+      "literal_feature_reads": [
+        "eqh_distance",
+        "eqh_present",
+        "eql_distance",
+        "eql_present",
+        "liquidity_distance",
+        "liquidity_pressure_score",
+        "pdh_distance",
+        "pdl_distance"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Local boundary coherent; shared caller caveat",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s13_rejection_block.py",
+      "compute_start": 60,
+      "compute_end": 88,
+      "literal_feature_reads": [
+        "pin_lower",
+        "pin_upper",
+        "rejection_bear_distance",
+        "rejection_bear_present",
+        "rejection_bull_distance",
+        "rejection_bull_present",
+        "rejection_intensity_lower",
+        "rejection_intensity_signed",
+        "rejection_intensity_upper"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Local boundary coherent; shared caller caveat",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s14_schema_patterns.py",
+      "compute_start": 64,
+      "compute_end": 113,
+      "literal_feature_reads": [
+        "body_size",
+        "compression_ratio",
+        "doji_material",
+        "dragonfly_doji",
+        "engulfing_bear",
+        "engulfing_bull",
+        "engulfing_strength",
+        "gravestone_doji",
+        "hammer",
+        "inside_bar",
+        "lower_wick_ratio",
+        "morning_star",
+        "shooting_star",
+        "upper_wick_ratio"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-03",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s15_structure_momentum.py",
+      "compute_start": 70,
+      "compute_end": 105,
+      "literal_feature_reads": [
+        "atr",
+        "body_ratio",
+        "ema_spread",
+        "higher_low",
+        "lower_high",
+        "macd_hist_raw",
+        "macd_line",
+        "macd_signal",
+        "momentum_score",
+        "sideways",
+        "volume",
+        "volume_spike"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller correction: SB-03",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s16_structural_target.py",
+      "compute_start": 64,
+      "compute_end": 105,
+      "literal_feature_reads": [
+        "eqh_present",
+        "eql_present"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Correction: SB-06",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    },
+    {
+      "file": "src/strategies/s17_active_range.py",
+      "compute_start": 64,
+      "compute_end": 103,
+      "literal_feature_reads": [
+        "nearest_active_swing_high_level",
+        "nearest_active_swing_low_level"
+      ],
+      "caveat": "Literal reads only; dynamic/shared/delegated dependencies require manual trace.",
+      "boundary_review": "REVIEWED",
+      "disposition": "Caller + identity: SB-02/09",
+      "full_semantic_alignment": "NOT_CERTIFIED"
+    }
+  ],
+  "fm_authorities": [
+    {
+      "section": "derived_metrics",
+      "name": "ema_spread_atr",
+      "id": "FM-030",
+      "version": 1,
+      "active": false,
+      "lifecycle": "parity_verified",
+      "formula": "(ema_fast - ema_slow) / (atr * close) if atr>0 and close>0 else nan   # emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-022 instead",
+      "impl": "derived_math.ema_spread_atr",
+      "units": "dimensionless",
+      "normalization_basis": "atr_absolute"
+    },
+    {
+      "section": "derived_metrics",
+      "name": "disp_strength_atr_rescale",
+      "id": "FM-029",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "disp_strength / atr; atr<=0 -> 0.0",
+      "impl": "derived_math.disp_strength_atr_rescale",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "derived_metrics",
+      "name": "reward_risk_bracket",
+      "id": "FM-129",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "abs(target - entry) / abs(entry - stop) >= multiple; false when abs(entry - stop) == 0. The card identity uses multiple = 3. The live gate min_rr_ratio stays 1.5 and is not this function.",
+      "impl": "features.reward_bracket.reward_risk_clears",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "derived_metrics",
+      "name": "rejection_support",
+      "id": "FM-143",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "BUY: pin_lower or hammer; SELL: pin_upper or shooting_star -> bool. Undirected wick flags never count for the other side.",
+      "impl": "features.strategy_context.rejection_support",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "derived_metrics",
+      "name": "pattern_evidence_score",
+      "id": "FM-144",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "max over the patterns pointing in direction d (LONG_ARM / SHORT_ARM of features.confirmation_state) of w_p * flag_p; weights w_p versioned in the strategy_context config section (pattern_weights_version), each in [0, 1]; 0 when no pattern points in d.",
+      "impl": "features.strategy_context.pattern_evidence_score",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "derived_metrics",
+      "name": "zone_proximity",
+      "id": "FM-145",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "max over the active zones whose side supports direction d of clip(1 - dist(reference, [low, high]) / (radius_atr * atr_absolute), 0, 1) with radius_atr = strategy_context.zone_proximity_radius_atr; dist = 0 inside the zone; 0 when no eligible zone; MISSING (None) when the zone context is not supplied.",
+      "impl": "features.strategy_context.zone_proximity",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "derived_metrics",
+      "name": "quote_spread_fraction",
+      "id": "FM-146",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "(ask - bid) / ((ask + bid) / 2), a FRACTION (0.0005 = 0.05 %); MISSING (None) without a valid synchronized quote (bid > 0, ask >= bid).",
+      "impl": "features.strategy_context.quote_spread_fraction",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "rolling_indicators",
+      "name": "atr",
+      "id": "FM-041",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "SMA(<feature_pipeline.atr_period>) of true_range, close-relative: atr_14_raw / close (atr_14_raw = true_range.rolling(<feature_pipeline.atr_period>).mean())  # default 14",
+      "impl": "feature_pipeline.compute_canonical_volatility_features",
+      "units": "dimensionless",
+      "normalization_basis": "close"
+    },
+    {
+      "section": "rolling_indicators",
+      "name": "atr_absolute",
+      "id": "FM-074",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "SMA(<feature_pipeline.atr_period>) of true_range, ABSOLUTE price units (no division by close): true_range.rolling(<feature_pipeline.atr_period>).mean()  # default 14",
+      "impl": "feature_pipeline.compute_indicators",
+      "units": "price_absolute",
+      "normalization_basis": "none"
+    },
+    {
+      "section": "rolling_indicators",
+      "name": "macd_hist_raw",
+      "id": "FM-049",
+      "version": 2,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "macd_line - macd_signal",
+      "impl": "feature_pipeline.compute_indicators",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "rolling_indicators",
+      "name": "macd_hist_z",
+      "id": "FM-053",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "rolling(<feature_pipeline.zscore_window>) z-score of macd_hist_raw  # default 50",
+      "impl": "feature_pipeline.compute_normalization",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "rolling_indicators",
+      "name": "nearest_active_swing_high_level",
+      "id": "FM-140",
+      "version": 1,
+      "active": false,
+      "lifecycle": "research",
+      "formula": "Lowest price among the UPPER swing_pivot(k) levels still ACTIVE after bar i is stepped (MKT-L01: a level is ACTIVE from its available_at bar until it is SWEPT (GP-04 pierce-and-reject) or BROKEN (close strictly beyond)); NaN when none. Levels as FM-090: pivot at i-k published at i (FC1-A). k = <feature_pipeline.swing_window>",
+      "impl": "features.level_lifecycle.nearest_active_levels",
+      "units": "price",
+      "normalization_basis": null
+    },
+    {
+      "section": "rolling_indicators",
+      "name": "nearest_active_swing_low_level",
+      "id": "FM-141",
+      "version": 1,
+      "active": false,
+      "lifecycle": "research",
+      "formula": "Highest price among the LOWER swing_pivot(k) levels still ACTIVE after bar i is stepped (MKT-L01: a level is ACTIVE from its available_at bar until it is SWEPT (GP-04 pierce-and-reject) or BROKEN (close strictly beyond)); NaN when none. Levels as FM-090: pivot at i-k published at i (FC1-A). k = <feature_pipeline.swing_window>",
+      "impl": "features.level_lifecycle.nearest_active_levels",
+      "units": "price",
+      "normalization_basis": null
+    },
+    {
+      "section": "structural_states",
+      "name": "body_commitment",
+      "id": "FM-071",
+      "version": 1,
+      "active": true,
+      "lifecycle": "research",
+      "formula": "bin(body_ratio; band_edges) -> int8 {0,1,2}  # identity transform; edges ontology-owned",
+      "impl": "features.magnitude_states.MagnitudeStateEncoder",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "structural_states",
+      "name": "atr_magnitude",
+      "id": "FM-072",
+      "version": 1,
+      "active": true,
+      "lifecycle": "research",
+      "formula": "bin(percentile_rank(atr | series); band_edges) -> int8 {0,1,2}  # series percentile of FM-041 relative atr",
+      "impl": "features.magnitude_states.MagnitudeStateEncoder",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "structural_states",
+      "name": "momentum_magnitude",
+      "id": "FM-073",
+      "version": 1,
+      "active": true,
+      "lifecycle": "research",
+      "formula": "bin(percentile_rank(|momentum_score| | series); band_edges) -> int8 {0,1,2}  # F-061: never fixed abs edges on legacy FM-023",
+      "impl": "features.magnitude_states.MagnitudeStateEncoder",
+      "units": null,
+      "normalization_basis": null
+    },
+    {
+      "section": "structural_states",
+      "name": "wait_for_next_candle",
+      "id": "FM-128",
+      "version": 1,
+      "active": true,
+      "lifecycle": "registered",
+      "formula": "A setup armed on bar t-1 confirms on contiguous bar t: +1 if close > open and the long arm fired, -1 if close < open and the short arm fired, else 0. A gap expires the setup. close == open confirms neither. If both arms fired, the close side wins.",
+      "impl": "features.confirmation_state.wait_for_next_candle",
+      "units": null,
+      "normalization_basis": null
+    }
+  ],
+  "synthetic_probes": {
+    "S1_session_1.0": {
+      "signal": "BUY",
+      "score": 0.8611
+    },
+    "S1_session_london": {
+      "exception": "ValueError",
+      "message": "could not convert string to float: 'london'"
+    },
+    "live_context_split": {
+      "input_extra_keys": [
+        "bb_upper",
+        "bb_lower",
+        "last_swing_high_price",
+        "last_swing_low_price",
+        "fvg_zone_side",
+        "fvg_zone_high",
+        "fvg_zone_low",
+        "nearest_active_swing_high_level",
+        "nearest_active_swing_low_level"
+      ],
+      "preserved_extra_keys": [],
+      "session_after_split": "london",
+      "legacy_feeder_alias": "macd_hist supplied explicitly for macd_hist_z"
+    },
+    "S4_FM030": {
+      "local_value": 3.0,
+      "canonical_value": 3.0,
+      "active_normalization_basis": "atr_absolute"
+    },
+    "S8_representation": {
+      "raw_histogram": 0.1,
+      "zscore": -0.001,
+      "vote": "SELL",
+      "feature_scores_by_relative_atr": {
+        "0.001": 0.19999999917553857,
+        "0.1": 0.01993359892499116
+      }
+    },
+    "S11_zone_side": {
+      "fvg_zone_side": -1,
+      "trend_bias": 1,
+      "signal": "BUY",
+      "confidence": 0.65
+    },
+    "S16_saturation": {
+      "true_distance_atr": 20.0,
+      "stored_slot": 1.0,
+      "recovered_distance_atr": 8.664339742098155,
+      "true_level_price": 2700.0,
+      "returned_target_price": 2643.3216987104906,
+      "signal": "BUY"
+    },
+    "S5_zero_zone_proximity": {
+      "all_zone_sides": 0,
+      "signal": "BUY",
+      "confidence": 0.5,
+      "interpretation": "Zero proximity is not an entry veto in S5; missing context is a veto. This is a policy distinction, not automatically a bug."
+    },
+    "S14_observation_schedule": {
+      "15": {
+        "arm_bar": "NO_TRADE",
+        "following_observation": "BUY"
+      },
+      "30": {
+        "arm_bar": "NO_TRADE",
+        "following_observation": "NO_TRADE"
+      }
+    }
+  },
+  "tests": {
+    "strategy_group": "149 passed, 1 failed: test_new_strategies_read_exactly_the_slots_nobody_else_read (46 versus expected 47; macd_hist_raw now shared)",
+    "documentation_group": "16 passed, 1 existing source-citation failure"
+  },
+  "overall_alignment": "NOT_CERTIFIED",
+  "code_fixes_in_this_review": false,
+  "backtest_orchestrator_call_guards": [
+    {
+      "line": 4055,
+      "condition": "self._orch_available and self.feature_vectors is not None"
+    },
+    {
+      "line": 4026,
+      "condition": "not _p5_rejected and (not _drift_vetoed) and (_engine_runner is not None)"
+    },
+    {
+      "line": 3852,
+      "condition": "'TRADE_OPENED' in action and engine.state.active_trade"
+    }
+  ],
+  "grounding": [
+    {
+      "kind": "REPRESENTATION",
+      "token": "feature_pipeline:session",
+      "status": "GROUNDED",
+      "encoding": "session_ordinal",
+      "concept_id": "MKT-C06"
+    },
+    {
+      "kind": "CONCEPT",
+      "token": "MKT-C06",
+      "status": "GROUNDED",
+      "rule": "FM-052.",
+      "divergences": [
+        {
+          "surface": "MT5 broker clock",
+          "disposition": "RECORDED"
+        }
+      ]
+    },
+    {
+      "kind": "CONCEPT",
+      "token": "MKT-Z01",
+      "status": "GROUNDED",
+      "rule": "[lower.price, upper.price] of two MKT-L01 levels with equal founding and formation.",
+      "divergences": [
+        {
+          "surface": "the word 'range'",
+          "disposition": "RECORDED"
+        }
+      ]
+    },
+    {
+      "kind": "CONCEPT",
+      "token": "TRS-06",
+      "status": "GROUNDED",
+      "note": "Target policy/intent parameters and recorded config-name/intent-label divergences retained in canonical contract; strategy target identity not inferred from it."
+    },
+    {
+      "kind": "REPRESENTATION",
+      "token": "strategy_orchestrator:score",
+      "status": "UNKNOWN",
+      "reason": "no representation shard declares 'strategy_orchestrator:score'"
+    }
+  ],
+  "registry_validation": {
+    "formula_registry": [],
+    "meaning_registry": [
+      "crt_engine:Trade.opened_at: parameter entry_semantics='setup.entry_semantics' is outside domain ['resting_order'] and is not a legacy value with divergence_ref (resolved 'approval_bar_close')",
+      "crt_engine:Trade.open_candle_index: parameter entry_semantics='setup.entry_semantics' is outside domain ['resting_order'] and is not a legacy value with divergence_ref (resolved 'approval_bar_close')"
+    ]
+  },
+  "consensus_config": {
+    "base": 0.0,
+    "profile_weights": {
+      "TRENDING": 0.1,
+      "RANGING": 0.1,
+      "VOLATILE": 0.3,
+      "UNKNOWN": 0.0
+    },
+    "note": "Configured policy only; no attribution of realized runtime or economic contribution."
+  },
+  "boundary_review_status": "REVIEWED_FINDINGS_OPEN",
+  "completion_status": "GLOBAL_BLOCKED"
+}

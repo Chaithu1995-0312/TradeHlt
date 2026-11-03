@@ -96,6 +96,19 @@ canonical envelope to `logs/crt_transitions.jsonl` (payload = the flat `EngineEv
 dict, carrying candle ts + candle_index → **replay-comparable**). The TTL guard emits an
 `EXPANSION_EXPIRED` integrity event before moving `EXPANSION → EXPIRED`.
 
+**Journal admission refusal (2026-10-31).** A newly opened engine intent that the
+account journal refuses produces `TRADE_ADMISSION_REJECTED`, with metadata `id`,
+`admission_reason` and `pnl_booked=false`. The engine marks that unrealised intent
+`REJECTED`, releases its active-position slot and calls the existing reset-to-RANGE
+operation. This is a refusal and reset, not an execution-to-RESOLUTION exit: it has
+no closing fill, realised PnL or `TRADE_STOPPED`/`TRADE_TP2` outcome. The handover
+requires matching identity, opening bar/time, OPEN status and zero realised/partial
+PnL; it cannot cancel an older or partly realised position. Under the user's
+2026-10-31 EQV-01 choice, actual EngineRunner fusion vetoes use the same refusal
+event and reset; the `admission_reason` retains the `engine_runner:` prefix. The
+configured explicit bypass remains a pass. Coverage: `tests/test_journal_refusal_lifecycle.py`,
+`tests/test_fusion_veto_lifecycle.py`.
+
 ### Mermaid
 
 ```mermaid

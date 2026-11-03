@@ -1,0 +1,86 @@
+"""Optimistic cash-spot feasibility bound, not an executable strategy backtest."""
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.request import urlopen
+import pandas as pd
+from core.position_sizing import AccountRules, NetTargetPolicy, net_profit_at_target_inr
+from data_ingestion.corpus_store import load
+
+root = Path.cwd()
+out = root / 'docs/analysis/btc-spot-feasibility-20261030'
+cfg_path = root / 'configs/production/v2_htfcrt_2026_08.json'
+zone_path = root / 'results/research/accumulation_long_schema_ranges_20261020/report.json'
+paths = [cfg_path, zone_path, root / 'src/core/position_sizing.py', Path(__file__)]
+digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+before = {str(p.relative_to(root)): digest(p) for p in paths}
+cfg = json.loads(cfg_path.read_text(encoding='utf-8'))
+account = AccountRules.from_capital_management(cfg['capital_management'], consumer='spot_bound')
+policy = NetTargetPolicy.from_capital_management(cfg['capital_management'], consumer='spot_bound')
+assert policy is not None
+assert cfg['backtest']['use_compounding'] is False
+assert cfg['execution_planner']['partial_tp_breakeven_enabled'] is False
+zones = json.loads(zone_path.read_text(encoding='utf-8'))['zones']
+corpus = load(root / 'data/binance/btcusdt_2020_2026/BTCUSDT_H4.csv',
+              'BTCUSDT', 'H4', sequence_check=False)
+raw = corpus.frame(parse_dates=['timestamp'])
+raw.timestamp = pd.to_datetime(raw.timestamp).dt.tz_localize(None)
+print('SOURCE', corpus.path, 'rows', len(raw), 'sha256', corpus.sha256, flush=True)
+d = raw[(raw.timestamp >= '2024-10-09') & (raw.timestamp < '2026-10-09')].reset_index(drop=True)
+horizon = 40
+observations = []
+for i in range(len(d) - horizon):
+    entry = float(d.close.iloc[i])
+    high = float(d.high.iloc[i+1:i+1+horizon].max())
+    move = max(0.0, (high - entry) / entry)
+    # Apply a dimensionless return to INR principal. Identity rate 1 is deliberately
+    # not a USD/USDT conversion; this bound uses the configured constant-rate basis.
+    net = net_profit_at_target_inr(target_move_per_unit=move,
+        round_trip_cost_per_unit=0, contract_size=1, lots=account.investment_inr,
+        usd_inr_rate=1, tax_rate=policy.tax_rate_on_profit)
+    t = d.timestamp.iloc[i]
+    zone = next((z['id'] for z in zones
+        if pd.Timestamp(z['start']).tz_localize(None) <= t <= pd.Timestamp(z['end']).tz_localize(None)), None)
+    observations.append(dict(timestamp=t.isoformat(), entry=entry, future_high=high,
+                             return_fraction=move, upper_net_inr=net, zone=zone))
+best = max(observations, key=lambda r: r['upper_net_inr'])
+required = policy.min_net_target_inr(account.capital_inr)
+zone_rows = [r for r in observations if r['zone'] is not None]
+url = 'https://api.binance.com/api/v3/exchangeInfo?symbol=BTCUSDT'
+snapshot = dict(retrieved_at_utc=datetime.now(timezone.utc).isoformat(), source=url,
+                historical_filters=False, response=json.load(urlopen(url, timeout=25)))
+(root / 'docs/analysis/btc-spot-exchange-info-20261030.json').write_text(
+    json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
+assert before == {str(p.relative_to(root)): digest(p) for p in paths}, 'Producer changed during check'
+result = dict(venue='Binance spot', instrument='BTCUSDT', timeframe='H4', horizon_bars=horizon,
+    account=account.account_id, capital_inr=account.capital_inr,
+    investment_inr=account.investment_inr, min_net_target_inr=required,
+    tax_rate_on_profit=policy.tax_rate_on_profit,
+    required_zero_cost_return_fraction=required / (account.investment_inr * (1-policy.tax_rate_on_profit)),
+    start='2024-10-09', end_exclusive='2026-10-09', bars=len(d),
+    complete_horizon_entry_bars=len(observations), tail_excluded=horizon,
+    hindsight_zone_entry_bars=len(zone_rows), best=best,
+    entry_bars_capable_of_min_net=sum(r['upper_net_inr'] >= required for r in observations),
+    zone_bars_capable_of_min_net=sum(r['upper_net_inr'] >= required for r in zone_rows),
+    corpus_sha256=corpus.sha256, source_fingerprints=before,
+    actual_admitted_trades=None, actual_strategy_win_rates=None,
+    limitations=['Optimistic upper bound over every close entry, not a strategy backtest or admission count.',
+        'Fully funded long position limited to configured investment; no borrowing, leverage or new short position.',
+        'Perfect exit at the highest subsequent high, no stop-first penalties, no lot rounding, zero fees/spread/slippage.',
+        'Zero costs are an upper-bound assumption only, never a measured zero or permission to book trades.',
+        'Uses the configured tax-on-positive-profit and constant quote conversion basis, not advice on actual taxes.',
+        'Current exchange filters are dated evidence, not a reconstruction of historical rules.',
+        'Targets beyond observed highs may be admitted in principle and then lose or time out; this bound does not claim zero admissions.',
+        'Does not measure strategy profitability, other horizons, other markets or other position allocation rules.'])
+out.with_suffix('.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+lines = ['# Binance BTCUSDT spot: current-account feasibility bound', '',
+    f'Account {account.account_id}: capital INR {account.capital_inr:,.0f}; investment cap INR {account.investment_inr:,.0f}; minimum net target INR {required:,.0f}.',
+    f'Tax in the equation: {policy.tax_rate_on_profit:.1%}. Required rise before fees: {result["required_zero_cost_return_fraction"]:.4%}.', '',
+    f'Of {len(d)} H4 bars in the two-year window, {len(observations)} have a complete next-40-bar horizon; the final 40 are excluded.',
+    f'The best possible future high gives {best["return_fraction"]:.4%} from the {best["timestamp"]} close, or INR {best["upper_net_inr"]:,.2f} after configured tax before costs.',
+    f'Entry bars capable of meeting the minimum: {result["entry_bars_capable_of_min_net"]}; among {len(zone_rows)} original hindsight-zone bars: {result["zone_bars_capable_of_min_net"]}.', '',
+    'No long strategy entering at a bar close can complete a minimum-qualified profitable exit within this horizon under these cash allocation rules. This does not supply an admission denominator or strategy win rate.', '',
+    '## Limits'] + ['- '+s for s in result['limitations']]
+out.with_suffix('.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
+print('\n'.join(lines), flush=True)

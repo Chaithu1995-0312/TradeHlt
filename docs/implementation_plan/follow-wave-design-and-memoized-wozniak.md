@@ -1,106 +1,126 @@
-# EPIC-86 — Flow-by-flow semantic review of the whole repo (wave design)
+# EPIC-86 — Codex as the single worker agent: safe agentic harness (`flow_review/agent/`)
 
 ## Context
-The user wants a semantic (logic/intent, not style) review of the whole repo, organised by **call
-flow** rather than by file, run across three agents: **Grok** (cheap first pass), **Claude**
-(instructor: builds the tooling, writes the intended-behaviour specs, cross-checks), **Codex**
-(writes a pytest per flagged bug; only a test that FAILS on current code confirms a bug). User
-decisions (2026-10-22): scope = **whole repo**; Codex commits **tests only** — every fix waits for
-the user's per-bug yes.
+EPIC-86 (flow-by-flow semantic review) ran on an ad-hoc file handoff: Grok + Codex runners, six polling Claude
+lane sessions, free-text Markdown replies parsed by LLMs. It produced 1,376 bug rows but only 19 fixes, and burned
+tokens on triple verification, polling, error stubs (202 Grok HTTP 402 stubs, 25 of which overwrote genuine replies),
+quota crashes (Codex usage limit after ~25 min, twice), sandbox failures (`.git` unwritable), a day-long stalled run
+and task-id collisions. The user decided (2026-10-26):
+- **Codex is the only worker agent**, used as a **parallel implementor alongside Claude** (Claude = orchestrator and
+  verifier; Codex = reviews, tests and code changes in its own clone).
+- The harness lives in **`flow_review/` tooling only** (not `src/`, not SITS-registered).
+- Grok and the Claude lane sessions are retired from the loop (sessions archived later, nothing deleted).
 
-Measured size: `src/` 744 files / 5,756 defs, `scripts/` 487 / 3,385, `tools/` 63 / 348; ~490
-`__main__` entry points + 45 control-plane `CommandSpec`s. `pyan` is **not installed** in `venv`,
-and the repo already rejected pyan output as too large (`gen_code_map.py` docstring) — Step 0 is
-therefore **stdlib `ast` only**, reusing the patterns of `scripts/analysis/gen_code_map.py` and
-`gen_flow_graphs.py` (which give module-level graphs; we need function-level chains).
+Outcome: a small, deterministic, fail-closed harness where every Codex task has a typed contract, every result is
+machine-validated, every code change is verified by tests before it reaches `semanticos_impl`, and cost is bounded.
 
-Wave format follows `multi_llm/wave85_prompts_2026-10-18.md`: COMMON RULES block + lane table +
-paste blocks + §3 reply block, worktrees on **C:** (D: is near full), BASE pinned to a commit.
-EPIC-85 lanes are still unmerged, so this is **EPIC-86**, BASE `75ef95ed`, and packets are built
-from a clean worktree at BASE — never from the dirty `D:\Tradelatest` tree (other sessions' WIP).
+## Definition of "perfect" (acceptance criteria — implementation is done only when all hold)
+1. **Typed contract.** Every task is a JSON file validated against a schema; every Codex result is JSON produced
+   with `codex exec --output-schema` and re-validated by the harness. Malformed → rejected, never half-recorded.
+2. **Fail closed.** Usage limit, auth error, timeout, crash, empty output or schema failure → the task stays queued
+   or is marked `FAILED` with the reason; **no stub is ever written as a result**; an existing result is never
+   overwritten.
+3. **Least privilege.** REVIEW runs `-s read-only` on the main repo. TEST and IMPLEMENT run `-s workspace-write`
+   only inside the disposable clone `C:/Tradelatest-codex-clone`. Codex never writes the main tree, never commits,
+   never pushes, never reads `.env`.
+4. **Diff gate.** Before any Codex change is applied to the main tree the harness checks: every changed path is
+   inside the task's `allowed_paths`; no path matches the deny list (`.env*`, `configs/production/**`,
+   `.git/**`, `data/**`, `models/**`, CI/hooks); no secret-like strings (reuse the existing secret patterns, see
+   Reuse); diff size under the task limit. Any failure → `REJECTED`, nothing applied.
+5. **Verification by tests, once.** The harness itself (not an LLM) runs the task's tests: TEST tasks must FAIL
+   with `--runxfail` and XFAIL normally; IMPLEMENT tasks must turn the named failing test(s) green and keep the
+   task's regression set green. Only then is the patch applied with `git apply` and committed by the harness
+   (`--no-verify`, `[nolog]`, trailer).
+6. **Human authority preserved.** IMPLEMENT tasks for `src/` changes require an approval record
+   (`approvals.jsonl`: bug id, approver "user", date, scope) — no approval, no task. Claude may queue tasks; only
+   the user approves fixes.
+7. **Bounded cost / backpressure.** Concurrency per task type in config; on a usage-limit error the runner parses
+   the provider's "try again at HH:MM" and sleeps until then (or exits with that time), it never spins.
+8. **Auditable.** Append-only `events.jsonl` (task queued/started/result/validated/applied/rejected, with sha256 of
+   prompt, result and diff); `status` reproduces every count from files; the coverage page reads it.
+9. **Deterministic and idempotent.** Re-running any command makes no duplicate tasks, ids, commits or rows;
+   ids are allocated atomically; locks are released in `finally`.
+10. **Tested.** Unit tests drive the harness with a fake `codex` executable (no network): every rule above has a
+    test, including path escape (`..`), deny-list hit, secret in diff, stub suppression, quota sleep, schema
+    rejection, stale-lock recovery and no-overwrite.
 
-## Wave 0 — Claude builds the instrument (one lane, before any review)
-New, stdlib-only:
-1. `scripts/analysis/gen_call_flows.py`
-   - Parse every `.py` under `src/ scripts/ tools/` (same exclusions as `gen_code_map`).
-   - Entry points: `if __name__ == "__main__"` modules, `control_plane/registry.py` CommandSpec
-     targets, `agent/tool_registry.py` handlers, public functions/methods with zero in-repo callers.
-   - Call resolution: local defs, `import`/`from` aliases, `self.m()` within class, `Cls()` →
-     `__init__`; anything else recorded as `unresolved` (feeds the packet's "Need to see").
-   - Grouping: DFS from each entry; chain cut into flows of ≤8 functions. **Every function is
-     homed in exactly one flow** (first by tier priority); in other flows it appears as a
-     signature+docstring stub only → each function body reviewed once (token saving).
-   - Trivial defs (≤4 body lines, pure getters, dataclass boilerplate) homed but marked `skip`.
-   - Outputs → `flow_review/flows.json`, `flow_review/callers.json`, `flow_review/coverage.json`
-     (homed %, unresolved %, per tier). Deterministic (sorted), byte-identical reruns.
-2. `scripts/analysis/pack_flow_review.py --flow <id> | --batch <tier> --n 6`
-   - Renders the user's Step-1 prompt per flow: project line, flow name, call chain, **spec card**,
-     code with `file:line`, callers of the flow's head, unresolved calls, and **KNOWN — do not
-     re-report**: F-ids from `docs/current-findings.md` whose text cites those files (F-102,
-     F-105, F-110, F-122… already-known defects).
-   - Also renders the Step-2 cross-check packet from a Grok reply.
-3. `flow_review/specs/<tier>.yaml` — intended behaviour per flow group, written by Claude from repo
-   authorities only (ontology, `signal-flow.md`, `schemas.md`, MIAR, config docs, docstrings).
-   Where no authority exists the card says `SPEC: UNKNOWN` and reviewers must classify, per §6.8,
-   as DOCUMENTATION GAP, never as a bug.
-4. `flow_review/ledger.jsonl` — one row per flow: tier, status (PENDING/GROK_DONE/CROSSCHECKED/
-   TESTED), and `flow_review/bugs.jsonl` — `FR-NNN` rows (not F-ids): file:line, claim, Grok
-   severity/confidence, Claude verdict + §6.8 close category, Codex test nodeid + pass/fail.
-5. Tests `tests/test_gen_call_flows.py` (fixture mini-package with known graph: resolution, ≤8 cap,
-   exactly-once homing, determinism) + `tests/test_pack_flow_review.py`. SITS registration
-   (`script_census.py --write-stubs` → `seed_script_registry.py` → `generate_script_matrix.py`).
-6. **Calibration pilot (recall check before spending tokens):** pack 3 flows that contain a known
-   OPEN defect (F-102 EngineRunner fail-open, F-105 silent excepts, F-116 S5/S6 type mismatch) with
-   the KNOWN list *withheld*; send to Grok. If Grok misses ≥2 of 3, tighten the prompt before Wave 1.
-7. Write `multi_llm/wave86_flow_review_prompts_2026-10-22.md` (common rules, lane table, paste
-   blocks) and add STORY-86.0…86.5 to `multi_llm/build_queue.jsonl`.
+## Design
+```
+flow_review/agent/
+  config.json        # all knobs (strict: missing key = error): codex path glob, clone path, model, effort,
+                     # timeouts, workers per type, deny list, diff limits, reset-time regex
+  schemas/           # task.schema.json, review_result.schema.json, test_result.schema.json,
+                     # implement_result.schema.json (passed to codex --output-schema)
+  harness.py         # library: Task/Result dataclasses, load+validate, id allocation, locks, ledger, diff gate,
+                     # test runner, apply/commit, quota parsing. No CLI logic.
+  cli.py             # thin argparse: queue-review | queue-tests | queue-implement | run [--loop] | status | verify
+  tasks/  results/  events.jsonl  approvals.jsonl
+tests/flow_review_agent/  # unit tests with tests/flow_review_agent/fake_codex.py
+```
+Task types (one schema each):
+- **REVIEW** (read-only, main repo): input = packet path; output JSON = list of findings
+  `{flow, file, line, contract_violated, breaking_input, severity, confidence}`. Harness dedupes against existing
+  rows (same file+line+claim hash) and appends new rows to the tier's `bugs*.jsonl` as `UNSURE` — no Claude
+  cross-check for Low rows; Medium+ rows are auto-queued as TEST tasks.
+- **TEST** (clone, workspace-write, `allowed_paths = tests/flow_review/test_fr*_NNN.py`): output = files + node ids.
+  Harness copies the test into the main tree only after it FAILs with `--runxfail` there; sets `codex_test`,
+  verdict `CONFIRMED`; a passing test → `FALSE ALARM` candidate, not imported.
+- **IMPLEMENT** (clone, workspace-write, `allowed_paths` from the approval, e.g. one `src/` file + its test):
+  output = summary + changed files. Harness exports `git diff` from the clone, runs the diff gate, applies it to a
+  temporary worktree-free copy check (`git apply --check`), runs the failing test + regression set on the main tree
+  with the patch applied, then commits; on any failure `git apply -R` restores the tree.
+- Claude works the same queue in parallel: it can claim an IMPLEMENT task (`claimed_by: claude`), so Claude and
+  Codex never edit the same task; tasks touching overlapping `allowed_paths` are serialized by the harness.
 
-## Review waves (tiered so the money path is reviewed first)
-| Wave | Tier | Packages |
-|---|---|---|
-| 1 | A decision spine | `runtime core engines features config_layer execution inout live strategies structure regime portfolio` |
-| 2 | B measurement + data + governance | `research data_ingestion identity journal governance validation_access semantics events` |
-| 3 | C support | `agent control_plane training bitnet analytics monitoring replay cognitive interpreters expansion scanner search retrieval llm_research msip multi_llm feedback uat ui charts utils logs` |
-| 4 | D thin wrappers | `scripts/ tools/` — review only argv → call meaning (wrong default, wrong path, wrong unit passed) |
+## Reuse (do not re-invent)
+- Codex binary discovery, clone refresh, usage-error detection, never-overwrite, raw-output retention:
+  `flow_review/handoff/run_codex.py`, `run_codex_review.py` (copy the logic into `harness.py`, fixing their
+  defects: timeout stub in `run_codex.py:46`, non-`finally` marker unlink at `:47`, no return-code check).
+- Append-only, hash-verified ledger pattern: `src/multi_llm/turn_ledger.py` (`TurnLedger.append`, `verify`,
+  sha256[:16]) and `src/agent/audit.py` (args/result hashes) — follow the same shape for `events.jsonl`.
+- Deterministic ranking: `flow_review/triage.py`; status page: `flow_review/gen_status_page.py` (extend to read
+  `events.jsonl`).
+- Packets: `scripts/analysis/pack_flow_review.py --batch <tier> --n 6`; ledgers `flow_review/ledger*.jsonl`
+  (status ladder in `flow_review/gen_ledger.py` — never move status backwards).
+- Secret patterns: the repo's existing secret scan used for F-071 commits (find with `grep -rn "secret" scripts/`
+  during implementation; if none exists, a small pattern list in config).
+- Test loading pattern for scripts: `tests/test_gen_call_flows.py` (`importlib.util.spec_from_file_location`).
 
-Each wave runs the same 3-step loop; the next wave's Grok pass may start while the previous wave is
-in Codex testing.
-
-| Step | Agent | Input | Output |
-|---|---|---|---|
-| 1 First pass | Grok | batches of 6 flow packets (pasted by user) | the Step-1 table + Need-to-see + one pytest per High |
-| 2 Cross-check | Claude | Grok table + same code | CONFIRMED / FALSE ALARM / UNSURE + one-line reason + §6.8 category; no new issues; resolves Need-to-see from source; writes `bugs.jsonl` rows |
-| 3 Test | Codex (worktree `C:\Tradelatest-wt-fr86-codex`, branch `lane/fr86-codex`) | CONFIRMED + UNSURE High/Med rows | one test per row under `tests/flow_review/test_fr_NNN.py`; run on BASE; FAIL → bug CONFIRMED, committed as `xfail(strict=True, reason="FR-NNN")` so floors stay green and a later fix flips it; PASS → FALSE ALARM, test discarded (not committed); plus `flow_review/patches/FR-NNN.diff` proposed fix, **not applied** |
-
-Then Claude: per wave, a summary to the user (confirmed bugs ranked by severity, each with its failing
-test and proposed diff) and asks for per-bug fix approval. High-severity confirmed defects are also
-registered as F-ids in `docs/current-findings.md` + the CLAUDE.md index (Findings Mandate) once the
-user accepts them. Approved fixes go in a separate Codex fix lane: apply diff, flip xfail → pass,
-XAUUSD 2-month slice ledger diff reported (identical, or the change named).
-
-## COMMON RULES (pasted on top of every Grok/Codex prompt)
-- Review code at BASE only; cite `file:line`; no style comments; unsure → confidence %, not a guess.
-- `different ≠ wrong`, `unreachable ≠ bug`, `SPEC: UNKNOWN` → DOCUMENTATION GAP (CLAUDE.md §6.8).
-- Do not re-report anything in the KNOWN list.
-- Codex: edit only `tests/flow_review/`, `flow_review/patches/`; never `src/`, `configs/`, never
-  delete, never `git clean`/`worktree remove`, never read `.env`; no full-corpus runs (XAUUSD slice
-  only); commit `--no-verify`; reply with the §3 block.
-
-## Critical files
-- New: `scripts/analysis/gen_call_flows.py`, `scripts/analysis/pack_flow_review.py`, `flow_review/`
-  (flows/callers/coverage json, specs, ledger, bugs, patches), `tests/test_gen_call_flows.py`,
-  `tests/test_pack_flow_review.py`, `tests/flow_review/`, `multi_llm/wave86_flow_review_prompts_2026-10-22.md`.
-- Reused: `scripts/analysis/gen_code_map.py` (file walk + exclusions), `flow_context/*.json`
-  (flow names/doc pointers for spec cards), `docs/current-findings.md` (KNOWN list),
-  `src/control_plane/registry.py`, `src/agent/tool_registry.py` (entry points).
-- Touched: `multi_llm/build_queue.jsonl`, `HANDOFF.md` (§13.7), SITS registry, `assistant_project.md`.
+## Implementation plan for Sonnet (same session, in order; each step ends green)
+1. **Freeze the old loop.** Stop nothing running; mark `flow_review/handoff/README.md` as legacy (pointer to the
+   new harness). Do not delete or move existing inbox/outbox files.
+2. **Config + schemas.** Write `flow_review/agent/config.json` and the four schemas. Unit test: config loader
+   raises on any missing key; schemas load.
+3. **Harness core** (`harness.py`): dataclasses, `load_task/validate`, atomic id allocation
+   (`tasks/.ids.lock` with `os.open(O_CREAT|O_EXCL)` + `finally` release + stale-lock age check), events ledger
+   (append + verify), never-overwrite writes (`O_EXCL`). Tests for each.
+4. **Codex invocation** (`run_task`): build argv `codex exec -C <dir> -s <mode> --output-schema <schema>
+   -o <result.tmp> -m <model> -c model_reasoning_effort=<effort> --ephemeral -` with prompt on stdin; capture
+   stdout/stderr to `results/<id>.log`; classify outcome = OK / QUOTA(reset time) / AUTH / TIMEOUT / CRASH /
+   SCHEMA_FAIL. Only OK + schema-valid renames `.tmp` → `results/<id>.json`. Tests with `fake_codex.py`
+   (modes: ok, quota, auth, hang, garbage, crash).
+5. **Diff gate + verification** (`gate_diff`, `run_pytest`, `apply_and_commit`): allowed/deny paths with
+   `Path.resolve()` (blocks `..`), secret scan, size limit; pytest runner with explicit expectation
+   (`expect="fail_runxfail"` / `"pass"`); `git apply --check`, apply, test, commit or `git apply -R`. Tests: escape,
+   deny, secret, oversize, test-did-not-fail, regression red → reverted.
+6. **Task builders** (`queue-review`, `queue-tests`, `queue-implement`): REVIEW from packet files of flows still
+   `PACKET_ISSUED`; TEST from Medium+ rows with no `codex_test`; IMPLEMENT only for bug ids present in
+   `approvals.jsonl`. Idempotent (re-run = no new tasks). Tests.
+7. **Runner** (`run [--loop] [--types ...]`): per-type worker pools from config, overlap-serialization on
+   `allowed_paths`, quota sleep-until-reset, two-empty-scans exit. Results flow into rows/ledgers (REVIEW → new
+   rows; TEST → `codex_test`/verdict; IMPLEMENT → `fix_status`). Tests with the fake binary end to end.
+8. **Status + page.** `cli.py status` (counts from files only) and extend `gen_status_page.py` with an "Agent
+   harness" table from `events.jsonl`.
+9. **Pilot on real Codex, small:** 1 REVIEW (one Tier D packet), 1 TEST (one untested Medium row), 1 IMPLEMENT only
+   if the user has approved a bug by then (e.g. FR-107/FR-112). Record results; adjust config, not code.
+10. **Retire the old loop:** archive the Grok/lane runners' use in README; leave files in place.
 
 ## Verification
-- `venv\Scripts\python.exe -m pytest tests/test_gen_call_flows.py tests/test_pack_flow_review.py -q`.
-- Run generator twice → byte-identical outputs; `coverage.json` reports homed % (target: every
-  non-excluded def homed exactly once) and unresolved % per tier, stated before Wave 1.
-- Calibration pilot result (recall on 3 known defects) recorded in the prompt doc.
-- `python scripts/maintenance/check_governance_invariants.py --all` before/after (baseline red count
-  captured first, per CLAUDE.md §1.5); SITS coverage test green for the two new scripts.
-- Per wave: every CONFIRMED bug has a committed failing test (xfail strict) whose nodeid is in
-  `bugs.jsonl`; no `src/`/`configs/` change on `lane/fr86-codex`.
+- `venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests/flow_review_agent` — all green; covers every
+  acceptance criterion 1–10 with the fake Codex binary.
+- `python flow_review/agent/cli.py status` matches hand counts of `tasks/`, `results/`, `events.jsonl`.
+- Pilot: one real REVIEW result validates against the schema; one real TEST imports a test that fails with
+  `--runxfail`; a forced bad IMPLEMENT diff (path outside `allowed_paths`) is REJECTED and the main tree is
+  unchanged (`git status` clean for `src/`).
+- Re-run every queue command twice: no new tasks, ids or commits the second time.
+- `git log` shows only harness commits with `[nolog]` and the trailer; nothing pushed.

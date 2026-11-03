@@ -1,0 +1,50 @@
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+........................................................................ [ 92%]
+.......................................                                  [100%]
+============================== warnings summary ===============================
+tests/test_feature_readiness.py::test_float32_overflow_is_not_a_finite_model_input
+  D:\Tradelatest\venv\Lib\site-packages\pandas\core\dtypes\astype.py:136: RuntimeWarning: overflow encountered in cast
+    return arr.astype(dtype, copy=copy)
+
+tests/test_fm030_031_normalization_basis.py: 270 warnings
+tests/test_feature_states.py: 18 warnings
+  D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+    df[name] = values
+
+tests/test_fm030_031_normalization_basis.py: 150 warnings
+tests/test_feature_states.py: 10 warnings
+  D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+    df[name + "_distance_direct_atr"] = values
+
+tests/test_fm030_031_normalization_basis.py: 150 warnings
+tests/test_feature_states.py: 10 warnings
+  D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+    df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+
+tests/test_fm030_031_normalization_basis.py: 15 warnings
+tests/test_feature_states.py: 1 warning
+  D:\Tradelatest\src\features\feature_pipeline.py:1519: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+    df["change_of_character"] = [
+
+tests/test_fm030_031_normalization_basis.py: 255 warnings
+tests/test_feature_states.py: 17 warnings
+  D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+    df[name] = cols[name]
+
+tests/test_fm030_031_normalization_basis.py: 15 warnings
+tests/test_feature_states.py: 1 warning
+  D:\Tradelatest\src\features\feature_pipeline.py:1059: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+    df["morning_star"] = cols["morning_star"]
+
+tests/test_ultron_risk_gate.py::test_naive_datetime_treated_as_utc
+  D:\Tradelatest\tests\test_ultron_risk_gate.py:221: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    future_naive = (datetime.utcnow() + timedelta(hours=1)).isoformat()  # no tz suffix
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+543 passed, 914 warnings in 135.60s (0:02:15)
+

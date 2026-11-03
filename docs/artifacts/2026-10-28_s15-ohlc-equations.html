@@ -1,0 +1,416 @@
+<title>S15 OHLC Equations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; equations and tables sit in their own scrollable blocks. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#18202b; --muted:#5a6473; --line:#dde1e7;
+  --gold:#9a6b06; --kD:#2f5fa8; --kM:#2b8a7e; --kH:#b07a0c; --neg:#b2443a;
+  --display:"Newsreader",Georgia,serif; --body:"Public Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --panel:#1a2029; --ink:#e4e8ee; --muted:#9aa4b2; --line:#2c3440;
+  --gold:#d9a83a; --kD:#7ea6e8; --kM:#5cc4b6; --kH:#e0ae45; --neg:#e07a70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --panel:#1a2029; --ink:#e4e8ee; --muted:#9aa4b2; --line:#2c3440;
+  --gold:#d9a83a; --kD:#7ea6e8; --kM:#5cc4b6; --kH:#e0ae45; --neg:#e07a70; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+main{max-width:860px;margin:0 auto;display:grid;gap:36px}
+h1,h2{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2.1rem} h2{font-size:1.4rem}
+p{margin:0;max-width:68ch} section{display:grid;gap:14px;min-width:0}
+.eyebrow{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.lede{color:var(--muted)}
+.scroll{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;letter-spacing:.03em}
+code,.eq{font-family:var(--mono);font-size:.86rem}
+pre.eq{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0;line-height:1.75;white-space:pre}
+.eq .c{color:var(--muted)} .eq .k{color:var(--gold);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px}
+.fact b{font:600 1.5rem/1.2 var(--mono)} .fact span{color:var(--muted);font-size:.85rem}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+svg text{fill:var(--muted);font:11px var(--mono)}
+.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:.88rem}
+.bar .t{height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .t div{height:100%;background:var(--gold)}
+.bar b{font-family:var(--mono);text-align:right}
+.note{border-left:3px solid var(--line);padding-left:14px;color:var(--muted)}
+ol{margin:0;padding-left:20px;display:grid;gap:8px;max-width:68ch}
+@media (max-width:520px){.bar{grid-template-columns:110px 1fr 40px} h1{font-size:1.7rem}}
+</style>
+
+<main>
+<header style="display:grid;gap:10px">
+  <div class="eyebrow">XAUUSD M15 · S15 BUY · 2026-07-07 → 08-06 · 2,038 evaluations</div>
+  <h1>The S15 BUY gate, written in Open, High, Low and Close</h1>
+  <p class="lede">The earlier note listed which FMs repeat. Here each S15 input is written as an OHLC equation, every equation is checked against the logged values, and the conditions that actually decide a BUY are counted. Descriptive only: no fills, outcomes or profit.</p>
+</header>
+
+<section>
+  <div class="facts">
+    <div class="fact"><b>4</b><span>OHLC objects behind all S15 inputs</span></div>
+    <div class="fact"><b>0.980</b><span>cosine of EMA-spread and MACD-line kernels</span></div>
+    <div class="fact"><b>0</b><span>line&gt;signal vs hist&gt;0 disagreements</span></div>
+    <div class="fact"><b>1.000</b><span>Spearman, "profit" target vs ATR</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Four objects</h2>
+  <p>Write ΔC<sub>t</sub> = C<sub>t</sub> − C<sub>t−1</sub>. Open appears once, in the body ratio. High and Low feed range, body and swings. Close is in everything.</p>
+  <div class="scroll"><table>
+    <tr><th>Object</th><th>Equation</th><th>FMs on it</th></tr>
+    <tr><td>Range</td><td class="eq">TR = max(H−L, |H−C<sub>t−1</sub>|, |L−C<sub>t−1</sub>|)<br>A = mean of last 14 TR</td><td>FM-040, FM-074, FM-041 (A/C), FM-072</td></tr>
+    <tr><td>Close-change kernels</td><td class="eq">F = Σ<sub>k</sub> h(k)·ΔC<sub>t−k</sub></td><td>FM-030, FM-031, FM-047/048/049</td></tr>
+    <tr><td>Body</td><td class="eq">B = |C−O| / (H−L)</td><td>FM-010, FM-071</td></tr>
+    <tr><td>Swing order statistics</td><td class="eq">swing low at t−2 ⇔ L<sub>t−2</sub> = min(L<sub>t−4..t</sub>)<br>HL = last swing low &gt; previous</td><td>FM-046, FM-121/122/123</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>The kernel join</h2>
+  <p>An EMA's gap to price is a sum of past changes: C − EMA<sub>n</sub> = Σ<sub>k</sub>(1−α)<sup>k+1</sup>ΔC<sub>t−k</sub>, α = 2/(n+1). Subtracting two of them gives every trend input S15 reads. The ATR only rescales, so it drops out of every sign test.</p>
+<pre class="eq"><span class="k">EMA9 − EMA21</span>  = Σ [ (20/22)^(k+1) − (8/10)^(k+1) ] · ΔC(t−k)     <span class="c"># Σh = (21−9)/2 = 6</span>
+<span class="k">MACD line</span>     = Σ [ (25/27)^(k+1) − (11/13)^(k+1) ] · ΔC(t−k)   <span class="c"># Σh = (26−12)/2 = 7</span>
+<span class="k">MACD hist</span>     = Σ h_H(k) · ΔC(t−k)                              <span class="c"># Σh = 0 → acceleration</span>
+<span class="k">momentum</span>      = ΔC(t) / A                                         <span class="c"># lag 0 only</span>
+ema_spread    = (EMA9 − EMA21) / A</pre>
+  <div class="scroll"><svg id="kern" viewBox="0 0 820 260" width="100%" role="img" aria-label="Kernel weights by lag for the three trend inputs"></svg></div>
+  <div class="legend"><span><i style="background:var(--kD)"></i>h_D · EMA9−EMA21</span><span><i style="background:var(--kM)"></i>h_M · MACD line</span><span><i style="background:var(--kH)"></i>h_H · MACD hist</span></div>
+  <p>h_D and h_M are nearly the same curve: both say recent closes rose on a weighted average. h_H is positive for lags 0–13 and negative from 14 on, summing to zero. A steady climb gives H → 0, so H &gt; 0 means the last 13 bars rose faster than the bars before them.</p>
+</section>
+
+<section>
+  <h2>The whole BUY gate as one expression</h2>
+<pre class="eq">BUY(t) = 1[HL = 1] · 1[sideways = 0] · 1[V &gt; 0]
+       · 1[B in medium band or above]              <span class="c"># edge 0.33</span>
+       · 1[rank200(|ΔC| / A) in middle third +]
+       · 1[rank200(A / C) in middle third +]
+       · 1[<span class="k">Σ h_D·ΔC &gt; 0</span>]                            <span class="c"># trend</span>
+       · 1[<span class="k">Σ h_H·ΔC &gt; 0</span>]                            <span class="c"># acceleration (tested twice in code)</span>
+
+Entry = C     SL = C − A     TP = C + 2A</pre>
+  <p class="note">Confidence always passes on the active config (base 0.55 = minimum 0.55). The band terms use the direction-free |ΔC| and B, so no term reads the sign of the current bar: 56 of 136 BUYs closed lower than the bar before.</p>
+</section>
+
+<section>
+  <h2>Checked against the logged replay</h2>
+  <div class="scroll"><table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>FMs rebuilt from OHLC, 2,038 bars</td><td>atr, momentum, MACD, body: max relative error ≤ 1.1e-7. ema_spread: max 1.2% at a value near zero, 0 sign flips (known float32 effect, F-053)</td></tr>
+    <tr><td>Kernel sums vs EMA9−EMA21, MACD line, MACD hist</td><td>max error ≤ 5.3e-12, signs agree 100%</td></tr>
+    <tr><td>Stop = A, target = 2A, entry = close</td><td>all 136 BUYs, max error 1.4e-6</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>What repeats, and what each test adds</h2>
+  <div class="scroll"><table>
+    <tr><th>Pair</th><th>Equations say</th><th>Measured</th></tr>
+    <tr><td>line &gt; signal · hist &gt; 0</td><td>Same inequality</td><td>0 disagreements</td></tr>
+    <tr><td>ema_spread · MACD line</td><td>Kernels 98% alike; S15 does not test line &gt; 0, so no double count</td><td>corr 0.972, signs 92.8%</td></tr>
+    <tr><td>ema_spread · MACD hist</td><td>Trend vs acceleration</td><td>corr 0.417, signs 62.3%</td></tr>
+    <tr><td>ema_spread · momentum</td><td>Lag-0 weight is 1.8% of h_D</td><td>signs 51.5%</td></tr>
+    <tr><td>HL = 1 with sideways = 0</td><td>Forces LH = 0 once both swing pairs exist</td><td>593 bars, LH = 1 on 0</td></tr>
+  </table></div>
+  <p>Of the 228 bars that cleared history, bands, sideways, volume and HL:</p>
+  <div style="display:grid;gap:8px">
+    <div class="bar"><span>cleared all above</span><div class="t"><div style="width:100%"></div></div><b>228</b></div>
+    <div class="bar"><span>trend &gt; 0</span><div class="t"><div style="width:82%"></div></div><b>187</b></div>
+    <div class="bar"><span>acceleration &gt; 0</span><div class="t"><div style="width:68%"></div></div><b>155</b></div>
+    <div class="bar"><span>both = BUY</span><div class="t"><div style="width:59.6%"></div></div><b>136</b></div>
+  </div>
+  <p>Acceleration removes 51 trend-positive bars; trend removes 19 acceleration-positive bars. Both bind. The second MACD inequality never does.</p>
+</section>
+
+<section>
+  <h2>The "biggest profit" list is an ATR list</h2>
+  <p>TP − Entry = 2A = (1/7) × sum of the last 14 true ranges. Ranking BUYs by potential profit ranks them by recent range width.</p>
+  <div class="scroll"><table>
+    <tr><th>Signal</th><th>Bar (IST)</th><th>A</th><th>Largest TR in window</th><th>Share of sum</th></tr>
+    <tr><td>#159</td><td>07-30 01:15</td><td>21.644</td><td>43.45 at 07-29 23:30 IST</td><td>14.3%</td></tr>
+    <tr><td>#158</td><td>07-30 01:00</td><td>20.369</td><td>same bar</td><td>15.2%</td></tr>
+    <tr><td>#157</td><td>07-30 00:45</td><td>19.291</td><td>same bar</td><td>16.1%</td></tr>
+    <tr><td>#27</td><td>07-14 21:00</td><td>18.877</td><td>73.48 at 07-14 18:00 IST</td><td>27.8%</td></tr>
+    <tr><td>#160</td><td>07-30 04:15</td><td>17.971</td><td>34.88 at 07-30 00:00 IST</td><td>13.9%</td></tr>
+  </table></div>
+  <p>With fixed-risk sizing, every BUY that reaches TP pays 2× the risk money before lot rounding. The money difference is cost per R, cost_price / A, which shrinks as A grows. What actually happened after each signal is in the next section.</p>
+</section>
+
+<section>
+  <h2>What happened next: multi_tp_walk</h2>
+  <p>All 240 signals walked with the production trade object: half closed at TP1 = entry + 1R, stop moved half-way to TP1, the rest run to TP2 = entry + 2R. Entry at the signal close, 40-bar horizon, measured XAUUSD costs (about 0.035R). Two fill rules: <b>close-only</b> (main; a level counts only when a bar closes through it) and <b>SL-first</b> (real highs and lows, stop checked first). The control enters every evaluated bar in the same direction.</p>
+  <div class="scroll"><table>
+    <tr><th>Set</th><th>n</th><th>Net R, close-only</th><th>Net R, SL-first</th></tr>
+    <tr><td>BUY, all</td><td>135</td><td><b>−0.240</b> [−0.535, +0.051]</td><td>+0.045 [−0.194, +0.280]</td></tr>
+    <tr><td>BUY, first of run</td><td>71</td><td>−0.258 [−0.558, +0.046]</td><td>+0.069 [−0.171, +0.326]</td></tr>
+    <tr><td>BUY with ΔC &gt; 0</td><td>80</td><td>−0.181 [−0.545, +0.179]</td><td>+0.139 [−0.169, +0.441]</td></tr>
+    <tr><td>Every bar long (control)</td><td>1,998</td><td>−0.323 [−0.383, −0.262]</td><td>−0.058 [−0.104, −0.013]</td></tr>
+    <tr><td>SELL, all</td><td>101</td><td><b style="color:var(--neg)">−0.540</b> [−0.821, −0.236]</td><td>−0.159 [−0.373, +0.056]</td></tr>
+    <tr><td>SELL, first of run</td><td>46</td><td>−0.453 [−0.848, −0.064]</td><td>−0.064 [−0.341, +0.216]</td></tr>
+    <tr><td>Every bar short (control)</td><td>1,998</td><td>−0.327 [−0.395, −0.259]</td><td>−0.051 [−0.096, −0.005]</td></tr>
+  </table></div>
+  <ol>
+    <li><b>No BUY set clears zero</b> on either fill rule. BUYs sit about 0.08R above entering long on every bar, inside the noise.</li>
+    <li><b>SELLs lose</b>, and do worse than their own control on the main fill rule.</li>
+    <li><b>The fill rule matters more than the signal.</b> Close-only vs SL-first moves every set by 0.27–0.39R; the BUY-vs-control gap is about 0.1R.</li>
+    <li><b>Repeats don't change the answer.</b> All signals and first-of-run agree within 0.03R.</li>
+    <li><b>Requiring ΔC &gt; 0</b> looks a little better, but with 80 trades its range overlaps the current BUYs almost completely.</li>
+  </ol>
+  <p class="note">One month, one instrument, 135 BUYs in 72 runs, no holdout. Too few to support a claim on its own; the two-year replay below answers it. Brackets are 95% bootstrap ranges, clustered by run.</p>
+</section>
+
+<section>
+  <h2>Two years of S15 on the full corpus</h2>
+  <p>S15 replayed directly over the full XAUUSD M15 corpus (47,275 bars, 2024-05-21 → 2026-05-21) with the same inputs the backtest gives it. On the one-month file this replay reproduces all 240 recorded signals exactly. Full corpus: <b>2,840 BUYs and 2,708 SELLs</b>. The holdout was fixed before looking: first 70% of the time span in-sample, last 30% (from 2025-10-14) held out. Same exit, fill rules and costs as above; 40-bar horizon.</p>
+  <div class="scroll"><table>
+    <tr><th>Set</th><th>In-sample n</th><th>Close-only</th><th>SL-first</th><th>Holdout n</th><th>Close-only</th><th>SL-first</th></tr>
+    <tr><td>BUY, all</td><td>2,138</td><td>−0.260 [−0.342, −0.178]</td><td>−0.074</td><td>693</td><td>−0.145 [−0.291, −0.005]</td><td>+0.004</td></tr>
+    <tr><td>BUY, first of run</td><td>1,081</td><td>−0.221</td><td>−0.064</td><td>363</td><td>−0.160</td><td>+0.035</td></tr>
+    <tr><td>BUY with ΔC &gt; 0</td><td>1,244</td><td>−0.298</td><td>−0.099</td><td>400</td><td>−0.161</td><td>+0.006</td></tr>
+    <tr><td>Every bar long</td><td>32,866</td><td><b>−0.213</b></td><td>−0.055</td><td>14,069</td><td><b>−0.224</b></td><td>−0.040</td></tr>
+    <tr><td>SELL, all</td><td>1,839</td><td>−0.400 [−0.480, −0.319]</td><td>−0.161</td><td>868</td><td>−0.252 [−0.369, −0.138]</td><td>−0.019</td></tr>
+    <tr><td>Every bar short</td><td>32,866</td><td><b>−0.423</b></td><td>−0.166</td><td>14,069</td><td><b>−0.264</b></td><td>−0.042</td></tr>
+  </table></div>
+  <ol>
+    <li><b>Every S15 set loses</b> on the main fill rule in both periods. No range clears zero.</li>
+    <li><b>S15 does not beat blind entry consistently.</b> BUY vs every-bar-long is −0.05R in-sample, +0.08R in the holdout, +0.08R in the later July–August month. The sign flips and each gap is inside the noise.</li>
+    <li><b>On the optimistic fill rule the holdout is about zero</b>, and in-sample it is negative.</li>
+    <li><b>Requiring ΔC &gt; 0 is worse in-sample</b> and the same in the holdout, so that design option is not supported.</li>
+    <li><b>Costs were higher in 2024–25</b> (about 0.083R vs 0.031R) because stops were tighter relative to fixed dollar costs. Gross R is negative too.</li>
+  </ol>
+  <p class="note">Exploratory measurement, no sealed measurement contract, not registered as a finding. Horizons of 16 and 96 bars give the same picture.</p>
+</section>
+
+<section>
+  <h2>The gate equation joined to forward_walk</h2>
+  <p>S15's levels, Entry = C, SL = C − A, TP = C + 2A, are exactly <code>forward_walk</code>'s geometry with <code>sl_atr_mult = 1</code> and <code>tp_atr_mult = 2</code>. So the outcome is an OHLC equation too, over the 40 bars after the signal bar t.</p>
+<pre class="eq"><span class="k">τ_S</span> = first k with L(t+k) ≤ C(t) − A(t)       <span class="c"># stop reached</span>
+<span class="k">τ_T</span> = first k with H(t+k) ≥ C(t) + 2·A(t)     <span class="c"># target reached</span>
+
+R = −1                      if τ_S ≤ τ_T      <span class="c"># same bar touches both → stop</span>
+R = +2                      if τ_T &lt; τ_S
+R = (C(t+40) − C(t)) / A    if neither        <span class="c"># timeout at last close</span>
+
+<span class="k">R(t) = BUY(t) · W(path t+1…t+40 ; C(t), A(t))</span>
+E[R | BUY] = 2·P(target first) − P(stop first) + P(timeout)·E[timeout R]</pre>
+  <p>Short trades mirror H and L. Gap fill replaces −1 with (min(O, SL) − C)/A on the stop bar. The close trigger replaces H and L with C but still fills at the level, so it is the optimistic bound, not the close-only rule above.</p>
+  <p>With timeouts at 1–3%, the trade breaks even gross when the target comes first in about <b>1 of 3</b> trades. The gate ignores A and the walk measures in A, so the whole chain depends only on the shape of the price path.</p>
+  <div class="facts">
+    <div class="fact"><b>0.00005</b><span>max gap, equation vs forward_walk (its 4-decimal rounding)</span></div>
+    <div class="fact"><b>99,408</b><span>trades checked: all S15 signals + every-bar controls, 3 fill rules</span></div>
+    <div class="fact"><b>1/3</b><span>target-first share needed to break even gross</span></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Set</th><th>Period</th><th>n</th><th>Target first</th><th>Stop first</th><th>Gross R</th><th>Net R</th></tr>
+    <tr><td>BUY</td><td>in-sample</td><td>2,138</td><td>0.326</td><td>0.648</td><td>+0.017</td><td>−0.065</td></tr>
+    <tr><td>Every bar long</td><td>in-sample</td><td>32,866</td><td>0.349</td><td>0.629</td><td>+0.081</td><td>−0.019</td></tr>
+    <tr><td>BUY</td><td>holdout</td><td>693</td><td>0.364</td><td>0.623</td><td>+0.110</td><td>+0.079</td></tr>
+    <tr><td>Every bar long</td><td>holdout</td><td>14,069</td><td>0.325</td><td>0.663</td><td>−0.006</td><td>−0.041</td></tr>
+    <tr><td>SELL</td><td>in-sample</td><td>1,839</td><td>0.281</td><td>0.691</td><td>−0.123</td><td>−0.202</td></tr>
+    <tr><td>Every bar short</td><td>in-sample</td><td>32,866</td><td>0.295</td><td>0.687</td><td>−0.089</td><td>−0.190</td></tr>
+    <tr><td>SELL</td><td>holdout</td><td>868</td><td>0.338</td><td>0.656</td><td>+0.021</td><td>−0.007</td></tr>
+    <tr><td>Every bar short</td><td>holdout</td><td>14,069</td><td>0.330</td><td>0.662</td><td>+0.002</td><td>−0.032</td></tr>
+  </table></div>
+  <ol>
+    <li><b>Everything hangs on the target-first share against 1/3.</b> BUY is below blind entry in-sample (0.326 vs 0.349) and above it in the holdout (0.364 vs 0.325): the same sign flip as the two-year table, now in the one number that decides the trade.</li>
+    <li><b>Gross is near zero; cost decides the sign.</b> The holdout BUY +0.079R net is one 693-trade window after a negative in-sample. Not an edge claim.</li>
+    <li><b>This is the single 2R target, not production's half-at-1R trade.</b> Net figures come from the earlier single-2R <code>multi_tp_walk</code> run, whose gross matches this equation in every cell.</li>
+  </ol>
+  <p class="note">Wick rule, stop first, 40 bars, same split as above. A first version divided by A before comparing and missed 3 control bars landing exactly on a level to the cent; the equation now compares prices, as the code does.</p>
+</section>
+
+<section>
+  <h2>From R to rupees: the two accounts</h2>
+  <p>The account rules come from the active config and the code that enforces them (<code>AccountRules</code>, <code>size_trade_lots</code>, <code>evaluate_net_target</code>).</p>
+<pre class="eq"><span class="k">K</span>       = capital                 A 10,00,000 · B 1,00,000
+<span class="k">I</span>       = 0.10·K  invested        A  1,00,000 · B    10,000
+<span class="k">SL_max</span>  = 0.30·I = 0.03·K         A    30,000 · B     3,000
+
+lots(t) = floor_0.01( SL_max / (84 · 100 · A(t)) )     <span class="c"># reject below 0.01</span>
+net target: (2A − 0.26)·100·lots·84·(1 − 0.312) ≥ 0.30·I
+
+<span class="k">₹(t) = (R(t)·A(t) − c_exit)·100·lots·84  ≈  R(t) · 3% of K − cost</span></pre>
+  <p>Each trade moves the account by R times up to 3% of capital. The 0.01-lot floor shaves part of that on account B (a $13 stop gives 0.02 lots and fails the net target); on account A it costs almost nothing. The book below takes one trade at a time, at most 10 a day, and no new trade once the day is down 9%.</p>
+  <div class="facts">
+    <div class="fact"><b style="color:var(--neg)">2024-07-24</b><span>both accounts hit zero, S15 as it runs (BUY + SELL)</span></div>
+    <div class="fact"><b>−80%</b><span>BUY-only low point on account B before recovering</span></div>
+    <div class="fact"><b>357</b><span>B signals refused by the net-target rule (A: 0)</span></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Account</th><th>Trades</th><th>Period</th><th>n</th><th>Total ₹</th><th>Max drawdown ₹</th><th>Lowest equity ₹</th></tr>
+    <tr><td>B 1,00,000</td><td>BUY + SELL</td><td>2 years</td><td>1,768</td><td style="color:var(--neg)">−3,50,939</td><td>4,30,230</td><td>zero on 2024-07-24 (trade 149)</td></tr>
+    <tr><td>B</td><td>BUY only</td><td>2 years</td><td>900</td><td>+65,894</td><td>1,01,889</td><td>20,169</td></tr>
+    <tr><td>B</td><td>BUY only</td><td>holdout</td><td>226</td><td>+45,957</td><td>45,139</td><td>1,02,302</td></tr>
+    <tr><td>A 10,00,000</td><td>BUY + SELL</td><td>2 years</td><td>1,800</td><td style="color:var(--neg)">−44,78,745</td><td>50,19,599</td><td>zero on 2024-07-24 (trade 148)</td></tr>
+    <tr><td>A</td><td>BUY only</td><td>2 years</td><td>890</td><td>+3,04,939</td><td>10,91,806</td><td>1,36,839</td></tr>
+    <tr><td>A</td><td>BUY only</td><td>holdout</td><td>224</td><td>+2,43,625</td><td>5,06,649</td><td>10,27,558</td></tr>
+  </table></div>
+  <ol>
+    <li><b>S15 as it runs empties either account in about two months.</b> SELLs lose about −0.25R a trade in-sample, at 3% of capital per R and ~75 trades a month.</li>
+    <li><b>BUY-only survives but falls 80–86% first.</b> Its gain comes from the holdout window, the same single window flagged above.</li>
+    <li><b>The money rules only scale R.</b> ₹ ≈ 3% K × R, so they cannot turn a losing R book positive. The net target removes 6% of B's trades without changing the sign.</li>
+    <li><b>The daily stop resets each day</b>, so it cannot stop a slow bleed.</li>
+  </ol>
+  <p class="note">Before tax. Not modelled (this section): monthly drawdown stop, margin and leverage (how the 10% "invested" rule applies to gold is unverified), compounding. Sizing uses starting capital, so "zero" means losses passed K; a broker would stop the account sooner.</p>
+</section>
+
+<section>
+  <h2>Entry, SL and TP set m bars later</h2>
+  <p>Entry, stop and target need not sit on the signal bar. The general form starts the trade m bars after the signal.</p>
+<pre class="eq">m = 0 :  E = C(t),     a = A(t),      walk t+1 … t+40
+m ≥ 1 :  E = O(t+m),   a = A(t+m−1),  walk t+m … t+m+39    <span class="c"># fill at the open</span>
+
+SL = E − a     TP = E + 2a      then the same τ_S / τ_T equation
+
+<span class="k">R(t,m) = BUY(t) · W(bars t+m … ; O(t+m), A(t+m−1))</span>
+<span class="k">₹(t,m) ≈ R(t,m) × 3% of K − cost</span></pre>
+  <p>The fill is the open of bar t+m, so that bar's high and low count; the ATR is the last one known before the fill. Matches <code>forward_walk</code> for every m = 0…8 on every signal (max 0.00005).</p>
+  <div class="scroll"><table>
+    <tr><th>m</th><th>BUY in-sample</th><th>BUY holdout</th><th>SELL in-sample</th><th>SELL holdout</th></tr>
+    <tr><td>0 (signal close)</td><td>−0.065</td><td>+0.079</td><td>−0.202</td><td>−0.007</td></tr>
+    <tr><td>1 (next open)</td><td>−0.062</td><td>+0.080</td><td>−0.202</td><td>−0.003</td></tr>
+    <tr><td>2</td><td>−0.061</td><td>+0.013</td><td>−0.180</td><td>+0.021</td></tr>
+    <tr><td>3</td><td>−0.067</td><td>+0.073</td><td>−0.168</td><td>+0.009</td></tr>
+    <tr><td>4</td><td>−0.066</td><td>+0.020</td><td>−0.190</td><td>+0.023</td></tr>
+    <tr><td>5</td><td>−0.047</td><td>+0.018</td><td>−0.186</td><td>+0.053</td></tr>
+    <tr><td>6</td><td>−0.012</td><td>−0.029</td><td>−0.173</td><td>+0.089</td></tr>
+    <tr><td>7</td><td>−0.010</td><td>+0.020</td><td>−0.189</td><td>+0.049</td></tr>
+    <tr><td>8</td><td>−0.008</td><td>+0.086</td><td>−0.206</td><td>+0.008</td></tr>
+    <tr><td>Every bar, next open</td><td>−0.018</td><td>−0.042</td><td>−0.190</td><td>−0.028</td></tr>
+  </table></div>
+  <ol>
+    <li><b>No delay makes S15 profitable in both periods.</b> Every in-sample cell is negative; SELL stays near −0.2R at every m.</li>
+    <li><b>Waiting turns S15 into blind entry.</b> BUY in-sample drifts from −0.065 to −0.01, towards the every-bar control (−0.018).</li>
+    <li><b>The holdout jumps ±0.06R between neighbouring m.</b> That is noise; picking the best of nine delays would fit it.</li>
+    <li><b>The accounts still drain</b> if both directions are taken, since ₹ ≈ R × 3% K and SELL stays near −0.2R (expected; not re-run per m).</li>
+  </ol>
+  <p class="note">Net R per trade, F-082 cost, wick rule, stop first. Not measured: a limit entry back at the signal-bar levels within n bars, or a stop from the low of the bars before entry.</p>
+</section>
+
+<section>
+  <h2>Bar span as a parameter: 1m to 1 week</h2>
+  <p>Every object is counted in bars. With Δ the bar span, bars of span Δ are built from the same M15 data by the repo's own aggregator, on the market calendar.</p>
+<pre class="eq">bars of Δ  : O first open, H max, L min, C last close of the bucket
+A_Δ        : mean of last 14 TR of span Δ          <span class="c"># grows with Δ</span>
+BUY_Δ(t)   : the same gate on span-Δ bars          <span class="c"># EMA9 on 1h = 9 hours</span>
+walk       : 40 bars of Δ                           <span class="c"># 40 × Δ of clock time</span>
+
+<span class="k">R_Δ(t) = BUY_Δ(t) · W_Δ(bars t+1…t+40 ; C(t), A_Δ(t))</span>
+lots_Δ = floor_0.01(SL_max / (84·100·A_Δ))  <span class="c"># refused if A_Δ &gt; $35.71 (B) / $357 (A)</span>
+<span class="k">₹_Δ(t) ≈ R_Δ(t) × 3% of K − cost</span>,   cost_R = cost / A_Δ</pre>
+  <div class="scroll"><table>
+    <tr><th>Span</th><th>Bars</th><th>Median ATR</th><th>A can size</th><th>B can size</th><th>S15</th></tr>
+    <tr><td>1m</td><td>—</td><td>—</td><td>—</td><td>—</td><td>no 1-minute data in the repo</td></tr>
+    <tr><td>15m</td><td>47,275</td><td>$4.58</td><td>100%</td><td>99.2%</td><td>2,840 BUY / 2,708 SELL</td></tr>
+    <tr><td>1h</td><td>11,827</td><td>$9.11</td><td>100%</td><td>96.4%</td><td>574 BUY / 439 SELL</td></tr>
+    <tr><td>4h</td><td>3,094</td><td>$18.35</td><td>100%</td><td>77.5%</td><td style="color:var(--neg)">0 signals</td></tr>
+    <tr><td>1 day</td><td>515</td><td>$46.51</td><td>100%</td><td>24.9%</td><td style="color:var(--neg)">0 signals</td></tr>
+    <tr><td>1 week</td><td>104</td><td>$125.01</td><td>93.4%</td><td style="color:var(--neg)">0%</td><td>feature pipeline refuses W1</td></tr>
+  </table></div>
+  <p><b>Why 4h and 1 day give nothing:</b> S15 needs 200 consecutive trading bars and restarts whenever its adjacency test says two bars are not neighbours. That test accepts 99.8% of 1h pairs but only 83% of 4h pairs (every 4h bar spanning the daily close, longest run 6) and no daily pairs. The window never fills, so S15 cannot trade there. Found, not changed.</p>
+  <div class="scroll"><table>
+    <tr><th>Span</th><th>Set</th><th>In-sample net R</th><th>Holdout net R</th><th>Cost R</th></tr>
+    <tr><td>15m</td><td>BUY / every bar long</td><td>−0.065 / −0.019</td><td>+0.079 / −0.041</td><td>0.08</td></tr>
+    <tr><td>15m</td><td>SELL / every bar short</td><td>−0.202 / −0.190</td><td>−0.007 / −0.032</td><td></td></tr>
+    <tr><td>1h</td><td>BUY / every bar long</td><td><b>+0.246</b> / +0.116</td><td>+0.020 / +0.017</td><td>0.04</td></tr>
+    <tr><td>1h</td><td>SELL / every bar short</td><td>−0.047 / −0.175</td><td><b>+0.316</b> / −0.001</td><td></td></tr>
+    <tr><td>4h</td><td>every bar long / short</td><td>+0.274 / −0.212</td><td>+0.138 / −0.131</td><td>0.02</td></tr>
+    <tr><td>1 day</td><td>every bar long / short</td><td>+0.745 / −0.633</td><td>+0.658 / −0.468</td><td>0.007</td></tr>
+  </table></div>
+  <ol>
+    <li><b>Cost shrinks as the span grows</b>, since the dollar cost is fixed and the ATR grows.</li>
+    <li><b>Blind long grows with the span because gold rose</b> (+0.75R a trade on daily bars). That is the trend, not a signal; every strategy must be judged against it.</li>
+    <li><b>1h is the only span where S15 beats blind entry in more than one cell</b>: 3 of 4 above control, 1 equal. One span chosen after looking at five, with small holdout samples: a lead for a sealed test, not an edge.</li>
+    <li><b>The accounts limit the span.</b> Account B can size 96% of 1h stops, 25% of daily, none of weekly.</li>
+  </ol>
+  <p class="note">F-082 cost, no swap (XAUUSD overnight swap is not measured, so 4h and daily holds of 1–11 nights are under-charged). 15m rows reproduce the earlier sections exactly.</p>
+</section>
+
+<section>
+  <h2>Band window: one week of bars, not 200</h2>
+  <p>The S15 look-back is now a duration, one week, turned into bars of the span. Code and the five live configs are changed; every section above used the old 200-bar window.</p>
+<pre class="eq"><span class="k">w_Δ = band_window_minutes / bar minutes of Δ</span>      band_window_minutes = 10080
+15m → 672   1h → 168   4h → 42   1 day → 7   1 week → raises (no fixed bar size)
+band(t) = percentile of x(t) among the last w_Δ trading bars,  x ∈ {atr, |momentum|}</pre>
+  <p>One calendar week of 1h bars is 168, not the 96 in the request (96 is one day of 15m bars). The code applies the one rule above.</p>
+  <div class="scroll"><table>
+    <tr><th>Span</th><th>Set</th><th>In-sample net R</th><th>Holdout net R</th></tr>
+    <tr><td>15m</td><td>BUY / every bar long</td><td>−0.071 / −0.019</td><td>−0.061 / −0.041</td></tr>
+    <tr><td>15m</td><td>SELL / every bar short</td><td>−0.171 / −0.190</td><td>+0.027 / −0.032</td></tr>
+    <tr><td>1h</td><td>BUY / every bar long</td><td><b>+0.207</b> / +0.116</td><td>+0.067 / +0.017</td></tr>
+    <tr><td>1h</td><td>SELL / every bar short</td><td>−0.056 / −0.175</td><td><b>+0.301</b> / −0.001</td></tr>
+    <tr><td>4h, 1 day</td><td>S15</td><td colspan="2" style="color:var(--neg)">0 signals: adjacency test still restarts the window</td></tr>
+  </table></div>
+  <ol>
+    <li><b>15m:</b> signals 5,548 → 4,448; no cell changes its verdict. No edge.</li>
+    <li><b>1h:</b> all four cells now above blind entry (was 3 of 4). Still a lead from one span picked out of five, small holdout: needs a sealed test.</li>
+    <li><b>4h and 1 day stay silent</b> until the adjacency test accepts bars across the daily close (fixed in the next section).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Next-bar rule fixed: 4h and daily now trade</h2>
+  <p>The calendar dropped any bar whose <i>opening instant</i> falls in the daily break. 4h and daily bars open at wall 00:00, inside the break, but trade from 01:00, so every one counted as a gap. Now a bar is expected unless its <i>whole</i> interval is closed:</p>
+<pre class="eq"><span class="k">next(t) = first w ∈ {wall(t)+Δ, wall(t)+2Δ, …} with [w, w+Δ) not fully inside closures</span></pre>
+  <p>15m is unchanged (its numbers reproduce exactly). Adjacency accepted: 4h 83% → 99.8%, daily 0% → 98.8%; the rest are holidays, which stay gaps.</p>
+  <div class="scroll"><table>
+    <tr><th>Span</th><th>Set</th><th>In-sample net R (n)</th><th>Holdout net R (n)</th></tr>
+    <tr><td>4h</td><td>BUY / every bar long</td><td>+0.260 (150) / +0.274</td><td>+0.490 (22) / +0.138</td></tr>
+    <tr><td>4h</td><td>SELL / every bar short</td><td>−0.139 (88) / −0.212</td><td>no trades / −0.131</td></tr>
+    <tr><td>1 day</td><td>BUY / every bar long</td><td>+0.866 (16) / +0.745</td><td>no trades / +0.658</td></tr>
+    <tr><td>1 day</td><td>SELL</td><td>no trades</td><td>no trades</td></tr>
+  </table></div>
+  <ol>
+    <li><b>4h BUY ≈ blind long</b> in-sample; the holdout is 22 trades with a CI from −0.19 to +1.04 — no evidence either way.</li>
+    <li><b>4h SELL</b> loses less than blind short in-sample but still loses, and has no holdout trades.</li>
+    <li><b>Daily:</b> 16 BUYs, all in-sample — gold drift plus noise.</li>
+    <li>Swap not charged (4h holds 1–2 nights, daily 8), so these are flattered.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Designing a new equation from these parts</h2>
+  <p>All inputs come from O, H, L, C. A new equation can only re-weight these four objects; it cannot add what the bars do not hold. Options the equations open up:</p>
+  <ol>
+    <li><b>Drop the duplicate MACD test.</b> Same decisions by algebra.</li>
+    <li><b>One dial instead of two signs:</b> <code>z = (a·Σh_D·ΔC + b·Σh_H·ΔC) / A</code>. The weights a and b are new policy with no measured value.</li>
+    <li><b>Ask direction directly:</b> add ΔC<sub>t</sub> &gt; 0 if a BUY should also mean "this bar rose". 56 of 136 current BUYs would drop.</li>
+    <li><b>Skip EMA &gt; 0 plus MACD-line &gt; 0 together.</b> Their kernels are 98% alike.</li>
+  </ol>
+  <p class="note">Each option changes S15's behaviour and needs its own authorised change with an outcome contract (entry timing, costs, same-bar ordering, controls). Nothing was changed here.</p>
+</section>
+
+<footer class="lede" style="font-size:.82rem">Corpus data/XAUUSD_mt5_1month.csv (2,116 bars, sha256:478b0751…), config v2_htfcrt_2026_08. Files: docs/analysis/s15-ohlc-equations-2026-10-28.md and .json. Swing states were taken as logged, not rebuilt.</footer>
+</main>
+
+<script>
+(function(){
+  const K=61, svg=document.getElementById('kern'), W=820, Hh=260, pl=44, pr=14, pt=14, pb=30;
+  const kd=(nf,ns)=>{const af=2/(nf+1),as=2/(ns+1);return Array.from({length:K},(_,k)=>Math.pow(1-as,k+1)-Math.pow(1-af,k+1));};
+  const ema=(x,n)=>{const a=2/(n+1);let e=x[0];return x.map((v,i)=>i?(e=e+a*(v-e)):e);};
+  const hD=kd(9,21), hM=kd(12,26);
+  // h_H: response of MACD hist to one unit close change k bars ago
+  const N=K+200, C=Array.from({length:N},(_,i)=>i>=200?1:0);
+  const e12=ema(C,12), e26=ema(C,26), M=e12.map((v,i)=>v-e26[i]), S=ema(M,9);
+  const hH=M.map((v,i)=>v-S[i]).slice(200,200+K);
+  const all=[...hD,...hM,...hH], ymax=Math.max(...all)*1.08, ymin=Math.min(...all)*1.15;
+  const x=k=>pl+(W-pl-pr)*k/(K-1), y=v=>pt+(Hh-pt-pb)*(ymax-v)/(ymax-ymin);
+  const ns='http://www.w3.org/2000/svg', el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;};
+  [0,0.1,0.2,0.3].forEach(v=>{el('line',{x1:pl,x2:W-pr,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':v?1:1.5});el('text',{x:pl-6,y:y(v)+4,'text-anchor':'end'}).textContent=v.toFixed(1);});
+  [0,10,20,30,40,50,60].forEach(k=>{el('text',{x:x(k),y:Hh-10,'text-anchor':'middle'}).textContent=k;});
+  el('text',{x:W-pr,y:Hh-10+0,'text-anchor':'end'}).textContent='';
+  el('text',{x:pl,y:pt+2}).textContent='';
+  el('line',{x1:x(14),x2:x(14),y1:pt,y2:Hh-pb,stroke:'var(--kH)','stroke-dasharray':'3 4','stroke-width':1});
+  el('text',{x:x(14)+6,y:pt+12}).textContent='h_H turns negative at lag 14';
+  el('text',{x:W-pr,y:Hh-pb-6,'text-anchor':'end'}).textContent='lag k (bars)';
+  [[hD,'var(--kD)'],[hM,'var(--kM)'],[hH,'var(--kH)']].forEach(([h,c])=>{
+    el('path',{d:h.map((v,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':2.2});
+  });
+})();
+</script>

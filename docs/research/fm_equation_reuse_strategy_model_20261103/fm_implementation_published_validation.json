@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "current_identity_hashes": 279,
+  "used": 197,
+  "use_not_established": 82,
+  "certified": 0,
+  "code_contract_test_bindings_current": true,
+  "html_snapshot_equal": true,
+  "new_fm_ids": 0,
+  "browser_layout_verified": false,
+  "html_sha256": "3f1b545b72793232add4972c2733049952ee5ffccb2a43ea447dc28dc99b17d2"
+}

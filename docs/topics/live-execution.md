@@ -92,6 +92,21 @@ was archived 2026-05-02; what remains live are the fetchers, bridges, and the ho
 - [`src/runtime/__init__.py`](../../src/runtime/__init__.py)
 
 ## Ins / Outs
+
+**Dashboard demo execution (2026-11-01):** `src/research/mt5_demo.py` is a separate,
+research-only MT5 DEMO adapter exposed under Operations → MT5 demo. It verifies and
+binds the terminal account, observes broker positions/orders/deals, and admits
+reviewed manual full-position SL/TP orders through canonical account/risk/cost
+checks plus broker preflight. Exact server/symbol contract review is mandatory;
+the user-authorized BTCUSD margin profile overlays broker contract facts only in
+the demo adapter. Explicit DEMO_ASSUMPTION cost buffers require order review and
+are rejected by default cost/risk consumers. Final sends use the shared
+entry guard and durable idempotent receipts; ambiguous outcomes require broker
+reconciliation, never an automatic resend. It does not activate the production
+bridge, run a strategy or claim live-loop/F-010 closure. SDK semantics follow the
+[official order_send](https://www.mql5.com/en/docs/python_metatrader5/mt5ordersend_py)
+and [order_check](https://www.mql5.com/en/docs/python_metatrader5/mt5ordercheck_py)
+references; successful preflight does not guarantee execution.
 - **Ins:** live OHLCV (fetchers) + per-tick features + portfolio state; config `get_prod_section("live_integration")` (mt5/telegram toggles, dry_run) and `get_prod_section("inout")`.
 - **Outs:** MT5 orders, Telegram messages, and a per-tick `outcome` dict (incl. `drift_severity`, kill-switch block flags); trade outcomes feed `register_trade_outcome()` → kill-switch accounting.
 
