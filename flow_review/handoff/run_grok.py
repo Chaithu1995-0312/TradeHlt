@@ -43,7 +43,16 @@ def run(tid, task):
             text += f"\n\nSTATUS: BLOCKED - no STATUS line (exit {res.returncode}) {res.stderr[-300:]}\n"
     except subprocess.TimeoutExpired:
         text = "STATUS: BLOCKED - timeout 2400 s\n"
-    (ROOT / "outbox" / f"{tid}.reply.md").write_text(text, encoding="utf-8", newline="\n")
+    reply = ROOT / "outbox" / f"{tid}.reply.md"
+    # Never write an error stub as a reply (402 = Grok balance exhausted) and never overwrite an existing reply:
+    # a stub looks like a finished task and hides the pending work (2026-10-26 incident).
+    if "402 Payment Required" in text or "usage balance exhausted" in text:
+        marker.unlink()
+        raise SystemExit(f"Grok balance exhausted at {tid}; stopping the runner, no reply written")
+    if reply.exists():
+        marker.unlink()
+        return tid, 0
+    reply.write_text(text, encoding="utf-8", newline="\n")
     marker.unlink()    # runner's own lock file
     return tid, len(text)
 
@@ -53,12 +62,21 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--max", type=int, default=10 ** 6)
     ap.add_argument("--lanes", default="A,B,C,D")
+    ap.add_argument("--loop", action="store_true", help="keep re-scanning until the queue is empty twice in a row")
     a = ap.parse_args()
-    todo = queued(set(a.lanes.split(",")))[: a.max]
-    print(f"{len(todo)} task(s) queued", flush=True)
-    with cf.ThreadPoolExecutor(a.workers) as pool:
-        for tid, n in pool.map(lambda t: run(*t), todo):
-            print(f"{time.strftime('%H:%M:%S')} {tid} reply {n} bytes", flush=True)
+    idle = 0
+    while True:
+        todo = queued(set(a.lanes.split(",")))[: a.max]
+        print(f"{len(todo)} task(s) queued", flush=True)
+        with cf.ThreadPoolExecutor(a.workers) as pool:
+            for tid, n in pool.map(lambda t: run(*t), todo):
+                print(f"{time.strftime('%H:%M:%S')} {tid} reply {n} bytes", flush=True)
+        if not a.loop:
+            break
+        idle = idle + 1 if not todo else 0
+        if idle >= 2:
+            break
+        time.sleep(120 if not todo else 0)
 
 
 if __name__ == "__main__":

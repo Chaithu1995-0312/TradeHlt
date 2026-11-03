@@ -1,48 +1,45 @@
 {
  "files_total": 1112,
- "files_touched": 328,
+ "files_touched": 533,
  "flow_status": {
   "A": {
-   "CROSSCHECKED": 147,
-   "PACKET_ISSUED": 128,
+   "CROSSCHECKED": 275,
    "SKIPPED_TRIVIAL": 17,
    "TESTED": 31
   },
   "B": {
-   "CROSSCHECKED": 88,
-   "PACKET_ISSUED": 333,
+   "CROSSCHECKED": 274,
+   "PACKET_ISSUED": 129,
    "SKIPPED_TRIVIAL": 31,
-   "TESTED": 8
+   "TESTED": 26
   },
   "C": {
-   "CROSSCHECKED": 125,
+   "CROSSCHECKED": 46,
    "PACKET_ISSUED": 22,
    "SKIPPED_TRIVIAL": 14,
-   "TESTED": 79
+   "TESTED": 158
   },
   "D": {
    "CROSSCHECKED": 3,
-   "PACKET_ISSUED": 674,
+   "GROK_DONE": 3,
+   "PACKET_ISSUED": 671,
    "SKIPPED_TRIVIAL": 16
   }
  },
  "packages": {
   "A:src/config_layer": {
-   "issued": 155,
    "mapped": 290,
-   "reviewed": 135,
+   "reviewed": 290,
    "trivial": 91
   },
   "A:src/core": {
-   "issued": 4,
    "mapped": 168,
-   "reviewed": 164,
+   "reviewed": 168,
    "trivial": 73
   },
   "A:src/engines": {
-   "issued": 1,
    "mapped": 57,
-   "reviewed": 56,
+   "reviewed": 57,
    "trivial": 15
   },
   "A:src/execution": {
@@ -51,56 +48,48 @@
    "trivial": 9
   },
   "A:src/features": {
-   "issued": 214,
    "mapped": 330,
-   "reviewed": 116,
+   "reviewed": 330,
    "trivial": 122
   },
   "A:src/inout": {
-   "issued": 70,
    "mapped": 80,
-   "reviewed": 10,
+   "reviewed": 80,
    "trivial": 28
   },
   "A:src/live": {
-   "issued": 15,
    "mapped": 20,
-   "reviewed": 5,
+   "reviewed": 20,
    "trivial": 7
   },
   "A:src/portfolio": {
-   "issued": 10,
    "mapped": 18,
-   "reviewed": 8,
+   "reviewed": 18,
    "trivial": 11
   },
   "A:src/regime": {
-   "issued": 16,
    "mapped": 21,
-   "reviewed": 5,
+   "reviewed": 21,
    "trivial": 3
   },
   "A:src/runtime": {
-   "issued": 5,
    "mapped": 210,
-   "reviewed": 205,
+   "reviewed": 210,
    "trivial": 58
   },
   "A:src/strategies": {
-   "issued": 6,
    "mapped": 75,
-   "reviewed": 69,
+   "reviewed": 75,
    "trivial": 29
   },
   "A:src/structure": {
-   "issued": 1,
    "mapped": 3,
-   "reviewed": 2
+   "reviewed": 3
   },
   "B:src/data_ingestion": {
-   "issued": 2,
+   "issued": 1,
    "mapped": 123,
-   "reviewed": 121,
+   "reviewed": 122,
    "trivial": 37
   },
   "B:src/events": {
@@ -109,8 +98,9 @@
    "trivial": 4
   },
   "B:src/governance": {
-   "issued": 366,
+   "issued": 343,
    "mapped": 366,
+   "reviewed": 23,
    "trivial": 85
   },
   "B:src/identity": {
@@ -124,14 +114,15 @@
    "trivial": 14
   },
   "B:src/research": {
-   "issued": 786,
+   "issued": 5,
    "mapped": 1032,
-   "reviewed": 246,
+   "reviewed": 1027,
    "trivial": 322
   },
   "B:src/semantics": {
-   "issued": 179,
+   "issued": 176,
    "mapped": 179,
+   "reviewed": 3,
    "trivial": 76
   },
   "B:src/validation_access": {
@@ -289,9 +280,9 @@
    "trivial": 2
   },
   "D:scripts/governance": {
-   "issued": 249,
+   "issued": 234,
    "mapped": 264,
-   "reviewed": 15,
+   "reviewed": 30,
    "trivial": 66
   },
   "D:scripts/groq_bridge": {
@@ -389,15 +380,14 @@
  },
  "tiers": {
   "A": {
-   "issued": 497,
    "mapped": 1284,
-   "reviewed": 787,
+   "reviewed": 1284,
    "trivial": 446
   },
   "B": {
-   "issued": 1357,
+   "issued": 549,
    "mapped": 1762,
-   "reviewed": 405,
+   "reviewed": 1213,
    "trivial": 557
   },
   "C": {
@@ -407,9 +397,9 @@
    "trivial": 341
   },
   "D": {
-   "issued": 2710,
+   "issued": 2695,
    "mapped": 2725,
-   "reviewed": 15,
+   "reviewed": 30,
    "trivial": 608
   }
  }
