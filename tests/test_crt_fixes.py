@@ -5,7 +5,7 @@ Unit + integration tests for the five CRT pipeline fixes.
 FIX 1 — Dynamic Threshold           (decision_engine.DynamicThreshold)
 FIX 2 — Score Normalization          (fusion_engine.ScoreNormalizer)
 FIX 3 — Dead Engine Neutralization   (fusion_engine.EngineHealthTracker)
-FIX 4 — Minimum Acceptance Fallback  (decision_engine.DecisionEngine.decide_batch)
+Batch decisions preserve rejection (decision_engine.DecisionEngine.decide_batch)
 FIX 5 — Logging Fields               (fusion_engine.FusionResult, decision_engine.DecisionResult)
 """
 
@@ -167,7 +167,7 @@ class TestDynamicThreshold:
 
 
 # ═════════════════════════════════════════════════════════════════
-# FIX 4 — DecisionEngine.decide_batch (minimum acceptance fallback)
+# DecisionEngine.decide_batch preserves rejection
 # ═════════════════════════════════════════════════════════════════
 
 class TestDecisionEngineBatch:
@@ -180,7 +180,7 @@ class TestDecisionEngineBatch:
             "config":    _CFG,
         }
 
-    def test_fallback_fires_when_zero_accepted(self):
+    def test_batch_preserves_rejections_when_zero_accepted(self):
         de = DecisionEngine(config=_CFG, fallback_n=2)
         # Force threshold to max so no normal signal passes
         for _ in range(1000):
@@ -188,8 +188,8 @@ class TestDecisionEngineBatch:
         signals = [self._make_signal(0.01) for _ in range(5)]
         results = de.decide_batch(signals)
         accepted = [r for r in results if r["decision"] == "execute"]
-        assert len(accepted) == 2
-        assert all(r["reject_stage"] == "fallback_top_n" for r in accepted)
+        assert accepted == []
+        assert all(r["reason"] == "low_score" for r in results)
 
     def test_batch_empty_returns_empty(self):
         de = DecisionEngine(config=_CFG)

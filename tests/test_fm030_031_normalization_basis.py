@@ -33,12 +33,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from config_layer.production_config import get_prod_section          # noqa: E402
+from features.market_calendar import UTC_CALENDAR
 from features import derived_math as dm                              # noqa: E402
 from features.feature_pipeline import FeaturePipeline                # noqa: E402
 from features.registry import compute_derived, load_ontology         # noqa: E402
 
 CSV = ROOT / "data" / "BNBUSDT_M15.csv"
-ROWS = 3000          # enough to clear warm-up and exercise both arms; keeps the floor fast
+ROWS = 600           # multiple completed days and >100 finite post-warmup equations per arm
 COLS = ("ema_spread", "momentum_score")
 
 
@@ -55,7 +56,7 @@ def raw() -> pd.DataFrame:
 
 
 def _run(df: pd.DataFrame, cfg: dict, basis: str) -> pd.DataFrame:
-    out, _vectors = FeaturePipeline(df, cfg={**cfg, "normalization_basis": basis}).run()
+    out, _vectors = FeaturePipeline(df, calendar=UTC_CALENDAR, cfg={**cfg, "normalization_basis": basis}).run()
     return out
 
 
@@ -125,12 +126,12 @@ def test_scale_invariance_corrected_and_defect_legacy(raw, base_cfg, col):
 def test_missing_basis_key_raises(raw, base_cfg):
     cfg = {k: v for k, v in base_cfg.items() if k != "normalization_basis"}
     with pytest.raises(KeyError, match="normalization_basis"):
-        FeaturePipeline(raw, cfg=cfg)
+        FeaturePipeline(raw, calendar=UTC_CALENDAR, cfg=cfg)
 
 
 def test_unrecognised_basis_raises(raw, base_cfg):
     with pytest.raises(ValueError, match="normalization_basis"):
-        FeaturePipeline(raw, cfg={**base_cfg, "normalization_basis": "atr_typo"})
+        FeaturePipeline(raw, calendar=UTC_CALENDAR, cfg={**base_cfg, "normalization_basis": "atr_typo"})
 
 
 # ── 6. scalar <-> pipeline parity (the lifecycle=parity_verified warrant) ───────────────────
@@ -163,7 +164,7 @@ def test_registry_dispatch_resolves_new_identities():
     for name, fid in (("ema_spread_atr", "FM-030"), ("momentum_score_atr", "FM-031")):
         spec = ont["derived_metrics"][name]
         assert spec["id"] == fid
-        assert spec["active"] is False, f"{name} must stay inactive — registration is not activation"
+        assert spec["active"] is True, f"{name}: current explicitly activated corrected measurement"
         assert spec["config_key"] == "feature_pipeline.normalization_basis"
 
     # (ema_fast-ema_slow)/(atr*close) = (2-1)/(0.5*4) = 0.5

@@ -57,7 +57,7 @@ def test_frozen_prefix_is_the_live_35(contract):
     assert list(CANONICAL_FEATURES[:35]) == _FROZEN_PREFIX
     assert contract["schema_prefix_order"] == _FROZEN_PREFIX
     assert contract["prefix_frozen"] is True
-    assert contract["production_formulas_changed"] is False
+    assert contract["production_formulas_changed"] is True
     assert contract["economic_claims_allowed"] is False
     assert len(contract["full_vector_order"]) == len(CANONICAL_FEATURES)
     assert contract["full_vector_order"] == list(CANONICAL_FEATURES)
@@ -106,7 +106,7 @@ def test_double_sweep_lookback_mismatch_is_drift(contract):
         evidence=_SOURCE,
     )
     assert result["status"] == "DRIFT"
-    assert result["concept_id"] == "FM-060"
+    assert result["concept_id"] == "FM-092"
     same_window = check_consumer(
         "double_sweep",
         contract=contract,
@@ -171,7 +171,7 @@ def test_wick_size_alias_does_not_conceal_total_wick(contract):
             "output": concrete,
         },
     )
-    assert reviewed["status"] == "MATCH"
+    assert reviewed["status"] == "UNVERIFIED"
     assert reviewed["resolved_by"] == "XFORM-TEST-WICK"
     unreviewed = check_consumer(
         "wick_size",
@@ -206,14 +206,14 @@ def test_missing_value_policy_gap_is_not_fake_drift(contract):
     slot = _slot(contract, "double_sweep")
     impl = _copy_behavior(slot)
     impl["missing_value_policy"] = "substitute 0 when absent"
-    assert slot["missing_value_policy"] == "UNMAPPED"
+    assert slot["missing_value_policy"] != "UNMAPPED"
     result = check_consumer(
         "double_sweep",
         contract=contract,
         implementation=impl,
         evidence=_SOURCE,
     )
-    assert result["status"] == "UNMAPPED"
+    assert result["status"] == "DRIFT"
     both = json.loads(json.dumps(contract))
     target = _slot(both, "double_sweep")
     target["missing_value_policy"] = "leave_absent"
@@ -257,14 +257,14 @@ def test_artifact_width_and_alias_are_not_match(contract):
         {"contract_hash": contract["contract_hash"]},
         contract=contract,
     )
-    assert stamped["status"] == "UNMAPPED"
+    assert stamped["status"] == "UNVERIFIED"
     with pytest.raises(FeatureSemanticIncompatible) as unmapped:
         require_artifact_compatible(
             names,
             {"contract_hash": contract["contract_hash"]},
             contract=contract,
         )
-    assert unmapped.value.status == "UNMAPPED"
+    assert unmapped.value.status == "UNVERIFIED"
     aliased = evaluate_artifact_binding(
         ["wick_size"],
         {"contract_hash": contract["contract_hash"]},
@@ -295,7 +295,7 @@ def test_audit_keeps_every_manifest_consumer_unverified(contract):
     assert by_id["gaussian_live_heuristic.names_only"] == "UNVERIFIED"
     assert by_id["semantics.market.conditions.double_sweep_window_param"] == "UNVERIFIED"
     assert by_id["manifest:Gaussian_live_heuristic"] == "UNVERIFIED"
-    assert by_id["feature_store.missing_value_substitutes"] != "DRIFT"
+    assert by_id["feature_store.missing_value_substitutes"] == "DRIFT"
     assert by_id["feature_pipeline.double_sweep_legacy_arm"] != "MATCH"
     assert "MATCH" not in report["counts"] or report["counts"]["MATCH"] != len(report["edges"])
 

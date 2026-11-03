@@ -1,0 +1,29 @@
+{
+  "terminal_path": "C:\\Program Files\\MetaTrader 5\\terminal64.exe",
+  "initialize_timeout_ms": 10000,
+  "magic": 20261101,
+  "deviation_points": 20,
+  "max_quote_age_seconds": 10,
+  "preview_ttl_seconds": 45,
+  "history_days": 7,
+  "budget_basis": "MARGIN",
+  "suggested_order": {"symbol": "BTCUSD", "side": "BUY", "volume": "0.01", "sl": "77400", "tp": "84000", "margin_budget_usd": "10"},
+  "clock_id": "mt5_icmarkets_xau",
+  "contracts": {
+    "ICMarketsSC-Demo/BTCUSD": {
+      "spec_key": "BTCUSD",
+      "source": "SDK contract snapshot 2026-11-01: 1 BTC per lot, 0.01 minimum and step, maximum 10. Broker no-commission statement: https://www.icmarkets.sc/en/trading-markets/cryptocurrency . Separate demo margin profile authorized by user 2026-11-01; monetary risk/target limits retain active account rules.",
+      "instrument_spec": {
+        "market": "CFD",
+        "contract_size": 1.0, "lot_step": 0.01, "lot_min": 0.01, "lot_max": 10.0,
+        "round_trip_cost": {
+          "half_spread": 10.0, "commission": 0.0, "entry_slippage": 25.0, "stop_slippage": 25.0,
+          "entry_slippage_basis": "PROXY_FROM_STOP",
+          "status": "DEMO_ASSUMPTION",
+          "source": "PROPOSED demo buffers, not measured fills: half spread 10 USD/BTC, entry and stop slippage 25 USD/BTC each. Published crypto commission zero. Must be reviewed with each order; no carry priced. Production/default cost consumers refuse DEMO_ASSUMPTION."
+        }
+      }
+    }
+  },
+  "contract_requirement": "Only exact demo server/symbol bindings. Demo assumption costs remain explicitly labelled and require final order review. No production activation or Binance symbol aliases."
+}

@@ -83,9 +83,10 @@ def test_assert_serve_allowed_fails_closed_when_enabled_without_selection():
         assert_serve_allowed(use_bitnet=True)
 
 
-def test_enable_with_selection_passes_serve_contract(tmp_path: Path):
-    """When exactly one entry is active and artifact exists, enable is allowed."""
+def test_selection_without_semantic_binding_remains_refused(tmp_path: Path):
+    """Selection/existence alone cannot certify the artifact's measurements."""
     from bitnet.bitnet_registry import BitNetRegistry, BitNetRegistryError
+    from features.semantic_equivalence import FeatureSemanticIncompatible
 
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
     data["legacy_6_root_model_json"]["active"] = True
@@ -94,7 +95,8 @@ def test_enable_with_selection_passes_serve_contract(tmp_path: Path):
 
     reg = BitNetRegistry(path).load()
     assert reg.selected_version() == "legacy_6_root_model_json"
-    reg.assert_serve_allowed(use_bitnet=True)  # no raise
+    with pytest.raises(FeatureSemanticIncompatible):
+        reg.assert_serve_allowed(use_bitnet=True)
 
     # Multiple actives fail at load
     data["export_v5_35_results"]["active"] = True

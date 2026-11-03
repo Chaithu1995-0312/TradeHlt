@@ -90,7 +90,7 @@ class UltronLiveAdapter:
                 "final_position_size": 0.0,
             }
         max_trades = int(self._gate.config["max_trades_per_day"])
-        if self._state.daily_loss_pct >= float(self._gate.config["max_daily_loss_pct"]):
+        if self._state.daily_loss_pct >= self._gate.gate_limit("max_daily_loss_pct"):
             return {
                 "decision": "reject",
                 "risk_reason": "daily_loss_limit",

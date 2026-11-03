@@ -13,6 +13,7 @@ Responsibilities:
 from __future__ import annotations
 
 from typing import Any
+import math
 
 from config_layer.strict_config import declared_input, require_all
 from utils.logging_config import get_flow_logger
@@ -81,6 +82,10 @@ def compute_crt_levels(
         sl = high + sl_atr_buffer * atr
 
     risk_dist = abs(entry - sl)
+    if not all(math.isfinite(x) for x in (entry, sl, tp1_mult, tp2_mult)):
+        raise ValueError("finite bracket inputs required")
+    if direction * (entry - sl) <= 0 or tp1_mult <= 0 or tp2_mult <= 0:
+        raise ValueError("stop must be adverse and target multiples positive")
     tp1 = entry + direction * tp1_mult * risk_dist
     tp2 = entry + direction * tp2_mult * risk_dist
 
@@ -145,12 +150,31 @@ class GateIntelligence:
     def __init__(self, config: dict[str, Any]) -> None:
         m = require_all(config, self.GATE_CONFIG_KEYS, section_name="gate_intelligence",
                         consumer="GateIntelligence")
+        from config_layer.semantic_parameters import validate_bound_values
+        validate_bound_values('gate_intelligence', m)
         self._k = m
         self._w_intent    = float(m["gate_weight_intent"])
         self._w_vol       = float(m["gate_weight_vol"])
         self._w_liquidity = float(m["gate_weight_liquidity"])
         self._w_structure = float(m["gate_weight_structure"])
         self._threshold   = float(m["gate_approval_threshold"])
+        weights = (self._w_intent, self._w_vol, self._w_liquidity, self._w_structure)
+        if not all(math.isfinite(w) and w >= 0 for w in weights) or not math.isclose(sum(weights), 1.0):
+            raise ValueError("gate weights must be finite, nonnegative and sum to one")
+        if not math.isfinite(self._threshold) or not 0 <= self._threshold <= 1:
+            raise ValueError("gate threshold must be in [0,1]")
+        for a, b in (('intent_breakout_body_weight','intent_breakout_disp_weight'),
+                     ('intent_pullback_depth_weight','intent_pullback_recency_weight'),
+                     ('intent_sweep_weight','intent_double_sweep_weight'),
+                     ('liquidity_sweep_weight','liquidity_volume_weight'),
+                     ('structure_alignment_weight','structure_disp_weight')):
+            pair = (float(m[a]),float(m[b]))
+            if not all(math.isfinite(w) and w >= 0 for w in pair) or not math.isclose(sum(pair),1.):
+                raise ValueError(f'{a}/{b}: finite nonnegative normalized weights required')
+        for name in ('intent_breakout_disp_scale','intent_pullback_depth_slope','intent_pullback_recency_bars',
+                     'vol_peak_ratio','vol_decay_span','liquidity_volume_saturation_ratio','structure_disp_scale'):
+            if not math.isfinite(float(m[name])) or float(m[name]) <= 0:
+                raise ValueError(f'{name} must be finite and positive')
         self._vol_atr_basis = str(m["gate_vol_atr_basis"])
         if self._vol_atr_basis not in self.VOL_ATR_BASES:
             raise ValueError(
@@ -188,10 +212,23 @@ class GateIntelligence:
           "reason": str,
         }
         """
-        s_i = self._intent_score(features, intent)
-        s_v = self._vol_score(features)
-        s_l = self._liquidity_score(features, direction)
-        s_s = self._structure_score(features, direction)
+        if direction not in (-1, 1) or intent not in ("BREAKOUT", "PULLBACK", "LIQ_SWEEP", "REVERSAL"):
+            return {"approved": False, "final_score": None, "components": {},
+                    "reason": "UNSUPPORTED_INTENT_OR_DIRECTION"}
+        try:
+            for name in ('body_ratio','disp_strength','retest_depth','candles_since_sweep','momentum_score',
+                         'atr','close','high','low','ema_fast','ema_slow'):
+                if not math.isfinite(float(features[name])):
+                    raise ValueError(f'{name}: finite input required')
+            s_i = self._intent_score(features, intent)
+            s_v = self._vol_score(features)
+            s_l = self._liquidity_score(features, direction)
+            s_s = self._structure_score(features, direction)
+            if not all(math.isfinite(x) and 0 <= x <= 1 for x in (s_i, s_v, s_l, s_s)):
+                raise ValueError("components must be finite and bounded")
+        except (KeyError, ValueError, TypeError, ZeroDivisionError) as exc:
+            return {"approved": False, "final_score": None, "components": {},
+                    "reason": f"INCOMPLETE_INPUT: {exc}"}
 
         final = min(1.0, max(0.0,
             self._w_intent    * s_i
@@ -255,6 +292,8 @@ class GateIntelligence:
             return min(1.0, max(0.0, score))
 
         if intent == "PULLBACK":
+            if not features.get("retest_depth_valid", features.get("retest_flag", False)):
+                raise ValueError("EMA proximity is inactive or unavailable")
             # Triangular peak at depth=center, zero at the ends of the slope
             depth_score = min(1.0, max(0.0, 1.0 - abs(depth - float(k["intent_pullback_depth_center"]))
                                        * float(k["intent_pullback_depth_slope"])))
@@ -282,14 +321,14 @@ class GateIntelligence:
         Zero if atr <= 0 or bar range <= 0.
         """
         atr = float(features["atr"])
-        if atr <= 0:
-            return 0.0
-        atr_denom = atr  # distinct local: `atr` is the registered close-relative FM-041 name
-        if self._vol_atr_basis == "absolute":
-            close = float(features["close"])
-            if close <= 0:
-                return 0.0
-            atr_denom = atr * close  # FM-074 atr_absolute (F-109)
+        if not math.isfinite(atr) or atr <= 0:
+            raise ValueError('volatility score requires finite positive ATR')
+        if self._vol_atr_basis != "absolute":
+            raise ValueError("legacy relative ATR cannot normalize price-unit range")
+        close = float(features["close"])
+        if close <= 0:
+            raise ValueError("positive close required for absolute ATR")
+        atr_denom = atr * close
         bar_range = float(features["high"]) - float(features["low"])
         if bar_range <= 0:
             return 0.0
@@ -308,36 +347,17 @@ class GateIntelligence:
         Volume spike (50%):
             vol / vol_ma20 / 2.0 → saturates at 1.0 when volume = 2× average
         """
-        k    = self._k
-        absent = k["absent_input_values"]
-        atr  = float(features["atr"])
-        vol  = float(declared_input(features, "volume", absent, section_name="gate_intelligence",
-                                    consumer="GateIntelligence"))   # optional input: declared when absent
-        # SEM-004 (2026-07-31 semantic layer audit, H7): `volume_ma20` is never emitted by either
-        # production feature builder (live_engine_hook.py / backtest_v2.py), so `vm20` is always
-        # 0.0 here and `vol_score` below is a structural constant zero -- the "50% volume" half of
-        # this method's documented blend never actually contributes. Declaration only; wiring
-        # volume_ma20 in would change live decision scores and is a separate, authorized
-        # behavior-change program, not a documentation fix. See market_ontology.yaml SEM-004.
-        # These five have NO producer yet (F-113): their value when absent is DECLARED in config
-        # (gate_intelligence.absent_input_values), not a literal here.
-        def _inp(name: str) -> float:
-            return float(declared_input(features, name, absent, section_name="gate_intelligence",
-                                        consumer="GateIntelligence"))
-
-        vm20 = _inp("volume_ma20")
-        ll20 = _inp("lowest_low_20")
-        ll5  = _inp("lowest_low_5")
-        hh20 = _inp("highest_high_20")
-        hh5  = _inp("highest_high_5")
-
-        vol_score = (min(1.0, max(0.0, (vol / vm20) / float(k["liquidity_volume_saturation_ratio"])))
-                     if vm20 > 0 else 0.0)
-
-        if atr <= 0:
-            return vol_score * float(k["liquidity_volume_weight"])
-
-        extent = ((ll20 - ll5) if direction == 1 else (hh5 - hh20)) / atr
+        k = self._k
+        atr_abs = float(features["atr"]) * float(features["close"])
+        ratio = float(features["volume_ratio"])
+        if not features.get("volume_ratio_valid", False) or not math.isfinite(ratio):
+            raise ValueError("relative activity requires a valid measured-volume baseline")
+        if not math.isfinite(atr_abs) or atr_abs <= 0:
+            raise ValueError("positive price-unit ATR required")
+        vol_score = min(1.0, max(0.0, ratio / float(k["liquidity_volume_saturation_ratio"])))
+        extent = float(features["sweep_lower_overshoot" if direction == 1 else "sweep_upper_overshoot"]) / atr_abs
+        if not math.isfinite(extent) or extent < 0:
+            raise ValueError('same-side sweep extent must be finite and nonnegative')
         sweep_score = min(1.0, max(0.0, extent))
 
         return min(1.0, max(0.0, float(k["liquidity_sweep_weight"]) * sweep_score

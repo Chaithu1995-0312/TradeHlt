@@ -185,7 +185,7 @@ class S10TrapStrategy(BaseStrategy):
             regime = "VOLATILE"
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
             return self._no_trade(regime)
 

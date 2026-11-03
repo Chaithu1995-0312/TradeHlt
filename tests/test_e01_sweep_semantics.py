@@ -5,6 +5,7 @@ twin and live FeatureStore produce the same lifecycle sweep slots; the legacy de
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from features.causal_structure import causal_structure_series
@@ -12,6 +13,7 @@ from features.feature_pipeline import (
     SWEEP_E01_LIFECYCLE, SWEEP_LEGACY, FeaturePipeline, _resolve_feature_pipeline_cfg,
 )
 from features.feature_schema import CANONICAL_FEATURES
+from features.market_calendar import UTC_CALENDAR
 from tests.test_fc1a_swing_causal import _synthetic
 
 SLOTS = ("liquidity_sweep", "sweep_detected", "double_sweep")
@@ -22,7 +24,7 @@ def _cfg(mode: str) -> dict:
 
 
 def _structure_stage(raw, mode):
-    p = FeaturePipeline(raw.copy(), cfg=_cfg(mode))
+    p = FeaturePipeline(raw.copy(), cfg=_cfg(mode), calendar=UTC_CALENDAR)
     p.compute_price_features()
     p.compute_indicators()
     p.compute_canonical_price_features()
@@ -136,11 +138,14 @@ def test_live_feeder_matches_batch_at_every_prefix(monkeypatch, mode):
         if feeder.ready():
             td = feeder.as_trade_data(b, _PORTFOLIO)
             live.append((td["timestamp"], {k: float(td[k]) for k in SLOTS + ("candles_since_sweep", "retest_depth")}))
-    batch, _ = FeaturePipeline(feeder._bars_to_frame(), cfg=_cfg(mode)).run()
-    by_ts = {str(ts): row for ts, row in zip(batch["timestamp"].astype(str), batch.to_dict("records"))}
+    batch_frame = feeder._bars_to_frame()
+    batch_frame.attrs["instrument"] = "XAUUSD"   # the feeder's declared symbol -> its calendar
+    batch, _ = FeaturePipeline(batch_frame, cfg=_cfg(mode)).run()
+    # Join on the UTC instant, not its string form (naive vs aware render differently).
+    by_ts = {pd.Timestamp(ts).value: row for ts, row in zip(batch["timestamp"], batch.to_dict("records"))}
     assert len(live) == 90
     for ts, got in live:
-        row = by_ts[str(ts)]
+        row = by_ts[pd.Timestamp(ts).value]
         for k, v in got.items():
             assert v == pytest.approx(float(row[k]), abs=0.0), (mode, ts, k)
     assert any(g["retest_depth"] != 0.0 for _, g in live)

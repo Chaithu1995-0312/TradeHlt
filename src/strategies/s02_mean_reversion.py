@@ -3,24 +3,26 @@ s02_mean_reversion.py
 ================================================================================
 S2 — Mean Reversion Strategy
 
-Signals based on RSI extremes + Bollinger Band proximity.
+Closed-bar eligibility from configured RSI extremes and Bollinger-band proximity.
+No return-inside, crossover, subsequent-bar reversal or fresh setup is established.
 
 BUY conditions (all required):
-  1. rsi_14 < rsi_oversold threshold (default 30)
-  2. close within bb_proximity_pct of bb_lower (price near lower band)
-  3. trend_bias != "bearish"  (avoid trading into strong downtrend)
+  1. rsi_14 < configured rsi_oversold
+  2. abs(close - bb_lower) / close <= bb_proximity_pct (either side of the band)
+  3. numeric trend_bias != -1 (any bearish sign rejects)
 
 SELL conditions (all required):
-  1. rsi_14 > rsi_overbought threshold (default 70)
-  2. close within bb_proximity_pct of bb_upper (price near upper band)
-  3. trend_bias != "bullish"  (avoid trading into strong uptrend)
+  1. rsi_14 > configured rsi_overbought
+  2. abs(close - bb_upper) / close <= bb_proximity_pct
+  3. numeric trend_bias != +1 (any bullish sign rejects)
 
-Confidence scoring:
-  base = 0.55
-  + 0.10 if RSI extreme (< 20 BUY | > 80 SELL)
-  + 0.10 if rejection_wick present (from feature set)
-  + 0.10 if volume_ratio < 0.8 (low volume = exhaustion)
-  + 0.05 if is_inside_bar (compression before reversal)
+Confidence is configured base plus configured bonuses for deeper RSI extremes,
+directional FM-143 rejection support, low relative volume and FM-114 inside-bar.
+These observations are optional bonuses, not required temporal confirmation.
+Score is capped normalized RSI distance from 50, distinct from confidence;
+neither is established as a calibrated win probability.
+Entry is candle close; SL is configured price ATR away and TP a configured risk
+multiple. TP does not target the Bollinger midpoint. Geometry remains a suggestion.
 
 Config section: strategy_engine.s02_mean_reversion in production JSON.
 ================================================================================
@@ -29,6 +31,7 @@ Config section: strategy_engine.s02_mean_reversion in production JSON.
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -65,8 +68,9 @@ class S02MeanReversion(BaseStrategy):
     """
     Strategy S2: RSI + Bollinger Band Mean Reversion.
 
-    Trades exhaustion moves — RSI at extremes, price at band boundaries.
-    Avoids fading strong trends by checking trend_bias.
+    Evaluates RSI extremes near band boundaries and rejects opposing trend signs.
+    Rejection, relative volume and inside-bar evidence add confidence; they do
+    not prove a reversal sequence or an independent setup identity.
     """
 
     _cfg_s2: dict = {}
@@ -101,12 +105,31 @@ class S02MeanReversion(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
+        # Same observation contract as S1/S3. Missing time is unavailable, never
+        # processing time; legacy decisions stay unchanged when identity is absent.
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str, reason: str) -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
         rsi = self._x(features, "rsi_14")
         trend = self._trend(features)
         # Bollinger bands from the strategy context (pipeline mu_n +/- k*sigma_n, no second
         # calculation). Missing context = no trade, never a 0.0 band.
         if "bb_upper" not in features or "bb_lower" not in features:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "MISSING_BAND_CONTEXT")
         bb_upper = float(features["bb_upper"])
         bb_lower = float(features["bb_lower"])
         from features.strategy_context import rejection_support   # FM-143, directional
@@ -116,12 +139,12 @@ class S02MeanReversion(BaseStrategy):
         close = float(candle["close"])
         atr = self._atr_price(features, close)
         if close <= 0.0 or atr <= 0.0:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "INVALID_PRICE_OR_ATR")
 
         signal: Optional[str] = None
         confidence = float(cfg["base_confidence"])
 
-        # BUY: RSI oversold + price near lower BB + not in strong downtrend
+        # BUY: RSI oversold + price near lower BB + no bearish trend sign
         if (rsi < rsi_os
                 and bb_lower > 0.0
                 and abs(close - bb_lower) / close <= bb_prox
@@ -136,7 +159,7 @@ class S02MeanReversion(BaseStrategy):
             if is_inside_bar:
                 confidence += float(cfg["inside_bar_step"])
 
-        # SELL: RSI overbought + price near upper BB + not in strong uptrend
+        # SELL: RSI overbought + price near upper BB + no bullish trend sign
         elif (rsi > rsi_ob
                 and bb_upper > 0.0
                 and abs(close - bb_upper) / close <= bb_prox
@@ -152,11 +175,11 @@ class S02MeanReversion(BaseStrategy):
                 confidence += float(cfg["inside_bar_step"])
 
         if signal is None:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "NO_ELIGIBLE_REVERSION")
 
         confidence = min(confidence, 1.0)
         if confidence < min_conf:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "CONFIDENCE_BELOW_MINIMUM")
 
         regime = "RANGING"
 
@@ -168,9 +191,9 @@ class S02MeanReversion(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
@@ -194,6 +217,7 @@ class S02MeanReversion(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
         )
         result.validate()
         logger.info(

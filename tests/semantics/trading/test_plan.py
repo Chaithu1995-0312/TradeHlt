@@ -107,7 +107,7 @@ def test_stop_matches_execution_engine_for_both_anchors():
     cfg = crt_config_for_test()
     state = _state(Direction.LONG, h_ref=140.0, l_ref=90.0)
     for anchor in ("displacement", "sweep_extreme"):
-        engine = ExecutionEngine(cfg, sl_anchor=anchor, target_policy="fixed_r")
+        engine = ExecutionEngine(cfg, sl_anchor=anchor, target_policy="fixed_r", tp1_partial=True)
         placed = place_stop(cfg, state, sl_anchor=anchor, target_policy="fixed_r", plan_bar=8)
         assert placed is not None
         assert placed.price == engine.stop_price(state)
@@ -120,7 +120,7 @@ def test_stop_matches_execution_engine_for_both_anchors():
     assert displacement.price != extreme.price
     bare = EngineState(direction=Direction.LONG, atr_abs=2.0)
     assert place_stop(cfg, bare, sl_anchor="displacement", target_policy="fixed_r", plan_bar=1) is None
-    assert ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r").stop_price(bare) is None
+    assert ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).stop_price(bare) is None
 
 
 def _edges(h_ref, l_ref):
@@ -133,7 +133,7 @@ def _edges(h_ref, l_ref):
 def test_targets_match_build_trade_and_intent_picks_the_multiple():
     cfg = crt_config_for_test()
     state = _state(Direction.LONG, h_ref=140.0, l_ref=90.0)
-    engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r")
+    engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True)
     trade = engine.build_trade(state)
     assert trade is not None
     intent, multiple = intent_r_multiple(cfg, state.cached_features, Bias.LONG)
@@ -155,7 +155,7 @@ def test_targets_match_build_trade_and_intent_picks_the_multiple():
 
     swept = retest_cache_for_test(sweep_detected=True)
     sweep_state = _state(Direction.LONG, h_ref=140.0, l_ref=90.0, features=swept)
-    sweep_trade = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r").build_trade(sweep_state)
+    sweep_trade = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).build_trade(sweep_state)
     sweep_intent, sweep_multiple = intent_r_multiple(cfg, swept, Bias.LONG)
     assert sweep_intent != intent
     assert sweep_multiple == getattr(cfg, f"tp1_atr_multiplier_{sweep_intent}")
@@ -183,7 +183,7 @@ def test_structural_tp2_identity_ignores_the_nominal_multiple():
 def test_structural_tp2_matches_build_trade_including_both_rejections():
     cfg = crt_config_for_test()
     base = _state(Direction.LONG, h_ref=140.0, l_ref=90.0)
-    probe = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r")
+    probe = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True)
     reference = probe.build_trade(base)
     assert reference is not None
     entry = reference.entry_price
@@ -196,7 +196,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
     )
     for _name, h_ref, expected in cases:
         state = _state(Direction.LONG, h_ref=h_ref, l_ref=90.0)
-        engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="structural_tp2")
+        engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="structural_tp2", tp1_partial=True)
         sl = engine.stop_price(state)
         built = engine.build_trade(state)
         upper, lower = _edges(h_ref, 90.0)
@@ -217,7 +217,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
             assert target is None and reason == expected
 
     short_base = _state(Direction.SHORT, h_ref=140.0, l_ref=70.0)
-    short_ref = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r").build_trade(short_base)
+    short_ref = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).build_trade(short_base)
     assert short_ref is not None
     short_entry = short_ref.entry_price
     short_risk = abs(short_entry - short_ref.sl_price)
@@ -229,7 +229,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
     )
     for l_ref, expected in short_cases:
         state = _state(Direction.SHORT, h_ref=150.0, l_ref=l_ref)
-        engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="structural_tp2")
+        engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="structural_tp2", tp1_partial=True)
         sl = engine.stop_price(state)
         built = engine.build_trade(state)
         upper, lower = _edges(150.0, l_ref)

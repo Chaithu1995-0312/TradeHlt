@@ -108,6 +108,7 @@ ENGINE_TEST_KWARGS = dict(
     decider="engine",
     entry_semantics="approval_bar_legacy",
     retest_stop_guard=False,
+    tp1_partial=True,
 )
 
 
@@ -124,7 +125,8 @@ def execution_engine_for_test(cfg=None, **kw):
     from config_layer.crt_engine_v2 import ExecutionEngine
 
     base = {"sl_anchor": ENGINE_TEST_KWARGS["sl_anchor"],
-            "target_policy": ENGINE_TEST_KWARGS["target_policy"]}
+            "target_policy": ENGINE_TEST_KWARGS["target_policy"],
+            "tp1_partial": ENGINE_TEST_KWARGS["tp1_partial"]}
     return ExecutionEngine(cfg if cfg is not None else crt_config_for_test(), **{**base, **kw})
 
 

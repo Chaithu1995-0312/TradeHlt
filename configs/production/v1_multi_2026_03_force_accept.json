@@ -397,6 +397,8 @@
     }
   },
   "execution_planner": {
+    "partial_tp_breakeven_enabled": false,
+    "_comment_tp2_final_2026_10_29": "Hard rule (user 2026-10-29): TP2 is the final target in every config. No TP1 partial: the original stop stays and the WHOLE position exits at TP2 or the stop. core.position_sizing.require_tp2_final refuses true; floor tests/test_tp2_final_all_configs.py.",
     "pullback_retest_depth_min": 0.3,
     "pullback_retest_depth_max": 0.7,
     "pullback_max_candles_since_sweep": 5,

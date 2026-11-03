@@ -41,7 +41,7 @@ for instr in INSTRUMENTS:
         warmup_candles        = 80,
         initial_capital       = 100_000.0,
         risk_pct_per_trade    = 0.01,
-        use_compounding       = True,
+        use_compounding       = False,  # fixed account budget (user 2026-10-29)
         simulated_spread_pct  = instr["spread"],
         slippage_enabled      = True,
         slippage_atr_fraction = 0.08,
@@ -65,6 +65,8 @@ for instr in INSTRUMENTS:
         decider               = "engine",
         entry_semantics       = "approval_bar_legacy",
         retest_stop_guard     = False,
+        tp1_partial           = False,  # TP2 final in every config (user 2026-10-29)
+        cost_basis            = "simulated",  # legacy simulated fills (no measured cost block here)
         timeframe             = "M15",
     )
     loader = CandleLoader(instr["csv"], instr["name"])

@@ -49,8 +49,11 @@ from typing import Any
 from config_layer.strict_config import ConfigKeyMissingError
 
 __all__ = [
+    "ACCOUNT_GATE_OVERRIDE_KEYS",
     "ACCOUNT_KEYS",
+    "ACCOUNT_RULE_OVERRIDE_KEYS",
     "AccountRules",
+    "active_account_view",
     "INSTRUMENT_SPEC_KEYS",
     "NET_TARGET_KEYS",
     "NetTargetPolicy",
@@ -142,12 +145,18 @@ def size_trade_lots(
     ``instrument_specs`` section. Kept out of this function on purpose so that the
     sizing math has exactly two outcomes.
     """
+    values = (risk_capital_inr, usd_inr_rate, price_risk_distance,
+              contract_size, lot_step, lot_min, lot_max)
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+               and math.isfinite(v) and v > 0 for v in values) or lot_min > lot_max:
+        return (None, "invalid_sizing_spec")
     risk_usd = risk_capital_inr / usd_inr_rate
     size_units = risk_usd / price_risk_distance
-    lots = floor_to_lot_step(size_units / contract_size, lot_step)
+    # Cap before flooring: a fractional broker cap must never create an off-grid lot.
+    lots = floor_to_lot_step(min(size_units / contract_size, lot_max), lot_step)
     if lots < lot_min:
         return (None, REASON_SIZE_BELOW_MIN_LOT)
-    return (min(lots, lot_max), None)
+    return (lots, None)
 
 
 def instrument_spec(
@@ -247,6 +256,53 @@ ACCOUNT_KEYS: tuple[str, ...] = (
     "max_sl_fraction_of_trade",
 )
 
+# Per-account limits (user decision 2026-11-02): an account entry may declare its own
+# value for these keys. A rule key replaces the flat capital_management value for that
+# account; a gate key replaces the ultron_risk_gate value (percent of capital). An account
+# that declares none uses the shared values unchanged. Any other key is refused.
+ACCOUNT_RULE_OVERRIDE_KEYS: tuple[str, ...] = (
+    "per_trade_investment_pct",
+    "max_sl_fraction_of_trade",
+    "min_net_target_fraction_of_trade",
+    "tax_rate_on_profit",
+)
+ACCOUNT_GATE_OVERRIDE_KEYS: tuple[str, ...] = (
+    "max_daily_loss_pct",
+    "max_portfolio_risk_pct",
+)
+_ACCOUNT_ENTRY_KEYS: tuple[str, ...] = ("label", "total_capital_inr", "source")
+
+
+def _active_account(capital_management: Mapping, *, consumer: str) -> tuple[str, Mapping]:
+    """The active account's id and entry; an undeclared account or an unknown key raises."""
+    account_id = str(capital_management["active_account"])
+    accounts = capital_management["accounts"]
+    if not isinstance(accounts, Mapping) or account_id not in accounts:
+        raise ConfigKeyMissingError([f"accounts.{account_id}"], section="capital_management",
+                                    consumer=consumer)
+    account = accounts[account_id]
+    allowed = _ACCOUNT_ENTRY_KEYS + ACCOUNT_RULE_OVERRIDE_KEYS + ACCOUNT_GATE_OVERRIDE_KEYS
+    unknown = sorted(k for k in account if not str(k).startswith("_") and k not in allowed)
+    if unknown:
+        raise ValueError(f"capital_management.accounts.{account_id}: unknown key(s) {unknown}; "
+                         f"an account may declare only {list(allowed)} ({consumer})")
+    return account_id, account
+
+
+def active_account_view(capital_management: Mapping, *, consumer: str) -> dict:
+    """``capital_management`` as the active account sees it.
+
+    The flat values, with each ACCOUNT_RULE_OVERRIDE_KEYS key the active account declares
+    put in their place. A section without ``accounts`` / ``active_account`` is returned
+    unchanged (AccountRules still refuses it strictly).
+    """
+    view = dict(capital_management)
+    if "accounts" not in view or "active_account" not in view:
+        return view
+    _, account = _active_account(view, consumer=consumer)
+    view.update({k: account[k] for k in ACCOUNT_RULE_OVERRIDE_KEYS if k in account})
+    return view
+
 
 @dataclass(frozen=True)
 class AccountRules:
@@ -256,6 +312,9 @@ class AccountRules:
     capital_inr: float                    # K
     per_trade_investment_fraction: float  # I / K (0.1)
     max_sl_fraction_of_trade: float       # SL_max / I (0.3)
+    # Account-level risk-gate limits in percent of capital; None = the gate's own value.
+    max_daily_loss_pct: float | None = None
+    max_portfolio_risk_pct: float | None = None
 
     def __post_init__(self) -> None:
         if not self.capital_inr > 0:
@@ -264,6 +323,10 @@ class AccountRules:
             v = float(getattr(self, name))
             if not 0.0 < v <= 1.0:
                 raise ValueError(f"AccountRules.{name} must be in (0, 1], got {v}")
+        for name in ACCOUNT_GATE_OVERRIDE_KEYS:
+            v = getattr(self, name)
+            if v is not None and not 0.0 < float(v) <= 100.0:
+                raise ValueError(f"AccountRules.{name} must be a percent in (0, 100], got {v}")
 
     @classmethod
     def from_capital_management(cls, capital_management: Mapping, *, consumer: str) -> "AccountRules":
@@ -271,21 +334,25 @@ class AccountRules:
         missing = [k for k in ACCOUNT_KEYS if k not in capital_management]
         if missing:
             raise ConfigKeyMissingError(missing, section="capital_management", consumer=consumer)
-        account_id = str(capital_management["active_account"])
-        accounts = capital_management["accounts"]
-        if not isinstance(accounts, Mapping) or account_id not in accounts:
-            raise ConfigKeyMissingError([f"accounts.{account_id}"], section="capital_management",
-                                        consumer=consumer)
-        account = accounts[account_id]
+        account_id, account = _active_account(capital_management, consumer=consumer)
         if "total_capital_inr" not in account:
             raise ConfigKeyMissingError([f"accounts.{account_id}.total_capital_inr"],
                                         section="capital_management", consumer=consumer)
+        view = active_account_view(capital_management, consumer=consumer)
         return cls(
             account_id=account_id,
             capital_inr=float(account["total_capital_inr"]),
-            per_trade_investment_fraction=float(capital_management["per_trade_investment_pct"]),
-            max_sl_fraction_of_trade=float(capital_management["max_sl_fraction_of_trade"]),
+            per_trade_investment_fraction=float(view["per_trade_investment_pct"]),
+            max_sl_fraction_of_trade=float(view["max_sl_fraction_of_trade"]),
+            **{k: float(account[k]) for k in ACCOUNT_GATE_OVERRIDE_KEYS if k in account},
         )
+
+    def gate_limit(self, name: str, gate_config: Mapping) -> float:
+        """The risk-gate limit ``name`` for this account: its own value, else the gate's."""
+        if name not in ACCOUNT_GATE_OVERRIDE_KEYS:
+            raise KeyError(f"AccountRules.gate_limit: {name!r} is not an account gate key")
+        own = getattr(self, name)
+        return float(gate_config[name]) if own is None else float(own)
 
     @property
     def investment_inr(self) -> float:
@@ -306,7 +373,9 @@ class AccountRules:
 # ─────────────────────────────────────────────────────────────────────────────
 # MINIMUM NET TARGET (user account rules, 2026-10-17)
 # ─────────────────────────────────────────────────────────────────────────────
-# Rule: a trade's TP2 profit, after round-trip trading costs and tax, must be at least
+# Rule: the COMPLETED trade's profit -- the TP1 partial plus the runner at TP2 (user
+# 2026-10-29; was TP2 on the full position) -- after round-trip trading costs and tax,
+# must be at least
 # `min_net_target_fraction_of_trade` of the money invested in the trade, where the
 # investment is `per_trade_investment_pct` of the account capital. With the declared
 # values (10% invested, 30% target, 31.2% tax) a 1 lakh account needs >= 3,000 INR net,
@@ -361,6 +430,7 @@ class NetTargetPolicy:
         if NET_TARGET_KEYS[0] not in capital_management:
             raise ConfigKeyMissingError([NET_TARGET_KEYS[0]], section="capital_management",
                                         consumer=consumer)
+        capital_management = active_account_view(capital_management, consumer=consumer)
         if not bool(capital_management[NET_TARGET_KEYS[0]]):
             return None
         missing = [k for k in NET_TARGET_KEYS if k not in capital_management]
@@ -379,7 +449,8 @@ class NetTargetPolicy:
 
 
 def target_exit_round_trip_cost_per_unit(
-    instrument_specs: Mapping | None, instrument: str, *, consumer: str,
+    instrument_specs: Mapping | None, instrument: str, *, consumer: str, price: float | None = None,
+    allow_demo_assumptions: bool = False,
 ) -> float:
     """Measured round-trip cost (price units per unit traded) of a trade closed at its target.
 
@@ -387,7 +458,8 @@ def target_exit_round_trip_cost_per_unit(
     (entry: half spread + commission + entry slippage; target exit: half spread +
     commission), built from ``instrument_specs.<SYM>.round_trip_cost``. Raises
     ``ConfigKeyMissingError`` when the block is not declared, ``KeyError`` when it is
-    incomplete, ``UnmeasuredCostError`` when its status is not MEASURED.
+    incomplete, ``UnmeasuredCostError`` when its status is not MEASURED. ``price`` prices a
+    ``FRACTION_OF_PRICE`` commission (required for that basis, ignored otherwise).
     """
     from research.costs import ComponentCostModel  # lazy: keeps core import-light
 
@@ -399,9 +471,49 @@ def target_exit_round_trip_cost_per_unit(
             section=SPEC_SECTION, consumer=consumer,
         )
     model = ComponentCostModel.from_spec_block(
-        dict(instrument_specs[instrument][ROUND_TRIP_COST_KEY]), instrument=instrument,
+        dict(instrument_specs[instrument][ROUND_TRIP_COST_KEY]), instrument=instrument, price=price,
+        allow_demo_assumptions=allow_demo_assumptions,
     )
     return model.cost_price(exit_kind=_TARGET_EXIT_KIND)
+
+
+def stop_round_trip_cost_per_unit(
+    instrument_specs: Mapping | None, instrument: str, *, consumer: str, price: float | None = None,
+    allow_demo_assumptions: bool = False,
+) -> float | None:
+    """Measured round-trip cost (price units per unit) of a trade closed at its STOP.
+
+    entry leg + stop exit leg (half spread + commission + stop slippage), priced by the same
+    authority as the target cost (``ComponentCostModel.cost_price(exit_kind="SL_HIT")``).
+    Sizing adds it to the stop distance so a full stop, costs included, never loses more than
+    the account's fixed stop budget (user 2026-10-29: "Fixed ₹3,000"). Returns None when the
+    instrument declares no ``round_trip_cost`` block (sizing then covers the price distance
+    only, as before); a declared but incomplete or unmeasured block raises.
+    """
+    if not isinstance(instrument_specs, Mapping) or not isinstance(instrument_specs.get(instrument), Mapping) \
+            or ROUND_TRIP_COST_KEY not in instrument_specs[instrument]:
+        return None
+    from research.costs import ComponentCostModel  # lazy: keeps core import-light
+
+    model = ComponentCostModel.from_spec_block(
+        dict(instrument_specs[instrument][ROUND_TRIP_COST_KEY]), instrument=instrument, price=price,
+        allow_demo_assumptions=allow_demo_assumptions,
+    )
+    return model.cost_price(exit_kind="SL_HIT")
+
+
+def require_fixed_account_budget(use_compounding, *, consumer: str) -> bool:
+    """Hard rule (user 2026-10-29): the stop budget and minimum target are FIXED rupees of the
+    selected account (₹3,000 on account B), never a share of a moving balance. A backtest that
+    compounds would move both, so ``backtest.use_compounding`` must be false."""
+    if not isinstance(use_compounding, bool):
+        raise ValueError(f"{consumer}: backtest.use_compounding must be a JSON boolean, got {use_compounding!r}")
+    if use_compounding:
+        raise ValueError(
+            f"{consumer}: backtest.use_compounding is true, but the account's stop budget and "
+            "minimum target are fixed rupees (user 2026-10-29); compounding would move both."
+        )
+    return False
 
 
 def net_profit_at_target_inr(
@@ -423,19 +535,71 @@ def net_profit_at_target_inr(
     return pre_tax * (1.0 - tax_rate) if pre_tax > 0 else pre_tax
 
 
+#: execution_planner keys that say how much of the position is closed at TP1 (strict).
+TP1_SPLIT_KEYS: tuple[str, ...] = ("partial_tp_breakeven_enabled", "partial_tp_fraction")
+
+
+def tp1_fraction_from_execution_planner(execution_planner: Mapping, *, consumer: str) -> float:
+    """Share of the lots closed at TP1: ``partial_tp_fraction`` when the partial is enabled, else 0.
+
+    STRICT read of the same two keys the backtest ledger blends with; a missing key raises.
+    """
+    missing = [k for k in TP1_SPLIT_KEYS if k not in execution_planner]
+    if missing:
+        raise ConfigKeyMissingError(missing, section="execution_planner", consumer=consumer)
+    if not bool(execution_planner["partial_tp_breakeven_enabled"]):
+        return 0.0
+    f = float(execution_planner["partial_tp_fraction"])
+    if not 0.0 <= f <= 1.0:
+        raise ValueError(f"execution_planner.partial_tp_fraction must be in [0, 1], got {f}")
+    return f
+
+
+def require_tp2_final(execution_planner: Mapping, *, consumer: str) -> bool:
+    """Hard rule (user 2026-10-29): TP2 is the final and only target in every config.
+
+    STRICT read of ``partial_tp_breakeven_enabled``: missing raises, non-bool raises, and
+    ``true`` raises, because a TP1 partial is no longer a legal configuration. Returns False
+    (the ``tp1_partial`` switch) so callers keep one value for the engine and the ledger.
+    """
+    key = "partial_tp_breakeven_enabled"
+    if key not in execution_planner:
+        raise ConfigKeyMissingError([key], section="execution_planner", consumer=consumer)
+    value = execution_planner[key]
+    if not isinstance(value, bool):
+        raise ValueError(f"{consumer}: execution_planner.{key} must be a JSON boolean, got {value!r}")
+    if value:
+        raise ValueError(
+            f"{consumer}: execution_planner.{key} is true, but TP2 is the final target in every "
+            "config (user 2026-10-29): no TP1 partial, the whole position exits at TP2 or the stop."
+        )
+    return False
+
+
+def completed_trade_target(tp1: float, tp2: float, tp1_fraction: float) -> float:
+    """Average exit price of a trade that completes: ``tp1_fraction`` of the lots at TP1 and
+    the runner at TP2 (user 2026-10-29: the completed trade, runner included, must make the
+    min net target)."""
+    return tp1_fraction * tp1 + (1.0 - tp1_fraction) * tp2
+
+
 def evaluate_net_target(
     policy: NetTargetPolicy,
     *,
     instrument_specs: Mapping | None,
     instrument: str,
     entry: float,
-    target: float,
+    tp1: float,
+    tp2: float,
+    tp1_fraction: float,
     lots: float,
     capital_inr: float,
     usd_inr_rate: float,
     consumer: str,
+    allow_demo_assumptions: bool = False,
 ) -> tuple[bool, str | None, dict[str, float]]:
-    """Does the trade's target clear the minimum net target?
+    """Does the completed trade (``tp1_fraction`` at TP1, runner at TP2) clear the minimum
+    net target?
 
     Returns ``(passed, reason, detail)``. ``reason`` is None on a pass,
     ``net_target_below_min`` when the priced net is short, or
@@ -446,7 +610,10 @@ def evaluate_net_target(
 
     try:
         spec = instrument_spec(instrument_specs, instrument, consumer=consumer)
-        cost = target_exit_round_trip_cost_per_unit(instrument_specs, instrument, consumer=consumer)
+        # A fraction-of-price fee is charged at the trade's highest level (never undercharged).
+        cost = target_exit_round_trip_cost_per_unit(instrument_specs, instrument, consumer=consumer,
+                                                    price=max(entry, tp1, tp2),
+                                                    allow_demo_assumptions=allow_demo_assumptions)
     except ConfigKeyMissingError as exc:
         keys = ",".join(getattr(exc, "missing", ()) or ()) or instrument
         return False, f"{REASON_NET_TARGET_UNPRICED}:config_key_missing:{keys}", {}
@@ -454,6 +621,7 @@ def evaluate_net_target(
         return False, f"{REASON_NET_TARGET_UNPRICED}:incomplete_spec:{exc}", {}
     except UnmeasuredCostError:
         return False, f"{REASON_NET_TARGET_UNPRICED}:cost_not_measured", {}
+    target = completed_trade_target(tp1, tp2, tp1_fraction)
     net = net_profit_at_target_inr(
         target_move_per_unit=abs(target - entry),
         round_trip_cost_per_unit=cost,
@@ -463,7 +631,11 @@ def evaluate_net_target(
         tax_rate=policy.tax_rate_on_profit,
     )
     need = policy.min_net_target_inr(capital_inr)
-    detail = {"net_inr": net, "min_net_target_inr": need, "round_trip_cost_per_unit": cost}
+    detail = {"net_inr": net, "min_net_target_inr": need, "round_trip_cost_per_unit": cost,
+              "completed_target": target,
+              # Holding time is unknown at admission: priced as a same-session trade (no swap).
+              # The backtest ledger records nights_held / carry_status at close.
+              "carry_assumed_nights": 0}
     if net >= need:
         return True, None, detail
     return False, REASON_NET_TARGET_BELOW_MIN, detail

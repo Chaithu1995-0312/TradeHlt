@@ -22,7 +22,7 @@ ATR = 1.0   # price units
 
 
 def test_schema_v8_layout():
-    assert SCHEMA_VERSION == "9.0" and CANONICAL_FEATURE_DIM == 79
+    assert SCHEMA_VERSION == "10.0" and CANONICAL_FEATURE_DIM == 79
     assert tuple(CANONICAL_FEATURES[54:71]) == cp.PATTERN_COLUMNS
     assert CANONICAL_FEATURES[71] == "morning_star"
     assert all(f"features.candle_patterns.{n}" in FORMULA_REGISTRY for n in cp.PATTERN_COLUMNS)
@@ -37,7 +37,7 @@ def test_params_strict():
 def test_shares_sum_to_one_and_zero_range_undefined():
     b, u, d = cp.wick_ratios(10.0, 12.0, 9.0, 11.0)
     assert b + u + d == pytest.approx(1.0)
-    assert cp.wick_ratios(5.0, 5.0, 5.0, 5.0) == (0.0, 0.0, 0.0)
+    assert all(np.isnan(v) for v in cp.wick_ratios(5.0, 5.0, 5.0, 5.0))
     assert not cp.size_gate(5.0, 5.0, ATR, P)
     assert not cp.size_gate(12.0, 9.0, float("nan"), P)
 
@@ -162,7 +162,7 @@ def test_vectorized_mirror_equals_scalar_identities():
         for shape, names in shapes.items():
             for fn_name in names:
                 v = getattr(cp, fn_name)(*args[shape])
-                assert out[fn_name][i] == np.float32(float(v)), (i, fn_name, out[fn_name][i], v)
+                assert (np.isnan(out[fn_name][i]) and np.isnan(v)) or out[fn_name][i] == np.float32(float(v)), (i, fn_name, out[fn_name][i], v)
         if i < 2:
             assert out["morning_star"][i] == np.float32(0.0)
             continue
@@ -173,5 +173,6 @@ def test_vectorized_mirror_equals_scalar_identities():
             bool(contig[i - 1]), bool(contig[i]), P,
         )
         assert out["morning_star"][i] == np.float32(float(star)), (i, out["morning_star"][i], star)
-    assert all(np.isfinite(out[name]).all() for name in cp.PATTERN_COLUMNS)
+    assert all(np.isfinite(out[name]).all() for name in cp.PATTERN_COLUMNS if name not in ("upper_wick_ratio", "lower_wick_ratio"))
+    assert np.isnan(out["upper_wick_ratio"][50]) and np.isnan(out["lower_wick_ratio"][50])
     assert np.isfinite(out["morning_star"]).all()

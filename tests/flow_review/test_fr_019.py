@@ -28,5 +28,10 @@ def test_expiry_retest_distance_uses_price_unit_ceiling(monkeypatch):
         outcome, engine.decider, engine.sm.telemetry is engine.telemetry,
         engine.telemetry._expansion_active)
     payload = next(args[3] for args in events if args[0] == "EXPANSION_EXPIRED")
-    expected = max(0.0, geometry.adaptive_ceiling - geometry.depth_abs)
+    # 2026-11-03: distance OUTSIDE the band [min_depth, ceiling]. The old expectation
+    # (ceiling - depth) read a depth inside the band as "far" and one above it as "0".
+    # Here depth 0.5 sits below the 1.0 floor, so the distance is floor - depth.
+    expected = max(0.0, geometry.min_depth - geometry.depth_abs,
+                   geometry.depth_abs - geometry.adaptive_ceiling)
+    assert expected > 0
     assert payload["retest_distance_abs"] == pytest.approx(expected), payload

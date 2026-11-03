@@ -10,9 +10,13 @@ Trades a confirmed swing sequence when MACD and the EMA spread agree.
   volume > 0 is required (tick volume present); confidence = base_confidence + spike_step * volume_spike
   2026-10-21 update (FM-071/072/073 magnitude bands, MagnitudeStateEncoder, ontology band edges):
     body_commitment(body_ratio) >= min_body_band           (single bar)
-    momentum_magnitude(|momentum_score| percentile over the last band_window bars) >= min_momentum_band
-    atr_magnitude(atr percentile over the last band_window bars) >= min_atr_band   (no dead market)
-  A band that cannot be evaluated yet (history shorter than band_window) is NO_TRADE.
+    momentum_magnitude(|momentum_score| percentile over the last band window) >= min_momentum_band
+    atr_magnitude(atr percentile over the last band window) >= min_atr_band   (no dead market)
+  A band that cannot be evaluated yet (history shorter than the band window) is NO_TRADE.
+  2026-10-28: the band window is a DURATION, not a bar count (user: "not 200 bars hardcoded, based
+  on span"): bars = band_window_minutes / BAR_MINUTES[timeframe], e.g. one week (10080) = 672 M15,
+  168 H1, 42 H4, 7 D1 bars. A timeframe with no fixed bar size (W1) or a duration that is not a
+  whole number of bars raises.
 
 Slots read (schema 9): higher_low, lower_high, sideways, macd_line, macd_signal, macd_hist_raw, ema_spread, volume, volume_spike
 Config section: strategy_engine.s15_structure_momentum in production JSON (strict, no defaults).
@@ -40,7 +44,7 @@ from utils.logging_config import get_flow_logger                        # type: 
 logger = get_flow_logger("STRATEGY_ENGINE")
 
 _KEYS = ("base_confidence", "spike_step", "sl_atr_mult", "tp_rr_ratio", "min_confidence",
-         "band_window", "min_body_band", "min_momentum_band", "min_atr_band")
+         "band_window_minutes", "min_body_band", "min_momentum_band", "min_atr_band")
 
 
 class S15StructureMomentum(BaseStrategy):
@@ -59,11 +63,28 @@ class S15StructureMomentum(BaseStrategy):
     def strategy_id(self) -> str:
         return "S15"
 
+    def _band_bars(self) -> int:
+        """Band window in bars of this strategy's timeframe: band_window_minutes / bar minutes."""
+        n = self.__dict__.get("_band_n")
+        if n is None:
+            from features.calendar_periods import BAR_MINUTES            # type: ignore
+            minutes = BAR_MINUTES.get(self.timeframe)
+            if minutes is None:
+                raise ValueError(f"S15: timeframe {self.timeframe!r} has no fixed bar size; "
+                                 "band_window_minutes cannot be converted to bars")
+            total = int(self._cfg["band_window_minutes"])
+            n, rem = divmod(total, minutes)
+            if rem or n < 1:
+                raise ValueError(f"S15: band_window_minutes={total} is not a whole number (>= 1) "
+                                 f"of {self.timeframe} bars ({minutes} min)")
+            self.__dict__["_band_n"] = n
+        return n
+
     def _history(self) -> dict:
         h = self.__dict__.get("_hist")
         if h is None:
             from collections import deque
-            n = int(self._cfg["band_window"])
+            n = self._band_bars()
             h = self.__dict__["_hist"] = {"atr": deque(maxlen=n), "momentum_score": deque(maxlen=n)}
         return h
 
@@ -75,14 +96,27 @@ class S15StructureMomentum(BaseStrategy):
             return self._no_trade("UNKNOWN")
         f = lambda k: self._x(features, k)   # noqa: E731  (strict: a missing schema slot raises)
         hist = self._history()
+        # SB-03: the percentile bands need band-window CONSECUTIVE TRADING bars. When this bar is not
+        # the next trading bar after the last recorded one (a missing bar, a bar skipped by a guard
+        # above, or no time -> contiguity unprovable) the earlier observations are not a valid
+        # window: restart it. Declared market closures (daily break, weekend) are NOT gaps: exact-
+        # one-bar would reset the band window at every daily break (longest run 92 bars on XAUUSD
+        # M15, measured 2026-10-28) and make S15 permanently inert.
+        ts = candle.get("timestamp")
+        if "ts" in hist and not self._contiguous(hist["ts"], ts, across_closures=True):
+            hist["atr"].clear()
+            hist["momentum_score"].clear()
+        hist["ts"] = ts
         hist["atr"].append(f("atr"))
         hist["momentum_score"].append(f("momentum_score"))
-        if len(hist["atr"]) < int(cfg["band_window"]):
+        if len(hist["atr"]) < self._band_bars():
             return self._no_trade("RANGING")
         bands = (
             self._magnitude_code("body_commitment", f("body_ratio")),
-            self._magnitude_code("momentum_magnitude", f("momentum_score"), list(hist["momentum_score"])),
-            self._magnitude_code("atr_magnitude", f("atr"), list(hist["atr"])),
+            self._magnitude_code("momentum_magnitude", f("momentum_score"), list(hist["momentum_score"]),
+                                 as_of_index=len(hist["momentum_score"]) - 1, window=self._band_bars()),
+            self._magnitude_code("atr_magnitude", f("atr"), list(hist["atr"]),
+                                 as_of_index=len(hist["atr"]) - 1, window=self._band_bars()),
         )
         mins = (int(cfg["min_body_band"]), int(cfg["min_momentum_band"]), int(cfg["min_atr_band"]))
         if any(b is None or b < m for b, m in zip(bands, mins)):

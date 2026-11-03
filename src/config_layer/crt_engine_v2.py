@@ -65,9 +65,12 @@ from config_layer.retest_geometry import (  # noqa: E402  [STORY-83.11a] shared 
     FAIL_DEPTH_ABOVE_CEILING,
     FAIL_DEPTH_BELOW_MIN,
     FAIL_OVEREXTENDED_DISPLACEMENT,
+    evaluate_pullback_retest,
     evaluate_retest_geometry,
+    retest_reference_for,
 )
 from config_layer.state_identity import CRTState, Direction, RejectReason, VALID_TRANSITIONS, CRTConfig
+from config_layer.semantic_parameters import policy as _policy
 from config_layer.crt_sweep_taxonomy import classify_sweep as _classify_sweep_geometry
 # SK-1 (2026-08-19): SP-001 single implementation (ontology structural_predicates). The three
 # sweep sites in THIS file — the authority in RangeDetector.detect_sweep and the two telemetry
@@ -203,15 +206,17 @@ class SweepEvent:
     # Populated by RangeDetector.detect_sweep via crt_sweep_taxonomy.classify_sweep.
     sweep_type:       Optional[str] = None   # 'TYPE-A' | 'TYPE-B' | 'TYPE-C' | 'TYPE-D' | None
     sweep_label:      Optional[str] = None   # 'PINBAR BEAR' | 'SHOOTING STAR' | 'HAMMER' | 'PINBAR BULL' | None
+    founding_reference: Optional[float] = None
+    founding_range_size: Optional[float] = None
 
 
 @dataclass
 class RiskScore:
-    sweep_score:    float = 0.0
-    breakout_score: float = 0.0
-    retest_score:   float = 0.0
-    time_score:     float = 0.0
-    decay_factor:   float = 1.0          # [PATCH 6] applied before final
+    sweep_score:    float = math.nan
+    breakout_score: float = math.nan
+    retest_score:   float = math.nan
+    time_score:     float = math.nan
+    decay_factor:   float = math.nan    # unavailable until explicitly computed
     score_override: Optional[float] = None  # set by soft-conf fusion to override computed final
     # [IC-007 / PLAN-002] (sweep, breakout, retest, time) weights. Default = legacy literals
     # (parity for direct constructions); production injects CRTConfig.risk_score_weights
@@ -221,7 +226,17 @@ class RiskScore:
 
     @property
     def final(self) -> float:
+        values = (*self.weights, self.sweep_score, self.breakout_score,
+                  self.retest_score, self.time_score, self.decay_factor)
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError("risk score requires finite components")
+        if len(self.weights) != 4 or any(w < 0 for w in self.weights) or not math.isclose(sum(self.weights), 1.0):
+            raise ValueError("risk weights must be nonnegative and sum to one")
+        if not all(0 <= v <= 1 for v in values[4:]):
+            raise ValueError("risk components and decay must be in [0,1]")
         if self.score_override is not None:
+            if not math.isfinite(self.score_override) or not 0 <= self.score_override <= 1:
+                raise ValueError("risk override must be in [0,1]")
             return self.score_override
         w_sweep, w_breakout, w_retest, w_time = self.weights
         raw = (
@@ -241,7 +256,7 @@ class Trade:
     sl_price:     float
     tp1_price:    float
     tp2_price:    float
-    risk_pct:       float = 0.01      # [PATCH: Proportional sizing slot]
+    risk_pct:       float = math.nan  # construction-only: no admitted economic risk yet
     runner_active:  bool  = True
     opened_at:      Optional[datetime] = None
     closed_at:      Optional[datetime] = None
@@ -256,12 +271,23 @@ class Trade:
     # be open, so an engine-state read would silently no-op after any reset — an inertness
     # bug indistinguishable from "measured and found ineffective" (cf. F-083, F-085).
     displacement_origin: Optional[float] = None
+    initial_sl_price: Optional[float] = None
+    partial_fraction: float = 0.5
+
+    def __post_init__(self):
+        if self.initial_sl_price is None:
+            self.initial_sl_price = self.sl_price
+        if not 0 <= self.partial_fraction < 1:
+            raise ValueError("partial_fraction must be in [0,1)")
+
+    @property
+    def original_risk_distance(self) -> float:
+        return abs(self.entry_price - self.initial_sl_price)
 
     @property
     def risk_reward_tp1(self) -> float:
-        if abs(self.entry_price - self.sl_price) == 0:
-            return 0.0
-        return abs(self.tp1_price - self.entry_price) / abs(self.entry_price - self.sl_price)
+        risk = self.original_risk_distance
+        return abs(self.tp1_price - self.entry_price) / risk if risk > 0 else math.nan
 
 
 @install_setup_delegation
@@ -422,6 +448,12 @@ class TelemetryCollector:
         self._expansion_max_depth: float = 0.0
         self._expansion_ceiling_at_max: float = 0.0
         self._expansion_time_to_max: int = 0
+        # depth_abs is the distance from the swept edge, so the MAX above is the farthest the
+        # expansion ran, not the deepest retrace. The deepest retrace is the MIN (closest
+        # approach to the retest band). None until a retest check has actually run.
+        self._expansion_min_depth: Optional[float] = None
+        self._expansion_ceiling_at_min: Optional[float] = None
+        self._expansion_checks: int = 0
         # Expansion dwell histogram (candles spent in EXPANSION per episode)
         self._expansion_dwells: list[int] = []
         self._expansion_start_ts: Optional[datetime] = None   # Phase 3a — wall-clock entry time
@@ -470,6 +502,9 @@ class TelemetryCollector:
             self._expansion_max_depth      = 0.0
             self._expansion_ceiling_at_max = 0.0
             self._expansion_time_to_max    = 0
+            self._expansion_min_depth      = None
+            self._expansion_ceiling_at_min = None
+            self._expansion_checks         = 0
         # Update active candidate state list (exclude RANGE / RESOLUTION)
         if (self._active_candidate is not None
                 and state_name not in ("RANGE", "RESOLUTION")
@@ -486,10 +521,14 @@ class TelemetryCollector:
         """Called once per candle in try_expansion_to_retest(), before filtering."""
         if not self._expansion_active:
             return
+        self._expansion_checks += 1
         if depth_abs > self._expansion_max_depth:
             self._expansion_max_depth      = depth_abs
             self._expansion_ceiling_at_max = ceiling
             self._expansion_time_to_max    = candle_index - self._expansion_start_idx
+        if self._expansion_min_depth is None or depth_abs < self._expansion_min_depth:
+            self._expansion_min_depth      = depth_abs
+            self._expansion_ceiling_at_min = ceiling
         # Phase 3b RC1: keep last-seen position current so RUN_END flush uses real episode end
         self._last_expansion_seen_idx = candle_index
         if candle_ts is not None:
@@ -545,19 +584,17 @@ class TelemetryCollector:
         )
 
         # Phase 3a: dual age_hours — actual from timestamps, estimated from bars x minutes-per-bar
-        _age_estimated: float = round(dwell * self.bar_minutes / 60, 2)
+        _age_estimated: float = dwell * self.bar_minutes / 60
         _age_actual: Optional[float] = None
         if self._expansion_start_ts is not None and end_ts is not None:
-            _age_actual = round(
-                (end_ts - self._expansion_start_ts).total_seconds() / 3600.0, 2
-            )
+            _age_actual = (end_ts - self._expansion_start_ts).total_seconds() / 3600.0
 
         # Phase 3b RC2: emit CLOCK_DRIFT — INFO if >10%, WARNING if >25%.
         # 5% was too aggressive: markets have gaps, DST, and exchange timestamp variance.
         if _age_actual is not None and _age_estimated > 0:
             _drift_pct = abs(_age_actual - _age_estimated) / _age_estimated
-            if _drift_pct > 0.10:  # structural: telemetry-only integrity drift severity band
-                _drift_severity = "WARNING" if _drift_pct > 0.25 else "INFO"  # structural: telemetry-only integrity drift severity band
+            if _drift_pct > _policy('telemetry.age_drift.notice'):
+                _drift_severity = "WARNING" if _drift_pct > _policy('telemetry.age_drift.warning') else "INFO"
                 emit_integrity_event(
                     "CLOCK_DRIFT", _drift_severity, "crt_engine",
                     {
@@ -575,21 +612,36 @@ class TelemetryCollector:
             else "RESET_HTF"    if "HTF" in reason
             else "RESET_RETRACE"    if "retrace" in reason.lower()
             else "RESET_EXTENSION"  if "extension" in reason.lower()
+            # Same reason strings the candidate-death taxonomy (on_reset) already names.
+            else "STOP_BREACHED"    if "stop_breached" in reason
+            else "EXPANSION_TTL_EXPIRED" if "expansion_ttl" in reason
+            else "BUILD_REJECTED"   if "trade_build_rejected" in reason
+            else "RESET_SESSION_GAP" if reason.startswith("Session gap")
             else "RESET_OTHER"
         )
+        _checked = self._expansion_checks > 0
         self._expansion_records.append({
             "kind":                        "EXPANSION_RETRACE_CHECK",
             "episode_start_idx":           self._expansion_start_idx,
             "episode_end_idx":             candle_index,
             "duration_candles":            dwell,
+            "duration_status":             "RIGHT_CENSORED" if reason == "RUN_END" else "OBSERVED_END",
+            "relative_age_drift":          abs(_age_actual - _age_estimated) / _age_estimated if _age_actual is not None and _age_estimated > 0 else None,
             "age_hours_actual":            _age_actual,          # Phase 3a — None if timestamps absent
             "age_hours_estimated":         _age_estimated,       # Phase 3a — M15 approximation
             "ended_by":                    _ended_by,            # Phase 3a
             "shadow_used":                 shadow_used,          # Phase 3a
             "candidate_age_at_entry":      candidate_age_at_entry,  # Phase 3a
-            "max_retrace_depth_abs":       self._expansion_max_depth,
-            "ceiling_at_max":              self._expansion_ceiling_at_max,
-            "time_to_max_retrace_candles": self._expansion_time_to_max,
+            # NAME TRAP, kept for existing readers: this is the FARTHEST distance from the swept
+            # edge (least retraced), not the deepest retrace. None when no check ran.
+            "max_retrace_depth_abs":       self._expansion_max_depth if _checked else None,
+            "ceiling_at_max":              self._expansion_ceiling_at_max if _checked else None,
+            "time_to_max_retrace_candles": self._expansion_time_to_max if _checked else None,
+            # Deepest retrace = closest approach to the swept edge; the retest needs
+            # min_depth <= depth <= ceiling on one bar.
+            "closest_depth_from_edge_abs": self._expansion_min_depth,
+            "ceiling_at_closest":          self._expansion_ceiling_at_min,
+            "retest_checks":               self._expansion_checks,
             "age_pct_of_threshold":        age_pct_of_threshold,         # Phase 3b — 0.0 if no TTL active
             "freshness_ratio":             round(age_pct_of_threshold / 100.0, 3),  # Phase 3b RC5
             "qualified":                   outcome == "QUALIFIED",
@@ -616,27 +668,19 @@ class TelemetryCollector:
         self._transition_counts["RANGE"] = (
             self._transition_counts.get("RANGE", 0) + 1
         )
-        # Compute expansion probability score for DISPLACEMENT+HTF resets.
-        # CH-timeframe-ssot-v2: the remaining-position term is read OUT OF THE HTF WINDOW (it was a hard-coded 4,
-        # right for a 4-bar window but saturating for the active 16-bar one). Callers that do not supply the
-        # window keep the legacy 4 and are warned once.
-        if htf_window_candles > 0:
-            _htf_window = htf_window_candles
-        else:
-            _htf_window = 4
-            if not getattr(self, "_warned_no_htf_window", False):
-                self._warned_no_htf_window = True
-                logging.getLogger("CRT.Telemetry").warning(
-                    "would_expand_score: htf_window_candles not supplied by the caller; using the legacy window of 4. "
-                    "Set engine.state.htf_window_candles next to htf_remaining_candles.")
-        _would_expand_score = 0.0
+        # Counterfactual policy evidence, never a probability or realized outcome.
+        _would_expand_score = None
+        _counterfactual_status = "NOT_APPLICABLE"
         if from_state == "DISPLACEMENT" and "HTF" in reason:
-            _would_expand_score = (
-                min(displacement_age_candles / 3, 1.0) * 0.30
-                + (0.30 if ema_aligned else 0.0)
-                + (0.25 if direction_consistent else 0.0)
-                + min(remaining_htf_candles / _htf_window, 1.0) * 0.15
-            )
+            _counterfactual_status = "HTF_WINDOW_UNAVAILABLE"
+            if htf_window_candles > 0 and 0 <= remaining_htf_candles <= htf_window_candles and displacement_age_candles >= 0:
+                _counterfactual_status = "POLICY_SCORE_ONLY"
+                _would_expand_score = (
+                    min(displacement_age_candles / _policy('telemetry.would_expand.age_scale'), 1.0) * _policy('telemetry.would_expand.age_weight')
+                    + (_policy('telemetry.would_expand.ema_weight') if ema_aligned else 0.0)
+                    + (_policy('telemetry.would_expand.direction_weight') if direction_consistent else 0.0)
+                    + remaining_htf_candles / htf_window_candles * _policy('telemetry.would_expand.remaining_weight')
+                )
         self._reset_records.append({
             "kind":                  "RESET_ATTRIBUTED",
             "candle_index":          candle_index,
@@ -652,9 +696,10 @@ class TelemetryCollector:
                 self._active_candidate.get("disp_htf_pos")
                 if self._active_candidate else None
             ),
-            "would_expand_score":    round(_would_expand_score, 4),
-            "would_expand_threshold": 0.55,
-            "would_expand":          _would_expand_score >= 0.55,
+            "would_expand_score":    round(_would_expand_score, 4) if _would_expand_score is not None else None,
+            "would_expand_threshold": _policy('telemetry.would_expand.cutoff'),
+            "would_expand":          _would_expand_score >= _policy('telemetry.would_expand.cutoff') if _would_expand_score is not None else None,
+            "counterfactual_status": _counterfactual_status,
         })
         # Close expansion episode if it was active (pass Phase 3a context for rich records)
         if from_state == "EXPANSION":
@@ -880,15 +925,29 @@ class TelemetryCollector:
         if self._active_candidate is not None:
             self._close_candidate("RUN_END", self._state_entered_idx)
 
-        _dwells = self._expansion_dwells
+        # Closed episodes include zero dwell. Right-censored observations remain in
+        # the records/counts, but cannot establish a completed-duration distribution.
+        _dwells = [r['duration_candles'] for r in self._expansion_records if r['ended_by'] != 'eof']
         _sorted_d = sorted(_dwells) if _dwells else []
+        _enough = len(_dwells) >= _policy('telemetry.dwell.minimum_sample')
+        def _percentile(p):
+            if not _enough:
+                return None
+            pos = (len(_sorted_d) - 1) * p
+            lo = math.floor(pos)
+            hi = math.ceil(pos)
+            return _sorted_d[lo] + (pos - lo) * (_sorted_d[hi] - _sorted_d[lo])
         _dwell_stats: dict = {
             "count":   len(_dwells),
-            "mean":    round(_statistics.mean(_dwells), 1)    if _dwells else 0,
-            "median":  round(_statistics.median(_dwells), 1)  if _dwells else 0,
-            "p90":     _sorted_d[int(0.90 * len(_sorted_d))]  if len(_dwells) >= 10 else 0,  # structural: percentile identity (p90) with its minimum-sample count in a diagnostic
-            "p99":     _sorted_d[int(0.99 * len(_sorted_d))]  if len(_dwells) >= 10 else 0,  # Phase 3a  # structural: percentile identity (p99) with its minimum-sample count in a diagnostic
-            "max":     max(_dwells, default=0),
+            "total_observations": len(self._expansion_records),
+            "censored_count": sum(r['ended_by'] == 'eof' for r in self._expansion_records),
+            "sample_status": 'SUFFICIENT_SAMPLE' if _enough else 'INSUFFICIENT_SAMPLE',
+            "percentile_interpolation": 'linear at (n-1)*p',
+            "mean":    _statistics.mean(_dwells) if _dwells else None,
+            "median":  _statistics.median(_dwells) if _dwells else None,
+            "p90":     _percentile(.90),
+            "p99":     _percentile(.99),
+            "max":     max(_dwells) if _dwells else None,
             # Phase 3a: ended_by_counts — primary Case A/B diagnostic
             "ended_by_counts": {
                 "retest":  sum(1 for r in self._expansion_records if r.get("ended_by") == "retest"),
@@ -901,13 +960,13 @@ class TelemetryCollector:
         # Phase 3b RC3: UNBOUNDED_STATE — CRITICAL if any episode exceeds max(P95×3, median×25).
         # P99 is self-referential with small N (the anomaly inflates P99, masking itself).
         # P95×3 is stable: normal episodes stay below, the 20k-candle outlier fires reliably.
-        if len(_dwells) >= 10:  # structural: percentile identity (p95) with its minimum-sample count in a diagnostic
+        if _enough:
             # FR-021: baseline P95 excludes the single largest dwell, otherwise at small n
             # (int(0.95*n) == n-1 for n<=20) P95 IS the outlier and the rule can never fire.
             _base   = _sorted_d[:-1]
             _p95    = _base[int(0.95 * len(_base))]
             _median = _statistics.median(_dwells)
-            _threshold = max(_p95 * 3, _median * 25)  # structural: diagnostic-only UNBOUNDED_STATE outlier rule (P95 x3, median x25)
+            _threshold = max(_p95 * _policy('telemetry.unbounded.p95_multiplier'), _median * _policy('telemetry.unbounded.median_multiplier'))
             _unbounded = [d for d in _dwells if d > _threshold]
             if _unbounded:
                 emit_integrity_event(
@@ -1058,6 +1117,8 @@ class RangeDetector:
             candle_index=current_index,   # [PATCH 2]
             sweep_type=sweep_type,        # [HANDOVER v3]
             sweep_label=sweep_label,      # [HANDOVER v3]
+            founding_reference=active_range.h_ref if direction == Direction.SHORT else active_range.l_ref,
+            founding_range_size=active_range.size,
         )
         self.log.info(
             f"Sweep | Dir={direction.value} Price={price:.5f} "
@@ -1088,7 +1149,29 @@ class StateMachine:
         # ["displacement_retrace"] at RETEST. Strict (no default): "legacy_kept_fraction" = FM-027,
         # byte-identical to before; "signed_retrace" = FM-096. Resolved once (hot loop).
         from config_layer.production_config import get_prod_section
-        self._retrace_fm = retrace_fm_for(get_prod_section("setup")["retrace_semantics"])
+        _setup = get_prod_section("setup")
+        self._retrace_fm = retrace_fm_for(_setup["retrace_semantics"])
+        # [retest reference 2026-11-03, user decision] which retest EXPANSION waits for. Strict:
+        # "swept_edge" = the [PATCH 5] band near the swept range edge (byte-identical);
+        # "displacement_pullback" = FM-096 signed retrace of the close inside the trade-intent
+        # pullback band (execution_planner.pullback_retest_depth_min..max), the same band the
+        # planner uses to call the intent a pullback (config_layer.retest_geometry).
+        self._retest_reference = retest_reference_for(_setup["retest_reference"])
+        self._pullback_band: Optional[tuple] = None
+        if self._retest_reference == "displacement_pullback":
+            if self._retrace_fm != "FM-096":
+                raise ValueError(
+                    "setup.retest_reference=displacement_pullback measures the FM-096 signed "
+                    "retrace; it needs setup.retrace_semantics=signed_retrace"
+                )
+            _ep = get_prod_section("execution_planner")
+            _lo = float(_ep["pullback_retest_depth_min"])
+            _hi = float(_ep["pullback_retest_depth_max"])
+            if not (0.0 <= _lo < _hi):
+                raise ValueError(
+                    f"execution_planner pullback band must satisfy 0 <= min < max, got {_lo}..{_hi}"
+                )
+            self._pullback_band = (_lo, _hi)
         # Optional CRT baseline trace hooks (default None — zero behavior change).
         self.trace_hooks = None
         # Phase-Topology: instance graph (WHO-loaded when provided; else module seed).
@@ -1803,6 +1886,9 @@ class StateMachine:
                 state.current_candle_index, depth_abs, adaptive_ceiling,
                 candle_ts=candle.timestamp,
             )
+        if self._retest_reference == "displacement_pullback":
+            # Telemetry above keeps the swept-edge distance in both modes; only the decision moves.
+            return self._try_pullback_retest(state, candle, ev_logger, _geo, _loc)
         if _geo.failure_reason == FAIL_DEPTH_BELOW_MIN:
             self._trace_guard(
                 guard_id="G_EXP_RET_MIN_DEPTH",
@@ -1920,6 +2006,72 @@ class StateMachine:
                  "source_name": "max(static, atr ceiling)", "source_location": _loc,
                  "formula_id": None, "feature_id": None, "config_key": None},
             ],
+        )
+
+    def _try_pullback_retest(
+        self, state: EngineState, candle: Candle, ev_logger: Optional[EventLogger],
+        geo, loc: str,
+    ) -> bool:
+        """``setup.retest_reference=displacement_pullback``: the close's FM-096 signed retrace of
+        the displacement body inside the pullback band, then the same FM-028 strength check.
+        Commits through ``_commit_retest`` exactly like the swept-edge path."""
+        disp = state.displacement_candle
+        lo, hi = self._pullback_band
+        if disp is None:
+            self._trace_guard(
+                guard_id="G_EXP_RET_PULLBACK_NO_DISP", guard_name="displacement_candle_present",
+                source_location=loc, from_state="EXPANSION", candidate_to_state="RETEST",
+                result=False, operator="displacement_candle is not None", operands=[],
+                thresholds=[], short_circuit_status="FAIL_RETURN",
+                failure_reason="no_displacement_candle",
+            )
+            return False
+        retrace = _FM_CRT["FM-096"](
+            retest_close=float(candle.close),
+            disp_open=float(disp.open),
+            disp_close=float(disp.close),
+        )
+        failure = evaluate_pullback_retest(
+            retrace=retrace,
+            displacement_atr_ratio=geo.displacement_atr_ratio,
+            pullback_min=lo, pullback_max=hi,
+            max_displacement_strength=self.config.max_displacement_strength,
+        )
+        operands = [
+            {"name": "retrace", "runtime_value": retrace, "source_class": "CRT_LOCAL_DERIVED",
+             "source_name": "FM-096(retest close, displacement open/close)", "source_location": loc,
+             "formula_id": "FM-096", "feature_id": "displacement_retrace", "config_key": None},
+            {"name": "displacement_atr_ratio", "runtime_value": geo.displacement_atr_ratio,
+             "source_class": "CRT_LOCAL_DERIVED", "source_name": "FM-028(disp.wick_size, atr)",
+             "source_location": loc, "formula_id": "FM-028",
+             "feature_id": "displacement_atr_ratio", "config_key": None},
+        ]
+        if failure is not None:
+            self._trace_guard(
+                guard_id="G_EXP_RET_PULLBACK", guard_name="retest_pullback_band",
+                source_location=loc, from_state="EXPANSION", candidate_to_state="RETEST",
+                result=False,
+                operator="pullback_min <= retrace <= pullback_max and FM-028 <= max_displacement_strength",
+                operands=operands,
+                thresholds=[
+                    {"name": "pullback_retest_depth_min", "runtime_value": lo,
+                     "config_key": "pullback_retest_depth_min",
+                     "config_source": "execution_planner", "read_location": loc},
+                    {"name": "pullback_retest_depth_max", "runtime_value": hi,
+                     "config_key": "pullback_retest_depth_max",
+                     "config_source": "execution_planner", "read_location": loc},
+                    {"name": "max_displacement_strength",
+                     "runtime_value": self.config.max_displacement_strength,
+                     "config_key": "max_displacement_strength", "config_source": "CRTConfig",
+                     "read_location": loc},
+                ],
+                short_circuit_status="FAIL_RETURN", failure_reason=failure,
+            )
+            return False
+        return self._commit_retest(
+            state, candle, ev_logger,
+            reason=f"Retest | pullback retrace={retrace:.3f} band={lo:.2f}..{hi:.2f}",
+            guard_operands=operands,
         )
 
     def _commit_retest(
@@ -2144,6 +2296,9 @@ class StateMachine:
         state.risk_score           = None
         state.direction            = Direction.NONE
         state.cached_features      = None   # [CACHE] invalidate on reset
+        # Historical approval diagnostics must not survive into another setup.
+        if hasattr(state, "bitnet_main_score"):
+            del state.bitnet_main_score
         state.construction_handover = None
         state.replay_source_policy_id = None
         state.evaluating_soft_conf = False  # clear soft conf window on every reset
@@ -2157,6 +2312,10 @@ class StateMachine:
 # ─────────────────────────────────────────────────────────────────
 # MODULE 3 — ULTRON RISK ENGINE
 # ─────────────────────────────────────────────────────────────────
+
+class ConfirmationInputUnavailable(ValueError):
+    """A soft-confirmation input is absent or nonfinite (RR-04): unavailable, not a score."""
+
 
 class UltronRiskEngine:
     """
@@ -2184,24 +2343,32 @@ class UltronRiskEngine:
     # ── Scoring components ────────────────────────────────────
 
     def score_sweep(self, sweep: SweepEvent, active_range: Range) -> float:
-        base = 0.6
-        double_bonus = 0.4 if sweep.double_confirmed else 0.0
-        ref = active_range.h_ref if sweep.direction == Direction.SHORT else active_range.l_ref
+        base = _policy('engine.sweep.base_score')
+        double_bonus = _policy('engine.sweep.double_bonus') if sweep.double_confirmed else 0.0
+        ref, size = sweep.founding_reference, sweep.founding_range_size
+        if ref is None or size is None or not math.isfinite(ref) or not math.isfinite(size) or size <= 0:
+            raise ValueError('sweep score requires its frozen founding reference and range')
         overshoot = abs(sweep.price - ref)
-        proximity_penalty = min(overshoot / active_range.size, 0.2) if active_range.size > 0 else 0.2
+        proximity_penalty = min(overshoot / size, _policy('engine.sweep.proximity_penalty_cap'))
         return min(max(0.0, base + double_bonus - proximity_penalty), 1.0)
 
     def score_breakout(self, displacement_candle: Candle, atr: float) -> float:
+        if not math.isfinite(atr) or atr <= 0 or not math.isfinite(displacement_candle.body_ratio):
+            raise ValueError('breakout score requires valid candle geometry and positive price ATR')
         body_component = min(displacement_candle.body_ratio, 1.0)
-        atr_multiple   = displacement_candle.wick_size / atr if atr > 0 else 0.0
-        atr_component  = min(atr_multiple / 3.0, 1.0)
-        return 0.5 * body_component + 0.5 * atr_component
+        atr_multiple   = displacement_candle.wick_size / atr
+        atr_component  = min(atr_multiple / _policy('engine.breakout.atr_saturation'), 1.0)
+        return _policy('engine.breakout.body_weight') * body_component + _policy('engine.breakout.atr_weight') * atr_component
 
     def score_retest(self, retest_candle: Candle, active_range: Range, direction: Direction, atr: float) -> float:
         """
         [PATCH 5] Adaptive depth ceiling used in scoring too.
         Depth from boundary → lower = better.
         """
+        if direction not in (Direction.LONG,Direction.SHORT) or not math.isfinite(atr) or atr <= 0 or active_range.size <= 0:
+            raise ValueError('retest score requires valid direction, range and positive price ATR')
+        if not math.isfinite(retest_candle.close):
+            raise ValueError('retest close must be finite')
         if direction == Direction.LONG:
             depth_abs = retest_candle.close - active_range.l_ref
         else:
@@ -2211,7 +2378,9 @@ class UltronRiskEngine:
         atr_ceiling      = self.config.retest_atr_depth_fraction * atr if atr > 0 else static_ceiling
         adaptive_ceiling = max(static_ceiling, atr_ceiling)
 
-        score = max(0.0, 1.0 - depth_abs / adaptive_ceiling) if adaptive_ceiling > 0 else 0.0
+        if not math.isfinite(adaptive_ceiling) or adaptive_ceiling <= 0:
+            raise ValueError('positive retest depth ceiling required')
+        score = min(1.0, max(0.0, 1.0 - max(0.0, depth_abs) / adaptive_ceiling))
         return score
 
     def score_time(self, timestamp: datetime) -> float:
@@ -2220,12 +2389,12 @@ class UltronRiskEngine:
             matches = len(exchange_sessions_at(timestamp, self.exchange_windows))
         else:
             t = timestamp.time()
-            matches = sum(1 for start, end in self.config.session_windows.values() if start <= t <= end)
-        if matches >= 2:
-            return 1.0
+            matches = sum(1 for start, end in self.config.session_windows.values() if start <= t < end)
+        if matches >= _policy('engine.time_score.overlap_count'):
+            return _policy('engine.time_score.overlap')
         if matches == 1:
-            return 0.8
-        return 0.0
+            return _policy('engine.time_score.single')
+        return _policy('engine.time_score.none')
 
     def compute_decay_factor(self, state: EngineState) -> float:
         """
@@ -2234,7 +2403,9 @@ class UltronRiskEngine:
         At 0 candles: factor=1.0. At 10 candles (λ=0.10): factor≈0.37.
         """
         candles_elapsed = state.current_candle_index - state.retest_candle_index
-        if candles_elapsed <= 0:
+        if candles_elapsed < 0 or not math.isfinite(self.config.score_decay_lambda) or self.config.score_decay_lambda < 0:
+            raise ValueError("retest age must be nonnegative and decay lambda finite/nonnegative")
+        if candles_elapsed == 0:
             return 1.0
         factor = math.exp(-self.config.score_decay_lambda * candles_elapsed)
         self.log.debug(
@@ -2244,21 +2415,18 @@ class UltronRiskEngine:
         return factor
 
     def compute_score(self, state: EngineState) -> RiskScore:
-        # [PLAN-002] HOW-owned weights (default tuple == legacy literals → parity)
-        rs = RiskScore(weights=tuple(self.config.risk_score_weights))
-        if state.sweep_event and state.active_range:
-            rs.sweep_score = self.score_sweep(state.sweep_event, state.active_range)
-        if state.displacement_candle:
-            rs.breakout_score = self.score_breakout(state.displacement_candle, state.atr_abs)
-        if state.retest_candle and state.active_range:
-            rs.retest_score = self.score_retest(
-                state.retest_candle, state.active_range, state.direction, state.atr_abs
-            )
-        ref_candle = state.retest_candle or state.displacement_candle
-        if ref_candle:
-            rs.time_score = self.score_time(ref_candle.timestamp)
-
-        rs.decay_factor = self.compute_decay_factor(state)   # [PATCH 6]
+        if (state.sweep_event is None or state.active_range is None
+                or state.displacement_candle is None or state.retest_candle is None
+                or state.direction not in (Direction.LONG, Direction.SHORT)):
+            raise ConfirmationInputUnavailable("risk score requires complete sweep/range/displacement/retest/direction")
+        rs = RiskScore(
+            weights=tuple(self.config.risk_score_weights),
+            sweep_score=self.score_sweep(state.sweep_event, state.active_range),
+            breakout_score=self.score_breakout(state.displacement_candle, state.atr_abs),
+            retest_score=self.score_retest(state.retest_candle, state.active_range, state.direction, state.atr_abs),
+            time_score=self.score_time(state.retest_candle.timestamp),
+            decay_factor=self.compute_decay_factor(state),
+        )
 
         self.log.info(
             f"RiskScore | sweep={rs.sweep_score:.3f} breakout={rs.breakout_score:.3f} "
@@ -2279,6 +2447,51 @@ class UltronRiskEngine:
 
     # ── Soft Confirmation Manifold ────────────────────────────
 
+    def _bitnet_rejects(self, state: EngineState, *, cache: bool) -> bool:
+        """BitNet main gate when ``use_bitnet`` is on (RR-03). Enabled means REQUIRED: an
+        incomplete feature cache or a nonfinite / out-of-[0,1] score rejects; it is never
+        skipped. A failed registry serve contract still raises (fail-closed, P1)."""
+        # CH-002: CRT cache uses FM-027/028 keys; BitNet model input schema still
+        # expects legacy training names (retest_depth/disp_strength). Map only at
+        # the BitNet call boundary — do not re-emit collision keys on the cache.
+        # FM-070 (2026-07-31): same pattern for candles_since_retest_state, which resolves the
+        # name collision with the pipeline's FM-065 (bars-since-SWEEP, renamed to
+        # `candles_since_sweep` at schema v6.0 — the two names are now disjoint at the source).
+        required = ["body_ratio", "displacement_retrace", "displacement_atr_ratio"]
+        if not state.cached_features or not all(k in state.cached_features for k in required):
+            self.log.warning("REJECTED: BitNet enabled but its feature cache is incomplete")
+            return True
+        # P1 BitNet registry governance: fail-closed when enabled without
+        # an active selection (Exists≠Selected≠Enabled).
+        try:
+            from bitnet.bitnet_registry import assert_serve_allowed
+            assert_serve_allowed(use_bitnet=True)
+        except Exception as _bn_reg_exc:
+            self.log.error("BitNet registry serve contract failed: %s", _bn_reg_exc)
+            raise
+        # An age, feature or artifact change changes the measurement. Always score
+        # the current inputs; `cache` retains only a diagnostic for legacy callers.
+        features = state.cached_features.copy()
+        features["atr"] = state.atr_abs
+        features["candles_since_retest_state"] = _FM_CRT["FM-070"](
+            state.current_candle_index, state.retest_candle_index
+        )
+        _bn_in = dict(features)
+        _bn_in["retest_depth"] = float(features["displacement_retrace"])
+        _bn_in["disp_strength"] = float(features["displacement_atr_ratio"])
+        _bn_in["candles_since_retest"] = float(features["candles_since_retest_state"])
+        bn_score = float(bitnet_score(_bn_in))
+        if cache:
+            state.bitnet_main_score = bn_score
+        if not (math.isfinite(bn_score) and 0.0 <= bn_score <= 1.0):
+            self.log.warning("REJECTED: BitNet score unavailable or out of [0,1] (%r)", bn_score)
+            return True
+        self.log.info(f"BitNetMain Score: {bn_score:.4f}")
+        if bn_score < self.config.bitnet_main_threshold:
+            self.log.warning(f"REJECTED BY BITNET MAIN (score={bn_score:.3f})")
+            return True
+        return False
+
     def compute_soft_confirmation(
         self, candle: Candle, state: EngineState
     ) -> float:
@@ -2294,6 +2507,28 @@ class UltronRiskEngine:
         C = 0.7 × linear_blend + 0.3 × min(f_body, f_mom)  [Weak-Link Penalty]
         """
         w_body, w_mom, w_dist, w_disp = self.config.conf_weights
+        if (not all(math.isfinite(w) and w >= 0 for w in self.config.conf_weights)
+                or not math.isclose(sum(self.config.conf_weights), 1.0)
+                or not 0 <= self.config.weak_link_weight <= 1
+                or not 0 <= self.config.conf_floor <= 1
+                or self.config.confirmation_body_min <= 0
+                or not math.isfinite(candle.body_ratio)):
+            raise ValueError("invalid confirmation component, weights, floor or scale")
+
+        # RR-04: an absent input is unavailable, never a finite component (zero ATR used to
+        # yield f_mom=f_disp=0 and NaN EMAs a clamped f_mom=1; the floor then hid both).
+        rng = state.active_range
+        disp = state.displacement_candle
+        if (state.direction not in (Direction.LONG, Direction.SHORT)
+                or not (math.isfinite(state.atr_abs) and state.atr_abs > 0)
+                or not (math.isfinite(state.ema_fast_val) and math.isfinite(state.ema_slow_val))
+                or rng is None or not (math.isfinite(rng.size) and rng.size > 0)
+                or not all(math.isfinite(v) for v in (rng.l_ref, rng.h_ref, candle.close))
+                or disp is None
+                or not (math.isfinite(disp.open) and math.isfinite(disp.close))):
+            raise ConfirmationInputUnavailable(
+                "soft confirmation needs direction, finite positive ATR, finite EMAs, "
+                "a positive active range and the displacement candle")
 
         # 1. Body ratio — normalised to confirmation_body_min target
         f_body = min(1.0, candle.body_ratio / self.config.confirmation_body_min)
@@ -2301,23 +2536,23 @@ class UltronRiskEngine:
         # 2. Smoothed momentum — EMA fast/slow spread normalised by ATR
         dir_mult = 1.0 if state.direction == Direction.LONG else -1.0
         mom_delta = (state.ema_fast_val - state.ema_slow_val) * dir_mult
-        f_mom = max(0.0, min(1.0, mom_delta / state.atr_abs)) if state.atr_abs > 0 else 0.0
+        f_mom = max(0.0, min(1.0, mom_delta / state.atr_abs))
 
         # 3. Non-linear distance decay — Gaussian penalty for late entries
-        rng = state.active_range
         static_ceiling  = self.config.retest_depth_max * rng.size
-        atr_ceiling     = self.config.retest_atr_depth_fraction * state.atr_abs if state.atr_abs > 0 else static_ceiling
+        atr_ceiling     = self.config.retest_atr_depth_fraction * state.atr_abs
         adaptive_ceiling = max(static_ceiling, atr_ceiling)
         if state.direction == Direction.LONG:
             depth = abs(candle.close - rng.l_ref)
         else:
             depth = abs(rng.h_ref - candle.close)
-        f_dist = math.exp(-((depth / adaptive_ceiling) ** 2)) if adaptive_ceiling > 0 else 0.0
+        if not math.isfinite(adaptive_ceiling) or adaptive_ceiling <= 0:
+            raise ConfirmationInputUnavailable("confirmation distance ceiling must be finite and positive")
+        f_dist = math.exp(-((depth / adaptive_ceiling) ** 2))
 
         # 4. Displacement strength — structural inheritance
-        disp      = state.displacement_candle
-        disp_move = abs(disp.close - disp.open) if disp else 0.0
-        f_disp    = min(1.0, disp_move / (1.5 * state.atr_abs)) if state.atr_abs > 0 else 0.0
+        disp_move = abs(disp.close - disp.open)
+        f_disp = min(1.0, disp_move / (_policy('engine.confirmation.displacement_scale') * state.atr_abs))
 
         # Linear blend
         C_linear = (w_body * f_body) + (w_mom * f_mom) + (w_dist * f_dist) + (w_disp * f_disp)
@@ -2326,7 +2561,7 @@ class UltronRiskEngine:
         weak_link = min(f_body, f_mom)
         C = (1.0 - self.config.weak_link_weight) * C_linear + self.config.weak_link_weight * weak_link
 
-        C = max(self.config.conf_floor, C)
+        C = min(1.0, max(self.config.conf_floor, C))
 
         self.log.debug(
             f"SoftConf | C={C:.3f} body={f_body:.2f} mom={f_mom:.2f} "
@@ -2348,6 +2583,8 @@ class UltronRiskEngine:
         Tier 2: S ≥ tier_2_threshold → half risk
         """
         # Hard gates (unchanged)
+        if not math.isfinite(conf_candle.body_ratio):
+            return False, RejectReason.LOW_SCORE, 0.0
         if self._news_active:
             return False, RejectReason.NEWS_FILTER, 0.0
         if self._current_spread_pct > self.config.max_spread_pct:
@@ -2356,7 +2593,13 @@ class UltronRiskEngine:
         # Structural score G (Ultron base)
         #rs = self.compute_score(state)
 
-        rs = self.compute_score(state)
+        try:
+            rs = self.compute_score(state)
+            _ = rs.final
+        except (ConfirmationInputUnavailable, ValueError) as exc:
+            state.risk_score = None
+            self.log.warning("REJECTED: structural score unavailable (%s)", exc)
+            return False, RejectReason.LOW_SCORE, 0.0
         state.risk_score = rs
 
         # -----------------------------
@@ -2368,41 +2611,18 @@ class UltronRiskEngine:
         # FM-070 (2026-07-31): same pattern for candles_since_retest_state, which resolves the
         # name collision with the pipeline's FM-065 (bars-since-SWEEP, renamed to
         # `candles_since_sweep` at schema v6.0 — the two names are now disjoint at the source).
-        required = ["body_ratio", "displacement_retrace", "displacement_atr_ratio"]
-
-        if state.cached_features and all(k in state.cached_features for k in required):
-            features = state.cached_features.copy()
-            features["atr"] = state.atr_abs
-            features["candles_since_retest_state"] = _FM_CRT["FM-070"](
-                state.current_candle_index, state.retest_candle_index
-            )
-
-            if self.config.use_bitnet:
-                # P1 BitNet registry governance: fail-closed when enabled without
-                # an active selection (Exists≠Selected≠Enabled).
-                try:
-                    from bitnet.bitnet_registry import assert_serve_allowed
-                    assert_serve_allowed(use_bitnet=True)
-                except Exception as _bn_reg_exc:
-                    self.log.error(
-                        "BitNet registry serve contract failed: %s", _bn_reg_exc
-                    )
-                    raise
-                _bn_in = dict(features)
-                _bn_in["retest_depth"] = float(features["displacement_retrace"])
-                _bn_in["disp_strength"] = float(features["displacement_atr_ratio"])
-                _bn_in["candles_since_retest"] = float(features["candles_since_retest_state"])
-                bn_score = bitnet_score(_bn_in)
-                self.log.info(f"BitNetMain Score: {bn_score:.4f}")
-                if bn_score < self.config.bitnet_main_threshold:
-                    self.log.warning(f"REJECTED BY BITNET MAIN (score={bn_score:.3f})")
-                    return False, RejectReason.LOW_SCORE, 0.0
-# else: BitNet is disabled – no check
+        if self.config.use_bitnet and self._bitnet_rejects(state, cache=False):
+            return False, RejectReason.LOW_SCORE, 0.0
+        # else: BitNet is disabled – no check
         state.risk_score = rs
         G = rs.final
 
-        # Confirmation score C
-        C = self.compute_soft_confirmation(conf_candle, state)
+        # Confirmation score C (RR-04: unavailable inputs reject, never score)
+        try:
+            C = self.compute_soft_confirmation(conf_candle, state)
+        except ConfirmationInputUnavailable as exc:
+            self.log.warning("REJECTED: confirmation unavailable (%s)", exc)
+            return False, RejectReason.LOW_SCORE, 0.0
 
         # Geometric fusion
         S = (G ** self.config.conf_alpha) * (C ** self.config.conf_beta)
@@ -2442,7 +2662,13 @@ class UltronRiskEngine:
         #rs = self.compute_score(state)
         
 
-        rs = self.compute_score(state)
+        try:
+            rs = self.compute_score(state)
+            _ = rs.final
+        except (ConfirmationInputUnavailable, ValueError) as exc:
+            state.risk_score = None
+            self.log.warning("REJECTED: structural score unavailable (%s)", exc)
+            return False, RejectReason.LOW_SCORE
         state.risk_score = rs
 
         # -----------------------------
@@ -2450,29 +2676,10 @@ class UltronRiskEngine:
         # -----------------------------
         # FM-070 (2026-07-31): candles_since_retest_state resolves the historical name
         # collision with the pipeline's FM-065 (bars-since-SWEEP) — same CH-002 alias pattern.
-        required = ["body_ratio", "displacement_retrace", "displacement_atr_ratio"]
-
-        if state.cached_features and all(k in state.cached_features for k in required):
-            features = state.cached_features.copy()
-            features["atr"] = state.atr_abs
-            features["candles_since_retest_state"] = _FM_CRT["FM-070"](
-                state.current_candle_index, state.retest_candle_index
-            )
-
-            if not hasattr(state, "bitnet_main_score"):
-                _bn_in = dict(features)
-                _bn_in["retest_depth"] = float(features["displacement_retrace"])
-                _bn_in["disp_strength"] = float(features["displacement_atr_ratio"])
-                _bn_in["candles_since_retest"] = float(features["candles_since_retest_state"])
-                state.bitnet_main_score = bitnet_score(_bn_in)
-
-            bitnet_main_score = state.bitnet_main_score
-
-            self.log.info(f"BitNetMain Score: {bitnet_main_score:.4f}")
-
-            if bitnet_main_score < self.config.bitnet_main_threshold:
-                self.log.warning(f"REJECTED BY BITNET MAIN (score={bitnet_main_score:.3f})")
-                return False, RejectReason.LOW_SCORE, 0.0
+        # RR-03: same enabled-means-required gate as approve_with_soft_conf (this path used to
+        # run BitNet whenever a cache existed, even with use_bitnet off, and returned 3 values).
+        if self.config.use_bitnet and self._bitnet_rejects(state, cache=True):
+            return False, RejectReason.LOW_SCORE
         state.risk_score = rs
 
         penalty = 0.0
@@ -2481,15 +2688,15 @@ class UltronRiskEngine:
         # SESSION PENALTY (SOFT)
         ref_candle = state.retest_candle or state.displacement_candle
         if ref_candle and self.score_time(ref_candle.timestamp) == 0.0:
-            penalty += 0.10   # reduced
+            penalty += _policy('engine.approval.off_session_penalty')
 
         # DOUBLE SWEEP
         if state.sweep_event:
             if state.sweep_event.double_confirmed:
-                bonus += 0.10
+                bonus += _policy('engine.approval.double_sweep_bonus')
             
 
-        adjusted_score = rs.final - penalty + bonus
+        adjusted_score = min(1.0, max(0.0, rs.final - penalty + bonus))
 
         if adjusted_score < self.config.score_threshold:
             self.log.warning(
@@ -2531,8 +2738,15 @@ class ExecutionEngine:
         *,
         sl_anchor: str,
         target_policy: str,
+        tp1_partial: bool,
     ):
         self.config = config
+        # Not a CRTConfig field; fed from execution_planner.partial_tp_breakeven_enabled.
+        # True = legacy (half at TP1, stop trailed half-way, runner to TP2). False (user
+        # 2026-10-29) = TP1 is not an event: original stop, whole position exits at TP2 or SL.
+        if not isinstance(tp1_partial, bool):
+            raise ValueError(f"tp1_partial must be a bool, got {tp1_partial!r}")
+        self.tp1_partial = tp1_partial
         # [K23 F3] Not a CRTConfig field (census pins); fed from backtest.sl_anchor.
         # "displacement" = legacy; "sweep_extreme" = swept wick extreme -/+ sl_atr_buffer*atr.
         if sl_anchor not in ("displacement", "sweep_extreme"):
@@ -2546,6 +2760,14 @@ class ExecutionEngine:
                 f"target_policy must be 'fixed_r' or 'structural_tp2', got {target_policy!r}"
             )
         self.target_policy = target_policy
+        # Risk per trade = the selected account's fixed stop budget, SL_max / K (user 2026-11-04:
+        # "follow account C"), the same AccountRules the backtest journal sizes with. Strict:
+        # a missing capital_management key or undeclared account raises.
+        from config_layer.production_config import get_prod_section
+        from core.position_sizing import AccountRules
+        self._account_risk_fraction = AccountRules.from_capital_management(
+            get_prod_section("capital_management"), consumer="ExecutionEngine",
+        ).max_sl_fraction_of_capital
         self.log = logging.getLogger("CRT.Execution")
         self._trade_counter = 0
         self.last_build_attempt: Optional[BuildAttempt] = None
@@ -2652,11 +2874,11 @@ class ExecutionEngine:
         rd = float(inputs["displacement_retrace"])
         csr = int(inputs["candles_since_sweep"])
         mom = float(inputs["momentum_score"])
-        if 0.3 <= rd <= 0.7 and csr <= 5 and mom * sign > 0:
+        if _policy('engine.intent.pullback.lower') <= rd <= _policy('engine.intent.pullback.upper') and csr <= _policy('engine.intent.pullback.recency') and mom * sign > 0:
             return "pullback"
         body = float(inputs["body_ratio"])
         disp = float(inputs["displacement_atr_ratio"])
-        if body > 0.6 and disp > breakout_disp_threshold:
+        if body > _policy('engine.intent.breakout.body_min') and disp > breakout_disp_threshold:
             return "breakout"
         return "reversal"
 
@@ -2674,6 +2896,11 @@ class ExecutionEngine:
         direction = state.direction
 
         atr = state.atr_abs
+        if (state.retest_candle is None or not math.isfinite(atr) or atr <= 0
+                or not all(math.isfinite(v) and v > 0 for v in (rng.h_ref,rng.l_ref))
+                or rng.h_ref <= rng.l_ref):
+            self._remember_build('REJECTED','BUILD_MEASUREMENT_UNAVAILABLE',None,None,direction)
+            return None
         entry = state.retest_candle.close if entry_price is None else entry_price
         if entry_price is not None:
             if (isinstance(entry_price, bool) or not isinstance(entry_price, (int, float))
@@ -2681,6 +2908,9 @@ class ExecutionEngine:
                 self._remember_build("REJECTED", "invalid_entry_price", None, None, direction)
                 return None
             entry = float(entry_price)
+        if not math.isfinite(entry) or entry <= 0:
+            self._remember_build('REJECTED','BUILD_MEASUREMENT_UNAVAILABLE',None,None,direction)
+            return None
 
         # ── SL anchored to displacement candle extreme ────────────────────────
         # The displacement candle is the structural event that created the move.
@@ -2707,6 +2937,9 @@ class ExecutionEngine:
         # `stop_price` (entry-chain 2026-10-01) so the RETEST stop guard reads the SAME formula
         # this method trades -- one authority, no second copy.
         sl = self.stop_price(state)
+        if not math.isfinite(sl) or sl <= 0:
+            self._remember_build('REJECTED','BUILD_MEASUREMENT_UNAVAILABLE',sl,entry,direction)
+            return None
 
         # ── Inverted SL guard ──────────────────────────────────────────────
         # Rejects when SL lands on the wrong side of entry — happens when the
@@ -2778,17 +3011,19 @@ class ExecutionEngine:
         # 1. Gaussian scorer already wrote risk_pct onto the Trade object via runner
         #    (runner calls engine.state.active_trade.risk_pct = ... before journaling)
         # 2. Ultron RiskScore is available → use band table
-        # 3. Fallback: minimum viable risk (0.5% — never 0)
-        if state.risk_score and risk_engine:
-            risk_pct = risk_engine.resolve_risk_pct(state.risk_score.final)
-            if risk_pct == 0.0:
-                risk_pct = 0.005   # floor — score below all bands still gets minimum
-        elif state.risk_score:
-            # No Ultron engine passed but score exists — map linearly
-            raw = state.risk_score.final
-            risk_pct = max(0.005, min(0.015, raw * 0.015))
-        else:
-            risk_pct = 0.005   # warmup / no-score default
+        # Missing score/policy is unavailable; construction cannot manufacture risk.
+        # The risk itself is the selected account's fixed fraction (ExecutionEngine.__init__).
+        # It used to come from the score band table (sizing_bands), which refused any score below
+        # its lowest band (0.55) although the soft confirmation approves from tier_2_threshold
+        # (0.30), and nothing on the backtest rail sizes from that band: the journal sizes from
+        # the same account budget. Evidence: docs/analysis/layer-trace-xauusd-1m-2026-11-03.md.
+        if not (state.risk_score and risk_engine):
+            self._remember_build('REJECTED', 'RISK_SCORE_OR_POLICY_UNAVAILABLE', sl, entry, direction)
+            return None
+        risk_pct = self._account_risk_fraction
+        if not math.isfinite(risk_pct) or not 0 < risk_pct <= 1:
+            self._remember_build('REJECTED', 'ACCOUNT_RISK_INVALID', sl, entry, direction)
+            return None
 
         trade = Trade(
             id=self._next_id(),
@@ -2814,6 +3049,8 @@ class ExecutionEngine:
         return trade
 
     def open_trade(self, trade: Trade, timestamp: datetime) -> None:
+        if not math.isfinite(trade.risk_pct) or not 0 < trade.risk_pct <= 1:
+            raise ValueError('trade opening requires an admitted positive capital risk fraction')
         trade.opened_at = timestamp
         trade.status = "OPEN"
         self.log.info(f"Trade OPENED | {trade.id} @ {timestamp}")
@@ -2840,10 +3077,16 @@ class ExecutionEngine:
         if hit_tp2:
             # FR-016: a price already through TP2 on an OPEN trade (gap / close-only feed)
             # books the TP1 half at TP1 and the runner at TP2 — same as TP1 then TP2.
+            if not self.tp1_partial:
+                # No partial: the whole position reaches TP2.
+                trade.pnl    = pnl_direction * (trade.tp2_price - trade.entry_price)
+                trade.status = "TP2"
+                self.log.info(f"Trade TP2 HIT | {trade.id} | no partial | total={trade.pnl:.5f}")
+                return "TP2"
             if trade.status == "OPEN":
-                trade.partial_pnl = 0.5 * pnl_direction * (trade.tp1_price - trade.entry_price)
+                trade.partial_pnl = trade.partial_fraction * pnl_direction * (trade.tp1_price - trade.entry_price)
             # Runner (50%) reaches full target
-            runner_pnl   = 0.5 * pnl_direction * (trade.tp2_price - trade.entry_price)
+            runner_pnl   = (1 - trade.partial_fraction) * pnl_direction * (trade.tp2_price - trade.entry_price)
             trade.pnl    = trade.partial_pnl + runner_pnl
             trade.status = "TP2"
             self.log.info(
@@ -2856,7 +3099,7 @@ class ExecutionEngine:
             if trade.status == "TP1":
                 # [P2] Runner stopped at breakeven — SL was moved to entry after TP1
                 # No additional loss on the runner; only partial_pnl counts
-                trade.pnl    = trade.partial_pnl   # 0 on the runner (BE hit)
+                trade.pnl = trade.partial_pnl + (1 - trade.partial_fraction) * pnl_direction * (trade.sl_price - trade.entry_price)
                 trade.status = "STOPPED"
                 self.log.info(
                     f"Trade BE HIT | {trade.id} | "
@@ -2869,9 +3112,9 @@ class ExecutionEngine:
                 self.log.info(f"Trade STOPPED | {trade.id} | PnL={trade.pnl:.5f}")
             return "STOPPED"
 
-        if hit_tp1 and trade.status == "OPEN":
+        if hit_tp1 and trade.status == "OPEN" and self.tp1_partial:
             # [P2] Partial close: book 50% of the TP1 move
-            trade.partial_pnl = 0.5 * pnl_direction * (trade.tp1_price - trade.entry_price)
+            trade.partial_pnl = trade.partial_fraction * pnl_direction * (trade.tp1_price - trade.entry_price)
             trade.pnl         = trade.partial_pnl
             # [Phase-A.2] Half-way trail-SL on the runner: locks in 0.5R minimum
             # instead of plain breakeven. SL = entry + 0.5 * (TP1 − entry).
@@ -2901,7 +3144,7 @@ class ExecutionEngine:
             return "UNCHANGED"
         pnl_direction = 1 if trade.direction == Direction.LONG else -1
         if trade.status == "TP1":
-            runner_pnl = 0.5 * pnl_direction * (exit_price - trade.entry_price)
+            runner_pnl = (1 - trade.partial_fraction) * pnl_direction * (exit_price - trade.entry_price)
             trade.pnl = trade.partial_pnl + runner_pnl
         else:
             trade.pnl = pnl_direction * (exit_price - trade.entry_price)
@@ -2927,7 +3170,7 @@ class ExecutionEngine:
             return "UNCHANGED"
         pnl_direction = 1 if trade.direction == Direction.LONG else -1
         if trade.status == "TP1":
-            runner_pnl = 0.5 * pnl_direction * (exit_price - trade.entry_price)
+            runner_pnl = (1 - trade.partial_fraction) * pnl_direction * (exit_price - trade.entry_price)
             trade.pnl = trade.partial_pnl + runner_pnl
         else:
             trade.pnl = pnl_direction * (exit_price - trade.entry_price)
@@ -2952,7 +3195,7 @@ class ExecutionEngine:
             return "UNCHANGED"
         pnl_direction = 1 if trade.direction == Direction.LONG else -1
         if trade.status == "TP1":
-            runner_pnl = 0.5 * pnl_direction * (exit_price - trade.entry_price)
+            runner_pnl = (1 - trade.partial_fraction) * pnl_direction * (exit_price - trade.entry_price)
             trade.pnl = trade.partial_pnl + runner_pnl
         else:
             trade.pnl = pnl_direction * (exit_price - trade.entry_price)
@@ -3039,7 +3282,8 @@ class CRTEngine:
                  trade_ttl_candles: Optional[int],
                  decider: str,
                  entry_semantics: str,
-                 retest_stop_guard: bool):
+                 retest_stop_guard: bool,
+                 tp1_partial: bool):
         # EPIC-84 (no defaults): every behaviour argument is required and declared. None stays a
         # declared value where it means "off" (exchange_session_windows=None: static windows;
         # trade_ttl_candles=None: no time-stop). Production callers use CRTEngine.from_setup.
@@ -3079,6 +3323,7 @@ class CRTEngine:
         self.risk      = UltronRiskEngine(self.config)
         self.executor = ExecutionEngine(
             self.config, sl_anchor=sl_anchor, target_policy=target_policy,  # [K23 F3] / [83.11]
+            tp1_partial=tp1_partial,   # execution_planner.partial_tp_breakeven_enabled
         )
         # [STORY-83.11 §3.2 key 3] Not a CRTConfig field; fed from setup.trade_ttl_candles.
         # None (default) = no time-stop = today. See §6 for the seam/pricing/counting contract
@@ -3220,7 +3465,8 @@ class CRTEngine:
                    trade_ttl_candles=setup.trade_ttl_candles,
                    decider=setup.decider,
                    entry_semantics=setup.entry_semantics,
-                   retest_stop_guard=setup.retest_stop_guard)
+                   retest_stop_guard=setup.retest_stop_guard,
+                   tp1_partial=setup.tp1_partial)
         engine.configure_construction_route(setup.construction_route)
         return engine
 
@@ -3324,13 +3570,15 @@ class CRTEngine:
             return candle.close < origin
         return candle.close > origin
 
-    @staticmethod
-    def _intrabar_trigger_price(trade: Trade, candle: Candle) -> float:
+    def _intrabar_trigger_price(self, trade: Trade, candle: Candle) -> float:
         """[trust-layer F2/WS4B] Intrabar high/low-touch trigger price for the active
         trade, with conservative same-bar ordering (SL assumed hit before TP when a bar
         spans both). Returns the price to feed ExecutionEngine.update_trade so its
         existing TP2>SL>TP1 logic fires; returns candle.close when nothing is touched.
-        MEASURE-ONLY — only reached when TRUST_INTRABAR_TOUCH=1."""
+        MEASURE-ONLY — only reached when TRUST_INTRABAR_TOUCH=1.
+
+        With the TP1 partial off (``executor.tp1_partial`` False, user 2026-10-29) TP1 is not
+        an event: an OPEN trade is triggered only by its stop or TP2."""
         is_long = trade.direction == Direction.LONG
         hi, lo = candle.high, candle.low
         sl, tp1, tp2 = trade.sl_price, trade.tp1_price, trade.tp2_price
@@ -3345,7 +3593,10 @@ class CRTEngine:
         else:                              # OPEN: full SL or first partial TP1
             if sl_touch:                   # conservative: SL before TP1 on a spanning bar
                 return sl
-            if tp1_touch:
+            if not self.executor.tp1_partial:
+                if tp2_touch:              # no partial: the whole position targets TP2
+                    return tp2
+            elif tp1_touch:
                 return tp1
         return candle.close
 
@@ -3492,6 +3743,8 @@ class CRTEngine:
             direction=direction,
             price=sweep_c.high if direction == Direction.SHORT else sweep_c.low,
             candle=sweep_c, double_confirmed=False, candle_index=sweep_c.index,
+            founding_reference=h_ref if direction == Direction.SHORT else l_ref,
+            founding_range_size=h_ref - l_ref,
         )
         self.state.displacement_candle = disp_c
 
@@ -3645,9 +3898,14 @@ class CRTEngine:
         """entry_semantics="resting_order": fill the order at the RETEST close, on the bar that
         founded the RETEST (called right after BEGIN_SOFT_CONF). The soft-confirmation bars that
         follow are walked for SL/TP by the trade-management block, which runs before the state
-        machine. No score exists yet, so `build_trade` stamps the floor risk_pct (0.5%); that
-        stamp is not used for sizing (the ledger sizes from backtest.risk_pct_per_trade).
+        machine. Compute the complete structural score for its declared sizing band;
+        confirmation approval remains separate. Missing score/policy rejects construction.
         """
+        try:
+            self.state.risk_score = self.risk.compute_score(self.state)
+        except (ConfirmationInputUnavailable, ValueError) as exc:
+            self.log.warning('Resting construction score unavailable: %s', exc)
+            self.state.risk_score = None
         trade = self.executor.build_trade(self.state, self.risk)
         if trade is None:
             self._reject_failed_build(candle, 0.0, action)
@@ -4387,6 +4645,37 @@ class CRTEngine:
             "cached_session":        _session,
             "cached_double_sweep":   _dsweep,
         }
+
+
+    def reject_unbooked_trade(self, trade_id: str, candle: Candle, *, reason: str) -> None:
+        """Release a newborn intent refused by its execution rail's journal.
+
+        The caller must have a recorded admission refusal and no admitted row. This
+        is not an exit: no realised PnL or closing fill is created. An older or partly
+        realised position cannot be cancelled through this handover operation.
+        """
+        trade = self.state.active_trade
+        if trade is None or trade.id != trade_id:
+            raise ValueError("Journal refusal does not identify the active trade")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("Journal refusal requires a nonempty admission reason")
+        if (trade.status != "OPEN" or trade.closed_at is not None
+                or trade.open_candle_index != self.state.current_candle_index
+                or trade.opened_at != candle.timestamp or trade.pnl != 0.0
+                or trade.partial_pnl != 0.0
+                or self.state.current_state not in (CRTState.RETEST, CRTState.EXECUTION)):
+            raise ValueError("Only a same-bar, unrealised newborn intent may be rejected")
+        self.ev_log.record(
+            "TRADE_ADMISSION_REJECTED", candle,
+            state_from=self.state.current_state.name,
+            reason=f"Journal refused trade {trade.id}: {reason}",
+            metadata={"id": trade.id, "admission_reason": reason, "pnl_booked": False},
+        )
+        trade.status = "REJECTED"
+        self.state.active_trade = None
+        self.sm.reset_to_range(
+            self.state, f"journal_admission_rejected:{reason}", candle, self.ev_log,
+        )
 
 
 def state_risk_score(state: EngineState) -> Optional[float]:

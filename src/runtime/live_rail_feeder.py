@@ -11,6 +11,9 @@ import pandas as pd
 
 from features.feature_pipeline import FeaturePipeline, build_features, required_warmup_rows
 from features.feature_schema import CANONICAL_FEATURES
+from features.strategy_context import (
+    STRATEGY_CONTEXT_KEY, build_context, context_arrays, context_for_row,
+)
 from inout.live_rail.types import ClosedBar
 from utils.logging_config import get_flow_logger
 
@@ -110,6 +113,7 @@ class LiveRailFeeder:
         self._warmup = int(required_warmup_rows())
         self._last_features: dict[str, float] | None = None
         self._last_bar_features: dict[str, float] | None = None
+        self._last_context: dict | None = None
         self._features_for_n = -1
         self._crt_shadow = crt_shadow
 
@@ -127,6 +131,7 @@ class LiveRailFeeder:
         self._features_for_n = -1
         self._last_features = None
         self._last_bar_features = None
+        self._last_context = None
         if self._crt_shadow is not None:
             # Every bar reaches the shadow engine, warmup included (its driver skips warmup
             # itself). Its `bar_features` are this bar's pipeline row read through
@@ -182,6 +187,11 @@ class LiveRailFeeder:
         out[_FRAG2_KEY] = portfolio_state[_FRAG2_KEY]
         for name, value in self._last_features.items():
             out[name] = value
+        # Strategy-facing context (bands, swing prices, zone bounds, active levels) rides BESIDE the
+        # canonical features as its own typed envelope; FeatureStore replaces the flat dict, so a
+        # flat copy here would be dropped (SB-02). Absent only when the pipeline produced none.
+        if self._last_context is not None:
+            out[STRATEGY_CONTEXT_KEY] = self._last_context
         if self._crt_shadow is not None:
             # The stop the backtest's ExecutionEngine would place now, per trade direction,
             # or the reason it cannot (consumed by the hook's live_sl_anchor=crt_engine_stop).
@@ -201,6 +211,7 @@ class LiveRailFeeder:
             return
         self._features_for_n = len(self._bars)
         self._last_features = None
+        self._last_context = None
         # finalize() drops the first warmup rows — need strictly more than warmup.
         if len(self._bars) <= self._warmup:
             return
@@ -220,6 +231,13 @@ class LiveRailFeeder:
         features = build_features(last_row)
         features[_HOOK_MACD_ALIAS] = float(features["macd_hist_z"])
         self._last_features = features
+        # context_for_row rejects a negative index, so address the last row explicitly.
+        self._last_context = build_context(
+            context_for_row(
+                context_arrays(enriched, pipeline._fp_cfg["swing_window"]), len(enriched) - 1),
+            instrument=self._symbol, timeframe=self._timeframe,
+            timestamp=self._bars[-1].candle.timestamp,
+        )
         if self._crt_shadow is not None:
             from features.bar_feature_frame import BarFeatureFrame
             self._last_bar_features = BarFeatureFrame.from_enriched(

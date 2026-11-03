@@ -139,7 +139,7 @@ def test_executing_bars_carry_a_complete_trade_plan(adapter):
 
 @pytest.mark.slow
 def test_rr_ratio_is_true_sl_tp_geometry(adapter):
-    """RR must equal |TP1-entry| / |entry-SL| recomputed independently."""
+    """RR must equal |TP2-entry| / |entry-SL| recomputed independently (TP2 final, 2026-10-29)."""
     outs = _run_bars(adapter)
     executed = [o for o in outs if o.get("levels_computed")]
     if not executed:
@@ -148,10 +148,11 @@ def test_rr_ratio_is_true_sl_tp_geometry(adapter):
         entry = float(o["entry_price"])
         risk = abs(entry - float(o["stop_loss"]))
         assert risk > 0
-        expected = round(abs(float(o["take_profit_1"]) - entry) / risk, 6)
-        assert o["rr_ratio"] == pytest.approx(expected, abs=1e-6)
+        expected1 = round(abs(float(o["take_profit_1"]) - entry) / risk, 6)
+        assert o["rr_ratio_tp1"] == pytest.approx(expected1, abs=1e-6)
         expected2 = round(abs(float(o["take_profit_2"]) - entry) / risk, 6)
         assert o["rr_ratio_tp2"] == pytest.approx(expected2, abs=1e-6)
+        assert o["rr_ratio"] == o["rr_ratio_tp2"]
 
 
 @pytest.mark.slow

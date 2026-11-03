@@ -8,7 +8,7 @@ Tests the single canonical schema defined in feature_schema.py.
 Tests:
   1. CANONICAL_FEATURES is a tuple (immutable)
   2. CANONICAL_FEATURES has no duplicates
-  3. CANONICAL_FEATURES has exactly 32 features
+  3. CANONICAL_FEATURES has exactly 79 features
   4. FEATURE_INDEX_MAP is consistent with CANONICAL_FEATURES
   5. SCHEMA_HASH is deterministic
   6. Session encoding returns canonical 0-indexed values
@@ -50,14 +50,16 @@ def test_no_duplicates():
         seen.add(f)
 
 
-# ── 3. Exactly 39 features (schema v4.0 — the MACD histogram split adds
-#          macd_hist_raw at index 18 alongside macd_hist_z at 19; v3.0 was 38)
+# ── 3. Exactly 79 features (schema v9.0 — CANONICAL_FEATURES is generated from
+#          configs/formulas/market_ontology.yaml; see feature_schema.py for the
+#          full version history: v2=35, v3=38, v4=39, v5/v6=48, v7=54, v8=71,
+#          v9=79)
 def test_feature_count():
     from features.feature_schema import CANONICAL_FEATURES, CANONICAL_FEATURE_DIM
-    assert len(CANONICAL_FEATURES) == 48, (
-        f"Expected 48 canonical features (schema v5.0), got {len(CANONICAL_FEATURES)}"
+    assert len(CANONICAL_FEATURES) == 79, (
+        f"Expected 79 canonical features (schema v9.0), got {len(CANONICAL_FEATURES)}"
     )
-    assert CANONICAL_FEATURE_DIM == 48
+    assert CANONICAL_FEATURE_DIM == 79
 
 
 # ── 4. FEATURE_INDEX_MAP consistency ─────────────────────────────────────────
@@ -172,7 +174,7 @@ if __name__ == "__main__":
     _tests = [
         ("1. CANONICAL_FEATURES is a tuple (immutable)", test_canonical_features_is_tuple),
         ("2. CANONICAL_FEATURES has no duplicates", test_no_duplicates),
-        ("3. CANONICAL_FEATURES has exactly 35 features", test_feature_count),
+        ("3. CANONICAL_FEATURES has exactly 79 features", test_feature_count),
         ("4. FEATURE_INDEX_MAP is consistent with CANONICAL_FEATURES", test_feature_index_map),
         ("5. SCHEMA_HASH is deterministic and matches current schema", test_schema_hash_stable),
         ("6. encode_session_ordinal returns canonical 0-indexed values", test_session_encoding),

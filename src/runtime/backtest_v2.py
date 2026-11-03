@@ -48,6 +48,9 @@ from core.position_sizing import (
     instrument_spec,
     legacy_oz_size_units,
     size_trade_lots,
+    require_fixed_account_budget,
+    require_tp2_final,
+    tp1_fraction_from_execution_planner,
     usd_quote_pnl_inr,
 )
 from features.feature_schema import CANONICAL_FEATURES
@@ -67,12 +70,14 @@ from data_ingestion.ohlcv_schema import (
 from data_ingestion.dataset_registry import (
     DatasetAdmissionError,
     admit_csv_path,
+    load_bound_datasets,
 )
 from data_ingestion.xauusd_phase1_candidate import Phase1CandidateError
 from data_ingestion.corpus_gate import admit_corpus
 from data_ingestion.dataset_integrity import (
     DatasetDecision,
     _TF_MINUTES,
+    _parse_symbol_tf,
     validate_dataset,
     validate_universe,
 )
@@ -99,7 +104,7 @@ from config_layer.crt_engine_v2 import (
     Candle, CRTConfig, CRTEngine, CRTState, Direction,
     EngineState, Range, Trade, state_risk_score,
 )
-from config_layer.production_config import PROD_VERSION, load_prod_config_from_registry
+from config_layer.production_config import PROD_VERSION, get_prod_section, load_prod_config_from_registry
 from config_layer.config_builder import ConfigBuilder
 from config_layer.strict_config import tunables as _strict_tunables
 from runtime.parent_crt_feed import ParentCRTFeed
@@ -213,6 +218,85 @@ SL_ANCHOR_REFERENCE_LEVEL = {
 }
 ENGINE_FILL_MODEL_ID = "engine_intrabar"
 
+# ── Cost basis (backtest.cost_basis, 2026-10-29) ─────────────────────────────
+# "simulated": the legacy G1/G2 knobs above (percentage spread + random ATR slippage, no
+#   commission, no tax) — kept byte-identical for configs without a measured cost block.
+# "measured_component": the ledger books fills from the SAME measured cost authority the
+#   min-net-target admission uses (instrument_specs.<SYM>.round_trip_cost via
+#   research.costs.ComponentCostModel), commission included, exit cost by order type, and
+#   tax_rate_on_profit deducted from each winning trade's INR result — so a TP2 trade's
+#   booked net equals its admission estimate.
+COST_BASIS_SIMULATED = "simulated"
+COST_BASIS_MEASURED = "measured_component"
+COST_BASES = (COST_BASIS_SIMULATED, COST_BASIS_MEASURED)
+# Tax basis (capital_management.tax_basis, user 2026-11-02 "Tax net profit"):
+# "per_winning_trade" (legacy): tax_rate_on_profit off each winning trade, losses never offset.
+# "net_profit_india_fy": tax on the NET profit of each Indian financial year (1 Apr - 31 Mar,
+#   IST close date); each trade books the change in that year's tax due, so a loss after a win
+#   credits tax back and the year's total equals rate * max(year net, 0). The per-trade
+#   min-net-target admission (core.position_sizing) is unchanged by this switch.
+TAX_BASIS_PER_WINNING_TRADE = "per_winning_trade"
+TAX_BASIS_NET_PROFIT_INDIA_FY = "net_profit_india_fy"
+TAX_BASES = (TAX_BASIS_PER_WINNING_TRADE, TAX_BASIS_NET_PROFIT_INDIA_FY)
+_IST_OFFSET = timedelta(hours=5, minutes=30)
+
+
+def ledger_tax_basis(capital_management: dict, *, consumer: str) -> str:
+    """Strict read of capital_management.tax_basis (no default; must be one of TAX_BASES)."""
+    from config_layer.strict_config import ConfigKeyMissingError
+    if "tax_basis" not in capital_management:
+        raise ConfigKeyMissingError(["tax_basis"], section="capital_management", consumer=consumer)
+    basis = capital_management["tax_basis"]
+    if basis not in TAX_BASES:
+        raise ValueError(f"{consumer}: capital_management.tax_basis must be one of {TAX_BASES}, got {basis!r}")
+    return basis
+
+
+def india_financial_year(closed_at: datetime) -> int:
+    """Start year of the Indian financial year (1 Apr - 31 Mar) holding a UTC close time, dated in IST."""
+    if closed_at.tzinfo is not None:
+        closed_at = closed_at.astimezone(timezone.utc).replace(tzinfo=None)
+    local = closed_at + _IST_OFFSET
+    return local.year if local.month >= 4 else local.year - 1
+BACKTEST_COST_MODEL_ID_COMPONENT = "backtest_component_v1"
+# Booked-vs-admission tolerance: one paisa (float noise only; any real cost difference is larger).
+RECONCILIATION_TOLERANCE_INR = 0.01
+
+# Every ledger exit reason -> the order type that closed it (fail closed on an unknown one).
+# Targets are limit orders, stop-loss touches stop orders, every close-priced exit a market order.
+_EXIT_ORDER_BY_REASON = {
+    "TP1": "limit", "TP2": "limit", "TP1_TP2": "limit",
+    "STOPPED": "stop", "TP1_BE_STOP": "stop",
+    "STOPPED_STRUCTURAL": "market", "TP1_STRUCTURAL_STOP": "market",
+    "TIMEOUT": "market", "TP1_TIMEOUT": "market",
+    "UNCONFIRMED": "market", "TP1_UNCONFIRMED": "market",
+    "RESET_CLOSE": "market", "TP1_BE_RESET": "market",
+    "GAP_RESET_CLOSE": "market", "BACKTEST_END": "market",
+}
+
+
+def exit_order_for_reason(exit_reason: str) -> str:
+    """Order type (limit / stop / market) that closed a trade with this ledger reason."""
+    try:
+        return _EXIT_ORDER_BY_REASON[exit_reason]
+    except KeyError:
+        raise ValueError(
+            f"exit reason {exit_reason!r} has no declared order type; add it to "
+            "_EXIT_ORDER_BY_REASON rather than pricing it as a free exit"
+        ) from None
+
+
+def _component_cost_params_hash(round_trip_cost: dict, tax_rate: float,
+                                tax_basis: str = TAX_BASIS_PER_WINNING_TRADE) -> str:
+    """Identity of the measured cost block + tax rate (+ tax basis) a measured_component run booked with.
+    The legacy per_winning_trade basis is left out of the payload so its existing hashes stay unchanged."""
+    import hashlib
+    body = {"round_trip_cost": round_trip_cost, "tax_rate_on_profit": float(tax_rate)}
+    if tax_basis != TAX_BASIS_PER_WINNING_TRADE:
+        body["tax_basis"] = tax_basis
+    payload = json.dumps(body, sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
 
 def _cost_params_hash(slippage_enabled, slippage_atr_fraction,
                       slippage_seed, simulated_spread_pct) -> str:
@@ -279,6 +363,8 @@ class BacktestConfig:
     # Derived in from_prod_config; defaulted so direct constructions elsewhere stay valid.
     cost_model_id:           str
     cost_model_params_hash:  str
+    # backtest.cost_basis (strict, 2026-10-29): COST_BASIS_SIMULATED | COST_BASIS_MEASURED.
+    cost_basis:              str
 
     # ── Strategy Registry pin (instance-specific; §13.5/§8) ────────
     # Names WHICH StrategyPackage this run claims to execute (strategies.
@@ -328,6 +414,9 @@ class BacktestConfig:
     # `retest_stop_guard`: when true, an EXPANSION whose close breaches the would-be stop ends.
     entry_semantics: str
     retest_stop_guard: bool
+    # execution_planner.partial_tp_breakeven_enabled (user 2026-10-29): False = no TP1 partial,
+    # the whole position exits at TP2 or the stop. Fed to the engine's ExecutionEngine.
+    tp1_partial: bool
     # EPIC-84 STORY-84.4: declared in backtest.timeframe (was a getattr fallback to "M15").
     timeframe: str
 
@@ -467,6 +556,34 @@ class BacktestConfig:
             raise ValueError(
                 f"BacktestConfig: setup.retest_stop_guard must be a JSON boolean, got {retest_stop_guard!r}."
             )
+        tp1_partial = require_tp2_final(get_prod_section("execution_planner"),
+                                        consumer="BacktestConfig")
+        cost_basis = _bt("cost_basis")
+        if cost_basis not in COST_BASES:
+            raise ValueError(f"BacktestConfig: backtest.cost_basis must be one of {COST_BASES}, "
+                             f"got {cost_basis!r}.")
+        if cost_basis == COST_BASIS_MEASURED:
+            # The cost block is REQUIRED where the ledger is built (BacktestRunner.run, fails
+            # closed there); here an instrument without one only gets an UNDECLARED identity,
+            # so config resolution for other instruments still works.
+            _spec = (get_prod_section("instrument_specs") or {}).get(instrument)
+            _rtc = _spec.get("round_trip_cost") if isinstance(_spec, dict) else None
+            _tax = _req(get_prod_section("capital_management"), "tax_rate_on_profit",
+                        section_name="capital_management", consumer="BacktestConfig")
+            _cost_model_id = BACKTEST_COST_MODEL_ID_COMPONENT
+            _cost_hash = (_component_cost_params_hash(
+                              dict(_rtc), float(_tax),
+                              ledger_tax_basis(get_prod_section("capital_management"),
+                                               consumer="BacktestConfig"))
+                          if isinstance(_rtc, dict) else "UNDECLARED")
+        else:
+            _cost_model_id = BACKTEST_COST_MODEL_ID
+            _cost_hash = _cost_params_hash(
+                bool(cfg["slippage_enabled"]),
+                float(cfg["slippage_atr_fraction"]),
+                int(cfg["slippage_seed"]),
+                float(cfg["simulated_spread_pct"]),
+            )
 
         return cls(
             htf_candles_per_range = int(cfg["htf_candles_per_range"]),
@@ -475,16 +592,14 @@ class BacktestConfig:
             slippage_atr_fraction = float(cfg["slippage_atr_fraction"]),
             slippage_seed         = int(cfg["slippage_seed"]),
             simulated_spread_pct  = float(cfg["simulated_spread_pct"]),
-            cost_model_id         = BACKTEST_COST_MODEL_ID,
-            cost_model_params_hash = _cost_params_hash(
-                bool(cfg["slippage_enabled"]),
-                float(cfg["slippage_atr_fraction"]),
-                int(cfg["slippage_seed"]),
-                float(cfg["simulated_spread_pct"]),
-            ),
+            cost_model_id         = _cost_model_id,
+            cost_model_params_hash = _cost_hash,
+            cost_basis            = cost_basis,
             initial_capital       = _account.capital_inr,
             risk_pct_per_trade    = _account.max_sl_fraction_of_capital,
-            use_compounding       = bool(cfg["use_compounding"]),
+            # Fixed ₹3,000 (user 2026-10-29): budget and target never follow the balance.
+            use_compounding       = require_fixed_account_budget(cfg["use_compounding"],
+                                                                 consumer="BacktestConfig"),
             gap_reset_enabled     = bool(cfg["gap_reset_enabled"]),
             gap_reset_minutes     = int(cfg["gap_reset_minutes"]),
             event_flush_every     = int(cfg["event_flush_every"]),
@@ -502,6 +617,7 @@ class BacktestConfig:
             construction_route = construction_route,
             entry_semantics = entry_semantics,
             retest_stop_guard = retest_stop_guard,
+            tp1_partial = tp1_partial,
             timeframe = str(_bt("timeframe")),
             scorer_mode = scorer_mode,
             allow_router_crt_config = bool(allow_router_crt_config),
@@ -660,6 +776,31 @@ class TradeRecord:
     # [Metrics V2 — Layer A] within-trade path observations (MFE/MAE/efficiency).
     # Default factory keeps old-record loads valid; populated by TradeJournal.
     path:                TradePathStats = field(default_factory=TradePathStats)
+    # ── Cost-to-account reconciliation (2026-10-29) ─────────────────────────
+    # cost_basis: backtest.cost_basis that priced the fills. exit_order: limit/stop/market.
+    # commission_pips: both legs (measured basis only; 0 on the simulated basis).
+    # pnl_inr_*: booked INR result before tax, the tax deducted, and what reached capital.
+    # admission_net_inr: the min-net-target estimate at open (None when the rule is off) —
+    # equal to pnl_inr_net for a same-session TP2 exit on the measured basis.
+    # nights_held / carry_status: rollovers between open and close; NONE | CHARGED | UNMEASURED.
+    cost_basis:          str       = COST_BASIS_SIMULATED
+    exit_order:          str       = ""
+    commission_pips:     float     = 0.0
+    pnl_inr_pre_tax:     float     = 0.0
+    tax_inr:             float     = 0.0
+    pnl_inr_net:         float     = 0.0
+    admission_net_inr:   Optional[float] = None
+    nights_held:         int       = 0
+    carry_status:        str       = "NONE"
+    # When the TP1 partial filled (None = no partial yet); its leg carries swap only to here.
+    tp1_filled_at:       Optional[datetime] = None
+    # Basis labels: pnl_rr_net is after costs, BEFORE tax; pnl_rr_after_tax applies the same
+    # tax the INR result carries (equal to pnl_rr_net on the simulated basis / for losses).
+    pnl_rr_after_tax:    float     = 0.0
+    # Automatic booked-vs-admission check. MATCH / MISMATCH when the estimate's assumptions hold
+    # (measured basis, exit at TP2, no rollover crossed); NOT_APPLICABLE otherwise.
+    reconciliation_status: str     = "NOT_APPLICABLE"
+    reconciliation_diff_inr: Optional[float] = None
 
     @property
     def is_winner(self) -> bool:
@@ -709,6 +850,12 @@ class CapitalCurve:
         self.use_compounding  = compounding
         self.peak_capital     = initial_capital
         self.equity_curve:    list[float] = [initial_capital]
+        self.last_pnl_pre_tax = 0.0   # INR (or legacy units) of the last apply_trade, before tax
+        self.last_tax         = 0.0
+        # net_profit_india_fy accrual: the open financial year, its net INR and tax already booked.
+        self._tax_year: int | None = None
+        self._tax_year_net    = 0.0
+        self._tax_year_booked = 0.0
         self._log = logging.getLogger("CRT.CapitalCurve")
 
         self.instrument = instrument
@@ -735,15 +882,18 @@ class CapitalCurve:
         """Amount at risk per trade in the curve's own currency (respects compounding)."""
         return self.capital_base * self.risk_pct
 
-    def position_size(self, entry: float, sl: float, pip_size: float) -> float:
+    def position_size(self, entry: float, sl: float, pip_size: float, *,
+                      stop_exit_cost: float = 0.0) -> float:
         """
         Size to risk exactly `current_risk_amount` on this trade.
 
         With a declared instrument spec: broker LOTS via the shared sizing bridge
         (``size_trade_lots`` — floors to the lot step, rejects below lot_min to 0.0,
         never rounds up). Without one: the pre-D11 raw-unit math, unchanged.
+        ``stop_exit_cost``: price units per unit the stop exit itself costs (measured basis);
+        added to the distance so a full stop, costs included, stays within the budget.
         """
-        risk_distance = abs(entry - sl)
+        risk_distance = abs(entry - sl) + stop_exit_cost
         if risk_distance == 0:
             return 0.0
         if self._spec is not None:
@@ -755,10 +905,17 @@ class CapitalCurve:
             return lots if lots is not None else 0.0
         return legacy_oz_size_units(self.current_risk_amount, risk_distance)
 
-    def apply_trade(self, pnl_per_unit: float, position_size: float) -> float:
+    def apply_trade(self, pnl_per_unit: float, position_size: float, *,
+                    tax_rate: float = 0.0, tax_basis: str | None = None,
+                    closed_at: datetime | None = None) -> float:
         """
         Record a closed trade. Returns new capital.
         pnl_per_unit: (exit_fill - entry_fill) × direction_sign, per unit held.
+        tax_rate: tax share of profit (measured cost basis). A non-zero rate needs ``tax_basis``
+        (TAX_BASES): per_winning_trade taxes each positive result, losses untaxed;
+        net_profit_india_fy books the change in the close's financial-year tax due
+        (``closed_at`` required), which is negative when a loss reduces that year's net.
+        ``last_pnl_pre_tax`` / ``last_tax`` keep the split for the trade record.
         """
         if self._spec is not None:
             dollar_pnl = usd_quote_pnl_inr(
@@ -766,8 +923,26 @@ class CapitalCurve:
                 float(self._usd_inr_rate),
             )
         else:
+            if tax_rate:
+                raise ValueError("CapitalCurve: tax needs the INR basis (sizing_basis=lots_inr)")
             dollar_pnl = pnl_per_unit * position_size
-        self.current_capital += dollar_pnl
+        if tax_rate > 0 and tax_basis == TAX_BASIS_NET_PROFIT_INDIA_FY:
+            if closed_at is None:
+                raise ValueError("CapitalCurve: net_profit_india_fy tax needs the trade's closed_at")
+            year = india_financial_year(closed_at)
+            if year != self._tax_year:
+                self._tax_year, self._tax_year_net, self._tax_year_booked = year, 0.0, 0.0
+            self._tax_year_net += dollar_pnl
+            due = max(self._tax_year_net, 0.0) * tax_rate
+            tax = due - self._tax_year_booked
+            self._tax_year_booked = due
+        elif tax_rate > 0 and tax_basis != TAX_BASIS_PER_WINNING_TRADE:
+            raise ValueError(f"CapitalCurve: tax_basis must be one of {TAX_BASES}, got {tax_basis!r}")
+        else:
+            tax = dollar_pnl * tax_rate if dollar_pnl > 0 and tax_rate > 0 else 0.0
+        self.last_pnl_pre_tax = dollar_pnl
+        self.last_tax = tax
+        self.current_capital += dollar_pnl - tax
         self.peak_capital = max(self.peak_capital, self.current_capital)
         self.equity_curve.append(self.current_capital)
         return self.current_capital
@@ -958,6 +1133,22 @@ class DistributionAnalyser:
                 "raw_vs_net_pnl_rr_delta": round(
                     sum(t.pnl_rr_raw for t in trades) - sum(t.pnl_rr_net for t in trades), 4
                 ),
+                # Basis labels (2026-10-29): every *_rr_net figure is after trading costs and
+                # BEFORE tax; INR/capital figures on the measured basis are AFTER tax.
+                "rr_net_basis":          "after_costs_pre_tax",
+                "capital_basis":         ("after_costs_after_tax"
+                                          if any(t.cost_basis == COST_BASIS_MEASURED for t in trades)
+                                          else "after_simulated_costs_no_tax"),
+                "total_commission_pips": round(sum(t.commission_pips for t in trades), 2),
+                "total_tax_inr":         round(sum(t.tax_inr for t in trades), 2),
+                # Booked vs admission estimate (same-session TP2 exits on the measured basis).
+                "reconciliation": {
+                    s: sum(1 for t in trades if t.reconciliation_status == s)
+                    for s in ("MATCH", "MISMATCH", "NOT_APPLICABLE")
+                },
+                # Trades held across a rollover whose swap is not measured: their INR result
+                # and the capital curve EXCLUDE that carry.
+                "carry_unpriced_trades": sum(1 for t in trades if t.carry_status == "UNMEASURED"),
             },
         }
 
@@ -1172,7 +1363,12 @@ class CandleLoader:
                 _candle_pos += 1
 
     def count(self) -> int:
-        return len(self.corpus.text.splitlines()) - 1
+        # FR-058: use the same CSV records and blank-cell rule as stream(). A quoted
+        # blank cell may span physical lines, which are not separate candles.
+        with io.StringIO(self.corpus.text, newline="") as f:
+            reader = csv.reader(f)
+            next(reader, None)  # header
+            return sum(1 for row in reader if row and any(cell.strip() for cell in row))
 
 
 # HTFBuilder (count/calendar HTF reset clock) moved to runtime/crt_bar_driver.py; re-exported above.
@@ -1198,13 +1394,33 @@ class TradeJournal:
         net_target_policy: "NetTargetPolicy | None" = None,
         instrument_specs: Optional[dict] = None,
         usd_inr_rate: Optional[float] = None,
+        tp1_fraction: Optional[float] = None,
+        cost_model=None,
+        tax_rate: Optional[float] = None,
+        tax_basis: Optional[str] = None,
     ):
+        # Measured cost basis (backtest.cost_basis = measured_component): fills are priced by
+        # this research.costs.ComponentCostModel (no RNG draw, spread_half ignored) and
+        # tax_rate is booked under tax_basis (TAX_BASES). None = the legacy simulated basis.
+        if cost_model is not None and (tax_rate is None or capital_curve.sizing_basis != "lots_inr"
+                                       or tax_basis not in TAX_BASES):
+            raise ValueError(
+                "TradeJournal: the measured cost basis needs tax_rate, tax_basis in "
+                f"{TAX_BASES} and an INR capital curve (tax_rate={tax_rate!r}, "
+                f"tax_basis={tax_basis!r}, sizing_basis={capital_curve.sizing_basis!r})"
+            )
+        self.cost_model    = cost_model
+        self._tax_rate     = float(tax_rate) if cost_model is not None else 0.0
+        self._tax_basis    = tax_basis if cost_model is not None else None
         self.instrument    = instrument
         self.pip_size      = pip_size
-        # User account rule 2026-10-17 (capital_management): a trade whose TP2 profit after
-        # round-trip cost and tax is below the min net target is rejected at open. None = the
+        # User account rule 2026-10-17 (capital_management): a trade whose completed profit
+        # (TP1 partial + runner at TP2, 2026-10-29) after round-trip cost and tax is below the min net target is rejected at open. None = the
         # config declares the rule off. Resolved by BacktestRunner.run from the strict config.
         self.net_target_policy = net_target_policy
+        # Share of the lots closed at TP1 (execution_planner); the min net target judges the
+        # completed trade. None while the policy is on -> every trade rejected as unpriced.
+        self._tp1_fraction     = tp1_fraction
         self._instrument_specs = instrument_specs
         self._usd_inr_rate     = usd_inr_rate
         # CH-corpus-clock-contract-v1: trade stamps are canonical UTC; week/day-of-week of the
@@ -1284,10 +1500,21 @@ class TradeJournal:
         # at close time in on_trade_closed(), so entry-open consumes exactly one
         # entry_slip draw. Deterministic given slippage_seed; this changes the RNG
         # draw sequence (and thus the ledger) — see backtest-trust-audit-2026-06-10.
+        if len(feature_vector) != len(CANONICAL_FEATURES):
+            raise ValueError("feature join has wrong schema width; no zero-filled substitute")
         feature_map = {name: feature_vector[i] for i, name in enumerate(CANONICAL_FEATURES)}
-        e_slip = self.slip.entry_slip(atr, trade.direction)
-        # FR-053: spread is adverse for either direction (short pays the bid on entry)
-        entry_fill = trade.entry_price + e_slip + (1.0 if trade.direction == Direction.LONG else -1.0) * spread_half
+        if not all(math.isfinite(float(v)) for v in feature_map.values()):
+            raise ValueError("feature join contains invalid measurements")
+        if self._tp1_fraction is not None:
+            trade.partial_fraction = float(self._tp1_fraction)
+        _sgn = 1.0 if trade.direction == Direction.LONG else -1.0
+        if self.cost_model is not None:
+            # Measured basis: half spread + commission + entry slippage, the admission's entry leg.
+            entry_fill = trade.entry_price + _sgn * self.cost_model.entry_leg_price()
+        else:
+            e_slip = self.slip.entry_slip(atr, trade.direction)
+            # FR-053: spread is adverse for either direction (short pays the bid on entry)
+            entry_fill = trade.entry_price + e_slip + _sgn * spread_half
 
         # [FIX-SL] Dynamic SL: if slippage eats into the SL distance so that
         # abs(entry_fill - sl_price) < sl_atr_buffer * ATR, extend the SL outward from
@@ -1314,16 +1541,26 @@ class TradeJournal:
             _sl_was_refloored = False
 
         # [G3] Position size from capital curve using effective (fill-adjusted) SL
-        size = self.cap.position_size(entry_fill, effective_sl, self.pip_size)
+        # Measured basis: the entry fill already carries the entry leg; the stop exit's own
+        # cost (half spread + commission + stop slippage) is added so a full stop never loses
+        # more than the fixed stop budget (user 2026-10-29).
+        size = self.cap.position_size(
+            entry_fill, effective_sl, self.pip_size,
+            stop_exit_cost=(self.cost_model.exit_leg_price("stop")
+                            if self.cost_model is not None else 0.0),
+        )
 
-        # Min net target (user account rules 2026-10-17): TP2 profit after the measured
-        # round-trip cost and tax must reach the declared share of the trade's investment.
+        # Min net target (user account rules 2026-10-17; 2026-10-29: the COMPLETED trade --
+        # tp1_fraction of the lots at TP1 plus the runner at TP2 -- after the measured
+        # round-trip cost and tax, must reach the declared share of the trade's investment.
         # Judged on the planned entry (the cost model already charges spread + entry
         # slippage) and the lots actually sized. A trade that cannot be priced in INR
         # (legacy ounce basis, undeclared cost) is rejected, never passed unchecked.
+        _nt_detail: dict = {}
         if self.net_target_policy is not None:
-            _nt_detail: dict = {}
-            if self.cap.sizing_basis != "lots_inr" or not self._usd_inr_rate:
+            if self._tp1_fraction is None:
+                _nt_ok, _nt_reason = False, f"{REASON_NET_TARGET_UNPRICED}:tp1_fraction_missing"
+            elif self.cap.sizing_basis != "lots_inr" or not self._usd_inr_rate:
                 _nt_ok, _nt_reason = False, f"{REASON_NET_TARGET_UNPRICED}:sizing_basis={self.cap.sizing_basis}"
             elif size <= 0:
                 # The risk budget could not buy the broker's minimum lot: no position, so no
@@ -1335,7 +1572,9 @@ class TradeJournal:
                     instrument_specs=self._instrument_specs,
                     instrument=self.instrument,
                     entry=trade.entry_price,
-                    target=trade.tp2_price,
+                    tp1=trade.tp1_price,
+                    tp2=trade.tp2_price,
+                    tp1_fraction=self._tp1_fraction,
                     lots=size,
                     capital_inr=self.cap.capital_base,
                     usd_inr_rate=float(self._usd_inr_rate),
@@ -1404,22 +1643,77 @@ class TradeJournal:
         self.open_trade.fill_model_id    = ENGINE_FILL_MODEL_ID
         self.open_trade.tie_break        = self.tie_break
         self.open_trade.sl_refloored     = _sl_was_refloored
+        self.open_trade.cost_basis = (COST_BASIS_MEASURED if self.cost_model is not None
+                                      else COST_BASIS_SIMULATED)
+        self.open_trade.admission_net_inr = _nt_detail.get("net_inr")
+
+    def on_tp1_filled(self, filled_at: datetime) -> None:
+        """Record when the TP1 partial filled; the runner stays open."""
+        if self.open_trade is not None and self.open_trade.tp1_filled_at is None:
+            self.open_trade.tp1_filled_at = filled_at
 
     def on_trade_closed(
         self, trade: Trade, exit_price_raw: float,
         exit_reason: str, candle: Candle, candle_index: int,
         atr: float, spread_half: float,
+        *, partial_fraction: Optional[float] = None, raw_is_runner: bool = False,
     ) -> Optional[TradeRecord]:
+        """``partial_fraction`` = share already closed at TP1 when ``exit_price_raw`` is the
+        TP1/runner blend. On the measured basis each leg is then priced by its own order:
+        TP1 a limit fill, the runner by ``exit_reason``'s order type (RR-02).
+        Forced closes pass ``raw_is_runner=True``: their raw price belongs only
+        to the remaining quantity, so this authority retains the banked TP1 leg.
+        """
         if self.open_trade is None:
             return None
-
         rec = self.open_trade
+        if raw_is_runner:
+            if partial_fraction is not None:
+                raise ValueError("runner price and a pre-blended partial_fraction cannot both be supplied")
+            partial_fraction = (trade.partial_fraction
+                                if rec.tp1_filled_at is not None or trade.status == "TP1" else 0.0)
+        if partial_fraction is not None and not (
+                math.isfinite(partial_fraction) and 0.0 <= partial_fraction <= 1.0):
+            raise ValueError(f"partial_fraction must be in [0,1], got {partial_fraction!r}")
+
+        if raw_is_runner:
+            exit_price_raw = (partial_fraction * rec.tp1_price
+                              + (1.0 - partial_fraction) * exit_price_raw)
         direction = Direction.LONG if rec.direction == "LONG" else Direction.SHORT
 
-        # [G1+G2] Realistic exit fill
-        x_slip = self.slip.exit_slip(atr, direction)
         _s = 1.0 if direction == Direction.LONG else -1.0   # FR-053: spread adverse for either direction
-        exit_fill = exit_price_raw + x_slip - _s * spread_half
+        rec.exit_order = exit_order_for_reason(exit_reason)
+        rec.nights_held = (self._rollovers_crossed(rec.opened_at, candle.timestamp)
+                           if rec.opened_at is not None else 0)
+        _f = partial_fraction or 0.0
+        _carry = 0.0
+        if self.cost_model is not None:
+            # Measured basis: exit cost by the order type that closed each leg (limit target:
+            # no slippage; stop: stop slippage; close-priced exit: market slippage).
+            _exit_leg_cost = ((1.0 - _f) * self.cost_model.exit_leg_price(rec.exit_order)
+                              + _f * self.cost_model.exit_leg_price("limit"))
+            exit_fill = exit_price_raw - _s * _exit_leg_cost
+            # The TP1 leg carries swap only until it filled; the runner until the close.
+            _tp1_nights = rec.nights_held
+            if _f > 0.0 and rec.opened_at is not None:
+                _tp1_nights = self._rollovers_crossed(rec.opened_at,
+                                                      rec.tp1_filled_at or candle.timestamp)
+            _leg_nights = (1.0 - _f) * rec.nights_held + _f * _tp1_nights
+            if rec.nights_held > 0:
+                _swap = (self.cost_model.swap_long_per_night if direction == Direction.LONG
+                         else self.cost_model.swap_short_per_night)
+                if _swap is None:
+                    rec.carry_status = "UNMEASURED"    # held overnight, swap not measured: flagged, not invented
+                else:
+                    rec.carry_status = "CHARGED"
+                    _carry = abs(_swap) * _leg_nights if _swap < 0 else 0.0
+                    exit_fill -= _s * _carry
+        else:
+            # [G1+G2] Realistic exit fill (legacy simulated basis)
+            x_slip = (1.0 - _f) * self.slip.exit_slip(atr, direction)
+            exit_fill = exit_price_raw + x_slip - _s * spread_half
+            if rec.nights_held > 0:
+                rec.carry_status = "UNMEASURED"
 
         rec.exit_price_fill = exit_fill
         rec.exit_reason     = exit_reason
@@ -1440,9 +1734,16 @@ class TradeJournal:
         rec.pnl_rr_net = (price_move_net / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
 
         # Cost breakdown
-        rec.slippage_pips = abs(rec.entry_price_fill - rec.entry_price_raw - _s * spread_half) / self.pip_size \
-                            + abs(x_slip) / self.pip_size
-        rec.spread_pips   = (spread_half * 2) / self.pip_size
+        if self.cost_model is not None:
+            _cm = self.cost_model
+            _x_slip = _exit_leg_cost - _cm.half_spread - _cm.commission
+            rec.slippage_pips   = (_cm.entry_slippage + _x_slip) / self.pip_size
+            rec.spread_pips     = (_cm.half_spread * 2) / self.pip_size
+            rec.commission_pips = (_cm.commission * 2) / self.pip_size
+        else:
+            rec.slippage_pips = abs(rec.entry_price_fill - rec.entry_price_raw - _s * spread_half) / self.pip_size \
+                                + abs(x_slip) / self.pip_size
+            rec.spread_pips   = (spread_half * 2) / self.pip_size
 
         # [Metrics V2 — Layer A→close] derive path efficiency from observed MFE/MAE.
         # Everything stays on the RAW (entry_price_raw) basis the MFE was tracked on,
@@ -1465,8 +1766,39 @@ class TradeJournal:
         # [G3] Apply to capital curve
         pnl_per_unit = (exit_fill - rec.entry_price_fill) if direction == Direction.LONG \
                        else (rec.entry_price_fill - exit_fill)
-        self.cap.apply_trade(pnl_per_unit, rec.position_size)
+        self.cap.apply_trade(pnl_per_unit, rec.position_size, tax_rate=self._tax_rate,
+                             tax_basis=self._tax_basis, closed_at=rec.closed_at)
         rec.capital_after = self.cap.current_capital
+        rec.pnl_inr_pre_tax = self.cap.last_pnl_pre_tax
+        rec.tax_inr         = self.cap.last_tax
+        rec.pnl_inr_net     = rec.pnl_inr_pre_tax - rec.tax_inr
+        if self._tax_basis == TAX_BASIS_NET_PROFIT_INDIA_FY:
+            # The trade's share of its year's tax (negative = credit), scaled into R.
+            rec.pnl_rr_after_tax = (rec.pnl_rr_net * rec.pnl_inr_net / rec.pnl_inr_pre_tax
+                                    if rec.pnl_inr_pre_tax else rec.pnl_rr_net)
+        else:
+            rec.pnl_rr_after_tax = (rec.pnl_rr_net * (1.0 - self._tax_rate)
+                                    if rec.pnl_inr_pre_tax > 0 else rec.pnl_rr_net)
+        # Automatic reconciliation: only where the admission estimate's own assumptions hold.
+        # It checks COSTS, so the booked side uses the admission's own per-trade tax form
+        # (identical to pnl_inr_net under per_winning_trade).
+        if (self.cost_model is not None and rec.admission_net_inr is not None
+                and rec.exit_reason == "TP2" and rec.nights_held == 0):
+            if self._tax_basis == TAX_BASIS_NET_PROFIT_INDIA_FY:
+                booked_admission_form = (rec.pnl_inr_pre_tax * (1.0 - self._tax_rate)
+                                         if rec.pnl_inr_pre_tax > 0 else rec.pnl_inr_pre_tax)
+            else:
+                booked_admission_form = rec.pnl_inr_net
+            rec.reconciliation_diff_inr = booked_admission_form - rec.admission_net_inr
+            rec.reconciliation_status = (
+                "MATCH" if abs(rec.reconciliation_diff_inr) <= RECONCILIATION_TOLERANCE_INR
+                else "MISMATCH")
+            if rec.reconciliation_status == "MISMATCH":
+                self.log.warning(
+                    "RECONCILIATION MISMATCH %s | booked=%.2f admission=%.2f diff=%.2f INR",
+                    rec.trade_id, rec.pnl_inr_net, rec.admission_net_inr,
+                    rec.reconciliation_diff_inr,
+                )
 
         self.closed.append(rec)
         self.open_trade = None
@@ -1478,6 +1810,25 @@ class TradeJournal:
             f"capital={rec.capital_after:,.0f}"
         )
         return rec
+
+    def _rollovers_crossed(self, opened_at: datetime, closed_at: datetime) -> int:
+        """Market-day rollovers crossed while the position was open.
+
+        A rollover is the close of a TRADING day (fx_metals: 17:00 New York, the usual broker
+        rollover = the start of the next wall day). The start of wall day d is a rollover only
+        when day d-1 was open, so the closed wall Sat/Sun add none: a Friday-to-Monday hold
+        counts ONE (Friday's close). A broker's weekend multiplier (e.g. triple swap on
+        Wednesday) is NOT modelled — unverified, see execution_state_equation.md §13.
+        """
+        d0 = self.calendar.wall(opened_at).date()
+        d1 = self.calendar.wall(closed_at).date()
+        closed = set(getattr(self.calendar.closures, "closed_weekdays", ()) or ())
+        n, d = 0, d0
+        while d < d1:
+            if d.weekday() not in closed:   # day d closes (rolls over) at the start of d+1
+                n += 1
+            d += timedelta(days=1)
+        return n
 
     def on_rejected(self, reason: str, candle_index: int, ts: datetime,
                     state_path: list, risk_score: float = 0.0) -> None:
@@ -1509,6 +1860,20 @@ class TradeJournal:
                 "pnl_rr_net":        round(r.pnl_rr_net, 4),
                 "slippage_pips":     round(r.slippage_pips, 2),
                 "spread_pips":       round(r.spread_pips, 2),
+                "cost_basis":        r.cost_basis,
+                "exit_order":        r.exit_order,
+                "commission_pips":   round(r.commission_pips, 2),
+                "pnl_inr_pre_tax":   round(r.pnl_inr_pre_tax, 2),
+                "tax_inr":           round(r.tax_inr, 2),
+                "pnl_inr_net":       round(r.pnl_inr_net, 2),
+                "admission_net_inr": ("" if r.admission_net_inr is None
+                                      else round(r.admission_net_inr, 2)),
+                "nights_held":       r.nights_held,
+                "carry_status":      r.carry_status,
+                "pnl_rr_after_tax":  round(r.pnl_rr_after_tax, 4),
+                "reconciliation_status": r.reconciliation_status,
+                "reconciliation_diff_inr": ("" if r.reconciliation_diff_inr is None
+                                            else round(r.reconciliation_diff_inr, 4)),
                 "capital_before":    round(r.capital_before, 2),
                 "capital_after":     round(r.capital_after, 2),
                 "position_size":     round(r.position_size, 2),
@@ -1528,7 +1893,9 @@ class TradeJournal:
             # Detecting this here surfaces the problem in the log rather than
             # silently writing a useless all-zero row.
             _zero_count = sum(1 for v in r.features.values() if v == 0.0)
-            if _zero_count > len(r.features) // 2:
+            _invalid_join = (set(r.features) != set(CANONICAL_FEATURES)
+                             or any(not math.isfinite(float(v)) for v in r.features.values()))
+            if _invalid_join:
                 self.log.warning(
                     "ZERO FEATURES | trade=%s candle_open=%d "
                     "zero_count=%d/%d — batch timestamp lookup likely missed. "
@@ -2760,7 +3127,7 @@ class BacktestRunner:
         # Runs all 10 strategies per candle and produces consensus signal.
         # Consensus score is injected into EngineRunner context as
         # strategy_consensus_score, consumed by FusionEngine when
-        # weight_strategy_consensus > 0 in production config.
+        # the resolved explicit/regime/scalar consensus weight is nonzero.
         try:
             from strategies.strategy_orchestrator import StrategyOrchestrator
             self._orch = StrategyOrchestrator(
@@ -3300,15 +3667,50 @@ class BacktestRunner:
             _net_target_policy = NetTargetPolicy.from_capital_management(
                 _cm_cfg, consumer="BacktestRunner.run",
             )
+        # The partial switch is self.cfg.tp1_partial (the engine's and the ledger's authority).
+        _nt_tp1_fraction = (None if _net_target_policy is None else
+                            tp1_fraction_from_execution_planner(
+                                {**_gps_sizing("execution_planner"),
+                                 "partial_tp_breakeven_enabled": self.cfg.tp1_partial},
+                                consumer="BacktestRunner.run"))
         self.log.info(
             "Min net target: %s",
             "OFF (declared false or no account)" if _net_target_policy is None else (
-                f"ON — TP2 net of cost and {_net_target_policy.tax_rate_on_profit:.1%} tax "
+                f"ON — completed trade ({_nt_tp1_fraction:.0%} at TP1, rest at TP2) net of cost and {_net_target_policy.tax_rate_on_profit:.1%} tax "
                 f">= {_net_target_policy.min_net_target_fraction_of_trade:.0%} of a "
                 f"{_net_target_policy.per_trade_investment_fraction:.0%}-of-capital trade"),
         )
+        # backtest.cost_basis: measured_component books fills from the same measured cost block
+        # the admission uses, plus tax on each winning trade (strict; fails closed).
+        _ledger_cost_model, _ledger_tax_rate = None, None
+        if self.cfg.cost_basis == COST_BASIS_MEASURED:
+            from config_layer.strict_config import ConfigKeyMissingError
+            from research.costs import ComponentCostModel
+            _spec_cfg =(_instrument_specs_cfg or {}).get(self.cfg.instrument)
+            if not isinstance(_spec_cfg, dict) or "round_trip_cost" not in _spec_cfg:
+                raise ConfigKeyMissingError(
+                    [f"{self.cfg.instrument}.round_trip_cost"], section="instrument_specs",
+                    consumer="BacktestRunner.run (backtest.cost_basis=measured_component)",
+                )
+            _ledger_cost_model = ComponentCostModel.from_spec_block(
+                dict(_spec_cfg["round_trip_cost"]), instrument=self.cfg.instrument,
+            )
+            _ledger_tax_rate = float(_cm_cfg["tax_rate_on_profit"])
+            _ledger_tax_basis = ledger_tax_basis(_cm_cfg, consumer="BacktestRunner.run")
+        else:
+            _ledger_tax_basis = None
+        self.log.info(
+            "Cost basis: %s%s", self.cfg.cost_basis,
+            "" if _ledger_cost_model is None else
+            f" (entry leg {_ledger_cost_model.entry_leg_price():.3f}, target exit "
+            f"{_ledger_cost_model.exit_leg_price('limit'):.3f} per unit; tax {_ledger_tax_rate:.1%}, "
+            f"basis {_ledger_tax_basis})",
+        )
         journal = TradeJournal(
             self.cfg.instrument, self.cfg.pip_size, slip, cap,
+            cost_model=_ledger_cost_model,
+            tax_rate=_ledger_tax_rate,
+            tax_basis=_ledger_tax_basis,
             sl_atr_buffer=self.crt_cfg.sl_atr_buffer,
             cost_model_id=self.cfg.cost_model_id,
             cost_model_params_hash=self.cfg.cost_model_params_hash,
@@ -3319,6 +3721,7 @@ class BacktestRunner:
             net_target_policy=_net_target_policy,
             instrument_specs=_instrument_specs_cfg,
             usd_inr_rate=_usd_inr_rate_cfg,
+            tp1_fraction=_nt_tp1_fraction,
         )
         _run_bar_minutes = _TF_MINUTES.get(str(self.cfg.timeframe).upper())
         if _run_bar_minutes is None:   # FR-055: never annualize an unknown bar length as M15
@@ -3418,7 +3821,7 @@ class BacktestRunner:
                 layer="L0", module="data_ingestion.ohlcv_schema+dataset_integrity+corpus_gate",
                 status="PASS",
                 artifact_path=str(self.csv_path or ""),
-                note=f"corpus admitted for this run: {self.cfg.instrument} rows≈{getattr(self, 'total_candles', 'UNKNOWN')}",
+                note=f"corpus admitted for this run: {self.cfg.instrument} rows={self._layer_trace_corpus_rows()}",
             )
             _layer_trace.emit(
                 trace_id=_lt_run_scoped_id, bar_idx=-1, bar_ts=None,
@@ -3458,7 +3861,9 @@ class BacktestRunner:
         # while the code default was `False`, so an absent key silently FLIPPED the feature off
         # while the config claimed it was on: the F-056 "config illusion" class exactly. Strict
         # now; parity-safe because the declared values are what the runtime was already using.
-        _partial_tp_enabled  = bool(_require_bt_cfg(_ep_cfg_bt, "partial_tp_breakeven_enabled", "execution_planner"))
+        # One authority with the engine's ExecutionEngine.tp1_partial: BacktestConfig strict-reads
+        # execution_planner.partial_tp_breakeven_enabled once (2026-10-29); the ledger uses it.
+        _partial_tp_enabled  = bool(self.cfg.tp1_partial)
         _partial_tp_fraction = float(_require_bt_cfg(_ep_cfg_bt, "partial_tp_fraction", "execution_planner"))
         _drift_pause_enabled = bool(_require_bt_cfg(_fm_cfg_bt, "drift_regime_pause_enabled", "feature_monitor"))
         _drift_cooldown      = int(_require_bt_cfg(_fm_cfg_bt, "drift_cooldown_candles", "feature_monitor"))
@@ -3474,6 +3879,22 @@ class BacktestRunner:
                 or not isinstance(_transition_path_n, int)
                 or _transition_path_n < 1):
             raise ValueError("backtest.transition_path_window must be a positive integer")
+
+        # SB-03: WHEN strategy observation/state advances. `candidate` = only on CRT trade-candidate
+        # bars (the historical behaviour); `every_bar` = once per closed candle that has a feature
+        # row, after the engine step and independent of candidate approval. Strict, no code default.
+        _obs_schedule = _require_bt_cfg(
+            _gps_bt("backtest"), "strategy_observation_schedule", "backtest")
+        if _obs_schedule not in ("candidate", "every_bar"):
+            raise ValueError(
+                "backtest.strategy_observation_schedule must be 'candidate' or 'every_bar', "
+                f"got {_obs_schedule!r}")
+        _observer = None
+        if self._orch_available:
+            from strategies.bar_observer import StrategyBarObserver
+            _observer = StrategyBarObserver(
+                self._orch, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
+        _strat_obs_failures = 0
 
         _drift_pause_remaining = 0
         _hard_drift_pauses     = 0
@@ -3495,6 +3916,39 @@ class BacktestRunner:
         except Exception as _pd_err:
             bt_log.warning("Phase D pattern_hasher unavailable — strategy memory disabled. %s", _pd_err)
             _phase_d_available = False
+
+        def _strategy_inputs(candle, fv_idx, feature_vector):
+            """(features, candle) handed to StrategyOrchestrator.compute for one closed bar."""
+            _feat_dict = {
+                name: feature_vector[i]
+                for i, name in enumerate(CANONICAL_FEATURES)
+                if i < len(feature_vector)
+            }
+            _feat_dict["close"] = candle.close
+            # One keyword, one meaning (user 2026-10-21, D-1): `atr` stays the
+            # schema's close-relative FM-041 value already in the vector (the live
+            # hook passes the same). It used to be overwritten with the engine's
+            # PRICE-unit atr_abs, which BaseStrategy._atr_price then multiplied by
+            # close again. A price ATR is only ever keyed `atr_abs` (FM-074).
+            # Swing PRICES (FM-066/067) get their own keys; `swing_high` /
+            # `swing_low` stay the 0/1 pivot flags.
+            from features.strategy_context import row_context_values as _ctx_values
+            # SB-02: the same typed envelope + validator the live hook uses, so a
+            # context key can never shadow a canonical feature in either path.
+            _feat_dict.update(_ctx_values(
+                getattr(self, "_strategy_swing_arrays", None), fv_idx,
+                {"instrument": self.cfg.instrument, "timeframe": self.cfg.timeframe,
+                 "timestamp": candle.timestamp},
+                _feat_dict))
+            # FR-006b: S6 requires spread_pct; the caller supplies the configured fraction.
+            _feat_dict["spread_pct"] = self.cfg.simulated_spread_pct
+            # Phase A/B: inject CRT transition path so StrategyIntentBuilder
+            # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
+            # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
+            if _phase_d_available:
+                _feat_dict["_transition_path"] = _recent_path(engine.state, n=_transition_path_n)
+            _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume, "timestamp": candle.timestamp}
+            return _feat_dict, _candle_dict
 
         # ── EngineRunner gate (live-mode pipeline wired into backtest) ────────
         # Runs adapter → fusion → dual-engine → decision_engine on each candidate trade.
@@ -3677,6 +4131,7 @@ class BacktestRunner:
                         engine.state.active_trade, candle.open,
                         "GAP_RESET_CLOSE", candle, candle_idx,
                         engine.state.atr_abs, spread_half,
+                        raw_is_runner=True,
                     )
                     # Phase D: attach strategy memory fields. Best-effort — the trade is
                     # already closed above; a failure here must never undo or block that
@@ -3690,7 +4145,10 @@ class BacktestRunner:
                             )
                         except Exception:
                             pass
-            if driver.gap_reset(candle, before_reset=_close_book_on_gap):
+            # _gap_fired is observation only: the L3 note names the state the gap reset ended
+            # (_trace_state_before), since prev_state below already shows the post-reset state.
+            _gap_fired = driver.gap_reset(candle, before_reset=_close_book_on_gap)
+            if _gap_fired:
                 gap_resets += 1
                 state_path = []
 
@@ -3834,6 +4292,7 @@ class BacktestRunner:
                     note=(
                         f"action={_lt_action} reason={result.get('reason')} "
                         f"transition={prev_state}->{curr_state}{_build_note}"
+                        + (f" gap_reset_from={_trace_state_before}" if _gap_fired else "")
                     ),
                 )
                 _layer_trace.emit(
@@ -3861,7 +4320,31 @@ class BacktestRunner:
             elif action == "SHADOW_LEAK":
                 _shadow_leak_count += 1
 
+            # ── SB-03: one strategy observation per closed bar (every_bar schedule) ──
+            # After the engine step, independent of whether this bar became a trade candidate.
+            # Only where the orchestrator has a consumer (the EngineRunner gate) and a feature row
+            # exists; a bar without one (pre-feature warmup) is skipped and surfaces to the strategies
+            # as a non-contiguous timestamp. A failure is counted and logged, never silent.
+            if (_obs_schedule == "every_bar" and _observer is not None
+                    and _engine_runner is not None
+                    and self.feature_vectors is not None and self.feature_ts_to_idx):
+                _obs_idx = self.feature_ts_to_idx.get(
+                    candle.timestamp.strftime("%Y-%m-%d %H:%M:%S"), -1)
+                if _obs_idx >= 0:
+                    try:
+                        _observer.observe(
+                            candle.timestamp,
+                            lambda: _strategy_inputs(
+                                candle, _obs_idx, self.feature_vectors[_obs_idx].tolist()))
+                    except Exception as _obs_exc:
+                        _strat_obs_failures += 1
+                        if _strat_obs_failures <= 3:
+                            self.log.warning(
+                                "strategy observation failed at %s (%d so far): %s",
+                                candle.timestamp, _strat_obs_failures, _obs_exc)
+
             if "TRADE_OPENED" in action and engine.state.active_trade:
+                _fusion_rejections_before = len(journal.rejections)
                 # ── layer_trace: capture the CRT-committed trade for L8 ──
                 # Captured HERE (as CRTEngine.process_candle built it, before any bookkeeping),
                 # but the L8 row itself is emitted only AFTER the post-commit gates below
@@ -4063,47 +4546,24 @@ class BacktestRunner:
                             _feat_map_er["signal_dir"]      = _dir_int
                             _feat_map_er["trade_direction"] = _dir_int
                         # ── StrategyOrchestrator consensus (runs once per candle) ──
-                        _strat_consensus_score = -1.0
-                        _strat_consensus_dir = 0
+                        _strat_consensus_context = {}
                         if self._orch_available and self.feature_vectors is not None:
                             try:
-                                _feat_dict = {
-                                    name: feature_vector[i]
-                                    for i, name in enumerate(CANONICAL_FEATURES)
-                                    if i < len(feature_vector)
-                                }
-                                _feat_dict["close"] = candle.close
-                                # One keyword, one meaning (user 2026-10-21, D-1): `atr` stays the
-                                # schema's close-relative FM-041 value already in the vector (the live
-                                # hook passes the same). It used to be overwritten with the engine's
-                                # PRICE-unit atr_abs, which BaseStrategy._atr_price then multiplied by
-                                # close again. A price ATR is only ever keyed `atr_abs` (FM-074).
-                                # Swing PRICES (FM-066/067) get their own keys; `swing_high` /
-                                # `swing_low` stay the 0/1 pivot flags.
-                                from features.strategy_context import context_for_row as _ctx_row
-                                _feat_dict.update(_ctx_row(getattr(self, "_strategy_swing_arrays", None) or {}, _fv_idx))
-                                # FR-006b: S6 requires spread_pct; the caller supplies the configured fraction.
-                                _feat_dict["spread_pct"] = self.cfg.simulated_spread_pct
-                                # Phase A/B: inject CRT transition path so StrategyIntentBuilder
-                                # can use CRT-enriched evidence for S01/S10 (capabilities={"transition_path"}).
-                                # Guarded by _phase_d_available — same import block as _recent_path (line ~1473).
-                                if _phase_d_available:
-                                    _feat_dict["_transition_path"] = _recent_path(engine.state, n=_transition_path_n)
-                                _candle_dict = {"close": candle.close, "high": candle.high, "low": candle.low, "open": candle.open, "volume": candle.volume, "timestamp": candle.timestamp}
-                                _orch_result = self._orch.compute(_feat_dict, _candle_dict)
-                                if _orch_result.is_actionable():
-                                    _strat_consensus_score = _orch_result.score
-                                    _strat_consensus_dir = 1 if _orch_result.signal == "BUY" else -1
+                                # First request for this bar computes (candidate schedule); under
+                                # every_bar the bar was already observed after the engine step and
+                                # this is a cache hit — never a second advance of strategy state.
+                                _orch_result = _observer.observe(
+                                    candle.timestamp,
+                                    lambda: _strategy_inputs(candle, _fv_idx, feature_vector))
+                                _strat_consensus_context = _orch_result.to_fusion_context()
                             except Exception:
                                 pass  # fail-open
 
                         _er_context = {
                             "instrument":                    self.cfg.instrument,
                             "timeframe":                     self.cfg.timeframe,
-                            "strategy_consensus_direction":  int(_feat_map_er.get("direction", 0)),
                         }
-                        if _strat_consensus_score >= 0.0:
-                            _er_context["strategy_consensus_score"] = _strat_consensus_score
+                        _er_context.update(_strat_consensus_context)
                         if self._runtime_ctx is not None:
                             _er_context["belief_registry"] = self._runtime_ctx.belief_registry
                         _er_result = _engine_runner.run(
@@ -4154,7 +4614,7 @@ class BacktestRunner:
                                 status=("REJECT" if _engine_vetoed else "PASS"),
                                 output_hash=None,
                                 trade_id=_lt_trade_id,
-                                note=f"veto_mode=post_commit engine_gate_enabled=true decision={_decision}",
+                                note=f"veto_mode=cancel_unbooked engine_gate_enabled=true decision={_decision}",
                             )
                     except Exception as _er_exc:
                         # FR-008 / F-102 (user-approved 2026-10-23): fail CLOSED. A gate that raised
@@ -4203,19 +4663,17 @@ class BacktestRunner:
                             status="REJECT", trade_id=_lt_trade_id,
                             note=f"reason=P5_SCORE_LOW p_win={(_p5 or {}).get('p_win')}",
                         )
-                    if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
-                        _layer_trace.emit(
-                            trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
-                            layer="L8", module="config_layer.crt_engine_v2.Trade", status="PASS",
-                            output_hash=_lt_trade_id,
-                            # Named trade_id column (L8 <-> trades.csv closure, invariants I5/I6).
-                            trade_id=_lt_trade_id,
-                            note=(
-                                f"birth_site=crt_engine_v2.TRADE_OPENED direction={getattr(getattr(_lt_at, 'direction', None), 'name', None)} "
-                                f"entry={getattr(_lt_at, 'entry_price', None)} sl={getattr(_lt_at, 'sl_price', None)} "
-                                f"tp1={getattr(_lt_at, 'tp1_price', None)} tp2={getattr(_lt_at, 'tp2_price', None)}"
-                            ),
-                        )
+
+                # User decision 2026-10-31 (EQV-01): a fusion-vetoed intent is
+                # not a virtual position. Cancel it through the engine authority.
+                if _engine_vetoed:
+                    if journal.open_trade is not None:
+                        raise RuntimeError("Fusion veto cannot discard an admitted position")
+                    if len(journal.rejections) <= _fusion_rejections_before:
+                        raise RuntimeError("Fusion veto has no fresh journal refusal")
+                    engine.reject_unbooked_trade(
+                        result["trade_id"], candle, reason=journal.rejections[-1].reason,
+                    )
 
                 if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
                     # BitNet score recorded at approval time. crt_engine_v2 sets
@@ -4231,6 +4689,7 @@ class BacktestRunner:
                         # Trade reached this point ⇒ score cleared the engine's
                         # internal BitNet gate ⇒ implicit ACCEPT.
                         _bn_decision  = "ACCEPT"
+                    _admission_rejections_before = len(journal.rejections)
                     journal.on_trade_opened(
                         trade          = engine.state.active_trade,
                         candle         = candle,
@@ -4258,7 +4717,31 @@ class BacktestRunner:
                     # journal uuid (TradeIdentityV1.new, alert_id = engine CRT trade_id) —
                     # Option-A: trade_id stays the engine CRT id, the uuid never replaces it.
                     _row_rec = journal.open_trade
+                    if _row_rec is None:
+                        if len(journal.rejections) <= _admission_rejections_before:
+                            raise RuntimeError("Journal omitted both admission and a refusal record")
+                        _admission_reason = journal.rejections[-1].reason
+                        engine.reject_unbooked_trade(
+                            result["trade_id"], candle, reason=_admission_reason,
+                        )
+                        self._episode_summarizer.on_rejected(_admission_reason, candle.timestamp)
                     if _row_rec is not None:
+                        # L8 proves entry into this journal, not merely engine approval.
+                        # The journal may reject size or minimum net target after the gates.
+                        if (_layer_trace is not None and _lt_trace_id is not None
+                                and _row_rec.trade_id == _lt_trade_id):
+                            _layer_trace.emit(
+                                trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+                                layer="L8", module="config_layer.crt_engine_v2.Trade", status="PASS",
+                                output_hash=_lt_trade_id,
+                                # Named trade_id column (L8 <-> trades.csv closure, invariants I5/I6).
+                                trade_id=_lt_trade_id,
+                                note=(
+                                    f"birth_site=crt_engine_v2.TRADE_OPENED direction={getattr(getattr(_lt_at, 'direction', None), 'name', None)} "
+                                    f"entry={getattr(_lt_at, 'entry_price', None)} sl={getattr(_lt_at, 'sl_price', None)} "
+                                    f"tp1={getattr(_lt_at, 'tp1_price', None)} tp2={getattr(_lt_at, 'tp2_price', None)}"
+                                ),
+                            )
                         _row_rec.candidate_id = str(result.get("candidate_id") or "")
                         try:
                             from journal.trade_identity_v1_0 import TradeIdentityV1 as _TIV1
@@ -4365,6 +4848,7 @@ class BacktestRunner:
                             "TP1_PARTIAL: runner live for %s | partial_pnl=%.5f SL→%.5f",
                             t.id, t.partial_pnl, t.sl_price,
                         )
+                        journal.on_tp1_filled(candle.timestamp)
                     else:
                         exit_raw, reason = _resolve_exit(
                             action, t, _trade_status, candle,
@@ -4374,6 +4858,8 @@ class BacktestRunner:
                         _closed = journal.on_trade_closed(
                             t, exit_raw, reason,
                             candle, candle_idx, engine.state.atr_abs, spread_half,
+                            partial_fraction=(_partial_tp_fraction
+                                              if reason.startswith("TP1_") else None),
                         )
                     if _closed is not None:
                         # Phase D: attach strategy memory fields before any downstream read.
@@ -4440,6 +4926,8 @@ class BacktestRunner:
                 _closed = journal.on_trade_closed(
                     t, _exit_raw, _reset_reason, candle, candle_idx,
                     engine.state.atr_abs, spread_half,
+                    partial_fraction=(_partial_tp_fraction
+                                      if _reset_reason == "TP1_BE_RESET" else None),
                 )
                 if _closed is not None:
                     # Phase D: attach strategy memory fields. Best-effort — the trade is
@@ -4514,6 +5002,7 @@ class BacktestRunner:
                 engine.state.active_trade, last.close,
                 "BACKTEST_END", last, candle_idx,
                 engine.state.atr_abs, spread_half,
+                raw_is_runner=True,
             )
             if _closed is not None:
                 self._trade_logger.log_exit(
@@ -4541,6 +5030,11 @@ class BacktestRunner:
                 _bar_clock.close()
             except Exception as _bc_exc:  # noqa: BLE001
                 self.log.warning("BarClockBridge close failed (non-fatal): %s", _bc_exc)
+
+        if _observer is not None:
+            self.log.info(
+                "StrategyBarObserver schedule=%s advances=%d duplicates=%d failures=%d",
+                _obs_schedule, _observer.advances, _observer.duplicates, _strat_obs_failures)
 
         m = met_eng.compute(
             journal, cap, candle_idx, state_counts, gap_resets,
@@ -4796,7 +5290,7 @@ class BacktestRunner:
         self.log.info("─" * 55)
         self.log.info(f"  {m.instrument} | {m.approved_trades} trades | "
                       f"WR={m.win_rate:.1%} | AvgRR={m.avg_rr_net:.2f}R | "
-                      f"PnL(net)={m.total_pnl_rr_net:+.2f}R | "
+                      f"PnL(net of costs, pre-tax)={m.total_pnl_rr_net:+.2f}R | "
                       f"MaxDD={m.max_drawdown_pct:.1%}")
         if shadow_sweep_count > 0 or shadow_expansion_count > 0 or shadow_leak_count > 0:
             _leak_tag = "OK" if shadow_leak_count == 0 else f"FAIL ({shadow_leak_count})"
@@ -4884,8 +5378,20 @@ def _validate_gap_reset_vs_bar_size(cfg: "BacktestConfig", timestamps) -> None:
     default), the detector fires on every bar and the engine resets continuously. Fail closed, naming the
     fix, instead of running a backtest whose state machine never survives a bar."""
     from features.calendar_periods import modal_bar_minutes
+    from features.calendar_periods import BAR_MINUTES
+
+    stamps = pd.DatetimeIndex(timestamps)
+    if stamps.hasnans or not stamps.is_monotonic_increasing or not stamps.is_unique:
+        raise TimeframeGuardError('bar timestamps must be finite, ordered and unique')
+    declared = BAR_MINUTES.get(cfg.timeframe)
+    if cfg.gap_reset_enabled and declared is not None and declared > cfg.gap_reset_minutes:
+        raise TimeframeGuardError('declared timeframe is longer than the configured gap-reset interval')
 
     bar = modal_bar_minutes(timestamps, min_share=_BT_TELEMETRY["gap_reset_modal_min_share"])
+    # RR-10: a gap guard, not corpus admission -- with gap reset on, "no dominant interval" is
+    # insufficient evidence, never a silent pass.
+    if cfg.gap_reset_enabled and bar is None:
+        raise TimeframeGuardError('insufficient_bar_interval_evidence: no dominant positive interval')
     if cfg.gap_reset_enabled and bar is not None and bar > cfg.gap_reset_minutes:
         raise TimeframeGuardError(
             f"G2 gap-reset mismatch: backtest.gap_reset_minutes={cfg.gap_reset_minutes} is shorter than one "
@@ -5077,6 +5583,60 @@ class MultiInstrumentRunner:
 # CLI
 # ─────────────────────────────────────────────────────────────────
 
+def _resolve_single_instrument(csv_path: Path, requested: str) -> tuple[str, float]:
+    """Resolve one exact symbol before config loading; never guess or substitute."""
+    symbol_map = get_prod_section("market_router", version=PROD_VERSION)["symbol_map"]
+    filename_symbol, filename_timeframe = _parse_symbol_tf(csv_path)
+    filename_symbol = filename_symbol.strip().upper() if filename_symbol else ""
+    requested = requested.strip().upper()
+    if requested == "AUTO":
+        if not filename_symbol or ("_" in csv_path.stem and not filename_timeframe):
+            raise ValueError("Cannot resolve instrument from filename; supply --instrument SYMBOL.")
+        symbol = filename_symbol
+    else:
+        symbol = requested
+
+    if not symbol or symbol not in symbol_map:
+        raise ValueError(
+            f"Instrument {symbol!r} is not an exact declared market_router symbol; "
+            "supply --instrument SYMBOL."
+        )
+    if filename_symbol in symbol_map and filename_symbol != symbol:
+        raise ValueError(
+            f"Instrument identity conflict: --instrument {symbol!r} "
+            f"disagrees with filename symbol {filename_symbol!r}."
+        )
+
+    # Read the existing verified dataset authority; do not reproduce its admission
+    # heuristics, rewrite paths, infer timeframes or substitute a different corpus.
+    root = Path(__file__).resolve().parents[2]
+    requested_path = csv_path.resolve()
+    matched = []
+    for record in load_bound_datasets().values():
+        declared_paths = [record["canonical_artifact"]["path"], *record.get("forensic_paths", [])]
+        if any((root / declared).resolve() == requested_path for declared in declared_paths):
+            matched.append(record)
+    if len(matched) > 1:
+        raise ValueError(f"Ambiguous registered dataset identity for {csv_path}.")
+    if matched and matched[0]["symbol"] != symbol:
+        raise ValueError(
+            f"Instrument identity conflict: {symbol!r} disagrees with registered "
+            f"dataset symbol {matched[0]['symbol']!r} for {csv_path}."
+        )
+
+    if symbol not in MultiInstrumentRunner.INSTRUMENT_PIP:
+        raise ValueError(f"No declared pip size for instrument {symbol!r}.")
+    pip_size = float(MultiInstrumentRunner.INSTRUMENT_PIP[symbol])
+    if not math.isfinite(pip_size) or pip_size <= 0:
+        raise ValueError(f"Invalid declared pip size for instrument {symbol!r}: {pip_size!r}.")
+    instrument_spec(
+        get_prod_section("instrument_specs", version=PROD_VERSION),
+        symbol,
+        consumer="backtest_v2 single-file CLI",
+    )
+    return symbol, pip_size
+
+
 def main():
     ap = argparse.ArgumentParser(description="CRT Backtest Harness v2")
     ap.add_argument("--csv", required=True)
@@ -5101,14 +5661,22 @@ def main():
     # Collect which CLI flags were explicitly set (for config dump audit trail).
     _cli_overrides: dict = {}
 
-    # Determine instrument for market routing. Multi-instrument runs use EURUSD as the
-    # Forex baseline; crt_engine JSON values override the base, so numeric params are
-    # correct regardless of which instrument is routed later.
-    _instr_hint = (
-        args.instrument if args.instrument not in ("AUTO", "ALL")
-        else Path(args.csv).stem.upper() if not Path(args.csv).is_dir()
-        else "EURUSD"
-    )
+    csv_path = Path(args.csv)
+    _batch_mode = csv_path.is_dir() or args.instrument.upper() == "ALL"
+    if _batch_mode:
+        # Existing batch routing/inference is outside FR-085.
+        _instr_hint = (
+            args.instrument if args.instrument not in ("AUTO", "ALL")
+            else csv_path.stem.upper() if not csv_path.is_dir()
+            else "EURUSD"
+        )
+        _pip_size = MultiInstrumentRunner.INSTRUMENT_PIP.get(
+            _instr_hint, _BT_TELEMETRY["default_pip_size"])
+    else:
+        try:
+            _instr_hint, _pip_size = _resolve_single_instrument(csv_path, args.instrument)
+        except (ValueError, KeyError, DatasetAdmissionError) as exc:
+            ap.error(str(exc))
 
     # Load ALL CRTConfig fields from the production JSON (params + crt_engine merged).
     crt_cfg = load_prod_config_from_registry(PROD_VERSION, _instr_hint)
@@ -5133,7 +5701,7 @@ def main():
     # Load base config from JSON; CLI args override only when explicitly passed
     cfg = BacktestConfig.from_prod_config(
         instrument=_instr_hint,
-        pip_size=MultiInstrumentRunner.INSTRUMENT_PIP.get(_instr_hint, _BT_TELEMETRY["default_pip_size"]),
+        pip_size=_pip_size,
         crt_config=crt_cfg,
         scorer_mode=args.scorer,
         allow_router_crt_config=False,
@@ -5172,15 +5740,11 @@ def main():
         import config_layer.production_config as _pc
         _pc.PROD_VERSION = f"CUSTOM:{Path(args.config).name}"
 
-    csv_path = Path(args.csv)
-
-    if csv_path.is_dir() or args.instrument.upper() == "ALL":
+    if _batch_mode:
         # Multi-instrument mode
         MultiInstrumentRunner(str(csv_path), args.output, cfg).run_all()
     else:
-        # Single instrument
-        cfg.instrument = args.instrument if args.instrument != "AUTO" else csv_path.stem.upper()
-        cfg.pip_size = MultiInstrumentRunner.INSTRUMENT_PIP.get(cfg.instrument, _BT_TELEMETRY["default_pip_size"])
+        # The single-file symbol and pip size were resolved before config construction.
         # L2 pre-flight gate — refuse to backtest a structurally corrupt dataset.
         if not _preflight_dataset(str(csv_path), cfg.instrument, bt_log):
             bt_log.error("Aborting single-instrument backtest: dataset rejected.")
@@ -5250,13 +5814,21 @@ def run_backtest(config: dict, csv_path: str) -> list:
     results = []
     for i, (_, row) in enumerate(enriched_df.iterrows()):
         # Canonical features only — no runtime metadata in input_data
-        input_data = {feat: float(row.get(feat, 0.0)) for feat in CANONICAL_FEATURES}
+        input_data = {feat: float(row[feat]) for feat in CANONICAL_FEATURES}
+        if not all(math.isfinite(v) for v in input_data.values()):
+            raise ValueError('legacy_signal_features_unavailable: canonical row must be finite')
 
         # Score via BitNet model
         vector     = vectors[i]
         score      = float(model.predict(vector))
-        _thr       = _BT_TELEMETRY["toy_signal_threshold"]
-        signal     = 1 if score > _thr else (-1 if score < -_thr else 0)
+        if not math.isfinite(score):
+            raise ValueError('legacy_signal_score_unavailable: model returned a nonfinite score')
+        from config_layer.semantic_parameters import policy
+        long_cutoff = policy('legacy_backtest.signal.long_cutoff')
+        short_cutoff = policy('legacy_backtest.signal.short_cutoff')
+        if short_cutoff >= long_cutoff:
+            raise ValueError('legacy signal short cutoff must be below long cutoff')
+        signal = 1 if score > long_cutoff else (-1 if score < short_cutoff else 0)
         confidence = abs(score)
 
         # Runtime context (NOT canonical — goes to EngineRunner context arg)

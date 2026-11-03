@@ -3,26 +3,27 @@ s03_breakout.py
 ================================================================================
 S3 — Breakout Strategy
 
-Detects confirmed range breakouts using swing levels and volume.
+Evaluates closed-bar breakout conditions using confirmed swing prices and volume.
+This adapter does not establish a fresh break, crossover, retest or setup identity.
 
 BUY (bullish breakout):
-  1. break_of_structure=True  (price closed above structure)
-  2. close > swing_high + atr * breakout_atr_mult  (clear breakout margin)
+  1. break_of_structure != 0 (any signed break; side is not matched here)
+  2. close > last_swing_high_price + ATR_price * breakout_atr_mult
   3. volume_ratio >= min_volume_ratio  (volume confirms momentum)
-  4. trend_bias in ("bullish", "neutral")  (not fading a downtrend)
+  4. numeric trend_bias >= 0 (bullish or neutral)
 
 SELL (bearish breakout):
-  1. break_of_structure=True
-  2. close < swing_low - atr * breakout_atr_mult
+  1. break_of_structure != 0
+  2. close < last_swing_low_price - ATR_price * breakout_atr_mult
   3. volume_ratio >= min_volume_ratio
-  4. trend_bias in ("bearish", "neutral")
+  4. numeric trend_bias <= 0 (bearish or neutral)
 
-Confidence scoring:
-  base = 0.55
-  + 0.15 if disp_strength > 0.7 (strong displacement)
-  + 0.10 if momentum_score > 0.6 (BUY) or < -0.6 (SELL)
-  + 0.10 if higher_high (BUY) or lower_low (SELL)
-  + 0.05 if ema_fast crosses ema_slow in breakout direction
+Confidence is configured base plus configured increments for displacement,
+directional momentum, higher_high/lower_low and positive EMA alignment (not a cross).
+The separate score caps positive displacement at 1; nonpositive displacement uses
+the configured fallback. Neither value is established as a calibrated win probability.
+Entry is the current close; SL is beyond the selected swing by configured price ATR,
+and TP is a configured multiple of entry-to-stop distance. Geometry remains a suggestion.
 
 Config section: strategy_engine.s03_breakout in production JSON.
 ================================================================================
@@ -31,6 +32,7 @@ Config section: strategy_engine.s03_breakout in production JSON.
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -67,8 +69,9 @@ class S03Breakout(BaseStrategy):
     """
     Strategy S3: Structural Breakout with Volume Confirmation.
 
-    Fires on clear break of a key swing level, confirmed by above-average
-    volume, with entry just beyond the breakout point and SL below it.
+    Evaluates price beyond a confirmed swing with configured relative volume.
+    Entry is candle close; BUY stop is below the upper swing and SELL stop above
+    the lower swing. Sustained conditions can emit again on subsequent bars.
     """
 
     _cfg_s3: dict = {}
@@ -102,18 +105,37 @@ class S03Breakout(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
+        # Same observation contract as S1: runtime naive timestamps are UTC;
+        # unavailable bar identity never becomes the current processing time.
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str, reason: str) -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
         bos = self._bos(features) != 0   # signed slot: any break; direction comes from the price test below
         if not bos:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "NO_STRUCTURE_BREAK")
 
         volume_ratio = self._x(features, "volume_ratio")
         if volume_ratio < min_vol:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "VOLUME_BELOW_MINIMUM")
 
         trend = self._trend(features)
         # swing PRICES (FM-066/067); `swing_high` / `swing_low` are the 0/1 pivot flags.
         if "last_swing_high_price" not in features or "last_swing_low_price" not in features:
-            return self._no_trade("UNKNOWN")       # no confirmed swing yet: context missing
+            return no_trade("UNKNOWN", "MISSING_SWING_CONTEXT")
         swing_high = float(features["last_swing_high_price"])
         swing_low = float(features["last_swing_low_price"])
         higher_high = bool(self._x(features, "higher_high"))
@@ -126,7 +148,7 @@ class S03Breakout(BaseStrategy):
         close = float(candle["close"])
         atr = self._atr_price(features, close)
         if close <= 0.0 or atr <= 0.0:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "INVALID_PRICE_OR_ATR")
 
         signal: Optional[str] = None
         confidence = float(cfg["base_confidence"])
@@ -160,11 +182,11 @@ class S03Breakout(BaseStrategy):
                 confidence += float(cfg["ema_step"])
 
         if signal is None:
-            return self._no_trade("BREAKOUT")
+            return no_trade("BREAKOUT", "NO_ELIGIBLE_BREAKOUT")
 
         confidence = min(confidence, 1.0)
         if confidence < min_conf:
-            return self._no_trade("BREAKOUT")
+            return no_trade("BREAKOUT", "CONFIDENCE_BELOW_MINIMUM")
 
         regime = "BREAKOUT"
 
@@ -178,9 +200,9 @@ class S03Breakout(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
@@ -202,6 +224,7 @@ class S03Breakout(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
         )
         result.validate()
         logger.info(

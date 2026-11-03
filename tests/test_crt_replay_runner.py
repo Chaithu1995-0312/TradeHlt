@@ -108,7 +108,9 @@ def full_run(tmp_path, monkeypatch, request):
                   sl_anchor='displacement', session_window_basis='broker_static',
                   exchange_session_windows=None, target_policy='fixed_r', trade_ttl_candles=None,
                   decider='resolver', entry_semantics=entry_semantics, retest_stop_guard=False,
-                  slippage_enabled=False, simulated_spread_pct=0.0, event_flush_every=3)
+                  tp1_partial=True,
+                  slippage_enabled=False, simulated_spread_pct=0.0, event_flush_every=3,
+                  cost_basis='simulated')  # cost-free fills: the parity compares raw exits
     features = np.zeros((len(bars), len(CANONICAL_FEATURES)), dtype=float)
     features[:, list(CANONICAL_FEATURES).index('candles_since_sweep')] = 99
     timestamps = {bar.timestamp.strftime('%Y-%m-%d %H:%M:%S'): i for i, bar in enumerate(bars)}
@@ -517,7 +519,8 @@ def test_canonical_exit_cpu_matches_full_migrated_runner_ledger(full_run):
     ep=prod.get_prod_section("execution_planner")
     settings=WalkSettings(40,float(ep["partial_tp_fraction"]),0.5,"production","ledger_blend","mark_to_close")
     walks=walk_opened(events,trace,raw,settings,crt_engine=fixture.built[-1].engine,
-                      partial_tp_enabled=bool(ep["partial_tp_breakeven_enabled"]),end_of_feed=True)
+                      partial_tp_enabled=fixture.built[-1].engine.executor.tp1_partial,  # one authority
+                      end_of_feed=True)
     assert len(walks)==len(trades)==2
     recorded={r["trade_id"]:r for r in trades}
     for walk in walks:

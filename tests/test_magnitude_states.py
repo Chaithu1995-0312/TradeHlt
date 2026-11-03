@@ -73,17 +73,17 @@ def test_atr_and_momentum_require_series_for_percentile(mag):
 
     atr_series = [0.001, 0.002, 0.003, 0.004, 0.005]
     # 0.005 is max → high percentile
-    assert mag.classify_value("atr_magnitude", 0.005, series=atr_series) == "HighAtrMagnitude"
-    assert mag.classify_value("atr_magnitude", 0.001, series=atr_series) == "LowAtrMagnitude"
+    assert mag.classify_value("atr_magnitude", 0.005, series=atr_series, as_of_index=4, window=5) == "HighAtrMagnitude"
+    assert mag.classify_value("atr_magnitude", 0.001, series=atr_series, as_of_index=4, window=5) == "LowAtrMagnitude"
 
     mom_series = [-10.0, 0.0, 10.0, 100.0, -200.0]
     # | -200 | is largest abs → High
     assert (
-        mag.classify_value("momentum_magnitude", -200.0, series=mom_series)
+        mag.classify_value("momentum_magnitude", -200.0, series=mom_series, as_of_index=4, window=5)
         == "HighMomentumMagnitude"
     )
     assert (
-        mag.classify_value("momentum_magnitude", 0.0, series=mom_series)
+        mag.classify_value("momentum_magnitude", 0.0, series=mom_series, as_of_index=4, window=5)
         == "LowMomentumMagnitude"
     )
 
@@ -107,7 +107,7 @@ def test_classify_features_full_map(mag):
         "atr": [0.001, 0.002, 0.003, 0.004, 0.005],
         "momentum_score": [0.0, 10.0, 20.0, 50.0, 100.0],
     }
-    out = mag.classify_features(features, series_context=series_context)
+    out = mag.classify_features(features, series_context=series_context, as_of_index=4, windows={"atr_magnitude": 5, "momentum_magnitude": 5})
     assert set(out) == set(MAGNITUDE_STATE_NAMES)
     assert out["body_commitment"] == "HighCommitment"
     assert not any(v.startswith(X_PREFIX) for v in out.values())

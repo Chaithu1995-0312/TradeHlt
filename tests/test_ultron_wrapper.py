@@ -41,6 +41,8 @@ def _trade(risk_percent=1.0):
         "rr_ratio":      2.0,
         "entry_price":   100.0,
         "stop_loss":      98.0,
+        "direction":     1,
+        "take_profit_1": 104.0,
         "execution_id":  "X001",
     }
 

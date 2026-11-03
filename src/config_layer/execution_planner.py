@@ -179,6 +179,14 @@ class ExecutionPlannerV1_2:
         require_all(config, REQUIRED_CONFIG_KEYS,
                     section_name="execution_planner", consumer="ExecutionPlannerV1_2")
         self.config: dict[str, Any] = dict(config)
+        from config_layer.semantic_parameters import validate_bound_values
+        validate_bound_values('execution_planner', self.config)
+        lo, hi = (float(self.config[k]) for k in ('pullback_retest_depth_min','pullback_retest_depth_max'))
+        if not all(math.isfinite(v) for v in (lo,hi)) or not 0 <= lo < hi:
+            raise ValueError('pullback EMA-distance bounds must be finite, nonnegative and ordered')
+        age = self.config['pullback_max_candles_since_sweep']
+        if isinstance(age,bool) or not isinstance(age,(int,float)) or not math.isfinite(age) or age < 0 or int(age) != age:
+            raise ValueError('pullback recency must be a nonnegative integral bar count')
         self._liq_sweep_semantics = str(self.config["liq_sweep_semantics"])
         if self._liq_sweep_semantics not in LIQ_SWEEP_SEMANTICS:
             raise ValueError(
@@ -341,6 +349,8 @@ class ExecutionPlannerV1_2:
         """Return list of missing required feature keys."""
         required = _REQUIRED_FEATURE_KEYS
         if self._liq_sweep_semantics == "e01_direction_aligned":
+            if features.get("_e01_sweep_upper") and features.get("_e01_sweep_lower"):
+                return "UNKNOWN", "AMBIGUOUS_EVENT: both sweep sides need founding context"
             required = required + ("liquidity_sweep",)  # signed MKT-E01 slot; no default
         return [k for k in required if k not in features]
 
@@ -428,7 +438,8 @@ class ExecutionPlannerV1_2:
         if (
             lo <= retest_depth <= hi
             and candles_since_sweep <= int(cfg["pullback_max_candles_since_sweep"])
-            and momentum_score > 0
+            and direction * momentum_score > 0
+            and bool(features.get("retest_depth_valid", features.get("retest_flag", False)))
         ):
             return "PULLBACK", f"retest depth within {lo:g}-{hi:g}, recent, positive momentum"
 

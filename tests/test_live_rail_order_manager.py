@@ -10,6 +10,7 @@ def _om() -> OrderManager:
         dry_run=True,
         fill_timeout_s=5.0,
         allow_partial=False,
+        tp1_partial=True,
     )
 
 

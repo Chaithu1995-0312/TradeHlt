@@ -33,6 +33,7 @@ Design principles:
 from __future__ import annotations
 import json
 import logging
+import math
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -57,6 +58,7 @@ from core.position_sizing import (
     floor_to_lot_step,
     instrument_spec,
     size_trade_lots,
+    stop_round_trip_cost_per_unit,
 )
 
 logger = get_flow_logger("ULTRON_RISK_GATE")
@@ -64,7 +66,7 @@ logger = get_flow_logger("ULTRON_RISK_GATE")
 # FRAG-1 fix: persisted kill-switch state file.
 # Written atomically on first trip; cleared only by reset_kill_switch().
 # Lives outside the registry dir so it survives config reloads.
-_KS_STATE_PATH = Path("logs") / "kill_switch_state.json"
+_KS_STATE_PATH = Path(__file__).resolve().parents[2] / "logs" / "kill_switch_state.json"
 
 # EPIC-84 STORY-84.2: the module-level DEFAULT_CONFIG and its merge are gone. Every key in
 # ``UltronRiskGate._REQUIRED_KEYS`` must be declared in the ``ultron_risk_gate`` config section;
@@ -121,6 +123,8 @@ class UltronRiskGate:
         "rr_ratio",
         "entry_price",
         "stop_loss",
+        "direction",
+        "take_profit_1",
     )
     _REQUIRED_PORTFOLIO_KEYS: tuple[str, ...] = (
         "account_balance",
@@ -138,6 +142,9 @@ class UltronRiskGate:
         usd_inr_rate: float | None = None,
         net_target_policy: NetTargetPolicy | None = None,
         account_rules: AccountRules | None = None,
+        tp1_fraction: float | None = None,
+        safety_state_path: Path | None = None,
+        allow_demo_assumptions: bool = False,
     ) -> None:
         """
         Parameters
@@ -157,7 +164,11 @@ class UltronRiskGate:
         net_target_policy : NetTargetPolicy | None
             The user's min-net-target rule, resolved by the caller with
             ``NetTargetPolicy.from_capital_management`` (None = declared off). When set,
-            every trade needs ``take_profit_2`` and is judged after sizing (Check 8).
+            every trade needs ``take_profit_1`` and ``take_profit_2`` and is judged after
+            sizing on the completed trade (Check 8).
+        tp1_fraction : float | None
+            Share of the lots closed at TP1 (``tp1_fraction_from_execution_planner``).
+            Required when ``net_target_policy`` is set; absent -> per-trade REJECT.
 
         Construction deliberately does NOT require the two sizing inputs: callers that
         only exercise non-sizing checks (RR floor, TTL, kill switch, exposure) keep
@@ -168,6 +179,8 @@ class UltronRiskGate:
             section_name="ultron_risk_gate", consumer="UltronRiskGate",
         )
         self.config: dict[str, Any] = dict(config)
+        self._allow_demo_assumptions = allow_demo_assumptions
+        self._safety_path = Path(safety_state_path) if safety_state_path is not None else _KS_STATE_PATH
         # D11 sizing context (top-level instrument_specs + capital_management rate).
         # Kept as a plain dict / float; validated per trade so a config regression
         # REJECTS the trade instead of taking down the engine (STORY-84.2 shape).
@@ -178,6 +191,7 @@ class UltronRiskGate:
             None if usd_inr_rate is None else float(usd_inr_rate)
         )
         self._net_target_policy: NetTargetPolicy | None = net_target_policy
+        self._tp1_fraction: float | None = None if tp1_fraction is None else float(tp1_fraction)
         # Account rules (user 2026-10-21): the selected account's stop budget
         # (max_sl_fraction_of_trade x per_trade_investment_pct x K) replaces the
         # trade's risk_percent / max_risk_per_trade_pct. None -> sizing REJECTS.
@@ -186,36 +200,30 @@ class UltronRiskGate:
         # cannot be bypassed across instantiations by resetting daily_loss_pct.
         self._kill_switch_tripped: bool = self._load_ks_state()
 
+    def gate_limit(self, name: str) -> float:
+        """A per-account limit (user 2026-11-02): the selected account's own value, else this gate's."""
+        if self._account_rules is None:
+            return float(self.config[name])
+        return self._account_rules.gate_limit(name, self.config)
+
     # ── Kill-switch state persistence (FRAG-1 fix) ───────────────────────────
 
     def _load_ks_state(self) -> bool:
-        """Read persisted kill-switch flag from disk.  Fail-open: returns False."""
+        """Read shared state; corrupt safety state blocks admission."""
         try:
-            if _KS_STATE_PATH.exists():
-                state = json.loads(_KS_STATE_PATH.read_text(encoding="utf-8"))
-                return bool(state.get("tripped", False))
+            from uat.safety_state import read
+            return read(getattr(self, '_safety_path', _KS_STATE_PATH))['tripped']
         except Exception:
-            pass
-        return False
+            return True
 
     def _save_ks_state(self, tripped: bool, reason: str = "") -> None:
-        """Atomically persist kill-switch state.  Fail-open: never raises."""
-        try:
-            _KS_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-            state = {
-                "tripped":    tripped,
-                "reason":     reason,
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-            }
-            tmp = _KS_STATE_PATH.with_suffix(".tmp")
-            tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
-            os.replace(tmp, _KS_STATE_PATH)
-        except Exception as exc:
-            logger.warning("UltronRiskGate: kill-switch state persistence failed: %s", exc)
+        """Mutate only the risk latch; preserve loss/operator state."""
+        from uat.safety_state import automatic
+        automatic('risk', tripped, reason, path=getattr(self, '_safety_path', _KS_STATE_PATH))
 
     def is_tripped(self) -> bool:
         """Read-only kill-switch view. Does not call evaluate() and does not write the file."""
-        return bool(self._kill_switch_tripped) or bool(self._load_ks_state())
+        return bool(self._load_ks_state())
 
     def reset_kill_switch(self) -> None:
         """
@@ -285,7 +293,7 @@ class UltronRiskGate:
         # Guards against callers that reset daily_loss_pct between calls to
         # bypass the stateless Check 4.  The flag is cleared only via
         # reset_kill_switch() — an explicit operator action.
-        if self._kill_switch_tripped:
+        if self.is_tripped():
             logger.warning(
                 "UltronRiskGate: kill switch ACTIVE (persisted) — "
                 "blocking execution_id=%s. Call reset_kill_switch() to re-enable.",
@@ -305,6 +313,16 @@ class UltronRiskGate:
                 trade, missing_reason("portfolio_state", _missing_ps), portfolio_state,
             )
 
+        # Unknown capital/exposure/loss cannot establish permission to trade. Validate
+        # before comparisons or integer coercion (NaN comparisons otherwise skip limits).
+        from numbers import Real
+        for key in self._REQUIRED_PORTFOLIO_KEYS:
+            value = portfolio_state[key]
+            if (isinstance(value, bool) or not isinstance(value, Real)
+                    or not math.isfinite(value) or value < 0
+                    or (key in ("trades_today", "open_positions") and not float(value).is_integer())):
+                return self._reject(trade, f"invalid_portfolio_state:{key}", portfolio_state)
+
         # ── Check 1: TTL ─────────────────────────────────────────────────────
         expires_at_raw = trade.get("expires_at")
         if expires_at_raw:
@@ -321,7 +339,35 @@ class UltronRiskGate:
                 return self._reject(trade, "malformed_expires_at", portfolio_state)
 
         # ── Check 2: RR floor (with spread+slippage tax) ────────────────────
-        rr_ratio   = float(trade["rr_ratio"])
+        # The supplied score cannot establish a correctly sided economic bracket.
+        from features.reward_bracket import reward_risk_clears
+        try:
+            entry = float(trade["entry_price"])
+            sl = float(trade["stop_loss"])
+            target = float(trade["take_profit_1"])
+            supplied_rr = float(trade["rr_ratio"])
+        except (ValueError, TypeError, OverflowError):
+            return self._reject(trade, "invalid_price_or_rr", portfolio_state)
+        direction = trade['direction']
+        if (isinstance(direction, bool) or direction not in (-1, 1)
+                or not all(math.isfinite(v) for v in (entry, sl, target, supplied_rr))
+                or supplied_rr < 0):
+            return self._reject(trade, "invalid_price_or_rr", portfolio_state)
+        if entry == sl:
+            return self._reject(trade, "invalid_sl_distance", portfolio_state)
+        if not reward_risk_clears(entry, sl, target, math.ulp(1.0), direction):
+            return self._reject(trade, "invalid_directional_bracket", portfolio_state)
+        if 'take_profit_2' in trade:
+            try:
+                target2 = float(trade['take_profit_2'])
+            except (ValueError, TypeError, OverflowError):
+                return self._reject(trade, "invalid_directional_bracket", portfolio_state)
+            if not reward_risk_clears(entry, sl, target2, math.ulp(1.0), direction):
+                return self._reject(trade, "invalid_directional_bracket", portfolio_state)
+            target = target2   # TP2 is the final target in every config: rr_ratio is reward to TP2
+        # Conservative supplied RR may already include planner costs. It may lower
+        # admission but can never inflate the actual forward bracket's RR.
+        rr_ratio = min(supplied_rr, abs(target - entry) / abs(entry - sl))
         min_rr     = float(self.config["min_rr_ratio"])
         # Execution cost tax: deduct spread+slippage as a fraction of sl_distance.
         # Only applied when both pip_size > 0 and cost pips > 0.
@@ -359,7 +405,8 @@ class UltronRiskGate:
 
         # ── Check 4: Kill switch (daily loss) ────────────────────────────────
         daily_loss = float(portfolio_state["daily_loss_pct"])
-        if daily_loss >= float(self.config["max_daily_loss_pct"]):
+        max_daily_loss = self.gate_limit("max_daily_loss_pct")
+        if daily_loss >= max_daily_loss:
             # FRAG-1: persist flag so subsequent calls are blocked even if the
             # caller resets daily_loss_pct to 0.  Cleared only by reset_kill_switch().
             self._kill_switch_tripped = True
@@ -367,13 +414,13 @@ class UltronRiskGate:
                 True,
                 reason=(
                     f"daily_loss_pct={daily_loss:.2f}% >= "
-                    f"max_daily_loss_pct={self.config['max_daily_loss_pct']}%"
+                    f"max_daily_loss_pct={max_daily_loss}%"
                 ),
             )
             logger.error(
                 "UltronRiskGate: kill switch TRIPPED — daily_loss=%.2f%% >= limit=%.2f%%. "
                 "State persisted to %s. Call reset_kill_switch() to re-enable.",
-                daily_loss, float(self.config["max_daily_loss_pct"]), _KS_STATE_PATH,
+                daily_loss, max_daily_loss, _KS_STATE_PATH,
             )
             return self._reject(trade, "kill_switch", portfolio_state)
 
@@ -388,7 +435,7 @@ class UltronRiskGate:
             )
         allowed_risk = self._account_rules.max_sl_fraction_of_capital * 100.0
 
-        max_portfolio = float(self.config["max_portfolio_risk_pct"])
+        max_portfolio = self.gate_limit("max_portfolio_risk_pct")
         if open_risk + allowed_risk > max_portfolio:
             return self._reject(trade, "over_exposure", portfolio_state)
 
@@ -407,7 +454,8 @@ class UltronRiskGate:
         if min_sl_pips > 0 and pip_size > 0:
             sl_pips = risk_per_unit / pip_size
             # Effective minimum: the larger of min_sl_pips and 2× spread
-            min_from_spread = spread_pips * 2.0
+            from config_layer.semantic_parameters import policy
+            min_from_spread = spread_pips * policy('ultron.stop.spread_multiplier')
             effective_min_sl_pips = max(min_sl_pips, min_from_spread)
             if sl_pips < effective_min_sl_pips:
                 logger.warning(
@@ -460,10 +508,19 @@ class UltronRiskGate:
             keys = list(getattr(exc, "missing", ()) or ()) or [instrument or "<instrument>"]
             return self._reject(trade, missing_reason(SPEC_SECTION, keys), portfolio_state)
 
+        # Fixed ₹3,000 (user 2026-10-29): size against the stop distance PLUS the measured
+        # round-trip cost of a stop exit, so a full stop never loses more than the budget.
+        # An instrument with no declared cost block sizes on the price distance alone.
+        try:
+            stop_cost = stop_round_trip_cost_per_unit(
+                self._instrument_specs, instrument, consumer="UltronRiskGate",
+                price=max(entry, sl), allow_demo_assumptions=self._allow_demo_assumptions) or 0.0
+        except Exception as exc:   # declared but incomplete/unmeasured: fail closed
+            return self._reject(trade, f"sizing_cost_unpriced:{exc}", portfolio_state)
         lots, size_reason = size_trade_lots(
             risk_capital_inr,
             float(self._usd_inr_rate),
-            risk_per_unit,
+            risk_per_unit + stop_cost,
             float(spec["contract_size"]),
             float(spec["lot_step"]),
             float(spec["lot_min"]),
@@ -506,25 +563,33 @@ class UltronRiskGate:
         final_size = round(final_size, 6)
 
         # ── Check 8: Minimum net target (user account rules 2026-10-17) ───────
-        # TP2 profit at the FINAL lot size, after the measured round-trip cost and tax,
-        # must reach min_net_target_fraction_of_trade x per_trade_investment_pct x the
-        # INR balance. Same function the backtest calls. Fails closed when TP2 or the
+        # The COMPLETED trade at the final lot size (user 2026-10-29: tp1_fraction at TP1,
+        # runner at TP2), after the measured round-trip cost and tax, must reach
+        # min_net_target_fraction_of_trade x per_trade_investment_pct x the INR balance.
+        # Same function the backtest calls. Fails closed when TP1, TP2, the TP1 split or the
         # instrument's cost is not declared.
         if self._net_target_policy is not None:
-            if "take_profit_2" not in trade:
+            _nt_missing = [k for k in ("take_profit_1", "take_profit_2") if k not in trade]
+            if _nt_missing:
+                return self._reject(trade, missing_reason("trade", _nt_missing), portfolio_state)
+            if self._tp1_fraction is None:
                 return self._reject(
-                    trade, missing_reason("trade", ["take_profit_2"]), portfolio_state,
+                    trade, missing_reason("execution_planner", ["partial_tp_fraction"]),
+                    portfolio_state,
                 )
             nt_ok, nt_reason, nt_detail = evaluate_net_target(
                 self._net_target_policy,
                 instrument_specs=self._instrument_specs,
                 instrument=instrument,
                 entry=entry,
-                target=float(trade["take_profit_2"]),
+                tp1=float(trade["take_profit_1"]),
+                tp2=float(trade["take_profit_2"]),
+                tp1_fraction=self._tp1_fraction,
                 lots=final_size,
                 capital_inr=self._account_rules.capital_inr,
                 usd_inr_rate=float(self._usd_inr_rate),
                 consumer="UltronRiskGate",
+                allow_demo_assumptions=self._allow_demo_assumptions,
             )
             if not nt_ok:
                 logger.warning(

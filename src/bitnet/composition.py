@@ -336,7 +336,8 @@ def get_default_composition(model_path: str = "model.json") -> BitNetComposition
     """
     global _default_composition, _default_composition_path
     resolved = _resolve_default_model_path(model_path)
-    if _default_composition is None or _default_composition_path != resolved:
+    if (_default_composition is None or _default_composition_path != resolved
+            or _default_composition.metadata().artifact_sha256 != _sha256_file(resolved)):
         _default_composition = load_legacy_composition(resolved)
         _default_composition_path = resolved
     return _default_composition

@@ -30,9 +30,9 @@ if str(_ROOT) not in sys.path:
 from config_layer.production_config import get_prod_section   # type: ignore
 from core.position_sizing import (                              # type: ignore
     SPEC_SECTION,
-    has_instrument_spec,
     instrument_spec,
     size_trade_lots,
+    stop_round_trip_cost_per_unit,
     usd_quote_pnl_inr,
 )
 from strategies.strategy_result import StrategyResult          # type: ignore
@@ -115,8 +115,8 @@ _TOTAL_CAPITAL_INR: float   = _ACCOUNT.capital_inr
 _MAX_RISK_PER_TRADE: float  = _ACCOUNT.max_sl_inr
 _PIP_VALUE_PER_LOT: dict    = dict(_require(_CAPITAL_CFG, "pip_value_per_lot"))
 _USD_TO_INR_RATE: float     = float(_require(_CAPITAL_CFG, "usd_to_inr_rate"))
-# F-115: broker contract facts (top-level section, declared per instrument). Optional as a
-# whole: an instrument with no entry keeps the legacy FX pip path below.
+# F-115: broker contract facts (top-level section, declared per instrument).
+# Only instruments with an explicit pip value may use the legacy FX path.
 _INSTRUMENT_SPECS: dict     = dict(get_prod_section(SPEC_SECTION) or {})
 
 
@@ -145,13 +145,14 @@ class BaseStrategy(ABC):
         self.timeframe   = timeframe.upper()
         self.capital_inr = capital_inr
         self._cfg        = config or _CAPITAL_CFG
-        self._pip_value  = self._resolve_pip_value(self.pair)
-        # F-115: a declared broker spec sizes through core.position_sizing (the one
-        # INR->lots bridge Ultron and CapitalCurve already use); None keeps legacy FX pip math.
+        # A present contract must validate even for a configured FX pair. Otherwise
+        # only an explicitly configured pip value permits legacy FX sizing; unknown
+        # instruments must declare their contract, never inherit a default pip value.
         self._spec = (
             instrument_spec(_INSTRUMENT_SPECS, self.pair, consumer="BaseStrategy")
-            if has_instrument_spec(_INSTRUMENT_SPECS, self.pair) else None
+            if self.pair in _INSTRUMENT_SPECS or self.pair not in _PIP_VALUE_PER_LOT else None
         )
+        self._pip_value = self._resolve_pip_value(self.pair) if self._spec is None else None
 
     # ── Abstract interface ────────────────────────────────────────────────────
 
@@ -177,21 +178,28 @@ class BaseStrategy(ABC):
 
     # ── Shared calculation helpers (inherited by all strategies) ─────────────
 
-    def _get_lot_size(self, sl_pips: float) -> float:
+    def _get_lot_size(self, sl_pips: float, price: Optional[float] = None) -> float:
         """
         ATR-based position sizing: maximum lots before sl_inr exceeds cap.
 
         lot_size = max_risk_inr / (sl_pips × pip_value_usd × usd_to_inr)
 
-        Returns 0.0 if sl_pips is zero or negative (safe default).
+        Returns 0.0 if sl_pips is zero or negative (safe default). ``price`` is the entry
+        close; it prices a fraction-of-price fee (``_calc_sl_inr`` uses the same entry).
         """
         if sl_pips <= 0.0:
             return 0.0
         if self._spec is not None:
+            # The stop budget is all-in (user 2026-10-29 "Fixed ₹3,000", reconfirmed 2026-11-01):
+            # size on the stop distance PLUS the measured round-trip cost of a stop exit, as
+            # UltronRiskGate and the backtest journal do. An incomplete cost block refuses to size.
+            stop_cost = self._stop_cost_per_unit(price)
+            if stop_cost is None:
+                return 0.0
             # sl_pips == |entry - sl| * _pips_per_unit(); invert back to the price distance.
             lots, reason = size_trade_lots(
                 _MAX_RISK_PER_TRADE, _USD_TO_INR_RATE,
-                sl_pips / self._pips_per_unit(), **self._spec,
+                sl_pips / self._pips_per_unit() + stop_cost, **self._spec,
             )
             if lots is None:
                 logger.debug("%s %s sizing rejected: %s", self.strategy_id, self.pair, reason)
@@ -206,11 +214,25 @@ class BaseStrategy(ABC):
         # sanity cap (strategy_context.legacy_max_lots)
         return min(lot_size, self._ctx("legacy_max_lots"))
 
+    def _stop_cost_per_unit(self, price: Optional[float] = None) -> Optional[float]:
+        """Measured round-trip cost of a stop exit, price units per unit (``instrument_specs``).
+
+        0.0 when the instrument declares no ``round_trip_cost`` block (price distance only, as
+        UltronRiskGate); None when a declared block is incomplete or unmeasured, or charges a
+        fraction-of-price fee and no ``price`` was given (fail closed).
+        """
+        try:
+            return stop_round_trip_cost_per_unit(_INSTRUMENT_SPECS, self.pair, consumer="BaseStrategy", price=price) or 0.0
+        except Exception as exc:   # declared but incomplete/unmeasured
+            logger.debug("%s %s sizing cost unpriced: %s", self.strategy_id, self.pair, exc)
+            return None
+
     def _calc_sl_inr(self, entry: float, sl: float, lot_size: float) -> float:
-        """INR loss if SL is hit."""
+        """INR loss if SL is hit; on the contract path it includes the stop exit's round-trip cost."""
         if self._spec is not None:
             return round(usd_quote_pnl_inr(
-                abs(entry - sl), self._spec["contract_size"], lot_size, _USD_TO_INR_RATE), 2)
+                abs(entry - sl) + (self._stop_cost_per_unit(entry) or 0.0),
+                self._spec["contract_size"], lot_size, _USD_TO_INR_RATE), 2)
         sl_pips = abs(entry - sl) * self._pips_per_unit()
         return round(sl_pips * lot_size * self._pip_value * _USD_TO_INR_RATE, 2)
 
@@ -222,11 +244,20 @@ class BaseStrategy(ABC):
         tp_pips = abs(tp - entry) * self._pips_per_unit()
         return round(tp_pips * lot_size * self._pip_value * _USD_TO_INR_RATE, 2)
 
-    def _contiguous(self, prev_ts, ts) -> bool:
-        """True when ``ts`` is exactly one bar of this strategy's timeframe after ``prev_ts``.
+    def _contiguous(self, prev_ts, ts, *, across_closures: bool = False) -> bool:
+        """True when ``ts`` is the bar right after ``prev_ts`` for this strategy's timeframe.
+
+        ``across_closures=False`` (default): exactly one bar later. A daily break or weekend IS a
+        break — for strategies that compare two adjacent bars (the second opens after a possible
+        price jump).
+        ``across_closures=True``: the next TRADING bar — the instrument's declared market closures
+        (``features.market_calendar``: daily break, weekend) are skipped, so an expected closure is
+        not a gap; a holiday early close or a missing mid-session bar still is. For rolling windows
+        that need consecutive trading bars (S15). A calendar with no closures is exact-one-bar.
 
         Missing timestamps are NOT contiguous (fail closed): a confirmation that cannot prove
         the two bars are adjacent never fires. Bar size from ``features.calendar_periods.BAR_MINUTES``.
+        Timestamps are canonical UTC; a naive one is read as UTC.
         """
         if prev_ts is None or ts is None:
             return False
@@ -236,21 +267,28 @@ class BaseStrategy(ABC):
         if minutes is None:
             return False
         try:
-            delta = pd.Timestamp(ts) - pd.Timestamp(prev_ts)
+            prev, cur = pd.Timestamp(prev_ts), pd.Timestamp(ts)
+            if not across_closures:
+                return (cur - prev) == pd.Timedelta(minutes=minutes)
+            utc = lambda t: (t.tz_convert("UTC").tz_localize(None) if t.tzinfo is not None else t)   # noqa: E731
+            from features.market_calendar import calendar_for_instrument   # type: ignore
+            return calendar_for_instrument(self.pair).is_consecutive(
+                utc(prev).to_pydatetime(), utc(cur).to_pydatetime(), minutes)
         except (TypeError, ValueError):
             return False
-        return delta == pd.Timedelta(minutes=minutes)
 
     _MAGNITUDE_ENCODER = None
 
     @classmethod
-    def _magnitude_code(cls, name: str, value: float, series=None) -> Optional[int]:
+    def _magnitude_code(cls, name: str, value: float, series=None, *,
+                        as_of_index=None, window=None) -> Optional[int]:
         """FM-071/072/073 magnitude band code (0/1/2) via the ontology's MagnitudeStateEncoder;
         None when it cannot be evaluated (e.g. a percentile band without enough history)."""
         if cls._MAGNITUDE_ENCODER is None:
             from features.magnitude_states import MagnitudeStateEncoder   # type: ignore
             BaseStrategy._MAGNITUDE_ENCODER = MagnitudeStateEncoder()
-        return BaseStrategy._MAGNITUDE_ENCODER.continuous_to_code(name, value, series=series)
+        return BaseStrategy._MAGNITUDE_ENCODER.continuous_to_code(
+            name, value, series=series, as_of_index=as_of_index, window=window)
 
     def _calc_roi(self, entry: float, tp: float, fill_fraction: float = 1.0) -> float:
         """
@@ -279,7 +317,7 @@ class BaseStrategy(ABC):
             sl = close - atr * sl_mult if signal == "BUY" else close + atr * sl_mult
         if tp is None:
             tp = close + (close - sl) * tp_rr if signal == "BUY" else close - (sl - close) * tp_rr
-        lot = self._get_lot_size(self._sl_pips(close, sl))
+        lot = self._get_lot_size(self._sl_pips(close, sl), close)
         if lot <= 0.0:
             return self._no_trade(regime)
         result = StrategyResult(
@@ -305,14 +343,11 @@ class BaseStrategy(ABC):
     # ── Private helpers ───────────────────────────────────────────────────────
 
     def _resolve_pip_value(self, pair: str) -> float:
-        """USD pip value per standard lot for the given pair."""
-        value = _PIP_VALUE_PER_LOT.get(pair)
-        if value is None:
-            return float(_strict_require(
-                _CAPITAL_CFG, "unknown_pair_pip_value",
-                section_name="capital_management", consumer="BaseStrategy",
-            ))
-        return float(value)
+        """The explicitly configured USD pip value per standard lot."""
+        return float(_strict_require(
+            _PIP_VALUE_PER_LOT, pair,
+            section_name="capital_management.pip_value_per_lot", consumer="BaseStrategy",
+        ))
 
     def _pips_per_unit(self) -> float:
         """
@@ -340,7 +375,21 @@ class BaseStrategy(ABC):
         raises MissingStrategyInput; callers treat that strategy's bar as no signal."""
         if key not in features or features[key] is None:
             raise MissingStrategyInput(key)
-        return float(features[key])
+        value = float(features[key])
+        if not math.isfinite(value):
+            raise MissingStrategyInput(f"{key}: nonfinite measurement (warmup, missing reference or invalid domain)")
+        return value
+
+    @staticmethod
+    def _label(features: dict, key: str) -> str:
+        """STRICT read of one NAMED schema value (a session label such as ``london``) as text.
+
+        ``_x`` is the numeric read; calling it on a named value raises ValueError (SB-01). A
+        missing/None value raises MissingStrategyInput, never an empty label.
+        """
+        if key not in features or features[key] is None:
+            raise MissingStrategyInput(key)
+        return str(features[key])
 
     @staticmethod
     def _ctx(key: str) -> float:

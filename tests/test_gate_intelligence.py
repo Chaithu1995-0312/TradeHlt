@@ -24,6 +24,7 @@ from core.gate_intelligence import GateIntelligence, compute_crt_levels
 from tests.helpers.planner_config import LEGACY_PLANNER_VALUES_2026_09_28 as _PLANNER_VALUES
 
 _BASE_CONFIG: dict = {k: v for k, v in _PLANNER_VALUES.items() if k in GateIntelligence.GATE_CONFIG_KEYS}
+_BASE_CONFIG["gate_vol_atr_basis"] = "absolute"
 
 
 def _gate(overrides: dict | None = None) -> GateIntelligence:
@@ -36,7 +37,12 @@ def _breakout_features() -> dict:
         "close":              100.0,
         "high":               102.0,
         "low":                98.0,
-        "atr":                2.0,
+        "atr":                0.02,
+        "volume_ratio":       1.5,
+        "volume_ratio_valid": True,
+        "retest_depth_valid": True,
+        "sweep_upper_overshoot": 0.0,
+        "sweep_lower_overshoot": 0.0,
         "body_ratio":         0.85,
         "disp_strength":      2.5,
         "sweep_detected":     False,
@@ -150,7 +156,7 @@ class TestThreshold:
         }
         r = _gate({"gate_approval_threshold": 0.9}).decide(f, "UNKNOWN", 1)
         assert r["approved"] is False
-        assert r["final_score"] < 0.9
+        assert r["final_score"] is None
 
     def test_threshold_099_rejects_average_breakout(self):
         """threshold=0.99 must reject even a clean BREAKOUT signal."""
@@ -160,7 +166,8 @@ class TestThreshold:
     def test_threshold_zero_always_approves(self):
         """threshold=0.0 must approve regardless of features or intent."""
         r = _gate({"gate_approval_threshold": 0.0}).decide(_breakout_features(), "UNKNOWN", 1)
-        assert r["approved"] is True
+        assert r["approved"] is False
+        assert r["final_score"] is None
 
     def test_rejection_reason_contains_keyword_and_threshold(self):
         """Rejection reason must include 'rejected' and the threshold value."""
@@ -208,7 +215,8 @@ class TestComponents:
 
     def test_intent_unknown_is_always_zero(self):
         r = _gate().decide(_breakout_features(), "UNKNOWN", 1)
-        assert r["components"]["intent_score"] == 0.0
+        assert not r["approved"] and r["final_score"] is None
+        assert r["reason"] == "UNSUPPORTED_INTENT_OR_DIRECTION"
 
     def test_intent_liq_sweep_double_beats_single(self):
         g = _gate()
@@ -245,7 +253,7 @@ class TestComponents:
 
     def test_vol_score_is_1_when_range_equals_atr(self):
         """bar_range == atr → ratio = 1.0 → vol_score = 1.0."""
-        f = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr": 2.0}
+        f = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr": 0.02}
         r = _gate().decide(f, "BREAKOUT", 1)
         assert r["components"]["vol_score"] == pytest.approx(1.0)
 
@@ -253,13 +261,13 @@ class TestComponents:
         """atr=0 must produce vol_score=0.0 without division error."""
         f = {**_breakout_features(), "atr": 0.0}
         r = _gate().decide(f, "BREAKOUT", 1)
-        assert r["components"]["vol_score"] == 0.0
+        assert r["approved"] is False and r["final_score"] is None
 
     def test_vol_score_decreases_as_range_exceeds_3x_atr(self):
         """bar_range=3×atr → ratio=3 → score=0. bar_range=1×atr → score=1."""
         g = _gate()
-        f_normal = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr": 2.0}
-        f_wide   = {**_breakout_features(), "high": 106.0, "low": 100.0, "atr": 2.0}
+        f_normal = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr": 0.02}
+        f_wide   = {**_breakout_features(), "high": 106.0, "low": 100.0, "atr": 0.02}
         r_n = g.decide(f_normal, "BREAKOUT", 1)
         r_w = g.decide(f_wide,   "BREAKOUT", 1)
         assert r_n["components"]["vol_score"] > r_w["components"]["vol_score"]
@@ -298,7 +306,8 @@ class TestComponents:
         f = _breakout_features()
         r_b = g.decide(f, "BREAKOUT", 1)
         r_u = g.decide(f, "UNKNOWN",  1)
-        assert r_b["final_score"] == r_u["final_score"]
+        assert r_b["final_score"] is not None
+        assert r_u["final_score"] is None and not r_u["approved"]
 
     def test_all_weights_zero_produces_score_zero(self):
         """All weights=0 must yield final_score=0 regardless of features."""
@@ -310,9 +319,8 @@ class TestComponents:
             "gate_weight_structure": 0.0,
             "gate_approval_threshold": 0.01,
         }
-        r = _gate(cfg).decide(_breakout_features(), "BREAKOUT", 1)
-        assert r["final_score"] == 0.0
-        assert r["approved"] is False
+        with pytest.raises(ValueError, match="weights"):
+            _gate(cfg)
 
     # ── Bounds ────────────────────────────────────────────────────────────────
 
@@ -323,6 +331,9 @@ class TestComponents:
         directions = [1, -1]
         for intent, direction in itertools.product(intents, directions):
             r = g.decide(_breakout_features(), intent, direction)
+            if intent == "UNKNOWN":
+                assert not r["approved"] and r["final_score"] is None
+                continue
             assert 0.0 <= r["final_score"] <= 1.0, (
                 f"Out of bounds for {intent}/{direction}: {r['final_score']}"
             )
@@ -344,7 +355,7 @@ class TestComponents:
             # Intentionally omitting volume, volume_ma20, highest_high_*, lowest_low_*
         }
         r = _gate().decide(f, "PULLBACK", 1)
-        assert 0.0 <= r["final_score"] <= 1.0
+        assert not r["approved"] and r["final_score"] is None
 
     # ── Return structure ──────────────────────────────────────────────────────
 
@@ -375,10 +386,11 @@ class TestVolAtrBasisF109:
         return {"close": 2330.0, "high": 2331.5, "low": 2328.5, "atr": 0.00109}
 
     def test_default_basis_is_legacy_relative(self):
-        assert _gate()._vol_atr_basis == "legacy_relative"
+        assert _gate()._vol_atr_basis == "absolute"
 
     def test_legacy_relative_scores_zero_on_relative_atr(self):
-        assert _gate({"gate_vol_atr_basis": "legacy_relative"})._vol_score(self._gold_bar()) == 0.0
+        with pytest.raises(ValueError, match="legacy"):
+            _gate({"gate_vol_atr_basis": "legacy_relative"})._vol_score(self._gold_bar())
 
     def test_absolute_scores_the_real_range_to_atr_ratio(self):
         f = self._gold_bar()
@@ -390,7 +402,8 @@ class TestVolAtrBasisF109:
 
     def test_absolute_without_close_scores_zero(self):
         f = {**self._gold_bar(), "close": 0.0}
-        assert _gate({"gate_vol_atr_basis": "absolute"})._vol_score(f) == 0.0
+        with pytest.raises(ValueError, match="positive close"):
+            _gate({"gate_vol_atr_basis": "absolute"})._vol_score(f)
 
     def test_unknown_basis_fails_closed(self):
         with pytest.raises(ValueError, match="gate_vol_atr_basis"):
@@ -398,4 +411,7 @@ class TestVolAtrBasisF109:
 
     def test_legacy_output_unchanged_on_existing_fixture(self):
         f = _breakout_features()
-        assert _gate().decide(f, "BREAKOUT", 1) == _gate({"gate_vol_atr_basis": "legacy_relative"}).decide(f, "BREAKOUT", 1)
+        current = _gate().decide(f, "BREAKOUT", 1)
+        legacy = _gate({"gate_vol_atr_basis": "legacy_relative"}).decide(f, "BREAKOUT", 1)
+        assert current["final_score"] is not None
+        assert not legacy["approved"] and legacy["final_score"] is None

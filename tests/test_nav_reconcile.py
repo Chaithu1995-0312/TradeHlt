@@ -120,6 +120,9 @@ def test_business_summary_and_basename_are_not_defaulted(tmp_path: Path) -> None
     assert "Legend" in html
     assert '"disposition":"excluded"' in html
     assert html.lower().count("</script>") == 1
+    assert 'id="appearance-launcher"' in html or "launcher.id='appearance-launcher'" in html
+    assert "__NAV_THEME_CSS__" not in html
+    assert "__NAV_APPEARANCE_JS__" not in html
     assert not any(m.get("key") == "__init__.py" for m in rec["verified_identity_matches"])
 
 

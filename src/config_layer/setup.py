@@ -60,6 +60,7 @@ V5_BASELINE: dict = {
     "retrace_reset_pct": 0.5,
     "session_window_basis": "broker_static",
     "htf_reset_exempt_sweep": False,
+    "tp1_partial": True,
 }
 
 
@@ -91,6 +92,9 @@ class Setup:
     htf_reset_exempt_sweep: bool
     #: Required when session_window_basis == "exchange_local"; None (declared "off") otherwise.
     exchange_session_windows: Optional[dict]
+    #: EXISTING key execution_planner.partial_tp_breakeven_enabled (user 2026-10-29): False =
+    #: no partial at TP1, the whole position exits at TP2 or the stop.
+    tp1_partial: bool
 
     @classmethod
     def from_prod_config(cls, version: str) -> "Setup":
@@ -161,6 +165,10 @@ class Setup:
                 f"{htf_reset_exempt_sweep!r}"
             )
 
+        execution_planner = get_prod_section("execution_planner", version=version)
+        from core.position_sizing import require_tp2_final
+        tp1_partial = require_tp2_final(execution_planner, consumer="Setup")
+
         crt_engine = get_prod_section("crt_engine", version=version)
         retrace_reset_pct = _req(crt_engine, "crt_engine", "retrace_reset_pct")
         if (
@@ -192,6 +200,7 @@ class Setup:
             session_window_basis=session_window_basis,
             htf_reset_exempt_sweep=htf_reset_exempt_sweep,
             exchange_session_windows=exchange_session_windows,
+            tp1_partial=tp1_partial,
         )
 
     def non_default_keys(self) -> dict:

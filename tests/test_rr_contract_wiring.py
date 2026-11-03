@@ -102,7 +102,8 @@ def test_ultron_risk_gate_owns_economic_rr():
     gate._kill_switch_tripped = False
     trade = {
         "execution_id": "T1", "symbol": "XAUUSD",
-        "entry_price": 100.0, "stop_loss": 99.0, "take_profit": 101.0,
+        "direction": 1, "entry_price": 100.0, "stop_loss": 99.0, "take_profit": 101.0,
+        "take_profit_1": 101.0,
         "rr_ratio": 1.0,   # below the 1.5 floor
         "risk_percent": 0.5,
     }

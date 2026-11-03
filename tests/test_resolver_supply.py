@@ -49,7 +49,7 @@ def _enriched(n: int = 4, **extra) -> pd.DataFrame:
     the non-vector intermediates PLUS base-layer noise."""
     data = {name: np.arange(n, dtype=float) + 1.0 for name in CANONICAL_FEATURES}
     data.update({
-        "retest_flag": np.zeros(n),
+        "retest_flag_e01": np.zeros(n),
         "displacement_flag": np.zeros(n),
         "rsi_state": np.zeros(n),
         "ma_20": np.full(n, 999.0),      # base-layer intermediate
@@ -57,7 +57,10 @@ def _enriched(n: int = 4, **extra) -> pd.DataFrame:
         "timestamp": pd.date_range("2026-01-05", periods=n, freq="15min"),
     })
     data.update(extra)
-    return pd.DataFrame(data)
+    frame = pd.DataFrame(data)
+    frame.attrs['semantic_contract'] = {'identity_scope':'CURRENT', 'normalization_basis':'atr_absolute',
+                                        'sweep_semantics':'e01_lifecycle'}
+    return frame
 
 
 def _vectors(df: pd.DataFrame) -> np.ndarray:
@@ -111,23 +114,20 @@ def test_canonical_values_come_from_the_vector_not_the_frame(resolver):
     assert rows[0]["close"] != -12345.0
 
 
-def test_nan_propagates_by_default_and_is_counted(resolver):
-    """Coercing NaN to 0.0 turns 'no evidence' into a confident `NoRetest`."""
+def test_nan_is_rejected_before_resolver_consumption(resolver):
+    """Neither unavailable flags nor a fabricated zero may reach the resolver."""
     df = _enriched()
-    df.loc[0, "retest_flag"] = np.nan
-    rows, stats = build_supply_rows(df, _vectors(df), plan_supply(resolver, df.columns))
-    assert np.isnan(rows[0]["retest_flag"])
-    assert stats["nan_counts"]["retest_flag"] == 1
-    assert stats["nan_policy"] == "propagate"
+    df.loc[0, "retest_flag_e01"] = np.nan
+    with pytest.raises(ResolverSupplyError, match="retest_flag_e01.*row 0"):
+        build_supply_rows(df, _vectors(df), plan_supply(resolver, df.columns))
 
 
-def test_legacy_zero_coercion_must_be_asked_for_by_name(resolver):
+@pytest.mark.parametrize('policy', ['zero', 'propagate'])
+def test_legacy_zero_and_propagation_policies_are_removed(resolver, policy):
     df = _enriched()
-    df.loc[0, "retest_flag"] = np.nan
-    plan = plan_supply(resolver, df.columns, nan_policy="zero")
-    rows, stats = build_supply_rows(df, _vectors(df), plan)
-    assert rows[0]["retest_flag"] == 0.0
-    assert stats["nan_counts"]["retest_flag"] == 1   # still counted, never silent
+    df.loc[0, "retest_flag_e01"] = np.nan
+    with pytest.raises(ResolverSupplyError, match='nan_policy'):
+        plan_supply(resolver, df.columns, nan_policy=policy)
 
 
 def test_length_mismatch_fails_closed(resolver):
@@ -151,7 +151,10 @@ def test_fingerprint_is_stable_and_policy_sensitive(resolver):
     df = _enriched()
     a = plan_supply(resolver, df.columns)
     b = plan_supply(resolver, df.columns)
-    c = plan_supply(resolver, df.columns, nan_policy="zero")
+    from types import SimpleNamespace
+    different_contract = SimpleNamespace(required_when_features=resolver.required_when_features,
+        waived_when_features={'rsi_state'})
+    c = plan_supply(different_contract, df.columns)
     assert a.fingerprint == b.fingerprint
     assert a.fingerprint != c.fingerprint, "a different construction must not reuse the id"
     assert a.supply_set_id == SUPPLY_SET_ID

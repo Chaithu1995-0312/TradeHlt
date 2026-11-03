@@ -1,0 +1,22 @@
+{
+  "_comment": "Pre-registered rules for UI-launched Strategy / FM hypothesis research (src/control_plane/research_execution.py, src/research/strategy_execution.py). Declared 2026-11-01 (user: research is triggered and monitored from the UI only; enable later windows, holdout, BTCUSDT spot and scanner attribution). Every execution plan embeds this file's values, so a plan_id commits to the rules it was judged by; changing a value changes later plans, never an earlier verdict.",
+  "exploration": {
+    "_comment": "Exploration may read any saved window. Every launched exploration is a touch on (instrument, direction, strategy) in the route ledger results/research_execution; a later holdout for that key must start after the latest touched end. The ledger knows only this route, not studies run elsewhere in the repository. warmup_bars: feature/strategy state starts this many corpus bars before the evaluation window (declared, recorded in every plan); state older than that is not carried. Applies to every method.",
+    "max_evaluation_bars": 20000,
+    "warmup_bars": 5000
+  },
+  "holdout": {
+    "_comment": "One shot per (instrument, direction, strategy). The FM is an observation focus of one unchanged strategy, so different FM labels are the same trial and share the claim. PASS needs the trade count AND a positive bootstrap lower bound on mean net R. A PASS is evidence, not production authority (CLAUDE.md 6.5).",
+    "min_trades": 30,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 20261101,
+    "ci_level": 0.95,
+    "min_ci_lower_net_r": 0.0
+  },
+  "scanner_attribution": {
+    "_comment": "Scanner timestamps carry no clock identity (records predate F-120). The clock offset is resolved from the data: each record's recorded open/high/low/close is matched to the canonical corpus at each candidate hour offset, and the offset with the most matches must reach min_clock_match_fraction or the study is refused. Stored scanner outcomes are F-022 contaminated and are never used; every record is re-walked through the canonical exit.",
+    "clock_offset_hours": [-4, -3, -2, -1, 0, 1, 2, 3, 4],
+    "min_clock_match_fraction": 0.99,
+    "price_match_tolerance": 1e-6
+  }
+}

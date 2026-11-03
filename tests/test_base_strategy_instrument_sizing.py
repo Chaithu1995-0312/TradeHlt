@@ -1,6 +1,6 @@
 """F-115: BaseStrategy sizing must route through core.position_sizing for any
-instrument with a declared ``instrument_specs`` entry (XAUUSD today). Instruments
-with no spec keep the legacy FX pip path byte-for-byte.
+instrument with a declared ``instrument_specs`` entry (XAUUSD today). Only instruments
+with an explicit configured pip value may use the legacy FX path.
 """
 import math
 
@@ -29,8 +29,10 @@ def test_xauusd_s6_reachable_bar_sizes_above_zero():
     dist = 5.54 * 0.5  # ATR * sl_atr_mult on the S6-reachable bar
     lot = s._get_lot_size(s._sl_pips(2000.0, 2000.0 - dist))
     # Derived from the configured INR budget (capital_management.max_risk_per_trade_inr), so a
-    # user change to the budget moves the expectation with it: 25000 -> 1.07, 3000 -> 0.12.
-    expect = math.floor(bs._MAX_RISK_PER_TRADE / (dist * 100.0 * bs._USD_TO_INR_RATE) * 100.0 + 1e-9) / 100.0
+    # user change to the budget moves the expectation with it. The stop distance carries the
+    # measured stop round-trip cost (all-in budget, user 2026-11-01).
+    cost = s._stop_cost_per_unit()
+    expect = math.floor(bs._MAX_RISK_PER_TRADE / ((dist + cost) * 100.0 * bs._USD_TO_INR_RATE) * 100.0 + 1e-9) / 100.0
     assert lot > 0.0
     assert lot == pytest.approx(expect)
 
@@ -41,7 +43,40 @@ def test_xauusd_sl_inr_is_within_risk_cap():
     lot = s._get_lot_size(s._sl_pips(2000.0, 2000.0 - dist))
     sl_inr = s._calc_sl_inr(2000.0, 2000.0 - dist, lot)
     assert 0.0 < sl_inr <= bs._MAX_RISK_PER_TRADE
-    assert sl_inr == pytest.approx(dist * 100.0 * lot * bs._USD_TO_INR_RATE, abs=0.01)
+    cost = s._stop_cost_per_unit()
+    assert sl_inr == pytest.approx((dist + cost) * 100.0 * lot * bs._USD_TO_INR_RATE, abs=0.01)
+
+
+# ── All-in stop budget (user 2026-11-01): fees + slippage of a stop exit sit inside the budget ──
+
+def test_xauusd_sizing_adds_the_measured_stop_cost():
+    from core.position_sizing import size_trade_lots, stop_round_trip_cost_per_unit
+
+    s = _Probe("XAUUSD", "M15")
+    cost = stop_round_trip_cost_per_unit(bs._INSTRUMENT_SPECS, "XAUUSD", consumer="test")
+    assert cost and cost > 0.0                       # the active config prices XAUUSD
+    assert s._stop_cost_per_unit() == cost
+    dist = 2.77
+    lot = s._get_lot_size(s._sl_pips(2000.0, 2000.0 - dist))
+    expected, reason = size_trade_lots(bs._MAX_RISK_PER_TRADE, bs._USD_TO_INR_RATE, dist + cost, **s._spec)
+    assert reason is None and lot == expected
+
+
+@pytest.mark.parametrize("dist", [0.8, 1.5, 2.77, 5.0, 9.3])
+def test_full_stop_with_cost_never_exceeds_the_budget(dist):
+    s = _Probe("XAUUSD", "M15")
+    lot = s._get_lot_size(s._sl_pips(2000.0, 2000.0 - dist))
+    if lot > 0.0:
+        assert s._calc_sl_inr(2000.0, 2000.0 - dist, lot) <= bs._MAX_RISK_PER_TRADE
+
+
+def test_incomplete_cost_block_refuses_to_size(monkeypatch):
+    spec = dict(bs._INSTRUMENT_SPECS["XAUUSD"])
+    spec["round_trip_cost"] = {}                     # declared but unmeasured
+    monkeypatch.setattr(bs, "_INSTRUMENT_SPECS", {"XAUUSD": spec})
+    s = _Probe("XAUUSD", "M15")
+    assert s._stop_cost_per_unit() is None
+    assert s._get_lot_size(s._sl_pips(2000.0, 1997.0)) == 0.0
 
 
 def test_xauusd_tp_inr_uses_contract_size_not_pips():
@@ -70,10 +105,42 @@ def test_fx_pairs_are_byte_identical_to_legacy_formula(pair):
     assert s._calc_sl_inr(entry, sl, lot) == expect
 
 
-def test_undeclared_instrument_stays_on_legacy_path():
-    s = _Probe("NZDCAD", "H1")  # in neither pip_value_per_lot nor instrument_specs
-    assert s._spec is None
-    assert s._get_lot_size(20.0) == _legacy_lot(s._pip_value, 20.0)
+@pytest.mark.parametrize("pair", ["BTCUSDT", "BTCUSD", "ETHUSDT", "NZDCAD"])
+def test_undeclared_instrument_requires_contract(pair, monkeypatch):
+    from config_layer.strict_config import ConfigKeyMissingError
+
+    monkeypatch.setattr(bs, "_INSTRUMENT_SPECS", {})
+    with pytest.raises(ConfigKeyMissingError, match=pair):
+        _Probe(pair, "H4")
+
+
+@pytest.mark.parametrize("spec", [{"contract_size": 1.0}, None])
+def test_present_invalid_contract_cannot_fall_back_to_configured_fx(spec, monkeypatch):
+    from config_layer.strict_config import ConfigKeyMissingError
+
+    monkeypatch.setattr(bs, "_INSTRUMENT_SPECS", {"EURUSD": spec})
+    with pytest.raises((ConfigKeyMissingError, TypeError)):
+        _Probe("EURUSD", "H1")
+
+
+@pytest.mark.parametrize("budget", [3000.0, 30000.0])
+def test_explicit_contract_uses_selected_risk_budget_without_pip_default(budget, monkeypatch):
+    from core.position_sizing import size_trade_lots
+
+    # Synthetic contract: tests routing and units, not any broker's actual BTC rules.
+    spec = {"contract_size": 1.0, "lot_step": 0.001, "lot_min": 0.001, "lot_max": 10.0}
+    monkeypatch.setattr(bs, "_INSTRUMENT_SPECS", {"BTCUSDT": spec})
+    monkeypatch.setattr(bs, "_MAX_RISK_PER_TRADE", budget)
+    monkeypatch.setattr(bs, "_CAPITAL_CFG", {})  # no unknown_pair_pip_value dependency
+    s = _Probe("BTC/USDT", "H4")
+    distance = 500.0
+    lots = s._get_lot_size(s._sl_pips(60000.0, 60000.0 - distance))
+    expected, reason = size_trade_lots(budget, bs._USD_TO_INR_RATE, distance, **spec)
+    assert reason is None
+    assert lots == expected
+    assert s._calc_sl_inr(60000.0, 59500.0, lots) <= budget
+    assert s._calc_tp_inr(60000.0, 61000.0, lots) == pytest.approx(
+        round(1000.0 * lots * bs._USD_TO_INR_RATE, 2))
 
 
 def test_zero_or_negative_stop_returns_zero():

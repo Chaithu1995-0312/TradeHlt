@@ -3,23 +3,25 @@ s05_grid.py
 ================================================================================
 S5 — Grid Strategy
 
-Divides the current swing range (swing_low → swing_high) into N equal price
-levels. When the current close is within proximity_atr_mult * ATR of a grid
-level, a trade is signalled:
+Divides supplied swing-price bounds into N equal intervals, giving N+1 candidate
+prices including both endpoints. When close is within configured price-ATR
+proximity of the nearest candidate, a signal may pass the guards below:
 
-  BUY  — price at or near a grid support level (lower half of grid)
-  SELL — price at or near a grid resistance level (upper half of grid)
+  BUY  — selected index <= N/2 (including an exact central index)
+  SELL — selected index > N/2
+Exactly equal distance ties retain the earlier, lower-price candidate.
 
 Guards:
   - Swing range must be >= min_range_atr * ATR (avoid degenerate ranges)
-  - Grid levels that are too close to each other (range < 2 * ATR) are skipped
-  - Trending regimes are filtered: volatility_regime != "TRENDING" preferred
+  - Grid step must be >= min_grid_step_atr * price ATR
+  - Required zone context must be supplied; no eligible zones can still pass
+  - ATR-volatility tercile >= block_volatility_regime rejects; this is not trend
 
-Confidence:
-  base = 0.50
-  + 0.10 if zone_strength > 0.6 at the grid level
-  + 0.10 if volume_ratio < 0.9 (low volume → exhaustion near level)
-  + 0.10 if rejection_wick confirms direction
+Confidence is configured base plus optional bonuses for directional FM-145
+proximity at the grid candidate, low relative volume and FM-143 rejection support.
+Score equals confidence; neither is established as a calibrated win probability.
+Entry is close, with configured ATR stop and fixed-R target, not next-grid TP.
+This strategy suggests one signal; it does not manage an order ladder or positions.
 
 Config section: strategy_engine.s05_grid
 ================================================================================
@@ -28,6 +30,7 @@ Config section: strategy_engine.s05_grid
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -64,8 +67,9 @@ class S05Grid(BaseStrategy):
     """
     Strategy S5: ATR-Grid Mean-Reversion.
 
-    Constructs N grid levels from the current swing range and fires when price
-    touches a level with volume/zone confirmation.
+    Constructs N+1 prices from N intervals and evaluates proximity at candle close.
+    Zone/rejection/volume observations support confidence rather than proving a
+    temporal reversal. Sustained conditions may emit on later bars.
     """
 
     _cfg_s5: dict = {}
@@ -100,47 +104,64 @@ class S05Grid(BaseStrategy):
         min_conf: float = float(cfg["min_confidence"])
         min_range_atr: float = float(cfg["min_range_atr"])
 
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str, reason: str) -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
         # swing PRICES (FM-066/067); `swing_high` / `swing_low` are the 0/1 pivot flags.
         if "last_swing_high_price" not in features or "last_swing_low_price" not in features:
-            return self._no_trade("UNKNOWN")       # no confirmed swing yet: context missing
+            return no_trade("UNKNOWN", "MISSING_SWING_CONTEXT")
         swing_high = float(features["last_swing_high_price"])
         swing_low = float(features["last_swing_low_price"])
         close = float(candle["close"])
         atr = self._atr_price(features, close)
 
         if close <= 0.0 or atr <= 0.0 or swing_high <= swing_low:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "INVALID_PRICE_ATR_OR_RANGE")
 
         swing_range = swing_high - swing_low
         if swing_range < atr * min_range_atr:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "RANGE_BELOW_MINIMUM")
 
         grid_step = swing_range / n_levels
-        # Avoid a degenerate grid where levels are closer than 2 ATR
+        # Minimum grid spacing is strategy configuration, in price ATR units.
         if grid_step < atr * float(cfg["min_grid_step_atr"]):
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "GRID_STEP_BELOW_MINIMUM")
 
         # Find closest grid level
         level, signal = self._nearest_grid_level(
             close, swing_low, grid_step, n_levels, atr * prox_mult
         )
         if signal is None or level is None:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "NO_NEARBY_GRID_LEVEL")
 
-        # Confirmation features
+        # Directional supporting evidence; proximity is not an entry veto when zero.
         from features.strategy_context import rejection_support, zone_proximity   # FM-143 / FM-145
         from strategies.base_strategy import load_context_cfg                      # type: ignore
         zone_prox = zone_proximity(features, signal, level, atr,
                                    float(load_context_cfg()["zone_proximity_radius_atr"]))
         if zone_prox is None:                       # zone context not supplied -> no trade
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "MISSING_ZONE_CONTEXT")
         volume_ratio = self._x(features, "volume_ratio")
         rejection_wick = rejection_support(features, signal)
         volatility_regime = int(self._x(features, "volatility_regime"))   # FM-050 tercile 0/1/2
 
-        # Avoid strong trending moves — grid works in ranging markets
+        # Volatility-category veto, not a trend-direction or strength test.
         if volatility_regime >= int(cfg["block_volatility_regime"]):
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "VOLATILITY_BLOCKED")
 
         confidence = float(cfg["base_confidence"])
         if zone_prox > float(cfg["zone_proximity_threshold"]):
@@ -152,7 +173,7 @@ class S05Grid(BaseStrategy):
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "CONFIDENCE_BELOW_MINIMUM")
 
         regime = "RANGING"
 
@@ -164,9 +185,9 @@ class S05Grid(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
@@ -188,6 +209,7 @@ class S05Grid(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
         )
         result.validate()
         logger.info(
@@ -209,7 +231,8 @@ class S05Grid(BaseStrategy):
         """
         Find the grid level closest to close within proximity distance.
         Returns (level_price, signal) or (None, None).
-        Levels in the lower half → BUY; upper half → SELL.
+        N intervals give N+1 prices. Equal-distance ties prefer the lower index.
+        Index <= N/2 is BUY (including the exact central index); otherwise SELL.
         """
         best_dist = float("inf")
         best_level: Optional[float] = None

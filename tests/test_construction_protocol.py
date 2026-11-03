@@ -67,7 +67,9 @@ def _completion(tmp_path, tool, **overrides):
 
 def test_contracts_registry_wellformed(tool):
     c = json.loads(_CONTRACTS.read_text(encoding="utf-8"))["change_classes"]
-    assert len(c) == 20  # + RESEARCH_PARITY_TRANSCRIPTION (frozen CPU exit vectors, 2026-10-19)
+    assert len(c) == 23  # Includes isolated research execution through canonical authorities.
+    assert "CONTROL_PLANE_OBSERVABILITY_CHANGE" in c
+    assert "FRONTEND_PRESENTATION_CHANGE" in c
     assert "RESEARCH_PARITY_TRANSCRIPTION" in c
     assert "SCRIPT_LIFECYCLE_CHANGE" in c
     assert "IDENTITY_STORE_CHANGE" in c

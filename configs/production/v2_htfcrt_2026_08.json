@@ -1,5 +1,16 @@
 {
-  "setup": {"construction_route": "shared_native", "target_policy": "fixed_r", "trade_ttl_candles": null, "decider": "engine", "entry_semantics": "approval_bar_close", "retest_stop_guard": true, "retrace_semantics": "signed_retrace", "_comment_retrace_semantics": "2026-10-08 CH-feature-semantic-fixes-v7 (user-authorized): cached_features.displacement_retrace at RETEST = FM-096 signed retracement (0 held, 1 back to the displacement open, >1 failed) instead of FM-027 (share kept, abs-folded past the open). Feeds trade intent (pullback band 0.3-0.7 -> TP1 multiplier). Rollback: legacy_kept_fraction."},
+  "setup": {
+    "construction_route": "shared_native",
+    "target_policy": "fixed_r",
+    "trade_ttl_candles": null,
+    "decider": "engine",
+    "entry_semantics": "approval_bar_close",
+    "retest_stop_guard": true,
+    "retrace_semantics": "signed_retrace",
+    "retest_reference": "swept_edge",
+    "_comment_retest_reference": "2026-11-03 (user decision): which retest EXPANSION waits for. swept_edge = close near the swept range edge (legacy [PATCH 5] band, unchanged). displacement_pullback = FM-096 signed retrace of the close inside execution_planner.pullback_retest_depth_min..max; needs retrace_semantics=signed_retrace. Hash-neutral (setup is not params). Evidence: docs/analysis/layer-trace-xauusd-1m-2026-11-03.md.",
+    "_comment_retrace_semantics": "2026-10-08 CH-feature-semantic-fixes-v7 (user-authorized): cached_features.displacement_retrace at RETEST = FM-096 signed retracement (0 held, 1 back to the displacement open, >1 failed) instead of FM-027 (share kept, abs-folded past the open). Feeds trade intent (pullback band 0.3-0.7 -> TP1 multiplier). Rollback: legacy_kept_fraction."
+  },
   "version": "v2_htfcrt_2026_08",
   "config_id": "v2_htfcrt_2026_08_promote",
   "created_at": "2026-08-15T00:00:00+00:00",
@@ -434,8 +445,9 @@
     "_comment_live_sl_anchor": "CH-live-sl-anchor (2026-10-15, user-authorized). Anchor of the LIVE hook's stop. current_bar = legacy (beyond this bar's low/high + crt_engine.sl_atr_buffer x price ATR; byte-identical to before). crt_engine_stop = the stop the backtest's ExecutionEngine.stop_price would place now (displacement candle or sweep wick per backtest.sl_anchor), read from a shadow CRTEngine the LiveRailFeeder drives through runtime.crt_bar_driver.CRTBarDriver; a plan with no live CRT setup in its direction is REJECTED (sl_anchor_unavailable:*), never re-anchored. Switching to crt_engine_stop is a separate decision.",
     "risk_percent": 3.0,
     "reject_unknown_intent": true,
-    "liq_sweep_semantics": "legacy_unsigned",
-    "partial_tp_breakeven_enabled": true,
+    "liq_sweep_semantics": "e01_direction_aligned",
+    "partial_tp_breakeven_enabled": false,
+    "_comment_partial_tp_off_2026_10_29": "User decision 2026-10-29: TP1 partial OFF. TP1 is not an event: the original stop stays and the WHOLE position exits at TP2 or the stop. Read by the CRT ExecutionEngine (via BacktestConfig/Setup tp1_partial), the backtest ledger, the min-net-target check (whole trade priced at TP2) and the live OrderManager (sends take_profit_2). partial_tp_fraction is kept but unused while this is false. Hard rule since 2026-10-29: core.position_sizing.require_tp2_final refuses true in every config (floor tests/test_tp2_final_all_configs.py).",
     "partial_tp_fraction": 0.5,
     "precision_default": 8,
     "default_account_balance": 10000.0,
@@ -452,7 +464,7 @@
     "legacy_tp2_multiple": 2.0,
     "winner_epsilon": 0.0001,
     "pip_size": 0.0001,
-    "_comment": "Reference params for legacy SL/TP method — used ONLY by SLTPComparator, never in live path",
+    "_comment": "Reference params for legacy SL/TP method \u00e2\u20ac\u201d used ONLY by SLTPComparator, never in live path",
     "legacy_sl_atr_mult": 1.0,
     "legacy_tp_atr_mult_breakout": 2.0,
     "legacy_tp_atr_mult_pullback": 1.5,
@@ -515,7 +527,14 @@
     "structure_alignment_weight": 0.6,
     "structure_disp_weight": 0.4,
     "structure_disp_scale": 3.0,
-    "absent_input_values": {"volume": 0.0, "volume_ma20": 0.0, "lowest_low_20": 0.0, "lowest_low_5": 0.0, "highest_high_20": 0.0, "highest_high_5": 0.0},
+    "absent_input_values": {
+      "volume": 0.0,
+      "volume_ma20": 0.0,
+      "lowest_low_20": 0.0,
+      "lowest_low_5": 0.0,
+      "highest_high_20": 0.0,
+      "highest_high_5": 0.0
+    },
     "gate_weight_intent": 0.35,
     "gate_weight_vol": 0.2,
     "gate_weight_liquidity": 0.2,
@@ -555,9 +574,27 @@
   "strategy_orchestrator": {
     "fail_open": true,
     "min_signal_strategies": 2,
-    "min_agreement_ratio": 0.60,
+    "min_agreement_ratio": 0.6,
     "weights": {},
-    "enabled_strategies": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12", "S13", "S14", "S15", "S16", "S17"]
+    "enabled_strategies": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17"
+    ]
   },
   "training_trigger": {
     "min_new_samples": 500,
@@ -567,7 +604,11 @@
     "marker_path": "results/training_trigger.json",
     "opportunity_glob": "logs/**/opportunities.jsonl",
     "integrity_log": "logs/integrity_events.jsonl",
-    "drift_event_kinds": ["RR_BYPASS", "RR_LLM_FALLBACK", "PROMOTION_FAILED"]
+    "drift_event_kinds": [
+      "RR_BYPASS",
+      "RR_LLM_FALLBACK",
+      "PROMOTION_FAILED"
+    ]
   },
   "agent": {
     "groq": {
@@ -583,7 +624,14 @@
       "enabled": true,
       "log_tail_lines": 200,
       "max_source_chars": 8000,
-      "redact_patterns": ["api_key", "secret", "password", "token", "AV_API_KEY", "GROQ_API_KEY"]
+      "redact_patterns": [
+        "api_key",
+        "secret",
+        "password",
+        "token",
+        "AV_API_KEY",
+        "GROQ_API_KEY"
+      ]
     }
   },
   "bitnet": {
@@ -613,7 +661,36 @@
     "min_consensus_signals": 2,
     "min_consensus_agreement": 0.6,
     "weight_strategy_consensus": 0.0,
-    "regime_fusion_weights": {"TRENDING": {"crt": 0.38, "ema_momentum_kernel": 0.20, "feature_cluster_similarity": 0.12, "candle_commitment": 0.20, "strategy_consensus": 0.10}, "RANGING": {"crt": 0.18, "ema_momentum_kernel": 0.32, "feature_cluster_similarity": 0.15, "candle_commitment": 0.25, "strategy_consensus": 0.10}, "VOLATILE": {"crt": 0.28, "ema_momentum_kernel": 0.14, "feature_cluster_similarity": 0.12, "candle_commitment": 0.16, "strategy_consensus": 0.30}, "UNKNOWN": {"crt": 0.30, "ema_momentum_kernel": 0.25, "feature_cluster_similarity": 0.25, "candle_commitment": 0.20, "strategy_consensus": 0.00}}
+    "regime_fusion_weights": {
+      "TRENDING": {
+        "crt": 0.38,
+        "ema_momentum_kernel": 0.2,
+        "feature_cluster_similarity": 0.12,
+        "candle_commitment": 0.2,
+        "strategy_consensus": 0.1
+      },
+      "RANGING": {
+        "crt": 0.18,
+        "ema_momentum_kernel": 0.32,
+        "feature_cluster_similarity": 0.15,
+        "candle_commitment": 0.25,
+        "strategy_consensus": 0.1
+      },
+      "VOLATILE": {
+        "crt": 0.28,
+        "ema_momentum_kernel": 0.14,
+        "feature_cluster_similarity": 0.12,
+        "candle_commitment": 0.16,
+        "strategy_consensus": 0.3
+      },
+      "UNKNOWN": {
+        "crt": 0.3,
+        "ema_momentum_kernel": 0.25,
+        "feature_cluster_similarity": 0.25,
+        "candle_commitment": 0.2,
+        "strategy_consensus": 0.0
+      }
+    }
   },
   "decision_engine": {
     "score_threshold": 0.45,
@@ -672,7 +749,7 @@
     "acceptance_target_high": 0.15,
     "acceptance_k_sigma": 1.0,
     "acceptance_window": 200,
-    "engine_threshold": 0.60,
+    "engine_threshold": 0.6,
     "fusion_threshold": 0.65
   },
   "validation_summary": {
@@ -885,14 +962,27 @@
     "phase2_min_iter": 20
   },
   "portfolio": {
-    "universality_overrides": {"score_threshold": 0.7, "max_sweep_age_candles": 30, "score_decay_lambda": 0.05, "atr_multiplier_min": 1.2, "confirmation_body_min": 0.5},
+    "universality_overrides": {
+      "score_threshold": 0.7,
+      "max_sweep_age_candles": 30,
+      "score_decay_lambda": 0.05,
+      "atr_multiplier_min": 1.2,
+      "confirmation_body_min": 0.5
+    },
     "verdict_min_profitable_instruments": 2,
     "verdict_min_expectancy_rr": 0.1,
     "verdict_predictive_correlation": 0.15,
     "verdict_min_trades": 15,
     "min_scored_trades": 5,
     "win_rate_flag": 0.55,
-    "score_bucket_edges": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    "score_bucket_edges": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
     "legacy_row_risk_pct": 0.01,
     "initial_capital": 100000.0,
     "risk_pct": 0.03,
@@ -913,7 +1003,10 @@
   "llama_gate": {
     "chat_max_tokens": 512,
     "chat_temperature": 0.2,
-    "chat_stop_sequences": ["<|user|>", "</s>"],
+    "chat_stop_sequences": [
+      "<|user|>",
+      "</s>"
+    ],
     "audit_log_path": "logs/llm_audit.jsonl",
     "server_url": "http://127.0.0.1:8080/completion",
     "request_timeout": 2.0,
@@ -1022,8 +1115,12 @@
     "write_parquet": false
   },
   "backtest": {
+    "cost_basis": "measured_component",
+    "_comment_cost_basis_2026_10_29": "backtest.cost_basis (strict): measured_component = the ledger books fills from instrument_specs.<SYM>.round_trip_cost (the SAME measured block the min-net-target admission prices with), commission included, exit cost by order type (target limit: no slippage; stop: stop_slippage; close-priced: market slippage), and capital_management.tax_rate_on_profit deducted from each winning trade, so a same-session TP2 trade books exactly its admission estimate. simulated = legacy simulated_spread_pct + random ATR slippage, no commission/tax.",
     "_comment_transition_path_window": "FR-014 (2026-10-22). Window n for recent_transition_path(state, n), used by BacktestRunner for the orchestrator _transition_path feature and the closed-trade crt_path / pattern_hash. Strictly required: EPIC-84 A3a (commit 24202416) removed the in-code default of 16 and the four callers were never updated, so the call raised TypeError and was swallowed. 16 equals that prior default. Positive integer.",
     "transition_path_window": 16,
+    "_comment_strategy_observation_schedule": "SB-03 (2026-10-27). WHEN strategy observation/state advances in BacktestRunner: 'candidate' = only on CRT trade-candidate bars (the historical behaviour); 'every_bar' = once per closed candle that has a feature row, after the engine step and independent of candidate approval. Strictly required, no code default. Phase 2c (active config only) flips this to every_bar after separate approval.",
+    "strategy_observation_schedule": "candidate",
     "timeframe": "M15",
     "sl_anchor": "displacement",
     "htf_reset_exempt_sweep": false,
@@ -1042,7 +1139,8 @@
     "simulated_spread_pct": 0.0002,
     "initial_capital": 100000.0,
     "risk_pct_per_trade": 0.03,
-    "use_compounding": true,
+    "use_compounding": false,
+    "_comment_fixed_budget_2026_10_29": "Hard rule (user 2026-10-29, Fixed Rs 3,000): the stop budget and minimum net target are fixed rupees of the selected account, never a share of a moving balance, so the backtest does not compound. core.position_sizing.require_fixed_account_budget refuses true. Sizing also adds a full stop's measured round-trip cost to the stop distance (backtest journal, UltronRiskGate, live hook) so a full stop never loses more than the budget.",
     "gap_reset_enabled": true,
     "gap_reset_minutes": 120,
     "event_flush_every": 100,
@@ -1148,7 +1246,7 @@
       "morning_star_mid_max": 0.25
     }
   },
-  "notes": "CH-htfcrt-parent-candle-smc-v1 (2026-08-15, user-authorized). Real calendar-true HTF parent candles (H4/D1/W1/MN1) + 3-candle parent-timeframe CRT (RANGE_C1/MANIPULATION_C2/DISTRIBUTION_C3, disjoint sub-graph) + 9 SMC primitives (order block, FVG, breaker, mitigation block, PDH/PDL, EQH/EQL, change-of-character) as canonical vector features (39->48, schema v5.0). parent_crt.enabled=true (arm ON per user decision) -- the M15 EXECUTION-gate bias check in crt_engine_v2.process_candle is live IN CODE. CH-parent-crt-caller-wire (2026-08-16): BacktestRunner now constructs runtime.parent_crt_feed.ParentCRTFeed and threads feed.bias into process_candle (pushed on every child bar including warmup). Live still has no process_candle loop (F-073). Research/analysis process_candle call sites still default parent_state=None. params UNCHANGED from v2_multi_2026_04 (config_hash identical, no rehash needed). MODEL-ARTIFACT STATUS: zone_gate/rr_fusion/gaussian/bitnet/tradenet are ALL trained on <=39-dim schemas and were ALREADY degrading (zone_gate: pre-existing feature_order drift, KeyError on legacy macd_hist name, fail-closed BLOCK) before this program -- verified via direct integration test that this promotion does not make it worse (BLOCK/refuse-load, never silent truncate, identical failure mode to today). Retraining all 6 model families is a separate, explicitly deferred, compute-bound activity; per user decision (\"Promote now, gates inert\"), this promotion does not block on that retrain. PROMOTION PATH: NOT via PromotionManager.promote_* (would silently strip parent_crt and every other new top-level section by overlaying only _METADATA_KEYS onto the v1_multi_2026_03 base). ConfigValidator.validate() was ATTEMPTED first (the real governance gate, not bypassed for convenience) and found REJECTing with hard_failure 'F-057 product gate: CRTConfig mode UNKNOWN' -- confirmed via a control run that this rejection is PRE-EXISTING and unrelated to this program: the unchanged, currently-active v2_multi_2026_04 params produce the IDENTICAL rejection today, because ConfigValidator does not stamp CRTConfig with an allowed construction-provenance mode before calling BacktestRunner. This is a real, separate defect worth its own governed fix, not patched here. Promoted via the governed manual-write shape (matching scripts/maintenance/_promote_v4_bnb_cutover.py's own precedent for when PromotionManager.promote_* cannot carry a full-config change): write config, flip ACTIVE_VERSION, append PROMOTED log entry with params_fingerprint freshness anchor, verify via PromotionManager.load_version + config_integrity.audit. User confirmed this exact write+flip explicitly before it was executed.\n2026-09-19: capital_management + portfolio/backtest sized to INR 1L capital / INR 10k per trade (user). Live MT5 lots unchanged.\n2026-09-19b: clarified INR sizing — capital 1L; per_trade_investment_inr=10000 (investment/notional). Risk caps restored separate from investment. Live lots unchanged.",
+  "notes": "CH-htfcrt-parent-candle-smc-v1 (2026-08-15, user-authorized). Real calendar-true HTF parent candles (H4/D1/W1/MN1) + 3-candle parent-timeframe CRT (RANGE_C1/MANIPULATION_C2/DISTRIBUTION_C3, disjoint sub-graph) + 9 SMC primitives (order block, FVG, breaker, mitigation block, PDH/PDL, EQH/EQL, change-of-character) as canonical vector features (39->48, schema v5.0). parent_crt.enabled=true (arm ON per user decision) -- the M15 EXECUTION-gate bias check in crt_engine_v2.process_candle is live IN CODE. CH-parent-crt-caller-wire (2026-08-16): BacktestRunner now constructs runtime.parent_crt_feed.ParentCRTFeed and threads feed.bias into process_candle (pushed on every child bar including warmup). Live still has no process_candle loop (F-073). Research/analysis process_candle call sites still default parent_state=None. params UNCHANGED from v2_multi_2026_04 (config_hash identical, no rehash needed). MODEL-ARTIFACT STATUS: zone_gate/rr_fusion/gaussian/bitnet/tradenet are ALL trained on <=39-dim schemas and were ALREADY degrading (zone_gate: pre-existing feature_order drift, KeyError on legacy macd_hist name, fail-closed BLOCK) before this program -- verified via direct integration test that this promotion does not make it worse (BLOCK/refuse-load, never silent truncate, identical failure mode to today). Retraining all 6 model families is a separate, explicitly deferred, compute-bound activity; per user decision (\"Promote now, gates inert\"), this promotion does not block on that retrain. PROMOTION PATH: NOT via PromotionManager.promote_* (would silently strip parent_crt and every other new top-level section by overlaying only _METADATA_KEYS onto the v1_multi_2026_03 base). ConfigValidator.validate() was ATTEMPTED first (the real governance gate, not bypassed for convenience) and found REJECTing with hard_failure 'F-057 product gate: CRTConfig mode UNKNOWN' -- confirmed via a control run that this rejection is PRE-EXISTING and unrelated to this program: the unchanged, currently-active v2_multi_2026_04 params produce the IDENTICAL rejection today, because ConfigValidator does not stamp CRTConfig with an allowed construction-provenance mode before calling BacktestRunner. This is a real, separate defect worth its own governed fix, not patched here. Promoted via the governed manual-write shape (matching scripts/maintenance/_promote_v4_bnb_cutover.py's own precedent for when PromotionManager.promote_* cannot carry a full-config change): write config, flip ACTIVE_VERSION, append PROMOTED log entry with params_fingerprint freshness anchor, verify via PromotionManager.load_version + config_integrity.audit. User confirmed this exact write+flip explicitly before it was executed.\n2026-09-19: capital_management + portfolio/backtest sized to INR 1L capital / INR 10k per trade (user). Live MT5 lots unchanged.\n2026-09-19b: clarified INR sizing \u00e2\u20ac\u201d capital 1L; per_trade_investment_inr=10000 (investment/notional). Risk caps restored separate from investment. Live lots unchanged.",
   "schema_version": "1.3",
   "inout": {
     "scanner": {
@@ -1245,20 +1343,41 @@
     "per_trade_investment_pct": 0.1,
     "sizing_mode": "fixed_investment_inr",
     "_comment_user_account_rules_2026_10_17": "User decision 2026-10-17 (supersedes the 2026-09-19 single-account lock and the earlier '20 percent max sl' wording). Two INR accounts, same rules: invest 10% of capital per trade; max stop loss = 30% of the trade (= 3% of capital); min target = 30% of the trade NET of taxes and round-trip costs. A (10,00,000): invest 1,00,000, max SL 30,000, min net target 30,000. B (1,00,000): invest 10,000, max SL 3,000, min net target 3,000. The flat keys above stay account B (the account every existing consumer sizes against; backtest/portfolio initial_capital = 100000). Risk keys aligned to 3% of capital: capital_management.max_risk_per_trade_pct/inr, backtest.risk_pct_per_trade, portfolio.risk_pct, execution_planner.risk_percent, ultron_risk_gate.max_risk_per_trade_pct. NOT YET ENFORCED BY CODE: per-account selection, the 10% investment (backtest does not read per_trade_investment_*), and the min-net-target rule (needs a cost + tax model; tax rate not stated yet). ultron_risk_gate.max_daily_loss_pct stays 3.0, so one full-size loss reaches the daily limit.",
-    "active_account": "B",
+    "active_account": "C",
     "accounts": {
-      "A": {"label": "10 lakh", "total_capital_inr": 1000000},
-      "B": {"label": "1 lakh", "total_capital_inr": 100000}
+      "A": {
+        "label": "10 lakh",
+        "total_capital_inr": 1000000
+      },
+      "B": {
+        "label": "1 lakh",
+        "total_capital_inr": 100000
+      },
+      "C": {
+        "label": "FundedNext free trial 6K (login 35325025)",
+        "total_capital_inr": 504000,
+        "max_sl_fraction_of_trade": 0.15,
+        "min_net_target_fraction_of_trade": 0.15,
+        "max_daily_loss_pct": 4.5,
+        "max_portfolio_risk_pct": 1.5,
+        "source": "FundedNext MCP read 2026-11-02 (get_free_trial_overview): starting balance 6000, max daily loss 300 (5%), max loss 600 (10%), profit target 300 (5%), trial ends 2026-11-14. Capital = 6000 USD x usd_to_inr_rate 84.",
+        "_comment": "User decision 2026-11-02 (per-account limits; A and B unchanged): invest 10% ($600); a full stop loses 1.5% of capital = $90 all-in (0.15 of the trade); min net target $90 after costs and the kept 31.2% tax; risk gate stops the day at 4.5% (3 full losses = $270, under FundedNext's $300) and allows one full-size trade open at a time (1.5%). NOT enforced by any code here: FundedNext's 10% ($600) overall loss and its daily-limit measurement basis/reset time; the uat.kill_switch rupee limits (9,000/day, 25,000/week) stay account-B values and are stricter for C."
+      }
     },
     "max_sl_fraction_of_trade": 0.3,
     "min_net_target_fraction_of_trade": 0.3,
-    "min_net_target_is_after": ["taxes", "round_trip_costs"],
+    "min_net_target_is_after": [
+      "taxes",
+      "round_trip_costs"
+    ],
     "_comment_daily_loss_2026_10_17": "User decision 2026-10-17: the daily stop is not one loss. Plan = up to 10 trades a day (ultron_risk_gate.max_trades_per_day 10) expecting 7 wins / 3 losses, so the day stops after the 3rd full loss: 3 x 3% = 9% of capital (account B 9,000 / account A 90,000). ultron_risk_gate.max_daily_loss_pct 9.0 (enforced, trips at >=), kill_switch_daily_loss_inr 9000, uat.kill_switch.daily_loss_limit_inr 9000. ultron_risk_gate.max_portfolio_risk_pct stays 5.0, so with 3% per trade only one full-size trade can be open at a time.",
     "planned_trades_per_day": 10,
     "planned_wins_per_10_trades": 7,
     "_comment_tax_2026_10_17": "User decision 2026-10-17: tax on trading profit = 31.2% (30% + 4% cess; top slab and the crypto rate). Fraction of profit. Applied per winning trade when checking the min net target (conservative: real tax is yearly on net profit, and only crypto forbids loss set-off). Account B: a 3,000 net target needs 3,000 / (1 - 0.312) = ~4,360 gross plus round-trip costs. Read by core.position_sizing.NetTargetPolicy for the min-net-target check (backtest TradeJournal + UltronRiskGate Check 8), when net_target_check_enabled is true.",
     "tax_rate_on_profit": 0.312,
-    "_comment_net_target_check_2026_10_17": "User decision 2026-10-17: the min-net-target rule judges TP2. A trade is rejected when its TP2 profit, minus the measured round-trip cost (instrument_specs.<SYM>.round_trip_cost) and minus tax_rate_on_profit, is below min_net_target_fraction_of_trade x per_trade_investment_pct x account capital (3,000 on 1 lakh). Enforced by core.position_sizing.evaluate_net_target in the backtest (TradeJournal.on_trade_opened, after sizing; reason net_target_below_min) and in UltronRiskGate (after the final lot size). An instrument with no declared contract or cost is rejected (net_target_unpriced), never passed unchecked.",
+    "tax_basis": "net_profit_india_fy",
+    "_comment_tax_basis_2026_11_02": "User decision 2026-11-02 (\"Tax net profit\"): the ledger taxes the NET profit of each Indian financial year (1 Apr - 31 Mar, IST close date) instead of each winning trade; every trade books the change in that year's tax due, so a loss after a win credits tax back. per_winning_trade = the previous convention. The per-trade min-net-target admission is unchanged. Read strictly by runtime.backtest_v2.ledger_tax_basis.",
+    "_comment_net_target_check_2026_10_17": "User decision 2026-10-17: the min-net-target rule judged TP2; CHANGED 2026-10-29 (user): it judges the COMPLETED trade, runner included -- execution_planner.partial_tp_fraction of the lots at TP1 plus the rest at TP2. A trade is rejected when that completed profit, minus the measured round-trip cost (instrument_specs.<SYM>.round_trip_cost) and minus tax_rate_on_profit, is below min_net_target_fraction_of_trade x per_trade_investment_pct x account capital (3,000 on 1 lakh). Enforced by core.position_sizing.evaluate_net_target in the backtest (TradeJournal.on_trade_opened, after sizing; reason net_target_below_min) and in UltronRiskGate (after the final lot size). An instrument with no declared contract or cost is rejected (net_target_unpriced), never passed unchecked.",
     "net_target_check_enabled": true
   },
   "instrument_specs": {
@@ -1276,6 +1395,24 @@
         "entry_slippage_basis": "PROXY_FROM_STOP",
         "status": "MEASURED",
         "source": "F-082 / SEM-015 measured MT5 broker calibration (results/research/xauusd_mt5_cost_calibration; stop slippage median n=7, entry slippage uses it as a conservative proxy). USD per oz per leg; same values as research.costs.xau_measured_cost_model(). Read by core.position_sizing.target_exit_round_trip_cost_per_unit for the min-net-target check (target exit = 0.26 USD/oz round trip). Declared 2026-10-17."
+      }
+    },
+    "BTCUSDT": {
+      "_comment": "Declared 2026-11-01, USER-CONFIRMED the same day (user chose BTCUSDT spot booking for UI research and accepted every value below). Binance SPOT: one unit = 1 BTC, so contract_size 1.0; lot_step/lot_min 0.00001 and lot_max 9000 are Binance's published BTCUSDT LOT_SIZE filter as remembered, NOT read from the exchange (UNVERIFIED). market SPOT => research books LONG only and caps notional at capital_management per-trade investment (no leverage). The fee is a share of notional (commission_basis FRACTION_OF_PRICE, 0.1% standard taker, no BNB/VIP discount); research.costs.ComponentCostModel.from_spec_block prices it from a reference price (required, else ValueError). Callers pass one: strategies the entry close, UltronRiskGate and the live sizing hint max(entry, stop), the min-net-target check max(entry, tp1, tp2), the research route the trade's highest level. backtest_v2's ledger cost model is still built without a price and refuses this block (fail closed). half_spread/slippages are user-accepted placeholders, not measured fills; replace them when real Binance fills are recorded.",
+      "market": "SPOT",
+      "contract_size": 1.0,
+      "lot_step": 1e-05,
+      "lot_min": 1e-05,
+      "lot_max": 9000.0,
+      "round_trip_cost": {
+        "half_spread": 0.005,
+        "commission_basis": "FRACTION_OF_PRICE",
+        "commission_fraction": 0.001,
+        "entry_slippage": 5.0,
+        "stop_slippage": 10.0,
+        "entry_slippage_basis": "MEASURED",
+        "status": "MEASURED",
+        "source": "USER-CONFIRMED 2026-11-01 (not measured from fills; status MEASURED is the only usable token): Binance spot standard taker fee 0.1% per side; half spread = half of one 0.01 tick; entry slippage 5 USD/BTC and stop slippage 10 USD/BTC are conservative placeholders the user accepted."
       }
     }
   },
@@ -1438,7 +1575,7 @@
       "sl_atr_mult": 1.0,
       "tp_rr_ratio": 2.0,
       "min_confidence": 0.55,
-      "band_window": 200,
+      "band_window_minutes": 10080,
       "min_body_band": 1,
       "min_momentum_band": 1,
       "min_atr_band": 1
@@ -1620,7 +1757,7 @@
         "2026-07-04",
         "2026-09-07"
       ],
-      "_known_gaps_doc": "Reviewed, timestamp-RANGE accept-list for genuine intraday broker feed outages (a few bars) that are NOT full-day closures — so the good bars that day are kept (unlike whole-day holidays). Each entry: {symbol?(optional; omit=all), from, to (half-open UTC ISO), reason}. A bar inside any applicable range is treated as non-tradable (accepted). EMPTY DEFAULT = byte-parity; entries are added ONLY by reviewed decision after the strict gate surfaces a hole confirmed to be a broker outage (not corruption). Populated 2026-07-02 from the IC-Markets bulk-fetch review: broker-wide multi-symbol windows are global; single-symbol holes are scoped; XAUUSD 2026-05-25/06-19 are US-holiday early-closes (gold) not yet in the holidays list.",
+      "_known_gaps_doc": "Reviewed, timestamp-RANGE accept-list for genuine intraday broker feed outages (a few bars) that are NOT full-day closures \u00e2\u20ac\u201d so the good bars that day are kept (unlike whole-day holidays). Each entry: {symbol?(optional; omit=all), from, to (half-open UTC ISO), reason}. A bar inside any applicable range is treated as non-tradable (accepted). EMPTY DEFAULT = byte-parity; entries are added ONLY by reviewed decision after the strict gate surfaces a hole confirmed to be a broker outage (not corruption). Populated 2026-07-02 from the IC-Markets bulk-fetch review: broker-wide multi-symbol windows are global; single-symbol holes are scoped; XAUUSD 2026-05-25/06-19 are US-holiday early-closes (gold) not yet in the holidays list.",
       "known_gaps": [
         {
           "symbol": "EURCAD",
@@ -1833,7 +1970,10 @@
       "dry_run": true,
       "magic": 20260501,
       "deviation": 20,
-      "slippage": 3
+      "slippage": 3,
+      "max_quote_age_seconds": 30.0,
+      "max_future_skew_seconds": 1.0,
+      "_comment_semantic_clock": "FM structural alignment: required source/receipt freshness budgets; clock conflicts are rejected, never auto-shifted. No risk/lot restriction is relaxed."
     }
   },
   "uat": {
@@ -1928,7 +2068,7 @@
     "zonegate_score_key": "zone"
   },
   "layer_trace": {
-    "_comment": "OBSERVATION ONLY (CLAUDE.md 6.5). Default ON (2026-09-16). Read by src/runtime/layer_trace.py ONLY — no engine/gate/fusion/risk reads this. Hash-neutral (params-only config_hash). Set enabled:false to opt out.",
+    "_comment": "OBSERVATION ONLY (CLAUDE.md 6.5). Default ON (2026-09-16). Read by src/runtime/layer_trace.py ONLY \u00e2\u20ac\u201d no engine/gate/fusion/risk reads this. Hash-neutral (params-only config_hash). Set enabled:false to opt out.",
     "enabled": true,
     "schema_version": "1.0.0",
     "authority": "OBSERVATION_ONLY",
@@ -1954,5 +2094,6 @@
     "max_portfolio_drawdown": 75000.0,
     "warmup": 60,
     "max_forward_candles": 40
-  }
+  },
+  "_comment_fm_structural_alignment": "2026-11-02 user-authorized semantic structural alignment; no historical output parity. Current FM contract/schema 10.0 retains 79 slots; FM-030/031 normalization and FM-090..095 lifecycle identities apply. Earlier activation/performance notes are historical. Quote clock conflicts and unverified model contracts refuse admission; no inferred two-hour offset or automatic artifact promotion."
 }

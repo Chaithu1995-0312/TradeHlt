@@ -143,7 +143,17 @@ def test_shadow_registry_differs_from_its_base_only_in_router_and_notes():
 
     base = json.loads((_ROOT / "configs/production/v2_htfcrt_2026_08.json").read_text(encoding="utf-8"))
     shadow = json.loads((_ROOT / "configs/production/v2_htfcrt_btcusd_shadow_2026_10.json").read_text(encoding="utf-8"))
-    assert {k for k in set(base) | set(shadow) if base.get(k) != shadow.get(k)} == {"market_router", "notes"}
+    # BTCUSD has no instrument_specs contract/cost block, so the shadow must keep two documented
+    # deviations: the min-net-target check off (it cannot price a BTC trade in INR) and the legacy
+    # simulated cost basis (measured_component fails closed without a round_trip_cost block).
+    allowed = {"capital_management": {"net_target_check_enabled", "_comment_net_target_off_2026_10_17"},
+               "backtest": {"cost_basis", "_comment_cost_basis_2026_10_29"}}
+    assert {k for k in set(base) | set(shadow) if base.get(k) != shadow.get(k)} == {"market_router", "notes", *allowed}
+    for section, keys in allowed.items():
+        b, s = base[section], shadow[section]
+        assert {k for k in set(b) | set(s) if b.get(k) != s.get(k)} == keys, section
+    assert shadow["capital_management"]["net_target_check_enabled"] is False
+    assert shadow["backtest"]["cost_basis"] == "simulated"
     sm_b, sm_s = base["market_router"]["symbol_map"], shadow["market_router"]["symbol_map"]
     assert {k: v for k, v in sm_s.items() if k != "BTCUSD"} == sm_b and sm_s["BTCUSD"] == "CRYPTO"
     assert (_ROOT / "configs/production/ACTIVE_VERSION").read_text(encoding="utf-8").strip() != \

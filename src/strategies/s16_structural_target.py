@@ -1,26 +1,25 @@
 """
 s16_structural_target.py
 ================================================================================
-S16 -- Structural Target (raw ATR distance to the next level)
+S16 -- Structural Target (exact available source price)
 
 Trades with the trend only when the next resting level on the target side is far enough to pay
 the required reward:risk, and takes profit AT that level instead of a fixed multiple.
 
-  raw_x = atr_distance_from_tanh(x_distance)          FM-130..139 (atanh of the stored tanh slot, ATR units)
-  target side above price (BUY): eqh (FM-136), pdh (FM-134), bearish rejection block (FM-139)
-      each raw_x > 0 while close is below that level/edge
-  target side below price (SELL): eql (FM-137), pdl (FM-135), bullish rejection block (FM-138)
-  d* = smallest raw_x > 0 on the target side (eqh/eql need eqh/eql_present = 1)
-  sl = c -/+ atr * sl_atr_mult ;  tp = c +/- d* * atr
+  BUY targets: exact EQH (FM-151), PDH (FM-149), bearish rejection near edge (FM-142 low).
+  SELL targets: exact EQL (FM-152), PDL (FM-150), bullish rejection near edge (FM-142 high).
+  Each candidate needs identity and formed_at <= available_at <= observed bar time.
+  Select nearest available price strictly ahead; never reconstruct a price from tanh.
+  sl = c -/+ atr * sl_atr_mult ; tp = selected source price
   trade <=> trend_bias agrees  and  reward_risk_clears(c, sl, tp, rr_multiple)        FM-129
   confidence = base_confidence + rr_step * min(reward:risk - rr_multiple, rr_cap)
 Unused on purpose: FM-130..133 (order block / FVG / breaker / mitigation raw distances) carry no
 zone side, so they cannot say whether the level is a target or support.
 
-Slots read (schema 9): trend_bias, eqh/eql_present, eqh/eql/pdh/pdl/rejection_bull/rejection_bear_distance (as FM-134..139)
+Named rule inputs: trend_bias, atr, EQH/EQL/rejection presence and typed exact target context.
 Config section: strategy_engine.s16_structural_target in production JSON (strict, no defaults).
 Registered 2026-10-21 (user: strategies that consume the schema slots no strategy read).
-No authority: the strategy consensus weight is 0.0 (Authority Ladder, CLAUDE.md 6.5).
+Effective consensus contribution depends on runtime regime weights and the fusion audit.
 ================================================================================
 """
 
@@ -69,27 +68,33 @@ class S16StructuralTarget(BaseStrategy):
             return self._no_trade("UNKNOWN")
         f = lambda k: self._x(features, k)   # noqa: E731  (strict: a missing schema slot raises)
         from features.reward_bracket import reward_risk_clears          # type: ignore
-        from features.smc.raw_distance import atr_distance_from_tanh     # type: ignore
+        from features.structural_target_context import available_target_price
         trend = self._trend(features)
         if trend == 0:
             return self._no_trade("RANGING")
-        raw = lambda k: atr_distance_from_tanh(f(k))   # noqa: E731
+        observed_at = candle.get("timestamp")
+        target = lambda prefix, key: available_target_price(
+            features, prefix, key, observed_at, instrument=self.pair, timeframe=self.timeframe)
         if trend == 1:
-            cands = [raw("pdh_distance"), raw("rejection_bear_distance")]
+            cands = [target("pdh_level", "pdh_level")]
             if f("eqh_present") > 0.0:
-                cands.append(raw("eqh_distance"))
+                cands.append(target("eqh_level", "eqh_level"))
+            if f("rejection_bear_present") > 0.0 and features.get("rejection_bear_zone_side") == -1:
+                cands.append(target("rejection_bear_zone", "rejection_bear_zone_low"))
         else:
-            cands = [raw("pdl_distance"), raw("rejection_bull_distance")]
+            cands = [target("pdl_level", "pdl_level")]
             if f("eql_present") > 0.0:
-                cands.append(raw("eql_distance"))
-        ahead = [d for d in cands if d == d and d > 0.0]
+                cands.append(target("eql_level", "eql_level"))
+            if f("rejection_bull_present") > 0.0 and features.get("rejection_bull_zone_side") == 1:
+                cands.append(target("rejection_bull_zone", "rejection_bull_zone_high"))
+        ahead = [price for price in cands if price is not None and (price - close) * trend > 0.0]
         if not ahead:
             return self._no_trade("RANGING")
-        d_star = min(ahead)
+        selected = min(ahead) if trend == 1 else max(ahead)
         sl_dist = atr * float(cfg["sl_atr_mult"])
         signal = "BUY" if trend == 1 else "SELL"
         sl = close - sl_dist if trend == 1 else close + sl_dist
-        tp = close + d_star * atr if trend == 1 else close - d_star * atr
+        tp = selected
         multiple = float(cfg["rr_multiple"])
         if not reward_risk_clears(close, sl, tp, multiple):
             return self._no_trade("RANGING")

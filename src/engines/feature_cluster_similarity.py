@@ -18,6 +18,7 @@ import math
 from typing import Callable, List, Optional
 
 from features.feature_schema import CANONICAL_FEATURE_ORDER, CANONICAL_FEATURE_DIM
+from features.session_classifier import canonical_session_name, SESSION_NAME_TO_ORDINAL
 from utils.zone_schema_migrator import validate_zone_schema, ZoneSchemaError
 from utils.logging_config import get_flow_logger
 from config_layer.strict_config import tunables as _tunables
@@ -204,7 +205,15 @@ def _extract_vector(features: dict, feature_order: list | None = None) -> list:
     """
     keys = list(feature_order) if feature_order else CANONICAL_KEYS
     try:
-        vector = [float(features[k]) for k in keys]
+        vector = []
+        for key in keys:
+            value = features[key]
+            # Rules keep named sessions; only the model projection needs ordinals.
+            if key == "session" and isinstance(value, str):
+                name = canonical_session_name(value)
+                if name is not None:
+                    value = SESSION_NAME_TO_ORDINAL[name]
+            vector.append(float(value))
     except KeyError as exc:
         raise ValueError(
             f"Feature {exc} required by the zone model's feature_order is absent from the "

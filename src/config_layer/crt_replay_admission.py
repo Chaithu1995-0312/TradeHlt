@@ -78,7 +78,7 @@ def _prepare_replay(host, candle, packet: SetupHandover, *, source_policy_id: st
         rng = dict(locked["range"])
         rng["formed_at"] = datetime.fromisoformat(rng["formed_at"])
         sweep = locked["sweep"]
-        if set(sweep) != {"direction", "price", "candle_index", "double_confirmed", "candle"}:
+        if set(sweep) != {"direction", "price", "candle_index", "double_confirmed", "candle", "founding_reference", "founding_range_size"}:
             raise HandoverError("unsupported stored sweep fields")
         if not isinstance(sweep["double_confirmed"], bool):
             raise HandoverError("invalid stored sweep confirmation")
@@ -86,7 +86,9 @@ def _prepare_replay(host, candle, packet: SetupHandover, *, source_policy_id: st
             active_range=Range(**rng),
             sweep_event=SweepEvent(direction=Direction(sweep["direction"]), price=sweep["price"],
                                    candle=stored_bar(sweep["candle"]), candle_index=sweep["candle_index"],
-                                   double_confirmed=sweep["double_confirmed"]),
+                                   double_confirmed=sweep["double_confirmed"],
+                                   founding_reference=sweep['founding_reference'],
+                                   founding_range_size=sweep['founding_range_size']),
             displacement_candle=stored_bar(locked["displacement"]), retest_candle=stored_bar(locked["retest"]),
             direction=Direction(locked["direction"]), cached_features=dict(locked["cache"]),
             retest_candle_index=locked["retest"]["index"],

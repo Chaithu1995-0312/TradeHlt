@@ -1,0 +1,207 @@
+<title>Strategy Equation Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a desk reference. Chain strip on top, then one tab per layer; strategies get a list + detail split. */
+:root {
+  --bg: #f3f5f7; --panel: #ffffff; --ink: #18212b; --muted: #5b6875; --line: #d9dfe5;
+  --accent: #0e6a86; --accent-soft: #e2f0f4; --ok: #1f7a4a; --warn: #9a6400; --bad: #b3322b;
+  --code: #eef2f5;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11171d; --panel: #18212a; --ink: #e3e9ef; --muted: #93a1ae; --line: #2a3541;
+  --accent: #5bb8d4; --accent-soft: #173039; --ok: #5cc28c; --warn: #e0a84a; --bad: #ec7b72; --code: #1d2832;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11171d; --panel: #18212a; --ink: #e3e9ef; --muted: #93a1ae; --line: #2a3541;
+  --accent: #5bb8d4; --accent-soft: #173039; --ok: #5cc28c; --warn: #e0a84a; --bad: #ec7b72; --code: #1d2832;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 14px/1.55 var(--sans); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 24px; font-weight: 600; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+.sub { color: var(--muted); margin: 0 0 16px; max-width: 75ch; }
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin-bottom: 16px; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.step b { display: block; font-size: 12px; font-weight: 600; }
+.step span { font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.arrow { align-self: center; color: var(--muted); }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+nav.tabs button { font: 500 13px var(--sans); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 12px; cursor: pointer; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+nav.tabs button:focus-visible, .slist button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
+.split { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; }
+@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.slist { display: flex; flex-direction: column; gap: 4px; }
+.slist button { text-align: left; font: 13px var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 7px 9px; cursor: pointer; }
+.slist button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.slist small { display: block; color: var(--muted); font-size: 11px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+code, .mono { font-family: var(--mono); font-size: 12px; }
+.expr { font: 12px/1.5 var(--mono); background: var(--code); border-radius: 4px; padding: 3px 6px; white-space: pre-wrap; word-break: break-word; }
+.ln { color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
+.chip { display: inline-block; font: 500 11px var(--sans); padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); white-space: nowrap; }
+.chip.fm { color: var(--ok); border-color: currentColor; }
+.chip.candle { color: var(--muted); }
+.chip.gap { color: var(--bad); border-color: currentColor; }
+.chip.crt { color: var(--accent); border-color: currentColor; }
+.note { color: var(--muted); font-size: 12px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+input.search { font: 13px var(--sans); padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  color: var(--ink); width: min(100%, 360px); margin-bottom: 10px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+</style>
+
+<div class="wrap">
+  <h1>Strategy Equation Map</h1>
+  <p class="sub" id="lede"></p>
+  <div class="chain" id="chain"></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <section id="view"></section>
+</div>
+
+<script id="data" type="application/json">__EQUATION_MAP_JSON__</script>
+<script>
+const M = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C = M.counts;
+document.getElementById('lede').textContent =
+  `Every equation from candle to booked money, read from its own source on ${M.built_at_utc.replace('T',' ').slice(0,16)} UTC. ` +
+  `Active config ${M.account.active_version}, account ${M.account.active_account}. Exploratory map: no economic claim.`;
+const chain = [
+  ['Candles', 'OHLCV, UTC'], ['FM features', `${C.fm} equations · ${C.vector_slots} slots`],
+  ['Feature states', `${C.feature_states} encoders`], ['CRT state', `${C.crt_states} states`],
+  ['Strategy signal', `${C.strategies} strategies`], ['Trade plan + account', `account ${M.account.active_account}`],
+  ['Exit walk', 'TP2 only'], ['Goal', 'net money']];
+document.getElementById('chain').innerHTML = chain.map((c, i) =>
+  `${i ? '<span class="arrow" aria-hidden="true">→</span>' : ''}<div class="step"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('');
+
+const fmById = {}; M.fm.forEach(n => { if (!fmById[n.id]) fmById[n.id] = n; });
+const chipFor = i => i.status === 'FM' ? `<span class="chip fm">${esc(i.fm_id)}</span>`
+  : i.status === 'CANDLE' ? '<span class="chip candle">candle</span>'
+  : `<span class="chip gap">${i.status === 'VECTOR_ONLY' ? 'slot, no FM' : 'not registered'}</span>`;
+
+const TABS = {
+  strategies: ['Strategies', renderStrategies],
+  crt: ['CRT states', renderCRT],
+  features: ['FM features', renderFeatures],
+  walk: ['Walk & account', renderWalk],
+  gaps: [`Gaps (${C.gaps})`, renderGaps],
+};
+let current = 'strategies', currentStrategy = M.strategies[0].id;
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = Object.entries(TABS).map(([k, v]) =>
+    `<button role="tab" id="tab-${k}" aria-selected="${k === current}" data-tab="${k}">${esc(v[0])}</button>`).join('');
+}
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  current = b.dataset.tab; try { history.replaceState(null, '', '#' + current); } catch (_) {}
+  render();
+});
+
+function renderStrategies() {
+  const s = M.strategies.find(x => x.id === currentStrategy);
+  const align = M.crt_alignment.find(a => a.strategy === s.id);
+  const list = M.strategies.map(x => `<button data-s="${x.id}" aria-current="${x.id === s.id}">
+      <b>${esc(x.id)}</b> ${esc(x.class.replace(/^S\d+/, ''))}<small>${x.inputs.length} inputs · ${x.conditions.length} conditions${x.uses_crt_engine ? ' · CRT engine' : ''}</small></button>`).join('');
+  const inputs = s.inputs.map(i => `<tr><td><code>${esc(i.name)}</code></td><td>${chipFor(i)}</td>
+      <td class="num">${i.vector_slot ?? '—'}</td>
+      <td>${i.crt_states_using_it.map(c => `<span class="chip crt">${esc(c)}</span>`).join(' ') || '<span class="note">—</span>'}</td>
+      <td class="note">${esc(i.fm_id && fmById[i.fm_id] ? fmById[i.fm_id].formula : '')}</td></tr>`).join('');
+  const cfg = Object.entries(s.config).map(([k, v]) => `<dt><code>${esc(k)}</code></dt><dd class="mono">${esc(JSON.stringify(v))}</dd>`).join('');
+  const conds = s.conditions.map(c => `<tr><td class="ln">${esc(c.method)}:${c.line}</td><td><div class="expr">${esc(c.expr)}</div></td></tr>`).join('');
+  const asg = s.assignments.map(c => `<tr><td class="ln">${esc(c.method)}:${c.line}</td><td><div class="expr">${esc(c.expr)}</div></td></tr>`).join('');
+  return `<div class="split"><div class="slist" id="slist">${list}</div><div class="stack">
+    <div class="panel"><h2>${esc(s.id)} · ${esc(s.summary || s.class)}</h2>
+      <p class="note"><code>${esc(s.citation)}</code> · reads through ${s.methods.map(m => `<code>${esc(m)}</code>`).join(', ')}</p>
+      <p class="note">${s.uses_crt_engine ? 'Runs the CRT engine itself.' : 'Does not use the CRT engine.'}
+      ${align.shared_with_crt.length ? `Shares ${align.shared_with_crt.length} input(s) with CRT state rules.` : 'Shares no input with a CRT state rule.'}</p></div>
+    <div class="panel"><h2>Inputs</h2><div class="tbl"><table><thead><tr><th>Read</th><th>FM</th><th>Slot</th><th>CRT states using it</th><th>Formula</th></tr></thead><tbody>${inputs}</tbody></table></div></div>
+    <div class="panel"><h2>Thresholds it holds</h2><dl class="kv">${cfg || '<dd class="note">none</dd>'}</dl>${s.config_error ? `<p class="chip gap">${esc(s.config_error)}</p>` : ''}</div>
+    <div class="panel"><h2>Conditions (${s.conditions.length})</h2><div class="tbl"><table><tbody>${conds}</tbody></table></div></div>
+    <div class="panel"><details><summary>Assignments (${s.assignments.length}): signal, stop, target and intermediate values</summary>
+      <div class="tbl"><table><tbody>${asg}</tbody></table></div></details></div>
+  </div></div>`;
+}
+
+function renderCRT() {
+  const states = M.crt.states.map(st => {
+    const when = st.when ? Object.entries(st.when).map(([k, v]) =>
+      `<tr><td><code>${esc(k)}</code> ${st.input_fm_ids[k] ? `<span class="chip fm">${esc(st.input_fm_ids[k])}</span>` : '<span class="chip gap">no FM</span>'}</td>
+       <td class="mono">${esc(Array.isArray(v) ? v.join(' | ') : JSON.stringify(v))}</td></tr>`).join('') : '';
+    return `<div class="panel"><h2>${esc(st.name)}</h2>${when ? `<div class="tbl"><table><tbody>${when}</tbody></table></div>`
+      : '<p class="note">No per-bar predicate: reached through state memory or the TTL/reset rules.</p>'}</div>`;
+  }).join('');
+  const users = {};
+  M.crt_alignment.forEach(a => a.shared_with_crt.forEach(x => (users[x.input] = users[x.input] || []).push(a.strategy)));
+  const fs = M.crt.feature_states.map(f => `<tr><td><code>${esc(f.name)}</code></td>
+     <td>${f.fm_id ? `<span class="chip fm">${esc(f.fm_id)}</span>` : '<span class="chip gap">no FM</span>'}</td>
+     <td class="mono">${esc(Array.isArray(f.states) ? f.states.join(' | ') : '')}</td>
+     <td>${(users[f.name] || []).join(', ') || '<span class="note">—</span>'}</td></tr>`).join('');
+  const trans = M.crt.valid_transitions ? `<pre class="expr">${esc(JSON.stringify(M.crt.valid_transitions, null, 1))}</pre>` : '';
+  return `<div class="stack"><div class="panel"><h2>Feature states the CRT rules read</h2>
+    <div class="tbl"><table><thead><tr><th>Feature state</th><th>FM</th><th>Values</th><th>Strategies sharing it</th></tr></thead><tbody>${fs}</tbody></table></div></div>
+    <div class="grid2">${states}</div>
+    <div class="panel"><details><summary>Allowed transitions</summary>${trans}</details></div></div>`;
+}
+
+let fmQuery = '';
+function renderFeatures() {
+  const q = fmQuery.toLowerCase();
+  const seen = new Set();
+  const rows = M.fm.filter(n => { if (seen.has(n.id)) return false; seen.add(n.id); return !q || (n.id + ' ' + n.name + ' ' + (n.formula || '')).toLowerCase().includes(q); })
+    .map(n => `<tr><td><span class="chip fm">${esc(n.id)}</span></td><td><code>${esc(n.name)}</code><br><span class="note">${esc(n.section)} · ${esc(n.lifecycle)}</span></td>
+      <td><div class="expr">${esc(n.formula || '—')}</div></td><td class="mono">${esc(n.depends_on.join(', '))}</td><td class="num">${n.vector_slot ?? '—'}</td></tr>`).join('');
+  return `<div class="panel"><input class="search" id="fmq" type="search" placeholder="Search FM id, name or formula" value="${esc(fmQuery)}" aria-label="Search features">
+    <div class="tbl"><table><thead><tr><th>FM</th><th>Name</th><th>Formula</th><th>Depends on</th><th>Slot</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function renderWalk() {
+  const acct = M.account.equations.map(e => `<tr><td><code>${esc(e.symbol)}</code></td><td><div class="expr">${esc(e.equation)}</div></td>
+    <td class="num">${e.value_pct != null ? e.value_pct + ' %' : e.value_usd != null ? '$' + e.value_usd.toLocaleString() : '—'}</td>
+    <td class="num">${e.value_inr != null ? '₹' + Math.round(e.value_inr).toLocaleString('en-IN') : ''}</td></tr>`).join('');
+  const cards = M.walk_cards.map(c => `<div class="panel"><h2>${esc(c.card)} · ${esc(c.title)}</h2>
+    <p class="note"><code>${esc(c.citation)}</code></p><div class="expr">${esc(c.body)}</div></div>`).join('');
+  return `<div class="stack"><div class="panel"><h2>Account ${esc(M.account.active_account)} (USD/INR ${M.account.usd_to_inr_rate})</h2>
+    <div class="tbl"><table><thead><tr><th></th><th>Equation</th><th>USD / %</th><th>INR</th></tr></thead><tbody>${acct}</tbody></table></div>
+    <p class="note">Tax on a winning trade: ${(M.account.tax_rate_on_profit * 100).toFixed(1)} %. Code: ${M.account.citations.map(c => `<code>${esc(c)}</code>`).join(' · ')}</p></div>
+    <div class="panel"><h2>Exit walk</h2><dl class="kv"><dt>Policy</dt><dd>${esc(M.exit.policy)}</dd>
+      <dt>CPU reference</dt><dd><code>${esc(M.exit.cpu_reference)}</code></dd><dt>Array kernel</dt><dd><code>${esc(M.exit.array_kernel)}</code></dd>
+      <dt>GPU route</dt><dd>${esc(M.exit.gpu_route)}</dd><dt>Local CUDA</dt><dd>${M.exit.backend_status.cuda_available ? 'available' : 'not available on this PC'}</dd></dl></div>
+    <h2>Walk cards (CRT M15)</h2><div class="grid2">${cards}</div></div>`;
+}
+
+function renderGaps() {
+  const rows = M.gaps.map(g => `<tr><td><span class="chip gap">${esc(g.layer)}</span></td><td><code>${esc(g.where)}</code></td><td><code>${esc(g.item)}</code></td><td>${esc(g.gap)}</td></tr>`).join('');
+  return `<div class="panel"><h2>Links with no registered equation</h2>
+    <p class="note">An FM input that is neither another FM nor a candle field, a feature state with no FM, or a strategy read with no FM id. Each one breaks the chain at that point.</p>
+    <div class="tbl"><table><thead><tr><th>Layer</th><th>Where</th><th>Item</th><th>Gap</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function render() {
+  renderTabs();
+  document.getElementById('view').innerHTML = TABS[current][1]();
+  const sl = document.getElementById('slist');
+  if (sl) sl.addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) { currentStrategy = b.dataset.s; render(); } });
+  const q = document.getElementById('fmq');
+  if (q) q.addEventListener('input', e => { fmQuery = e.target.value; const pos = e.target.selectionStart; render();
+    const n = document.getElementById('fmq'); n.focus(); n.setSelectionRange(pos, pos); });
+}
+const h = (location.hash || '').slice(1); if (TABS[h]) current = h;
+render();
+</script>

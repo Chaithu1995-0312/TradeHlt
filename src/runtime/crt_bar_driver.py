@@ -321,6 +321,7 @@ class CRTBarDriver:
             decider=bt_cfg.decider,                                 # [STORY-83.11]
             entry_semantics=bt_cfg.entry_semantics,                 # [entry-chain 2026-10-01]
             retest_stop_guard=bt_cfg.retest_stop_guard,             # [entry-chain 2026-10-01]
+            tp1_partial=bt_cfg.tp1_partial,                         # execution_planner partial
         )
         engine.configure_construction_route(bt_cfg.construction_route)
         return engine
@@ -377,6 +378,12 @@ class CRTBarDriver:
             if before_reset is not None:
                 before_reset(reason)
             engine = self.engine
+            # This runs before process_candle stamps candle.index with the engine counter
+            # (crt_engine_v2 process_candle), so the candle still carries the loader position.
+            # Stamp the index process_candle will give it, so the reset's telemetry and event
+            # use the same index basis as every other engine record. The gap reason carries no
+            # "HTF", so no shadow is created here and nothing decision-side reads this index.
+            candle.index = engine.state.current_candle_index + 1
             engine.sm.reset_to_range(engine.state, reason, candle, engine.ev_log)
         return fired
 

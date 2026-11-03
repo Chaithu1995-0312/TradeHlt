@@ -246,6 +246,31 @@ class BitNetRegistry:
             )
         # Composition path must still resolve
         self.resolve_composition_model_path()
+        # Existence, selection and input width do not establish measurement equality.
+        # Read the training declaration from the selected artifact, never synthesize
+        # it from current code or from a registry name list.
+        entry = selected or self.composition_default_entry()
+        try:
+            raw = entry.artifact_path.read_bytes()
+            artifact = json.loads(raw)
+        except (OSError, ValueError, TypeError) as exc:
+            raise BitNetRegistryError("BitNet artifact semantic declaration is unreadable") from exc
+        if not isinstance(artifact, dict):
+            raise BitNetRegistryError("BitNet artifact must contain a semantic declaration mapping")
+        import hashlib
+        expected_sha = entry.raw.get("artifact_sha256")
+        if expected_sha and hashlib.sha256(raw).hexdigest() != expected_sha:
+            raise BitNetRegistryError("BitNet selected artifact fingerprint differs from its registry pin")
+        names = artifact.get("feature_names") or artifact.get("feature_order") or []
+        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+            raise BitNetRegistryError("BitNet artifact feature_names must be an ordered string list")
+        if entry.feature_order is not None and names and names != entry.feature_order:
+            raise BitNetRegistryError("BitNet training feature order differs from the selected registry entry")
+        from features.semantic_equivalence import require_artifact_compatible
+        require_artifact_compatible(
+            names, artifact.get("semantic_contract"),
+            what=f"BitNet artifact {entry.version!r}",
+        )
 
 
 def assert_serve_allowed(*, use_bitnet: bool, registry_path: Path | str | None = None) -> None:

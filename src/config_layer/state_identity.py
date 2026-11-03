@@ -338,7 +338,7 @@ class CRTConfig:
             )
 
         # [PLAN-002] weight vectors: coerce list→tuple (JSON arrays), then fail-closed.
-        for key in ("risk_score_weights", "score_component_weights"):
+        for key in ("risk_score_weights", "score_component_weights", "conf_weights"):
             w = getattr(self, key)
             if not isinstance(w, (list, tuple)):
                 raise ValueError(f"{key} must be a 4-element list/tuple, got {type(w).__name__}")
@@ -356,3 +356,30 @@ class CRTConfig:
                 coerced.append(fc)
             # frozen dataclass — coercion via object.__setattr__ (standard __post_init__ pattern)
             object.__setattr__(self, key, tuple(coerced))
+            if not math.isclose(sum(coerced), 1.0):
+                raise ValueError(f'{key} must sum to one')
+        for key in ('atr_multiplier_min', 'retest_depth_max', 'score_decay_lambda', 'max_spread_pct',
+                    'sl_atr_buffer', 'tp1_atr_multiplier', 'tp2_atr_multiplier'):
+            value = getattr(self, key)
+            if isinstance(value, bool) or not isinstance(value, (int,float)) or not math.isfinite(value) or value < 0:
+                raise ValueError(f'{key} must be finite and nonnegative')
+        for key in ('score_threshold','body_ratio_min','confirmation_body_min'):
+            value = getattr(self, key)
+            if not math.isfinite(value) or not 0 <= value <= 1:
+                raise ValueError(f'{key} must be in [0,1]')
+        for key in ('conf_alpha', 'conf_beta'):
+            value = getattr(self, key)
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or value < 0):
+                raise ValueError(f'{key} must be finite and nonnegative')
+        if self.conf_alpha + self.conf_beta <= 0:
+            raise ValueError('at least one fusion exponent must be positive')
+        for key in ('conf_floor', 'weak_link_weight', 'tier_1_threshold', 'tier_2_threshold'):
+            value = getattr(self, key)
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or not 0 <= value <= 1):
+                raise ValueError(f'{key} must be finite and in [0,1]')
+        if self.tier_2_threshold > self.tier_1_threshold:
+            raise ValueError('tier_2_threshold must not exceed tier_1_threshold')
+        if self.confirmation_body_min <= 0:
+            raise ValueError('confirmation_body_min must be positive')

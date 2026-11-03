@@ -100,6 +100,7 @@ def _past_ts(seconds: int = 60) -> str:
 BASE_TRADE = {
     "execution_id":       "EX_test001",
     "symbol":             _TEST_SYMBOL,
+    "direction":          1,          # declared side (RR-01): LONG, stop below, target above
     "entry_price":        100.0,
     "stop_loss":          98.0,       # risk_per_unit = 2.0
     "take_profit_1":      104.0,
@@ -124,6 +125,31 @@ def _trade(**overrides) -> dict:
 
 def _portfolio(**overrides) -> dict:
     return {**BASE_PORTFOLIO, **overrides}
+
+
+# ── 0. PER-ACCOUNT LIMITS (user 2026-11-02) ─────────────────────────────────
+
+def _account_with_limits(**limits) -> AccountRules:
+    return AccountRules(account_id="C", capital_inr=10_000.0, per_trade_investment_fraction=0.1,
+                        max_sl_fraction_of_trade=0.05, **limits)
+
+
+def test_account_daily_loss_limit_replaces_the_gate_value():
+    """An account's own daily limit wins in both directions; no value keeps the gate's."""
+    looser = _mk(account_rules=_account_with_limits(max_daily_loss_pct=4.5))
+    assert looser.evaluate(_trade(expires_at=_future_ts()), _portfolio(daily_loss_pct=4.0))["decision"] == "approve"
+    stricter = _mk(account_rules=_account_with_limits(max_daily_loss_pct=2.0))
+    result = stricter.evaluate(_trade(expires_at=_future_ts()), _portfolio(daily_loss_pct=2.0))
+    assert (result["decision"], result["risk_reason"]) == ("reject", "kill_switch")
+    stricter.reset_kill_switch()
+    assert _mk(account_rules=_account_with_limits()).gate_limit("max_daily_loss_pct") == _CFG["max_daily_loss_pct"]
+
+
+def test_account_open_risk_limit_replaces_the_gate_value():
+    gate = _mk(account_rules=_account_with_limits(max_portfolio_risk_pct=1.5))   # trade risk 0.5 %
+    assert gate.evaluate(_trade(expires_at=_future_ts()), _portfolio(total_open_risk_pct=1.0))["decision"] == "approve"
+    result = gate.evaluate(_trade(expires_at=_future_ts()), _portfolio(total_open_risk_pct=1.1))
+    assert (result["decision"], result["risk_reason"]) == ("reject", "over_exposure")
 
 
 # ── 1. APPROVAL PATH ─────────────────────────────────────────────────────────
@@ -349,14 +375,15 @@ def test_reject_entry_equals_stop_loss():
 
 def test_accept_sl_below_entry():
     gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=97.0)
+    # RR-01: the bracket's own RR binds (risk 3 -> target 106 keeps the 2.0 RR).
+    trade = _trade(entry_price=100.0, stop_loss=97.0, take_profit_1=106.0)
     result = gate.evaluate(trade, _portfolio())
     assert result["decision"] == "approve"
 
 def test_accept_sl_above_entry_short():
-    """For short trades SL is above entry; abs() should handle correctly."""
+    """For short trades SL is above entry and the target below it."""
     gate = _mk()
-    trade = _trade(entry_price=100.0, stop_loss=103.0)
+    trade = _trade(direction=-1, entry_price=100.0, stop_loss=103.0, take_profit_1=94.0)
     result = gate.evaluate(trade, _portfolio())
     assert result["decision"] == "approve"
 

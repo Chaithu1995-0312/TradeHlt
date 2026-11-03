@@ -100,57 +100,48 @@ class KillSwitch:
 
     # ── Public API ─────────────────────────────────────────────────────────────
 
-    def register_trade(self, pnl_inr: float) -> bool:
-        """
-        Record a completed trade P&L.
-
-        Parameters
-        ----------
-        pnl_inr  Realised P&L in INR. Positive = profit, negative = loss.
-
-        Returns
-        -------
-        True if the kill switch just tripped on this trade, False otherwise.
-        """
-        if self._state["tripped"]:
-            logger.warning(
-                "KillSwitch already tripped (%s). Ignoring new trade registration.",
-                self._state.get("trip_reason", ""),
-            )
-            return False
-
-        today = _today()
-        week  = _this_week()
-
-        # Roll over daily/weekly accumulators on date change
-        if self._state["current_day"] != today:
-            self._state["daily_loss_inr"] = 0.0
-            self._state["current_day"]    = today
-        if self._state["current_week"] != week:
-            self._state["weekly_loss_inr"] = 0.0
-            self._state["current_week"]    = week
-
-        # Only losses accumulate toward the gate
-        if pnl_inr < 0:
-            loss = abs(pnl_inr)
-            self._state["daily_loss_inr"]  += loss
-            self._state["weekly_loss_inr"] += loss
-
-        # Check thresholds
-        just_tripped = False
-        if self._state["daily_loss_inr"] >= self.daily_limit:
-            self._trip(reason="daily")
-            just_tripped = True
-        elif self._state["weekly_loss_inr"] >= self.weekly_limit:
-            self._trip(reason="weekly")
-            just_tripped = True
-
-        self._save_state()
-        return just_tripped
+    def register_trade(self, pnl_inr: float, *, outcome_id: str | None = None, event_time: datetime | None = None) -> bool:
+        """Book losses atomically, including protective closes during an operator halt."""
+        import math
+        from uat.safety_state import update
+        if not math.isfinite(pnl_inr):
+            raise ValueError('Non-finite trade outcome')
+        if outcome_id is not None and (not isinstance(outcome_id, str) or len(outcome_id)>200):
+            raise ValueError('Invalid outcome identity')
+        changed = []
+        def record(state):
+            if outcome_id is not None and outcome_id in state.get('booked_outcomes', []):
+                changed.append(False)
+                return False
+            was_tripped = 'loss' in state['automatic_latches']
+            today, week = (_today(), _this_week()) if event_time is None else (event_time.strftime(_ISO_DAY), event_time.strftime(_ISO_WEEK))
+            if state.get('current_day') != today:
+                state['daily_loss_inr'] = 0.0
+                state['current_day'] = today
+            if state.get('current_week') != week:
+                state['weekly_loss_inr'] = 0.0
+                state['current_week'] = week
+            if pnl_inr < 0:
+                state['daily_loss_inr'] = state.get('daily_loss_inr', 0.0) + abs(pnl_inr)
+                state['weekly_loss_inr'] = state.get('weekly_loss_inr', 0.0) + abs(pnl_inr)
+            reason = ('daily' if state.get('daily_loss_inr', 0.0) >= self.daily_limit else
+                      'weekly' if state.get('weekly_loss_inr', 0.0) >= self.weekly_limit else None)
+            if reason:
+                state['automatic_latches']['loss'] = reason
+                state['trip_ts'] = _now_iso()
+            if outcome_id is not None:
+                state['booked_outcomes'] = (state.get('booked_outcomes', []) + [outcome_id])[-1000:]
+            changed.append(bool(reason) and not was_tripped)
+        self._state = update(record, self._state_path)
+        return changed[0]
 
     def is_tripped(self) -> bool:
         """True when trading should be halted."""
-        return bool(self._state.get("tripped", False))
+        try:
+            self._state = self._load_state()
+            return bool(self._state.get("tripped", False))
+        except Exception:
+            return True
 
     def trip_reason(self) -> str:
         """'daily' | 'weekly' | '' — reason the switch tripped."""
@@ -167,10 +158,8 @@ class KillSwitch:
         Operator reset — clears trip state but preserves loss accumulators.
         Must be called explicitly; never auto-resets.
         """
-        self._state["tripped"]     = False
-        self._state["trip_reason"] = ""
-        self._state["trip_ts"]     = ""
-        self._save_state()
+        from uat.safety_state import automatic
+        self._state = automatic('loss', False, path=self._state_path)
         logger.info("KillSwitch manually reset by operator.")
 
     def status_dict(self) -> dict:
@@ -201,20 +190,13 @@ class KillSwitch:
         )
 
     def _load_state(self) -> dict:
-        if self._state_path.exists():
-            try:
-                return json.loads(self._state_path.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
-                logger.warning("KillSwitch: corrupt state file — resetting.")
-        return self._default_state()
+        from uat.safety_state import read
+        return {**self._default_state(), **read(self._state_path)}
 
     def _save_state(self) -> None:
-        try:
-            self._state_path.write_text(
-                json.dumps(self._state, indent=2), encoding="utf-8"
-            )
-        except OSError as exc:
-            logger.error("KillSwitch: failed to persist state: %s", exc)
+        from uat.safety_state import automatic
+        fields = {key:self._state[key] for key in ('daily_loss_inr','weekly_loss_inr','current_day','current_week')}
+        self._state = automatic('loss',self._state['tripped'],self._state.get('trip_reason','loss'),fields=fields,path=self._state_path)
 
     @staticmethod
     def _default_state() -> dict:

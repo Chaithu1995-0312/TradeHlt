@@ -15,9 +15,18 @@ The test, from EXPANSION with an active range:
 
 Pure: no state, no I/O, no side effects. Callers own tracing/telemetry. The FM-028 ratio goes
 through the registered callable (features.fm_resolve), the same identity the engine uses.
+
+Second reference (2026-11-03, user decision): ``setup.retest_reference`` picks which retest the
+engine looks for. ``swept_edge`` is the test above (byte-identical default). ``displacement_pullback``
+is ``evaluate_pullback_retest`` below: the close's FM-096 signed retrace of the displacement body
+(0 = held at the displacement close, 1 = back at its open) inside the trade-intent pullback band
+(``execution_planner.pullback_retest_depth_min..max``), plus the same FM-028 strength check. The
+50% retrace reset still runs first, so under one HTF clock the reachable band is
+[pullback_min, retrace_reset_pct).
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional
 
@@ -29,6 +38,44 @@ _FM028 = bind_phase2_crt_callables()["FM-028"]
 FAIL_DEPTH_BELOW_MIN = "depth_below_min"
 FAIL_DEPTH_ABOVE_CEILING = "depth_above_ceiling"
 FAIL_OVEREXTENDED_DISPLACEMENT = "overextended_displacement"
+FAIL_PULLBACK_BELOW_MIN = "pullback_below_min"
+FAIL_PULLBACK_ABOVE_MAX = "pullback_above_max"
+FAIL_PULLBACK_UNAVAILABLE = "pullback_retrace_unavailable"
+
+#: ``setup.retest_reference`` values. Strict: anything else raises.
+RETEST_REFERENCES = ("swept_edge", "displacement_pullback")
+
+
+def retest_reference_for(value: str) -> str:
+    if value not in RETEST_REFERENCES:
+        raise ValueError(f"setup.retest_reference={value!r} must be one of {RETEST_REFERENCES}")
+    return value
+
+
+def evaluate_pullback_retest(
+    *,
+    retrace: float,
+    displacement_atr_ratio: Optional[float],
+    pullback_min: float,
+    pullback_max: float,
+    max_displacement_strength: float,
+) -> Optional[str]:
+    """``displacement_pullback`` retest. Returns the failure reason, or None when it passes.
+
+    ``retrace`` is FM-096 of the retest close against the displacement candle (caller computes it
+    through the registered callable). ``displacement_atr_ratio`` is FM-028 (None = skipped, as in
+    the swept-edge test). Band is inclusive at both ends. FM-096 returns NaN when unavailable
+    (zero body / non-finite input); that fails closed instead of slipping past the comparisons.
+    """
+    if not math.isfinite(retrace):
+        return FAIL_PULLBACK_UNAVAILABLE
+    if retrace < pullback_min:
+        return FAIL_PULLBACK_BELOW_MIN
+    if retrace > pullback_max:
+        return FAIL_PULLBACK_ABOVE_MAX
+    if displacement_atr_ratio is not None and displacement_atr_ratio > max_displacement_strength:
+        return FAIL_OVEREXTENDED_DISPLACEMENT
+    return None
 
 
 @dataclass(frozen=True)

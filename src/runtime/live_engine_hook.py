@@ -23,7 +23,9 @@ from engines.live_engine import LiveEngine, LiveEngineConfig
 from config_layer.execution_planner import ExecutionPlannerV1_2
 from config_layer.production_config import get_prod_metadata, get_prod_section
 from config_layer.conventions import neutral_score
-from core.position_sizing import AccountRules, NetTargetPolicy, instrument_spec, size_trade_lots
+from core.position_sizing import (AccountRules, NetTargetPolicy, instrument_spec, require_tp2_final,
+                                   size_trade_lots, stop_round_trip_cost_per_unit,
+                                   tp1_fraction_from_execution_planner)
 from core.ultron_risk_gate import UltronRiskGate
 from core.ultron_risk_gate_wrapper import UltronRiskGateWrapper
 from features.candle_patterns import PATTERN_COLUMNS as _CANDLE_PATTERN_KEYS
@@ -52,9 +54,11 @@ except Exception:
 
 try:
     from strategies.strategy_orchestrator import StrategyOrchestrator
+    from strategies.bar_observer import StrategyBarObserver
     _ORCH_AVAILABLE = True
 except Exception:
     StrategyOrchestrator = None  # type: ignore[assignment,misc]
+    StrategyBarObserver = None  # type: ignore[assignment,misc]
     _ORCH_AVAILABLE = False
 
 try:
@@ -103,6 +107,7 @@ _feature_store = None    # FeatureStore singleton — canonical ingestion bounda
 
 # Sprint 6 singletons — initialized lazily on first process() call
 _orchestrator: "StrategyOrchestrator | None" = None
+_orch_observer: "StrategyBarObserver | None" = None
 _kill_switch:  "KillSwitch | None"           = None
 _telegram:     "TelegramBridge | None"       = None
 _mt5:          "MT5Bridge | None"            = None
@@ -746,13 +751,19 @@ def _build_ohlcv_and_auxiliary(trade_data: dict) -> tuple[dict, dict]:
 
 
 class _DailyResetTracker:
-    """Forces trades_today and daily_loss_pct to 0 on UTC day rollover (GAP-006)."""
+    """Preserve supplied counters on first observation; reset on UTC rollover."""
 
     def __init__(self) -> None:
         self._last_reset_date: date | None = None
 
     def apply_reset_if_new_day(self, portfolio_state: dict) -> bool:
+        # These counters belong to the caller; absence is never a zero balance.
+        portfolio_state["trades_today"]
+        portfolio_state["daily_loss_pct"]
         today = datetime.now(timezone.utc).date()
+        if self._last_reset_date is None:
+            self._last_reset_date = today
+            return False
         if self._last_reset_date == today:
             return False
         portfolio_state["trades_today"] = 0
@@ -787,6 +798,19 @@ def _get_orchestrator(pair: str, timeframe: str) -> "StrategyOrchestrator | None
         except Exception as exc:
             logger.warning("LIVE_HOOK: StrategyOrchestrator init failed (ignored): %s", exc)
     return _orchestrator
+
+
+def _get_bar_observer(pair: str, timeframe: str) -> "StrategyBarObserver | None":
+    """The per-bar observer over the orchestrator singleton (SB-03). Rebuilt whenever the
+    orchestrator instance behind it changes, so a replaced/reset orchestrator never inherits a
+    cache that belongs to another one."""
+    global _orch_observer
+    orch = _get_orchestrator(pair, timeframe)
+    if orch is None or StrategyBarObserver is None:
+        return None
+    if _orch_observer is None or _orch_observer.orchestrator is not orch:
+        _orch_observer = StrategyBarObserver(orch, instrument=pair, timeframe=timeframe)
+    return _orch_observer
 
 
 def _get_regime_classifier() -> "RegimeClassifier | None":
@@ -1095,7 +1119,7 @@ class HookedLiveEngine(LiveEngine):
         # weighted input.  The parallel post-hoc call in Sprint 6 is removed.
         _orch_pair = _require_symbol(trade_data)
         _orch_tf   = str(trade_data.get("timeframe", timeframe))
-        _orch_pre  = _get_orchestrator(pair=_orch_pair, timeframe=_orch_tf)
+        _orch_pre  = _get_bar_observer(pair=_orch_pair, timeframe=_orch_tf)
         _orch_result = None
         if _orch_pre is not None:
             try:
@@ -1116,19 +1140,40 @@ class HookedLiveEngine(LiveEngine):
                 #   from config_layer.crt_engine_v2 import recent_transition_path
                 #   engine_input["_transition_path"] = recent_transition_path(crt_state)
                 engine_input.setdefault("_transition_path", [])
-                # FM-146 quote spread for the strategies, only from a synchronized bid/ask on the
-                # request. No quote -> key absent (missing), never 0.0.
-                from features.strategy_context import quote_spread_fraction
-                _spread = quote_spread_fraction(trade_data.get("bid"), trade_data.get("ask"))
+                # FM-146: native identities require the actual admitted source envelope.
+                # Bare request bid/ask have no native FM-262/263 provenance.
+                from features.strategy_context import (
+                    STRATEGY_CONTEXT_KEY, terminal_quote_spread_fraction, validate_context,
+                )
+                _spread = None
+                _quote_policy = trade_data.get('terminal_quote_policy')
+                _native_quote = trade_data.get('terminal_measurements')
+                if isinstance(_quote_policy, dict) and isinstance(_native_quote, dict):
+                    from datetime import datetime as _quote_datetime, timezone as _quote_timezone
+                    _spread = terminal_quote_spread_fraction(
+                        _native_quote, symbol=_orch_pair, server=_quote_policy['server'],
+                        decision_at=_quote_datetime.now(_quote_timezone.utc),
+                        max_age_seconds=_quote_policy['max_age_seconds'])
+                engine_input.pop('spread_pct', None)
                 if _spread is not None:
                     engine_input["spread_pct"] = _spread
-                _orch_result = _orch_pre.compute(engine_input, _orch_candle)
-                # Inject consensus into context so EngineRunner forwards it to FusionEngine
-                context["strategy_consensus_score"] = float(_orch_result.confidence)
-                context["strategy_consensus_direction"] = (
-                    1 if _orch_result.signal == "BUY"
-                    else (-1 if _orch_result.signal == "SELL" else 0)
+                # SB-02: FeatureStore replaced the flat dict with the canonical frame, so the typed
+                # strategy context (bands, swing prices, zone bounds, active levels) is joined here
+                # for the strategies ONLY — engine_input (EngineRunner / model vector) is untouched.
+                # A missing envelope merges nothing; a wrong-bar / unknown / colliding one raises.
+                _ctx_values = validate_context(
+                    trade_data.get(STRATEGY_CONTEXT_KEY),
+                    {"instrument": _orch_pair, "timeframe": _orch_tf,
+                     "timestamp": trade_data["timestamp"]},
+                    engine_input,
                 )
+                _strategy_input = {**engine_input, **(_ctx_values or {})}
+                # SB-03: one strategy computation per bar key. A duplicate request for this bar
+                # (the FeatureStore frame above was still built for it) returns the cached result.
+                _orch_result = _orch_pre.observe(
+                    trade_data["timestamp"], lambda: (_strategy_input, _orch_candle))
+                # Inject consensus into context so EngineRunner forwards it to FusionEngine
+                context.update(_orch_result.to_fusion_context())
                 logger.debug(
                     "LIVE_HOOK: StrategyOrchestrator pre-run %s/%s signal=%s conf=%.2f",
                     _orch_pair, _orch_tf, _orch_result.signal, _orch_result.confidence,
@@ -1184,7 +1229,13 @@ class HookedLiveEngine(LiveEngine):
             "account_balance": float(trade_data["account_balance"]),
         }
         planner = ExecutionPlannerV1_2(exec_planner_cfg)
-        trade_plan = planner.plan(engine_outputs, engine_input, trade_context)
+        from features.strategy_context import STRATEGY_CONTEXT_KEY, validate_context
+        _planner_observations = validate_context(
+            trade_data.get(STRATEGY_CONTEXT_KEY),
+            {"instrument": trade_data.get("symbol", context.get("symbol")),
+             "timeframe": trade_data.get("timeframe", "M15"),
+             "timestamp": trade_data["timestamp"]}, engine_input)
+        trade_plan = planner.plan(engine_outputs, {**engine_input, **(_planner_observations or {})}, trade_context)
         logger.info(
             "ExecutionPlanner: %s | intent=%s | gate_score=%s",
             trade_plan.get("decision"),
@@ -1258,19 +1309,22 @@ class HookedLiveEngine(LiveEngine):
             trade_plan["take_profit_1"]    = round(_crt["tp1"], _prec)
             trade_plan["take_profit_2"]    = round(_crt["tp2"], _prec)
             # Contract D — true economic RR from SL/TP geometry (not CandleCommitment polarity).
-            # Primary target = TP1; TP2 R stored for audit. UltronRiskGate.min_rr_ratio
-            # consumes trade_plan["rr_ratio"] (post cost tax when configured).
+            # TP2 is the final target (user 2026-10-29), so UltronRiskGate.min_rr_ratio judges
+            # trade_plan["rr_ratio"] = reward to TP2 (post cost tax when configured); the TP1
+            # ratio is kept as an audit field only.
+            require_tp2_final(get_prod_section("execution_planner"), consumer="live_engine_hook")
             _entry_px = float(trade_plan["entry_price"])
             _sl_px = float(trade_plan["stop_loss"])
             _tp1_px = float(trade_plan["take_profit_1"])
             _tp2_px = float(trade_plan["take_profit_2"])
             _risk_px = abs(_entry_px - _sl_px)
             if _risk_px > 0:
-                trade_plan["rr_ratio"] = round(abs(_tp1_px - _entry_px) / _risk_px, 6)
+                trade_plan["rr_ratio_tp1"] = round(abs(_tp1_px - _entry_px) / _risk_px, 6)
                 trade_plan["rr_ratio_tp2"] = round(abs(_tp2_px - _entry_px) / _risk_px, 6)
             else:
-                trade_plan["rr_ratio"] = 0.0
+                trade_plan["rr_ratio_tp1"] = 0.0
                 trade_plan["rr_ratio_tp2"] = 0.0
+            trade_plan["rr_ratio"] = trade_plan["rr_ratio_tp2"]
             trade_plan["rr_source"] = "sl_tp_geometry"
             # Account rules (user 2026-10-21): risk = the selected account's stop budget,
             # not execution_planner.risk_percent. risk_percent is kept as a report field.
@@ -1294,14 +1348,20 @@ class HookedLiveEngine(LiveEngine):
                         engine_config.get("instrument_specs"), trade_plan["symbol"],
                         consumer="live_engine_hook.position_size_hint",
                     )
+                    # Same sizing as UltronRiskGate: stop distance + a full stop's measured
+                    # round-trip cost, so the hint matches the gate (Fixed ₹3,000, 2026-10-29).
+                    _stop_cost = stop_round_trip_cost_per_unit(
+                        engine_config.get("instrument_specs"), trade_plan["symbol"],
+                        consumer="live_engine_hook.position_size_hint",
+                        price=max(_entry_px, _sl_px)) or 0.0
                     _hint_lots, _hint_reason = size_trade_lots(
                         _risk_capital_inr,
                         float(engine_config.get("usd_to_inr_rate")),
-                        _risk_dist,
+                        _risk_dist + _stop_cost,
                         float(_spec["contract_size"]), float(_spec["lot_step"]),
                         float(_spec["lot_min"]), float(_spec["lot_max"]),
                     )
-                except (ConfigKeyMissingError, TypeError) as exc:
+                except (ConfigKeyMissingError, TypeError, KeyError, ValueError) as exc:
                     logger.warning(
                         "LIVE_HOOK: position_size_hint sizing bridge unavailable for "
                         "%r (%s) -- leaving hint unset; UltronRiskGate performs its own "
@@ -1315,7 +1375,7 @@ class HookedLiveEngine(LiveEngine):
                 trade_plan["take_profit_1"],
                 trade_plan["take_profit_2"],
                 _risk_dist,
-                float(trade_plan.get("rr_ratio", 0.0)),
+                float(trade_plan.get("rr_ratio_tp1", 0.0)),
                 float(trade_plan.get("rr_ratio_tp2", 0.0)),
             )
 
@@ -1376,7 +1436,10 @@ class HookedLiveEngine(LiveEngine):
                     ultron_cfg,
                     instrument_specs=engine_config.get("instrument_specs"),
                     usd_inr_rate=engine_config.get("usd_to_inr_rate"),
-                    # User account rules 2026-10-17: min net target at TP2 (None = declared off).
+                    tp1_fraction=tp1_fraction_from_execution_planner(
+                        get_prod_section("execution_planner"), consumer="live_engine_hook",
+                    ),
+                    # User account rules 2026-10-17: min net target on the completed trade (TP1 part + runner at TP2, 2026-10-29) (None = declared off).
                     net_target_policy=NetTargetPolicy.from_capital_management(
                         get_prod_section("capital_management"), consumer="live_engine_hook",
                     ),

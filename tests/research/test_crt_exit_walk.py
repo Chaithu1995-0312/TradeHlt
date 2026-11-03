@@ -107,7 +107,7 @@ def test_same_bar_partial_uses_declared_ledger_fraction_once(fraction,px):
     assert result.steps[0]["tp1_filled_this_bar"] is True
 
 
-def test_limit_censors_and_declared_real_feed_end_keeps_existing_unblended_price():
+def test_limit_censors_and_declared_real_feed_end_preserves_the_partial():
     bars=[candle(1,(100,103,99,102))]
     h=engine()
     result=multi_tp_walk(100,"long",95,102,104,bars,entry_index=0,max_forward=1,
@@ -119,6 +119,22 @@ def test_limit_censors_and_declared_real_feed_end_keeps_existing_unblended_price
     assert ended.outcome.outcome=="BACKTEST_END" and ended.outcome.exit_price==102
 
 
+@pytest.mark.parametrize('fraction', [0., .25, .5, .75])
+@pytest.mark.parametrize('side,values,expected_by_fraction', [
+    ('long', [(100,103,99,102), (102,103,101.6,102.5)], [102.5,102.375,102.25,102.125]),
+    ('short', [(100,101,97,98), (98,98.4,97,97.5)], [97.5,97.625,97.75,97.875]),
+])
+def test_feed_end_prices_only_the_remaining_quantity(side, values, expected_by_fraction, fraction):
+    h=engine()
+    out=multi_tp_walk(100,side,95 if side=='long' else 105,
+        102 if side=='long' else 98,104 if side=='long' else 96,
+        [candle(i,v) for i,v in enumerate(values,1)], entry_index=0,
+        partial_fraction=fraction,
+        crt_policy=policy(h,end=True,fraction=fraction))
+    assert out.status=='CLOSED_AT_FEED_END'
+    assert out.outcome.exit_price==pytest.approx(expected_by_fraction[[0.,.25,.5,.75].index(fraction)])
+
+
 def test_wick_or_equality_at_origin_does_not_close():
     h=engine(kill=True)
     result=multi_tp_walk(100,"long",95,102,104,
@@ -126,15 +142,26 @@ def test_wick_or_equality_at_origin_does_not_close():
     assert result.status=="OPEN_AT_LIMIT"
 
 
-def test_close_only_uses_actual_close_and_partial_disabled_books_full_tp1():
+def test_close_only_uses_actual_close_and_partial_disabled_ignores_tp1():
     h=engine(intrabar=False)
     out=multi_tp_walk(100,"long",95,102,104,[candle(1,(100,103,94,100))],
                       entry_index=0,crt_policy=policy(h))
     assert out.status=="OPEN_AT_LIMIT"
-    h=engine()
+    # TP2 final (2026-10-29): with the engine's partial off a TP1 touch is not an event.
+    # (Previously "partial disabled" closed the whole trade at TP1.)
+    h=crt_engine_for_test(crt_config_for_test(), intrabar_exits=True,
+                          entry_semantics="approval_bar_close", tp1_partial=False)
     out=multi_tp_walk(100,"long",95,102,104,[candle(1,(100,103,99,102))],
                       entry_index=0,crt_policy=policy(h,partial=False))
-    assert out.status=="CLOSED" and out.outcome.outcome=="TP1" and out.outcome.exit_price==102
+    assert out.status=="OPEN_AT_LIMIT"
+    out=multi_tp_walk(100,"long",95,102,104,[candle(1,(100,103,99,102)),candle(2,(102,104.5,101,104))],
+                      entry_index=0,crt_policy=policy(h,partial=False))
+    assert out.outcome.outcome=="TP2" and out.outcome.exit_price==104
+
+
+def test_ledger_partial_differing_from_engine_is_refused():
+    with pytest.raises(ValueError, match="tp1_partial"):
+        policy(engine(), partial=False)
 
 
 @pytest.mark.parametrize("mutation",["entry_bar","missing_bar","unordered","bad_ohlc","naive"])

@@ -57,6 +57,9 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+from uat.safety_state import guarded_entry
+
+
 class MT5Bridge:
     """
     Submits orders to MetaTrader 5 via the MetaTrader5 Python package.
@@ -77,7 +80,8 @@ class MT5Bridge:
     """
 
     #: Every key this class reads from `live_integration.mt5` (EPIC-84: declared once).
-    _CFG_KEYS = ("enabled", "dry_run", "magic", "deviation", "slippage", "lot_min", "lot_max")
+    _CFG_KEYS = ("enabled", "dry_run", "magic", "deviation", "slippage", "lot_min", "lot_max",
+                 "max_quote_age_seconds", "max_future_skew_seconds")
     #: Config section holding the keys above.
     _CFG_SECTION = "live_integration.mt5"
 
@@ -94,6 +98,8 @@ class MT5Bridge:
         slippage: int = 3,
         lot_min: float = 0.01,
         lot_max: float = 5.0,
+        max_quote_age_seconds: float = 30.0,
+        max_future_skew_seconds: float = 1.0,
     ) -> None:
         self._enabled   = enabled
         self._dry_run   = dry_run or not _MT5_AVAILABLE
@@ -102,6 +108,12 @@ class MT5Bridge:
         self._slippage  = slippage
         self._lot_min   = lot_min
         self._lot_max   = lot_max
+        self._max_quote_age_seconds = float(max_quote_age_seconds)
+        self._max_future_skew_seconds = float(max_future_skew_seconds)
+        if not math.isfinite(self._max_quote_age_seconds) or self._max_quote_age_seconds <= 0:
+            raise ValueError("positive max_quote_age_seconds required")
+        if not math.isfinite(self._max_future_skew_seconds) or self._max_future_skew_seconds < 0:
+            raise ValueError("nonnegative max_future_skew_seconds required")
         self._connected = False
 
         if not _MT5_AVAILABLE:
@@ -129,6 +141,8 @@ class MT5Bridge:
             slippage  = int(cfg["slippage"]),
             lot_min   = float(cfg["lot_min"]),
             lot_max   = float(cfg["lot_max"]),
+            max_quote_age_seconds=float(cfg["max_quote_age_seconds"]),
+            max_future_skew_seconds=float(cfg["max_future_skew_seconds"]),
         )
 
     # ── Connection ─────────────────────────────────────────────────────────────
@@ -167,6 +181,7 @@ class MT5Bridge:
 
     # ── Order management ───────────────────────────────────────────────────────
 
+    @guarded_entry
     def send_order(
         self,
         symbol: str,
@@ -231,6 +246,19 @@ class MT5Bridge:
             tick = _mt5.symbol_info_tick(symbol)
             if tick is None:
                 logger.warning("MT5Bridge: no tick for symbol %s", symbol)
+                return None
+
+            # One tick supplies both quote sides and its timestamp. Never silently
+            # reinterpret a future broker timestamp as a fresh executable quote.
+            source_ms = getattr(tick, "time_msc", None)
+            if source_ms is None or not math.isfinite(source_ms):
+                logger.warning("MT5Bridge: unverified tick clock for %s", symbol)
+                return None
+            age = datetime.now(timezone.utc).timestamp() - source_ms / 1000
+            if not -self._max_future_skew_seconds <= age <= self._max_quote_age_seconds:
+                logger.warning("MT5Bridge: stale/conflicting quote clock for %s age=%s", symbol, age)
+                return None
+            if not (math.isfinite(tick.bid) and math.isfinite(tick.ask) and 0 < tick.bid <= tick.ask):
                 return None
 
             price = tick.ask if order_type == self._ORDER_BUY else tick.bid
@@ -317,6 +345,33 @@ class MT5Bridge:
         except Exception as exc:
             logger.warning("MT5Bridge: close_position error: %s", exc)
             return False
+
+    def get_measurements(self, symbol: str, *, sequence: int,
+                         max_quote_age_seconds: float,
+                         max_future_skew_seconds: float, clock_profile=None) -> dict:
+        """Read actual terminal fields; never synthesize a dry-run quote or trade.
+
+        Orders, account settings and Market Watch selection are untouched. The
+        exact source/server is retained without exposing account login/balance.
+        """
+        if not _MT5_AVAILABLE:
+            return {"status": "SOURCE_UNAVAILABLE", "symbol": symbol}
+        terminal = _mt5.terminal_info()
+        if terminal is None or not terminal.connected:
+            return {"status": "SOURCE_UNAVAILABLE", "symbol": symbol}
+        tick = _mt5.symbol_info_tick(symbol)
+        spec = _mt5.symbol_info(symbol)
+        account = _mt5.account_info()
+        if tick is None or spec is None or account is None:
+            return {"status": "SOURCE_UNAVAILABLE", "symbol": symbol}
+        from features.mt5_measurements import bind_terminal_snapshot
+        return bind_terminal_snapshot(
+            tick, spec, symbol=symbol, server=account.server,
+            received_at=datetime.now(timezone.utc), sequence=sequence,
+            max_quote_age_seconds=max_quote_age_seconds,
+            max_future_skew_seconds=max_future_skew_seconds,
+            clock_profile=clock_profile,
+        )
 
     def get_account_info(self) -> dict:
         """Return account snapshot. Returns empty dict on error."""

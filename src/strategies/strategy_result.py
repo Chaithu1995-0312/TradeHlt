@@ -86,6 +86,14 @@ class StrategyResult:
     intent_obj:    Optional["StrategyIntent"] = field(default=None, repr=False)
     capabilities:  FrozenSet[str]             = field(default_factory=frozenset, repr=False)
 
+    # Optional observation diagnostic, preserved in JSON and legacy-compatible on read.
+    # A failure reason is not a score, calibrated confidence or executable authority.
+    reason:        str = ""
+
+    # Optional scoring diagnostics only; never an input to admission or aggregation.
+    # Empty by default so legacy records remain readable without invented evidence.
+    score_evidence: Dict[str, Any] = field(default_factory=dict)
+
     # ── Validation ───────────────────────────────────────────────────────────
 
     def validate(self) -> bool:

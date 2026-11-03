@@ -3,28 +3,31 @@ s06_scalping.py
 ================================================================================
 S6 — Scalping Strategy (MACD + Momentum, session-filtered)
 
-Targets short-duration moves using MACD histogram direction + momentum
-confirmation. Session and spread filters ensure only high-liquidity, low-cost
-windows are traded.
+Emits closed-bar suggestions from raw price-unit MACD histogram and normalized
+momentum thresholds. Fixed UTC-hour, spread-fraction and range/ATR guards are
+proxies; they do not establish liquidity, absence of news or profitability.
 
 Signal logic:
-  BUY:  macd_hist > macd_hist_min  AND  momentum_score > momentum_min
-  SELL: macd_hist < -macd_hist_min AND  momentum_score < -momentum_min
+  BUY:  macd_hist_raw > macd_hist_min  AND  momentum_score > momentum_min
+  SELL: macd_hist_raw < -macd_hist_min AND  momentum_score < -momentum_min
 
 Guards (all must pass):
-  1. hour_of_day in [session_hours_start, session_hours_end]   (London/NY only)
-  2. spread_pct <= max_spread_pct                              (avoid wide spreads)
-  3. volatility_ratio < 2.0                                    (avoid news spikes)
+  1. UTC hour feature in [session_hours_start, session_hours_end], inclusive
+  2. spread_pct <= max_spread_pct (fraction, not percentage points)
+  3. volatility_ratio <= max_volatility_ratio (candle range / price ATR)
 
 State buffer (maxlen=2):
-  Detects MACD histogram sign-flip (cross) for higher-confidence entries.
-  Cross detected → confidence += 0.15.
+  Observe each delivered histogram before quality vetoes; gaps reset adjacency.
+  A cross is (previous >= 0) != (current >= 0), with zero nonnegative.
+  Cross is an optional configured confidence bonus, not an entry prerequisite.
+  Negative→zero→positive loses that bonus on the positive bar; positive→zero→negative
+  retains it on the negative bar. This existing convention is preserved.
 
-Confidence:
-  base = 0.55
-  + 0.15 if MACD histogram sign-flip on this bar
-  + 0.10 if body_ratio > 0.6 (decisive bar)
-  + 0.05 if volume_ratio > 1.1
+Confidence uses configured base and cross/body/relative-volume increments.
+Score is capped absolute raw histogram divided by configured threshold and scale;
+raw units remain instrument-sensitive. Neither value is a calibrated win probability.
+Entry is close; stop/target are configured ATR/R suggestions. No holding duration
+or frequency of wins is established by this module.
 
 Config section: strategy_engine.s06_scalping
 ================================================================================
@@ -33,6 +36,7 @@ Config section: strategy_engine.s06_scalping
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from collections import deque
 from pathlib import Path
 from typing import Optional
@@ -70,8 +74,9 @@ class S06Scalping(BaseStrategy):
     """
     Strategy S6: MACD-Momentum Scalping with session + spread filters.
 
-    Maintains a 2-bar MACD histogram history to detect fresh cross events.
-    Tight SL (0.5 ATR) with 1:1.5 RR — designed for frequent small wins.
+    Maintains timestamped histogram history for an optional adjacent-bar cross
+    bonus. Quality vetoes do not suppress delivered observations. This is not
+    a guarantee of session identity, execution quality or trade outcomes.
     """
 
     _cfg_s6: dict = {}
@@ -84,6 +89,7 @@ class S06Scalping(BaseStrategy):
     ) -> None:
         super().__init__(pair, timeframe, config)
         self._macd_buf: deque = deque(maxlen=2)
+        self._macd_ts: deque = deque(maxlen=2)     # the bar time of each buffered histogram (SB-03)
         if config is not None:
             self._cfg_s6 = require_all(
                 config, _S06Scalping_KEYS,
@@ -109,26 +115,51 @@ class S06Scalping(BaseStrategy):
         hour_end: int = int(cfg["session_hours_end"])
         max_spread: float = float(cfg["max_spread_pct"])
 
-        # FR-007: observe the histogram on EVERY bar (before any guard return) so a cross is
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str, reason: str) -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
+        # FR-007: observe the histogram on every DELIVERED bar (before any guard return) so a cross is
         # always between two adjacent stream bars, never against a stale accepted observation.
         # FR-005: the RAW histogram, the scale macd_hist_min is declared in (z-scores are not).
         macd_hist = self._x(features, "macd_hist_raw")
+        # SB-03: a cross is a sign change between two ADJACENT bars. When this bar is not exactly one
+        # bar after the buffered one (a gap, or a bar without a time -> contiguity unprovable) the
+        # buffered histogram is not a valid prior: drop it rather than compare across the gap.
+        ts = candle.get("timestamp")
+        if self._macd_ts and not self._contiguous(self._macd_ts[-1], ts):
+            self._macd_buf.clear()
+            self._macd_ts.clear()
         self._macd_buf.append(macd_hist)
+        self._macd_ts.append(ts)
 
         hour = self._x(features, "hour_of_day")
         # FM-146 quote spread (fraction). Unknown spread is NOT zero: no quote -> no trade.
         if features.get("spread_pct") is None:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "MISSING_SPREAD")
         spread_pct = float(features["spread_pct"])
         volatility_ratio = self._x(features, "volatility_ratio")
 
         # Session + quality guards
         if not (hour_start <= hour <= hour_end):
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "OUTSIDE_SESSION_HOURS")
         if spread_pct > max_spread:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "SPREAD_ABOVE_MAXIMUM")
         if volatility_ratio > float(cfg["max_volatility_ratio"]):
-            return self._no_trade("VOLATILE")
+            return no_trade("VOLATILE", "VOLATILITY_ABOVE_MAXIMUM")
 
         momentum = self._x(features, "momentum_score")
 
@@ -142,7 +173,7 @@ class S06Scalping(BaseStrategy):
             signal = "SELL"
 
         if signal is None:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "NO_MACD_MOMENTUM_SIGNAL")
 
         body_ratio = self._x(features, "body_ratio")
         volume_ratio = self._x(features, "volume_ratio")
@@ -150,7 +181,7 @@ class S06Scalping(BaseStrategy):
         atr = self._atr_price(features, close)
 
         if close <= 0.0 or atr <= 0.0:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "INVALID_PRICE_OR_ATR")
 
         confidence = float(cfg["base_confidence"])
         if cross_detected:
@@ -162,7 +193,7 @@ class S06Scalping(BaseStrategy):
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "CONFIDENCE_BELOW_MINIMUM")
 
         regime = "TRENDING"
 
@@ -174,9 +205,9 @@ class S06Scalping(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
@@ -198,6 +229,7 @@ class S06Scalping(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
         )
         result.validate()
         logger.info(
@@ -207,7 +239,7 @@ class S06Scalping(BaseStrategy):
         return result
 
     def _detect_cross(self) -> bool:
-        """True when MACD histogram changed sign this bar (fresh cross)."""
+        """Adjacent buffered histogram sides differ; zero belongs to the nonnegative side."""
         if len(self._macd_buf) < 2:
             return False
         prev, curr = self._macd_buf[0], self._macd_buf[1]

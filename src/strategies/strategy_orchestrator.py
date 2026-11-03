@@ -142,6 +142,9 @@ def _build_audit_record(r: "OrchestratorResult") -> dict:
                 "signal":     s.signal,
                 "confidence": round(s.confidence, 4),
                 "score":      round(s.score, 4),
+                "ts":         s.ts,
+                "reason":     s.reason,
+                **({"score_evidence": s.score_evidence} if s.score_evidence else {}),
             }
             for s in r.all_results
         },
@@ -194,6 +197,19 @@ class OrchestratorResult:
 
     def is_actionable(self) -> bool:
         return self.signal in ("BUY", "SELL") and self.confidence > 0.0
+
+    def to_fusion_context(self) -> dict:
+        """One live/replay handoff: actionable aggregate score and its direction.
+
+        Confidence gates actionability but is not the aggregate engine score.
+        An empty mapping preserves absence when consensus gates reject.
+        """
+        if not self.is_actionable():
+            return {}
+        return {
+            "strategy_consensus_score": float(self.score),
+            "strategy_consensus_direction": 1 if self.signal == "BUY" else -1,
+        }
 
     def to_engine_dict(self) -> dict:
         """Format compatible with FusionEngine.fuse_strategy_results()."""

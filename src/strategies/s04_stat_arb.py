@@ -11,11 +11,13 @@ S4 — EMA-Spread Fade (ATR-normalised; not a statistical z-score)
 vetoed exactly the side this fade signals and S4 could never trade. A replacement regime gate must
 use evidence independent of the spread's sign. A missing previous bar (or a gap) is no trade.
 
-Confidence scaling:
-  base = 0.55
-  + 0.10 per full ATR unit beyond z_entry (capped at +0.20)
-  + 0.05 if rsi_14 confirms direction (< 45 BUY | > 55 SELL)
-  + 0.05 if momentum_score confirms direction
+FM-030 owns the normalized spread. Contraction is of that ratio: ATR growth can
+reduce it even with unchanged EMAs. This is not a fitted statistical z-score or
+evidence that the price spread must revert.
+Confidence uses configured base plus a continuous, capped excess-spread increment,
+configured RSI support and extension-direction momentum (negative for BUY,
+positive for SELL). These bonuses do not establish reversal confirmation or a
+calibrated win probability. Entry is close; SL/TP remain configured ATR/R geometry.
 
 Config section: strategy_engine.s04_stat_arb
 ================================================================================
@@ -24,6 +26,7 @@ Config section: strategy_engine.s04_stat_arb
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -35,11 +38,14 @@ if str(_ROOT / "src") not in sys.path:
 
 from config_layer.production_config import get_prod_section   # type: ignore
 from config_layer.strict_config import ConfigKeyMissingError, require_all
+from features.fm_resolve import resolve_fm_callable
 from strategies.base_strategy import BaseStrategy              # type: ignore
 from strategies.strategy_result import StrategyResult          # type: ignore
 from utils.logging_config import get_flow_logger               # type: ignore
 
 logger = get_flow_logger("STRATEGY_ENGINE")
+
+_EMA_SPREAD_ATR = resolve_fm_callable("FM-030")
 
 
 _S04StatArb_KEYS = ("spread_atr_entry", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "base_confidence", "excess_step", "excess_cap", "rsi_confirm_buy", "rsi_confirm_sell", "rsi_step", "momentum_confirm", "momentum_step", "score_scale")
@@ -58,10 +64,11 @@ def _load_s4_cfg() -> dict:
 
 class S04StatArb(BaseStrategy):
     """
-    Strategy S4: EMA-Spread Statistical Arbitrage.
+    Strategy S4: ATR-normalized EMA-spread fade.
 
     Measures how far the fast EMA has deviated from the slow EMA, normalised
-    by ATR. Extreme deviations revert — trade the reversion.
+    by ATR. Fades a still-extended ratio after one contiguous bar of contraction;
+    this does not establish statistical arbitrage or a reversion probability.
     """
 
     _cfg_s4: dict = {}
@@ -94,27 +101,46 @@ class S04StatArb(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str, reason: str) -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
         ema_fast = self._x(features, "ema_fast")
         ema_slow = self._x(features, "ema_slow")
         atr = self._x(features, "atr")
         close = float(candle["close"])
-        atr_px = self._atr_price(features, close)   # price-unit ATR for SL; z-score keeps relative `atr`
+        atr_px = self._atr_price(features, close)   # price-unit ATR for SL/TP
 
         if close <= 0.0 or atr <= 0.0 or ema_fast <= 0.0 or ema_slow <= 0.0:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "INVALID_PRICE_ATR_OR_EMA")
 
-        ema_spread = ema_fast - ema_slow
-        # One keyword, one meaning (D-1): the spread is in PRICE units, so it is divided by the
-        # price-unit ATR (FM-074 atr*close). Dividing a price by the close-relative `atr` gave
-        # |z| in the thousands, so every bar cleared z_entry.
-        z_score = ema_spread / atr_px            # ema_spread_atr
+        # Resolve the quantity explicitly; the named ema_spread slot can hold the
+        # legacy FM-022 under other configs. No local re-derivation of FM-030.
+        spread_atr = _EMA_SPREAD_ATR(ema_fast, ema_slow, atr, close)
         prev, prev_ts = self.__dict__.get("_prev_spread"), self.__dict__.get("_prev_ts")
         ts = candle.get("timestamp")
-        self._prev_spread, self._prev_ts = z_score, ts
+        self._prev_spread, self._prev_ts = spread_atr, ts
         contiguous = prev is not None and self._contiguous(prev_ts, ts)   # a missing time is not contiguous
 
-        if abs(z_score) < z_entry or not contiguous:
-            return self._no_trade("RANGING")
+        if abs(spread_atr) < z_entry or not contiguous:
+            if not contiguous:
+                reason = "PREVIOUS_BAR_UNAVAILABLE" if prev is None else "NONCONTIGUOUS_BAR"
+            else:
+                reason = "SPREAD_BELOW_MINIMUM"
+            return no_trade("RANGING", reason)
 
         rsi = self._x(features, "rsi_14")
         momentum = self._x(features, "momentum_score")
@@ -122,18 +148,18 @@ class S04StatArb(BaseStrategy):
         signal: Optional[str] = None
 
         # Spread overextended upward → expect reversion → SELL
-        if z_score > z_entry and z_score < prev:
+        if spread_atr > z_entry and spread_atr < prev:
             signal = "SELL"
 
         # Spread overextended downward and contracting toward zero → BUY
-        elif z_score < -z_entry and z_score > prev:
+        elif spread_atr < -z_entry and spread_atr > prev:
             signal = "BUY"
 
         if signal is None:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "NO_ELIGIBLE_CONTRACTION")
 
         # Confidence
-        excess = max(abs(z_score) - z_entry, 0.0)
+        excess = max(abs(spread_atr) - z_entry, 0.0)
         confidence = float(cfg["base_confidence"]) + min(excess * float(cfg["excess_step"]),
                                                          float(cfg["excess_cap"]))
         if signal == "BUY" and rsi < float(cfg["rsi_confirm_buy"]):
@@ -147,7 +173,7 @@ class S04StatArb(BaseStrategy):
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "CONFIDENCE_BELOW_MINIMUM")
 
         regime = "RANGING"
 
@@ -159,13 +185,13 @@ class S04StatArb(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
-        score = min(abs(z_score) / (z_entry * float(cfg["score_scale"])), 1.0)
+        score = min(abs(spread_atr) / (z_entry * float(cfg["score_scale"])), 1.0)
 
         result = StrategyResult(
             score=score,
@@ -183,10 +209,11 @@ class S04StatArb(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
         )
         result.validate()
         logger.info(
-            "S4 StatArb signal: %s %s z=%.2f conf=%.2f sl_inr=INR%.0f",
-            signal, self.pair, z_score, confidence, sl_inr,
+            "S4 EMA-spread fade: %s %s spread_atr=%.2f conf=%.2f sl_inr=INR%.0f",
+            signal, self.pair, spread_atr, confidence, sl_inr,
         )
         return result

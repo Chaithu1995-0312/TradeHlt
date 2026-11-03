@@ -61,7 +61,7 @@ def test_total_wick_identity():
 
 def test_degenerate_flat_bar_returns_zero():
     # high == low → range 0 → body_ratio guarded to 0.0 (no ZeroDivisionError).
-    assert cm.body_ratio(50.0, 50.0, 50.0, 50.0) == 0.0
+    assert np.isnan(cm.body_ratio(50.0, 50.0, 50.0, 50.0))
     assert cm.candle_range(50.0, 50.0) == 0.0
 
 

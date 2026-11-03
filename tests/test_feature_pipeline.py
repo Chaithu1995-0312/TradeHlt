@@ -9,7 +9,7 @@ Categories
 2. vector_size          — vectors.shape == (N, 32)
 3. no_nan               — zero NaN in feature matrix
 4. deterministic        — running pipeline twice gives identical vectors
-5. zero_volume_forex    — volume_ratio == 1.0 when volume is 0
+5. zero_volume_forex    — undefined participation is refused without a neutral substitute
 6. swing_structure      — liquidity_sweep and break_of_structure are in {-1, 0, 1}
 7. strict_validator     — validate_features raises on missing/extra keys
 8. order_integrity      — vector indices align exactly with CANONICAL_FEATURES
@@ -171,50 +171,47 @@ def test_deterministic_feature_order():
 def test_zero_volume_ratio():
     """Phase-1 identity: all-zero source volume is preserved (FEAT-VOLUME).
 
-    volume_ratio binds to source volume → sentinel 1.0 when ma20 is 0.
+    volume_ratio is unavailable when the source mean is zero.
     Price-range proxy is emitted under volume_range_proxy (not under volume).
     """
     df = _make_zero_volume_ohlcv(500)
     pipeline = FeaturePipeline(df)
-    enriched_df, _vectors = pipeline.run()
+    pipeline.compute_volume_features()
+    enriched_df = pipeline.df
 
     import numpy as np
     # Source volume identity preserved
-    assert (enriched_df["volume"].fillna(0.0) == 0.0).all()
+    assert (enriched_df["volume"] == 0.0).all()
     # Explicit proxy identity
     assert "volume_range_proxy" in enriched_df.columns
     proxy = enriched_df["volume_range_proxy"]
     assert (proxy == (enriched_df["high"] - enriched_df["low"])).all()
     assert (proxy > 0).any(), "expected non-zero price-range proxy on synthetic data"
     # volume_ratio stays on source path
-    ratio_col = enriched_df["volume_ratio"].dropna()
-    assert len(ratio_col) > 0
-    assert (ratio_col == 1.0).all(), "source-volume ratio sentinel must be 1.0 when volume dead"
-    assert not np.isinf(ratio_col).any()
+    assert enriched_df["volume_ratio"].isna().all()
     # Proxy ratio under distinct name
     assert "volume_range_proxy_ratio" in enriched_df.columns
     pr = enriched_df["volume_range_proxy_ratio"].dropna()
     assert (pr > 0).all()
+    with pytest.raises(ValueError, match='volume_ratio'):
+        FeaturePipeline(df).run()
 
 
 def test_zero_volume_no_spike():
-    """All-zero source volume: volume_spike remains binary {0,1} on source ratio path.
+    """No source participation must not fabricate a confident NoSpike.
 
     Schema v3.0: volume_spike is a canonical feature (Part 2 — promote_volume_spike).
     """
     df = _make_zero_volume_ohlcv(500)
     pipeline = FeaturePipeline(df)
-    enriched_df, _ = pipeline.run()
+    pipeline.compute_volume_features()
+    pipeline.promote_volume_spike()
+    enriched_df = pipeline.df
 
     spike = enriched_df["volume_spike"]
-    assert spike.dtype == "int8", f"volume_spike must be int8, got {spike.dtype}"
-    assert not spike.isna().any(), "volume_spike must not contain NaN"
-    unique_vals = set(spike.unique())
-    assert unique_vals.issubset({0, 1}), (
-        f"volume_spike must be binary {{0,1}}, got {unique_vals}"
-    )
+    assert spike.isna().all()
     # No same-name proxy substitution
-    assert (enriched_df["volume"].fillna(0.0) == 0.0).all()
+    assert (enriched_df["volume"] == 0.0).all()
 
 
 def test_missing_volume_column():
@@ -305,6 +302,7 @@ def test_disp_strength_nonzero_without_bos():
 
     pipeline.df = pd.DataFrame({
         "break_of_structure": [0, 0, 0],
+        "liquidity_sweep": [0, 0, 0],
         "body_size": [0.2, 0.4, 0.6],
         "atr": [0.01, 0.01, 0.01],
         "close": [100.0, 100.0, 100.0],

@@ -64,9 +64,16 @@ class OrderManager:
         dry_run: bool,
         fill_timeout_s: float,
         allow_partial: bool,
+        tp1_partial: bool,
         allow_lot_clamp: bool = False,
     ) -> None:
         self._ex = executor
+        # execution_planner.partial_tp_breakeven_enabled. The venue order carries ONE take
+        # profit: TP1 when the partial is on (legacy), TP2 when it is off (user 2026-10-29:
+        # the whole position targets TP2).
+        if not isinstance(tp1_partial, bool):
+            raise ValueError(f"OrderManager: tp1_partial must be a bool, got {tp1_partial!r}")
+        self._tp_key = "take_profit_1" if tp1_partial else "take_profit_2"
         self._dry_run = dry_run
         self._timeout = fill_timeout_s
         self._allow_partial = allow_partial
@@ -94,7 +101,9 @@ class OrderManager:
         if str(trade_plan["execution_id"]) in self._filled_execution_ids:
             return self._reject(trade_plan, "execution_id_already_filled")
         sl = float(trade_plan["stop_loss"])
-        tp = float(trade_plan["take_profit_1"])
+        if self._tp_key not in trade_plan:
+            return self._reject(trade_plan, missing_reason("trade_plan", [self._tp_key]))
+        tp = float(trade_plan[self._tp_key])
         if sl == 0.0 or tp == 0.0:
             return self._reject(trade_plan, "MISSING_SL_TP")
         direction = int(trade_plan["direction"])
@@ -103,10 +112,16 @@ class OrderManager:
         side = "BUY" if direction == 1 else "SELL"
         symbol = str(trade_plan["symbol"])
         t0 = time.monotonic()
-        ticket = self._ex.send(
-            symbol=symbol, side=side, qty=qty, sl=sl, tp=tp,
-            comment=str(trade_plan["execution_id"]),
-        )
+        from uat.safety_state import entry_guard, SafetyError
+        import os
+        try:
+            with entry_guard(f'{os.getpid()}:OrderManager'):
+                ticket = self._ex.send(
+                    symbol=symbol, side=side, qty=qty, sl=sl, tp=tp,
+                    comment=str(trade_plan["execution_id"]),
+                )
+        except (SafetyError, OSError) as exc:
+            return self._reject(trade_plan, 'safety_halt:' + str(exc))
         elapsed = time.monotonic() - t0
         if ticket is None:
             return self._reject(trade_plan, "venue_reject")

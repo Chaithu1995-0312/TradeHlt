@@ -19,7 +19,7 @@ from config_layer.crt_construction_inputs import (
 from config_layer.crt_constructor import PROFILE_STRICT_FOUNDING
 from config_layer.crt_identity_schema import derive_constructor_id
 
-HANDOVER_SCHEMA_VERSION = "1.0"
+HANDOVER_SCHEMA_VERSION = "1.1"
 
 
 class HandoverError(ValueError):
@@ -138,6 +138,7 @@ def _locked(host: Any) -> dict:
         "range": asdict(rng),
         "sweep": {"direction": sweep.direction, "price": sweep.price,
                   "candle_index": sweep.candle_index, "double_confirmed": sweep.double_confirmed,
+                  "founding_reference": sweep.founding_reference, "founding_range_size": sweep.founding_range_size,
                   "candle": _candle(sweep.candle)},
         "displacement": _candle(st.displacement_candle),
         "retest": _candle(st.retest_candle), "direction": st.direction,

@@ -123,12 +123,16 @@ def _parse_iso(raw: Optional[str]) -> Optional[datetime]:
 
 
 def _read_trades(trades_path: Path, instrument: str,
-                  start: Optional[datetime], end: Optional[datetime]) -> list[dict]:
+                  start: Optional[datetime], end: Optional[datetime], normalize=None) -> list[dict]:
     if not trades_path.exists():
         return []
     out: list[dict] = []
     with open(trades_path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            source_open, source_close = row.get("opened_at"), row.get("closed_at")
+            if normalize:
+                row["opened_at"] = normalize(source_open)
+                row["closed_at"] = normalize(source_close)
             opened = _parse_iso(row.get("opened_at"))
             if opened is None:
                 continue
@@ -138,6 +142,8 @@ def _read_trades(trades_path: Path, instrument: str,
                 continue
             out.append({
                 "trade_id":    row.get("trade_id"),
+                "source_opened_at": source_open,
+                "source_closed_at": source_close,
                 "direction":   row.get("direction"),
                 "opened_at":   row.get("opened_at"),
                 "closed_at":   row.get("closed_at"),
@@ -162,7 +168,7 @@ def _safe_float(v: Any) -> Optional[float]:
 
 
 def _read_event_pins(events_path: Path,
-                      start: Optional[datetime], end: Optional[datetime]) -> list[dict]:
+                      start: Optional[datetime], end: Optional[datetime], normalize=None) -> list[dict]:
     if not events_path.exists():
         return []
     out: list[dict] = []
@@ -177,6 +183,9 @@ def _read_event_pins(events_path: Path,
                 continue
             if rec.get("event") not in _STATE_EVENT_KINDS:
                 continue
+            source_timestamp = rec.get("timestamp")
+            if normalize:
+                rec["timestamp"] = normalize(source_timestamp)
             ts = _parse_iso(rec.get("timestamp"))
             if ts is None:
                 continue
@@ -186,6 +195,7 @@ def _read_event_pins(events_path: Path,
                 continue
             out.append({
                 "event":     rec.get("event"),
+                "source_timestamp": source_timestamp,
                 "timestamp": rec.get("timestamp"),
                 "direction": rec.get("direction"),
                 "price":     rec.get("price"),
@@ -287,13 +297,17 @@ def chart_payload(
         run_htf_candles_per_range=run_summary.get("htf_candles_per_range"),
     )
     corpus_sha = config_pin.get("corpus_sha256")
+    from charts.recorded_run_evidence import recorded_clock
+    clock = recorded_clock(run, run_summary, corpus_sha=corpus_sha)
+    event_base_ts = clock.event_times(base_ts) if clock.status == "RESOLVED" else base_ts
 
     start_dt = _parse_iso(start)
     end_dt = _parse_iso(end)
 
     # Engine (spine) CRT track from THIS run's own events.jsonl — never a fresh spine run.
-    engine_track = co.track_from_events(run.events_path, base_ts, run.run_id) \
-        if run.events_path.exists() else co.unavailable("no events.jsonl for this run", len(base_ts))
+    engine_track = co.track_from_events(run.events_path, event_base_ts, run.run_id) \
+        if run.events_path.exists() and clock.status == "RESOLVED" else co.unavailable(
+            f"recorded clock unavailable: {clock.note}" if run.events_path.exists() else "no events.jsonl for this run", len(base_ts))
 
     resolver_states_full, resolver_source, resolver_transitions = _resolver_states_full(
         instrument, corpus_sha, base_ts,
@@ -306,7 +320,7 @@ def chart_payload(
     resolver_htf_states = cs.downsample_states(base_bars, resolver_states_full, htf_bars, timeframe, _cal)
     # P1 composed track (owner per bar). Same causal downsample as the two ribbons above:
     # a higher-timeframe bucket shows the state AND owner of its last M15 child.
-    lc_states_full, lc_owners_full, lc_source = _lifecycle_full(run.run_dir, base_ts)
+    lc_states_full, lc_owners_full, lc_source = _lifecycle_full(run.run_dir, event_base_ts)
     lc_htf_states = cs.downsample_states(base_bars, lc_states_full, htf_bars, timeframe, _cal)
     lc_htf_owners = cs.downsample_states(base_bars, lc_owners_full, htf_bars, timeframe, _cal)
 
@@ -330,8 +344,10 @@ def chart_payload(
         # Default: the tail `limit` bars of THIS run's own walked window (summary
         # corpus_start..corpus_end), so a slice run opens on its own bars. A full-corpus run
         # walked the whole file, so its default view is unchanged (the corpus tail).
-        run_start = _parse_iso(str(run_summary.get("corpus_start") or "").replace(" ", "T"))
-        run_end = _parse_iso(str(run_summary.get("corpus_end") or "").replace(" ", "T"))
+        raw_start = run_summary.get("corpus_start")
+        raw_end = run_summary.get("corpus_end")
+        run_start = _parse_iso(clock.convert(raw_start) if clock.status == "RESOLVED" else raw_start)
+        run_end = _parse_iso(clock.convert(raw_end) if clock.status == "RESOLVED" else raw_end)
         if run_start is not None and run_end is not None:
             _, run_idx = cs.slice_window(htf_bars, run_start, run_end)
         else:
@@ -398,8 +414,9 @@ def chart_payload(
                 "founding_source": foundings["founding_source"],
             },
         },
-        "trades": _read_trades(run.trades_path, instrument, win_start, win_end),
-        "event_pins": _read_event_pins(run.events_path, win_start, win_end),
+        "recorded_clock": clock.describe(),
+        "trades": _read_trades(run.trades_path, instrument, win_start, win_end, clock.convert) if clock.status == "RESOLVED" else [],
+        "event_pins": _read_event_pins(run.events_path, win_start, win_end, clock.convert) if clock.status == "RESOLVED" else [],
         "gap_bands": _find_gap_bands(windowed_bars),
         "integrity": {
             "decision": integrity.get("decision"),

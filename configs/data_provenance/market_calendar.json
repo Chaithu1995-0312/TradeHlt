@@ -1,16 +1,26 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "_doc": "CH-corpus-clock-contract-v1 (2026-10-08): the MARKET calendar contract — which wall clock defines a trading DAY / WEEK / higher-timeframe grid for an asset class. This is a fact about the MARKET, declared once; it is NOT derived from any broker or corpus clock (broker timestamp timezone and calendar timezone are separate concepts). Canonical timestamps are UTC; a calendar maps UTC to the wall time whose 00:00 starts the market day: wall = local(timezone) + ((24h - day_start) mod 24h). fx_metals: the FX/metals trading day closes at 17:00 America/New_York (D1/H4/W1 grids, PDH/PDL, weekly range, day-of-week all follow it). crypto: the UTC day. The asset class of an instrument comes from the existing classifier dataset_integrity.classify_market (crypto_quote_suffixes); no second list is kept here.",
   "calendars": {
     "fx_metals": {
       "timezone": "America/New_York",
       "day_start": "17:00",
+      "closures": {
+        "daily": {"start": "00:00", "end": "01:00"},
+        "closed_weekdays": ["Sat", "Sun"]
+      },
+      "closures_doc": "CLOSURES in CALENDAR-WALL time (wall = New York + 7h): the market is closed for the daily break wall 00:00-01:00 (NY 17:00-18:00) and for all of wall Saturday and Sunday (Fri 17:00 NY -> Sun 18:00 NY; Sun 18:00 NY is Mon 01:00 wall). A gap that is exactly a declared closure is NOT a data gap; any other gap (holiday early close, a missing mid-session bar) is. No holiday list is kept.",
+      "closures_evidence": "CH-strategy-sb-wave2b-calendar-contiguity (2026-10-28): read-only scan of data/mt5/XAUUSD_M15.csv, 47,275 bars, 516 non-15-minute gaps in NY time: daily break 16:45->18:00 on Mon/Tue/Wed/Thu = 393, weekend Fri 16:45->Sun 18:00 = 95 (488 of 516 are declared closures); the other 28 are holiday early closes / mid-session holes and stay gaps.",
       "evidence": ["FX/metals market day closes 17:00 New York", "F-080 TradingView H4 grid == this grid", "docs/governance/clock_evidence/XAUUSD_M15_clock_evidence.md"]
     },
     "crypto": {
       "timezone": "UTC",
       "day_start": "00:00",
-      "evidence": ["Binance klines: UTC day"]
+      "closures": {
+        "daily": null,
+        "closed_weekdays": []
+      },
+      "evidence": ["Binance klines: UTC day", "24x7 market: no declared closure"]
     }
   }
 }

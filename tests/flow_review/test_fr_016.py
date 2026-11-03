@@ -7,6 +7,8 @@ from additional_probe import bar, review_engine
 def test_open_trade_gap_through_tp2_closes_both_halves():
     from config_layer.crt_engine_v2 import Trade, Direction
     engine = review_engine(displacement_origin_kill_enabled=False)
+    # FR-016 is a TP1-partial scenario; the active config turned the partial off 2026-10-29.
+    engine.executor.tp1_partial = True
     trade = Trade("FR-016", Direction.LONG, 100.0, 90.0, 110.0, 120.0, status="OPEN")
     # Reachability: the actual intrabar adapter stages OPEN at TP1 even on a gap.
     gap = bar(1, close=120.0, open=119.0, low=118.0, high=121.0)

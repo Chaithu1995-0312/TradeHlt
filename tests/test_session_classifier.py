@@ -109,14 +109,28 @@ def test_incomplete_window_set_raises():
 
 
 # ── 4. scalar <-> vector parity (the candle_math/derived_math discipline) ───────────────────
-def test_series_helper_matches_scalar():
-    sc.set_series_config(None)
-    try:
-        hours = list(range(24)) * 3
-        vec = sc.classify_session_feature_series(hours)
-        assert [int(v) for v in vec] == [sc.classify_session_feature(h) for h in hours]
-    finally:
-        sc.set_series_config(None)
+@pytest.mark.parametrize("cfg", [
+    None,
+    {"session_windows_utc": {"ASIA": (1, 6), "LONDON": (6, 13), "NEWYORK": (11, 19)}},
+])
+def test_series_helper_matches_scalar(cfg):
+    hours = list(range(24)) * 3
+    vec = sc.classify_session_feature_series(hours, cfg=cfg)
+    assert [int(v) for v in vec] == [sc.classify_session_feature(h, cfg) for h in hours]
+
+
+def test_explicit_series_config_does_not_change_standalone_defaults():
+    hours = list(range(24))
+    expected = sc.classify_session_feature_series(hours)
+    sc.classify_session_feature_series(hours, cfg={
+        "session_windows_utc": {"ASIA": (1, 6), "LONDON": (6, 13), "NEWYORK": (11, 19)},
+    })
+    assert sc.classify_session_feature_series(hours).tolist() == expected.tolist()
+
+
+def test_series_rejects_missing_config_key():
+    with pytest.raises(KeyError, match="session_windows_utc"):
+        sc.classify_session_feature_series([13], cfg={})
 
 
 # ── 5. name normalization replaces the private per-consumer dicts ───────────────────────────

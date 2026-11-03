@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "bindings": [{
+    "run_id": "run_20260930_163142",
+    "instrument": "XAUUSD",
+    "timestamp_clock": "source",
+    "clock_id": "mt5_icmarkets_xau",
+    "corpus_sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+    "evidence": "Reviewed 2026-11-01: saved events and ledger use the original corpus broker timestamps; the manifest pins the source bytes. Display-only binding; does not alter admission or archived evidence.",
+    "files": {
+      "run_manifest.json": "cf5b36f456aff1ba3f4630bd5c64c3a9624ab5799b4628408ab1ae8e30d2f7d1",
+      "XAUUSD_events.jsonl": "b834213676244bfd9ea55dea32482d0542af88456ee7d742503dfa6e78532680",
+      "XAUUSD_trades.csv": "f2b8b17fdbd44cdf834e81ebae2dce8df9b6b4b37ac6ea352294f4ad1f03404e"
+    }
+  }]
+}

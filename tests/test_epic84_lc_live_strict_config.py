@@ -162,6 +162,7 @@ def test_telegram_env_is_not_a_second_source_for_prod_config(monkeypatch):
 def _om() -> OrderManager:
     return OrderManager(
         PaperVenueExecutor(), dry_run=True, fill_timeout_s=5.0, allow_partial=False,
+        tp1_partial=True,
     )
 
 

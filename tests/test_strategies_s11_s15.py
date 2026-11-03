@@ -10,6 +10,7 @@ import re
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +50,7 @@ CFG = {
     "S14": {**_COMMON, "min_wick": 0.6, "min_body_atr": 0.5, "base_confidence": 0.50, "pattern_step": 0.10,
             "engulf_step": 0.10, "compression_step": 0.05, "score_scale": 3.0},
     "S15": {**_COMMON, "base_confidence": 0.55, "spike_step": 0.10,
-            "band_window": 5, "min_body_band": 1, "min_momentum_band": 1, "min_atr_band": 1},
+            "band_window_minutes": 75, "min_body_band": 1, "min_momentum_band": 1, "min_atr_band": 1},
     "S16": {**_COMMON, "rr_multiple": 3.0, "base_confidence": 0.55, "rr_step": 0.05, "rr_cap": 3.0,
             "score_rr_scale": 2.0},
     "S17": {**_COMMON, "edge_fraction": 0.25, "min_range_atr": 3.0, "stop_buffer_atr": 0.2, "rr_multiple": 2.0,
@@ -192,9 +193,13 @@ _BULL = dict(higher_low=1.0, macd_line=2.0, macd_signal=1.0, macd_hist_raw=1.0, 
 def s15_after_warmup(final: dict):
     """Feed band_window-1 quiet bars (small |momentum|, smaller atr) then the signal bar."""
     s = make("S15")
-    for _ in range(4):
-        s.compute(feats(momentum_score=0.1, atr=0.5 * ATR_PRICE / CLOSE, body_ratio=0.2), CANDLE)
-    return s.compute(feats(**final), CANDLE)
+    # SB-03: the bands need CONSECUTIVE bars, so the stream is fed on consecutive timestamps
+    # (the same candle repeated is not a stream and now restarts the window).
+    start = pd.Timestamp(CANDLE["timestamp"])
+    bar = lambda i: {**CANDLE, "timestamp": str(start + pd.Timedelta(minutes=15 * i))}   # noqa: E731
+    for i in range(4):
+        s.compute(feats(momentum_score=0.1, atr=0.5 * ATR_PRICE / CLOSE, body_ratio=0.2), bar(i))
+    return s.compute(feats(**final), bar(4))
 
 
 def test_s15_buy_sell_and_spike_bonus():
@@ -228,25 +233,34 @@ def _tanh_slot(atr_units: float) -> float:
     return math.tanh(atr_units)
 
 
+def _s16_price(name, price):
+    from features.structural_target_context import ExactTargetPublisher, target_timestamp
+    out = {}
+    ExactTargetPublisher('XAUUSD','M15')._record(out,name,price,
+        target_timestamp('2026-03-31T00:00:00Z'),target_timestamp(CANDLE['timestamp']),name)
+    return out
+
+
 def test_s16_buys_to_the_next_level_and_takes_profit_there():
-    r = make("S16").compute(feats(trend_bias=1.0, pdh_distance=_tanh_slot(4.0)), CANDLE)
+    r = make("S16").compute(feats(trend_bias=1.0, **_s16_price("pdh_level", CLOSE + 4.0 * ATR_PRICE)), CANDLE)
     assert r.signal == "BUY"
     assert r.sl == pytest.approx(CLOSE - ATR_PRICE)
     assert r.tp == pytest.approx(CLOSE + 4.0 * ATR_PRICE, rel=1e-6)     # TP AT the level, not a multiple
 
 
 def test_s16_uses_the_nearest_level_and_needs_reward_risk():
-    near = make("S16").compute(feats(trend_bias=-1.0, pdl_distance=_tanh_slot(5.0), eql_present=1.0,
-                                     eql_distance=_tanh_slot(3.5)), CANDLE)
+    near = make("S16").compute(feats(trend_bias=-1.0, eql_present=1.0,
+                                     **_s16_price("pdl_level", CLOSE - 5.0 * ATR_PRICE),
+                                     **_s16_price("eql_level", CLOSE - 3.5 * ATR_PRICE)), CANDLE)
     assert near.signal == "SELL" and near.tp == pytest.approx(CLOSE - 3.5 * ATR_PRICE, rel=1e-6)
-    short = make("S16").compute(feats(trend_bias=1.0, pdh_distance=_tanh_slot(2.0)), CANDLE)
+    short = make("S16").compute(feats(trend_bias=1.0, **_s16_price("pdh_level", CLOSE + 2.0 * ATR_PRICE)), CANDLE)
     assert short.signal == "NO_TRADE"                                    # 2R < rr_multiple 3
 
 
 @pytest.mark.parametrize("kw", [
-    dict(trend_bias=0.0, pdh_distance=_tanh_slot(4.0)),          # no trend
-    dict(trend_bias=1.0, pdh_distance=_tanh_slot(-4.0)),         # level already behind price
-    dict(trend_bias=1.0, eqh_present=0.0, eqh_distance=_tanh_slot(4.0)),   # eqh not present
+    dict(trend_bias=0.0, **_s16_price("pdh_level", CLOSE + 20.0)),       # no trend
+    dict(trend_bias=1.0, **_s16_price("pdh_level", CLOSE - 20.0)),       # behind entry
+    dict(trend_bias=1.0, eqh_present=0.0, **_s16_price("eqh_level", CLOSE + 20.0)),  # no cluster
 ])
 def test_s16_rejects(kw):
     assert make("S16").compute(feats(**kw), CANDLE).signal == "NO_TRADE"
@@ -335,6 +349,6 @@ def test_new_strategies_read_exactly_the_slots_nobody_else_read():
     old.add("atr")
     # the 48 slots no S1-S10 strategy reads are all covered by S11-S15 (S15 also reads atr /
     # body_ratio / momentum_score for its magnitude bands, and S2 reads inside_bar)
-    assert len(new - old) == 47 and new & old <= {"inside_bar", "atr", "body_ratio", "momentum_score"}, \
+    assert len(new - old) == 46 and new & old <= {"inside_bar", "atr", "body_ratio", "momentum_score", "macd_hist_raw"}, \
         (sorted(new - old), sorted(new & old))
-    assert len((new - old) | {"inside_bar"}) == 48
+    assert len((new - old) | {"inside_bar", "macd_hist_raw"}) == 48

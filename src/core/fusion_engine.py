@@ -158,7 +158,7 @@ class FusionConfig:
     weight_ema_momentum_kernel:  float
     weight_feature_cluster_similarity: float
     weight_candle_commitment:    float
-    # 5th engine — StrategyOrchestrator consensus. 0.0 means disabled.
+    # Scalar consensus weight; explicit/regime profiles can override even 0.0.
     weight_strategy_consensus:   float
 
     # Regime-aware weight profiles. compute() looks these up by normalised
@@ -363,12 +363,15 @@ class FusionEngine:
         # Priority: explicit `weights=` override → explicit `regime=` lookup →
         # scalar config defaults (preserved for callers that pass neither).
         regime_weights = None
+        weight_source = "explicit" if weights is not None else "scalar"
+        regime_key = None
         if weights is None and regime is not _REGIME_NOT_PROVIDED:
             regime_weights_table = self.cfg.regime_fusion_weights
             regime_key = _REGIME_NORM.get(str(regime).lower().strip(), "UNKNOWN")
             regime_weights = regime_weights_table.get(regime_key)
             if regime_weights is not None:
                 weights = regime_weights
+                weight_source = "regime"
                 raw = str(regime).strip()
                 if raw and raw.lower() not in _REGIME_NORM and regime_key == "UNKNOWN":
                     try:
@@ -525,7 +528,7 @@ class FusionEngine:
         )
         total_w = (
             w_crt + w_gaussian + w_zonegate + w_rr + w_consensus
-        ) or 1.0  # guard: all-zero weights → equal contribution
+        ) or 1.0  # all-zero weights produce a zero score
         weighted_fusion_score = _clamp(
             (
                 w_crt       * score_crt +
@@ -535,6 +538,32 @@ class FusionEngine:
                 w_consensus * score_consensus
             ) / total_w
         )
+        # Preserve the exact pre-convergence arithmetic for attribution. Missing
+        # consensus retains its configured denominator weight and a zero score;
+        # distinguish that case from an observed zero and from a disabled slot.
+        resolved_weights = {
+            "crt": w_crt, "ema_momentum_kernel": w_gaussian,
+            "feature_cluster_similarity": w_zone, "candle_commitment": w_rr,
+            "strategy_consensus": w_consensus,
+        }
+        included_weights = {**resolved_weights, "feature_cluster_similarity": w_zonegate}
+        aggregation_scores = {
+            "crt": score_crt, "ema_momentum_kernel": score_gaussian,
+            "feature_cluster_similarity": score_zonegate, "candle_commitment": score_rr,
+            "strategy_consensus": score_consensus,
+        }
+        weight_audit = {
+            "source": weight_source,
+            "regime": regime_key,
+            "resolved_weights": resolved_weights,
+            "effective_weights": {k: w / total_w for k, w in included_weights.items()},
+            "contributions": {k: w * aggregation_scores[k] / total_w
+                              for k, w in included_weights.items()},
+            "consensus_present": "strategy_consensus" in engine_results,
+            "consensus_score": score_consensus,
+            "weighted_score": weighted_fusion_score,
+            "scope": "compute_pre_convergence",
+        }
 
         # ── Convergence Layer (stability gate, injected via __init__) ────────
         # Option B — Layered: weighted score → convergence penalty + threshold.
@@ -582,6 +611,8 @@ class FusionEngine:
 
         return {
             "final_score":      round(final_score, 4),
+            "final_score_path": "compute",
+            "weight_audit": weight_audit,
             "normalized_score": round(normalized,  4),   # FIX 5 — always present
             "scores":           scores_dict,
             "missing_engines": [],

@@ -18,8 +18,7 @@ FIX 1 — Dynamic Threshold Calibration: threshold = percentile(scores, 85),
          clamped [0.45, 0.65]. Falls back to 0.55 until history is available.
 FIX 3 — Dead Engine Neutralization: feature_cluster_similarity_invalid check is bypassed when
          the feature_cluster_similarity engine is detected as dead across the scoring window.
-FIX 4 — Minimum Acceptance Fallback: decide_batch() promotes top-N signals
-         when zero pass, guaranteeing ACCEPT > 0 per batch.
+Batch decisions preserve every single-signal rejection; zero executions is valid.
 FIX 5 — Logging: threshold_used and reject_stage always present in output.
 
 DynamicThreshold has been extracted to core/dynamic_threshold.py.
@@ -30,6 +29,7 @@ New code should import it from core.dynamic_threshold directly.
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -129,7 +129,7 @@ class DecisionEngine:
             t_min=_require_decision_cfg(config, "threshold_min"),
             t_max=_require_decision_cfg(config, "threshold_max"),
         )
-        # FIX 4 — fallback_top_n: explicit arg overrides the (required) config key.
+        # Legacy config/constructor compatibility only; batch never promotes rejection.
         _cfg_fallback_n = int(_require_decision_cfg(config, "fallback_top_n"))
         self._fallback_n = fallback_n if fallback_n is not None else _cfg_fallback_n
 
@@ -146,12 +146,19 @@ class DecisionEngine:
         weak_component_threshold = _require_decision_cfg(config, "weak_component_threshold")
         p_win_threshold          = _require_decision_cfg(config, "p_win_threshold")
 
-        # Use the normalised score from fusion if present (FIX 2 output)
-        effective_score = float(fusion.get("normalized_score", score))
+        # Evidence is explicit. A supplied normalized score has precedence.
+        raw_score = float(score)
+        probability = float(p_win)
+        weak_component = float(fusion["weak_component"])
+        effective_score = (float(fusion["normalized_score"])
+                           if "normalized_score" in fusion else raw_score)
 
         # FIX 1 — compute dynamic threshold; update AFTER decision so signal
         # is decided against historical distribution, not itself
         threshold = self._dynamic_threshold.compute()
+        if not all(math.isfinite(value) for value in
+                   (raw_score, effective_score, probability, weak_component)):
+            return self._reject("non_finite_evidence", threshold)
 
         # FIX 3 — bypass feature_cluster_similarity_invalid rejection when engine is dead
         feature_cluster_similarity_dead = bool(fusion.get("feature_cluster_similarity_dead", False))
@@ -165,7 +172,7 @@ class DecisionEngine:
             self._dynamic_threshold.update(effective_score)
             return result
 
-        if float(p_win) < float(p_win_threshold):
+        if probability < p_win_threshold:
             result = self._reject("low_probability", threshold)
             self._dynamic_threshold.update(effective_score)
             return result
@@ -175,7 +182,7 @@ class DecisionEngine:
         # Economic RR is enforced downstream by UltronRiskGate.evaluate (cost-taxed min_rr_ratio),
         # after ExecutionPlanner has built SL/TP. DecisionEngine stays purely semantic.
 
-        if float(fusion.get("weak_component", 0.0)) > float(weak_component_threshold):
+        if weak_component > weak_component_threshold:
             result = self._reject("weak_setup", threshold)
             self._dynamic_threshold.update(effective_score)
             return result
@@ -185,51 +192,33 @@ class DecisionEngine:
         return DecisionResult(
             decision       = "execute",
             reason         = "all_conditions_met",
-            confidence     = max(0.0, min(1.0, float(p_win))),
+            confidence     = max(0.0, min(1.0, probability)),
             threshold_used = threshold,
             reject_stage   = "passed",
         ).to_dict()
 
-    # ── Batch decision (FIX 4 — minimum acceptance fallback) ─────────────────
+    # ── Batch decision ────────────────────────────────────────────────────────
 
     def decide_batch(self, signals: list[dict]) -> list[dict]:
-        """
-        Decide on a batch of pre-scored signals.
-        Each signal dict must contain: score, p_win, feature_cluster_similarity, fusion, config.
-        FIX 4: if zero signals pass, promote top-N by score to ACCEPT.
+        """Evaluate explicit signals, preserving every decision without promotion.
 
-        Returns list of evaluate() dicts with an added 'input_score' key.
+        Each signal requires score, p_win, feature_cluster_similarity, fusion and config.
+        Returns evaluate() results with the supplied input_score attached.
         """
-        if not signals:
-            return []
-
         results = []
-        for s in signals:
-            r = self.evaluate(
-                score     = s.get("score", 0.0),
-                p_win     = s.get("p_win", 0.0),
-                feature_cluster_similarity = s.get("feature_cluster_similarity", {}),
-                fusion    = s.get("fusion", {}),
-                config    = s.get("config", self.config),
+        for signal in signals:
+            result = self.evaluate(
+                score=signal["score"],
+                p_win=signal["p_win"],
+                feature_cluster_similarity=signal["feature_cluster_similarity"],
+                fusion=signal["fusion"],
+                config=signal["config"],
             )
-            r["input_score"] = s.get("score", 0.0)
-            results.append(r)
+            result["input_score"] = signal["score"]
+            results.append(result)
 
-        # FIX 4 — minimum acceptance fallback
-        accepted = sum(1 for r in results if r["decision"] == "execute")
-        if accepted == 0:
-            top_n = sorted(range(len(results)), key=lambda i: results[i]["input_score"], reverse=True)
-            for i in top_n[: self._fallback_n]:
-                results[i]["decision"]     = "execute"
-                results[i]["reason"]       = "fallback_top_n"
-                results[i]["reject_stage"] = "fallback_top_n"
-            log.warning(
-                "FIX4 fallback: 0 signals accepted — promoted top-%d by score.",
-                min(self._fallback_n, len(results)),
-            )
-
-        accepted_final = sum(1 for r in results if r["decision"] == "execute")
-        log.info("decide_batch | n=%d accepted=%d", len(results), accepted_final)
+        accepted = sum(result["decision"] == "execute" for result in results)
+        log.info("decide_batch | n=%d accepted=%d", len(results), accepted)
         return results
 
     # ── Helpers ───────────────────────────────────────────────────────────────

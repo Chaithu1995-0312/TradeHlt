@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 from config_layer.production_config import get_prod_section
-from core.position_sizing import AccountRules, NetTargetPolicy
+from core.position_sizing import (AccountRules, NetTargetPolicy, require_tp2_final,
+                                  tp1_fraction_from_execution_planner)
 from core.ultron_live_adapter import UltronLiveAdapter
 from core.ultron_risk_gate import UltronRiskGate
 from engines.live_engine import LiveEngineConfig
@@ -152,7 +153,10 @@ class LiveRailOrchestrator:
             get_prod_section("ultron_risk_gate"),
             instrument_specs=get_prod_section("instrument_specs"),
             usd_inr_rate=float(get_prod_section("capital_management")["usd_to_inr_rate"]),
-            # User account rules 2026-10-17: min net target at TP2 (None = declared off).
+            tp1_fraction=tp1_fraction_from_execution_planner(
+                get_prod_section("execution_planner"), consumer="live_rail_orchestrator",
+            ),
+            # User account rules 2026-10-17: min net target on the completed trade (TP1 part + runner at TP2, 2026-10-29) (None = declared off).
             net_target_policy=NetTargetPolicy.from_capital_management(
                 get_prod_section("capital_management"), consumer="live_rail_orchestrator",
             ),
@@ -169,6 +173,8 @@ class LiveRailOrchestrator:
             dry_run=cfg.dry_run,
             fill_timeout_s=cfg.order_manager.fill_timeout_s,
             allow_partial=cfg.order_manager.allow_partial,
+            tp1_partial=require_tp2_final(get_prod_section("execution_planner"),
+                                          consumer="live_rail_orchestrator"),
             allow_lot_clamp=cfg.order_manager.allow_lot_clamp,
         )
         hook = HookedLiveEngine(

@@ -29,6 +29,7 @@ SEMANTIC NOTE (audit fix 2026-05-14):
 """
 
 import logging
+import math
 
 _EPS = 1e-9
 logger = logging.getLogger(__name__)
@@ -47,11 +48,13 @@ class CandleCommitment:
             low   = float(input_data["low"])
 
             # Sanity: high must be >= close >= low
-            if not (high >= close >= low):
+            if not (all(math.isfinite(v) for v in (high, close, low))
+                    and high >= close >= low):
                 return {
                     "score":           0.0,
                     "candle_polarity": 0.0,
                     "reason":          f"invalid_price_structure:h={high},c={close},l={low}",
+                    "valid":           False,
                 }
 
             candle_range = high - low
@@ -61,6 +64,7 @@ class CandleCommitment:
                     "score":           0.0,
                     "candle_polarity": 0.0,
                     "reason":          "doji_zero_range",
+                    "valid":           False,
                 }
 
             # Fraction of the candle above and below the close
@@ -77,6 +81,7 @@ class CandleCommitment:
                 "rr_ratio":        round(polarity, 4),
                 "reason":          f"candle_polarity:{round(polarity, 4)}",
                 "semantic":        "candle_structure_quality",  # not forward RR
+                "valid":           True,
             }
 
         except KeyError as e:

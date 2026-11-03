@@ -130,6 +130,7 @@ def _ctx(cfg: LiveRailConfig, hook, tmp_path: Path, port=None) -> LiveRailContex
             dry_run=True,
             fill_timeout_s=5.0,
             allow_partial=False,
+            tp1_partial=True,
         ),
         hook=hook,
         breaker=CircuitBreaker(fail_count_disable=10),

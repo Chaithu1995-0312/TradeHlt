@@ -191,7 +191,7 @@ def test_v4_registry_scores_a_strict_subset_of_the_schema():
 
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     order = reg["feature_order"]
-    assert len(order) == 38 and len(CANONICAL_FEATURE_ORDER) == 48
+    assert len(order) == 38 and len(CANONICAL_FEATURE_ORDER) == 79
     assert "macd_hist_raw" not in order
     assert {"candle_range", "macd_hist_z"} <= set(order)
     si = order.index("session")

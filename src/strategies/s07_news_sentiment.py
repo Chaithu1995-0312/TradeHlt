@@ -1,13 +1,14 @@
 """
 s07_news_sentiment.py
 ================================================================================
-S7 — News / Sentiment Filter + Trend Follower
+S7 — Market-Proxy Guard + Zone-Proximity Trend Follower
 
 Two-layer design:
 
-  Layer 1 — News Guard (veto):
-    Detects elevated volatility and wide spreads that proxy news events.
-    If either trigger fires → NO_TRADE.  Protects all downstream signals.
+  Layer 1 — S7-local market-quality guard:
+    Rejects elevated candle-range/ATR ratios or wide quoted spread fractions.
+    Missing quotes and nonfinite guard observations reject S7's own signal.
+    No news/event feed is consumed and other strategies are not vetoed.
 
     Triggers:
       volatility_ratio  >= news_volatility_ratio  (e.g., 2.0×)
@@ -16,22 +17,30 @@ Two-layer design:
   Layer 2 — Zone-Confirmed Trend Follow (when guard passes):
     trend_bias=+1 + zone_proximity(BUY, close) >= zone_proximity_min (FM-145) → BUY
     trend_bias=-1 + zone_proximity(SELL, close) >= zone_proximity_min → SELL
-    trend_bias="neutral"                                       → NO_TRADE
+    trend_bias=0                                               → NO_TRADE
 
 Confidence:
   base = 0.55
   + 0.15 if trend_strength_z > 0.7
   + 0.10 if momentum_score confirms direction
-  + 0.10 if break_of_structure=True
+  + 0.10 if break_of_structure is nonzero (either direction)
   + 0.05 if volume_ratio > 1.2
 
+Values above illustrate policy; configuration owns every threshold and increment.
+FM-145 measures proximity, not zone quality. PULLBACK is an output label;
+no temporal pullback sequence is checked. Entry is close with ATR/R geometry.
+Score is proximity times positive strength (capped at 1), otherwise proximity;
+the discontinuity at zero and direction-agnostic BOS bonus remain policy questions.
+Neither score nor confidence is a calibrated outcome probability.
 Config section: strategy_engine.s07_news_sentiment
 ================================================================================
 """
 
 from __future__ import annotations
 
+import math
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -66,11 +75,10 @@ def _load_s7_cfg() -> dict:
 
 class S07NewsSentiment(BaseStrategy):
     """
-    Strategy S7: News-Filtered Zone-Trend Follower.
+    Strategy S7: market-quality-guarded zone-proximity trend suggestion.
 
-    Blocks all entries during detected high-volatility / wide-spread windows
-    (proxy for economic news releases). Passes clean windows through a
-    zone-strength-confirmed trend-following signal.
+    The guard is local to S7. Proximity and EMA trend do not prove observed
+    news sentiment, historical zone quality or a temporal pullback sequence.
     """
 
     _cfg_s7: dict = {}
@@ -105,25 +113,47 @@ class S07NewsSentiment(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         min_conf: float = float(cfg["min_confidence"])
 
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str, reason: str) -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
         volatility_ratio = self._x(features, "volatility_ratio")
         # FM-146 quote spread (fraction). Unknown spread is NOT zero: no quote -> no trade.
         if features.get("spread_pct") is None:
-            return self._no_trade("UNKNOWN")
+            return no_trade("UNKNOWN", "MISSING_SPREAD")
         spread_pct = float(features["spread_pct"])
 
-        # Layer 1: news veto
+        if not math.isfinite(spread_pct):
+            return no_trade("UNKNOWN", "NONFINITE_SPREAD")
+        if not math.isfinite(volatility_ratio):
+            return no_trade("UNKNOWN", "NONFINITE_VOLATILITY_RATIO")
+
+        # Layer 1: market-quality veto for S7 only.
         if volatility_ratio >= news_vol_ratio:
             logger.debug(
-                "S7 news guard: vol_ratio=%.2f >= %.2f — NO_TRADE",
+                "S7 quality guard: vol_ratio=%.2f >= %.2f — NO_TRADE",
                 volatility_ratio, news_vol_ratio,
             )
-            return self._no_trade("VOLATILE")
+            return no_trade("VOLATILE", "VOLATILITY_AT_OR_ABOVE_MAXIMUM")
         if spread_pct > max_spread:
             logger.debug(
-                "S7 news guard: spread=%.5f > %.5f — NO_TRADE",
+                "S7 quality guard: spread=%.5f > %.5f — NO_TRADE",
                 spread_pct, max_spread,
             )
-            return self._no_trade("VOLATILE")
+            return no_trade("VOLATILE", "SPREAD_ABOVE_MAXIMUM")
 
         # Layer 2: zone-confirmed trend
         trend = self._trend(features)
@@ -133,15 +163,17 @@ class S07NewsSentiment(BaseStrategy):
         volume_ratio = self._x(features, "volume_ratio")
 
         if trend == 0:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "NO_DIRECTIONAL_TREND")
         signal: Optional[str] = "BUY" if trend == 1 else "SELL"
         from features.strategy_context import zone_proximity                     # FM-145
         from strategies.base_strategy import load_context_cfg                    # type: ignore
         _close = float(candle["close"])
         zone_prox = zone_proximity(features, signal, _close, self._atr_price(features, _close),
                                        float(load_context_cfg()["zone_proximity_radius_atr"]))
-        if zone_prox is None or zone_prox < zone_min:
-            return self._no_trade("RANGING")
+        if zone_prox is None:
+            return no_trade("RANGING", "ZONE_PROXIMITY_UNAVAILABLE")
+        if zone_prox < zone_min:
+            return no_trade("RANGING", "ZONE_PROXIMITY_BELOW_MINIMUM")
 
         confidence = float(cfg["base_confidence"])
         if trend_strength_z > float(cfg["trend_strength_min"]):
@@ -157,12 +189,12 @@ class S07NewsSentiment(BaseStrategy):
         confidence = min(confidence, 1.0)
 
         if confidence < min_conf:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "CONFIDENCE_BELOW_MINIMUM")
 
         close = float(candle["close"])
         atr = self._atr_price(features, close)
         if close <= 0.0 or atr <= 0.0:
-            return self._no_trade("RANGING")
+            return no_trade("RANGING", "INVALID_PRICE_OR_ATR")
 
         regime = "TRENDING"
 
@@ -174,9 +206,9 @@ class S07NewsSentiment(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
@@ -198,10 +230,11 @@ class S07NewsSentiment(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
         )
         result.validate()
         logger.info(
-            "S7 News+Trend signal: %s %s zone=%.2f conf=%.2f sl_inr=INR%.0f",
+            "S7 Zone+Trend signal: %s %s zone=%.2f conf=%.2f sl_inr=INR%.0f",
             signal, self.pair, zone_prox, confidence, sl_inr,
         )
         return result

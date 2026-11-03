@@ -192,6 +192,9 @@ def write_html(out_dir: Path, artifacts: list[dict], relationships: list[dict],
     blob = (blob.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
             .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
     dest = out_dir / "index.html"
+    theme_dir = _HTML_TEMPLATE.parent.parent / "shared"
+    template = template.replace("/* __NAV_THEME_CSS__ */", (theme_dir / "theme.css").read_text(encoding="utf-8"), 1)
+    template = template.replace("// __NAV_APPEARANCE_JS__", (theme_dir / "appearance.js").read_text(encoding="utf-8"), 1)
     dest.write_text(template.replace(_HTML_MARKER, blob, 1), encoding="utf-8")
     return dest
 

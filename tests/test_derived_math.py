@@ -52,6 +52,7 @@ def piped() -> pd.DataFrame:
     fp.compute_canonical_volatility_features()     # atr, volatility_ratio
     fp.compute_canonical_ema_features()            # ema_fast, ema_slow, ema_spread, momentum_score
     fp.df["retest_flag"] = 1
+    fp.df["liquidity_sweep"] = 0
     fp.compute_canonical_temporal_features()       # disp_strength, retest_depth
     return fp.df
 
@@ -94,8 +95,8 @@ def test_atr_unavailable_fallbacks():
     assert dm.disp_strength(1.0, 0.0, 100.0) != dm.disp_strength(1.0, 0.0, 100.0)   # NaN
     assert dm.ema_spread(1.0, 2.0, 0.0) != dm.ema_spread(1.0, 2.0, 0.0)             # NaN
     assert dm.momentum_score(1.0, 0.0) != dm.momentum_score(1.0, 0.0)               # NaN
-    assert dm.retest_depth(100.0, 99.0, 0.0) == 0.0                                 # 0.0 sentinel
-    assert dm.volatility_ratio(110.0, 95.0, 0.0, 100.0) == 1.0                      # 1.0 neutral
+    assert np.isnan(dm.retest_depth(100.0, 99.0, 0.0))                                 # 0.0 sentinel
+    assert np.isnan(dm.volatility_ratio(110.0, 95.0, 0.0, 100.0))                      # 1.0 neutral
 
 
 def test_clip_bounds():
@@ -115,6 +116,7 @@ def test_liquidity_distance_nearest_level():
 
 
 def test_liquidity_pressure_score_bounds():
-    assert dm.liquidity_pressure_score(0.0) == pytest.approx(1.0)      # exp(0)
-    assert 0.0 <= dm.liquidity_pressure_score(float("nan")) <= 1.0     # NaN → 10.0 sentinel → exp(-5)
-    assert dm.liquidity_pressure_score(float("nan")) == pytest.approx(np.exp(-5.0))
+    assert dm.liquidity_pressure_score(0.0, decay_coeff=-0.5) == pytest.approx(1.0)      # exp(0)
+    assert np.isnan(dm.liquidity_pressure_score(float("nan"), decay_coeff=-0.5))
+    with pytest.raises(TypeError):
+        dm.liquidity_pressure_score(1.0)

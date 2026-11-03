@@ -56,7 +56,6 @@ def hook_case(tmp_path, monkeypatch):
     return engine, data, seen, lines
 
 
-@pytest.mark.xfail(strict=True, reason="FR-113")
 def test_hook_passes_same_day_counters_to_ultron(tmp_path, monkeypatch):
     engine, data, seen, lines = hook_case(tmp_path, monkeypatch)
     engine.process(data, None, None)

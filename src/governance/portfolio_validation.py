@@ -342,7 +342,7 @@ def run_portfolio(
             warmup_candles        = instr.warmup,
             initial_capital       = initial_capital,
             risk_pct_per_trade    = _DEFAULT_RISK_PCT,
-            use_compounding       = True,
+            use_compounding       = False,  # fixed account budget (user 2026-10-29)
             simulated_spread_pct  = instr.spread_pct,
             slippage_enabled      = True,
             slippage_atr_fraction = _DEFAULT_SLIPPAGE_FRACTION,
@@ -366,6 +366,8 @@ def run_portfolio(
             decider               = "engine",
             entry_semantics       = "approval_bar_legacy",
             retest_stop_guard     = False,
+            tp1_partial           = False,  # TP2 final in every config (user 2026-10-29)
+            cost_basis            = "simulated",  # legacy simulated fills (no measured cost block here)
             timeframe             = "M15",
         )
 

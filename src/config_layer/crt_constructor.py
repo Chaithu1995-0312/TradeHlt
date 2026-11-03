@@ -527,23 +527,30 @@ class CRTConstructor:
             _age_pct         = round(_freshness_ratio * 100.0, 1)  # % form for on_expansion_ended
 
             # retest_distance: how far was price from triggering a retest at expiry?
-            # depth proxy = max retrace seen during this episode (from telemetry tracker)
-            _current_depth_abs   = h.telemetry._expansion_max_depth
+            # depth proxy = the deepest retrace seen this episode = the CLOSEST approach to the
+            # swept edge (telemetry min). _expansion_max_depth is the farthest point, the least
+            # retraced, so it overstated the distance. No check yet -> 0.0, as before.
+            _closest = h.telemetry._expansion_min_depth
+            _current_depth_abs   = _closest if _closest is not None else 0.0
             # FR-019: the ceiling must be in PRICE units (same adaptive ceiling the RETEST rule
             # applies); retest_depth_max is a range FRACTION and cannot be compared to a price depth.
             _rng_exp = h.state.active_range
             if _rng_exp is not None:
-                _retest_ceiling = evaluate_retest_geometry(
+                _band = evaluate_retest_geometry(
                     is_long=True, close=candle.close, h_ref=_rng_exp.h_ref, l_ref=_rng_exp.l_ref,
                     atr=h.state.atr_abs, displacement_range=None, displacement_atr=h.state.atr_abs,
                     retest_depth_max=h.config.retest_depth_max,
                     retest_atr_depth_fraction=h.config.retest_atr_depth_fraction,
                     retest_min_depth_atr_fraction=h.config.retest_min_depth_atr_fraction,
                     max_displacement_strength=h.config.max_displacement_strength,
-                ).adaptive_ceiling
+                )
+                _retest_ceiling, _retest_floor = _band.adaptive_ceiling, _band.min_depth
             else:
-                _retest_ceiling = 0.0   # no range -> no ceiling to measure distance against
-            _retest_distance_abs = max(0.0, _retest_ceiling - _current_depth_abs)
+                _retest_ceiling = _retest_floor = 0.0   # no range -> no band to measure against
+            # The retest needs floor <= depth <= ceiling, so the remaining distance is how far the
+            # closest approach stayed outside that band (0 = it got inside on depth).
+            _retest_distance_abs = max(0.0, _retest_floor - _current_depth_abs,
+                                       _current_depth_abs - _retest_ceiling)
             _retest_depth_pct    = (
                 round(_current_depth_abs / _retest_ceiling, 3)
                 if _retest_ceiling > 0 else 0.0
@@ -559,7 +566,7 @@ class CRTConstructor:
                 "freshness_ratio":       _freshness_ratio,     # RC5: 0.20=fresh, 1.20=stale
                 "age_pct_of_threshold":  _age_pct,             # e.g. 400/500 → 80.0%
                 "retest_distance_abs":   round(_retest_distance_abs, 6),  # RC5
-                "retest_depth_pct":      _retest_depth_pct,    # RC5: 0-1+, >1 = would have triggered
+                "retest_depth_pct":      _retest_depth_pct,    # RC5: closest/ceiling, <=1 = inside the ceiling
                 "score":                 round(_body_ratio, 4),
                 "candle_index":          candle.index,
             })

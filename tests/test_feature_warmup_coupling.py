@@ -21,6 +21,7 @@ import pytest
 
 from config_layer.production_config import get_prod_section
 from features.feature_pipeline import FeaturePipeline, required_warmup_rows
+from features.market_calendar import UTC_CALENDAR
 
 
 def _synthetic_ohlcv(n: int = 800, seed: int = 7) -> pd.DataFrame:
@@ -46,7 +47,7 @@ def test_derived_warmup_matches_measured_drop() -> None:
     """The formula equals what finalize() actually drops. The load-bearing assertion."""
     raw = _synthetic_ohlcv()
     n_before = len(raw)
-    enriched, _vectors = FeaturePipeline(raw).run()
+    enriched, _vectors = FeaturePipeline(raw, calendar=UTC_CALENDAR).run()
     measured = n_before - len(enriched)
     assert measured == required_warmup_rows(), (
         f"required_warmup_rows()={required_warmup_rows()} but FeaturePipeline.finalize() dropped "
@@ -62,7 +63,7 @@ def test_derived_warmup_is_prefix_only() -> None:
     only the per-lookup fail-closed check would catch it.
     """
     raw = _synthetic_ohlcv()
-    enriched, _ = FeaturePipeline(raw.copy()).run()
+    enriched, _ = FeaturePipeline(raw.copy(), calendar=UTC_CALENDAR).run()
     first_kept = pd.to_datetime(enriched["timestamp"]).iloc[0]
     expected_first = pd.to_datetime(raw["timestamp"]).iloc[required_warmup_rows()]
     assert first_kept == expected_first, (
@@ -198,20 +199,22 @@ def test_process_candle_count_matches_feature_row_count_at_exact_warmup_boundary
     from config_layer.crt_engine_v2 import CRTEngine
     from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader
 
+    # Use an instrument with a declared measured-cost specification; this test
+    # spies on clock admission and must not rely on missing-cost fallbacks.
     raw = _synthetic_ohlcv()
-    csv_path = tmp_path / "BNBUSDT_M15.csv"
+    csv_path = tmp_path / "XAUUSD_M15.csv"
     raw.to_csv(csv_path, index=False)
 
     from config_layer.production_config import get_active_version, load_prod_config_from_registry
     cfg = BacktestConfig.from_prod_config(
-        instrument="BNBUSDT",
-        crt_config=load_prod_config_from_registry(get_active_version(), "BNBUSDT"),
+        instrument="XAUUSD",
+        crt_config=load_prod_config_from_registry(get_active_version(), "XAUUSD"),
         pip_size=0.0001,
         scorer_mode="calibrated",
         allow_router_crt_config=False,
         strategy_id="",
     )
-    cfg.instrument = "BNBUSDT"
+    cfg.instrument = "XAUUSD"
     cfg.warmup_candles = required_warmup_rows()  # exact-equality boundary, not slack
 
     runner = BacktestRunner(cfg, csv_path=str(csv_path))

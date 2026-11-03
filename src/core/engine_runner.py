@@ -721,6 +721,7 @@ class EngineRunner:
         zone_result = {
             "engine": "feature_cluster_similarity",
             "score": float(zone_raw.get("score", 0.0)),
+            "passed": bool(zone_raw["passed"]),
             "direction": 1 if zone_raw.get("passed") else 0,
             "meta": zone_raw,
         }
@@ -836,7 +837,8 @@ class EngineRunner:
         # 5th engine — StrategyOrchestrator consensus (injected via context dict).
         # live_engine_hook calls StrategyOrchestrator BEFORE EngineRunner and injects
         # the consensus score under context["strategy_consensus_score"].
-        # FusionEngine picks it up only when FusionConfig.weight_strategy_consensus > 0.
+        # FusionEngine resolves explicit/regime/scalar weights; a zero scalar does
+        # not disable a nonzero regime override. See fusion['weight_audit'].
         _consensus_score = _safe_float(
             (context or {}).get("strategy_consensus_score"), -1.0
         )
@@ -894,6 +896,7 @@ class EngineRunner:
                         **fusion_result,
                         "final_score": _safe_float(eval_fusion.get("final_score"), 0.0),
                         "evaluate_used": True,
+                        "final_score_path": "evaluate",
                         "evaluate_action": eval_fusion.get("action"),
                         "evaluate_risk_mult": _safe_float(eval_fusion.get("risk_mult"), 0.0),
                         "evaluate_llm_fired": bool(eval_fusion.get("llm_fired", False)),
@@ -1045,7 +1048,9 @@ class EngineRunner:
             engine_results.get("ema_momentum_kernel", {}).get("score"), neutral_score()
         )
         zone_gate_ctx = {
-            "valid": bool(zone_result.get("passed", False)),
+            # Legacy DecisionEngine `valid` means zone eligibility, including
+            # existing overrides; it does not mean computation succeeded.
+            "valid": zone_result["passed"],
             "score": _safe_float(zone_result.get("score"), 0.0),
         }
         # F-048 RESOLVED 2026-07-24 — RR ownership split, DecisionEngine is semantic-only:

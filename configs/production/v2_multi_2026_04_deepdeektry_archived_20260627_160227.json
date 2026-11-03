@@ -1199,14 +1199,17 @@
       "dry_run": true
     },
     "mt5": {
-      "enabled": false,
-      "server": "",
-      "login": 0,
-      "password": "",
-      "lot_min": 0.01,
-      "lot_max": 10.0,
-      "dry_run": true
-    }
+        "enabled": false,
+        "server": "",
+        "login": 0,
+        "password": "",
+        "lot_min": 0.01,
+        "lot_max": 10.0,
+        "dry_run": true,
+        "max_quote_age_seconds": 30.0,
+        "max_future_skew_seconds": 1.0,
+        "_comment_semantic_clock": "FM structural alignment: required source/receipt freshness budgets; clock conflicts are rejected, never auto-shifted. No risk/lot restriction is relaxed."
+      }
   },
   "uat": {
     "kill_switch": {

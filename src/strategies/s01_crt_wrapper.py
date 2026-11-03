@@ -15,6 +15,7 @@ Config section: strategy_engine.s01_crt in production JSON.
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -105,7 +106,29 @@ class S01CRTWrapper(BaseStrategy):
         tp_rr: float = float(cfg["tp_rr_ratio"])
         conf_scale: float = float(cfg["confidence_scale"])
 
-        trade_id = f"S1_{self.pair}_{self._x(features, 'session')}"
+        # Use the caller's bar identity, never replay processing time. Runtime bar
+        # timestamps without an offset are UTC. Legacy callers without a valid
+        # timestamp retain their decision, but cannot claim an observation time.
+        bar_ts = ""
+        raw_ts = candle.get("timestamp")
+        if raw_ts is not None:
+            try:
+                observed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+                if observed.tzinfo is None:
+                    observed = observed.replace(tzinfo=timezone.utc)
+                bar_ts = observed.astimezone(timezone.utc).isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+
+        def no_trade(regime: str = "UNKNOWN", reason: str = "") -> StrategyResult:
+            rejected = self._no_trade(regime)
+            rejected.ts = bar_ts
+            rejected.reason = reason
+            return rejected
+
+        # The session is a NAMED label in live ("london"); it only builds the id (crt_engine.compute
+        # never reads it), so it is read as text, not float-converted (SB-01).
+        trade_id = f"S1_{self.pair}_{self._label(features, 'session')}"
         try:
             result = crt_engine.compute(
                 trade_id, features,
@@ -113,11 +136,14 @@ class S01CRTWrapper(BaseStrategy):
             )
         except Exception as exc:
             logger.warning("S1 CRT engine error: %s", exc)
-            return self._no_trade("UNKNOWN")
+            return no_trade(reason=f"CRT_SCORER_ERROR: {exc}")
+
+        if result.get("reason"):
+            return no_trade(reason=f"CRT_SCORER_ERROR: {result['reason']}")
 
         score = float(result["score"])
         if score < min_score:
-            return self._no_trade("UNKNOWN")
+            return no_trade(reason="SCORE_BELOW_MINIMUM")
 
         trend = self._trend(features)
         bos = self._bos(features)
@@ -132,12 +158,12 @@ class S01CRTWrapper(BaseStrategy):
         elif trend == -1 and self._x(features, "retest_depth") > float(cfg["pullback_retest_depth_min"]):
             signal, regime, intent = "SELL", "RANGING", "PULLBACK"
         else:
-            return self._no_trade("UNKNOWN")
+            return no_trade(reason="NO_DIRECTIONAL_SETUP")
 
         close = float(candle["close"])
         atr = self._atr_price(features, close)
         if close <= 0.0 or atr <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "INVALID_PRICE_OR_ATR")
 
         if signal == "BUY":
             sl = close - atr * sl_mult
@@ -147,9 +173,9 @@ class S01CRTWrapper(BaseStrategy):
             tp = close - (sl - close) * tp_rr
 
         sl_pips = self._sl_pips(close, sl)
-        lot = self._get_lot_size(sl_pips)
+        lot = self._get_lot_size(sl_pips, close)
         if lot <= 0.0:
-            return self._no_trade(regime)
+            return no_trade(regime, "SIZING_REJECTED")
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
@@ -171,6 +197,7 @@ class S01CRTWrapper(BaseStrategy):
             strategy_id=self.strategy_id,
             pair=self.pair,
             timeframe=self.timeframe,
+            ts=bar_ts,
             # S01 understands CRT transition path — builder uses CRT-enriched evidence.
             capabilities=frozenset({"transition_path"}),
         )

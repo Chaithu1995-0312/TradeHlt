@@ -1,5 +1,5 @@
 {
-  "setup": {"construction_route": "legacy", "target_policy": "fixed_r", "trade_ttl_candles": null, "decider": "engine", "entry_semantics": "approval_bar_legacy", "retest_stop_guard": false, "retrace_semantics": "legacy_kept_fraction"},
+  "setup": {"construction_route": "legacy", "target_policy": "fixed_r", "trade_ttl_candles": null, "decider": "engine", "entry_semantics": "approval_bar_legacy", "retest_stop_guard": false, "retrace_semantics": "legacy_kept_fraction", "retest_reference": "swept_edge"},
   "version": "v2_htfcrt_2026_08",
   "config_id": "v2_htfcrt_2026_08_promote",
   "created_at": "2026-08-15T00:00:00+00:00",
@@ -433,7 +433,8 @@
     "risk_percent": 3.0,
     "reject_unknown_intent": true,
     "liq_sweep_semantics": "legacy_unsigned",
-    "partial_tp_breakeven_enabled": true,
+    "partial_tp_breakeven_enabled": false,
+    "_comment_tp2_final_2026_10_29": "Hard rule (user 2026-10-29): TP2 is the final target in every config. No TP1 partial: the original stop stays and the WHOLE position exits at TP2 or the stop. core.position_sizing.require_tp2_final refuses true; floor tests/test_tp2_final_all_configs.py.",
     "partial_tp_fraction": 0.5,
     "precision_default": 8,
     "default_account_balance": 10000.0,
@@ -1019,8 +1020,12 @@
     "write_parquet": false
   },
   "backtest": {
+    "cost_basis": "measured_component",
+    "_comment_cost_basis_2026_10_29": "backtest.cost_basis (strict): measured_component = the ledger books fills from instrument_specs.<SYM>.round_trip_cost (the SAME measured block the min-net-target admission prices with), commission included, exit cost by order type (target limit: no slippage; stop: stop_slippage; close-priced: market slippage), and capital_management.tax_rate_on_profit deducted from each winning trade, so a same-session TP2 trade books exactly its admission estimate. simulated = legacy simulated_spread_pct + random ATR slippage, no commission/tax.",
     "_comment_transition_path_window": "FR-014 (2026-10-22). Window n for recent_transition_path(state, n), used by BacktestRunner for the orchestrator _transition_path feature and the closed-trade crt_path / pattern_hash. Strictly required: EPIC-84 A3a (commit 24202416) removed the in-code default of 16 and the four callers were never updated, so the call raised TypeError and was swallowed. 16 equals that prior default. Positive integer.",
     "transition_path_window": 16,
+    "_comment_strategy_observation_schedule": "SB-03 (2026-10-27). WHEN strategy observation/state advances in BacktestRunner: 'candidate' = only on CRT trade-candidate bars (the historical behaviour); 'every_bar' = once per closed candle that has a feature row, after the engine step and independent of candidate approval. Strictly required, no code default. Phase 2c (active config only) flips this to every_bar after separate approval.",
+    "strategy_observation_schedule": "candidate",
     "timeframe": "M15",
     "sl_anchor": "displacement",
     "htf_reset_exempt_sweep": false,
@@ -1038,7 +1043,8 @@
     "simulated_spread_pct": 0.0002,
     "initial_capital": 100000.0,
     "risk_pct_per_trade": 0.03,
-    "use_compounding": true,
+    "use_compounding": false,
+    "_comment_fixed_budget_2026_10_29": "Hard rule (user 2026-10-29, Fixed Rs 3,000): the stop budget and minimum net target are fixed rupees of the selected account, never a share of a moving balance, so the backtest does not compound. core.position_sizing.require_fixed_account_budget refuses true. Sizing also adds a full stop's measured round-trip cost to the stop distance (backtest journal, UltronRiskGate, live hook) so a full stop never loses more than the budget.",
     "gap_reset_enabled": true,
     "gap_reset_minutes": 120,
     "event_flush_every": 100,
@@ -1238,8 +1244,10 @@
     "per_trade_investment_pct": 0.1,
     "sizing_mode": "fixed_investment_inr",
     "_comment_user_account_rules_2026_10_17": "User decision 2026-10-17 (supersedes the 2026-09-19 single-account lock and the earlier '20 percent max sl' wording). Two INR accounts, same rules: invest 10% of capital per trade; max stop loss = 30% of the trade (= 3% of capital); min target = 30% of the trade NET of taxes and round-trip costs. A (10,00,000): invest 1,00,000, max SL 30,000, min net target 30,000. B (1,00,000): invest 10,000, max SL 3,000, min net target 3,000. The flat keys above stay account B (the account every existing consumer sizes against; backtest/portfolio initial_capital = 100000). Risk keys aligned to 3% of capital: capital_management.max_risk_per_trade_pct/inr, backtest.risk_pct_per_trade, portfolio.risk_pct, execution_planner.risk_percent, ultron_risk_gate.max_risk_per_trade_pct. NOT YET ENFORCED BY CODE: per-account selection, the 10% investment (backtest does not read per_trade_investment_*), and the min-net-target rule (needs a cost + tax model; tax rate not stated yet). ultron_risk_gate.max_daily_loss_pct stays 3.0, so one full-size loss reaches the daily limit.",
-    "active_account": "B",
-    "accounts": {"A": {"label": "10 lakh", "total_capital_inr": 1000000}, "B": {"label": "1 lakh", "total_capital_inr": 100000}},
+    "active_account": "C",
+    "accounts": {"A": {"label": "10 lakh", "total_capital_inr": 1000000}, "B": {"label": "1 lakh", "total_capital_inr": 100000},
+      "C": {"label": "FundedNext free trial 6K (login 35325025)", "total_capital_inr": 504000, "max_sl_fraction_of_trade": 0.15, "min_net_target_fraction_of_trade": 0.15, "max_daily_loss_pct": 4.5, "max_portfolio_risk_pct": 1.5,
+            "source": "Mirrors the active config's account C (user decision 2026-11-02, FundedNext $6,000 trial; see v2_htfcrt_2026_08 capital_management.accounts.C)."}},
     "max_sl_fraction_of_trade": 0.3,
     "min_net_target_fraction_of_trade": 0.3,
     "min_net_target_is_after": ["taxes", "round_trip_costs"],
@@ -1248,7 +1256,9 @@
     "planned_wins_per_10_trades": 7,
     "_comment_tax_2026_10_17": "User decision 2026-10-17: tax on trading profit = 31.2% (30% + 4% cess; top slab and the crypto rate). Fraction of profit. Applied per winning trade when checking the min net target (conservative: real tax is yearly on net profit, and only crypto forbids loss set-off). Account B: a 3,000 net target needs 3,000 / (1 - 0.312) = ~4,360 gross plus round-trip costs. Read by core.position_sizing.NetTargetPolicy for the min-net-target check (backtest TradeJournal + UltronRiskGate Check 8), when net_target_check_enabled is true.",
     "tax_rate_on_profit": 0.312,
-    "_comment_net_target_check_2026_10_17": "User decision 2026-10-17: the min-net-target rule judges TP2. A trade is rejected when its TP2 profit, minus the measured round-trip cost (instrument_specs.<SYM>.round_trip_cost) and minus tax_rate_on_profit, is below min_net_target_fraction_of_trade x per_trade_investment_pct x account capital (3,000 on 1 lakh). Enforced by core.position_sizing.evaluate_net_target in the backtest (TradeJournal.on_trade_opened, after sizing; reason net_target_below_min) and in UltronRiskGate (after the final lot size). An instrument with no declared contract or cost is rejected (net_target_unpriced), never passed unchecked.",
+    "tax_basis": "net_profit_india_fy",
+    "_comment_tax_basis_2026_11_02": "User decision 2026-11-02 (\"Tax net profit\"): the ledger taxes the NET profit of each Indian financial year (1 Apr - 31 Mar, IST close date) instead of each winning trade; every trade books the change in that year's tax due, so a loss after a win credits tax back. per_winning_trade = the previous convention. The per-trade min-net-target admission is unchanged. Read strictly by runtime.backtest_v2.ledger_tax_basis.",
+    "_comment_net_target_check_2026_10_17": "User decision 2026-10-17: the min-net-target rule judged TP2; CHANGED 2026-10-29 (user): it judges the COMPLETED trade, runner included -- execution_planner.partial_tp_fraction of the lots at TP1 plus the rest at TP2. A trade is rejected when that completed profit, minus the measured round-trip cost (instrument_specs.<SYM>.round_trip_cost) and minus tax_rate_on_profit, is below min_net_target_fraction_of_trade x per_trade_investment_pct x account capital (3,000 on 1 lakh). Enforced by core.position_sizing.evaluate_net_target in the backtest (TradeJournal.on_trade_opened, after sizing; reason net_target_below_min) and in UltronRiskGate (after the final lot size). An instrument with no declared contract or cost is rejected (net_target_unpriced), never passed unchecked.",
     "net_target_check_enabled": true
   },
   "instrument_specs": {
@@ -1420,7 +1430,7 @@
       "sl_atr_mult": 1.0,
       "tp_rr_ratio": 2.0,
       "min_confidence": 0.55,
-      "band_window": 200,
+      "band_window_minutes": 10080,
       "min_body_band": 1,
       "min_momentum_band": 1,
       "min_atr_band": 1
@@ -1806,17 +1816,20 @@
       "dry_run": true
     },
     "mt5": {
-      "enabled": false,
-      "server": "",
-      "login": 0,
-      "password": "",
-      "lot_min": 0.01,
-      "lot_max": 10.0,
-      "dry_run": true,
-      "magic": 20260501,
-      "deviation": 20,
-      "slippage": 3
-    }
+        "enabled": false,
+        "server": "",
+        "login": 0,
+        "password": "",
+        "lot_min": 0.01,
+        "lot_max": 10.0,
+        "dry_run": true,
+        "magic": 20260501,
+        "deviation": 20,
+        "slippage": 3,
+        "max_quote_age_seconds": 30.0,
+        "max_future_skew_seconds": 1.0,
+        "_comment_semantic_clock": "FM structural alignment: required source/receipt freshness budgets; clock conflicts are rejected, never auto-shifted. No risk/lot restriction is relaxed."
+      }
   },
   "uat": {
     "output_dir": "results/uat",

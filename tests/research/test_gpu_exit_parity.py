@@ -29,7 +29,10 @@ _FROZEN = _REPO / FROZEN_RELATIVE
 
 
 def _numeric_ok(report: dict) -> None:
-    assert report["n_compared"] == 30
+    # 29 partial-ON vectors compared; the 1 partial-OFF vector was frozen under close-at-TP1
+    # and is superseded by TP2-final (2026-10-29) — covered live in test_gpu_exit_parity_current.
+    assert report["n_compared"] == 29
+    assert report["n_superseded"] == 1
     assert report["n_categorical_mismatches"] == 0, report["mismatches"]
     assert report["mismatches"] == []
     assert report["max_abs_rr"] <= RR_ABS_TOL
@@ -41,7 +44,7 @@ def _numeric_ok(report: dict) -> None:
     assert report["max_abs_step_sl"] <= EXIT_ABS_TOL
     assert report["economic_claims_allowed"] is False
     assert report["dtype"] == "float64"
-    assert report["n_closed"] + report["n_open"] + report["n_feed_end"] == 30
+    assert report["n_closed"] + report["n_open"] + report["n_feed_end"] == 29
 
 
 def test_frozen_sha_matches_sidecar_constant():

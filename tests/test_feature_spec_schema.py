@@ -217,7 +217,7 @@ def test_canonical_coverage_is_near_complete(entries, ont):
     raising full coverage to 48/48."""
     known = {name for _s, name, _sp in entries} | set(ont.get("base_inputs") or ())
     covered = [f for f in CANONICAL_FEATURES if f in known]
-    assert len(covered) == 48, (
+    assert len(covered) == len(CANONICAL_FEATURES), (
         f"canonical coverage changed: {len(covered)}/{len(CANONICAL_FEATURES)}. "
         "Raising this is the goal (see _UNREGISTERED_VECTOR_SLOTS in test_feature_lineage.py); "
         "lowering it means an identity was withdrawn — update this pin deliberately."
