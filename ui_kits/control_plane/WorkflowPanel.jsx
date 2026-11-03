@@ -120,11 +120,11 @@ flowchart TB
 
   return (
     <div style={{ padding: "16px", overflowY: "auto", height: "calc(100vh - 56px)" }}>
-      <h2 style={{ marginBottom: "8px", fontSize: "14px", fontWeight: 600, color: "#58a6ff" }}>
+      <h2 style={{ marginBottom: "8px", fontSize: "14px", fontWeight: 600, color: "var(--action-link)" }}>
         Pipeline Workflow
       </h2>
-      <p style={{ fontSize: "11px", color: "#9fb0c8", marginBottom: "16px", margin: "0 0 16px" }}>
-        Blue = compound scripts &nbsp;|&nbsp; Solid = file handoff &nbsp;|&nbsp; Dashed = feedback / cross-cutting &nbsp;|&nbsp; <span style={{ color: "#0ea5a3" }}>Click a pipeline node → code + run + docs</span> &nbsp;·&nbsp; <span style={{ color: "#cdb8ff" }}>a side subsystem → Explore</span>
+      <p style={{ fontSize: "11px", color: "var(--text-muted)", marginBottom: "16px", margin: "0 0 16px" }}>
+        Blue = compound scripts &nbsp;|&nbsp; Solid = file handoff &nbsp;|&nbsp; Dashed = feedback / cross-cutting &nbsp;|&nbsp; <span style={{ color: "var(--action-primary)" }}>Click a pipeline node → code + run + docs</span> &nbsp;·&nbsp; <span style={{ color: "#cdb8ff" }}>a side subsystem → Explore</span>
       </p>
       <div className="mermaid" ref={ref} style={{ background: "transparent" }} />
     </div>

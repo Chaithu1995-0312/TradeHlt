@@ -27,7 +27,7 @@ function SystemPage({ activeSub, selectedInstrument }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {DATA_INTEGRITY.map(d => (
                 <div key={d.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12 }}>
-                  <span><CheckIcon /> <span style={{ marginLeft: 6, color: "#b6c0d6" }}>{d.name}</span></span>
+                  <span><CheckIcon /> <span style={{ marginLeft: 6, color: "var(--text-muted)" }}>{d.name}</span></span>
                   <span className="pos mono" style={{ fontWeight: 600 }}>{d.value}</span>
                 </div>
               ))}
@@ -42,7 +42,7 @@ function SystemPage({ activeSub, selectedInstrument }) {
                 {RECENT_JOBS.map(j => (
                   <tr key={j.id}>
                     <td className="mono">{j.id}</td>
-                    <td style={{ color: "#22d3ee" }}>{j.type}</td>
+                    <td style={{ color: "var(--action-primary)" }}>{j.type}</td>
                     <td className="mono">{j.time}</td>
                     <td><CheckIcon /> <span className="pos" style={{ marginLeft: 6 }}>{j.status}</span></td>
                   </tr>

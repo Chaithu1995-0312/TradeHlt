@@ -130,6 +130,55 @@ def test_run_folder_shapes_legacy_range_named_and_nested(tmp_path, monkeypatch):
     assert payload["runs"][0]["started_at"].startswith("20260924_194133_XAUUSD")
 
 
+def test_deep_research_runs_list_and_resolve_without_cross_instrument_mix(tmp_path, monkeypatch):
+    import src.control_plane.dashboard_api as dash
+
+    name = "run_20261018_201653_BTCUSDT__20260726..20261008_research_cfg"
+    first = f"research/mode_c/shared_native/{name}"
+    second = f"research/mode_c/recorded_replay/{name}"
+    summary_only = "research/_spine_entries/BTCUSDT__v2/run_20261009_212833_BTCUSDT"
+    for run_id in (first, second):
+        _make_run(tmp_path / run_id, "BTCUSDT")
+    _make_run(tmp_path / summary_only, "BTCUSDT", trades=False)
+    _make_run(tmp_path / "research/deep/run_20261019_000000_BTCUSD", "BTCUSD")
+    (tmp_path / "research/deep/run_20261020_000000_BTCUSDT").mkdir()
+    monkeypatch.setattr(dash, "RESULTS_DIR", tmp_path)
+
+    expected = [summary_only, second, first]
+    assert [run.run_id for run in dash._iter_run_dirs("BTCUSDT")] == expected
+    assert [run["run_id"] for run in dash.TradingDashboardAPI().runs_payload("BTCUSDT")["runs"]] == expected[::-1]
+    for run_id in expected:
+        assert dash._resolve_run("BTCUSDT", run_id).run_dir == tmp_path / run_id
+        assert dash._resolve_run("BTCUSD", run_id) is None
+    assert dash._resolve_run("BTCUSDT", "../outside/run_20261018_201653_BTCUSDT") is None
+
+
+def test_archived_and_hidden_runs_are_not_listed(tmp_path, monkeypatch):
+    """results/archive/ is never walked; ids in its hidden_runs.json stay on disk unlisted."""
+    import json
+
+    import src.control_plane.dashboard_api as dash
+
+    kept = "run_20261101_120000_XAUUSD"
+    moved = "archive/runs_2026-11-01/run_20261028_211249_XAUUSD"
+    hidden = "research/deep/run_20261020_000000_XAUUSD"
+    nested_kept = "research/new/run_20261102_000000_XAUUSD"
+    for rid in (kept, moved, hidden, nested_kept):
+        _make_run(tmp_path / rid, "XAUUSD")
+    monkeypatch.setattr(dash, "RESULTS_DIR", tmp_path)
+    assert [r.run_id for r in dash._iter_run_dirs("XAUUSD")] == [hidden, kept, nested_kept]
+
+    (tmp_path / "archive" / "hidden_runs.json").write_text(
+        json.dumps({"run_ids": [hidden]}), encoding="utf-8")
+    assert [r.run_id for r in dash._iter_run_dirs("XAUUSD")] == [kept, nested_kept]
+    assert dash._resolve_run("XAUUSD", hidden) is None
+    assert (tmp_path / hidden).is_dir()
+
+    (tmp_path / "archive" / "hidden_runs.json").write_text(json.dumps({"run_ids": hidden}), encoding="utf-8")
+    with pytest.raises(ValueError, match="run_ids"):
+        list(dash._iter_run_dirs("XAUUSD"))
+
+
 # ── executive_payload ───────────────────────────────────────────────────────
 
 def test_executive_payload_unknown_run_id_is_not_ok():

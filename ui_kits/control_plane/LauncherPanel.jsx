@@ -110,13 +110,13 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
         <Select value={commandId} onChange={e => setCommandId(e.target.value)}>
           {cmdsInCategory.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
         </Select>
-        <div style={{ fontSize: 12, color: "#9fb0c8", marginTop: 6 }}>{cmd?.description}</div>
+        <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>{cmd?.description}</div>
         <Helper title="When to run this">{cmd?.quickstart_notes?.[0] || "No quickstart note available."}</Helper>
         <Helper title="Minimum required fields">{required.length ? required.join(", ") : "No mandatory flags for default command mode."}</Helper>
         <Helper title="What artifacts to check next">{(cmd?.artifacts || []).join(", ") || "No explicit artifact pattern declared."}</Helper>
 
         {(cmd?.args_schema || []).length === 0 && (
-          <div style={{ marginTop: 10, fontSize: 12, color: "#9fb0c8", fontStyle: "italic" }}>
+          <div style={{ marginTop: 10, fontSize: 12, color: "var(--text-muted)", fontStyle: "italic" }}>
             No arguments. Click Run Command to execute with defaults.
           </div>
         )}
@@ -140,9 +140,9 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
               return (
                 <React.Fragment key={a.key}>
                   <Label>
-                    {a.positional ? <span style={{ color: "#0ea5a3" }}>● </span> : null}
+                    {a.positional ? <span style={{ color: "var(--action-primary)" }}>● </span> : null}
                     {a.key}{a.required && <span style={{ color: "#ef4444" }}> *</span>}
-                    {isAutoFilled && <span style={{ color: "#0ea5a3", fontSize: 10, marginLeft: 4 }}>auto</span>}
+                    {isAutoFilled && <span style={{ color: "var(--action-primary)", fontSize: 10, marginLeft: 4 }}>auto</span>}
                   </Label>
                   <Select value={v ?? ""} disabled={isAutoFilled} onChange={e => setArg(a.key, e.target.value)}
                     style={isAutoFilled ? { opacity: 0.7 } : {}}>
@@ -183,9 +183,9 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
               return (
                 <React.Fragment key={a.key}>
                   <Label>
-                    {a.positional ? <span style={{ color: "#0ea5a3" }}>● </span> : null}
+                    {a.positional ? <span style={{ color: "var(--action-primary)" }}>● </span> : null}
                     {a.key}{a.required && <span style={{ color: "#ef4444" }}> *</span>}
-                    <span style={{ color: "#6b7a93", fontSize: 11, marginLeft: 6, fontFamily: "ui-monospace,Menlo,monospace" }}>
+                    <span style={{ color: "var(--text-muted)", fontSize: 11, marginLeft: 6, fontFamily: "ui-monospace,Menlo,monospace" }}>
                       ({comboOptions.length} {isMulti ? "options · multi" : "options"})
                     </span>
                   </Label>
@@ -228,7 +228,7 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
               return (
                 <React.Fragment key={a.key}>
                   <Label>
-                    {a.positional ? <span style={{ color: "#0ea5a3" }}>● </span> : null}
+                    {a.positional ? <span style={{ color: "var(--action-primary)" }}>● </span> : null}
                     {a.key}{a.required && <span style={{ color: "#ef4444" }}> *</span>}
                   </Label>
                   <Input
@@ -252,7 +252,7 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
             return (
               <React.Fragment key={a.key}>
                 <Label>
-                  {a.positional ? <span style={{ color: "#0ea5a3" }}>● </span> : null}
+                  {a.positional ? <span style={{ color: "var(--action-primary)" }}>● </span> : null}
                   {a.key}{a.required && <span style={{ color: "#ef4444" }}> *</span>}
                 </Label>
                 <Input
@@ -299,7 +299,7 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
             <tbody>
               {filteredRuns.map(r => (
                 <tr key={r.run_id} onClick={() => onInspect(r.run_id)}
-                    style={{ cursor: "pointer", background: r.run_id === selectedRunId ? "#0f1b2e" : "transparent" }}>
+                    style={{ cursor: "pointer", background: r.run_id === selectedRunId ? "var(--surface-card)" : "transparent" }}>
                   <td style={{ ...td, fontFamily: "ui-monospace,Menlo,monospace" }}>{r.run_id.slice(0, 8)}</td>
                   <td style={td}>{commands.find(c => c.id === r.command_id)?.title || r.command_id}</td>
                   <td style={td}><StatusPill status={r.status} /></td>
@@ -319,7 +319,7 @@ function LauncherPanel({ commands, categories, runs, search, setSearch, onRun, o
   );
 }
 
-const th = { borderBottom: "1px solid #23364e", padding: "6px 4px", fontSize: 12, textAlign: "left", color: "#9fb0c8" };
+const th = { borderBottom: "1px solid #23364e", padding: "6px 4px", fontSize: 12, textAlign: "left", color: "var(--text-muted)" };
 const td = { borderBottom: "1px solid #23364e", padding: "6px 4px", fontSize: 12 };
 const iconBtnStyle = { cursor: "pointer", fontSize: 14, padding: "0 3px", opacity: 0.8, userSelect: "none" };
 

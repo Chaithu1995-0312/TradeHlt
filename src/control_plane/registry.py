@@ -17,6 +17,12 @@ _KNOWN_INSTRUMENTS: tuple[str, ...] = (
     "EURUSD", "GBPUSD", "AUDUSD", "USDJPY",
     "USDCAD", "USDCHF", "NZDUSD", "EURGBP",
 )
+# backtest.v2 accepts every market_router.symbol_map symbol (it re-validates against that map
+# itself, backtest_v2.py:_resolve_single_instrument); _KNOWN_INSTRUMENTS lacked XAUUSD/crypto.
+_BACKTEST_INSTRUMENTS: tuple[str, ...] = _KNOWN_INSTRUMENTS + (
+    "EURCAD", "XAUUSD",
+    "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "ADAUSDT", "DOGEUSDT", "XRPUSDT",
+)
 WORKFLOW_STAGE_ORDER: tuple[str, ...] = (
     "Data Prep",
     "Tuning",
@@ -205,6 +211,18 @@ _RECOMMENDED_NEXT_BY_COMMAND: dict[str, tuple[str, ...]] = {
 
 def core_command_specs() -> tuple[CommandSpec, ...]:
     specs = (
+        CommandSpec(
+            id="research.strategy_hypothesis",
+            title="Isolated Strategy / FM Research",
+            description="Execute a source-pinned registered strategy through canonical TP2 exits and the measured account journal. Exploratory only; no live orders or holdout use.",
+            category="Research & Analysis", workflow_stage="Research & Analysis",
+            mode="module", script="src.research.strategy_execution",
+            args_schema=(
+                ArgSpec("request", flag="--request", kind="file", required=True, file_glob="results/research_execution/*/request.json"),
+                ArgSpec("instrument", flag="--instrument", kind="choice", required=True, choices=_BACKTEST_INSTRUMENTS),
+            ),
+            artifacts=("results/research_execution/*/report.json",),
+        ),
         CommandSpec(
             id="data.prepare_data",
             title="Prepare Data",
@@ -401,7 +419,7 @@ def core_command_specs() -> tuple[CommandSpec, ...]:
             args_schema=(
                 ArgSpec("csv", flag="--csv", kind="file", required=True, file_glob="data/*.csv", help="M15 OHLCV CSV file from data folder"),
                 ArgSpec("instrument", flag="--instrument", kind="choice",
-                        default="AUTO", choices=_KNOWN_INSTRUMENTS + ("AUTO",),
+                        default="AUTO", choices=_BACKTEST_INSTRUMENTS + ("AUTO",),
                         help="Instrument — used for output naming and session detection. AUTO = detect from CSV filename"),
                 ArgSpec("output", flag="--output", kind="str", default="results", help="Directory for backtest result outputs"),
                 ArgSpec("htf", flag="--htf", kind="int", default=None, min_val=1, max_val=100, help="Higher-timeframe lookback candles (1–100)"),
@@ -414,6 +432,9 @@ def core_command_specs() -> tuple[CommandSpec, ...]:
                 ArgSpec("sweep_age", flag="--sweep-age", kind="int", default=20, min_val=5, max_val=100, help="Candles before sweep signal expires (5–100)"),
                 ArgSpec("decay", flag="--decay", kind="float", default=0.10, min_val=0.0, max_val=0.5, help="Score decay lambda per candle since retest (0.0–0.5)"),
                 ArgSpec("threshold", flag="--threshold", kind="float", default=0.75, min_val=0.0, max_val=1.0, help="Minimum fusion score to open trade (0.0–1.0)"),
+                ArgSpec("scorer", flag="--scorer", kind="choice", default="calibrated",
+                        choices=("calibrated", "static"),
+                        help="calibrated = phase-5 GaussianNB gate; static = no-op scorer (CRT-only)"),
             ),
             artifacts=("results/**/*.json", "results/**/*_trades.csv", "results/**/*_summary.csv"),
         ),

@@ -67,3 +67,30 @@ def test_job_manager_persists_run_records(tmp_path: Path) -> None:
     assert loaded is not None
     assert loaded.command_id == "test.noop"
 
+
+def test_file_job_imports_checkout_packages_and_preserves_pythonpath(tmp_path: Path, monkeypatch) -> None:
+    """Nested file entry points need both checkout import styles and inherited paths."""
+    source = tmp_path / "src"
+    entry = source / "runtime" / "probe.py"
+    entry.parent.mkdir(parents=True)
+    (source / "__init__.py").write_text("", encoding="utf-8")
+    (source / "checkout_probe.py").write_text("VALUE = 'checkout'\n", encoding="utf-8")
+    inherited = tmp_path / "external"
+    inherited.mkdir()
+    (inherited / "external_probe.py").write_text("VALUE = 'inherited'\n", encoding="utf-8")
+    monkeypatch.setenv("PYTHONPATH", str(inherited))
+    entry.write_text(
+        "from src.checkout_probe import VALUE as rooted\n"
+        "from checkout_probe import VALUE as top_level\n"
+        "from external_probe import VALUE as external\n"
+        "assert rooted == top_level == 'checkout'\n"
+        "assert external == 'inherited'\n",
+        encoding="utf-8",
+    )
+    spec = CommandSpec(id="test.imports", title="Imports", description="test",
+                       category="Test", mode="python-file", script=str(entry))
+    manager = JobManager(specs=(spec,), state_dir=tmp_path / "state", repo_root=tmp_path)
+    run = manager.create_run("test.imports", {})
+    assert _wait_for_terminal(manager, run.run_id) == "succeeded"
+    assert manager.get_run(run.run_id).exit_code == 0
+

@@ -37,12 +37,12 @@ function FileUploader({ multi, accept, onSelect }) {
         onDrop={(e) => { e.preventDefault(); setDrag(false); handleFiles(e.dataTransfer.files); }}
         style={{
           cursor: "pointer",
-          border: `1px dashed ${drag ? "#0ea5a3" : "#23364e"}`,
-          background: drag ? "rgba(14,165,163,.06)" : "#0d1626",
+          border: `1px dashed ${drag ? "var(--action-primary)" : "var(--border-subtle)"}`,
+          background: drag ? "rgba(14,165,163,.06)" : "var(--surface-card)",
           borderRadius: 8,
           padding: "10px 12px",
           fontSize: 12,
-          color: "#9fb0c8",
+          color: "var(--text-muted)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -50,11 +50,11 @@ function FileUploader({ multi, accept, onSelect }) {
         }}
       >
         <span>
-          <span style={{ color: "#0ea5a3", fontWeight: 600 }}>{multi ? "Upload files" : "Upload file"}</span>
+          <span style={{ color: "var(--action-primary)", fontWeight: 600 }}>{multi ? "Upload files" : "Upload file"}</span>
           {" "}or drop {multi ? "files" : "a file"} here
-          {accept && <span style={{ color: "#6b7a93" }}> · {accept}</span>}
+          {accept && <span style={{ color: "var(--text-muted)" }}> · {accept}</span>}
         </span>
-        <span style={{ fontSize: 11, color: "#6b7a93", fontFamily: "ui-monospace,Menlo,monospace" }}>
+        <span style={{ fontSize: 11, color: "var(--text-muted)", fontFamily: "ui-monospace,Menlo,monospace" }}>
           {multi ? "multi" : "single"}
         </span>
       </div>
@@ -75,9 +75,9 @@ function FileUploader({ multi, accept, onSelect }) {
               background: "#091121", border: "1px solid #23364e", borderRadius: 6,
               fontFamily: "ui-monospace,Menlo,monospace",
             }}>
-              <span style={{ color: "#e6edf7", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
+              <span style={{ color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
-                <span style={{ color: "#9fb0c8" }}>{fmtSize(f.size)}</span>
+                <span style={{ color: "var(--text-muted)" }}>{fmtSize(f.size)}</span>
                 <span onClick={(e) => { e.stopPropagation(); remove(i); }}
                       style={{ cursor: "pointer", color: "#ef4444" }}>×</span>
               </span>

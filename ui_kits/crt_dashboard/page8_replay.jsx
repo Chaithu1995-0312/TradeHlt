@@ -1,39 +1,42 @@
 // Page 8 — Replay Lab (NEW)
 // Market/signal replay with candlestick chart + playback controls
 
-function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
+function ReplayPage({ activeSub, selectedInstrument: globalInstrument, selectedRun, instruments }) {
   const [playing,    setPlaying]    = React.useState(false);
-  const [frame,      setFrame]      = React.useState(14);  // current candle index
+  const [frame,      setFrame]      = React.useState(0);
   const [speed,      setSpeed]      = React.useState("1×");
   // Default replay instrument to TopBar selection, but allow local override
   const [instrument, setInstrument] = React.useState(globalInstrument || "EURUSD");
-  const [replayDate, setReplayDate] = React.useState("2024-04-15");
+  const [replayDate, setReplayDate] = React.useState("");
+  const [candles, setCandles] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState("");
 
   // Sync local instrument when global changes (first load)
   React.useEffect(() => {
-    if (globalInstrument && instrument === "EURUSD") setInstrument(globalInstrument);
+    if (globalInstrument) { setInstrument(globalInstrument); setReplayDate(""); }
   }, [globalInstrument]);
 
-  // Generate deterministic OHLCV candles for the replay chart
-  const N_CANDLES = 30;
-  const candles = React.useMemo(() => {
-    const out = [];
-    let price = 1.0820;
-    for (let i = 0; i < N_CANDLES; i++) {
-      // Deterministic noise based on index
-      const seed = ((i * 2654435761) >>> 0) / 4294967296;
-      const seed2 = (((i + 13) * 2246822519) >>> 0) / 4294967296;
-      const move   = (seed  - 0.5) * 0.0030;
-      const wick   = seed2  * 0.0015;
-      const open   = price;
-      const close  = price + move;
-      const high   = Math.max(open, close) + wick;
-      const low    = Math.min(open, close) - wick * 0.5;
-      out.push({ open, high, low, close });
-      price = close;
-    }
-    return out;
-  }, []);
+  const N_CANDLES = Math.max(1, candles.length);
+  React.useEffect(() => {
+    let cancelled = false;
+    setPlaying(false); setFrame(0); setCandles([]); setError("");
+    if (!selectedRun || instrument !== globalInstrument) { setLoading(false); return; }
+    setLoading(true);
+    window.ApiClient.fetchChartSeries(instrument, selectedRun, "M15", 250,
+      replayDate ? `${replayDate}T00:00:00` : undefined,
+      replayDate ? `${replayDate}T23:59:59` : undefined).then(d => {
+        if (cancelled) return;
+        if (!d.ok) throw new Error(d.error || "Candle data unavailable");
+        setCandles((d.bars || []).filter(b => [b.open,b.high,b.low,b.close].every(Number.isFinite)));
+      }).catch(e => { if (!cancelled) setError(e.message); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [instrument, globalInstrument, selectedRun, replayDate]);
+  const exportReplay = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({instrument,run_id:selectedRun,timeframe:"M15",date:replayDate || null,bars:candles},null,2)],{type:"application/json"}));
+    const a=document.createElement("a");a.href=url;a.download=`${instrument}-replay.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
 
   // Playback tick
   React.useEffect(() => {
@@ -47,7 +50,7 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
       });
     }, ms);
     return () => clearInterval(timer);
-  }, [playing, speed]);
+  }, [playing, speed, N_CANDLES]);
 
   // SVG candlestick chart
   const W = 560, H = 200, PAD_L = 8, PAD_R = 8, PAD_T = 8, PAD_B = 8;
@@ -66,36 +69,40 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
       <div className="page-header">
         <div>
           <div className="page-title">Replay Lab</div>
-          <div className="page-sub">Market Replay · Signal Overlay · Step-through Analysis</div>
+          <div className="page-sub">Recorded M15 candles · Selected saved run · Step-through analysis</div>
         </div>
-        <button className="btn" style={{ fontSize:11, padding:"5px 14px" }}>Export Replay</button>
+        <button className="btn" disabled={!candles.length} onClick={exportReplay} style={{ fontSize:11, padding:"5px 14px" }}>Export Replay</button>
       </div>
 
+      {loading && <p role="status">Loading recorded candles…</p>}
+      {error && <div className="data-notice" role="alert">{error}</div>}
+      {!loading && !candles.length && <div className="data-notice">{!selectedRun ? "Select a saved run in the top bar." : instrument !== globalInstrument ? "Choose this instrument in the top bar and select one of its saved runs." : "No recorded candles available for this selection. Clear the date to load the run's latest candles."}</div>}
       {/* Controls */}
       <div className="card" style={{ marginBottom:14 }}>
         <div style={{ display:"flex", gap:14, alignItems:"flex-end", flexWrap:"wrap" }}>
           <div>
             <div className="muted" style={{ fontSize:10, marginBottom:4 }}>Instrument</div>
-            <select className="select" value={instrument} onChange={e => setInstrument(e.target.value)}>
-              {["EURUSD","GBPUSD","AUDUSD","USDJPY","USDCAD","USDCHF","NZDUSD","EURGBP"].map(s => (
+            <select className="select" aria-label="Replay instrument" title="Change the instrument in the top bar" value={instrument} disabled>
+              {(instruments || [globalInstrument]).map(s => (
                 <option key={s}>{s}</option>
               ))}
             </select>
           </div>
           <div>
             <div className="muted" style={{ fontSize:10, marginBottom:4 }}>Date</div>
-            <input className="input" type="date" value={replayDate}
+            <input className="input" aria-label="Replay date" type="date" value={replayDate}
               onChange={e => setReplayDate(e.target.value)}
               style={{ fontFamily:"monospace", fontSize:12 }} />
+            <button className="btn outline" onClick={() => setReplayDate("")} disabled={!replayDate}>Latest candles</button>
           </div>
           <div>
             <div className="muted" style={{ fontSize:10, marginBottom:4 }}>Speed</div>
-            <select className="select" value={speed} onChange={e => setSpeed(e.target.value)}>
+            <select className="select" aria-label="Replay speed" value={speed} onChange={e => setSpeed(e.target.value)}>
               {["0.5×","1×","2×","5×"].map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div style={{ marginLeft:"auto", fontSize:12, color:"var(--muted)" }}>
-            Candle <span className="mono" style={{ color:"var(--text)" }}>{frame + 1}</span> / {N_CANDLES}
+            Candle <span className="mono" style={{ color:"var(--text)" }}>{candles.length ? frame + 1 : 0}</span> / {candles.length}
           </div>
         </div>
       </div>
@@ -103,12 +110,12 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
       {/* Candlestick chart */}
       <div className="card" style={{ marginBottom:14 }}>
         <div className="card-title">
-          {instrument} M15 — {replayDate}
+          {instrument} M15 — {candles[frame]?.time || "No candle selected"}
           <span className="right muted" style={{ fontSize:11 }}>
             {candles[frame] ? `O:${candles[frame].open.toFixed(5)}  H:${candles[frame].high.toFixed(5)}  L:${candles[frame].low.toFixed(5)}  C:${candles[frame].close.toFixed(5)}` : ""}
           </span>
         </div>
-        <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display:"block", background:"var(--panel-2)", borderRadius:6 }}>
+        <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display:candles.length ? "block" : "none", background:"var(--panel-2)", borderRadius:6 }}>
           {/* Price grid lines */}
           {[0.25, 0.5, 0.75].map(pct => {
             const y = PAD_T + pct * (H - PAD_T - PAD_B);
@@ -124,7 +131,7 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
           {/* Candles */}
           {candles.slice(0, frame + 1).map((c, i) => {
             const bull = c.close >= c.open;
-            const color = bull ? "#22c55e" : "#ef4444";
+            const color = bull ? "var(--trade-profit)" : "var(--trade-loss)";
             const bodyTop = toY(Math.max(c.open, c.close));
             const bodyBot = toY(Math.min(c.open, c.close));
             const bodyH   = Math.max(1, bodyBot - bodyTop);
@@ -139,7 +146,7 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
                 {/* Highlight current frame */}
                 {i === frame && (
                   <rect x={cx - candleW / 2 - 1} y={bodyTop - 1} width={candleW + 2} height={bodyH + 2}
-                    fill="none" stroke="#22d3ee" strokeWidth="1.5" rx="2" />
+                    fill="none" stroke="var(--action-primary)" strokeWidth="1.5" rx="2" />
                 )}
               </g>
             );
@@ -147,7 +154,7 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
 
           {/* Cursor vertical line */}
           <line x1={toX(frame)} y1={PAD_T} x2={toX(frame)} y2={H - PAD_B}
-            stroke="#22d3ee" strokeWidth="1" strokeDasharray="3,3" opacity="0.6" />
+            stroke="var(--action-primary)" strokeWidth="1" strokeDasharray="3,3" opacity="0.6" />
         </svg>
       </div>
 
@@ -157,7 +164,7 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
           {/* Scrubber */}
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <span className="mono muted" style={{ fontSize:10, minWidth:24 }}>0</span>
-            <input type="range" min={0} max={N_CANDLES - 1} value={frame}
+            <input type="range" aria-label="Replay frame" disabled={!candles.length} min={0} max={N_CANDLES - 1} value={frame}
               onChange={e => { setFrame(+e.target.value); setPlaying(false); }}
               style={{ flex:1, accentColor:"var(--accent)" }} />
             <span className="mono muted" style={{ fontSize:10, minWidth:24 }}>{N_CANDLES}</span>
@@ -177,12 +184,12 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
               { icon:"⏭", title:"Next",  fn:() => setFrame(f => Math.min(N_CANDLES - 1, f + 1)) },
               { icon:"⏭", title:"End",   fn:() => { setFrame(N_CANDLES - 1); setPlaying(false); } },
             ].map((b, i) => (
-              <button key={i} title={b.title}
+              <button key={i} title={b.title} aria-label={b.title} disabled={!candles.length}
                 onClick={b.fn}
                 style={{
                   width:40, height:40, borderRadius:"50%", fontSize:16,
                   background: b.primary ? "var(--accent)" : "var(--panel-2)",
-                  color:      b.primary ? "#0f1724" : "var(--text)",
+                  color:      b.primary ? "var(--surface-canvas)" : "var(--text)",
                   border:     b.primary ? "none" : "1px solid var(--line)",
                   cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center",
                 }}>{b.icon}</button>
@@ -191,10 +198,8 @@ function ReplayPage({ activeSub, selectedInstrument: globalInstrument }) {
 
           {/* Time readout */}
           <div style={{ textAlign:"center", fontSize:12, color:"var(--muted)" }}>
-            {replayDate} <span className="mono" style={{ color:"var(--text)" }}>
-              {String(Math.floor(frame * 15 / 60) + 9).padStart(2,"0")}:{String((frame * 15) % 60).padStart(2,"0")} UTC
-            </span>
-            {" · "}Frame {frame + 1} / {N_CANDLES}
+            <span className="mono" style={{ color:"var(--text)" }}>{candles[frame]?.time || "No timestamp"}</span>
+            {" · "}Recorded candle time · Frame {candles.length ? frame + 1 : 0} / {candles.length}
           </div>
         </div>
       </div>

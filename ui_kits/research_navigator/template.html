@@ -49,9 +49,10 @@
   dd { margin: 0; word-break: break-word; }
   pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; background: #f7f7f5; padding: 8px; }
   @media (max-width: 860px) { .split { grid-template-columns: 1fr; } #list { max-height: 40vh; } }
+/* __NAV_THEME_CSS__ */
 </style>
 </head>
-<body>
+<body data-kit="research-navigator">
 <header>
   <h1>Research Navigator</h1>
   <p class="banner">Derived index. Not an authority registry. Identity joins only on an equal normalized full POSIX path. A bare basename or a semantic label is not a verified join. This page does not record decisions.</p>
@@ -89,6 +90,7 @@
   <div id="queue-body"></div>
 </section>
 <script>
+// __NAV_APPEARANCE_JS__
 const PAYLOAD = __NAV_PAYLOAD__;
 const ROW_CAP = 150;
 const REL_CAP = 40;

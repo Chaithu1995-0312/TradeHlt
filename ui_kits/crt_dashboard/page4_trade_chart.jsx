@@ -157,7 +157,29 @@ function drawGapBands(chart, canvas, gapBands) {
   });
 }
 
-function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
+// Bounds and marker placement use the same literal clock as the recorded candles.
+function tradeChartFocusWindow(trade, timeframe) {
+  const open = parseWallClockToUnix(trade?.opened_at);
+  if (open == null) return null;
+  const close = parseWallClockToUnix(trade?.closed_at);
+  const seconds = {M15:900,H1:3600,H4:14400,D1:86400,W1:604800,MN1:2678400}[timeframe] || 900;
+  return {from:new Date((open-24*seconds)*1000).toISOString().slice(0,19),
+          to:new Date((Math.max(open,close ?? open)+24*seconds)*1000).toISOString().slice(0,19)};
+}
+
+function tradeChartMarkerTime(time, bars, timeframe="M15") {
+  if(time == null || !bars.length || time < bars[0].time) return null;
+  const last=bars[bars.length-1].time;
+  const end=new Date(last*1000);
+  if(timeframe==="MN1")end.setUTCMonth(end.getUTCMonth()+1);
+  else end.setTime((last+({M15:900,H1:3600,H4:14400,D1:86400,W1:604800}[timeframe] || 900))*1000);
+  if(time>=end.getTime()/1000)return null;
+  let low=0,high=bars.length-1;
+  while(low<high) { const mid=Math.ceil((low+high)/2); if(bars[mid].time<=time)low=mid;else high=mid-1; }
+  return bars[low].time;
+}
+
+function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, directionFilter="" }) {
   const containerRef   = React.useRef(null);
   const gapCanvasRef    = React.useRef(null);
   const engineCanvasRef = React.useRef(null);
@@ -188,9 +210,11 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
   React.useEffect(() => {
     if (!selectedInstrument || !selectedRun) { setData(null); setErrorMsg(null); return; }
     let ignore = false;
+    setData(null);
     setLoading(true);
     setErrorMsg(null);
-    window.ApiClient.fetchChartSeries(selectedInstrument, selectedRun, timeframe, 1500)
+    const windowBounds = tradeChartFocusWindow(focusedTrade, timeframe);
+    window.ApiClient.fetchChartSeries(selectedInstrument, selectedRun, timeframe, 1500, windowBounds?.from, windowBounds?.to)
       .then((d) => {
         if (ignore) return;
         setData(d);
@@ -203,11 +227,12 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
         setErrorMsg(String(e && e.message || e));
       });
     return () => { ignore = true; };
-  }, [selectedInstrument, selectedRun, timeframe]);
+  }, [selectedInstrument, selectedRun, timeframe, focusedTrade]);
 
   // ── create chart once ─────────────────────────────────────────────────
   React.useEffect(() => {
     if (!containerRef.current || !window.LightweightCharts) return;
+    const themeColor = token => window.UiAppearance ? window.UiAppearance.color(token) : getComputedStyle(document.documentElement).getPropertyValue(token).trim();
     const chart = window.LightweightCharts.createChart(containerRef.current, {
       layout: { background: { color: "transparent" }, textColor: "#7f8da6",
                 fontFamily: "Inter, system-ui" },
@@ -227,6 +252,13 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
     });
     volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
 
+    const updateAppearance = () => {
+      chart.applyOptions({layout:{background:{color:themeColor('--surface-card')},textColor:themeColor('--text-muted')},grid:{vertLines:{color:themeColor('--border-subtle')},horzLines:{color:themeColor('--border-subtle')}},rightPriceScale:{borderColor:themeColor('--border-subtle')},timeScale:{borderColor:themeColor('--border-subtle')}});
+      candleSeries.applyOptions({upColor:themeColor('--trade-profit'),wickUpColor:themeColor('--trade-profit'),downColor:themeColor('--trade-loss'),wickDownColor:themeColor('--trade-loss')});
+      volumeSeries.applyOptions({color:themeColor('--action-primary')});
+    };
+    updateAppearance();
+    window.addEventListener('appearancechange',updateAppearance);
     chartRef.current = chart;
     candleSeriesRef.current = candleSeries;
     volumeSeriesRef.current = volumeSeries;
@@ -245,6 +277,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
     return () => {
       chart.timeScale().unsubscribeVisibleLogicalRangeChange(redraw);
       resizeObs.disconnect();
+      window.removeEventListener('appearancechange',updateAppearance);
       chart.remove();
       chartRef.current = null;
       candleSeriesRef.current = null;
@@ -258,7 +291,17 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
     const chart = chartRef.current;
     const candleSeries = candleSeriesRef.current;
     const volumeSeries = volumeSeriesRef.current;
-    if (!chart || !candleSeries || !data || !data.ok) return;
+    if (!chart || !candleSeries) return;
+    if (!data || !data.ok) {
+      candleSeries.setData([]); candleSeries.setMarkers([]); volumeSeries.setData([]);
+      (priceLinesRef.current || []).forEach(pl=>candleSeries.removePriceLine(pl));
+      priceLinesRef.current=[];
+      drawStateRef.current={bars:[],engine:[],resolver:[],lifecycle:[],owners:[],gaps:[]};
+      [gapCanvasRef,engineCanvasRef,resolverCanvasRef,lifecycleCanvasRef].forEach(ref=>{
+        const canvas=ref.current;if(canvas)canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+      });
+      return;
+    }
 
     const bars = data.bars.map((b) => ({
       time: parseWallClockToUnix(b.time), open: b.open, high: b.high, low: b.low, close: b.close,
@@ -273,7 +316,16 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
       const hex = CRT_HEX[engineStates[i]] || CRT_HEX.UNAVAILABLE;
       return { ...b, color: hex, wickColor: hex, borderColor: hex };
     }) : bars;
-    candleSeries.setData(displayBars);
+    const focus = focusedTrade?.kind === "setup" ? focusedTrade : (data.trades || []).find(t=>focusedTrade && t.trade_id===focusedTrade.trade_id);
+    const focusColor = focus?.kind === "setup" ? "#facc15" : "#22d3ee";
+    const visibleTrades=(data.trades || []).filter(t=>matchesDirection(t,directionFilter));
+    const focusOpen = focus ? parseWallClockToUnix(focus.opened_at) : null;
+    const focusClose = focus ? parseWallClockToUnix(focus.closed_at) : null;
+    const firstFocusBar = tradeChartMarkerTime(focusOpen,bars,timeframe);
+    const lastFocusBar = tradeChartMarkerTime(focusClose ?? focusOpen,bars,timeframe);
+    candleSeries.applyOptions({borderVisible:!!focus});
+    candleSeries.setData(displayBars.map(b=>focus && firstFocusBar!=null && b.time>=firstFocusBar && b.time<=lastFocusBar
+      ? {...b,borderColor:focusColor,wickColor:focusColor} : b));
 
     volumeSeries.setData(data.bars.map((b) => {
       const t = parseWallClockToUnix(b.time);
@@ -285,24 +337,29 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
 
     // Trade + event markers.
     const markers = [];
+    if (focus?.kind === "setup" && firstFocusBar != null) markers.push({
+      time:firstFocusBar,position:"aboveBar",color:focusColor,shape:"square",size:2,text:`Not entered: ${focus.reason}`,
+    });
     if (overlays.trades) {
-      (data.trades || []).forEach((t) => {
-        const openT = parseWallClockToUnix(t.opened_at);
+      visibleTrades.forEach((t) => {
+        const selected = !!focus && t.trade_id===focus.trade_id;
+        const actions=positionActionLabels(t.direction);
+        const openT = tradeChartMarkerTime(parseWallClockToUnix(t.opened_at),bars,timeframe);
         if (openT != null) {
           markers.push({
             time: openT, position: t.direction === "LONG" ? "belowBar" : "aboveBar",
-            color: t.direction === "LONG" ? "#22c55e" : "#ef4444",
-            shape: t.direction === "LONG" ? "arrowUp" : "arrowDown",
-            text: t.direction || "",
+            color: focus && !selected ? "#4b596c" : TRADE_LEVEL_STYLES.entry_fill.color,
+            shape: t.direction === "LONG" ? "arrowUp" : t.direction === "SHORT" ? "arrowDown" : "square",
+            text: `${t.trade_id} ${actions.entry} entry · ${actions.direction}`, size:selected?2:1,
           });
         }
-        const closeT = parseWallClockToUnix(t.closed_at);
+        const closeT = tradeChartMarkerTime(parseWallClockToUnix(t.closed_at),bars,timeframe);
         if (closeT != null) {
           const rr = t.pnl_rr_net;
           markers.push({
             time: closeT, position: "aboveBar",
-            color: rr != null && rr >= 0 ? "#22c55e" : "#ef4444", shape: "circle",
-            text: rr != null ? `${rr >= 0 ? "+" : ""}${rr.toFixed(2)}R` : (t.exit_reason || ""),
+            color: focus && !selected ? "#4b596c" : TRADE_LEVEL_STYLES.exit_fill.color, shape: "circle", size:selected?2:1,
+            text: `${t.trade_id} ${actions.exit} exit · ` + (rr != null ? `${rr >= 0 ? "+" : ""}${rr.toFixed(2)}R` : (t.exit_reason || "")),
           });
         }
       });
@@ -324,13 +381,8 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
     (priceLinesRef.current || []).forEach((pl) => { try { candleSeries.removePriceLine(pl); } catch (e) {} });
     const newLines = [];
     if (overlays.trades) {
-      (data.trades || []).forEach((t) => {
-        if (t.sl != null) newLines.push(candleSeries.createPriceLine(
-          { price: t.sl, color: "#ef4444", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "SL" }));
-        if (t.tp1 != null) newLines.push(candleSeries.createPriceLine(
-          { price: t.tp1, color: "#22c55e", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "TP1" }));
-        if (t.tp2 != null) newLines.push(candleSeries.createPriceLine(
-          { price: t.tp2, color: "#22c55e", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "TP2" }));
+      (focus ? [focus] : visibleTrades).forEach((t) => {
+        chartTradeLevelLines(t).forEach(level=>newLines.push(candleSeries.createPriceLine(level)));
       });
     }
     priceLinesRef.current = newLines;
@@ -345,7 +397,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
     drawRibbon(chart, engineCanvasRef.current, bars, engineStates);
     drawRibbon(chart, resolverCanvasRef.current, bars, resolverStates);
     drawLifecycleRibbon(chart, lifecycleCanvasRef.current, bars, lifecycleStates, lifecycleOwners);
-  }, [data, overlays]);
+  }, [data, overlays, focusedTrade, directionFilter]);
 
   const toggleOverlay = (key) => setOverlays((o) => ({ ...o, [key]: !o[key] }));
 
@@ -372,6 +424,11 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
 
   return (
     <div>
+      <ChartLevelLegend/>
+      {focusedTrade?.kind!=="setup" && focusedTrade && <PositionActionSummary direction={focusedTrade.direction}/>}
+      <p className="muted">BUY/SELL are entry/exit action mappings from position direction; they do not confirm broker orders. {directionFilter && `Trade markers: ${directionFilter} only. `}Candle and engine-state context covers the full displayed window.</p>
+{focusedTrade && <div className="data-notice" role="status"><strong>{focusedTrade.kind==="setup" ? `Selected unentered setup: ${focusedTrade.setup_id}` : `Selected trade: ${focusedTrade.trade_id}`}</strong><div>{focusedTrade.direction || "Direction not recorded"} · {focusedTrade.opened_at} UTC{focusedTrade.kind!=="setup" && ` → ${focusedTrade.closed_at || "Still open"}`}</div>{focusedTrade.kind==="setup" ? <div>Not entered: {focusedTrade.reason}. The yellow marker identifies the recorded refusal candle; no hypothetical entry, targets or profit are drawn.</div> : <div>Cyan candle borders identify this trade. Entry markers are blue and exit markers are purple. Saved entry, exit and stop/target levels are shown when trade overlays are enabled.</div>}{!loading && data?.ok && focusedTrade.kind!=="setup" && !(data.trades || []).some(t=>t.trade_id===focusedTrade.trade_id) && <div>No matching trade record is available in this chart window.</div>}{!loading && data?.ok && !data.bars?.length && <div>No recorded candles are available for these dates.</div>}</div>}
+      {data?.recorded_clock?.status==="UNAVAILABLE" && <div className="data-notice">Recorded run clock is unverified. Trade and event markers are hidden: {data.recorded_clock.note}</div>}
       {/* ── toolbar ─────────────────────────────────────────────────── */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
         <span style={{ fontSize: 13, color: "var(--muted)" }}>
@@ -495,7 +552,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs }) {
             ))}
           </div>
           <div>
-            clock basis {legend.session_timestamp_basis || "?"} (F-066, session labels not UTC-corrected)
+            chart clock {legend.timestamp_clock || data.config_pin.timestamp_clock || "Unverified"} · recorded clock {data.recorded_clock?.recorded_basis || "Unverified"}
             {" · "}corpus sha {(data.config_pin.corpus_sha256 || "").slice(0, 12)}
             {" · "}{aliasing && aliasing.note}
           </div>

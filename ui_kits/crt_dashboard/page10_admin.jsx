@@ -122,7 +122,7 @@ function AdminPage({ activeSub, instruments, selectedInstrument }) {
                     color: on ? "var(--text)" : "var(--muted-2)",
                   }}>
                   <input type="checkbox" checked={on} onChange={() => toggle(inst)}
-                         style={{ accentColor: "#22d3ee" }} />
+                         style={{ accentColor: "var(--action-primary)" }} />
                   <span className="mono" style={{ fontWeight: on ? 700 : 500 }}>{inst}</span>
                   {inst === selectedInstrument && <span className="tag normal" style={{ marginLeft: "auto" }}>current</span>}
                 </label>

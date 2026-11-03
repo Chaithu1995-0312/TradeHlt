@@ -41,7 +41,7 @@ function KnowledgePage() {
   return (
     <div className="page knowledge-page" style={{ padding: 16 }}>
       <h2 style={{ marginTop: 0 }}>Knowledge (truth-tier RAG)</h2>
-      <p style={{ color: "#7f8da6", maxWidth: 720 }}>
+      <p style={{ color: "var(--text-muted)", maxWidth: 720 }}>
         Divergence-surfacing retrieval — verbatim spans partitioned by truth class.
         The retriever never blends CURRENT / INTENDED / RECORDED and never picks a winner.
       </p>

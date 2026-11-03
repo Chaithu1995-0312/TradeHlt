@@ -128,13 +128,14 @@ class JobManager:
     def _load_existing(self) -> None:
         """
         Load persisted run records on startup.
-        Scans new location first (results/**/*.json with _run_record marker),
+        Scans the writer's location first (results/{instrument}/*_{id[:8]}.json
+        with _run_record marker),
         then falls back to legacy location (logs/control_plane/runs/*.json).
         """
         known = {f.name for f in dataclasses.fields(RunRecord)}
 
         # ── New structured location: results/{instrument}/{instrument}_{id}.json ──
-        for run_file in sorted(self._results_dir.glob("**/*.json")):
+        for run_file in sorted(self._results_dir.glob("*/*_????????.json")):
             try:
                 payload = json.loads(run_file.read_text(encoding="utf-8"))
                 if not payload.get("_run_record"):
@@ -329,6 +330,12 @@ class JobManager:
         try:
             env = os.environ.copy()
             env["PYTHONUNBUFFERED"] = "1"
+            # File entry points put their own directory on sys.path, not the
+            # checkout root. Support both src.* and top-level package imports.
+            import_paths = [str(self._repo_root), str(self._repo_root / "src")]
+            if env.get("PYTHONPATH"):
+                import_paths.append(env["PYTHONPATH"])
+            env["PYTHONPATH"] = os.pathsep.join(import_paths)
             proc = subprocess.Popen(
                 record.command_line,
                 cwd=str(self._repo_root),

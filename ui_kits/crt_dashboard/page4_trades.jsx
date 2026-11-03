@@ -111,7 +111,7 @@ function TradesPage({ activeSub, trades, tradeKpis, equity, selectedInstrument, 
                 { label:"-1–0",  value:24, color:"#f97316" },
                 { label:"0–1",   value:31, color:"#facc15" },
                 { label:"1–2",   value:42, color:"#22c55e" },
-                { label:"2–3",   value:28, color:"#22d3ee" },
+                { label:"2–3",   value:28, color:"var(--action-primary)" },
                 { label:"> 3",   value:15, color:"#a78bfa" },
               ]}
               height={180} maxVal={50}

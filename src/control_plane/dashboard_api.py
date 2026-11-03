@@ -32,7 +32,11 @@ GAUSSIAN_REGISTRY   = REPO_ROOT / "models" / "gaussian_registry.json"
 ACTIVE_VERSION_FILE = REPO_ROOT / "configs" / "production" / "ACTIVE_VERSION"
 KILL_SWITCH_FILE    = REPO_ROOT / "logs" / "kill_switch_state.json"
 RESULTS_DIR         = REPO_ROOT / "results"
-LOGS_DIR            = REPO_ROOT / "logs"
+# Archived runs (2026-11-01): results/archive/ is never walked for runs, and the
+# results-relative run ids in hidden_runs.json stay on disk but are not listed.
+RESULTS_ARCHIVE_NAME = "archive"
+HIDDEN_RUNS_NAME     = "hidden_runs.json"
+LOGS_DIR           = REPO_ROOT / "logs"
 MODELS_DIR          = REPO_ROOT / "models"
 PROD_CONFIG_DIR     = REPO_ROOT / "configs" / "production"
 
@@ -62,8 +66,8 @@ class RunContext:
     def __init__(self, run_dir: Path, instrument: str, run_id: str | None = None) -> None:
         self.run_dir: Path = run_dir
         self.instrument: str = instrument
-        # Top-level runs keep the bare folder name; a run one folder down is
-        # addressed as "<subfolder>/<run folder>" (names repeat across subfolders).
+        # Top-level runs keep the bare folder name; nested runs use their full
+        # results-relative path (names repeat across research folders).
         self.run_id: str = run_id if run_id is not None else run_dir.name
         self.summary_path: Path = run_dir / f"{instrument}_summary.json"
         self.trades_path: Path = run_dir / f"{instrument}_trades.csv"
@@ -90,26 +94,44 @@ def _is_run_dir_name(name: str, instrument: str) -> bool:
     return re.match(rf"run_\d{{8}}_\d{{6}}_{re.escape(instrument)}_.", name) is not None
 
 
+def _hidden_run_ids(root: Path) -> set[str]:
+    """Results-relative run ids archived from the dashboard (``<root>/archive/hidden_runs.json``).
+
+    A missing file hides nothing; an unreadable or malformed one raises rather than
+    silently listing archived runs again.
+    """
+    path = root / RESULTS_ARCHIVE_NAME / HIDDEN_RUNS_NAME
+    if not path.is_file():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    ids = data.get("run_ids") if isinstance(data, dict) else None
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        raise ValueError(f"{path}: 'run_ids' must be a list of results-relative run paths")
+    return set(ids)
+
+
 def _iter_run_dirs(instrument: str, results_dir: Path | None = None):
     """Yield RunContext for every backtest run dir of ``instrument`` (oldest first).
 
-    Looks at ``results/run_*`` and one folder down (``results/<sub>/run_*``).
-    Nested runs get ``run_id = "<sub>/<run folder>"``; top-level ids are the bare
-    folder name, unchanged. Order is by run folder name, whose ``run_<ts>``
+    Searches all directories under results without following links or junctions,
+    except ``results/archive/`` and the runs listed in its ``hidden_runs.json``.
+    Nested runs use their full results-relative POSIX path; top-level ids are the
+    bare folder name, unchanged. Order is by run folder name, whose ``run_<ts>``
     prefix makes it chronological (ties: top-level first).
     """
     root = RESULTS_DIR if results_dir is None else results_dir
     found: list[tuple[str, str, Path]] = []
     if not root.is_dir():
         return
-    for top in root.iterdir():
-        if not top.is_dir():
-            continue
-        if _is_run_dir_name(top.name, instrument):
-            found.append((top.name, top.name, top))
-        for d in top.glob("run_*"):
-            if d.is_dir() and _is_run_dir_name(d.name, instrument):
-                found.append((d.name, f"{top.name}/{d.name}", d))
+    hidden = _hidden_run_ids(root)
+    for directory, child_dirs, _files in os.walk(root, followlinks=False):
+        parent = Path(directory)
+        child_dirs[:] = [name for name in child_dirs
+                         if not (parent / name).is_symlink() and not (parent / name).is_junction()
+                         and not (parent == root and name == RESULTS_ARCHIVE_NAME)]
+        if parent != root and _is_run_dir_name(parent.name, instrument) \
+                and parent.relative_to(root).as_posix() not in hidden:
+            found.append((parent.name, parent.relative_to(root).as_posix(), parent))
     for _name, run_id, d in sorted(found, key=lambda t: (t[0], t[1])):
         # A trades csv (or summary json) confirms this is a real backtest run.
         if (d / f"{instrument}_trades.csv").exists() or (d / f"{instrument}_summary.json").exists():

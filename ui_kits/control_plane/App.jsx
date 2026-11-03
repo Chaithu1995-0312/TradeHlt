@@ -59,7 +59,7 @@ function App() {
   const onJump = (id) => { /* no-op stub: would scroll launcher */ };
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(120deg,#0f1724,#1a2438)", color: "#e6edf7", fontFamily: '"Segoe UI", system-ui, Arial, sans-serif', fontSize: 13 }}>
+    <div style={{ minHeight: "100vh", background: "linear-gradient(120deg,var(--surface-canvas),var(--surface-card))", color: "var(--text-primary)", fontFamily: '"Segoe UI", system-ui, Arial, sans-serif', fontSize: 13 }}>
       <Header view={view} setView={setView} onHelp={() => setTourOpen(true)} />
       {view === "runs" ? (
         <main style={{ display: "grid", gridTemplateColumns: "310px 380px 1fr", gap: 14, padding: 14, minHeight: "calc(100vh - 56px)", boxSizing: "border-box" }}>

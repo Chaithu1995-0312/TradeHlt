@@ -44,17 +44,17 @@ function IntelligencePage({ activeSub, selectedInstrument }) {
                 stroke="rgba(34,211,238,.25)" strokeWidth="1.5" />
             ))}
             {/* Edge labels */}
-            <text x="148" y="78"  fontSize="9" fill="#7f8da6" textAnchor="middle">0.62</text>
-            <text x="148" y="178" fontSize="9" fill="#7f8da6" textAnchor="middle">0.41</text>
-            <text x="240" y="180" fontSize="9" fill="#7f8da6" textAnchor="middle">0.38</text>
-            <text x="322" y="78"  fontSize="9" fill="#7f8da6" textAnchor="middle">0.71</text>
-            <text x="380" y="135" fontSize="9" fill="#7f8da6" textAnchor="middle">0.55</text>
+            <text x="148" y="78"  fontSize="9" fill="var(--text-muted)" textAnchor="middle">0.62</text>
+            <text x="148" y="178" fontSize="9" fill="var(--text-muted)" textAnchor="middle">0.41</text>
+            <text x="240" y="180" fontSize="9" fill="var(--text-muted)" textAnchor="middle">0.38</text>
+            <text x="322" y="78"  fontSize="9" fill="var(--text-muted)" textAnchor="middle">0.71</text>
+            <text x="380" y="135" fontSize="9" fill="var(--text-muted)" textAnchor="middle">0.55</text>
             {/* Nodes */}
             {[
-              { x:240, y:130, label:"CRT v5",       r:30, color:"#22d3ee", textColor:"#0f1724", bold:true },
+              { x:240, y:130, label:"CRT v5",       r:30, color:"var(--action-primary)", textColor:"var(--surface-canvas)", bold:true },
               { x:100, y:60,  label:"Cluster Drift", r:22, color:"#a78bfa", textColor:"#fff",   bold:false },
               { x:100, y:200, label:"Sweep",         r:22, color:"#22c55e", textColor:"#fff",   bold:false },
-              { x:240, y:210, label:"Range",         r:22, color:"#facc15", textColor:"#0f1724",bold:false },
+              { x:240, y:210, label:"Range",         r:22, color:"#facc15", textColor:"var(--surface-canvas)",bold:false },
               { x:380, y:60,  label:"Pattern",       r:22, color:"#f97316", textColor:"#fff",   bold:false },
               { x:380, y:200, label:"TP2 Hit",       r:22, color:"#22c55e", textColor:"#fff",   bold:false },
               { x:60,  y:130, label:"SL",            r:16, color:"#ef4444", textColor:"#fff",   bold:false },
@@ -109,9 +109,9 @@ function IntelligencePage({ activeSub, selectedInstrument }) {
           {/* SVG circle of states */}
           <svg width="220" height="220" viewBox="0 0 220 220">
             {/* Center hub */}
-            <circle cx="110" cy="110" r="28" fill="rgba(34,211,238,.15)" stroke="#22d3ee" strokeWidth="1.5" />
-            <text x="110" y="107" textAnchor="middle" fontSize="9" fontWeight="700" fill="#22d3ee">CRT</text>
-            <text x="110" y="118" textAnchor="middle" fontSize="9" fontWeight="700" fill="#22d3ee">Engine</text>
+            <circle cx="110" cy="110" r="28" fill="rgba(34,211,238,.15)" stroke="var(--action-primary)" strokeWidth="1.5" />
+            <text x="110" y="107" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--action-primary)">CRT</text>
+            <text x="110" y="118" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--action-primary)">Engine</text>
             {/* State nodes around the circle */}
             {[
               { label:"Range",        x:110, y:22,  color:"#facc15" },
@@ -119,13 +119,13 @@ function IntelligencePage({ activeSub, selectedInstrument }) {
               { label:"Volatile",     x:197, y:155, color:"#ef4444" },
               { label:"Low Vol",      x:110, y:198, color:"#a78bfa" },
               { label:"Breakout",     x:23,  y:155, color:"#f97316" },
-              { label:"Sweep Zone",   x:23,  y:66,  color:"#22d3ee" },
+              { label:"Sweep Zone",   x:23,  y:66,  color:"var(--action-primary)" },
             ].map(s => (
               <g key={s.label}>
                 <line x1="110" y1="110" x2={s.x} y2={s.y} stroke="rgba(255,255,255,.08)" strokeWidth="1" />
                 <circle cx={s.x} cy={s.y} r="20" fill={s.color} opacity="0.85" />
                 <text x={s.x} y={s.y + 1} textAnchor="middle" dominantBaseline="middle"
-                  fontSize="7" fontWeight="700" fill="#0f1724">{s.label}</text>
+                  fontSize="7" fontWeight="700" fill="var(--surface-canvas)">{s.label}</text>
               </g>
             ))}
           </svg>

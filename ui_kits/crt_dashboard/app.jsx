@@ -4,9 +4,13 @@
 
 function CrtDashboard() {
   // ── Navigation ────────────────────────────────────────────────────────────
-  const [activePage, setActivePage] = React.useState("Executive");
-  const [activeSub,  setActiveSub]  = React.useState("Executive");
-  window.__crtNav = (page) => { setActivePage(page); setActiveSub(page); };
+  const [activePage, setActivePage] = React.useState("Client Demo");
+  const [activeSub,  setActiveSub]  = React.useState("Client Demo");
+  const [navigationOpen, setNavigationOpen] = React.useState(false);
+  const [workspaceScope,setWorkspaceScope] = React.useState({category:"All checks",methodId:"performance",direction:"LONG"});
+  const [workspaceEvidence,setWorkspaceEvidence] = React.useState(null);
+  const onWorkspaceEvidence = React.useCallback(value=>setWorkspaceEvidence(value),[]);
+  window.__crtNav = navigate;
 
   // ── Instrument state ──────────────────────────────────────────────────────
   const [instruments,       setInstruments]       = React.useState(["EURUSD"]);
@@ -17,12 +21,13 @@ function CrtDashboard() {
 
   // ── Run state (per-instrument backtest runs) ──────────────────────────────
   const [runs,              setRuns]              = React.useState([]);
-  const [selectedRun,       setSelectedRun]       = React.useState(
-    () => localStorage.getItem("crt_run") || ""
-  );
+  const [selectedRun,       setSelectedRun]       = React.useState("");
   const [runLoading,        setRunLoading]        = React.useState(false);
   // Consolidated Executive Overview payload for (instrument, run).
   const [executive,         setExecutive]         = React.useState(null);
+  const [refreshKey, setRefreshKey] = React.useState(0);
+  const [executiveError, setExecutiveError] = React.useState("");
+  const [showGuide, setShowGuide] = React.useState(false);
 
   // ── Runtime data state ────────────────────────────────────────────────────
   const [status,         setStatus]         = React.useState(null);
@@ -32,10 +37,10 @@ function CrtDashboard() {
   const [oppStats,       setOppStats]       = React.useState(null);
 
   // ── Global (non-instrument-scoped) registry data ──────────────────────────
-  const [models,         setModels]         = React.useState(window.MODELS         || []);
-  const [zoneModels,     setZoneModels]     = React.useState(window.ZONE_GATE_MODELS|| []);
-  const [rrModels,       setRrModels]       = React.useState(window.RR_MODELS      || []);
-  const [tradenetModels, setTradenetModels] = React.useState(window.TRADENET_MODELS|| []);
+  const [models,         setModels]         = React.useState([]);
+  const [zoneModels,     setZoneModels]     = React.useState([]);
+  const [rrModels,       setRrModels]       = React.useState([]);
+  const [tradenetModels, setTradenetModels] = React.useState([]);
   const [backtestHistory,setBacktestHistory]= React.useState([]);
   const [scanJobs,             setScanJobs]             = React.useState([]);
   const [opportunityAnalytics, setOpportunityAnalytics] = React.useState(null);
@@ -97,8 +102,16 @@ function CrtDashboard() {
 
   // ── On mount + instrument change: full data reload ────────────────────────
   React.useEffect(() => {
+    let cancelled = false;
     setInstrumentLoading(true);
     setRunLoading(true);
+    setStatus(null);
+    setTrades([]);
+    setTradeKpis(null);
+    setEquity([]);
+    setOppStats(null);
+    setScanJobs([]);
+    setOpportunityAnalytics(null);
     localStorage.setItem("crt_instrument", selectedInstrument);
 
     Promise.allSettled([
@@ -115,6 +128,7 @@ function CrtDashboard() {
       window.ApiClient.fetchOpportunityAnalytics(selectedInstrument),
       window.ApiClient.fetchRuns(selectedInstrument),
     ]).then(([sR, tR, eR, oR, mR, zgR, rrR, tnR, btR, sjR, oaR, rR]) => {
+      if (cancelled) return;
       if (sR.status === "fulfilled") setStatus(sR.value);
 
       if (tR.status === "fulfilled") {
@@ -199,16 +213,8 @@ function CrtDashboard() {
         const list = rR.value.runs || [];
         setRuns(list);
         const ids = list.map(r => r.run_id);
-        const stored = localStorage.getItem("crt_run");
-        // Keep a stored run only if it belongs to this instrument; else reset.
-        if (stored && ids.includes(stored)) {
-          setSelectedRun(stored);
-        } else if (!stored && ids.length) {
-          localStorage.setItem("crt_run", ids[0]);
-          setSelectedRun(ids[0]);
-        } else if (!ids.includes(selectedRun)) {
-          setSelectedRun("");
-        }
+        // Selecting a run is an explicit workspace step, never an automatic default.
+        setSelectedRun(current=>ids.includes(current)?current:"");
       } else {
         setRuns([]);
       }
@@ -216,16 +222,19 @@ function CrtDashboard() {
 
       setInstrumentLoading(false);
     });
-  }, [selectedInstrument]);
+    return () => { cancelled = true; };
+  }, [selectedInstrument, refreshKey]);
 
   // ── 30s lightweight refresh (status + trades + equity only) ──────────────
   React.useEffect(() => {
+    let cancelled = false;
     const id = setInterval(function () {
       Promise.allSettled([
         window.ApiClient.fetchStatus(selectedInstrument),
         window.ApiClient.fetchTrades(selectedInstrument),
         window.ApiClient.fetchEquityCurve(selectedInstrument),
       ]).then(function ([sR, tR, eR]) {
+        if (cancelled) return;
         if (sR.status === "fulfilled") setStatus(sR.value);
         if (tR.status === "fulfilled") {
           const recs = tR.value.records || [];
@@ -235,20 +244,54 @@ function CrtDashboard() {
         if (eR.status === "fulfilled") setEquity(mapEquity(eR.value.curve));
       });
     }, 30000);
-    return function () { clearInterval(id); };
+    return function () { cancelled = true; clearInterval(id); };
   }, [selectedInstrument]);
 
   // ── Executive Overview (run-scoped): fetch when both instrument + run set ──
   const execReady = !!selectedInstrument && !!selectedRun;
+  const workspaceReady=execReady && !runLoading && runs.some(run=>run.run_id===selectedRun) && workspaceEvidence?.ready && workspaceEvidence.instrument===selectedInstrument && workspaceEvidence.run===selectedRun;
+  function navigate(page, sub) {
+    if (!workspaceCanNavigate(page,workspaceReady,activePage)) return;
+    setActivePage(page);
+    setActiveSub(sub || page);
+    setNavigationOpen(false);
+    document.getElementById("main-content")?.scrollTo({top:0});
+  }
+  React.useEffect(()=>{if(activePage!=="Client Demo" && activePage!=="Admin" && activePage!=="Research" && !workspaceReady){setActivePage("Client Demo");setActiveSub("Client Demo");}},[selectedInstrument,selectedRun,workspaceReady,activePage]);
   React.useEffect(() => {
+    let cancelled = false;
+    setExecutive(null);
+    setExecutiveError("");
     if (!execReady) { setExecutive(null); return; }
     window.ApiClient.fetchExecutive(selectedInstrument, selectedRun)
-      .then(d => { setExecutive(d); localStorage.setItem("crt_run", selectedRun); })
-      .catch(() => { setExecutive(null); });
-  }, [selectedInstrument, selectedRun]);
+      .then(d => { if (cancelled) return; setExecutive(d); localStorage.setItem("crt_run", selectedRun); })
+      .catch(e => { if (!cancelled) { setExecutive(null); setExecutiveError(e.message); } });
+    return () => { cancelled = true; };
+  }, [selectedInstrument, selectedRun, refreshKey]);
+
+  // Re-read the run list (e.g. after a Backtest Lab launch finishes) and
+  // optionally select a run from it; resolves with the fresh list.
+  function refreshRuns(selectId) {
+    return window.ApiClient.fetchRuns(selectedInstrument).then(d => {
+      const list = d.runs || [];
+      setRuns(list);
+      if (selectId && list.some(r => r.run_id === selectId)) setSelectedRun(selectId);
+      return list;
+    });
+  }
 
   // ── Shared runtime props (passed to every page) ───────────────────────────
   const runtimeProps = {
+    navigate,
+    workspaceScope,
+    onWorkspaceScopeChange:setWorkspaceScope,
+    onWorkspaceEvidence,
+    initialDirection:workspaceMethodDirection(workspaceMethodById(workspaceScope.methodId),workspaceScope.direction),
+    refreshKey,
+    refreshDashboard: () => setRefreshKey(k => k + 1),
+    executiveError,
+    setSelectedRun,
+    refreshRuns,
     selectedInstrument,
     instruments,
     instrumentLoading,
@@ -278,9 +321,11 @@ function CrtDashboard() {
 
   // ── Pages ─────────────────────────────────────────────────────────────────
   const PAGES = [
+    { id: "Client Demo", Component: ClientWorkspace },
     { id: "Executive",    Component: ExecutivePage    },
     { id: "Runtime",      Component: RuntimePage      },
     { id: "Research",     Component: ResearchPage     },
+    { id: "Validation",   Component: ValidationPage   },
     { id: "Models",       Component: ModelsPage       },
     { id: "Trades",       Component: TradesPage       },
     { id: "Backtests",    Component: BacktestsPage    },
@@ -294,35 +339,55 @@ function CrtDashboard() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <TopBar
         activePage={activePage}
-        onNav={(p) => { if (p === "Executive" && !execReady) return; setActivePage(p); setActiveSub(p); }}
+        onNav={navigate}
         instruments={instruments}
         selectedInstrument={selectedInstrument}
         instrumentLoading={instrumentLoading}
         status={status}
-        onInstrumentChange={(inst) => { setSelectedInstrument(inst); setSelectedRun(""); }}
+        onInstrumentChange={(inst) => { if (inst === selectedInstrument) return; localStorage.removeItem("crt_run"); setSelectedInstrument(inst); setSelectedRun(""); }}
         runs={runs}
         selectedRun={selectedRun}
         runLoading={runLoading}
         onRunChange={(r) => setSelectedRun(r)}
         execDisabled={!execReady}
+        workspaceOnly
       />
+      <button className="mobile-navigation-toggle" type="button" onClick={() => navigate("Client Demo")}>
+        <span>{activePage === "Client Demo" ? "Client Workspace" : activePage}</span><span>{activePage === "Client Demo" ? "Workspace home" : "Back to workspace ←"}</span>
+      </button>
       <div className="app-body">
         <SidebarNew
           activePage={activePage}
           activeSub={activeSub}
-          onNav={(p) => { if (p === "Executive" && !execReady) return; setActivePage(p); }}
-          onSubNav={setActiveSub}
+          onNav={navigate}
+          navigationOpen={navigationOpen}
           execDisabled={!execReady}
+          workspaceOnly
         />
-        <div className="content-area">
+        <main className="content-area" id="main-content" tabIndex={-1}>
+          <OperationsControl selectedInstrument={selectedInstrument} selectedRun={selectedRun}/>
+          {activePage!=="Client Demo" && <div className="workspace-return"><button className="btn outline" onClick={()=>navigate("Client Demo")}>← Back to Client Workspace</button><span className="muted">Choose another check from Research-method coverage.</span></div>}
+          <div className="showcase-toolbar">
+            <div className="workspace-context"><strong>{selectedInstrument} · {selectedRun ? "Saved-run workspace" : "Choose a saved run"}</strong><span className="muted">{instrumentLoading ? "Loading data…" : status ? "Backend available" : "Backend unavailable"}{selectedRun ? ` · ${selectedRun}` : " · Select a run above to inspect recorded results."}</span></div>
+            <div className="toolbar-actions">
+              <button className="btn outline" onClick={() => setShowGuide(v => !v)} aria-expanded={showGuide}>Showcase guide</button>
+              <button className="btn outline" onClick={() => setRefreshKey(k => k + 1)} disabled={instrumentLoading}>Refresh data</button>
+            </div>
+          </div>
+          {showGuide && <section className="card showcase-guide" aria-label="Showcase guide">
+            <h2>Explore the trading workflow</h2><p>Select an instrument and saved run, then explore its performance, candle replay and model registry. Saved results describe historical runs.</p>
+            <div className="toolbar-actions"><button className="btn outline" onClick={()=>navigate("Client Demo")}>Choose a check in Client Workspace</button></div>
+            <p className="muted">Runtime and Intelligence use recorded event artifacts with explicit sample boundaries. Model promotion and backtest launch buttons perform real actions.</p>
+          </section>}
           <active.Component
             activeSub={activeSub}
             setActiveSub={setActiveSub}
             {...runtimeProps}
           />
-        </div>
+        </main>
       </div>
     </div>
   );

@@ -7,10 +7,10 @@ function RuntimePage({ activeSub, status, equity, trades, selectedInstrument }) 
   const k  = {
     activeModel:  s.active_model_version || "—",
     modelKind:    "Gaussian",
-    killSwitch:   ks.tripped ? "TRIPPED" : "SAFE",
+    killSwitch:   !status ? "UNKNOWN" : ks.tripped ? "TRIPPED" : "Not tripped (reported)",
     convergence:  { value: s.active_model_corr != null ? (+s.active_model_corr).toFixed(4) : "—",
-                    label: s.active_model_corr > 0.05 ? "Good" : s.active_model_corr > 0.01 ? "Low" : "Poor" },
-    regime:       { value: "NORMAL", sub: "Auto" },
+                    label: s.active_model_corr == null ? "Not reported" : "Reported correlation" },
+    regime:       { value: "Not reported", sub: "" },
     trades24h:    { value: s.trades_last_24h || 0, sub: "" },
     pnl24h:       0,
   };
@@ -32,7 +32,7 @@ function RuntimePage({ activeSub, status, equity, trades, selectedInstrument }) 
           <div className="page-title">Runtime / Live Trading Dashboard</div>
           <div className="page-sub">Live Execution · Model Fusion · Real-time State</div>
         </div>
-        <div className="tb-pill"><span className="live-dot"></span>Connected — 15:35:42 UTC</div>
+        <div className="tb-pill">{status ? "Backend status loaded" : "Status unavailable"}</div>
       </div>
 
       {/* Signal Pipeline */}
@@ -62,7 +62,7 @@ function RuntimePage({ activeSub, status, equity, trades, selectedInstrument }) 
         <Kpi label="Convergence"   tone="num" value={kConvergenceVal} sub={kConvergenceLbl} />
         <Kpi label="Regime"        pill={{ kind: "live", text: (k.regime && k.regime.value) || "NORMAL" }} sub={(k.regime && k.regime.sub) || ""} />
         <Kpi label="Trades (24h)"  value={(k.trades24h && k.trades24h.value) || 0} sub={(k.trades24h && k.trades24h.sub) || ""} />
-        <Kpi label="Daily PnL (R)" tone="pos" value={`+${(k.pnl24h || 0).toFixed(2)}`} />
+        <Kpi label="Daily PnL (R)" value="Not reported" />
       </div>
 
       {/* Charts row */}
@@ -74,11 +74,11 @@ function RuntimePage({ activeSub, status, equity, trades, selectedInstrument }) 
             <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
               {(window.FUSION_SEGMENTS || []).map(s => (
                 <div key={s.label} style={{ display:"flex", justifyContent:"space-between", fontSize:12 }}>
-                  <span style={{ color:"#b6c0d6" }}>
+                  <span style={{ color:"var(--text-muted)" }}>
                     <span style={{ display:"inline-block", width:7, height:7, borderRadius:"50%", background:s.color, marginRight:7 }} />
                     {s.label}
                   </span>
-                  <span className="mono" style={{ color:"#e6edf7" }}>{s.value.toFixed(2)}</span>
+                  <span className="mono" style={{ color:"var(--text-primary)" }}>{s.value.toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -129,7 +129,7 @@ function RuntimePage({ activeSub, status, equity, trades, selectedInstrument }) 
 
         <div className="card">
           <div className="card-title">Equity Curve (R) <span className="right">All Time ▾</span></div>
-          <LineChart values={equity || []} color="#22d3ee" height={170} />
+          <LineChart values={equity || []} color="var(--action-primary)" height={170} />
         </div>
       </div>
 

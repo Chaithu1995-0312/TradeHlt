@@ -12,7 +12,7 @@ function Sparkline({ points, color }) {
   const fy = (y) => h - pad - ((y - yMin) / yRange) * (h - pad * 2);
   const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${fx(p.t).toFixed(1)},${fy(p.v).toFixed(1)}`).join(" ");
   const area = `${path} L${fx(xMax).toFixed(1)},${h - pad} L${fx(xMin).toFixed(1)},${h - pad} Z`;
-  const c = color || "#0ea5a3";
+  const c = color || "var(--action-primary)";
   const last = points[points.length - 1];
   return (
     <svg width={w} height={h} style={{ display: "block" }} viewBox={`0 0 ${w} ${h}`}>

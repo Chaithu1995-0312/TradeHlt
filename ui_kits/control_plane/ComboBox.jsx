@@ -45,10 +45,10 @@ function ComboBox({ value, options, multi, placeholder, onChange, allowFreeText 
 
   const fieldStyle = {
     width: "100%", boxSizing: "border-box",
-    background: "#0d1626",
-    border: `1px solid ${isInvalid ? "#ef4444" : "#23364e"}`,
+    background: "var(--surface-card)",
+    border: `1px solid ${isInvalid ? "var(--status-error)" : "var(--border-subtle)"}`,
     borderRadius: 8, padding: multi ? "5px 6px" : "8px 10px",
-    fontSize: 13, color: "#e6edf7",
+    fontSize: 13, color: "var(--text-primary)",
     display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center",
     cursor: "text", minHeight: 36,
   };
@@ -59,14 +59,14 @@ function ComboBox({ value, options, multi, placeholder, onChange, allowFreeText 
         {multi && selected.map(v => (
           <span key={v} style={{
             display: "inline-flex", alignItems: "center", gap: 4,
-            background: "#122033", border: `1px solid ${options.includes(v) ? "#23364e" : "#ef4444"}`,
-            color: options.includes(v) ? "#0ea5a3" : "#ef4444",
+            background: "var(--surface-card)", border: `1px solid ${options.includes(v) ? "var(--border-subtle)" : "var(--status-error)"}`,
+            color: options.includes(v) ? "var(--action-primary)" : "var(--status-error)",
             borderRadius: 16, padding: "1px 4px 1px 8px", fontSize: 11,
             fontFamily: "ui-monospace,Menlo,monospace",
           }}>
             {v}
             <span onClick={(e) => { e.stopPropagation(); removeChip(v); }}
-                  style={{ cursor: "pointer", padding: "0 4px", color: "#9fb0c8" }}>×</span>
+                  style={{ cursor: "pointer", padding: "0 4px", color: "var(--text-muted)" }}>×</span>
           </span>
         ))}
         <input
@@ -89,22 +89,22 @@ function ComboBox({ value, options, multi, placeholder, onChange, allowFreeText 
           placeholder={(multi && selected.length === 0) ? (placeholder || "Select…") : (!multi && !selected) ? (placeholder || "Select…") : ""}
           style={{
             flex: 1, minWidth: 80, border: "none", outline: "none",
-            background: "transparent", color: "#e6edf7", fontSize: 13,
+            background: "transparent", color: "var(--text-primary)", fontSize: 13,
             fontFamily: "inherit", padding: multi ? "4px 6px" : 0,
           }}
         />
-        <span style={{ color: "#9fb0c8", fontSize: 10, marginLeft: 4 }}>{open ? "▴" : "▾"}</span>
+        <span style={{ color: "var(--text-muted)", fontSize: 10, marginLeft: 4 }}>{open ? "▴" : "▾"}</span>
       </div>
 
       {open && (
         <div style={{
           position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0,
-          background: "#091121", border: "1px solid #23364e", borderRadius: 8,
+          background: "var(--surface-raised)", border: "1px solid var(--border-subtle)", borderRadius: 8,
           maxHeight: 220, overflow: "auto", zIndex: 50,
           boxShadow: "0 8px 24px rgba(0,0,0,.4)",
         }}>
           {filtered.length === 0 && (
-            <div style={{ padding: "8px 10px", fontSize: 12, color: "#9fb0c8" }}>
+            <div style={{ padding: "8px 10px", fontSize: 12, color: "var(--text-muted)" }}>
               {allowFreeText ? "No matches — press Enter to use as free text" : "No matches"}
             </div>
           )}
@@ -118,7 +118,7 @@ function ComboBox({ value, options, multi, placeholder, onChange, allowFreeText 
                   padding: "6px 10px", fontSize: 12,
                   cursor: "pointer",
                   background: isSel ? "rgba(14,165,163,.08)" : "transparent",
-                  color: isSel ? "#0ea5a3" : "#e6edf7",
+                  color: isSel ? "var(--action-primary)" : "var(--text-primary)",
                   fontFamily: "ui-monospace,Menlo,monospace",
                   display: "flex", justifyContent: "space-between", alignItems: "center",
                 }}
@@ -126,7 +126,7 @@ function ComboBox({ value, options, multi, placeholder, onChange, allowFreeText 
                 onMouseLeave={(e) => e.currentTarget.style.background = isSel ? "rgba(14,165,163,.08)" : "transparent"}
               >
                 <span>{opt}</span>
-                {isSel && <span style={{ color: "#0ea5a3", fontSize: 11 }}>✓</span>}
+                {isSel && <span style={{ color: "var(--action-primary)", fontSize: 11 }}>✓</span>}
               </div>
             );
           })}
@@ -134,7 +134,7 @@ function ComboBox({ value, options, multi, placeholder, onChange, allowFreeText 
       )}
 
       {isInvalid && (
-        <div style={{ marginTop: 4, fontSize: 11, color: "#ef4444" }}>
+        <div style={{ marginTop: 4, fontSize: 11, color: "var(--status-error)" }}>
           Value not in allowed list.
         </div>
       )}

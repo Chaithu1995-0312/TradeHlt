@@ -135,6 +135,27 @@ class ControlPlaneAPI:
     def logs_payload(self, run_id: str) -> dict[str, Any]:
         return {"run_id": run_id, "logs": self.manager.read_logs(run_id)}
 
+    def logs_tail_payload(self, run_id: str, tail_bytes: int) -> dict[str, Any]:
+        """Last ``tail_bytes`` of each job log (backtest logs can reach hundreds of MB)."""
+        if tail_bytes <= 0:
+            raise ValueError("tail_bytes must be a positive integer")
+        record = self.manager.get_run(run_id)
+        if not record:
+            raise KeyError(f"Run not found: {run_id}")
+        logs: dict[str, str] = {}
+        sizes: dict[str, int] = {}
+        for key, path in record.log_paths.items():
+            p = Path(path)
+            if not p.is_file():
+                logs[key], sizes[key] = "", 0
+                continue
+            with open(p, "rb") as handle:
+                handle.seek(0, 2)
+                sizes[key] = handle.tell()
+                handle.seek(max(0, sizes[key] - tail_bytes))
+                logs[key] = handle.read().decode("utf-8", errors="replace")
+        return {"run_id": run_id, "tail_bytes": tail_bytes, "sizes": sizes, "logs": logs}
+
     def artifacts_payload(self, run_id: str) -> dict[str, Any]:
         run = self.manager.get_run(run_id)
         if not run:
@@ -1666,6 +1687,9 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
             raise ValueError("Expected JSON object body.")
 
         def do_GET(self) -> None:
+            from src.control_plane.operations import handle
+            if handle(self):
+                return
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
             query = urllib.parse.parse_qs(parsed.query)
@@ -1680,6 +1704,79 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                 if path == "/api/status":
                     _inst = query.get("instrument", ["EURUSD"])[0]
                     self._send_json(HTTPStatus.OK, dash_api.status_payload(_inst))
+                    return
+                if path == "/api/system_health":
+                    # Measured filesystem observations, independent of trading decisions.
+                    from src.control_plane.dashboard_observability import system_health
+                    try:
+                        payload = system_health(query.get("instrument", ["EURUSD"])[0])
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK, payload)
+                    return
+                if path == "/api/run_evidence":
+                    from src.control_plane.dashboard_observability import run_evidence
+                    try:
+                        limit = int(query.get("limit", [str(_CP["monitor_history_default"])])[0])
+                        if not 1 <= limit <= _CP["chart_limit_default"]:
+                            raise ValueError("event limit outside permitted range")
+                        payload = run_evidence(query.get("instrument", ["EURUSD"])[0],
+                                               query.get("run_id", [""])[0], limit)
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK if payload.get("ok") else HTTPStatus.NOT_FOUND, payload)
+                    return
+                if path == "/api/research_capabilities":
+                    from src.control_plane.research_capabilities import research_capabilities
+                    self._send_json(HTTPStatus.OK, research_capabilities())
+                    return
+                if path == "/api/research_readiness":
+                    from src.control_plane.research_readiness import research_readiness
+                    try:
+                        payload = research_readiness(query.get("instrument", [""])[0],
+                            query.get("run_id", [""])[0], query.get("method", [""])[0],
+                            query.get("direction", ["LONG"])[0])
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK if payload.get("ok") else HTTPStatus.NOT_FOUND, payload)
+                    return
+                if path == "/api/research_corpora":
+                    from src.control_plane.research_execution import research_corpora
+                    try:
+                        payload = research_corpora(query.get("instrument", [""])[0])
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK, payload)
+                    return
+                if path == "/api/research_execution/list":
+                    from src.control_plane.research_execution import list_executions
+                    self._send_json(HTTPStatus.OK, list_executions(api.manager))
+                    return
+                if path == "/api/research_execution/result":
+                    from src.control_plane.research_execution import execution_report
+                    try:
+                        payload = execution_report(query.get("execution_id", [""])[0])
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK, payload)
+                    return
+                if path == "/api/model_evidence":
+                    from src.control_plane.dashboard_observability import model_evidence
+                    self._send_json(HTTPStatus.OK, model_evidence(_CP["monitor_history_default"]))
+                    return
+                if path == "/api/job_status":
+                    record = api.manager.get_run(query.get("job_id", [""])[0])
+                    if record is None:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Job not found"})
+                    else:
+                        self._send_json(HTTPStatus.OK, {"ok": True, "job": {
+                            key: getattr(record, key) for key in
+                            ("run_id", "status", "exit_code", "error", "started_at", "ended_at")}})
                     return
                 if path == "/api/models":
                     self._send_json(HTTPStatus.OK, dash_api.models_payload())
@@ -1749,6 +1846,20 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     return
                 if path == "/api/backtest_history":
                     self._send_json(HTTPStatus.OK, dash_api.backtest_history_payload())
+                    return
+                # ── Backtest Lab (run-scoped, period-filtered; ui_kits/crt_dashboard page5) ──
+                if path == "/api/backtest_lab/options":
+                    from src.control_plane import backtest_lab_api as _bl
+                    instrument = query.get("instrument", ["EURUSD"])[0]
+                    self._send_json(HTTPStatus.OK, _bl.options_payload(instrument))
+                    return
+                if path == "/api/backtest_lab":
+                    from src.control_plane import backtest_lab_api as _bl
+                    instrument = query.get("instrument", ["EURUSD"])[0]
+                    run_id     = query.get("run_id", [""])[0] or None
+                    start      = query.get("start", [""])[0] or None
+                    end        = query.get("end", [""])[0] or None
+                    self._send_json(HTTPStatus.OK, _bl.lab_payload(instrument, run_id, start, end))
                     return
                 if path == "/api/chart_series":
                     instrument = query.get("instrument", ["EURUSD"])[0]
@@ -1940,7 +2051,16 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     return
                 if path.startswith("/runs/") and path.endswith("/logs"):
                     run_id = path.split("/")[2]
-                    self._send_json(HTTPStatus.OK, api.logs_payload(run_id))
+                    tail = query.get("tail_bytes", [""])[0]
+                    if not tail:
+                        self._send_json(HTTPStatus.OK, api.logs_payload(run_id))
+                        return
+                    try:
+                        payload = api.logs_tail_payload(run_id, int(tail))
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK, payload)
                     return
                 if path.startswith("/runs/") and path.endswith("/artifacts"):
                     run_id = path.split("/")[2]
@@ -2095,6 +2215,9 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
             self.end_headers()
 
         def do_POST(self) -> None:
+            from src.control_plane.operations import handle
+            if handle(self,post=True):
+                return
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
             try:
@@ -2198,6 +2321,38 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     code   = HTTPStatus.OK if result.get("ok") else HTTPStatus.BAD_GATEWAY
                     self._send_json(code, result)
                     return
+                if path in ("/api/research_execution/preflight", "/api/research_execution/run"):
+                    from src.control_plane.research_execution import prepare_execution, launch_execution
+                    body = self._read_json_body()
+                    try:
+                        if path.endswith("/preflight"):
+                            payload = {"ok": True, "plan": prepare_execution(body)}
+                        else:
+                            payload = launch_execution(body, api.manager)
+                    except (ValueError, KeyError, OSError) as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK if path.endswith("/preflight") else HTTPStatus.CREATED, payload)
+                    return
+                if path == "/api/backtest_lab/run":
+                    # Cut the dated corpus window, then start backtest.v2 through the
+                    # same JobManager path as POST /commands/backtest.v2/runs.
+                    from src.control_plane import backtest_lab_api as _bl
+                    body = self._read_json_body()
+                    try:
+                        prep = _bl.prepare_launch(
+                            instrument=str(body.get("instrument", "")),
+                            start=str(body.get("start", "")),
+                            end=str(body.get("end", "")),
+                            model_set=str(body.get("model_set", "calibrated")),
+                            strategy=body.get("strategy") or None,
+                        )
+                    except _bl.LaunchError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    job = api.create_run_payload(command_id="backtest.v2", args=prep["job_args"])
+                    self._send_json(HTTPStatus.CREATED, {"ok": True, **prep, "job": job["run"]})
+                    return
                 # ── Existing routes ───────────────────────────────────────────
                 if path.startswith("/commands/") and path.endswith("/runs"):
                     command_id = path[len("/commands/") : -len("/runs")]
@@ -2249,6 +2404,12 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
     return Handler
 
 
+class ControlPlaneHTTPServer(ThreadingHTTPServer):
+    # A dashboard refresh issues several read requests together. Let the OS queue
+    # the burst rather than refusing connections at HTTPServer's tiny default.
+    request_queue_size = socket.SOMAXCONN
+
+
 class ControlPlaneServer:
     def __init__(self, host: str = "127.0.0.1", port: int = 8787, manager: JobManager | None = None) -> None:
         self._host = host
@@ -2280,7 +2441,7 @@ class ControlPlaneServer:
         if self._httpd is not None:
             return
         handler = create_handler(self._api, self._dash_api, self._report_api, self._context_api, self._knowledge_api)
-        self._httpd = ThreadingHTTPServer((self._host, self._port), handler)
+        self._httpd = ControlPlaneHTTPServer((self._host, self._port), handler)
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
         self._thread.start()
 

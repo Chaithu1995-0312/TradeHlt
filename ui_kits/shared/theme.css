@@ -1,0 +1,63 @@
+/* Shared semantic colors. Legacy names are aliases during kit migration. */
+:root[data-appearance] {
+  color-scheme: var(--appearance-mode, dark);
+  --bg: var(--surface-canvas);
+  --panel: var(--surface-card);
+  --panel-2: var(--surface-raised);
+  --panel-3: var(--surface-selected);
+  --text: var(--text-primary);
+  --ink: var(--text-primary);
+  --muted: var(--text-muted);
+  --muted-2: var(--text-muted);
+  --title: var(--text-primary);
+  --title-sub: var(--text-muted);
+  --line: var(--border-subtle);
+  --line-2: var(--border-control);
+  --accent: var(--action-primary);
+  --accent-2: var(--action-link);
+  --sel: var(--surface-selected);
+}
+html[data-appearance] body { background:var(--surface-canvas); color:var(--text-primary); }
+html[data-appearance] body[data-kit="research-navigator"] #meta, html[data-appearance] body[data-kit="research-navigator"] label,
+html[data-appearance] body[data-kit="research-navigator"] .muted, html[data-appearance] body[data-kit="research-navigator"] dt { color:var(--text-muted); }
+html[data-appearance] body[data-kit="research-navigator"] :is(.banner,.warn,#list,#detail,.card,table,.row,nav button,.controls button,pre,th) { background:var(--surface-card); color:var(--text-primary); border-color:var(--border-subtle); }
+html[data-appearance] body[data-kit="research-navigator"] :is(th,td,.row) { border-color:var(--border-subtle); }
+html[data-appearance] body[data-kit="research-navigator"] .row.on { background:var(--surface-selected); }
+html[data-appearance] body[data-kit="research-navigator"] nav button[aria-pressed="true"] { background:var(--action-primary); color:var(--action-on-primary); }
+html[data-appearance] :focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+html[data-appearance] .btn:not(.outline):not(.ghost):not(.warning):hover:not(:disabled) { background:color-mix(in srgb,var(--action-primary),var(--action-on-primary) 12%); }
+html[data-appearance] .btn:not(.outline):not(.ghost):not(.warning):active:not(:disabled) { background:color-mix(in srgb,var(--action-primary),var(--action-on-primary) 22%); }
+/* This control deliberately uses a fixed readable palette while editing a theme. */
+#appearance-launcher, #appearance-dialog { font:14px/1.5 "Segoe UI",system-ui,sans-serif; color:#f8fafc; }
+#appearance-launcher { position:fixed; right:16px; bottom:16px; z-index:999; background:#222936; border:1px solid #a8b3c4; border-radius:24px; padding:10px 18px; min-height:44px; cursor:pointer; box-shadow:0 2px 14px #0006; }
+#appearance-dialog { color-scheme:dark; width:min(620px,calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; padding:24px; border:1px solid #a8b3c4; border-radius:14px; background:#171b21; }
+#appearance-dialog::backdrop { background:#0009; }
+#appearance-dialog h2 { margin:0 0 6px; font-size:22px; color:#f8fafc; }
+#appearance-dialog p { margin:8px 0 16px; color:#cbd5e1; }
+#appearance-dialog label { display:block; font-size:14px; color:#f8fafc; }
+#appearance-dialog input, #appearance-dialog select, #appearance-dialog button { font:inherit; min-height:44px; box-sizing:border-box; border:1px solid #94a3b8; border-radius:6px; color:#f8fafc; background:#222936; }
+#appearance-dialog select { display:block; width:100%; padding:8px; margin:6px 0 16px; }
+#appearance-dialog button { padding:8px 12px; cursor:pointer; }
+#appearance-dialog button:disabled { opacity:.5; cursor:not-allowed; }
+#appearance-dialog button[data-apply] { background:#0055ff; color:#fff; }
+#appearance-dialog :focus-visible, #appearance-launcher:focus-visible { outline:3px solid #67e8f9; outline-offset:3px; }
+.appearance-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.appearance-fields > div { min-width:0; }
+#appearance-dialog .appearance-fields select { margin:4px 0 0; min-width:0; }
+.appearance-inputs { display:flex; gap:8px; margin-top:4px; }
+#appearance-dialog input[type=color] { width:48px; padding:3px; flex-shrink:0; }
+#appearance-dialog input[type=text] { width:100%; min-width:0; padding:8px; }
+#appearance-dialog input[aria-invalid=true] { border:2px solid #fca5a5; }
+#appearance-dialog details { margin-top:16px; }
+#appearance-dialog summary { cursor:pointer; min-height:44px; }
+.appearance-preview { border:1px solid var(--border-control); background:var(--surface-canvas); color:var(--text-primary); padding:16px; border-radius:8px; margin:16px 0; }
+.appearance-preview .appearance-card { padding:12px; background:var(--surface-card); border-radius:6px; }
+.appearance-preview .appearance-muted { color:var(--text-muted); }
+#appearance-dialog .appearance-preview button { background:var(--action-primary); color:var(--action-on-primary); border-color:var(--action-primary); }
+.appearance-preview table { border-collapse:collapse; width:100%; margin:12px 0; color:var(--text-primary); }
+.appearance-preview td, .appearance-preview th { text-align:left; padding:6px; border-bottom:1px solid var(--border-subtle); font-size:13px; }
+.appearance-preview svg { display:block; width:100%; height:50px; }
+.appearance-contrast { white-space:pre-line; font-size:13px; }
+.appearance-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:16px; }
+#appearance-message { min-height:21px; color:#fca5a5; }
+@media(max-width:480px) { .appearance-fields { grid-template-columns:1fr; } #appearance-dialog { padding:16px; } #appearance-launcher { right:10px; bottom:10px; } }

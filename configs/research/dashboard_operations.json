@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "profile": "BTCUSDT_M15_LONG_PAPER_V1",
+  "instrument": "BTCUSDT",
+  "timeframe": "M15",
+  "direction": "LONG",
+  "order_venue": "PAPER_ONLY",
+  "poll_seconds": 5,
+  "request_timeout_seconds": 8,
+  "history_limit": 1000,
+  "max_quote_age_ms": 30000,
+  "max_quote_future_ms": 5000,
+  "max_signal_age_seconds": 30,
+  "scope": "Isolated registered strategy with canonical Ultron/account admission. Public market-data GETs only. No funded venue.",
+  "fill_model": "Next fresh observed trade price after signal; configured component costs and taxes; quote-observed SL/TP exits. Between-poll excursions unobserved."
+}

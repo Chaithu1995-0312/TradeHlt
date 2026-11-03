@@ -1,0 +1,243 @@
+// Registry-backed hypothesis definition and design review. No strategy execution.
+function researchScopeKey(instrument,direction) { return `${instrument}|${direction}`; }
+function researchRowsForSide(records,direction) { return ["LONG","SHORT"].includes(direction) ? (records || []).filter(row=>matchesDirection(row,direction)) : []; }
+const HYPOTHESIS_RULE_OPERATORS={lt:'Less than (<)',lte:'At most (≤)',eq:'Equals (=)',neq:'Does not equal (≠)',gte:'At least (≥)',gt:'Greater than (>)'};
+function hypothesisDraftRules(value){return Array.isArray(value)?value.slice(0,12).map(row=>({fmId:typeof row?.fmId==='string'?row.fmId.slice(0,80):'',operator:typeof row?.operator==='string'?row.operator.slice(0,20):'',value:typeof row?.value==='string'?row.value.slice(0,80):''})):[];}
+function hypothesisRulesValid(rules,formulas){return Array.isArray(rules) && rules.length>0 && rules.length<=12 && rules.every(row=>row && formulas.some(f=>f.id===row.fmId) && Object.hasOwn(HYPOTHESIS_RULE_OPERATORS,row.operator) && typeof row.value==='string' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(row.value.trim()) && Number.isFinite(Number(row.value)));}
+function hypothesisRulesText(rules,formulas){return (rules || []).map(row=>`${formulas.find(f=>f.id===row.fmId)?.label || 'Unavailable FM'} ${HYPOTHESIS_RULE_OPERATORS[row.operator] || 'Choose comparison'} ${row.value}`).join(' AND ');}
+function hypothesisLoadDrafts(storage){
+  try{const saved=JSON.parse((storage || window.localStorage).getItem('crt.hypothesis-drafts.v1') || 'null');if(saved?.schema!==1 || !saved.scopes || typeof saved.scopes!=='object')return {};
+    return Object.fromEntries(Object.entries(saved.scopes).slice(0,200).filter(([key,value])=>/^[A-Z0-9_.-]+\|(LONG|SHORT)$/.test(key) && value && typeof value==='object').map(([key,value])=>[key,{...Object.fromEntries(['strategyId','fmId','questionId','conditionId','methodId'].map(name=>[name,typeof value[name]==='string'?value[name]:''])),rules:hypothesisDraftRules(value.rules),step:1,reviewedKey:null}]));
+  }catch{return {};}
+}
+function hypothesisSaveDrafts(studies,storage){
+  try{const scopes=Object.fromEntries(Object.entries(studies).map(([key,value])=>[key,{...Object.fromEntries(['strategyId','fmId','questionId','conditionId','methodId'].map(name=>[name,value[name]])),rules:hypothesisDraftRules(value.rules)}]));(storage || window.localStorage).setItem('crt.hypothesis-drafts.v1',JSON.stringify({schema:1,scopes}));return true;}catch{return false;}
+}
+function hypothesisChoices(catalog,study) {
+  const strategy=catalog?.strategies?.find(item=>item.id===study.strategyId);
+  const compatibleFormulas=(catalog?.formulas || []).filter(item=>strategy?.bindings.some(binding=>binding.fm_id===item.id)).map(item=>{const binding=strategy.bindings.find(row=>row.fm_id===item.id);return binding.selection_basis==='explicit_callable'?{...item,active:binding.selectable===true,selectable:binding.selectable===true,identity_status:'EXPLICIT_CALLABLE_IDENTITY'}:item;});
+  const formulas=compatibleFormulas.filter(item=>item.active && item.implementation_resolved && item.selectable===true);
+  const formula=formulas.find(item=>item.id===study.fmId);
+  const condition=catalog?.conditions?.find(item=>item.id===study.conditionId);
+  const question=catalog?.questions?.find(item=>item.id===study.questionId);
+  const method=catalog?.methods?.find(item=>item.id===study.methodId && item.available===true);
+  const custom=study.conditionId==='custom_rules',rulesValid=!custom || hypothesisRulesValid(study.rules,formulas);
+  return {strategy,formulas,compatibleFormulas,formula,condition,question,method,custom,rulesValid,valid:catalog?.ok===true && !!strategy && !!formula && !!condition && !!question && !!method && rulesValid && (!custom || method.id==='registered_design')};
+}
+function structuredHypothesis(catalog,study,instrument,direction) {
+  const choice=hypothesisChoices(catalog,study);
+  if(!choice.valid || !['LONG','SHORT'].includes(direction) || !instrument)return '';
+  if(choice.custom)return `For ${instrument} ${direction}, propose additional conditions for ${choice.strategy.name}: ${hypothesisRulesText(study.rules,choice.formulas)}. All conditions required, in addition to the existing strategy rules. Untested rule draft; no execution or outcome is attached.`;
+  return study.questionId==='net_expectancy'
+    ? `For ${instrument} ${direction}, does ${choice.strategy.name} under its existing configured rules produce positive net expectancy after unchanged account restrictions, costs and tax? Measurement focus: ${choice.formula.label}. No outcome is attached to this hypothesis.`
+    : `For ${instrument} ${direction}, how does ${choice.strategy.name} use ${choice.formula.label} under its existing configured rules?`;
+}
+function researchCanAdvance(study,step,data,queryKey) { return step===1 || (study.selectionValid===true && !!study.hypothesis?.trim() && (step===2 || (step===3 && study.step>=2 && data?.queryKey===queryKey))); }
+function researchCanExport(study,data,queryKey) { return study.step===3 && !!study.reviewed && researchCanAdvance(study,3,data,queryKey); }
+function StrategyRulesEvidence({strategy,identity}){
+  if(!strategy)return <p className="muted">Select a strategy to see its existing rules.</p>;
+  const rules=strategy.rules;
+  return <section className="strategy-rules" aria-label="Existing strategy rules"><h3>Existing strategy rules · {strategy.id}</h3>
+    <p className="muted">Source rule description, with settings from active configuration {identity?.version || '(unavailable)'}. These settings may differ from a saved run.</p>
+    <pre className="strategy-rule-description">{rules?.description || 'Rule evidence unavailable. Refresh the capability registry.'}</pre>
+    {(rules?.settings || []).map(item=><details key={item.section} open><summary>Active settings · {item.section}</summary>{item.available?<div className="table-scroll"><table className="dt"><thead><tr><th>Setting</th><th>Configured value</th></tr></thead><tbody>{Object.entries(item.values).map(([key,value])=><tr key={key}><td>{key.replaceAll('_',' ')}</td><td>{typeof value==='object'?JSON.stringify(value):String(value)}</td></tr>)}</tbody></table></div>:<p>Settings unavailable in the active configuration.</p>}</details>)}
+    {rules && !rules.settings?.length && <p className="muted">No configuration section could be verified for this strategy.</p>}
+    {rules?.compute_source && <details><summary>Inspect implementation · {strategy.source}:{rules.compute_line}</summary><pre className="strategy-rule-source">{rules.compute_source}</pre><p className="muted">Called helpers and shared account checks also apply.</p></details>}
+  </section>;
+}
+function HypothesisRuleBuilder({rules,formulas,valid,onChange}){
+  const change=(index,patch)=>onChange(rules.map((row,i)=>i===index?{...row,...patch}:row));
+  return <section className="strategy-rules" aria-label="New FM rule draft"><h3>Create new rules</h3>
+    <p>All new conditions must pass in addition to the existing strategy rules. Choose an available FM, a comparison and a value. Boolean observations use 1 for true and 0 for false.</p>
+    <p className="muted">Draft only: save and export conditions for review. Check each FM's meaning and units before choosing a value. Testing new rules is not available yet.</p>
+    {rules.map((row,index)=><fieldset className="hypothesis-rule-row" key={index}><legend>Rule {index+1}</legend>
+      <div><label htmlFor={`rule-fm-${index}`}>Available FM</label><select id={`rule-fm-${index}`} className="select" value={row.fmId} onChange={event=>change(index,{fmId:event.target.value})}><option value="">Choose an FM</option>{row.fmId && !formulas.some(f=>f.id===row.fmId) && <option value={row.fmId} disabled>Previously selected FM unavailable</option>}{formulas.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select></div>
+      <div><label htmlFor={`rule-operator-${index}`}>Comparison</label><select id={`rule-operator-${index}`} className="select" value={row.operator} onChange={event=>change(index,{operator:event.target.value})}><option value="">Choose comparison</option>{Object.entries(HYPOTHESIS_RULE_OPERATORS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
+      <div><label htmlFor={`rule-value-${index}`}>Value</label><input id={`rule-value-${index}`} className="select" type="text" inputMode="decimal" maxLength={80} placeholder="e.g. 30" value={row.value} onChange={event=>change(index,{value:event.target.value})}/></div>
+      <button className="btn outline" type="button" aria-label={`Remove rule ${index+1}`} onClick={()=>onChange(rules.filter((_,i)=>i!==index))}>Remove</button>
+      <p className="muted rule-meaning">{formulas.find(f=>f.id===row.fmId)?.description || 'Select an FM to see its registered meaning.'}</p>
+    </fieldset>)}
+    {!formulas.length && <p role="status">No available FMs are verified for this strategy. Rule creation is unavailable.</p>}
+    <button className="btn outline" type="button" disabled={!formulas.length || rules.length>=12} onClick={()=>onChange([...rules,{fmId:'',operator:'lt',value:''}])}>Add rule</button><span className="muted"> {rules.length}/12 conditions · ALL required</span>
+    {!valid && <p role="status">Add at least one rule. Every rule needs an available FM, a comparison and a finite numeric value before review.</p>}
+  </section>;
+}
+function ResearchPage({selectedInstrument,selectedRun,refreshKey,initialDirection='LONG',navigate,onWorkspaceScopeChange}) {
+  const [direction,setDirection]=React.useState(['LONG','SHORT'].includes(initialDirection)?initialDirection:'LONG');
+  const [studies,setStudies]=React.useState(()=>hypothesisLoadDrafts()),[catalog,setCatalog]=React.useState(null),[error,setError]=React.useState(''),[draftSaved,setDraftSaved]=React.useState(null),[historyKey,setHistoryKey]=React.useState(0);
+  React.useEffect(()=>{setDraftSaved(hypothesisSaveDrafts(studies));},[studies]);
+  const scopeKey=researchScopeKey(selectedInstrument,direction);
+  const study=studies[scopeKey] || {strategyId:'',fmId:'',questionId:'net_expectancy',conditionId:'configured_rule',methodId:'registered_design',step:1,reviewed:false};
+  React.useEffect(()=>{let cancelled=false;setCatalog(null);setError('');window.ApiClient.fetchResearchCapabilities().then(result=>{if(!cancelled){if(result.ok!==true)throw new Error(result.error || 'Registry unavailable');setCatalog(result);}}).catch(reason=>{if(!cancelled)setError(reason.message);});return()=>{cancelled=true;};},[refreshKey]);
+  const choices=hypothesisChoices(catalog,study),hypothesis=structuredHypothesis(catalog,study,selectedInstrument,direction);
+  const queryKey=JSON.stringify([scopeKey,selectedRun,study.strategyId,study.fmId,study.questionId,study.conditionId,study.methodId,study.conditionId==='custom_rules'?study.rules:null,catalog?.provenance,choices.strategy?.source_sha256]);
+  const prepared={...study,hypothesis,selectionValid:choices.valid};
+  const current=choices.valid?{queryKey}:null;
+  const update=patch=>setStudies(previous=>({...previous,[scopeKey]:{...study,...patch}}));
+  const advance=step=>{if(researchCanAdvance(prepared,step,current,queryKey))update({step});};
+  const reviewed=study.reviewedKey===queryKey;
+  const canExport=researchCanExport({...prepared,reviewed},current,queryKey);
+  const binding=choices.strategy?.bindings.find(item=>item.fm_id===study.fmId);
+  const exportScope=()=>{
+    if(!canExport)return;
+    const report={type:'registered_strategy_fm_hypothesis',schema_version:1,instrument:selectedInstrument,direction,
+      action_mapping:positionActionLabels(direction),hypothesis,
+      selection:{strategy_id:study.strategyId,fm_id:study.fmId,question_id:study.questionId,condition_id:study.conditionId,method_id:study.methodId},
+      ...(choices.custom?{rule_draft:{schema:1,combination:'ALL',application:'additional_conditions',rules:hypothesisDraftRules(study.rules),status:'UNTESTED_DRAFT',execution_available:false}}:{}),
+      context_run_id:selectedRun,run_attribution:'Context only; selected strategy/FM was not executed or measured on this saved run',
+      strategy:choices.strategy,formula:choices.formula,binding,provenance:catalog.provenance,
+      account_policy:'Unchanged; no account eligibility or booked outcome established by this review',
+      review:'Registered design and pending validation reviewed',validation:'DESIGN_REVIEW_ONLY',limits:catalog.limits,pending_methods:catalog.methods.filter(item=>!item.available)};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    const link=document.createElement('a');link.href=url;link.download=`${selectedInstrument}-${direction}-${study.strategyId}-${study.fmId}-hypothesis.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  return <div className="directional-research">
+    <div className="page-header"><div><div className="page-title">Trading Playground · {direction}</div><div className="page-sub">Backtest → Entry FMs and timing → Next setup for review</div></div><button className="btn" disabled={!canExport} onClick={exportScope}>Export {direction} hypothesis</button></div>
+    <section className="card direction-context"><DirectionScope value={direction} onChange={setDirection} includeAll={false} label="Research direction"/><PositionActionSummary direction={direction}/><p className="muted">LONG and SHORT retain separate choices during this page session. The saved run provides navigation context; its performance is not attributed to this hypothesis.</p></section>
+    <StrategyPlayground instrument={selectedInstrument} direction={direction} strategyId={study.strategyId} refreshKey={`${refreshKey}|${historyKey}`}/>
+    <div className="research-workflow" role="group" aria-label="Research workflow steps">{['Define hypothesis','Inspect registered design','Review limits'].map((name,index)=><button key={name} type="button" aria-current={study.step===index+1?'step':undefined} disabled={!researchCanAdvance(prepared,index+1,current,queryKey)} className={`workflow-step${study.step===index+1?' active':''}`} onClick={()=>advance(index+1)}><span>{index+1}</span>{name}</button>)}</div>
+    {error && <div className="data-notice" role="alert">Capability registry could not load: {error}. Hypothesis actions remain disabled.</div>}
+    <p className="muted">{draftSaved===true?'Draft selections are saved in this browser; review acknowledgement must be renewed after reopening.':'Drafts remain in this page session when browser storage is unavailable.'} {catalog?.identity_context?.status==='resolved'?`FM identities follow active configuration ${catalog.identity_context.version}; they do not describe the selected historical run.`:'Configuration-dependent FM identities remain unavailable until the configuration can be resolved.'}</p>
+    {!catalog && !error && <p role="status">Loading registered strategies and FM capabilities…</p>}
+    {study.step===1 && <section className="card"><div className="card-title">1 · Build a supported {direction} hypothesis</div><div className="hypothesis-selectors">
+      <div><label htmlFor="hypothesis-question">Research question</label><select id="hypothesis-question" className="select" disabled={!catalog} value={study.questionId} onChange={event=>update({questionId:event.target.value,reviewedKey:null})}>{(catalog?.questions || []).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+      <div><label htmlFor="hypothesis-strategy">Registered strategy</label><select id="hypothesis-strategy" className="select" value={study.strategyId} disabled={!catalog} onChange={event=>update({strategyId:event.target.value,fmId:'',rules:[],reviewedKey:null})}><option value="">Select a strategy</option>{(catalog?.strategies || []).map(item=><option key={item.id} value={item.id}>{item.id} · {item.name}</option>)}</select></div>
+      <div><label htmlFor="hypothesis-fm">Compatible registered FM</label><select id="hypothesis-fm" className="select" value={study.fmId} disabled={!choices.strategy || !choices.formulas.length} onChange={event=>update({fmId:event.target.value,reviewedKey:null})}><option value="">{choices.strategy && !choices.formulas.length?'No verified selectable FM binding':'Select a linked FM'}</option>{choices.compatibleFormulas.map(item=><option key={item.id} value={item.id} disabled={!item.selectable}>{item.label}{!item.selectable?` · Unavailable (${item.identity_status==='CONFIGURATION_DEPENDENT_PENDING'?'configuration-dependent identity':item.identity_status==='NOT_SELECTED_BY_CONFIG'?'not selected by active configuration':'inactive or unresolved'})`:''}</option>)}</select></div>
+      <div><label htmlFor="hypothesis-condition">Condition policy</label><select id="hypothesis-condition" className="select" disabled={!catalog} value={study.conditionId} onChange={event=>update({conditionId:event.target.value,...(event.target.value==='custom_rules'?{methodId:'registered_design'}:{}),reviewedKey:null})}>{(catalog?.conditions || []).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+      <div><label htmlFor="hypothesis-method">Available evaluation method</label><select id="hypothesis-method" className="select" disabled={!catalog || choices.custom} value={study.methodId} onChange={event=>update({methodId:event.target.value,reviewedKey:null})}>{(catalog?.methods || []).map(item=><option key={item.id} value={item.id} disabled={!item.available}>{item.available?'':'Pending: '}{item.name}</option>)}</select></div>
+    </div><p className="muted">FM choices require a source binding to this strategy. An FM may support scoring, confidence or geometry; a binding does not mean it is an entry condition.</p>
+    {choices.strategy && !choices.custom && <button className="btn outline" onClick={()=>update({conditionId:'custom_rules',methodId:'registered_design',reviewedKey:null})}>Create new FM rules</button>}
+    {choices.custom && <HypothesisRuleBuilder rules={study.rules || []} formulas={choices.formulas} valid={choices.rulesValid} onChange={rules=>update({rules,reviewedKey:null})}/>}
+    <StrategyRulesEvidence strategy={choices.strategy} identity={catalog?.identity_context}/>
+    <div className="data-notice" aria-live="polite"><strong>Generated hypothesis</strong><p>{hypothesis || 'Select a registered strategy and a compatible FM to generate the hypothesis.'}</p></div><button className="btn" disabled={!researchCanAdvance(prepared,2,current,queryKey)} onClick={()=>advance(2)}>Review registered design</button></section>}
+    {study.step>=2 && <div className="data-notice"><strong>{direction} hypothesis · Design review only</strong><p>{hypothesis || 'The selected capability is no longer available. Return to Define hypothesis.'}</p></div>}
+    {study.step===2 && choices.valid && <section className="card"><div className="card-title">2 · Registered evidence</div><dl className="detail-grid"><dt>Strategy source</dt><dd>{choices.strategy.source}</dd><dt>Source fingerprint</dt><dd className="hypothesis-hash">{choices.strategy.source_sha256}</dd><dt>FM identity</dt><dd>{choices.formula.label}</dd><dt>Meaning</dt><dd>{choices.formula.description || 'No description declared'}</dd><dt>Lifecycle</dt><dd>{choices.formula.lifecycle}</dd><dt>Dependencies</dt><dd>{choices.formula.depends_on.join(', ') || 'None declared'}</dd><dt>Implementation route</dt><dd>{choices.formula.implementation || choices.formula.section}</dd></dl><ul>{binding.evidence.map((item,index)=><li key={index}>{item.kind}{item.field?` · ${item.field}`:''}{item.line?` · source line ${item.line}`:''}{item.source?` · ${item.source}`:''}</li>)}</ul><p className="muted">This reads registry and source evidence. No signal, trade, win rate or profitability result is generated.</p><button className="btn" onClick={()=>advance(3)}>Review validation limits</button></section>}
+    {study.step===3 && <section className="card"><div className="card-title">3 · Review and export the hypothesis</div><ul>{(catalog?.limits || []).map(item=><li key={item}>{item}</li>)}</ul><label className="research-review"><input type="checkbox" checked={reviewed} disabled={!choices.valid} onChange={event=>update({reviewedKey:event.target.checked?queryKey:null})}/>I reviewed this {direction} hypothesis and understand it has not been backtested or validated.</label><div className="toolbar-actions"><button className="btn outline" onClick={()=>advance(2)}>Back to registered evidence</button><button className="btn" disabled={!canExport} onClick={exportScope}>Export reviewed {direction} hypothesis</button></div></section>}
+    {study.step===3 && choices.custom && <div className="data-notice"><strong>Untested rule draft · export only</strong><p>Testing new rules is not available yet. You can save and export this draft for review.</p></div>}
+    {study.step===3 && choices.valid && !choices.custom && RESEARCH_EXECUTION_METHODS.includes(study.methodId) && <ResearchExecutionPanel instrument={selectedInstrument} sourceRun={selectedRun} direction={direction} strategyId={study.strategyId} fmId={study.fmId} method={study.methodId} methodInfo={choices.method} provenance={catalog.provenance} reviewed={reviewed} onLaunched={()=>setHistoryKey(key=>key+1)}/>}
+    {(catalog?.methods || []).some(item=>!item.available) && <section className="card" style={{marginTop:14}}><div className="card-title">Pending hypothesis tests</div>{(catalog?.methods || []).filter(item=>!item.available).map(item=><div key={item.id} className="data-notice"><strong>{item.name} · Pending</strong><p>{item.reason}</p><button className="btn outline" disabled>Experiment not available</button>{item.workspace_method && <button className="btn outline" disabled={!navigate || !onWorkspaceScopeChange} onClick={()=>{onWorkspaceScopeChange(previous=>({...previous,category:'Directional research',methodId:item.workspace_method,direction}));navigate('Client Demo');}}>Review requirements in Client Workspace</button>}</div>)}</section>}
+    <ResearchHistoryPanel refreshKey={`${refreshKey}|${historyKey}`}/>
+    <RecordedScannerEvidence instrument={selectedInstrument} direction={direction} refreshKey={refreshKey}/>
+  </div>;
+}
+window.ResearchPage=ResearchPage;
+
+const RESEARCH_EXECUTION_METHODS=['account_backtest','holdout','scanner_results'];
+const RESEARCH_METHOD_LABELS={account_backtest:'Exploration',holdout:'Holdout (one shot)',scanner_results:'Scanner attribution'};
+function researchExecutionKey(request){return JSON.stringify(request);}
+function researchExecutionPlanCurrent(plan,request){return plan?.schema==='strategy_research_request_v1' && ['instrument','source_run_id','strategy_id','fm_id','direction','window','method'].every(key=>plan.request?.[key]===request[key]) && JSON.stringify(plan.capability_provenance)===JSON.stringify(request.expected_provenance);}
+function researchDownload(value,name){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function researchR(value){return value==null?'—':Number(value).toFixed(3);}
+function researchFileDateRange(file){const range=file?.date_range;return range?.status==='AVAILABLE' && /^\d{4}-\d{2}-\d{2}$/.test(range.min_date) && /^\d{4}-\d{2}-\d{2}$/.test(range.max_date) && range.min_date<=range.max_date?range:null;}
+function researchDateWindowValid(range,start,end){
+  const validDate=value=>typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value+'T00:00:00Z')) && new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+  return !!range && validDate(start) && validDate(end) && start>=range.min_date && end<=range.max_date && start<=end;
+}
+
+// One renderer for every research result, used by the launch panel and by history.
+function ResearchResultView({report}){
+  const method=report.selection?.method || 'account_backtest',verdict=report.verdict,stats=report.statistics || {};
+  const name=`${report.selection?.instrument}-${report.selection?.direction}-${report.selection?.strategy_id}-${report.selection?.fm_id}-${method}-result.json`;
+  return <div className="research-result">
+    <div className="data-notice"><strong>{RESEARCH_METHOD_LABELS[method] || method} · {report.status}</strong><p>{report.evaluation?`${report.evaluation.start_utc} → ${report.evaluation.end_utc} · ${report.evaluation.source_rows} bars evaluated${report.evaluation.warmup_bars_declared!=null?` · ${report.evaluation.warmup_bars_declared} warmup bars`:''}. `:''}{method==='scanner_results'?'Scanner detections re-walked through the canonical exit; unsized R, not account bookings.':report.account?.economics_complete?'Carry-cost coverage is complete for the booked trades.':'Overnight carry is unmeasured; booked account values are provisional.'}</p></div>
+    {verdict && <div className="data-notice" role="status"><strong>Holdout verdict: {verdict.verdict}</strong><p>{verdict.trades} trades (needs {verdict.policy.min_trades}). Mean net R {researchR(verdict.mean_net_r)}{verdict.ci_net_r?` · ${Math.round(verdict.policy.ci_level*100)}% bootstrap interval ${researchR(verdict.ci_net_r[0])} to ${researchR(verdict.ci_net_r[1])}`:''}. PASS needs mean &gt; 0 and the lower bound &gt; {verdict.policy.min_ci_lower_net_r}. This holdout is now spent for this strategy and direction; a PASS is evidence, not production authority.</p></div>}
+    {method==='scanner_results'?<>
+      <div className="kpis" style={{gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}><Kpi label="Detections walked" value={stats.trades ?? 0}/><Kpi label="Net R lift when strategy agrees" value={researchR(report.agreement_lift_net_r)}/><Kpi label="Scanner clock" value={`${report.scanner.clock_offset_hours>=0?'+':''}${report.scanner.clock_offset_hours}h · ${report.scanner.clock_match[0]}/${report.scanner.clock_match[1]}`}/></div>
+      <div className="table-scroll"><table className="dt"><caption>Scanner outcomes by strategy agreement (net of measured cost)</caption><thead><tr><th>Group</th><th>Detections</th><th>Win rate</th><th>Avg net R</th><th>Avg gross R</th><th>Profit factor</th></tr></thead><tbody>{Object.entries(report.groups || {}).map(([group,value])=><tr key={group}><td>{group.replace('strategy_','Strategy ')}</td><td>{value.statistics.trades}</td><td>{value.statistics.win_rate_pct==null?'—':`${value.statistics.win_rate_pct}%`}</td><td>{researchR(value.statistics.avg_r)}</td><td>{researchR(value.mean_gross_r)}</td><td>{value.statistics.profit_factor ?? '—'}</td></tr>)}</tbody></table></div>
+      <p className="muted">Stored scanner outcomes disagreed with the canonical re-walk on {report.scanner.stored_outcome_disagreements} detections; they are not used. Source {report.scanner.path}.</p>
+      {report.detections?.length>0 && <details><summary>Detection sample ({report.detections.length})</summary><div className="table-scroll"><table className="dt"><thead><tr><th>Time</th><th>Group</th><th>Exit</th><th>Stored</th><th>Net R</th><th>Bars</th></tr></thead><tbody>{report.detections.map((row,index)=><tr key={index}><td>{row.timestamp}</td><td>{row.group}</td><td>{row.exit_kind}</td><td>{row.stored_outcome ?? '—'}</td><td>{researchR(row.net_r)}</td><td>{row.bars}</td></tr>)}</tbody></table></div></details>}
+    </>:<>
+      <div className="kpis" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}}><Kpi label="Booked trades" value={stats.trades}/><Kpi label="Recorded win rate" value={stats.win_rate_pct==null?'No trade denominator':`${stats.win_rate_pct}%`}/><Kpi label="Avg net R" value={researchR(stats.avg_r)}/><Kpi label="Account refusals" value={report.counters?.account_rejected || 0}/></div>
+      <p>Booked balance{report.account.economics_complete?'':' (provisional)'}: ₹{Number(report.account.booked_capital_inr).toLocaleString()} from ₹{Number(report.account.initial_capital_inr).toLocaleString()}. Source and configuration fingerprints are included in the result.</p>
+      {report.rejections?.length>0 && <details><summary>Account refusal evidence ({report.rejections.length})</summary><div className="table-scroll"><table className="dt"><thead><tr><th>Time</th><th>Bar</th><th>Reason</th></tr></thead><tbody>{report.rejections.map((row,index)=><tr key={index}><td>{row.timestamp}</td><td>{row.candle_index}</td><td>{row.reason}</td></tr>)}</tbody></table></div></details>}
+      <div className="table-scroll"><table className="dt"><thead><tr><th>Trade</th><th>Direction</th><th>Entry time</th><th>Exit time</th><th>Exit</th><th>Net R</th><th>Booked INR</th><th>Carry</th></tr></thead><tbody>{report.trades.map(row=><tr key={row.trade_id}><td>{row.trade_id}</td><td>{row.direction}</td><td>{row.opened_at}</td><td>{row.closed_at}</td><td>{row.exit_reason}</td><td>{researchR(row.pnl_rr_net)}</td><td>{row.pnl_inr_net}</td><td>{row.carry_status}</td></tr>)}</tbody></table></div>
+      {stats.trades===0 && <p>No trades were booked. Refusals and missing inputs are retained in the result; this is not evidence of profitability.</p>}
+    </>}
+    {Object.keys(report.strategy_errors || {}).length>0 && <div className="data-notice" role="alert"><strong>Strategy input errors</strong><ul>{Object.entries(report.strategy_errors).map(([message,count])=><li key={message}>{message} × {count}</li>)}</ul></div>}
+    <details><summary>Limits of this result</summary><ul>{(report.limits || []).map(note=><li key={note}>{note}</li>)}</ul></details>
+    {method!=='scanner_results' && <ComparisonPanel key={report.execution_id} report={report}/>}
+    <button className="btn outline" onClick={()=>researchDownload(report,name)}>Export research result</button>
+  </div>;
+}
+
+function ResearchExecutionPanel({instrument,sourceRun,direction,strategyId,fmId,method,methodInfo,provenance,reviewed,onLaunched}){
+  const [windowId,setWindowId]=React.useState('last_500'),[planState,setPlanState]=React.useState(null),[jobState,setJobState]=React.useState(null),[report,setReport]=React.useState(null),[error,setError]=React.useState(''),[busy,setBusy]=React.useState(false),[confirmHoldout,setConfirmHoldout]=React.useState(false);
+  const [sourceKind,setSourceKind]=React.useState(sourceRun?'saved_run':'corpus'),[corpora,setCorpora]=React.useState(null),[corpusPath,setCorpusPath]=React.useState(''),[startDate,setStartDate]=React.useState(''),[endDate,setEndDate]=React.useState('');
+  React.useEffect(()=>{let cancelled=false;setCorpora(null);setCorpusPath('');setStartDate('');setEndDate('');window.ApiClient.listResearchCorpora(instrument).then(result=>{if(!cancelled)setCorpora(result.ok?result.corpora:[]);}).catch(()=>{if(!cancelled)setCorpora([]);});return()=>{cancelled=true;};},[instrument]);
+  // A data window is sent as corpus:<path>@<start>..<end>; the backend resolves it through the corpus SSOT.
+  const selectedCorpus=(corpora || []).find(row=>row.path===corpusPath),dateRange=researchFileDateRange(selectedCorpus);
+  const corpusReady=!!selectedCorpus && researchDateWindowValid(dateRange,startDate,endDate);
+  function selectCorpus(path){const range=researchFileDateRange((corpora || []).find(row=>row.path===path));setCorpusPath(path);setStartDate(range?.min_date || '');setEndDate(range?.max_date || '');}
+  const sourceId=sourceKind==='corpus'?(corpusReady?`corpus:${corpusPath}@${startDate}..${endDate}`:''):sourceRun;
+  const request={instrument,source_run_id:sourceId,strategy_id:strategyId,fm_id:fmId,direction,window:windowId,method,expected_provenance:provenance};
+  const key=researchExecutionKey(request),serial=React.useRef(0);
+  const plan=planState?.key===key && researchExecutionPlanCurrent(planState.plan,request)?planState.plan:null;
+  React.useEffect(()=>{serial.current+=1;setPlanState(null);setJobState(null);setReport(null);setError('');setBusy(false);setConfirmHoldout(false);return()=>{serial.current+=1;};},[key]);
+  async function preflight(){const token=++serial.current;setBusy(true);setError('');setPlanState(null);try{const response=await window.ApiClient.preflightResearch(request);if(token!==serial.current)return;if(!response.ok || !researchExecutionPlanCurrent(response.plan,request))throw new Error(response.error || 'Execution plan does not match this hypothesis');setPlanState({key,plan:response.plan});}catch(reason){if(token===serial.current)setError(reason.message);}finally{if(token===serial.current)setBusy(false);}}
+  async function run(retryFailed=false){if(!reviewed || !plan || busy || (method==='holdout' && !confirmHoldout))return;const token=++serial.current;setBusy(true);setError('');setReport(null);try{const response=await window.ApiClient.launchResearch({...request,plan_id:plan.plan_id,retry_failed:retryFailed===true});if(token!==serial.current)return;if(!response.ok || !response.job?.run_id)throw new Error(response.error || 'Research job was not accepted');setJobState({key,executionId:response.execution_id,job:response.job});onLaunched && onLaunched();}catch(reason){if(token===serial.current)setError(`${reason.message}. Check Research history before retrying an uncertain submission.`);}finally{if(token===serial.current)setBusy(false);}}
+  const job=jobState?.key===key?jobState.job:null;
+  React.useEffect(()=>{
+    if(!jobState || jobState.key!==key)return;
+    let cancelled=false,timer;
+    async function poll(){try{const response=await window.ApiClient.fetchJobStatus(jobState.job.run_id);if(cancelled)return;const next=response.job;if(!next)throw new Error('Research job state unavailable');setJobState(previous=>previous?.key===key?{...previous,job:next}:previous);
+      if(next.status==='succeeded'){const result=await window.ApiClient.fetchResearchResult(jobState.executionId);if(cancelled)return;if(!result.report || result.report.execution_id!==jobState.executionId)throw new Error('Completed research job has no matching result artifact');setReport({key,value:result.report});onLaunched && onLaunched();}
+      else if(['failed','stopped'].includes(next.status)){setError(next.error || `Research job ${next.status}; no successful result is assumed.`);onLaunched && onLaunched();}
+      else timer=setTimeout(poll,1500);
+    }catch(reason){if(!cancelled)setError(reason.message);}}
+    poll();return()=>{cancelled=true;clearTimeout(timer);};
+  },[jobState?.job.run_id,key]);
+  const current=report?.key===key?report.value:null;
+  const active=job && !['succeeded','failed','stopped'].includes(job.status);
+  const intro={account_backtest:"The strategy keeps its configured rules and books trades with the current account rules on the chosen source window. The FM is an observation focus, not a new filter. Each launch is recorded as research on this strategy and direction, which later holdouts must start after.",
+    holdout:'One shot. The strategy and direction get a single holdout on bars that start after everything this route has already researched for them. The pass rule is fixed in advance and shown in the plan. Once launched, no second holdout is accepted for this strategy and direction, whatever the FM.',
+    scanner_results:"Recorded scanner detections in the window are re-walked through the canonical exit (stored outcomes are ignored) and split by whether this strategy gave the same direction on that bar. This attributes scanner outcomes to the strategy without booking an account."}[method];
+  return <section className="card research-execution" style={{marginTop:16}}><div className="card-title">4 · Run {RESEARCH_METHOD_LABELS[method]}</div><p>{intro}</p>
+    <label htmlFor="research-source">Data source</label><select id="research-source" className="select" value={sourceKind} disabled={busy || !!active} onChange={event=>setSourceKind(event.target.value)}><option value="saved_run" disabled={!sourceRun}>Selected saved run{sourceRun?'':' (none selected)'}</option><option value="corpus">Date window from reviewed market data</option></select>
+    {sourceKind==='corpus' && <><div className="hypothesis-selectors"><div><label htmlFor="research-corpus">Reviewed data file</label><select id="research-corpus" className="select" value={corpusPath} disabled={busy || !!active || !corpora} onChange={event=>selectCorpus(event.target.value)}><option value="">{corpora==null?'Loading reviewed data…':corpora.length?'Select a data file':`No clock-reviewed ${instrument} data`}</option>{(corpora || []).map(row=><option key={row.path} value={row.path}>{row.timeframe} · {row.path} · clock {row.clock_id}</option>)}</select></div>
+      <div><label htmlFor="research-start">From (UTC date)</label><input id="research-start" className="select" type="date" min={dateRange?.min_date} max={dateRange?.max_date} aria-describedby="research-date-range" value={startDate} disabled={busy || !!active || !dateRange} onChange={event=>setStartDate(event.target.value)}/></div>
+      <div><label htmlFor="research-end">To (UTC date, inclusive)</label><input id="research-end" className="select" type="date" min={dateRange?.min_date} max={dateRange?.max_date} aria-describedby="research-date-range" value={endDate} disabled={busy || !!active || !dateRange} onChange={event=>setEndDate(event.target.value)}/></div></div>
+      <p id="research-date-range" className="muted" aria-live="polite">{dateRange?`Available dates (UTC): minimum ${dateRange.min_date} · maximum ${dateRange.max_date}. Both date fields use this file's range.`:selectedCorpus?`Date range unavailable: ${selectedCorpus.date_range?.reason || 'The selected file could not be read.'}`:'Select a data file to see its available date range.'}</p>
+      {dateRange && !corpusReady && <p role="alert">Choose dates within the file's range, with From on or before To.</p>}</>}
+    <label htmlFor="research-window">Evaluation window</label><select id="research-window" className="select" value={windowId} disabled={busy || !!active} onChange={event=>setWindowId(event.target.value)}><option value="last_500">Last 500 bars of the source</option><option value="last_2000">Last 2,000 bars of the source</option><option value="full_run">Whole source window (maximum 20,000 bars)</option></select>
+    <div className="toolbar-actions" style={{marginTop:14}}><button className="btn outline" disabled={busy || !!active || !sourceId} onClick={preflight}>Check execution readiness</button><button className="btn" disabled={!reviewed || !plan || busy || !!active || (method==='holdout' && !confirmHoldout)} onClick={()=>run(false)}>{method==='holdout'?'Spend holdout and run':'Run reviewed hypothesis'}</button></div>
+    {!reviewed && <p className="muted">Tick the review acknowledgement above to enable running.</p>}
+    {plan && <div className="data-notice"><strong>Execution plan ready · {RESEARCH_METHOD_LABELS[method]}</strong><p>{instrument} · {direction} · {strategyId} · {fmId} · {plan.source.timeframe} · {plan.source.manifest_sha256?'saved run':'data'} window {plan.source.start_utc} → {plan.source.end_utc} · {plan.source.path}</p>
+      {method!=='scanner_results' && <p>Account {plan.account.account_id} · capital ₹{plan.account.capital_inr.toLocaleString()} · all-in stop limit ₹{plan.account.max_sl_inr.toLocaleString()} · minimum TP2 net ₹{plan.account.minimum_net_inr.toLocaleString()}{plan.account.market==='SPOT'?` · spot: notional capped at ₹${plan.account.notional_cap_inr.toLocaleString()}, LONG only`:''}.</p>}
+      <p>{method==='scanner_results'?"Each detection keeps the scanner's own entry, stop and target; canonical SL-first exit, configured TTL.":plan.exit_policy+'.'} Warmup {plan.policy?.exploration?.warmup_bars} bars before the window.</p>
+      {plan.evaluation_window && <p>Holdout bars fixed now: {plan.evaluation_window.start_utc} → {plan.evaluation_window.end_utc} ({plan.evaluation_window.bars.toLocaleString()} bars), after everything already researched for this strategy and direction.</p>}
+      {plan.policy?.holdout && <p>Pass rule: at least {plan.policy.holdout.min_trades} trades, mean net R &gt; 0 and the {Math.round(plan.policy.holdout.ci_level*100)}% bootstrap lower bound &gt; {plan.policy.holdout.min_ci_lower_net_r} ({plan.policy.holdout.bootstrap_resamples} resamples, seed {plan.policy.holdout.bootstrap_seed}).</p>}
+      {plan.scanner && <p>Scanner records {plan.scanner.path} · {(plan.scanner.bytes/1048576).toFixed(1)} MB · sha256 {plan.scanner.sha256.slice(0,12)}… · clock resolved from the data at run time.</p>}</div>}
+    {plan && method==='holdout' && <label className="research-review"><input type="checkbox" checked={confirmHoldout} onChange={event=>setConfirmHoldout(event.target.checked)}/>I understand this spends the only holdout for {instrument} {direction} {strategyId}.</label>}
+    {job && <p role="status">Research job {job.status} · {job.run_id}</p>}{job?.status==='failed' && job.exit_code!=null && <button className="btn outline" disabled={!reviewed || !plan || busy} onClick={()=>run(true)}>Retry confirmed failed job</button>}{error && <div className="data-notice" role="alert">{error}</div>}
+    {current && <ResearchResultView report={current}/>}
+  </section>;
+}
+
+// Every launch from this route, newest first. Polls while any job is still running.
+function ResearchHistoryPanel({refreshKey}){
+  const [rows,setRows]=React.useState(null),[error,setError]=React.useState(''),[openId,setOpenId]=React.useState(null),[opened,setOpened]=React.useState(null),[tick,setTick]=React.useState(0);
+  React.useEffect(()=>{let cancelled=false,timer;window.ApiClient.listResearchExecutions().then(result=>{if(cancelled)return;if(!result.ok)throw new Error(result.error || 'Research history unavailable');setRows(result.executions);setError('');
+    if(result.executions.some(row=>row.job && !['succeeded','failed','stopped','unknown'].includes(row.job.status)))timer=setTimeout(()=>setTick(value=>value+1),3000);}).catch(reason=>{if(!cancelled)setError(reason.message);});return()=>{cancelled=true;clearTimeout(timer);};},[refreshKey,tick]);
+  async function open(id){if(openId===id){setOpenId(null);setOpened(null);return;}setOpenId(id);setOpened(null);try{const result=await window.ApiClient.fetchResearchResult(id);setOpened({id,report:result.report,error:result.ok===false?result.error:''});}catch(reason){setOpened({id,report:null,error:reason.message});}}
+  const running=(rows || []).filter(row=>row.job && !['succeeded','failed','stopped','unknown'].includes(row.job.status)).length;
+  return <section className="card" style={{marginTop:14}}><div className="card-title">Research history and monitor</div><p className="muted">Every research run launched from this page, newest first, with its live job state. {running?`${running} running — refreshing every 3 seconds.`:'No research job is running.'}</p>
+    <div className="toolbar-actions"><button className="btn outline" onClick={()=>setTick(value=>value+1)}>Refresh</button></div>
+    {error && <div className="data-notice" role="alert">{error}</div>}{!rows && !error && <p role="status">Loading research history…</p>}
+    {rows && !rows.length && <p>No research has been launched yet.</p>}
+    {rows && rows.length>0 && <div className="table-scroll"><table className="dt"><thead><tr><th>Launched (UTC)</th><th>Method</th><th>Hypothesis</th><th>Window</th><th>Job</th><th>Outcome</th><th></th></tr></thead><tbody>{rows.map(row=>{const summary=row.summary,req=row.request || {};
+      const outcome=row.error?row.error:summary?(summary.verdict?`${summary.verdict.verdict} · `:'')+(summary.statistics?`${summary.statistics.trades} ${req.method==='scanner_results'?'detections':'trades'} · avg net R ${researchR(summary.statistics.avg_r)}`:summary.status):'—';
+      return <React.Fragment key={row.execution_id}><tr><td>{row.launched_at?.replace('T',' ').slice(0,19) || '—'}</td><td>{RESEARCH_METHOD_LABELS[req.method] || req.method || '—'}</td><td>{req.instrument} {req.direction} {req.strategy_id} · {req.fm_id}</td><td>{row.source?`${row.source.timeframe} ${req.window} · ends ${String(row.source.end_utc).slice(0,10)}`:'—'}</td><td>{row.job?row.job.status:'no job'}{row.retries?` · ${row.retries} retr${row.retries>1?'ies':'y'}`:''}</td><td>{outcome}</td><td><button className="btn outline" disabled={!summary} onClick={()=>open(row.execution_id)}>{openId===row.execution_id?'Close':'Open result'}</button></td></tr>
+        {openId===row.execution_id && <tr><td colSpan={7}>{!opened?<p role="status">Loading result…</p>:opened.error?<p role="alert">{opened.error}</p>:opened.report?<ResearchResultView report={opened.report}/>:<p>No result artifact yet.</p>}</td></tr>}</React.Fragment>;})}</tbody></table></div>}
+    {rows?.some(row=>row.job?.status==='failed') && <p className="muted">A failed job can be retried from its hypothesis panel after the process exit is confirmed. Logs: <a href="http://localhost:8787/ui_kits/control_plane/" target="_blank" rel="noreferrer">control-plane job history ↗</a></p>}
+  </section>;
+}
+
+// Existing scanner inspection stays separate; it is not evidence for the selected strategy/FM.
+function RecordedScannerEvidence({instrument,direction,refreshKey}) {
+  const [open,setOpen]=React.useState(false),[page,setPage]=React.useState(1),[result,setResult]=React.useState(null),[error,setError]=React.useState('');
+  const key=`${instrument}|${direction}|${page}`;
+  React.useEffect(()=>{setPage(1);},[instrument,direction]);
+  React.useEffect(()=>{let cancelled=false;setResult(null);setError('');if(!open)return;window.ApiClient.fetchOpportunities(instrument,page,direction.toLowerCase(),'').then(data=>{if(cancelled)return;if(data.error)throw new Error(data.error);setResult({...data,key,records:researchRowsForSide(data.records,direction)});}).catch(reason=>{if(!cancelled)setError(reason.message);});return()=>{cancelled=true;};},[key,open,refreshKey]);
+  const current=result?.key===key?result:null;
+  return <section className="card" style={{marginTop:14}}><div className="card-title">Separate recorded scanner evidence</div><p className="muted">Instrument-wide {direction} scanner records. These are not attributed to the chosen strategy/FM, saved run or hypothesis, and do not establish account eligibility.</p><button className="btn outline" onClick={()=>setOpen(!open)}>{open?'Hide':'Show'} recorded scanner evidence</button>{open && <>{error && <p role="alert">{error}</p>}{!current && !error && <p role="status">Loading scanner records…</p>}<div className="table-scroll"><table className="dt"><thead><tr><th>Time</th><th>Direction</th><th>Outcome</th><th>RR achieved</th></tr></thead><tbody>{(current?.records || []).map((row,index)=><tr key={index}><td>{row.timestamp}</td><td>{direction}</td><td>{row.outcome}</td><td>{row.rr_achieved ?? '—'}</td></tr>)}</tbody></table>{current && !current.records.length && <p>No recorded opportunities on this page for {direction}.</p>}</div><div className="toolbar-actions"><button className="btn outline" disabled={page===1 || !current} onClick={()=>setPage(page-1)}>Previous scanner page</button><span>Page {page}</span><button className="btn outline" disabled={!current?.has_more} onClick={()=>setPage(page+1)}>Next scanner page</button></div></>}</section>;
+}

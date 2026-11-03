@@ -11,7 +11,7 @@ function runLabel(runId) {
   return `${yr}-${mo}-${da} ${hh}:${mm}`;
 }
 
-function ExecutivePage({ status, executive, execReady, selectedInstrument, selectedRun }) {
+function ExecutivePage({ status, executive, executiveError, execReady, selectedInstrument, selectedRun, refreshDashboard }) {
   const s = status || {};
 
   // Gate: Executive is only enabled once an instrument AND a run are selected.
@@ -27,10 +27,10 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
         <div className="card" style={{ padding: "44px 24px", textAlign: "center" }}>
           <div style={{ fontSize: 30, marginBottom: 10 }}>📊</div>
           <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>
-            Select an instrument and a run to enable Executive Overview
+            {executiveError ? "Unable to load this run" : execReady ? "Loading run overview…" : "Select an instrument and a run to enable Executive Overview"}
           </div>
           <div className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>
-            Choose <b>Instrument</b> and then a <b>Run</b> from the top bar.<br />
+            {executiveError || "Choose an Instrument and then a Run from the top bar."}<br />
             Every metric below is scoped to a single backtest run.
           </div>
         </div>
@@ -46,7 +46,7 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
     totalPnl:     fmtPnl(kpis.total_pnl_rr_net),
     totalPnlDelta: runLabel(executive.run_id),
     winRate:      kpis.win_rate_pct != null ? kpis.win_rate_pct.toFixed(2) + "%" : "—",
-    winRateDelta: `${nTrd} trades`,
+    winRateDelta: `${nTrd} trade${nTrd === 1 ? "" : "s"}`,
     profitFactor: kpis.profit_factor != null ? kpis.profit_factor.toFixed(2) : "—",
     pfDelta:      "gross R",
     avgRR:        `${kpis.avg_rr_win != null ? kpis.avg_rr_win.toFixed(2) : "—"} / -${kpis.avg_rr_loss != null ? kpis.avg_rr_loss.toFixed(2) : "—"}`,
@@ -59,7 +59,7 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
   const se   = executive.session_equity || {};
   const wrs  = executive.win_rate_by_session || {};
   const sessionPnl = [
-    { label: "Asian",   value: wrs.asian   != null ? Math.round(wrs.asian)   : 0, color: "#22d3ee" },
+    { label: "Asian",   value: wrs.asian   != null ? Math.round(wrs.asian)   : 0, color: "var(--action-primary)" },
     { label: "London",  value: wrs.london  != null ? Math.round(wrs.london)  : 0, color: "#a78bfa" },
     { label: "NY",      value: wrs.ny      != null ? Math.round(wrs.ny)      : 0, color: "#22c55e" },
     { label: "Overlap", value: wrs.overlap != null ? Math.round(wrs.overlap) : 0, color: "#facc15" },
@@ -81,8 +81,8 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
           </div>
         </div>
         <div style={{ display:"flex", gap:8 }}>
-          <button className="btn outline" style={{ fontSize:11, padding:"5px 12px" }}>Export PDF</button>
-          <button className="btn" style={{ fontSize:11, padding:"5px 12px" }}>Refresh</button>
+          <button className="btn outline" onClick={() => window.print()} style={{ fontSize:11, padding:"5px 12px" }}>Print / Save PDF</button>
+          <button className="btn" onClick={refreshDashboard} style={{ fontSize:11, padding:"5px 12px" }}>Refresh</button>
         </div>
       </div>
 
@@ -119,8 +119,8 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
       <div className="row" style={{ gridTemplateColumns:"1fr 1fr 1fr", marginBottom:14 }}>
         {/* PnL Over Time */}
         <div className="card">
-          <div className="card-title">PnL Over Time (R) <span className="right">2020 → 2025</span></div>
-          <LineChart values={eq} color="#22d3ee" height={120} />
+          <div className="card-title">PnL Over Time (R) <span className="right">Selected run</span></div>
+          <LineChart values={eq} color="var(--action-primary)" height={120} />
         </div>
 
         {/* Session Equity */}
@@ -128,7 +128,7 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
           <div className="card-title">
             Equity by Session
             <div className="legend-row">
-              {[["Asian","#22d3ee"],["London","#a78bfa"],["NY","#22c55e"],["Overlap","#facc15"]].map(([l,c]) => (
+              {[["Asian","var(--action-primary)"],["London","#a78bfa"],["NY","#22c55e"],["Overlap","#facc15"]].map(([l,c]) => (
                 <span key={l}><span className="dot" style={{ background:c }} />{l}</span>
               ))}
             </div>
@@ -157,10 +157,10 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
         </div>
         <div className="card">
           <div className="card-title">
-            Alerts <span className="right" style={{ color:"var(--bad)" }}>Yet to integrate</span>
+            Run data checks
           </div>
           <div className="muted" style={{ fontSize:12, padding:"12px 0" }}>
-            Run-invariant alerts (drawdown threshold, drift flag, low-sample warning) are a future phase.
+            {nTrd === 0 ? "No trades were recorded in this run. Performance ratios are unavailable." : nTrd < 30 ? `Only ${nTrd} trade${nTrd === 1 ? " is" : "s are"} available. Treat performance estimates as a small sample.` : `${nTrd} trades recorded. Review the run's validation evidence before making decisions.`}
           </div>
         </div>
       </div>
@@ -170,8 +170,8 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
         <div className="ss-item">
           <div className="ss-label">Active Model</div>
           <div className="ss-value">
-            {s.active_model_version || "CRT v5"}
-            <span className="pill live" style={{ fontSize:9, padding:"1px 6px" }}>LIVE</span>
+            {s.active_model_version || "Not reported"}
+            <span className="pill" style={{ fontSize:9, padding:"1px 6px" }}>REGISTRY</span>
           </div>
         </div>
         <div className="ss-item">
@@ -180,11 +180,11 @@ function ExecutivePage({ status, executive, execReady, selectedInstrument, selec
         </div>
         <div className="ss-item">
           <div className="ss-label">Schema</div>
-          <div className="ss-value">35-dim Feature Space</div>
+          <div className="ss-value">Not reported by overview</div>
         </div>
         <div className="ss-item">
           <div className="ss-label">Data Integrity</div>
-          <div className="ss-value" style={{ color:"var(--ok)" }}>100%</div>
+          <div className="ss-value">See Trade Chart integrity report</div>
         </div>
       </div>
     </div>
@@ -196,7 +196,7 @@ function SessionEquityChart({ se, height = 120 }) {
   se = se || { asian:[], london:[], ny:[], overlap:[] };
   const W = 340, H = height;
   const SERIES = [
-    { key:"asian",  color:"#22d3ee" },
+    { key:"asian",  color:"var(--action-primary)" },
     { key:"london", color:"#a78bfa" },
     { key:"ny",     color:"#22c55e" },
     { key:"overlap",color:"#facc15" },

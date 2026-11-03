@@ -3,14 +3,16 @@
 <title>Live workflow — Control Plane architecture</title>
 <meta http-equiv="refresh" content="30"/>
 <style>
- body{font-family:Inter,system-ui,sans-serif;background:#0a1020;color:#e8eef7;margin:0;padding:24px;line-height:1.45}
- a{color:#22d3ee} .card{background:#121a2b;border:1px solid #243044;border-radius:12px;padding:16px;margin:12px 0}
- .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#16303a;color:#22d3ee;font-size:12px;margin:0 6px 6px 0}
+ body{font-family:Inter,system-ui,sans-serif;background:var(--surface-canvas);color:var(--text-primary);margin:0;padding:24px;line-height:1.45}
+ a{color:var(--action-primary)} .card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:16px;margin:12px 0}
+ .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#16303a;color:var(--action-primary);font-size:12px;margin:0 6px 6px 0}
  code,.mono{color:#fbbf24;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
- h1{font-size:20px;margin:0 0 8px} h3{margin:0 0 8px;font-size:14px;color:#9fb0c7}
- pre{background:#0a1020;border:1px solid #243044;border-radius:8px;padding:12px;overflow:auto;max-height:320px;font-size:12px}
+ h1{font-size:20px;margin:0 0 8px} h3{margin:0 0 8px;font-size:14px;color:var(--text-muted)}
+ pre{background:var(--surface-canvas);border:1px solid var(--border-subtle);border-radius:8px;padding:12px;overflow:auto;max-height:320px;font-size:12px}
  .ok{color:#22c55e}.warn{color:#facc15}.bad{color:#ef4444}
-</style></head><body>
+</style><link rel="stylesheet" href="../shared/theme.css">
+<script src="../shared/appearance.js"></script>
+</head><body>
 <h1>Live monitoring — built architecture</h1>
 <p>Cloud Agents: <span class="bad">unavailable on plan</span>. Using Control Plane Workflow + <code>/flows</code> + <code>/workflow/nodes/…/context</code>.</p>
 <div class="card">
@@ -50,10 +52,10 @@
     <span class="pill" id="costPill">cost</span>
     <span class="pill" id="playbookPill">playbook</span></p>
  <p class="mono" id="unboundReason"></p>
- <p id="unboundDetail" style="color:#9fb0c7;font-size:13px"></p>
+ <p id="unboundDetail" style="color:var(--text-muted);font-size:13px"></p>
  <p>Trade Chart: <a id="chartLink" href="/ui_kits/crt_dashboard/" target="_blank">crt_dashboard</a></p>
  <p class="mono" id="chartBindLine"></p>
- <p style="color:#9fb0c7;font-size:13px">Schema: <code>live_chart_bind_v1</code> — desk chart binds engine occupancy; live rail stays unbound until REM-CRT-02.</p>
+ <p style="color:var(--text-muted);font-size:13px">Schema: <code>live_chart_bind_v1</code> — desk chart binds engine occupancy; live rail stays unbound until REM-CRT-02.</p>
 </div>
 <div class="card">
  <h3>Live paper-run snapshot</h3>
@@ -100,4 +102,3 @@ async function tick(){
 tick(); setInterval(tick,4000);
 </script>
 </body></html>
-

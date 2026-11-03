@@ -10,10 +10,12 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
 
   // Sync sub from sidebar click (Lineage → "Lineage Graph", etc.)
   const SUB_TO_TAB = {
+    GaussianModels:"Gaussian Models", ZoneModels:"Zone Gate Models", RRModels:"RR Miner Models", TradeNetModels:"TradeNet Models",
     Lineage:"Lineage Graph", DriftMonitor:"Drift Monitor",
     ShadowCompare:"Shadow Compare", Promotions:"Promotions",
   };
   const [activeTab, setActiveTab] = React.useState(() => SUB_TO_TAB[activeSub] || "Gaussian Models");
+  React.useEffect(() => { setActiveTab(SUB_TO_TAB[activeSub] || "Gaussian Models"); }, [activeSub]);
 
   // Model lists come from app.jsx runtime store via props (no local state needed)
   const gaussianModels = models        || [];
@@ -99,6 +101,7 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
   function promote(version) {
     const cfg = TAB_CFG[activeTab];
     if (!cfg) return;
+    if (!window.confirm(`Activate ${version} in the ${cfg.type} registry? This changes the active model pointer. Backend promotion checks still apply.`)) return;
     fetch(API + cfg.postEp, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -179,7 +182,7 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
               <span key={t} onClick={() => setActiveTab(t)} style={{
                 fontSize: 12, padding: "6px 12px", borderRadius: 6, cursor: "pointer",
                 background: t === activeTab ? "rgba(167,139,250,0.15)" : "transparent",
-                color:      t === activeTab ? "#a78bfa" : "#7f8da6",
+                color:      t === activeTab ? "#a78bfa" : "var(--text-muted)",
                 border:     t === activeTab ? "1px solid rgba(167,139,250,0.35)" : "1px solid transparent",
                 fontWeight: t === activeTab ? 600 : 400,
               }}>{t}</span>
@@ -383,7 +386,8 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
         )}
 
         {/* ── Lineage Graph ─────────────────────────────────────────── */}
-        {activeTab === "Lineage Graph" && (
+        {["Lineage Graph","Drift Monitor","Shadow Compare","Promotions"].includes(activeTab) && <ModelEvidencePanel tab={activeTab}/>}
+        {false && activeTab === "Lineage Graph" && (
           <div className="card">
             <div className="card-title">Model Lineage <span className="right muted">Deployment History</span></div>
             <div className="lineage-flow">
@@ -414,7 +418,7 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
         )}
 
         {/* ── Drift Monitor ─────────────────────────────────────────── */}
-        {activeTab === "Drift Monitor" && (
+        {false && activeTab === "Drift Monitor" && (
           <div className="card">
             <div className="card-title">Feature Drift Monitor <span className="right muted">PSI vs Training Distribution</span></div>
             {(window.FEATURE_DRIFT || []).map(f => (
@@ -435,7 +439,7 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
         )}
 
         {/* ── Shadow Compare ────────────────────────────────────────── */}
-        {activeTab === "Shadow Compare" && (() => {
+        {false && activeTab === "Shadow Compare" && (() => {
           const sc = window.SHADOW_COMPARE || { active:{}, shadow:{}, metrics:[] };
           return (
             <div>
@@ -475,7 +479,7 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
         })()}
 
         {/* ── Promotions ────────────────────────────────────────────── */}
-        {activeTab === "Promotions" && (
+        {false && activeTab === "Promotions" && (
           <div className="card">
             <div className="card-title">Promotion History</div>
             <div className="trade-trace-list">
@@ -506,7 +510,7 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
                 <div className="muted" style={{ fontSize:10, letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:4 }}>Active Model</div>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
                   <span style={{ fontWeight:700, fontSize:15 }}>{activeEntry ? activeEntry.ver : "—"}</span>
-                  {activeEntry && <span className="tag tp" style={{ fontSize:10 }}>LIVE</span>}
+                  {activeEntry && <span className="tag tp" style={{ fontSize:10 }}>REGISTRY ACTIVE</span>}
                 </div>
               </div>
               <div>
@@ -530,14 +534,14 @@ function ModelsPage({ activeSub, models, zoneModels, rrModels, tradenetModels, s
           <div onClick={() => { setExplainResult(null); setExplainLoading(false); }} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", zIndex:400 }}>
             <div onClick={e => e.stopPropagation()} style={{
               position:"fixed", top:"50%", left:"50%", transform:"translate(-50%,-50%)",
-              background:"#122033", border:"1px solid #23364e", borderRadius:10,
+              background:"var(--surface-card)", border:"1px solid #23364e", borderRadius:10,
               padding:24, width:580, maxWidth:"95vw", maxHeight:"82vh", overflowY:"auto", zIndex:401,
             }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
                 <div style={{ fontSize:13, fontWeight:700 }}>
                   🤖 AI Analysis — {explainResult ? explainResult.version : "…"}
                 </div>
-                <span onClick={() => { setExplainResult(null); setExplainLoading(false); }} style={{ cursor:"pointer", color:"#7f8da6", fontSize:18, lineHeight:1 }}>✕</span>
+                <span onClick={() => { setExplainResult(null); setExplainLoading(false); }} style={{ cursor:"pointer", color:"var(--text-muted)", fontSize:18, lineHeight:1 }}>✕</span>
               </div>
               <div style={{ fontSize:12, color:"var(--accent)", marginBottom:10, opacity:0.7 }}>
                 {activeTab} · Powered by Groq (llama-3.1-70b-versatile)
@@ -634,21 +638,21 @@ function CompareModal({ activeTab, activeModels, selected, onClose, onPromote })
       {/* Modal */}
       <div style={{
         position:"fixed", top:"50%", left:"50%", transform:"translate(-50%,-50%)",
-        background:"#122033", border:"1px solid #23364e", borderRadius:10,
+        background:"var(--surface-card)", border:"1px solid #23364e", borderRadius:10,
         padding:24, width:580, maxWidth:"95vw", maxHeight:"80vh",
         overflowY:"auto", zIndex:301,
       }}>
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
           <div style={{ fontSize:14, fontWeight:700 }}>Compare — {activeTab}</div>
-          <span onClick={onClose} style={{ cursor:"pointer", color:"#7f8da6", fontSize:18, lineHeight:1 }}>✕</span>
+          <span onClick={onClose} style={{ cursor:"pointer", color:"var(--text-muted)", fontSize:18, lineHeight:1 }}>✕</span>
         </div>
 
         {/* Comparison table */}
         <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12 }}>
           <thead>
             <tr>
-              <th style={{ textAlign:"left", padding:"6px 8px", color:"#7f8da6", width:"34%" }}>Metric</th>
+              <th style={{ textAlign:"left", padding:"6px 8px", color:"var(--text-muted)", width:"34%" }}>Metric</th>
               <th style={{ textAlign:"center", padding:"6px 8px", color:"#a78bfa", width:"33%", borderBottom:"2px solid rgba(167,139,250,0.4)" }}>
                 {a.ver || "—"}
                 {a.status === "ACTIVE" && <span style={{ fontSize:9, marginLeft:5, color:"#22c55e" }}>LIVE</span>}
@@ -666,18 +670,18 @@ function CompareModal({ activeTab, activeModels, selected, onClose, onPromote })
               const w = winner(field, valA, valB);
               return (
                 <tr key={field.label} style={{ borderTop:"1px solid #23364e" }}>
-                  <td style={{ padding:"7px 8px", color:"#9fb0c8" }}>{field.label}</td>
+                  <td style={{ padding:"7px 8px", color:"var(--text-muted)" }}>{field.label}</td>
                   <td style={{
                     padding:"7px 8px", textAlign:"center", fontFamily:"monospace",
                     background: w === "A" ? "rgba(34,197,94,0.12)" : "transparent",
-                    color:      w === "A" ? "#22c55e" : "#e6edf7",
+                    color:      w === "A" ? "#22c55e" : "var(--text-primary)",
                   }}>
                     {field.fmt(valA)}{w === "A" && " ✓"}
                   </td>
                   <td style={{
                     padding:"7px 8px", textAlign:"center", fontFamily:"monospace",
                     background: w === "B" ? "rgba(34,197,94,0.12)" : "transparent",
-                    color:      w === "B" ? "#22c55e" : "#e6edf7",
+                    color:      w === "B" ? "#22c55e" : "var(--text-primary)",
                   }}>
                     {field.fmt(valB)}{w === "B" && " ✓"}
                   </td>
@@ -746,7 +750,7 @@ function ViewModal({ model, onClose }) {
       {/* Modal */}
       <div style={{
         position:"fixed", top:"50%", left:"50%", transform:"translate(-50%,-50%)",
-        background:"#122033", border:"1px solid #23364e", borderRadius:10,
+        background:"var(--surface-card)", border:"1px solid #23364e", borderRadius:10,
         padding:24, width:560, maxWidth:"95vw", maxHeight:"85vh",
         overflowY:"auto", zIndex:301,
       }}>
@@ -754,21 +758,21 @@ function ViewModal({ model, onClose }) {
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
           <div>
             <div style={{ fontSize:14, fontWeight:700 }}>View — {ver}</div>
-            <div style={{ fontSize:11, color:"#7f8da6", marginTop:2 }}>{type}</div>
+            <div style={{ fontSize:11, color:"var(--text-muted)", marginTop:2 }}>{type}</div>
           </div>
-          <span onClick={onClose} style={{ cursor:"pointer", color:"#7f8da6", fontSize:18, lineHeight:1 }}>✕</span>
+          <span onClick={onClose} style={{ cursor:"pointer", color:"var(--text-muted)", fontSize:18, lineHeight:1 }}>✕</span>
         </div>
 
         {/* Registry fields */}
         {scalarRows.length > 0 && (
           <>
-            <div style={{ fontSize:10, color:"#7f8da6", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>Registry Fields</div>
+            <div style={{ fontSize:10, color:"var(--text-muted)", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>Registry Fields</div>
             <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12, marginBottom:16 }}>
               <tbody>
                 {scalarRows.map(row => (
                   <tr key={row.key} style={{ borderTop:"1px solid #1e3148" }}>
-                    <td style={{ padding:"6px 8px", color:"#9fb0c8", width:"45%" }}>{row.label}</td>
-                    <td style={{ padding:"6px 8px", fontFamily:"monospace", color:"#e6edf7" }}>{String(row.value)}</td>
+                    <td style={{ padding:"6px 8px", color:"var(--text-muted)", width:"45%" }}>{row.label}</td>
+                    <td style={{ padding:"6px 8px", fontFamily:"monospace", color:"var(--text-primary)" }}>{String(row.value)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -779,13 +783,13 @@ function ViewModal({ model, onClose }) {
         {/* Metrics */}
         {metrics.length > 0 && (
           <>
-            <div style={{ fontSize:10, color:"#7f8da6", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>Metrics</div>
+            <div style={{ fontSize:10, color:"var(--text-muted)", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>Metrics</div>
             <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12, marginBottom:16 }}>
               <tbody>
                 {metrics.map(([k, v]) => (
                   <tr key={k} style={{ borderTop:"1px solid #1e3148" }}>
-                    <td style={{ padding:"6px 8px", color:"#9fb0c8", width:"45%" }}>{k}</td>
-                    <td style={{ padding:"6px 8px", fontFamily:"monospace", color:"#e6edf7" }}>{v == null ? "—" : String(v)}</td>
+                    <td style={{ padding:"6px 8px", color:"var(--text-muted)", width:"45%" }}>{k}</td>
+                    <td style={{ padding:"6px 8px", fontFamily:"monospace", color:"var(--text-primary)" }}>{v == null ? "—" : String(v)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -796,7 +800,7 @@ function ViewModal({ model, onClose }) {
         {/* Feature Schema */}
         {schema.length > 0 && (
           <>
-            <div style={{ fontSize:10, color:"#7f8da6", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>
+            <div style={{ fontSize:10, color:"var(--text-muted)", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>
               Feature Schema <span style={{ color:"#4b6a8a", fontWeight:400 }}>({schema.length} features)</span>
             </div>
             <div style={{ display:"flex", flexWrap:"wrap", gap:4, maxHeight:120, overflowY:"auto", marginBottom:16, padding:"4px 0" }}>
@@ -812,10 +816,10 @@ function ViewModal({ model, onClose }) {
         )}
 
         {/* Raw JSON */}
-        <div style={{ fontSize:10, color:"#7f8da6", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>Raw Registry Entry</div>
+        <div style={{ fontSize:10, color:"var(--text-muted)", textTransform:"uppercase", letterSpacing:".08em", marginBottom:6 }}>Raw Registry Entry</div>
         <pre style={{
           background:"#0d1a27", border:"1px solid #1e3148", borderRadius:6,
-          padding:"10px 12px", fontSize:10, color:"#9fb0c8", maxHeight:160,
+          padding:"10px 12px", fontSize:10, color:"var(--text-muted)", maxHeight:160,
           overflowY:"auto", overflowX:"auto", whiteSpace:"pre-wrap", wordBreak:"break-all",
           marginBottom:16,
         }}>{JSON.stringify(rawData, null, 2)}</pre>

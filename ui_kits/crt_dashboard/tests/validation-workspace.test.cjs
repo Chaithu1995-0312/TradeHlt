@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const Babel=require('../vendor/babel.min.js'),context={window:{}};vm.createContext(context);
+for(const file of ['clientWorkspace.jsx','validationWorkspace.jsx'])vm.runInContext(Babel.transform(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),{presets:['react']}).code,context);
+const {validationScopeKey:key,validationCurrent:current,validationCanExport:canExport}=context;
+const scope=key('XAUUSD','r1','holdout','LONG');
+const payload={ok:true,instrument:'XAUUSD',run_id:'r1',method:'holdout',direction:'LONG',validation:'NOT_VALIDATED'};
+assert.equal(current({key:scope,payload},scope).method,'holdout');
+assert.equal(current({key:scope,payload:{...payload,direction:'SHORT'}},scope),null);
+assert.equal(current({key:scope,payload:{...payload,run_id:'r2'}},scope),null);
+assert.equal(current({key:scope,payload:{...payload,ok:false}},scope),null);
+assert.equal(canExport(payload,null),false);
+assert.equal(canExport(payload,JSON.stringify(payload)),true);
+assert.equal(canExport({...payload,observed_at:'new observation'},JSON.stringify(payload)),false);
+const pending=context.window.WORKSPACE_METHODS.filter(m=>m.pending);
+assert.equal(pending.length,12);
+assert.ok(pending.every(m=>m.page==='Validation' && m.setupAvailable && context.window.workspaceMethodEnabled(m,true)));
+assert.ok(pending.every(m=>!context.window.workspaceMethodEnabled(m,false)));
+console.log('Validation workspace checks passed: 12 setup routes, strict run/direction isolation and reviewed-audit export.');

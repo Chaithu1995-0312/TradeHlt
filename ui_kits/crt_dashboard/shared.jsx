@@ -84,10 +84,37 @@ function CheckIcon({ tone = "#22c55e", size = 12 }) {
 
 // ── TopBar ────────────────────────────────────────────────────
 const TOP_TABS = [
-  "Executive","Runtime","Trades","Models","Backtests","System","Intelligence","Replay Lab"
+  "Client Demo","Executive","Runtime","Trades","Research","Models","Backtests","System","Intelligence","Replay Lab"
 ];
 
-function TopBar({ activePage, onNav, instruments, selectedInstrument, instrumentLoading, status, onInstrumentChange, runs, selectedRun, runLoading, onRunChange, execDisabled }) {
+function useRunEvidence(instrument, runId, refreshKey) {
+  const [evidence,setEvidence] = React.useState(null), [error,setError] = React.useState("");
+  React.useEffect(() => {
+    let cancelled=false; setEvidence(null); setError("");
+    if (!runId) return;
+    window.ApiClient.fetchRunEvidence(instrument,runId).then(d=>{
+      if (!cancelled) { if(!d.ok) throw new Error(d.error || "Evidence unavailable"); setEvidence(d); }
+    }).catch(e=>{if(!cancelled)setError(e.message);});
+    return()=>{cancelled=true;};
+  },[instrument,runId,refreshKey]);
+  return {evidence,error};
+}
+
+function EvidenceTables({evidence,showEvents=true}) {
+  return <>
+    <div className="data-notice">Recorded event sample · {evidence?.sample?.events ?? 0} events · {evidence?.source?.path || "No source"}<br/>{evidence?.source?.status !== "observed" ? "Event artifact unavailable." : evidence?.sample?.window_limited ? "Bounded tail of the artifact; counts describe this sample only." : "Complete readable event sample."}{evidence?.sample?.malformed_lines ? ` ${evidence.sample.malformed_lines} malformed records omitted.` : ""}{evidence?.sample?.partial_line_ignored ? " A partial write was omitted." : ""}</div>
+    <div className="row" style={{gridTemplateColumns:"1fr 1fr",gap:14}}>
+      <section className="card table-scroll"><div className="card-title">Observed transitions</div><table className="dt"><thead><tr><th>From</th><th>To</th><th>Count</th></tr></thead><tbody>{(evidence?.transitions || []).map((t,i)=><tr key={i}><td>{t.from}</td><td>{t.to}</td><td>{t.count}</td></tr>)}</tbody></table>{!evidence?.transitions?.length && <p>No recorded transitions in this sample.</p>}</section>
+      <section className="card table-scroll"><div className="card-title">Event counts</div><table className="dt"><thead><tr><th>Event</th><th>Count</th></tr></thead><tbody>{(evidence?.event_counts || []).map(e=><tr key={e.event}><td>{e.event}</td><td>{e.count}</td></tr>)}</tbody></table></section>
+    </div>
+    {showEvents && <section className="card table-scroll" style={{marginTop:14}}><div className="card-title">Recorded event timeline · newest first</div><table className="dt"><thead><tr><th>Timestamp</th><th>Event</th><th>State</th><th>Reason</th></tr></thead><tbody>{(evidence?.events || []).map((e,i)=><tr key={i}><td className="mono">{e.timestamp || "Not recorded"}</td><td>{e.event}</td><td>{e.state_from || "—"} → {e.state_to || "—"}</td><td>{e.reason || "—"}</td></tr>)}</tbody></table>{!evidence?.events?.length && <p>No event records available.</p>}</section>}
+  </>;
+}
+
+// Historical Run launches new backtests, so it needs no saved run selected.
+function workspaceShortcutEnabled(page) { return page==="Client Demo" || page==="HistoricalRun" || page==="Admin" || page==="Research"; }
+
+function TopBar({ activePage, onNav, instruments, selectedInstrument, instrumentLoading, status, onInstrumentChange, runs, selectedRun, runLoading, onRunChange, execDisabled, workspaceOnly=false }) {
   const modelVer = (status && status.active_model_version) ? status.active_model_version : "—";
 
   return (
@@ -99,21 +126,24 @@ function TopBar({ activePage, onNav, instruments, selectedInstrument, instrument
           <span className="brand-tag">Intelligence. Traceability. Edge.</span>
         </div>
       </div>
-      <nav className="top-bar-tabs">
+      <nav className="top-bar-tabs" aria-label="Main navigation">
         {TOP_TABS.map(t => (
           <button key={t}
+            type="button"
+            aria-current={activePage === t ? "page" : undefined}
             className={`top-bar-tab${activePage === t ? " active" : ""}`}
-            disabled={t === "Executive" && !!execDisabled}
-            title={t === "Executive" && execDisabled ? "Select an instrument and a run to enable Executive Overview" : ""}
-            style={t === "Executive" && execDisabled ? { opacity: 0.45, cursor: "not-allowed" } : {}}
+            disabled={(workspaceOnly && !workspaceShortcutEnabled(t)) || (t === "Executive" && !!execDisabled)}
+            title={workspaceOnly && !workspaceShortcutEnabled(t) ? "Open this screen from Client Workspace after selecting a saved run" : t === "Executive" && execDisabled ? "Select an instrument and a run to enable Executive Overview" : ""}
+            style={(workspaceOnly && !workspaceShortcutEnabled(t)) || (t === "Executive" && execDisabled) ? { opacity: 0.45, cursor: "not-allowed" } : {}}
             onClick={() => onNav(t)}
-          >{t}</button>
+          >{t === "Client Demo" ? "Client Workspace" : t}</button>
         ))}
       </nav>
       <div className="top-bar-right">
 
         {/* ── Instrument selector ── */}
-        <div style={{ display:"flex", alignItems:"center", gap:6, marginRight:4 }}>
+        <div className="context-field" style={{ display:"flex", alignItems:"center", gap:6, marginRight:4 }}>
+          <label htmlFor="dashboard-instrument">Instrument</label>
           {instrumentLoading && (
             <span style={{
               display:"inline-block", width:13, height:13, borderRadius:"50%",
@@ -122,11 +152,13 @@ function TopBar({ activePage, onNav, instruments, selectedInstrument, instrument
             }} />
           )}
           <select
+            id="dashboard-instrument"
+            aria-label="Instrument"
             value={selectedInstrument || "EURUSD"}
             disabled={instrumentLoading}
             onChange={(e) => onInstrumentChange && onInstrumentChange(e.target.value)}
             style={{
-              background:"#0f1e30", color:"#e6edf7", border:"1px solid #23364e",
+              background:"#0f1e30", color:"var(--text-primary)", border:"1px solid #23364e",
               borderRadius:6, padding:"4px 10px", fontSize:11, fontWeight:600,
               cursor: instrumentLoading ? "not-allowed" : "pointer",
               opacity: instrumentLoading ? 0.6 : 1,
@@ -143,20 +175,23 @@ function TopBar({ activePage, onNav, instruments, selectedInstrument, instrument
         </div>
 
         {/* ── Run selector (per instrument) ── */}
-        <div style={{ display:"flex", alignItems:"center", gap:6, marginRight:4 }}>
+        <div className="context-field context-run" style={{ display:"flex", alignItems:"center", gap:6, marginRight:4 }}>
+          <label htmlFor="dashboard-run">Saved run</label>
           {runLoading && (
             <span style={{
               display:"inline-block", width:13, height:13, borderRadius:"50%",
-              border:"2px solid rgba(34,211,238,0.25)", borderTopColor:"#22d3ee",
+              border:"2px solid rgba(34,211,238,0.25)", borderTopColor:"var(--action-primary)",
               animation:"tb-spin 0.7s linear infinite",
             }} />
           )}
           <select
+            aria-label="Run"
+            id="dashboard-run"
             value={selectedRun || ""}
             disabled={runLoading}
             onChange={(e) => onRunChange && onRunChange(e.target.value)}
             style={{
-              background:"#0f1e30", color:"#e6edf7", border:"1px solid #23364e",
+              background:"#0f1e30", color:"var(--text-primary)", border:"1px solid #23364e",
               borderRadius:6, padding:"4px 10px", fontSize:11, fontWeight:600,
               cursor: runLoading ? "not-allowed" : "pointer",
               opacity: runLoading ? 0.6 : 1,
@@ -173,17 +208,10 @@ function TopBar({ activePage, onNav, instruments, selectedInstrument, instrument
 
         {/* ── Model version pill (per-instrument, dynamic) ── */}
         <div className="tb-pill">
-          <span className="live-dot"></span>
-          {modelVer !== "—" ? `CRT ${modelVer} (Live)` : "CRT — (Live)"}
+          {modelVer !== "—" ? `Model: ${modelVer}` : "Model not reported"}
         </div>
 
-        <div className="tb-pill">2020-01 → 2025-05</div>
-        <div className="tb-pill">M15 ▾</div>
-        <div className="tb-icon">☀</div>
-        <div className="notif-badge tb-icon">
-          🔔<span className="badge">4</span>
-        </div>
-        <div className="avatar">A</div>
+        <div className="tb-pill">{selectedRun ? "Saved run" : "Choose a run"}</div>
       </div>
     </header>
   );
@@ -192,16 +220,17 @@ function TopBar({ activePage, onNav, instruments, selectedInstrument, instrument
 // ── SidebarNew ────────────────────────────────────────────────
 const SIDEBAR_SECTIONS = [
   { header:"OVERVIEW", items:[
+    { id:"Client Demo", label:"Client Workspace", icon:"◈" },
     { id:"Executive", label:"Executive",       icon:"⬛" },
   ]},
   { header:"RUNTIME", items:[
     { id:"Runtime",       label:"Live Monitor",   icon:"📡" },
     { id:"EventPipeline", label:"Event Pipeline", icon:"⚡" },
     { id:"SignalFlow",    label:"Signal Flow",    icon:"🔀" },
-    { id:"Alerts",        label:"Alerts",         icon:"🔔", badge:"4" },
+    { id:"Alerts",        label:"Alerts",         icon:"🔔" },
   ]},
   { header:"RESEARCH", items:[
-    { id:"Research",    label:"Feature Explorer", icon:"🔬" },
+    { id:"Research",    label:"Trading Playground", icon:"🔬" },
     { id:"Clusters",    label:"Cluster Explorer", icon:"⬡"  },
     { id:"SeqPatterns", label:"Seq. Patterns",    icon:"🔗", isNew:true },
     { id:"RegimeMap",   label:"Regime Map",       icon:"🗺" },
@@ -253,9 +282,9 @@ const SIDEBAR_PAGE_MAP = {
   HistoricalRun:"Admin",
 };
 
-function SidebarNew({ activePage, activeSub, onNav, onSubNav, execDisabled }) {
+function SidebarNew({ activePage, activeSub, onNav, execDisabled, navigationOpen, workspaceOnly=false }) {
   return (
-    <nav className="sidebar-new">
+    <nav id="dashboard-navigation" className={`sidebar-new${navigationOpen ? " navigation-open" : ""}`} aria-label="Section navigation">
       {SIDEBAR_SECTIONS.map(sec => (
         <div key={sec.header}>
           <div className="sidebar-section-header">{sec.header}</div>
@@ -263,23 +292,25 @@ function SidebarNew({ activePage, activeSub, onNav, onSubNav, execDisabled }) {
             const isActive = activeSub === item.id ||
               (!activeSub && activePage === item.id) ||
               (!activeSub && item.id === "Executive" && activePage === "Executive");
-            const isExecDisabled = item.id === "Executive" && !!execDisabled;
+            const isExecDisabled = (workspaceOnly && !workspaceShortcutEnabled(item.id)) || (item.id === "Executive" && !!execDisabled);
             return (
-              <div key={item.id}
+              <button key={item.id} type="button"
+                aria-current={isActive ? "page" : undefined}
+                disabled={isExecDisabled}
+                title={workspaceOnly && !workspaceShortcutEnabled(item.id) ? "Choose this check from Client Workspace" : undefined}
                 className={`sidebar-item${isActive ? " active" : ""}${isExecDisabled ? " disabled" : ""}`}
                 style={isExecDisabled ? { opacity: 0.45, cursor: "not-allowed" } : {}}
                 onClick={() => {
                   if (isExecDisabled) return;
                   const page = SIDEBAR_PAGE_MAP[item.id] || item.id;
-                  onNav(page);
-                  onSubNav(item.id);
+                  onNav(page, item.id);
                 }}
               >
                 <span className="si-icon">{item.icon}</span>
                 {item.label}
-                {item.badge && <span className="si-badge">{item.badge}</span>}
+                {item.badge && <span className="si-badge">Demo</span>}
                 {item.isNew && <span className="si-new">NEW</span>}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -288,4 +319,45 @@ function SidebarNew({ activePage, activeSub, onNav, onSubNav, execDisabled }) {
   );
 }
 
-Object.assign(window, { Sidebar, Kpi, SectionTitle, StatusPill, CheckIcon, TopBar, SidebarNew });
+// Position direction and order action are separate display fields. No orders are sent.
+function positionActionLabels(direction) {
+  const side=String(direction || "").toUpperCase();
+  if(side==="LONG") return {direction:side,entry:"BUY",exit:"SELL"};
+  if(side==="SHORT") return {direction:side,entry:"SELL",exit:"BUY"};
+  return {direction:"Unassigned",entry:"Not recorded",exit:"Not recorded"};
+}
+
+function matchesDirection(record, direction) {
+  const side=String(record.direction || "").toUpperCase();
+  return !direction || (direction==="UNASSIGNED" ? !["LONG","SHORT"].includes(side) : side===direction);
+}
+
+const TRADE_LEVEL_STYLES=Object.freeze({
+  entry_fill:{label:"Entry",color:"#60a5fa",lineStyle:0,lineWidth:2},
+  sl:{label:"SL",color:"#f87171",lineStyle:2,lineWidth:2},
+  tp1:{label:"TP1",color:"#4ade80",lineStyle:1,lineWidth:1},
+  tp2:{label:"TP2",color:"#2dd4bf",lineStyle:3,lineWidth:2},
+  exit_fill:{label:"Exit",color:"#c084fc",lineStyle:4,lineWidth:2},
+});
+
+function chartTradeLevelLines(trade) {
+  return Object.entries(TRADE_LEVEL_STYLES).filter(([key])=>Number.isFinite(trade[key]) && trade[key]>0)
+    .map(([key,style])=>({price:trade[key],color:style.color,lineStyle:style.lineStyle,lineWidth:style.lineWidth,
+      axisLabelVisible:true,title:`${trade.trade_id || "Saved trade"} ${style.label}`}));
+}
+
+function DirectionScope({value,onChange,includeAll=true,includeUnassigned=false,label="Position direction"}) {
+  const choices=[...(includeAll?[{id:"",label:"Combined overview"}]:[]),{id:"LONG",label:"LONG"},{id:"SHORT",label:"SHORT"},...(includeUnassigned?[{id:"UNASSIGNED",label:"Unassigned"}]:[])];
+  return <div className="direction-scope" role="group" aria-label={label}>{choices.map(side=><button type="button" key={side.id} aria-pressed={value===side.id} className={`direction-choice ${side.id.toLowerCase()}${value===side.id?" selected":""}`} onClick={()=>onChange(side.id)}>{side.label}</button>)}</div>;
+}
+
+function PositionActionSummary({direction}) {
+  const side=positionActionLabels(direction);
+  return <div className="position-actions"><span className={`direction-badge ${side.direction.toLowerCase()}`}>Position: {side.direction}</span><span>Entry action: <b>{side.entry}</b></span><span>Exit action: <b>{side.exit}</b></span></div>;
+}
+
+function ChartLevelLegend() {
+  return <div className="chart-level-legend" aria-label="Chart price level colors">{Object.values(TRADE_LEVEL_STYLES).map(level=><span key={level.label}><i style={{background:level.color}}/>{level.label}</span>)}</div>;
+}
+
+Object.assign(window, { Sidebar, Kpi, SectionTitle, StatusPill, CheckIcon, TopBar, SidebarNew, positionActionLabels, matchesDirection, TRADE_LEVEL_STYLES, chartTradeLevelLines, DirectionScope, PositionActionSummary, ChartLevelLegend });

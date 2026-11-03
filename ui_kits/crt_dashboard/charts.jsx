@@ -8,7 +8,7 @@ function DonutChart({ segments, size = 150, thickness = 22, centerLabel, centerS
   let offset = 0;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#1e2a44" strokeWidth={thickness} />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--border-subtle)" strokeWidth={thickness} />
       {segments.map((s, i) => {
         const frac = total === 0 ? 0 : s.value / total;
         const len = C * frac;
@@ -26,12 +26,12 @@ function DonutChart({ segments, size = 150, thickness = 22, centerLabel, centerS
         return el;
       })}
       {centerLabel && (
-        <text x={cx} y={cy - 2} textAnchor="middle" fontSize="22" fontWeight="800" fill="#e6edf7" fontFamily="Inter, system-ui">
+        <text x={cx} y={cy - 2} textAnchor="middle" fontSize="22" fontWeight="800" fill="var(--text-primary)" fontFamily="Inter, system-ui">
           {centerLabel}
         </text>
       )}
       {centerSub && (
-        <text x={cx} y={cy + 16} textAnchor="middle" fontSize="10" fill="#7f8da6">
+        <text x={cx} y={cy + 16} textAnchor="middle" fontSize="10" fill="var(--text-muted)">
           {centerSub}
         </text>
       )}
@@ -39,7 +39,8 @@ function DonutChart({ segments, size = 150, thickness = 22, centerLabel, centerS
   );
 }
 
-function LineChart({ values, data, width = 380, height = 150, color = "#22d3ee", areaFill = "#22d3ee", padding = { l: 28, r: 12, t: 8, b: 22 }, yTicks = 4, xLabels = [], showYAxis = true, showGrid = true }) {
+function LineChart({ values, data, width = 380, height = 150, color = "var(--action-primary)", areaFill = "var(--action-primary)", padding = { l: 28, r: 12, t: 8, b: 22 }, yTicks = 4, xLabels = [], showYAxis = true, showGrid = true }) {
+  const gradientId = 'line-gradient-' + React.useId().replace(/:/g,'');
   // Accept either `values` or `data` prop for backward-compat
   const pts = (values || data || []);
   if (!pts.length) return <svg width="100%" height={height} />;
@@ -66,24 +67,24 @@ function LineChart({ values, data, width = 380, height = 150, color = "#22d3ee",
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
       {showGrid && ticks.map((tk, i) => (
-        <line key={i} x1={l} x2={l + innerW} y1={tk.y} y2={tk.y} stroke="#1e2a44" strokeDasharray="2 3" />
+        <line key={i} x1={l} x2={l + innerW} y1={tk.y} y2={tk.y} stroke="var(--border-subtle)" strokeDasharray="2 3" />
       ))}
       <defs>
-        <linearGradient id={`lg-${color.replace("#","")}`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%"   stopColor={areaFill} stopOpacity="0.30" />
           <stop offset="100%" stopColor={areaFill} stopOpacity="0.00" />
         </linearGradient>
       </defs>
-      <path d={area} fill={`url(#lg-${color.replace("#","")})`} />
+      <path d={area} fill={`url(#${gradientId})`} />
       <path d={path} fill="none" stroke={color} strokeWidth="1.6" />
       {showYAxis && ticks.map((tk, i) => (
-        <text key={i} x={l - 4} y={tk.y + 3} textAnchor="end" fontSize="10" fill="#7f8da6">
+        <text key={i} x={l - 4} y={tk.y + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">
           {Number.isInteger(tk.v) ? tk.v : tk.v.toFixed(1)}
         </text>
       ))}
       {xLabels.map((lab, i) => {
         const x = l + (i / (xLabels.length - 1)) * innerW;
-        return <text key={i} x={x} y={height - 4} textAnchor="middle" fontSize="10" fill="#7f8da6">{lab}</text>;
+        return <text key={i} x={x} y={height - 4} textAnchor="middle" fontSize="10" fill="var(--text-muted)">{lab}</text>;
       })}
     </svg>
   );
@@ -107,7 +108,7 @@ function DrawdownChart({ values, width = 380, height = 150, color = "#ef4444", p
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
       {tickLines.map((tk, i) => (
-        <line key={i} x1={l} x2={l + innerW} y1={tk.y} y2={tk.y} stroke="#1e2a44" strokeDasharray="2 3" />
+        <line key={i} x1={l} x2={l + innerW} y1={tk.y} y2={tk.y} stroke="var(--border-subtle)" strokeDasharray="2 3" />
       ))}
       <defs>
         <linearGradient id="dd-grad" x1="0" y1="0" x2="0" y2="1">
@@ -118,7 +119,7 @@ function DrawdownChart({ values, width = 380, height = 150, color = "#ef4444", p
       <path d={area} fill="url(#dd-grad)" />
       <path d={path} fill="none" stroke={color} strokeWidth="1.5" />
       {tickLines.map((tk, i) => (
-        <text key={i} x={l - 4} y={tk.y + 3} textAnchor="end" fontSize="10" fill="#7f8da6">{Math.round(tk.v)}</text>
+        <text key={i} x={l - 4} y={tk.y + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">{Math.round(tk.v)}</text>
       ))}
     </svg>
   );
@@ -141,7 +142,7 @@ function StackedBarChart({ data, colors, width = 520, height = 170, padding = { 
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
       {ticks.map((tk, i) => (
-        <line key={i} x1={l} x2={l + innerW} y1={tk.y} y2={tk.y} stroke="#1e2a44" strokeDasharray="2 3" />
+        <line key={i} x1={l} x2={l + innerW} y1={tk.y} y2={tk.y} stroke="var(--border-subtle)" strokeDasharray="2 3" />
       ))}
       {data.map((d, i) => {
         const x = l + i * (barW + barGap);
@@ -158,14 +159,14 @@ function StackedBarChart({ data, colors, width = 520, height = 170, padding = { 
         });
       })}
       {ticks.map((tk, i) => (
-        <text key={i} x={l - 4} y={tk.y + 3} textAnchor="end" fontSize="10" fill="#7f8da6">
+        <text key={i} x={l - 4} y={tk.y + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">
           {tk.v >= 1000 ? `${Math.round(tk.v / 1000)}K` : Math.round(tk.v)}
         </text>
       ))}
       {xLabels.map((lab, i) => {
         const idx = Math.floor((i / (xLabels.length - 1)) * (data.length - 1));
         const x = l + idx * (barW + barGap) + barW / 2;
-        return <text key={i} x={x} y={height - 4} textAnchor="middle" fontSize="10" fill="#7f8da6">{lab}</text>;
+        return <text key={i} x={x} y={height - 4} textAnchor="middle" fontSize="10" fill="var(--text-muted)">{lab}</text>;
       })}
     </svg>
   );
@@ -192,8 +193,8 @@ function VerticalBars({ items, data, maxVal, width = 380, height = 200, padding 
         const y = t + (1 - v / safeMax) * innerH;
         return (
           <g key={i}>
-            <line x1={l} x2={l + innerW} y1={y} y2={y} stroke="#1e2a44" strokeDasharray="2 3" />
-            <text x={l - 4} y={y + 3} textAnchor="end" fontSize="10" fill="#7f8da6">
+            <line x1={l} x2={l + innerW} y1={y} y2={y} stroke="var(--border-subtle)" strokeDasharray="2 3" />
+            <text x={l - 4} y={y + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">
               {v >= 1000 ? `${(v/1000).toFixed(1)}K` : v}
             </text>
           </g>
@@ -209,7 +210,7 @@ function VerticalBars({ items, data, maxVal, width = 380, height = 200, padding 
             <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={it.color}>
               {(it.value || 0) > 0 ? "+" : ""}{(+(it.value || 0)).toFixed(it.value >= 10 ? 0 : 2)}
             </text>
-            <text x={x + barW / 2} y={height - 4} textAnchor="middle" fontSize="11" fill="#7f8da6">{it.label}</text>
+            <text x={x + barW / 2} y={height - 4} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{it.label}</text>
           </g>
         );
       })}
@@ -247,18 +248,18 @@ function Heatmap({ rows, colLabels, width = 460, height = 180, cellGap = 2 }) {
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
       {colLabels.map((lab, ci) => (
-        <text key={ci} x={36 + ci * (cellW + cellGap) + cellW / 2} y={12} textAnchor="middle" fontSize="10" fill="#7f8da6">{lab}</text>
+        <text key={ci} x={36 + ci * (cellW + cellGap) + cellW / 2} y={12} textAnchor="middle" fontSize="10" fill="var(--text-muted)">{lab}</text>
       ))}
       {rows.map((row, ri) => (
         <g key={ri}>
-          <text x={32} y={22 + ri * (cellH + cellGap) + cellH / 2 + 3} textAnchor="end" fontSize="10" fill="#7f8da6">{row.year}</text>
+          <text x={32} y={22 + ri * (cellH + cellGap) + cellH / 2 + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">{row.year}</text>
           {row.cells.map((c, ci) => {
             const x = 36 + ci * (cellW + cellGap);
             const y = 22 + ri * (cellH + cellGap);
             return (
               <g key={ci}>
                 <rect x={x} y={y} width={cellW} height={cellH} fill={cellColor(c)} rx="2" />
-                <text x={x + cellW / 2} y={y + cellH / 2 + 3} textAnchor="middle" fontSize="9" fill="#e6edf7" fontWeight="600">
+                <text x={x + cellW / 2} y={y + cellH / 2 + 3} textAnchor="middle" fontSize="9" fill="var(--text-primary)" fontWeight="600">
                   {c >= 0 ? `+${c.toFixed(1)}` : c.toFixed(1)}
                 </text>
               </g>

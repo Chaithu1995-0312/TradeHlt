@@ -51,6 +51,8 @@ summary{cursor:pointer}
 tr.trade td{background:color-mix(in srgb,var(--good) 10%,transparent)}
 .sl{color:var(--bad)}.tp{color:var(--good)}
 </style>
+<link rel="stylesheet" href="../shared/theme.css">
+<script src="../shared/appearance.js"></script>
 </head>
 <body>
 <header>
@@ -232,9 +234,10 @@ tr.trade td{background:color-mix(in srgb,var(--good) 10%,transparent)}
   $("pause").addEventListener("click", () => { S.paused = !S.paused; $("pause").textContent = S.paused ? "Resume" : "Pause"; });
   $("featFilter").addEventListener("input", renderInspector);
   $("cfgFilter").addEventListener("input", renderConfig);
-  $("theme").addEventListener("click", () => { const d = document.documentElement; const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const cur = d.dataset.theme || (dark ? "dark" : "light"); d.dataset.theme = cur === "dark" ? "light" : "dark";
-    S.chart.applyOptions({ layout:{ background:{color:cssVar("--panel")}, textColor:cssVar("--ink") }, grid:{ vertLines:{color:cssVar("--line")}, horzLines:{color:cssVar("--line")} } }); });
+  $("theme").addEventListener("click", () => window.UiAppearance.toggleMode());
+  window.addEventListener('appearancechange', () => {
+    if(S.chart) S.chart.applyOptions({ layout:{ background:{color:cssVar("--panel")}, textColor:cssVar("--ink") }, grid:{ vertLines:{color:cssVar("--line")}, horzLines:{color:cssVar("--line")} } });
+  });
 
   initChart(); loadRuns(); setInterval(loadRuns, 5000);
 })();
