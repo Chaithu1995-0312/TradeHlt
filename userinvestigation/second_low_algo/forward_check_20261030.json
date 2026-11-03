@@ -1,0 +1,121 @@
+{
+ "parity": {
+  "old_n": 36,
+  "new_n": 36,
+  "mismatches": 0,
+  "first": []
+ },
+ "forward": {
+  "data_first": "2026-08-03 01:00:00",
+  "data_last": "2026-10-30 20:15:00",
+  "triggers": 5,
+  "taken": 0,
+  "rows": [
+   {
+    "trigger_ts": "2026-10-07 12:00:00",
+    "level": 4110.86,
+    "entry": 4087.46,
+    "sl": 4060.4122856860495,
+    "tp2": 4141.555428627901,
+    "risk": 27.047714313950564,
+    "pdl_distance": -0.45797809958457947,
+    "passes_filter": false,
+    "status": "CLOSED",
+    "outcome": "TP1_BE_STOP",
+    "exit_kind": "SL_HIT",
+    "rr_gross": 0.75,
+    "mark_r_now": null,
+    "tp2_only": {
+     "outcome": "TP1_TP2",
+     "rr_gross": 2.0,
+     "mark_r": 2.0,
+     "bars": 4
+    }
+   },
+   {
+    "trigger_ts": "2026-10-14 12:00:00",
+    "level": 4102.47,
+    "entry": 4097.83,
+    "sl": 4079.939571570787,
+    "tp2": 4133.610856858426,
+    "risk": 17.89042842921299,
+    "pdl_distance": -0.9554387331008911,
+    "passes_filter": false,
+    "status": "CLOSED",
+    "outcome": "STOPPED",
+    "exit_kind": "SL_HIT",
+    "rr_gross": -1.0,
+    "mark_r_now": null,
+    "tp2_only": {
+     "outcome": "STOPPED",
+     "rr_gross": -1.0,
+     "mark_r": -1.0,
+     "bars": 1
+    }
+   },
+   {
+    "trigger_ts": "2026-10-22 08:00:00",
+    "level": 4073.37,
+    "entry": 4083.06,
+    "sl": 4061.5151429039574,
+    "tp2": 4126.1497141920845,
+    "risk": 21.544857096042506,
+    "pdl_distance": -0.6756651401519775,
+    "passes_filter": false,
+    "status": "CLOSED",
+    "outcome": "STOPPED",
+    "exit_kind": "SL_HIT",
+    "rr_gross": -1.0,
+    "mark_r_now": null,
+    "tp2_only": {
+     "outcome": "STOPPED",
+     "rr_gross": -1.0,
+     "mark_r": -1.0,
+     "bars": 1
+    }
+   },
+   {
+    "trigger_ts": "2026-10-22 16:00:00",
+    "level": 4073.37,
+    "entry": 4037.94,
+    "sl": 4028.5668571031783,
+    "tp2": 4056.6862857936435,
+    "risk": 9.373142896821719,
+    "pdl_distance": -0.9812864661216736,
+    "passes_filter": false,
+    "status": "CLOSED",
+    "outcome": "STOPPED",
+    "exit_kind": "SL_HIT",
+    "rr_gross": -1.0,
+    "mark_r_now": null,
+    "tp2_only": {
+     "outcome": "STOPPED",
+     "rr_gross": -1.0,
+     "mark_r": -1.0,
+     "bars": 1
+    }
+   },
+   {
+    "trigger_ts": "2026-10-30 08:00:00",
+    "level": 3978.08,
+    "entry": 3997.36,
+    "sl": 3959.0188570500763,
+    "tp2": 4074.0422858998477,
+    "risk": 38.34114294992378,
+    "pdl_distance": -0.2543420195579529,
+    "passes_filter": false,
+    "status": "CLOSED",
+    "outcome": "STOPPED",
+    "exit_kind": "SL_HIT",
+    "rr_gross": -1.0,
+    "mark_r_now": null,
+    "tp2_only": {
+     "outcome": "STOPPED",
+     "rr_gross": -1.0,
+     "mark_r": -1.0,
+     "bars": 1
+    }
+   }
+  ]
+ }
+}

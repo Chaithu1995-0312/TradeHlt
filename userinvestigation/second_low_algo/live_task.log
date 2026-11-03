@@ -1440,3 +1440,986 @@ Traceback (most recent call last):
     raise ValueError(
 ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
 exit 1 
+==== 23-10-2026 18:40:01.29 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 23-10-2026 22:40:17.55 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 24-10-2026  2:40:00.38 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 24-10-2026 10:40:10.15 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 269, in cmd_live
+    m15 = load_csvs(args.csv) if args.csv else fetch_mt5(args.days)
+                                               ^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 247, in fetch_mt5
+    raise RuntimeError(f"MT5 initialize failed: {mt5.last_error()}")
+RuntimeError: MT5 initialize failed: (-10005, 'IPC timeout')
+exit 1 
+==== 24-10-2026 14:40:02.34 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 269, in cmd_live
+    m15 = load_csvs(args.csv) if args.csv else fetch_mt5(args.days)
+                                               ^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 247, in fetch_mt5
+    raise RuntimeError(f"MT5 initialize failed: {mt5.last_error()}")
+RuntimeError: MT5 initialize failed: (-6, 'Terminal: Authorization failed')
+exit 1 
+==== 26-10-2026  2:40:01.78 
+==== 26-10-2026  6:40:00.70 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 26-10-2026 10:40:00.73 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 26-10-2026 14:40:00.73 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 26-10-2026 18:40:00.74 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 26-10-2026 22:40:00.77 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 27-10-2026  2:40:00.77 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 27-10-2026 14:40:01.08 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 27-10-2026 18:40:01.05 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 27-10-2026 22:40:08.37 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 28-10-2026  2:40:01.35 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 28-10-2026  6:40:01.16 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 28-10-2026 14:40:01.41 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 28-10-2026 18:40:00.66 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 28-10-2026 22:40:00.42 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 29-10-2026  2:41:00.55 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 29-10-2026 14:40:01.50 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 29-10-2026 18:40:00.49 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 29-10-2026 22:40:05.65 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 30-10-2026  2:40:01.55 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 30-10-2026 14:40:01.17 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 30-10-2026 18:40:00.12 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 30-10-2026 22:40:00.17 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 306, in <module>
+    main()
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 302, in main
+    {"backtest": cmd_backtest, "live": cmd_live}[args.cmd](args)
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 271, in cmd_live
+    rows = build_rows(m15, tf, eval_start=pd.Timestamp(args.forward_start), include_closed_tail=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 147, in build_rows
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\features\feature_pipeline.py", line 473, in __init__
+    raise ValueError(
+ValueError: FeaturePipeline: declared timeframe 'M15' (15 min) but the frame's measured bar size is 240 min. Declare the real timeframe (FeaturePipeline(df, timeframe=...)); do not run it on a frame of another bar size by accident.
+exit 1 
+==== 31-10-2026  0:05:11.71 
+[94m[2026-10-31T00:05:16Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-10-31 00:05:17 [INFO] FeaturePipeline | finalize | rows_before=265 rows_after=187 drop=78 drop_pct=29.43%
+[94m[2026-10-31T00:05:17Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=41.71% nan_rate=0.00% min=0 max=0.979641 mean=0.254984[0m
+[94m[2026-10-31T00:05:17Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.488482[0m
+[94m[2026-10-31T00:05:17Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.433155[0m
+[94m[2026-10-31T00:05:17Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0839184[0m
+[94m[2026-10-31T00:05:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53396 max=0.705201 mean=-0.303301[0m
+[94m[2026-10-31T00:05:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0103774 mean=0.00730643[0m
+[94m[2026-10-31T00:05:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.30583[0m
+[94m[2026-10-31T00:05:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.19% nan_rate=0.00% min=0 max=1 mean=0.278075[0m
+[94m[2026-10-31T00:05:18Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 10/187 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-10-31T00:05:18",
+ "data_last_bar": "2026-10-30 21:15:00",
+ "rows": 4049,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 31-10-2026  2:40:00.17 
+[94m[2026-10-31T02:40:03Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-10-31 02:40:04 [INFO] FeaturePipeline | finalize | rows_before=264 rows_after=186 drop=78 drop_pct=29.55%
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=41.94% nan_rate=0.00% min=0 max=0.979641 mean=0.252039[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.489776[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.44086[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0830365[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53396 max=0.705201 mean=-0.305489[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0103774 mean=0.00729113[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.30797[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.58% nan_rate=0.00% min=0 max=1 mean=0.274194[0m
+[94m[2026-10-31T02:40:04Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 9/186 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-10-31T02:40:04",
+ "data_last_bar": "2026-10-30 21:45:00",
+ "rows": 4041,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 31-10-2026 18:40:07.85 
+[94m[2026-10-31T18:40:56Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-10-31 18:40:57 [INFO] FeaturePipeline | finalize | rows_before=260 rows_after=182 drop=78 drop_pct=30.00%
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=42.86% nan_rate=0.00% min=0 max=0.979641 mean=0.245303[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.491915[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.472527[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0885065[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53393 max=0.705201 mean=-0.317067[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0103774 mean=0.00722935[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.32271[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=71.98% nan_rate=0.00% min=0 max=1 mean=0.28022[0m
+[94m[2026-10-31T18:40:57Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 8/182 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-10-31T18:40:57",
+ "data_last_bar": "2026-10-30 23:30:00",
+ "rows": 3988,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 31-10-2026 22:40:00.83 
+[94m[2026-10-31T22:40:03Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-10-31 22:40:05 [INFO] FeaturePipeline | finalize | rows_before=259 rows_after=181 drop=78 drop_pct=30.12%
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=42.54% nan_rate=0.00% min=0 max=0.979641 mean=0.246658[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.491694[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.480663[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0860592[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53393 max=0.705201 mean=-0.320815[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0103774 mean=0.00721382[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.32578[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=71.82% nan_rate=0.00% min=0 max=1 mean=0.281768[0m
+[94m[2026-10-31T22:40:05Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 8/181 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-10-31T22:40:05",
+ "data_last_bar": "2026-10-30 23:30:00",
+ "rows": 3972,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 01-11-2026  2:40:00.95 
+[94m[2026-11-01T02:40:19Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-11-01 02:40:22 [INFO] FeaturePipeline | finalize | rows_before=258 rows_after=180 drop=78 drop_pct=30.23%
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=42.22% nan_rate=0.00% min=0 max=0.979641 mean=0.248029[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.492736[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.488889[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0882279[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53392 max=0.705201 mean=-0.324709[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0103172 mean=0.00719625[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.33072[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.22% nan_rate=0.00% min=0 max=1 mean=0.277778[0m
+[94m[2026-11-01T02:40:22Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 8/180 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-01T02:40:22",
+ "data_last_bar": "2026-10-30 23:30:00",
+ "rows": 3956,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 01-11-2026 14:40:01.91 
+[94m[2026-11-01T14:40:17Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-11-01 14:40:18 [INFO] FeaturePipeline | finalize | rows_before=255 rows_after=177 drop=78 drop_pct=30.59%
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=41.24% nan_rate=0.00% min=0 max=0.979641 mean=0.252233[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.497916[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.514124[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0859975[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.5339 max=0.705201 mean=-0.33669[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00715529[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.34442[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=71.75% nan_rate=0.00% min=0 max=1 mean=0.282486[0m
+[94m[2026-11-01T14:40:18Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 8/177 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-01T14:40:18",
+ "data_last_bar": "2026-10-30 23:30:00",
+ "rows": 3912,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 01-11-2026 18:40:00.93 
+[94m[2026-11-01T18:40:04Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+2026-11-01 18:40:05 [INFO] FeaturePipeline | finalize | rows_before=254 rows_after=176 drop=78 drop_pct=30.71%
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=41.48% nan_rate=0.00% min=0 max=0.979641 mean=0.252435[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.00525735 max=1.89375 mean=0.500336[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.522727[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0860758[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53392 max=0.705201 mean=-0.340487[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.0071495[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.59469 mean=1.35039[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=71.59% nan_rate=0.00% min=0 max=1 mean=0.284091[0m
+[94m[2026-11-01T18:40:05Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 8/176 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-01T18:40:05",
+ "data_last_bar": "2026-10-30 23:30:00",
+ "rows": 3896,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 01-11-2026 22:40:00.94 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 51, in <module>
+    from config_layer.crt_engine_v2 import Candle  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\config_layer\crt_engine_v2.py", line 20, in <module>
+    from bitnet.bitnet_inference import bitnet_score
+  File "D:\Tradelatest\src\bitnet\__init__.py", line 30, in <module>
+    from bitnet.zone_cosine_searcher import BitNetSearchEngine, ZoneCandidate, ZoneResult, compute_gaussian_score_from_candidate
+  File "D:\Tradelatest\src\bitnet\zone_cosine_searcher.py", line 28, in <module>
+    from features.dataset_builder import extract_feature_vector
+  File "D:\Tradelatest\src\features\dataset_builder.py", line 5, in <module>
+    from features.feature_schema import (
+  File "D:\Tradelatest\src\features\feature_schema.py", line 18, in <module>
+    from features.registry import _ITERATED_SECTIONS, load_ontology
+  File "D:\Tradelatest\src\features\registry\__init__.py", line 24, in <module>
+    from features.registry.research_registry import (
+  File "D:\Tradelatest\src\features\registry\research_registry.py", line 6, in <module>
+    from src.research.passive_benchmark import calculate as passive_account_reference
+ModuleNotFoundError: No module named 'src'
+exit 1 
+==== 02-11-2026  2:40:01.55 
+Traceback (most recent call last):
+  File "D:\Tradelatest\userinvestigation\second_low_algo\second_low_algo.py", line 51, in <module>
+    from config_layer.crt_engine_v2 import Candle  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tradelatest\src\config_layer\crt_engine_v2.py", line 20, in <module>
+    from bitnet.bitnet_inference import bitnet_score
+  File "D:\Tradelatest\src\bitnet\__init__.py", line 30, in <module>
+    from bitnet.zone_cosine_searcher import BitNetSearchEngine, ZoneCandidate, ZoneResult, compute_gaussian_score_from_candidate
+  File "D:\Tradelatest\src\bitnet\zone_cosine_searcher.py", line 28, in <module>
+    from features.dataset_builder import extract_feature_vector
+  File "D:\Tradelatest\src\features\dataset_builder.py", line 5, in <module>
+    from features.feature_schema import (
+  File "D:\Tradelatest\src\features\feature_schema.py", line 18, in <module>
+    from features.registry import _ITERATED_SECTIONS, load_ontology
+  File "D:\Tradelatest\src\features\registry\__init__.py", line 24, in <module>
+    from features.registry.research_registry import (
+  File "D:\Tradelatest\src\features\registry\research_registry.py", line 6, in <module>
+    from src.research.passive_benchmark import calculate as passive_account_reference
+ModuleNotFoundError: No module named 'src'
+exit 1 
+==== 02-11-2026 14:40:01.18 
+[94m[2026-11-02T14:40:05Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1049: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-02 14:40:06 [INFO] FeaturePipeline | finalize | rows_before=252 rows_after=174 drop=78 drop_pct=30.95%
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=43.10% nan_rate=0.00% min=0 max=0.979641 mean=0.253094[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.504005[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.574713[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0827331[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.534 max=0.705201 mean=-0.369126[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00717159[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.42946[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=71.84% nan_rate=0.00% min=0 max=1 mean=0.281609[0m
+[94m[2026-11-02T14:40:06Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/174 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-02T14:40:06",
+ "data_last_bar": "2026-11-02 10:15:00",
+ "rows": 3859,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 02-11-2026 18:40:01.17 
+[94m[2026-11-02T18:40:05Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1049: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-02 18:40:07 [INFO] FeaturePipeline | finalize | rows_before=251 rows_after=173 drop=78 drop_pct=31.08%
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=43.35% nan_rate=0.00% min=0 max=0.979641 mean=0.251409[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.50475[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.583815[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0810371[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53407 max=0.705201 mean=-0.371459[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00716833[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.43643[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.25% nan_rate=0.00% min=0 max=1 mean=0.277457[0m
+[94m[2026-11-02T18:40:07Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/173 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-02T18:40:07",
+ "data_last_bar": "2026-11-02 11:30:00",
+ "rows": 3848,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 02-11-2026 22:40:01.16 
+[94m[2026-11-02T22:40:05Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1047: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1049: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-02 22:40:06 [INFO] FeaturePipeline | finalize | rows_before=251 rows_after=173 drop=78 drop_pct=31.08%
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=43.93% nan_rate=0.00% min=0 max=0.979641 mean=0.249409[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.506811[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.583815[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0843698[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53407 max=0.705201 mean=-0.378366[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00717263[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.434[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.83% nan_rate=0.00% min=0 max=1 mean=0.271676[0m
+[94m[2026-11-02T22:40:06Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/173 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-02T22:40:07",
+ "data_last_bar": "2026-11-02 15:15:00",
+ "rows": 3847,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 03-11-2026  2:40:02.10 
+[94m[2026-11-03T02:40:10Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1056: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1056: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1058: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-03 02:40:13 [INFO] FeaturePipeline | finalize | rows_before=252 rows_after=174 drop=78 drop_pct=30.95%
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=43.68% nan_rate=0.00% min=0 max=0.979641 mean=0.250231[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.513391[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.586207[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0743901[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53404 max=0.705201 mean=-0.386872[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00718972[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.44426[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.99% nan_rate=0.00% min=0 max=1 mean=0.270115[0m
+[94m[2026-11-03T02:40:13Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/174 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-03T02:40:13",
+ "data_last_bar": "2026-11-02 22:45:00",
+ "rows": 3861,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 03-11-2026 10:40:01.06 
+[94m[2026-11-03T10:40:11Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1056: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1056: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1058: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-03 10:40:13 [INFO] FeaturePipeline | finalize | rows_before=250 rows_after=172 drop=78 drop_pct=31.20%
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=44.19% nan_rate=0.00% min=0 max=0.979641 mean=0.249386[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.514281[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.593023[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0790545[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53404 max=0.705201 mean=-0.391573[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00718957[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.45431[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.67% nan_rate=0.00% min=0 max=1 mean=0.273256[0m
+[94m[2026-11-03T10:40:13Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/172 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-03T10:40:13",
+ "data_last_bar": "2026-11-02 23:15:00",
+ "rows": 3835,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 03-11-2026 22:40:00.79 
+[94m[2026-11-03T22:40:16Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1519: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["change_of_character"] = [
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1059: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-03 22:40:18 [INFO] FeaturePipeline | finalize | rows_before=250 rows_after=172 drop=78 drop_pct=31.20%
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=45.35% nan_rate=0.00% min=0 max=0.979641 mean=0.240367[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.513116[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.604651[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.076558[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53397 max=0.705201 mean=-0.402206[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00722165[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.47357[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.67% nan_rate=0.00% min=0 max=1 mean=0.273256[0m
+[94m[2026-11-03T22:40:18Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/172 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-03T22:40:18",
+ "data_last_bar": "2026-11-03 07:45:00",
+ "rows": 3817,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 

@@ -1,0 +1,92 @@
+BASE A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=219 DISP=69 rej_reasons={'engine_runner:decision:weak_setup': 1}
+BASE B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=711 DISP=69 rej_reasons={}
+
+atr_min_displacement = 0.9
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=5 EXPANSION=614 DISP=95 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=2 trades=1 rej=1 netR=-1.0751 tp2=0 RETEST=2 EXPANSION=1060 DISP=93 rej_reasons={'engine_runner:ultron:ultron_gate:neutral_low_confidence': 1}
+
+atr_min_displacement = 1.5
+  A: setups=0 trades=0 rej=0 netR=0.0 tp2=0 RETEST=None EXPANSION=75 DISP=30 rej_reasons={}
+  B: setups=0 trades=0 rej=0 netR=0.0 tp2=0 RETEST=None EXPANSION=538 DISP=42 rej_reasons={}
+
+atr_multiplier_min = 1.3
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=219 DISP=69 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=711 DISP=68 rej_reasons={}
+
+body_ratio_min = 0.5
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=4 EXPANSION=413 DISP=88 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=542 DISP=74 rej_reasons={}
+
+body_ratio_min = 0.8
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=1 EXPANSION=130 DISP=45 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=806 DISP=55 rej_reasons={}
+
+expansion_atr_min_distance = 0.15
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=227 DISP=61 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=749 DISP=62 rej_reasons={}
+
+expansion_atr_min_distance = 0.5
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=205 DISP=78 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=337 DISP=95 rej_reasons={}
+
+max_displacement_strength = 3.0
+  A: setups=0 trades=0 rej=0 netR=0.0 tp2=0 RETEST=2 EXPANSION=187 DISP=78 rej_reasons={}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=2 EXPANSION=708 DISP=69 rej_reasons={}
+
+max_sweep_age_candles = 10
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=219 DISP=69 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=711 DISP=59 rej_reasons={}
+
+retest_atr_depth_fraction = 0.5
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=4 EXPANSION=194 DISP=74 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=3 EXPANSION=554 DISP=69 rej_reasons={}
+
+retest_depth_max = 0.08
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=1 EXPANSION=225 DISP=69 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=711 DISP=69 rej_reasons={}
+
+retest_depth_max = 0.3
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=5 EXPANSION=155 DISP=83 rej_reasons={'engine_runner:ultron:ultron_gate:neutral_low_confidence': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=3 EXPANSION=535 DISP=72 rej_reasons={}
+
+retest_min_depth_atr_fraction = 0.0
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=219 DISP=69 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=2 trades=1 rej=1 netR=-1.0751 tp2=0 RETEST=2 EXPANSION=709 DISP=69 rej_reasons={'engine_runner:ultron:ultron_gate:neutral_low_confidence': 1}
+
+retrace_reset_pct = 0.35
+  A: setups=0 trades=0 rej=0 netR=0.0 tp2=0 RETEST=1 EXPANSION=179 DISP=63 rej_reasons={}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=682 DISP=72 rej_reasons={}
+
+retrace_reset_pct = 0.7
+  A: setups=1 trades=0 rej=1 netR=0.0 tp2=0 RETEST=2 EXPANSION=222 DISP=73 rej_reasons={'engine_runner:decision:weak_setup': 1}
+  B: setups=1 trades=1 rej=0 netR=-1.0751 tp2=0 RETEST=1 EXPANSION=713 DISP=77 rej_reasons={}
+
+IDENTICAL TO BASELINE IN BOTH WINDOWS: ['atr_multiplier_min=0.7', 'confirmation_body_min=0.4', 'confirmation_body_min=0.75', 'max_displacement_strength=1.5', 'max_sweep_age_candles=40', 'retest_atr_depth_fraction=0.15', 'retest_min_depth_atr_fraction=0.2', 'score_threshold=0.3', 'score_threshold=0.6', 'soft_conf_max_candles=1', 'soft_conf_max_candles=6']
+
+POOLED (A+B, ~3.6 months): knob=value setups trades netR tp2
+  body_ratio_min=0.5: 2 1 -1.075 0
+  body_ratio_min=0.8: 2 1 -1.075 0
+  atr_multiplier_min=0.7: 2 1 -1.075 0
+  atr_multiplier_min=1.3: 2 1 -1.075 0
+  expansion_atr_min_distance=0.15: 2 1 -1.075 0
+  expansion_atr_min_distance=0.5: 2 1 -1.075 0
+  retest_atr_depth_fraction=0.15: 2 1 -1.075 0
+  retest_atr_depth_fraction=0.5: 2 1 -1.075 0
+  retest_depth_max=0.3: 2 1 -1.075 0
+  retest_depth_max=0.08: 2 1 -1.075 0
+  retest_min_depth_atr_fraction=0.0: 3 1 -1.075 0
+  retest_min_depth_atr_fraction=0.2: 2 1 -1.075 0
+  atr_min_displacement=0.9: 3 1 -1.075 0
+  max_sweep_age_candles=40: 2 1 -1.075 0
+  max_sweep_age_candles=10: 2 1 -1.075 0
+  confirmation_body_min=0.4: 2 1 -1.075 0
+  confirmation_body_min=0.75: 2 1 -1.075 0
+  soft_conf_max_candles=6: 2 1 -1.075 0
+  soft_conf_max_candles=1: 2 1 -1.075 0
+  max_displacement_strength=3.0: 1 1 -1.075 0
+  max_displacement_strength=1.5: 2 1 -1.075 0
+  score_threshold=0.3: 2 1 -1.075 0
+  score_threshold=0.6: 2 1 -1.075 0
+  retrace_reset_pct=0.7: 2 1 -1.075 0
+  retrace_reset_pct=0.35: 1 1 -1.075 0
+  atr_min_displacement=1.5: 0 0 0.0 0

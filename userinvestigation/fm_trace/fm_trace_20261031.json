@@ -1,0 +1,4058 @@
+{
+ "head": "33f00164",
+ "dirty_feature_files": [
+  " M configs/formulas/market_ontology.yaml",
+  " M src/features/feature_pipeline.py",
+  " M src/features/feature_schema.py",
+  " M src/features/market_calendar.py",
+  " M src/features/registry/derived_registry.py",
+  " M src/features/session_classifier.py",
+  " M src/features/smc/levels.py",
+  " M src/features/strategy_context.py",
+  "?? src/features/structural_target_context.py"
+ ],
+ "active_version": "v2_htfcrt_2026_08",
+ "schema_version": "9.0",
+ "dim": 79,
+ "feature_order_hash": "79e6c8f97c5d956e",
+ "switches": {
+  "normalization_basis": "atr_absolute",
+  "sweep_semantics": "e01_lifecycle"
+ },
+ "slot_map_diff_vs_head": [],
+ "rerun": {
+  "corpus": "D:\\Tradelatest\\data\\mt5\\XAUUSD_M15.csv",
+  "sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+  "rows": 3949,
+  "vector_rows": 3871,
+  "start": "2026-03-22 22:00:00",
+  "end": "2026-05-21 20:45:00"
+ },
+ "stored_artifacts": {
+  "docs/governance/feature_38_lineage_census-2026-09-09.json": {},
+  "docs/governance/feature_surface_closure_audit-2026-07-31.json": {
+   "generated_at": "2026-07-31T05:51:03.854183+00:00",
+   "active_version": "v2_multi_2026_04"
+  },
+  "docs/governance/phase1_feature_identity_registry-2026-07-10.json": {
+   "schema_version": "1.0.0"
+  }
+ },
+ "slots": [
+  {
+   "idx": 0,
+   "name": "open",
+   "owner_fm": "FM-085",
+   "section": "source_inputs",
+   "entry": "open",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-085",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/agent/modes/pipeline_mode.py",
+     "src/analytics/sl_tp_comparator.py",
+     "src/charts/chart_api.py",
+     "src/charts/chart_series.py",
+     "src/config_layer/crt_construction_inputs.py",
+     "src/config_layer/crt_replay_admission.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/data_ingestion/clock_detector.py",
+     "src/data_ingestion/corpus_store.py",
+     "src/data_ingestion/dataset_integrity.py",
+     "src/data_ingestion/historical_fetcher.py",
+     "src/data_ingestion/ohlcv_schema.py",
+     "src/governance/hypothesis_registry.py",
+     "src/governance/run_identity.py",
+     "src/governance/strategy_backtest.py",
+     "src/identity/certify.py",
+     "src/identity/tokens.py",
+     "src/research/adapters/shape_signal_source.py",
+     "src/research/adapters/structural_event_source.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/bar_pipeline/run.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/episodes/flat.py",
+     "src/research/episodes/policy.py",
+     "src/research/episodes/protocol.py",
+     "src/research/episodes/tensors.py",
+     "src/research/evidence/catalog.py",
+     "src/research/gpu/cpu_reference.py",
+     "src/research/gpu/exit_parity.py",
+     "src/research/ic002_entry_evolution/build_trajectories.py",
+     "src/research/mc_kit/bars.py",
+     "src/research/measurement/forward_walk.py",
+     "src/research/measurement/trade_lifecycle_engine.py",
+     "src/research/model_runners/adapters/crt_state_machine.py",
+     "src/research/model_runners/substrate.py",
+     "src/research/number_validation/data_layer.py",
+     "src/research/ohlcv_open_close_label.py",
+     "src/research/oracle/exit_sweep.py",
+     "src/research/oracle/labeler.py",
+     "src/research/oracle/lifecycle_alignment.py",
+     "src/research/oracle/multi_tp_walk.py",
+     "src/research/probes/corpus.py",
+     "src/research/probes/excursion.py",
+     "src/research/probes/horizon.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/secondlow_v1/detector.py",
+     "src/research/sujan_manipulation/driver.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/timeframe_ladder/parity.py",
+     "src/research/visual_crt/driver.py",
+     "src/research/zone_mapping/build_corpus_zone_map.py",
+     "src/research/zone_mapping/collect_trade_opened_features.py",
+     "src/research/zone_mapping/crt_zone_crosstab.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py"
+    ],
+    "engines": [
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/broker_clock.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/dataset_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "inout": [
+     "src/inout/alphavantage_candle_fetcher.py",
+     "src/inout/hummingbot_candle_fetcher.py",
+     "src/inout/live_rail/ohlcv_replay_port.py",
+     "src/inout/mt5_candle_fetcher.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py",
+     "src/strategies/s17_active_range.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/integration/observe.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "inout",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3654
+   }
+  },
+  {
+   "idx": 1,
+   "name": "high",
+   "owner_fm": "FM-086",
+   "section": "source_inputs",
+   "entry": "high",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-086",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/agent/modes/pipeline_mode.py",
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/population_label_audit.py",
+     "src/charts/chart_api.py",
+     "src/charts/chart_series.py",
+     "src/config_layer/crt_construction_inputs.py",
+     "src/config_layer/crt_constructor.py",
+     "src/config_layer/crt_replay_admission.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/data_ingestion/clock_detector.py",
+     "src/data_ingestion/corpus_store.py",
+     "src/data_ingestion/dataset_integrity.py",
+     "src/data_ingestion/historical_fetcher.py",
+     "src/data_ingestion/ohlcv_schema.py",
+     "src/governance/run_identity.py",
+     "src/governance/strategy_backtest.py",
+     "src/identity/certify.py",
+     "src/identity/tokens.py",
+     "src/msip/interpretation_config.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/replay/timing_reconstructor.py",
+     "src/research/adapters/shape_signal_source.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/bar_pipeline/run.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/episodes/flat.py",
+     "src/research/episodes/policy.py",
+     "src/research/episodes/protocol.py",
+     "src/research/episodes/tensors.py",
+     "src/research/evidence/catalog.py",
+     "src/research/gpu/cpu_reference.py",
+     "src/research/gpu/exit_parity.py",
+     "src/research/ic002_entry_evolution/build_trajectories.py",
+     "src/research/mc_kit/bars.py",
+     "src/research/measurement/trade_lifecycle_engine.py",
+     "src/research/model_runners/adapters/crt_state_machine.py",
+     "src/research/model_runners/adapters/execution_plan.py",
+     "src/research/model_runners/adapters/rr_polarity.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/model_runners/substrate.py",
+     "src/research/number_validation/data_layer.py",
+     "src/research/ohlcv_open_close_label.py",
+     "src/research/oracle/exit_sweep.py",
+     "src/research/oracle/labeler.py",
+     "src/research/oracle/lifecycle_alignment.py",
+     "src/research/probes/corpus.py",
+     "src/research/probes/excursion.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/secondlow_v1/detector.py",
+     "src/research/secondlow_v1/regime_metrics.py",
+     "src/research/shape_statistics.py",
+     "src/research/sujan_manipulation/driver.py",
+     "src/research/synthetic/ontology.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/timeframe_ladder/controls.py",
+     "src/research/timeframe_ladder/parity.py",
+     "src/research/visual_crt/driver.py",
+     "src/research/zone_mapping/build_corpus_zone_map.py",
+     "src/research/zone_mapping/collect_trade_opened_features.py",
+     "src/research/zone_mapping/crt_zone_crosstab.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/research/zone_mapping/rare_zone_context_filter_eval.py",
+     "src/uat/uat_runner.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/candle_commitment.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/dataset_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/registry/composition_registry.py",
+     "src/features/smc/_geometry.py",
+     "src/features/smc/levels.py",
+     "src/features/strategy_context.py",
+     "src/features/structural_target_context.py"
+    ],
+    "inout": [
+     "src/inout/alphavantage_candle_fetcher.py",
+     "src/inout/hummingbot_candle_fetcher.py",
+     "src/inout/live_rail/ohlcv_replay_port.py",
+     "src/inout/mt5_candle_fetcher.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/integration/observe.py",
+     "src/semantics/market/levels.py",
+     "src/semantics/market/zones.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "engines",
+    "inout",
+    "planner"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3649
+   }
+  },
+  {
+   "idx": 2,
+   "name": "low",
+   "owner_fm": "FM-087",
+   "section": "source_inputs",
+   "entry": "low",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-087",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/agent/modes/pipeline_mode.py",
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/population_label_audit.py",
+     "src/charts/chart_api.py",
+     "src/charts/chart_series.py",
+     "src/config_layer/crt_construction_inputs.py",
+     "src/config_layer/crt_constructor.py",
+     "src/config_layer/crt_replay_admission.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/data_ingestion/clock_detector.py",
+     "src/data_ingestion/corpus_store.py",
+     "src/data_ingestion/dataset_integrity.py",
+     "src/data_ingestion/historical_fetcher.py",
+     "src/data_ingestion/ohlcv_schema.py",
+     "src/governance/run_identity.py",
+     "src/governance/strategy_backtest.py",
+     "src/identity/certify.py",
+     "src/identity/tokens.py",
+     "src/msip/interpretation_config.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/replay/timing_reconstructor.py",
+     "src/research/adapters/shape_signal_source.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/bar_pipeline/run.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/episodes/flat.py",
+     "src/research/episodes/policy.py",
+     "src/research/episodes/protocol.py",
+     "src/research/episodes/tensors.py",
+     "src/research/evidence/catalog.py",
+     "src/research/gpu/cpu_reference.py",
+     "src/research/gpu/exit_parity.py",
+     "src/research/ic002_entry_evolution/build_trajectories.py",
+     "src/research/mc_kit/bars.py",
+     "src/research/measurement/trade_lifecycle_engine.py",
+     "src/research/model_runners/adapters/crt_state_machine.py",
+     "src/research/model_runners/adapters/execution_plan.py",
+     "src/research/model_runners/adapters/rr_polarity.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/model_runners/substrate.py",
+     "src/research/number_validation/data_layer.py",
+     "src/research/ohlcv_open_close_label.py",
+     "src/research/oracle/exit_sweep.py",
+     "src/research/oracle/labeler.py",
+     "src/research/oracle/lifecycle_alignment.py",
+     "src/research/probes/corpus.py",
+     "src/research/probes/excursion.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/secondlow_v1/depth_metrics.py",
+     "src/research/secondlow_v1/detector.py",
+     "src/research/secondlow_v1/regime_metrics.py",
+     "src/research/shape_statistics.py",
+     "src/research/sujan_manipulation/driver.py",
+     "src/research/synthetic/ontology.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/timeframe_ladder/controls.py",
+     "src/research/timeframe_ladder/parity.py",
+     "src/research/timeframe_ladder/run.py",
+     "src/research/visual_crt/driver.py",
+     "src/research/zone_mapping/build_corpus_zone_map.py",
+     "src/research/zone_mapping/collect_trade_opened_features.py",
+     "src/research/zone_mapping/crt_zone_crosstab.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/research/zone_mapping/rare_zone_context_filter_eval.py",
+     "src/search/regime_weight_searcher.py",
+     "src/uat/uat_runner.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/candle_commitment.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/dataset_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/registry/composition_registry.py",
+     "src/features/smc/_geometry.py",
+     "src/features/smc/levels.py",
+     "src/features/strategy_context.py",
+     "src/features/structural_target_context.py"
+    ],
+    "inout": [
+     "src/inout/alphavantage_candle_fetcher.py",
+     "src/inout/hummingbot_candle_fetcher.py",
+     "src/inout/live_rail/ohlcv_replay_port.py",
+     "src/inout/mt5_candle_fetcher.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/integration/observe.py",
+     "src/semantics/market/levels.py",
+     "src/semantics/market/zones.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "engines",
+    "inout",
+    "planner"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3649
+   }
+  },
+  {
+   "idx": 3,
+   "name": "close",
+   "owner_fm": "FM-088",
+   "section": "source_inputs",
+   "entry": "close",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-088",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/agent/modes/pipeline_mode.py",
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/population_label_audit.py",
+     "src/charts/chart_api.py",
+     "src/charts/chart_series.py",
+     "src/config_layer/crt_construction_inputs.py",
+     "src/config_layer/crt_constructor.py",
+     "src/config_layer/crt_replay_admission.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/data_ingestion/clock_detector.py",
+     "src/data_ingestion/corpus_store.py",
+     "src/data_ingestion/dataset_integrity.py",
+     "src/data_ingestion/historical_fetcher.py",
+     "src/data_ingestion/ohlcv_schema.py",
+     "src/governance/run_identity.py",
+     "src/governance/strategy_backtest.py",
+     "src/identity/certify.py",
+     "src/identity/tokens.py",
+     "src/replay/timing_reconstructor.py",
+     "src/research/adapters/shape_signal_source.py",
+     "src/research/band_validation.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/bar_pipeline/run.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/episodes/flat.py",
+     "src/research/episodes/policy.py",
+     "src/research/episodes/protocol.py",
+     "src/research/episodes/tensors.py",
+     "src/research/evidence/catalog.py",
+     "src/research/gpu/cpu_reference.py",
+     "src/research/gpu/exit_parity.py",
+     "src/research/ic002_entry_evolution/build_trajectories.py",
+     "src/research/indicators.py",
+     "src/research/mc_kit/bars.py",
+     "src/research/measurement/trade_lifecycle_engine.py",
+     "src/research/model_runners/adapters/crt_state_machine.py",
+     "src/research/model_runners/adapters/execution_plan.py",
+     "src/research/model_runners/adapters/rr_polarity.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/model_runners/substrate.py",
+     "src/research/number_validation/data_layer.py",
+     "src/research/ohlcv_open_close_label.py",
+     "src/research/oracle/exit_sweep.py",
+     "src/research/oracle/labeler.py",
+     "src/research/oracle/lifecycle_alignment.py",
+     "src/research/probes/corpus.py",
+     "src/research/probes/excursion.py",
+     "src/research/probes/horizon.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/secondlow_v1/detector.py",
+     "src/research/shape_statistics.py",
+     "src/research/sujan_manipulation/driver.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/timeframe_ladder/parity.py",
+     "src/research/visual_crt/driver.py",
+     "src/research/zone_mapping/build_corpus_zone_map.py",
+     "src/research/zone_mapping/collect_trade_opened_features.py",
+     "src/research/zone_mapping/crt_zone_crosstab.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/engine_runner.py",
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/candle_commitment.py",
+     "src/engines/feature_cluster_similarity.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/broker_clock.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/dataset_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/registry/composition_registry.py",
+     "src/features/strategy_context.py"
+    ],
+    "inout": [
+     "src/inout/alphavantage_candle_fetcher.py",
+     "src/inout/hummingbot_candle_fetcher.py",
+     "src/inout/live_rail/ohlcv_replay_port.py",
+     "src/inout/mt5_candle_fetcher.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/intent_builder.py",
+     "src/strategies/s01_crt_wrapper.py",
+     "src/strategies/s02_mean_reversion.py",
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s04_stat_arb.py",
+     "src/strategies/s05_grid.py",
+     "src/strategies/s06_scalping.py",
+     "src/strategies/s07_news_sentiment.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s09_pattern_recog.py",
+     "src/strategies/s10_trap_strategy.py",
+     "src/strategies/s11_zone_retest.py",
+     "src/strategies/s12_liquidity_magnet.py",
+     "src/strategies/s13_rejection_block.py",
+     "src/strategies/s14_schema_patterns.py",
+     "src/strategies/s15_structure_momentum.py",
+     "src/strategies/s16_structural_target.py",
+     "src/strategies/s17_active_range.py",
+     "src/strategies/strategy_intent.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/integration/observe.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "inout",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3658
+   }
+  },
+  {
+   "idx": 4,
+   "name": "volume",
+   "owner_fm": "FM-089",
+   "section": "source_inputs",
+   "entry": "volume",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-089",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/agent/modes/pipeline_mode.py",
+     "src/charts/chart_api.py",
+     "src/charts/chart_series.py",
+     "src/data_ingestion/clock_detector.py",
+     "src/data_ingestion/corpus_store.py",
+     "src/data_ingestion/dataset_integrity.py",
+     "src/data_ingestion/historical_fetcher.py",
+     "src/data_ingestion/ohlcv_schema.py",
+     "src/governance/run_identity.py",
+     "src/governance/strategy_backtest.py",
+     "src/identity/certify.py",
+     "src/identity/tokens.py",
+     "src/research/adapters/shape_signal_source.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/bar_pipeline/run.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/episodes/builder.py",
+     "src/research/episodes/flat.py",
+     "src/research/episodes/policy.py",
+     "src/research/episodes/protocol.py",
+     "src/research/episodes/tensors.py",
+     "src/research/evidence/catalog.py",
+     "src/research/gpu/cpu_reference.py",
+     "src/research/gpu/exit_parity.py",
+     "src/research/ic002_entry_evolution/build_trajectories.py",
+     "src/research/mc_kit/bars.py",
+     "src/research/model_runners/adapters/crt_state_machine.py",
+     "src/research/model_runners/substrate.py",
+     "src/research/mt5_cost_calibration.py",
+     "src/research/number_validation/data_layer.py",
+     "src/research/ohlcv_open_close_label.py",
+     "src/research/ohlcv_volume_semantics.py",
+     "src/research/oracle/lifecycle_alignment.py",
+     "src/research/secondlow_v1/detector.py",
+     "src/research/sujan_manipulation/driver.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/timeframe_ladder/parity.py",
+     "src/research/visual_crt/driver.py",
+     "src/research/zone_mapping/build_corpus_zone_map.py",
+     "src/research/zone_mapping/collect_trade_opened_features.py",
+     "src/research/zone_mapping/crt_zone_crosstab.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "inout": [
+     "src/inout/alphavantage_candle_fetcher.py",
+     "src/inout/hummingbot_candle_fetcher.py",
+     "src/inout/live_rail/ohlcv_replay_port.py",
+     "src/inout/mt5_candle_fetcher.py"
+    ],
+    "live": [
+     "src/live/mt5_bridge.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s09_pattern_recog.py",
+     "src/strategies/s15_structure_momentum.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "engines",
+    "inout",
+    "live",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3182
+   }
+  },
+  {
+   "idx": 5,
+   "name": "volume_ratio",
+   "owner_fm": "FM-062",
+   "section": "rolling_indicators",
+   "entry": "volume_ratio",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-062",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/feature_store.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s02_mean_reversion.py",
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s05_grid.py",
+     "src/strategies/s06_scalping.py",
+     "src/strategies/s07_news_sentiment.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s09_pattern_recog.py",
+     "src/strategies/s10_trap_strategy.py"
+    ],
+    "other": [
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py",
+     "src/utils/episode_summarizer.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3869
+   }
+  },
+  {
+   "idx": 6,
+   "name": "double_sweep",
+   "owner_fm": "FM-060",
+   "section": "structural_states",
+   "entry": "double_sweep",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-092",
+   "flag_drift": [
+    "FM-092 active:false but feature_pipeline.sweep_semantics=e01_lifecycle selects it"
+   ],
+   "in_states_when": true,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/defaults.py",
+     "src/bitnet/encoders.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/evidence/atlases.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/story_builder.py",
+     "src/uat/uat_runner.py",
+     "src/utils/pattern_hasher.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/collector.py",
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/level_lifecycle.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s10_trap_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 3.18,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 7,
+   "name": "ema_fast",
+   "owner_fm": "FM-043",
+   "section": "rolling_indicators",
+   "entry": "ema_fast",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-043",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/evidence/catalog.py",
+     "src/research/model_runners/adapters/gaussian.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/ema_momentum_kernel.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s04_stat_arb.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3860
+   }
+  },
+  {
+   "idx": 8,
+   "name": "ema_slow",
+   "owner_fm": "FM-044",
+   "section": "rolling_indicators",
+   "entry": "ema_slow",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-044",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/evidence/catalog.py",
+     "src/research/model_runners/adapters/gaussian.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/ema_momentum_kernel.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s04_stat_arb.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3855
+   }
+  },
+  {
+   "idx": 9,
+   "name": "ema_spread",
+   "owner_fm": "FM-022",
+   "section": "derived_metrics",
+   "entry": "ema_spread",
+   "owner_active": true,
+   "lifecycle": "parity_verified",
+   "emitted_fm": "FM-030",
+   "flag_drift": [
+    "FM-030 active:false but feature_pipeline.normalization_basis=atr_absolute selects it"
+   ],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/engine_runner.py",
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/research/band_validation.py",
+     "src/research/evidence/catalog.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/dual_engine.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.97,
+    "distinct": 3870
+   }
+  },
+  {
+   "idx": 10,
+   "name": "trend_bias",
+   "owner_fm": "FM-054",
+   "section": "structural_states",
+   "entry": "trend_bias",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-054",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "core_gates": [
+     "src/core/engine_runner.py",
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/dataset_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/episode_propositions.py",
+     "src/research/evidence/asymmetry_contract.py",
+     "src/research/evidence/atlases.py",
+     "src/research/evidence/magnitude_prior.py",
+     "src/research/evidence/mother_range_prior.py",
+     "src/research/evidence/queries.py",
+     "src/research/evidence/rnet_overlay.py",
+     "src/research/evidence/visual_crt_prior.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/model_runners/adapters/dual_engine.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/probes/phase1_replay.py",
+     "src/uat/uat_runner.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/base_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.97,
+    "distinct": 3
+   }
+  },
+  {
+   "idx": 11,
+   "name": "trend_strength_z",
+   "owner_fm": "FM-064",
+   "section": "rolling_indicators",
+   "entry": "trend_strength_z",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-064",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/engine_runner.py",
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/training/stage1_dataset_builder.py",
+     "src/uat/uat_runner.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s07_news_sentiment.py",
+     "src/strategies/s08_ml_ensemble.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3871
+   }
+  },
+  {
+   "idx": 12,
+   "name": "momentum_score",
+   "owner_fm": "FM-023",
+   "section": "derived_metrics",
+   "entry": "momentum_score",
+   "owner_active": true,
+   "lifecycle": "parity_verified",
+   "emitted_fm": "FM-031",
+   "flag_drift": [
+    "FM-031 active:false but feature_pipeline.normalization_basis=atr_absolute selects it"
+   ],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/research/evidence/catalog.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/dual_engine.py",
+     "src/research/model_runners/adapters/gaussian.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/engine_runner.py",
+     "src/core/gate_intelligence.py",
+     "src/core/model_registry.py"
+    ],
+    "engines": [
+     "src/engines/ema_momentum_kernel.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s04_stat_arb.py",
+     "src/strategies/s06_scalping.py",
+     "src/strategies/s07_news_sentiment.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s09_pattern_recog.py",
+     "src/strategies/s15_structure_momentum.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.97,
+    "distinct": 3870
+   }
+  },
+  {
+   "idx": 13,
+   "name": "atr",
+   "owner_fm": "FM-041",
+   "section": "rolling_indicators",
+   "entry": "atr",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-041",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/defaults.py",
+     "src/bitnet/encoders.py",
+     "src/bitnet/population_label_audit.py",
+     "src/config_layer/crt_construction_inputs.py",
+     "src/msip/disagreement.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/regime/regime_classifier.py",
+     "src/research/band_validation.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/episodes/projectors/detection.py",
+     "src/research/exit_grid.py",
+     "src/research/forensics.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/ic003_shapes/schema.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/adapters/execution_plan.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/process_diagnostics.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/secondlow_v1/detector.py",
+     "src/research/shape_statistics.py",
+     "src/research/state_entry/extract.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/timeframe_ladder/stop_floor.py",
+     "src/research/zone_mapping/gaussian_family_shadow_eval.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/training/stage1_dataset_builder.py",
+     "src/uat/uat_runner.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/crt_baseline_trace.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "semantics": [
+     "src/semantics/consumers.py",
+     "src/semantics/integration/checks.py"
+    ],
+    "strategies": [
+     "src/strategies/base_strategy.py",
+     "src/strategies/intent_builder.py",
+     "src/strategies/s04_stat_arb.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s15_structure_momentum.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3869
+   }
+  },
+  {
+   "idx": 14,
+   "name": "volatility_ratio",
+   "owner_fm": "FM-024",
+   "section": "derived_metrics",
+   "entry": "volatility_ratio",
+   "owner_active": true,
+   "lifecycle": "parity_verified",
+   "emitted_fm": "FM-024",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/engine_runner.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/dual_engine.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s06_scalping.py",
+     "src/strategies/s07_news_sentiment.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3871
+   }
+  },
+  {
+   "idx": 15,
+   "name": "rsi_14",
+   "owner_fm": "FM-042",
+   "section": "rolling_indicators",
+   "entry": "rsi_14",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-042",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/bitnet/contract_c_trainer.py",
+     "src/control_plane/dashboard_api.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/ic003_shapes/schema.py",
+     "src/research/ic003b_sequence_geometry/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s02_mean_reversion.py",
+     "src/strategies/s04_stat_arb.py",
+     "src/strategies/s08_ml_ensemble.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3869
+   }
+  },
+  {
+   "idx": 16,
+   "name": "macd_line",
+   "owner_fm": "FM-047",
+   "section": "rolling_indicators",
+   "entry": "macd_line",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-047",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ],
+    "other": [
+     "src/research/btc_exit_fit/run.py",
+     "src/uat/uat_runner.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3871
+   }
+  },
+  {
+   "idx": 17,
+   "name": "macd_signal",
+   "owner_fm": "FM-048",
+   "section": "rolling_indicators",
+   "entry": "macd_signal",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-048",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ],
+    "other": [
+     "src/research/btc_exit_fit/run.py",
+     "src/uat/uat_runner.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3871
+   }
+  },
+  {
+   "idx": 18,
+   "name": "macd_hist_raw",
+   "owner_fm": "FM-049",
+   "section": "rolling_indicators",
+   "entry": "macd_hist_raw",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-049",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s06_scalping.py",
+     "src/strategies/s15_structure_momentum.py"
+    ],
+    "other": [
+     "src/research/btc_exit_fit/run.py",
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3871
+   }
+  },
+  {
+   "idx": 19,
+   "name": "macd_hist_z",
+   "owner_fm": "FM-053",
+   "section": "rolling_indicators",
+   "entry": "macd_hist_z",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-053",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s08_ml_ensemble.py"
+    ],
+    "other": [
+     "src/research/k23_table/heuristics.py",
+     "src/uat/uat_runner.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3871
+   }
+  },
+  {
+   "idx": 20,
+   "name": "sweep_detected",
+   "owner_fm": "FM-059",
+   "section": "structural_states",
+   "entry": "sweep_detected",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-091",
+   "flag_drift": [
+    "FM-091 active:false but feature_pipeline.sweep_semantics=e01_lifecycle selects it"
+   ],
+   "in_states_when": true,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/evidence/atlases.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/adapters/dual_engine.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/training/bar_semantic_tracker.py",
+     "src/uat/uat_runner.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/collector.py",
+     "src/core/engine_runner.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/level_lifecycle.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s01_crt_wrapper.py",
+     "src/strategies/s10_trap_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 10.51,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 21,
+   "name": "liquidity_sweep",
+   "owner_fm": "FM-058",
+   "section": "structural_states",
+   "entry": "liquidity_sweep",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-090",
+   "flag_drift": [
+    "FM-090 active:false but feature_pipeline.sweep_semantics=e01_lifecycle selects it"
+   ],
+   "in_states_when": true,
+   "consumers": {
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/level_lifecycle.py"
+    ],
+    "other": [
+     "src/msip/disagreement.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/evidence/atlases.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/sujan_crt/score.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/uat/uat_runner.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s10_trap_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 10.51,
+    "distinct": 3
+   }
+  },
+  {
+   "idx": 22,
+   "name": "break_of_structure",
+   "owner_fm": "FM-057",
+   "section": "structural_states",
+   "entry": "break_of_structure",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-057",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/evidence/atlases.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/rc003_distinct_object/driver.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/uat/uat_runner.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/base_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/market/conditions.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 37.77,
+    "distinct": 3
+   }
+  },
+  {
+   "idx": 23,
+   "name": "swing_high",
+   "owner_fm": "FM-045",
+   "section": "rolling_indicators",
+   "entry": "swing_high",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-045",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/strategy_context.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/evidence/catalog.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/uat/uat_runner.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/market/levels.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 13.72,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 24,
+   "name": "swing_low",
+   "owner_fm": "FM-046",
+   "section": "rolling_indicators",
+   "entry": "swing_low",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-046",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "core_gates": [
+     "src/core/feature_store.py",
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/strategy_context.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/evidence/catalog.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/uat/uat_runner.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/market/levels.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 13.36,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 25,
+   "name": "higher_high",
+   "owner_fm": "FM-055",
+   "section": "structural_states",
+   "entry": "higher_high",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-055",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/evidence/atlases.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/uat/uat_runner.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s10_trap_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 27.25,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 26,
+   "name": "lower_low",
+   "owner_fm": "FM-056",
+   "section": "structural_states",
+   "entry": "lower_low",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-056",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "core_gates": [
+     "src/core/model_registry.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/evidence/atlases.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/uat/uat_runner.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s10_trap_strategy.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 26.71,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 27,
+   "name": "body_size",
+   "owner_fm": "FM-001",
+   "section": "primitives",
+   "entry": "body_size",
+   "owner_active": null,
+   "lifecycle": "consumable",
+   "emitted_fm": "FM-001",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/bitnet/contract_c_trainer.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/sujan_manipulation/bulk_proxy.py",
+     "src/research/sujan_manipulation/parquet_check.py",
+     "src/uat/uat_runner.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/registry/primitive_registry.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.92,
+    "distinct": 1390
+   }
+  },
+  {
+   "idx": 28,
+   "name": "candle_range",
+   "owner_fm": "FM-002",
+   "section": "primitives",
+   "entry": "candle_range",
+   "owner_active": null,
+   "lifecycle": "consumable",
+   "emitted_fm": "FM-002",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py",
+     "src/features/registry/primitive_registry.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "other": [
+     "src/research/bar_pipeline/htf.py",
+     "src/research/btc_exit_fit/run.py",
+     "src/research/sujan_manipulation/bulk_proxy.py",
+     "src/research/sujan_manipulation/parquet_check.py",
+     "src/uat/uat_runner.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 1743
+   }
+  },
+  {
+   "idx": 29,
+   "name": "body_ratio",
+   "owner_fm": "FM-010",
+   "section": "feature_compositions",
+   "entry": "body_ratio",
+   "owner_active": true,
+   "lifecycle": "consumable",
+   "emitted_fm": "FM-010",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/defaults.py",
+     "src/config_layer/crt_gaussian_scorer.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/config_layer/crt_sweep_taxonomy.py",
+     "src/config_layer/rr/rr_fusion.py",
+     "src/llm_research/pattern_extractor.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/replay/timing_advisor.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/hypotheses/expansion_breakout.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/ic003_shapes/schema.py",
+     "src/research/ic003b_sequence_geometry/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py",
+     "src/utils/episode_summarizer.py",
+     "src/utils/pattern_hasher.py",
+     "src/utils/trade_logger.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/collector.py",
+     "src/core/engine_runner.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py",
+     "src/engines/llm_engine.py",
+     "src/engines/scoring_engine.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/feature_monitor.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s06_scalping.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s10_trap_strategy.py",
+     "src/strategies/s15_structure_momentum.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.92,
+    "distinct": 3824
+   }
+  },
+  {
+   "idx": 30,
+   "name": "volatility_regime",
+   "owner_fm": "FM-050",
+   "section": "rolling_indicators",
+   "entry": "volatility_regime",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-050",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "other": [
+     "src/control_plane/backtest_lab_api.py",
+     "src/control_plane/dashboard_api.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/replay/timing_advisor.py",
+     "src/research/bar_pipeline/htf.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/uat/uat_runner.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s05_grid.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 61.28,
+    "distinct": 3
+   }
+  },
+  {
+   "idx": 31,
+   "name": "session",
+   "owner_fm": "FM-052",
+   "section": "temporal_context",
+   "entry": "session",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-052",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "other": [
+     "src/config_layer/crt_setup_handover.py",
+     "src/config_layer/insight_reporter.py",
+     "src/config_layer/llm_narrative.py",
+     "src/control_plane/backtest_lab_api.py",
+     "src/control_plane/dashboard_api.py",
+     "src/control_plane/registry.py",
+     "src/governance/portfolio_validation.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/replay/timing_advisor.py",
+     "src/research/adapters/spine_signal_source.py",
+     "src/research/episodes/projectors/spine.py",
+     "src/research/evidence/asymmetry_contract.py",
+     "src/research/evidence/atlases.py",
+     "src/research/evidence/queries.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/scanner/spine_adapter.py",
+     "src/training/stage1_dataset_builder.py",
+     "src/uat/uat_runner.py",
+     "src/utils/pattern_hasher.py",
+     "src/utils/trade_logger.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/feature_store.py"
+    ],
+    "engines": [
+     "src/engines/feature_cluster_similarity.py",
+     "src/engines/live_engine.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/dataset_builder.py",
+     "src/features/feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py",
+     "src/features/market_context.py",
+     "src/features/session_classifier.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/crt_baseline_trace.py",
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s01_crt_wrapper.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py",
+     "src/semantics/market/events.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 69.62,
+    "distinct": 5
+   }
+  },
+  {
+   "idx": 32,
+   "name": "hour_of_day",
+   "owner_fm": "FM-051",
+   "section": "temporal_context",
+   "entry": "hour_of_day",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-051",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "other": [
+     "src/governance/portfolio_validation.py",
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s06_scalping.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 95.66,
+    "distinct": 23
+   }
+  },
+  {
+   "idx": 33,
+   "name": "disp_strength",
+   "owner_fm": "FM-020",
+   "section": "derived_metrics",
+   "entry": "disp_strength",
+   "owner_active": true,
+   "lifecycle": "parity_verified",
+   "emitted_fm": "FM-020",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/defaults.py",
+     "src/bitnet/encoders.py",
+     "src/config_layer/crt_gaussian_scorer.py",
+     "src/config_layer/rr/rr_fusion.py",
+     "src/llm_research/pattern_extractor.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/ic003_shapes/schema.py",
+     "src/research/ic003b_sequence_geometry/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/adapters/dual_engine.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/breakout.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py",
+     "src/utils/episode_summarizer.py",
+     "src/utils/pattern_hasher.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/engine_runner.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py",
+     "src/engines/scoring_engine.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/derived_math.py",
+     "src/features/feature_monitor.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s03_breakout.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s10_trap_strategy.py",
+     "src/strategies/strategy_intent.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.92,
+    "distinct": 3859
+   }
+  },
+  {
+   "idx": 34,
+   "name": "retest_depth",
+   "owner_fm": "FM-021",
+   "section": "derived_metrics",
+   "entry": "retest_depth",
+   "owner_active": true,
+   "lifecycle": "parity_verified",
+   "emitted_fm": "FM-095",
+   "flag_drift": [
+    "FM-095 active:false but feature_pipeline.sweep_semantics=e01_lifecycle selects it"
+   ],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/contract_c_trainer.py",
+     "src/bitnet/defaults.py",
+     "src/bitnet/encoders.py",
+     "src/bitnet/population_label_audit.py",
+     "src/config_layer/crt_gaussian_scorer.py",
+     "src/config_layer/rr/rr_fusion.py",
+     "src/llm_research/pattern_extractor.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/stories/liquidity_reversal.py",
+     "src/research/synthetic/stories/range_rotation.py",
+     "src/research/synthetic/stories/trend_continuation.py",
+     "src/research/synthetic/story_builder.py",
+     "src/research/zone_mapping/historical_zone_mapper.py",
+     "src/uat/uat_runner.py",
+     "src/utils/episode_summarizer.py",
+     "src/utils/pattern_hasher.py",
+     "src/utils/trade_logger.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/collector.py",
+     "src/core/engine_runner.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py",
+     "src/engines/llm_engine.py",
+     "src/engines/scoring_engine.py",
+     "src/engines/trap_validator_engine.py"
+    ],
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/crt_state_resolver.py",
+     "src/features/derived_math.py",
+     "src/features/feature_monitor.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py"
+    ],
+    "backtest": [
+     "src/runtime/backtest_v2.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s01_crt_wrapper.py",
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/strategy_intent.py"
+    ]
+   },
+   "decision_buckets": [
+    "backtest",
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 55.05,
+    "distinct": 2132
+   }
+  },
+  {
+   "idx": 35,
+   "name": "candles_since_sweep",
+   "owner_fm": "FM-065",
+   "section": "rolling_indicators",
+   "entry": "candles_since_sweep",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-093",
+   "flag_drift": [
+    "FM-093 active:false but feature_pipeline.sweep_semantics=e01_lifecycle selects it"
+   ],
+   "in_states_when": false,
+   "consumers": {
+    "other": [
+     "src/analytics/sl_tp_comparator.py",
+     "src/bitnet/defaults.py",
+     "src/bitnet/encoders.py",
+     "src/config_layer/crt_gaussian_scorer.py",
+     "src/config_layer/crt_setup_handover.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/ic002_entry_evolution/schema.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/adapters/crt_structure_rule_score.py",
+     "src/research/model_runners/contracts.py",
+     "src/research/synthetic/story_builder.py",
+     "src/uat/uat_runner.py"
+    ],
+    "crt_engine": [
+     "src/config_layer/crt_engine_v2.py"
+    ],
+    "planner": [
+     "src/config_layer/execution_planner.py"
+    ],
+    "core_gates": [
+     "src/core/collector.py",
+     "src/core/gate_intelligence.py"
+    ],
+    "engines": [
+     "src/engines/crt_engine.py",
+     "src/engines/live_engine.py"
+    ],
+    "features": [
+     "src/features/bar_feature_frame.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py",
+     "src/features/feature_schema.py",
+     "src/features/level_lifecycle.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s08_ml_ensemble.py",
+     "src/strategies/s10_trap_strategy.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "crt_engine",
+    "engines",
+    "planner",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 89.49,
+    "distinct": 47
+   }
+  },
+  {
+   "idx": 36,
+   "name": "liquidity_distance",
+   "owner_fm": "FM-025",
+   "section": "derived_metrics",
+   "entry": "liquidity_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-025",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/hierarchical_meta_fusion.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/ic002_entry_evolution/schema.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3869
+   }
+  },
+  {
+   "idx": 37,
+   "name": "liquidity_pressure_score",
+   "owner_fm": "FM-026",
+   "section": "derived_metrics",
+   "entry": "liquidity_pressure_score",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-026",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "core_gates": [
+     "src/core/hierarchical_meta_fusion.py"
+    ],
+    "engines": [
+     "src/engines/tradenet_meta_engine.py"
+    ],
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/msip/interpretation_config.py",
+     "src/msip/market_state_vector.py",
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/k23_table/heuristics.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py"
+    ]
+   },
+   "decision_buckets": [
+    "core_gates",
+    "engines",
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3868
+   }
+  },
+  {
+   "idx": 38,
+   "name": "volume_spike",
+   "owner_fm": "FM-063",
+   "section": "rolling_indicators",
+   "entry": "volume_spike",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-063",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "other": [
+     "src/regime/market_state_cluster_engine.py",
+     "src/research/evidence/atlases.py",
+     "src/research/evidence/queries.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/synthetic/stories/breakout.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 26.38,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 39,
+   "name": "order_block_distance",
+   "owner_fm": "FM-075",
+   "section": "derived_metrics",
+   "entry": "order_block_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-075",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 91.6,
+    "distinct": 3353
+   }
+  },
+  {
+   "idx": 40,
+   "name": "fvg_distance",
+   "owner_fm": "FM-076",
+   "section": "derived_metrics",
+   "entry": "fvg_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-076",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 93.83,
+    "distinct": 3565
+   }
+  },
+  {
+   "idx": 41,
+   "name": "breaker_distance",
+   "owner_fm": "FM-077",
+   "section": "derived_metrics",
+   "entry": "breaker_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-077",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 48.26,
+    "distinct": 1550
+   }
+  },
+  {
+   "idx": 42,
+   "name": "mitigation_block_distance",
+   "owner_fm": "FM-078",
+   "section": "derived_metrics",
+   "entry": "mitigation_block_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-078",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 34.82,
+    "distinct": 1187
+   }
+  },
+  {
+   "idx": 43,
+   "name": "pdh_distance",
+   "owner_fm": "FM-079",
+   "section": "derived_metrics",
+   "entry": "pdh_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-079",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/evidence/context_attribution.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.61,
+    "distinct": 2049
+   }
+  },
+  {
+   "idx": 44,
+   "name": "pdl_distance",
+   "owner_fm": "FM-080",
+   "section": "derived_metrics",
+   "entry": "pdl_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-080",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/evidence/context_attribution.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 99.64,
+    "distinct": 2058
+   }
+  },
+  {
+   "idx": 45,
+   "name": "eqh_distance",
+   "owner_fm": "FM-081",
+   "section": "derived_metrics",
+   "entry": "eqh_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-081",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 65.93,
+    "distinct": 2406
+   }
+  },
+  {
+   "idx": 46,
+   "name": "eql_distance",
+   "owner_fm": "FM-082",
+   "section": "derived_metrics",
+   "entry": "eql_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-082",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 65.02,
+    "distinct": 2396
+   }
+  },
+  {
+   "idx": 47,
+   "name": "change_of_character",
+   "owner_fm": "FM-083",
+   "section": "structural_states",
+   "entry": "change_of_character",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-083",
+   "flag_drift": [],
+   "in_states_when": true,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py",
+     "src/runtime/live_rail_feeder.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/k23_table/heuristics.py",
+     "src/research/model_runners/schema_resolver.py"
+    ],
+    "semantics": [
+     "src/semantics/integration/checks.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 5.89,
+    "distinct": 3
+   }
+  },
+  {
+   "idx": 48,
+   "name": "order_block_present",
+   "owner_fm": "FM-097",
+   "section": "derived_metrics",
+   "entry": "order_block_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-097",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 91.6,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 49,
+   "name": "fvg_present",
+   "owner_fm": "FM-098",
+   "section": "derived_metrics",
+   "entry": "fvg_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-098",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 93.98,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 50,
+   "name": "breaker_present",
+   "owner_fm": "FM-099",
+   "section": "derived_metrics",
+   "entry": "breaker_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-099",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 48.26,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 51,
+   "name": "mitigation_block_present",
+   "owner_fm": "FM-100",
+   "section": "derived_metrics",
+   "entry": "mitigation_block_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-100",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/live_engine_hook.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 34.82,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 52,
+   "name": "eqh_present",
+   "owner_fm": "FM-101",
+   "section": "derived_metrics",
+   "entry": "eqh_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-101",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py",
+     "src/strategies/s16_structural_target.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/evidence/context_attribution.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 65.95,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 53,
+   "name": "eql_present",
+   "owner_fm": "FM-102",
+   "section": "derived_metrics",
+   "entry": "eql_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-102",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/crt_feature_builder.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "runtime_other": [
+     "src/runtime/bar_structure_snapshot.py",
+     "src/runtime/live_engine_hook.py"
+    ],
+    "strategies": [
+     "src/strategies/s12_liquidity_magnet.py",
+     "src/strategies/s16_structural_target.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/evidence/context_attribution.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 65.02,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 54,
+   "name": "upper_wick_ratio",
+   "owner_fm": "FM-103",
+   "section": "derived_metrics",
+   "entry": "upper_wick_ratio",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-103",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/bar_pipeline/htf.py",
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 98.09,
+    "distinct": 3744
+   }
+  },
+  {
+   "idx": 55,
+   "name": "lower_wick_ratio",
+   "owner_fm": "FM-104",
+   "section": "derived_metrics",
+   "entry": "lower_wick_ratio",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-104",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/bar_pipeline/htf.py",
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 97.91,
+    "distinct": 3738
+   }
+  },
+  {
+   "idx": 56,
+   "name": "pin_lower",
+   "owner_fm": "FM-105",
+   "section": "derived_metrics",
+   "entry": "pin_lower",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-105",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py",
+     "src/features/strategy_context.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 2.82,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 57,
+   "name": "pin_upper",
+   "owner_fm": "FM-106",
+   "section": "derived_metrics",
+   "entry": "pin_upper",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-106",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py",
+     "src/features/strategy_context.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 3.13,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 58,
+   "name": "hammer",
+   "owner_fm": "FM-107",
+   "section": "derived_metrics",
+   "entry": "hammer",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-107",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py",
+     "src/features/strategy_context.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 0.96,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 59,
+   "name": "shooting_star",
+   "owner_fm": "FM-108",
+   "section": "derived_metrics",
+   "entry": "shooting_star",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-108",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py",
+     "src/features/strategy_context.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 1.29,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 60,
+   "name": "doji_material",
+   "owner_fm": "FM-109",
+   "section": "derived_metrics",
+   "entry": "doji_material",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-109",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 2.74,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 61,
+   "name": "dragonfly_doji",
+   "owner_fm": "FM-110",
+   "section": "derived_metrics",
+   "entry": "dragonfly_doji",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-110",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 0.65,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 62,
+   "name": "gravestone_doji",
+   "owner_fm": "FM-111",
+   "section": "derived_metrics",
+   "entry": "gravestone_doji",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-111",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 0.83,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 63,
+   "name": "engulfing_bull",
+   "owner_fm": "FM-112",
+   "section": "derived_metrics",
+   "entry": "engulfing_bull",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-112",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 9.14,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 64,
+   "name": "engulfing_bear",
+   "owner_fm": "FM-113",
+   "section": "derived_metrics",
+   "entry": "engulfing_bear",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-113",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 10.1,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 65,
+   "name": "inside_bar",
+   "owner_fm": "FM-114",
+   "section": "derived_metrics",
+   "entry": "inside_bar",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-114",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s02_mean_reversion.py",
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py",
+     "src/uat/uat_runner.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 15.29,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 66,
+   "name": "compression_ratio",
+   "owner_fm": "FM-115",
+   "section": "derived_metrics",
+   "entry": "compression_ratio",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-115",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 100.0,
+    "distinct": 3801
+   }
+  },
+  {
+   "idx": 67,
+   "name": "rejection_intensity_signed",
+   "owner_fm": "FM-116",
+   "section": "derived_metrics",
+   "entry": "rejection_intensity_signed",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-116",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 91.6,
+    "distinct": 3519
+   }
+  },
+  {
+   "idx": 68,
+   "name": "rejection_intensity_lower",
+   "owner_fm": "FM-117",
+   "section": "derived_metrics",
+   "entry": "rejection_intensity_lower",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-117",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 29.53,
+    "distinct": 1137
+   }
+  },
+  {
+   "idx": 69,
+   "name": "engulfing_strength",
+   "owner_fm": "FM-118",
+   "section": "derived_metrics",
+   "entry": "engulfing_strength",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-118",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 19.25,
+    "distinct": 429
+   }
+  },
+  {
+   "idx": 70,
+   "name": "rejection_intensity_upper",
+   "owner_fm": "FM-119",
+   "section": "derived_metrics",
+   "entry": "rejection_intensity_upper",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-119",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 30.22,
+    "distinct": 1166
+   }
+  },
+  {
+   "idx": 71,
+   "name": "morning_star",
+   "owner_fm": "FM-120",
+   "section": "derived_metrics",
+   "entry": "morning_star",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-120",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/candle_patterns.py",
+     "src/features/confirmation_state.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s14_schema_patterns.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 0.83,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 72,
+   "name": "higher_low",
+   "owner_fm": "FM-121",
+   "section": "structural_states",
+   "entry": "higher_low",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-121",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 51.15,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 73,
+   "name": "lower_high",
+   "owner_fm": "FM-122",
+   "section": "structural_states",
+   "entry": "lower_high",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-122",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 53.24,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 74,
+   "name": "sideways",
+   "owner_fm": "FM-123",
+   "section": "structural_states",
+   "entry": "sideways",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-123",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/causal_structure.py",
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s15_structure_momentum.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 41.49,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 75,
+   "name": "rejection_bull_present",
+   "owner_fm": "FM-124",
+   "section": "derived_metrics",
+   "entry": "rejection_bull_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-124",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py",
+     "src/strategies/s16_structural_target.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 96.0,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 76,
+   "name": "rejection_bear_present",
+   "owner_fm": "FM-125",
+   "section": "derived_metrics",
+   "entry": "rejection_bear_present",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-125",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py",
+     "src/strategies/s16_structural_target.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 94.94,
+    "distinct": 2
+   }
+  },
+  {
+   "idx": 77,
+   "name": "rejection_bull_distance",
+   "owner_fm": "FM-126",
+   "section": "derived_metrics",
+   "entry": "rejection_bull_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-126",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 95.92,
+    "distinct": 3669
+   }
+  },
+  {
+   "idx": 78,
+   "name": "rejection_bear_distance",
+   "owner_fm": "FM-127",
+   "section": "derived_metrics",
+   "entry": "rejection_bear_distance",
+   "owner_active": true,
+   "lifecycle": "registered",
+   "emitted_fm": "FM-127",
+   "flag_drift": [],
+   "in_states_when": false,
+   "consumers": {
+    "features": [
+     "src/features/feature_pipeline.py"
+    ],
+    "strategies": [
+     "src/strategies/s13_rejection_block.py"
+    ],
+    "other": [
+     "src/research/clean_labels/builder.py",
+     "src/research/model_runners/schema_resolver.py"
+    ]
+   },
+   "decision_buckets": [
+    "strategies"
+   ],
+   "rerun": {
+    "nan_pct": 0.0,
+    "nonzero_pct": 94.86,
+    "distinct": 3673
+   }
+  }
+ ]
+}

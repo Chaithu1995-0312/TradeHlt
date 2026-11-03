@@ -1,10 +1,12 @@
 {
   "frozen_at": "2026-10-07T00:20:42",
   "tool": "second_low_algo.py",
-  "tool_sha256": "41b9818bbac915f9a7203a663975015c1af9017e544c08e97e07f567793817a7",
+  "tool_sha256": "acc7d123cb90a574444d92bebe19950f41e57c6d9dc530c3775b2f6dd2c57e07",
   "timeframe": "H4",
   "condition": "at_or_above_pdl",
   "learned_on": "2024-05-22 01:00:00 .. 2026-10-06 19:45:00",
   "note": "forward paper test only; in-sample learning is not evidence of an edge",
-  "economic_claims_allowed": false
+  "economic_claims_allowed": false,
+  "refrozen_at": "2026-10-31",
+  "refreeze_note": "tool repair only, rule unchanged (H4 + at_or_above_pdl): FeaturePipeline now requires timeframe= and calendar=; tool declares timeframe=tf and UTC_CALENDAR (D1 on the broker clock it is fed). Parity vs frozen backtest rows M15 65/H1 57/H4 36: triggers, entry/sl/tp, atr_abs, pdl_distance, fvg_distance, outcome, rr_gross identical; liquidity_sweep moved (sweep semantics fix) but the pre-declared selection still picks at_or_above_pdl. Previous sha 41b9818bbac915f9a7203a663975015c1af9017e544c08e97e07f567793817a7, archived rule_frozen.pre_tfcal_20261030.json."
 }

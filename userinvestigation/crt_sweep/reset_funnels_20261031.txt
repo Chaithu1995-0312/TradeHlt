@@ -1,0 +1,35 @@
+A_base_gateon 150 -> 34 -> 14 -> 2 -> 1 | opened 1 filt_rej 1
+    resets: {('SWEEP', 'HTF changed'): 112, ('DISPLACEMENT', '50% retrace hit'): 9, ('DISPLACEMENT', 'HTF changed'): 8, ('EXPANSION', '1.618 extension hit'): 6, ('EXPANSION', '50% retrace hit'): 4, ('SWEEP', 'Session gap detected'): 3, ('DISPLACEMENT', '1.618 extension hit'): 3, ('EXPANSION', 'stop_breached'): 1}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 1}
+B_base_gateon 148 -> 39 -> 18 -> 1 -> 1 | opened 1 filt_rej 0
+    resets: {('SWEEP', 'HTF changed'): 108, ('DISPLACEMENT', '50% retrace hit'): 9, ('DISPLACEMENT', '1.618 extension hit'): 7, ('EXPANSION', 'stop_breached'): 7, ('DISPLACEMENT', 'HTF changed'): 5, ('EXPANSION', '1.618 extension hit'): 5, ('EXPANSION', '50% retrace hit'): 2, ('EXPANSION', 'Session gap detected'): 2}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 1}
+A_R1_sweep_survives_h4 117 -> 46 -> 10 -> 1 -> 1 | opened 1 filt_rej 0
+    resets: {('SWEEP', 'Sweep expired'): 67, ('DISPLACEMENT', 'HTF changed'): 25, ('DISPLACEMENT', '50% retrace hit'): 7, ('DISPLACEMENT', '1.618 extension hit'): 4, ('EXPANSION', '1.618 extension hit'): 3, ('EXPANSION', 'stop_breached'): 3, ('SWEEP', 'Session gap detected'): 3, ('EXPANSION', '50% retrace hit'): 2}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 1}
+A_R2_extension_2618 123 -> 28 -> 13 -> 1 -> 0 | opened 0 filt_rej 1
+    resets: {('SWEEP', 'HTF changed'): 91, ('DISPLACEMENT', '50% retrace hit'): 8, ('DISPLACEMENT', 'HTF changed'): 7, ('EXPANSION', 'stop_breached'): 5, ('EXPANSION', '50% retrace hit'): 3, ('EXPANSION', '1.618 extension hit'): 3, ('SWEEP', 'Session gap detected'): 3, ('RETEST', 'off_session_filter'): 1}
+A_R3_gap_reset_off 145 -> 33 -> 13 -> 3 -> 2 | opened 2 filt_rej 1
+    resets: {('SWEEP', 'HTF changed'): 111, ('DISPLACEMENT', '50% retrace hit'): 9, ('DISPLACEMENT', 'HTF changed'): 8, ('EXPANSION', '1.618 extension hit'): 6, ('EXPANSION', '50% retrace hit'): 3, ('DISPLACEMENT', '1.618 extension hit'): 3, ('EXPANSION', 'stop_breached'): 1, ('RETEST', 'off_session_filter'): 1}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 2}
+A_R4_all_loose 92 -> 38 -> 9 -> 2 -> 1 | opened 1 filt_rej 1
+    resets: {('SWEEP', 'Sweep expired'): 53, ('DISPLACEMENT', 'HTF changed'): 21, ('DISPLACEMENT', '50% retrace hit'): 7, ('EXPANSION', 'stop_breached'): 5, ('EXPANSION', '1.618 extension hit'): 2, ('RETEST', 'off_session_filter'): 1, ('DISPLACEMENT', '1.618 extension hit'): 1}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 1}
+A_R5_all_loose_age40 85 -> 55 -> 8 -> 2 -> 1 | opened 1 filt_rej 1
+    resets: {('DISPLACEMENT', 'HTF changed'): 41, ('SWEEP', 'Sweep expired'): 29, ('DISPLACEMENT', '50% retrace hit'): 6, ('EXPANSION', 'stop_breached'): 4, ('EXPANSION', '1.618 extension hit'): 2, ('EXPANSION', '50% retrace hit'): 2, ('RETEST', 'off_session_filter'): 1}
+    other transitions: {('RANGE', 'SHADOW_PENDING'): 2, ('SHADOW_PENDING', 'SWEEP'): 2, ('SWEEP', 'EXPANSION'): 2, ('EXECUTION', 'RESOLUTION'): 1}
+B_R1_sweep_survives_h4 118 -> 49 -> 14 -> 0 -> 0 | opened 0 filt_rej 0
+    resets: {('SWEEP', 'Sweep expired'): 66, ('DISPLACEMENT', 'HTF changed'): 27, ('EXPANSION', 'stop_breached'): 6, ('DISPLACEMENT', '50% retrace hit'): 5, ('SWEEP', 'Session gap detected'): 3, ('DISPLACEMENT', '1.618 extension hit'): 3, ('EXPANSION', '1.618 extension hit'): 3, ('EXPANSION', '50% retrace hit'): 2}
+    other transitions: {('RANGE', 'SHADOW_PENDING'): 1}
+B_R2_extension_2618 130 -> 36 -> 21 -> 2 -> 1 | opened 1 filt_rej 0
+    resets: {('SWEEP', 'HTF changed'): 93, ('EXPANSION', 'stop_breached'): 10, ('DISPLACEMENT', '50% retrace hit'): 9, ('EXPANSION', 'Session gap detected'): 4, ('DISPLACEMENT', 'HTF changed'): 3, ('EXPANSION', '50% retrace hit'): 3, ('DISPLACEMENT', '1.618 extension hit'): 3, ('RETEST', '1.618 extension hit'): 1}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 1}
+B_R3_gap_reset_off 139 -> 38 -> 18 -> 1 -> 1 | opened 1 filt_rej 0
+    resets: {('SWEEP', 'HTF changed'): 101, ('DISPLACEMENT', '50% retrace hit'): 8, ('EXPANSION', 'stop_breached'): 8, ('DISPLACEMENT', '1.618 extension hit'): 7, ('DISPLACEMENT', 'HTF changed'): 5, ('EXPANSION', '1.618 extension hit'): 5, ('EXPANSION', '50% retrace hit'): 2}
+    other transitions: {('EXECUTION', 'RESOLUTION'): 1, ('EXPANSION', 'EXPIRED'): 1}
+B_R4_all_loose 99 -> 44 -> 18 -> 1 -> 0 | opened 0 filt_rej 1
+    resets: {('SWEEP', 'Sweep expired'): 55, ('DISPLACEMENT', 'HTF changed'): 23, ('EXPANSION', 'stop_breached'): 11, ('EXPANSION', '50% retrace hit'): 3, ('DISPLACEMENT', '50% retrace hit'): 3, ('RETEST', 'off_session_filter'): 1, ('EXPANSION', '1.618 extension hit'): 1}
+    other transitions: {('RANGE', 'SHADOW_PENDING'): 1, ('EXPANSION', 'EXPIRED'): 1}
+B_R5_all_loose_age40 78 -> 44 -> 12 -> 0 -> 0 | opened 0 filt_rej 0
+    resets: {('SWEEP', 'Sweep expired'): 34, ('DISPLACEMENT', 'HTF changed'): 31, ('EXPANSION', 'stop_breached'): 5, ('EXPANSION', '50% retrace hit'): 4, ('DISPLACEMENT', '50% retrace hit'): 1, ('EXPANSION', '1.618 extension hit'): 1}
+    other transitions: {('RANGE', 'SHADOW_PENDING'): 2, ('SHADOW_PENDING', 'SWEEP'): 1, ('SWEEP', 'EXPANSION'): 1, ('EXPANSION', 'EXPIRED'): 2}

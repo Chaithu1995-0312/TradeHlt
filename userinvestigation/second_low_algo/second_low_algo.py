@@ -53,6 +53,7 @@ from config_layer.production_config import get_prod_section  # noqa: E402
 from core.gate_intelligence import compute_crt_levels  # noqa: E402
 from features.feature_pipeline import FeaturePipeline  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURE_ORDER  # noqa: E402
+from features.market_calendar import UTC_CALENDAR  # noqa: E402
 from research.oracle.multi_tp_walk import multi_tp_walk  # noqa: E402
 from research.resample import bucket_floor, resample  # noqa: E402
 from research.secondlow_v1.detector import (  # noqa: E402
@@ -144,7 +145,11 @@ def path_anchors(future: list[Candle], entry: float, risk: float, n: int) -> dic
 def build_rows(m15: pd.DataFrame, tf: str, eval_start: pd.Timestamp | None = None,
                include_closed_tail: bool = False) -> list[dict]:
     raw = tf_frame(m15, tf, include_closed_tail)
-    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline")).run()
+    # 2026-10-30 re-freeze: the pipeline now requires the bar size and the D1 calendar to be
+    # declared. Stamps here are broker clock; UTC_CALENDAR cuts D1 on plain calendar days of
+    # that clock, the grid this rule was learned on (parity 36/36 H4 rows vs the frozen run).
+    feat, _ = FeaturePipeline(raw.copy(), cfg=get_prod_section("feature_pipeline"),
+                              timeframe=tf, calendar=UTC_CALENDAR).run()
     feat = feat.set_index("timestamp")
     work = raw.set_index("timestamp")
     work["second_low_20d"] = compute_trading_day_second_low(work)
