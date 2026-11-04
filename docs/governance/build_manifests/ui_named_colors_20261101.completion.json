@@ -1,0 +1,11 @@
+{
+  "change_id": "ui_named_colors_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/shared/appearance.js", "ui_kits/shared/theme.css", "ui_kits/shared/appearance.smoke.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md", "docs/governance/build_manifests/ui_named_colors_20261101.impact.json"],
+  "checks_executed": ["tests/test_construction_protocol.py", "tests/test_nav_reconcile.py", "node --check ui_kits/shared/appearance.js", "node --test ui_kits/shared/appearance.test.cjs", "ui_kits/shared/appearance.smoke.js"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Named color comboboxes implemented for primary and advanced Appearance fields. 22 names include all preset colors. Dropdowns, pickers, custom hex entry, presets and stored preferences stay synchronized.",
+  "validation": ["26 browser checks passed including five Light palette color names, dropdown preview, hex/picker synchronization, custom colors, saved selection, cancel/reset, mobile layout and cross-kit persistence", "19 construction protocol and standalone export tests passed", "4 theme helper tests passed", "JavaScript syntax check passed"],
+  "rollback_boundary": "Only named-color dropdown hunks and their records; preserve unrelated working-tree changes."
+}

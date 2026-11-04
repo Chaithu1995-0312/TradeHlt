@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-fm-reuse-check-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "checks_executed": ["Impact approved before editing", "Section 9 records source-level equivalence, existing reuse, non-equivalence and no-exact-match findings; no runtime changes", "Index anchors, section source links and scoped whitespace verified", "Construction completion executed: 16 passed, 1 citation failure; shared config/source changes also block documentation-only global completion"],
+  "repo_state_hash": "d23701efbcc2+ff1de18f11e9",
+  "completion_status": "BLOCKED",
+  "scope_note": "Documentation result only; runtime corrections and global certification remain separate."
+}

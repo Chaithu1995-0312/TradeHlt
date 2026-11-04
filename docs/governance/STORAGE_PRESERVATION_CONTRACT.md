@@ -548,3 +548,5 @@ A Phase 3 design that invents a key, omits a PK component, drops RESET, or treat
 - **Phase 3** may only be designed as a physical architecture that satisfies **both** frozen contracts. “We can recompute it” is not an argument (`RECOMPUTE != RECOVER`).
 
 No F-id registered. Preservation rules are design law, not a market conclusion.
+
+CORRECTED 2026-11-02 FEATURE_CANONICAL active 10.0: 79 slots; FM semantic identities, MT5 basis, missingness and formula corrections. Historical versions remain readable, not output-parity gates.

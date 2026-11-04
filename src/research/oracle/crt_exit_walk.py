@@ -42,6 +42,9 @@ class CRTExitPolicy:
             raise ValueError("invalid displacement origin")
         if self.engine.config.displacement_origin_kill_enabled and self.displacement_origin is None:
             raise ValueError("enabled structural exit requires the recorded displacement origin")
+        # One authority (2026-10-29): the ledger's partial setting is the engine's own switch.
+        if self.partial_tp_enabled != self.engine.executor.tp1_partial:
+            raise ValueError("ledger partial setting differs from the engine's tp1_partial")
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,7 @@ def walk_crt(entry, direction, sl, tp1, tp2, future, *, entry_index, max_forward
     # Zero friction is a gross accounting probe, not a declaration of measured costs.
     journal = TradeJournal("CRT-WALK", 1.0, SlippageModel(0.0, 42),
                            CapitalCurve(100000.0, 1.0, False),
+                           tp1_fraction=policy.partial_fraction,
                            sl_atr_buffer=host.config.sl_atr_buffer,
                            intrabar_exits=host.intrabar_exits, sl_anchor=host.executor.sl_anchor)
     journal.on_trade_opened(trade, policy.entry_candle, entry_index, 0.0, [],
@@ -152,18 +156,22 @@ def walk_crt(entry, direction, sl, tp1, tp2, future, *, entry_index, max_forward
         steps.append(dict(index=candle.index, timestamp=candle.timestamp.isoformat(),
                           before=before, result=result, after=trade.status, sl=trade.sl_price,
                           tp1_filled_this_bar=filled_this_bar))
+        if result == "TP1" and policy.partial_tp_enabled:
+            journal.on_tp1_filled(candle.timestamp)
         if result == "UNCHANGED" or (result == "TP1" and policy.partial_tp_enabled):
             continue
         exit_raw, reason = _resolve_exit("TRADE_"+result, trade, before, candle,
                                         policy.partial_tp_enabled, policy.partial_fraction,
                                         tp1_filled_this_bar=filled_this_bar)
         row = journal.on_trade_closed(trade, exit_raw, reason, candle, candle.index,
-                                      policy.entry_atr, 0.0)
+                                      policy.entry_atr, 0.0,
+                                      partial_fraction=(policy.partial_fraction
+                                                        if reason.startswith("TP1_") else None))
         return finish(row, "CLOSED")
 
     if policy.end_of_feed and len(bars) <= max_forward:
         last = bars[-1] if bars else policy.entry_candle
         row = journal.on_trade_closed(trade, last.close, "BACKTEST_END", last, last.index,
-                                      policy.entry_atr, 0.0)
+                                      policy.entry_atr, 0.0, raw_is_runner=True)
         return finish(row, "CLOSED_AT_FEED_END")
     return CRTExitWalkResult("OPEN_AT_LIMIT", None, tuple(steps), host.entry_semantics, ledger_sl, controls)

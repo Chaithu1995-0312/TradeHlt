@@ -30,3 +30,71 @@ def atr_distance_from_tanh(distance: float) -> float:
     if math.isnan(distance):
         return math.nan
     return math.atanh(max(-_CLIP, min(_CLIP, float(distance))))
+
+
+def _zone_raw(window, zone, atr):
+    from features.smc._geometry import raw_signed_atr_distance
+    if zone is None or not window:
+        return math.nan
+    return raw_signed_atr_distance(window[-1].close, zone.high if zone.bullish else zone.low,
+                                   atr, favorable_sign=1 if zone.bullish else -1)
+
+
+def order_block_distance_direct_atr(window, k, atr, break_events=None):
+    from features.smc.order_block import find_active_order_block
+    return _zone_raw(window, find_active_order_block(window, k, break_events), atr)
+
+
+def fvg_distance_direct_atr(window, atr):
+    from features.smc.fvg import find_active_fvg
+    return _zone_raw(window, find_active_fvg(window), atr)
+
+
+def breaker_distance_direct_atr(window, k, atr, break_events=None):
+    from features.smc.breaker import find_active_breaker
+    return _zone_raw(window, find_active_breaker(window, k, break_events), atr)
+
+
+def mitigation_block_distance_direct_atr(window, k, atr, break_events=None):
+    from features.smc.mitigation import find_active_mitigation_block
+    return _zone_raw(window, find_active_mitigation_block(window, k, break_events), atr)
+
+
+def pdh_distance_direct_atr(close, d1_parent_history, atr):
+    from features.smc.levels import pdh_level
+    from features.smc._geometry import raw_signed_atr_distance
+    level = pdh_level(d1_parent_history)
+    return math.nan if level is None else raw_signed_atr_distance(close, level, atr, favorable_sign=-1)
+
+
+def pdl_distance_direct_atr(close, d1_parent_history, atr):
+    from features.smc.levels import pdl_level
+    from features.smc._geometry import raw_signed_atr_distance
+    level = pdl_level(d1_parent_history)
+    return math.nan if level is None else raw_signed_atr_distance(close, level, atr, favorable_sign=1)
+
+
+def eqh_distance_direct_atr(window, k, atr, tolerance_atr=0.1, max_swings=8):
+    from features.smc.levels import eqh_level
+    from features.smc._geometry import raw_signed_atr_distance
+    level = eqh_level(window, k, atr, tolerance_atr=tolerance_atr, max_swings=max_swings)
+    return math.nan if level is None else raw_signed_atr_distance(window[-1].close, level, atr, favorable_sign=-1)
+
+
+def eql_distance_direct_atr(window, k, atr, tolerance_atr=0.1, max_swings=8):
+    from features.smc.levels import eql_level
+    from features.smc._geometry import raw_signed_atr_distance
+    level = eql_level(window, k, atr, tolerance_atr=tolerance_atr, max_swings=max_swings)
+    return math.nan if level is None else raw_signed_atr_distance(window[-1].close, level, atr, favorable_sign=1)
+
+
+def rejection_bull_distance_direct_atr(window, k, atr):
+    from features.smc.rejection import find_live_rejection_blocks
+    bull, _ = find_live_rejection_blocks(window, k)
+    return _zone_raw(window, bull, atr)
+
+
+def rejection_bear_distance_direct_atr(window, k, atr):
+    from features.smc.rejection import find_live_rejection_blocks
+    _, bear = find_live_rejection_blocks(window, k)
+    return _zone_raw(window, bear, atr)

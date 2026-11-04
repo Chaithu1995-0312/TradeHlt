@@ -1,0 +1,10 @@
+{
+  "change_id": "workspace_capability_navigation_20261101",
+  "objective": "Make Client Workspace the exclusive navigation entry: supported question comboboxes, explicit saved-run selection, complete available/pending method coverage, run-gated destination links and return navigation.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/clientWorkspace.jsx", "ui_kits/crt_dashboard/app.jsx", "ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/page3_models.jsx", "ui_kits/crt_dashboard/page5_backtests.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs", "ui_kits/crt_dashboard/tests/client-workspace.smoke.js", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "authorities_inspected": ["ui_kits/crt_dashboard/", "src/control_plane/server.py", "src/control_plane/dashboard_api.py", "src/control_plane/backtest_lab_api.py"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this task's frontend hunks, tests and governance records; preserve concurrent work and all trading evidence."
+}

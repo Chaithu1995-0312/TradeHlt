@@ -1,0 +1,12 @@
+{
+  "change_id": "recorded_setup_chart_alignment_20261101",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE", "FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["src/charts/recorded_run_evidence.py", "src/charts/chart_api.py", "src/control_plane/backtest_lab_api.py", "configs/data_provenance/archived_run_clocks.json", "tests/test_recorded_setup_chart_alignment.py", "ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/page4_trade_chart.jsx", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Recorded setup visibility and hash-bound archive clock alignment implemented and verified. No trading decisions or archived evidence changed.",
+  "validation": ["25 targeted clock/chart/lab tests passed before two additional malformed-evidence/API-wiring tests were added; final clock/evidence file: 8 passed", "28 required observability/construction/API/job tests passed", "13 Node chart focus assertions passed; bundle --check passed", "Browser: 20 refusal events visible, first setup maps original 2024-06-04 18:45 to UTC 15:45 and opens a yellow refusal marker; engine ribbon RESOLVED", "Original manifest, ledger and event file hashes unchanged"],
+  "limitations": ["One explicitly reviewed archived source-clock binding is installed; other untagged archives require their own evidence bindings", "The historical unlogged build failure is not synthesized into a refusal record", "Global completion remains blocked by undeclared concurrent governed surfaces outside this task"],
+  "rollback_boundary": "Only declared read-only evidence/UI hunks, tests and binding; preserve concurrent work and original run artifacts."
+}

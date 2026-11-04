@@ -129,7 +129,8 @@ class LiveSweepState:
 
 
 def swing_level_sweeps(high: Sequence[float], low: Sequence[float], close: Sequence[float],
-                       swing_high: Sequence[float], swing_low: Sequence[float], *, k: int):
+                       swing_high: Sequence[float], swing_low: Sequence[float], *, k: int,
+                       return_observations: bool = False):
     """Per-bar MKT-E01 events on swing_pivot(k) levels, by side.
 
     `swing_high[i] == 1` means a pivot high formed at i-k is published at bar i (FC1-A causal), so
@@ -145,11 +146,25 @@ def swing_level_sweeps(high: Sequence[float], low: Sequence[float], close: Seque
     book = LevelBook()
     up = np.zeros(n, dtype=np.int8)
     down = np.zeros(n, dtype=np.int8)
+    upper_overshoot = np.zeros(n, dtype=float)
+    lower_overshoot = np.zeros(n, dtype=float)
+    events = [[] for _ in range(n)]
     for i in range(n):
         _publish_swings(book, i, h, lo, sh, sl, k)
-        sides = book.step(i, h[i], lo[i], c[i]).sides(book)
+        result = book.step(i, h[i], lo[i], c[i])
+        sides = result.sides(book)
+        for key in result.swept:
+            level = book.levels[key]
+            amount = h[i] - level.price if level.side == UPPER else level.price - lo[i]
+            target = upper_overshoot if level.side == UPPER else lower_overshoot
+            target[i] = max(target[i], amount)
+            events[i].append({"level_id": key, "side": level.side, "reference_price": level.price,
+                              "overshoot_price": amount, "formed_at": level.formed_at,
+                              "available_at": level.available_at, "consumed_at": i})
         up[i] = UPPER in sides
         down[i] = LOWER in sides
+    if return_observations:
+        return up, down, upper_overshoot, lower_overshoot, events
     return up, down
 
 

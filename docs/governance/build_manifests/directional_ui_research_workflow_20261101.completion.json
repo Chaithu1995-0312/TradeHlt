@@ -1,0 +1,12 @@
+{
+  "change_id": "directional_ui_research_workflow_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/page4_trade_chart.jsx", "ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/tests/directional-workflow.test.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Position directions, action mappings and chart level roles are distinct. LONG/SHORT research hypotheses, query scopes, review steps and exports are separate. No trading or backend metric calculations changed.",
+  "validation": ["28 directional-workflow Node assertions passed", "13 existing chart-focus assertions passed", "17 construction protocol tests passed", "Browser verified blank SHORT scope after LONG note, original LONG note preserved, export disabled until review acknowledgement", "Browser verified 20 SHORT-only scanner rows with SELL entry mapping", "Browser verified empty SHORT trades versus 3 LONG trades and no unassigned refusals in the LONG trace", "390px: document width 390; direction controls and workflow steps stay within viewport"],
+  "limitations": ["Research notes persist only while this page component remains open; exported scopes are the durable record", "Direction-specific equity/drawdown and direction/session cross-breakdowns are not supplied by existing API and are explicitly unavailable", "Unknown setup directions remain Unassigned", "Whole-repository completion remains blocked by unrelated concurrent governed changes"],
+  "rollback_boundary": "Only this task's frontend hunks, tests and governance records; preserve concurrent work."
+}

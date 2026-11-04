@@ -182,10 +182,20 @@ def evaluate(cfg: dict, reg: dict) -> tuple[set[str], list[str]]:
                     and path in values and values[path] > capital):
                 violations.add(f"SCALE:{path}:{_fmt(values[path])}>{_fmt(capital)}")
 
-    # 5. agreement — LIVE keys per concept, after normalisation
+    # 5. agreement — LIVE keys per concept, after normalisation. Per-account limits
+    # (2026-11-02): only the active account's entry is in effect, and an ultron_risk_gate
+    # key that the active account replaces is a fallback for other accounts, not a rival.
+    cm = cfg.get("capital_management", {})
+    active_entry = cm.get("accounts", {}).get(cm.get("active_account"), {})
+    def _in_effect(path: str) -> bool:
+        parts = path.split(".")
+        if parts[:2] == ["capital_management", "accounts"] and len(parts) > 3:
+            return parts[2] == cm.get("active_account")
+        return not (parts[0] == "ultron_risk_gate" and len(parts) == 2 and parts[1] in active_entry)
     by_concept: dict[str, list[str]] = {}
     for path, r in rows.items():
-        if r["status"] == "LIVE" and r["unit"] != "UNVERIFIED" and path in values:
+        if (r["status"] == "LIVE" and r["unit"] != "UNVERIFIED" and path in values
+                and _in_effect(path)):
             by_concept.setdefault(r["concept"], []).append(path)
     for concept, paths in sorted(by_concept.items()):
         if len(paths) < 2:

@@ -14,6 +14,7 @@ NET RR. Cost-model evolution (see plan): M1–M6 flat → M7 observed → M8 per
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -87,9 +88,20 @@ _USABLE_STATUS = (MEASURED,)
 ENTRY_SLIP_MEASURED = "MEASURED"
 ENTRY_SLIP_PROXY_FROM_STOP = "PROXY_FROM_STOP"
 
+#: How a spec block's commission is declared: price units per unit (default) or a share of notional.
+COMMISSION_PER_UNIT = "PRICE_UNITS_PER_UNIT"
+COMMISSION_FRACTION_OF_PRICE = "FRACTION_OF_PRICE"
+DEMO_ASSUMPTION = "DEMO_ASSUMPTION"
+
 #: Exit kinds closed by a STOP order, and therefore paying stop slippage.
 #: `forward_walk` emits these verbatim (see research.contracts.Outcome).
 _STOP_EXITS = frozenset({"SL_HIT"})
+
+#: Order type that closed a position (ComponentCostModel.exit_leg_price).
+EXIT_ORDER_LIMIT = "limit"
+EXIT_ORDER_STOP = "stop"
+EXIT_ORDER_MARKET = "market"
+EXIT_ORDERS = (EXIT_ORDER_LIMIT, EXIT_ORDER_STOP, EXIT_ORDER_MARKET)
 
 
 class UnmeasuredCostError(ValueError):
@@ -123,15 +135,18 @@ class ComponentCostModel:
     swap_short_per_night: "float | None"
     instrument: str
     source: str                  # provenance: manifest path + sha256, or "SYNTHETIC"
-    status: str                  # MEASURED | INSUFFICIENT_DATA | UNKNOWN
+    status: str                  # MEASURED | INSUFFICIENT_DATA | UNKNOWN | DEMO_ASSUMPTION (opt-in)
     entry_slippage_basis: str = ENTRY_SLIP_MEASURED
+    allow_demo_assumptions: bool = False
 
     def __post_init__(self) -> None:
-        if self.status not in (MEASURED, INSUFFICIENT_DATA, UNKNOWN):
+        if self.status not in (MEASURED, INSUFFICIENT_DATA, UNKNOWN, DEMO_ASSUMPTION):
             raise ValueError(
                 f"ComponentCostModel.status must be one of "
                 f"{(MEASURED, INSUFFICIENT_DATA, UNKNOWN)}, got {self.status!r}"
             )
+        if self.status == DEMO_ASSUMPTION and not self.allow_demo_assumptions:
+            raise UnmeasuredCostError('Demo cost assumptions require an explicit demo-only caller')
         if self.entry_slippage_basis not in (ENTRY_SLIP_MEASURED, ENTRY_SLIP_PROXY_FROM_STOP):
             raise ValueError(
                 f"ComponentCostModel.entry_slippage_basis must be one of "
@@ -153,18 +168,37 @@ class ComponentCostModel:
                        "entry_slippage_basis", "status", "source")
 
     @classmethod
-    def from_spec_block(cls, block: dict, *, instrument: str) -> "ComponentCostModel":
+    def from_spec_block(cls, block: dict, *, instrument: str, price: "float | None" = None,
+                        allow_demo_assumptions: bool = False) -> "ComponentCostModel":
         """Build from a config-declared ``instrument_specs.<SYM>.round_trip_cost`` block.
 
         STRICT: every key in :attr:`SPEC_BLOCK_KEYS` must be present (KeyError names the
         missing ones) and ``status`` must be MEASURED (else :class:`UnmeasuredCostError`).
+        An explicitly opted-in demo caller may price DEMO_ASSUMPTION; provenance
+        retains that status. Ordinary consumers refuse it.
         Swap is left UNMEASURED (None): this block prices a same-session round trip only, and
         ``cost_price`` refuses overnight carry rather than treating it as free.
+
+        ``commission_basis: FRACTION_OF_PRICE`` (an exchange fee that is a share of notional,
+        e.g. Binance spot) declares ``commission_fraction`` instead of ``commission``; the
+        per-unit commission is then ``commission_fraction * price``, so ``price`` is REQUIRED
+        (ValueError without it). Blocks on the default per-unit basis ignore ``price``.
         """
+        if block.get("commission_basis") == COMMISSION_FRACTION_OF_PRICE:
+            fraction = block.get("commission_fraction")
+            if isinstance(fraction, bool) or not isinstance(fraction, (int, float)) or not 0.0 <= fraction < 0.01:
+                raise ValueError(f"instrument_specs.{instrument}.round_trip_cost.commission_fraction must be a fraction below 1%")
+            if isinstance(price, bool) or not isinstance(price, (int, float)) or not math.isfinite(price) or price <= 0.0:
+                raise ValueError(f"instrument_specs.{instrument}.round_trip_cost charges a fraction-of-price fee; "
+                                 "a positive reference price is required to price it")
+            block = {**block, "commission": float(fraction) * float(price)}
+        elif block.get("commission_basis", COMMISSION_PER_UNIT) != COMMISSION_PER_UNIT:
+            raise ValueError(f"instrument_specs.{instrument}.round_trip_cost.commission_basis "
+                             f"{block['commission_basis']!r} is not supported")
         missing = [k for k in cls.SPEC_BLOCK_KEYS if k not in block]
         if missing:
             raise KeyError(f"instrument_specs.{instrument}.round_trip_cost missing {missing}")
-        if block["status"] not in _USABLE_STATUS:
+        if block["status"] not in _USABLE_STATUS and not (allow_demo_assumptions and block["status"] == DEMO_ASSUMPTION):
             raise UnmeasuredCostError(
                 f"instrument_specs.{instrument}.round_trip_cost.status={block['status']!r}; "
                 f"only {MEASURED} may be used to charge cost"
@@ -180,6 +214,7 @@ class ComponentCostModel:
             source=str(block["source"]),
             status=str(block["status"]),
             entry_slippage_basis=str(block["entry_slippage_basis"]),
+            allow_demo_assumptions=allow_demo_assumptions,
         )
 
     @classmethod
@@ -252,11 +287,32 @@ class ComponentCostModel:
 
     # ── cost surface ─────────────────────────────────────────────────────────
     def _require_usable(self) -> None:
-        if self.status not in _USABLE_STATUS:
+        if self.status not in _USABLE_STATUS and not (self.allow_demo_assumptions and self.status == DEMO_ASSUMPTION):
             raise UnmeasuredCostError(
                 f"ComponentCostModel({self.instrument}) has status={self.status!r}; "
                 f"only {MEASURED} may be used to charge cost. Source: {self.source}"
             )
+
+    # ── per-leg surface (booked ledgers, 2026-10-29) ─────────────────────────
+    def entry_leg_price(self) -> float:
+        """Entry leg in PRICE units per unit: half_spread + commission + entry_slippage (market order)."""
+        self._require_usable()
+        return self.half_spread + self.commission + self.entry_slippage
+
+    def exit_leg_price(self, exit_order: str) -> float:
+        """Exit leg in PRICE units per unit, by the order type that closed the position.
+
+        limit  (target)              : half_spread + commission
+        stop   (stop-loss)           : + stop_slippage
+        market (close-priced exits)  : + entry_slippage (the market-order fill drift)
+        ``cost_price`` keeps its two-way stop/target split; this is the booked-ledger surface.
+        """
+        self._require_usable()
+        if exit_order not in EXIT_ORDERS:
+            raise ValueError(f"exit_order must be one of {EXIT_ORDERS}, got {exit_order!r}")
+        slip = {EXIT_ORDER_LIMIT: 0.0, EXIT_ORDER_STOP: self.stop_slippage,
+                EXIT_ORDER_MARKET: self.entry_slippage}[exit_order]
+        return self.half_spread + self.commission + slip
 
     def cost_price(
         self,
@@ -360,7 +416,7 @@ class ComponentCostModel:
     def provenance(self) -> dict:
         """Self-describing block for `research.provenance.truth_standard_block`."""
         return {
-            "cost_model_id": "component_measured.v1",
+            "cost_model_id": "component_demo_assumption.v1" if self.status == DEMO_ASSUMPTION else "component_measured.v1",
             "ontology_id": "SEM-015",
             "instrument": self.instrument,
             "status": self.status,

@@ -1,0 +1,18 @@
+{
+  "change_id": "chart_alignment_findings_20261104",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/research/chart_code_alignment_findings_20261104.md",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "27ea0c773cd9+b8e934918694",
+  "completion_status": "DOCUMENT_PUBLISHED_REPOSITORY_APPROVAL_WITHHELD",
+  "scope": "Only the new document and log. Existing governed working-tree modifications belong to other work and are not claimed as part of this documentation change."
+}

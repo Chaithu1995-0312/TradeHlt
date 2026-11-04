@@ -1,0 +1,30 @@
+{
+  "change_id": "20261103-atlas-strategy-link",
+  "objective": "Repair the strategy business functionality artifact navigation URL in the existing atlas.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Restore only the changed strategy href and this session log entry; preserve all pre-existing changes.",
+  "declared_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_note": "Link verification passed. Completion validator blocked by pre-existing unrelated governed and behavior surface changes."
+}

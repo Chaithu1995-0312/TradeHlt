@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-s15-buy-fm-sequencing-20261028",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/artifacts/2026-10-28_s15-buy-fm-sequencing.html", "docs/analysis/s15-buy-fm-sequencing-2026-10-28.md", "docs/analysis/s15-buy-fm-sequencing-2026-10-28.json", "docs/governance/build_manifests/CH-s15-buy-fm-sequencing-20261028.impact.json", "assistant_project.md"],
+  "checks_executed": ["Impact approved before artifact writes", "Documentation baseline: 16 passed, 1 pre-existing citation failure", "Isolated replay: 2038 unique S15 observations; all 240 directions/timestamps/entry/SL/TP values match original reconstruction", "Pinned source/config/corpus hashes match original snapshot and remain stable; aggregate fingerprint 2648f43ac9609f7a86f376aefaf2c8569a5a438d8036575634f92b4dbc5fdbe4 matches", "Every original workbook price triple and UTC/IST label verified against extraction JSON", "136 BUY rankings, 72 consecutive BUY runs, 64 repeated BUY bars, 13 band signatures, funnel totals and local links verified", "Report JavaScript syntax/execution, initial row count, reward sorting, run/signature/date filters and empty state passed in non-browser context", "Visual preview NOT RUN: browser policy blocked file URL; no workaround attempted"],
+  "validation_result": "validate-completion executed: BLOCKED by unrelated shared runtime/config changes and the same pre-existing citation failure; required documentation tests 16 passed, 1 failed. Artifact-level data, ranking, repetition, links and report-script checks passed. Visual preview remains unverified because the browser policy blocked the local file URL.",
+  "repo_state_hash": "d23701efbcc2+ba6a833c8ca9",
+  "completion_status": "BLOCKED",
+  "scope_note": "New descriptive artifacts only; no runtime/config/formula/model-vector changes. Target distance is not expected or realized profit. Run/signature identities are descriptive, not independent setups. No economic outcome contract instantiated. Semantic OS lookups for higher_low and macd_hist_raw are UNKNOWN/unmapped."
+}

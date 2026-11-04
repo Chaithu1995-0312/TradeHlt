@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-zone-session-model-projection",
+  "change_classes": ["MODEL_INPUT_CHANGE", "RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/engines/feature_cluster_similarity.py", "tests/test_zone_session_projection.py", "active_models.yaml", "docs/current-findings.md", "docs/topics/model-intent-and-feature-ownership.md", "docs/governance/feature_semantic_equivalence_audit.md", "assistant_project.md"],
+  "checks_executed": [
+    "Impact APPROVED",
+    "Baseline zone group: 14 failed, 58 passed; 12 named-label failures, integration fixture initially tripped a flat-swing guard, and one pre-existing 48-dimension assertion",
+    "Corrected integration fixture before source change: expected session-to-zone rejection reproduced through real pipeline/hook/store",
+    "Post-fix projection and zone group: 71 passed, 1 failed (same pre-existing 48-versus-79 alignment assertion); all 31 projection regressions pass",
+    "HEAD comparison: numeric vectors identical in configured 38-feature and canonical 79-feature orders; named London maps to identical numeric vector",
+    "Zone source derivation IDs unchanged; new test adds 0 geometry derivations",
+    "git diff --check passed for task source, metadata and documentation",
+    "validate-completion BLOCKED: 4 failed, 99 passed; unrelated undeclared shared-tree changes plus existing lineage, census freshness/adjudication and lint-universe reconciliation failures",
+    "Failure detail rerun excluding census: 60 passed, 2 failed; unresolved hour_of_day consumer s06_scalping and missing adjudications in conversation snapshots/strategy files, outside this correction",
+    "Documentation checks: 5 passed, 1 pre-existing citation failure in active_models.yaml/entry-exit-map, outside this correction"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "behavior_change_authorized": true,
+  "scope_note": "Named sessions can now reach model scoring. No production config, trained model, canonical schema, numeric conversion policy or named rule input is changed. Unrelated shared-tree edits are not attributed to this task."
+}

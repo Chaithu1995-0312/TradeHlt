@@ -199,15 +199,16 @@ def classify_session_feature(hour, cfg: Optional[Mapping] = None) -> int:
     return int(SessionOrdinal.CLOSED)
 
 
-def classify_session_feature_series(hours):
+def classify_session_feature_series(hours, cfg: Optional[Mapping] = None):
     """Vectorized `classify_session_feature` over a pandas Series of UTC hours.
 
     Kept beside the scalar so the batch pipeline and any scalar consumer cannot drift apart — the
-    same single-source discipline `candle_math` / `derived_math` use.
+    same single-source discipline `candle_math` / `derived_math` use. Configuration is
+    explicit per call, matching the scalar API; omitted config uses registered defaults.
     """
     import numpy as np
 
-    windows = resolve_feature_windows(_SERIES_CFG_HOLDER.get("cfg"))
+    windows = resolve_feature_windows(cfg)
     h = np.asarray(hours, dtype=np.int16)
     in_london = (h >= windows["LONDON"][0]) & (h < windows["LONDON"][1])
     in_ny = (h >= windows["NEWYORK"][0]) & (h < windows["NEWYORK"][1])
@@ -219,17 +220,6 @@ def classify_session_feature_series(hours):
     out = np.where(in_ny, int(SessionOrdinal.NEWYORK), out)
     out = np.where(in_london & in_ny, int(SessionOrdinal.OVERLAP), out)
     return out.astype(np.int8)
-
-
-# Series-path config injection. The pipeline sets this immediately before calling the series
-# helper; a module-level holder keeps the numpy path free of a config argument while still
-# forbidding a silent default on the live path.
-_SERIES_CFG_HOLDER: dict = {"cfg": None}
-
-
-def set_series_config(cfg: Optional[Mapping]) -> None:
-    """Bind the config the vectorized helper resolves windows from."""
-    _SERIES_CFG_HOLDER["cfg"] = cfg
 
 
 # ─────────────────────────────────────────────────────────────────────────────

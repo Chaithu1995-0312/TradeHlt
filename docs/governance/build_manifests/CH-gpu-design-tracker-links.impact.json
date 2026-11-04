@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-gpu-design-tracker-links",
+  "objective": "Link existing GPU design artifacts from the review tracker at the user's request.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "HtmlArtifacts/gpu_exit_parity_design.html", "docs/research/semantic_decision_chain_design.md", "HtmlArtifacts/gpu_research_conversation.html"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the GPU design-links section and this session entry.",
+  "scope_note": "Navigation links only; design contents and their historical runtime status are not re-certified."
+}

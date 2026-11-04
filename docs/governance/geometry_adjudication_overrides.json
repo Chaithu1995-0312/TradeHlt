@@ -1157,7 +1157,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "routed candle_math call (F-046 corrected builder; 0 callers)",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -1184,7 +1184,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "routed call, dead",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -1211,7 +1211,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "routed call, dead",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -1563,7 +1563,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "manual analysis script/tool; G5: reports only",
-        "evidence": "Wilder TR = max(tr1,tr2,tr3) — deliberate replica of feature_pipeline.py:459 for the ATR-unit authority check",
+        "evidence": "Wilder TR = max(tr1,tr2,tr3) \u00e2\u20ac\u201d deliberate replica of feature_pipeline.py:459 for the ATR-unit authority check",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -1617,7 +1617,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "manual analysis script/tool; G5: reports only",
-        "evidence": "routed candle_math.candle_range under the legacy wick_size key — F2 semantic, matching feature_pipeline.py:718 (F-046), NOT the live_engine_hook total_wick semantic",
+        "evidence": "routed candle_math.candle_range under the legacy wick_size key \u00e2\u20ac\u201d F2 semantic, matching feature_pipeline.py:718 (F-046), NOT the live_engine_hook total_wick semantic",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -1671,7 +1671,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "manual analysis script/tool; G5: reports only",
-        "evidence": "routed candle_math.body_ratio call in the _bar audit record — no local math",
+        "evidence": "routed candle_math.body_ratio call in the _bar audit record \u00e2\u20ac\u201d no local math",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -2859,7 +2859,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "research module (isolated); G5-RESOLVED: research report artifacts only (F-040/secondlow)",
-        "evidence": "INTENTIONAL manual F6 replica emitted alongside cm_body_ratio(:517) in one record — the replica IS the measurement (manual-vs-registry divergence probe), not stray math",
+        "evidence": "INTENTIONAL manual F6 replica emitted alongside cm_body_ratio(:517) in one record \u00e2\u20ac\u201d the replica IS the measurement (manual-vs-registry divergence probe), not stray math",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -3399,7 +3399,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "manual analysis script/tool; G5: reports only",
-        "evidence": "body/close*100 — percent-of-PRICE, NOT body_ratio (despite _pct name)",
+        "evidence": "body/close*100 \u00e2\u20ac\u201d percent-of-PRICE, NOT body_ratio (despite _pct name)",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -3804,7 +3804,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "CRT state machine gate/scoring (research spine F-037 + live); not a training feature; G5-RESOLVED: opportunities.jsonl telemetry artifacts",
-        "evidence": "F1 as displacement magnitude vs atr_min_displacement*atr — HARD state-machine gate (decision)",
+        "evidence": "F1 as displacement magnitude vs atr_min_displacement*atr \u00e2\u20ac\u201d HARD state-machine gate (decision)",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -3912,7 +3912,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "CRT state machine gate/scoring (research spine F-037 + live); not a training feature; G5-RESOLVED: opportunities.jsonl telemetry artifacts",
-        "evidence": "min(1, body_ratio/confirmation_body_min) — parameterized score consuming FM-010",
+        "evidence": "min(1, body_ratio/confirmation_body_min) \u00e2\u20ac\u201d parameterized score consuming FM-010",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -3966,7 +3966,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "CRT state machine gate/scoring (research spine F-037 + live); not a training feature; G5-RESOLVED: opportunities.jsonl telemetry artifacts",
-        "evidence": "min(1, disp_move/(1.5*atr)) — body-ATR multiple score (kin of scoring_engine move/atr)",
+        "evidence": "min(1, disp_move/(1.5*atr)) \u00e2\u20ac\u201d body-ATR multiple score (kin of scoring_engine move/atr)",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -4073,7 +4073,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "Table-3 floor; candle_geometry 0 callers (GD-008)",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -4100,7 +4100,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "F1 in dead helper",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -4127,7 +4127,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "GD-008 dead twin; RETIRED 2026-07-20 (T-15): local upper_wick -> sweep_uw_frac, return-dict KEY 'upper_wick' retained for tools/btcusdt_crt_v3_replay API stability",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -4154,7 +4154,7 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
         "evidence": "GD-009 dead twin; RETIRED 2026-07-20 (T-15): lower_wick -> sweep_lw_frac, dict KEY retained",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
@@ -4181,8 +4181,8 @@
         "training_reachable": "NO",
         "artifact_reachable": "NO",
         "test_only": "NO",
-        "reachability_evidence": "0 callers (grep) — dead code",
-        "evidence": "F6 with floored denominator (dead) — floored body_ratio variant",
+        "reachability_evidence": "0 callers (grep) \u00e2\u20ac\u201d dead code",
+        "evidence": "F6 with floored denominator (dead) \u00e2\u20ac\u201d floored body_ratio variant",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -4290,7 +4290,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "2G-C4 CORRECTED: planner Step-2 reject_engine precedes Step-5 gate and F-048 makes execute unreachable -> gate NEVER evaluated in practice; decision contingent on F-048 remediation; G5-RESOLVED: no artifact path (gate scores not persisted)",
-        "evidence": "0.5*clip(body_ratio-read)+0.5*disp/3 — gate score consuming features",
+        "evidence": "0.5*clip(body_ratio-read)+0.5*disp/3 \u00e2\u20ac\u201d gate score consuming features",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -4398,7 +4398,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "CandleCommitment.compute on EngineRunner.run():683 (gate-ON/live; F-037 gate-OFF research); F-048 ctx; G5-RESOLVED: engines_raw/fusion jsonl telemetry artifacts",
-        "evidence": "(high-close)/range — close-position fraction (NOT F7: numerator is h-c, not h-max(o,c)); F-048 polarity",
+        "evidence": "(high-close)/range \u00e2\u20ac\u201d close-position fraction (NOT F7: numerator is h-c, not h-max(o,c)); F-048 polarity",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -4766,9 +4766,9 @@
       },
       "classification": {
         "semantic_relation": "CANONICAL_EQUIVALENT",
-        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
-        "implementation_variant": "V-derived-math",
-        "zero_range_policy": "n/a",
+        "semantic_family_id": "FAM-17-FM020-DISPSTR",
+        "implementation_variant": "V-scalar-finite-domain-no-imputation",
+        "zero_range_policy": "unavailable for missing/nonfinite dependency or nonpositive price-unit ATR; no neutral zero/one imputation",
         "runtime_reachable": "YES",
         "decision_reachable": "YES",
         "research_reachable": "YES",
@@ -4776,12 +4776,34 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
-        "evidence": "src derivation at src/features/derived_math.py:51::val (auto Gate-2B stub 2026-09-09 after census refresh)",
+        "evidence": "Independent domain cases in tests/test_feature_readiness.py and tests/test_derived_math.py; current primary FM equation and explicit finite/positive input conditions govern, not historical output parity. Corrected family: body/(relative ATR * close) is FM-020 displacement strength, not candle body/full-range FM-010.",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
       },
-      "review_basis": "Preserved prior source-reviewed decision; identity bound to the previous census expression fingerprint."
+      "review_basis": "Exact source-expression identity retained; enclosing input/absence policy reviewed independently. Previous classification preserved in review_history; no global consumer/model approval.",
+      "review_history": [
+        {
+          "reason": "Prior classification retained before strict domain review 2026-11-03",
+          "classification": {
+            "semantic_relation": "CANONICAL_EQUIVALENT",
+            "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+            "implementation_variant": "V-derived-math",
+            "zero_range_policy": "n/a",
+            "runtime_reachable": "YES",
+            "decision_reachable": "YES",
+            "research_reachable": "YES",
+            "training_reachable": "YES",
+            "artifact_reachable": "YES",
+            "test_only": "NO",
+            "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
+            "evidence": "src derivation at src/features/derived_math.py:51::val (auto Gate-2B stub 2026-09-09 after census refresh)",
+            "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+            "contradiction_status": "",
+            "gate5_followup": ""
+          }
+        }
+      ]
     },
     "GEO-O-be7c91a27d0f": {
       "source_identity": {
@@ -4794,8 +4816,8 @@
       "classification": {
         "semantic_relation": "CANONICAL_EQUIVALENT",
         "semantic_family_id": "FAM-18-FM024-VOLRATIO",
-        "implementation_variant": "V-fallback1",
-        "zero_range_policy": "one_fallback",
+        "implementation_variant": "V-scalar-finite-domain-no-imputation",
+        "zero_range_policy": "unavailable for missing/nonfinite dependency or nonpositive price-unit ATR; no neutral zero/one imputation",
         "runtime_reachable": "YES",
         "decision_reachable": "YES",
         "research_reachable": "YES",
@@ -4803,12 +4825,34 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
-        "evidence": "FM-024 impl (high-low)/(atr*close); 1.0 fallback mirrors pipeline",
+        "evidence": "Independent domain cases in tests/test_feature_readiness.py and tests/test_derived_math.py; current primary FM equation and explicit finite/positive input conditions govern, not historical output parity.",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
       },
-      "review_basis": "Preserved prior source-reviewed decision; identity bound to the previous census expression fingerprint."
+      "review_basis": "Exact source-expression identity retained; enclosing input/absence policy reviewed independently. Previous classification preserved in review_history; no global consumer/model approval.",
+      "review_history": [
+        {
+          "reason": "Prior classification retained before strict domain review 2026-11-03",
+          "classification": {
+            "semantic_relation": "CANONICAL_EQUIVALENT",
+            "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+            "implementation_variant": "V-fallback1",
+            "zero_range_policy": "one_fallback",
+            "runtime_reachable": "YES",
+            "decision_reachable": "YES",
+            "research_reachable": "YES",
+            "training_reachable": "YES",
+            "artifact_reachable": "YES",
+            "test_only": "NO",
+            "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
+            "evidence": "FM-024 impl (high-low)/(atr*close); 1.0 fallback mirrors pipeline",
+            "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+            "contradiction_status": "",
+            "gate5_followup": ""
+          }
+        }
+      ]
     },
     "GEO-O-db0e1218ce17": {
       "source_identity": {
@@ -4992,7 +5036,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "G5-RESOLVED: intermediate column, NOT in CANONICAL_FEATURES, no downstream reader found (grep) -> no training/artifact path",
-        "evidence": "proxy/proxy_ma20 — range-expansion-style ratio under an explicit name (never volume_ratio)",
+        "evidence": "proxy/proxy_ma20 \u00e2\u20ac\u201d range-expansion-style ratio under an explicit name (never volume_ratio)",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -5073,7 +5117,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
-        "evidence": "(close-open).abs() — Series.abs METHOD (census UNKNOWN_FORM label; math is exact F1); parity-bound test_candle_math",
+        "evidence": "(close-open).abs() \u00e2\u20ac\u201d Series.abs METHOD (census UNKNOWN_FORM label; math is exact F1); parity-bound test_candle_math",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -5127,7 +5171,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
-        "evidence": "body_size/wick_size where wick_size column==F2 ⇒ canonical F6 (census NC label resolved by column semantics); np.where guard",
+        "evidence": "body_size/wick_size where wick_size column==F2 \u00e2\u2021\u2019 canonical F6 (census NC label resolved by column semantics); np.where guard",
         "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -5154,7 +5198,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
-        "evidence": "(close-low)/range — position-in-range [0,1], 0.5 fallback; distinct quantity consuming F2",
+        "evidence": "(close-low)/range \u00e2\u20ac\u201d position-in-range [0,1], 0.5 fallback; distinct quantity consuming F2",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -5856,7 +5900,7 @@
         "artifact_reachable": "NO",
         "test_only": "NO",
         "reachability_evidence": "live-hook only (pipeline_mode:160); decision-reachable-in-code per F-047 (F-048 veto ctx); G5-RESOLVED: backtests bypass -> runtime logs only, NO model-artifact path",
-        "evidence": "_require_feature_value(trade_data,'body_ratio') in _build_engine_input = T-11 strict READ accessor. TRANSPORT, not mathematics: the census labels it UNKNOWN_FORM only because the strict accessor is an unlisted helper (identical class to live_path_replay.py:137 and strategy_backtest.py:285). Adjudicated rather than added to census _COERCION_LEAVES — that allowlist is for numeric coercion (float/int), and widening it for domain accessors would blind the floor repo-wide",
+        "evidence": "_require_feature_value(trade_data,'body_ratio') in _build_engine_input = T-11 strict READ accessor. TRANSPORT, not mathematics: the census labels it UNKNOWN_FORM only because the strict accessor is an unlisted helper (identical class to live_path_replay.py:137 and strategy_backtest.py:285). Adjudicated rather than added to census _COERCION_LEAVES \u00e2\u20ac\u201d that allowlist is for numeric coercion (float/int), and widening it for domain accessors would blind the floor repo-wide",
         "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6747,7 +6791,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:280::rng — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:280::rng \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6774,7 +6818,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:281::body — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:281::body \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6801,7 +6845,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:282::upper — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:282::upper \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6828,7 +6872,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:283::lower — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:283::lower \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6855,7 +6899,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:284::pos — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:284::pos \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6882,7 +6926,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:285::b_hat — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:285::b_hat \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6909,7 +6953,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:286::u_hat — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:286::u_hat \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6936,7 +6980,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:287::d_hat — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:287::d_hat \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6963,7 +7007,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:293::gate — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:293::gate \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -6990,7 +7034,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:306::ham — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:306::ham \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -7017,7 +7061,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:308::star — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:308::star \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -7044,7 +7088,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:313::eng_bull — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:313::eng_bull \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -7071,7 +7115,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:314::eng_bear — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:314::eng_bear \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -7098,7 +7142,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:317::comp — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:317::comp \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -7125,7 +7169,7 @@
         "artifact_reachable": "YES",
         "test_only": "NO",
         "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
-        "evidence": "src/features/candle_patterns.py:323::strength — vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
+        "evidence": "src/features/candle_patterns.py:323::strength \u00e2\u20ac\u201d vectorized mirror inside the registered authority for FM-103..FM-119 (features.candle_patterns.compute_all); every output is bound to the scalar identities (which route through candle_math) by tests/test_candle_patterns.py::test_vectorized_mirror_equals_scalar_identities; zero-range bars -> shares 0, gate false (no epsilon).",
         "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
         "contradiction_status": "",
         "gate5_followup": ""
@@ -8643,6 +8687,1325 @@
         "gate5_followup": ""
       },
       "review_basis": "2026-10-20 source review: bounded research predicate precision annotation, not OHLC candle geometry. Exact source identity verified before recording."
+    },
+    "GEO-O-abfed50f86b5": {
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.score_breakout",
+        "target_symbol": "atr_multiple",
+        "feature_candidate": "DIV(WICKSZ,?)",
+        "rhs_fingerprint": "4718ae832c68"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-06-RANGE-ATR-MULTIPLE",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Positive finite price-unit ATR required; missing component rejects with unavailable score",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "CRT state machine gate/scoring (research spine F-037 + live); not a training feature; G5-RESOLVED: opportunities.jsonl telemetry artifacts",
+        "evidence": "Independent contract in implementation plan section 5: declared normalized weighted body/displacement and full candle-range / absolute-ATR tent policy. tests/test_gate_intelligence.py and tests/test_fm_structural_alignment.py pass; no claim of calibrated probability or market edge.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-fcc928c8b17b": {
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.score_breakout",
+        "target_symbol": "atr_component",
+        "feature_candidate": "DIV(DIV(WICKSZ,?),?)",
+        "rhs_fingerprint": "dbc24e3ddbc2"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-06-RANGE-ATR-MULTIPLE",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Positive finite price-unit ATR required; missing component rejects with unavailable score",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "NO",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "CRT state machine gate/scoring (research spine F-037 + live); not a training feature; G5-RESOLVED: opportunities.jsonl telemetry artifacts",
+        "evidence": "Independent contract in implementation plan section 5: declared normalized weighted body/displacement and full candle-range / absolute-ATR tent policy. tests/test_gate_intelligence.py and tests/test_fm_structural_alignment.py pass; no claim of calibrated probability or market edge.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-cac8f0436066": {
+      "source_identity": {
+        "file": "src/core/gate_intelligence.py",
+        "enclosing_qualname": "GateIntelligence._intent_score",
+        "target_symbol": "score",
+        "feature_candidate": "BODY",
+        "rhs_fingerprint": "8bc4238a8ddb"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-09-SOFTCONF-SCORES",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Positive finite price-unit ATR required; missing component rejects with unavailable score",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "2G-C4 CORRECTED: planner Step-2 reject_engine precedes Step-5 gate and F-048 makes execute unreachable -> gate NEVER evaluated in practice; decision contingent on F-048 remediation; G5-RESOLVED: no artifact path (gate scores not persisted)",
+        "evidence": "Independent contract in implementation plan section 5: declared normalized weighted body/displacement and full candle-range / absolute-ATR tent policy. tests/test_gate_intelligence.py and tests/test_fm_structural_alignment.py pass; no claim of calibrated probability or market edge.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-a3a24087f683": {
+      "source_identity": {
+        "file": "src/core/gate_intelligence.py",
+        "enclosing_qualname": "GateIntelligence._vol_score",
+        "target_symbol": "bar_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "e9bb6542ddf4"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "NO",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "GateIntelligence.decide calls this helper; actual order-path and artifact activation are not established by these tests.",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Positive finite price-unit ATR required; missing component rejects with unavailable score",
+        "evidence": "Independent contract in implementation plan section 5: declared normalized weighted body/displacement and full candle-range / absolute-ATR tent policy. tests/test_gate_intelligence.py and tests/test_fm_structural_alignment.py pass; no claim of calibrated probability or market edge.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": "Gate-5: establish the exact planner/order route and any persisted training/model/score artifact before upgrading UNKNOWN reachability; numeric score checks do not prove activation."
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority.",
+      "review_history": [
+        {
+          "date": "2026-11-02",
+          "previous_classification": {
+            "semantic_relation": "DOMAIN_POLICY_VARIANT",
+            "semantic_family_id": "FAM-12-F2-RANGE",
+            "runtime_reachable": "YES",
+            "decision_reachable": "UNKNOWN",
+            "research_reachable": "UNKNOWN",
+            "training_reachable": "NO",
+            "artifact_reachable": "UNKNOWN",
+            "test_only": "NO",
+            "reachability_evidence": "GateIntelligence.decide calls this helper; actual order-path and artifact activation are not established by these tests.",
+            "implementation_variant": "V-structural-alignment-20261102",
+            "zero_range_policy": "Positive finite price-unit ATR required; missing component rejects with unavailable score",
+            "evidence": "Independent contract in implementation plan section 5: declared normalized weighted body/displacement and full candle-range / absolute-ATR tent policy. tests/test_gate_intelligence.py and tests/test_fm_structural_alignment.py pass; no claim of calibrated probability or market edge.",
+            "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+            "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+            "gate5_followup": ""
+          },
+          "reason": "Add the missing Gate-5 obligation for an already UNKNOWN artifact path; do not change source identity, math or upgrade reachability."
+        }
+      ]
+    },
+    "GEO-O-4b56319dab6b": {
+      "source_identity": {
+        "file": "src/core/gate_intelligence.py",
+        "enclosing_qualname": "GateIntelligence._vol_score",
+        "target_symbol": "score",
+        "feature_candidate": "DIV(DIV(RANGE,?),?)",
+        "rhs_fingerprint": "9c8275291b3a"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-06-RANGE-ATR-MULTIPLE",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Positive finite price-unit ATR required; missing component rejects with unavailable score",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "2G-C4 CORRECTED: planner Step-2 reject_engine precedes Step-5 gate and F-048 makes execute unreachable -> gate NEVER evaluated in practice; decision contingent on F-048 remediation; G5-RESOLVED: no artifact path (gate scores not persisted)",
+        "evidence": "Independent contract in implementation plan section 5: declared normalized weighted body/displacement and full candle-range / absolute-ATR tent policy. tests/test_gate_intelligence.py and tests/test_fm_structural_alignment.py pass; no claim of calibrated probability or market edge.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-9808b4797b61": {
+      "source_identity": {
+        "file": "src/features/candle_math.py",
+        "enclosing_qualname": "body_ratio",
+        "target_symbol": "<return>",
+        "feature_candidate": "F6_BODY_RATIO",
+        "rhs_fingerprint": "275eb9f1f1b3"
+      },
+      "classification": {
+        "semantic_relation": "CANONICAL_EQUIVALENT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Unavailable NaN for zero denominator; categorical absence remains separate where applicable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "YES",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "candle_math/registry consumed by CRT Candle props + pipeline (F-046); G5-RESOLVED: model artifacts embed pipeline CANONICAL_FEATURES (rr_model 49k rows F-044; zone_registry 38-dim F-041)",
+        "evidence": "Independent target: body/range and wick/range shares require positive range; no epsilon or observed zero for a singular denominator. tests/test_candle_math.py; tests/test_fm_structural_alignment.py; tests/test_feature_pipeline.py. Gate full-range/absolute-ATR and named bounded weighted components are policy measurements, not probabilities.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-a659b8bf8138": {
+      "source_identity": {
+        "file": "src/features/candle_math.py",
+        "enclosing_qualname": "body_to_total_wick_ratio",
+        "target_symbol": "<return>",
+        "feature_candidate": "NC_BODY_OVER_TOTALW",
+        "rhs_fingerprint": "20cb920b4d23"
+      },
+      "classification": {
+        "semantic_relation": "CANONICAL_EQUIVALENT",
+        "semantic_family_id": "FAM-02-GD001-BODY-OVER-TOTALW",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Unavailable NaN for zero denominator; categorical absence remains separate where applicable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "NO",
+        "reachability_evidence": "live-hook only (pipeline_mode:160); decision-reachable-in-code per F-047 (F-048 veto ctx); G5-RESOLVED: backtests bypass -> runtime logs only, NO model-artifact path",
+        "evidence": "Independent target: body/range and wick/range shares require positive range; no epsilon or observed zero for a singular denominator. tests/test_candle_math.py; tests/test_fm_structural_alignment.py; tests/test_feature_pipeline.py. Gate full-range/absolute-ATR and named bounded weighted components are policy measurements, not probabilities.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-1e64291486b5": {
+      "source_identity": {
+        "file": "src/features/candle_patterns.py",
+        "enclosing_qualname": "compute_all",
+        "target_symbol": "b_hat",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "50caec91310a"
+      },
+      "classification": {
+        "semantic_relation": "CANONICAL_EQUIVALENT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Unavailable NaN for zero denominator; categorical absence remains separate where applicable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "YES",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
+        "evidence": "Independent target: body/range and wick/range shares require positive range; no epsilon or observed zero for a singular denominator. tests/test_candle_math.py; tests/test_fm_structural_alignment.py; tests/test_feature_pipeline.py. Gate full-range/absolute-ATR and named bounded weighted components are policy measurements, not probabilities.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-041e608420cf": {
+      "source_identity": {
+        "file": "src/features/candle_patterns.py",
+        "enclosing_qualname": "compute_all",
+        "target_symbol": "u_hat",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "50caec91310a"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Unavailable NaN for zero denominator; categorical absence remains separate where applicable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "YES",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
+        "evidence": "Independent target: body/range and wick/range shares require positive range; no epsilon or observed zero for a singular denominator. tests/test_candle_math.py; tests/test_fm_structural_alignment.py; tests/test_feature_pipeline.py. Gate full-range/absolute-ATR and named bounded weighted components are policy measurements, not probabilities.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-34e3df2411bc": {
+      "source_identity": {
+        "file": "src/features/candle_patterns.py",
+        "enclosing_qualname": "compute_all",
+        "target_symbol": "d_hat",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "50caec91310a"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Unavailable NaN for zero denominator; categorical absence remains separate where applicable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "YES",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "FeaturePipeline.compute_candle_patterns -> canonical vector slots 54-70 (schema v8.0) -> backtest vectors / strategy feature dicts / training sets",
+        "evidence": "Independent target: body/range and wick/range shares require positive range; no epsilon or observed zero for a singular denominator. tests/test_candle_math.py; tests/test_fm_structural_alignment.py; tests/test_feature_pipeline.py. Gate full-range/absolute-ATR and named bounded weighted components are policy measurements, not probabilities.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-5340f9fa0c17": {
+      "source_identity": {
+        "file": "src/features/feature_pipeline.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "F6_BODY_RATIO",
+        "rhs_fingerprint": "e664e2849ca1"
+      },
+      "classification": {
+        "semantic_relation": "CANONICAL_EQUIVALENT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-structural-alignment-20261102",
+        "zero_range_policy": "Unavailable NaN for zero denominator; categorical absence remains separate where applicable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "YES",
+        "artifact_reachable": "YES",
+        "test_only": "NO",
+        "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
+        "evidence": "Independent target: body/range and wick/range shares require positive range; no epsilon or observed zero for a singular denominator. tests/test_candle_math.py; tests/test_fm_structural_alignment.py; tests/test_feature_pipeline.py. Gate full-range/absolute-ATR and named bounded weighted components are policy measurements, not probabilities.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "Historical numeric behavior intentionally superseded; no output-parity requirement",
+        "gate5_followup": ""
+      },
+      "review_basis": "User-authorized target semantics and independent numeric/boundary fixtures; exact source identity binds this reviewed change. No inherited code-parity authority."
+    },
+    "GEO-O-fe21e08b1ca9": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "upper_wick",
+        "feature_candidate": "F3_UPPER",
+        "rhs_fingerprint": "932f64c46153"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-13-F3-UPPER",
+        "implementation_variant": "V-archived-vector-upper",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-max(O,C), price units. Independent rejection-wick cases, including a flat bar. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-39f629a3c147": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "lower_wick",
+        "feature_candidate": "F4_LOWER",
+        "rhs_fingerprint": "61438e146742"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-14-F4-LOWER",
+        "implementation_variant": "V-archived-vector-lower",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "min(O,C)-L, price units; selected current bar, not a future reference. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-cca6fec9f02e": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-price-range",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L in PRICE units. This is a price-range proxy, never native tick count or real traded quantity. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-fada53d3c2a7": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "cd64f7e8d7aa"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-explicit-price-proxy",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Typed copy of H-L proxy; the volume-like name does not change its price units. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-92c60d6448f4": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy_ma20",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "ddad81b001a3"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-configured-window-mean",
+        "zero_range_policy": "NaN until full declared volume_ma_window; zero mean possible",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Trailing mean of PRICE ranges. The variable name does not pin the period: explicit 3/20-window cases prove the parameter and warmup. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-9e737288d75d": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "7feb6d64109f"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-11-RANGE-EXPANSION",
+        "implementation_variant": "V-archived-range-ratio-fallback-one",
+        "zero_range_policy": "warmup or nonpositive denominator -> numeric one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "PRICE range / trailing PRICE-range mean, dimensionless; warmup/zero one is an imputation, not observed activity or traded volume. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-cc3229f47c79": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "tr1",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-intrabar-TR-operand",
+        "zero_range_policy": "intrabar range zero allowed; whole TR still needs previous close",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L is only one TR operand. A flat bar after a price gap still has nonzero complete TR. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-b7fbb240e412": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "true_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "4ea66d975a71"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-max-three-naN-first",
+        "zero_range_policy": "first previous-close absence propagates NaN",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "max(H-L,abs(H-prevC),abs(L-prevC)); price units, current/previous observations only; independent gap and first-bar cases. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-ddefd23cfa08": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_size",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "931e3cece100"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-01-F1-BODY",
+        "implementation_variant": "V-archived-vector-body",
+        "zero_range_policy": "flat bar body zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O), price units; no range normalization or wick substitution. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-e7eb9b83c896": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "candle_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-vector-range",
+        "zero_range_policy": "flat bar range zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L full candle range, not total wick length. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-c6a2f7e6bebb": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "F6_BODY_RATIO",
+        "rhs_fingerprint": "d137bf349d62"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-archived-body-ratio-flat-zero",
+        "zero_range_policy": "flat range -> historical zero sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O)/(H-L) on a positive range; flat-zero branch differs from the current unavailable policy and is preserved as history. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CS-2 preserved: archived flat-zero sentinel differs from current unavailable ratio; floor/skip variants remain separate. No historical parity restoration.",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-7571a2ae4bab": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "price_position",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "c4a8a5e19527"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-19-PRICE-POSITION",
+        "implementation_variant": "V-archived-position-flat-midpoint",
+        "zero_range_policy": "flat range -> historical 0.5 sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(C-L)/(H-L) on a positive range; historical flat midpoint is not an observed fraction. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-78246450250e": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_volatility_features",
+        "target_symbol": "volatility_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "02c951860042"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+        "implementation_variant": "V-archived-range-over-price-ATR-fallback-one",
+        "zero_range_policy": "zero/nonpositive ATR or close -> historical one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(H-L)/(relative_ATR*close), dimensionless. ATR*close is price-unit ATR; fallback differs from unavailable evidence. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-75e480328691": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_temporal_features",
+        "target_symbol": "disp_strength",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "311a26cbed54"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-17-FM020-DISPSTR",
+        "implementation_variant": "V-archived-displacement-preclip",
+        "zero_range_policy": "invalid ATR/close -> NaN; this site precedes clip",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Body/(relative_ATR*close) is the unbounded intermediate. An independent raw=4 case becomes 3 only in the separate configured clipping assignment; this site is not the complete clipped feature. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-09cd0d387d83": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "upper_wick",
+        "feature_candidate": "F3_UPPER",
+        "rhs_fingerprint": "932f64c46153"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-13-F3-UPPER",
+        "implementation_variant": "V-archived-vector-upper",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-max(O,C), price units. Independent rejection-wick cases, including a flat bar. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-6c22023fd057": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "lower_wick",
+        "feature_candidate": "F4_LOWER",
+        "rhs_fingerprint": "61438e146742"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-14-F4-LOWER",
+        "implementation_variant": "V-archived-vector-lower",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "min(O,C)-L, price units; selected current bar, not a future reference. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-0be4829d59b4": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-price-range",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L in PRICE units. This is a price-range proxy, never native tick count or real traded quantity. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-f36540e31e69": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "cd64f7e8d7aa"
+      },
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-explicit-price-proxy",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Typed copy of H-L proxy; the volume-like name does not change its price units. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-c5fb93c265bf": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy_ma20",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "ddad81b001a3"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-configured-window-mean",
+        "zero_range_policy": "NaN until full declared volume_ma_window; zero mean possible",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Trailing mean of PRICE ranges. The variable name does not pin the period: explicit 3/20-window cases prove the parameter and warmup. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-74a8698fcd14": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "7feb6d64109f"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-11-RANGE-EXPANSION",
+        "implementation_variant": "V-archived-range-ratio-fallback-one",
+        "zero_range_policy": "warmup or nonpositive denominator -> numeric one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "PRICE range / trailing PRICE-range mean, dimensionless; warmup/zero one is an imputation, not observed activity or traded volume. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-4b724676bbd3": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "tr1",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-intrabar-TR-operand",
+        "zero_range_policy": "intrabar range zero allowed; whole TR still needs previous close",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L is only one TR operand. A flat bar after a price gap still has nonzero complete TR. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-00549ea568ec": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "true_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "4ea66d975a71"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-max-three-naN-first",
+        "zero_range_policy": "first previous-close absence propagates NaN",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "max(H-L,abs(H-prevC),abs(L-prevC)); price units, current/previous observations only; independent gap and first-bar cases. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-31de3ba54a9a": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_size",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "931e3cece100"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-01-F1-BODY",
+        "implementation_variant": "V-archived-vector-body",
+        "zero_range_policy": "flat bar body zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O), price units; no range normalization or wick substitution. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-ead4b47baeeb": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "candle_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-vector-range",
+        "zero_range_policy": "flat bar range zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L full candle range, not total wick length. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-a557f7ea2aa6": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "F6_BODY_RATIO",
+        "rhs_fingerprint": "d137bf349d62"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-archived-body-ratio-flat-zero",
+        "zero_range_policy": "flat range -> historical zero sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O)/(H-L) on a positive range; flat-zero branch differs from the current unavailable policy and is preserved as history. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CS-2 preserved: archived flat-zero sentinel differs from current unavailable ratio; floor/skip variants remain separate. No historical parity restoration.",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-86a0117ca28e": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "price_position",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "c4a8a5e19527"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-19-PRICE-POSITION",
+        "implementation_variant": "V-archived-position-flat-midpoint",
+        "zero_range_policy": "flat range -> historical 0.5 sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(C-L)/(H-L) on a positive range; historical flat midpoint is not an observed fraction. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-90d7b2716bb0": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_volatility_features",
+        "target_symbol": "volatility_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "02c951860042"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+        "implementation_variant": "V-archived-range-over-price-ATR-fallback-one",
+        "zero_range_policy": "zero/nonpositive ATR or close -> historical one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(H-L)/(relative_ATR*close), dimensionless. ATR*close is price-unit ATR; fallback differs from unavailable evidence. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-c0ce42eccb6a": {
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_temporal_features",
+        "target_symbol": "disp_strength",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "311a26cbed54"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-17-FM020-DISPSTR",
+        "implementation_variant": "V-archived-displacement-preclip",
+        "zero_range_policy": "invalid ATR/close -> NaN; this site precedes clip",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Body/(relative_ATR*close) is the unbounded intermediate. An independent raw=4 case becomes 3 only in the separate configured clipping assignment; this site is not the complete clipped feature. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-101542d3c814": {
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.compute_soft_confirmation",
+        "target_symbol": "disp_move",
+        "feature_candidate": "F1_BODY",
+        "rhs_fingerprint": "e054a740bfdb"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-09-SOFTCONF-SCORES",
+        "implementation_variant": "V-selected-displacement-body-price",
+        "zero_range_policy": "complete confirmation requires finite positive ATR and a valid displacement reference; missing inputs raise ConfirmationInputUnavailable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "CRTEngine.process_candle -> UltronRiskEngine.approve_with_soft_conf -> compute_soft_confirmation; actual producer numeric checks run in this review. Gate-5 training/export paths for this component are not certified.",
+        "evidence": "Selected displacement abs(close-open) in PRICE units; f_disp=min(1,body/(1.5*price_ATR)). This is FM-156 inside FM-242, not current candle body fraction, range/ATR or a probability. Independent uncapped/capped/missing-input cases pass. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRIOR_ZERO_ATR_AND_MISSING_DISPLACEMENT_FALLBACK_REMOVED",
+        "gate5_followup": "Gate-5: verify exact training/export consumers and source contracts before model compatibility claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-df5a014cc4b9": {
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.compute_soft_confirmation",
+        "target_symbol": "f_disp",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "ce7295d2959f"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-09-SOFTCONF-SCORES",
+        "implementation_variant": "V-selected-displacement-body-over-1p5-price-ATR-capped",
+        "zero_range_policy": "complete confirmation requires finite positive ATR and a valid displacement reference; missing inputs raise ConfirmationInputUnavailable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "CRTEngine.process_candle -> UltronRiskEngine.approve_with_soft_conf -> compute_soft_confirmation; actual producer numeric checks run in this review. Gate-5 training/export paths for this component are not certified.",
+        "evidence": "Selected displacement abs(close-open) in PRICE units; f_disp=min(1,body/(1.5*price_ATR)). This is FM-156 inside FM-242, not current candle body fraction, range/ATR or a probability. Independent uncapped/capped/missing-input cases pass. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRIOR_ZERO_ATR_AND_MISSING_DISPLACEMENT_FALLBACK_REMOVED",
+        "gate5_followup": "Gate-5: verify exact training/export consumers and source contracts before model compatibility claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-3c48b0067bb5": {
+      "source_identity": {
+        "file": "src/features/feature_pipeline.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "price_position",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "8d85f3c57e3e"
+      },
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-19-PRICE-POSITION",
+        "implementation_variant": "V-current-vector-position-unavailable-flat",
+        "zero_range_policy": "zero range -> NaN/unavailable, not observed midpoint",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "FeaturePipeline.run calls compute_canonical_price_features. Direct producer numeric checks verify this expression; exact downstream decision/training/export use is a separate Gate-5 obligation.",
+        "evidence": "(C-L)/(H-L), dimensionless location within the current completed candle; positive-range and flat-absence cases independently checked with float32 representation tolerance. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CORRECTED_LEGACY_FLAT_MIDPOINT_SENTINEL",
+        "gate5_followup": "Gate-5: bind downstream consumers and archived model expectations before claiming semantic compatibility."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-344ff7f94115": {
+      "source_identity": {
+        "file": "src/strategies/s06_scalping.py",
+        "enclosing_qualname": "S06Scalping.compute",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "e2d9d3b67411"
+      },
+      "classification": {
+        "semantic_relation": "NO_GOVERNED_COUNTERPART",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-strict-feature-read-transport",
+        "zero_range_policy": "source value inherited; missing/None rejects, no replacement formula",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Class is imported/registered by strategies.strategy_orchestrator and included in current enabled_strategies; BaseStrategy._x and exact call AST establish transport. Full live/model/training activation is not proved. Gate-5 remains explicit.",
+        "evidence": "BaseStrategy._x performs a strict float read of the existing body_ratio slot; S08 copies it into a model packet. This occurrence introduces no candle geometry or normalization. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CENSUS_SINK_IS_TRANSPORT_NOT_DERIVATION",
+        "gate5_followup": "Gate-5: trace the selected execution route and exact model/training artifact; registration and a field read do not certify activation or input meaning."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-1f75596b2ea8": {
+      "source_identity": {
+        "file": "src/strategies/s08_ml_ensemble.py",
+        "enclosing_qualname": "S08MLEnsemble.compute",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "e2d9d3b67411"
+      },
+      "classification": {
+        "semantic_relation": "NO_GOVERNED_COUNTERPART",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-strict-feature-read-transport",
+        "zero_range_policy": "source value inherited; missing/None rejects, no replacement formula",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Class is imported/registered by strategies.strategy_orchestrator and included in current enabled_strategies; BaseStrategy._x and exact call AST establish transport. Full live/model/training activation is not proved. Gate-5 remains explicit.",
+        "evidence": "BaseStrategy._x performs a strict float read of the existing body_ratio slot; S08 copies it into a model packet. This occurrence introduces no candle geometry or normalization. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CENSUS_SINK_IS_TRANSPORT_NOT_DERIVATION",
+        "gate5_followup": "Gate-5: trace the selected execution route and exact model/training artifact; registration and a field read do not certify activation or input meaning."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-c5ea5731983e": {
+      "source_identity": {
+        "file": "src/strategies/s10_trap_strategy.py",
+        "enclosing_qualname": "S10TrapStrategy.compute",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "e2d9d3b67411"
+      },
+      "classification": {
+        "semantic_relation": "NO_GOVERNED_COUNTERPART",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-strict-feature-read-transport",
+        "zero_range_policy": "source value inherited; missing/None rejects, no replacement formula",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Class is imported/registered by strategies.strategy_orchestrator and included in current enabled_strategies; BaseStrategy._x and exact call AST establish transport. Full live/model/training activation is not proved. Gate-5 remains explicit.",
+        "evidence": "BaseStrategy._x performs a strict float read of the existing body_ratio slot; S08 copies it into a model packet. This occurrence introduces no candle geometry or normalization. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CENSUS_SINK_IS_TRANSPORT_NOT_DERIVATION",
+        "gate5_followup": "Gate-5: trace the selected execution route and exact model/training artifact; registration and a field read do not certify activation or input meaning."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    "GEO-O-8469a0e501a9": {
+      "source_identity": {
+        "file": "src/features/feature_pipeline.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "8faa982e14a2"
+      },
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-11-RANGE-EXPANSION",
+        "implementation_variant": "V-range-proxy-ratio-unavailable-no-imputation",
+        "zero_range_policy": "unavailable for zero/nonpositive mean or incomplete trailing window; no one fallback",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Current FeaturePipeline.run calls compute_volume_features; expression is a non-vector range proxy. No whole-repository negative consumer proof is claimed. Gate-5 follow-up retained.",
+        "evidence": "Independent ratio/domain tests in tests/test_feature_readiness.py; numerator and trailing mean both use PRICE range, producing a dimensionless ratio, not tick volume. Historical fallback-one occurrence retained separately.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "PRESERVED_HISTORICAL_FALLBACK_ONE_VARIANT",
+        "gate5_followup": "Gate-5: bind actual decision, research, training and derived-artifact consumers before any usage/equality claim."
+      },
+      "review_basis": "User-authorized removal of imputation; exact source AST identity, units and positive/zero-window domain reviewed independently. No historical parity or model approval."
+    },
+    "GEO-O-99c4ae3c17b7": {
+      "source_identity": {
+        "file": "src/features/feature_pipeline.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_volatility_features",
+        "target_symbol": "volatility_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "1dc5ef922fc1"
+      },
+      "classification": {
+        "semantic_relation": "CANONICAL_EQUIVALENT",
+        "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+        "implementation_variant": "V-vectorized-finite-unavailable",
+        "zero_range_policy": "missing/nonfinite input or nonpositive price-unit ATR -> unavailable; no neutral one",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Current FeaturePipeline.run publishes the canonical column; actual downstream decision/training/export activation requires Gate-5 evidence.",
+        "evidence": "FM-024 version 2: (H-L)/(relative ATR * close). Independent units/domain tests in tests/test_feature_readiness.py and tests/test_derived_math.py; only finite admitted inputs and positive denominator define a measurement. Historical fallback-one occurrence retained.",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "PRESERVED_HISTORICAL_FALLBACK_ONE_VARIANT",
+        "gate5_followup": "Gate-5: establish actual consumer/model/artifact bindings and input-version compatibility before deployment or equality claims."
+      },
+      "review_basis": "Exact AST/source identity and independent equation/domain cases; no historical-output parity, model or trading approval."
+    },
+    "GEO-O-0d2755f914a2": {
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.compute_soft_confirmation",
+        "target_symbol": "f_disp",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "129e246da597"
+      },
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-09-SOFTCONF-SCORES",
+        "implementation_variant": "V-FM156-explicit-policy-price-ATR",
+        "zero_range_policy": "Positive admitted engine price ATR and finite selected displacement required; no missing-component default.",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "CRTEngine.process_candle -> UltronRiskEngine.approve_with_soft_conf -> compute_soft_confirmation. Code reachability only; no live activation claim. Gate-5 training/export provenance remains unverified.",
+        "evidence": "FM-156 v2: min(1, selected displacement body / (FM-189 exact policy scale * engine price ATR)). This is a component of FM-242, not candle body/range, pipeline ATR or a probability. Policy perturbation and missing-input checks: tests/test_fm_documented_semantic_fixes.py. Implementation evidence: docs/research/fm_equation_reuse_strategy_model_20261103/fm_implementation_results.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "LITERAL_SCALE_REPLACED_WITH_EXACT_POLICY_ROLE; source/caller certificate still required",
+        "gate5_followup": "Gate-5: independently bind any training/export route and selected source profile before semantic certification."
+      },
+      "review_basis": "Independent dimensional equation and role-injection adjudication for CERT-08/09; does not certify execution economics or model artifacts."
     }
   }
 }

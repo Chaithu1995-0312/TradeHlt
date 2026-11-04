@@ -13,6 +13,7 @@
 import hashlib
 import json
 import logging as _logging
+from dataclasses import dataclass
 
 from features.registry import _ITERATED_SECTIONS, load_ontology
 
@@ -109,6 +110,7 @@ FEATURE_SCHEMA = {
 def _generate_canonical_features() -> tuple:
     ont = load_ontology()
     slots: dict = {}
+    key_owners: dict = {}
     for section in _ITERATED_SECTIONS:
         for name, spec in (ont.get(section) or {}).items():
             # EPIC-84 KEPT: an ontology entry with no `lineage`/`vector_key`
@@ -128,7 +130,13 @@ def _generate_canonical_features() -> tuple:
                     f"feature_schema: vector_index {vi} claimed by both "
                     f"{slots[vi]!r} ({section}.{name}'s predecessor) and {vk!r} ({section}.{name})."
                 )
+            if vk in key_owners:
+                raise RuntimeError(
+                    f"feature_schema: vector_key {vk!r} claimed by both "
+                    f"{key_owners[vk]} and {section}.{name}."
+                )
             slots[vi] = vk
+            key_owners[vk] = f"{section}.{name}"
     n = len(slots)
     missing = [i for i in range(n) if i not in slots]
     if missing:
@@ -271,6 +279,7 @@ FEATURE_ORDER_HASH: str = _feature_order_hash(CANONICAL_FEATURES)
 # and dict-style access (schema["n_features"] / schema.get("n_features")).
 # Required by training/trainer.py which uses attribute-style access.
 
+@dataclass(frozen=True, init=False, eq=False)
 class SchemaObject:
     """
     Schema descriptor supporting both attribute and dict-style access.
@@ -280,27 +289,48 @@ class SchemaObject:
     name          : str   — schema name (e.g. "tradenet", "gaussian")
     n_features    : int   — number of input features
     version       : str   — schema version string
-    features      : list  — ordered list of feature names
-    feature_names : list  — alias for features (backward-compat)
+    features      : list  — defensive copy of the ordered feature names
+    feature_names : list  — equivalent defensive copy (backward-compat)
     checksum      : str   — MD5 hex digest of the feature list
     """
 
+    name: str
+    n_features: int
+    version: str
+    _features: tuple[str, ...]
+    checksum: str
+
     def __init__(self, name: str, n_features: int, version: str, features: list):
-        self._data = {
-            "name":       name,
-            "n_features": n_features,
-            "version":    version,
-            "features":   features,
+        names = tuple(features)
+        if any(not isinstance(feature, str) or not feature for feature in names):
+            raise ValueError("SchemaObject features must be non-empty feature names")
+        if n_features != len(names):
+            raise ValueError(f"SchemaObject n_features {n_features} != feature count {len(names)}")
+        object.__setattr__(self, "name", name)
+        object.__setattr__(self, "n_features", n_features)
+        object.__setattr__(self, "version", version)
+        object.__setattr__(self, "_features", names)
+        object.__setattr__(self, "checksum", hashlib.md5(
+            json.dumps(list(names), sort_keys=True).encode()
+        ).hexdigest())
+
+    @property
+    def features(self) -> list:
+        return list(self._features)
+
+    @property
+    def feature_names(self) -> list:
+        return self.features
+
+    @property
+    def _data(self) -> dict:
+        # Detached mapping keeps every public list-shaped read safe to mutate.
+        return {
+            "name":       self.name,
+            "n_features": self.n_features,
+            "version":    self.version,
+            "features":   self.features,
         }
-        self.name          = name
-        self.n_features    = n_features
-        self.version       = version
-        self.features      = features
-        self.feature_names = features  # alias
-        # Stable checksum of the feature list
-        self.checksum = hashlib.md5(
-            json.dumps(features, sort_keys=True).encode()
-        ).hexdigest()
 
     # Dict-style access
     def __getitem__(self, key):
@@ -332,12 +362,12 @@ class SchemaObject:
 
 # ── Schema versioning (required by model_registry.py and training/trainer.py) ──
 
-SCHEMA_VERSION: str = "9.0"   # v2.0 = 35 feats; v3.0 = 38; v4.0 = 39 (MACD split + candle_range rename + FM-052 domain); v5.0 = 48 (+9 SMC primitives, CH-htfcrt-parent-candle-smc-v1); v6.0 = 48 (NAMES ONLY: trend_strength -> trend_strength_z, candles_since_retest -> candles_since_sweep; CH-schema-v6-normalization-identity); v7.0 = 54 (+6 SMC presence flags at slots 48-53, slots 0-47 unchanged; CH-feature-semantic-fixes-v7); v8.0 = 71 (+17 candle-pattern observations at slots 54-70, slots 0-53 unchanged; CH-candle-pattern-observations-v8); v9.0 = 79 (+8 card identities at slots 71-78: morning_star, higher_low, lower_high, sideways, rejection present/distance; slots 0-70 unchanged; CH-card-identity-census-v9)
+SCHEMA_VERSION: str = "10.0"  # FM structural alignment: 79 slots, corrected identities/units, validity and source contracts.
 
 # TradeNet — uses full canonical vector (n_features computed dynamically from CANONICAL_FEATURES).
 TRADENET_SCHEMA = SchemaObject(
     name="tradenet",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v9.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v10.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )
@@ -345,7 +375,7 @@ TRADENET_SCHEMA = SchemaObject(
 # Gaussian NB — uses full canonical vector.
 GAUSSIAN_SCHEMA = SchemaObject(
     name="gaussian",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v9.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v10.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )

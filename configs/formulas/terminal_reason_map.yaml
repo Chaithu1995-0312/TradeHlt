@@ -39,6 +39,7 @@ entries:
   - {match: exact,  reason: "off_session_filter",                  authority: DECISION, class: FILTERED, code: OFF_SESSION,               source: "crt_engine_v2.py RETEST session filter"}
   - {match: prefix, reason: "off_session:",                        authority: DECISION, class: FILTERED, code: OFF_SESSION,               source: "crt_engine_v2.py _flatten_if_resting reason"}
   - {match: prefix, reason: "Against parent-timeframe bias",       authority: DECISION, class: FILTERED, code: PARENT_BIAS,               source: "crt_engine_v2.py parent-CRT gate (F-075)"}
+  - {match: prefix, reason: "journal_admission_rejected:",         authority: DECISION, class: FILTERED, code: JOURNAL_ADMISSION,         source: "crt_engine_v2.py journal refusal of a same-bar newborn trade (account admission)"}
   - {match: prefix, reason: "Against parent-timeframe objective",  authority: DECISION, class: FILTERED, code: PARENT_OBJECTIVE,          source: "crt_engine_v2.py objective gate (F-078)"}
   - {match: exact,  reason: "Not in discount zone",                authority: DECISION, class: FILTERED, code: PD_LOCATION,               source: "crt_engine_v2.py premium/discount filter"}
   - {match: exact,  reason: "Not in premium zone",                 authority: DECISION, class: FILTERED, code: PD_LOCATION,               source: "crt_engine_v2.py premium/discount filter"}

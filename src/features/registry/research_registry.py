@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from features import derived_math
 from features.registry._loader import load_ontology
+from research.passive_benchmark import calculate as passive_account_reference
 
 RESEARCH_FORMULAS = {
+    "passive_benchmark.calculate": passive_account_reference,
     "derived_math.trailing_price_change_moments": derived_math.trailing_price_change_moments,
     "derived_math.eventual_brownian_barrier_null": derived_math.eventual_brownian_barrier_null,
 }

@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-fusion-veto-cancellation-20261031",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/runtime/backtest_v2.py", "tests/test_fusion_veto_lifecycle.py", "docs/memory/runtime-memory.md", "docs/architecture/execution_state_equation.md", "docs/architecture/event-taxonomy.md", "docs/architecture/signal-flow.md", "docs/current-findings.md", "assistant_project.md", "docs/governance/build_manifests/CH-fusion-veto-cancellation-20261031.impact.json", "docs/governance/build_manifests/CH-fusion-veto-cancellation-20261031.completion.json"],
+  "checks_executed": ["validate-impact APPROVED", "Before implementation:10 fusion-veto/mixed cases failed and4admitted/bypass controls passed", "After implementation:108targeted tests passed across14fusion cases,19journal-refusal cases,admission trace,fullsyntheticreplay,costreconciliation andrunner-timeframe checks", "New regression test added to git index without staging shared source hunks; no commit", "git diff --check passed for task files; exact pre-edit source backup retained outside repository"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_result": "Mandatory completion BLOCKED at33f00164abc7+84d4b0a00265:65passed,3failed,4warnings in281.33s plus undeclared shared changes. Bounded validator output names census freshness and fresh-census adjudication closure and does not retain the third failing node. Documentation/findings checks:16passed,1existing unrelated do_POST citation drift tocontrol_plane/server.py. Independent Model Validator static review returned bounded approval with no confirmed introduced defect. Targeted108tests passed; exact source diff verified as rejection-count capture,trace note and guardedfusion handover only. No global COMPLETE claim.",
+  "limitations": ["Global validation remains blocked by required governance failures and concurrent undeclared changes", "Funded spot constraints,BTC cost/quote inputs and global governance remain separate work", "Drift andphase-5 veto policies are unchanged; no market performance orhistorical ledger parity claim"]
+}

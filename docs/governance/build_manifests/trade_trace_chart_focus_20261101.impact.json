@@ -1,0 +1,10 @@
+{
+  "change_id": "trade_trace_chart_focus_20261101",
+  "objective": "Link Trade Trace to the existing dashboard Trade Chart, fetch the selected trade's candle window and highlight its recorded entry, exit and levels.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/page4_trade_chart.jsx", "ui_kits/crt_dashboard/assets/dashboard.js", "ui_kits/crt_dashboard/tests/trade-chart-focus.test.cjs", "assistant_project.md"],
+  "authorities_inspected": ["ui_kits/crt_dashboard/", "src/control_plane/server.py", "src/control_plane/dashboard_api.py", "src/charts/chart_api.py"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's frontend hunks, test and governance records; preserve all concurrent work."
+}

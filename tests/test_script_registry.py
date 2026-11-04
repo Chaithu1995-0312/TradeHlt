@@ -548,7 +548,12 @@ def test_disk_coverage_full_universe() -> None:
 
 
 def test_grandfather_paths_match_stubs() -> None:
-    """Grandfather pin path set equals current stubs (Phase-1 freeze integrity)."""
+    """Preserve the frozen set; post-freeze stubs require real Phase-2 classification.
+
+    Equality was a Phase-1 bootstrap condition. Requiring it after Phase-2 would
+    force every admitted script into the legacy exemption set and bypass the
+    new-path classification ratchet (SITS design section 10, freeze_set).
+    """
     gf = json.loads(_GRANDFATHER.read_text(encoding="utf-8"))
     pin = {normalize_posix(p) for p in gf["paths"]}
     stub_paths = {
@@ -556,11 +561,19 @@ def test_grandfather_paths_match_stubs() -> None:
         for r in read_jsonl(_STUBS)
         if r.get("path")
     }
-    assert pin == stub_paths, (
-        f"grandfather pin drift vs stubs: "
-        f"only_in_pin={sorted(pin - stub_paths)[:10]} "
-        f"only_in_stubs={sorted(stub_paths - pin)[:10]}"
+    assert pin <= stub_paths, (
+        f"frozen grandfather paths disappeared from stubs: {sorted(pin - stub_paths)[:10]}"
     )
+    reg = ScriptRegistry()
+    reg.load(_REGISTRY)
+    by_path = {normalize_posix(r["path"]): r for r in reg.records}
+    unclassified = [
+        p for p in sorted(stub_paths - pin)
+        if p not in by_path
+        or not str(by_path[p].get("purpose", "")).strip()
+        or by_path[p]["purpose"] == "GRANDFATHER_UNCLASSIFIED"
+    ]
+    assert not unclassified, f"post-freeze stubs lack reviewed classifications: {unclassified[:10]}"
 
 
 def test_construction_protocol_is_accepted_colocated() -> None:

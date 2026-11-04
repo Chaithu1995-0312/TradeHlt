@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-zone-kaggle-gpu-arithmetic",
+  "objective": "Use the existing local Kaggle MCP service for a private GPU arithmetic/parity and batch-timing experiment, and record measured zone-equation results without changing production code or models.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/zone-kaggle-gpu-arithmetic-2026-10-27.md", "docs/analysis/zone-kaggle-gpu-results-2026-10-27.json", "docs/analysis/zone-kaggle-gpu-reference-2026-10-27.json", "docs/analysis/zone-kaggle-gpu-local-verification-2026-10-27.json", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "src/bitnet/zone_cosine_searcher.py:compute_gaussian_score", "src/engines/feature_cluster_similarity.py:compute_weighted_cluster_score", "src/engines/zone_cluster_score.py", "configs/production/ACTIVE_VERSION", "models/zone_registry_v4_2026_07.json", "D:/kagglemcpserver/src/server.js", "D:/kagglemcpserver/src/kaggleConnection.js", "HtmlArtifacts/gpu_exit_parity_design.html"],
+  "unknowns": [],
+  "scope_note": "Remote notebook is generic synthetic-only arithmetic: no repository source, selected model parameters or feature names exported. Initial private source/model submission was rejected by automatic approval review; safer synthetic experiment succeeded. Actual repository functions validate returned cases locally. Temporary experiment code is outside the repository; report/data artifacts only. No activation, retraining or economic claim.",
+  "rollback_boundary": "Remove only this experiment's report/tracker note/session entry; retain original source/model artifacts."
+}

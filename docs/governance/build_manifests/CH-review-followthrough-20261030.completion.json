@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-review-followthrough-20261030",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/runtime/backtest_v2.py", "tests/flow_review/test_fr_058.py", "docs/architecture/goal.md", "flow_review/SWEEP_2026-10-30.md", "assistant_project.md", "docs/governance/build_manifests/CH-review-followthrough-20261030.impact.json", "docs/governance/build_manifests/CH-review-followthrough-20261030.completion.json"],
+  "checks_executed": ["validate-impact APPROVED", "Original FR-054/055/058 selection: 3 passed before changes", "Expanded FR-058 before fix: 1 failed, 9 passed; real corpus normalisation masks simpler quoted-empty cases but quoted-newline case counts 3 instead of 1", "After count fix: 41 passed across expanded FR-058, FR-054/055, cost reconciliation and declared constants", "Documentation/current findings/session checks: 21 passed, 1 pre-existing failure because the existing log already had 43 entries, above cap30", "Saved personal quant-role catalogue verified: 204 unique roles,14 option lists, original196 roles and options preserved"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_result": "COMPLETION BLOCKED: required checks 65 passed,3 failed,4 warnings in310.62s. Bounded validator output names geometry census freshness and fresh-census adjudication closure; it does not retain the third failing node. Undeclared concurrent governed changes also block certification. Checked state d23701efbcc2+9457627bb5b8. Independent static follow-through review found no confirmed regressions; git diff --check passed for task files. The original pre-edit runtime backup was verified and moved out of the repository to the Codex temporary folder.",
+  "limitations": ["Mandatory completion validation is blocked by three required check failures and concurrent governed changes; no global COMPLETE claim", "No executable Binance spot route or measured BTC cost/quote conversion created; allocation enforcement remains separate work", "No change to H4 runner wiring or premature L8 trace ordering; those review follow-ups remain open"]
+}

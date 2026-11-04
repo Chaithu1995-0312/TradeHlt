@@ -1,0 +1,50 @@
+{
+  "change_id": "CH-fr106-fr113-fr140-strict",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/runtime/live_engine_hook.py",
+    "src/core/decision_engine.py",
+    "tests/flow_review/test_fr_106.py",
+    "tests/flow_review/test_fr_113.py",
+    "tests/flow_review/test_fr_140.py",
+    "tests/test_crt_fixes.py",
+    "flow_review/bugs.jsonl",
+    "assistant_project.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html"
+  ],
+  "checks_executed": [
+    "Baseline --runxfail: 5 expected assertion failures",
+    "Focused risk/decision regressions: 232 passed",
+    "Engine-runner/live-hook caller compatibility: 29 passed",
+    "git diff --check for task source/tests/bug rows: passed",
+    "validate-completion: BLOCKED; required checks 3 failed, 65 passed",
+    "Governed geometry derivation IDs in all six edited Python files match HEAD",
+    "Required-check diagnostic rerun: 3 failed, 65 passed; all three failures identified",
+    "HTML closure synchronization: three findings closed in fixed/review tables, removed from open ranking, diagrams and pending plan updated; fix notes and construction caveat included"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "behavior_change_authorized": true,
+  "scope_note": "Unrelated pre-existing working tree changes are deliberately not declared as this task's work.",
+  "blockers": [
+    "Undeclared pre-existing tests/flow_review files outside this task",
+    "tests/test_feature_math_lint.py::test_universe_reconciliation_with_census: missing adjudication for research snapshots and strategy derivations outside this task",
+    "tests/test_geometry_census.py::test_geometry_census_is_fresh: 33 new and 11 removed derivation sites relative to the stored census",
+    "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census: 34 governed derivations lack adjudication records"
+  ],
+  "scope_verification": {
+    "method": "Compare scan_source governed occurrence IDs for each task Python file against git HEAD, without modifying either version",
+    "changed_governed_derivation_ids": [],
+    "files_checked": [
+      "src/core/decision_engine.py",
+      "src/runtime/live_engine_hook.py",
+      "tests/flow_review/test_fr_106.py",
+      "tests/flow_review/test_fr_113.py",
+      "tests/flow_review/test_fr_140.py",
+      "tests/test_crt_fixes.py"
+    ],
+    "conclusion": "This task does not change the governed geometry derivations; resolving the census drift requires work outside this task"
+  }
+}

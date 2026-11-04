@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-fr242-batch-drift-threshold",
+  "objective": "Honor the injected FeatureMonitor soft_threshold in batch drift detection and its warning; preserve detector API, feature values and decision behavior.",
+  "change_classes": ["DERIVED_METRIC_CHANGE"],
+  "classification_note": "Closest existing class covers the derived diagnostic drift count. This is observability only, not a formula, feature identity, model input, config or decision-path change.",
+  "affected_files": ["src/features/feature_pipeline.py", "tests/flow_review/test_fr_242.py", "flow_review/bugs.jsonl", "docs/topics/model-intent-and-feature-ownership.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_derived_math.py", "tests/test_formula_registry.py", "tests/test_feature_lineage.py", "tests/test_geometry_census.py"],
+  "authorities_inspected": ["src/features/feature_monitor.py: detect_drift and soft_threshold", "src/features/feature_pipeline.py: injected monitor and run", "docs/governance/change_contracts.json", "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md"],
+  "unknowns": [],
+  "rollback_boundary": "Revert FR-242 hunks only; preserve FR-240 and unrelated shared-tree edits.",
+  "behavior_change_authorized": true
+}

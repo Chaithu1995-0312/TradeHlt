@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-s6-observation-evidence-20261028",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/strategies/s06_scalping.py", "tests/test_s6_observation_evidence.py", "docs/reference/schemas.md", "docs/current-findings.md", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED before source edits", "Pre-change focused baseline: 127 passed, 1 pre-existing citation failure", "Post-change S6/S1/S2/S3/S4/S5 evidence and state/context/orchestrator/live/observer/schedule suites: 253 passed"],
+  "repo_state_hash": "d23701efbcc2+888b85a31ca7",
+  "completion_status": "BLOCKED",
+  "checks_repo_state_hash": "d23701efbcc2+8d449c694ca9",
+  "additional_validation": ["Documentation/findings/topic/account-risk checks: 20 passed, 1 pre-existing citation failure", "Scoped whitespace, HTML section/evidence links and review index verified", "validate-completion executed required checks: 65 passed, 3 failed, 4 warnings in 241.14s; census freshness/adjudication failures and undeclared shared governed changes BLOCK completion"],
+  "scope_note": "S6 output timestamp, explicit veto-reason and description correction delivered with 253 focused checks passing; raw input/zero handling/guards/state order/geometry and pre-existing buffer work preserved. Required construction checks executed and failed; unrelated shared surfaces also block completion. Subsequent changes are status-only docs/log. Full semantic/economic/live parity certification and zero-cross intent remain open."
+}

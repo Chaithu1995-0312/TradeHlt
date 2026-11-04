@@ -1,0 +1,17 @@
+{
+  "change_id": "CH-fr242-batch-drift-threshold",
+  "change_classes": ["DERIVED_METRIC_CHANGE"],
+  "declared_files": ["src/features/feature_pipeline.py", "tests/flow_review/test_fr_242.py", "flow_review/bugs.jsonl", "docs/topics/model-intent-and-feature-ownership.md", "assistant_project.md"],
+  "checks_executed": [
+    "Baseline FR-242: 2 failed, 1 passed; failures reproduce incorrect warning threshold and drift count",
+    "Post-fix FR-242/FR-240/feature-pipeline group: 42 passed",
+    "Final FR-242 rerun including fractional warning value 1.25: 5 passed",
+    "Pipeline registered derivation IDs unchanged; final regression test adds 0 geometry derivations",
+    "git diff --check passed for task source/topic/ledger paths",
+    "validate-completion: BLOCKED; 3 failed, 68 passed; existing lineage/census failure nodes and unrelated undeclared shared-tree changes"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "behavior_change_authorized": true,
+  "scope_note": "Only FR-242 paths are declared; preserve existing FR-240 hunks and unrelated shared-tree edits. Closest existing class covers diagnostic metric behavior only; no formula or decision path changes."
+}

@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-fr243-schema-integrity",
+  "change_classes": ["DATASET_SCHEMA_CHANGE"],
+  "declared_files": ["src/features/feature_schema.py", "tests/flow_review/test_fr_243.py", "flow_review/bugs.jsonl", "docs/reference/schemas.md", "docs/topics/model-intent-and-feature-ownership.md", "assistant_project.md"],
+  "checks_executed": [
+    "Baseline scoped group: 16 failed, 26 passed (15 new regression failures; 1 pre-existing stale 48-dimension test)",
+    "Post-fix scoped group: 1 failed, 41 passed (same pre-existing stale 48-dimension test)",
+    "Live import: schema 9.0 / 79 slots; SCHEMA_HASH 3883362033ca8cfcc5a263306dd6b5fe and FEATURE_ORDER_HASH 79e6c8f97c5d956e unchanged",
+    "Final FR-243 cases: 23 passed, including cross-section duplicate names, model subset order and non-vector exclusion",
+    "Training/ontology/documentation: 64 passed, 2 failed (stale 48-feature coverage pin and unrelated active_models/entry-exit-map citation drift)",
+    "validate-completion: BLOCKED; 67 passed, 1 failed (lineage_declared_consumers_resolve); unrelated undeclared source/tests remain outside task scope",
+    "Schema geometry derivation IDs unchanged; final regression file adds 0 derivations",
+    "Descriptor deepcopy, pickle and dict conversion verified",
+    "git diff --check passed for task source and documentation"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "behavior_change_authorized": true,
+  "consumer_boundary": "Model-vector names/order/dimension remain distinct from named rule inputs; no rule or non-vector consumer changes.",
+  "scope_note": "Shared tree has unrelated changes. Only this task's paths are declared. No identity/order/value change or training baseline regeneration."
+}

@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-zone-score-equation-explanation",
+  "objective": "Explain the source-verified current zone scoring equation and append the mandatory session entry; no runtime change.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["src/bitnet/zone_cosine_searcher.py", "src/engines/feature_cluster_similarity.py", "src/engines/zone_cluster_score.py", "src/engines/live_engine.py", "configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this explanation's session entry.",
+  "scope_note": "Source/config inspected directly; normal hard-mode equation only, no new model math or policy."
+}

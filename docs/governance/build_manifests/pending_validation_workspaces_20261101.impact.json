@@ -1,0 +1,48 @@
+{
+  "change_id": "pending_validation_workspaces_20261101",
+  "objective": "Complete navigation, structured setup, readiness inspection and export for pending validation UI methods; resolve registered strategy/FM binding gaps without changing trading math or claiming unexecuted experiments.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "src/control_plane/research_capabilities.py",
+    "src/control_plane/research_readiness.py",
+    "src/control_plane/server.py",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/validationWorkspace.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/build.cjs",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs",
+    "ui_kits/crt_dashboard/tests/validation-workspace.test.cjs",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "tests/test_research_capabilities.py",
+    "tests/test_research_readiness.py",
+    "assistant_project.md",
+    "docs/governance/ui-validation-claude-handoff-20261101.md",
+    "ui_kits/crt_dashboard/README.md",
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js"
+  ],
+  "authorities_inspected": [
+    "src/features/feature_pipeline.py",
+    "configs/formulas/market_ontology.yaml",
+    "src/strategies/strategy_orchestrator.py",
+    "src/strategies/s11_zone_retest.py",
+    "src/control_plane/dashboard_observability.py",
+    "src/control_plane/backtest_lab_api.py",
+    "src/research/qualification.py",
+    "ui_kits/crt_dashboard/"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only these UI/read-only metadata hunks; preserve other sessions and never alter account rules, production config, strategies, research outcomes or holdout consumption."
+}

@@ -1,0 +1,25 @@
+{
+  "change_id": "CH-strategy-stop-cost-allin-20261101",
+  "objective": "User rule reconfirmed 2026-11-01 (\"Yes, include fees\"): the account stop budget is all-in. BaseStrategy._get_lot_size adds the measured stop round-trip cost (core.position_sizing.stop_round_trip_cost_per_unit, the authority UltronRiskGate and the live hook already use) to the stop distance on the declared-contract path, and _calc_sl_inr reports the all-in loss.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": [
+    "src/strategies/base_strategy.py",
+    "tests/test_base_strategy_instrument_sizing.py",
+    "docs/topics/strategies.md",
+    "docs/governance/build_manifests/CH-strategy-stop-cost-allin-20261101.impact.json",
+    "docs/governance/build_manifests/CH-strategy-stop-cost-allin-20261101.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_base_strategy_instrument_sizing.py",
+    "tests/test_strategy_result_account_risk.py",
+    "tests/test_topic_docs.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the _stop_cost_per_unit helper and the two call sites in src/strategies/base_strategy.py plus the added tests; no config, schema or model artifact is touched.",
+  "measurement_basis": "Unit level: lots == size_trade_lots(budget, usd_inr, stop distance + stop round-trip cost, contract) on XAUUSD (active config cost 0.35 USD/oz); full stop incl. cost <= budget over a distance sweep; declared-but-incomplete cost block sizes to 0 (fail closed); no cost block keeps price-distance sizing; legacy FX pip path byte-identical (existing parametrized test). Strategy lots shrink slightly on XAUUSD; strategy consensus weight stays 0.0 (F-115), no backtest ledger claim."
+}

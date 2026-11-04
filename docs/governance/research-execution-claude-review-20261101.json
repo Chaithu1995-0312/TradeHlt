@@ -1,0 +1,220 @@
+{
+  "requested_at": "2026-11-01T08:17:21.364071+00:00",
+  "provider": "Installed Claude CLI, existing claude.ai subscription",
+  "tools_enabled": false,
+  "source_sha256": {
+    "src/control_plane/research_execution.py": "70a2549997a3da2a091e4396da10ee3de0d7d002e0634e40448d6aa28429c2a8",
+    "src/research/strategy_execution.py": "f040e52564d6e3523117bd6825da6e5c3464aadd38be1732dcc4ca09543cbbc4",
+    "tests/test_research_execution.py": "abef20fffaf7e8315d497425d77757f6136d4931fb1697b9a32bfa0b3cbe930d"
+  },
+  "exit_code": 0,
+  "response": {
+    "duration_api_ms": 117783,
+    "stop_reason": "end_turn",
+    "session_id": "f78f08ed-cd36-48d7-8cf3-5cd0d595b863",
+    "total_cost_usd": 0.42608979999999996,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 23849,
+      "cache_read_input_tokens": 649,
+      "output_tokens": 11758,
+      "output_tokens_details": {
+        "thinking_tokens": 8744
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 23849,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 11758,
+          "cache_read_input_tokens": 649,
+          "cache_creation_input_tokens": 23849,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 23849
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 11758,
+        "cacheReadInputTokens": 649,
+        "cacheCreationInputTokens": 23849,
+        "webSearchRequests": 0,
+        "costUSD": 0.42608979999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 8744,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# Review: isolated strategy research execution\n\nLine numbers aren't available from a paste, so each finding cites the function and the exact code fragment. I ran nothing, and I don't know whether the tests currently pass.\n\n## P1: verified defects\n\n**P1-1. Feature rows can silently misalign with raw bars, which breaks time causality**\n- **Where:** `src/research/strategy_execution.py`, `execute_frame`: `position = int(row.get('_research_position', i))`\n- **Problem:** `execute_request` puts `_research_position` on the frame before `FeaturePipeline.run()`. The pipeline drops warmup rows and resets the index. If it also drops non-canonical columns, every row falls back to `i`, the enriched index.\n  - The enriched index is smaller than the raw position by the warmup length.\n  - So `bars[position+1:]` starts at a raw bar *before* the signal bar. The \"forward\" walk then reads prices the strategy already saw.\n  - The entry `Candle` also gets the wrong bar index.\n- **Verified:** the silent fallback exists.\n- **Unknown:** whether `FeaturePipeline` keeps the column. No test runs the real pipeline. The alignment test hand-builds `_research_position`.\n- **Fix:**\n  - Use `row['_research_position']` with no default whenever `price_rows` is passed.\n  - Assert `price_rows[position]['timestamp'] == row['timestamp']`, and fail the job on mismatch.\n  - Add an `execute_request`-level test that uses the real pipeline.\n\n**P1-2. Nothing stops the run from touching an untouched holdout**\n- **Where:** `execute_request`, where the sample is built from `source['start_utc']..end_utc`.\n- **Problem:** the evaluation window is the saved run's corpus period (or its tail). No holdout registry is checked. `'validation': 'EXPLORATORY_NOT_HOLDOUT'` is only a label.\n- **Verified:** no enforcement exists.\n- **Unknown:** whether any saved run's period overlaps a declared holdout.\n- **Fix:** in `prepare_execution`, check the window against the declared holdout ranges for the instrument and refuse if they intersect. Also pin that registry's hash in the plan.\n\n## P2: verified defects with unconfirmed impact\n\n**P2-1. Entry fill is assumed without a touch or fill check**\n- **Where:** `execute_frame`: `entry = float(result.entry)`, then `on_trade_opened` on the signal bar, then the walk from `position+1`.\n- **Problem:** this is causal only if `entry` equals the signal bar's close. If a strategy returns a limit or stop level, the trade fills at a price that may never trade.\n- **Unknown:** which registered strategies return non-close entries.\n- **Fix:** either require `entry == candle['close']` (within tolerance) and count other cases under a refusal counter, or model a pending order that fills on a later bar's range.\n\n**P2-2. The corpus sequence gate is disabled**\n- **Where:** `execute_request`: `load(..., sequence_check=False)`\n- **Problem:**\n  - Gaps, duplicates and out-of-order rows pass through.\n  - The walk and TTL count rows as consecutive bars, even across a gap.\n- **Fix:** keep the gate on, or record a gap census in the report and fail on non-calendar gaps.\n\n**P2-3. CRT's stop buffer is applied to non-CRT strategies**\n- **Where:** `make_journal`: `sl_atr_buffer=config['crt_engine']['sl_atr_buffer']`. The walk then uses `journal.open_trade.sl_price`, not the strategy's `sl`.\n- **Problem:** if `TradeJournal` widens the stop, these things change:\n  - The stop is no longer strategy-native. The plan's `exit_policy` says \"strategy-native\".\n  - Sizing changes.\n  - The geometry check validated a different stop from the one that is walked.\n- **Unknown:** whether the journal mutates `sl_price`. It also depends on `BaseStrategy._atr_price` getting the ATR units right, given the known ATR dimensional-mix history.\n- **Fix:** pass `sl_atr_buffer=0.0` for isolated strategies, or record both stops and validate the one that is walked.\n\n**P2-4. The BTC spot guard is an exact-string denylist**\n- **Where:** `account_context`: `if instrument == 'BTCUSDT'`\n- **Problem:** `BTCUSD` exists as an MT5 CFD instrument, as the BTCUSD shadow config shows. It, or any other BTC spot alias, goes straight to the leveraged spec path.\n- **Fix:** use an allowlist keyed on a declared contract or venue type in `instrument_specs`. Refuse any instrument that doesn't declare one.\n\n**P2-5. Source, config and data pinning is incomplete**\n- **Where:** `_source_hashes` covers only `src/**/*.py`, `configs/data_provenance/*.json` and `market_ontology.yaml`, plus the active production JSON.\n- **Not pinned:**\n  - whatever `FeaturePipeline` reads (the source of `_fp_cfg`)\n  - per-strategy configs read by `_STRATEGY_CLASSES[...](instrument, timeframe)`\n  - corpus-store and calendar configs outside `data_provenance`\n  - any model artifacts the features load\n- **Unknown:** the exact set of files read.\n- **Fix:** derive the pin set from files actually opened, or add explicit globs for `configs/**` and model directories.\n\n**P2-6. A failed job can never be rerun**\n- **Where:** `launch_execution`.\n- **Problem:** `plan_id` is deterministic, and `job.json` points to the old job. A transient failure (for example, \"source changed during execution\") is returned as `reused` forever.\n- **Fix:** if the recorded job is in a terminal FAILED state, allow an explicit relaunch that archives the old claim and pointer as `attempt-N`. Don't delete them.\n\n## P3: minor issues\n\n- **Wrong exit label at the TTL boundary:** `reason = ... 'TIMEOUT' if ttl is not None and horizon==ttl`. When `len(future) == ttl` exactly, a window-end close is labelled `TIMEOUT`. Fix: compare `ttl < len(future)`.\n- **Bad session label in the journal:** `str(features['session'])` passes `\"3.0\"`. If cost or swap logic keys on session names, it gets the wrong value.\n- **Concurrent launch:** the losing request of two simultaneous identical launches gets \"already attempted\" instead of the reused job.\n\n## Unknowns needing verification\n\n1. **Clock alignment.** `clock.convert` gives UTC bounds, but `corpus.frame()` timestamps are compared without checking their clock or timezone. If both sides are naive but on different clocks, the window shifts silently.\n2. **Slippage.** `SlippageModel(0.0, 42)` sets slippage to zero. Whether `measured_component` already includes slippage is not established here.\n3. **Per-trade budget.** It's not visible whether `CapitalCurve` and `TradeJournal` enforce the 10% `investment_inr` cap, or only the max-SL fraction. The test checks only the stop-loss bound of \u22643000 INR.\n4. **Datetimes in the token.** If `clock.convert` returns `datetime` objects, `_token` (plain `json.dumps`) raises in preflight. That fails closed, but it's untested.\n5. **Hash churn.** With many sessions editing `src/`, the all-`src` hash pin will often invalidate plans between preflight, launch and completion. That isn't a correctness defect, but it will cause many failures.\n\n## Confirmed correct\n\n- **TP2-only exit:** `tp1 == tp2`, `partial_fraction=0.0`, `tp1_fraction=0.0` and `require_tp2_final` are all in place.\n- **Admission before walking:** the account rejects the trade before `multi_tp_walk` runs, and a rejection doesn't block later setups.\n- **Fixed budget:** compounding is `False`.\n- **Strategy state:** the strategy is called on every bar while a position is open.\n- **FM selection:** `fm_id` never reaches `execute_frame`, so it is not an ablation.\n- **No order path:** no order or production-write path exists in either file.\n- **Failure output:** `main` re-raises, so a failed job never writes a report.\n- **Atomic report write:** `report.json` is written atomically.\n\n## Test gaps\n\n- No test of `execute_request` end to end, including the real-pipeline alignment that P1-1 depends on.\n- No test of the TTL or `TIMEOUT` path.\n- No test of the timezone or clock boundary.\n- No test of the holdout refusal.\n- No test of the non-close entry case.",
+    "ttft_ms": 91635,
+    "type": "result",
+    "duration_ms": 119519,
+    "uuid": "30a918e8-636c-458e-9b17-9170293ac28a",
+    "ttft_stream_ms": 2615,
+    "time_to_request_ms": 1725,
+    "first_content_frame_ms": 2616,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "stderr_tail": "",
+  "followup": {
+    "requested_at": "2026-11-01T08:30:38.542700+00:00",
+    "source_sha256": {
+      "src/control_plane/research_execution.py": "eeb23995ab1c867fbe603453f52c0931fd1764e6e4fd03e35d7d6e5f500540c6",
+      "src/research/strategy_execution.py": "2bb91d7a5c52026407556b1f05d283386c6ead02f188a352510890fceb529233",
+      "tests/test_research_execution.py": "27531035d1f7238ab1f70b9da618408b60fd627be612ab1d1acd6712cac1353b"
+    },
+    "exit_code": 0,
+    "response": {
+      "duration_api_ms": 130944,
+      "stop_reason": "end_turn",
+      "session_id": "9b03e82f-7bc3-4e10-9b0b-a99632a1cdc1",
+      "total_cost_usd": 0.4549538,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 25817,
+        "cache_read_input_tokens": 649,
+        "output_tokens": 12414,
+        "output_tokens_details": {
+          "thinking_tokens": 9950
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 25817,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 12414,
+            "cache_read_input_tokens": 649,
+            "cache_creation_input_tokens": 25817,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 25817
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "inputTokens": 2,
+          "outputTokens": 12414,
+          "cacheReadInputTokens": 649,
+          "cacheCreationInputTokens": 25817,
+          "webSearchRequests": 0,
+          "costUSD": 0.4549538,
+          "contextWindow": 1000000,
+          "maxOutputTokens": 128000,
+          "thinkingTokens": 9950,
+          "canonicalModel": "claude-opus-5-5",
+          "provider": "firstParty",
+          "costBasis": "list"
+        }
+      },
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "safety_stops": 0,
+      "is_error": false,
+      "num_turns": 1,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "# Follow-up audit: research_execution / strategy_execution\n\n**Verdict: CONDITIONAL PASS for the bounded XAUUSD pre-2025 pilot.** All seven prior findings are addressed in code. I found no confirmed P1. There are three P2 defects and several unknowns. One unknown, possible lookahead in the context arrays, would be P1 if it proves true.\n\n## Prior fixes\n\n| Prior finding | Status | Evidence |\n|---|---|---|\n| Raw/enriched alignment fallback | **Fixed** | `execute_frame` first loop requires an int `_research_position`, strictly increasing positions and exact timestamp equality, whenever `price_rows` is passed. Production always passes it. The second loop's `row.get(..., i)` fallback can't be reached unvalidated. |\n| Pending entries assumed filled | **Fixed** | Entry must equal the completed-bar close, otherwise `unsupported_pending_entry`. |\n| Sequence admission disabled | **Fixed** | `load(..., sequence_check=True)` in `execute_request`. What `corpus_store` actually checks was not supplied. |\n| Journal stop widening undisclosed | **Fixed** | Each trade records `strategy_stop_price` and `effective_stop_price`, plus a limits entry. The walk uses the journal's stop. |\n| BTC alias bypass | **Fixed** | `account_context` accepts only the exact string `XAUUSD`. Tests cover the aliases. |\n| Config/model provenance | **Fixed, with a caveat** | Config sha, src/configs/models hashes, corpus sha and manifest sha are part of the content-addressed `plan_id`. They are re-checked before and after the run. The caveat is in Unknowns. |\n| Failed jobs had no explicit retry | **Fixed, untested** | The `retry_failed` boolean requires status `failed`, a confirmed exit code and no report. A retry claim is written exclusively, so each failed attempt gets one retry. No test exercises this path. |\n\nThe pilot boundary holds. `require_exploration_window` runs in both preflight and the worker. `frame` is cut to `<= end` before features are built and before the exit walk. No bar after the window reaches features or exits.\n\n## Remaining defects\n\n**P2-1: Mixed exit authorities for target and entry.** In `strategy_execution.py:execute_frame`, `multi_tp_walk` takes the stop from `journal.open_trade.sl_price` but uses the strategy's `entry` and `tp`. `on_trade_closed` then receives the local `trade` object, which still holds the strategy stop, not `journal.open_trade`.\n- If the journal changes TP or entry on open, the walked exit and the booked trade disagree silently. The journal might do this because of the net-target policy or the stop floor.\n- Fix: walk with `journal.open_trade.entry_price` and `tp2_price` and close `journal.open_trade`. Alternatively, assert that they equal the strategy values.\n- If the journal does change TP, this becomes P1.\n\n**P2-2: Timezone-aware bounds may crash the worker.** `require_exploration_window` expects `end_utc` might carry `Z` or an offset. `execute_request` builds `pd.Timestamp(source['end_utc'])` and compares it with a naive `frame.timestamp`, and pandas raises `TypeError` on that comparison.\n- This fails closed, so no wrong numbers are produced. But every request with an offset-bearing clock would fail.\n- No end-to-end test covers `execute_request`.\n\n**P2-3: Feature warmup is unbounded.**\n- `frame = frame[frame.timestamp<=end]` sends the entire corpus history before `end` through `FeaturePipeline`.\n- `strategy.compute` also runs on every prefix row.\n- `MAX_EVALUATION_BARS` limits only the evaluation sample. A `last_500` request on M15 still processes years of bars.\n- Operationally this is close to a full-corpus run, which conflicts with your D:-space rule. A declared warmup cap would fix it.\n\n**P2-4: Some plans can be locked permanently.** In `research_execution.py:launch_execution`, `plan_id` is derived from content, so you can't route around a stuck plan without changing an input.\n- If the job is in a state other than `failed`, such as orphaned `running` after a server restart or `cancelled`, every call returns `reused: True` forever.\n- If the launch claim exists without `job.json`, the error says \"inspect job history before retrying an uncertain launch\", but no retry path exists for that case. Recovery means deleting files, which your archive rule forbids.\n- This was a deliberate choice; it needs an adjudicated \"reclaim uncertain launch\" path.\n\n**P3 (minor):**\n- **Error counts stop updating.** In `execute_frame`, once 8 distinct error keys exist, existing keys also stop incrementing because the increment sits inside the `len(errors) < 8` branch.\n- **Warmup errors are hidden.** Strategy exceptions before `start` are dropped without any count, so a corrupted warmup state is invisible.\n- **Concurrent retry error type.** Two simultaneous retries raise a raw `FileExistsError` instead of a `ValueError`.\n- **FM label has no effect.** `fm_id` does nothing at execution time. Requests that differ only in FM give identical results under different execution IDs. This is disclosed, but it invites reading N copies of one result as N experiments.\n- **Request path depends on working directory.** The job gets a ROOT-relative `request` path, and `execute_request` resolves it against the current directory. This fails closed if JobManager doesn't run at ROOT.\n\n## Unknowns (outside the supplied code)\n1. **Lookahead in context features.** `context_arrays(enriched, swing_window)` and the `FeaturePipeline` features are computed over the whole prefix in one pass. If any swing or context array uses a centered or confirmed-later window, entries at bar *i* see future bars, which would be P1. The \"completed-bar features\" statement in the limits is asserted, not enforced here.\n2. **TTL units.** It is unclear whether `trade_ttl_candles` is meant in source-timeframe bars. The code treats it that way for M15, H1, H4 and D1 alike.\n3. **Pipeline handling of `_research_position`.** It is unknown whether `FeaturePipeline` keeps the column as a native int and never consumes it as an input. If it doesn't keep it, the run fails closed; if it consumes it, that is a silent issue.\n4. **Gap fills on stops.** It is unknown whether `multi_tp_walk` fills SL at the stop price or the open on gap bars, and slippage here is set to 0. The kernel is canonical, so this is noted, not a finding.\n5. **Provenance coverage.** Coverage depends on `core`, `features`, `runtime`, `research`, `strategies` and `data_ingestion` all living under `src/`. The Python and pandas environment is not pinned.\n\n## Test gaps\nNone of these are tested:\n- the `retry_failed` path\n- `execute_request` end to end: tz bounds, the alignment column surviving the pipeline, invalidation on a mid-run hash change\n- a journal-adjusted TP or entry, which P2-1 needs",
+      "ttft_ms": 108382,
+      "type": "result",
+      "duration_ms": 131243,
+      "uuid": "ba171b63-5066-4411-b435-26f9d6816bcb",
+      "ttft_stream_ms": 3909,
+      "time_to_request_ms": 286,
+      "first_content_frame_ms": 3909,
+      "queued_turn_count": 0,
+      "result_index": 0
+    },
+    "stderr": ""
+  }
+}

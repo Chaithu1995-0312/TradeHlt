@@ -1,0 +1,10 @@
+{
+  "change_id": "strategy_rule_builder_20261101",
+  "objective": "Show source-declared strategy rules and active settings beside the condition policy, and let users create, persist, review and export FM-restricted rule drafts. Custom drafts cannot launch the configured-rule executor.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": ["src/control_plane/research_capabilities.py", "tests/test_research_capabilities.py", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md"],
+  "authorities_inspected": ["src/strategies/strategy_orchestrator.py", "src/strategies/s02_mean_reversion.py", "src/strategies/base_strategy.py", "src/features/formula_registry.py", "configs/formulas/market_ontology.yaml", "configs/production/ACTIVE_VERSION", "src/control_plane/research_capabilities.py", "src/control_plane/research_execution.py", "ui_kits/crt_dashboard/researchRecords.jsx"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this task's projection, builder, tests and change records. No strategy, FM formula, production config or research execution changes."
+}

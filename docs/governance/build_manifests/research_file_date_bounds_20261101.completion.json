@@ -1,0 +1,12 @@
+{
+  "change_id": "research_file_date_bounds_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "declared_files": ["src/control_plane/research_execution.py", "tests/test_research_execution.py", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md", "docs/governance/build_manifests/research_file_date_bounds_20261101.impact.json"],
+  "checks_executed": ["tests/test_research_execution.py", "tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "completion_gate": "Blocked by unrelated governed config changes outside this task; last reported repo state 33f00164abc7+c99bcccfdb2d. No required-check failures reported.",
+  "scope_result": "Reviewed-file metadata exposes actual canonical UTC date extrema. Selecting a file initializes From and To to its range, applies min/max to both controls and displays the bounds. Invalid, reversed or out-of-file dates disable readiness. Missing/unreadable ranges disable date selection. Switching files resets values and limits.",
+  "validation": ["59 targeted backend tests passed", "Node hypothesis and date-range checks passed", "Dashboard bundle freshness passed", "12 live browser checks passed, including switching between files with different ranges", "Live BTCUSDT M15 file range verified as 2024-05-22 through 2026-05-21 UTC; long-history D1 file 2020-01-01 through 2026-10-08 UTC", "No research jobs launched during verification"],
+  "rollback_boundary": "Only this task's date metadata and controls; preserve concurrent changes and existing execution rules."
+}

@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-fr145-review-tracker",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "flow_review/bugs.jsonl", "assistant_project.md"],
+  "checks_executed": ["Impact manifest APPROVED", "Scoped review: no actionable findings; 88 tests passed again, including all seven real-scoring EngineRunner integration cases", "FR-145 HTML closure section and single inventory row updated; source ledger FIXED with preserved pre-fix evidence; generated aggregate totals retained as historical", "HTML parsed; closure ID unique; all closure evidence links exist; exactly one FR-145 inventory row and source record closed", "git diff --check passed", "validate-completion BLOCKED by prior/concurrent governed source changes and documentation-only guard; documentation checks 16 passed, 1 citation failure"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Tracker closure concerns the reviewed FR-145 defect only. Prior/concurrent source changes block global documentation-only completion; no whole-schema, production-constructor/resolver or economic certification."
+}

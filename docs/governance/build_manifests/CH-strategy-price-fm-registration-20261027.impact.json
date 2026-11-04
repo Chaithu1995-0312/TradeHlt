@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-strategy-price-fm-registration-20261027",
+  "objective": "Register Bollinger upper/lower band identities and exact PDH/PDL/EQH/EQL price identities with canonical callable dispatch and focused tests. Keep caller/context publication and S16 migration separate from this registration batch.",
+  "change_classes": ["FEATURE_IDENTITY_CHANGE", "FORMULA_CHANGE"],
+  "affected_files": ["configs/formulas/market_ontology.yaml", "src/features/smc/levels.py", "src/features/registry/derived_registry.py", "tests/test_strategy_price_fm_registration.py", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/memory/feature-memory.md", "assistant_project.md"],
+  "affected_feature_ids": ["FM-147", "FM-148", "FM-149", "FM-150", "FM-151", "FM-152"],
+  "required_checks_ack": ["tests/test_formula_registry.py", "tests/test_feature_lineage.py", "tests/test_geometry_census.py", "tests/test_gate2b_closure.py", "tests/test_candle_math.py", "tests/test_derived_math.py", "tests/test_feature_math_lint.py", "tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py", "tests/test_strategy_price_fm_registration.py"],
+  "authorities_inspected": ["configs/formulas/market_ontology.yaml", "src/features/registry/", "src/features/derived_math.py", "src/features/candle_math.py", "src/features/feature_pipeline.py", "src/features/smc/levels.py", "src/features/strategy_context.py", "docs/governance/geometry_census.jsonl", "docs/governance/geometry_semantic_adjudication.jsonl", "active_models.yaml"],
+  "unknowns": [],
+  "scope_note": "No canonical feature vector, trained artifact, production config, live/backtest caller or strategy decision change. Bollinger identities describe the existing rolling producer. Exact-level helpers return optional absolute prices from closed-parent history / existing causal cluster finder; runtime source-identity and availability envelopes remain a caller integration requirement, not a claim made by scalar price registration. Existing shared-tree census/adjudication drift may block global completion; do not regenerate unrelated authority snapshots to hide it.",
+  "rollback_boundary": "Remove only the six added declarations, four new price readers and their dispatch bindings, new tests, registration notes and this session record. Preserve all pre-existing source behavior and concurrent edits."
+}

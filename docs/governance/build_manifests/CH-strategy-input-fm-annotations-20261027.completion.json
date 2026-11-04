@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-input-fm-annotations-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED before editing", "All 17 input/state cells annotated from ontology and direct/helper consumers", "Active normalization selector verified; formula identities distinguished from policy/state and encoding", "All 101 referenced FM IDs exist in non-migration ontology declarations; 17 rows and local links verified; scoped whitespace passed", "Construction completion executed: 16 documentation tests passed, 1 citation test failed; shared source modifications also block documentation-only global completion"],
+  "repo_state_hash": "d23701efbcc2+f066abd8bff5",
+  "completion_status": "BLOCKED",
+  "scope_note": "Documentation annotation only. Concurrent corrections and full strategy certification remain outside scope."
+}

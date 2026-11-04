@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-20261102-ui-server-launchers",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/server/start.bat", "ui_kits/server/stop.bat", "ui_kits/server/server.ps1", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_BY_WORKSPACE",
+  "notes": "Only launcher tooling is in scope. Concurrent governed workspace changes are not certified by this manifest."
+}

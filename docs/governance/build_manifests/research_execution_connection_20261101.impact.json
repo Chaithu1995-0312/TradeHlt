@@ -1,0 +1,52 @@
+{
+  "change_id": "research_execution_connection_20261101",
+  "objective": "Connect selected strategy/FM hypotheses to isolated source-pinned background research jobs, canonical TP2 exit/account booking and UI results; request an independent Claude review without claiming it happened before delivery.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "docs/governance/change_contracts.json",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/research_capabilities.py",
+    "src/control_plane/server.py",
+    "src/control_plane/registry.py",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs",
+    "tests/test_research_execution.py",
+    "tests/test_research_capabilities.py",
+    "ui_kits/crt_dashboard/README.md",
+    "docs/governance/ui-validation-claude-handoff-20261101.md",
+    "assistant_project.md",
+    "docs/governance/research-execution-claude-review-20261101.json",
+    "docs/governance/research-execution-claude-review-20261101.md",
+    "src/research/strategy_execution.py",
+    "tests/test_construction_protocol.py"
+  ],
+  "authorities_inspected": [
+    "src/strategies/strategy_orchestrator.py",
+    "src/features/feature_pipeline.py",
+    "src/data_ingestion/corpus_store.py",
+    "src/runtime/backtest_v2.py",
+    "src/research/oracle/multi_tp_walk.py",
+    "src/core/position_sizing.py",
+    "src/control_plane/jobs.py",
+    "src/charts/recorded_run_evidence.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only this task's research execution and UI/API registration hunks. Preserve source runs, other sessions, production config, trading logic, and holdout boundaries."
+}

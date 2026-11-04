@@ -1,0 +1,10 @@
+{
+  "change_id": "ui_legacy_default_20261101",
+  "objective": "Make each kit's legacy appearance the default and reset target, retaining optional custom themes.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/shared/appearance.js", "ui_kits/shared/theme.css", "ui_kits/shared/appearance.test.cjs", "ui_kits/shared/appearance.smoke.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md"],
+  "authorities_inspected": ["ui_kits/shared/appearance.js", "ui_kits/shared/theme.css", "ui_kits/crt_dashboard/styles.css", "ui_kits/run_trace/index.html"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only legacy-default theme behavior, tests and associated documentation. Preserve all concurrent changes."
+}

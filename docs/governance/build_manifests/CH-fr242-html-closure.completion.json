@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-fr242-html-closure",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": ["Review rerun: tests/flow_review/test_fr_242.py: 5 passed", "Impact manifest APPROVED", "Single FR-242 row replaced with byte-preserving substitution", "HTMLParser accepted document; one closure section and CLOSED / FIXED table row verified", "git diff --check passed for HTML", "validate-completion BLOCKED: 16 passed, 1 failed; citation drift in active_models.yaml:55 and docs/architecture/entry-exit-map.md:44; unrelated shared-tree source/tests violate documentation-only global guard"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "FR-242 issue closure is scoped to the reviewed fix, not full repository completion. Existing source/test modifications are not part of this documentation-only change."
+}

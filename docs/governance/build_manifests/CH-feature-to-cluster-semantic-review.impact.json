@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-feature-to-cluster-semantic-review",
+  "objective": "Review current feature meaning/contracts/producers and projections through feature_cluster_similarity; record verified implementation/fixes and honest per-boundary alignment statuses in the HTML tracker.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/feature-to-cluster-semantic-review-2026-10-27.md", "docs/analysis/feature-to-cluster-semantic-review-2026-10-27.json", "docs/governance/feature_semantic_equivalence_audit.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "configs/formulas/market_ontology.yaml", "configs/formulas/concept_contracts.yaml", "configs/formulas/representation_registry/feature_pipeline.yaml", "src/features/feature_schema.py", "src/features/feature_pipeline.py", "src/features/session_classifier.py", "src/features/semantic_equivalence.py", "src/features/registry/__init__.py", "src/core/feature_store.py", "src/runtime/live_engine_hook.py", "src/research/zone_mapping/build_corpus_zone_map.py", "src/engines/feature_cluster_similarity.py", "src/engines/zone_cluster_score.py", "src/engines/live_engine.py", "src/bitnet/zone_cosine_searcher.py", "src/utils/zone_schema_migrator.py", "src/core/engine_runner.py", "models/zone_registry_v4_2026_07.json", "configs/production/ACTIVE_VERSION"],
+  "unknowns": [],
+  "scope_note": "Review/tracking only, not a formula, meaning or model migration. UNKNOWN feature meanings, incomplete contracts and unbound artifact training semantics remain open review outcomes rather than invented fixes. Per-scope implementation/fix alignment is distinct from full semantic certification; preserve named rule versus numeric model-input boundary.",
+  "rollback_boundary": "Remove only this review's report/tracker/audit-summary/log additions; preserve existing source, model and semantic authorities."
+}

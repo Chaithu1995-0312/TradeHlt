@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-strategy-sb-wave1-live-context",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": [
+    "src/features/strategy_context.py",
+    "src/strategies/base_strategy.py",
+    "src/strategies/s01_crt_wrapper.py",
+    "src/runtime/live_rail_feeder.py",
+    "src/runtime/live_engine_hook.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_strategy_live_context_boundary.py",
+    "docs/governance/build_manifests/CH-strategy-sb-wave1-live-context.impact.json",
+    "docs/governance/build_manifests/CH-strategy-sb-wave1-live-context.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Impact APPROVED before any src edit (unknowns resolved: crt_engine.compute never reads session; no active WIP per user)",
+    "Baseline before edits: 122 passed / 1 failed (test_live_rail_feeder 48-canonical, stale 79-dim assertion, pre-existing)",
+    "After: 348 passed / 1 failed (same pre-existing test) across strategy context/orchestrator/consensus/sizing/registry, live_rail feeder/hook_xor/orchestrator, epic84_lf_strict, crt_replay_runner and the 14 new boundary tests",
+    "Old numeric read reproduced: BaseStrategy._x({'session':'london'}) raises ValueError; S1 now scores both 'london' and 1.0",
+    "Real chain feeder -> _build_ohlcv_and_auxiliary -> FeatureStore -> validate_context: flat context absent from engine_input, restored for strategies only; engine_input untouched",
+    "Governance floor run AFTER edits (no pre-edit baseline captured): 21 failed; inspected, none reference Wave 1 files (census/lint rows for docs snapshots, tools/, unregistered scripts, gate_intelligence, s06_scalping lineage, backtest_v2:2185 citation far from the edit); attribution to pre-existing/other-session state is UNVERIFIED against a clean baseline"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "SB-01 and SB-02 implemented. Backtest path verified only through the shared row_context_values helper unit test; no end-to-end backtest slice was run (corpus clock gate refuses an unreviewed slice file) - that proof belongs to Wave 2's slice harness. Shared checkout carries other uncommitted src edits (user: no active WIP), so validate-completion cannot attribute them. No commit made. Strategy semantic alignment is NOT claimed; docs/findings sync is Wave 5."
+}

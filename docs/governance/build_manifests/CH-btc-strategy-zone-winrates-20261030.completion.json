@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-btc-strategy-zone-winrates-20261030",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/btc-strategy-zone-winrates-20261030.script.txt", "docs/analysis/btc-strategy-zone-winrates-20261030.json", "docs/analysis/btc-strategy-zone-winrates-20261030.md", "docs/analysis/btc-strategy-zone-winrates-20261030.csv", "assistant_project.md", "docs/governance/build_manifests/CH-btc-strategy-zone-winrates-20261030.impact.json", "docs/governance/build_manifests/CH-btc-strategy-zone-winrates-20261030.completion.json"],
+  "checks_executed": ["validate-impact: APPROVED", "Completed 4380 H4 evaluation bars, 17 enabled strategies, 47 hindsight-zone entry bars", "8397 sizing attempts all return zero lots; zero actionable signals and zero strategy errors", "Producer fingerprints unchanged during execution"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_result": "Mandatory completion validation: 16 passed, 1 citation failure, plus undeclared shared changes and documentation-only shared behavior guard. Checked state d23701efbcc2+a5cb723814e7. Scoped measurement completed with no source drift; no global COMPLETE claim.",
+  "limitations": ["No win-rate denominator exists under requested current account restrictions", "No BTCUSDT contract substitution", "Hindsight zones cannot establish a causal entry filter"]
+}

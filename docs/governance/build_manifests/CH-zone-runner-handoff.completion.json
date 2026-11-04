@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-zone-runner-handoff",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/core/engine_runner.py", "tests/test_zone_runner_integration.py", "docs/current-findings.md", "docs/implementation_plan/zone-schema-contract-design-2026-10-27.md", "assistant_project.md"],
+  "checks_executed": ["Impact manifest APPROVED", "Existing scoped baseline: 51 passed", "Before source correction: 7 new integration failures reproduce absent wrapper flag", "After correction: 58 passed including 7 real pipeline/scorer/runner/DecisionEngine integration cases", "Additional zone top-k/min-samples/manifest and current-findings/topic checks: 30 passed", "Patch whitespace check passed", "Session-log suite: 3 passed, 2 failed (historical entries missing Open Questions; pre-existing over-limit log length)", "Construction validate-completion BLOCKED: undeclared prior/concurrent changes; required checks 65 passed, 3 failed in 296.76 seconds. Truncated validator summary identifies geometry census freshness and adjudication failures; no global green claim."],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Scoped handoff implemented; global completion blocked by failed required checks and prior/concurrent governed changes. Other engines controlled; production constructor/resolver and economics not tested. Full typed status/binding schema remains future work."
+}

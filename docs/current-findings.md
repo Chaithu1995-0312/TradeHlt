@@ -1,5 +1,129 @@
 # Current Findings — Repository Truths (living)
 
+> 2026-11-02 FM structural alignment: user-authorized meaning corrections supersede
+> historical output parity. Canonical feature schema 10.0 retains 79 slots; explicit
+> FM measurement contracts, qualified collision migration and exact MT5 field
+> bindings govern interpretation. Schema/definition agreement does not certify
+> producer conformance, trained artifacts or trading edge. Current terminal samples
+> have an unresolved roughly two-hour future-clock conflict and are rejected for
+> fresh-quote use. See [measurement contracts](../configs/formulas/mt5_measurement_contract.json),
+> [parameter contracts](../configs/formulas/decision_parameter_contracts.json) and
+> [implementation impact](governance/build_manifests/fm_structural_alignment_20261102.impact.json).
+> Historical-volume provenance, independent model/consumer certification and
+> existing unreviewed repository census records remain open; no model was promoted.
+
+> 2026-10-29 S9 scoped correction: supplied UTC candle identity, five explicit
+> veto reason types and pattern/confidence evidence survive result JSON and
+> saved audits. Both FM-144 scores, active/winning patterns, weights/version
+> and actual confidence increments are retained. Same-bar selection, tie
+> policy, thresholds and geometry are preserved. Full concept grounding,
+> calibration, setup/outcome joins and live coverage remain open. See
+> [S9 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#20-s9-review-and-observation-evidence-correction)
+> and [tests](../tests/test_s9_observation_evidence.py).
+
+> 2026-10-29 S8 scoped evidence correction: supplied candle time and explicit
+> veto reasons survive result JSON and saved audits. Optional `score_evidence`
+> distinguishes model success from unavailable/error fallback, facade-attempt
+> stage, feature/model scores, configured/effective weights and actual votes.
+> MACD-z/relative-ATR policy, voting, blending and geometry remain preserved;
+> SB-07 and training-time input bindings remain open. See
+> [S8 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#19-s8-review-and-observation-evidence-correction)
+> and [tests](../tests/test_s8_observation_evidence.py).
+
+> 2026-10-29 S7 scoped correction: supplied UTC candle identity and eleven
+> explicit veto reasons survive result JSON and saved audits. Nonfinite spread
+> and volatility guard observations now reject. Descriptions state the S7-local
+> market-proxy scope, directional zone proximity and lack of temporal pullback
+> proof. Score discontinuity and unsigned BOS bonus remain preserved policy
+> questions; full semantic alignment remains open. See
+> [S7 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#18-s7-review-and-observation-evidence-correction)
+> and [tests](../tests/test_s7_observation_evidence.py).
+
+> 2026-10-28 S6 scoped observation-evidence correction: supplied candle time
+> and eight explicit veto reasons now survive result JSON and saved audits.
+> Descriptions state inclusive fixed UTC-hour/spread/range-ATR guards, optional
+> cross bonus, nonnegative-zero convention and instrument-sensitive raw-MACD
+> thresholds. Pre-guard buffering, gap handling, confidence/score and geometry
+> are preserved. No liquidity, news-absence or profitability certification.
+> See [S6 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#17-s6-review-and-observation-evidence-correction)
+> and [tests](../tests/test_s6_observation_evidence.py).
+
+> 2026-10-28 S5 scoped observation-evidence correction: supplied candle time
+> and nine explicit veto reasons now survive result serialization and saved
+> audits. Descriptions distinguish N intervals/N+1 prices, deterministic lower
+> tie/midpoint selection, ATR-volatility veto, optional zone bonuses and fixed-R
+> geometry from an executable grid ladder. Policy is preserved, including entry
+> with supplied context but no eligible zones. Full meaning/intent certification
+> remains open. See [S5 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#16-s5-review-and-observation-evidence-correction)
+> and [tests](../tests/test_s5_observation_evidence.py).
+
+> 2026-10-28 S4 scoped canonical-consumer/evidence correction: S4 calls resolved
+> FM-030 instead of repeating the spread formula, without reading a potentially
+> legacy-normalized slot. Supplied candle time and seven explicit veto reasons
+> survive results and saved audits. The original contraction policy, state order,
+> momentum bonuses and geometry are preserved. Full semantic certification and
+> observation coverage remain open. See [S4 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#15-s4-canonical-spread-and-observation-evidence-correction)
+> and [tests](../tests/test_s4_canonical_observation.py).
+
+> 2026-10-28 S2 scoped observation-evidence correction: supplied candle time
+> and five explicit veto reasons now survive result serialization and saved
+> per-strategy audits. Descriptions distinguish directional rejection bonuses
+> from entry triggers, any opposing trend sign from a strength veto, either-side
+> band proximity from a reversal sequence, and fixed-R TP from a mean target.
+> Existing policy and geometry are preserved. Full semantic certification and
+> outcome/setup identity remain open. See [S2 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#14-s2-review-and-observation-evidence-correction)
+> and [tests](../tests/test_s2_observation_evidence.py).
+
+> 2026-10-28 S3 observation-evidence scoped correction: the supplied candle
+> timestamp and all seven explicit veto reasons now survive StrategyResult
+> serialization and the saved per-strategy audit. Descriptions now say EMA
+> alignment, nonzero any-side BOS and candle-close entry. Score fallback,
+> directional policy, repeated-condition eligibility and geometry are preserved.
+> Full semantic certification, fresh setup identity and economic validation
+> remain open. See [S3 scope](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#13-s3-review-and-observation-evidence-correction)
+> and [regressions](../tests/test_s3_observation_evidence.py).
+
+> 2026-10-28 S1 observation-evidence scoped correction: S1 now preserves the
+> supplied candle time on signal and no-trade outputs; unavailable time stays empty
+> rather than becoming processing time. An additive optional StrategyResult reason
+> retains scorer failures and distinguishes ordinary vetoes. Synthetic regressions
+> verify unchanged directional policy and geometry. This closes only those two
+> evidence defects, not S1 semantic certification, CRT sequence identity or economic
+> validation. The active e01_lifecycle input identities are FM-091/092/093/095;
+> the legacy FM-059/060/065/021 mapping is not the active selection. See the
+> [scoped review](analysis/strategy-fm-policy-boundary-review-2026-10-27.md#12-s1-observation-evidence-correction)
+> and [tests](../tests/test_s1_observation_evidence.py).
+
+> 2026-10-27 strategy consensus caller correction (user-authorized): live and replay now
+> share `OrchestratorResult.to_fusion_context()`, using actionable aggregate score and
+> consensus direction. Previously live supplied confidence and replay substituted the
+> candidate direction. Fusion now exposes pre-convergence effective weights and numerical
+> contributions. The base weight 0.0 does not disable the active trend/range 0.10 overrides;
+> the runner detector does not itself emit VOLATILE. Configured weights and absent-consensus
+> zero-score denominator policy are preserved. [Regressions](../tests/test_strategy_consensus_runtime.py)
+> verify routing and arithmetic participation, not economic benefit. The
+> [end-to-end design](implementation_plan/strategy-feature-model-design-2026-10-27.md)
+> leaves individual strategy semantic reviews pending.
+
+> 2026-10-27 FR-145 zone decision handoff corrected (user-authorized):
+> EngineRunner now preserves the scorer's `passed` flag explicitly in the engine
+> result and passes that eligibility to DecisionEngine. Synthetic integration covers
+> the real feature pipeline, named-session projection, registry loading, zone scoring
+> and decision boundary, with other engine evidence controlled. Below-threshold and
+> invalid-session results still reject; existing force-pass and underpowered behavior
+> are preserved. See [integration tests](../tests/test_zone_runner_integration.py) and
+> [design/integration scope](implementation_plan/zone-schema-contract-design-2026-10-27.md).
+> This does not implement the proposed full status/binding schema or establish economic value.
+
+> 2026-10-27 zone-model session projection corrected (user-authorized): the live hook's
+> named session now reaches zone scoring through the canonical session ordinal mapping at
+> `_extract_vector`. Named rule inputs, trained feature order and existing numeric values
+> are preserved. Unknown labels still fail coercion. Regression:
+> [zone session projection](../tests/test_zone_session_projection.py).
+> This closes the reproduced join defect in the
+> [feature-schema consumer audit](governance/feature_semantic_equivalence_audit.md);
+> it does not certify other semantic gaps or establish market/trade impact.
+
 > 2026-10-21 resolved strategy account-risk conflict (user-authorized):
 > `StrategyResult.validate` now reuses `AccountRules.from_capital_management` and its
 > `max_sl_inr` budget instead of a separate INR 25,000 constant. Account A and B boundary,
@@ -89,6 +213,36 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 ---
 
 ## Findings (non-terminal)
+
+### F-128 · Feature readiness excludes derived warmup and refuses later unavailable canonical inputs
+- Type: ARCHITECTURE
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Certain
+- Validated: 2026-11-03
+- Revalidate-by: 2026-12-03
+- Evidence: `src/features/feature_pipeline.py` (`required_warmup_rows`, `finalize`, `build_feature_vector`); `src/features/resolver_supply.py`; `src/features/strategy_context.py`; `tests/test_resolver_supply.py`; `tests/test_feature_pipeline.py`; `tests/test_derived_math.py`.
+- Supersedes: —
+- Reversal: Nonfinite canonical rows were silently dropped wherever they occurred -> only the derived leading warmup is excluded; later unavailable rows refuse with source positions and feature names. Missing measurements are not neutral observations.
+- Owner: user
+
+Scope: history remains available to rolling producers; optional noncanonical references may remain unavailable. The active-window synthetic probe has 78 warmup bars. Resolver zero imputation/propagation, missing-sweep substitution, invalid pattern/zone coercion, volume ratio/threshold substitutions and synthetic missing-liquidity values are removed from the reviewed paths. Known no-event zeros remain valid states. This is bounded input-admission evidence, not MT5 provenance, model compatibility, a complete repository fallback audit or trading approval. Existing broader approval failures remain separate.
+
+
+### F-127 · S16 exact structural targets now use causal source prices instead of inverting compressed distances
+- Type:          ARCHITECTURE
+- Family:        — (strategy consumer boundary, not economic evidence)
+- Contract:      UNKNOWN
+- Status:        VALIDATED
+- Confidence:    Certain
+- Validated:     2026-10-28
+- Revalidate-by: 2027-01-26
+- Evidence:      `src/strategies/s16_structural_target.py` now selects exact named PDH/PDL/EQH/EQL prices (FM-149..152) and rejection near edges (FM-142), with source id and formed-at/available-at admission. `ExactTargetPublisher` calls the registered price readers and existing causal finders; `src/features/feature_pipeline.py` publishes the values outside the canonical vector; existing typed context transports them to strategy callers. Exact-target integration tests cover a 20-ATR target at 2700 from entry 2600, missing/future/invalid evidence, both directions, near-edge selection, causal confirmation and pipeline/context/strategy integration. A synthetic 220-row M15 fixture retained the identical 142-by-79 canonical-vector SHA-256 before/after: d09a07857d7781aa91f6b7501d4ba15d29b8aa725a5b663c4503246bcc08aaa2.
+- Supersedes:    —
+- Reversal:      — Corrects SB-06 consumer precision; the bounded inverse helper itself remains valid and unchanged.
+- Owner:         codex (user-authorized exact-price integration, 2026-10-28)
+- Note:          Behavior change is intentional: absent exact prices/provenance never fall back to tanh reconstruction. FM-129, configured R threshold, sizing and downstream risk/planner authority remain separate. Live rail coverage/FeatureStore gaps, historical economic impact and full strategy certification remain open. The synthetic UTC fixture is arithmetic/causal evidence, not a claim of historical market-calendar or live-rail parity. Registration lifecycle remains registered, not full semantic certification.
 
 ### F-001 · Intelligence is NOT the binding constraint
 - Type:          ECONOMIC
@@ -1577,6 +1731,17 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 - Owner:         claude
 - Note:          On THIS corpus the fail-soft path is dormant, not active — 0/3 natural trials, so it does not by itself explain F-070's "0/30 vetoes" on the active config epoch (a separate corpus/epoch question). One instance of a larger class: F-105 (same session) censuses 9 silent `except Exception` blocks in the same per-bar loop method, of which this gate is one. No fix applied this turn (§1.2 scope control). Candidate remediation (not authorized here): promote the log to WARNING+ and/or set `_engine_vetoed=True` on exception (fail-closed) — a behaviour-change decision, not an observation.
 
+Account-admission follow-up (2026-10-31): a separate post-commit failure was an
+engine position remaining active after the journal refused its size or minimum
+net target. `CRTEngine.reject_unbooked_trade` now releases only that same-bar,
+unrealised intent through the engine/state-machine authority and records
+`TRADE_ADMISSION_REJECTED` without a booked exit or PnL. Size and net-target
+refusals are covered on M15/H4 in `tests/test_journal_refusal_lifecycle.py`.
+The user subsequently resolved EQV-01 on 2026-10-31: cancel actual fusion-vetoed
+unbooked candidates immediately. EngineRunner REJECT/REJECTED/HOLD and fail-closed
+errors now use the same guarded handover, preserving admitted positions and the
+configured bypass. Synthetic M15/H4 coverage: `tests/test_fusion_veto_lifecycle.py`.
+
 ### F-103 · Backtest and live run on two rails with disjoint decision-plane reachability — confirmed by import-graph assertion
 - Type:          ARCHITECTURE
 - Family:        — (not a market object; see docs/governance/research_family_registry.json)
@@ -1817,6 +1982,7 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 - Revalidate-by: 2026-12-31
 - Evidence:      Observe-only before/after over the full XAUUSD M15 corpus (`data/mt5/XAUUSD_M15.csv`, 47,275 rows -> 47,197 feature rows), all 10 strategies, real `FeaturePipeline` output (scratch probe, not registered; outputs `f115_reach_BEFORE.json` / `f115_reach_AFTER.json`). Unit: the canonical `atr` (FM-041) is `atr_14_raw / close`; strategies used it in `close ± atr * sl_atr_mult` (S1–S10) and `swing ± atr * mult` / `swing_range < atr * k` (S3, S5). One S6 bar: entry 2373.07, `atr` 0.0015 -> stop 0.00075 away. `live_engine_hook.py:526,604` hands the same close-relative `atr` to the orchestrator (`:1154` converts to absolute for the planner only), so live is affected identically. Rounding: `_get_lot_size` ended in `round(lot, 2)` (nearest); `core/position_sizing.py` documents FLOOR as policy for exactly this reason. Before (original code) successful signals + `ValueError` = after signals exactly, per strategy (S2 4,120+4,184=8,304; S4 23,640+23,528=47,168; S6 3,750+3,671=7,421; S8 20,865+20,806=41,671; S9 7,061+6,936=13,997; S10 142+140=282), so the fix changes WHICH calls succeed, not which bars signal. After: 0 exceptions, median stop $2.2 (S6) – $6.9 (S8), `sl_inr` max 24,999.99 (cap 25,000). S1/S3/S5/S7 emit 0 signals before AND after (reason NOT investigated — UNVERIFIED). Tests: `tests/test_base_strategy_instrument_sizing.py` (the rounding test failed 5 of 8 stops before the fix); 229 passed across the strategy/registry/epic84/declared-constants/sprint7/live-integration suites.
 - Fix:           (1) `BaseStrategy._atr_price(features, close)` = `atr * close` (FM-074 `atr_absolute`, the recovery `execution_planner` and `gate_intelligence` already use); used at every price-distance site in S1–S3, S5–S10 and `intent_builder._generic_invalidation`. S4 (`ema_spread / atr`) and S8 (`macd_hist / (atr*0.1)`, BitNet `atr` input) keep the relative `atr` for their ratio uses and use a separate price-unit variable for the SL only. Unconditional for all pairs (user decision 2026-10-07) — FX stops move too (~10% EURUSD, ~150x USDJPY). (2) Legacy lot path floors to 0.01. (3) Pairs with an `instrument_specs` entry (XAUUSD) size through `core.position_sizing.size_trade_lots` / `usd_quote_pnl_inr` (contract 100 oz, step 0.01, min 0.01, max 10); the pip path is skipped, not extended — gold's pip math (`_pips_per_unit`=10,000, unknown-pair pip value 10) rounds to 0.00 lots once the stop is a real price distance, so (1) and (3) are a chain, neither works alone.
+- Contract guard (2026-10-30): `BaseStrategy` now requires a complete instrument contract unless the symbol has an explicit `capital_management.pip_value_per_lot` entry. Undeclared BTCUSDT/BTCUSD and incomplete declared contracts raise configuration errors instead of silently inheriting FX pip sizing. Complete contracts bypass the unknown-pair pip default entirely. Configured FX sizing and canonical contract arithmetic remain unchanged. Venue-specific BTC facts and historical costs remain unresolved; this guard does not establish a BTC win rate. Regression coverage: `tests/test_base_strategy_instrument_sizing.py`.
 - Supersedes:    Corrects the Set-3 session-log entry (2026-10-07 11:19) and the pasted read-out: "every StrategyResult stayed NO_TRADE because XAUUSD lot sizing rounds to 0" is true only for absolute-ATR input; on the real close-relative feed the legacy path returned ~4 lots and crashed on ~half the signals. Refines F-072 (same unit class, strategy layer); does not reverse any finding.
 - Reversal:      CORRECTED: "strategy consensus on XAUUSD is dead because lots round to zero" -> on the real feed the lots did not round to zero; the defects were the ATR unit and round-to-nearest, and gold's pip math becomes the blocker only after the unit is fixed.
 - Owner:         claude
@@ -2170,3 +2336,8 @@ _(none yet — when a finding above is overturned, flip its Status here and add 
 | **Carry-HARVEST payoff (hold perp to earn funding ± basis convergence)** | crypto-6 · perp basket · 12bps/leg · H∈{1d,3d,1w} · cash+5 controls (Program 6b) | FALSIFIED-IN-SCOPE | F-034 (0 PROMOTE; funding income real but ~1–6 bps < ~24 bps turnover ⇒ net-negative before price drag; lowest-turnover H=672 still REJECTs). Distinct from F-033 (cashflow not signal). A low-turnover/netting cash-and-carry is a separate untested construction (new thesis, not a tweak) |
 | **Weekly liquidity-sweep ontology (ICT/CRT Mon+Tue accumulation → Wed-Fri sweep → reversal)** | FX-5 majors · M15 · intrabar_fixed+12bps · IS+70/30 OOS+BH (Program 8) | FALSIFIED-IN-SCOPE | F-042 (0 PROMOTE across 6 scopes; REJECT at the absolute-expectancy gate despite beating controls; Direction×Vol 3×3 diagnostic shows no exploitable cell beyond one small-N DOJI/EXPANSION positive). FIRST test of a weekly-CALENDAR ontology (distinct from Program 1's next-bar/M15-local frame and Program 2's intraday structural-asymmetry frame) |
 | Non-directional targets (range/persistence, other) | — | UNTOUCHED-FRONTIER (deferred) | per Program-1 closure §"EXHAUSTED ≠ WRONG"; objective ≠ directional speculation |
+
+
+### FM semantic implementation — 2026-11-03
+
+The user-authorized CERT fixes revise 34 measurement contracts, with no new FM IDs. S15 now supplies causal percentile windows; current state decoding uses explicit canonical-to-FM bindings and qualified E01 retest supply. Exact sample z-scores have no epsilon; missing score/policy and invalid warmup measurements reject trade construction. Native quote and exact target consumers validate source/profile/time metadata. Account configuration and model artifacts were not changed. [Implementation ledger](research/fm_equation_reuse_strategy_model_20261103/fm_implementation_results.md) records 543 passing scoped checks and 1,979 passing independent cases. Eleven code findings are fixed; clock mapping, historical coverage, complete source-to-caller route proof and learned-artifact evidence remain blocked. No end-to-end semantic certificate or repository approval is granted. GPU remains final; profitable zone ratio remains pending.

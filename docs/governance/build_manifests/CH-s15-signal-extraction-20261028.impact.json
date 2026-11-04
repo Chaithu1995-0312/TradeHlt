@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-s15-signal-extraction-20261028",
+  "objective": "Extract S15 actionable signal times and suggested entry/SL/TP from a separately instrumented replay of Claude's month experiment; deliver a spreadsheet and readable report with clear reconstruction provenance.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/artifacts/2026-10-28_s15-actionable-signals.xlsx", "docs/artifacts/2026-10-28_s15-actionable-signals.html", "docs/analysis/s15-signal-extraction-2026-10-28.json", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "src/strategies/s15_structure_momentum.py", "src/strategies/base_strategy.py", "src/strategies/strategy_result.py", "src/strategies/strategy_orchestrator.py", "src/runtime/backtest_v2.py", "configs/data_provenance/market_calendar.json", "data/XAUUSD_mt5_1month.csv", "Claude w2_month_run.py and w2month_cal1.json in the active session scratchpad"],
+  "unknowns": [],
+  "scope_note": "The original audit retained per-strategy counts but not S15 geometry. A separate scratch replay captures actual S15 StrategyResult fields, pins current source hashes and compares the saved aggregate fingerprint. Exports must identify reconstruction and any mismatch. Bar intervals are M15 timestamp ranges, not measured trade holding periods. No repo runtime/config edits or changes to Claude's files.",
+  "rollback_boundary": "Remove only these newly generated extraction artifacts and this session log record."
+}

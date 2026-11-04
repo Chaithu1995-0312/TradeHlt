@@ -11,7 +11,7 @@ trade lives in ``src/runtime/live_engine_hook.py`` ``process()``:
     :860  trade_plan = planner.plan(engine_outputs, engine_input, trade_context)
     :891  _crt       = compute_crt_levels(entry, direction, low, high, atr, ...)
     :902  trade_plan["stop_loss"] / ["take_profit_1"] / ["take_profit_2"]
-    :914  trade_plan["rr_ratio"]  = |TP1 - entry| / |entry - SL|   <- TRUE geometric RR
+    :914  trade_plan["rr_ratio"]  = |TP2 - entry| / |entry - SL|   <- TRUE geometric RR (TP2 final, 2026-10-29)
     :919  trade_plan["rr_source"] = "sl_tp_geometry"
     :923  trade_plan["position_size_hint"] = (balance * risk_pct/100) / risk_dist
 
@@ -308,13 +308,15 @@ class ExecutionPlanAdapter:
         entry_px = float(trade_plan["entry_price"])
         risk_px = abs(entry_px - out["stop_loss"])
         if risk_px > 0:
-            out["rr_ratio"] = round(abs(out["take_profit_1"] - entry_px) / risk_px, 6)
+            out["rr_ratio_tp1"] = round(abs(out["take_profit_1"] - entry_px) / risk_px, 6)
             out["rr_ratio_tp2"] = round(
                 abs(out["take_profit_2"] - entry_px) / risk_px, 6
             )
         else:
-            out["rr_ratio"] = 0.0
+            out["rr_ratio_tp1"] = 0.0
             out["rr_ratio_tp2"] = 0.0
+        # TP2 is the final target (user 2026-10-29): rr_ratio mirrors the live hook = reward to TP2.
+        out["rr_ratio"] = out["rr_ratio_tp2"]
         out["rr_source"] = "sl_tp_geometry"
 
         out["risk_percent"] = self._risk_percent

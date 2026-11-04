@@ -1,0 +1,11 @@
+{
+  "change_id": "ui_legacy_default_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/shared/appearance.js", "ui_kits/shared/theme.css", "ui_kits/shared/appearance.test.cjs", "ui_kits/shared/appearance.smoke.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md", "docs/governance/build_manifests/ui_legacy_default_20261101.impact.json"],
+  "checks_executed": ["tests/test_construction_protocol.py", "tests/test_nav_reconcile.py", "node --test ui_kits/shared/appearance.test.cjs", "ui_kits/shared/appearance.smoke.js"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Legacy is the default/reset choice. Per-kit native palette variables remain authoritative in Legacy; optional saved custom themes still work. Legacy was applied in the current browser.",
+  "validation": ["35 browser checks passed including default per-kit canvases, native dashboard purple titles, reset, preview, saved colors and mobile controls", "19 construction and standalone-export tests passed", "5 theme helper tests passed"],
+  "rollback_boundary": "Only legacy-default appearance hunks; preserve unrelated working-tree changes."
+}

@@ -1,0 +1,36 @@
+{
+  "change_id": "CH-equation-monthly-account-2026-10-29",
+  "objective": "Answer the user's one-month chronological account-result question from the recorded XAUUSD run; preserve daily counts, event evidence, currency basis and audit lineage without rerunning or changing trading behavior.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "docs/analysis/equation-monthly-account-2026-08.md",
+    "docs/analysis/equation-monthly-account-2026-08.json",
+    "docs/analysis/equation-monthly-account-2026-08.validation.json",
+    "docs/analysis/equation-coverage-codex-2026-10-29.audit.jsonl",
+    "docs/governance/build_manifests/CH-equation-monthly-account-2026-10-29.impact.json",
+    "docs/governance/build_manifests/CH-equation-monthly-account-2026-10-29.completion.json",
+    "assistant_project.md"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/change_contracts.json",
+    "docs/knowledge-map.md",
+    "src/data_ingestion/corpus_store.py",
+    "src/runtime/backtest_v2.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/core/position_sizing.py",
+    "results/equation_validation/2026-10-28/run_20261028_220044_XAUUSD__20260802..20260924_v2_htfcrt_2026_08_7de09f62/run_manifest.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {"question": "August 2026 is the stated default month while an optional month preference remains unanswered; this artifact explicitly names that month.", "blocking": false},
+    {"question": "Daily balances are a reconciled constant-account inference from a zero-trade parent run, not recorded daily capital snapshots or an independently rerun month.", "blocking": false},
+    {"question": "Existing citation failures and concurrent source/config changes block global documentation-only completion.", "blocking": false}
+  ],
+  "rollback_boundary": "Remove only this change's new report/manifests and its uniquely identified appended audit/session-log records if requested; preserve original shared-log bytes and every other session's work."
+}

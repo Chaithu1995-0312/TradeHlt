@@ -1,0 +1,74 @@
+{
+  "change_id": "research_execution_connection_20261101",
+  "completion_status": "PARTIAL",
+  "repo_state_hash": "PENDING",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "docs/governance/change_contracts.json",
+    "src/control_plane/research_execution.py",
+    "src/research/strategy_execution.py",
+    "src/control_plane/research_capabilities.py",
+    "src/control_plane/server.py",
+    "src/control_plane/registry.py",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs",
+    "ui_kits/crt_dashboard/README.md",
+    "tests/test_research_execution.py",
+    "tests/test_research_capabilities.py",
+    "tests/test_construction_protocol.py",
+    "docs/governance/ui-validation-claude-handoff-20261101.md",
+    "docs/governance/research-execution-claude-review-20261101.json",
+    "docs/governance/research-execution-claude-review-20261101.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_execution_connection_20261101.impact.json",
+    "docs/governance/build_manifests/research_execution_connection_20261101.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_research_execution.py",
+    "tests/test_research_capabilities.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_strategy_context.py",
+    "tests/test_level_lifecycle.py",
+    "tests/test_fc1a_swing_causal.py",
+    "tests/test_fc1d_volregime_causal.py"
+  ],
+  "check_results": {
+    "scoped_python": "112 passed in 36.10s",
+    "runtime_boundary": "1 failed, 92 passed in combined earlier run; 18 violations outside the new research execution files",
+    "javascript": "Hypothesis choices, stale execution plans and workspace navigation passed; 18-source bundle built.",
+    "claude": "Independent CLI review and follow-up preserved with source hashes; conditional pass for bounded pilot, post-review fixes individually documented."
+  },
+  "completion_validation": {
+    "passed": false,
+    "observed_repo_state_hash": "33f00164abc7+11cb3792a3af",
+    "required_checks_result": "1 failed, 86 passed in 48.15s",
+    "blocking_reasons": ["Undeclared governed changes from the shared checkout, including production configurations, corpus clock registries and ontology.","Existing kernel-to-research import boundary violations outside the new executor files."]
+  },
+  "integration_evidence": {
+    "job_id": "47754c7378cc4d82a53ba08883984d7b",
+    "execution_id": "9459c514fc75253aefe7fa320abb97f5e14343fbaa80d3b9faa0c5269fe5f958",
+    "report": "results/research_execution/9459c514fc75253aefe7fa320abb97f5e14343fbaa80d3b9faa0c5269fe5f958/report.json",
+    "scope": "Dashboard-launched S2/FM-042, XAUUSD LONG, current account B, 500 evaluation bars, 12637 feature-history bars, 2024-11-22 through 2024-11-29.",
+    "result": "Succeeded; 1 directional signal rejected as net_target_below_min (estimated INR 2609.72, minimum INR 3000); 0 booked trades; win rate null; account INR 100000 unchanged.",
+    "corpus_admission": "WARN, preserved from canonical sequence gate",
+    "browser": "Verified reviewed-plan gates, real launch, running-to-succeeded polling, result display, no-denominator win rate and export availability."
+  },
+  "limitations": [
+    "Execution enabled only for measured XAUUSD booking and pre-2025 saved windows, total feature history capped at 20,000 bars.",
+    "BTC Binance spot, general holdout policy, uncertain/orphaned launch recovery remain pending.",
+    "Shared checkout governance completion is not claimed; no live trading, strategy promotion or economic certification."
+  ]
+}

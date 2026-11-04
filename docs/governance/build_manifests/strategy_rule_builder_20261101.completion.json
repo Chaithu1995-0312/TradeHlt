@@ -1,0 +1,13 @@
+{
+  "change_id": "strategy_rule_builder_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "declared_files": ["src/control_plane/research_capabilities.py", "tests/test_research_capabilities.py", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md", "docs/governance/build_manifests/strategy_rule_builder_20261101.impact.json"],
+  "checks_executed": ["tests/test_research_capabilities.py", "tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "completion_gate": "Required completion gate blocked by pre-existing/concurrent governed config changes outside this task; last reported repo state 33f00164abc7+fb88ddb0de91. No task-check failures reported.",
+  "scope_result": "Current source rule descriptions, active strategy settings and inspectable compute implementation are visible. Custom rule drafts allow only selectable source-bound FMs, six comparison operators and finite numeric values; maximum 12 additional ALL conditions. Drafts are browser-persisted per instrument/direction, reset on strategy change, re-reviewed after reopening and exported with explicit untested status. Configured-rule research cannot launch a custom draft.",
+  "validation": ["38 targeted backend tests passed", "Hypothesis choice/rule-draft and directional workflow Node checks passed", "Dashboard bundle freshness passed", "18 live browser checks: FM allowlist, incomplete/nonfinite rejection, review/export, no custom execution, persistence, review reset, removal, direction isolation, strategy reset, existing method availability, mobile overflow and draft cleanup", "Live source evidence and actual export content inspected"],
+  "limits": ["Custom rules are design drafts; executable filtering requires a separately validated adapter", "Source descriptions and settings describe active configuration, not a historical run", "No FM, strategy, account or production-config changes in this task"],
+  "rollback_boundary": "Only this task's projection and UI hunks; preserve all concurrent changes."
+}

@@ -1,7 +1,7 @@
 {
   "contract_id": "FEATURE-SEMANTIC-EQUIVALENCE-V1",
   "contract_version": "1.0.0",
-  "contract_hash": "02ab5280686e767798ba1094f5757e4cddfe9866595b9d874bf487aca00e0818",
+  "contract_hash": "8c126f34e7c3c909eddc074fe339eec64045a862fd3f7266f033020108310b50",
   "schema_prefix_dim": 35,
   "schema_prefix_order": [
     "open",
@@ -44,10 +44,10 @@
   "economic_claims_allowed": false,
   "counts": {
     "MATCH": 0,
-    "DRIFT": 5,
-    "UNMAPPED": 3,
+    "DRIFT": 7,
+    "UNMAPPED": 0,
     "AMBIGUOUS": 0,
-    "UNVERIFIED": 17
+    "UNVERIFIED": 18
   },
   "edges": [
     {
@@ -444,7 +444,7 @@
       "surface_name": "body_ratio",
       "concept_id": "FM-010",
       "status": "DRIFT",
-      "reason": "field comparison against the contracted definition",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/features/candle_math.py",
@@ -470,8 +470,8 @@
       "entrypoint": "src/runtime/live_engine_hook.py",
       "surface_name": "body_ratio",
       "concept_id": "FM-010",
-      "status": "UNMAPPED",
-      "reason": "field comparison against the contracted definition",
+      "status": "UNVERIFIED",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/runtime/live_engine_hook.py",
@@ -498,7 +498,7 @@
       "surface_name": "wick_size",
       "concept_id": "FM-002",
       "status": "DRIFT",
-      "reason": "field comparison against the contracted definition",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/runtime/live_engine_hook.py",
@@ -525,7 +525,7 @@
       "surface_name": "session",
       "concept_id": "FM-052",
       "status": "DRIFT",
-      "reason": "field comparison against the contracted definition",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/runtime/live_engine_hook.py",
@@ -556,9 +556,9 @@
       "role": "producer",
       "entrypoint": "src/semantics/market/levels.py",
       "surface_name": "double_sweep",
-      "concept_id": "FM-060",
+      "concept_id": "FM-092",
       "status": "DRIFT",
-      "reason": "field comparison against the contracted definition",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/semantics/market/levels.py",
@@ -577,7 +577,7 @@
       "role": "producer",
       "entrypoint": "src/semantics/market/conditions.py",
       "surface_name": "double_sweep",
-      "concept_id": "FM-060",
+      "concept_id": "FM-092",
       "status": "UNVERIFIED",
       "reason": "source cited but no implementation fields were declared",
       "evidence": [
@@ -598,9 +598,9 @@
       "role": "producer",
       "entrypoint": "src/features/feature_pipeline.py",
       "surface_name": "double_sweep",
-      "concept_id": "FM-060",
-      "status": "UNMAPPED",
-      "reason": "field comparison against the contracted definition",
+      "concept_id": "FM-092",
+      "status": "DRIFT",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/features/feature_pipeline.py",
@@ -625,9 +625,9 @@
       "role": "producer",
       "entrypoint": "src/features/feature_pipeline.py",
       "surface_name": "double_sweep",
-      "concept_id": "FM-060",
+      "concept_id": "FM-092",
       "status": "DRIFT",
-      "reason": "field comparison against the contracted definition",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/features/feature_pipeline.py",
@@ -658,9 +658,9 @@
       "role": "consumer",
       "entrypoint": "src/core/feature_store.py",
       "surface_name": "double_sweep",
-      "concept_id": "FM-060",
-      "status": "UNMAPPED",
-      "reason": "field comparison against the contracted definition",
+      "concept_id": "FM-092",
+      "status": "DRIFT",
+      "reason": "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
       "evidence": [
         {
           "path": "src/core/feature_store.py",
@@ -725,7 +725,7 @@
       "role": "engine",
       "entrypoint": "src/engines/heuristic_gaussian_engine.py",
       "surface_name": "momentum_score",
-      "concept_id": "FM-023",
+      "concept_id": "FM-031",
       "status": "UNVERIFIED",
       "reason": "no source evidence; name, width, manifest row, or alias is not equivalence",
       "evidence": [

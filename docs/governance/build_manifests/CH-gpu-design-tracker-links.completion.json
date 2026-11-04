@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-gpu-design-tracker-links",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": ["Impact manifest APPROVED", "Existing linked design files inspected; navigation only", "All three relative links resolve and section ID is unique", "validate-completion BLOCKED by shared-tree source changes; documentation checks 16 passed, 1 citation failure"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Global completion remains subject to shared-tree source changes and documentation checks; design execution status not certified."
+}

@@ -273,6 +273,7 @@ _LINKS_CONFIG = Path("configs/formulas/crt_resolver_links.yaml")
 # silently drop. Naming the producer in the error turns "why is this missing?"
 # into a one-line answer. Advisory text only; nothing branches on it.
 _NON_VECTOR_PRODUCERS: dict[str, str] = {
+    "retest_flag_e01": "FM-094 - FeaturePipeline.compute_canonical_structure_features; E01 lifecycle profile only",
     "retest_flag": "FM-061 - FeaturePipeline.compute_canonical_structure_features "
                    "(features/feature_pipeline.py:1030), non-canonical column",
     "displacement_flag": "FM-069 - FeaturePipeline.compute_canonical_structure_features "
@@ -1380,7 +1381,7 @@ class CRTStateResolver:
                     "in market_ontology.yaml"
                 )
             # Validate each state name against the ontology's declared states
-            sf = self._encoder.spec(fname)
+            sf = self._encoder.input_spec(fname)
             actual_states = set(sf.value_to_state.values())
             for sn in snames:
                 if sn not in actual_states:
@@ -1631,7 +1632,7 @@ class CRTStateResolver:
         non_vector_features = {}
         for fname in feat_dict:
             try:
-                non_vector_features[fname] = self._encoder.classify_value(fname, feat_dict[fname])
+                non_vector_features[fname] = self._encoder.classify_input(fname, feat_dict[fname])
             except KeyError:
                 pass  # not a stateful feature — skip
 

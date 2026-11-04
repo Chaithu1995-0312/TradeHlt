@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-btc-strategy-zone-winrates-20261030",
+  "objective": "Report actual configured S1-S17 BTCUSDT H4 signals and gross outcome win rates across the same two years and original saved hindsight winning stretches; preserve current account restrictions as explicitly requested.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/btc-strategy-zone-winrates-20261030.script.txt", "docs/analysis/btc-strategy-zone-winrates-20261030.json", "docs/analysis/btc-strategy-zone-winrates-20261030.md", "docs/analysis/btc-strategy-zone-winrates-20261030.csv", "assistant_project.md", "docs/governance/build_manifests/CH-btc-strategy-zone-winrates-20261030.impact.json", "docs/governance/build_manifests/CH-btc-strategy-zone-winrates-20261030.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["src/strategies/strategy_orchestrator.py", "src/strategies/base_strategy.py", "src/features/strategy_context.py", "src/features/feature_pipeline.py", "src/research/oracle/multi_tp_walk.py", "tools/btc_chart/extract_ranges.py", "results/research/accumulation_long_schema_ranges_20261020/report.json", "configs/production/ACTIVE_VERSION"],
+  "unknowns": [{"blocking": false, "reason": "No BTCUSDT instrument spec: retain existing FX fallback and report sizing blockers, never invent or substitute a contract."}, {"blocking": false, "reason": "Saved winning stretches use future outcomes; descriptive in-sample subset only."}, {"blocking": false, "reason": "No historical bid/ask, news or full CRT transition trace supplied; retain absent evidence and record strategy refusals/errors."}, {"blocking": false, "reason": "Concurrent shared changes: bind producer hashes before/after; global certification may be blocked."}],
+  "rollback_boundary": "Remove only this task's new reports/recipe/manifests and uniquely identified session entry; no production code/config/data modification."
+}

@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-zone-runner-handoff",
+  "objective": "Implement the reviewed EngineRunner zone-result handoff and verify real synthetic scoring through DecisionEngine, preserving named inputs and existing scoring/override policy.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/core/engine_runner.py", "tests/test_zone_runner_integration.py", "docs/current-findings.md", "docs/implementation_plan/zone-schema-contract-design-2026-10-27.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "authorities_inspected": ["docs/architecture/signal-flow.md", "docs/current-findings.md", "docs/governance/geometry_semantic_adjudication.jsonl", "src/engines/zone_cluster_score.py", "src/engines/feature_cluster_similarity.py", "src/engines/live_engine.py", "src/core/engine_runner.py", "src/core/decision_engine.py", "configs/production/ACTIVE_VERSION", "docs/implementation_plan/zone-schema-contract-design-2026-10-27.md"],
+  "unknowns": [],
+  "behavior_change_authorized": true,
+  "behavior_change": "FR-145: pass the authoritative zone eligibility flag to DecisionEngine rather than reading an absent wrapper field. Passing zone evidence can proceed; actual failing zone evidence still vetoes. No scoring, threshold, encoding, fallback or bypass policy changes.",
+  "scope_note": "Integration slice only. Full new status/binding schemas and artifact semantic certification remain future phases; do not infer computed_valid from legacy valid=passed.",
+  "rollback_boundary": "Revert only the explicit pass-flag handoff and its integration tests/documentation; preserve concurrent source edits."
+}

@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-zone-session-model-projection",
+  "objective": "Encode recognized named sessions using the canonical session owner only at the zone model-vector boundary; preserve trained feature order, existing numeric inputs, named rule dictionaries, and fail-closed coercion behavior.",
+  "change_classes": ["MODEL_INPUT_CHANGE", "RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/engines/feature_cluster_similarity.py", "tests/test_zone_session_projection.py", "active_models.yaml", "docs/current-findings.md", "docs/topics/model-intent-and-feature-ownership.md", "docs/governance/feature_semantic_equivalence_audit.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_active_models_registry.py", "tests/test_feature_lineage.py", "tests/test_geometry_census.py", "tests/test_feature_math_lint.py", "tests/test_current_findings.py"],
+  "authorities_inspected": ["src/features/session_classifier.py: SessionOrdinal, canonical_session_name, SESSION_NAME_TO_ORDINAL", "src/features/feature_schema.py: SESSION_MAP", "configs/formulas/market_ontology.yaml: FM-052", "src/runtime/live_engine_hook.py: named session projection", "src/engines/feature_cluster_similarity.py: _extract_vector", "src/engines/zone_cluster_score.py", "active_models.yaml: feature_cluster_similarity", "models/zone_registry_v4_2026_07.json: feature_order", "docs/architecture/signal-flow.md", "docs/governance/geometry_semantic_adjudication.jsonl"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this change's source/test/documentation hunks; preserve concurrent edits and prior schema fixes.",
+  "behavior_change_authorized": true,
+  "behavior_change": "Recognized named live sessions can reach zone scoring instead of failing numeric extraction. Existing numeric model inputs retain exact float conversion; no market or trade-ledger equivalence claim.",
+  "consumer_boundary": "Named rule inputs are never mutated. Session conversion occurs only when the zone model requests the session slot; no requirement is added to other named fields, rules or models."
+}

@@ -6,7 +6,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from config_layer.crt_engine_v2 import Candle, EngineState, ExecutionEngine, Range, SweepEvent
+from config_layer.crt_engine_v2 import (
+    Candle, EngineState, ExecutionEngine, Range, RiskScore, SweepEvent, UltronRiskEngine,
+)
 from config_layer.state_identity import Direction
 from semantics.market.levels import range_levels
 from semantics.trading.entry import resting_entry
@@ -41,6 +43,8 @@ def _state(direction, *, h_ref, l_ref, entry=110.0, disp_low=99.0, disp_high=120
         displacement_candle=disp,
         retest_candle=retest,
         cached_features=retest_cache_for_test() if features is None else features,
+        # The approval's structural score; build_trade refuses a trade without one.
+        risk_score=RiskScore(0.8, 0.8, 0.8, 0.8, 1.0),
     )
 
 
@@ -134,7 +138,7 @@ def test_targets_match_build_trade_and_intent_picks_the_multiple():
     cfg = crt_config_for_test()
     state = _state(Direction.LONG, h_ref=140.0, l_ref=90.0)
     engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True)
-    trade = engine.build_trade(state)
+    trade = engine.build_trade(state, UltronRiskEngine(cfg))
     assert trade is not None
     intent, multiple = intent_r_multiple(cfg, state.cached_features, Bias.LONG)
     assert intent == ExecutionEngine._derive_trade_intent(
@@ -155,7 +159,7 @@ def test_targets_match_build_trade_and_intent_picks_the_multiple():
 
     swept = retest_cache_for_test(sweep_detected=True)
     sweep_state = _state(Direction.LONG, h_ref=140.0, l_ref=90.0, features=swept)
-    sweep_trade = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).build_trade(sweep_state)
+    sweep_trade = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).build_trade(sweep_state, UltronRiskEngine(cfg))
     sweep_intent, sweep_multiple = intent_r_multiple(cfg, swept, Bias.LONG)
     assert sweep_intent != intent
     assert sweep_multiple == getattr(cfg, f"tp1_atr_multiplier_{sweep_intent}")
@@ -184,7 +188,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
     cfg = crt_config_for_test()
     base = _state(Direction.LONG, h_ref=140.0, l_ref=90.0)
     probe = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True)
-    reference = probe.build_trade(base)
+    reference = probe.build_trade(base, UltronRiskEngine(cfg))
     assert reference is not None
     entry = reference.entry_price
     risk = abs(entry - reference.sl_price)
@@ -198,7 +202,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
         state = _state(Direction.LONG, h_ref=h_ref, l_ref=90.0)
         engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="structural_tp2", tp1_partial=True)
         sl = engine.stop_price(state)
-        built = engine.build_trade(state)
+        built = engine.build_trade(state, UltronRiskEngine(cfg))
         upper, lower = _edges(h_ref, 90.0)
         before = upper.status
         target, reason = structural_tp2_target(
@@ -217,7 +221,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
             assert target is None and reason == expected
 
     short_base = _state(Direction.SHORT, h_ref=140.0, l_ref=70.0)
-    short_ref = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).build_trade(short_base)
+    short_ref = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="fixed_r", tp1_partial=True).build_trade(short_base, UltronRiskEngine(cfg))
     assert short_ref is not None
     short_entry = short_ref.entry_price
     short_risk = abs(short_entry - short_ref.sl_price)
@@ -231,7 +235,7 @@ def test_structural_tp2_matches_build_trade_including_both_rejections():
         state = _state(Direction.SHORT, h_ref=150.0, l_ref=l_ref)
         engine = ExecutionEngine(cfg, sl_anchor="displacement", target_policy="structural_tp2", tp1_partial=True)
         sl = engine.stop_price(state)
-        built = engine.build_trade(state)
+        built = engine.build_trade(state, UltronRiskEngine(cfg))
         upper, lower = _edges(150.0, l_ref)
         target, reason = structural_tp2_target(
             state.retest_candle.close, sl, upper, lower,

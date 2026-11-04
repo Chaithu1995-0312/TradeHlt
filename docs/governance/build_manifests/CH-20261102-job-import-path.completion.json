@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-20261102-job-import-path",
+  "change_classes": ["RESEARCH_EXECUTION_CHANGE"],
+  "declared_files": ["src/control_plane/jobs.py", "tests/test_control_plane_jobs.py", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py", "tests/test_runtime_boundary.py", "tests/test_cost_reconciliation.py", "tests/test_control_plane_jobs.py", "tests/test_research_execution.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_BY_WORKSPACE",
+  "validation_notes": "Completion validator executed: 88 passed, 1 failed (existing runtime-to-research imports), plus undeclared concurrent workspace surfaces. Subprocess regression proves both repository import styles and inherited PYTHONPATH remain available. Real XAUUSD retry 6ab24b3a570841e9a13612efbd7468ac succeeded, exit 0. Saved-run API lists run_20261101_223905_XAUUSD__20260421..20260521_v2_htfcrt_2026_08_7de09f62; Playwright selected it in the Run dropdown. Zero approved trades recorded; data-gap and unbound corpus warnings remain."
+}

@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-s1-observation-evidence-20261028",
+  "objective": "Correct S1 observation timestamps and retain scorer failure reasons without changing strategy scoring, thresholds, direction, geometry or activation.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/strategies/s01_crt_wrapper.py", "src/strategies/strategy_result.py", "src/strategies/strategy_orchestrator.py", "tests/test_s1_observation_evidence.py", "docs/reference/schemas.md", "docs/current-findings.md", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_s1_observation_evidence.py", "tests/test_strategy_live_context_boundary.py", "tests/test_strategy_orchestrator.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/architecture/signal-flow.md", "docs/current-findings.md", "docs/governance/geometry_semantic_adjudication.jsonl", "src/strategies/strategy_result.py", "src/strategies/s01_crt_wrapper.py", "src/strategies/strategy_orchestrator.py", "src/engines/crt_engine.py", "src/engines/scoring_engine.py", "src/runtime/backtest_v2.py", "src/runtime/live_engine_hook.py", "docs/governance/SCHEMA_EVOLUTION_CONTRACT.md"],
+  "affected_feature_ids": [],
+  "unknowns": [],
+  "design_decisions": ["Observation metadata correction only; synthetic decision/geometry comparisons retain S1 policy. No market replay against the dirty checkout's prior artifacts.", "S1 uses candle.timestamp normalized to UTC; missing or invalid time is an empty timestamp, never processing time. Naive timestamps follow the existing runtime UTC convention.", "Add an optional reason string to the unversioned StrategyResult. Preserve legacy construction and deserialization defaults; retain scorer-returned errors and raised exceptions separately from ordinary score rejection.", "Do not change named rule values, model vectors, formula definitions, policy parameters or config activation.", "The active e01_lifecycle input identities are FM-091/092/093/095; registered measurements and full semantic certification remain distinct. Unresolved S1 directional/CRT sequence policy remains open."],
+  "rollback_boundary": "Revert only the S1 metadata/reason additions and this change's tests/documentation; preserve concurrent changes in all shared files."
+}

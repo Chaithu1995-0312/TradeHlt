@@ -117,7 +117,7 @@ def test_v7_a_config_reference_is_judged_on_its_resolved_legacy_value():
     rep.pop("divergence_ref", None)
     problems = validate_representations(concepts, shards)
     assert any(
-        "setup.entry_semantics" in item and "approval_bar_legacy" in item and "Trade.entry_price" in item
+        "setup.entry_semantics" in item and "approval_bar_close" in item and "Trade.entry_price" in item
         for item in problems
     )
 

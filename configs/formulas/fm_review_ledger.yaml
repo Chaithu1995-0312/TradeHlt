@@ -34,6 +34,48 @@ known_name_overlaps:
   - FM-104
   name: lower_wick_ratio
   note: 'Pre-existing: FM-012 composition key and FM-104 vector key share the name; same zero-range difference.'
+- ids:
+  - FM-022
+  - FM-030
+  name: ema_spread
+  note: 'Config-selected arms of one vector slot (feature_pipeline.normalization_basis, F-061/F-114): FM-022 is the
+    inactive legacy key, FM-030 is active and carries vector_key ema_spread.'
+- ids:
+  - FM-023
+  - FM-031
+  name: momentum_score
+  note: 'Config-selected arms of one vector slot (feature_pipeline.normalization_basis, F-061/F-114): FM-023 is the
+    inactive legacy key, FM-031 is active and carries vector_key momentum_score.'
+- ids:
+  - FM-058
+  - FM-090
+  name: liquidity_sweep
+  note: 'Config-selected arms of one vector slot (feature_pipeline.sweep_semantics, F-112/F-117): FM-058 is the
+    inactive legacy key, FM-090 (e01_lifecycle) is active and carries vector_key liquidity_sweep.'
+- ids:
+  - FM-059
+  - FM-091
+  name: sweep_detected
+  note: 'Config-selected arms of one vector slot (feature_pipeline.sweep_semantics, F-112/F-117): FM-059 legacy,
+    FM-091 active with vector_key sweep_detected.'
+- ids:
+  - FM-060
+  - FM-092
+  name: double_sweep
+  note: 'Config-selected arms of one vector slot (feature_pipeline.sweep_semantics, F-112/F-117): FM-060 legacy,
+    FM-092 active with vector_key double_sweep.'
+- ids:
+  - FM-065
+  - FM-093
+  name: candles_since_sweep
+  note: 'Config-selected arms of one vector slot (feature_pipeline.sweep_semantics, F-112/F-117): FM-065 legacy,
+    FM-093 active with vector_key candles_since_sweep.'
+- ids:
+  - FM-021
+  - FM-095
+  name: retest_depth
+  note: 'Config-selected arms of one vector slot (feature_pipeline.sweep_semantics, F-112/F-117): FM-021 legacy,
+    FM-095 active with vector_key retest_depth.'
 rounds:
 - round: 1
   date: null

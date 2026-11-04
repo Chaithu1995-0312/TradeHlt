@@ -1,0 +1,12 @@
+{
+  "change_id": "workspace_capability_navigation_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/crt_dashboard/clientWorkspace.jsx", "ui_kits/crt_dashboard/app.jsx", "ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/page3_models.jsx", "ui_kits/crt_dashboard/page5_backtests.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs", "ui_kits/crt_dashboard/tests/client-workspace.smoke.js", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Predefined supported questions, explicit saved-run selection, one catalogue of 34 available checks and 10 pending methods, locked menu shortcuts, run-gated destination navigation and return-to-workspace controls. No trading calculations changed.",
+  "validation": ["Workspace navigation checks passed for the complete catalogue, stale/loading/unknown runs, direction mapping and shortcut bypasses", "28 directional-workflow assertions passed", "13 trade-chart focus assertions passed", "17 construction protocol tests passed", "17-file dashboard bundle built and freshness check passed", "Browser verified no automatic run selection, disabled shortcuts, run-selected LONG Trade Trace routing, return with scope preserved and pending method disabled", "All four workspace selectors fit inside a 390px viewport"],
+  "limitations": ["Pending methods are visible but cannot run", "Availability opens an existing screen; it does not certify a research result", "Instrument-wide and global evidence scopes are identified separately from saved-run evidence", "Whole-repository completion cannot be certified while unrelated concurrent governed changes remain undeclared by this task"],
+  "rollback_boundary": "Only this task's frontend hunks, tests and governance records; preserve concurrent work."
+}

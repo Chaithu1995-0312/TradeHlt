@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-price-fm-registration-20261027",
+  "change_classes": ["FEATURE_IDENTITY_CHANGE", "FORMULA_CHANGE"],
+  "declared_files": ["configs/formulas/market_ontology.yaml", "src/features/smc/levels.py", "src/features/registry/derived_registry.py", "tests/test_strategy_price_fm_registration.py", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/memory/feature-memory.md", "assistant_project.md"],
+  "checks_executed": ["Impact approved before implementation", "Required registration floor before edits: 94 passed, 4 failed (existing lineage reference, lint-universe reconciliation, census freshness, adjudication freshness)", "Focused registration and causal price contract tests: 6 passed; validate_registry returned no issues", "All ten index anchors, registration links and scoped whitespace verified", "Documentation floor: 16 passed, 1 existing citation failure", "validate-completion executed after implementation: BLOCKED; required registration targets 94 passed, 4 failed, with census freshness/adjudication failures in the validator tail; shared production-config edits are undeclared under this isolated registration manifest"],
+  "repo_state_hash": "d23701efbcc2+95b4f4caa30b",
+  "completion_status": "BLOCKED",
+  "scope_note": "Six FM declarations and four canonical optional price readers implemented. Source selection reused; no caller/strategy/config/model-vector migration. Exact-price identity and availability envelopes remain pending. Existing shared-tree census/adjudication drift is not overwritten to claim completion."
+}

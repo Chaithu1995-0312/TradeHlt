@@ -1,0 +1,2149 @@
+{
+  "review_date": "2026-11-02",
+  "acceptance": "Independent measurement contracts, units, references and missing-data branches; no old-output parity.",
+  "reviewed_occurrences": 34,
+  "source_hashes": {
+    "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+    "docs/research/conversation_audit/snapshots/s006.py": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+    "src/config_layer/crt_engine_v2.py": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+    "src/features/feature_pipeline.py": "a84b3bade0c9a9d7e88fa7ff5c7efee3b95892dc2da4658e0734641de7a2b6f4",
+    "src/strategies/s06_scalping.py": "aee6f574c0f4cdeca4af9bc23426d7037dc55af0cebce689bf94ba399e4ce1fd",
+    "src/strategies/s08_ml_ensemble.py": "279249183951ef9a6d70e20015cf3533c6cfe59189df979728723254773b85e3",
+    "src/strategies/s10_trap_strategy.py": "c6bda218eb38c5955ed56c124e8e04e35a8fdf0e9114b6bc118ed3894b203565"
+  },
+  "checks": [
+    {
+      "case": "s006-0639ebefd1d03ffb.py upper rejection wick",
+      "actual": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "expected": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py lower rejection wick",
+      "actual": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "expected": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py absolute body",
+      "actual": [
+        2.0,
+        2.0,
+        0.0,
+        1.0
+      ],
+      "expected": [
+        2.0,
+        2.0,
+        0.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py full candle range",
+      "actual": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "expected": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py historical body ratio includes flat-zero sentinel",
+      "actual": [
+        0.3333333432674408,
+        0.5,
+        0.0,
+        0.3333333432674408
+      ],
+      "expected": [
+        0.3333333333333333,
+        0.5,
+        0.0,
+        0.3333333333333333
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py historical position includes flat-midpoint sentinel",
+      "actual": [
+        0.6666666865348816,
+        0.75,
+        0.5,
+        0.6666666865348816
+      ],
+      "expected": [
+        0.6666666666666666,
+        0.75,
+        0.5,
+        0.6666666666666666
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py proxy price range window3 n4 zeroFalse",
+      "actual": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "expected": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py full-window mean w3 n4 zeroFalse",
+      "actual": [
+        "nan",
+        "nan",
+        3.3333333333333335,
+        2.3333333333333335
+      ],
+      "expected": [
+        "nan",
+        "nan",
+        3.3333333333333335,
+        2.3333333333333335
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py proxy ratio fallback w3 n4 zeroFalse",
+      "actual": [
+        1.0,
+        1.0,
+        0.0,
+        1.2857142857142856
+      ],
+      "expected": [
+        1.0,
+        1.0,
+        0.0,
+        1.2857142857142858
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py proxy price range window20 n20 zeroFalse",
+      "actual": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py full-window mean w20 n20 zeroFalse",
+      "actual": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        10.5
+      ],
+      "expected": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        10.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py proxy ratio fallback w20 n20 zeroFalse",
+      "actual": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.9047619047619047
+      ],
+      "expected": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.9047619047619047
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py proxy price range window3 n4 zeroTrue",
+      "actual": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py full-window mean w3 n4 zeroTrue",
+      "actual": [
+        "nan",
+        "nan",
+        0.0,
+        0.0
+      ],
+      "expected": [
+        "nan",
+        "nan",
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py proxy ratio fallback w3 n4 zeroTrue",
+      "actual": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expected": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py intrabar TR operand",
+      "actual": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "expected": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py TR includes previous close gap and first-bar absence",
+      "actual": [
+        "nan",
+        4.0,
+        3.0,
+        3.0
+      ],
+      "expected": [
+        "nan",
+        4.0,
+        3.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py volatility multiple and historical unavailable-one fallback",
+      "actual": [
+        3.0,
+        2.0,
+        1.0,
+        1.5
+      ],
+      "expected": [
+        3.0,
+        2.0,
+        1.0,
+        1.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py raw displacement before clipping",
+      "actual": [
+        4.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "expected": [
+        4.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006-0639ebefd1d03ffb.py declared clipping is a separate stage",
+      "actual": [
+        3.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "expected": [
+        3.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py upper rejection wick",
+      "actual": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "expected": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py lower rejection wick",
+      "actual": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "expected": [
+        2.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py absolute body",
+      "actual": [
+        2.0,
+        2.0,
+        0.0,
+        1.0
+      ],
+      "expected": [
+        2.0,
+        2.0,
+        0.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py full candle range",
+      "actual": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "expected": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py historical body ratio includes flat-zero sentinel",
+      "actual": [
+        0.3333333432674408,
+        0.5,
+        0.0,
+        0.3333333432674408
+      ],
+      "expected": [
+        0.3333333333333333,
+        0.5,
+        0.0,
+        0.3333333333333333
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py historical position includes flat-midpoint sentinel",
+      "actual": [
+        0.6666666865348816,
+        0.75,
+        0.5,
+        0.6666666865348816
+      ],
+      "expected": [
+        0.6666666666666666,
+        0.75,
+        0.5,
+        0.6666666666666666
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py proxy price range window3 n4 zeroFalse",
+      "actual": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "expected": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py full-window mean w3 n4 zeroFalse",
+      "actual": [
+        "nan",
+        "nan",
+        3.3333333333333335,
+        2.3333333333333335
+      ],
+      "expected": [
+        "nan",
+        "nan",
+        3.3333333333333335,
+        2.3333333333333335
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py proxy ratio fallback w3 n4 zeroFalse",
+      "actual": [
+        1.0,
+        1.0,
+        0.0,
+        1.2857142857142856
+      ],
+      "expected": [
+        1.0,
+        1.0,
+        0.0,
+        1.2857142857142858
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py proxy price range window20 n20 zeroFalse",
+      "actual": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py full-window mean w20 n20 zeroFalse",
+      "actual": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        10.5
+      ],
+      "expected": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        10.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py proxy ratio fallback w20 n20 zeroFalse",
+      "actual": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.9047619047619047
+      ],
+      "expected": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.9047619047619047
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py proxy price range window3 n4 zeroTrue",
+      "actual": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py full-window mean w3 n4 zeroTrue",
+      "actual": [
+        "nan",
+        "nan",
+        0.0,
+        0.0
+      ],
+      "expected": [
+        "nan",
+        "nan",
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py proxy ratio fallback w3 n4 zeroTrue",
+      "actual": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expected": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py intrabar TR operand",
+      "actual": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "expected": [
+        6.0,
+        4.0,
+        0.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py TR includes previous close gap and first-bar absence",
+      "actual": [
+        "nan",
+        4.0,
+        3.0,
+        3.0
+      ],
+      "expected": [
+        "nan",
+        4.0,
+        3.0,
+        3.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py volatility multiple and historical unavailable-one fallback",
+      "actual": [
+        3.0,
+        2.0,
+        1.0,
+        1.5
+      ],
+      "expected": [
+        3.0,
+        2.0,
+        1.0,
+        1.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py raw displacement before clipping",
+      "actual": [
+        4.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "expected": [
+        4.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "s006.py declared clipping is a separate stage",
+      "actual": [
+        3.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "expected": [
+        3.0,
+        1.0,
+        "nan",
+        0.5
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "current complete confirmation aggregate",
+      "actual": 0.7704287577932423,
+      "expected": 0.7704287577932423,
+      "status": "PASS"
+    },
+    {
+      "case": "selected displacement body 0.6",
+      "actual": 0.5999999999999943,
+      "expected": 0.6,
+      "status": "PASS"
+    },
+    {
+      "case": "selected displacement capped price-ATR component 0.6",
+      "actual": 0.1999999999999981,
+      "expected": 0.2,
+      "status": "PASS"
+    },
+    {
+      "case": "selected displacement body 4.0",
+      "actual": 4.0,
+      "expected": 4.0,
+      "status": "PASS"
+    },
+    {
+      "case": "selected displacement capped price-ATR component 4.0",
+      "actual": 1.0,
+      "expected": 1.0,
+      "status": "PASS"
+    },
+    {
+      "case": "current confirmation refuses missing ATR rather than observing zero component",
+      "actual": true,
+      "expected": true,
+      "status": "PASS"
+    },
+    {
+      "case": "current position fraction and zero-range absence",
+      "actual": [
+        0.6666666865348816,
+        0.75,
+        "nan",
+        0.6666666865348816
+      ],
+      "expected": [
+        0.6666666666666666,
+        0.75,
+        "nan",
+        0.6666666666666666
+      ],
+      "status": "PASS"
+    },
+    {
+      "case": "src/strategies/s06_scalping.py numeric slot transport",
+      "actual": 0.37,
+      "expected": 0.37,
+      "status": "PASS"
+    },
+    {
+      "case": "src/strategies/s08_ml_ensemble.py numeric slot transport",
+      "actual": 0.37,
+      "expected": 0.37,
+      "status": "PASS"
+    },
+    {
+      "case": "src/strategies/s10_trap_strategy.py numeric slot transport",
+      "actual": 0.37,
+      "expected": 0.37,
+      "status": "PASS"
+    },
+    {
+      "case": "strategy strict read missing {}",
+      "actual": true,
+      "expected": true,
+      "status": "PASS"
+    },
+    {
+      "case": "strategy strict read missing {'body_ratio': None}",
+      "actual": true,
+      "expected": true,
+      "status": "PASS"
+    }
+  ],
+  "check_summary": {
+    "passed": 52,
+    "failed": 0
+  },
+  "sites": [
+    {
+      "occurrence_id": "GEO-O-fe21e08b1ca9",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "upper_wick",
+        "feature_candidate": "F3_UPPER",
+        "rhs_fingerprint": "932f64c46153"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        518,
+        518
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-13-F3-UPPER",
+        "implementation_variant": "V-archived-vector-upper",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-max(O,C), price units. Independent rejection-wick cases, including a flat bar. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-39f629a3c147",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "lower_wick",
+        "feature_candidate": "F4_LOWER",
+        "rhs_fingerprint": "61438e146742"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        519,
+        519
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-14-F4-LOWER",
+        "implementation_variant": "V-archived-vector-lower",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "min(O,C)-L, price units; selected current bar, not a future reference. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-cca6fec9f02e",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        549,
+        549
+      ],
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-price-range",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L in PRICE units. This is a price-range proxy, never native tick count or real traded quantity. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-fada53d3c2a7",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "cd64f7e8d7aa"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        550,
+        550
+      ],
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-explicit-price-proxy",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Typed copy of H-L proxy; the volume-like name does not change its price units. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-92c60d6448f4",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy_ma20",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "ddad81b001a3"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        569,
+        569
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-configured-window-mean",
+        "zero_range_policy": "NaN until full declared volume_ma_window; zero mean possible",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Trailing mean of PRICE ranges. The variable name does not pin the period: explicit 3/20-window cases prove the parameter and warmup. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-9e737288d75d",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "7feb6d64109f"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        570,
+        574
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-11-RANGE-EXPANSION",
+        "implementation_variant": "V-archived-range-ratio-fallback-one",
+        "zero_range_policy": "warmup or nonpositive denominator -> numeric one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "PRICE range / trailing PRICE-range mean, dimensionless; warmup/zero one is an imputation, not observed activity or traded volume. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-cc3229f47c79",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "tr1",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        637,
+        637
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-intrabar-TR-operand",
+        "zero_range_policy": "intrabar range zero allowed; whole TR still needs previous close",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L is only one TR operand. A flat bar after a price gap still has nonzero complete TR. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-b7fbb240e412",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "true_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "4ea66d975a71"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        640,
+        640
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-max-three-naN-first",
+        "zero_range_policy": "first previous-close absence propagates NaN",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "max(H-L,abs(H-prevC),abs(L-prevC)); price units, current/previous observations only; independent gap and first-bar cases. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-ddefd23cfa08",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_size",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "931e3cece100"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        946,
+        946
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-01-F1-BODY",
+        "implementation_variant": "V-archived-vector-body",
+        "zero_range_policy": "flat bar body zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O), price units; no range normalization or wick substitution. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-e7eb9b83c896",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "candle_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        947,
+        947
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-vector-range",
+        "zero_range_policy": "flat bar range zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L full candle range, not total wick length. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-c6a2f7e6bebb",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "F6_BODY_RATIO",
+        "rhs_fingerprint": "d137bf349d62"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        949,
+        953
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-archived-body-ratio-flat-zero",
+        "zero_range_policy": "flat range -> historical zero sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O)/(H-L) on a positive range; flat-zero branch differs from the current unavailable policy and is preserved as history. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CS-2 preserved: archived flat-zero sentinel differs from current unavailable ratio; floor/skip variants remain separate. No historical parity restoration.",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-7571a2ae4bab",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "price_position",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "c4a8a5e19527"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        955,
+        959
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-19-PRICE-POSITION",
+        "implementation_variant": "V-archived-position-flat-midpoint",
+        "zero_range_policy": "flat range -> historical 0.5 sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(C-L)/(H-L) on a positive range; historical flat midpoint is not an observed fraction. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-78246450250e",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_volatility_features",
+        "target_symbol": "volatility_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "02c951860042"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        982,
+        986
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+        "implementation_variant": "V-archived-range-over-price-ATR-fallback-one",
+        "zero_range_policy": "zero/nonpositive ATR or close -> historical one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(H-L)/(relative_ATR*close), dimensionless. ATR*close is price-unit ATR; fallback differs from unavailable evidence. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-75e480328691",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006-0639ebefd1d03ffb.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_temporal_features",
+        "target_symbol": "disp_strength",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "311a26cbed54"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        1140,
+        1144
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-17-FM020-DISPSTR",
+        "implementation_variant": "V-archived-displacement-preclip",
+        "zero_range_policy": "invalid ATR/close -> NaN; this site precedes clip",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Body/(relative_ATR*close) is the unbounded intermediate. An independent raw=4 case becomes 3 only in the separate configured clipping assignment; this site is not the complete clipped feature. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-09cd0d387d83",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "upper_wick",
+        "feature_candidate": "F3_UPPER",
+        "rhs_fingerprint": "932f64c46153"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        518,
+        518
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-13-F3-UPPER",
+        "implementation_variant": "V-archived-vector-upper",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-max(O,C), price units. Independent rejection-wick cases, including a flat bar. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-6c22023fd057",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_price_features",
+        "target_symbol": "lower_wick",
+        "feature_candidate": "F4_LOWER",
+        "rhs_fingerprint": "61438e146742"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        519,
+        519
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-14-F4-LOWER",
+        "implementation_variant": "V-archived-vector-lower",
+        "zero_range_policy": "raw finite OHLC; flat range gives zero wick",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "min(O,C)-L, price units; selected current bar, not a future reference. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-0be4829d59b4",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        549,
+        549
+      ],
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-price-range",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L in PRICE units. This is a price-range proxy, never native tick count or real traded quantity. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-f36540e31e69",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "cd64f7e8d7aa"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        550,
+        550
+      ],
+      "classification": {
+        "semantic_relation": "SAME_MATH_DIFFERENT_NAME",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-explicit-price-proxy",
+        "zero_range_policy": "flat price range zero; not observed volume",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Typed copy of H-L proxy; the volume-like name does not change its price units. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-c5fb93c265bf",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "proxy_ma20",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "ddad81b001a3"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        569,
+        569
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-19-VOLUME-PROXY",
+        "implementation_variant": "V-archived-configured-window-mean",
+        "zero_range_policy": "NaN until full declared volume_ma_window; zero mean possible",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Trailing mean of PRICE ranges. The variable name does not pin the period: explicit 3/20-window cases prove the parameter and warmup. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-74a8698fcd14",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_volume_features",
+        "target_symbol": "volume_range_proxy_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "7feb6d64109f"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        570,
+        574
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-11-RANGE-EXPANSION",
+        "implementation_variant": "V-archived-range-ratio-fallback-one",
+        "zero_range_policy": "warmup or nonpositive denominator -> numeric one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "PRICE range / trailing PRICE-range mean, dimensionless; warmup/zero one is an imputation, not observed activity or traded volume. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-4b724676bbd3",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "tr1",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        637,
+        637
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-intrabar-TR-operand",
+        "zero_range_policy": "intrabar range zero allowed; whole TR still needs previous close",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L is only one TR operand. A flat bar after a price gap still has nonzero complete TR. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-00549ea568ec",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_indicators",
+        "target_symbol": "true_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "4ea66d975a71"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        640,
+        640
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-05-TRUE-RANGE",
+        "implementation_variant": "V-archived-max-three-naN-first",
+        "zero_range_policy": "first previous-close absence propagates NaN",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "max(H-L,abs(H-prevC),abs(L-prevC)); price units, current/previous observations only; independent gap and first-bar cases. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-31de3ba54a9a",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_size",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "931e3cece100"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        946,
+        946
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-01-F1-BODY",
+        "implementation_variant": "V-archived-vector-body",
+        "zero_range_policy": "flat bar body zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O), price units; no range normalization or wick substitution. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-ead4b47baeeb",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "candle_range",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "84c602740d3d"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        947,
+        947
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-12-F2-RANGE",
+        "implementation_variant": "V-archived-vector-range",
+        "zero_range_policy": "flat bar range zero",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "H-L full candle range, not total wick length. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-a557f7ea2aa6",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "F6_BODY_RATIO",
+        "rhs_fingerprint": "d137bf349d62"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        949,
+        953
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-16-F6-BODY-RATIO",
+        "implementation_variant": "V-archived-body-ratio-flat-zero",
+        "zero_range_policy": "flat range -> historical zero sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "abs(C-O)/(H-L) on a positive range; flat-zero branch differs from the current unavailable policy and is preserved as history. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CS-2 preserved: archived flat-zero sentinel differs from current unavailable ratio; floor/skip variants remain separate. No historical parity restoration.",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-86a0117ca28e",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "price_position",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "c4a8a5e19527"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        955,
+        959
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-19-PRICE-POSITION",
+        "implementation_variant": "V-archived-position-flat-midpoint",
+        "zero_range_policy": "flat range -> historical 0.5 sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(C-L)/(H-L) on a positive range; historical flat midpoint is not an observed fraction. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-90d7b2716bb0",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_volatility_features",
+        "target_symbol": "volatility_ratio",
+        "feature_candidate": "DIV(RANGE,?)",
+        "rhs_fingerprint": "02c951860042"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        982,
+        986
+      ],
+      "classification": {
+        "semantic_relation": "DOMAIN_POLICY_VARIANT",
+        "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+        "implementation_variant": "V-archived-range-over-price-ATR-fallback-one",
+        "zero_range_policy": "zero/nonpositive ATR or close -> historical one sentinel",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "(H-L)/(relative_ATR*close), dimensionless. ATR*close is price-unit ATR; fallback differs from unavailable evidence. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRESERVED_ARCHIVED_MISSING_OR_REFERENCE_POLICY",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-c0ce42eccb6a",
+      "source_identity": {
+        "file": "docs/research/conversation_audit/snapshots/s006.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_temporal_features",
+        "target_symbol": "disp_strength",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "311a26cbed54"
+      },
+      "source_sha256": "0639ebefd1d03ffb6d4f0625a4af213bfc30a8f1f03de01809221df89fc4c386",
+      "line_span": [
+        1140,
+        1144
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-17-FM020-DISPSTR",
+        "implementation_variant": "V-archived-displacement-preclip",
+        "zero_range_policy": "invalid ATR/close -> NaN; this site precedes clip",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Hash-bound source archive indexed by docs/research/conversation_audit/source_index.json (duplicate content retained). Selected-expression tests prove math/domain only; source archival presence does not prove a whole-producer research, runtime, training or derived-value export path. Gate-5 follow-up required.",
+        "evidence": "Body/(relative_ATR*close) is the unbounded intermediate. An independent raw=4 case becomes 3 only in the separate configured clipping assignment; this site is not the complete clipped feature. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "",
+        "gate5_followup": "Gate-5: bind any historical runtime/training consumer and exact parameter/source snapshot before making activation or model-equality claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-101542d3c814",
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.compute_soft_confirmation",
+        "target_symbol": "disp_move",
+        "feature_candidate": "F1_BODY",
+        "rhs_fingerprint": "e054a740bfdb"
+      },
+      "source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "line_span": [
+        2436,
+        2436
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-09-SOFTCONF-SCORES",
+        "implementation_variant": "V-selected-displacement-body-price",
+        "zero_range_policy": "complete confirmation requires finite positive ATR and a valid displacement reference; missing inputs raise ConfirmationInputUnavailable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "CRTEngine.process_candle -> UltronRiskEngine.approve_with_soft_conf -> compute_soft_confirmation; actual producer numeric checks run in this review. Gate-5 training/export paths for this component are not certified.",
+        "evidence": "Selected displacement abs(close-open) in PRICE units; f_disp=min(1,body/(1.5*price_ATR)). This is FM-156 inside FM-242, not current candle body fraction, range/ATR or a probability. Independent uncapped/capped/missing-input cases pass. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRIOR_ZERO_ATR_AND_MISSING_DISPLACEMENT_FALLBACK_REMOVED",
+        "gate5_followup": "Gate-5: verify exact training/export consumers and source contracts before model compatibility claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-df5a014cc4b9",
+      "source_identity": {
+        "file": "src/config_layer/crt_engine_v2.py",
+        "enclosing_qualname": "UltronRiskEngine.compute_soft_confirmation",
+        "target_symbol": "f_disp",
+        "feature_candidate": "DIV(BODY,?)",
+        "rhs_fingerprint": "ce7295d2959f"
+      },
+      "source_sha256": "360ae14c6e57b8bdc268988063b36b8a72a57a53f5625e746bea4812c358d43e",
+      "line_span": [
+        2437,
+        2437
+      ],
+      "classification": {
+        "semantic_relation": "SUBEXPRESSION_OF_GOVERNED_QUANTITY",
+        "semantic_family_id": "FAM-09-SOFTCONF-SCORES",
+        "implementation_variant": "V-selected-displacement-body-over-1p5-price-ATR-capped",
+        "zero_range_policy": "complete confirmation requires finite positive ATR and a valid displacement reference; missing inputs raise ConfirmationInputUnavailable",
+        "runtime_reachable": "YES",
+        "decision_reachable": "YES",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "CRTEngine.process_candle -> UltronRiskEngine.approve_with_soft_conf -> compute_soft_confirmation; actual producer numeric checks run in this review. Gate-5 training/export paths for this component are not certified.",
+        "evidence": "Selected displacement abs(close-open) in PRICE units; f_disp=min(1,body/(1.5*price_ATR)). This is FM-156 inside FM-242, not current candle body fraction, range/ATR or a probability. Independent uncapped/capped/missing-input cases pass. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "PRIOR_ZERO_ATR_AND_MISSING_DISPLACEMENT_FALLBACK_REMOVED",
+        "gate5_followup": "Gate-5: verify exact training/export consumers and source contracts before model compatibility claims."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-3c48b0067bb5",
+      "source_identity": {
+        "file": "src/features/feature_pipeline.py",
+        "enclosing_qualname": "FeaturePipeline.compute_canonical_price_features",
+        "target_symbol": "price_position",
+        "feature_candidate": "DIV(?,RANGE)",
+        "rhs_fingerprint": "8d85f3c57e3e"
+      },
+      "source_sha256": "a84b3bade0c9a9d7e88fa7ff5c7efee3b95892dc2da4658e0734641de7a2b6f4",
+      "line_span": [
+        998,
+        1002
+      ],
+      "classification": {
+        "semantic_relation": "MATHEMATICALLY_EQUIVALENT_VARIANT",
+        "semantic_family_id": "FAM-19-PRICE-POSITION",
+        "implementation_variant": "V-current-vector-position-unavailable-flat",
+        "zero_range_policy": "zero range -> NaN/unavailable, not observed midpoint",
+        "runtime_reachable": "YES",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "YES",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "FeaturePipeline.run calls compute_canonical_price_features. Direct producer numeric checks verify this expression; exact downstream decision/training/export use is a separate Gate-5 obligation.",
+        "evidence": "(C-L)/(H-L), dimensionless location within the current completed candle; positive-range and flat-absence cases independently checked with float32 representation tolerance. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CORRECTED_LEGACY_FLAT_MIDPOINT_SENTINEL",
+        "gate5_followup": "Gate-5: bind downstream consumers and archived model expectations before claiming semantic compatibility."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-344ff7f94115",
+      "source_identity": {
+        "file": "src/strategies/s06_scalping.py",
+        "enclosing_qualname": "S06Scalping.compute",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "e2d9d3b67411"
+      },
+      "source_sha256": "aee6f574c0f4cdeca4af9bc23426d7037dc55af0cebce689bf94ba399e4ce1fd",
+      "line_span": [
+        178,
+        178
+      ],
+      "classification": {
+        "semantic_relation": "NO_GOVERNED_COUNTERPART",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-strict-feature-read-transport",
+        "zero_range_policy": "source value inherited; missing/None rejects, no replacement formula",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Class is imported/registered by strategies.strategy_orchestrator and included in current enabled_strategies; BaseStrategy._x and exact call AST establish transport. Full live/model/training activation is not proved. Gate-5 remains explicit.",
+        "evidence": "BaseStrategy._x performs a strict float read of the existing body_ratio slot; S08 copies it into a model packet. This occurrence introduces no candle geometry or normalization. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CENSUS_SINK_IS_TRANSPORT_NOT_DERIVATION",
+        "gate5_followup": "Gate-5: trace the selected execution route and exact model/training artifact; registration and a field read do not certify activation or input meaning."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-1f75596b2ea8",
+      "source_identity": {
+        "file": "src/strategies/s08_ml_ensemble.py",
+        "enclosing_qualname": "S08MLEnsemble.compute",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "e2d9d3b67411"
+      },
+      "source_sha256": "279249183951ef9a6d70e20015cf3533c6cfe59189df979728723254773b85e3",
+      "line_span": [
+        178,
+        185
+      ],
+      "classification": {
+        "semantic_relation": "NO_GOVERNED_COUNTERPART",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-strict-feature-read-transport",
+        "zero_range_policy": "source value inherited; missing/None rejects, no replacement formula",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Class is imported/registered by strategies.strategy_orchestrator and included in current enabled_strategies; BaseStrategy._x and exact call AST establish transport. Full live/model/training activation is not proved. Gate-5 remains explicit.",
+        "evidence": "BaseStrategy._x performs a strict float read of the existing body_ratio slot; S08 copies it into a model packet. This occurrence introduces no candle geometry or normalization. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CENSUS_SINK_IS_TRANSPORT_NOT_DERIVATION",
+        "gate5_followup": "Gate-5: trace the selected execution route and exact model/training artifact; registration and a field read do not certify activation or input meaning."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    },
+    {
+      "occurrence_id": "GEO-O-c5ea5731983e",
+      "source_identity": {
+        "file": "src/strategies/s10_trap_strategy.py",
+        "enclosing_qualname": "S10TrapStrategy.compute",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "e2d9d3b67411"
+      },
+      "source_sha256": "c6bda218eb38c5955ed56c124e8e04e35a8fdf0e9114b6bc118ed3894b203565",
+      "line_span": [
+        120,
+        120
+      ],
+      "classification": {
+        "semantic_relation": "NO_GOVERNED_COUNTERPART",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-strict-feature-read-transport",
+        "zero_range_policy": "source value inherited; missing/None rejects, no replacement formula",
+        "runtime_reachable": "UNKNOWN",
+        "decision_reachable": "UNKNOWN",
+        "research_reachable": "UNKNOWN",
+        "training_reachable": "UNKNOWN",
+        "artifact_reachable": "UNKNOWN",
+        "test_only": "NO",
+        "reachability_evidence": "Class is imported/registered by strategies.strategy_orchestrator and included in current enabled_strategies; BaseStrategy._x and exact call AST establish transport. Full live/model/training activation is not proved. Gate-5 remains explicit.",
+        "evidence": "BaseStrategy._x performs a strict float read of the existing body_ratio slot; S08 copies it into a model packet. This occurrence introduces no candle geometry or normalization. Proof and exact source SHA-256: docs/governance/fm_adjudication_evidence_20261102.json.",
+        "hypothesis_comparison": "HYPOTHESIS_PARTIAL",
+        "contradiction_status": "CENSUS_SINK_IS_TRANSPORT_NOT_DERIVATION",
+        "gate5_followup": "Gate-5: trace the selected execution route and exact model/training artifact; registration and a field read do not certify activation or input meaning."
+      },
+      "review_basis": "Independent math/domain cases plus exact source AST/reference inspection. No blanket runtime/model/economic equivalence; UNKNOWN reachability is retained."
+    }
+  ],
+  "semantic_certification": "SCOPED_MATH_AND_ROLE_ONLY; model/market/training reachability is not self-certified",
+  "inventory_review": [
+    {
+      "path": "scripts/analysis/gen_call_flows.py",
+      "id": "SCR-523",
+      "source_sha256": "bd39b2191932eb7aa86d5c6c2782c05bd1a445a6142629e8e292ff15fc8c5059",
+      "category": "DIAGNOSTIC",
+      "lifecycle": "ACTIVE",
+      "implementation_status": "LOGIC_IN_SCRIPT",
+      "has_main": true,
+      "purpose": "Extract function call-flow JSON from Python AST for bounded source review; preserve proven, inferred and unresolved edge categories.",
+      "notes": "Source reviewed. Writes review graph artifacts to the selected output directory. Inferred/static edges are not runtime reachability or semantic-equality proof. Inventory only.",
+      "script_executed_in_review": false
+    },
+    {
+      "path": "scripts/analysis/pack_flow_review.py",
+      "id": "SCR-524",
+      "source_sha256": "06061c7fe8690beddb8b655ff3e135b50cf25ecdd5841993f56a63f00f2e2f40",
+      "category": "DIAGNOSTIC",
+      "lifecycle": "ACTIVE",
+      "implementation_status": "LOGIC_IN_SCRIPT",
+      "has_main": true,
+      "purpose": "Read graph/source snapshots and print bounded review or cross-check packets; preserve unresolved intended behavior and inferred-edge caveats.",
+      "notes": "Source reviewed. Packet construction is not proof that a flow executes or that measurements are semantically equal. No external messaging or model promotion is authorized by this record.",
+      "script_executed_in_review": false
+    },
+    {
+      "path": "scripts/check_tag.py",
+      "id": "SCR-525",
+      "source_sha256": "c0e71cf918945dd1acee09fe6ed39da4b5949e11d63e1c6a82ece99dc87bb57a",
+      "category": "DIAGNOSTIC",
+      "lifecycle": "EPHEMERAL",
+      "implementation_status": "CLOSED_EPHEMERAL",
+      "has_main": false,
+      "purpose": "Historical read-only inspection of atlas-data wrapper offsets at a fixed local atlas path; retained as source evidence, not a current semantic gate.",
+      "notes": "Top-level file read/printing on import. Source reviewed; not executed during inventory admission. Current publication uses scripts/atlas_update.py and its source fingerprints.",
+      "script_executed_in_review": false
+    },
+    {
+      "path": "scripts/final_verify.py",
+      "id": "SCR-526",
+      "source_sha256": "6b12439e104110b6e469b75705401aca6af75b84085ef055b9365a2651a3e8f7",
+      "category": "DIAGNOSTIC",
+      "lifecycle": "EPHEMERAL",
+      "implementation_status": "CLOSED_EPHEMERAL",
+      "has_main": false,
+      "purpose": "Historical atlas wrapper, JSON and artifact-presence diagnostics using literal October dates; not a current publication or measurement acceptance check.",
+      "notes": "Source reviewed; stale date assumptions are preserved as historical scope. Top-level reads/prints on import. Not executed or promoted to an approval gate.",
+      "script_executed_in_review": false
+    },
+    {
+      "path": "scripts/verify_update.py",
+      "id": "SCR-528",
+      "source_sha256": "f837b3aad11394eaf3118911d0437983ff178f2ffc8f756612aeb22f0c51c2aa",
+      "category": "DIAGNOSTIC",
+      "lifecycle": "EPHEMERAL",
+      "implementation_status": "CLOSED_EPHEMERAL",
+      "has_main": false,
+      "purpose": "Historical atlas date/path/string checks for an October update; literal labels and SHA-entry counts do not establish current semantic freshness.",
+      "notes": "Source reviewed, retained for audit. Top-level reads/prints on import. Not executed during registration; use the current atlas generator and source-hash verification for current evidence.",
+      "script_executed_in_review": false
+    },
+    {
+      "path": "scripts/fix_tags.py",
+      "id": "SCR-527",
+      "source_sha256": "6a140f99196d49b40b0a3736289ae5ebf43c57326abaac8ea54785b2cd0f3b8c",
+      "category": "MAINTENANCE",
+      "lifecycle": "EPHEMERAL",
+      "implementation_status": "CLOSED_EPHEMERAL",
+      "has_main": false,
+      "purpose": "RESTRICTED REFERENCE ONLY: obsolete direct atlas-wrapper mutator retained for source audit; do not execute or import. Current maintenance uses scripts/atlas_update.py.",
+      "notes": "Policy restriction, not a runtime sandbox: source still contains top-level atlas writes under obsolete wrapper assumptions. No repair was executed. EPHEMERAL keeps this on-disk path inventoried; CLOSED_EPHEMERAL records the finished historical task. Registration grants no execution authority.",
+      "script_executed_in_review": false
+    }
+  ],
+  "inventory_invariants": {
+    "new_records": 6,
+    "existing_scr_ids_preserved": true,
+    "grandfather_pin_unchanged": true,
+    "grandfather_paths": 522,
+    "registry_records": 528,
+    "obsolete_mutator_restriction": "Policy reference-only; source unchanged, not executed; no runtime sandbox claim"
+  },
+  "reachability_review_note": "Before approval, provisional archive/research YES claims were narrowed to UNKNOWN: source storage or extracted math tests do not establish whole-producer execution or value export. Numeric evidence is unchanged.",
+  "existing_record_amendments": [
+    {
+      "occurrence_id": "GEO-O-a3a24087f683",
+      "source_sha256": "63b837a63a56aebd2570369b2382f1d0b5cf853cea00a96ab51f68e1e0314bd9",
+      "change": "missing Gate-5 follow-up added; prior classification preserved in review_history"
+    }
+  ]
+}

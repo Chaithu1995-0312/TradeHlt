@@ -1,0 +1,19 @@
+{
+  "change_id": "CH-strategy-consensus-design-20261027",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/strategies/strategy_orchestrator.py", "src/runtime/live_engine_hook.py", "src/runtime/backtest_v2.py", "src/core/fusion_engine.py", "src/core/engine_runner.py", "tests/test_strategy_consensus_runtime.py", "docs/implementation_plan/strategy-feature-model-design-2026-10-27.md", "docs/architecture/target-strategy-architecture.md", "docs/current-findings.md", "docs/memory/engine-memory.md", "docs/reference/schemas.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": [
+    "Impact APPROVED before implementation; updated affected-file inventory also APPROVED",
+    "Scoped consensus, fusion config, runner and zone regressions: 40 passed; includes actual canonical feature pipeline, EngineRunner, FusionEngine and evaluate-selected attribution scope",
+    "Combined runtime/documentation run: 56 passed, 1 failed; citation drift in active_models.yaml, docs/architecture/entry-exit-map.md and docs/topics/scoring-engines.md",
+    "validate-completion executed all required targets: 65 passed, 3 failed, 4 warnings in 229.49 seconds; BLOCKED",
+    "Required failures: test_feature_math_lint.py::test_universe_reconciliation_with_census; test_geometry_census.py::test_geometry_census_is_fresh; test_geometry_census.py::test_adjudication_closed_against_fresh_census",
+    "Bounded validator output omitted the lint failure name; dedicated lint rerun confirmed 15 passed, 1 failed. Missing adjudications concern existing conversation snapshot formulas and body_ratio in S6/S8/S10, outside this correction",
+    "Validator also reported undeclared shared-checkout edits in decision_engine, feature_cluster_similarity, feature_pipeline, feature_schema, session_classifier and FR-080/081/083 tests; these are not claimed as this change",
+    "All design links resolve; all 17 strategy module paths exist; tracker parses and new section ID is unique; scoped git diff --check passed",
+    "No configs/production files changed; configured strategy weights and model artifacts remain outside this correction"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Design specified end-to-end and caller correction implemented; no configured weight, model contract, formula or family migration. Individual strategy semantic review remains pending. Global completion requires mechanically green checks and resolution of pre-existing shared-tree changes."
+}

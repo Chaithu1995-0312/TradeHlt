@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-fr085-strict-instrument",
+  "objective": "Resolve one exact single-file instrument before config loading; require pip, router and broker declarations; reject filename/registered-path conflicts without fallbacks; leave batch inference and corpus admission unchanged.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/runtime/backtest_v2.py",
+    "tests/flow_review/test_fr_085.py",
+    "flow_review/bugs.jsonl",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "authorities_inspected": [
+    "src/data_ingestion/dataset_integrity.py::_parse_symbol_tf",
+    "src/data_ingestion/dataset_registry.py::load_bound_datasets",
+    "src/core/position_sizing.py::instrument_spec",
+    "src/config_layer/production_config.py::get_prod_section",
+    "configs/production/ACTIVE_VERSION",
+    "configs/production/v2_htfcrt_2026_08.json",
+    "docs/governance/change_contracts.json"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert this task's hunks only; retain all pre-existing changes.",
+  "behavior_change_authorized": true
+}

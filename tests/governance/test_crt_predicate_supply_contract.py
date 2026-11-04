@@ -8,7 +8,7 @@ Two things had no test at all before this file:
 
   2. The SUPPLY contract. ``FeatureStateEncoder.classify`` already fails closed
      for every VECTOR-BOUND stateful feature, and its docstring names
-     rsi_state / displacement_flag / retest_flag as deliberately excluded
+     rsi_state / displacement_flag / retest_flag_e01 as deliberately excluded
      ("this method never invents them from their inputs"). But nothing enforced
      that callers then supply them: absent, ``_predicates_match`` returned False
      silently -- indistinguishable from "present but did not match". Ten of the
@@ -19,7 +19,7 @@ The ratchet below is deliberately NOT the naive invariant
 ``set(resolver_vocab) == set(features_with_vector_key)``, which is false in both
 directions: volatility_regime and volume_spike are declared-but-never-named (a
 `when:` block names none of them), and the vocabulary itself is a strict
-superset of the vector-bound set because retest_flag/displacement_flag/
+superset of the vector-bound set because retest_flag_e01/displacement_flag/
 rsi_state are named by `when:` blocks yet carry no vector slot at all.
 
 FM-083 change_of_character is declared in the CRT vocabulary (LINK-001), but
@@ -55,8 +55,8 @@ STATES_YAML = ROOT / "configs" / "formulas" / "market_crt_states.yaml"
 # entry that becomes vector-bound is stale and must be deleted, and a NEW
 # non-vector `when:` name must be adjudicated here rather than defaulting.
 _NON_VECTOR_SUPPLY_CONTRACT: dict[str, str] = {
-    "retest_flag": (
-        "FM-061, lineage.vector_key: []. Emitted by FeaturePipeline as a "
+    "retest_flag_e01": (
+        "FM-094, lineage.vector_key: []. Emitted by FeaturePipeline as a "
         "non-canonical column (feature_pipeline.py:1030). Named by "
         "EXECUTION/RETEST/RANGE. Every resolve() caller must inject it."
     ),
@@ -95,7 +95,7 @@ def _full_features(**overrides):
     """A complete, honest input: canonical vector PLUS the three non-vector
     `when:`-named features a real pipeline frame carries."""
     fv = {n: 0.0 for n in CANONICAL_FEATURES}
-    fv.update({"retest_flag": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
+    fv.update({"retest_flag_e01": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
     fv.update({"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.5,
                "atr": 0.001, "body_ratio": 0.5, "candle_range": 2.0})
     fv.update(overrides)
@@ -118,7 +118,7 @@ def test_feature_states_naming_a_non_stateful_feature_raises(tmp_path):
 
 def test_feature_states_naming_an_unknown_ontology_state_raises(tmp_path):
     cfg = _states_cfg()
-    cfg["feature_states"]["retest_flag"] = ["NoRetest", "NotAnOntologyState"]
+    cfg["feature_states"]["retest_flag_e01"] = ["NoRetest", "NotAnOntologyState"]
     with pytest.raises(PredicateValidationError, match="not found in ontology"):
         CRTStateResolver(instrument="XAUUSD", config_path=_write(tmp_path, cfg))
 
@@ -136,7 +136,7 @@ def test_when_naming_a_feature_outside_the_vocabulary_raises(tmp_path):
 
 def test_when_naming_an_invalid_state_for_that_feature_raises(tmp_path):
     cfg = _states_cfg()
-    _state(cfg, "RANGE")["when"]["retest_flag"] = ["RetestActive", "Bogus"]
+    _state(cfg, "RANGE")["when"]["retest_flag_e01"] = ["RetestActive", "Bogus"]
     with pytest.raises(PredicateValidationError, match="not valid for feature"):
         CRTStateResolver(instrument="XAUUSD", config_path=_write(tmp_path, cfg))
 
@@ -226,7 +226,7 @@ def test_vector_only_caller_now_raises_naming_all_three():
     with pytest.raises(PredicateValidationError) as ei:
         r.resolve({n: 0.0 for n in CANONICAL_FEATURES})
     msg = str(ei.value)
-    for name in ("retest_flag", "displacement_flag", "rsi_state"):
+    for name in ("retest_flag_e01", "displacement_flag", "rsi_state"):
         assert name in msg, f"{name} missing from the error"
 
 
@@ -240,7 +240,7 @@ def test_error_names_the_requiring_states_and_the_producer():
     assert "rsi_state" in msg
     assert "EXECUTION" in msg, "must say WHICH state requires it"
     assert "feature_pipeline.py:598" in msg, "must say WHO produces it"
-    assert "retest_flag" not in msg, "must report only what is actually missing"
+    assert "retest_flag_e01" not in msg, "must report only what is actually missing"
 
 
 def test_complete_input_resolves_normally():
@@ -274,8 +274,8 @@ def test_waiver_is_narrow_not_a_blanket():
     r = CRTStateResolver(instrument="XAUUSD", allow_missing_when_features=["rsi_state"])
     feats = _full_features()
     del feats["rsi_state"]
-    del feats["retest_flag"]
-    with pytest.raises(PredicateValidationError, match="retest_flag"):
+    del feats["retest_flag_e01"]
+    with pytest.raises(PredicateValidationError, match="retest_flag_e01"):
         r.resolve(feats)
 
 
@@ -303,7 +303,7 @@ def test_red_green_guard_proof():
     returns -- i.e. the guard is load-bearing, not decorative.
 
     Unguarded, a vector-only caller produces a state with no error at all; the
-    RANGE `when:` block simply never matches on its retest_flag/
+    RANGE `when:` block simply never matches on its retest_flag_e01/
     displacement_flag clauses and the run looks clean.
     """
     r = CRTStateResolver(instrument="XAUUSD")
@@ -316,7 +316,7 @@ def test_red_green_guard_proof():
     # Unguarded equivalent: waive exactly what the check would have caught.
     lax = CRTStateResolver(
         instrument="XAUUSD",
-        allow_missing_when_features=["retest_flag", "displacement_flag", "rsi_state"]
+        allow_missing_when_features=["retest_flag_e01", "displacement_flag", "rsi_state"]
     )
     silent = lax.resolve(dict(vector_only))
     assert isinstance(silent, str) and silent, (

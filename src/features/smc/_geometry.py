@@ -109,13 +109,18 @@ def signed_atr_distance(close: float, zone_edge: float, atr: float, *, favorable
 
     `favorable_sign` is +1 if being ABOVE the edge is the "inside/favorable" reading (e.g. a
     bullish support zone: price above its top edge is fine, price crossing below is a break),
-    -1 for the opposite. Returns `0.0` (not NaN) when `atr` is non-positive — matches the
-    repo's existing NaN-discipline for degenerate ATR (feature_pipeline.py's `_valid` guards).
+    -1 for the opposite. Non-positive/nonfinite ATR is unavailable (NaN).
     """
-    if atr is None or atr <= 0:
-        return 0.0
-    raw = favorable_sign * (close - zone_edge) / atr
-    return math.tanh(raw)
+    return math.tanh(raw_signed_atr_distance(close, zone_edge, atr, favorable_sign=favorable_sign))
+
+
+def raw_signed_atr_distance(close: float, zone_edge: float, atr: float, *, favorable_sign: int) -> float:
+    """Direct price/price-ATR measurement; never invert a compressed slot."""
+    if favorable_sign not in (-1, 1):
+        raise ValueError("favorable_sign must be -1 or +1")
+    if atr is None or not all(math.isfinite(v) for v in (close, zone_edge, atr)) or atr <= 0:
+        return math.nan
+    return favorable_sign * (close - zone_edge) / atr
 
 
 def is_mitigated(zone: Zone, candle: "Candle") -> bool:

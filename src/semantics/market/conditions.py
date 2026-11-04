@@ -61,13 +61,13 @@ def _series(highs, lows, closes, *, k: int, window: int = 1) -> dict:
 def _refs_as_of_previous(series: dict):
     """Swing prices the BOS slot actually compared, as of t-1.
 
-    `causal_structure` stores 'no swing yet' as 0.0 (recorded divergence). Callers treat
-    both refs at 0.0 as absence. A traded price of 0.0 would collide with that sentinel.
+    `causal_structure` stores 'no swing yet' as NaN (it used to store 0.0). Callers treat
+    both refs NaN as absence.
     """
     ref_h = np.roll(series["_last_swing_high_price"], 1)
     ref_l = np.roll(series["_last_swing_low_price"], 1)
-    ref_h[0] = 0.0
-    ref_l[0] = 0.0
+    ref_h[0] = np.nan
+    ref_l[0] = np.nan
     return ref_h, ref_l
 
 
@@ -82,7 +82,7 @@ def structural_position(highs: Sequence[float], lows: Sequence[float], closes: S
     ref_h, ref_l = _refs_as_of_previous(s)
     vals = []
     for i, b in enumerate(s["break_of_structure"]):
-        if ref_h[i] == 0.0 and ref_l[i] == 0.0:   # causal_structure encodes "no swing yet" as 0.0
+        if np.isnan(ref_h[i]) and np.isnan(ref_l[i]):   # causal_structure encodes "no swing yet" as NaN
             vals.append(None)
         else:
             vals.append(StructuralPosition(int(b)))

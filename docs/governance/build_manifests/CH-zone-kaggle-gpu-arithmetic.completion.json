@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-zone-kaggle-gpu-arithmetic",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/zone-kaggle-gpu-arithmetic-2026-10-27.md", "docs/analysis/zone-kaggle-gpu-results-2026-10-27.json", "docs/analysis/zone-kaggle-gpu-reference-2026-10-27.json", "docs/analysis/zone-kaggle-gpu-local-verification-2026-10-27.json", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": ["Impact manifest APPROVED", "Kaggle MCP notebook 141059084 version 1 COMPLETE, private=true, GPU=true, NvidiaTeslaT4; actual device Tesla T4", "148481 synthetic observations compared GPU vs NumPy in float64 at 1e-12 tolerance; zero sampled threshold disagreements", "Downloaded 32-row synthetic reference checked locally against actual repository CPU functions: 256 zone comparisons, max score error 3.3306690738754696e-16, max cluster error 2.220446049250313e-16, zero threshold disagreements", "Worked scalar and GPU cluster scores both 0.9742382541374037", "No repository source or trained model exported; initial proposed export rejected, safer generic synthetic notebook succeeded", "Saved result/reference hashes match local verification; current scorer source hashes unchanged from verification", "Patch whitespace check passed", "validate-completion BLOCKED: prior/concurrent governed source edits and documentation-only guard; documentation checks 16 passed, 1 citation failure"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Numerical research succeeded; global repository completion remains separate and subject to shared-tree changes/documentation floors. No production backend, retraining, model activation or economic claim."
+}

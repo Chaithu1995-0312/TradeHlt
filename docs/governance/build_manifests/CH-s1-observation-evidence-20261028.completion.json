@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-s1-observation-evidence-20261028",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/strategies/s01_crt_wrapper.py",
+    "src/strategies/strategy_result.py",
+    "src/strategies/strategy_orchestrator.py",
+    "tests/test_s1_observation_evidence.py",
+    "docs/reference/schemas.md",
+    "docs/current-findings.md",
+    "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Impact validation APPROVED before source edits",
+    "Pre-change focused baseline: 66 passed, 1 failed; existing source citation drift in active_models.yaml, entry-exit-map.md and scoring-engines.md",
+    "Pre-change broader ownership/census run interrupted after partial progress; not a passing baseline",
+    "S1 evidence, live context and orchestrator suites: 69 passed",
+    "Documentation/findings/topic and shared result account-risk suites: 20 passed, 1 failed; same pre-existing three citation drifts",
+    "Construction attempt interrupted for audit-sink scope correction; no passing construction result claimed",
+    "Final affected S1/audit/context/orchestrator/account-risk/findings/topic/session-log checks: 91 passed, 2 failures in the then-current session log (318 entries; four malformed historical entries)",
+    "Final validate-completion --no-run: BLOCKED by undeclared concurrent governed surfaces; checks were not executed in this structural/diff pass",
+    "Scoped diff whitespace and HTML evidence-link checks passed",
+    "Historical session-log prefix verified with universal newline normalization: 318 entries; missing Open Questions at 65/67/73/75. Final rerun 3 passed, 2 same failures; current count 319 includes this session. Raw byte count 33 was a newline-check error, not evidence of concurrent rotation."
+  ],
+  "repo_state_hash": "d23701efbcc2+1a181a06ebd1",
+  "completion_status": "BLOCKED",
+  "scope_note": "Scoped S1 timestamp/reason correction and saved audit projection implemented and tested. Global status BLOCKED: required ownership/census execution attempts interrupted; final structural/diff validation used --no-run and found unrelated shared changes. No global completion, semantic certification, live parity or economic claim."
+}

@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-20261102-job-import-path",
+  "objective": "Restore repository package imports in control-plane subprocesses so Historical Run can execute XAUUSD backtests.",
+  "change_classes": ["RESEARCH_EXECUTION_CHANGE"],
+  "affected_files": ["src/control_plane/jobs.py", "tests/test_control_plane_jobs.py", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_runtime_boundary.py", "tests/test_cost_reconciliation.py", "tests/test_control_plane_jobs.py", "tests/test_research_execution.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only subprocess environment setup and its regression test; preserve concurrent changes and all production configuration.",
+  "pre_build_search": {
+    "authorities": ["src/control_plane/jobs.py", "src/control_plane/registry.py", "src/features/registry/research_registry.py", "src/research/passive_benchmark.py", "src/control_plane/dashboard_api.py"],
+    "findings": "python-file commands set sys.path[0] to the script directory; JobManager only sets PYTHONUNBUFFERED. Research registry imports src.research while other packages import features/core. Both repo root and src must be available in subprocesses. Existing job tests pass (2 baseline). No financial formula, ontology, registry identity or trading decision changes."
+  }
+}

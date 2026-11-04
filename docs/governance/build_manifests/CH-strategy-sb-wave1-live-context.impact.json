@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-strategy-sb-wave1-live-context",
+  "date_utc": "2026-10-27",
+  "objective": "Wave 1 of the strategy FM/policy boundary dispositions (docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md SB-01, SB-02). SB-01: S1 builds its trade id from the named session label through a strict BaseStrategy._label accessor instead of float(). SB-02: strategy-facing context (bands, swing prices, zone bounds, active-level prices) is carried beside the canonical features as a typed, validated envelope (CONTEXT_SCHEMA + validate_context) from the live feeder through the live hook to the orchestrator, and through the same validator in backtest. engine_input (EngineRunner / model vector) is unchanged. No new feature identity, no schema change.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "change_class_rationale": "Live strategy consensus input changes: strategies S2/S3/S5/S7/S10/S17 stop returning NO_TRADE for missing context on the FeatureStore-enabled live path, and S1 stops raising on a named session. Consensus feeds FusionEngine via to_fusion_context (weight and G001 authority unchanged). Backtest only gains validation of the context it already merged.",
+  "affected_files": [
+    "src/features/strategy_context.py",
+    "src/strategies/base_strategy.py",
+    "src/strategies/s01_crt_wrapper.py",
+    "src/runtime/live_rail_feeder.py",
+    "src/runtime/live_engine_hook.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_strategy_context.py",
+    "tests/test_strategy_live_context_boundary.py",
+    "assistant_project.md"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none",
+  "ontology_nodes_added": [],
+  "required_checks_ack": [
+    "tests/test_strategy_context.py",
+    "tests/test_strategy_live_context_boundary.py",
+    "tests/test_doc_citations.py",
+    "tests/test_current_findings.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "scripts/maintenance/check_governance_invariants.py --all (compare to preflight baseline)"
+  ],
+  "unknowns": [],
+  "resolved_unknowns": [
+    "2026-10-27: live_engine_hook.py / backtest_v2.py / strategy_orchestrator.py / feature_pipeline.py carry uncommitted edits (to_fusion_context handoff, daily-reset counters, EPIC-86 hunks). User confirmed there is no active WIP: they are the working-tree baseline. Wave 1 builds on them and stages only its own hunks (never git add -A)",
+    "2026-10-27: crt_engine.compute (src/engines/crt_engine.py:17-50) never reads 'session'; trade_id is a label only, so S1 uses the named label directly and no ordinal encoding is needed"
+  ],
+  "rollback_boundary": "Revert the listed src/ and test files. No config, schema, ontology or artifact changes to undo.",
+  "authority_granted": "User 2026-10-27: implement SB-01/SB-02 per the approved plan (rev 3), pending approval of this manifest.",
+  "authority_NOT_granted": "No active-config change, no feature-vector or model-input change, no G001, no claim that any strategy is semantically aligned, no consensus-weight change.",
+  "production_behavior_changed": "YES"
+}

@@ -329,12 +329,12 @@ def test_fresh_symbol_probe_preserves_runtime_exception_identity():
     from config_layer import crt_engine_v2 as engine
     original = handover.HandoverError
     assert engine.HandoverError is original
-    assert _resolve_python_symbol({"module": "config_layer.crt_setup_handover", "symbol": "HANDOVER_SCHEMA_VERSION"}) == "1.0"
+    assert _resolve_python_symbol({"module": "config_layer.crt_setup_handover", "symbol": "HANDOVER_SCHEMA_VERSION"}) == "1.1"
     assert handover.HandoverError is original and engine.HandoverError is original
 
 
 def test_fresh_symbol_probe_ignores_a_cached_modified_declaration(monkeypatch):
     from config_layer import crt_setup_handover as handover
     monkeypatch.setattr(handover, "HANDOVER_SCHEMA_VERSION", "cached-stale-token")
-    assert _resolve_python_symbol({"module": "config_layer.crt_setup_handover", "symbol": "HANDOVER_SCHEMA_VERSION"}) == "1.0"
+    assert _resolve_python_symbol({"module": "config_layer.crt_setup_handover", "symbol": "HANDOVER_SCHEMA_VERSION"}) == "1.1"
     assert handover.HANDOVER_SCHEMA_VERSION == "cached-stale-token"

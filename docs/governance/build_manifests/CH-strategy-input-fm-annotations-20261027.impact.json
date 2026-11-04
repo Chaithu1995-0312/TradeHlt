@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-strategy-input-fm-annotations-20261027",
+  "objective": "Annotate every current strategy input/state item in section 8 with verified FM identities or explicit non-FM ownership.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "configs/formulas/market_ontology.yaml", "src/features/registry/", "src/features/feature_pipeline.py", "src/features/strategy_context.py", "src/strategies/", "src/engines/crt_engine.py", "src/features/confirmation_state.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only section 8 FM annotations and this change's session record."
+}

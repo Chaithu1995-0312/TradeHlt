@@ -1,0 +1,10 @@
+{
+  "change_id": "research_file_date_bounds_20261101",
+  "objective": "Expose actual canonical UTC min/max dates for reviewed research files and constrain and initialize both date fields from the selected file.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": ["src/control_plane/research_execution.py", "tests/test_research_execution.py", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/tests/hypothesis-choices.test.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "authorities_inspected": ["src/data_ingestion/corpus_store.py", "src/control_plane/research_execution.py", "src/control_plane/server.py", "ui_kits/crt_dashboard/researchRecords.jsx", "configs/production/ACTIVE_VERSION"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only file-range metadata and date-picker validation hunks. Preserve all existing research execution, account, clock and concurrent changes."
+}

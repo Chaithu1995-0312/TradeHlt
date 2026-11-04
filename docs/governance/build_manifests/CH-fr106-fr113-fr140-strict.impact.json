@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-fr106-fr113-fr140-strict",
+  "objective": "User-authorized behavior change: preserve first-observation daily counters; require explicit decision evidence; reject non-finite values without threshold updates; remove batch promotion.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/runtime/live_engine_hook.py",
+    "src/core/decision_engine.py",
+    "tests/flow_review/test_fr_106.py",
+    "tests/flow_review/test_fr_113.py",
+    "tests/flow_review/test_fr_140.py",
+    "tests/test_crt_fixes.py",
+    "flow_review/bugs.jsonl",
+    "assistant_project.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's changes in the declared files; preserve pre-existing concurrent work.",
+  "authorities_inspected": [
+    "docs/governance/change_contracts.json",
+    "src/runtime/live_engine_hook.py",
+    "src/core/decision_engine.py",
+    "src/core/dynamic_threshold.py",
+    "src/core/engine_runner.py"
+  ],
+  "behavior_change_authorized": true
+}

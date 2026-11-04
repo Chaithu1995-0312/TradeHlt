@@ -26,6 +26,117 @@ OUT = _ROOT / "data" / "script_registry.jsonl"
 
 # PRIMARY curated refinements (K11). Match by path or id. Overlay fields win.
 OVERLAYS: list[dict[str, Any]] = [
+    # FM governance closure: source-reviewed inventory, never execution/promote authority.
+    {
+        'path': 'scripts/analysis/gen_call_flows.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'ACTIVE',
+        'implementation_status': 'LOGIC_IN_SCRIPT', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'FM governance source review',
+        'purpose': 'Extract function call-flow JSON from Python AST for bounded source review; preserve proven, inferred and unresolved edge categories.',
+        'task_refs': ['fm_governance_closure_20261102', 'SITS'],
+        'notes': 'Source reviewed. Writes review graph artifacts to the selected output directory. Inferred/static edges are not runtime reachability or semantic-equality proof. Inventory only.',
+        'last_validated': '2026-11-02T00:00:00Z',
+    },
+    {
+        'path': 'scripts/analysis/pack_flow_review.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'ACTIVE',
+        'implementation_status': 'LOGIC_IN_SCRIPT', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'FM governance source review',
+        'purpose': 'Read graph/source snapshots and print bounded review or cross-check packets; preserve unresolved intended behavior and inferred-edge caveats.',
+        'task_refs': ['fm_governance_closure_20261102', 'SITS'],
+        'notes': 'Source reviewed. Packet construction is not proof that a flow executes or that measurements are semantically equal. No external messaging or model promotion is authorized by this record.',
+        'last_validated': '2026-11-02T00:00:00Z',
+    },
+    {
+        'path': 'scripts/check_tag.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review',
+        'purpose': 'Historical read-only inspection of atlas-data wrapper offsets at a fixed local atlas path; retained as source evidence, not a current semantic gate.',
+        'task_refs': ['fm_governance_closure_20261102', 'SITS'],
+        'notes': 'Top-level file read/printing on import. Source reviewed; not executed during inventory admission. Current publication uses scripts/atlas_update.py and its source fingerprints.',
+        'last_validated': '2026-11-02T00:00:00Z',
+    },
+    {
+        'path': 'scripts/final_verify.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review',
+        'purpose': 'Historical atlas wrapper, JSON and artifact-presence diagnostics using literal October dates; not a current publication or measurement acceptance check.',
+        'task_refs': ['fm_governance_closure_20261102', 'SITS'],
+        'notes': 'Source reviewed; stale date assumptions are preserved as historical scope. Top-level reads/prints on import. Not executed or promoted to an approval gate.',
+        'last_validated': '2026-11-02T00:00:00Z',
+    },
+    {
+        'path': 'scripts/verify_update.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review',
+        'purpose': 'Historical atlas date/path/string checks for an October update; literal labels and SHA-entry counts do not establish current semantic freshness.',
+        'task_refs': ['fm_governance_closure_20261102', 'SITS'],
+        'notes': 'Source reviewed, retained for audit. Top-level reads/prints on import. Not executed during registration; use the current atlas generator and source-hash verification for current evidence.',
+        'last_validated': '2026-11-02T00:00:00Z',
+    },
+    {
+        'path': 'scripts/fix_tags.py',
+        'category': 'MAINTENANCE', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review',
+        'purpose': 'RESTRICTED REFERENCE ONLY: obsolete direct atlas-wrapper mutator retained for source audit; do not execute or import. Current maintenance uses scripts/atlas_update.py.',
+        'task_refs': ['fm_governance_closure_20261102', 'SITS'],
+        'notes': 'Policy restriction, not a runtime sandbox: source still contains top-level atlas writes under obsolete wrapper assumptions. No repair was executed. EPHEMERAL keeps this on-disk path inventoried; CLOSED_EPHEMERAL records the finished historical task. Registration grants no execution authority.',
+        'last_validated': '2026-11-02T00:00:00Z',
+    },
+    {
+        'path': 'audit_artifacts.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review (2026-11-03)',
+        'purpose': 'Historical one-off: regex-scrape the atlas artifact catalog cards and check each named HTML file exists under HtmlArtifacts/ or docs/artifacts/; writes artifact_audit.json at the repo root.',
+        'task_refs': ['SITS'],
+        'notes': 'Source reviewed, not executed during registration. Hard-coded d:/Tradelatest paths and the literal catalog heading "All 35 existing HTML files"; top-level reads/writes on import. Presence check only, no semantic or freshness claim.',
+        'last_validated': '2026-11-04T00:00:00Z',
+    },
+    {
+        'path': 'build_fm_vocab.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review (2026-11-03)',
+        'purpose': 'Historical one-off: tokenise the FM formulas in HtmlArtifacts/fm_id_values.html into a word -> FM-id vocabulary (unambiguous / ambiguous); writes fm_vocab.json at the repo root.',
+        'task_refs': ['SITS'],
+        'notes': 'Source reviewed, not executed during registration. Word matching on rendered formula text, not the ontology; a name match is not identity. Hard-coded d:/Tradelatest paths; top-level reads/writes on import.',
+        'last_validated': '2026-11-04T00:00:00Z',
+    },
+    {
+        'path': 'scan_region.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review (2026-11-03)',
+        'purpose': 'Historical one-off: print which fm_vocab.json unambiguous names occur in a fixed 40,000-character window after the atlas artifact catalog heading.',
+        'task_refs': ['SITS'],
+        'notes': 'Source reviewed, not executed during registration. Read-only, prints only; depends on fm_vocab.json from build_fm_vocab.py and hard-coded d:/Tradelatest paths.',
+        'last_validated': '2026-11-04T00:00:00Z',
+    },
+    {
+        'path': 'scan_vars.py',
+        'category': 'DIAGNOSTIC', 'lifecycle': 'EPHEMERAL',
+        'implementation_status': 'CLOSED_EPHEMERAL', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'Historical atlas inventory review (2026-11-03)',
+        'purpose': 'Historical one-off: print every whole-word occurrence of a curated list of FM variable names across the atlas HTML, flagging those near the artifact catalog.',
+        'task_refs': ['SITS'],
+        'notes': 'Source reviewed, not executed during registration. Read-only, prints only; curated name list is hand-picked, not derived from the ontology. Hard-coded d:/Tradelatest paths.',
+        'last_validated': '2026-11-04T00:00:00Z',
+    },
+    {
+        'path': 'scripts/atlas_update.py', 'category': 'DIAGNOSTIC', 'lifecycle': 'ACTIVE',
+        'implementation_status': 'LOGIC_IN_SCRIPT', 'logic_in_script': True,
+        'owner_kind': 'AGENT', 'owner_ref': 'FM structural alignment',
+        'purpose': 'Regenerate static and interactive FM contracts, states, current resolver declarations, bounded source-bound strategy references, counts and fingerprints in the system-flow atlas; retain historical snapshot.',
+        'task_refs': ['fm_structural_alignment_20261102', 'atlas_feature_usage_20261102'],
+        'tests': ['tests/test_fm_structural_alignment.py', 'tests/test_atlas_feature_usage.py'],
+        'config_keys': ['configs/formulas/market_ontology.yaml', 'configs/formulas/market_crt_states.yaml'],
+        'notes': 'Read-only AST inspection of registered strategy classes and base helpers; no strategy import or instantiation. Ambiguous aliases and dynamic reads remain unresolved. Source references grant no semantic, runtime, model-promotion or economic authority.',
+    },
     {'path': 'scripts/research/mode_c_btcusdt_h4_study.py', 'category': 'RESEARCH_RUNNER', 'lifecycle': 'ACTIVE', 'implementation_status': 'LOGIC_IN_SCRIPT', 'logic_in_script': True, 'purpose': 'Bounded two-month BTCUSDT native H4 research: default strict shared-native packets feed migrated typed Mode C; explicit legacy diagnostic remains available. Canonical features and engine entry/SL/TP only; static trace and provenance.', 'task_refs': ['CH-mode-c-btcusdt-h4-research-20261019', 'CH-mode-c-migrated-h4-20261019'], 'notes': 'Research only; explicit H4 typed route with unchanged strict feed/ATR/config admission and no CSV fallback. Rebuild-verified bounded source cache inherits reviewed parent UTC clock. No production or economic authority.'},
     {'path': 'write_html.py', 'category': 'ORPHAN', 'lifecycle': 'EPHEMERAL', 'implementation_status': 'N_A', 'logic_in_script': False, 'purpose': 'UTF-8 BOM-only local placeholder: no Python statements or executable logic exist in the inspected file. Inventory visibility only; intended future use UNKNOWN.', 'notes': 'Source verified 2026-10-15: exactly efbbbf (3 bytes). Re-review purpose if content changes. This admission grants no execution, production or economic authority.', 'task_refs': ['CH-btc-construction-blocker-repair-v1']},
     # CH-trade-chart-tab: offline precompute for the dashboard's Trade Chart tab.
@@ -332,6 +443,21 @@ OVERLAYS: list[dict[str, Any]] = [
             "wontfix:reason=research diagnostic pending a separate BEHAVIOR_CHANGE_AUTHORIZED "
             "decision on whether to remove the duplicate update_emas call; no extract until then"
         ),
+    },
+    {
+        "path": "scripts/analysis/build_equation_map.py",
+        "category": "DIAGNOSTIC",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "ttl_days": 90,
+        "purpose": (
+            "Read-only joined equation map (user design 2026-11-02): FM formulas, CRT feature "
+            "states and state rules, walk cards, S1-S17 strategy conditions (AST of compute), "
+            "account and exit equations, with links and gaps; writes results/equation_map/ "
+            "JSON + HTML page. Reference evaluator: src/research/equation_chain.py."
+        ),
+        "task_refs": ["SITS"],
+        "notes": "wontfix:reason=research navigation tool; logic is extraction only, no runtime consumer",
     },
     {
         "path": "scripts/analysis/set2_consumer_scale_probe.py",
@@ -1130,6 +1256,30 @@ OVERLAYS: list[dict[str, Any]] = [
             "Read-only, production_behavior_changed: NO, no promotion. Derived outputs land under "
             "gitignored data/nav_index/ (not a governed surface), including a self-contained "
             "index.html that does not record decisions. Registered SCR-515."
+        ),
+    },
+    # Equation validation (2026-10-29): one row per execution-equation term from a real run.
+    {
+        "path": "scripts/analysis/equation_validation.py",
+        "category": "DIAGNOSTIC",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "logic_in_script": True,
+        "dest_modules": [],
+        "purpose": (
+            "Execution-equation validation (OBSERVATION ONLY). `run` executes the real "
+            "BacktestRunner on a declared short XAUUSD window corpus exactly as backtest_v2.main "
+            "builds it; `check` reads that run's manifest, summary, events and its rows of the "
+            "shared layer trace, and emits one PASS/FAIL/NOT_REACHED row per EQ-T* term of "
+            "docs/architecture/execution_state_equation.md. Never recomputes a formula: each "
+            "check compares two values the real code wrote, or one against a real authority "
+            "(VALID_TRANSITIONS, required_warmup_rows). No economic claim, no G001, no authority."
+        ),
+        "task_refs": ["execution_state_equation tracker", "SITS"],
+        "tests": [],
+        "notes": (
+            "Outputs under results/equation_validation/<date>/. The shared layer-trace file is "
+            "read only; this run's rows are cached beside the run as layer_trace.jsonl."
         ),
     },
 ]

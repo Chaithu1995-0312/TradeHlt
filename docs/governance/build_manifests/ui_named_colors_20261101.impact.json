@@ -1,0 +1,10 @@
+{
+  "change_id": "ui_named_colors_20261101",
+  "objective": "Add named-color comboboxes to Appearance fields, synchronized with pickers, hex entry, presets and saved preferences.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/shared/appearance.js", "ui_kits/shared/theme.css", "ui_kits/shared/appearance.smoke.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md", "docs/governance/build_manifests/ui_named_colors_20261101.impact.json", "docs/governance/build_manifests/ui_named_colors_20261101.completion.json"],
+  "authorities_inspected": ["ui_kits/shared/appearance.js", "ui_kits/shared/theme.css", "ui_kits/shared/appearance.smoke.js", "docs/governance/change_contracts.json"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only named-color dropdown changes and their documentation; preserve concurrent work and existing appearance behavior."
+}

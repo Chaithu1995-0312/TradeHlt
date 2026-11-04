@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-review-index-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED before editing", "All seven index links verified against section headings", "Required documentation checks: 16 passed, 1 existing citation failure; shared-tree behavior changes also block documentation-only global completion", "Scoped whitespace check passed"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Navigation-only edit. Existing shared-tree source changes and citation-floor failures prevent repository-wide completion."
+}

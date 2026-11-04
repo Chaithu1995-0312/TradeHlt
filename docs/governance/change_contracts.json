@@ -3,6 +3,30 @@
   "version": 1,
   "manifest_dir": "docs/governance/build_manifests",
   "change_classes": {
+    "RESEARCH_EXECUTION_CHANGE": {
+      "description": "Isolated user-requested research execution through registered strategies, canonical corpus/exit/account authorities and the control-plane job manager. No production configuration, formula, gate or promotion changes.",
+      "authorities_to_inspect": ["src/strategies/strategy_orchestrator.py", "src/features/feature_pipeline.py", "src/data_ingestion/corpus_store.py", "src/runtime/backtest_v2.py TradeJournal", "src/research/oracle/multi_tp_walk.py", "src/core/position_sizing.py", "src/control_plane/jobs.py"],
+      "artifacts_to_update": ["src/control_plane/", "ui_kits/crt_dashboard/", "tests/test_research_execution.py", "assistant_project.md"],
+      "required_checks": ["tests/test_construction_protocol.py", "tests/test_runtime_boundary.py", "tests/test_cost_reconciliation.py", "tests/test_control_plane_jobs.py", "tests/test_research_execution.py"],
+      "rollback_boundary": "Only the research executor, job registration and UI/API wiring; production decisions, config, source runs and holdout-use history remain unchanged.",
+      "completion_criteria": "Typed request allowlist, current source/config/data fingerprints, isolated registered strategy, canonical costs/account booking, TP2-only exits, no overlapping positions, reproducible fixtures and visible failed/zero-trade/incomplete-cost results. Research output is exploratory and cannot promote or certify an edge."
+    },
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE": {
+      "description": "Read-only control-plane health and recorded-run evidence APIs. No orders, trading decisions, production configuration, model promotion or financial formula changes.",
+      "authorities_to_inspect": ["src/control_plane/dashboard_api.py", "src/control_plane/server.py", "src/control_plane/run_trace_api.py"],
+      "artifacts_to_update": ["src/control_plane/", "ui_kits/crt_dashboard/", "assistant_project.md"],
+      "required_checks": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+      "rollback_boundary": "only the read-only endpoints, dashboard projections, tests and associated change records",
+      "completion_criteria": "required tests pass; request paths and limits validated; missing/corrupt/stale artifacts explicit; observed transitions never represented as causal or predictive probabilities"
+    },
+    "FRONTEND_PRESENTATION_CHANGE": {
+      "description": "Dashboard presentation, accessibility and API-backed interactions under ui_kits/. No trading decision, production configuration, formula or backend authority changes.",
+      "authorities_to_inspect": ["ui_kits/crt_dashboard/", "src/control_plane/server.py", "src/control_plane/dashboard_api.py"],
+      "artifacts_to_update": ["ui_kits/crt_dashboard/", "assistant_project.md"],
+      "required_checks": ["tests/test_construction_protocol.py"],
+      "rollback_boundary": "revert only frontend hunks and this change's governance records; preserve pre-existing workspace changes",
+      "completion_criteria": "construction protocol tests pass; browser verification covers navigation, responsive controls, empty/error states and data provenance; no invented financial metrics"
+    },
     "FEATURE_IDENTITY_CHANGE": {
       "description": "Add/rename/retire a governed feature identity (FM-id, lifecycle, name).",
       "authorities_to_inspect": ["configs/formulas/market_ontology.yaml", "src/features/registry/", "docs/governance/geometry_census.jsonl", "active_models.yaml"],

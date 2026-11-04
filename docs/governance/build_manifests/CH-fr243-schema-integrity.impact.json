@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-fr243-schema-integrity",
+  "objective": "Reject duplicate canonical vector keys and snapshot model descriptor names so external mutation cannot invalidate dimension/checksum. Preserve list-shaped read interfaces, valid schema hashes/order, and named rule inputs.",
+  "change_classes": ["DATASET_SCHEMA_CHANGE"],
+  "classification_note": "Schema construction/integrity hardening only: no feature additions, order/name/value changes, model retraining, or rule-input contract changes. Existing schema hashes serve as parity evidence; no baseline regeneration is appropriate for unchanged identities.",
+  "affected_files": ["src/features/feature_schema.py", "tests/flow_review/test_fr_243.py", "flow_review/bugs.jsonl", "docs/reference/schemas.md", "docs/topics/model-intent-and-feature-ownership.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_feature_pipeline.py", "tests/test_feature_lineage.py", "tests/test_active_models_registry.py"],
+  "authorities_inspected": ["configs/formulas/market_ontology.yaml: lineage vector_key/vector_index", "src/features/registry/_loader.py", "src/features/feature_schema.py", "src/training/stage1_dataset_builder.py", "src/training/trainer.py: model descriptors and saved checksum", "src/features/dataset_validator.py", "docs/reference/schemas.md", "active_models.yaml", "configs/production/ACTIVE_VERSION", "docs/governance/change_contracts.json"],
+  "unknowns": [],
+  "rollback_boundary": "Revert FR-243 hunks only, preserving FR-240/241/242 and concurrent edits.",
+  "behavior_change_authorized": true,
+  "consumer_boundary": "Model vector descriptors bind declared trained names/order/dimension; named rules retain explicit field contracts. No canonical-vector requirement is added to rules."
+}

@@ -126,7 +126,7 @@ def _formula_of(spec: Mapping) -> Any:
 def _behavior(spec: Mapping) -> dict:
     """Copy only fields the ontology actually states. Missing stays UNMAPPED."""
     inputs = spec.get("depends_on")
-    if inputs is None:
+    if inputs in (None, [], ""):
         inputs = spec.get("source_inputs")
     return {
         "formula": _formula_of(spec),
@@ -165,6 +165,7 @@ def _definition_from_spec(section: str, entry_name: str, spec: Mapping, vector_i
         "ontology_version": spec.get("version", UNMAPPED),
         "vector_index": vector_index,
         "vector_key": (spec.get("lineage") or {}).get("vector_key") or entry_name,
+        "implementation_conformance": spec.get("implementation_conformance", "UNVERIFIED"),
         **behavior,
     }
     definition["definition_hash"] = feature_definition_hash(definition)
@@ -264,7 +265,8 @@ def build_contract() -> dict:
         "full_vector_order": list(CANONICAL_FEATURES),
         "full_vector_dim": len(CANONICAL_FEATURES),
         "economic_claims_allowed": False,
-        "production_formulas_changed": False,
+        "production_formulas_changed": True,
+        "semantic_alignment": "FM-STRUCTURAL-ALIGNMENT-V1",
         "aliases_are_not_equivalence": dict(_READ_ALIASES),
         "features": features,
         "adjacent_concepts": adjacent,
@@ -461,12 +463,16 @@ def check_consumer(
         # definition, including one that is still UNMAPPED, stays UNVERIFIED
         # until a reviewed transformation's output equals the target.
         status = "UNVERIFIED"
+    if status == 'MATCH' and target.get('implementation_conformance') != 'VERIFIED':
+        # Identical declarations or a reviewed alias mapping cannot establish that
+        # the producer measures the independently specified quantity.
+        status = 'UNVERIFIED'
 
     return _result(
         status,
         surface_name,
         target.get("concept_id"),
-        "field comparison against the contracted definition",
+        "declared-field comparison; agreement requires independent producer conformance and a difference requires semantic re-review",
         extra={
             "alias_used": alias_used,
             "alias_is_not_proof": True,
@@ -617,6 +623,8 @@ def evaluate_artifact_binding(
         else:
             # Same object on both sides. MATCH only when every behavior field is concrete.
             status = _compare_fields(slot, _behavior_view(slot))
+            if status == "MATCH" and slot.get("implementation_conformance") != "VERIFIED":
+                status = "UNVERIFIED"
         per_feature.append({"surface_name": name, "resolved_name": name, "status": status})
     return {
         "status": _aggregate_status(item["status"] for item in per_feature),
@@ -676,6 +684,9 @@ def require_training_feature_contract(
                 "UNMAPPED" if slot is None or slot.get("concept_id") == UNMAPPED else "AMBIGUOUS",
                 f"training feature {raw!r} is not a unique contracted concept",
             )
+        if slot.get("implementation_conformance") != "VERIFIED":
+            raise FeatureSemanticIncompatible(
+                "UNVERIFIED", f"training feature {raw!r} has no independent producer conformance evidence")
         implementations[raw] = _behavior_view(slot)
     for name in feature_names:
         raw = str(name)
@@ -895,7 +906,7 @@ def write_reports(dest: Optional[Path] = None) -> dict:
         [
             "",
             "Unresolved edges stay UNMAPPED, AMBIGUOUS, or UNVERIFIED. They are not promoted to MATCH.",
-            "No production formula, model artifact, or config was edited to produce this report.",
+            "Report generation is read-only with respect to trading behavior. The structural alignment separately changed definitions, producers and configuration; original model artifacts remain unpromoted.",
             "",
         ]
     )

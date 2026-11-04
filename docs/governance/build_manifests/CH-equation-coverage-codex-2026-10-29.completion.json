@@ -1,0 +1,24 @@
+{
+  "change_id": "CH-equation-coverage-codex-2026-10-29",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/equation-coverage-codex-2026-10-29.md",
+    "docs/analysis/equation-coverage-codex-2026-10-29.json",
+    "docs/analysis/equation-coverage-codex-2026-10-29.audit.jsonl",
+    "docs/analysis/equation-coverage-codex-2026-10-29.validation.json",
+    "docs/governance/build_manifests/CH-equation-coverage-codex-2026-10-29.impact.json",
+    "docs/governance/build_manifests/CH-equation-coverage-codex-2026-10-29.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "d23701efbcc2+e03af7924321",
+  "completion_status": "BLOCKED",
+  "note": "Known baseline citation failure and concurrent governed changes; validator executes required checks, no completion overclaim.",
+  "validation_artifact": "docs/analysis/equation-coverage-codex-2026-10-29.validation.json"
+}

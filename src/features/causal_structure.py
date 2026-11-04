@@ -182,24 +182,22 @@ def causal_structure_series(
     # swing level on each side as of the previous bar (same book as FeaturePipeline and FM-140/141);
     # a swept or broken level, and the BOS level, are no longer liquidity.
     from features.level_lifecycle import nearest_active_levels
-    from features.feature_pipeline import resolve_liquidity_nan_sentinel
-    _liq_sentinel = resolve_liquidity_nan_sentinel()   # == feature_pipeline.liquidity_nan_sentinel (FM-026)
+    from features.feature_pipeline import resolve_liquidity_decay_coeff
+    decay_coeff = resolve_liquidity_decay_coeff()
     _act_up, _act_dn = nearest_active_levels(high, low, close, sh, sl, k=k)
     act_ref_h = np.concatenate(([np.nan], _act_up[:-1])) if n else _act_up
     act_ref_l = np.concatenate(([np.nan], _act_dn[:-1])) if n else _act_dn
 
-    liq_dist = np.full(n, _liq_sentinel, dtype=np.float64)
-    liq_press = np.full(n, 0.0, dtype=np.float64)
+    liq_dist = np.full(n, np.nan, dtype=np.float64)
+    liq_press = np.full(n, np.nan, dtype=np.float64)
     for i in range(n):
         levels = []
         for v in (act_ref_h[i], act_ref_l[i]):
             if v == v:
                 levels.append(float(v))
         d = float(_FM_CAUSAL["FM-025"](float(close[i]), float(atr[i]), *levels))
-        if d != d:
-            d = _liq_sentinel
         liq_dist[i] = d
-        liq_press[i] = float(_FM_CAUSAL["FM-026"](d))
+        liq_press[i] = float(_FM_CAUSAL["FM-026"](d, decay_coeff=decay_coeff))
 
     # FM-121..123 on the raw NaN last-price arrays, before the 0-fill of the underscore internals.
     from features.structure_sequence import swing_sequence_states
@@ -220,8 +218,8 @@ def causal_structure_series(
         "liquidity_distance": liq_dist,
         "liquidity_pressure_score": liq_press,
         # Internal refs (not CANONICAL_FEATURES — FeatureStore must not inject these)
-        "_last_swing_high_price": np.where(np.isnan(last_h), 0.0, last_h),
-        "_last_swing_low_price": np.where(np.isnan(last_l), 0.0, last_l),
+        "_last_swing_high_price": last_h.copy(),
+        "_last_swing_low_price": last_l.copy(),
         "_sweep_upper": up_ev.astype(np.float64),
         "_sweep_lower": down_ev.astype(np.float64),
     }

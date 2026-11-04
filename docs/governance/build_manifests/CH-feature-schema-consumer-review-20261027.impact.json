@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-feature-schema-consumer-review-20261027",
+  "objective": "Audit the current 79-feature schema and source consumers against ontology/representation contracts, revalidate saved equivalence findings, and preserve evidence without remediation.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/governance/feature_semantic_equivalence_audit.md", "docs/analysis/feature-schema-consumer-semantic-review-2026-10-27.json", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/governance/SEMANTIC_REVIEW_PROTOCOL.md", "configs/formulas/market_ontology.yaml", "configs/formulas/representation_registry/feature_pipeline.yaml", "src/features/feature_schema.py", "src/features/semantic_equivalence.py", "configs/formulas/feature_consumer_branches_v1.json", "src/features/feature_pipeline.py", "src/runtime/live_engine_hook.py", "src/core/feature_store.py", "src/engines/feature_cluster_similarity.py", "src/engines/zone_cluster_score.py", "src/engines/live_engine.py", "src/training/trainer.py", "src/engines/ml_gaussian_engine.py", "src/features/gaussian_schema_contract.py", "configs/production/ACTIVE_VERSION"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this review's documentation/log/manifests. Preserve source, configs, model artifacts and existing review history.",
+  "scope_note": "A dated JSON companion is required because the existing generated audit JSON is a contract-overlay snapshot, not a source audit; preserve that snapshot unchanged. AST references are candidates, not semantic proof. Dynamic calls and complete per-artifact equivalence remain explicitly unverified.",
+  "authority_granted": "User-authorized semantic review of feature schema and respective consumers; no production remediation, registry-concept changes, model training or promotion."
+}

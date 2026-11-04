@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-gpu-current-tp2-only-20261029",
+  "objective": "Restrict current GPU exit validation and CPU booking adapter to the current TP2-only policy; remove historical fixture dependency from the current test suite and test admission through the canonical journal.",
+  "change_classes": ["RESEARCH_PARITY_TRANSCRIPTION"],
+  "affected_files": ["src/research/gpu/cpu_reference.py", "tests/research/test_gpu_exit_parity_current.py", "docs/architecture/execution_state_equation.md", "assistant_project.md", "docs/governance/build_manifests/CH-gpu-current-tp2-only-20261029.impact.json", "docs/governance/build_manifests/CH-gpu-current-tp2-only-20261029.completion.json"],
+  "required_checks_ack": ["tests/research/test_gpu_exit_parity.py", "tests/test_construction_protocol.py"],
+  "authorities_inspected": ["src/config_layer/crt_engine_v2.py", "src/runtime/backtest_v2.py", "src/core/position_sizing.py", "src/research/oracle/crt_exit_walk.py", "src/research/gpu/exit_parity.py", "configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json"],
+  "unknowns": [{"blocking": false, "reason": "Current-policy tests use live CPU authority; historical frozen suite and fixture remain untouched. No historical certification requested."}, {"blocking": false, "reason": "Shared checkout contains extensive pre-existing changes; completion validator may reject undeclared shared surfaces."}, {"blocking": false, "reason": "CUDA correctness and speed are outside this local CPU-only correction."}],
+  "rollback_boundary": "Revert only this task's changes to the CPU booking adapter, current-policy tests and notes; preserve other sessions' work and historical files."
+}

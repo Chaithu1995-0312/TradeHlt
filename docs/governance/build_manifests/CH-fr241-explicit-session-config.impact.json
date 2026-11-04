@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-fr241-explicit-session-config",
+  "objective": "Eliminate cross-pipeline session config contamination by passing config explicitly to the vector classifier; retain FM-052 math, ordinals and default standalone behavior.",
+  "change_classes": [
+    "DERIVED_METRIC_CHANGE"
+  ],
+  "classification_note": "Closest existing class for corrected pipeline session derivation under concurrency. No formula, feature identity, schema, production config or decision-policy change.",
+  "affected_files": [
+    "src/features/feature_pipeline.py",
+    "src/features/session_classifier.py",
+    "tests/test_session_classifier.py",
+    "tests/flow_review/test_fr_241.py",
+    "flow_review/bugs.jsonl",
+    "assistant_project.md",
+    "docs/topics/model-intent-and-feature-ownership.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_geometry_census.py"
+  ],
+  "authorities_inspected": [
+    "configs/formulas/market_ontology.yaml: FM-052",
+    "src/features/session_classifier.py: scalar/vector classification and config resolver",
+    "src/features/feature_pipeline.py: compute_context",
+    "active_models.yaml: session slot",
+    "repo-wide Python call-site search for shared holder and series classifier"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert FR-241 hunks only, retaining concurrent changes already present in the checkout.",
+  "behavior_change_authorized": true
+}

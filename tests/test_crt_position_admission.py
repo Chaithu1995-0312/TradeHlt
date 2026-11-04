@@ -9,14 +9,14 @@ from config_layer.crt_engine_v2 import CRTState, Direction
 from config_layer.crt_setup_handover import HandoverError
 from tests.helpers.crt_config import bar_features_for_test
 from tests.test_crt_constructor import _candle
-from tests.test_crt_setup_handover import _pending
+from tests.test_crt_setup_handover import _approve_stub, _pending
 
 
 def _live():
     engine, _ = _pending()
     engine.reset_lg.should_reset = lambda *args: (False, "")
     engine._session_name_at = lambda candle: "LONDON"
-    engine.risk.approve_with_soft_conf = lambda *args: (True, None, 0.8)
+    _approve_stub(engine)
     result = engine.process_candle(_candle(12, 100, 101, 99, 100.5), "HTF-1",
                                    bar_features=bar_features_for_test())
     assert result['action'] == 'TRADE_OPENED'

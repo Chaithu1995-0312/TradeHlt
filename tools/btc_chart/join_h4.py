@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 import build_month as bm
+from research.resample import bucket_floor  # noqa: E402  (src is on sys.path via build_month)
 
 BINANCE = bm.ROOT / "data/binance/btcusdt_2020_2026/BTCUSDT_H4.csv"
 MT5_M15 = bm.ROOT / "data/research/btc_mt5_pool_20261014/BTCUSD_M15.csv"
@@ -79,7 +80,9 @@ def main() -> None:
     print("load m15 ticks", MT5_M15, flush=True)
     m15 = _frame(MT5_M15, "BTCUSD", "M15")
     m15 = m15[(m15["timestamp"] >= bm.CONTEXT_START) & (m15["timestamp"] <= bm.MONTH_END)].copy()
-    m15["h4_open"] = m15["timestamp"].dt.floor("4h")
+    # Binance H4 windows are the plain UTC grid, so no calendar (the corpus calendar would give
+    # the MT5 01/05 UTC grid this join deliberately does not use).
+    m15["h4_open"] = m15["timestamp"].map(lambda t: bucket_floor(t, "H4"))
     tick_sum = (
         m15.groupby("h4_open")["volume"]
         .sum(min_count=1)

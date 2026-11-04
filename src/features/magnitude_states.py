@@ -194,6 +194,8 @@ class MagnitudeStateEncoder:
         continuous_value: float,
         *,
         series: Sequence[float] | None = None,
+        as_of_index: int | None = None,
+        window: int | None = None,
     ) -> int | None:
         """Return integer bin code, or None when the transform cannot be evaluated."""
         ms = self._specs[name]
@@ -201,6 +203,16 @@ class MagnitudeStateEncoder:
         if not math.isfinite(v):
             return None
         transform = ms.source_transform
+        if transform != "identity":
+            if series is None or as_of_index is None or window is None:
+                return None
+            if type(as_of_index) is not int or type(window) is not int or window <= 0:
+                return None
+            if as_of_index < window - 1 or as_of_index >= len(series):
+                return None
+            series = series[as_of_index - window + 1:as_of_index + 1]
+            if len(series) != window or not all(math.isfinite(float(x)) for x in series):
+                return None
         if transform == "identity":
             x = v
         elif transform == "series_percentile":
@@ -226,9 +238,12 @@ class MagnitudeStateEncoder:
         continuous_value: float,
         *,
         series: Sequence[float] | None = None,
+        as_of_index: int | None = None,
+        window: int | None = None,
     ) -> str:
         """Continuous measurement → declared magnitude state name (or X_ marker)."""
-        code = self.continuous_to_code(name, continuous_value, series=series)
+        code = self.continuous_to_code(name, continuous_value, series=series,
+                                       as_of_index=as_of_index, window=window)
         if code is None:
             return f"{X_PREFIX}UNMAPPED({continuous_value!r})"
         return self._state_encoder.classify_value(name, float(code))
@@ -238,6 +253,8 @@ class MagnitudeStateEncoder:
         features: Mapping[str, float],
         *,
         series_context: Mapping[str, Sequence[float]] | None = None,
+        as_of_index: int | None = None,
+        windows: Mapping[str, int] | None = None,
     ) -> dict[str, str]:
         """Classify all magnitude identities from a feature map (+ optional series).
 
@@ -256,6 +273,8 @@ class MagnitudeStateEncoder:
                 name,
                 float(features[ms.source_feature]),
                 series=series,
+                as_of_index=as_of_index,
+                window=(windows or {}).get(name),
             )
         if missing_src:
             raise KeyError(

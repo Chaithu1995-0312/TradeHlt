@@ -34,7 +34,9 @@ def place_stop(
 ) -> Optional[Stop]:
     """None when stop_price cannot derive a stop. target_policy is required by the
     engine constructor and is not read by stop_price; the caller supplies it."""
-    engine = ExecutionEngine(config, sl_anchor=sl_anchor, target_policy=target_policy)
+    # tp1_partial is required by the constructor and is not read by stop_price.
+    engine = ExecutionEngine(config, sl_anchor=sl_anchor, target_policy=target_policy,
+                             tp1_partial=True)
     price = engine.stop_price(state)
     if price is None:
         return None

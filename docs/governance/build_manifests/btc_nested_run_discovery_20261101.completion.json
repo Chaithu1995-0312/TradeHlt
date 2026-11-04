@@ -1,0 +1,11 @@
+{
+  "change_id": "btc_nested_run_discovery_20261101",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "declared_files": ["src/control_plane/dashboard_api.py", "tests/test_dashboard_run_scope.py", "ui_kits/crt_dashboard/README.md", "assistant_project.md", "docs/governance/build_manifests/btc_nested_run_discovery_20261101.impact.json"],
+  "checks_executed": ["tests/test_dashboard_run_scope.py", "tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py", "tests/test_backtest_lab_api.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Recursive directory discovery exposes 34 existing BTCUSDT native backtest runs. Stable results-relative paths preserve duplicate-name identity and prevent BTCUSD/BTCUSDT mixing. Linked directories and Windows junctions are skipped.",
+  "validation": ["68 targeted tests passed", "Live server returned 34 BTCUSDT runs after idle-service restart", "Browser showed 34 BTCUSDT options and no foreign-instrument options", "Selecting an existing run loaded its evidence; executive API returned HTTP 200, ok=true and matching instrument/run ID", "No backtest, trade or production configuration was changed"],
+  "rollback_boundary": "Only discovery/tests/docs hunks; preserve all other concurrent work."
+}

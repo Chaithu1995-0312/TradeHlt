@@ -1,0 +1,66 @@
+{
+  "change_id": "strategy_playground_review_20261102",
+  "objective": "Polish Trading Playground into recorded strategy/FM and UTC entry-time evidence plus current closed-bar recurrence checks that show trades for manual review only. User chose Show a trade for review; no orders or paper sessions are started.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/control_plane/strategy_playground.py",
+    "src/control_plane/operations.py",
+    "ui_kits/crt_dashboard/strategyPlayground.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/build.cjs",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/README.md",
+    "tests/test_strategy_playground.py",
+    "ui_kits/crt_dashboard/tests/strategy-playground.test.cjs",
+    "assistant_project.md",
+    "ui_kits/crt_dashboard/shared.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.smoke.cjs"
+  ],
+  "authorities_inspected": [
+    "configs/production/ACTIVE_VERSION",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/formula_registry.py",
+    "src/control_plane/research_capabilities.py",
+    "src/research/strategy_execution.py",
+    "src/runtime/backtest_v2.py",
+    "src/strategies/strategy_orchestrator.py",
+    "src/features/feature_pipeline.py",
+    "src/features/strategy_context.py",
+    "src/data_ingestion/corpus_store.py",
+    "src/research/oracle/multi_tp_walk.py",
+    "src/core/position_sizing.py",
+    "src/control_plane/jobs.py",
+    "src/control_plane/dashboard_api.py",
+    "src/control_plane/server.py",
+    "src/control_plane/run_trace_api.py",
+    "active_models.yaml",
+    "docs/governance/geometry_census.jsonl"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's hunks and new Playground files; preserve Claude's account changes, reports, holdout claims, orders, safety latches and all concurrent edits.",
+  "design_decisions": [
+    "Existing TradeRecord.features is the causal entry snapshot. No new feature math or fitted FM filters.",
+    "Timing buckets use existing canonical _group_stats, include wins and losses and remain exploratory.",
+    "FM extrema are descriptive ranges, never optimized rules or entry thresholds. Original strategy compute determines recurrence.",
+    "Latest public-market observation initially supports existing BTCUSDT M15 LONG feed; unsupported scopes are explicit.",
+    "Current source/config identity, closed-bar continuity and quote age checked. Latest review is not risk approval or an execution instruction.",
+    "No source changes to account/risk modules owned by Claude."
+  ]
+}

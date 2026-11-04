@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-fm-policy-review-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.json", "docs/implementation_plan/strategy-feature-model-design-2026-10-27.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED before repository report edits", "Reviewed all 17 strategies, relevant delegated/shared helpers, ontology and caller paths", "46 source/config hashes pinned and unchanged during controlled probes and final verification", "Existing strategy/FM helper suites: 149 passed, 1 stale coverage expectation failed", "Controlled probes reproduced S1 named-session failure, live typed-context loss, S4/FM-030 duplication, S8 representation dependence, S11 side blindness, S16 saturation, S5 zero-proximity policy and S14 scheduling", "Formula registry validate_registry returned []; meaning registry retains two CRT entry-semantics domain errors", "Source-grounding statuses and backtest call guards recorded in JSON", "Required documentation checks: 16 passed, 1 existing citation failure; completion also blocked by unrelated/shared-tree source changes and documentation-only guard", "All 17 plan dispositions, six-column table structure, report/design links, unique tracker section and HTML parsing verified; scoped whitespace check passed"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Scoped FM/policy review delivered for all 17; code fixes and full semantic certification are not claimed. Production source, formulas, models, config and meaning authorities were not modified by this review. Global completion remains subject to shared-tree and documentation floors."
+}

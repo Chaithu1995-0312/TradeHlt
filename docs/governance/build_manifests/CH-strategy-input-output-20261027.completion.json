@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-input-output-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED before editing", "Current inputs and outputs checked against all 17 strategy modules and shared result/base/context contracts", "Target columns explicitly proposed; runtime behavior unchanged by this update", "Verified 17 unique strategy rows, all eight index anchors, source/design links and scoped whitespace", "Construction completion executed: BLOCKED by shared source changes and documentation citation check; 16 passed, 1 failed"],
+  "repo_state_hash": "d23701efbcc2+98618e2b3a68",
+  "completion_status": "BLOCKED",
+  "scope_note": "Documentation delivered. Construction completion is BLOCKED by shared-checkout source changes and existing citation drift; no runtime fixes or full alignment claimed."
+}

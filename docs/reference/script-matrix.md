@@ -12,7 +12,7 @@ python scripts/analysis/generate_script_matrix.py
 Authority: **inventory only** (no promote power). Thin-wrapper purity is **not**
 CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` only.
 
-**Records:** 519
+**Records:** 532
 
 | ID | Category | Lifecycle | Impl status | Path | Purpose |
 |---|---|---|---|---|---|
@@ -535,6 +535,19 @@ CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` onl
 | `SCR-517` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/run_bar_pipeline.py` | One repeatable research pass: corpus_store load -> CRT engine layer-trace run... |
 | `SCR-518` | RESEARCH_RUNNER | ACTIVE | EXTRACTED_TO_SRC | `scripts/research/btc_exit_fit.py` | One-month BTCUSDT (2026-09-08..10-08) stop/target fit: every M15 bar and H4 s... |
 | `SCR-519` | RESEARCH_RUNNER | ACTIVE | LOGIC_IN_SCRIPT | `scripts/research/mode_c_btcusdt_h4_study.py` | Bounded two-month BTCUSDT native H4 research: default strict shared-native pa... |
+| `SCR-520` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/equation_validation.py` | Execution-equation validation (OBSERVATION ONLY). `run` executes the real Bac... |
+| `SCR-521` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/build_equation_map.py` | Read-only joined equation map (user design 2026-11-02): FM formulas, CRT feat... |
+| `SCR-522` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/atlas_update.py` | Regenerate static and interactive FM contracts, states, current resolver decl... |
+| `SCR-523` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/gen_call_flows.py` | Extract function call-flow JSON from Python AST for bounded source review; pr... |
+| `SCR-524` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/pack_flow_review.py` | Read graph/source snapshots and print bounded review or cross-check packets; ... |
+| `SCR-525` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scripts/check_tag.py` | Historical read-only inspection of atlas-data wrapper offsets at a fixed loca... |
+| `SCR-526` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scripts/final_verify.py` | Historical atlas wrapper, JSON and artifact-presence diagnostics using litera... |
+| `SCR-527` | MAINTENANCE | EPHEMERAL | CLOSED_EPHEMERAL | `scripts/fix_tags.py` | RESTRICTED REFERENCE ONLY: obsolete direct atlas-wrapper mutator retained for... |
+| `SCR-528` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scripts/verify_update.py` | Historical atlas date/path/string checks for an October update; literal label... |
+| `SCR-529` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `audit_artifacts.py` | Historical one-off: regex-scrape the atlas artifact catalog cards and check e... |
+| `SCR-530` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `build_fm_vocab.py` | Historical one-off: tokenise the FM formulas in HtmlArtifacts/fm_id_values.ht... |
+| `SCR-531` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scan_region.py` | Historical one-off: print which fm_vocab.json unambiguous names occur in a fi... |
+| `SCR-532` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scan_vars.py` | Historical one-off: print every whole-word occurrence of a curated list of FM... |
 
 ---
 

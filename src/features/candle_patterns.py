@@ -20,7 +20,7 @@ Definitions (corrected spec adopted 2026-10-08, CH-candle-pattern-observations-v
   * Size gate G = range > 0 AND range >= k * ATR_abs. Applied to single-bar patterns and the
     continuous intensities only — not to engulfing / inside bar (their evidence is the sequence).
   * Comparisons are INCLUSIVE where the spec says <= / >=.
-  * Zero-range bar: shares are 0, gate false (no epsilon repair; bad OHLC is rejected upstream by
+  * Zero-range bar: shares are unavailable (NaN), gate false (no epsilon repair; bad OHLC is rejected upstream by
     data_ingestion.ohlcv_schema).
   * Prior swing extremes EXCLUDE the current bar (bars i-k .. i-1); undefined until k prior bars.
   * Two-bar patterns require the previous row to be the immediately preceding bar (`contiguous`);
@@ -88,10 +88,10 @@ class CandlePatternParams:
 # ── scalar identities ────────────────────────────────────────────────────────────────────────
 
 def wick_ratios(open_: float, high: float, low: float, close: float) -> tuple[float, float, float]:
-    """(body, upper wick, lower wick) as shares of the bar range; (0,0,0) on a zero-range bar."""
+    """Range shares; unavailable (NaN,NaN,NaN) on a zero-range bar."""
     rng = _cm.candle_range(high, low)
     if rng <= 0:
-        return 0.0, 0.0, 0.0
+        return float("nan"), float("nan"), float("nan")
     return (_cm.body_size(open_, close) / rng,
             _cm.upper_wick(open_, high, close) / rng,
             _cm.lower_wick(open_, low, close) / rng)
@@ -308,9 +308,9 @@ def compute_all(o, h, l, c, atr_absolute, contiguous, p: CandlePatternParams) ->
     upper = h - np.maximum(o, c)
     lower = np.minimum(o, c) - l
     pos = rng > 0
-    b_hat = np.zeros_like(rng)
-    u_hat = np.zeros_like(rng)
-    d_hat = np.zeros_like(rng)
+    b_hat = np.full_like(rng, np.nan)
+    u_hat = np.full_like(rng, np.nan)
+    d_hat = np.full_like(rng, np.nan)
     np.divide(body, rng, out=b_hat, where=pos)
     np.divide(upper, rng, out=u_hat, where=pos)
     np.divide(lower, rng, out=d_hat, where=pos)

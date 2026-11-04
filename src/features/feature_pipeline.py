@@ -60,7 +60,7 @@ from typing import Optional
 import pandas as pd
 import numpy as np
 
-from features.feature_schema import CANONICAL_FEATURES
+from features.feature_schema import CANONICAL_FEATURES, SCHEMA_VERSION
 from features import candle_patterns as _cp
 from features.schema_validator import validate_features, validate_feature_values, validate_vector
 from features.feature_monitor import FeatureMonitor
@@ -86,7 +86,7 @@ _FP_CFG_KEYS = (
     "macd_fast", "macd_slow", "macd_signal", "trend_strength_window",
     "ema_fast_span", "ema_slow_span",
     # ── Tier 3 BEHAVIORAL (Phase A, 2026-07-19) — no registered identity affected. ──
-    "volume_ma_window", "volume_spike_fixed_fallback",
+    "volume_ma_window",
     "rsi_overbought", "rsi_oversold",
     "range_size_window", "displacement_strong_body_mult",
     "retest_lookback", "retest_atr_band_mult", "double_sweep_window",
@@ -97,7 +97,7 @@ _FP_CFG_KEYS = (
     # import and sets the FC1-A causal delay, not just a window). ──
     "disp_strength_clip_low", "disp_strength_clip_high",      # FM-020
     "retest_depth_clip_low", "retest_depth_clip_high",        # FM-021
-    "liquidity_decay_coeff", "liquidity_nan_sentinel",        # FM-026
+    "liquidity_decay_coeff",                                # FM-026
     # Survivorship guard in finalize() (2026-10-21; were literals 300 / 0.02): rows dropped by NaN canonical features
     # may not exceed max(drop_budget_rows, drop_budget_fraction * input rows).
     "drop_budget_rows", "drop_budget_fraction",
@@ -250,13 +250,12 @@ def resolve_sweep_semantics(cfg: Optional[dict] = None) -> str:
     return value
 
 
-def resolve_liquidity_nan_sentinel(cfg: Optional[dict] = None) -> float:
-    """Distance that stands in for "no usable liquidity level" (FM-026's registered "nan distance -> treated
-    as 10.0"). Single source for the batch pipeline and the causal_structure twin."""
+def resolve_liquidity_decay_coeff(cfg: Optional[dict] = None) -> float:
+    """Resolve the declared pressure decay; missing references have no numeric substitute."""
     if cfg is None:
         from config_layer.production_config import get_prod_section
         cfg = get_prod_section("feature_pipeline")
-    return float(_require_fp_cfg(cfg, "liquidity_nan_sentinel"))
+    return float(_require_fp_cfg(cfg, "liquidity_decay_coeff"))
 
 
 def resolve_swing_window(cfg: Optional[dict] = None) -> int:
@@ -296,8 +295,9 @@ def resolve_double_sweep_window(cfg: Optional[dict] = None) -> int:
 def required_warmup_rows(cfg: Optional[dict] = None) -> int:
     """THE single source of truth for the canonical feature warmup (rows `finalize()` drops).
 
-    `finalize()` drops every row carrying NaN in ANY column of ``CANONICAL_FEATURES``. Exactly one
-    canonical column sets that floor — ``trend_strength_z`` — through a four-stage rolling chain:
+    `finalize()` excludes only this leading history prefix and rejects later
+    nonfinite canonical values. On the active configuration ``trend_strength_z``
+    sets the floor through a four-stage rolling chain:
 
         ma_20          = close.rolling(ma_periods[0]).mean()      first valid @ ma_periods[0] - 1
         ma_slope_20    = ma_20.diff()                             first valid @ ma_periods[0]
@@ -324,11 +324,22 @@ def required_warmup_rows(cfg: Optional[dict] = None) -> int:
     number (the F-018/F-056/F-057 split-brain class). `BacktestRunner` now resolves the true value
     here and refuses to start when its configured warmup is shorter.
     """
+    # Other configured dependencies can exceed the trend chain. The adaptive
+    # volume threshold needs valid ratios, not ratio-one warmup placeholders.
     cfg = _resolve_feature_pipeline_cfg(cfg)
     ma_fast = int(_require_fp_cfg(cfg, "ma_periods")[0])
     trend_window = int(_require_fp_cfg(cfg, "trend_strength_window"))
     zscore_window = int(_require_fp_cfg(cfg, "zscore_window"))
-    return ma_fast + (trend_window - 1) + (zscore_window - 1)
+    trend_warmup = ma_fast + (trend_window - 1) + (zscore_window - 1)
+    return max(
+        trend_warmup,
+        int(_require_fp_cfg(cfg, "atr_period")),
+        int(_require_fp_cfg(cfg, "rsi_period")),
+        zscore_window - 1,
+        int(_require_fp_cfg(cfg, "volume_ma_window")) - 1,
+        int(_require_fp_cfg(cfg, "volume_ma_window"))
+        + int(_require_fp_cfg(cfg, "volume_spike_min_samples")) - 2,
+    )
 
 
 def __getattr__(name: str):
@@ -505,6 +516,17 @@ class FeaturePipeline:
         # exception, 2026-07-18). `cfg=None` means "resolve from canonical config",
         # never "use a hardcoded fallback" -- resolution is strict, no silent defaults.
         self._fp_cfg = _resolve_feature_pipeline_cfg(cfg)
+        self.df.attrs["semantic_contract"] = {
+            "id": "FM-STRUCTURAL-ALIGNMENT-V1", "supported_mt5_input_contract": "MT5-TERMINAL-FIELDS-V2",
+            "source_measurement_contract": df.attrs.get('measurement_contract_id'),
+            "schema_version": SCHEMA_VERSION,
+            "normalization_basis": self._fp_cfg['normalization_basis'],
+            "sweep_semantics": self._fp_cfg['sweep_semantics'],
+            "identity_scope": 'CURRENT' if self._fp_cfg['normalization_basis'] == 'atr_absolute' and self._fp_cfg['sweep_semantics'] == 'e01_lifecycle' else 'HISTORICAL_VARIANT_REQUIRES_QUALIFIED_IDENTITIES',
+            "volume_basis": df.attrs.get("volume_basis", "UNKNOWN"),
+            "price_basis": df.attrs.get("price_basis", "UNKNOWN"),
+            "historical_source_binding_verified": bool(df.attrs.get("source_binding_verified", False)),
+        }
         self._validate_input()
 
     # ------------------------------------------------------------------
@@ -561,8 +583,9 @@ class FeaturePipeline:
         # volume_ratio / volume_spike below bind to source `volume` only.
         if "mt5_tick_count" in df.columns:
             df["mt5_tick_count"] = pd.to_numeric(df["mt5_tick_count"], errors="coerce")
-        # Detect FX "dead volume": all zeros or all NaN after numeric coercion
-        vol_is_dead = bool(raw_vol.fillna(0.0).max() == 0)
+        # Input integrity already refused missing volume. Diagnose actual zeros
+        # without turning missing observations into synthetic zero volume.
+        vol_is_dead = bool(raw_vol.notna().all() and raw_vol.eq(0).all())
 
         # Always emit explicit proxy identity (formula: high - low).
         proxy = df["high"] - df["low"]
@@ -582,22 +605,21 @@ class FeaturePipeline:
         df["volume_ratio"] = np.where(
             df["volume_ma20"] > 0,
             raw_vol / df["volume_ma20"],
-            1.0,
+            np.nan,
         )
         # Proxy-derived ratio available only under an explicit name (not volume_ratio).
         proxy_ma20 = proxy.rolling(_vol_win).mean()
+        bound_tick_count = (df.attrs.get('volume_basis') == 'MT5_BAR_TICK_COUNT'
+                            and df.attrs.get('source_binding_verified') is True)
+        df["volume_ratio_valid"] = df["volume_ma20"].gt(0) & df["volume_ma20"].notna() & bound_tick_count
         df["volume_range_proxy_ratio"] = np.where(
             proxy_ma20 > 0,
             proxy / proxy_ma20,
-            1.0,
+            np.nan,
         )
 
-        # Fixed-threshold seed; promote_volume_spike() later overwrites this with the adaptive
-        # percentile version. SAME constant as that method's fallback -> ONE config key
-        # (feature_pipeline.volume_spike_fixed_fallback), deliberately not two.
-        df["volume_spike"] = (
-            df["volume_ratio"] > self._fp_cfg["volume_spike_fixed_fallback"]
-        ).astype(np.int8)
+        # No fixed-rule seed: the adaptive producer owns volume_spike. Unready
+        # ratios are unavailable and cannot seed its trailing distribution.
 
         self.df = df
 
@@ -640,8 +662,12 @@ class FeaturePipeline:
         delta = df["close"].diff()
         gain = delta.clip(lower=0).rolling(_rsi_p).mean()
         loss = (-delta.clip(upper=0)).rolling(_rsi_p).mean()
-        rs = gain / (loss + 1e-9)
-        df["rsi_14"] = (100.0 - (100.0 / (1.0 + rs))).clip(0.0, 100.0)  # structural: RSI 0..100 scale
+        rs = gain / loss.where(loss > 0)
+        rsi = 100.0 - 100.0 / (1.0 + rs)
+        rsi = rsi.mask((loss == 0) & (gain > 0), 100.0)
+        rsi = rsi.mask((loss > 0) & (gain == 0), 0.0)
+        rsi = rsi.mask((loss == 0) & (gain == 0), 50.0)
+        df["rsi_14"] = rsi.clip(0.0, 100.0)
 
         # rsi_state thresholds: config feature_pipeline.rsi_overbought / rsi_oversold.
         # Tier 3 BEHAVIORAL — `rsi_state` is NON-canonical and is not part of FM-042's formula,
@@ -778,11 +804,7 @@ class FeaturePipeline:
         # also owns the (deliberately separate) session FILTER vocabulary. Inlining it here is how
         # the v3.0 encoding drifted away from feature_schema.SESSION_MAP by a permutation.
         from features import session_classifier as _sc
-        _sc.set_series_config(self._fp_cfg)
-        try:
-            df["session"] = _sc.classify_session_feature_series(df["hour_of_day"])
-        finally:
-            _sc.set_series_config(None)
+        df["session"] = _sc.classify_session_feature_series(df["hour_of_day"], cfg=self._fp_cfg)
 
         self.df = df
 
@@ -905,9 +927,12 @@ class FeaturePipeline:
             # internal (non-vector) columns so FM-092 double_sweep reads events, not the signed
             # slot. UPPER-first projection into the slot (declared encoding).
             from features.level_lifecycle import swing_level_sweeps
-            up, down = swing_level_sweeps(df["high"].to_numpy(), df["low"].to_numpy(),
+            up, down, up_extent, down_extent, sweep_events = swing_level_sweeps(df["high"].to_numpy(), df["low"].to_numpy(),
                                           df["close"].to_numpy(), df["swing_high"].to_numpy(),
-                                          df["swing_low"].to_numpy(), k=_s)
+                                          df["swing_low"].to_numpy(), k=_s, return_observations=True)
+            df["sweep_upper_overshoot"] = up_extent
+            df["sweep_lower_overshoot"] = down_extent
+            df["sweep_events"] = sweep_events
             df["_e01_sweep_upper"] = up
             df["_e01_sweep_lower"] = down
             df["liquidity_sweep"] = np.where(up == 1, 1, np.where(down == 1, -1, 0)).astype(np.int8)
@@ -937,7 +962,7 @@ class FeaturePipeline:
             _z_win = self._fp_cfg["zscore_window"]
             rolling_mean = df[col].rolling(_z_win).mean()
             rolling_std  = df[col].rolling(_z_win).std(ddof=1)
-            df[col] = (df[col] - rolling_mean) / (rolling_std + 1e-9)
+            df[col] = (df[col] - rolling_mean) / rolling_std.where(rolling_std > 0)
 
         # v4.0: z-score into a SEPARATE column so the source keeps its declared meaning.
         _z_win = self._fp_cfg["zscore_window"]
@@ -949,7 +974,7 @@ class FeaturePipeline:
                 )
             rolling_mean = df[src_col].rolling(_z_win).mean()
             rolling_std  = df[src_col].rolling(_z_win).std(ddof=1)
-            df[dst_col] = (df[src_col] - rolling_mean) / (rolling_std + 1e-9)
+            df[dst_col] = (df[src_col] - rolling_mean) / rolling_std.where(rolling_std > 0)
         self.df = df
 
     # ------------------------------------------------------------------
@@ -976,13 +1001,13 @@ class FeaturePipeline:
         df["body_ratio"] = np.where(                               # == candle_math.body_ratio
             df["candle_range"] > 0,
             df["body_size"] / df["candle_range"],
-            0.0
+            np.nan
         ).astype(np.float32)
 
         df["price_position"] = np.where(
             df["candle_range"] > 0,
             (df["close"] - df["low"]) / df["candle_range"],
-            0.5  # structural: zero-range candle sits at the midpoint of its own range
+            np.nan  # no position fraction is observed when the range is zero
         ).astype(np.float32)
 
     def compute_canonical_volatility_features(self) -> None:
@@ -990,9 +1015,9 @@ class FeaturePipeline:
         df = self.df
 
         df["atr"] = np.where(
-            df["close"] > 0,
+            (df["close"] > 0) & np.isfinite(df["close"]) & np.isfinite(df["atr_14_raw"]),
             df["atr_14_raw"] / df["close"],
-            0.0
+            np.nan
         ).astype(np.float32)
 
         # Window: config feature_pipeline.range_size_window (Tier 3 — `range_size` is
@@ -1003,13 +1028,14 @@ class FeaturePipeline:
         df["range_size"] = np.where(
             df["close"] > 0,
             (range_high - range_low) / df["close"],
-            0.0
+            np.nan
         ).astype(np.float32)
 
         df["volatility_ratio"] = np.where(
-            (df["atr"] > 0) & (df["close"] > 0),
+            (df["atr"] > 0) & (df["close"] > 0) & np.isfinite(df["atr"])
+            & np.isfinite(df["close"]) & np.isfinite(df["high"]) & np.isfinite(df["low"]),
             (df["high"] - df["low"]) / (df["atr"] * df["close"]),
-            1.0
+            np.nan
         ).astype(np.float32)
 
     def compute_candle_patterns(self) -> None:
@@ -1129,6 +1155,9 @@ class FeaturePipeline:
             self._fp_cfg["retest_atr_band_mult"] * df["atr"] * df["close"]
         )
         df["retest_flag"] = (recent_sweep & near_fast_ema).astype(np.int8)
+        if self._fp_cfg["sweep_semantics"] == "e01_lifecycle":
+            # Qualified FM-094 transport; legacy FM-061 is a distinct profile.
+            df["retest_flag_e01"] = df["retest_flag"]
 
         # Double sweep: both sweep directions seen in a short recent window.
         # Config: feature_pipeline.double_sweep_window (Tier 3 — `double_sweep` is unregistered).
@@ -1184,9 +1213,11 @@ class FeaturePipeline:
         # still cleanly dropped via the NaN fallbacks in disp_strength / ema_spread
         # / momentum_score, so no invalid warm-up samples leak through.
         df["retest_depth"] = np.where(
-            (df["retest_flag"] == 1) & (df["atr"] > 0) & (df["close"] > 0),
-            (df["close"] - df["ema_fast"]).abs() / (df["atr"] * df["close"]),
-            0.0,
+            df["retest_flag"] == 0, 0.0,
+            np.where(
+                (df["retest_flag"] == 1) & (df["atr"] > 0) & (df["close"] > 0)
+                & np.isfinite(df["atr"]) & np.isfinite(df["close"]) & np.isfinite(df["ema_fast"]),
+                (df["close"] - df["ema_fast"]).abs() / (df["atr"] * df["close"]), np.nan),
         ).astype(np.float32)
         # TUNABLE STRUCTURAL — bounds are part of FM-021's registered formula.
         df["retest_depth"] = df["retest_depth"].clip(
@@ -1200,18 +1231,20 @@ class FeaturePipeline:
         # (the retest_flag candle IS the first candle of its group) — giving
         # zero variance in training data.  Grouping by sweep events instead
         # yields N=2–5 at a typical retest candle, producing a meaningful signal.
-        # Guard: `liquidity_sweep` may be absent in minimal test DataFrames or
-        # partial pipeline runs; fall back to retest_flag grouping in that case.
-        if "liquidity_sweep" in df.columns:
-            sweep_groups = (df["liquidity_sweep"] != 0).astype(int).cumsum()
-        else:
-            sweep_groups = df["retest_flag"].eq(1).cumsum()
+        # Event age must be founded by the declared sweep dependency. A retest
+        # flag is a different event and cannot substitute for missing sweeps.
+        if "liquidity_sweep" not in df.columns:
+            raise ValueError("compute_canonical_temporal_features: missing liquidity_sweep dependency")
+        sweep_values = df["liquidity_sweep"]
+        if not (np.isfinite(sweep_values) & sweep_values.isin([-1, 0, 1])).all():
+            raise ValueError("compute_canonical_temporal_features: liquidity_sweep must be an available -1/0/+1 event; no inferred founding")
+        sweep_groups = (sweep_values != 0).astype(int).cumsum()
         bars_since_sweep = df.groupby(sweep_groups).cumcount()
-        df["candles_since_sweep"] = np.where(
-            sweep_groups > 0,
-            bars_since_sweep,
-            0,
-        ).astype(np.int16)
+        # Preserve long elapsed-bar counts; int16 wraps negative after 32767.
+        df["candles_since_sweep"] = bars_since_sweep.where(sweep_groups > 0).astype(np.float64)
+
+        df["candles_since_sweep_valid"] = sweep_groups.gt(0)
+        df["retest_depth_valid"] = (df["retest_flag"] == 1) & df["atr"].gt(0) & df["close"].gt(0)
 
     def compute_liquidity_distance(self) -> None:
         """
@@ -1260,13 +1293,11 @@ class FeaturePipeline:
         df["liquidity_distance"] = nearest.clip(lower=0.0).astype(np.float32)
 
         # Pressure score: exp(decay × distance) → high score when price near liquidity.
-        # TUNABLE STRUCTURAL — the decay coefficient and the NaN sentinel are both written into
-        # FM-026's registered formula ("clip(exp(-0.5 * liquidity_distance), 0.0, 1.0); nan
-        # distance -> treated as 10.0"); changing either redefines the identity.
+        # A missing level/distance cannot become an invented distance or pressure.
         df["liquidity_pressure_score"] = (
             np.exp(
                 self._fp_cfg["liquidity_decay_coeff"]
-                * df["liquidity_distance"].fillna(self._fp_cfg["liquidity_nan_sentinel"])
+                * df["liquidity_distance"]
             )
         ).clip(0.0, 1.0).astype(np.float32)
 
@@ -1280,18 +1311,15 @@ class FeaturePipeline:
         different volume characteristics. Adaptive percentile adjusts to the
         instrument's own distribution.
 
-        Overwrites the 'volume_spike' column (computed earlier in
-        compute_volume_features() with a fixed threshold).
+        The sole producer of volume_spike; no earlier fixed-rule seed is used.
 
-        Falls back to fixed 1.5× threshold when rolling window has < 20 samples.
+        Unavailable until the configured minimum number of valid ratios exists.
         No lookahead: rolling window uses trailing only (no center=True).
         """
         df = self.df
 
-        # Tier 3 BEHAVIORAL — `volume_spike` has no FM id. Note _FIXED_FALLBACK reads the SAME
-        # config key as the seed threshold in compute_volume_features(); one concept, one key.
+        # FM-063: one adaptive equation, with explicit readiness.
         _ADAPTIVE_WINDOW     = self._fp_cfg["volume_spike_adaptive_window"]
-        _FIXED_FALLBACK      = self._fp_cfg["volume_spike_fixed_fallback"]
         _MIN_SAMPLES         = self._fp_cfg["volume_spike_min_samples"]
         _PERCENTILE          = self._fp_cfg["volume_spike_percentile"]
 
@@ -1300,9 +1328,8 @@ class FeaturePipeline:
             window=_ADAPTIVE_WINDOW, min_periods=_MIN_SAMPLES
         ).quantile(_PERCENTILE / 100.0)
 
-        # Where rolling threshold is available use adaptive; else use fixed fallback
-        threshold = rolling_thresh.where(rolling_thresh.notna(), _FIXED_FALLBACK)
-        df["volume_spike"] = (vol_ratio > threshold).astype(np.int8)
+        ready = np.isfinite(vol_ratio) & np.isfinite(rolling_thresh)
+        df["volume_spike"] = np.where(ready, (vol_ratio > rolling_thresh).astype(float), np.nan)
 
         self.df = df
 
@@ -1397,7 +1424,19 @@ class FeaturePipeline:
         # NaN columns); side 0 = none.
         from features.strategy_context import ZONE_COLUMNS, active_zone_bounds
         zone_cols = {c: np.full(n, np.nan, dtype=np.float64) for c in ZONE_COLUMNS}
+        from features.structural_target_context import ExactTargetPublisher, TARGET_CONTEXT_SCHEMA
+        targets = ExactTargetPublisher(str(df.attrs.get("instrument") or ""), self.timeframe)
+        target_cols = {
+            name: np.full(n, np.nan, dtype=float) if kind == "price"
+            else np.full(n, None, dtype=object)
+            for name, kind in TARGET_CONTEXT_SCHEMA.items()
+        }
 
+        from features.formula_registry import compute_derived, load_ontology
+        distance_ontology = load_ontology()
+        _raw_kinds = ("order_block", "fvg", "breaker", "mitigation_block", "pdh", "pdl",
+                      "eqh", "eql", "rejection_bull", "rejection_bear")
+        raw_distances = {name: np.full(n, np.nan, dtype=np.float64) for name in _raw_kinds}
         window: list = []
         d1_builder = ParentCandleBuilder("D1", keep=2, calendar=self.calendar)
 
@@ -1436,8 +1475,16 @@ class FeaturePipeline:
             rej_bear_p[i] = rejection_bear_present(window, k)
             rej_bull_d[i] = rejection_bull_distance(window, k, atr_i)
             rej_bear_d[i] = rejection_bear_distance(window, k, atr_i)
-            for _zc, _zv in active_zone_bounds(window, k, ev).items():
+            zone_values = active_zone_bounds(window, k, ev)
+            for raw_kind in _raw_kinds:
+                raw_distances[raw_kind][i] = compute_derived(
+                    raw_kind + "_distance_direct_atr", ontology=distance_ontology, window=window, k=k, atr=atr_i,
+                    close=c.close, d1_parent_history=d1_builder.parent_history, break_events=ev)
+            for _zc, _zv in zone_values.items():
                 zone_cols[_zc][i] = _zv
+            for name, value in targets.publish(window, k, atr_i, d1_builder.parent_history,
+                                               zone_values).items():
+                target_cols[name][i] = value
 
         # One defragmenting copy (values unchanged): by here the frame has had >100 single-column
         # inserts, and pandas warns on every further one (the 15 SMC columns below).
@@ -1462,6 +1509,11 @@ class FeaturePipeline:
         df["rejection_bear_distance"] = rej_bear_d
         for _zc, _arr in zone_cols.items():
             df[_zc] = _arr
+        for name, values in target_cols.items():
+            df[name] = values
+        for name, values in raw_distances.items():
+            df[name + "_distance_direct_atr"] = values
+            df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
 
         # change_of_character: vectorized, pure algebra over already-computed columns.
         df["change_of_character"] = [
@@ -1476,10 +1528,31 @@ class FeaturePipeline:
     # FINAL CLEANUP
     # ------------------------------------------------------------------
     def finalize(self) -> pd.DataFrame:
+        """Exclude the derived warmup prefix; refuse unavailable later inputs.
+
+        History remains available to every producer until this boundary. Never
+        compress the decision timeline by silently dropping an interior bar.
+        Noncanonical reference/diagnostic columns may remain unavailable.
+        """
         n_before = len(self.df)
-        df = self.df
-        df = df.replace([np.inf, -np.inf], np.nan)
-        df = df.dropna(subset=list(CANONICAL_FEATURES)).reset_index(drop=True)
+        missing = [name for name in CANONICAL_FEATURES if name not in self.df.columns]
+        if missing:
+            raise ValueError(f"finalize: missing canonical feature columns: {missing}")
+        warmup = min(required_warmup_rows(self._fp_cfg), n_before)
+        df = self.df.iloc[warmup:].copy()
+        values = df[list(CANONICAL_FEATURES)].to_numpy(dtype=float)
+        invalid = ~np.isfinite(values)
+        if invalid.any():
+            affected = np.flatnonzero(invalid.any(axis=1))
+            counts = {name: int(invalid[:, i].sum()) for i, name in enumerate(CANONICAL_FEATURES)
+                      if invalid[:, i].any()}
+            positions = (affected[:10] + warmup).tolist()
+            raise ValueError(
+                f"finalize: unavailable canonical values after warmup ({warmup} rows); "
+                f"source row positions={positions}, columns={counts}. "
+                "No rows were silently removed or filled. Review source validity and reference availability."
+            )
+        df = df.reset_index(drop=True)
         n_after    = len(df)
         drop_count = n_before - n_after
         drop_pct   = 100.0 * drop_count / max(n_before, 1)
@@ -1584,11 +1657,11 @@ class FeaturePipeline:
                 f"expected {expected_width}, got {vectors.shape[1]}"
             )
 
-        # Assertion 3: no NaN
-        nan_count = np.isnan(vectors).sum()
-        if nan_count > 0:
+        # Casting to float32 can overflow otherwise finite float64 values.
+        invalid_count = int((~np.isfinite(vectors)).sum())
+        if invalid_count > 0:
             raise ValueError(
-                f"FeaturePipeline: feature vector contains {nan_count} NaN value(s). "
+                f"FeaturePipeline: feature vector contains {invalid_count} nonfinite value(s). "
                 "Check warmup period or input data quality."
             )
 
@@ -1647,13 +1720,13 @@ class FeaturePipeline:
             for _, row in df[list(_drift_cols)].iterrows():
                 feat = row.to_dict()
                 self.monitor.update(feat)
-                if self.monitor.detect_drift(feat):
+                if self.monitor.detect_drift(feat, threshold=self.monitor.soft_threshold):
                     n_drift += 1
             if n_drift > 0:
                 logger.warning(
                     "FeatureMonitor: %d/%d rows flagged as drift in this batch "
-                    "(Z > %.1f on retest_depth/body_ratio/disp_strength).",
-                    n_drift, len(df), 2.5,
+                    "(Z > %s on retest_depth/body_ratio/disp_strength).",
+                    n_drift, len(df), self.monitor.soft_threshold,
                 )
             else:
                 logger.info(

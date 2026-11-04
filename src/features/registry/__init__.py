@@ -157,6 +157,8 @@ def validate_registry(ontology: dict | None = None) -> list[str]:
         if lc in ("registered", "parity_verified", "consumable", "deprecated") and not fid:
             problems.append(f"{section} '{name}': lifecycle {lc!r} requires an id")
 
+    from features.registry.semantic_contracts import validate_semantic_contracts
+    problems.extend(validate_semantic_contracts(ont))
     problems.extend(_validate_spec_schema(ont))
     problems.extend(validate_research_registry(ont))
     return problems

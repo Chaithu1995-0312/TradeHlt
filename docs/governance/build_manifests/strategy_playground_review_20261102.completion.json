@@ -1,0 +1,49 @@
+{
+  "change_id": "strategy_playground_review_20261102",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "declared_files": [
+    "src/control_plane/strategy_playground.py",
+    "src/control_plane/operations.py",
+    "ui_kits/crt_dashboard/strategyPlayground.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/build.cjs",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/README.md",
+    "tests/test_strategy_playground.py",
+    "ui_kits/crt_dashboard/tests/strategy-playground.test.cjs",
+    "assistant_project.md",
+    "ui_kits/crt_dashboard/shared.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.smoke.cjs",
+    "docs/governance/build_manifests/strategy_playground_review_20261102.impact.json"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "PENDING",
+  "checks_executed": [
+    "tests/test_strategy_playground.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_research_execution.py",
+    "node --test ui_kits/crt_dashboard/tests/*.test.cjs",
+    "ui_kits/crt_dashboard/tests/strategy-playground.smoke.cjs"
+  ],
+  "checks_summary": "106 passed, one runtime-boundary failure in other files; six Node suites and headless Edge smoke passed.",
+  "baseline": "56 passed, one existing paper daily-limit test failed before implementation.",
+  "limitations": [
+    "Current public recurrence supports BTCUSDT M15 LONG only.",
+    "No profitability or account/broker approval established.",
+    "Concurrent governed changes remain outside this task's declaration."
+  ],
+  "session_log_recovery": "Claude latest full backup plus newer appended entries restored; both byte sequences verified."
+}

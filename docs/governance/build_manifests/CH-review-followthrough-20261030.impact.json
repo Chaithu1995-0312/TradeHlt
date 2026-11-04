@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-review-followthrough-20261030",
+  "objective": "Fix confirmed residual CSV candle-count parsing and correct reviewed goal/evidence statements without changing account policy or inventing BTC costs.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/runtime/backtest_v2.py", "tests/flow_review/test_fr_058.py", "docs/architecture/goal.md", "flow_review/SWEEP_2026-10-30.md", "assistant_project.md", "docs/governance/build_manifests/CH-review-followthrough-20261030.impact.json", "docs/governance/build_manifests/CH-review-followthrough-20261030.completion.json"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "authorities_inspected": ["CLAUDE.md", "docs/memory/runtime-memory.md", "docs/architecture/signal-flow.md", "configs/formulas/market_ontology.yaml", "src/features/registry/derived_registry.py", "docs/governance/geometry_census.jsonl", "active_models.yaml", "configs/production/ACTIVE_VERSION", "src/runtime/backtest_v2.py", "src/core/position_sizing.py", "src/data_ingestion/corpus_store.py", "tests/flow_review/test_fr_058.py", "docs/architecture/goal.md"],
+  "unknowns": [{"blocking": false, "reason": "Concurrent edits already exist in runtime and tests; preserve those edits, run current-source regression rather than compare historical measurements."}, {"blocking": false, "reason": "BTC historical costs, quote conversion and funded spot enforcement are unresolved and excluded from this change; no production configuration or economic performance changes."}],
+  "behavior_change": "Count parsed nonempty CSV records instead of physical lines, matching the existing streaming blank-cell predicate. No new feature formula or account decision rule.",
+  "rollback_boundary": "Revert only this task's count implementation, regression expansion, goal wording and uniquely identified sweep/log/manifests, preserving concurrent edits."
+}

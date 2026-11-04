@@ -1,7 +1,12 @@
-"""Array parity for the frozen confirmed-position gross exit contract.
+"""Array parity for the confirmed-position gross exit contract.
 
-Research transcription only. The numeric oracle is
-``results/research/crt_exit_alignment_20261019_v2/cpu_exit_vectors.json``.
+Research transcription only. Two CPU oracles: the frozen
+``results/research/crt_exit_alignment_20261019_v2/cpu_exit_vectors.json`` (partial-ON
+vectors; its one partial-OFF vector predates the TP2-final rule and is reported as
+superseded), and the LIVE reference ``research.gpu.cpu_reference.reference_rows``, which
+drives today's engine (``research.oracle.crt_exit_walk.walk_crt``) on the same cases.
+TP1 partial off (2026-10-29) = TP1 is not an event; the whole position exits at TP2 or the
+original stop. Money (costs, tax, INR) is booked on CPU by ``cpu_reference.book_rows``.
 This module does not write that file, does not price cost or net R, and does
 not change production behaviour.
 
@@ -309,6 +314,10 @@ def _ledger_price(before: str, result: str, filled: bool, partial_on: bool, frac
         if before == "TP1" and partial_on:
             return fraction * target_one + (1.0 - fraction) * bar_close, "TP1_TIMEOUT"
         return bar_close, "TIMEOUT"
+    if result == "BACKTEST_END":
+        if before == "TP1" and partial_on:
+            return fraction * target_one + (1.0 - fraction) * bar_close, "BACKTEST_END"
+        return bar_close, "BACKTEST_END"
     if result == "STOPPED":
         if before == "TP1" and partial_on:
             return fraction * target_one + (1.0 - fraction) * stop_level, "TP1_BE_STOP"
@@ -402,13 +411,19 @@ def walk_cases(cases: list[dict], *, backend: str = "torch", dtype: str = "float
         second_touch = xp.where(is_long, bar_high >= target_two, bar_low <= target_two)
         phase_tp1 = status == _TP1
         runner_trigger = xp.where(stop_touch, stop_level, xp.where(second_touch, target_two, bar_close))
-        open_trigger = xp.where(stop_touch, stop_level, xp.where(first_touch, target_one, bar_close))
+        partial_open_trigger = xp.where(stop_touch, stop_level, xp.where(first_touch, target_one, bar_close))
+        # TP1 partial off (TP2 final, 2026-10-29): an OPEN trade is triggered by its stop or
+        # TP2 only, exactly like the runner (CRTEngine._intrabar_trigger_price).
+        open_trigger = xp.where(partial_enabled, partial_open_trigger, runner_trigger)
         touch_trigger = xp.where(phase_tp1, runner_trigger, open_trigger)
         trigger = xp.where(intrabar, touch_trigger, bar_close)
 
-        hit_second = phase_tp1 & xp.where(is_long, trigger >= target_two, trigger <= target_two)
+        # ExecutionEngine.update_trade: TP2 > SL > TP1. A trigger through TP2 books TP2 from
+        # either status (FR-016: a close-only gap through TP2 on an OPEN trade).
+        hit_second = xp.where(is_long, trigger >= target_two, trigger <= target_two)
         hit_stop = xp.where(is_long, trigger <= stop_level, trigger >= stop_level)
-        hit_first = (~phase_tp1) & xp.where(is_long, trigger >= target_one, trigger <= target_one)
+        hit_first = (~phase_tp1) & partial_enabled & xp.where(
+            is_long, trigger >= target_one, trigger <= target_one)
         res = xp.full_i64(n, _UNCHANGED)
         res = xp.where(hit_first, _TP1, res)
         res = xp.where(hit_stop, _STOPPED, res)
@@ -476,8 +491,13 @@ def walk_cases(cases: list[dict], *, backend: str = "torch", dtype: str = "float
     for i, row in enumerate(prepared):
         if not closed[i] and row["end_of_feed"] and len(row["future"]) <= row["max_forward"]:
             last = row["future"][-1] if row["future"] else row["entry_candle"]
+            exit_raw, reason = _ledger_price(
+                _STATUS_NAME[int(xp.item(status, i))], "BACKTEST_END", False,
+                row["partial_enabled"], row["fraction"], row["target_one"], row["target_two"],
+                float(xp.item(stop_level, i)), float(last["close"]),
+            )
             outcomes[i] = _outcome(
-                "BACKTEST_END", float(last["close"]), row["entry_price"], row["is_long"],
+                reason, exit_raw, row["entry_price"], row["is_long"],
                 row["risk_distance"], last["index"] - row["entry_index"], bars_to_tp1[i],
                 float(xp.item(favourable, i)), float(xp.item(adverse, i)),
             )
@@ -592,7 +612,11 @@ def compare_frozen(*, backend: str = "torch", exit_abs_tol: float, rr_abs_tol: f
     document = json.loads(payload.decode("utf-8"))
     if document.get("gpu_executed") is not False:
         raise ValueError("frozen fixture gpu_executed is not false; refusing to treat it as the CPU oracle")
-    vectors = document["vectors"]
+    # The partial-OFF vectors were frozen when "partial off" closed the whole trade at TP1;
+    # since 2026-10-29 it means TP2-only (no config may enable a partial, require_tp2_final).
+    # They are reported, not compared; the live CPU reference covers the current policy.
+    superseded = [row for row in document["vectors"] if not row["inputs"]["partial_tp_enabled"]]
+    vectors = [row for row in document["vectors"] if row["inputs"]["partial_tp_enabled"]]
     walked = walk_cases(
         [{**row["inputs"], "direction": row["direction"]} for row in vectors],
         backend=backend,
@@ -606,6 +630,8 @@ def compare_frozen(*, backend: str = "torch", exit_abs_tol: float, rr_abs_tol: f
         "cupy_available": backend_status()["cupy_available"],
         "frozen_sha256": digest,
         "frozen_gpu_executed": False,
+        "n_superseded": len(superseded),
+        "superseded_reason": "partial-OFF vectors frozen under close-at-TP1; TP2 final since 2026-10-29",
         "economic_claims_allowed": False,
     })
     return report

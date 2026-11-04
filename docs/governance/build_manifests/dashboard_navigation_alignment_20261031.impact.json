@@ -1,0 +1,11 @@
+{
+  "change_id": "dashboard_navigation_alignment_20261031",
+  "objective": "Align dashboard navigation labels, run context, empty states and responsive workspace presentation without changing trading or backend behavior.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/app.jsx", "ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/clientWorkspace.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "authorities_inspected": ["ui_kits/crt_dashboard/", "src/control_plane/server.py", "src/control_plane/dashboard_api.py", "docs/UI_LLM_NAVIGATION.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "verification": ["existing bundle freshness baseline", "local browser navigation and empty state", "390px and desktop layout", "production bundle rebuild and syntax check"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's frontend hunks and governance records; preserve all existing concurrent changes."
+}

@@ -1,0 +1,10 @@
+{
+  "change_id": "mt5_demo_execution_20261101",
+  "objective": "User-authorized MT5 demo order connection, reviewed manual order submission and broker-position monitoring. Real/contest accounts refused. No production activation or symbol aliasing.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE", "RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/research/mt5_demo.py", "src/research/costs.py", "src/core/position_sizing.py", "src/core/ultron_risk_gate.py", "src/control_plane/operations.py", "configs/research/mt5_demo.json", "ui_kits/crt_dashboard/mt5Demo.jsx", "ui_kits/crt_dashboard/operations.jsx", "ui_kits/crt_dashboard/build.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "tests/test_mt5_demo.py", "ui_kits/crt_dashboard/README.md", "docs/topics/live-execution.md", "assistant_project.md"],
+  "authorities_inspected": ["docs/architecture/signal-flow.md", "docs/current-findings.md", "docs/governance/geometry_semantic_adjudication.jsonl", "src/live/mt5_bridge.py", "src/core/position_sizing.py", "src/core/ultron_risk_gate.py", "src/research/costs.py", "src/uat/safety_state.py", "src/control_plane/server.py", "src/control_plane/dashboard_api.py", "src/control_plane/run_trace_api.py", "configs/production/ACTIVE_VERSION", "ui_kits/crt_dashboard/"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py", "tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this task's files and hunks. Preserve broker exposure, request receipts, account binding, concurrent edits and production flags. Missing executable contract declarations are explicit admission refusals, not inferred contracts."
+}

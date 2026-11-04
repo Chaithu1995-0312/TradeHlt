@@ -1,0 +1,13 @@
+{
+  "change_id": "CH-20261031-client-workspace",
+  "objective": "Add an evidence-based client demo workspace with research-method coverage, run comparison and export; expose unsupported validation claims clearly.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/clientWorkspace.jsx", "ui_kits/crt_dashboard/tests/client-workspace.smoke.js", "ui_kits/crt_dashboard/app.jsx", "ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/build.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "ui_kits/crt_dashboard/README.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only client-workspace hunks; preserve previous dashboard work and other sessions' changes.",
+  "pre_build_search": {
+    "authorities": ["src/control_plane/backtest_lab_api.py", "ui_kits/crt_dashboard/apiClient.js", "ui_kits/crt_dashboard/page5_backtests.jsx"],
+    "findings": "Existing API supplies run metrics, trade records, calendar-window summaries and fixed-seed bootstrap. These do not establish retrained walk-forward, holdout isolation, CPCV or cost-sensitivity evidence. UI displays existing backend outputs only; no new financial calculations."
+  }
+}

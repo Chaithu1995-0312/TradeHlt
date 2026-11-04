@@ -104,23 +104,27 @@ def test_feature_pipeline_refuses_an_unknown_timeframe():
 
 # ── backtest G2: gap reset vs bar size ────────────────────────────────────────────────────────
 
-def _cfg(enabled: bool = True, minutes: int = 120):
-    return SimpleNamespace(gap_reset_enabled=enabled, gap_reset_minutes=minutes)
+def _cfg(timeframe: str, enabled: bool = True, minutes: int = 120):
+    return SimpleNamespace(timeframe=timeframe, gap_reset_enabled=enabled, gap_reset_minutes=minutes)
 
 
 def test_gap_reset_guard_fires_when_one_bar_is_longer_than_the_limit():
     from runtime.backtest_v2 import TimeframeGuardError, _validate_gap_reset_vs_bar_size
 
+    # declared H4 against the 120-minute default: refused before the bars are read
+    with pytest.raises(TimeframeGuardError, match="declared timeframe is longer"):
+        _validate_gap_reset_vs_bar_size(_cfg("H4"), _frame(60, 240)["timestamp"])
+    # declared M15 but the bars are 240 minutes: the measured interval still refuses
     with pytest.raises(TimeframeGuardError, match="fire on every bar"):
-        _validate_gap_reset_vs_bar_size(_cfg(), _frame(60, 240)["timestamp"])
+        _validate_gap_reset_vs_bar_size(_cfg("M15"), _frame(60, 240)["timestamp"])
 
 
 def test_gap_reset_guard_passes_for_m15_h1_and_when_disabled():
     from runtime.backtest_v2 import _validate_gap_reset_vs_bar_size
 
-    _validate_gap_reset_vs_bar_size(_cfg(), _frame(60, 15)["timestamp"])
-    _validate_gap_reset_vs_bar_size(_cfg(), _frame(60, 60)["timestamp"])           # 60 < 120: only real gaps fire
-    _validate_gap_reset_vs_bar_size(_cfg(enabled=False), _frame(60, 240)["timestamp"])
+    _validate_gap_reset_vs_bar_size(_cfg("M15"), _frame(60, 15)["timestamp"])
+    _validate_gap_reset_vs_bar_size(_cfg("H1"), _frame(60, 60)["timestamp"])      # 60 < 120: only real gaps fire
+    _validate_gap_reset_vs_bar_size(_cfg("H4", enabled=False), _frame(60, 240)["timestamp"])
 
 
 # ── live rail ─────────────────────────────────────────────────────────────────────────────────

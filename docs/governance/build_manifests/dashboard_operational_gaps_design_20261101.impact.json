@@ -1,0 +1,10 @@
+{
+  "change_id": "dashboard_operational_gaps_design_20261101",
+  "objective": "Verify four dashboard capability claims and document a design only for comparable buy-and-hold results, visible tool-based agent tasks, forward paper sessions and an enforced operator halt.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/implementation_plan/dashboard-operational-gaps-design-2026-11-01.md", "assistant_project.md"],
+  "authorities_inspected": ["docs/knowledge-map.md", "src/control_plane/server.py", "src/control_plane/dashboard_observability.py", "src/control_plane/dashboard_api.py", "src/agent/agent_core.py", "src/agent/executor.py", "src/agent/plan_compiler.py", "src/agent/tool_registry.py", "src/runtime/live_rail_orchestrator.py", "src/inout/live_rail/config.py", "src/inout/live_rail/factory.py", "src/uat/kill_switch.py", "src/core/ultron_risk_gate.py", "src/research/oracle/exit_analysis.py", "ui_kits/crt_dashboard/build.cjs"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this new design document and its change records; no implementation, config, session or trading-state changes."
+}

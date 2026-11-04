@@ -159,11 +159,14 @@ def analyze_run(run_dir: Path) -> dict:
         for e in expansions
         if e.get("ceiling_at_max") is not None
     ]
-    # distance-to-ceiling when both present
+    # Distance-to-ceiling at the CLOSEST approach to the swept edge (the deepest retrace).
+    # max_retrace_depth_abs is the farthest distance from the edge, so ceiling minus it measured
+    # how far price ran, not how near it came to qualifying. Older telemetry has no closest
+    # field; those episodes are left out rather than read from the farthest value.
     dist_to_ceil = []
     for e in expansions:
-        d = e.get("max_retrace_depth_abs")
-        c = e.get("ceiling_at_max")
+        d = e.get("closest_depth_from_edge_abs")
+        c = e.get("ceiling_at_closest")
         if d is not None and c is not None:
             dist_to_ceil.append(float(c) - float(d))
 
@@ -331,7 +334,7 @@ def analyze_run(run_dir: Path) -> dict:
             "dwell_stats_from_counter": dwell_stats,
             "max_retrace_depth_abs": summarize_numeric(depths),
             "ceiling_at_max": summarize_numeric(ceilings),
-            "distance_to_ceiling_ceiling_minus_depth": summarize_numeric(dist_to_ceil),
+            "distance_to_ceiling_ceiling_minus_closest_depth": summarize_numeric(dist_to_ceil),
             "interpretation": (
                 f"Of {len(expansions)} expansion episodes, "
                 f"{exp_ended.get('retest', 0)} qualified retest, "
@@ -478,7 +481,7 @@ def to_md(rep: dict) -> str:
         f"- ended_by: `{rep['unique_EXPANSION_episodes']['ended_by']}`",
         f"- dwell (sane durations): `{rep['unique_EXPANSION_episodes']['dwell_candles_sane']}`",
         f"- max_retrace_depth_abs: `{rep['unique_EXPANSION_episodes']['max_retrace_depth_abs']}`",
-        f"- distance_to_ceiling: `{rep['unique_EXPANSION_episodes']['distance_to_ceiling_ceiling_minus_depth']}`",
+        f"- distance_to_ceiling: `{rep['unique_EXPANSION_episodes']['distance_to_ceiling_ceiling_minus_closest_depth']}`",
         f"- {rep['unique_EXPANSION_episodes']['interpretation']}",
         "",
         "## Candidate deaths (single active lifecycle)",

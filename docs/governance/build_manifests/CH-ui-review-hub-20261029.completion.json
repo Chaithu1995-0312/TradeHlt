@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-ui-review-hub-20261029",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/ui_review_hub.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "notes": "19 local links verified. Playwright page rendered and full-page screenshot inspected; sole console error was missing favicon. Required checks: 16 passed, 1 citation failure. Completion blocked by pre-existing source/config changes and documentation citation failure; no certification claimed. Worksheet is temporary, automation is a proposed protocol."
+}

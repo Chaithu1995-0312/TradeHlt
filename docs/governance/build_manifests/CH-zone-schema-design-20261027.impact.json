@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-zone-schema-design-20261027",
+  "objective": "Design zone input, artifact, result and decision-handoff contracts with a synthetic happy flow; no runtime implementation.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/implementation_plan/zone-schema-contract-design-2026-10-27.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "src/features/feature_schema.py", "src/features/session_classifier.py", "src/engines/feature_cluster_similarity.py", "src/engines/zone_cluster_score.py", "src/utils/zone_schema_migrator.py", "src/core/engine_runner.py", "src/core/decision_engine.py", "active_models.yaml", "configs/production/ACTIVE_VERSION", "docs/governance/feature_semantic_equivalence_audit.md"],
+  "unknowns": [],
+  "scope_note": "Unresolved feature meanings and production economic value remain explicitly outside design-only completion; no new meaning mappings or production changes are made.",
+  "rollback_boundary": "Remove only this plan and its session-log entry, preserving concurrent edits."
+}

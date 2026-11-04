@@ -1,0 +1,418 @@
+{
+  "contract_id": "MT5-TERMINAL-FIELDS-V2",
+  "version": 2,
+  "volume_binding": {
+    "FM-089": "MqlRates.tick_volume; MT5_BAR_TICK_COUNT; version 2"
+  },
+  "fields": [
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bid",
+      "terminal_source": "tick.bid / SYMBOL_BID",
+      "granularity": "tick snapshot",
+      "unit": "symbol price",
+      "fm_binding": "quote context; separate from OHLC",
+      "semantic_rule": "Quote side available to sell; not an executed sell trade.",
+      "fm_id": "FM-262"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "ask",
+      "terminal_source": "tick.ask / SYMBOL_ASK",
+      "granularity": "tick snapshot",
+      "unit": "symbol price",
+      "fm_binding": "quote context; separate from OHLC",
+      "semantic_rule": "Quote side available to buy; not an executed buy trade.",
+      "fm_id": "FM-263"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "last",
+      "terminal_source": "tick.last / SYMBOL_LAST",
+      "granularity": "tick snapshot",
+      "unit": "symbol price",
+      "fm_binding": "quote context; separate from OHLC",
+      "semantic_rule": "Most recent deal price when supplied; zero in this sample is not a valid trade-price observation.",
+      "fm_id": "FM-264"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_bid_high",
+      "terminal_source": "symbol_info.bidhigh / SYMBOL_BIDHIGH",
+      "granularity": "current provider day",
+      "unit": "symbol price",
+      "fm_binding": "day-extreme context, not PDH/PDL",
+      "semantic_rule": "Current-day running extreme of this price basis; preserve provider day/reset identity. Not a finished intraday bar or previous closed day.",
+      "fm_id": "FM-265"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_bid_low",
+      "terminal_source": "symbol_info.bidlow / SYMBOL_BIDLOW",
+      "granularity": "current provider day",
+      "unit": "symbol price",
+      "fm_binding": "day-extreme context, not PDH/PDL",
+      "semantic_rule": "Current-day running extreme of this price basis; preserve provider day/reset identity. Not a finished intraday bar or previous closed day.",
+      "fm_id": "FM-266"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_ask_high",
+      "terminal_source": "symbol_info.askhigh / SYMBOL_ASKHIGH",
+      "granularity": "current provider day",
+      "unit": "symbol price",
+      "fm_binding": "day-extreme context, not PDH/PDL",
+      "semantic_rule": "Current-day running extreme of this price basis; preserve provider day/reset identity. Not a finished intraday bar or previous closed day.",
+      "fm_id": "FM-267"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_ask_low",
+      "terminal_source": "symbol_info.asklow / SYMBOL_ASKLOW",
+      "granularity": "current provider day",
+      "unit": "symbol price",
+      "fm_binding": "day-extreme context, not PDH/PDL",
+      "semantic_rule": "Current-day running extreme of this price basis; preserve provider day/reset identity. Not a finished intraday bar or previous closed day.",
+      "fm_id": "FM-268"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_last_high",
+      "terminal_source": "symbol_info.lasthigh / SYMBOL_LASTHIGH",
+      "granularity": "current provider day",
+      "unit": "symbol price",
+      "fm_binding": "day-extreme context, not PDH/PDL",
+      "semantic_rule": "Current-day running extreme of this price basis; preserve provider day/reset identity. Not a finished intraday bar or previous closed day.",
+      "fm_id": "FM-269"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_last_low",
+      "terminal_source": "symbol_info.lastlow / SYMBOL_LASTLOW",
+      "granularity": "current provider day",
+      "unit": "symbol price",
+      "fm_binding": "day-extreme context, not PDH/PDL",
+      "semantic_rule": "Current-day running extreme of this price basis; preserve provider day/reset identity. Not a finished intraday bar or previous closed day.",
+      "fm_id": "FM-270"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_open",
+      "terminal_source": "copy_rates*. open / MqlRates.open",
+      "granularity": "bar",
+      "unit": "symbol price",
+      "fm_binding": "FM-085",
+      "semantic_rule": "Bind to captured SYMBOL_CHART_MODE and interval; sample profile is BID. Final H/L/C require a completed, admitted bar. Current chart mode does not establish old CSV provenance.",
+      "fm_id": "FM-085"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_high",
+      "terminal_source": "copy_rates*. high / MqlRates.high",
+      "granularity": "bar",
+      "unit": "symbol price",
+      "fm_binding": "FM-086",
+      "semantic_rule": "Bind to captured SYMBOL_CHART_MODE and interval; sample profile is BID. Final H/L/C require a completed, admitted bar. Current chart mode does not establish old CSV provenance.",
+      "fm_id": "FM-086"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_low",
+      "terminal_source": "copy_rates*. low / MqlRates.low",
+      "granularity": "bar",
+      "unit": "symbol price",
+      "fm_binding": "FM-087",
+      "semantic_rule": "Bind to captured SYMBOL_CHART_MODE and interval; sample profile is BID. Final H/L/C require a completed, admitted bar. Current chart mode does not establish old CSV provenance.",
+      "fm_id": "FM-087"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_close",
+      "terminal_source": "copy_rates*. close / MqlRates.close",
+      "granularity": "bar",
+      "unit": "symbol price",
+      "fm_binding": "FM-088",
+      "semantic_rule": "Bind to captured SYMBOL_CHART_MODE and interval; sample profile is BID. Final H/L/C require a completed, admitted bar. Current chart mode does not establish old CSV provenance.",
+      "fm_id": "FM-088"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_tick_count",
+      "terminal_source": "rates.tick_volume / MqlRates.tick_volume",
+      "granularity": "bar",
+      "unit": "terminal tick count",
+      "fm_binding": "FM-089 semantic v2, current sampled MT5 profile",
+      "semantic_rule": "Use raw recorded count. Never sum tick.volume or substitute real_volume; register tick-count basis and bar interval in definition hash. Historical v1 traded-size claims remain historical and unverified.",
+      "fm_id": "FM-089"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_trade_volume",
+      "terminal_source": "rates.real_volume / MqlRates.real_volume",
+      "granularity": "bar",
+      "unit": "broker-declared trade quantity",
+      "fm_binding": "separate identity/context; not FM-089 tick-count view",
+      "semantic_rule": "Preserve separately. Zero-filled samples do not establish valid trade-volume coverage or prove no trades occurred. Lots/contracts/units require instrument/provider evidence.",
+      "fm_id": "FM-271"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "last_deal_volume_integer",
+      "terminal_source": "tick.volume / SYMBOL_VOLUME",
+      "granularity": "last-deal snapshot",
+      "unit": "broker-declared deal quantity, integer",
+      "fm_binding": "separate tick context",
+      "semantic_rule": "Last-deal volume representation; NOT a count of quote changes or bar ticks. Repeated snapshot values are not new trades.",
+      "fm_id": "FM-272"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "last_deal_volume_precise",
+      "terminal_source": "tick.volume_real / SYMBOL_VOLUME_REAL",
+      "granularity": "last-deal snapshot",
+      "unit": "broker-declared deal quantity, fractional precision",
+      "fm_binding": "separate tick context",
+      "semantic_rule": "More precise representation of last-deal volume; real suffix does not make it a different event or guarantee full-market coverage. Preserve availability separately.",
+      "fm_id": "FM-273"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_volumehigh",
+      "terminal_source": "SYMBOL_VOLUMEHIGH / symbol_info.volumehigh",
+      "granularity": "current provider day",
+      "unit": "broker-declared volume statistic",
+      "fm_binding": "raw context only",
+      "semantic_rule": "Day maximum/minimum volume property as supplied; not daily cumulative volume, tick count, trade count or order lot limit. Do not certify equivalence without provider statistic/reset definition.",
+      "fm_id": "FM-274"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_volumelow",
+      "terminal_source": "SYMBOL_VOLUMELOW / symbol_info.volumelow",
+      "granularity": "current provider day",
+      "unit": "broker-declared volume statistic",
+      "fm_binding": "raw context only",
+      "semantic_rule": "Day maximum/minimum volume property as supplied; not daily cumulative volume, tick count, trade count or order lot limit. Do not certify equivalence without provider statistic/reset definition.",
+      "fm_id": "FM-275"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_volumehigh_real",
+      "terminal_source": "SYMBOL_VOLUMEHIGH_REAL / symbol_info.volumehigh_real",
+      "granularity": "current provider day",
+      "unit": "broker-declared volume statistic",
+      "fm_binding": "raw context only",
+      "semantic_rule": "Day maximum/minimum volume property as supplied; not daily cumulative volume, tick count, trade count or order lot limit. Do not certify equivalence without provider statistic/reset definition.",
+      "fm_id": "FM-276"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "day_volumelow_real",
+      "terminal_source": "SYMBOL_VOLUMELOW_REAL / symbol_info.volumelow_real",
+      "granularity": "current provider day",
+      "unit": "broker-declared volume statistic",
+      "fm_binding": "raw context only",
+      "semantic_rule": "Day maximum/minimum volume property as supplied; not daily cumulative volume, tick count, trade count or order lot limit. Do not certify equivalence without provider statistic/reset definition.",
+      "fm_id": "FM-277"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "session_deal_count",
+      "terminal_source": "SYMBOL_SESSION_DEALS / symbol_info.session_deals",
+      "granularity": "current provider session",
+      "unit": "deal count",
+      "fm_binding": "session context",
+      "semantic_rule": "Count of session deals when supplied; distinct from tick count and deal quantity.",
+      "fm_id": "FM-278"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "session_trade_volume",
+      "terminal_source": "SYMBOL_SESSION_VOLUME / symbol_info.session_volume",
+      "granularity": "current provider session",
+      "unit": "broker-declared trade quantity",
+      "fm_binding": "session context",
+      "semantic_rule": "Session aggregate when supplied; not last-deal quantity or bar tick count. Preserve session/reset identity.",
+      "fm_id": "FM-279"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "tick_time_s",
+      "terminal_source": "tick.time",
+      "granularity": "tick snapshot",
+      "unit": "seconds, raw integer",
+      "fm_binding": "causal clock envelope",
+      "semantic_rule": "Coarser source timestamp; retain raw number. API documentation expects UTC; verify actual feed clock against trusted receipt time.",
+      "fm_id": "FM-280"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "tick_time_ms",
+      "terminal_source": "tick.time_msc",
+      "granularity": "tick snapshot",
+      "unit": "milliseconds, raw integer",
+      "fm_binding": "causal clock envelope",
+      "semantic_rule": "Prefer source millisecond resolution; not a globally unique tick ID. Same-ms events need source order and local acquisition sequence. Future/stale values cannot pass freshness by taking absolute age.",
+      "fm_id": "FM-281"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "tick_changed_mask",
+      "terminal_source": "tick.flags",
+      "granularity": "tick event/snapshot",
+      "unit": "bit mask",
+      "fm_binding": "causal update context",
+      "semantic_rule": "Store raw and decoded flags. Other tick fields may be carried forward; a populated Last/volume is not proof it updated on this quote. Flag bits do not identify a globally unique trade.",
+      "fm_id": "FM-282"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_open_time",
+      "terminal_source": "rates.time",
+      "granularity": "bar",
+      "unit": "seconds, raw integer",
+      "fm_binding": "bar identity and SA-12",
+      "semantic_rule": "Bar open time, not bar finalization/availability. Position0 is forming; a returned old bar at position1 is not proof latest history is synchronized.",
+      "fm_id": "FM-283"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "terminal_chart_mode",
+      "terminal_source": "SYMBOL_CHART_MODE / symbol_info.chart_mode",
+      "granularity": "symbol specification",
+      "unit": "enum BID or LAST",
+      "fm_binding": "FM-085..088 basis",
+      "semantic_rule": "Native terminal rates follow declared BID/LAST mode. Ask/mid OHLC requires a separately registered tick aggregation; no implicit substitution.",
+      "fm_id": "FM-284"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "spread_price",
+      "terminal_source": "tick.ask - tick.bid",
+      "granularity": "same tick snapshot",
+      "unit": "symbol price",
+      "fm_binding": "quote spread context",
+      "semantic_rule": "Derive from one tick structure. Not SYMBOL_SPREAD integer points, not historical constant spread, and not a guaranteed fill cost.",
+      "fm_id": "FM-285"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "spread_points_reported",
+      "terminal_source": "SYMBOL_SPREAD / symbol_info.spread",
+      "granularity": "symbol snapshot",
+      "unit": "integer points",
+      "fm_binding": "raw spread context",
+      "semantic_rule": "Keep terminal reported value. Separately fetched symbol_info is not atomic with symbol_info_tick; preserve capture brackets rather than assert exact simultaneous equality.",
+      "fm_id": "FM-286"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "spread_points_derived",
+      "terminal_source": "(tick.ask-tick.bid) / symbol_info.point",
+      "granularity": "tick + specification",
+      "unit": "points",
+      "fm_binding": "derived spread context",
+      "semantic_rule": "Keep precision; do not assume a point equals a pip or trade_tick_size. A mismatch against reported spread needs timestamp/spec review, not silent overwriting.",
+      "fm_id": "FM-287"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "spread_fraction",
+      "terminal_source": "(ask-bid) / ((ask+bid)/2)",
+      "granularity": "same tick snapshot",
+      "unit": "dimensionless fraction",
+      "fm_binding": "D:FM-146 quote_spread_fraction",
+      "semantic_rule": "Requires positive valid quote and known freshness; percent display multiplies by100. This is not integrated legacy FM-146 engine_stop.",
+      "fm_id": "FM-146"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "bar_spread_points",
+      "terminal_source": "rates.spread",
+      "granularity": "bar record",
+      "unit": "terminal spread points",
+      "fm_binding": "bar context",
+      "semantic_rule": "Preserve as bar field; not a synchronized Bid/Ask pair, full intrabar spread path or proven executable historical cost.",
+      "fm_id": "FM-288"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "price_point",
+      "terminal_source": "SYMBOL_POINT / symbol_info.point",
+      "granularity": "symbol specification",
+      "unit": "price per point",
+      "fm_binding": "price-unit conversion",
+      "semantic_rule": "Used to convert spread/deviation/stops-level points; distinct from minimal trade price increment.",
+      "fm_id": "FM-289"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "trade_tick_size",
+      "terminal_source": "SYMBOL_TRADE_TICK_SIZE / symbol_info.trade_tick_size",
+      "granularity": "symbol specification",
+      "unit": "price per minimum trade increment",
+      "fm_binding": "SA-14 price quantization",
+      "semantic_rule": "Use actual trade price grid, not decimal digits alone.",
+      "fm_id": "FM-290"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "contract_size",
+      "terminal_source": "SYMBOL_TRADE_CONTRACT_SIZE / symbol_info.trade_contract_size",
+      "granularity": "symbol specification",
+      "unit": "contract units per lot under calc mode",
+      "fm_binding": "SA-16 sizing and cash",
+      "semantic_rule": "Bind trade_calc_mode and profit currency; do not assume all instruments have a linear USD-quoted payoff.",
+      "fm_id": "FM-291"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "order_lot_min",
+      "terminal_source": "SYMBOL_VOLUME_MIN / symbol_info.volume_min",
+      "granularity": "order constraint",
+      "unit": "order lots",
+      "fm_binding": "SA-16 sizing",
+      "semantic_rule": "Order size constraint, distinct from SYMBOL_VOLUME last-deal volume. Preserve floor/minimum-rejection rules and current account restrictions.",
+      "fm_id": "FM-292"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "order_lot_max",
+      "terminal_source": "SYMBOL_VOLUME_MAX / symbol_info.volume_max",
+      "granularity": "order constraint",
+      "unit": "order lots",
+      "fm_binding": "SA-16 sizing",
+      "semantic_rule": "Order size constraint, distinct from SYMBOL_VOLUME last-deal volume. Preserve floor/minimum-rejection rules and current account restrictions.",
+      "fm_id": "FM-293"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "order_lot_step",
+      "terminal_source": "SYMBOL_VOLUME_STEP / symbol_info.volume_step",
+      "granularity": "order constraint",
+      "unit": "order lots",
+      "fm_binding": "SA-16 sizing",
+      "semantic_rule": "Order size constraint, distinct from SYMBOL_VOLUME last-deal volume. Preserve floor/minimum-rejection rules and current account restrictions.",
+      "fm_id": "FM-294"
+    },
+    {
+      "contract": "MT5-TERMINAL-FIELDS-V2",
+      "canonical_field": "source_origin",
+      "terminal_source": "terminal build + account.server/company + exact symbol name",
+      "granularity": "acquisition",
+      "unit": "provenance tuple",
+      "fm_binding": "all affected FM records",
+      "semantic_rule": "Retain broker/server and symbol suffix. Account login/password/balance are not needed in this measurement artifact. Record source and receipt/monotonic acquisition times independently.",
+      "fm_id": "FM-295"
+    }
+  ],
+  "freshness": "source/receipt clock checked; future/stale observations unavailable; never infer an offset",
+  "observed_evidence": "chat outputs/mt5_terminal_measurement_snapshot.json; observation is not certification",
+  "clock_admission": {
+    "required": "explicit server/native-field profile with mapping evidence and bounded UTC validity; unknown refused",
+    "tick": "raw time/time_msc preserved; normalized UTC and receipt retained separately",
+    "bar": "own MqlRates.time profile, explicit period and closed interval required",
+    "inference": "No receipt-difference offset inference; broker DST ambiguity refused",
+    "certification": "Native mapping/history evidence remains external and unverified until adjudicated"
+  }
+}

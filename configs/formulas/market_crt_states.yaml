@@ -70,7 +70,7 @@ feature_states:
   break_of_structure: [NoBreak, BearishBreak, BullishBreak]
   higher_high: [NoHigherHigh, HigherHigh]
   lower_low: [NoLowerLow, LowerLow]
-  retest_flag: [NoRetest, RetestActive]
+  retest_flag_e01: [NoRetest, RetestActive]  # FM-094; legacy FM-061 is a separate profile
   displacement_flag: [NoDisplacement, Displacement]
   volatility_regime: [LowVolatility, NormalVolatility, HighVolatility]
   trend_bias: [Bearish, Neutral, Bullish]
@@ -118,7 +118,7 @@ states:
     description: "Trade opened — retest confirmed + score threshold met + soft confirmation passed"
     requires_memory: true
     when:
-      retest_flag: [RetestActive]
+      retest_flag_e01: [RetestActive]
       trend_bias: [Bullish, Bearish]  # aligned with direction
       rsi_state: [NeutralMomentum]     # not stretched
       session: [LONDON, NEWYORK, OVERLAP]  # only active sessions
@@ -132,7 +132,7 @@ states:
     description: "Price pulled back toward the swept range edge after EXPANSION, within the engine's depth band — the CRT engine's EXPANSION→RETEST transition"
     requires_memory: true
     when:
-      retest_flag: [RetestActive]
+      retest_flag_e01: [RetestActive]
       sweep_detected: [SweepDetected]
       break_of_structure: [NoBreak]
     notes: >
@@ -251,7 +251,7 @@ states:
       double_sweep: [NoDoubleSweep]
       higher_high: [NoHigherHigh]
       lower_low: [NoLowerLow]
-      retest_flag: [NoRetest]
+      retest_flag_e01: [NoRetest]
       # Swing confirmations are structural events; a pure RANGE bar has none.
       # (higher_high/lower_low already encode structure vs last swing reference;
       #  these flags add the confirmation-event itself for precision.)

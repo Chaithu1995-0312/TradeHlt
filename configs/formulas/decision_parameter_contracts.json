@@ -1,0 +1,1173 @@
+{
+  "contract": "FM-DECISION-PARAMETERS-V1",
+  "parameters": {
+    "engine.approval.double_sweep_bonus": {
+      "fm_id": "FM-184",
+      "owner": "FM-167",
+      "unit": "score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.1,
+      "config_binding": null,
+      "role": "Bonus added to approval score for a double-confirmed sweep.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.approval.off_session_penalty": {
+      "fm_id": "FM-185",
+      "owner": "FM-167",
+      "unit": "score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.1,
+      "config_binding": null,
+      "role": "Penalty subtracted from approval score when the reference candle has zero time score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.breakout.atr_saturation": {
+      "fm_id": "FM-186",
+      "owner": "FM-168",
+      "unit": "ATR multiples",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 3,
+      "config_binding": null,
+      "role": "Wick-size/ATR level at which the breakout ATR component saturates.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.breakout.atr_weight": {
+      "fm_id": "FM-187",
+      "owner": "FM-168",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": null,
+      "role": "Weight of the ATR component in the breakout score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.breakout.body_weight": {
+      "fm_id": "FM-188",
+      "owner": "FM-168",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": null,
+      "role": "Weight of the body-ratio component in the breakout score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.confirmation.displacement_scale": {
+      "fm_id": "FM-189",
+      "owner": "FM-156",
+      "unit": "ATR multiples",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 1.5,
+      "config_binding": null,
+      "role": "Displacement size at which the soft-confirmation displacement component saturates.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.intent.breakout.body_min": {
+      "fm_id": "FM-190",
+      "owner": "SP-014",
+      "unit": "body/range fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.6,
+      "config_binding": null,
+      "role": "Minimum body ratio for breakout intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.intent.pullback.lower": {
+      "fm_id": "FM-191",
+      "owner": "SP-014",
+      "unit": "fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.3,
+      "config_binding": null,
+      "role": "Lower inclusive bound on cached displacement_retrace for pullback intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.intent.pullback.recency": {
+      "fm_id": "FM-192",
+      "owner": "SP-014",
+      "unit": "bars",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 5,
+      "config_binding": null,
+      "role": "Maximum candles_since_sweep permitted for pullback intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.intent.pullback.upper": {
+      "fm_id": "FM-193",
+      "owner": "SP-014",
+      "unit": "fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.7,
+      "config_binding": null,
+      "role": "Upper inclusive bound on cached displacement_retrace for pullback intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.sweep.base_score": {
+      "fm_id": "FM-194",
+      "owner": "FM-169",
+      "unit": "score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.6,
+      "config_binding": null,
+      "role": "Base sweep score before double-sweep bonus and proximity penalty.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.sweep.proximity_penalty_cap": {
+      "fm_id": "FM-195",
+      "owner": "FM-169",
+      "unit": "score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.2,
+      "config_binding": null,
+      "role": "Maximum overshoot/range penalty applied to the sweep score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.time_score.overlap_count": {
+      "fm_id": "FM-196",
+      "owner": "FM-170",
+      "unit": "sessions",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 2,
+        "lower_inclusive": true,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 2,
+      "config_binding": null,
+      "role": "Session match count required for the maximum time score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "engine.trade.default_risk": {
+      "fm_id": "FM-197",
+      "owner": "FM-165",
+      "unit": "capital fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.01,
+      "config_binding": null,
+      "role": "Default risk_pct for a Trade instance whose caller omits the field.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "RETIRED_NO_DEFAULT_AUTHORITY",
+      "retirement_reason": "CERT-09/14 removed no-score/default/linear risk stamps; preserve historical identity, never inject into sizing."
+    },
+    "engine.trade.risk_cap": {
+      "fm_id": "FM-198",
+      "owner": "FM-164",
+      "unit": "capital fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.015,
+      "config_binding": null,
+      "role": "Upper bound on the fallback risk_pct stamp.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "RETIRED_NO_DEFAULT_AUTHORITY",
+      "retirement_reason": "CERT-09/14 removed no-score/default/linear risk stamps; preserve historical identity, never inject into sizing."
+    },
+    "engine.trade.risk_floor": {
+      "fm_id": "FM-199",
+      "owner": "FM-164",
+      "unit": "capital fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.005,
+      "config_binding": null,
+      "role": "Minimum risk_pct stamped onto the constructed trade, including no-band and no-score branches.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "RETIRED_NO_DEFAULT_AUTHORITY",
+      "retirement_reason": "CERT-09/14 removed no-score/default/linear risk stamps; preserve historical identity, never inject into sizing."
+    },
+    "engine.trade.risk_gain": {
+      "fm_id": "FM-200",
+      "owner": "FM-164",
+      "unit": "capital fraction per score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.015,
+      "config_binding": null,
+      "role": "Scale converting the risk score to the fallback risk_pct stamp.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "RETIRED_NO_DEFAULT_AUTHORITY",
+      "retirement_reason": "CERT-09/14 removed no-score/default/linear risk stamps; preserve historical identity, never inject into sizing."
+    },
+    "gate.intent.breakout.body_weight": {
+      "fm_id": "FM-201",
+      "owner": "FM-171",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_breakout_body_weight"
+      ],
+      "role": "Weight of body ratio in the component score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.breakout.displacement_scale": {
+      "fm_id": "FM-202",
+      "owner": "FM-171",
+      "unit": "displacement/ATR ratio",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 3,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_breakout_disp_scale"
+      ],
+      "role": "Displacement strength at which the BREAKOUT component saturates.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.breakout.displacement_weight": {
+      "fm_id": "FM-203",
+      "owner": "FM-171",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_breakout_disp_weight"
+      ],
+      "role": "Weight of displacement quality in the component score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.pullback.depth_weight": {
+      "fm_id": "FM-204",
+      "owner": "FM-171",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.6,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_pullback_depth_weight"
+      ],
+      "role": "Weight of triangular depth quality in the PULLBACK score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.pullback.recency_scale": {
+      "fm_id": "FM-205",
+      "owner": "FM-171",
+      "unit": "bars",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 10,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_pullback_recency_bars"
+      ],
+      "role": "Candles-since-sweep scale over which pullback recency decays to zero.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.pullback.recency_weight": {
+      "fm_id": "FM-206",
+      "owner": "FM-171",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.4,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_pullback_recency_weight"
+      ],
+      "role": "Weight of recency in the PULLBACK score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.sweep.double_weight": {
+      "fm_id": "FM-207",
+      "owner": "FM-171",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_double_sweep_weight"
+      ],
+      "role": "Weight of double-sweep flag in the component score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.intent.sweep.single_weight": {
+      "fm_id": "FM-208",
+      "owner": "FM-171",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "gate_intelligence",
+        "intent_sweep_weight"
+      ],
+      "role": "Weight of sweep flag in the component score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.liquidity.sweep_weight": {
+      "fm_id": "FM-209",
+      "owner": "FM-172",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "gate_intelligence",
+        "liquidity_sweep_weight"
+      ],
+      "role": "Weight of sweep extent in the component score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.liquidity.volume_saturation": {
+      "fm_id": "FM-210",
+      "owner": "FM-172",
+      "unit": "volume/mean-volume ratio",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 2,
+      "config_binding": [
+        "gate_intelligence",
+        "liquidity_volume_saturation_ratio"
+      ],
+      "role": "Relative-volume scale at which the volume component saturates.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.liquidity.volume_weight": {
+      "fm_id": "FM-211",
+      "owner": "FM-172",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "gate_intelligence",
+        "liquidity_volume_weight"
+      ],
+      "role": "Weight of volume quality in the component score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.structure.alignment_weight": {
+      "fm_id": "FM-212",
+      "owner": "FM-173",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.6,
+      "config_binding": [
+        "gate_intelligence",
+        "structure_alignment_weight"
+      ],
+      "role": "Weight of EMA alignment in structure quality.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.structure.displacement_scale": {
+      "fm_id": "FM-213",
+      "owner": "FM-173",
+      "unit": "displacement/ATR ratio",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 3,
+      "config_binding": [
+        "gate_intelligence",
+        "structure_disp_scale"
+      ],
+      "role": "Displacement strength at which structure quality saturates.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.structure.displacement_weight": {
+      "fm_id": "FM-214",
+      "owner": "FM-173",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.4,
+      "config_binding": [
+        "gate_intelligence",
+        "structure_disp_weight"
+      ],
+      "role": "Weight of displacement quality in structure quality.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.volatility.decay_width": {
+      "fm_id": "FM-215",
+      "owner": "FM-174",
+      "unit": "bar-range/ATR ratio",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 2,
+      "config_binding": [
+        "gate_intelligence",
+        "vol_decay_span"
+      ],
+      "role": "Width of the descending volatility-quality limb.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "gate.volatility.peak": {
+      "fm_id": "FM-216",
+      "owner": "FM-174",
+      "unit": "bar-range/ATR ratio",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 1,
+      "config_binding": [
+        "gate_intelligence",
+        "vol_peak_ratio"
+      ],
+      "role": "Bar-range/ATR breakpoint and origin of the descending volatility-quality limb.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "legacy_backtest.signal.long_cutoff": {
+      "fm_id": "FM-217",
+      "owner": "FM-175",
+      "unit": "model score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": -1,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": null,
+      "role": "Minimum score for a long signal in the legacy run_backtest helper.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "legacy_backtest.signal.short_cutoff": {
+      "fm_id": "FM-218",
+      "owner": "FM-175",
+      "unit": "model score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": -1,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": -0.5,
+      "config_binding": null,
+      "role": "Maximum score for a short signal in the legacy run_backtest helper.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "planner.entry.sweep_offset": {
+      "fm_id": "FM-219",
+      "owner": "FM-176",
+      "unit": "ATR multiples",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.1,
+      "config_binding": [
+        "execution_planner",
+        "liq_sweep_limit_offset_atr"
+      ],
+      "role": "Offset from the swept low/high used for a liquidity-sweep limit entry.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "planner.intent.breakout.body_min": {
+      "fm_id": "FM-220",
+      "owner": "FM-177",
+      "unit": "body/range fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.6,
+      "config_binding": [
+        "execution_planner",
+        "breakout_body_ratio_min"
+      ],
+      "role": "Minimum body ratio for breakout intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "planner.intent.pullback.lower": {
+      "fm_id": "FM-221",
+      "owner": "FM-177",
+      "unit": "absolute ATR multiples of EMA distance",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.3,
+      "config_binding": [
+        "execution_planner",
+        "pullback_retest_depth_min"
+      ],
+      "role": "Lower inclusive bound on planner retest_depth for PULLBACK intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "planner.intent.pullback.recency": {
+      "fm_id": "FM-222",
+      "owner": "FM-177",
+      "unit": "bars",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 5,
+      "config_binding": [
+        "execution_planner",
+        "pullback_max_candles_since_sweep"
+      ],
+      "role": "Maximum candles_since_sweep permitted for pullback intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "planner.intent.pullback.upper": {
+      "fm_id": "FM-223",
+      "owner": "FM-177",
+      "unit": "absolute ATR multiples of EMA distance",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.7,
+      "config_binding": [
+        "execution_planner",
+        "pullback_retest_depth_max"
+      ],
+      "role": "Upper inclusive bound on planner retest_depth for PULLBACK intent.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.age_drift.notice": {
+      "fm_id": "FM-224",
+      "owner": "FM-178",
+      "unit": "relative age difference",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.1,
+      "config_binding": null,
+      "role": "Relative age drift above which an integrity event is emitted.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.age_drift.warning": {
+      "fm_id": "FM-225",
+      "owner": "FM-178",
+      "unit": "relative age difference",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.25,
+      "config_binding": null,
+      "role": "Relative age drift above which the integrity event becomes WARNING.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.dwell.minimum_sample": {
+      "fm_id": "FM-226",
+      "owner": "FM-179",
+      "unit": "episodes",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 10,
+      "config_binding": null,
+      "role": "Minimum dwell sample count for percentile reporting and unbounded-state detection.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.feature_zero.warning_divisor": {
+      "fm_id": "FM-227",
+      "owner": "FM-180",
+      "unit": "divisor",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 2,
+      "config_binding": null,
+      "role": "Divisor of feature count that sets the all-zero-feature warning threshold.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "RETIRED_LEGACY_WARNING"
+    },
+    "telemetry.unbounded.median_multiplier": {
+      "fm_id": "FM-228",
+      "owner": "FM-179",
+      "unit": "multiplier",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 25,
+      "config_binding": null,
+      "role": "Multiplier of median dwell used for unbounded-state alerts.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.unbounded.p95_multiplier": {
+      "fm_id": "FM-229",
+      "owner": "FM-179",
+      "unit": "multiplier",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 3,
+      "config_binding": null,
+      "role": "Multiplier of the 95th-percentile dwell used for unbounded-state alerts.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.would_expand.age_scale": {
+      "fm_id": "FM-230",
+      "owner": "FM-181",
+      "unit": "bars",
+      "domain": {
+        "type": "integer",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 3,
+      "config_binding": null,
+      "role": "Displacement-age scale in the counterfactual expansion score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.would_expand.age_weight": {
+      "fm_id": "FM-231",
+      "owner": "FM-181",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.3,
+      "config_binding": null,
+      "role": "Weight of normalized displacement age in the counterfactual expansion score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.would_expand.cutoff": {
+      "fm_id": "FM-232",
+      "owner": "FM-181",
+      "unit": "score",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.55,
+      "config_binding": null,
+      "role": "Score cutoff labeling a reset episode as would_expand.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "telemetry.would_expand.remaining_weight": {
+      "fm_id": "FM-233",
+      "owner": "FM-181",
+      "unit": "weight",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": true,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.15,
+      "config_binding": null,
+      "role": "Weight of remaining HTF-window share in the counterfactual expansion score.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "ultron.stop.spread_multiplier": {
+      "fm_id": "FM-234",
+      "owner": "FM-182",
+      "unit": "spread multiples",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": null,
+        "upper_inclusive": true
+      },
+      "declared_value": 2,
+      "config_binding": null,
+      "role": "Spread multiplier used to impose the effective minimum stop distance.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    },
+    "validation.bar_interval.minimum_share": {
+      "fm_id": "FM-235",
+      "owner": "FM-183",
+      "unit": "interval fraction",
+      "domain": {
+        "type": "real",
+        "finite": true,
+        "lower": 0,
+        "lower_inclusive": false,
+        "upper": 1,
+        "upper_inclusive": true
+      },
+      "declared_value": 0.5,
+      "config_binding": [
+        "backtest_telemetry",
+        "gap_reset_modal_min_share"
+      ],
+      "role": "Minimum share of repeated timestamp intervals admitted by the modal bar-size check.",
+      "boundary": "owning predicate retains its explicitly declared comparison",
+      "configuration_version": "FM-STRUCTURAL-ALIGNMENT-V1",
+      "calibration": "NOT_ESTABLISHED",
+      "lifecycle": "DECLARED_POLICY"
+    }
+  },
+  "additional_policy": {
+    "engine.sweep.double_bonus": 0.4,
+    "engine.time_score.none": 0.0,
+    "engine.time_score.single": 0.8,
+    "engine.time_score.overlap": 1.0,
+    "telemetry.would_expand.ema_weight": 0.3,
+    "telemetry.would_expand.direction_weight": 0.25
+  },
+  "constraints": {
+    "ordered_pairs": [
+      [
+        "engine.intent.pullback.lower",
+        "engine.intent.pullback.upper"
+      ],
+      [
+        "planner.intent.pullback.lower",
+        "planner.intent.pullback.upper"
+      ],
+      [
+        "legacy_backtest.signal.short_cutoff",
+        "legacy_backtest.signal.long_cutoff"
+      ],
+      [
+        "telemetry.age_drift.notice",
+        "telemetry.age_drift.warning"
+      ],
+      [
+        "engine.trade.risk_floor",
+        "engine.trade.risk_cap"
+      ]
+    ],
+    "normalized_groups": [
+      [
+        "engine.breakout.atr_weight",
+        "engine.breakout.body_weight"
+      ],
+      [
+        "gate.intent.breakout.body_weight",
+        "gate.intent.breakout.displacement_weight"
+      ],
+      [
+        "gate.intent.pullback.depth_weight",
+        "gate.intent.pullback.recency_weight"
+      ],
+      [
+        "gate.intent.sweep.double_weight",
+        "gate.intent.sweep.single_weight"
+      ],
+      [
+        "gate.liquidity.sweep_weight",
+        "gate.liquidity.volume_weight"
+      ],
+      [
+        "gate.structure.alignment_weight",
+        "gate.structure.displacement_weight"
+      ]
+    ]
+  }
+}

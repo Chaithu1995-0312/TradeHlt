@@ -14,6 +14,7 @@ from features.smc import fvg as _smc_fvg
 from features.smc import levels as _smc_levels
 from features.smc import mitigation as _smc_mitigation
 from features.reward_bracket import reward_risk_clears
+from features import mt5_measurements as _mt5_measurements
 from features import strategy_context as _strategy_context
 from features.smc import order_block as _smc_order_block
 from features.smc import raw_distance as _smc_raw_distance
@@ -21,6 +22,8 @@ from features.smc import rejection as _smc_rejection
 
 # Declared impl name (derived_metrics.<name>.impl in the ontology) -> explicit callable.
 DERIVED: dict[str, Callable] = {
+    "features.mt5_measurements.spread_price": _mt5_measurements.spread_price,
+    "features.mt5_measurements.spread_points": _mt5_measurements.spread_points,
     "derived_math.disp_strength":            derived_math.disp_strength,
     "derived_math.retest_depth":             derived_math.retest_depth,
     "derived_math.ema_spread":               derived_math.ema_spread,
@@ -55,6 +58,11 @@ DERIVED: dict[str, Callable] = {
     "features.smc.mitigation.mitigation_block_distance": _smc_mitigation.mitigation_block_distance,
     "features.smc.levels.pdh_pdl_distance":           _smc_levels.pdh_pdl_distance,
     "features.smc.levels.eqh_eql_distance":           _smc_levels.eqh_eql_distance,
+    # FM-149..152: exact source prices; no inversion of compressed distance slots.
+    "features.smc.levels.pdh_level":                  _smc_levels.pdh_level,
+    "features.smc.levels.pdl_level":                  _smc_levels.pdl_level,
+    "features.smc.levels.eqh_level":                  _smc_levels.eqh_level,
+    "features.smc.levels.eql_level":                  _smc_levels.eql_level,
     # FM-097..FM-102 (2026-10-08, CH-feature-semantic-fixes-v7, schema v7.0): zone/cluster
     # presence flags, separating "no zone" from "price on the zone edge" (both 0.0 in *_distance).
     "features.smc.order_block.order_block_present":   _smc_order_block.order_block_present,
@@ -84,6 +92,10 @@ DERIVED: dict[str, Callable] = {
     "features.strategy_context.quote_spread_fraction":  _strategy_context.quote_spread_fraction,
     # FM-130..139: the un-squashed ATR distance behind each SMC *_distance slot (atanh of the slot).
     "features.smc.raw_distance.atr_distance_from_tanh": _smc_raw_distance.atr_distance_from_tanh,
+    **{f"features.smc.raw_distance.{name}_distance_direct_atr":
+       getattr(_smc_raw_distance, f"{name}_distance_direct_atr")
+       for name in ("order_block", "fvg", "breaker", "mitigation_block", "pdh", "pdl",
+                    "eqh", "eql", "rejection_bull", "rejection_bear")},
 }
 
 

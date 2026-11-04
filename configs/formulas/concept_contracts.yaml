@@ -1095,7 +1095,7 @@ concepts:
     definition: "The price and bar at which a plan is entered. The fill is observable only on or after the bar of the decision to enter (I-6)."
     identity: {reference: TRS-01, timeframe: bar, clock: bar_close, availability_rule: "fill bar"}
     parameterization:
-      entry_semantics: {domain: [resting_order], legacy_values: [approval_bar_legacy], identity_bearing: true}
+      entry_semantics: {domain: [resting_order], legacy_values: [approval_bar_legacy, approval_bar_close], identity_bearing: true}
     inputs: [TRS-01, MKT-E09]
     rule: "resting_order: the plan is decided and filled at the close of the MKT-E09 retest bar; the confirmation bars after it are walked, and an unconfirmed plan is closed at that bar's close (crt_engine_v2.py entry_semantics)."
     units: {unit: price, normalization_basis: none}
@@ -1103,7 +1103,8 @@ concepts:
     absence: "No retest after the thesis -> no entry (None)."
     authority: {evidence: [REPO], sources: [src/config_layer/crt_engine_v2.py], lineage: [F-110]}
     divergences:
-      - {surface: "setup.entry_semantics = approval_bar_legacy (active config)", current: "the RETEST close is booked on the later approval bar and the bar between is never walked for SL/TP", contract: "resting_order; a fill is never priced from before its own decision bar without walking the bars between (I-6)", evidence: "F-110: 16 of 16 filled orders end within one bar", disposition: RECORDED}
+      - {surface: "setup.entry_semantics = approval_bar_legacy (active config until 2026-10-23)", current: "the RETEST close is booked on the later approval bar and the bar between is never walked for SL/TP", contract: "resting_order; a fill is never priced from before its own decision bar without walking the bars between (I-6)", evidence: "F-110: 16 of 16 filled orders end within one bar", disposition: RECORDED}
+      - {surface: "setup.entry_semantics = approval_bar_close (active config since 2026-10-23, 09124984)", current: "the plan is filled at the close of the later approval bar, and exits are walked from the bar after it", contract: "resting_order: filled at the retest-bar close", evidence: "F-124", disposition: RECORDED}
     version: 1
 
   TRS-05:
@@ -1253,7 +1254,7 @@ concepts:
     definition: "The moment an admitted plan becomes a position: one fill bar and one fill price."
     identity: {reference: TRS-01, timeframe: bar, clock: bar_close, availability_rule: "fill bar"}
     parameterization:
-      entry_semantics: {domain: TRS-04.entry_semantics, legacy_values: [approval_bar_legacy], identity_bearing: true}
+      entry_semantics: {domain: TRS-04.entry_semantics, legacy_values: [approval_bar_legacy, approval_bar_close], identity_bearing: true}
     inputs: [TRS-04, DEX-02]
     rule: "resting_order: fill bar = the MKT-E09 retest bar, fill price = its close (TRS-04). Entry slippage is a cost (TRS-07 component), never folded into the fill price, so it is charged once. An unadmitted plan never fills. A fill is observable only on its own bar or later (I-6)."
     units: {unit: price, normalization_basis: none}
@@ -1261,7 +1262,8 @@ concepts:
     absence: "None when the plan is FILTERED (DEX-02) or has no entry."
     authority: {evidence: [REPO], sources: [src/config_layer/crt_engine_v2.py], lineage: [F-110]}
     divergences:
-      - {surface: "setup.entry_semantics = approval_bar_legacy (active config)", current: "booked one bar after the retest at the retest close", contract: "see TRS-04", evidence: "F-110", disposition: RECORDED}
+      - {surface: "setup.entry_semantics = approval_bar_legacy (active config until 2026-10-23)", current: "booked one bar after the retest at the retest close", contract: "see TRS-04", evidence: "F-110", disposition: RECORDED}
+      - {surface: "setup.entry_semantics = approval_bar_close (active config since 2026-10-23)", current: "filled at the approval-bar close, one bar or more after the retest", contract: "see TRS-04", evidence: "F-124", disposition: RECORDED}
     version: 1
 
   DEX-04:

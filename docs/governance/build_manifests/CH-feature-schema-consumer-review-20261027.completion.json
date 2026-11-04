@@ -1,0 +1,21 @@
+{
+  "change_id": "CH-feature-schema-consumer-review-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/governance/feature_semantic_equivalence_audit.md", "docs/analysis/feature-schema-consumer-semantic-review-2026-10-27.json", "assistant_project.md"],
+  "checks_executed": [
+    "Impact manifest APPROVED",
+    "Existing semantic/schema/representation test group: 95 passed, 2 failed (stale 48-dimension assertion; CRT entry-semantics representation domain)",
+    "Real synthetic FeaturePipeline -> live-hook builder -> FeatureStore -> zone-cluster helper reproduced named-session block before model invocation; numeric-only control passed",
+    "Fresh generated overlay reproduces 0 MATCH / 5 DRIFT / 3 UNMAPPED / 17 UNVERIFIED; declaration gaps distinguished from runtime defects",
+    "All 79 slots inventoried; 744 source files and 489 scripts scanned; one pre-existing script syntax error disclosed",
+    "Meaning-plane coverage: 34 mapped representations, 5 raw observations, 40 explicitly unmapped; seven configuration-selected FM identity switches recorded",
+    "Verified all 79 rows in canonical order, all 12 saved-overlay adjudications, resolved source symbol references and unchanged input hashes after capture",
+    "Historical generated JSON retained unchanged; original generated Markdown retained beneath dated source review",
+    "git diff --check passed for audit Markdown",
+    "validate-completion BLOCKED: 16 passed, 1 pre-existing citation failure; prior/concurrent source and test edits violate global documentation-only guard"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "review_outcome": "CONFIRMED DEFECT at named-session to zone-vector join; whole-architecture semantic certification not established. No remediation performed.",
+  "scope_note": "Source scan candidates are not runtime reach/equivalence proof. Existing source/test changes belong to prior or concurrent tasks. Preserve source/config/model and historical generated JSON snapshots."
+}

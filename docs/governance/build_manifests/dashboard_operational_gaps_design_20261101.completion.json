@@ -1,0 +1,12 @@
+{
+  "change_id": "dashboard_operational_gaps_design_20261101",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/implementation_plan/dashboard-operational-gaps-design-2026-11-01.md", "assistant_project.md", "docs/governance/build_manifests/dashboard_operational_gaps_design_20261101.impact.json"],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "completion_gate": "Global gate reported shared behavior/config edits outside this design and 1 failed/16 passed documentation checks. Failure reproduced: docs/architecture/entry-exit-map.md:26 cites server.py do_POST at 2087; symbol is at 2184. Neither file was edited in this task. Last reported repo state 33f00164abc7+2d7c04e58ae1.",
+  "scope_result": "Source-verified claim table and design-only proposal for comparable passive exposure results, supervised forward paper sessions, browser agent tool tasks and an acknowledged operator halt. Explicitly distinguishes existing backend capabilities from dashboard gaps and code presence from operational proof.",
+  "validation": ["Primary-source inspection of dashboard build/UI/API surfaces and agent/paper/safety implementations", "Active configuration pointer and relevant keys checked", "Semantic implementation grounding returned GROUNDED for Executor, LiveRailOrchestrator and KillSwitch", "No market sessions, agent tasks, orders, safety commands or implementation changes performed"],
+  "rollback_boundary": "Only this new design and change records; preserve shared working-tree code/config changes."
+}

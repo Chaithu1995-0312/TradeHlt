@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-equation-coverage-codex-2026-10-29",
+  "objective": "Isolated source-backed equation-to-flow map, chronological audit and scoped completion tasks alongside Claude; no execution, shared coverage or meaning changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/equation-coverage-codex-2026-10-29.md",
+    "docs/analysis/equation-coverage-codex-2026-10-29.json",
+    "docs/analysis/equation-coverage-codex-2026-10-29.audit.jsonl",
+    "docs/analysis/equation-coverage-codex-2026-10-29.validation.json",
+    "docs/governance/build_manifests/CH-equation-coverage-codex-2026-10-29.impact.json",
+    "docs/governance/build_manifests/CH-equation-coverage-codex-2026-10-29.completion.json",
+    "assistant_project.md"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "docs/governance/change_contracts.json",
+    "docs/knowledge-map.md",
+    "docs/memory/semantic-os-memory.md",
+    "flow_review/functions.json",
+    "flow_review/flows.json",
+    "scripts/analysis/equation_validation.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "question": "Semantic/economic certification outside this source-map scope.",
+      "blocking": false
+    },
+    {
+      "question": "Shared governed changes and baseline citations block global completion; no ownership claimed.",
+      "blocking": false
+    }
+  ],
+  "rollback_boundary": "Remove only this change's new analysis/manifests and its uniquely marked appended session-log block if requested. Preserve all other sessions' bytes."
+}

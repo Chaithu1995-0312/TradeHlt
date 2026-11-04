@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-strategy-fm-rule-column-20261027",
+  "objective": "Add a source-checked column for whether each strategy trigger/decision layer calls specific FM rules, distinct from consuming FM features.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/implementation_plan/strategy-feature-model-design-2026-10-27.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "docs/governance/change_contracts.json", "configs/formulas/market_ontology.yaml", "src/features/registry/derived_registry.py", "src/features/strategy_context.py", "src/strategies/base_strategy.py", "src/strategies/s01_crt_wrapper.py", "src/strategies/s02_mean_reversion.py", "src/strategies/s03_breakout.py", "src/strategies/s04_stat_arb.py", "src/strategies/s05_grid.py", "src/strategies/s06_scalping.py", "src/strategies/s07_news_sentiment.py", "src/strategies/s08_ml_ensemble.py", "src/strategies/s09_pattern_recog.py", "src/strategies/s10_trap_strategy.py", "src/strategies/s11_zone_retest.py", "src/strategies/s12_liquidity_magnet.py", "src/strategies/s13_rejection_block.py", "src/strategies/s14_schema_patterns.py", "src/strategies/s15_structure_momentum.py", "src/strategies/s16_structural_target.py", "src/strategies/s17_active_range.py"],
+  "unknowns": [],
+  "scope_note": "User clarified instruction layer means trigger/decision rules. Static source assessment only: identify named FM subrules versus local strategy policy; do not certify full semantic alignment or change formulas, contracts or code.",
+  "rollback_boundary": "Remove only the new column, interpretation/evidence note and session log addition; preserve existing design and shared source edits."
+}

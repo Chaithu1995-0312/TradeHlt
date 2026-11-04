@@ -3,6 +3,7 @@ Executes declared compositions via named callables (NO eval). Internal module.""
 from __future__ import annotations
 
 import inspect
+import math
 from typing import Callable
 
 from features.registry._loader import load_ontology
@@ -22,7 +23,7 @@ def compute_composition(name: str, open_: float, high: float, low: float, close:
     Compute a declared feature composition (e.g. body_ratio) from OHLC via the registry.
 
     numerator / denominator, bounded to the declared range when present. Denominator <= 0
-    returns 0.0 (matches the candle_math / pipeline guard). Raises KeyError for an unknown
+    is unavailable (NaN). Raises KeyError for an unknown
     composition or an unresolvable primitive reference.
     """
     ont = ontology or load_ontology()
@@ -31,7 +32,9 @@ def compute_composition(name: str, open_: float, high: float, low: float, close:
     den_fn = PRIMITIVE_SHORTNAME[comp["denominator"]]
     num = _primitive_arity(open_, high, low, close, num_fn)
     den = _primitive_arity(open_, high, low, close, den_fn)
-    val = num / den if den > 0 else 0.0
+    if not math.isfinite(num) or not math.isfinite(den) or den <= 0:
+        return math.nan
+    val = num / den
     bounds = comp.get("bounded")
     if bounds:
         lo, hi = bounds

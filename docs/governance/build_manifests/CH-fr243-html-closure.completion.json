@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-fr243-html-closure",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED; prior review rerun: 45 passed including all 23 FR-243 cases; 1 pre-existing stale 48-feature assertion failed", "Verified one FR-243 closure section, confirmed/closed status row, review counts and HTML parsing", "git diff --check passed for HTML", "validate-completion BLOCKED: 16 passed, 1 citation check failed; existing shared-tree behavior changes also violate the global documentation-only guard"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Issue closure is boundary-scoped, not full repository completion. Source/test edits already present are outside this documentation update."
+}

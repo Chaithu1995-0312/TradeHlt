@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-fr240-sweep-count",
+  "change_classes": ["DERIVED_METRIC_CHANGE"],
+  "declared_files": ["src/features/feature_pipeline.py", "tests/flow_review/test_fr_240.py", "flow_review/bugs.jsonl", "docs/topics/model-intent-and-feature-ownership.md", "assistant_project.md"],
+  "checks_executed": [
+    "Impact manifest: APPROVED",
+    "Baseline: 4 FR-240 assertion failures at elapsed 32768; 3 required-check failures; 69 passed",
+    "Post-fix FR-240 plus feature-pipeline group: 38 passed",
+    "Final FR-240 fixture rerun: 5 passed",
+    "Geometry scan: 14 pipeline derivation IDs before and after, identical sets; 0 new test derivations",
+    "git diff --check: passed for task source/test/topic/ledger paths",
+    "validate-completion: BLOCKED; 3 failed, 68 passed; unrelated undeclared source/tests plus the same lineage/census failure nodes as baseline"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "behavior_change_authorized": true,
+  "scope_note": "Only FR-240 changes are declared; unrelated pre-existing working-tree changes are deliberately not attributed to this task. Baseline required-check failures: unresolved hour_of_day consumer s06_scalping, stale census, unadjudicated census entries. Task pipeline derivation IDs unchanged. Shared-tree construction completion is not claimed."
+}

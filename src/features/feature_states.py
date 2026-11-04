@@ -56,6 +56,9 @@ class StatefulFeature:
     section: str                   # ontology section it lives in
     category: str                  # taxonomy.category — the Market Context dimension it belongs to
     vector_index: int | None       # CANONICAL_FEATURES index, or None when not a vector slot
+    vector_key: str | None         # input/output transport key; never an identity alias
+    revision: int
+    definition_hash: str
     value_to_state: dict[int, str]  # declared value -> state name (exact, integer domain)
 
 
@@ -66,6 +69,7 @@ class FeatureStateEncoder:
     """
 
     def __init__(self, ontology: dict | None = None):
+        from features.registry.semantic_contracts import definition_hash
         ont = ontology if ontology is not None else load_ontology()
 
         stateful: dict[str, StatefulFeature] = {}
@@ -113,6 +117,9 @@ class FeatureStateEncoder:
                     section=section,
                     category=category,
                     vector_index=index,
+                    vector_key=vk if index is not None else None,
+                    revision=int(spec['version']),
+                    definition_hash=definition_hash(spec),
                     value_to_state=value_to_state,
                 )
 
@@ -127,7 +134,10 @@ class FeatureStateEncoder:
         ))
         # Canonical features with NO declared states — the explicit "continuous / uninterpreted"
         # remainder, exposed so coverage is checkable instead of implicit.
-        bound_names = {sf.name for sf in self._vector_bound}
+        self._canonical = {sf.vector_key: sf for sf in self._vector_bound}
+        if len(self._canonical) != len(self._vector_bound):
+            raise ValueError("multiple state identities bound to one canonical key")
+        bound_names = set(self._canonical)
         self._continuous: tuple[str, ...] = tuple(
             f for f in CANONICAL_FEATURES if f not in bound_names
         )
@@ -142,7 +152,18 @@ class FeatureStateEncoder:
     @property
     def vector_bound_features(self) -> tuple[str, ...]:
         """Stateful identities bound to a canonical vector slot, in index order."""
-        return tuple(sf.name for sf in self._vector_bound)
+        return tuple(sf.vector_key for sf in self._vector_bound)
+
+    def input_spec(self, key: str) -> StatefulFeature:
+        """Identity selected by an explicit vector binding, otherwise a qualified identity.
+
+        ``spec``/``classify_value`` retain historical ontology identity semantics.
+        This method is for a canonical transport consumer, not identity equivalence.
+        """
+        return self._canonical[key] if key in self._canonical else self._stateful[key]
+
+    def classify_input(self, key: str, value: float) -> str:
+        return self.classify_value(self.input_spec(key).name, value)
 
     @property
     def continuous_features(self) -> tuple[str, ...]:
@@ -179,13 +200,13 @@ class FeatureStateEncoder:
         are classified only via ``classify_value`` by callers that actually computed them; this
         method never invents them from their inputs (that would be re-derivation).
         """
-        missing = [sf.name for sf in self._vector_bound if sf.name not in features]
+        missing = [sf.vector_key for sf in self._vector_bound if sf.vector_key not in features]
         if missing:
             raise KeyError(
                 f"classify(): required stateful features absent from input: {missing} "
                 "(no defaults — pass the full canonical mapping)"
             )
-        return {sf.name: self.classify_value(sf.name, features[sf.name]) for sf in self._vector_bound}
+        return {sf.vector_key: self.classify_value(sf.name, features[sf.vector_key]) for sf in self._vector_bound}
 
     def classify_vector(self, vector: Sequence[float]) -> dict[str, str]:
         """Interpret a full canonical vector (schema v5.0, 48 dims) into its state vector."""
@@ -195,6 +216,6 @@ class FeatureStateEncoder:
                 f"got {len(vector)}"
             )
         return {
-            sf.name: self.classify_value(sf.name, vector[sf.vector_index])
+            sf.vector_key: self.classify_value(sf.name, vector[sf.vector_index])
             for sf in self._vector_bound
         }

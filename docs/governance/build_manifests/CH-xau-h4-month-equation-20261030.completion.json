@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-xau-h4-month-equation-20261030",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/analysis/xau-h4-month-equation-20261030.script.txt", "docs/analysis/xau-h4-month-equation-20261030.json", "docs/analysis/xau-h4-month-equation-20261030.md", "docs/analysis/xau-h4-month-equation-20261030.csv", "assistant_project.md", "docs/governance/build_manifests/CH-xau-h4-month-equation-20261030.impact.json", "docs/governance/build_manifests/CH-xau-h4-month-equation-20261030.completion.json"],
+  "checks_executed": ["validate-impact: APPROVED", "2085/2085 month bars match reviewed longer feed OHLC", "7/7 CPU and NumPy kernel outcomes/steps match with zero numerical difference", "Removing forward-tail bars leaves all decision FVG/wick inputs identical", "Source fingerprints unchanged across successful study execution", "139 eligible H4 bars; 7 candidates all stopped; 6 chronological nonoverlap entries all stopped"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_result": "Mandatory validate-completion executed: 16 passed, 1 failed (test_every_code_citation_resolves), plus undeclared shared governed changes and documentation-only shared behavior-surface guard. No global COMPLETE claim. Scoped study assertions passed.",
+  "checked_repo_state": "d23701efbcc2+9a9548bc5c8f",
+  "limitations": ["Fresh shared-source snapshot; not historical controlled parity", "No CUDA or economic certification", "Account A projection has one unknown-carry trade; account projections do not enforce full daily risk gates"]
+}

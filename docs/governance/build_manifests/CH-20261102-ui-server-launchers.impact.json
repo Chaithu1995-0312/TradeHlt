@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-20261102-ui-server-launchers",
+  "objective": "Provide Windows start/stop batch launchers under ui_kits/server for the local dashboard backend.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/server/start.bat", "ui_kits/server/stop.bat", "ui_kits/server/server.ps1", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only new UI launcher files and this change's records.",
+  "pre_build_search": {"authorities": ["ui_kits/crt_dashboard/README.md", "src/control_plane/server.py"], "findings": "Backend serves UI and API on 127.0.0.1:8787. Use venv/Scripts/python.exe from repository root. Batch wrappers and PowerShell helper are UI tooling, not Python scripts in the SITS universe; no trading logic changes."}
+}

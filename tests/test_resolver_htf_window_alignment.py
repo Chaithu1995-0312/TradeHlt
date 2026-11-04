@@ -60,21 +60,22 @@ def _reset_record(window: int, remaining: int) -> dict:
 def test_would_expand_score_is_read_out_of_the_window():
     # displacement term 0.30 (age 3 of 3); ema/direction off; remaining 8 of a 16-bar window = 0.5 -> +0.075
     assert _reset_record(16, 8)["would_expand_score"] == pytest.approx(0.30 + 0.075, abs=1e-4)
-    # the same remaining position in a 4-bar window saturates (min(8/4, 1) = 1) -> +0.15
-    assert _reset_record(4, 8)["would_expand_score"] == pytest.approx(0.30 + 0.15, abs=1e-4)
     # the last bar of a 16-bar window contributes nothing
     assert _reset_record(16, 0)["would_expand_score"] == pytest.approx(0.30, abs=1e-4)
+    # more bars remaining than the window holds is inconsistent: unavailable, never clamped to 1
+    inconsistent = _reset_record(4, 8)
+    assert inconsistent["would_expand_score"] is None
+    assert inconsistent["counterfactual_status"] == "HTF_WINDOW_UNAVAILABLE"
 
 
-def test_unsupplied_window_keeps_the_legacy_four_and_warns(caplog):
-    import logging
-
+def test_unsupplied_window_is_unavailable_not_the_legacy_four():
     from config_layer.crt_engine_v2 import TelemetryCollector
 
     t = TelemetryCollector()
-    with caplog.at_level(logging.WARNING, logger="CRT.Telemetry"):
-        t.on_reset("DISPLACEMENT", "HTF window change", 10, displacement_age_candles=3, ema_aligned=False,
-                   remaining_htf_candles=8, direction_consistent=False, candle_ts=None, shadow_used=False,
-                   candidate_age_at_entry=0)
-    assert t._reset_records[-1]["would_expand_score"] == pytest.approx(0.30 + 0.15, abs=1e-4)
-    assert "htf_window_candles not supplied" in caplog.text
+    t.on_reset("DISPLACEMENT", "HTF window change", 10, displacement_age_candles=3, ema_aligned=False,
+               remaining_htf_candles=8, direction_consistent=False, candle_ts=None, shadow_used=False,
+               candidate_age_at_entry=0)
+    record = t._reset_records[-1]
+    assert record["would_expand_score"] is None
+    assert record["would_expand"] is None
+    assert record["counterfactual_status"] == "HTF_WINDOW_UNAVAILABLE"

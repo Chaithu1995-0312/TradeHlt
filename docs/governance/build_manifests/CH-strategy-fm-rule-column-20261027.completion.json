@@ -1,0 +1,9 @@
+{
+  "change_id": "CH-strategy-fm-rule-column-20261027",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["docs/implementation_plan/strategy-feature-model-design-2026-10-27.md", "assistant_project.md"],
+  "checks_executed": ["Impact APPROVED before editing", "Inspected all 17 strategy compute paths, relevant shared helpers and FM registrations; documented partial composition versus no direct FM trigger", "Verified 17 classified rows, five table columns, all document links and scoped whitespace", "validate-completion executed required documentation targets: 16 passed, 1 citation failure; global completion remains blocked by shared-tree behavior edits and the documentation-only guard"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Requested documentation column delivered; no source/config/meaning authority edits. Full semantic certification remains pending; shared-tree behavior changes and known citation floor prevent global completion."
+}

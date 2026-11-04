@@ -1,0 +1,10 @@
+{
+  "change_id": "directional_ui_research_workflow_20261101",
+  "objective": "Separate LONG and SHORT UI/research scopes, show BUY/SELL action mappings independently, standardize chart level colors/labels and gate directional research steps without changing trading or backend calculations.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/page4_trade_chart.jsx", "ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/tests/directional-workflow.test.cjs", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "authorities_inspected": ["ui_kits/crt_dashboard/", "src/control_plane/dashboard_api.py", "src/control_plane/server.py", "src/control_plane/backtest_lab_api.py", "configs/formulas/concept_contracts.yaml"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this task's frontend hunks, test and governance records; preserve concurrent work and all recorded trading evidence."
+}

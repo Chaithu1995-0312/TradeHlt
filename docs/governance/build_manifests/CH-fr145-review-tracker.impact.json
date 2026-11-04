@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-fr145-review-tracker",
+  "objective": "Record scoped review of the EngineRunner zone handoff, close FR-145 in the HTML tracker and source ledger, and document the walkthrough and validation limits.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "flow_review/bugs.jsonl", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "src/core/engine_runner.py", "src/core/decision_engine.py", "src/engines/zone_cluster_score.py", "src/engines/feature_cluster_similarity.py", "tests/test_zone_runner_integration.py", "docs/governance/build_manifests/CH-zone-runner-handoff.completion.json", "flow_review/bugs.jsonl:FR-145"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only FR-145 tracker section/row, ledger review metadata and this review log entry; preserve concurrent changes.",
+  "scope_note": "Review and tracker update only. 88 scoped tests rerun and passed. No runtime changes; no whole-schema semantic, production-constructor/resolver or economic certification. Generated aggregate totals remain historical."
+}

@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-fr242-html-closure",
+  "objective": "Record reviewed FR-242 closure and concise evidence in the user-specified HTML status report.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["src/features/feature_pipeline.py:1651-1657", "tests/flow_review/test_fr_242.py", "flow_review/bugs.jsonl:FR-242", "docs/governance/build_manifests/CH-fr242-batch-drift-threshold.completion.json"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the FR-242 report closure and this review log; preserve all existing report/source edits.",
+  "scope_note": "User explicitly authorized HTML closure. Existing source changes are outside this documentation-only review. Generated historical counts are not regenerated."
+}

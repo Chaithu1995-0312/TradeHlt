@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-strategy-stop-cost-allin-20261101",
+  "date_utc": "2026-11-01",
+  "declared_files": [
+    "src/strategies/base_strategy.py",
+    "tests/test_base_strategy_instrument_sizing.py",
+    "docs/topics/strategies.md",
+    "docs/governance/build_manifests/CH-strategy-stop-cost-allin-20261101.impact.json",
+    "docs/governance/build_manifests/CH-strategy-stop-cost-allin-20261101.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    {"check": "tests/test_base_strategy_instrument_sizing.py", "result": "PASS", "detail": "33 passed (2 updated expectations + 7 new: measured stop cost added, full stop incl. cost <= budget over 5 distances, incomplete cost block -> 0 lots)"},
+    {"check": "tests/test_strategy_result_account_risk.py", "result": "PASS", "detail": "6 passed"},
+    {"check": "tests/test_topic_docs.py", "result": "PASS", "detail": "passed"},
+    {"check": "tests/test_current_findings.py", "result": "PASS", "detail": "passed"},
+    {"check": "tests/test_construction_protocol.py", "result": "PASS", "detail": "passed"},
+    {"check": "tests/test_feature_math_lint.py", "result": "PRE_EXISTING_FAIL", "detail": "test_universe_reconciliation_with_census fails on docs/research/conversation_audit snapshots and s06/s08/s10 body_ratio sites; no base_strategy.py entry; this change adds no feature math"},
+    {"check": "tests/test_geometry_census.py", "result": "PRE_EXISTING_FAIL", "detail": "census stale on 33 new / 11 removed derivations in other sessions' files (conversation_audit snapshots, gate_intelligence, strategy_backtest, s09); none in base_strategy.py"},
+    {"check": "strategy unit tests (23 files importing strategies, flow_review replays excluded)", "result": "PASS_WITH_PRE_EXISTING_FAILS", "detail": "664 passed / 7 failed; the same 7 fail with this edit reverted (observation_schedule x4, epic84 unknown_pair_pip_value x2, s11_s15 slot census x1)"}
+  ],
+  "repo_state_hash": "33f00164abc7+89138394b293",
+  "completion_status": "WORK_COMPLETE_GATE_BLOCKED_BY_SHARED_DIRTY_TREE",
+  "production_behavior_changed": "YES",
+  "parity_evidence": {
+    "legacy_fx_pip_path": "byte-identical (test_fx_pairs_are_byte_identical_to_legacy_formula)",
+    "no_cost_block_path": "unchanged price-distance sizing (synthetic BTCUSDT contract test)",
+    "xauusd_stop_cost_usd_per_oz": 0.35,
+    "config_or_schema_change": "none"
+  },
+  "deviations_from_impact_manifest": [],
+  "residual_open_items": [
+    "Strategy consensus weight is 0.0 (F-115), so strategy lots do not reach orders today; no backtest ledger delta measured.",
+    "flow_review replay tests not run to completion: test_fr_009 errors with KeyError 'engine' in its temp-source backtest replay, unrelated to sizing."
+  ],
+  "completion_status_explanation": "Strategy sizing now follows the all-in stop rule already enforced by UltronRiskGate, the backtest journal and the live hook.",
+  "session_log_note": "assistant_project.md 2026-11-01 entry: strategy stop sizing includes stop round-trip cost."
+}

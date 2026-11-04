@@ -1,0 +1,12 @@
+{
+  "change_id": "trade_trace_chart_focus_20261101",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/crt_dashboard/runTrades.jsx", "ui_kits/crt_dashboard/page4_trade_chart.jsx", "ui_kits/crt_dashboard/assets/dashboard.js", "ui_kits/crt_dashboard/tests/trade-chart-focus.test.cjs", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Trade Trace opens the existing chart with run-scoped trade focus, a date-bounded request, selected markers and candle borders, recorded price levels and a return action.",
+  "additional_checks": ["13 Node assertions passed for historical/open-trade windows and H4/month marker boundaries", "Production bundle rebuilt and --check passed", "Browser click: XAUUSD run_20261016_000027_XAUUSD / CRT-0002 opens 2024-11-12 candles, entry/exit markers and levels; no captured browser errors"],
+  "limitations": ["Global completion is blocked by pre-existing governed changes outside this frontend task; no certification of that concurrent work."],
+  "rollback_boundary": "Only this task's frontend hunks, test and governance records."
+}

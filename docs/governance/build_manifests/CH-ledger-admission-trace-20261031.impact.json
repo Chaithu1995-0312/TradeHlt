@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-ledger-admission-trace-20261031",
+  "objective": "Join L8 ledger-entry evidence to actual journal admission and add runner-level timeframe propagation coverage. Preserve trade decisions, accounting, engine lifecycle and account policy.",
+  "change_classes": ["TRACE_OBSERVATION_JOIN"],
+  "affected_files": ["src/runtime/backtest_v2.py", "tests/test_backtest_admission_trace.py", "tests/flow_review/test_fr_055.py", "docs/memory/runtime-memory.md", "assistant_project.md", "docs/governance/build_manifests/CH-ledger-admission-trace-20261031.impact.json", "docs/governance/build_manifests/CH-ledger-admission-trace-20261031.completion.json"],
+  "required_checks_ack": ["tests/test_crt_construction_trace.py", "tests/test_crt_construction_trace_envelope.py", "tests/test_resolver_metadata.py", "tests/test_construction_protocol.py"],
+  "authorities_inspected": ["src/runtime/layer_trace.py", "src/runtime/backtest_v2.py", "src/runtime/crt_construction_trace.py", "src/runtime/bar_structure_snapshot.py", "src/features/crt_state_resolver.py", "src/core/position_sizing.py", "docs/reference/schemas.md", "configs/formulas/market_ontology.yaml", "src/features/registry/derived_registry.py", "docs/governance/geometry_census.jsonl", "active_models.yaml", "configs/production/ACTIVE_VERSION", "docs/memory/runtime-memory.md", "tests/test_crt_replay_runner.py"],
+  "classification_rationale": "Observation-only join: the existing L8 trace row now consumes the existing admitted TradeRecord. No trace fields or canonical quantities are added; trade admission, engine decisions and booked results are unchanged. H4 production wiring is already correct; this change adds integration coverage only.",
+  "unknowns": [{"blocking": false, "reason": "Concurrent shared changes are preserved; results are current-source evidence and global completion may be blocked."}, {"blocking": false, "reason": "Spot cash-allocation enforcement, measured BTC costs/quote conversion and veto/open-position lifecycle are separate unresolved work, not silently changed by observation fixes."}],
+  "rollback_boundary": "Revert only L8 emission relocation/record guard, new integration tests, runtime-memory note and this change's log/manifests; preserve all concurrent edits."
+}

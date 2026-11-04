@@ -1,0 +1,10 @@
+{
+  "change_id": "btc_nested_run_discovery_20261101",
+  "objective": "Discover deeply nested saved BTCUSDT backtest runs under results while preserving instrument-scoped resolution and existing run identifiers.",
+  "change_classes": ["CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": ["src/control_plane/dashboard_api.py", "tests/test_dashboard_run_scope.py", "ui_kits/crt_dashboard/README.md", "assistant_project.md"],
+  "authorities_inspected": ["src/control_plane/dashboard_api.py", "src/control_plane/backtest_lab_api.py", "src/control_plane/server.py", "tests/test_dashboard_run_scope.py", "ui_kits/crt_dashboard/app.jsx"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only recursive saved-run discovery and its tests/docs; do not alter source runs, production config or trading behavior."
+}

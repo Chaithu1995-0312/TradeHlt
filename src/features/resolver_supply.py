@@ -56,14 +56,10 @@ Canonical columns cannot be NaN -- ``finalize()`` drops any row carrying NaN in
 any of them. The non-vector flags are NOT canonical and so are NOT dropped, and
 they can be NaN in the leading window.
 
-This module PROPAGATES NaN rather than coercing it to 0.0, and counts it. The
-resolver's own supply-contract comment draws the distinction: a missing key is a
-SUPPLY failure (raise); an out-of-domain value is a VALUE failure that should
-fail its predicate normally via ``classify_value``'s X_UNMAPPED marker. Coercing
-NaN to 0.0 converts the second into a silent, confident ``NoRetest`` --
-indistinguishable from a real one. Callers that want the legacy behaviour must
-ask for it by name (``nan_policy="zero"``) so a run's treatment is readable from
-its manifest instead of inferred.
+This adapter now REFUSES nonfinite/nonnumeric values, identifying their row and
+field. Neither zero substitution nor NaN propagation is an admitted supply
+policy. Warmup must be excluded before this boundary; later missing references
+or invalid domains require explicit resolution, not a confident ``NoRetest``.
 
 AUTHORITY: none. This module makes the supply set DECLARABLE and stable; it
 grants no runtime eligibility, promotes nothing, and does not close F-069.
@@ -84,9 +80,9 @@ logger = logging.getLogger("CRT.ResolverSupply")
 
 # Human-readable name for this supply construction. Goes into
 # `crt_state_identity.yaml` at constructors.resolver.parameterization.invocation.supply_set.
-SUPPLY_SET_ID = "canonical_v5_plus_nonvector"
+SUPPLY_SET_ID = "canonical_plus_qualified_nonvector_finite_v3"
 
-_NAN_POLICIES = ("propagate", "zero")
+_NAN_POLICIES = ("reject",)
 
 
 class ResolverSupplyError(RuntimeError):
@@ -117,12 +113,19 @@ class SupplyPlan:
 
 
 def _fingerprint(from_vector: Sequence[str], from_enriched: Sequence[str], nan_policy: str) -> str:
+    from features.feature_states import FeatureStateEncoder
+    enc = FeatureStateEncoder()
     payload = json.dumps(
         {
             "supply_set_id": SUPPLY_SET_ID,
             "from_vector": sorted(from_vector),
             "from_enriched": sorted(from_enriched),
             "nan_policy": nan_policy,
+            "state_identities": {key: [enc.input_spec(key).fm_id, enc.input_spec(key).revision,
+                                       enc.input_spec(key).definition_hash]
+                                 for key in (*enc.vector_bound_features, *from_enriched)
+                                 if key in enc.stateful_features or key in enc.vector_bound_features},
+            "required_profile": {"normalization_basis": "atr_absolute", "sweep_semantics": "e01_lifecycle"},
         },
         sort_keys=True,
         separators=(",", ":"),
@@ -134,7 +137,7 @@ def plan_supply(
     resolver,
     enriched_columns: Iterable[str],
     *,
-    nan_policy: str = "propagate",
+    nan_policy: str = "reject",
 ) -> SupplyPlan:
     """Resolve which keys come from the vector and which from the enriched frame.
 
@@ -189,6 +192,15 @@ def build_supply_rows(
     of ``enriched`` correspond because ``finalize()`` reset the index before
     ``build_feature_vector()`` read the same frame.
     """
+    if plan.nan_policy not in _NAN_POLICIES:
+        raise ResolverSupplyError(f"removed NaN fallback/propagation policy {plan.nan_policy!r}; only 'reject' is admitted")
+    semantic = enriched.attrs.get('semantic_contract')
+    if (not isinstance(semantic, Mapping) or semantic.get('identity_scope') != 'CURRENT'
+            or semantic.get('normalization_basis') != 'atr_absolute'
+            or semantic.get('sweep_semantics') != 'e01_lifecycle'):
+        raise ResolverSupplyError('resolver requires explicit current ATR/E01 semantic profile; historical/unknown supply refused')
+    if plan.fingerprint != _fingerprint(plan.from_vector, plan.from_enriched, plan.nan_policy):
+        raise ResolverSupplyError('supply plan semantic definitions changed; rebuild the plan')
     n = len(enriched)
     if vectors is None or len(vectors) != n:
         raise ResolverSupplyError(
@@ -204,34 +216,25 @@ def build_supply_rows(
 
     enriched_cols = {name: enriched[name].to_numpy() for name in plan.from_enriched}
     nan_counts = {name: 0 for name in plan.from_enriched}
-    zero_policy = plan.nan_policy == "zero"
+
+    def finite_value(value, name, row_index):
+        try:
+            result = float(value)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ResolverSupplyError(f"nonnumeric supplied measurement {name!r} at row {row_index}") from exc
+        if not math.isfinite(result):
+            raise ResolverSupplyError(
+                f"nonfinite supplied measurement {name!r} at row {row_index}; "
+                "exclude warmup or resolve missing/invalid dependencies; no zero fallback"
+            )
+        return result
 
     rows: list[dict[str, float]] = []
     for i in range(n):
-        row = {name: float(vectors[i][j]) for j, name in enumerate(plan.from_vector)}
+        row = {name: finite_value(vectors[i][j], name, i) for j, name in enumerate(plan.from_vector)}
         for name, arr in enriched_cols.items():
-            val = arr[i]
-            try:
-                fval = float(val)
-            except (TypeError, ValueError):
-                fval = math.nan
-            if math.isnan(fval):
-                nan_counts[name] += 1
-                if zero_policy:
-                    fval = 0.0
-            row[name] = fval
+            row[name] = finite_value(arr[i], name, i)
         rows.append(row)
-
-    total_nan = sum(nan_counts.values())
-    if total_nan:
-        logger.warning(
-            "[resolver_supply] %d NaN value(s) in non-vector features %s under "
-            "nan_policy=%s. These are NOT canonical, so finalize() did not drop "
-            "their rows.",
-            total_nan,
-            {k: v for k, v in nan_counts.items() if v},
-            plan.nan_policy,
-        )
 
     stats = {
         "supply_set_id": plan.supply_set_id,
@@ -250,7 +253,7 @@ def build_resolver_supply(
     enriched,
     vectors,
     *,
-    nan_policy: str = "propagate",
+    nan_policy: str = "reject",
 ) -> tuple[list[dict[str, float]], dict]:
     """Convenience: plan then build. The single entry point callers should use."""
     plan = plan_supply(resolver, enriched.columns, nan_policy=nan_policy)

@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-fr243-html-closure",
+  "objective": "Mark reviewed FR-243 CLOSED / FIXED in the HTML status report with concise analysis, the agreed consumer boundary, and validation limits.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["src/features/feature_schema.py", "tests/flow_review/test_fr_243.py", "flow_review/bugs.jsonl:FR-243", "docs/governance/build_manifests/CH-fr243-schema-integrity.completion.json"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the FR-243 closure section, row and review log; preserve existing report edits.",
+  "scope_note": "User authorized HTML update after review. Existing source/test edits belong to prior or concurrent tasks. Generated historical counts are not regenerated."
+}

@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-strategy-contract-required-20261030",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "declared_files": ["src/strategies/base_strategy.py", "tests/test_base_strategy_instrument_sizing.py", "docs/current-findings.md", "assistant_project.md", "docs/analysis/btc-spot-feasibility-20261030.script.txt", "docs/analysis/btc-spot-feasibility-20261030.json", "docs/analysis/btc-spot-feasibility-20261030.md", "docs/analysis/btc-spot-exchange-info-20261030.json", "docs/governance/build_manifests/CH-strategy-contract-required-20261030.impact.json", "docs/governance/build_manifests/CH-strategy-contract-required-20261030.completion.json"],
+  "checks_executed": ["validate-impact: APPROVED including Binance spot research artifacts", "Before change: 23 sizing and account-risk tests passed", "New regression cases before fix: 8 failed", "After fix: 172 passed, 1 unrelated static strategy-slot census assertion failed", "Binance public exchangeInfo snapshot retrieved; quantity step 0.00001 BTC, minimum notional 5 USDT", "Cash-spot bound: 4340 complete-horizon H4 entry bars, including all 47 original hindsight-zone bars; zero can return the required INR 3000 within 40 bars even with perfect high exits and zero costs; source fingerprints unchanged"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_result": "COMPLETION BLOCKED: required checks 65 passed, 3 failed, 4 warnings in 600.19s. Validator tail names geometry census freshness and fresh-census adjudication closure; the third failing node was not retained by its bounded output. Concurrent undeclared governed surfaces also block completion. Checked state d23701efbcc2+1cff4f5c18cc. No global COMPLETE claim.",
+  "limitations": ["Mandatory completion validation is blocked by three required check failures and concurrent undeclared governed changes", "Binance spot selected; historical fees/spreads and quote conversion are unmeasured. No production BTC contract activated and no strategy admission denominator or win rate claimed", "Concurrent dirty governed files are outside this task's declared changes"]
+}

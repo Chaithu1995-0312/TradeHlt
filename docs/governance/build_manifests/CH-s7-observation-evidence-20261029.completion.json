@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-s7-observation-evidence-20261029",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/strategies/s07_news_sentiment.py",
+    "tests/test_s7_observation_evidence.py",
+    "docs/reference/schemas.md",
+    "docs/current-findings.md",
+    "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Impact APPROVED before source edits",
+    "Pre-change focused baseline: 66 passed",
+    "Post-change S7/S1-S6 evidence and context/orchestrator/live-boundary suites: 244 passed",
+    "Executed construction required checks: 65 passed, 3 failed, 4 warnings in 416.06s"
+  ],
+  "repo_state_hash": "d23701efbcc2+8ba8b1f89800",
+  "completion_status": "BLOCKED",
+  "checks_repo_state_hash": "d23701efbcc2+c3ad26ff5961",
+  "additional_validation": [
+    "Documentation/findings/topic checks: 16 passed, 1 failed on three previously identified stale citations",
+    "Scoped syntax/whitespace, HTML unique section/evidence links and review index passed",
+    "Required checks include census freshness/adjudication failures. Undeclared shared governed surfaces also block completion."
+  ],
+  "scope_note": "Scoped S7 timestamp/diagnostics/description correction and nonfinite spread/volatility rejection delivered with 244 focused tests passing. Finite policy, score discontinuity, unsigned BOS bonus and geometry preserved. Required construction checks executed and failed; unrelated shared surfaces also block completion. Later changes are status-only docs/log. Score/BOS intent and full semantic/economic/live certification remain open."
+}

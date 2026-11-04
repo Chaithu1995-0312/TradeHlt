@@ -1,0 +1,12 @@
+{
+  "change_id": "ui_appearance_20261101",
+  "objective": "Add shared semantic theme colors and browser-local Appearance settings with presets, live preview, contrast feedback, apply, cancel and reset across UI kits.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/shared/", "ui_kits/control_plane/", "ui_kits/crt_dashboard/", "ui_kits/run_trace/index.html", "ui_kits/live_monitor/index.html", "ui_kits/research_navigator/template.html", "assistant_project.md", "docs/governance/build_manifests/ui_appearance_20261101.impact.json", "docs/governance/build_manifests/ui_appearance_20261101.completion.json"],
+  "authorities_inspected": ["ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/build.cjs", "ui_kits/control_plane/index.html", "ui_kits/run_trace/index.html", "src/control_plane/server.py", "docs/governance/change_contracts.json"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "additional_affected_files": ["scripts/governance/nav_reconcile.py", "tests/test_nav_reconcile.py"],
+  "additional_checks": ["tests/test_nav_reconcile.py", "tests/test_script_registry.py", "ui_kits/shared/appearance.test.cjs", "ui_kits/shared/appearance.smoke.js"],
+  "unknowns": [],
+  "rollback_boundary": "Only appearance-specific frontend hunks and associated records; preserve all concurrent changes and trading behavior. Global completion may be blocked by pre-existing governed changes."
+}

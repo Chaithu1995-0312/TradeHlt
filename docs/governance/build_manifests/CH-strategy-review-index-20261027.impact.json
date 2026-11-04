@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-strategy-review-index-20261027",
+  "objective": "Add a linked index at the start of the strategy FM/policy boundary review.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the linked index and this session log addition."
+}

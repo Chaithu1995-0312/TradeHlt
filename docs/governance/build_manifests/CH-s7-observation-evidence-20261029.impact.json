@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-s7-observation-evidence-20261029",
+  "objective": "Retain S7 candle identity and veto evidence, reject nonfinite guard observations, and describe market-proxy scope accurately while preserving score and directional BOS policies.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/strategies/s07_news_sentiment.py", "tests/test_s7_observation_evidence.py", "docs/reference/schemas.md", "docs/current-findings.md", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_s7_observation_evidence.py", "tests/test_strategy_context.py", "tests/test_strategy_orchestrator.py", "tests/test_strategy_live_context_boundary.py", "tests/test_doc_citations.py"],
+  "authorities_inspected": ["configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json", "configs/formulas/market_ontology.yaml", "docs/governance/geometry_semantic_adjudication.jsonl", "active_models.yaml", "src/features/strategy_context.py", "src/strategies/s07_news_sentiment.py", "src/strategies/base_strategy.py", "src/strategies/strategy_result.py", "src/strategies/strategy_orchestrator.py", "src/runtime/live_engine_hook.py", "src/runtime/backtest_v2.py"],
+  "affected_feature_ids": [],
+  "unknowns": [],
+  "design_decisions": ["Use supplied UTC candle key; naive time is UTC, missing or invalid time is empty, with no eligibility or availability inference.", "Reuse StrategyResult.reason and saved audit fields; distinguish absent zone context from supplied insufficient proximity.", "Reject NaN and infinities in spread and volatility guard observations. Preserve finite comparisons and existing missing required numeric-input exception propagation.", "Preserve positive-only strength score composition, direction-agnostic BOS bonus, thresholds, confidence increments, entry and geometry. Their business intent remains an explicitly deferred policy decision.", "Describe S7 as a market-proxy zone/trend suggestion; its guard is local to S7, proximity is not zone quality, and no temporal pullback or news-feed evidence is consumed.", "No FM definitions, concept bindings, model/vector schemas, production configs or observation schedule change."],
+  "rollback_boundary": "Revert only the S7 metadata, guard-finiteness, diagnostics and description patch plus its tests/docs; preserve shared changes."
+}

@@ -12,7 +12,7 @@
     "scanner_limits": "Syntax only (pandas resample/floor with a time-rule literal, pd.Grouper(freq=), groupby on a .dt.date/.dt.normalize() key). Scope src/, scripts/, tools/ excluding archive/ and tests/. Hand-rolled merging elsewhere (e.g. userinvestigation/) and index arithmetic like hour // 4 are not detected."
   },
   "generated": "2026-10-09 CH-timeframe-ssot-v1",
-  "entry_count": 9,
+  "entry_count": 12,
   "entries": [
     {
       "path": "scripts/analysis/mother_range_inside_close.py",
@@ -67,6 +67,24 @@
       "kind": "groupby_day",
       "count": 1,
       "reason": "Clock-detection statistic over each file's own daily open/close; the file's raw clock is the subject, so the market calendar is deliberately not applied. Not OHLC merging."
+    },
+    {
+      "path": "tools/feature_audit/ohlcv_data.py",
+      "kind": "dt_floor",
+      "count": 1,
+      "reason": "Added 2026-11-04 (user decision): data check that the MT5 H4 file equals 4h server-time buckets of the M15 file. The broker server clock is the subject, so the corpus calendar is deliberately not applied. It is OHLC merging, used only as a comparison oracle."
+    },
+    {
+      "path": "tools/h4_long_holdout/replica.py",
+      "kind": "dt_floor",
+      "count": 1,
+      "reason": "Added 2026-11-04 (user decision): independent replica of a frozen external rule spec (HTF-XAUUSD-RR-GRID-V1) that defines H4 as the broker-time 4h bucket with 16 M15 children. Reproduces that spec, so the corpus calendar would change the object. It is OHLC merging."
+    },
+    {
+      "path": "tools/h4_long_holdout/trend_study.py",
+      "kind": "groupby_day",
+      "count": 1,
+      "reason": "Added 2026-11-04 (user decision): broker-day closes for a hash-sealed trend study (trend_study_declaration.json) built on replica.py's broker-time bars. Changing the day boundary would change the declared study."
     }
   ]
 }

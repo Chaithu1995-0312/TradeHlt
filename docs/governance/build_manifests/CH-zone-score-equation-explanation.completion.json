@@ -1,0 +1,16 @@
+{
+  "change_id": "CH-zone-score-equation-explanation",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Impact manifest APPROVED",
+    "Current source and selected production config inspected directly; no runtime changes"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Mandatory explanation session entry only; global completion affected by prior/concurrent source changes and required documentation checks."
+}

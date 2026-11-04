@@ -1,0 +1,14 @@
+{
+  "change_id": "CH-20261031-dashboard-showcase",
+  "objective": "Complete dashboard workflows with backend system-health and recorded-event evidence APIs, accessible responsive navigation and explicit data provenance.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE", "CONTROL_PLANE_OBSERVABILITY_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/", "src/control_plane/dashboard_observability.py", "src/control_plane/server.py", "src/control_plane/jobs.py", "docs/governance/change_contracts.json", "tests/test_dashboard_observability.py", "tests/test_construction_protocol.py", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py", "tests/test_dashboard_observability.py", "tests/test_control_plane_api.py", "tests/test_control_plane_jobs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this change's frontend and governance hunks; preserve existing concurrent work.",
+  "pre_build_search": {
+    "authority": "Existing ApiClient, dashboard_api RunContext resolution and chart_series response. New backend observations read filesystem metadata and count sampled events without trading quantities or formulas.",
+    "classification": "Presentation-only UI change; no suitable frontend class previously existed, so registered explicitly.",
+    "baseline": "tests/test_construction_protocol.py: 17 passed before edits; workspace has pre-existing changes."
+  }
+}

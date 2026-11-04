@@ -1,0 +1,18 @@
+{
+  "change_id": "chart_alignment_findings_20261104",
+  "objective": "Record existing chart/state/entry findings and the achievable limits of code-to-chart alignment. Documentation only; no further tracing, tuning or implementation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/research/chart_code_alignment_findings_20261104.md",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only this new findings document and session-log entry; preserve all existing source/config changes."
+}

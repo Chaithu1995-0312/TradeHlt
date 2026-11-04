@@ -1,0 +1,36 @@
+{
+  "change_id": "CH-strategy-sb-wave2b-calendar-contiguity",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "revises": "CH-strategy-sb-wave2-observation-schedule phase 2b (D4)",
+  "decision_basis": "User 2026-10-28: calendar-aware ('1'), then 'Continue' without choosing D2 or confirming D5. Implemented the recommended D2(b): calendar-aware for S15 ONLY; S4/S6/S14 keep exact-one-bar. D5 as drafted. This is an inference from 'Continue'; flipping S4/S6/S14 is one argument per call site (across_closures=True).",
+  "declared_files": [
+    "configs/data_provenance/market_calendar.json",
+    "src/features/market_calendar.py",
+    "src/strategies/base_strategy.py",
+    "src/strategies/s15_structure_momentum.py",
+    "tests/test_market_calendar_closures.py",
+    "tests/test_strategy_gap_state.py",
+    "docs/governance/build_manifests/CH-strategy-sb-wave2b-calendar-contiguity.impact.json",
+    "docs/governance/build_manifests/CH-strategy-sb-wave2b-calendar-contiguity.completion.json",
+    "docs/governance/build_manifests/CH-strategy-sb-wave2-observation-schedule.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Baselines BEFORE the first edit: governance floor 21 failed / 930 passed / 4 skipped (failure set identical to the earlier Wave 2 floor runs); affected suites 214 passed / 2 failed (stale 46-vs-47 S11-S15 coverage; test_corpus_clock_contract E-scan flagging research/number_validation/* and tools/feature_audit/h4_loader.py, other sessions' files)",
+    "Calendar over the real corpus: all 46,758 normal 15-minute XAUUSD pairs consecutive; 492 of 516 gaps accepted as declared closures (daily break, weekend, 4 DST-transition weekends); 24 rejected as gaps incl. Memorial Day / Juneteenth / July 4 / Labor Day 2024 early closes",
+    "Unit/contract: 24 calendar tests (daily break + weekend in EDT and EST, both DST-transition weekends by wall rule, holiday/hole/disorder stay gaps, crypto exact-one-bar, malformed or missing closures refused, shipped declaration pinned, real-corpus test) and 11 gap-state tests (S15 survives break and weekend, restarts after a holiday early close and a missing bar; S4/S6/S14 keep exact-one-bar and use no across_closures); mutation check: forcing across_closures off flips the S15 break/weekend tests from BUY to NO_TRADE",
+    "Affected suites after: 266 passed / 2 failed - the same two baseline failures",
+    "Governance floor after: 21 failed / 930 passed / 4 skipped, failure set IDENTICAL to the pre-edit baseline (no new, none fixed)",
+    "Real data (data/XAUUSD_mt5_1month.csv, active config, schedule overridden process-locally, 2038 observed bars): PRE-REGISTERED prediction 'S15 actionable on exactly 240 bars; longest calendar-consecutive run >= 200' CONFIRMED (S15 240 vs 0 under exact-one-bar; all 2038 observed bars form ONE calendar-consecutive run). Deterministic across two runs (identical call-log sha, identical events). Events byte-identical to candidate mode",
+    "Same-code-base attribution: vs 2b-as-first-approved (S15 exact-one-bar) consensus differs on 195/2038 bars, signal on 58 - entirely S15; S6's exact-one-bar rule alone changes 0/2038 bars this month. An earlier comparison giving 105 differing bars against a pre-00:21 run is NOT attributed to this change: another session edited strategy_context.py (TARGET_CONTEXT_SCHEMA) between those runs"
+  ],
+  "limits": [
+    "The month has no trade candidate, so none of this changed a decision, trade or event: observation behaviour only. Effect on trades UNMEASURED.",
+    "Holidays are gaps by design (24 of 516 observed gap events); S4/S6/S14 still reset at every daily break and weekend by D2(b).",
+    "The calendar declares closures for fx_metals only as observed on XAUUSD M15 in this MT5 feed; other fx/metals instruments share the fx_metals calendar by the existing classifier and were NOT checked.",
+    "2c (active config -> every_bar) is still not approved; the active config says 'candidate'. Live rail coverage (2d) OPEN. Nothing committed."
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "validate-completion cannot attribute the many other uncommitted src/ and docs edits in this shared checkout (several sessions are active, e.g. strategy_context.py changed during this work), so it reports BLOCKED as in Wave 1/2. Strategy semantic alignment is NOT claimed."
+}

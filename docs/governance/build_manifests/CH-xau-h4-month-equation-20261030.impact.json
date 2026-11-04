@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-xau-h4-month-equation-20261030",
+  "objective": "Produce a one-off XAUUSD H4 transfer study of the frozen BTC accumulation/FVG/wick predicate for the reviewed August-September month, with current TP2-only exits and chronological nonoverlap selection. No reusable runtime or formula edits.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/xau-h4-month-equation-20261030.script.txt", "docs/analysis/xau-h4-month-equation-20261030.json", "docs/analysis/xau-h4-month-equation-20261030.md", "docs/analysis/xau-h4-month-equation-20261030.csv", "assistant_project.md", "docs/governance/build_manifests/CH-xau-h4-month-equation-20261030.impact.json", "docs/governance/build_manifests/CH-xau-h4-month-equation-20261030.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["tools/btc_chart/check_equation.py", "tools/btc_chart/render_btc.py", "tools/btc_chart/amd_btc.py", "src/research/resample.py", "src/research/oracle/labeler.py", "src/research/oracle/lifecycle_alignment.py", "src/research/gpu/cpu_reference.py", "src/data_ingestion/corpus_store.py", "configs/data_provenance/ohlcv_clock_registry.json"],
+  "unknowns": [{"blocking": false, "reason": "Shared source changes: bind exact fresh producer hashes and refuse drift; do not claim controlled historical parity."}, {"blocking": false, "reason": "Frozen BTC predicate transferred unchanged, including its UTC-grid AMD helper; not native gold AMD or full CRT strategy."}, {"blocking": false, "reason": "Gross barrier experiment; real account and CUDA certification are not claimed."}],
+  "rollback_boundary": "Remove only this study's new artifacts and uniquely identified session entry. Preserve all data, production settings, source code and original BTC artifacts."
+}

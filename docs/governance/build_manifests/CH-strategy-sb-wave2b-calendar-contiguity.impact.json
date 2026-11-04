@@ -1,0 +1,73 @@
+{
+  "change_id": "CH-strategy-sb-wave2b-calendar-contiguity",
+  "date_utc": "2026-10-28",
+  "revises": "CH-strategy-sb-wave2-observation-schedule phase 2b (decision D4: reuse the exact-one-bar BaseStrategy._contiguous for S6/S15)",
+  "objective": "Replace exact-one-bar contiguity with CALENDAR-AWARE contiguity for the strategies whose history needs adjacent bars (S4 previous spread, S6 MACD buffer, S14 next-bar confirmation, S15 percentile window). Motivation, measured 2026-10-28 on data/XAUUSD_mt5_1month.csv: the observed bar stream has 22 breaks in 2038 bars (18 daily + 4 weekend), longest consecutive run 92 bars, so the 2b rule as approved resets S15's 200-bar window every day and makes S15 permanently inert on XAUUSD M15 (actionable on 240 bars without the reset, 0 with it); consensus differs on 195/2038 bars (signal on 58). A daily break and a weekend are expected market closures, not data gaps. New: the market calendar declares its closures; strategies ask the calendar whether two bars are consecutive trading bars.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "change_class_rationale": "Strategy consensus inputs change (which comparisons reset). The market-calendar contract (configs/data_provenance/market_calendar.json, CH-corpus-clock-contract-v1) gains a declared 'closures' section; no class in change_contracts.json names that file. CORPUS_AUTHORITY_CHANGE is NOT used: no dataset identity record, admission gate or corpus binding changes. See decision D5.",
+  "evidence_for_declared_closures": {
+    "source": "read-only scan of data/mt5/XAUUSD_M15.csv (47,275 bars, admitted via corpus_store.load), every non-15-minute gap converted to America/New_York",
+    "gaps_total": 516,
+    "daily_break": "last bar 16:45 NY -> next bar 18:00 NY (gap 1h15m): Mon 96, Tue 101, Wed 100, Thu 96",
+    "weekend": "Fri 16:45 NY -> Sun 18:00 NY (gap 2d1h15m): 95",
+    "covered_by_declared_closures": "488 by the NY-time shape count; 492 when the calendar-wall rule is applied to every pair (CORRECTED 2026-10-28 after the implementation was run over all 47,274 bar pairs: +4 are the DST-transition weekends, whose elapsed gap is 1h off but whose wall times are exactly the declared closure)",
+    "outside_declared_closures": "24 by the implemented rule (28 by the shape count, minus those 4 DST weekends): holiday early closes (samples 2024-05-27 Memorial Day, 2024-06-19, 2024-07-04, 2024-09-02: last bar 14:15 NY, next 18:00 NY), holiday weekends/short weeks and a few mid-session holes. These stay GAPS (state resets): fail-closed, no holiday list is invented. Every one of the 46,758 normal 15-minute pairs is consecutive.",
+    "calendar_wall_form": "calendar wall = local NY + 7h (existing CalendarSpec, day_start 17:00), so the daily break (NY 17:00-18:00) is wall 00:00-01:00 and the weekend (Fri 17:00 NY -> Sun 18:00 NY) is ALL of wall Saturday and Sunday (Sun 18:00 NY = Mon 01:00 wall, i.e. the Monday daily break closes it). DST follows the IANA zone, no stored offset; the US DST changes (Sun 02:00 NY) fall inside the closed weekend, so no closure boundary is ever ambiguous. CORRECTED 2026-10-28: the first draft said the weekend was 'Sat 00:00 -> Sun 01:00 wall'; wrong by a day (Sun 18:00 NY + 7h is Mon 01:00). The corpus evidence above is in NY time and is unaffected."
+  },
+  "design": {
+    "config": "configs/data_provenance/market_calendar.json: each calendar gains a REQUIRED 'closures' block, no code default, in calendar-wall time: {'daily': {'start','end'} | null, 'closed_weekdays': [...]}. fx_metals: daily 00:00-01:00 and closed_weekdays ['Sat','Sun'] (corrected from the first draft, see calendar_wall_form), with the evidence above. crypto: daily null, closed_weekdays [] (24x7). A calendar without the key is an error (loader raises), per the no-silent-defaults rule.",
+    "calendar_api": "src/features/market_calendar.py: CalendarSpec.next_expected_bar(prev_utc, bar_minutes): prev + bar, and if that instant's calendar wall time falls inside a declared closure the result jumps to that closure's end. CalendarSpec.is_consecutive(prev_utc, ts_utc, bar_minutes) = (ts == next_expected_bar(prev)). Pure functions of the declaration; no I/O.",
+    "strategy_side": "src/strategies/base_strategy.py: BaseStrategy._contiguous(prev_ts, ts, *, across_closures=False) keeps its fail-closed rule (a missing time is not contiguous). With across_closures=False (the default) it is the exact-one-bar rule, unchanged; with True it asks calendar_for_instrument(self.pair).is_consecutive(...). Timestamps are canonical UTC (F-120); a naive timestamp is read as UTC. A calendar with no closures (crypto) makes True reduce exactly to exact-one-bar. D2 chosen: only S15 passes across_closures=True; flipping S4/S6/S14 is a one-argument change at each call site.",
+    "not_changed": "No new strategy behaviour beyond what 'contiguous' means; the observation schedule, observer, configs' strategy_observation_schedule, FeatureStore, model vector and active config are untouched. Holidays and mid-session holes remain gaps."
+  },
+  "affected_files": [
+    "configs/data_provenance/market_calendar.json",
+    "src/features/market_calendar.py",
+    "src/strategies/base_strategy.py",
+    "tests/test_market_calendar_closures.py",
+    "tests/test_strategy_gap_state.py",
+    "docs/governance/build_manifests/CH-strategy-sb-wave2b-calendar-contiguity.impact.json",
+    "docs/governance/build_manifests/CH-strategy-sb-wave2b-calendar-contiguity.completion.json",
+    "docs/governance/build_manifests/CH-strategy-sb-wave2-observation-schedule.completion.json",
+    "assistant_project.md"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none (the calendar file is configs/data_provenance/, not configs/production/; no params block; ACTIVE_VERSION and the 17 backtest sections untouched)",
+  "ontology_nodes_added": [],
+  "acceptance_conditions": [
+    "Unit: daily break and weekend are consecutive; a holiday early close (14:15->18:00 NY), a missing mid-session bar and an untimed bar are NOT; DST weeks (US spring/fall transitions) agree with the NY wall rule; crypto/UTC calendar reduces to exact-one-bar; missing 'closures' key raises",
+    "Unit: S15 fills its 200-bar window across a daily break and resets across a holiday hole; S6 cross and S4/S14 follow decision D2",
+    "Real data, pre-registered BEFORE the run: on data/XAUUSD_mt5_1month.csv (all 22 observed breaks are declared closures) S15 is actionable on exactly 240 bars (the count with no reset at all) and the longest consecutive run is >= 200",
+    "Real data: two identical runs give an identical call-log hash (determinism); events output unchanged vs candidate mode",
+    "Governance floor: failure set identical to the 2026-10-28 pre-edit baseline (21 failed); test_corpus_clock_contract and the market-calendar consumers green; baseline captured before the first edit"
+  ],
+  "required_checks_ack": [
+    "tests/test_market_calendar_closures.py",
+    "tests/test_strategy_gap_state.py",
+    "tests/test_strategies_s11_s15.py",
+    "tests/test_strategy_bar_observer.py",
+    "tests/test_backtest_strategy_observation_schedule.py",
+    "tests/test_corpus_clock_contract.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "scripts/maintenance/check_governance_invariants.py --all (baseline captured BEFORE the first edit)"
+  ],
+  "unknowns": [],
+  "decision_log": [
+    "2026-10-28 user 'Continue' after the draft was shown WITHOUT choosing D2 or confirming D5. Proceeding with the recommended D2 option (b): calendar-aware for S15 only; D5 as drafted (RUNTIME_DECISION_PATH_CHANGE only). This is an inference from 'Continue', not an explicit choice; D2 is one argument per call site if the user prefers (a) or wants S4/S6/S14 changed."
+  ],
+  "decisions_for_approval": [
+    "D1 Definition: contiguous = the next expected bar in the instrument's market calendar, with closures DECLARED in market_calendar.json (daily break and weekend for fx_metals, none for crypto). Holiday early closes and mid-session holes stay gaps (5.4% of observed gap events); no holiday list is added.",
+    "D2 Closure-crossing semantics for the three 'adjacent bar' strategies (your '1' covered all four; this is the part I want ruled on explicitly). S15 is a rolling window, so calendar-aware is plainly right. S4 (contracting spread vs the previous bar), S6 (MACD sign cross vs the previous bar) and S14 (pattern armed on one bar, confirmed by the NEXT bar, FM-128) compare TWO bars, and across a closure the second bar opens after a possible price jump. Options: (a) calendar-aware for all four, as you chose; (b) calendar-aware for S15 only, S4/S6/S14 keep exact-one-bar and merely lose the first bar after each break (my recommendation: it is the narrower change and keeps FM-128's 'next bar' from crossing an overnight/weekend gap). Both are implemented by one parameter on _contiguous; the default for a strategy is stated in its docstring.",
+    "D3 Config-first: closures are declared data in market_calendar.json, strictly required, with the corpus evidence cited; no closure times in Python.",
+    "D4 The Wave 2 completion manifest keeps the 2026-10-28 measurements as the motivation and is updated to point here; nothing about 2c changes: the active config stays 'candidate' and the flip still needs your explicit approval, after this revision lands and is re-measured.",
+    "D5 Classification: no change class names configs/data_provenance/market_calendar.json. Treated as RUNTIME_DECISION_PATH_CHANGE only. Confirm, or tell me to add CORPUS_AUTHORITY_CHANGE (its required checks concern dataset identity records that this change does not touch)."
+  ],
+  "rollback_boundary": "Revert base_strategy._contiguous, market_calendar.py, the 'closures' block and the new tests; the exact-one-bar rule returns. No config/params/active-config state to restore.",
+  "authority_granted": "User 2026-10-28: calendar-aware contiguity chosen ('1'); this manifest is the draft for approval before any code.",
+  "authority_NOT_granted": "No code or config edit before approval; no holiday calendar; no change to the observation schedule, the active config (still 'candidate'), FeatureStore, the model vector or consensus weights; no claim about live rail coverage (2d) or about economic effect (the real-data month has no trade candidate); no G001.",
+  "production_behavior_changed": "YES for strategy gap semantics (backtest and live both use BaseStrategy._contiguous); NO for the active-config schedule"
+}

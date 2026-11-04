@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "contract": "FM-STRUCTURAL-ALIGNMENT-V1",
+  "integration_origin_revision": "3c6ce0167f4bff819e3685764bca9c6b5e344da8",
+  "integration_to_current": {
+    "FM-142": "FM-240",
+    "FM-143": "FM-241",
+    "FM-144": "FM-242",
+    "FM-145": "FM-243",
+    "FM-146": "FM-244",
+    "FM-147": "FM-245",
+    "FM-148": "FM-246",
+    "FM-149": "FM-247",
+    "FM-150": "FM-248",
+    "FM-151": "FM-249",
+    "FM-152": "FM-250",
+    "FM-153": "FM-251"
+  },
+  "unqualified_collision_policy": "AMBIGUOUS; origin is required",
+  "historical_mutation_allowed": false
+}

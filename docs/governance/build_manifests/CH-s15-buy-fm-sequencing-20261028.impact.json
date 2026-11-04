@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-s15-buy-fm-sequencing-20261028",
+  "objective": "Continue S15 BUY reward-distance discussion with verified rankings, current FM dependency/gate order, and measured repeated feature-state sequences in a new HTML artifact and Markdown analysis.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/artifacts/2026-10-28_s15-buy-fm-sequencing.html", "docs/analysis/s15-buy-fm-sequencing-2026-10-28.md", "docs/analysis/s15-buy-fm-sequencing-2026-10-28.json", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "configs/formulas/market_ontology.yaml", "src/features/feature_pipeline.py", "src/features/magnitude_states.py", "src/strategies/s15_structure_momentum.py", "src/strategies/base_strategy.py", "configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json", "docs/analysis/s15-signal-extraction-2026-10-28.json"],
+  "unknowns": [],
+  "scope_note": "User authorized new analysis artifacts. Original signals are replay reconstructions, not fills/outcomes. Rank target distance, never expected or realized profit. Instrumented scratch replay may record actual S15 feature/band evaluations only after all pinned source hashes match; fail on drift or geometry mismatch. Repeated state groups are descriptive research keys, not setup identities. No production code, config, formula, model-vector, or FM registrations change.",
+  "rollback_boundary": "Remove only this task's new analysis artifacts and its session log entry."
+}

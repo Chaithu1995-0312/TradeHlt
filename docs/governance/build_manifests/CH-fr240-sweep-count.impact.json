@@ -1,0 +1,12 @@
+{
+  "change_id": "CH-fr240-sweep-count",
+  "objective": "Preserve the existing sweep-anchored elapsed-bar count beyond 32767 bars by widening its output dtype to int64; regression-test boundary, reset, and no-event behavior.",
+  "change_classes": ["DERIVED_METRIC_CHANGE"],
+  "affected_files": ["src/features/feature_pipeline.py", "tests/flow_review/test_fr_240.py", "flow_review/bugs.jsonl", "docs/topics/model-intent-and-feature-ownership.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_derived_math.py", "tests/test_formula_registry.py", "tests/test_feature_lineage.py", "tests/test_geometry_census.py"],
+  "authorities_inspected": ["configs/formulas/market_ontology.yaml: FM-065/FM-093", "src/features/feature_pipeline.py: compute_canonical_temporal_features", "src/features/registry/derived_registry.py", "src/features/feature_schema.py", "configs/production/ACTIVE_VERSION", "docs/governance/change_contracts.json"],
+  "unknowns": [],
+  "rollback_boundary": "Revert only FR-240 hunks, test, and manifests; preserve pre-existing changes.",
+  "behavior_change_authorized": true,
+  "scope_note": "Representation correction only; existing formula, ontology identities, feature schema and active configuration remain valid. Shared working tree contains unrelated source and test changes; global completion may be blocked."
+}

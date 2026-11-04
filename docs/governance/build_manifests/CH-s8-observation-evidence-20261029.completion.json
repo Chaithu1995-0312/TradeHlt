@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-s8-observation-evidence-20261029",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/strategies/s08_ml_ensemble.py",
+    "src/strategies/strategy_result.py",
+    "src/strategies/strategy_orchestrator.py",
+    "tests/test_s8_observation_evidence.py",
+    "docs/reference/schemas.md",
+    "docs/current-findings.md",
+    "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Impact APPROVED before source edits",
+    "Pre-change focused baseline: 106 passed",
+    "Final S8/S1-S7 evidence, caller/observer and BitNet suites: 310 passed",
+    "486 synthetic XAUUSD/EURUSD pre-edit-source comparisons: decisions and numeric geometry identical excluding intended metadata",
+    "Executed construction required checks: 65 passed, 3 failed, 4 warnings in 811.79s"
+  ],
+  "repo_state_hash": "d23701efbcc2+59b796dc92bd",
+  "completion_status": "BLOCKED",
+  "checks_repo_state_hash": "d23701efbcc2+15ae10379645",
+  "additional_validation": [
+    "First run: 308 passed, 1 fixture error; corrected neutral-vote fixture to reach voting and added explicit score-gate ordering coverage",
+    "Documentation/findings/topic checks: 16 passed, 1 failed on three previously identified stale citations",
+    "Scoped syntax/whitespace, HTML unique section/evidence links and review index passed"
+  ],
+  "pre_edit_source_sha256": "e69655da997a0fa755a0ea2dc179939044cf446c843005ee83c64ac2e67016c1",
+  "scope_note": "Scoped S8 correction delivered with 310 focused passes and 486 identical synthetic decision/geometry comparisons. Required construction checks executed and failed, including census freshness/adjudication; undeclared shared governed surfaces also block completion. Subsequent changes are status-only docs/log with final binding in repo_state_hash. Trading and model-input policies preserved; SB-07, training-time semantic bindings, other input/fallback coverage and full certification remain open."
+}

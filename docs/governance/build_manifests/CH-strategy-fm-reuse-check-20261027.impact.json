@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-strategy-fm-reuse-check-20261027",
+  "objective": "Record the semantic-equivalence check of strategy-local calculations against existing FM declarations and implementations in the strategy review document.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "configs/formulas/market_ontology.yaml", "src/features/registry/", "src/features/derived_math.py", "src/features/strategy_context.py", "src/features/confirmation_state.py", "src/features/magnitude_states.py", "src/features/reward_bracket.py", "src/features/fm_resolve.py", "src/strategies/", "src/engines/scoring_engine.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only section 9, its index entry and the corresponding session record."
+}

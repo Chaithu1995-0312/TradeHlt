@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -33,11 +33,57 @@ CALENDAR_RELPATH = "configs/data_provenance/market_calendar.json"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+_WEEKDAYS = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
+
+
+@dataclass(frozen=True)
+class Closures:
+    """Declared market closures, in CALENDAR-WALL time (the wall whose 00:00 starts the market day).
+
+    A bar whose open falls inside a closure is not expected to exist, so a gap that is exactly a
+    declared closure is not a data gap (SB-03). No holiday list is kept: a holiday early close or a
+    missing mid-session bar is a gap.
+    """
+    daily_start: "time | None" = None
+    daily_end: "time | None" = None
+    closed_weekdays: tuple = ()          # wall weekdays, Mon=0 .. Sun=6
+
+    @property
+    def any(self) -> bool:
+        return self.daily_start is not None or bool(self.closed_weekdays)
+
+    @classmethod
+    def from_spec(cls, calendar: str, raw) -> "Closures":
+        """Strict: both keys are required (24x7 calendars declare `null` / `[]`), nothing defaults."""
+        if not isinstance(raw, dict) or "daily" not in raw or "closed_weekdays" not in raw:
+            raise ValueError(f"{CALENDAR_RELPATH}: calendar {calendar!r} must declare closures "
+                             "{'daily': {...}|null, 'closed_weekdays': [...]}")
+        days = raw["closed_weekdays"]
+        bad = [d for d in days if d not in _WEEKDAYS]
+        if not isinstance(days, list) or bad or len(set(days)) != len(days):
+            raise ValueError(f"{CALENDAR_RELPATH}: calendar {calendar!r} closed_weekdays {days!r} "
+                             f"must be distinct names from {sorted(_WEEKDAYS)}")
+        daily = raw["daily"]
+        if daily is None:
+            return cls(None, None, tuple(sorted(_WEEKDAYS[d] for d in days)))
+        try:
+            start = time.fromisoformat(str(daily["start"]))
+            end = time.fromisoformat(str(daily["end"]))
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ValueError(f"{CALENDAR_RELPATH}: calendar {calendar!r} daily closure needs "
+                             f"'start' and 'end' as HH:MM: {exc}") from exc
+        if not start < end:
+            raise ValueError(f"{CALENDAR_RELPATH}: calendar {calendar!r} daily closure start {start} "
+                             f"must be before end {end} (it may not cross wall midnight)")
+        return cls(start, end, tuple(sorted(_WEEKDAYS[d] for d in days)))
+
+
 @dataclass(frozen=True)
 class CalendarSpec:
     name: str
     timezone: str
     day_start: str                       # 'HH:MM' local time at which the market day starts
+    closures: Closures = Closures()      # declared closures; none = a 24x7 calendar
 
     @property
     def _def(self) -> ClockDef:
@@ -63,6 +109,39 @@ class CalendarSpec:
     def to_utc_series(self, wall):
         return to_utc_series(wall, self._def)
 
+    def _fully_closed(self, wall_start: datetime, bar_minutes: int) -> bool:
+        """True when the whole wall interval [wall_start, wall_start + bar) lies inside declared
+        closures, i.e. a bar opening there holds no trading time and is not expected to exist."""
+        c, t = self.closures, wall_start
+        end = wall_start + timedelta(minutes=bar_minutes)
+        while t < end:
+            if t.weekday() in c.closed_weekdays:
+                t = datetime.combine(t.date() + timedelta(days=1), time(0, 0))
+            elif c.daily_start is not None and c.daily_start <= t.time() < c.daily_end:
+                t = datetime.combine(t.date(), c.daily_end)
+            else:
+                return False
+        return True
+
+    def next_expected_bar(self, prev_utc: datetime, bar_minutes: int) -> datetime:
+        """Naive-UTC open of the bar expected after the bar that opened at ``prev_utc``: the next
+        bar on the wall grid whose interval holds any trading time. A bar is skipped only when ALL
+        of it is closed — an H4/D1 bar that OPENS inside the daily break (wall 00:00) but trades
+        after it (01:00 on) still exists (2026-10-28: the open-instant rule rejected every such
+        bar, so S15's rolling window could not fill on H4/D1). For M15 the closures end on the
+        15-minute grid, so the result equals the previous closure-end rule."""
+        if not self.closures.any:
+            return prev_utc + timedelta(minutes=bar_minutes)
+        step = timedelta(minutes=bar_minutes)
+        wall = self.wall(prev_utc) + step
+        while self._fully_closed(wall, bar_minutes):
+            wall += step
+        return self.to_utc(wall)
+
+    def is_consecutive(self, prev_utc: datetime, ts_utc: datetime, bar_minutes: int) -> bool:
+        """True when ``ts_utc`` is the very next TRADING bar after ``prev_utc`` (closures skipped)."""
+        return ts_utc == self.next_expected_bar(prev_utc, bar_minutes)
+
 
 #: identity calendar — the UTC day. Used by constructed data and by callers that bucket UTC as-is.
 UTC_CALENDAR = CalendarSpec("utc", "UTC", "00:00")
@@ -81,7 +160,8 @@ def load_calendars(path: Optional[str] = None) -> dict:
         missing = [k for k in ("timezone", "day_start") if not spec.get(k)]
         if missing:
             raise ValueError(f"{CALENDAR_RELPATH}: calendar {name!r} missing {missing}")
-        cs = CalendarSpec(str(name), str(spec["timezone"]), str(spec["day_start"]))
+        cs = CalendarSpec(str(name), str(spec["timezone"]), str(spec["day_start"]),
+                          Closures.from_spec(str(name), spec.get("closures")))
         cs._def  # validates the IANA zone and HH:MM eagerly
         out[str(name)] = cs
     return out

@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-xauusd-history-kaggle-gpu",
+  "objective": "Extract the existing two-year XAUUSD M15 corpus through canonical clock/feature authorities and score its trained-order vectors on a private Kaggle GPU using user-approved numerical model parameters.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/xauusd-history-kaggle-gpu-2026-10-27.md", "docs/analysis/xauusd-history-kaggle-gpu-2026-10-27.json", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md", "results/research/xauusd_zone_gpu_20261027/payload/history_source.csv", "results/research/xauusd_zone_gpu_20261027/payload/history_utc.csv", "results/research/xauusd_zone_gpu_20261027/payload/zone_inputs.npz", "results/research/xauusd_zone_gpu_20261027/payload/zone_model.json", "results/research/xauusd_zone_gpu_20261027/payload/provenance.json", "results/research/xauusd_zone_gpu_20261027/cpu_reference.npz", "results/research/xauusd_zone_gpu_20261027/gpu_scores.npz"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "src/data_ingestion/corpus_store.py", "configs/data_provenance/ohlcv_clock_registry.json", "src/features/feature_pipeline.py", "src/features/feature_schema.py", "src/research/zone_mapping/build_corpus_zone_map.py", "src/engines/feature_cluster_similarity.py", "src/bitnet/zone_cosine_searcher.py", "src/engines/zone_cluster_score.py", "configs/production/ACTIVE_VERSION", "D:/kagglemcpserver/src/server.js"],
+  "unknowns": [],
+  "scope_note": "User explicitly authorized history export and approved means/sigmas/weights in a private Kaggle run. Extract locally through existing historical mapping semantics; no repository source/credentials exported. Record WARN admission and current source hashes. No production source/config/model change, retraining, economic validation or live-path equivalence claim. Temporary experiment/transfer code stays outside the repository; only data/research report artifacts are produced.",
+  "rollback_boundary": "Remove only this experiment's outputs/report/tracker note; preserve source corpus, model registries and concurrent edits."
+}

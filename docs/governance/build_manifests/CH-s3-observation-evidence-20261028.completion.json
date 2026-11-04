@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-s3-observation-evidence-20261028",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "src/strategies/s03_breakout.py",
+    "tests/test_s3_observation_evidence.py",
+    "docs/reference/schemas.md",
+    "docs/current-findings.md",
+    "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "Impact validation APPROVED before source edits",
+    "Pre-change focused baseline 72 passed, 1 existing citation failure (three stale citations)",
+    "Post-change S3/S1 evidence, orchestrator, live-context and price-FM suites: 95 passed",
+    "Documentation/findings/topic/account-risk checks: 20 passed, 1 same pre-existing citation failure",
+    "Scoped diff whitespace, HTML section uniqueness, local evidence links and review anchor verified",
+    "validate-completion executed required targets: 65 passed, 3 failed, 4 warnings in 201.44s; census freshness/adjudication failures and undeclared shared governed changes BLOCK completion"
+  ],
+  "repo_state_hash": "d23701efbcc2+5eacbc6e035d",
+  "completion_status": "BLOCKED",
+  "scope_note": "Scoped S3 timestamp, explicit veto-reason and description corrections implemented with 95 focused checks passing. Required construction checks executed and failed (65 passed, 3 failed); unrelated shared checkout surfaces also block completion. Subsequent changes are status-only docs/log updates. No global, full semantic/economic or live-parity certification.",
+  "checks_repo_state_hash": "d23701efbcc2+769ffe0a6feb"
+}

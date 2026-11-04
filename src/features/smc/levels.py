@@ -85,3 +85,39 @@ def eqh_eql_distance(
     eqh_dist = signed_atr_distance(close, eqh.price, atr, favorable_sign=-1) if eqh is not None else 0.0
     eql_dist = signed_atr_distance(close, eql.price, atr, favorable_sign=1) if eql is not None else 0.0
     return eqh_dist, eql_dist
+
+
+def pdh_level(d1_parent_history: "Sequence[Candle]") -> Optional[float]:
+    """FM-149: exact high of the last CLOSED D1 parent; None before one closes.
+
+    The caller owns calendar aggregation and closed-parent admission, exactly as
+    for pdh_pdl_distance. A price alone does not carry formation/availability identity.
+    """
+    hist = list(d1_parent_history)
+    return float(hist[-1].high) if hist else None
+
+
+def pdl_level(d1_parent_history: "Sequence[Candle]") -> Optional[float]:
+    """FM-150: exact low of the last CLOSED D1 parent; None before one closes."""
+    hist = list(d1_parent_history)
+    return float(hist[-1].low) if hist else None
+
+
+def eqh_level(
+    window: "Sequence[Candle]", k: int, atr: float, *, tolerance_atr: float = 0.1, max_swings: int = 8,
+) -> Optional[float]:
+    """FM-151: exact price selected by the existing causal EQH finder, or None.
+
+    This is its most-recent matching member, not a cluster average or a new
+    nearest-ahead selector. Use the same finder parameters as the distance input.
+    """
+    eqh, _eql = find_equal_clusters(window, k, atr, tolerance_atr=tolerance_atr, max_swings=max_swings)
+    return float(eqh.price) if eqh is not None else None
+
+
+def eql_level(
+    window: "Sequence[Candle]", k: int, atr: float, *, tolerance_atr: float = 0.1, max_swings: int = 8,
+) -> Optional[float]:
+    """FM-152: exact price selected by the existing causal EQL finder, or None."""
+    _eqh, eql = find_equal_clusters(window, k, atr, tolerance_atr=tolerance_atr, max_swings=max_swings)
+    return float(eql.price) if eql is not None else None

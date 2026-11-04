@@ -1,0 +1,10 @@
+{
+  "change_id": "CH-ledger-admission-trace-20261031",
+  "change_classes": ["TRACE_OBSERVATION_JOIN"],
+  "declared_files": ["src/runtime/backtest_v2.py", "tests/test_backtest_admission_trace.py", "tests/flow_review/test_fr_055.py", "docs/memory/runtime-memory.md", "assistant_project.md", "docs/governance/build_manifests/CH-ledger-admission-trace-20261031.impact.json", "docs/governance/build_manifests/CH-ledger-admission-trace-20261031.completion.json"],
+  "checks_executed": ["validate-impact APPROVED", "Before runtime fix: 4 admission-trace cases failed,7 timeframe/emitter tests passed", "After fix:52 targeted tests passed,including real journal refusals/admissions on M15/H4 and actual runner timeframe propagation forH4/lowercaseM15/unknownH7", "Original source snapshot comparison shows only L8 relocation and the admitted-record identity guard"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_result": "Mandatory completion validation executed the four TRACE_OBSERVATION_JOIN required test files without a failed-check result. Global COMPLETION remains BLOCKED solely by undeclared shared governed changes in that invocation. Checked state 33f00164abc7+fefc5f1d5de3. Independent static Model Validator review found no confirmed introduced regression or important missing guard. Targeted52tests passed; git diff --check passed for task files. Source snapshot comparison showed only the observation relocation and admitted-record guard; original backups retained outside the repository.",
+  "limitations": ["Global completion remains blocked by concurrent undeclared governed changes; full repository governance readiness is not certified", "Existing rejected-engine-position lifecycle is not changed by this observation fix", "Funded Binance spot allocation/inventory enforcement and measured cost/quote inputs remain unresolved"]
+}

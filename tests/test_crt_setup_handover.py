@@ -22,7 +22,11 @@ def _committed(*, resting=False):
         engine.entry_semantics = "resting_order"
     sweep = _candle(8, 92, 93, 89, 91)
     sweep.index = 8
-    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8)
+    # Frozen founding reference and size, as RangeDetector records them; the structural score
+    # (compute_score) refuses a sweep without them.
+    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8,
+                                founding_reference=st.active_range.l_ref,
+                                founding_range_size=st.active_range.h_ref - st.active_range.l_ref)
     st.displacement_candle.index = 9
     st.bar_features = bar_features_for_test()
     engine.sm.try_expansion_to_retest = lambda state, candle, atr, ev: engine.sm._commit_retest(
@@ -30,6 +34,20 @@ def _committed(*, resting=False):
     step = engine.constructor.step(bar, {"action": "NONE"})
     assert step.retest_confirmed
     return engine, bar, step
+
+
+def _approve_stub(engine, calls=None):
+    """Approve every confirmation bar, recording the structural score as the real approval does
+    (build_trade refuses a trade without it)."""
+    real_score = engine.risk.compute_score
+
+    def _approve(state, conf_candle):
+        if calls is not None:
+            calls.append((state, conf_candle))
+        state.risk_score = real_score(state)
+        return True, None, 0.8
+
+    engine.risk.approve_with_soft_conf = _approve
 
 
 def _pending(*, resting=False):
@@ -165,7 +183,7 @@ def test_valid_handover_reaches_existing_approval_and_trade_services(resting):
     engine.reset_lg.should_reset = lambda *args: (False, "")
     engine._session_name_at = lambda candle: "LONDON"
     calls = []
-    engine.risk.approve_with_soft_conf = lambda *args: calls.append(args) or (True, None, 0.8)
+    _approve_stub(engine, calls)
     action = engine.process_candle(_candle(12, 100, 101, 99, 100.5), "HTF-1",
                                    bar_features=bar_features_for_test())
     assert calls and engine.state.current_state == CRTState.EXECUTION

@@ -66,8 +66,8 @@ representations:
   Trade.entry_price:
     concept_id: TRS-04
     encoding: price
-    parameterization: {entry_semantics: approval_bar_legacy}   # active config setup.entry_semantics
-    divergence_ref: "TRS-04 setup.entry_semantics = approval_bar_legacy"
+    parameterization: {entry_semantics: approval_bar_close}   # active config setup.entry_semantics
+    divergence_ref: "TRS-04 setup.entry_semantics = approval_bar_close"
     absence: "n/a"
 
   Trade.sl_price:
@@ -75,6 +75,12 @@ representations:
     encoding: price
     parameterization: {anchor: backtest.sl_anchor, buffer_atr: crt_engine.sl_atr_buffer}
     absence: "n/a (build_trade refuses a plan without a stop)"
+
+  Trade.initial_sl_price:
+    concept_id: TRS-05
+    encoding: "price: the stop as placed at build; sl_price may later trail away from it, this does not (sets the 1R risk distance)"
+    parameterization: {anchor: backtest.sl_anchor, buffer_atr: crt_engine.sl_atr_buffer}
+    absence: "n/a (defaults to sl_price at construction)"
 
   "Trade.tp1_price[liq_sweep]":
     concept_id: TRS-06
@@ -118,14 +124,14 @@ representations:
     concept_id: DEX-03
     encoding: "datetime of the fill bar"
     parameterization: {entry_semantics: setup.entry_semantics}
-    divergence_ref: "DEX-03 setup.entry_semantics = approval_bar_legacy"
+    divergence_ref: "DEX-03 setup.entry_semantics = approval_bar_close"
     absence: "None until filled"
 
   Trade.open_candle_index:
     concept_id: DEX-03
     encoding: "int bar index of the fill bar"
     parameterization: {entry_semantics: setup.entry_semantics}
-    divergence_ref: "DEX-03 setup.entry_semantics = approval_bar_legacy"
+    divergence_ref: "DEX-03 setup.entry_semantics = approval_bar_close"
     absence: "0 before the fill (a sentinel; the Trade is only read after it fills)"
 
   events.TRADE_OPENED:
@@ -184,6 +190,13 @@ representations:
     parameterization: {walk: bar_replay, basis: gross, cost_model: none}
     divergence_ref: "DEX-09 Trade.pnl"
     absence: "0.0 while open (a sentinel; read only after the close)"
+
+  Trade.partial_fraction:
+    concept_id: DEX-09
+    encoding: "float in [0,1): share of the position closed at TP1; weights the TP1 leg in the blended pnl"
+    parameterization: {walk: bar_replay, basis: gross, cost_model: none}
+    divergence_ref: "DEX-09 Trade.pnl"
+    absence: "n/a (dataclass default 0.5)"
 
 # Representations of no live concept: kept and marked, never deleted (I-13).
 deprecated:

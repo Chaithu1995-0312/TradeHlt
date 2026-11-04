@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-gpu-current-tp2-only-20261029",
+  "change_classes": ["RESEARCH_PARITY_TRANSCRIPTION"],
+  "declared_files": ["src/research/gpu/cpu_reference.py", "tests/research/test_gpu_exit_parity_current.py", "docs/architecture/execution_state_equation.md", "assistant_project.md", "docs/governance/build_manifests/CH-gpu-current-tp2-only-20261029.impact.json", "docs/governance/build_manifests/CH-gpu-current-tp2-only-20261029.completion.json"],
+  "checks_executed": ["validate-impact: APPROVED", "baseline current parity: 5 passed", "updated current parity: 7 passed", "current parity + cost reconciliation + CRT exit walker: 57 passed", "scoped git diff --check: passed", "validate-completion executed required checks: no test failure reported; BLOCKED solely on undeclared shared governed surfaces"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "checked_repo_state": "d23701efbcc2+1aabfbb488d1",
+  "completion_validation": "Validation blocked by pre-existing shared governed changes outside this task; no required-test failure reported. Later manifest/session edits record status only. No global COMPLETE claim.",
+  "limitations": ["Shared checkout has pre-existing governed changes outside this task.", "Current-policy suite covers independent trades, not a sequential portfolio.", "No CUDA execution or speed claim."]
+}

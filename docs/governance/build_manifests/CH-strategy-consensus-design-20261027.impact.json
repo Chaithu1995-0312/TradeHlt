@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-strategy-consensus-design-20261027",
+  "objective": "Complete the end-to-end strategy design and correct live/backtest consensus score and direction handoff; expose effective fusion contribution without changing configured policy.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/strategies/strategy_orchestrator.py", "src/runtime/live_engine_hook.py", "src/runtime/backtest_v2.py", "src/core/fusion_engine.py", "src/core/engine_runner.py", "tests/test_strategy_consensus_runtime.py", "docs/implementation_plan/strategy-feature-model-design-2026-10-27.md", "docs/architecture/target-strategy-architecture.md", "docs/current-findings.md", "docs/memory/engine-memory.md", "docs/reference/schemas.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py"],
+  "authorities_inspected": ["docs/architecture/signal-flow.md", "docs/current-findings.md", "docs/governance/geometry_semantic_adjudication.jsonl", "docs/architecture/target-strategy-architecture.md", "docs/knowledge-map.md", "configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json", "src/core/fusion_engine.py", "src/core/engine_runner.py", "src/strategies/strategy_orchestrator.py", "src/strategies/strategy_result.py", "src/strategies/strategy_intent.py", "src/strategies/intent_builder.py", "src/runtime/live_engine_hook.py", "src/runtime/backtest_v2.py"],
+  "unknowns": [],
+  "scope_note": "Declared behavior change: live uses actionable consensus score rather than confidence; backtest forwards consensus direction. Preserve configured weights and existing missing-consensus zero-score denominator policy; add observation metadata only. No feature formula, model binding, family mapping, config activation or per-strategy semantic certification. Shared dirty-tree source edits predate this change; global completion may remain blocked.",
+  "rollback_boundary": "Revert only this change's shared adapter, caller replacements, contribution metadata, regression tests and documentation additions. Preserve all pre-existing modifications."
+}

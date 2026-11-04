@@ -13,12 +13,10 @@ numpy form, and the scalar function below must all agree. The vectorized pipelin
 these scalars by tests/test_derived_math.py (parity battery), exactly as candle_math is bound by
 tests/test_candle_math.py.
 
-Fallback discipline mirrors the pipeline EXACTLY (it is load-bearing — the pipeline uses NaN
-fallbacks so finalize() drops ATR-warmup rows, and 1.0 / 0.0 sentinels where a real value is
-semantically "none"):
-  - disp_strength / ema_spread / momentum_score : NaN when ATR is unavailable
-  - retest_depth                                : 0.0 when ATR is unavailable ("no retest")
-  - volatility_ratio                            : 1.0 when ATR is unavailable (neutral ratio)
+Unavailable dependencies are never replaced with neutral observations. Internal
+NaN marks an undefined measurement; finite-only consumer adapters refuse it.
+Known no-event categorical zeros remain distinct from missing inputs. Rolling
+history is retained until the canonical boundary excludes its derived prefix.
 
 Production functions are scalar (float -> float); math.nan mirrors pipeline np.nan.
 Research-only SEM-039/041 producers below return structured values or None, with no live binding.
@@ -47,6 +45,8 @@ def disp_strength(
     the moment those config keys were changed off-default). Pass the live config values to
     verify parity under a non-default config.
     """
+    if not all(math.isfinite(v) for v in (body_size, atr, close, clip_low, clip_high)):
+        return math.nan
     if atr > 0 and close > 0:
         val = body_size / (atr * close)
         return min(clip_high, max(clip_low, val))
@@ -58,7 +58,7 @@ def retest_depth(
     *, clip_low: float = 0.0, clip_high: float = 1.0,
 ) -> float:
     """
-    Retest depth: clip(|close - ema_fast| / (atr * close), clip_low, clip_high), 0.0 when
+    Retest depth: clip(|close - ema_fast| / (atr * close), clip_low, clip_high), unavailable when
     ATR/close unavailable.
 
     Canonical: feature_pipeline.py:969-978. The pipeline additionally gates this on
@@ -67,14 +67,18 @@ def retest_depth(
     `clip_low`/`clip_high` default to `feature_pipeline.retest_depth_clip_low`/
     `retest_depth_clip_high`'s DEFAULT VALUES (0.0/1.0) — see `disp_strength`'s docstring for why.
     """
+    if not all(math.isfinite(v) for v in (close, ema_fast, atr, clip_low, clip_high)):
+        return math.nan
     if atr > 0 and close > 0:
         val = abs(close - ema_fast) / (atr * close)
         return min(clip_high, max(clip_low, val))
-    return 0.0
+    return math.nan
 
 
 def ema_spread(ema_fast: float, ema_slow: float, atr: float) -> float:
     """EMA spread: (ema_fast - ema_slow) / atr, NaN when ATR unavailable. (feature_pipeline.py:869-873)"""
+    if not all(math.isfinite(v) for v in (ema_fast, ema_slow, atr)):
+        return math.nan
     if atr > 0:
         return (ema_fast - ema_slow) / atr
     return math.nan
@@ -86,6 +90,8 @@ def momentum_score(close_delta: float, atr: float) -> float:
 
     `close_delta` is the one-bar price change (close.diff()).
     """
+    if not all(math.isfinite(v) for v in (close_delta, atr)):
+        return math.nan
     if atr > 0:
         return close_delta / atr
     return math.nan
@@ -112,6 +118,8 @@ def ema_spread_atr(ema_fast: float, ema_slow: float, atr: float, close: float) -
     (ema_fast - ema_slow) / (atr * close); NaN when ATR/close unavailable (mirrors FM-022's
     NaN discipline exactly, so warm-up rows are dropped identically by finalize()).
     """
+    if not all(math.isfinite(v) for v in (ema_fast, ema_slow, atr, close)):
+        return math.nan
     if atr > 0 and close > 0:
         return (ema_fast - ema_slow) / (atr * close)
     return math.nan
@@ -124,6 +132,8 @@ def momentum_score_atr(close_delta: float, atr: float, close: float) -> float:
     close_delta / (atr * close); NaN when ATR/close unavailable. `close_delta` is the one-bar
     price change (close.diff()), as in FM-023.
     """
+    if not all(math.isfinite(v) for v in (close_delta, atr, close)):
+        return math.nan
     if atr > 0 and close > 0:
         return close_delta / (atr * close)
     return math.nan
@@ -131,14 +141,17 @@ def momentum_score_atr(close_delta: float, atr: float, close: float) -> float:
 
 def volatility_ratio(high: float, low: float, atr: float, close: float) -> float:
     """
-    Volatility ratio: (high - low) / (atr * close), 1.0 (neutral) when ATR/close unavailable.
+    Volatility ratio: (high - low) / (atr * close), unavailable when inputs/ATR are invalid.
 
-    Canonical: feature_pipeline.py:821-825. Fallback is 1.0 (NOT NaN/0.0) — mirror exactly.
+    ``atr`` is FM-041 close-relative ATR; ``atr * close`` is price-unit ATR.
+    Finite positive ATR and close are required; no neutral ratio is fabricated.
     (high - low) is candle_range.
     """
+    if not all(math.isfinite(v) for v in (high, low, atr, close)):
+        return math.nan
     if atr > 0 and close > 0:
         return (high - low) / (atr * close)
-    return 1.0
+    return math.nan
 
 
 def liquidity_distance(close: float, atr: float, *levels: float) -> float:
@@ -151,9 +164,9 @@ def liquidity_distance(close: float, atr: float, *levels: float) -> float:
     levels (trailing swing highs/lows, ffill'd BOS) — that structural resolution is out of scope.
     """
     atr_abs = atr * close
-    if not (atr_abs > 0):
+    if not all(math.isfinite(v) for v in (close, atr, atr_abs)) or not (atr_abs > 0):
         return math.nan
-    dists = [abs(close - lvl) / atr_abs for lvl in levels if lvl == lvl]  # lvl==lvl drops NaN
+    dists = [abs(close - lvl) / atr_abs for lvl in levels if math.isfinite(lvl)]  # lvl==lvl drops NaN
     if not dists:
         return math.nan
     return max(0.0, min(dists))
@@ -165,13 +178,12 @@ def displacement_retrace(retest_close: float, disp_open: float, disp_close: floa
     back toward the displacement open, normalized by the displacement body; clipped [0, 1].
 
     Canonical: crt_engine_v2.py:1372 / crt_gaussian_scorer.py:190 (historically EMITTED under the
-    colliding name "retest_depth" — a DISTINCT quantity from FM-021). Returns 0.0 when the
-    displacement body is zero (the source sites skip/None-guard; scalar mirrors as 0.0-with-note —
-    callers that need skip semantics test disp_move themselves).
+    colliding name "retest_depth" — a DISTINCT quantity from FM-021). Returns unavailable when the displacement body is zero or an input is nonfinite.
+    Caller admission must preserve the skip/refusal state rather than fabricate zero.
     """
     disp_move = abs(disp_close - disp_open)
-    if disp_move <= 0:
-        return 0.0
+    if disp_move <= 0 or not all(math.isfinite(v) for v in (retest_close, disp_open, disp_close)):
+        return math.nan
     val = abs(retest_close - disp_open) / disp_move
     return min(1.0, max(0.0, val))
 
@@ -189,55 +201,57 @@ def displacement_retrace_signed(retest_close: float, disp_open: float, disp_clos
     FM-027 (``displacement_retrace``) returns ``|retest_close - disp_open| / |body|`` clipped to
     [0, 1]: the share KEPT (= 1 - this, inside the body), and its abs() folds a close beyond the
     open back into [0, 1] (a 150% retrace reads 0.5). FM-027 is kept unchanged for the legacy arm.
-    Returns 0.0 when the displacement body is zero (same skip convention as FM-027).
+    Returns unavailable when the displacement body is zero (same skip convention as FM-027).
     """
     disp_move = disp_close - disp_open
-    if disp_move == 0:
-        return 0.0
+    if disp_move == 0 or not all(math.isfinite(x) for x in (retest_close, disp_open, disp_close)):
+        return math.nan
     return (disp_close - retest_close) / disp_move
 
 
 def displacement_atr_ratio(candle_range: float, atr: float) -> float:
     """
     FM-028 (F-050 sibling): structural displacement magnitude in ATR units — candle_range / atr,
-    0.0 when ATR unavailable. Canonical: crt_engine_v2.py:1355 (family :1560, scorer :194) —
+    unavailable when ATR is invalid. Canonical: crt_engine_v2.py:1355 (family :1560, scorer :194) —
     historically emitted as "disp_str"/"disp_strength", colliding with FM-020 body/(atr·close).
     """
+    if not all(math.isfinite(v) for v in (candle_range, atr)):
+        return math.nan
     if atr > 0:
         return candle_range / atr
-    return 0.0
+    return math.nan
 
 
 def disp_strength_atr_rescale(disp_strength: float, atr: float) -> float:
     """
     FM-029 (GD-004 closure): the scoring-engine breakout displacement input — the FM-020
-    disp_strength feature rescaled by the close-relative ATR; 0.0 when ATR unavailable.
+    disp_strength feature rescaled by the close-relative ATR; unavailable when ATR is invalid.
 
     Canonical: scoring_engine.py:31 (`move/atr`, sole caller crt_engine.py:23 passes the FM-020
     feature as `move`). A THIRD identity, distinct from FM-020 body/(atr·close) and FM-028
     candle_range/atr. The suspected call-site mis-wire (raw move plausibly intended) is tracked
     as FU-CRT-MOVE-MISWIRE; this function freezes the AS-WIRED math, byte-identical.
     """
+    if not all(math.isfinite(v) for v in (disp_strength, atr)):
+        return math.nan
     if atr > 0:
         return disp_strength / atr
-    return 0.0
+    return math.nan
 
 
 def liquidity_pressure_score(
     distance: float,
-    *, decay_coeff: float = -0.5, nan_sentinel: float = 10.0,
+    *, decay_coeff: float,
 ) -> float:
     """
-    Liquidity pressure: clip(exp(decay_coeff * distance), 0, 1); a NaN distance is treated as
-    nan_sentinel (the pipeline's fillna sentinel -> exp(-0.5*10.0) ~= 0.0067 at the defaults).
-    (feature_pipeline.py:1049-1054)
-
-    `decay_coeff`/`nan_sentinel` default to `feature_pipeline.liquidity_decay_coeff`/
-    `liquidity_nan_sentinel`'s DEFAULT VALUES (-0.5/10.0) — see `disp_strength`'s docstring for
-    why this matters off-default.
+    Liquidity pressure: clip(exp(decay_coeff * distance), 0, 1). The caller
+    injects its declared coefficient. Missing/nonfinite distance is unavailable.
     """
-    d = nan_sentinel if distance != distance else distance   # != self is True only for NaN
-    val = math.exp(decay_coeff * d)
+    if not math.isfinite(decay_coeff):
+        raise ValueError("liquidity_pressure_score: decay_coeff must be finite")
+    if not math.isfinite(distance):
+        return math.nan
+    val = math.exp(decay_coeff * distance)
     return min(1.0, max(0.0, val))
 
 

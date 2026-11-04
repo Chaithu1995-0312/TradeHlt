@@ -1,0 +1,12 @@
+{
+  "change_id": "dashboard_navigation_alignment_20261031",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "declared_files": ["ui_kits/crt_dashboard/app.jsx", "ui_kits/crt_dashboard/shared.jsx", "ui_kits/crt_dashboard/clientWorkspace.jsx", "ui_kits/crt_dashboard/styles.css", "ui_kits/crt_dashboard/assets/dashboard.js", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Frontend implementation built and browser checked; this does not certify unrelated concurrent repository changes.",
+  "browser_evidence": ["Empty EURUSD workspace shows run-selection guidance and disables export", "XAUUSD saved run loads recorded evidence", "Three service views expose their respective method coverage", "Two saved XAUUSD runs display independent recorded values", "390px header controls remain inside viewport: left 87, right 374; document width 390", "Phone section menu selects Trade Chart, closes and aligns top/sidebar selection", "No captured browser error logs during inspection"],
+  "limitations": ["Backend failure state recovery text inspected in source, not exercised by interrupting the server", "Export download was not repeated in this UI pass", "Global validation includes pre-existing undeclared governed files from concurrent work"],
+  "rollback_boundary": "Only this task's frontend hunks and governance records; preserve the existing worktree."
+}

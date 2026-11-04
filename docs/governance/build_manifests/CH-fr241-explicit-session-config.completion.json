@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-fr241-explicit-session-config",
+  "change_classes": [
+    "DERIVED_METRIC_CHANGE"
+  ],
+  "declared_files": [
+    "src/features/feature_pipeline.py",
+    "src/features/session_classifier.py",
+    "tests/test_session_classifier.py",
+    "tests/flow_review/test_fr_241.py",
+    "flow_review/bugs.jsonl",
+    "assistant_project.md",
+    "docs/topics/model-intent-and-feature-ownership.md",
+    "docs/artifacts/2026-10-26_epic86-review-status.html"
+  ],
+  "checks_executed": [
+    "Pre-fix FR-241: 2 failed; existing session classifier: 31 passed",
+    "Required baseline: 3 failed, 68 passed; lineage consumer s06_scalping unresolved; census stale; adjudications missing",
+    "Post-fix affected group: 86 passed, 2 failed; both failures are missing-calendar fixtures in hour_of_day_certification",
+    "Both hour_of_day failures reproduced after restoring the pre-FR241 implementation only in memory",
+    "validate-completion: BLOCKED; same 3 failed, 68 passed plus unrelated undeclared shared-tree surfaces",
+    "git diff --check passed for task paths; removed holder/setter have no remaining src/tests references"
+  ],
+  "repo_state_hash": "d23701efbcc2+4af63472cb7f",
+  "completion_status": "BLOCKED",
+  "behavior_change_authorized": true,
+  "scope_note": "Existing unrelated shared-tree changes remain untouched and undeclared; no formula, identity, schema or production config change.",
+  "blockers": [
+    "Existing unresolved lineage consumer",
+    "Existing stale geometry census and missing adjudications",
+    "Unrelated undeclared changes in shared checkout"
+  ]
+}

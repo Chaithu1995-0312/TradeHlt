@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-strategy-fm-policy-review-20261027",
+  "objective": "Review all 17 strategy FM-versus-policy boundaries, reproduce material caller/representation defects, and record scoped review outcomes without changing strategy behavior.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.md", "docs/analysis/strategy-fm-policy-boundary-review-2026-10-27.json", "docs/implementation_plan/strategy-feature-model-design-2026-10-27.md", "docs/artifacts/2026-10-26_epic86-review-status.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "docs/memory/semantic-os-memory.md", "configs/formulas/market_ontology.yaml", "configs/formulas/concept_contracts.yaml", "configs/formulas/representation_registry/feature_pipeline.yaml", "src/features/registry/", "src/features/strategy_context.py", "src/features/derived_math.py", "src/features/confirmation_state.py", "src/features/magnitude_states.py", "src/features/level_lifecycle.py", "src/features/reward_bracket.py", "src/features/smc/", "src/engines/crt_engine.py", "src/engines/scoring_engine.py", "src/features/fm_resolve.py", "src/strategies/", "src/core/feature_store.py", "src/runtime/live_engine_hook.py", "src/runtime/backtest_v2.py", "configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json"],
+  "unknowns": [],
+  "scope_note": "Review is explicitly authorized. Record defects and unresolved policy choices; no code fixes, formula migration, new meaning mappings, config activation or profitability claims. Source and config hashes bind the evidence. Full strategy semantic certification remains a separate wider gate.",
+  "rollback_boundary": "Remove only this review's reports, plan/tracker review additions and log entry; preserve all existing source and documentation changes."
+}
