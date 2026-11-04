@@ -2423,3 +2423,287 @@ D:\Tradelatest\src\features\feature_pipeline.py:1059: PerformanceWarning: DataFr
  "economic_claims_allowed": false
 }
 exit 0 
+==== 04-11-2026  2:40:01.14 
+[94m[2026-11-04T02:40:08Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1519: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["change_of_character"] = [
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1059: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-04 02:40:09 [INFO] FeaturePipeline | finalize | rows_before=251 rows_after=173 drop=78 drop_pct=31.08%
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=45.09% nan_rate=0.00% min=0 max=0.979641 mean=0.242345[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.514657[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.606936[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0655572[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53396 max=0.705201 mean=-0.404729[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.0072477[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.47151[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=73.41% nan_rate=0.00% min=0 max=1 mean=0.265896[0m
+[94m[2026-11-04T02:40:09Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 7/173 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-04T02:40:09",
+ "data_last_bar": "2026-11-03 19:15:00",
+ "rows": 3847,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
+==== 04-11-2026  6:40:00.90 
+[94m[2026-11-04T06:40:06Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeaturePipeline on H4 bars: indicator windows, swing/sweep lookbacks and warm-up are BAR COUNTS tuned on M15, so they span a different amount of time here.[0m
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1513: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1515: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr"] = values
+D:\Tradelatest\src\features\feature_pipeline.py:1516: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
+D:\Tradelatest\src\features\feature_pipeline.py:1519: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["change_of_character"] = [
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1057: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[name] = cols[name]
+D:\Tradelatest\src\features\feature_pipeline.py:1059: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df["morning_star"] = cols["morning_star"]
+2026-11-04 06:40:08 [INFO] FeaturePipeline | finalize | rows_before=251 rows_after=173 drop=78 drop_pct=31.08%
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth retest_depth | zero_rate=45.09% nan_rate=0.00% min=0 max=0.973125 mean=0.237291[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth disp_strength | zero_rate=0.00% nan_rate=0.00% min=0.0118651 max=1.89375 mean=0.518377[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth trend_bias | zero_rate=0.00% nan_rate=0.00% min=-1 max=1 mean=-0.606936[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth momentum_score | zero_rate=0.00% nan_rate=0.00% min=-1.89231 max=1.55524 mean=-0.0701716[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth ema_spread | zero_rate=0.00% nan_rate=0.00% min=-1.53392 max=0.705201 mean=-0.404792[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth atr | zero_rate=0.00% nan_rate=0.00% min=0.00520597 max=0.0100674 mean=0.00726311[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth liquidity_distance | zero_rate=0.00% nan_rate=0.00% min=0.00255498 max=5.96378 mean=1.47107[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [INFO] FeatureHealth volume_spike | zero_rate=72.83% nan_rate=0.00% min=0 max=1 mean=0.271676[0m
+[94m[2026-11-04T06:40:08Z] [FLOW:FEATURE_PIPELINE] [WARNING] FeatureMonitor: 10/173 rows flagged as drift in this batch (Z > 2.5 on retest_depth/body_ratio/disp_strength).[0m
+{
+ "run_at": "2026-11-04T06:40:08",
+ "data_last_bar": "2026-11-03 23:15:00",
+ "rows": 3852,
+ "timeframe": "H4",
+ "condition": "at_or_above_pdl",
+ "forward_start": "2026-10-07",
+ "triggers": 5,
+ "candidates": 0,
+ "open": 0,
+ "closed": {
+  "n": 0
+ },
+ "economic_claims_allowed": false
+}
+exit 0 
