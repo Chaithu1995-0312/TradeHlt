@@ -6,4 +6,7 @@
 # edit does NOT pay the pytest cost. Bypass a trivial change with: git commit --no-verify
 # Logic + the GREEN_FLOOR single-source-of-truth: scripts/maintenance/check_governance_invariants.py
 # (CI calls the SAME script with --all, so hook == CI by construction).
-python scripts/maintenance/check_governance_invariants.py || exit 1
+# Use the repo venv (CLAUDE.md §1.5): bare `python` can be a different install (here the system 3.14).
+PY=python
+if [ -x venv/Scripts/python.exe ]; then PY=venv/Scripts/python.exe; elif [ -x venv/bin/python ]; then PY=venv/bin/python; fi
+"$PY" scripts/maintenance/check_governance_invariants.py || exit 1

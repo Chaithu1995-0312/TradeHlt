@@ -132,6 +132,14 @@ def _sha(s: str, n: int = 12) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()[:n]
 
 
+def _ast_dump(node) -> str:
+    """ast.dump that hashes the same on every Python version. From 3.13 ast.dump omits empty
+    fields unless show_empty=True, which changed every occurrence id under 3.14."""
+    if sys.version_info >= (3, 13):
+        return ast.dump(node, annotate_fields=False, show_empty=True)
+    return ast.dump(node, annotate_fields=False)
+
+
 # ── expression normalization ────────────────────────────────────────────────
 def _unwrap(node):
     """float(x) / x.clip(lower=eps) / np.where guard unwrap for denominator analysis."""
@@ -158,11 +166,11 @@ def _price_tok(node, env):
         if canon:
             return canon, node.id.lower() in _WEAK_TOKENS, ""
     if isinstance(node, ast.Attribute) and node.attr in _PRICE:
-        return node.attr, False, ast.dump(node.value, annotate_fields=False)[:80]
+        return node.attr, False, _ast_dump(node.value)[:80]
     if isinstance(node, ast.Subscript):
         k = node.slice
         if isinstance(k, ast.Constant) and isinstance(k.value, str) and k.value in _PRICE:
-            return k.value, False, ast.dump(node.value, annotate_fields=False)[:80]
+            return k.value, False, _ast_dump(node.value)[:80]
     return None, False, None
 
 
@@ -461,7 +469,7 @@ def scan_source(src: str, rel: str) -> list[dict]:
                     r["discovery_methods"].append(method)
                 seen.add(rec_key)
                 return
-        norm = ast.dump(value, annotate_fields=False)[:400] if value is not None else ""
+        norm = _ast_dump(value)[:400] if value is not None else ""
         q = qual(node)
         # ordinal disambiguates repeated identical sites within one qualname (e.g. multiple reads
         # of the same name) — order-of-appearance is stable under unrelated line movement.

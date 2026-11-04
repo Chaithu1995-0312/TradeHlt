@@ -273,12 +273,20 @@ def _enclosing_qualname(node: ast.AST, parents: dict) -> str:
     return ".".join(reversed(names)) or "<module>"
 
 
+def _ast_dump(node: ast.AST) -> str:
+    """ast.dump that hashes the same on every Python version. From 3.13 ast.dump omits empty
+    fields unless show_empty=True, which changed every durable key under 3.14."""
+    if sys.version_info >= (3, 13):
+        return ast.dump(node, annotate_fields=False, show_empty=True)
+    return ast.dump(node, annotate_fields=False)
+
+
 def _durable_key(rel: str, qualname: str, call_name: str, call_node: ast.Call) -> str:
     """Location-independent, content-sensitive finding identity. Editing the call's arguments
     (AST dump) OR moving it to another function/class (qualname) changes the key -> an allowlist
     entry keyed on this goes stale exactly when it should (the site genuinely changed), and never
     goes stale merely because an unrelated line was inserted above it."""
-    payload = "\0".join([rel, qualname, call_name, ast.dump(call_node, annotate_fields=False)])
+    payload = "\0".join([rel, qualname, call_name, _ast_dump(call_node)])
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 

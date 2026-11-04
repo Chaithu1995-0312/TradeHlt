@@ -148,6 +148,86 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-11-04 17:18 IST
+Topic: Confirm TP1 elimination
+Decision/Output: Confirmed active config disables TP1 partials and require_tp2_final rejects enabling them. TP1 weight is zero for the net-target check. Reported a remaining direct-MT5 hook branch that still selects take_profit_1; no implementation changed.
+Belief Update / ROI / Goal: TP2-only policy is explicit; retained fields and stale callers must not be described as active TP1 partial behavior.
+Open Questions: Direct-MT5 hook target selection remains inconsistent with TP2-only policy.
+Next Step: Correct account-monitor wording and address the hook discrepancy in the appropriate change scope.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 17:16 IST
+Topic: Explain account-monitor sizing and budgets
+Decision/Output: Inspected backtest, live-hint and Ultron sizing calls; clarified cost placement and confirmed active account C investment ₹50,400 and fixed stop budget ₹7,560. No trading code or HTML changed.
+Belief Update / ROI / Goal: Shared sizing requires matching effective inputs; different cost placement alone does not imply different lots.
+Open Questions: No individual trade was supplied for a numerical comparison.
+Next Step: Use explicit input comparisons when investigating a lot-size difference.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 15:32 IST
+Topic: Discuss shared Markdown viewer
+Decision/Output: Proposed a shared reader with rendered Markdown, source view and preserved relative navigation; compared static HTML replicas with a local server reading original files. No viewer implemented.
+Belief Update / ROI / Goal: Keep Markdown authoritative and reuse one rendering interface.
+Open Questions: Preserve file:// operation or use a local server for fresh reads.
+Next Step: Agree on the viewer approach before implementation.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 15:30 IST
+Topic: Route links between research pages (fix "no link to the next page")
+Decision/Output: Added one navigation strip (between `<!-- research-nav:start/end -->` markers) at the top of 25 HtmlArtifacts pages: links to the start pages (Flow atlas, Review hub, Alignment desk, All research pages) plus previous / next for each of the four reading routes the page is on; the last page of a route links back to the research navigation page. research_ui_navigation.html (Codex-owned) and the three older atlas copies not touched. Re-check over real hrefs: 22 route steps, 0 without a link to the next page; 0 pages without a start-page link; 0 broken strip links; re-run is idempotent; review_ledger.extract_atlas_reviews still parses the canonical atlas. Browser-checked resolver, alignment desk, traced chart; fm_schema_group_audit not opened in the pane (static check only). Script: session scratchpad add_route_nav.py (not in repo).
+Belief Update / ROI / Goal: none (navigation mechanics only).
+Open Questions: The navigation page's embedded link data is a snapshot, so its route cards still say "no link to the next page" until Codex refreshes it. If Codex regenerates alignment_tracker.html wholesale, the strip there is lost. Broken links (atlas index, accountmonitor), shared chart titles and other-checkout links remain open.
+Next Step: User decides whether to commit; Codex refreshes the navigation page data.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 15:23 IST
+Topic: Account monitor LLM workflow
+Decision/Output: Refreshed account-policy snapshot and source links; added field tracing, evidence notes and prompt/JSON handoff. 76 targeted tests and desktop/mobile interaction checks passed.
+Belief Update / ROI / Goal: AccountRules resolves the selected-account budget; historical flat config values are insufficient evidence.
+Open Questions: None for this UI update.
+Next Step: Use the account monitor to trace a specific trade or field.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 13:38 IST
+Topic: Code-aware LLM research navigation
+Decision/Output: Polished research_ui_navigation.html with four guided routes, source links, saved notes and prompt/JSON handoff; browser checks and construction validation passed.
+Belief Update / ROI / Goal: HTML provides context; source and run checks establish evidence.
+Open Questions: None.
+Next Step: Use the workspace for the next investigation.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 13:26 IST
+Topic: HTML data loading
+Decision/Output: Inspected HtmlArtifacts: embedded snapshots; tracker adds browser storage and JSON import/export; no automatic JSON/JSONL fetch detected.
+Belief Update / ROI / Goal: Refreshing a page does not refresh its source evidence.
+Open Questions: None.
+Next Step: No implementation requested.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 13:20 IST
+Topic: CRT rule decisions (AL-01..AL-05) + divergence tree artifact
+Decision/Output: User picks: sweep = keep frozen-range reclaim and level-used-once as named profiles (AL-04); allow sweep+displacement on one candle (AL-03); retest stays at swept edge, setup fails only beyond the sweep wick extreme (AL-01); entry at confirmation-candle close, unchanged (AL-05). Built HtmlArtifacts/crt_rule_divergence_tree.html (published private, claude.ai/artifact/YSzxrwCV52e29zZFMQoNFH). alignment_tracker.html not touched (another session's uncommitted WIP). No code/config changes.
+Belief Update / ROI / Goal: Goal: freeze the reference rules so a per-bar match rate can be measured. Belief: today's edge zone + 50% reset is self-contradictory; the picked cancel line removes the overlap. Action: close the open follow-ups before writing any code.
+Open Questions: AL-02 run-away during confirmation; default sweep profile; same-candle step limit; close vs wick-touch cancel trigger; premium/discount zone gate vs edge zone.
+Next Step: User answers the four follow-ups; then record the rules and measure expected vs engine state on a slice.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 13:15 IST
+Topic: Review 16:15 LONG episode
+Decision/Output: Added chart and evidence: two failed displacement candidates, then 17:00 clock reset at age 3; no eligible entry. Tracker has ten reviewed cases; 8 July 03:30 SHORT queued. No runtime changes.
+Belief Update / ROI / Goal: Frozen-range reclaim is not a fresh low; ATR is fully available. Keep that semantic distinction in AL-04.
+Open Questions: Existing sweep meaning, native clock and consumer proof remain open.
+Next Step: Review queued 8 July 03:30 UTC SHORT episode.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-04 12:44 IST
+Topic: Review 13:30 SHORT episode
+Decision/Output: Added candle chart and equations to the alignment tracker: 13:45 displacement, 14:00 expansion, four failed retests, 15:15 extension reset; no entry. Nine cases reviewed; 16:15 LONG queued. No runtime changes.
+Belief Update / ROI / Goal: At the four candidate ATRs, retest requires close >= 4170.3525 while same-clock reset begins at 4168.16; AL-01 now tracks this empty intersection.
+Open Questions: Retest/reset meaning and existing source/consumer proof remain open.
+Next Step: Review queued 16:15 LONG episode.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-11-04 03:01 IST
 Topic: Build the persistent HTML alignment tracker
 Decision/Output: Created HtmlArtifacts/alignment_tracker.html with 7 listed cases, 10 findings, 5 design decisions and 8 trial results. Added evidence links, workflow notes/status, activity history, browser persistence and HTML/JSON export/import. Companion data and update instructions saved. No trading runtime changes by this task.
@@ -226,106 +306,4 @@ Decision/Output: Surveyed 1,235 uncommitted paths (245 modified, 2 staged by ano
 Belief Update / ROI / Goal: none (mechanics).
 Open Questions: Commit now (snapshotting live sessions' in-progress files) or wait; include .mcp.json / Sujan Equation.md / settings.local.json?
 Next Step: User approves the batch plan; then stage explicit paths per batch and re-run the floor.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 01:07 IST
-Topic: Review XAUUSD EXPANSION to RANGE reset
-Decision/Output: Verified the 2026-07-07 00:15 UTC reset: 2.47 / 4.62 = 53.4632% displacement-body giveback exceeds 50%. Added equation, pre/post memory and rebuilt range evidence to the HTML. No runtime change or new backtest.
-Belief Update / ROI / Goal: Goal: semantic lifecycle tracing. Action: distinguish reset policy from FM-096, old setup memory from newly seeded range, and close-based reset from intrabar extremes.
-Open Questions: Intended reset/retest precedence, conditional bypasses, source-clock evidence and current-engine certification remain open. Repository approval remains withheld.
-Next Step: Adjudicate intended reset and retest policy before implementation changes.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 01:05 IST
-Topic: Follow account C (user): trade risk from AccountRules, not the score band
-Decision/Output: crt_engine_v2 ExecutionEngine resolves risk once from core.position_sizing.AccountRules (capital_management, active account C: 0.10 x 0.15 = 1.5%) and build_trade uses it. Removed the band refusal ZERO_OR_INVALID_RISK_BAND (approval from tier_2 0.30 vs lowest band 0.55); kept RISK_SCORE_OR_POLICY_UNAVAILABLE; invalid account fraction -> ACCOUNT_RISK_INVALID. Updated tests/test_fm_documented_semantic_fixes.py expectation (risk = account fraction). 3.5-month r11536 slice: swept_edge 1 trade (2024-12-31 SHORT 0.35 lot STOPPED -1.08R / -INR 7,368, within C's INR 7,560 stop); pullback 0 (2025-02-25 LONG refused by ultron_gate:regime_range_no_direction). FOR THE PARALLEL TRACE SESSION: crt_engine_v2.py changed this session (telemetry closest-depth fields, setup.retest_reference, account risk); its replay-hash notes may need refreshing.
-Belief Update / ROI / Goal: Goal: CRT trades on account C. Belief: the sizing gap is closed by the account authority; the next binding gate for the pullback arm is the fusion RegimeGovernor. Knowledge ROI: medium. Action: trace that gate next if asked.
-Open Questions: Older position-admission tests stub approval without a risk score and fail (pre-existing); regime_range_no_direction meaning on that bar.
-Next Step: User call: trace the fusion-gate refusal, or widen the window.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 00:59 IST
-Topic: Trace XAUUSD DISPLACEMENT to EXPANSION
-Decision/Output: Verified SHORT expansion at 2026-07-07 00:00 UTC: close 4156.15 below displacement close 4157.44; extension 1.29 exceeds 0.3 times absolute ATR. Added source, memory and layer evidence to the HTML. No new backtest or runtime changes.
-Belief Update / ROI / Goal: Goal: semantic lifecycle tracing. Action: verify inherited direction, current 14-TR ATR and remembered displacement; distinguish expansion from a trade.
-Open Questions: L2 proof, conditional bypasses and global certification remain open; engine source changed after the replay, while config and expansion helper remain hash-matched. Repository approval remains withheld.
-Next Step: Review the recorded EXPANSION to RANGE reset at 2026-07-07 00:15 UTC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 00:55 IST
-Topic: Keep range-position filter (user); 3.5-month A/B of retest_reference on XAUUSD_W2024-11-13-to-2025-02-25-r11536 (6,559 bars)
-Decision/Output: No code change. swept_edge: 1 retest -> sizing refused; pullback: 5 retests -> 3 zone, 1 session, 1 sizing refused; 0 trades each. In-memory explicit band [0.30,0.005]: swept_edge 1 trade (2024-12-31 SHORT STOPPED -1.08R); pullback 0 (2025-02-25 LONG opened then fusion gate ultron_gate:regime_range_no_direction). Root of the sizing refusal: tier_2_threshold 0.30 approves, lowest sizing band starts 0.55; HEAD floored below-band scores at 0.5%, the pre-existing uncommitted tree refuses (ZERO_OR_INVALID_RISK_BAND). Note updated; logs zipped to logs/archive/layer_trace_w2_retest_ab_bar_structure_20261104.zip.
-Belief Update / ROI / Goal: Goal: CRT trades on account C. Belief: on the current tree no approved retest scoring 0.30-0.55 can be sized; all 6 approved scores seen were 0.32-0.47, so approval and sizing disagree before any edge question. Knowledge ROI: high. Action: user picks how to close the gap.
-Open Questions: Declare a 0.30 band, raise tier_2 to 0.55, or leave; who owns the uncommitted no-floor change; why this slice books 1 trade now vs 2 on 10-03.
-Next Step: User decision on approval vs sizing.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 00:37 IST
-Topic: Review XAUUSD SWEEP to DISPLACEMENT
-Decision/Output: Verified the 2026-07-06 23:45 UTC transition; directional, body, range and five-bar age gates pass. Reconstructed 14-TR ATR and earlier rejection cases; added evidence to the HTML atlas. No runtime changes or new backtest.
-Belief Update / ROI / Goal: Goal: semantic state tracing. Action: separate engine age and absolute ATR from pipeline measurements; one observed case conforms.
-Open Questions: L2 proof and global certification remain open; YAML entry notes omit the ontology direction gate and quote 1.5 instead of the configured 1.0 range multiplier. Repository approval remains withheld.
-Next Step: Trace DISPLACEMENT to EXPANSION.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 00:07 IST
-Topic: XAUUSD first state transition traced in HTML
-Decision/Output: Replayed 2,300 M15 bars; first RANGE -> SWEEP at 2026-07-06 22:30 UTC, SHORT bias, 0 trades. Published #first-transition with equation, frozen range, candle chart and layer evidence. Targeted checks: 110 passed, 1 existing runtime-boundary failure. Additional registry/session checks: 52 passed, 2 existing registry failures.
-Belief Update / ROI / Goal: Goal: trace equation to observed state. Action: verify exact operands and earlier reference bars; keep the proposed EMA model separate from this CRT run.
-Open Questions: L2 proof, source-history certification and design-model validation remain open; repository approval is withheld.
-Next Step: Review SWEEP -> DISPLACEMENT at 2026-07-06 23:45 UTC.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 00:05 IST
-Topic: setup.retest_reference (user decision: pullback 0.3-0.7) + one-month XAUUSD A/B
-Decision/Output: New strict key setup.retest_reference (swept_edge | displacement_pullback), declared swept_edge in all 14 setup-bearing configs (hash-neutral). Pullback arm = FM-096 signed retrace of the retest close inside execution_planner.pullback_retest_depth_min..max (0.3-0.7 inclusive) + FM-028 check; NaN fails closed; needs signed_retrace (retest_geometry.evaluate_pullback_retest, StateMachine._try_pullback_retest; tests/test_retest_reference.py 19 pass). Constructor EXPANSION_EXPIRED distance now uses the closest approach and the distance outside [min_depth, ceiling] (test_fr_019 updated). active_models.yaml citations re-pointed (doc_citations green). A/B on XAUUSD_W2026-07-06-to-2026-08-07: default == run2 byte-identical incl. notes; pullback 96 sweeps / 10 exp / 2 retests / 0 trades (1 premium-zone veto, 1 approval bar already through the stop). Note updated: docs/analysis/layer-trace-xauusd-1m-2026-11-03.md.
-Belief Update / ROI / Goal: Goal: CRT trades on account C. Belief: the pullback retest is reachable (2 vs 0) but the range-position filter and the 50% reset now bound it (effective band 0.3-0.5 under one clock); n=2, no economic claim. Knowledge ROI: medium. Action: user decides the zone-filter meaning before widening the window.
-Open Questions: Keep premium/discount vs range middle in pullback mode?; resolver still swept-edge; 35 pre-existing reds in the CRT retest-path set (others' WIP; none mention this change).
-Next Step: User call on the zone filter; then a 2-month H4-grid slice A/B.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 IST
-Topic: Count of files still uncommitted (user question)
-Decision/Output: 657 paths uncommitted (77 modified, 578 untracked, 2 staged by another session). By category: 278 governed (51 engine paths + 227 under docs/governance incl. build_manifests and current-findings), 207 leave-out list, 169 ungoverned docs, 2 staged by another session, 1 new since survey (HtmlArtifacts/xau_pullback_r75_chart.html).
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: Whether to commit the 169 ungoverned docs now.
-Next Step: User call.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 IST
-Topic: Committed the ungoverned docs batch (user: "Yes, commit docs")
-Decision/Output: 169 files, 20.7 MB — docs/analysis 79, docs/research 57, implementation_plan 8, architecture 5, artifacts 5, research-readiness 4, memory 3, reference 3, topics 3, CLAUDE.md, this log. Filtered by the hook's GOVERNED_PREFIXES/GOVERNED_FILES (docs/governance, current-findings, script-matrix.md stay deferred), so the floor did not run.
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: none new.
-Next Step: Governed batch waits on the floor going green.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 IST
-Topic: Listed the 25 green-floor failures by cause (user question)
-Decision/Output: From the 01:27 baseline log. Causes: (1) build_trade now refuses RISK_SCORE_OR_POLICY_UNAVAILABLE on fixtures without a risk score — crt_position_mapping x4, semantics/trading/test_plan x2; (2) semantic registries not updated for new engine values (entry_semantics resolves 'approval_bar_close' outside domain ['resting_order']; reset reason 'journal_admission_rejected:' unmapped) — representation_registry, terminal_reason_map x2, execution_validator, trading validator x3; (3) FM review ledger: 'absolute_atr' resolves to FM-074/296/297 (+13 more) — 1; (4) models/ literal in src/retrieval/truth_tier.py '^active_models\.yaml$' — model_paths_literals x3; (5) 4 unregistered root scratch scripts (audit_artifacts, build_fm_vocab, scan_region, scan_vars) — script_registry x2; (6) tools/btc_chart/join_h4.py dt_floor — aggregation_authority 1; (7) fixture SimpleNamespace lacks .timeframe — timeframe_guards x2; (8) resolver would_expand score None vs 0.45 — resolver_htf_window_alignment x2; (9) no-swing case returns non-None values — semantics/test_absence 1. Not fixed (other sessions' work).
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: Baseline predates later edits by active sessions; counts may have moved.
-Next Step: User decides who fixes which group.
----
-
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 12:44 IST
-Topic: Review 13:30 SHORT episode
-Decision/Output: Added candle chart and equations to the alignment tracker: 13:45 displacement, 14:00 expansion, four failed retests, 15:15 extension reset; no entry. Nine cases reviewed; 16:15 LONG queued. No runtime changes.
-Belief Update / ROI / Goal: At the four candidate ATRs, retest requires close >= 4170.3525 while same-clock reset begins at 4168.16; AL-01 now tracks this empty intersection.
-Open Questions: Retest/reset meaning and existing source/consumer proof remain open.
-Next Step: Review queued 16:15 LONG episode.
----
-
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-04 IST
-Topic: Governed batch committed through the floor hook (user: "Commit")
-Decision/Output: d8c5f39e — 306 files: governed engine work (src/features, src/research, src/semantics, configs/formulas, scripts/analysis, tests/governance, active_models.yaml, script registry), the green-floor repair, docs/governance records + current-findings, and the two F-102 lifecycle tests another session had staged. Hook floor: 951 passed / 0 failed. Two refused attempts first: (1) commit split from its governance records; (2) F-102 cited the two staged-but-uncommitted tests, and the hook's bare `python` is system Py3.14.3, under which 3 census/lint checks flag old tracked dirs (msip_1_verification_package/, H-SECONDLOW-002_Complete_Package/, ...) that pass under venv 3.12. Ran the hook with venv first on PATH (full hook, no --no-verify).
-Belief Update / ROI / Goal: Belief: the pre-commit hook is interpreter-sensitive — it resolves bare python to system 3.14 on this machine. Knowledge ROI: medium.
-Open Questions: Pin the hook to venv/Scripts/python.exe? (not done; out of scope).
-Next Step: Commit the remaining charts/research notes.
 ---

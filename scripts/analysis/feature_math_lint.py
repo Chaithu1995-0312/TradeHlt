@@ -501,10 +501,18 @@ def _enclosing_qualname(node: ast.AST, parents: dict) -> str:
     return ".".join(reversed(names)) or "<module>"
 
 
+def _ast_dump(node: ast.AST) -> str:
+    """ast.dump that hashes the same on every Python version. From 3.13 ast.dump omits empty
+    fields unless show_empty=True, which changed every durable key under 3.14."""
+    if sys.version_info >= (3, 13):
+        return ast.dump(node, annotate_fields=False, show_empty=True)
+    return ast.dump(node, annotate_fields=False)
+
+
 def _durable_key(rel: str, qualname: str, target: str, kind: str, rhs: ast.AST) -> str:
     """Location-independent, content-sensitive site identity. Editing the formula (rhs dump) OR
     moving it to another method (qualname) OR renaming the target changes the key → pin goes stale."""
-    payload = "\0".join([rel, qualname, target, kind, ast.dump(rhs, annotate_fields=False)])
+    payload = "\0".join([rel, qualname, target, kind, _ast_dump(rhs)])
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
