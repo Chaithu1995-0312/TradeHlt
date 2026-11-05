@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import dataclasses
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import math
 from pathlib import Path
@@ -53,11 +53,30 @@ def make_journal(config, instrument):
     return journal
 
 
-def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, start, ttl, contexts=None, price_rows=None):
+def bar_times(timestamp, timeframe):
+    """One bar's open and close in canonical UTC (EPIC-87 STORY-87.1 bar-time record).
+
+    The close is open + the timeframe's width from the ONE bar-size table
+    (`features.calendar_periods.BAR_MINUTES`); a timeframe without a width is refused rather than guessed.
+    """
+    from features.calendar_periods import BAR_MINUTES
+    if timeframe not in BAR_MINUTES:
+        raise ValueError(f'No bar width for timeframe {timeframe!r}; bar-time record refused')
+    opened = _naive(timestamp)
+    return {'bar_open_utc': opened.isoformat(sep=' '),
+            'bar_close_utc': (opened + timedelta(minutes=BAR_MINUTES[timeframe])).isoformat(sep=' ')}
+
+
+def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, start, ttl, contexts=None, price_rows=None,
+                  clock_id=None):
     """Observe every completed bar, admit before walking, suppress overlaps, book canonically.
 
     Forward prices enter only the canonical exit-label kernel after admission.
     The fixed account budget means future PnL never sizes an earlier signal.
+
+    Every trade and refusal carries a bar-time record (STORY-87.1): the timeframe, the source clock,
+    the decision bar the strategy read, the fill bar (entry is that bar's close, so it is the same
+    bar) and, for trades, the exit bar. A record that disagrees with the booked trade fails closed.
     """
     from config_layer.crt_engine_v2 import Candle, Direction, Trade
     from features.feature_schema import CANONICAL_FEATURES, SESSION_MAP
@@ -77,6 +96,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         previous = position
     bars = [Bar(high=float(r['high']),low=float(r['low']),close=float(r['close']),open=float(r['open']),index=i) for i,r in enumerate(price_rows)]
     counters, errors, geometry, busy_until = Counter(), {}, {}, -1
+    first_evaluated = last_evaluated = None
     for i,row in enumerate(rows):
         position = int(row.get('_research_position', i))
         features = {key:float(row[key]) for key in CANONICAL_FEATURES}
@@ -98,6 +118,8 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         if timestamp < start:
             continue
         counters['evaluation_bars'] += 1
+        first_evaluated = first_evaluated or timestamp
+        last_evaluated = timestamp
         if result.signal not in ('BUY','SELL'):
             counters['no_trade'] += 1
             counters['reason:' + str(result.reason or 'NO_TRADE')] += 1
@@ -147,16 +169,38 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         closed = Candle(timestamp=exit_ts,open=float(exit_row['open']),high=float(exit_row['high']),low=float(exit_row['low']),close=float(exit_row['close']),volume=float(exit_row['volume']),index=end)
         journal.on_trade_closed(trade,outcome.exit_price,reason,closed,end,atr,0.0)
         # Keep both authorities visible: proposed strategy geometry and booked risk floor.
-        geometry[position] = {'strategy_stop_price':strategy_stop,'effective_stop_price':effective_stop}
+        decision = {'position':position,**bar_times(timestamp,timeframe)}
+        geometry[position] = {'strategy_stop_price':strategy_stop,'effective_stop_price':effective_stop,
+            'bar_time':{'timeframe':timeframe,'clock_id':clock_id,'decision_bar':decision,
+                        'fill_bar':{**decision,'fill_at':'decision_bar_close'},
+                        'exit_bar':{'position':end,**bar_times(exit_ts,timeframe)}}}
         busy_until = end
     trades = [dataclasses.asdict(record) for record in journal.closed]
     for row in trades:
         row.update(geometry[row['candle_open']])
+        record = row['bar_time']
+        # The record must describe the bars the booking used, or the trade is not reported at all.
+        if (row['candle_close'] != record['exit_bar']['position']
+                or bar_times(row['opened_at'],timeframe) != {k:record['decision_bar'][k] for k in ('bar_open_utc','bar_close_utc')}
+                or bar_times(row['closed_at'],timeframe) != {k:record['exit_bar'][k] for k in ('bar_open_utc','bar_close_utc')}):
+            raise ValueError(f"Bar-time record disagrees with booked trade {row['trade_id']}; report refused")
+    rejections = []
+    for rejection in journal.rejections:
+        row = dataclasses.asdict(rejection)
+        bar = price_rows[rejection.candle_index]
+        if _naive(bar['timestamp']) != _naive(rejection.timestamp):
+            raise ValueError(f'Refusal at position {rejection.candle_index} is stamped with another bar; report refused')
+        row['bar_time'] = {'timeframe':timeframe,'clock_id':clock_id,
+                           'decision_bar':{'position':rejection.candle_index,**bar_times(rejection.timestamp,timeframe)}}
+        rejections.append(row)
     incomplete = any(row.get('carry_status') == 'UNMEASURED' for row in trades)
     stats = _group_stats([{'r':row['pnl_rr_net']} for row in trades])
     return {'status':'INCOMPLETE_STRATEGY_INPUTS' if counters['strategy_errors'] else 'INCOMPLETE_CARRY_COSTS' if incomplete else 'COMPLETED',
         'counters':dict(counters),'strategy_errors':errors,'trades':trades,
-        'rejections':[dataclasses.asdict(row) for row in journal.rejections], 'statistics':stats,
+        'rejections':rejections, 'statistics':stats,
+        'bar_time':{'timeframe':timeframe,'clock_id':clock_id,
+                    'first_evaluated_bar':bar_times(first_evaluated,timeframe) if first_evaluated else None,
+                    'last_evaluated_bar':bar_times(last_evaluated,timeframe) if last_evaluated else None},
         'account':{'initial_capital_inr':journal.cap.initial_capital,'booked_capital_inr':journal.cap.current_capital,
                    'economics_complete':not incomplete,'compounding':False},
         'validation':'EXPLORATORY_NOT_HOLDOUT','economic_claims_allowed':False}
@@ -231,9 +275,10 @@ def execute_request(path, instrument):
     strategy = _STRATEGY_CLASSES[req['strategy_id']](instrument,source['timeframe'])
     ttl = config['setup']['trade_ttl_candles']
     if method == 'scanner_results':
-        report = scanner_attribution(plan,rows,price_rows,strategy,config,instrument=instrument,direction=req['direction'],start=start,end=end,ttl=ttl,contexts=context_for)
+        report = scanner_attribution(plan,rows,price_rows,strategy,config,instrument=instrument,direction=req['direction'],start=start,end=end,ttl=ttl,timeframe=source['timeframe'],contexts=context_for)
     else:
-        report = execute_frame(rows,strategy,make_journal(config,instrument),instrument=instrument,direction=req['direction'],timeframe=source['timeframe'],start=start,ttl=ttl,contexts=context_for,price_rows=price_rows)
+        report = execute_frame(rows,strategy,make_journal(config,instrument),instrument=instrument,direction=req['direction'],timeframe=source['timeframe'],start=start,ttl=ttl,contexts=context_for,price_rows=price_rows,
+                               clock_id=corpus.clock.clock_id if corpus.clock else None)
         if method == 'holdout':
             report['verdict'] = holdout_verdict(report,plan['policy']['holdout'])
     report['validation'] = plan['validation'] if 'policy' in plan else report['validation']
@@ -243,7 +288,10 @@ def execute_request(path, instrument):
         raise ValueError('Scanner records changed during execution; result invalidated')
     report.update(execution_id=execution_id,source_run_id=req['source_run_id'],selection={**req,'method':method},
         account_policy=plan['account'],source=source,config=identity,provenance=plan['source_hashes'],scope=plan['scope'],
-        evaluation={'start_utc':str(start),'end_utc':str(end),'source_rows':len(sample),'feature_history_rows':len(frame),
+        evaluation={'start_utc':str(start),'end_utc':str(end),'timeframe':source['timeframe'],
+                    'clock_id':corpus.clock.clock_id if corpus.clock else None,
+                    'last_bar_close_utc':bar_times(end,source['timeframe'])['bar_close_utc'],
+                    'source_rows':len(sample),'feature_history_rows':len(frame),
                     'warmup_bars_declared':warmup,'corpus_admission':corpus.admission_decision},
         measured_at=datetime.now(timezone.utc).isoformat(),
         limits=_limits(method,plan['account']))
@@ -325,7 +373,7 @@ def _naive(value):
     return stamp.replace(tzinfo=None) if getattr(stamp, 'tzinfo', None) is not None else stamp
 
 
-def scanner_attribution(plan, rows, price_rows, strategy, config, *, instrument, direction, start, end, ttl, contexts=None):
+def scanner_attribution(plan, rows, price_rows, strategy, config, *, instrument, direction, start, end, ttl, timeframe, contexts=None):
     """Split recorded scanner detections by whether the selected strategy agreed on that bar.
 
     The scanner file carries no clock identity, so the hour offset is resolved from the data
@@ -422,7 +470,12 @@ def scanner_attribution(plan, rows, price_rows, strategy, config, *, instrument,
         group = {'AGREES':'strategy_agrees','ERROR':'strategy_error'}.get(decisions.get(position), 'strategy_silent')
         groups.setdefault(group, []).append({'r': net, 'gross': outcome.rr_gross})
         if len(details) < 500:
-            details.append({'timestamp': str(price_rows[position]['timestamp']), 'group': group, 'entry': entry, 'sl': sl, 'tp': tp,
+            exit_ts = price_rows[position + outcome.duration_candles]['timestamp']
+            details.append({'timestamp': str(price_rows[position]['timestamp']),
+                            'bar_time': {'timeframe': timeframe,
+                                         'decision_bar': {'position': position, **bar_times(price_rows[position]['timestamp'], timeframe)},
+                                         'exit_bar': {'position': position + outcome.duration_candles, **bar_times(exit_ts, timeframe)}},
+                            'group': group, 'entry': entry, 'sl': sl, 'tp': tp,
                             'exit_kind': outcome.exit_kind, 'stored_outcome': record['stored_outcome'],
                             'gross_r': round(outcome.rr_gross, 6), 'net_r': round(net, 6), 'bars': outcome.duration_candles})
     summary = {name: {'statistics': _group_stats(items), 'mean_gross_r': round(sum(i['gross'] for i in items)/len(items), 6)}

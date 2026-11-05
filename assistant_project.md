@@ -307,3 +307,33 @@ Belief Update / ROI / Goal: none (mechanics).
 Open Questions: Commit now (snapshotting live sessions' in-progress files) or wait; include .mcp.json / Sujan Equation.md / settings.local.json?
 Next Step: User approves the batch plan; then stage explicit paths per batch and re-run the floor.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 02:35 IST
+Topic: EPIC-87 — entry/stop/target by timeframe (M5..W1) under Account C; holdout 2026-07-06..2026-10-06 (user choice A)
+Decision/Output: Existing-doc-first: Program 12 + docs/research/multi_timeframe_number_validation_design.md already cover the ladder, grid and drift-adjusted null, so the order was added there as section 7 (DESIGN, unsealed): research-only tool, bar-time record contract, windows (train 2024-05-22..2026-07-05 on a joined M15 corpus; holdout 2026-07-06..2026-10-06, touched by H1 PDL-sweep / H4 lower-wick / Program 12 slice; final confirmation 2027-01-07..03-31 unchanged), Account C admission caps read from config, frozen grid/controls/BH-FDR, risk outputs as information, Claude/Codex split. Ten stories STORY-87.1..87.10 appended to multi_llm/build_queue.jsonl (all pending); test_handoff_state + test_context_pack 10 passed. Nothing run, no code changed.
+Belief Update / ROI / Goal: Goal: find a timeframe/entry/stop/target that survives Account C. Belief: the holdout is touched, so a pass is weaker evidence; M5 cannot load until its clock is declared; the route's trial key ignores timeframe today. Knowledge ROI: medium (avoids a duplicate prereg). Action: start with 87.1 (bar-time record) and 87.3 (corpus join).
+Open Questions: User approval to start implementation; M5 clock declaration; Codex picking up 87.2/87.6/87.9/87.10.
+Next Step: On approval, implement STORY-87.1 and 87.3.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 03:05 IST
+Topic: EPIC-87 STORY-87.3 (joined XAUUSD M15 corpus) + STORY-87.1 (bar-time record, research route) built and tested
+Decision/Output: New src/data_ingestion/corpus_join.py (plan_join / write_join / declare_joined_clock / verify_joined; byte-identical overlap or refuse; never overwrites). Joined data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv = 56,215 rows, sha256 878c8942..., overlap 2,208 bars identical, full admission APPROVE(WARN 601 gaps), one clock record added (user-authorized 2026-11-06, holdout A). Windows UTC: train 50,077 bars 2024-05-21 22:00..2026-07-03 16:45; holdout 6,138 bars 2026-07-05 22:00..2026-10-06 16:45. src/research/strategy_execution.py: bar_times() from features.calendar_periods.BAR_MINUTES (W1/MN1 refused); trades carry decision/fill/exit bars + clock, refusals carry their bar, report carries first/last evaluated bar, scanner detail rows carry bars; disagreeing booking refuses the report; scanner_attribution takes timeframe explicitly. Tests: tests/test_corpus_join.py (8), tests/test_bar_time_record.py (6), 3 edits in tests/test_research_execution.py; planted-break 9/9 caught, control passes. Related run 154 passed / 2 pre-existing fails (test_corpus_clock_contract E: recorded_run_evidence.py + mt5_demo.py, committed 11-04; test_dashboard_operations paper daily limit stale after Account C). Docs: docs/implementation_plan/epic87-timeframe-account-c-implementation-2026-11-06.md (new), design doc section 7.2/7.3 updated; STORY-87.1/87.3 -> in_progress. backtest_v2.py untouched (other session's uncommitted edits). Nothing committed.
+Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: the two M15 files agree exactly on their overlap, so one corpus to 2026-10-06 is safe; the route's trades can now be placed in time. Knowledge ROI: medium (infrastructure). Action: next 87.4 (trial key + timeframe) and 87.5 (Account C caps).
+Open Questions: M5 clock declaration (user); commit approval; Errno 22 write locks during Codex's coverage run.
+Next Step: Floor result, then STORY-87.4 / 87.5 on approval.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 03:25 IST
+Topic: Governance floor after EPIC-87 STORY-87.1/87.3
+Decision/Output: check_governance_invariants --all: 1 failed / 971 passed / 4 skipped (17m04s). The one red is the known tests/test_formula_registry.py::test_decision_chain_source_and_alias_floor (wave1 merge aa5e54ed, decision-chain registry needs re-port). No new red from this work; the parent's other 5 reds no longer fail.
+Belief Update / ROI / Goal: none (verification).
+Open Questions: Commit approval.
+Next Step: Await user.
+---

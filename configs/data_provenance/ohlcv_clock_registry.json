@@ -5037,6 +5037,19 @@
       "clock_id": "mt5_icmarkets_xau"
     },
     {
+      "path": "data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv",
+      "sha256": "878c894288ec00e28767c24370eca0700307c088b2948b5d452443f3bf6aaf94",
+      "timezone": "",
+      "user_reviewed": true,
+      "reviewed_by": "user-authorized-2026-11-06 (chat: holdout window A = 2026-07-06..2026-10-06, needs the two user-reviewed mt5_icmarkets_xau M15 files joined)",
+      "reviewed_at": "2026-11-05T21:02:26Z",
+      "detector": null,
+      "notes": "STORY-87.3 join of data/mt5/XAUUSD_M15.csv (4d73f5cebe33), data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv (494e045b700a); overlap rows byte-identical (2208); clock inherited from the parents.",
+      "provider": "mt5",
+      "broker": "ICMarkets",
+      "clock_id": "mt5_icmarkets_xau"
+    },
+    {
       "path": "data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv",
       "sha256": "494e045b700aac88b0a538789549418ebf1014fa7e1f64d6c7cbe420c297c7b6",
       "timezone": "",

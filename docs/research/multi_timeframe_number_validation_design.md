@@ -100,3 +100,93 @@ From `results/divergence_h4.json` (3,017 H4 bars, 59 formulas; 58 schema slots +
 5. Any setting that beats E_null on history is tested once, on the 2027-01-07..03-31 window.
 
 L2 (threshold catalog) and L3 (GPU walk, backend contract, trade-trace output) are specified in [`semantic_decision_chain_design.md`](semantic_decision_chain_design.md) (2026-10-18).
+
+## 7. Amendment — entry/stop/target by timeframe under Account C (user, 2026-11-06)
+
+Status: **DESIGN — not sealed, nothing run.** Tracked as EPIC-87 in `multi_llm/build_queue.jsonl`. Claude and Codex share the work (§7.7).
+
+### 7.1 The order
+
+- The whole repository is a **research-only trading tool**. Nothing in it places real orders (F-073). Its output is evidence for the user's own trading decisions.
+- Trace every timeframe up to one week: **M5, M15, H1, H4, D1, W1**. For each, find which entry, stop and target work.
+- Record every piece of evidence per trade.
+- Apply the **Account C** limits as hard constraints at the moment a trade opens.
+- Derive the risk-management rules from the results.
+- Test design matters more than the coverage percentage. Fixing issues found in a flow is in scope.
+- Every flow records the timeframe and the bar time range it calculated on.
+
+This brings M15 back for this study only. Program 12 §1 retired M15 for the ladder, and that retirement stands for the ladder.
+
+### 7.2 Windows
+
+| Role | Window | Note |
+|---|---|---|
+| Train / exploration | 2024-05-22 .. 2026-07-05 | `data/mt5/XAUUSD_M15.csv` (to 2026-05-21) joined with the reviewed `data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv`, as one identified corpus (Corpus SSOT, F-119). The overlap from 2026-04-20 must match bar for bar before the join is accepted. |
+| **Holdout (user, 2026-11-06)** | **2026-07-06 .. 2026-10-06** | One shot per (instrument, direction, strategy, timeframe). Already touched by the H1 PDL-sweep rule, the H4 lower-wick rule and the Program 12 one-month slice (2026-07-07..08-06). Those rules may not be re-tested on it, and every holdout report says the window was touched. |
+| Final confirmation | 2027-01-07 .. 2027-03-31 | §4's only untouched window. Unchanged; not spent by this study. |
+
+**Built 2026-11-06 (STORY-87.3).** The joined corpus is `data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv`:
+56,215 rows, sha256 `878c8942…`, clock `mt5_icmarkets_xau`. All 2,208 overlap bars are byte-identical. In canonical UTC:
+
+| Window | Bars | From | To |
+|---|---|---|---|
+| Train | 50,077 | 2024-05-21 22:00 | 2026-07-03 16:45 |
+| Holdout | 6,138 | 2026-07-05 22:00 | 2026-10-06 16:45 |
+
+The holdout's first bar opens the 2026-07-06 trading day. Implementation and test record:
+[`docs/implementation_plan/epic87-timeframe-account-c-implementation-2026-11-06.md`](../implementation_plan/epic87-timeframe-account-c-implementation-2026-11-06.md).
+
+M5 (`data/mt5/XAUUSD_M5.csv`) starts 2025-10-06, so its train window is short. It also has no declared clock in `configs/data_provenance/ohlcv_clock_registry.json`, so it cannot load until the user declares one (F-120). W1 has about 125 bars in total, so it is context only and has no verdict.
+
+### 7.3 Bar-time record (every flow stage)
+
+Every stage writes the following on every row it emits:
+- `timeframe`;
+- `bar_open_utc` and `bar_close_utc`;
+- `clock_id`;
+- for a trade, the **decision bar** and the **fill bar** separately (F-110 priced entries one bar stale).
+
+Every flow gets a test that fails when the recorded bar is not the bar the calculation read.
+
+**Built 2026-11-06 (STORY-87.1, research route only).** Trades, refusals, the report and the scanner detail rows
+carry these records in `src/research/strategy_execution.py`. A booking that disagrees with its record refuses the
+report. `backtest_v2.py` follows once another session's uncommitted edits there are resolved.
+
+### 7.4 Account C hard constraints
+
+The values are read from `configs/production/v2_htfcrt_2026_08.json` → `capital_management.accounts.C` at run time and are never copied into code:
+- `max_sl_fraction_of_trade`;
+- `min_net_target_fraction_of_trade`;
+- `max_daily_loss_pct`;
+- `max_portfolio_risk_pct`.
+
+TP2 is the only target (user rule, 2026-10-29). A running account balance applies the daily-loss and open-risk caps in time order. Every refusal is recorded with the constraint that refused it, because a binding constraint is itself evidence.
+
+### 7.5 Grid, controls, verdict
+
+These are frozen before any result is read. They take over Program 12 §6, §14.1 and §14.2 unless a later amendment says otherwise.
+- **Entries:** the registered strategies (`src/strategies/`) that run on XAUUSD OHLCV, plus the CRT engine. The list is frozen at sealing.
+- **Stops and targets:** each strategy's own geometry, plus the §2 L2 menu. Walked with `research.oracle.multi_tp_walk`, measured component cost (SEM-015) and the adverse stop fill (SEM-016).
+- **Controls:**
+  - the every-bar same-side control;
+  - buy-and-hold;
+  - 100 random-entry seeds;
+  - the §3.2 drift-adjusted null.
+- **Statistics:** cluster bootstrap, a power floor of 30 clusters, BH-FDR across the whole grid, and LONG and SHORT reported separately.
+
+### 7.6 Risk-management outputs (information only)
+
+- Which Account C constraint binds, and how often.
+- Losing-streak lengths.
+- How often the daily cap would be hit, per timeframe.
+- ATR-based sizing.
+
+None of these is a rule until it holds on the holdout (CLAUDE.md §6.5).
+
+### 7.7 Split
+
+| Owner | Work |
+|---|---|
+| Claude | Bar-time record contract and flow tests (§7.3); corpus join and holdout seal (§7.2); research route timeframe key; Account C admission (§7.4); pre-registration and measurement contract (§7.5); fixes to issues found in those flows |
+| Codex | Timeframe build M5..W1 and parity (§2 L0); per-trade evidence via `research.trade_trace`; results page; risk report (§7.6); coverage measurement |
+| Both | Each reviews the other's tests. A test passes review only if it fails when one source line is deliberately broken. |

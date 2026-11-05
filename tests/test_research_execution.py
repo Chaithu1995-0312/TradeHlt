@@ -237,12 +237,15 @@ def test_scanner_attribution_resolves_clock_rewalks_and_splits_by_agreement(conf
         def compute(self,features,candle):
             self.calls+=1
             return SimpleNamespace(signal='BUY' if self.calls==1 else 'NONE',entry=2000.,sl=1990.,tp=2020.,reason='')
-    report=worker.scanner_attribution(plan,data,data,FirstOnly(),config,instrument='XAUUSD',direction='LONG',start=data[0]['timestamp'],end=data[-1]['timestamp'],ttl=None)
+    report=worker.scanner_attribution(plan,data,data,FirstOnly(),config,instrument='XAUUSD',direction='LONG',start=data[0]['timestamp'],end=data[-1]['timestamp'],ttl=None,timeframe='M15')
     assert report['scanner']['clock_offset_hours']==-2 and report['scanner']['clock_match']==[2,2]
     assert report['counters']['duplicate_detections']==1
     assert set(report['groups'])=={'strategy_agrees','strategy_silent'}
     assert report['groups']['strategy_agrees']['statistics']['trades']==1
     assert report['detections'][0]['exit_kind']=='TP_HIT' and report['scanner']['stored_outcome_disagreements']==2
+    # STORY-87.1: the detection records the corpus bar it was matched to, not the scanner's shifted clock.
+    assert report['detections'][0]['bar_time']['decision_bar']=={'position':0,'bar_open_utc':'2026-03-02 10:00:00','bar_close_utc':'2026-03-02 10:15:00'}
+    assert report['detections'][0]['bar_time']['exit_bar']['position']==report['detections'][0]['bars']
     assert report['economic_claims_allowed'] is False
 
 
@@ -254,7 +257,7 @@ def test_scanner_attribution_refuses_an_unresolved_clock(config,tmp_path,monkeyp
     monkeypatch.setattr(worker,'ROOT',tmp_path)
     plan={'policy':{'scanner_attribution':execution.research_policy()['scanner_attribution']},'scanner':{'path':'opps.jsonl'}}
     with pytest.raises(ValueError,match='clock unresolved'):
-        worker.scanner_attribution(plan,data,data,Signals(),config,instrument='XAUUSD',direction='LONG',start=data[0]['timestamp'],end=data[-1]['timestamp'],ttl=None)
+        worker.scanner_attribution(plan,data,data,Signals(),config,instrument='XAUUSD',direction='LONG',start=data[0]['timestamp'],end=data[-1]['timestamp'],ttl=None,timeframe='M15')
 
 
 def test_history_lists_launches_with_job_state_and_summary(tmp_path,monkeypatch):
@@ -322,7 +325,7 @@ def test_request_worker_normalizes_utc_preserves_raw_alignment_and_invalidates_d
     monkeypatch.setattr(worker,'_source_hashes',hashes)
     def load(*args,**kwargs):
         assert kwargs['sequence_check'] is True
-        return SimpleNamespace(sha256=digest,admission_decision='APPROVE',frame=lambda **kw:pd.DataFrame(data))
+        return SimpleNamespace(sha256=digest,admission_decision='APPROVE',clock=SimpleNamespace(clock_id='mt5_icmarkets_xau'),frame=lambda **kw:pd.DataFrame(data))
     monkeypatch.setattr(corpus_store,'load',load)
     class Pipeline:
         def __init__(self,frame,**kwargs):self.frame=frame;self._fp_cfg={'swing_window':2}
@@ -339,6 +342,10 @@ def test_request_worker_normalizes_utc_preserves_raw_alignment_and_invalidates_d
         assert report['evaluation']['corpus_admission']=='APPROVE'
         assert report['trades'][0]['candle_open']==1
         assert report['trades'][0]['strategy_stop_price']==1990.
+        # STORY-87.1: the corpus clock reaches the report and every trade's bar-time record.
+        assert report['evaluation']['clock_id']==report['trades'][0]['bar_time']['clock_id']=='mt5_icmarkets_xau'
+        assert report['evaluation']['timeframe']=='M15'
+        assert report['evaluation']['last_bar_close_utc']=='2024-03-02 11:15:00'
         assert (request.parent/'report.json').exists()
 
 
