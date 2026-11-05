@@ -26,34 +26,34 @@
     "gitignored_policy": "gitignored files excluded from both universes",
     "worktree_policy": ".claude/worktrees are COPIES of this repo \u2014 excluded to avoid census inflation",
     "archive_policy": "archive/ = historical copies \u2014 excluded, disclosed here",
-    "tracked_py_files": 2608,
-    "untracked_exec_py_files": 152,
-    "untracked_other_py_files_disclosed_not_scanned": 25
+    "tracked_py_files": 2802,
+    "untracked_exec_py_files": 0,
+    "untracked_other_py_files_disclosed_not_scanned": 0
   },
   "counts": {
-    "TOTAL_OCCURRENCES": 1183,
-    "TOTAL_DERIVATIONS": 339,
+    "TOTAL_OCCURRENCES": 1208,
+    "TOTAL_DERIVATIONS": 346,
     "TOTAL_PRODUCERS": 324,
-    "TOTAL_TRANSPORT_SITES": 276,
-    "TOTAL_CONSUMERS": 560,
-    "TOTAL_TEST_ORACLES": 15,
-    "TOTAL_UNKNOWN": 8,
+    "TOTAL_TRANSPORT_SITES": 282,
+    "TOTAL_CONSUMERS": 571,
+    "TOTAL_TEST_ORACLES": 22,
+    "TOTAL_UNKNOWN": 9,
     "MANUALLY_ADMITTED_EXECUTORS": 2
   },
   "role_histogram": {
     "derivation": 322,
-    "transport": 276,
-    "consumer_read": 560,
-    "unknown_write": 8,
-    "test_oracle": 15,
+    "transport": 282,
+    "consumer_read": 571,
+    "unknown_write": 9,
+    "test_oracle": 22,
     "executor_dispatch": 2
   },
   "reconciliation": {
-    "NAME_ONLY": 560,
-    "EXPRESSION_ONLY": 262,
-    "SINK_ONLY": 270,
+    "NAME_ONLY": 571,
+    "EXPRESSION_ONLY": 263,
+    "SINK_ONLY": 282,
     "NAME_AND_EXPRESSION": 0,
-    "NAME_AND_SINK": 61,
+    "NAME_AND_SINK": 62,
     "EXPRESSION_AND_SINK": 0,
     "ALL_THREE": 28
   }

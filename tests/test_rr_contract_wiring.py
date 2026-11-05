@@ -151,3 +151,12 @@ def test_active_config_rr_fusion_remains_disabled():
     assert rr_fusion.get("enabled") is False, (
         f"rr_fusion must stay disabled (shadow-only); got {rr_fusion!r} from {cfg_path}"
     )
+
+
+def test_candle_polarity_has_no_economic_rr_alias():
+    from engines.candle_commitment import CandleCommitment
+    scorer = CandleCommitment({})
+    for bar in ({"high": 101., "low": 99., "close": 100.5}, {"high": 100., "low": 100., "close": 100.}, {}):
+        result = scorer.compute(bar)
+        assert "rr_ratio" not in result
+        assert result["score"] == result["candle_polarity"]

@@ -90,3 +90,9 @@ def test_compute_derived_matches_scalar():
         dm.disp_strength(1.0, 0.01, 100.0))
     assert fr.compute_derived("volatility_ratio", high=110.0, low=95.0, atr=0.01, close=100.0) == pytest.approx(
         dm.volatility_ratio(110.0, 95.0, 0.01, 100.0))
+
+
+def test_decision_chain_source_and_alias_floor():
+    """EPIC-85 identities and source/alias ratchets join the existing CI floor."""
+    from features.semantic_equivalence import validate_decision_chain_registry
+    assert validate_decision_chain_registry() == []

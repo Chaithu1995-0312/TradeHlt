@@ -65,7 +65,7 @@ class DecisionSnapshot:
     features:        dict   = field(default_factory=dict)
     zone_result:     dict   = field(default_factory=dict)
     gaussian_result: dict   = field(default_factory=dict)
-    rr_result:       dict   = field(default_factory=dict)
+    candle_polarity_result:       dict   = field(default_factory=dict)
     fusion_result:   dict   = field(default_factory=dict)
     decision:        str    = ""
     cluster_id:      int    = -1
@@ -310,7 +310,7 @@ class CognitiveBus:
             tn_result = self._tradenet_meta.compute(
                 features             = snap.features,
                 gaussian_result      = snap.gaussian_result,
-                rr_result            = snap.rr_result,
+                candle_polarity_result            = snap.candle_polarity_result,
                 zone_result          = snap.zone_result,
                 replay_result        = replay_r,
                 market_state_result  = ms_output,
@@ -320,7 +320,7 @@ class CognitiveBus:
             hmf_result = self._hmf.compute(
                 features             = snap.features,
                 zone_result          = snap.zone_result,
-                rr_result            = snap.rr_result,
+                candle_polarity_result            = snap.candle_polarity_result,
                 replay_result        = replay_r,
                 market_state_result  = ms_output,
                 tradenet_meta_result = tn_result,

@@ -124,12 +124,12 @@ def main():
 
         # CandleCommitment
         try:
-            rr_result = candle_commitment.compute({
+            candle_polarity_result = candle_commitment.compute({
                 "close": float(row["close"]),
                 "high":  float(row["high"]),
                 "low":   float(row["low"]),
             })
-            rr_scores.append(rr_result.get("score", 0.0))
+            rr_scores.append(candle_polarity_result.get("score", 0.0))
         except Exception as e:
             rr_scores.append(0.0)
             rr_fails += 1

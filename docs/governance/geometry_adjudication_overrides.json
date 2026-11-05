@@ -10006,6 +10006,195 @@
         "gate5_followup": "Gate-5: independently bind any training/export route and selected source profile before semantic certification."
       },
       "review_basis": "Independent dimensional equation and role-injection adjudication for CERT-08/09; does not certify execution economics or model artifacts."
+    },
+    "GEO-O-1d0072c3c68a": {
+      "source_identity": {
+        "file": "tests/test_census_closure_85_5.py",
+        "enclosing_qualname": "canonical_geometry_proofs",
+        "target_symbol": "body_ratio",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "4d789bf0235f"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only Decimal oracle for candle_math.body_ratio in canonical_geometry_proofs (tests/test_census_closure_85_5.py:605); checks the canonical function, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-2ac23b3469b3": {
+      "source_identity": {
+        "file": "tests/test_census_closure_85_5.py",
+        "enclosing_qualname": "canonical_geometry_proofs",
+        "target_symbol": "lower_wick",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "d41ddb666100"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only Decimal oracle for candle_math.lower_wick in canonical_geometry_proofs (tests/test_census_closure_85_5.py:605); checks the canonical function, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-4be94a9fc1c1": {
+      "source_identity": {
+        "file": "tests/test_census_closure_85_5.py",
+        "enclosing_qualname": "canonical_geometry_proofs",
+        "target_symbol": "body_size",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "7e8403cefab4"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only Decimal oracle for candle_math.body_size in canonical_geometry_proofs (tests/test_census_closure_85_5.py:605); checks the canonical function, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-50ab1e935437": {
+      "source_identity": {
+        "file": "tests/test_census_closure_85_5.py",
+        "enclosing_qualname": "canonical_geometry_proofs",
+        "target_symbol": "candle_range",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "6641d8e95776"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only Decimal oracle for candle_math.candle_range in canonical_geometry_proofs (tests/test_census_closure_85_5.py:605); checks the canonical function, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-5308685f469c": {
+      "source_identity": {
+        "file": "tests/test_census_closure_85_5.py",
+        "enclosing_qualname": "canonical_geometry_proofs",
+        "target_symbol": "total_wick",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "b308951a964e"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only Decimal oracle for candle_math.total_wick in canonical_geometry_proofs (tests/test_census_closure_85_5.py:605); checks the canonical function, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-6d6549ce7f85": {
+      "source_identity": {
+        "file": "tests/test_decision_chain_registration_audit.py",
+        "enclosing_qualname": "compare_contracts",
+        "target_symbol": "static",
+        "feature_candidate": "F2_RANGE",
+        "rhs_fingerprint": "1ac0eba699f5"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only expected value 0.15*(prior.high-prior.low) for evaluate_retest_geometry's static ceiling (tests/test_decision_chain_registration_audit.py:142); checks the engine, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
+    },
+    "GEO-O-cf7d1152eadd": {
+      "source_identity": {
+        "file": "tests/test_census_closure_85_5.py",
+        "enclosing_qualname": "canonical_geometry_proofs",
+        "target_symbol": "upper_wick",
+        "feature_candidate": "UNKNOWN_FORM",
+        "rhs_fingerprint": "fd323a4f3a47"
+      },
+      "classification": {
+        "semantic_relation": "TEST_ORACLE",
+        "semantic_family_id": "-",
+        "implementation_variant": "V-test-fixture",
+        "zero_range_policy": "n/a",
+        "runtime_reachable": "NO",
+        "decision_reachable": "NO",
+        "research_reachable": "NO",
+        "training_reachable": "NO",
+        "artifact_reachable": "NO",
+        "test_only": "YES",
+        "reachability_evidence": "test/demo context only",
+        "evidence": "test-only Decimal oracle for candle_math.upper_wick in canonical_geometry_proofs (tests/test_census_closure_85_5.py:605); checks the canonical function, emits nothing (lane/wp85-wave1 merge, reviewed 2026-11-06)",
+        "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+        "contradiction_status": "",
+        "gate5_followup": ""
+      },
+      "review_basis": "Reviewed 2026-11-06 at the lane/wp85-wave1 merge: census role test_oracle, read in source; identity bound to the current census fingerprint."
     }
   }
 }

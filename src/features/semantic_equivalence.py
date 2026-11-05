@@ -914,6 +914,228 @@ def write_reports(dest: Optional[Path] = None) -> dict:
     return {"audit": report, "impact": impact, "contract_hash": contract["contract_hash"]}
 
 
+# EPIC-85: non-vector identities use the same eleven behavior fields. Registry
+# membership is separate from EQUAL; a caller must supply both bounded proofs.
+_DECISION_SECTIONS = ("decision_chain_formulas", "decision_chain_thresholds")
+
+
+def decision_producer_snapshot(producer: Mapping, cache: Optional[dict] = None) -> dict:
+    """Read an admitted producer; never import it or execute a formula string."""
+    import ast
+    cache = {} if cache is None else cache
+    rel = producer["file"]
+    path = (_REPO / rel).resolve()
+    if not path.is_relative_to(_REPO.resolve()) or not path.is_file():
+        raise ValueError("decision producer must be an existing repository source")
+    if rel not in cache:
+        source = path.read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        cache[rel] = (tree, hashlib.sha256(path.read_bytes()).hexdigest())
+    tree, file_sha = cache[rel]
+    node = tree
+    for part in (() if producer["qualname"] == "<module>" else producer["qualname"].split(".")):
+        node = next(n for n in node.body
+                    if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                    and n.name == part)
+    return {
+        "reference": rel + "::" + producer["qualname"],
+        "ast_sha256": hashlib.sha256(ast.dump(node, include_attributes=False).encode()).hexdigest(),
+        "file_sha256": file_sha,
+        "citation": rel + ":" + str(getattr(node, "lineno", 1)),
+    }
+
+
+def build_decision_chain_contract(ontology: Optional[Mapping] = None) -> dict:
+    """Load declaration-only quantities and thresholds without changing vector slots."""
+    ont = load_ontology() if ontology is None else ontology
+    definitions = {}
+    for section in _DECISION_SECTIONS:
+        for name, spec in (ont.get(section) or {}).items():
+            behavior = _normalize_implementation(spec.get("behavior"))
+            definition = {
+                "concept_id": spec["id"], "entry_name": name, "ontology_section": section,
+                "identity_kind": spec["identity_kind"], "producer": spec["producer"],
+                **behavior,
+            }
+            definition["definition_hash"] = feature_definition_hash(definition)
+            definitions[spec["id"]] = definition
+    # Existing identities keep the exact bounded source scope from the L-B audit.
+    for name, spec in (ont.get("decision_chain_inventory") or {}).items():
+        ident = spec["formula_id"]
+        if ident not in definitions:
+            definition = {
+                "concept_id": ident, "entry_name": name, "ontology_section": "decision_chain_inventory",
+                "identity_kind": "quantity", "producer": spec["producer"],
+                **_normalize_implementation(spec.get("behavior")),
+            }
+            definition["definition_hash"] = feature_definition_hash(definition)
+            definitions[ident] = definition
+    return {
+        "contract_id": "DECISION-CHAIN-DUAL-PROOF-V1", "definitions": definitions,
+        "inventory": dict(ont.get("decision_chain_inventory") or {}),
+        "proof_contract": dict(ont.get("decision_chain_proof_contract") or {}),
+    }
+
+
+def validate_decision_chain_registry(ontology: Optional[Mapping] = None) -> list[str]:
+    """Standing floor: unique identity/alias ownership and source-bound declarations."""
+    import ast
+    ont = load_ontology() if ontology is None else ontology
+    errors, ids, names, aliases = [], {}, {}, {}
+    admitted = set(_ITERATED_SECTIONS) | set((ont.get("spec_schema", {}).get("semantic_registry") or {}).get("sections", ()))
+    declared_in = {}
+    for section, block in ont.items():
+        if not isinstance(block, Mapping):
+            continue
+        for name, spec in block.items():
+            if not isinstance(spec, Mapping) or "id" not in spec:
+                continue
+            ident = spec["id"]
+            # Migration-candidate records reference existing ids; they are not
+            # additional declarations in the admitted identity sections.
+            if ident in ids and section in admitted and declared_in[ident] in admitted:
+                errors.append(f"duplicate identity {ident}")
+            if ident not in ids or section in admitted:
+                ids[ident] = spec
+                declared_in[ident] = section
+            for token in (name, spec.get("canonical_name")):
+                if token:
+                    names.setdefault(token, set()).add(ident)
+            for token in spec.get("aliases") or ():
+                aliases.setdefault(token, set()).add(ident)
+    for token, owners in aliases.items():
+        if len(owners | names.get(token, set())) != 1:
+            errors.append(f"alias has multiple owners: {token}")
+    cache = {}
+    for section in _DECISION_SECTIONS:
+        for name, spec in (ont.get(section) or {}).items():
+            where = f"{section}.{name}"
+            if set(spec.get("behavior") or {}) != set(BEHAVIOR_FIELDS):
+                errors.append(f"{where}: eleven behavior fields required")
+            producer = spec.get("producer") or {}
+            if spec.get("producers") != [producer.get("reference")]:
+                errors.append(f"{where}: exactly one producer/output authority required")
+            try:
+                actual = decision_producer_snapshot(producer, cache)
+                for key in ("reference", "ast_sha256", "file_sha256"):
+                    if actual[key] != producer.get(key):
+                        errors.append(f"{where}: producer source drift ({key})")
+            except (KeyError, OSError, SyntaxError, StopIteration, ValueError):
+                errors.append(f"{where}: producer does not resolve")
+            if section == "decision_chain_thresholds":
+                if spec.get("owning_formula_id") not in ids:
+                    errors.append(f"{where}: owning formula is not registered")
+                if spec.get("search_range") is not None or spec.get("range_status") != "UNDECLARED":
+                    errors.append(f"{where}: search range requires a separate declaration")
+                occurrences = spec.get("occurrences") or ()
+                if not occurrences or any(x.get("active_value") != spec.get("active_value") for x in occurrences):
+                    errors.append(f"{where}: threshold values do not match their source group")
+    surface = ont.get("decision_chain_source_surface") or {}
+    for rel, expected in surface.items():
+        path = (_REPO / rel).resolve()
+        if not path.is_relative_to(_REPO.resolve()):
+            errors.append("decision source surface escapes repository")
+            continue
+        actual = hashlib.sha256(ast.dump(ast.parse(path.read_text(encoding="utf-8")),
+                                         include_attributes=False).encode()).hexdigest()
+        if actual != expected:
+            errors.append(f"decision quantity surface changed without reviewed identity: {rel}")
+    inventory = ont.get("decision_chain_inventory") or {}
+    if len(inventory) != 15 or {x.get("row") for x in inventory.values()} != set(range(1, 16)):
+        errors.append("fifteen decision-chain inventory rows required")
+    for name, spec in inventory.items():
+        if spec.get("formula_id") not in ids or not spec.get("unit") or not spec.get("producer"):
+            errors.append(f"unregistered decision-chain quantity: {name}")
+    return errors
+
+
+def check_decision_equivalence(
+    identity: str,
+    implementation: Optional[Mapping],
+    *,
+    source_evidence: Optional[Mapping] = None,
+    numerical_evidence: Optional[Mapping] = None,
+    ontology: Optional[Mapping] = None,
+) -> dict:
+    """EQUAL requires source MATCH plus predeclared, definition/source-bound parity.
+
+    Evidence records are caller attestations. This gate validates their provenance
+    envelope and agreement; it does not infer semantic truth from names or hashes.
+    Existing vector MATCH behavior and model admission are unchanged.
+    """
+    import math
+    contract = build_decision_chain_contract(ontology)
+    canonical = contract["definitions"].get(identity)
+    if canonical is None:
+        return {"status": "UNMAPPED", "identity": identity, "reason": "unknown decision identity"}
+    policy = contract["proof_contract"]
+    status = _compare_fields(canonical, _normalize_implementation(implementation))
+    result = dict(identity=identity, source_status=status, definition_hash=canonical["definition_hash"])
+    numeric = numerical_evidence if isinstance(numerical_evidence, Mapping) else {}
+    tolerance = numeric.get("absolute_tolerance")
+    tolerance_valid = (
+        isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool)
+        and math.isfinite(tolerance) and 0 <= tolerance <= policy["absolute_tolerance"]
+        and numeric.get("relative_tolerance") == policy["relative_tolerance"]
+        and numeric.get("declared_before_run") is True
+    )
+    # A measured disagreement is DRIFT even if the source proof is missing.
+    if tolerance_valid:
+        for basis in ("synthetic", "real"):
+            measured = numeric.get(basis)
+            if isinstance(measured, Mapping):
+                delta = measured.get("max_abs_difference")
+                disagreements = measured.get("boolean_disagreements")
+                if isinstance(delta, (int, float)) and math.isfinite(delta) and delta > tolerance:
+                    return dict(result, status="DRIFT", reason=f"{basis} numerical disagreement")
+                if isinstance(disagreements, int) and not isinstance(disagreements, bool) and disagreements > 0:
+                    return dict(result, status="DRIFT", reason=f"{basis} predicate disagreement")
+    if status in ("DRIFT", "AMBIGUOUS"):
+        return dict(result, status=status, reason="behavior fields disagree")
+    if status != "MATCH":
+        return dict(result, status="UNVERIFIED", reason="eleven-field source proof is incomplete")
+    try:
+        actual = decision_producer_snapshot(canonical["producer"])
+    except (KeyError, OSError, SyntaxError, StopIteration, ValueError):
+        return dict(result, status="UNVERIFIED", reason="source producer unavailable")
+    source = source_evidence if isinstance(source_evidence, Mapping) else {}
+    fields = source.get("fields") or ()
+    source_valid = (
+        source.get("kind") == SOURCE_EVIDENCE
+        and source.get("producer") == actual["reference"]
+        and source.get("source_sha256") == actual["file_sha256"]
+        and canonical["producer"]["ast_sha256"] == actual["ast_sha256"]
+        and isinstance(fields, (list, tuple)) and all(isinstance(field, str) for field in fields)
+        and len(fields) == len(BEHAVIOR_FIELDS) and set(fields) == set(BEHAVIOR_FIELDS)
+    )
+    if not source_valid:
+        return dict(result, status="UNVERIFIED", reason="source evidence does not bind all fields to this producer")
+    if (not tolerance_valid or numeric.get("definition_hash") != canonical["definition_hash"]
+            or numeric.get("producer_sha256") != actual["file_sha256"]):
+        return dict(result, status="UNVERIFIED", reason="missing or stale numeric proof envelope")
+    for basis in ("synthetic", "real"):
+        measured = numeric.get(basis)
+        if not isinstance(measured, Mapping):
+            return dict(result, status="UNVERIFIED", reason=f"{basis} proof is missing")
+        cases = measured.get("cases")
+        delta = measured.get("max_abs_difference")
+        if (not isinstance(cases, int) or isinstance(cases, bool) or cases <= 0
+                or not isinstance(delta, (int, float)) or isinstance(delta, bool)
+                or not math.isfinite(delta) or delta < 0
+                or type(measured.get("boolean_disagreements")) is not int
+                or measured.get("boolean_disagreements") != 0):
+            return dict(result, status="UNVERIFIED", reason=f"{basis} proof is incomplete or invalid")
+    real = numeric["real"]
+    if any(real.get(key) != policy[policy_key] for key, policy_key in (
+        ("dataset_sha256", "dataset_sha256"), ("instrument", "instrument"),
+        ("rows", "real_rows"), ("start_bar", "start_bar"), ("end_exclusive", "end_exclusive"),
+    )):
+        return dict(result, status="UNVERIFIED", reason="real proof uses a different declared corpus/slice")
+    if numeric["synthetic"].get("fixture_sha256") != policy.get("synthetic_fixture_sha256"):
+        return dict(result, status="UNVERIFIED", reason="synthetic fixture is not pinned")
+    return dict(result, status="EQUAL", reason="source MATCH and both bounded numerical proofs agree")
+
+
 def main() -> None:
     written = write_reports()
     print(written["contract_hash"])

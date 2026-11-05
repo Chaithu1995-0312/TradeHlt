@@ -20221,6 +20221,251 @@ decision_chain_formulas:
     semantics:
       domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
         fill or demonstrated trading edge.
+  # Restored from lane/wp85-wave1 at merge (2026-11-04): SP-012..014 were absent here although SP-014 is cited as owning_formula_id below.
+  reset_policy:
+    id: SP-012
+    canonical_name: DECISION_CHAIN__RESET_POLICY
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: reset policy
+    observed_behaviour: 'Differs from FM-096 in timing, inputs and edge cases: every-bar policy, adverse-only retrace
+      initialized to zero, NONE skips retrace. Preserve existing NONE extension behavior.'
+    mathematical_definition: First adverse directional retrace >= retrace_reset_pct; then signed sweep-anchored extension
+      touch; otherwise false
+    units: boolean and reason
+    formula: First adverse directional retrace >= retrace_reset_pct; then signed sweep-anchored extension touch; otherwise
+      false
+    dependencies: []
+    required_inputs: &w85_reset_policy_003
+    - direction
+    - close
+    - disp_open
+    - disp_close
+    - sweep_price
+    - retrace_reset_pct
+    - extension_reset_fib
+    produced_outputs:
+    - return
+    producers:
+    - src/config_layer/reset_geometry.py::evaluate_retrace_extension
+    consumers:
+    - decision-chain audit and identity tooling
+    transitions: []
+    validation_rules:
+    - Registration is not semantic equality or production authority.
+    - One producer/output selection per identity; source drift fails the registry ratchet.
+    - EQUAL requires all eleven source fields and definition/source-bound synthetic plus real numerical proof.
+    confidence: Source inspected; equality UNVERIFIED
+    evidence:
+    - src/config_layer/reset_geometry.py:25
+    origin: User-approved EPIC-85 L-A registration, 2026-10-18
+    status: registered
+    version: 1
+    owner: EPIC-85-L-A
+    traceability: docs/research/decision_chain_registry.md
+    notes: Describes current behavior; no formula implementation, runtime registration or tuning is changed. Uncharacterized
+      behavior fields remain UNMAPPED; source registration alone cannot MATCH them.
+    identity_kind: quantity
+    behavior: &w85_reset_policy_053
+      formula: First adverse directional retrace >= retrace_reset_pct; then signed sweep-anchored extension touch;
+        otherwise false
+      source_inputs: *w85_reset_policy_003
+      lookback: UNMAPPED
+      warmup: UNMAPPED
+      timing: UNMAPPED
+      units: boolean and reason
+      normalization: UNMAPPED
+      encoding: UNMAPPED
+      missing_value_policy: 'Differs from FM-096 in timing, inputs and edge cases: every-bar policy, adverse-only
+        retrace initialized to zero, NONE skips retrace. Preserve existing NONE extension behavior.'
+      edge_cases: 'Differs from FM-096 in timing, inputs and edge cases: every-bar policy, adverse-only retrace initialized
+        to zero, NONE skips retrace. Preserve existing NONE extension behavior.'
+      causal_availability: UNMAPPED
+    producer: &w85_reset_policy_052
+      file: src/config_layer/reset_geometry.py
+      qualname: evaluate_retrace_extension
+      output: return
+      reference: src/config_layer/reset_geometry.py::evaluate_retrace_extension
+      citation: src/config_layer/reset_geometry.py:25
+      ast_sha256: 2a88ddcbe23c2c76c39475861c7720bb74d79efdcd805bbc11591c6fecf9085a
+      file_sha256: 03ba8577a8a7432bfae0a5cf64095b6313824aaf2b72a8c1cfac5f6563aa6a57
+      source_inputs: *w85_reset_policy_003
+      source_definition_status: SOURCE_EVIDENCE_NOT_A_SECOND_IMPLEMENTATION
+      source_definition_ref: FM-143
+    semantic_equality: UNVERIFIED
+    distinct_from:
+    - id: FM-096
+      fields:
+      - timing
+      - source_inputs
+      - edge_cases
+    source_parameters: {}
+  expansion_predicate:
+    id: SP-013
+    canonical_name: DECISION_CHAIN__EXPANSION_PREDICATE
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: expansion predicate
+    observed_behaviour: NONE skips directional checks; ATR<=0 skips distance; distance equality passes; first failure
+      wins.
+    mathematical_definition: Displacement exists; inherited-direction bar and beyond-close gates; optional positive-ATR
+      minimum absolute distance
+    units: boolean and optional price distances
+    formula: Displacement exists; inherited-direction bar and beyond-close gates; optional positive-ATR minimum absolute
+      distance
+    dependencies: []
+    required_inputs: &w85_expansion_predicate_004
+    - direction
+    - open_
+    - close
+    - disp_close
+    - atr_abs
+    - expansion_atr_min_distance
+    produced_outputs:
+    - return
+    producers:
+    - src/config_layer/expansion_geometry.py::evaluate_displacement_to_expansion
+    consumers:
+    - decision-chain audit and identity tooling
+    transitions: []
+    validation_rules:
+    - Registration is not semantic equality or production authority.
+    - One producer/output selection per identity; source drift fails the registry ratchet.
+    - EQUAL requires all eleven source fields and definition/source-bound synthetic plus real numerical proof.
+    confidence: Source inspected; equality UNVERIFIED
+    evidence:
+    - src/config_layer/expansion_geometry.py:43
+    origin: User-approved EPIC-85 L-A registration, 2026-10-18
+    status: registered
+    version: 1
+    owner: EPIC-85-L-A
+    traceability: docs/research/decision_chain_registry.md
+    notes: Describes current behavior; no formula implementation, runtime registration or tuning is changed. Uncharacterized
+      behavior fields remain UNMAPPED; source registration alone cannot MATCH them.
+    identity_kind: quantity
+    behavior: &w85_expansion_predicate_051
+      formula: Displacement exists; inherited-direction bar and beyond-close gates; optional positive-ATR minimum
+        absolute distance
+      source_inputs: *w85_expansion_predicate_004
+      lookback: UNMAPPED
+      warmup: UNMAPPED
+      timing: UNMAPPED
+      units: boolean and optional price distances
+      normalization: UNMAPPED
+      encoding: UNMAPPED
+      missing_value_policy: NONE skips directional checks; ATR<=0 skips distance; distance equality passes; first
+        failure wins.
+      edge_cases: NONE skips directional checks; ATR<=0 skips distance; distance equality passes; first failure wins.
+      causal_availability: UNMAPPED
+    producer: &w85_expansion_predicate_050
+      file: src/config_layer/expansion_geometry.py
+      qualname: evaluate_displacement_to_expansion
+      output: return
+      reference: src/config_layer/expansion_geometry.py::evaluate_displacement_to_expansion
+      citation: src/config_layer/expansion_geometry.py:43
+      ast_sha256: 99fef3a20bbdeaf32da02777015894bcfa0cdde7f73b62d90c00476264b4d887
+      file_sha256: bc4973f69a596ad2d02e679f6030640c808dc93bd159f26072355d6cec9cc9c0
+      source_inputs: *w85_expansion_predicate_004
+      source_definition_status: SOURCE_EVIDENCE_NOT_A_SECOND_IMPLEMENTATION
+      source_definition_ref: FM-142
+    semantic_equality: UNVERIFIED
+    source_parameters: {}
+  engine_intent:
+    id: SP-014
+    canonical_name: DECISION_CHAIN__ENGINE_INTENT
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: engine intent
+    observed_behaviour: Strict seven-key inputs; LONG/SHORT required. Differs from planner intent; no CONTINUATION
+      branch here.
+    mathematical_definition: Ordered sweep-first, directional momentum pullback band/recency, breakout body and displacement,
+      then reversal
+    units: categorical intent
+    formula: Ordered sweep-first, directional momentum pullback band/recency, breakout body and displacement, then
+      reversal
+    dependencies: []
+    required_inputs: &w85_engine_intent_007
+    - inputs
+    - breakout_disp_threshold
+    - direction
+    produced_outputs:
+    - return
+    producers:
+    - src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
+    consumers:
+    - decision-chain audit and identity tooling
+    transitions: []
+    validation_rules:
+    - Registration is not semantic equality or production authority.
+    - One producer/output selection per identity; source drift fails the registry ratchet.
+    - EQUAL requires all eleven source fields and definition/source-bound synthetic plus real numerical proof.
+    confidence: Source inspected; equality UNVERIFIED
+    evidence:
+    - src/config_layer/crt_engine_v2.py:2588
+    origin: User-approved EPIC-85 L-A registration, 2026-10-18
+    status: registered
+    version: 1
+    owner: EPIC-85-L-A
+    traceability: docs/research/decision_chain_registry.md
+    notes: Describes current behavior; no formula implementation, runtime registration or tuning is changed. Uncharacterized
+      behavior fields remain UNMAPPED; source registration alone cannot MATCH them.
+    identity_kind: quantity
+    behavior: &w85_engine_intent_057
+      formula: Ordered sweep-first, directional momentum pullback band/recency, breakout body and displacement, then
+        reversal
+      source_inputs: *w85_engine_intent_007
+      lookback: UNMAPPED
+      warmup: UNMAPPED
+      timing: UNMAPPED
+      units: categorical intent
+      normalization: UNMAPPED
+      encoding: UNMAPPED
+      missing_value_policy: Strict seven-key inputs; LONG/SHORT required. Differs from planner intent; no CONTINUATION
+        branch here.
+      edge_cases: Strict seven-key inputs; LONG/SHORT required. Differs from planner intent; no CONTINUATION branch
+        here.
+      causal_availability: UNMAPPED
+    producer: &w85_engine_intent_056
+      file: src/config_layer/crt_engine_v2.py
+      qualname: ExecutionEngine._derive_trade_intent
+      output: return
+      reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
+      citation: src/config_layer/crt_engine_v2.py:2588
+      ast_sha256: 12ae3799538d8c997c38d41a95d1fc155172a8ff428edd1bcefe1edcae96e35c
+      file_sha256: 04aa241ef37a7ed1dc0d472faf1c88f1caf3ca4634de237b79ab7e482ee645b2
+      source_inputs: *w85_engine_intent_007
+      source_definition: "def _derive_trade_intent(inputs: dict, breakout_disp_threshold: float,\n               \
+        \              direction: \"Direction\") -> str:\n        \"\"\"Classify trade intent for TP1 multiplier selection\
+        \ (EPIC-84 A3b).\n\n        All seven INTENT_INPUT_KEYS are read strictly (a missing key raises KeyError):\
+        \ the engine\n        supplies them from its RETEST cache, which now carries the three canonical bar features\n\
+        \        it used to lack (sweep_detected / candles_since_sweep / momentum_score). The legacy\n        retest_depth\
+        \ / disp_strength / disp_str aliases are gone; a caller holding other\n        quantities (the oracle's pipeline\
+        \ proxies) maps them explicitly at its own call site.\n\n        Pullback is DIRECTION-AWARE (user decision\
+        \ 2026-09-28): the RETEST bar's momentum must\n        point in the trade's direction (LONG > 0, SHORT < 0).\
+        \ Before A3b the three keys were\n        never supplied, so pullback was unreachable and liq_sweep rested\
+        \ on double_sweep alone.\n        \"\"\"\n        if direction == Direction.LONG:\n            sign = 1.0\n\
+        \        elif direction == Direction.SHORT:\n            sign = -1.0\n        else:\n            raise ValueError(f\"\
+        _derive_trade_intent needs LONG or SHORT, got {direction!r}\")\n        if bool(inputs[\"sweep_detected\"\
+        ]) or bool(inputs[\"double_sweep\"]):\n            return \"liq_sweep\"\n        rd = float(inputs[\"displacement_retrace\"\
+        ])\n        csr = int(inputs[\"candles_since_sweep\"])\n        mom = float(inputs[\"momentum_score\"])\n\
+        \        if 0.3 <= rd <= 0.7 and csr <= 5 and mom * sign > 0:\n            return \"pullback\"\n        body\
+        \ = float(inputs[\"body_ratio\"])\n        disp = float(inputs[\"displacement_atr_ratio\"])\n        if body\
+        \ > 0.6 and disp > breakout_disp_threshold:\n            return \"breakout\"\n        return \"reversal\""
+      source_definition_status: SOURCE_EVIDENCE_NOT_A_SECOND_IMPLEMENTATION
+    semantic_equality: UNVERIFIED
+    threshold_refs:
+    - FM-190
+    - FM-191
+    - FM-192
+    - FM-193
+    source_parameters:
+      engine.intent.breakout.body_min: FM-190
+      engine.intent.pullback.lower: FM-191
+      engine.intent.pullback.recency: FM-192
+      engine.intent.pullback.upper: FM-193
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184

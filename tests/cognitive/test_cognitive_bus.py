@@ -39,7 +39,7 @@ def _make_snapshot(**overrides) -> DecisionSnapshot:
         features        = {},
         zone_result     = {},
         gaussian_result = {},
-        rr_result       = {},
+        candle_polarity_result       = {},
         fusion_result   = {},
         decision        = "EXECUTE",
         cluster_id      = 0,

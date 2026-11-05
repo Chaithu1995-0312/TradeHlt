@@ -1,0 +1,47 @@
+{
+  "change_id": "CH-story-85-5-census-closure",
+  "objective": "Continue STORY-85.5 with source-bound canonical candle-geometry occurrence proofs on synthetic and authorized XAUUSD data; record the FM-013 tiny-denominator distinction, refresh only lane-owned audit projections, and preserve all remaining proof obligations.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/research/census_closure_85_5.jsonl",
+    "docs/research/census_closure_85_5.md",
+    "tests/test_census_closure_85_5.py",
+    "docs/governance/build_manifests/CH-story-85-5-census-closure.impact.json",
+    "docs/governance/build_manifests/CH-story-85-5-census-closure.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "reason": "Missing occurrence-level identity proofs are explicit UNVERIFIED verdicts; no identity or runtime authority inferred."
+    }
+  ],
+  "rollback_boundary": "Revert only the five lane-owned audit, test and manifest files.",
+  "constraints": [
+    "No src/config/ontology/canonical-census edits",
+    "No ids minted",
+    "L-B results reused with source hash verification",
+    "BTCUSD DEFERRED",
+    "Session handoff embedded in owned report under lane-specific ownership override",
+    "Numerical tolerance predeclared at 1e-12 absolute, zero relative; finite valid same-bar OHLC scope only",
+    "Do not promote callable transports, caller-state behavior or threshold contexts from scalar receipts"
+  ],
+  "authorities": [
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/",
+    "docs/research/decision_chain_registration_audit.md",
+    "scripts/analysis/threshold_catalog.py",
+    "src/features/candle_math.py",
+    "src/features/registry/primitive_registry.py",
+    "src/features/registry/composition_registry.py",
+    "tests/test_candle_math.py"
+  ]
+}

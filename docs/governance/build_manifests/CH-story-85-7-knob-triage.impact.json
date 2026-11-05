@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-story-85-7-knob-triage",
+  "objective": "Source-grounded advisory triage of every threshold_catalog needs_id literal, with exact coverage and evidence checks; no runtime or config changes.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "classification_note": "Research inventory and documentation with a test that validates the inventory; no production, formula, identity or script lifecycle change.",
+  "affected_files": [
+    "docs/research/threshold_knob_triage.jsonl",
+    "docs/research/threshold_knob_triage.md",
+    "tests/test_threshold_knob_triage.py",
+    "docs/governance/build_manifests/CH-story-85-7-knob-triage.impact.json",
+    "docs/governance/build_manifests/CH-story-85-7-knob-triage.completion.json"
+  ],
+  "authorities_inspected": [
+    "docs/knowledge-map.md",
+    "docs/governance/change_contracts.json",
+    "scripts/analysis/threshold_catalog.py",
+    "scripts/analysis/threshold_catalog.pin.json",
+    "configs/production/ACTIVE_VERSION",
+    "configs/formulas/market_ontology.yaml"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_threshold_knob_triage.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the five newly added files together; source, catalog, ontology and production config are read-only.",
+  "scope_authority": "User authorized implementation and required governance manifests. Lane common rules otherwise limit edits to the three owned deliverables; the session record is included in the owned report."
+}

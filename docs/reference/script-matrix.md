@@ -12,7 +12,7 @@ python scripts/analysis/generate_script_matrix.py
 Authority: **inventory only** (no promote power). Thin-wrapper purity is **not**
 CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` only.
 
-**Records:** 532
+**Records:** 533
 
 | ID | Category | Lifecycle | Impl status | Path | Purpose |
 |---|---|---|---|---|---|
@@ -548,6 +548,7 @@ CI-enforced in v1 — rows track `logic_in_script` / `implementation_status` onl
 | `SCR-530` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `build_fm_vocab.py` | Historical one-off: tokenise the FM formulas in HtmlArtifacts/fm_id_values.ht... |
 | `SCR-531` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scan_region.py` | Historical one-off: print which fm_vocab.json unambiguous names occur in a fi... |
 | `SCR-532` | DIAGNOSTIC | EPHEMERAL | CLOSED_EPHEMERAL | `scan_vars.py` | Historical one-off: print every whole-word occurrence of a curated list of FM... |
+| `SCR-534` | DIAGNOSTIC | ACTIVE | LOGIC_IN_SCRIPT | `scripts/analysis/threshold_catalog.py` | AST catalog of numeric literals in comparisons, arithmetic, call arguments, a... |
 
 ---
 

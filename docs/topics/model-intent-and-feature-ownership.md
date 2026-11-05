@@ -55,7 +55,7 @@ rather than prediction. No feature is deleted; reclassification is documentation
 |---|---|---|---|
 | **CRT** | Structural state machine (range→sweep→disp→retest→exec) | body_ratio, disp_strength, retest_depth, atr, candles_since_retest, sweep_detected, double_sweep (+ raw OHLC, internal EMA(2,5), internal ATR(14)) | Self-contained state machine; uses its *own* EMA(2,5)/ATR — canonical momentum/volatility would be redundant/conflicting. **KEEP SPECIALIZED.** |
 | **Gaussian** | Directional-momentum Gaussian match | ema_fast, ema_slow, momentum_score | Designed as a narrow momentum vote (independent of CRT structure). **Expansion candidate (B).** |
-| **RR** | Candle-polarity (directional commitment) index | close, high, low | Structural-geometry filter, not a predictor; volatility/momentum out of scope by design. **KEEP SPECIALIZED.** |
+| **CandleCommitment** | Candle-polarity (directional commitment) index | close, high, low | Structural-geometry filter, not a predictor; volatility/momentum out of scope by design. **KEEP SPECIALIZED.** |
 | **ZoneGate** | Full-vector zone/pattern similarity (weighted-Gaussian) | ALL 38 (per-zone ~25 active, ~13 `zero_indices`) | None excluded by contract; per-zone masking is learned, not designed. |
 | **BitNet** | 6-feature hard-reject gate (score<0.55) | body_ratio, retest_depth, disp_strength, atr, candles_since_retest, double_sweep | Deliberately compact gate; off by default. **Expansion candidate (B).** |
 | **Regime/Dual** | Regime classify + breakout/trap → fusion weights | ema_spread, momentum_score, volatility_ratio, trend_bias, sweep_detected, disp_strength | 3-feature voters by design; diversity vs the engines. **Expansion candidate (B).** |
@@ -179,7 +179,7 @@ registry `feature_order` **by name**. Active artifact:
 `zone_gate_v4_38` (default CLI) and `zone_gate_48` (serve presence). States: none.
 F-036 non-pivotal.
 
-### 5. RR Engine — polarity, not economic RR
+### 5. CandleCommitment — candle polarity
 
 **Intent:** `close`, `high`, `low` only. KEEP SPECIALIZED.
 
@@ -507,3 +507,5 @@ Sits at the engine-scoring layer of [`docs/architecture/signal-flow.md`](../arch
   authority (§6.5). Floor: `tests/test_model_registry_join.py`. Plan:
   `docs/implementation_plan/dont-read-codebase-yet-lovely-clarke.md`.
 - **Enhancements:** 2026-10-07 (F-114, Set-2 consumer-scale program) — active config `v2_htfcrt_2026_08` now selects `feature_pipeline.normalization_basis=atr_absolute` (FM-030/031 replace FM-022/023 in slots 9/12) and `gate_intelligence.gate_vol_atr_basis=absolute`; user-approved unit fix, no threshold recalibration, no economic authority. Freeze pin re-certified (waiver_log). Config-gated `dual_engine.regime_trend_confirmation` arm shipped un-armed. Probe: `scripts/analysis/set2_consumer_scale_probe.py`; floor: `tests/test_set2_consumer_scale.py`.
+
+- **2026-10-18, EPIC-85 L-A:** runner polarity references now use `candle_commitment` / `candle_polarity`. Historical RR-engine wording above describes the old name. The trained `rr_fusion` configuration/module is a legacy model identifier and remains unchanged. Economic reward:risk admission is separate; see [decision-chain registry](../research/decision_chain_registry.md).

@@ -77,8 +77,6 @@ class CandleCommitment:
             return {
                 "score":           round(polarity, 4),
                 "candle_polarity": round(polarity, 4),
-                # Keep legacy field name so any callers reading "rr_ratio" still work
-                "rr_ratio":        round(polarity, 4),
                 "reason":          f"candle_polarity:{round(polarity, 4)}",
                 "semantic":        "candle_structure_quality",  # not forward RR
                 "valid":           True,
@@ -86,7 +84,7 @@ class CandleCommitment:
 
         except KeyError as e:
             logger.error("CandleCommitment missing key: %s", e)
-            return {"score": 0.0, "candle_polarity": 0.0, "rr_ratio": 0.0, "reason": f"missing_key:{e}"}
+            return {"score": 0.0, "candle_polarity": 0.0, "reason": f"missing_key:{e}"}
         except (TypeError, ValueError) as e:
             logger.error("CandleCommitment value error: %s", e)
-            return {"score": 0.0, "candle_polarity": 0.0, "rr_ratio": 0.0, "reason": f"value_error:{e}"}
+            return {"score": 0.0, "candle_polarity": 0.0, "reason": f"value_error:{e}"}

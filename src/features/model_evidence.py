@@ -14,7 +14,7 @@ times; the binding is declared once.
 
 WHY THE SEMANTIC TRAVELS WITH THE VALUE
 ---------------------------------------
-``engine_results["candle_commitment"]["rr_ratio"]`` is a bare float whose meaning — candle polarity in [0.5,1],
+``engine_results["candle_commitment"]["candle_polarity"]`` is a bare float whose meaning — candle polarity in [0.5,1],
 NOT economic reward:risk — survived only in comments and in a defensive check inside
 DecisionEngine. A ModelEvidence record carries ``semantic`` alongside ``value``, so a downstream
 consumer cannot read polarity as reward:risk without contradicting a declared field. True RR is

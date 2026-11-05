@@ -10,21 +10,21 @@
 ## Runtime truth (Tier 0)
 
 - **ACTIVE_VERSION:** `v2_htfcrt_2026_08`  (branch-scoped — see CLAUDE.md §4.0)
-- **git branch:** `semanticos_impl`
+- **git branch:** `lane/wp85-la`
 
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-10-03 (IST evening)** — E01 downstream consumer #1, GateIntelligence + planner intent: read-only semantic census + live-faithful re-run
-  - next: user decides the planner/gate fix scope (an authorized behaviour-change turn under the construction protocol); then the next consumer, the CRT decision path.
-- **2026-10-03 (IST evening, 2)** — CH-planner-liq-sweep-direction — user-authorized atomic fix of census rows 1 and 3 (LIQ_SWEEP direction/event), step A+B
-  - next: user decision on activation; then step C investigation.
-- **2026-10-03 (IST night)** — Step C — what the gate's double_sweep bonus means (read-only lineage + full-corpus information test); activation held by user
-  - next: user decides Step D; then activation re-evaluation; then the CRT decision path.
-- **2026-10-03 (IST night, 2)** — Step D — GateIntelligence scoring/authority census (read-only): why a 4-factor gate runs on 2
-  - next: user decides direction (likely: outcome-evaluate the gate scenarios on the RESEARCH_PROXY object before repairing anything).
-- **2026-10-03 (IST night, 3)** — F-113 registered + read-only outcome test of each dormant GateIntelligence component
-  - next: user decision.
+- **2026-10-15** — Plan: config-gated live SL anchor aligned to the backtest displacement anchor
+  - next: User approval, then implement per the plan.
+- **2026-10-15** — CH-live-sl-anchor: config-gated live SL anchor + shared CRT bar driver
+  - next: User decision on activation; commit when asked.
+- **2026-10-15 23:27 IST** — FM review rounds 1-4 adjudicated and registered (CH-fm-review-adjudication-20261015)
+  - next: Owner review of the 92 unresolved names; collect Gemini's round-4 CSV.
+- **2026-10-16 IST** — Unresolved review names cut from 109 to 45 records; remainder mapped to the GPU study design
+  - next: User decisions on the four, then register through the ontology.
+- **2026-10-16 IST** — GPU-design decisions applied to the review ledger (CH-fm-review-gpu-pass-20261016)
+  - next: Continue the GPU study design (entry convention for completed-candle events is the pending question in the conversation record).
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 

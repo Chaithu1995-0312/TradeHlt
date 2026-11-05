@@ -40,7 +40,7 @@ def engine_results() -> dict:
         "crt": {"score": 0.4123},
         "ema_momentum_kernel": {"score": 0.8825, "reason": "kernel"},
         "feature_cluster_similarity": {"score": 0.61, "passed": True, "valid": True},
-        "candle_commitment": {"score": 0.72, "candle_polarity": 0.72, "rr_ratio": 0.72,
+        "candle_commitment": {"score": 0.72, "candle_polarity": 0.72,
                "reason": "candle_polarity:0.72", "semantic": "candle_structure_quality"},
     }
 
