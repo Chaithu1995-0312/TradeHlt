@@ -1693,12 +1693,14 @@ class TradeJournal:
             _exit_leg_cost = ((1.0 - _f) * self.cost_model.exit_leg_price(rec.exit_order)
                               + _f * self.cost_model.exit_leg_price("limit"))
             exit_fill = exit_price_raw - _s * _exit_leg_cost
-            # The TP1 leg carries swap only until it filled; the runner until the close.
-            _tp1_nights = rec.nights_held
+            # The TP1 leg carries swap only until it filled; the runner until the close. Nights are WEIGHTED by
+            # the broker's triple-swap rule (cost_model.swap_night_weight); rec.nights_held stays the honest count.
+            _swap_nights = (self._swap_nights(rec.opened_at, candle.timestamp)
+                            if rec.opened_at is not None else 0.0)
+            _tp1_nights = _swap_nights
             if _f > 0.0 and rec.opened_at is not None:
-                _tp1_nights = self._rollovers_crossed(rec.opened_at,
-                                                      rec.tp1_filled_at or candle.timestamp)
-            _leg_nights = (1.0 - _f) * rec.nights_held + _f * _tp1_nights
+                _tp1_nights = self._swap_nights(rec.opened_at, rec.tp1_filled_at or candle.timestamp)
+            _leg_nights = (1.0 - _f) * _swap_nights + _f * _tp1_nights
             if rec.nights_held > 0:
                 _swap = (self.cost_model.swap_long_per_night if direction == Direction.LONG
                          else self.cost_model.swap_short_per_night)
@@ -1817,18 +1819,33 @@ class TradeJournal:
         A rollover is the close of a TRADING day (fx_metals: 17:00 New York, the usual broker
         rollover = the start of the next wall day). The start of wall day d is a rollover only
         when day d-1 was open, so the closed wall Sat/Sun add none: a Friday-to-Monday hold
-        counts ONE (Friday's close). A broker's weekend multiplier (e.g. triple swap on
-        Wednesday) is NOT modelled — unverified, see execution_state_equation.md §13.
+        counts ONE (Friday's close). This is the honest COUNT of rollovers; the broker's triple-swap
+        day is applied to the CHARGE by `_swap_nights`, not to this count.
         """
+        return len(self._rollover_weekdays(opened_at, closed_at))
+
+    def _rollover_weekdays(self, opened_at: datetime, closed_at: datetime) -> list:
+        """Weekday (0 = Monday) of the wall day that each crossed rollover closes."""
         d0 = self.calendar.wall(opened_at).date()
         d1 = self.calendar.wall(closed_at).date()
         closed = set(getattr(self.calendar.closures, "closed_weekdays", ()) or ())
-        n, d = 0, d0
+        days, d = [], d0
         while d < d1:
             if d.weekday() not in closed:   # day d closes (rolls over) at the start of d+1
-                n += 1
+                days.append(d.weekday())
             d += timedelta(days=1)
-        return n
+        return days
+
+    def _swap_nights(self, opened_at: datetime, closed_at: datetime) -> float:
+        """Nights of swap charged: each rollover is one night, except the broker's triple-swap day.
+
+        FundedNext (MT5): XAUUSD is charged 3x on the rollover that closes Wednesday (it carries the weekend),
+        declared in the cost block as swap_triple_weekday / swap_triple_multiplier. Without a declared rule every
+        rollover is one night (the old behaviour).
+        """
+        weight = getattr(self.cost_model, "swap_night_weight", None)
+        days = self._rollover_weekdays(opened_at, closed_at)
+        return float(sum(weight(day) for day in days)) if weight is not None else float(len(days))
 
     def on_rejected(self, reason: str, candle_index: int, ts: datetime,
                     state_path: list, risk_score: float = 0.0) -> None:

@@ -138,8 +138,23 @@ class ComponentCostModel:
     status: str                  # MEASURED | INSUFFICIENT_DATA | UNKNOWN | DEMO_ASSUMPTION (opt-in)
     entry_slippage_basis: str = ENTRY_SLIP_MEASURED
     allow_demo_assumptions: bool = False
+    # Broker triple-swap rule: the rollover that closes this wall weekday (0 = Monday) is charged
+    # `swap_triple_multiplier` nights instead of one. None = no multiplier declared (every rollover is one night).
+    swap_triple_weekday: "int | None" = None
+    swap_triple_multiplier: float = 1.0
+
+    def swap_night_weight(self, weekday: int) -> float:
+        """Nights charged for the rollover that closes a wall day with this weekday (1.0 unless it is the triple day)."""
+        return float(self.swap_triple_multiplier) if weekday == self.swap_triple_weekday else 1.0
 
     def __post_init__(self) -> None:
+        if self.swap_triple_weekday is not None and (
+                isinstance(self.swap_triple_weekday, bool) or not isinstance(self.swap_triple_weekday, int)
+                or not 0 <= self.swap_triple_weekday <= 6):
+            raise ValueError(f"ComponentCostModel.swap_triple_weekday must be an int 0..6 or None, got {self.swap_triple_weekday!r}")
+        if isinstance(self.swap_triple_multiplier, bool) or not math.isfinite(float(self.swap_triple_multiplier)) \
+                or float(self.swap_triple_multiplier) < 1.0:
+            raise ValueError(f"ComponentCostModel.swap_triple_multiplier must be a finite number >= 1, got {self.swap_triple_multiplier!r}")
         if self.status not in (MEASURED, INSUFFICIENT_DATA, UNKNOWN, DEMO_ASSUMPTION):
             raise ValueError(
                 f"ComponentCostModel.status must be one of "
@@ -176,8 +191,9 @@ class ComponentCostModel:
         missing ones) and ``status`` must be MEASURED (else :class:`UnmeasuredCostError`).
         An explicitly opted-in demo caller may price DEMO_ASSUMPTION; provenance
         retains that status. Ordinary consumers refuse it.
-        Swap is left UNMEASURED (None): this block prices a same-session round trip only, and
-        ``cost_price`` refuses overnight carry rather than treating it as free.
+        Swap is read from the optional keys in :attr:`SWAP_BLOCK_KEYS` (all-or-nothing, see
+        ``_swap_from_block``). A block that declares none leaves it UNMEASURED (None): it then prices a
+        same-session round trip only, and ``cost_price`` refuses overnight carry rather than treating it as free.
 
         ``commission_basis: FRACTION_OF_PRICE`` (an exchange fee that is a share of notional,
         e.g. Binance spot) declares ``commission_fraction`` instead of ``commission``; the
@@ -203,19 +219,49 @@ class ComponentCostModel:
                 f"instrument_specs.{instrument}.round_trip_cost.status={block['status']!r}; "
                 f"only {MEASURED} may be used to charge cost"
             )
+        swap_long, swap_short, triple_day, triple_mult = cls._swap_from_block(block, instrument)
         return cls(
             half_spread=float(block["half_spread"]),
             commission=float(block["commission"]),
             entry_slippage=float(block["entry_slippage"]),
             stop_slippage=float(block["stop_slippage"]),
-            swap_long_per_night=None,
-            swap_short_per_night=None,
+            swap_long_per_night=swap_long,
+            swap_short_per_night=swap_short,
             instrument=instrument,
             source=str(block["source"]),
             status=str(block["status"]),
             entry_slippage_basis=str(block["entry_slippage_basis"]),
             allow_demo_assumptions=allow_demo_assumptions,
+            swap_triple_weekday=triple_day,
+            swap_triple_multiplier=triple_mult,
         )
+
+    #: Optional overnight-swap keys of a cost block (EPIC-87: FundedNext swap, USD/oz/night, signed: negative = pay).
+    SWAP_BLOCK_KEYS = ("swap_long_per_night", "swap_short_per_night", "swap_triple_weekday", "swap_triple_multiplier")
+
+    @classmethod
+    def _swap_from_block(cls, block: dict, instrument: str):
+        """(long, short, triple weekday, triple multiplier) from a cost block; all None/1.0 when it declares no swap.
+
+        All-or-nothing: a block that declares any swap key must declare long AND short, and the triple-day
+        weekday and multiplier together or not at all. A half-declared swap is an error, never a silent zero.
+        """
+        present = [k for k in cls.SWAP_BLOCK_KEYS if k in block]
+        if not present:
+            return None, None, None, 1.0
+        where = f"instrument_specs.{instrument}.round_trip_cost"
+        if "swap_long_per_night" not in block or "swap_short_per_night" not in block:
+            raise KeyError(f"{where} declares {present} but needs both swap_long_per_night and swap_short_per_night")
+        if ("swap_triple_weekday" in block) != ("swap_triple_multiplier" in block):
+            raise KeyError(f"{where} must declare swap_triple_weekday and swap_triple_multiplier together")
+        for key in ("swap_long_per_night", "swap_short_per_night"):
+            value = block[key]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{where}.{key} must be a finite number (USD per unit per night, negative = you pay)")
+        if "swap_triple_weekday" in block:
+            return (float(block["swap_long_per_night"]), float(block["swap_short_per_night"]),
+                    block["swap_triple_weekday"], float(block["swap_triple_multiplier"]))
+        return float(block["swap_long_per_night"]), float(block["swap_short_per_night"]), None, 1.0
 
     @classmethod
     def from_manifest(cls, manifest: dict, *, instrument: str, source: str) -> "ComponentCostModel":

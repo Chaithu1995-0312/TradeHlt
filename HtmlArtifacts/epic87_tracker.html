@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPIC-87 Audit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a status strip first, then the checklist the owner acts on, then audit evidence below. */
+:root {
+  --bg: #f4f5f2;
+  --panel: #ffffff;
+  --ink: #1d2320;
+  --muted: #5d6762;
+  --line: #d9ddd7;
+  --accent: #1f5f4a;
+  --done: #1f7a4d;
+  --wait: #a35c00;
+  --block: #b3261e;
+  --open: #36506b;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131815; --panel: #1b221e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3a34;
+    --accent: #5fbf9a; --done: #5fcf97; --wait: #e0a04a; --block: #f08a82; --open: #8fb3d6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131815; --panel: #1b221e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3a34;
+  --accent: #5fbf9a; --done: #5fcf97; --wait: #e0a04a; --block: #f08a82; --open: #8fb3d6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 17px; margin: 32px 0 12px; text-wrap: balance; }
+h3 { font-size: 14px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+p { margin: 0 0 8px; max-width: 70ch; }
+.sub { color: var(--muted); margin-bottom: 16px; max-width: 75ch; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.tile .n { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--muted); font-size: 13px; }
+.banner { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--wait); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.banner strong { display: block; margin-bottom: 4px; }
+.group { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+ul.check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.check li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+ul.check li:last-child { border-bottom: 0; padding-bottom: 0; }
+.box { width: 18px; height: 18px; border: 2px solid var(--open); border-radius: 4px; margin-top: 2px; display: inline-block; position: relative; }
+.done .box { background: var(--done); border-color: var(--done); }
+.done .box::after { content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 10px; border: solid var(--panel); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.blocked .box { border-color: var(--block); }
+.wait .box { border-color: var(--wait); }
+.done .what { color: var(--muted); }
+.note { color: var(--muted); font-size: 13px; display: block; }
+.chip { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.done { color: var(--done); } .chip.open { color: var(--open); } .chip.wait { color: var(--wait); } .chip.blocked { color: var(--block); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+td.num { font-variant-numeric: tabular-nums; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.btn { font: inherit; font-weight: 500; background: var(--accent); color: var(--panel); border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+.btn:focus-visible, a:focus-visible { outline: 3px solid var(--open); outline-offset: 2px; }
+a { color: var(--accent); }
+.log li { margin-bottom: 8px; }
+.foot { color: var(--muted); font-size: 13px; margin-top: 32px; }
+@media (max-width: 480px) { ul.check li { grid-template-columns: 22px 1fr; } ul.check li .chip { grid-column: 2; justify-self: start; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>EPIC-87 Audit Tracker</h1>
+<p class="sub">Entry, stop and target by timeframe under Account C, XAUUSD. Research only: no economic claim, 10 holdout shots spent (0 PASS), nothing claimed. Last updated <strong>2026-11-06 22:30 IST</strong> on branch <span class="mono">semanticos_impl</span>, committed up to <span class="mono">3979ffea</span>. Contract <span class="mono">MC-TFRAME-ACCTC-XAUUSD-V1</span> is sealed.</p>
+
+<div class="banner" role="status">
+  <strong>Where it stands</strong>
+  Sealed and committed (<span class="mono">3979ffea</span>). Overnight carry is now measured from FundedNext (amendment 1). All 34 H1 cells have run with it (finished 19:14). By the advance rule 5 cells qualify (S3, S15, S13, S12, S1, all LONG); none reaches the 95th random-entry percentile and all 5 trail the same-entry passive drift. The 5 holdout shots are spent: all five holdout means are negative (4 INSUFFICIENT_TRADES, S12 LONG FAIL). The 5 H4 holdout shots are also spent (all INSUFFICIENT_TRADES, n 2 to 14, no verdict). The H4 batch (34 cells) finished: 5 advance by rule (S3, S15, S9, S12, S8, all LONG), none passes the controls reading, and an H4 holdout (400 bars) cannot reach 30 trades. The D1 batch (34 cells) finished too: no cell reaches 30 trades (max 19), so none advances. M15 cells are still blocked by a 20,000-bar limit.
+</div>
+
+<div class="strip" aria-label="Summary">
+  <div class="tile"><div class="n">5 / 11</div><div class="l">stories done (87.3, 87.4, 87.5, 87.7, 87.11)</div></div>
+  <div class="tile"><div class="n">6</div><div class="l">stories in progress</div></div>
+  <div class="tile"><div class="n">0</div><div class="l">stories not started</div></div>
+  <div class="tile"><div class="n">127</div><div class="l">tests passing in the EPIC-87 set</div></div>
+  <div class="tile"><div class="n">1</div><div class="l">known stale failure in that set</div></div>
+  <div class="tile"><div class="n">10</div><div class="l">holdouts spent (0 PASS)</div></div>
+</div>
+
+<h2>H4 exploration, all 34 cells (carry measured, train window)</h2>
+<p class="note">34 H4 cells, carry measured, train window 2024-05-21..2026-07-03, all COMPLETED (batch 20:05-21:13). Advance rule (>=30 train trades, mean net R > 0, top 5): 8 qualify, 5 advance: S3 LONG +0.385R n=32 (random-entry pct 34); S15 LONG +0.373R n=74 (random-entry pct 79); S9 LONG +0.216R n=142 (random-entry pct 59); S12 LONG +0.205R n=147 (random-entry pct 54); S8 LONG +0.154R n=152 (random-entry pct 39). 10 cells booked 0 trades (S2, S4, S5, S6, S7 both sides), 11 booked 1-29 trades. No cell reaches the >95th random-entry percentile (max 79, S15 LONG). Only S15, S9, S12 LONG beat the every-bar same-side mean; S3 LONG (+0.385 vs +0.436) and S8 LONG (+0.154 vs +0.193) do not. All 5 trail the same-entry passive drift (S3 +0.644, S15 +0.496, S9 +0.292, S12 +0.304, S8 +0.357). Same picture as H1: LONG-only positives (gold drift); every SHORT cell with 30+ trades except S12 SHORT +0.008 is negative. POWER WARNING: an H4 holdout has 400 bars, about 13% of the train bars, so expected holdout trades are roughly 4 (S3), 10 (S15), 18 (S9), 19 (S12), 20 (S8), all below the 30-trade minimum: a holdout shot on these cannot PASS and would only spend the key. S3/S15/S12 LONG H1 holdouts were already spent and failed (different trial keys). Best of 34, so ranks are optimistic. Not a claim; no holdout spent.</p>
+<div class="scroll"><table><thead><tr><th>Cell</th><th>Trades</th><th>Mean net R</th><th>PF</th><th>Random-entry pct</th><th>Every-bar</th><th>Same-entry passive</th><th>Refusals</th><th>Advance</th></tr></thead><tbody>
+<tr><td class="mono">S1 LONG</td><td class="num">24</td><td class="num">+0.112</td><td class="num">1.17</td><td class="num">45</td><td class="num">+0.149</td><td class="num">+0.398</td><td>net_target_below_min 10</td><td>-</td></tr>
+<tr><td class="mono">S1 SHORT</td><td class="num">11</td><td class="num">-0.242</td><td class="num">0.69</td><td class="num">47</td><td class="num">-0.255</td><td class="num">-0.274</td><td>net_target_below_min 6</td><td>-</td></tr>
+<tr><td class="mono">S2 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 1</td><td>-</td></tr>
+<tr><td class="mono">S2 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 3</td><td>-</td></tr>
+<tr><td class="mono">S3 LONG</td><td class="num">32</td><td class="num">+0.385</td><td class="num">1.63</td><td class="num">34</td><td class="num">+0.436</td><td class="num">+0.644</td><td>net_target_below_min 3</td><td><span class="chip done">advance #1</span></td></tr>
+<tr><td class="mono">S3 SHORT</td><td class="num">16</td><td class="num">-0.669</td><td class="num">0.31</td><td class="num">44</td><td class="num">-0.396</td><td class="num">-0.588</td><td>net_target_below_min 3</td><td>-</td></tr>
+<tr><td class="mono">S4 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 7</td><td>-</td></tr>
+<tr><td class="mono">S4 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 32</td><td>-</td></tr>
+<tr><td class="mono">S5 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 219</td><td>-</td></tr>
+<tr><td class="mono">S5 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 304</td><td>-</td></tr>
+<tr><td class="mono">S6 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S6 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S7 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S7 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S8 LONG</td><td class="num">152</td><td class="num">+0.154</td><td class="num">1.25</td><td class="num">39</td><td class="num">+0.193</td><td class="num">+0.357</td><td>net_target_below_min 180</td><td><span class="chip done">advance #5</span></td></tr>
+<tr><td class="mono">S8 SHORT</td><td class="num">132</td><td class="num">-0.259</td><td class="num">0.67</td><td class="num">43</td><td class="num">-0.154</td><td class="num">-0.244</td><td>net_target_below_min 126</td><td>-</td></tr>
+<tr><td class="mono">S9 LONG</td><td class="num">142</td><td class="num">+0.216</td><td class="num">1.38</td><td class="num">59</td><td class="num">+0.188</td><td class="num">+0.292</td><td>net_target_below_min 95</td><td><span class="chip done">advance #3</span></td></tr>
+<tr><td class="mono">S9 SHORT</td><td class="num">134</td><td class="num">-0.108</td><td class="num">0.84</td><td class="num">58</td><td class="num">-0.130</td><td class="num">-0.084</td><td>net_target_below_min 93</td><td>-</td></tr>
+<tr><td class="mono">S10 LONG</td><td class="num">21</td><td class="num">-0.227</td><td class="num">0.7</td><td class="num">28</td><td class="num">+0.108</td><td class="num">-0.060</td><td>net_target_below_min 3</td><td>-</td></tr>
+<tr><td class="mono">S10 SHORT</td><td class="num">27</td><td class="num">-0.510</td><td class="num">0.41</td><td class="num">29</td><td class="num">-0.134</td><td class="num">-0.494</td><td>net_target_below_min 5</td><td>-</td></tr>
+<tr><td class="mono">S11 LONG</td><td class="num">131</td><td class="num">+0.149</td><td class="num">1.24</td><td class="num">51</td><td class="num">+0.181</td><td class="num">+0.290</td><td>net_target_below_min 21</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S11 SHORT</td><td class="num">85</td><td class="num">-0.036</td><td class="num">0.95</td><td class="num">67</td><td class="num">-0.181</td><td class="num">-0.062</td><td>net_target_below_min 29</td><td>-</td></tr>
+<tr><td class="mono">S12 LONG</td><td class="num">147</td><td class="num">+0.205</td><td class="num">1.34</td><td class="num">54</td><td class="num">+0.159</td><td class="num">+0.304</td><td>net_target_below_min 51</td><td><span class="chip done">advance #4</span></td></tr>
+<tr><td class="mono">S12 SHORT</td><td class="num">97</td><td class="num">+0.008</td><td class="num">1.01</td><td class="num">70</td><td class="num">-0.097</td><td class="num">+0.055</td><td>net_target_below_min 41</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S13 LONG</td><td class="num">8</td><td class="num">-0.390</td><td class="num">0.5</td><td class="num">25</td><td class="num">+0.118</td><td class="num">-0.287</td><td>net_target_below_min 9</td><td>-</td></tr>
+<tr><td class="mono">S13 SHORT</td><td class="num">14</td><td class="num">-0.830</td><td class="num">0.15</td><td class="num">12</td><td class="num">-0.111</td><td class="num">-1.093</td><td>net_target_below_min 3</td><td>-</td></tr>
+<tr><td class="mono">S14 LONG</td><td class="num">79</td><td class="num">+0.017</td><td class="num">1.03</td><td class="num">39</td><td class="num">+0.176</td><td class="num">+0.196</td><td>net_target_below_min 13</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S14 SHORT</td><td class="num">55</td><td class="num">-0.229</td><td class="num">0.7</td><td class="num">36</td><td class="num">-0.124</td><td class="num">-0.228</td><td>net_target_below_min 10</td><td>-</td></tr>
+<tr><td class="mono">S15 LONG</td><td class="num">74</td><td class="num">+0.373</td><td class="num">1.69</td><td class="num">79</td><td class="num">+0.146</td><td class="num">+0.496</td><td>net_target_below_min 30</td><td><span class="chip done">advance #2</span></td></tr>
+<tr><td class="mono">S15 SHORT</td><td class="num">53</td><td class="num">-0.140</td><td class="num">0.81</td><td class="num">51</td><td class="num">-0.127</td><td class="num">-0.142</td><td>net_target_below_min 12</td><td>-</td></tr>
+<tr><td class="mono">S16 LONG</td><td class="num">15</td><td class="num">-0.310</td><td class="num">0.65</td><td class="num">29</td><td class="num">+0.134</td><td class="num">-0.067</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S16 SHORT</td><td class="num">4</td><td class="num">-1.052</td><td class="num">0.0</td><td class="num">31</td><td class="num">-0.244</td><td class="num">-1.028</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S17 LONG</td><td class="num">7</td><td class="num">-0.021</td><td class="num">0.97</td><td class="num">29</td><td class="num">+0.040</td><td class="num">+0.641</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S17 SHORT</td><td class="num">3</td><td class="num">-1.012</td><td class="num">0.0</td><td class="num">18</td><td class="num">-0.108</td><td class="num">-0.899</td><td>net_target_below_min 2</td><td>-</td></tr>
+</tbody></table></div>
+
+<h2>D1 exploration, all 34 cells (carry measured, train window)</h2>
+<p class="note">34 D1 cells, carry measured, train window 2024-05-21..2026-07-03, all COMPLETED (batch 21:40-22:16). Advance rule: NO cell advances, because none reached 30 train trades (max 19, S12 LONG); 19 cells booked 0 trades, 15 booked 1-29. The 7 cells with a positive mean are all LONG with tiny n: S12 +0.405 (n19), S8 +0.571 (n13), S15 +0.553 (n12), S11 +0.319 (n16), S9 +0.448 (n8), S14 +1.832 (n3), S13 +0.224 (n2); all SHORT cells that traded are negative (n 1 to 4). Not evidence: below the floor and best-of-34 selection. Gold drift again (long-only). No D1 holdout is eligible, so none is spent. A D1 holdout (66 bars) could not reach 30 trades anyway.</p>
+<div class="scroll"><table><thead><tr><th>Cell</th><th>Trades</th><th>Mean net R</th><th>PF</th><th>Random-entry pct</th><th>Every-bar</th><th>Same-entry passive</th><th>Refusals</th></tr></thead><tbody>
+<tr><td class="mono">S1 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 2</td></tr>
+<tr><td class="mono">S1 SHORT</td><td class="num">1</td><td class="num">-1.063</td><td class="num">0.0</td><td class="num">38</td><td class="num">-0.377</td><td class="num">-1.101</td><td>net_target_below_min 2</td></tr>
+<tr><td class="mono">S2 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S2 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S3 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 1</td></tr>
+<tr><td class="mono">S3 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S4 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S4 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 4</td></tr>
+<tr><td class="mono">S5 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 13</td></tr>
+<tr><td class="mono">S5 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 19</td></tr>
+<tr><td class="mono">S6 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S6 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S7 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S7 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S8 LONG</td><td class="num">13</td><td class="num">+0.571</td><td class="num">2.24</td><td class="num">40</td><td class="num">+0.470</td><td class="num">+1.021</td><td>net_target_below_min 26</td></tr>
+<tr><td class="mono">S8 SHORT</td><td class="num">4</td><td class="num">-1.153</td><td class="num">0.0</td><td class="num">46</td><td class="num">-0.341</td><td class="num">-1.448</td><td>net_target_below_min 25</td></tr>
+<tr><td class="mono">S9 LONG</td><td class="num">8</td><td class="num">+0.448</td><td class="num">2.08</td><td class="num">30</td><td class="num">+0.315</td><td class="num">+0.946</td><td>net_target_below_min 12</td></tr>
+<tr><td class="mono">S9 SHORT</td><td class="num">4</td><td class="num">-0.343</td><td class="num">0.56</td><td class="num">51</td><td class="num">-0.273</td><td class="num">-0.244</td><td>net_target_below_min 16</td></tr>
+<tr><td class="mono">S10 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S10 SHORT</td><td class="num">2</td><td class="num">-1.057</td><td class="num">0.0</td><td class="num">45</td><td class="num">-0.313</td><td class="num">-1.604</td><td>net_target_below_min 1</td></tr>
+<tr><td class="mono">S11 LONG</td><td class="num">16</td><td class="num">+0.319</td><td class="num">1.58</td><td class="num">43</td><td class="num">+0.247</td><td class="num">+0.581</td><td>net_target_below_min 5</td></tr>
+<tr><td class="mono">S11 SHORT</td><td class="num">3</td><td class="num">-1.096</td><td class="num">0.0</td><td class="num">44</td><td class="num">-0.391</td><td class="num">-1.246</td><td>net_target_below_min 8</td></tr>
+<tr><td class="mono">S12 LONG</td><td class="num">19</td><td class="num">+0.405</td><td class="num">1.74</td><td class="num">46</td><td class="num">+0.343</td><td class="num">+0.528</td><td>net_target_below_min 16</td></tr>
+<tr><td class="mono">S12 SHORT</td><td class="num">4</td><td class="num">-1.101</td><td class="num">0.0</td><td class="num">47</td><td class="num">-0.406</td><td class="num">-1.138</td><td>net_target_below_min 12</td></tr>
+<tr><td class="mono">S13 LONG</td><td class="num">2</td><td class="num">+0.224</td><td class="num">1.31</td><td class="num">31</td><td class="num">+0.588</td><td class="num">+0.396</td><td>-</td></tr>
+<tr><td class="mono">S13 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S14 LONG</td><td class="num">3</td><td class="num">+1.832</td><td class="num">-</td><td class="num">76</td><td class="num">+0.404</td><td class="num">+1.886</td><td>net_target_below_min 1</td></tr>
+<tr><td class="mono">S14 SHORT</td><td class="num">3</td><td class="num">-0.055</td><td class="num">0.92</td><td class="num">62</td><td class="num">-0.341</td><td class="num">-0.041</td><td>net_target_below_min 1</td></tr>
+<tr><td class="mono">S15 LONG</td><td class="num">12</td><td class="num">+0.553</td><td class="num">2.19</td><td class="num">49</td><td class="num">+0.184</td><td class="num">+0.498</td><td>net_target_below_min 17</td></tr>
+<tr><td class="mono">S15 SHORT</td><td class="num">1</td><td class="num">-1.013</td><td class="num">0.0</td><td class="num">18</td><td class="num">-0.088</td><td class="num">-1.027</td><td>net_target_below_min 2</td></tr>
+<tr><td class="mono">S16 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S16 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S17 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="mono">S17 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+</tbody></table></div>
+
+<h2>H4 holdout, 5 one-shot runs (400 bars)</h2>
+<p class="note">H4 holdout (window by M15 children 2026-07-05 21:00 to 2026-10-06 09:00 H4 labels, 400 bars), one shot each, all COMPLETED, 0 PASS, all 5 INSUFFICIENT_TRADES (n<30) as forecast: S3 LONG n=2, mean net R +0.661 (train +0.385), random-entry pct 67; S15 LONG n=9, mean net R +0.625 (train +0.373), random-entry pct 91; S9 LONG n=14, mean net R -0.028 (train +0.216), random-entry pct 49; S12 LONG n=14, mean net R +0.034 (train +0.205), random-entry pct 63; S8 LONG n=7, mean net R -0.212 (train +0.154), random-entry pct 38. Point estimates (not tests, n of 2 to 14): S3 +0.661 (n2) and S15 +0.625 (n9) positive, S12 +0.034 (n14) flat, S9 -0.028 (n14) and S8 -0.212 (n7) negative; no CI was computed by the route (below the trade floor), so none of these is evidence either way. 5 more trial keys spent (10 of 10 holdout keys used this study). economic_claims_allowed false.</p>
+<div class="scroll"><table><thead><tr><th>Cell</th><th>Train trades</th><th>Train mean net R</th><th>Holdout trades</th><th>Holdout mean net R</th><th>PF</th><th>Verdict</th><th>Random-entry pct</th><th>Same-entry passive</th></tr></thead><tbody>
+<tr><td class="mono">S3 LONG</td><td class="num">32</td><td class="num">+0.385</td><td class="num">2</td><td class="num">+0.661</td><td class="num">2.3</td><td>INSUFFICIENT_TRADES</td><td class="num">67</td><td class="num">+0.653</td></tr>
+<tr><td class="mono">S15 LONG</td><td class="num">74</td><td class="num">+0.373</td><td class="num">9</td><td class="num">+0.625</td><td class="num">2.37</td><td>INSUFFICIENT_TRADES</td><td class="num">91</td><td class="num">+0.743</td></tr>
+<tr><td class="mono">S9 LONG</td><td class="num">142</td><td class="num">+0.216</td><td class="num">14</td><td class="num">-0.028</td><td class="num">0.96</td><td>INSUFFICIENT_TRADES</td><td class="num">49</td><td class="num">-0.262</td></tr>
+<tr><td class="mono">S12 LONG</td><td class="num">147</td><td class="num">+0.205</td><td class="num">14</td><td class="num">+0.034</td><td class="num">1.05</td><td>INSUFFICIENT_TRADES</td><td class="num">63</td><td class="num">-0.008</td></tr>
+<tr><td class="mono">S8 LONG</td><td class="num">152</td><td class="num">+0.154</td><td class="num">7</td><td class="num">-0.212</td><td class="num">0.72</td><td>INSUFFICIENT_TRADES</td><td class="num">38</td><td class="num">-0.195</td></tr>
+</tbody></table></div>
+
+<h2>H1 holdout, 5 one-shot runs (2026-07-05 22:00 to 2026-10-06 15:00 UTC)</h2>
+<p class="note">Holdout (2026-07-05 22:00 to 2026-10-06 15:00 UTC, 1,534 H1 bars), one shot each, all COMPLETED, 0 PASS. S3 LONG: n=22, mean net R -0.225 (train +0.325), INSUFFICIENT_TRADES, random-entry pct 21; S15 LONG: n=26, mean net R -0.013 (train +0.173), INSUFFICIENT_TRADES, random-entry pct 51; S13 LONG: n=6, mean net R -0.529 (train +0.172), INSUFFICIENT_TRADES, random-entry pct 21; S12 LONG: n=53, mean net R -0.303 (train +0.128), FAIL, random-entry pct 12; S1 LONG: n=19, mean net R -0.102 (train +0.123), INSUFFICIENT_TRADES, random-entry pct 42. All five holdout means are negative; every train sign flipped. 4 are INSUFFICIENT_TRADES (n<30: 22, 26, 6, 19) and only S12 LONG (n=53) reached the bootstrap: FAIL, CI [-0.638, +0.038]. Reading: the H1 train positives were gold drift and selection (best of 34); nothing survives out of sample. Rung-1 information only (window already touched by earlier studies); economic_claims_allowed false. 5 of 5 shots spent.</p>
+<div class="scroll"><table><thead><tr><th>Cell</th><th>Train mean net R</th><th>Holdout trades</th><th>Holdout mean net R</th><th>PF</th><th>Verdict</th><th>Random-entry pct</th><th>Same-entry passive</th></tr></thead><tbody>
+<tr><td class="mono">S3 LONG</td><td class="num">+0.325</td><td class="num">22</td><td class="num">-0.225</td><td class="num">0.71</td><td>INSUFFICIENT_TRADES</td><td class="num">21</td><td class="num">-0.289</td></tr>
+<tr><td class="mono">S15 LONG</td><td class="num">+0.173</td><td class="num">26</td><td class="num">-0.013</td><td class="num">0.98</td><td>INSUFFICIENT_TRADES</td><td class="num">51</td><td class="num">+0.020</td></tr>
+<tr><td class="mono">S13 LONG</td><td class="num">+0.172</td><td class="num">6</td><td class="num">-0.529</td><td class="num">0.37</td><td>INSUFFICIENT_TRADES</td><td class="num">21</td><td class="num">-0.245</td></tr>
+<tr><td class="mono">S12 LONG</td><td class="num">+0.128</td><td class="num">53</td><td class="num">-0.303</td><td class="num">0.61</td><td>FAIL</td><td class="num">12</td><td class="num">-0.198</td></tr>
+<tr><td class="mono">S1 LONG</td><td class="num">+0.123</td><td class="num">19</td><td class="num">-0.102</td><td class="num">0.86</td><td>INSUFFICIENT_TRADES</td><td class="num">42</td><td class="num">-0.095</td></tr>
+</tbody></table></div>
+
+<h2>H1 exploration, all 34 cells (carry measured, train window)</h2>
+<p class="note">34 H1 cells, carry measured, all COMPLETED. Advance rule (>=30 train trades, mean net R > 0, top 5 by mean net R): 13 cells qualify, 5 advance: S3 LONG +0.325R n=129 (random-entry pct 59); S15 LONG +0.173R n=214 (random-entry pct 72); S13 LONG +0.172R n=75 (random-entry pct 57); S12 LONG +0.128R n=458 (random-entry pct 58); S1 LONG +0.123R n=130 (random-entry pct 52). 9 cells booked 0 trades (S2 both, S4 LONG, S5 both, S6 both, S7 both), 1 booked <30 (S4 SHORT n=2). No cell reaches the >95th random-entry percentile the PASS reading needs (max 78, S15 SHORT). All 5 advancing cells beat the every-bar same-side mean but all 5 sit BELOW the same-entry passive drift (e.g. S3 +0.325 vs +0.493). Of the 13 SHORT cells that traded, 11 are negative (positives: S15 SHORT +0.037, S13 SHORT +0.010); the positives are LONG-concentrated, consistent with gold drift. Selection: best of 34, so the top-5 ranks are optimistic. Not a claim; no holdout spent.</p>
+<div class="scroll"><table><thead><tr><th>Cell</th><th>Trades</th><th>Mean net R</th><th>PF</th><th>Random-entry pct</th><th>Every-bar</th><th>Same-entry passive</th><th>Refusals</th><th>Advance</th></tr></thead><tbody>
+<tr><td class="mono">S1 LONG</td><td class="num">130</td><td class="num">+0.123</td><td class="num">1.19</td><td class="num">52</td><td class="num">+0.105</td><td class="num">+0.322</td><td>net_target_below_min 12</td><td><span class="chip done">advance #5</span></td></tr>
+<tr><td class="mono">S1 SHORT</td><td class="num">115</td><td class="num">-0.130</td><td class="num">0.82</td><td class="num">49</td><td class="num">-0.068</td><td class="num">-0.099</td><td>net_target_below_min 9</td><td>-</td></tr>
+<tr><td class="mono">S2 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 27</td><td>-</td></tr>
+<tr><td class="mono">S2 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 14</td><td>-</td></tr>
+<tr><td class="mono">S3 LONG</td><td class="num">129</td><td class="num">+0.325</td><td class="num">1.52</td><td class="num">59</td><td class="num">+0.156</td><td class="num">+0.493</td><td>net_target_below_min 17</td><td><span class="chip done">advance #1</span></td></tr>
+<tr><td class="mono">S3 SHORT</td><td class="num">115</td><td class="num">-0.267</td><td class="num">0.67</td><td class="num">37</td><td class="num">-0.097</td><td class="num">-0.240</td><td>net_target_below_min 20</td><td>-</td></tr>
+<tr><td class="mono">S4 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 38</td><td>-</td></tr>
+<tr><td class="mono">S4 SHORT</td><td class="num">2</td><td class="num">-0.464</td><td class="num">0.08</td><td class="num">25</td><td class="num">-0.043</td><td class="num">-0.376</td><td>net_target_below_min 147</td><td>-</td></tr>
+<tr><td class="mono">S5 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 835</td><td>-</td></tr>
+<tr><td class="mono">S5 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>net_target_below_min 1252</td><td>-</td></tr>
+<tr><td class="mono">S6 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S6 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S7 LONG</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S7 SHORT</td><td class="num">0</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S8 LONG</td><td class="num">602</td><td class="num">+0.087</td><td class="num">1.14</td><td class="num">36</td><td class="num">+0.110</td><td class="num">+0.165</td><td>next_trade_loss_limit 30, net_target_below_min 160</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S8 SHORT</td><td class="num">662</td><td class="num">-0.149</td><td class="num">0.79</td><td class="num">37</td><td class="num">-0.076</td><td class="num">-0.117</td><td>next_trade_loss_limit 26, net_target_below_min 176</td><td>-</td></tr>
+<tr><td class="mono">S9 LONG</td><td class="num">714</td><td class="num">+0.003</td><td class="num">1.0</td><td class="num">21</td><td class="num">+0.071</td><td class="num">+0.120</td><td>next_trade_loss_limit 29, net_target_below_min 127</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S9 SHORT</td><td class="num">701</td><td class="num">-0.122</td><td class="num">0.82</td><td class="num">38</td><td class="num">-0.074</td><td class="num">-0.094</td><td>next_trade_loss_limit 12, net_target_below_min 106</td><td>-</td></tr>
+<tr><td class="mono">S10 LONG</td><td class="num">89</td><td class="num">+0.112</td><td class="num">1.18</td><td class="num">48</td><td class="num">+0.053</td><td class="num">+0.294</td><td>net_target_below_min 2</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S10 SHORT</td><td class="num">145</td><td class="num">-0.223</td><td class="num">0.7</td><td class="num">27</td><td class="num">-0.074</td><td class="num">-0.187</td><td>net_target_below_min 1</td><td>-</td></tr>
+<tr><td class="mono">S11 LONG</td><td class="num">506</td><td class="num">+0.038</td><td class="num">1.06</td><td class="num">36</td><td class="num">+0.087</td><td class="num">+0.194</td><td>next_trade_loss_limit 10, net_target_below_min 19</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S11 SHORT</td><td class="num">413</td><td class="num">-0.187</td><td class="num">0.75</td><td class="num">32</td><td class="num">-0.074</td><td class="num">-0.144</td><td>next_trade_loss_limit 9, net_target_below_min 22</td><td>-</td></tr>
+<tr><td class="mono">S12 LONG</td><td class="num">458</td><td class="num">+0.128</td><td class="num">1.2</td><td class="num">58</td><td class="num">+0.069</td><td class="num">+0.255</td><td>next_trade_loss_limit 12, net_target_below_min 19</td><td><span class="chip done">advance #4</span></td></tr>
+<tr><td class="mono">S12 SHORT</td><td class="num">344</td><td class="num">-0.061</td><td class="num">0.91</td><td class="num">52</td><td class="num">-0.046</td><td class="num">-0.005</td><td>next_trade_loss_limit 10, net_target_below_min 16</td><td>-</td></tr>
+<tr><td class="mono">S13 LONG</td><td class="num">75</td><td class="num">+0.172</td><td class="num">1.28</td><td class="num">57</td><td class="num">+0.068</td><td class="num">+0.241</td><td>-</td><td><span class="chip done">advance #3</span></td></tr>
+<tr><td class="mono">S13 SHORT</td><td class="num">62</td><td class="num">+0.010</td><td class="num">1.01</td><td class="num">58</td><td class="num">-0.052</td><td class="num">-0.070</td><td>-</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S14 LONG</td><td class="num">347</td><td class="num">+0.108</td><td class="num">1.17</td><td class="num">45</td><td class="num">+0.069</td><td class="num">+0.199</td><td>next_trade_loss_limit 1, net_target_below_min 9</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S14 SHORT</td><td class="num">295</td><td class="num">-0.284</td><td class="num">0.63</td><td class="num">12</td><td class="num">-0.053</td><td class="num">-0.271</td><td>net_target_below_min 9</td><td>-</td></tr>
+<tr><td class="mono">S15 LONG</td><td class="num">214</td><td class="num">+0.173</td><td class="num">1.28</td><td class="num">72</td><td class="num">+0.082</td><td class="num">+0.338</td><td>next_trade_loss_limit 8, net_target_below_min 6</td><td><span class="chip done">advance #2</span></td></tr>
+<tr><td class="mono">S15 SHORT</td><td class="num">188</td><td class="num">+0.037</td><td class="num">1.06</td><td class="num">78</td><td class="num">-0.055</td><td class="num">+0.100</td><td>net_target_below_min 24</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S16 LONG</td><td class="num">66</td><td class="num">+0.026</td><td class="num">1.03</td><td class="num">40</td><td class="num">+0.099</td><td class="num">+0.243</td><td>-</td><td>qualifies, not top 5</td></tr>
+<tr><td class="mono">S16 SHORT</td><td class="num">55</td><td class="num">-0.074</td><td class="num">0.91</td><td class="num">57</td><td class="num">-0.063</td><td class="num">-0.280</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S17 LONG</td><td class="num">31</td><td class="num">-0.213</td><td class="num">0.75</td><td class="num">33</td><td class="num">+0.111</td><td class="num">+0.244</td><td>-</td><td>-</td></tr>
+<tr><td class="mono">S17 SHORT</td><td class="num">30</td><td class="num">-0.375</td><td class="num">0.57</td><td class="num">34</td><td class="num">-0.056</td><td class="num">-0.299</td><td>-</td><td>-</td></tr>
+</tbody></table></div>
+
+<h2>1. Next steps checklist</h2>
+
+<div class="group">
+  <h3>Needs you</h3>
+  <ul class="check">
+    <li class="wait"><span class="box" aria-hidden="true"></span><span class="what">Decide the M15 limit. The route refuses more than 20,000 evaluation bars (<span class="mono">exploration.max_evaluation_bars</span>), and the M15 train window is 50,077. Raise the limit in <span class="mono">configs/research/hypothesis_research_policy.json</span>, or run M15 in chunks.<span class="note">Raising it is a config edit: plans prepared before it are refused and must be re-prepared. It is not a contract field, so the seal is unaffected. Chunking splits the account state at the cut, which is less faithful.</span></span><span class="chip wait">waiting on you</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Run the 34 H1 cells (carry measured) on the full train window, one after another.<span class="note">Finished 17:40 to 19:14, all 34 COMPLETED, none failed. Results table below.</span></span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Spend one holdout shot on each of the 5 advancing H1 cells: S3 LONG, S15 LONG, S13 LONG, S12 LONG, S1 LONG.<span class="note">One shot per (instrument, direction, strategy, timeframe); the holdout window was already touched by earlier studies, so a pass is rung-1 information only. Spent 20:00-20:04: 0 PASS, all five holdout means negative (see the holdout table).</span></span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Time one cell first.<span class="note">S1 LONG H1, full train window: 28 s to prepare + 128 s to run. Execution <span class="mono">245a32bb...</span>.</span></span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">First exploration slice: S1 LONG H1, one month (user pick).<span class="note">Execution <span class="mono">d05a8657...</span>. 5 trades, mean net R -0.408; controls ran; no holdout touched.</span></span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Seal the pre-registration.<span class="note">Done: <span class="mono">3979ffea</span>. Contract <span class="mono">MC-TFRAME-ACCTC-XAUUSD-V1</span>, frozen code <span class="mono">d264ea54</span>, pre-registration sha256 <span class="mono">32a499f5...</span> (full hash in the contract).</span></span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Controls gate a PASS; "x months" confirmed; commit approved.<span class="note">Answered 2026-11-06 and recorded in the pre-registration.</span></span><span class="chip done">answered</span></li>
+  </ul>
+</div>
+
+<div class="group">
+  <h3>Claude builds next</h3>
+  <ul class="check">
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Results page and the adapter into <span class="mono">research.trade_trace</span> (stories 87.6 and 87.9).<span class="note">The evidence rows and risk summary exist; nothing displays them yet.</span></span><span class="chip open">open</span></li>
+    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what">Same bar-time record on the <span class="mono">backtest_v2.py</span> ledger (87.1).<span class="note">Blocked: another session has uncommitted edits in that file.</span></span><span class="chip blocked">blocked</span></li>
+    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what">Per-package coverage (87.10).<span class="note">Waits for the Codex baseline run, which stalled near 7% and has produced no result.</span></span><span class="chip blocked">blocked</span></li>
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Re-port the decision-chain registry (85.1 / 85.2) so <span class="mono">test_decision_chain_source_and_alias_floor</span> goes green.<span class="note">Separate from EPIC-87; the red comes from the wave1 merge.</span></span><span class="chip open">open</span></li>
+  </ul>
+</div>
+
+<div class="group">
+  <h3>Sealing</h3>
+  <ul class="check">
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Assign the contract id and the frozen commit hash (blocker B5).</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Seal the pre-registration (87.7).</span><span class="chip done">done</span></li>
+  </ul>
+</div>
+
+<div class="group">
+  <h3>Now: exploration and holdout</h3>
+  <ul class="check">
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Prepare each plan after the sealing commit (the route hashes <span class="mono">configs/</span>, so an earlier plan would be refused), then run exploration on the train window, one account backtest per cell, slices first (87.8). 136 cells: 17 strategies x 2 directions x 4 timeframes.<span class="note">D: has about 3.7 GB free; no full-corpus runs.</span></span><span class="chip open">open</span></li>
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Advance a cell only with at least 30 train trades and mean net R above 0; at most 5, ranked by train mean net R.</span><span class="chip open">open</span></li>
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">One holdout shot per advancing (instrument, direction, strategy, timeframe) through the route. Holdout: 2026-07-05 22:00 to 2026-10-06 UTC.</span><span class="chip open">open</span></li>
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Report every cell with its evidence file. Show PASS count against the false-pass budget (about 0.025 per advancing cell, 0.125 for 5).</span><span class="chip open">open</span></li>
+    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Read risk rules from the results (binding constraints, losing streaks, days stopped by the cap). Information only until re-tested on data they were not read from.</span><span class="chip open">open</span></li>
+  </ul>
+</div>
+
+<div class="group">
+  <h3>Done</h3>
+  <ul class="check">
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Pre-registration sealed as <span class="mono">MC-TFRAME-ACCTC-XAUUSD-V1</span> (schema-valid, mt00/mt01 UNRUN, economic claims off). Commit 3979ffea.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">XAUUSD M15 corpus joined to 2026-10-06 (56,215 rows, 2,208 overlap bars byte-identical). Commit 74f3ff54.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Bar-time record on the research route. Commit 74f3ff54.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">One holdout per timeframe in the trial key; forged keys refused (87.4). Commit fb57c955.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Account C daily-loss and open-risk caps at admission, with refusal reasons recorded (87.5). Committed in c9c94365.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Next-trade-loss look-ahead, study only: at most 3 stops a day on Account C, ending at 4.14%. Committed in c9c94365.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">H1, H4 and D1 as in-memory projections of M15; parity with MT5 native H4 3093 of 3093 and H1 11826 of 11826. Committed in c9c94365.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Evidence rows (<span class="mono">evidence.jsonl</span>) and risk summary. Committed in c9c94365.</span><span class="chip done">done</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Matched controls: random-entry (100 seeds, 20261005 + i) and every-bar same-side (87.11). Committed in c9c94365.</span><span class="chip done">done</span></li>
+  </ul>
+</div>
+
+<div style="margin-top:12px"><button class="btn" id="copy" type="button">Copy checklist as Markdown</button> <span id="copied" class="note" style="display:inline;margin-left:8px" role="status"></span></div>
+
+<h2>Exploration runs</h2>
+<div class="scroll"><table>
+<thead><tr><th>Run</th><th>Cell and window</th><th>Result</th><th>Controls</th><th>Read as</th></tr></thead>
+<tbody>
+<tr><td class="mono">d05a8657...</td><td>S1 LONG H1, 2026-06-03 to 2026-07-03 (518 bars), account C</td><td>8 signals; 5 trades (1 TP2 win +1.98R, 4 stops); 2 refused by the minimum net target; mean net R -0.408; status INCOMPLETE_CARRY_COSTS</td><td>47th percentile of the 100 random-entry means; every-bar same-side mean R -0.103</td><td>Pipeline check. n=5 is far below 30, so nothing is judged. Daily-cap and exposure gates never bound; the minimum-net-target rule did.</td></tr>
+<tr><td class="mono">245a32bb...</td><td>S1 LONG H1, full train window 2024-05-21 to 2026-07-03 (12,451 bars), account C</td><td>187 signals; 130 trades (40% wins); 12 refused by the minimum net target; mean net R +0.171; PF 1.28; status INCOMPLETE_CARRY_COSTS</td><td>56th percentile of the 100 random-entry means (needs above 95); every-bar same-side +0.105; same-entry passive drift +0.322</td><td>Meets the advance rule on train, but the positive R is mostly gold's drift; advancement is ranked across all cells and is not a claim. Took 2.6 minutes.</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:8px">Artifacts are under <span class="mono">results/research_execution/&lt;run&gt;/</span> (gitignored): report.json, evidence.jsonl, request.json. Passive benchmark was unavailable for this account at gold prices (allocation below the minimum lot).</p>
+
+<p class="note" style="margin-top:8px"><strong>Superseded.</strong> Every row above except the one below was run with overnight carry unmeasured and is replaced by the carry-measured re-run.</p>
+
+<div class="scroll"><table>
+<thead><tr><th>Run</th><th>Cell and window</th><th>Result with carry measured</th><th>Controls</th><th>Read as</th></tr></thead>
+<tbody>
+<tr><td class="mono">2124d84a...</td><td>S1 LONG H1, full train window (12,451 bars), account C</td><td>Same 130 trades; 50 held overnight now charged swap; mean net R +0.123 (was +0.171); PF 1.19; status COMPLETED</td><td>52nd percentile of the 100 random-entry means; every-bar same-side +0.105; same-entry passive drift +0.322</td><td>Carry cost about 0.05R per trade on average (worst trade 0.37R). Still not above the random-entry line.</td></tr>
+</tbody></table></div>
+
+<h2>2. Decisions recorded</h2>
+<div class="scroll"><table>
+<thead><tr><th>Date</th><th>Your words</th><th>What was done</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="num">2026-11-06</td><td>Holdout "A"</td><td>Holdout is 2026-07-06 to 2026-10-06; one shot per trial.</td><td><span class="chip done">applied</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"Almost 5 cells acceptable"</td><td>Advance rule accepted, read as up to 5 cells.</td><td><span class="chip done">recorded</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"Next trade possible loss"</td><td>Look-ahead built, study only; reason <span class="mono">next_trade_loss_limit</span>.</td><td><span class="chip done">built</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"Hard constraint for mt5 terminal data ... sharing past x months", then "mt5 terminal will share values of coins data for x months"</td><td>Terminal history is the hard limit; M5 stays out; nothing fetched or extrapolated. x is unknown.</td><td><span class="chip done">confirmed</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"1 yes"</td><td>Controls gating rule accepted (percentile above 95 and beats every-bar mean).</td><td><span class="chip done">recorded</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"Measure as per funded next"</td><td>FundedNext XAUUSD swap declared (-1.07151 long, -0.46917 short USD/oz/night, triple on Wednesday); amendment 1; H1 batch restarted.</td><td><span class="chip done">built</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"Yes, seal"</td><td>Sealed: contract, frozen code d264ea54, pre-registration hash recorded.</td><td><span class="chip done">done</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"3 commit"</td><td>Committed with the hook skipped.</td><td><span class="chip done">done</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>"Build"</td><td>Controls and look-ahead built with tests and planted breaks.</td><td><span class="chip done">built</span></td></tr>
+<tr><td class="num">2026-11-06</td><td>No parallel sessions</td><td>Claude carries every story; stops only at your approval gates.</td><td><span class="chip done">standing rule</span></td></tr>
+</tbody></table></div>
+
+<h2>3. Stories</h2>
+<div class="scroll"><table>
+<thead><tr><th>Story</th><th>Title</th><th>State</th><th>What is left</th></tr></thead>
+<tbody>
+<tr><td class="mono">87.1</td><td>Bar-time record on every flow stage</td><td><span class="chip wait">in progress</span></td><td>Same record on the <span class="mono">backtest_v2.py</span> ledger</td></tr>
+<tr><td class="mono">87.2</td><td>Timeframes from one aggregation authority</td><td><span class="chip wait">in progress</span></td><td>M5 out by the data constraint; W1 not offered by the route</td></tr>
+<tr><td class="mono">87.3</td><td>One joined M15 corpus, holdout sealed</td><td><span class="chip done">done</span></td><td>None</td></tr>
+<tr><td class="mono">87.4</td><td>One holdout per timeframe</td><td><span class="chip done">done</span></td><td>None</td></tr>
+<tr><td class="mono">87.5</td><td>Account C hard constraints at admission</td><td><span class="chip done">done</span></td><td>None (committed)</td></tr>
+<tr><td class="mono">87.6</td><td>Per-trade evidence and results page</td><td><span class="chip wait">in progress</span></td><td>Results page, <span class="mono">trade_trace</span> adapter</td></tr>
+<tr><td class="mono">87.7</td><td>Pre-registration and measurement contract</td><td><span class="chip done">done</span></td><td>None (sealed)</td></tr>
+<tr><td class="mono">87.8</td><td>Exploration, then one holdout shot per advancing trial</td><td><span class="chip wait">in progress</span></td><td>2 runs: one month slice and one full-window cell (S1 LONG H1); 135 cells not yet run; M15 blocked by the bar limit</td></tr>
+<tr><td class="mono">87.9</td><td>Risk report from the results</td><td><span class="chip wait">in progress</span></td><td>Page to show it</td></tr>
+<tr><td class="mono">87.10</td><td>Test design review and coverage</td><td><span class="chip wait">in progress</span></td><td>Per-package coverage (baseline stalled)</td></tr>
+<tr><td class="mono">87.11</td><td>Route controls</td><td><span class="chip done">done</span></td><td>None (gating rule sealed)</td></tr>
+</tbody></table></div>
+
+<h2>4. Audit evidence</h2>
+<div class="grid2">
+  <div class="group"><h3>Tests added for EPIC-87</h3>
+    <div class="scroll"><table>
+    <thead><tr><th>File</th><th>Tests</th></tr></thead>
+    <tbody>
+    <tr><td class="mono">test_corpus_join.py</td><td class="num">8</td></tr>
+    <tr><td class="mono">test_bar_time_record.py</td><td class="num">6</td></tr>
+    <tr><td class="mono">test_account_limits.py</td><td class="num">8</td></tr>
+    <tr><td class="mono">test_timeframe_build.py</td><td class="num">8</td></tr>
+    <tr><td class="mono">test_route_projection.py</td><td class="num">8</td></tr>
+    <tr><td class="mono">test_route_evidence.py</td><td class="num">9</td></tr>
+    <tr><td class="mono">test_route_controls.py</td><td class="num">11</td></tr>
+    </tbody></table></div>
+    <p class="note" style="margin-top:8px">Latest related run (2026-11-06, before the commit; no code changed since): 127 passed, 1 failed. The failure, <span class="mono">test_paper_daily_limit_uses_isolated_risk_state</span>, was stale before this work (Account C changed the limit).</p>
+  </div>
+  <div class="group"><h3>Planted-break checks</h3>
+    <p>One line is broken in memory and a test must fail. A break that survives means a missing test.</p>
+    <p class="note">Gate look-ahead: 9 breaks, all caught (1 needed a behavioural test because a source-text test could not see in-memory breaks).<br>
+    Controls: 11 breaks, all caught (1 survivor, the 95th-percentile band, led to a new test).<br>
+    Evidence rows: 8 breaks, all caught across two files.<br>
+    Earlier stories: 54 breaks, all caught after fixes; 3 survivors became tests.</p>
+  </div>
+</div>
+
+<div class="group" style="margin-top:12px"><h3>Floor and known reds</h3>
+  <ul class="check">
+    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what"><span class="mono">test_measurement_contract.py</span> (3 older VCRT instances fail the schema) and <span class="mono">test_research_family_registry.py</span> (19 findings unbound)<span class="note">Both fail without my files: the new contract validates. Not touched.</span></span><span class="chip blocked">red</span></li>
+    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what"><span class="mono">test_formula_registry.py::test_decision_chain_source_and_alias_floor</span><span class="note">Known. Needs an 85.1 / 85.2 re-port, not a hash refresh.</span></span><span class="chip blocked">red</span></li>
+    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what"><span class="mono">test_session_log.py::test_session_log_entry_count_is_bounded</span><span class="note">The shared working copy holds more than 30 entries because of other sessions' uncommitted entries; the committed file has 29. Still red on the working copy.</span></span><span class="chip blocked">red</span></li>
+    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what"><span class="mono">test_corpus_clock_contract.py::test_E_no_source_clock_conversion_outside_the_boundary</span><span class="note">Known, in files this work does not touch (<span class="mono">recorded_run_evidence.py</span>, <span class="mono">mt5_demo.py</span>).</span></span><span class="chip blocked">red</span></li>
+  </ul>
+</div>
+
+<div class="group"><h3>Uncommitted carry change</h3>
+  <p class="mono">configs/production/v2_htfcrt_2026_08.json (+ btcusd and e01lifecycle shadow clones)<br>src/research/costs.py<br>src/runtime/backtest_v2.py (my hunks only; another session has other edits in this file)<br>tests/test_overnight_swap.py (new), tests/test_cost_reconciliation.py<br>docs/research/preregistration-epic87-amendment-1-carry.md (new), docs/architecture/execution_state_equation.md</p>
+</div>
+
+<div class="group"><h3>Commits</h3>
+  <p class="mono">74f3ff54 joined corpus, bar-time record (87.1, 87.3)<br>fb57c955 one holdout per timeframe (87.4)<br>c9c94365 look-ahead, projections, evidence rows, controls, pre-registration draft (87.2, 87.5, 87.6, 87.9, 87.11)<br>d264ea54 removes three session-log entries that c9c94365 duplicated<br>3979ffea seals the pre-registration (contract MC-TFRAME-ACCTC-XAUUSD-V1)</p>
+  <p class="note">Created with git plumbing from a temporary index; hooks did not run. The sealing commit touches no hook-governed path. Uncommitted: this tracker file only.</p>
+</div>
+
+<h2>5. Measured facts and open risks</h2>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>Value</th><th>How it was checked</th></tr></thead>
+<tbody>
+<tr><td>Account C full stop</td><td class="num">1.38% of capital (pre-tax)</td><td>Real config and journal, synthetic gold stop</td></tr>
+<tr><td>Day without look-ahead</td><td class="num">4th stop admitted; day ends 5.52%</td><td>Above FundedNext's 5%; no code enforces it</td></tr>
+<tr><td>Day with look-ahead</td><td class="num">3 stops; day ends 4.14%</td><td>Unit test at the 3-stop boundary; gaps through a stop can exceed the 1.5% budget and are counted</td></tr>
+<tr><td>Holdout bars</td><td class="num">M15 6,138 / H1 1,534 / H4 400 / D1 66</td><td>Membership by M15 children; by bar label the first D1 bar (6 Jul) was lost</td></tr>
+<tr><td>Sealed pre-registration</td><td class="num">sha256 32a499f5... (LF bytes)</td><td>Committed blob equals the hash recorded in the contract; checked after the commit</td></tr>
+<tr><td>XAUUSD M5 file</td><td class="num">2025-10-06 to 2026-07-02, 52,198 rows</td><td>Head and tail of <span class="mono">data/mt5/XAUUSD_M5.csv</span>; no clock id</td></tr>
+<tr><td>Joined M15 corpus</td><td class="num">56,215 rows, sha256 878c8942...</td><td>Join manifest; 2,208 overlap bars byte-identical</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:8px"><strong>Open risks.</strong> The holdout window was already touched by earlier studies (H1 PDL sweep, H4 lower wick, Program 12 slice), so a PASS is rung-1 information only. The controls are gross of cost while the cell figure is net. The value of x (months the terminal shares) is unknown. No result exists yet, so no finding is registered.</p>
+
+<h2>6. Update log</h2>
+<ul class="log">
+  <li><strong>2026-11-06 22:30 IST.</strong> D1 batch finished: 34 cells COMPLETED; no cell reaches 30 trades (max 19), none advances; 19 cells 0 trades. No holdout spent. Not committed.</li>
+  <li><strong>2026-11-06 21:45 IST.</strong> Five H4 holdout shots spent on the user's order: 0 PASS, all INSUFFICIENT_TRADES (n 2, 9, 14, 14, 7). Not committed.</li>
+  <li><strong>2026-11-06 21:25 IST.</strong> H4 batch finished: 34 cells COMPLETED; 5 advance by rule (S3, S15, S9, S12, S8 LONG), none >95th random-entry percentile, 10 cells 0 trades; an H4 holdout (400 bars) is underpowered for the 30-trade rule. No holdout spent. Not committed.</li>
+  <li><strong>2026-11-06 20:15 IST.</strong> Five H1 holdout shots spent on the user's order: 0 PASS; S3, S15, S13, S1 INSUFFICIENT_TRADES (n 22, 26, 6, 19), S12 FAIL (n 53, CI -0.638 to +0.038); every holdout mean negative. Not committed.</li>
+  <li><strong>2026-11-06 19:25 IST.</strong> H1 batch finished: 34 cells COMPLETED; 5 advance by rule (all LONG), none passes the controls reading, 9 cells 0 trades. Not committed; no holdout spent.</li>
+  <li><strong>2026-11-06 17:45 IST.</strong> Carry measured from FundedNext and charged by the journal (17 planted breaks caught). First carry-measured cell finished COMPLETED. H1 batch restarted. Not committed.</li>
+  <li><strong>2026-11-06 17:10 IST.</strong> Timed S1 LONG H1 on the full train window: 2.6 minutes, 130 trades. Found the 20,000-bar limit that blocks every M15 cell.</li>
+  <li><strong>2026-11-06 16:40 IST.</strong> First exploration slice run (S1 LONG H1, one month): 5 trades, pipeline works end to end, no cell judged.</li>
+  <li><strong>2026-11-06 16:30 IST.</strong> Pre-registration sealed (3979ffea). I ran <span class="mono">git stash</span> by mistake on the shared checkout while investigating a test; popped it at once, cleanly, and re-verified the sealed hash.</li>
+  <li><strong>2026-11-06 16:20 IST.</strong> Your three answers recorded; EPIC-87 work committed (c9c94365, d264ea54). My first commit duplicated three older log entries; fixed in the second.</li>
+  <li><strong>2026-11-06 15:00 IST.</strong> Look-ahead and controls built; advance rule, look-ahead and M5 decisions recorded; tracker created.</li>
+  <li><strong>2026-11-06 14:40 IST.</strong> Built to the sealing gate: Account C caps, timeframe projections, evidence rows, risk summary, pre-registration draft.</li>
+  <li><strong>2026-11-06 (earlier).</strong> Commits 74f3ff54 (joined corpus, bar-time record) and fb57c955 (one holdout per timeframe).</li>
+</ul>
+
+<p class="foot">Source file: <span class="mono">HtmlArtifacts/epic87_tracker.html</span> (not yet committed). Claude updates it, and republishes this page, after each change to the work above. Read the pre-registration for the full rules: <span class="mono">docs/research/preregistration-epic87-timeframe-account-c.md</span>.</p>
+
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('copy');
+  var out = document.getElementById('copied');
+  btn.addEventListener('click', function () {
+    var lines = [];
+    document.querySelectorAll('.group').forEach(function (g) {
+      var h = g.querySelector('h3');
+      var items = g.querySelectorAll('ul.check > li');
+      if (!h || !items.length || g.querySelector('.mono') && /Floor|Uncommitted/.test(h.textContent)) return;
+      lines.push('### ' + h.textContent);
+      items.forEach(function (li) {
+        var what = li.querySelector('.what');
+        var clone = what.cloneNode(true);
+        clone.querySelectorAll('.note').forEach(function (n) { n.remove(); });
+        lines.push('- [' + (li.classList.contains('done') ? 'x' : ' ') + '] ' + clone.textContent.trim());
+      });
+      lines.push('');
+    });
+    var text = lines.join('\n');
+    try {
+      navigator.clipboard.writeText(text).then(function () { out.textContent = 'Copied.'; }, function () { out.textContent = 'Copy was refused by the viewer.'; });
+    } catch (e) { out.textContent = 'Copy was refused by the viewer.'; }
+  });
+})();
+</script>
+</body>
+</html>

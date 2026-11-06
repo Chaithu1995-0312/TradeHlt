@@ -30,14 +30,20 @@ TAX = float(_CFG["capital_management"]["tax_rate_on_profit"])
 TAX_BASIS = _CFG["capital_management"]["tax_basis"]
 
 
-def _journal(measured: bool = True):
+def _no_swap_model():
+    """The active XAUUSD block with its swap declaration removed (a block that declares no swap)."""
+    block = {k: v for k, v in SPECS["XAUUSD"]["round_trip_cost"].items() if k not in ComponentCostModel.SWAP_BLOCK_KEYS}
+    return ComponentCostModel.from_spec_block(block, instrument="XAUUSD")
+
+
+def _journal(measured: bool = True, model=None):
     from runtime.backtest_v2 import CapitalCurve, SlippageModel, TradeJournal
     cap = CapitalCurve(100_000.0, 0.03, True, instrument="XAUUSD",
                        instrument_specs=SPECS, usd_inr_rate=RATE)
     return TradeJournal("XAUUSD", 0.01, SlippageModel(0.0, 42), cap, sl_atr_buffer=0.2,
                         net_target_policy=POLICY, instrument_specs=SPECS, usd_inr_rate=RATE,
                         tp1_fraction=0.0,
-                        cost_model=MODEL if measured else None,
+                        cost_model=(model or MODEL) if measured else None,
                         tax_rate=TAX if measured else None,
                         tax_basis=TAX_BASIS if measured else None)
 
@@ -102,7 +108,8 @@ def test_close_priced_exit_charges_market_slippage():
 
 
 def test_overnight_hold_is_flagged_not_priced():
-    j = _journal()
+    # A cost block that declares no swap (EPIC-87: the active XAUUSD block now does; see test_overnight_swap.py).
+    j = _journal(model=_no_swap_model())
     t = _trade()
     _open(j, t)
     rec = _close(j, t, 2020.0, "TP2", ts=datetime(2026, 3, 3, 10, 0))

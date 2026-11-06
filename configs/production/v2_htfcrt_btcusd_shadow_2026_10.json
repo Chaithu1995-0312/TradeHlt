@@ -1294,7 +1294,11 @@
         "stop_slippage": 0.09,
         "entry_slippage_basis": "PROXY_FROM_STOP",
         "status": "MEASURED",
-        "source": "F-082 / SEM-015 measured MT5 broker calibration (results/research/xauusd_mt5_cost_calibration; stop slippage median n=7, entry slippage uses it as a conservative proxy). USD per oz per leg; same values as research.costs.xau_measured_cost_model(). Read by core.position_sizing.target_exit_round_trip_cost_per_unit for the min-net-target check (target exit = 0.26 USD/oz round trip). Declared 2026-10-17."
+        "swap_long_per_night": -1.07151,
+        "swap_short_per_night": -0.46917,
+        "swap_triple_weekday": 2,
+        "swap_triple_multiplier": 3.0,
+        "source": "F-082 / SEM-015 measured MT5 broker calibration (results/research/xauusd_mt5_cost_calibration; stop slippage median n=7, entry slippage uses it as a conservative proxy). USD per oz per leg; same values as research.costs.xau_measured_cost_model(). Read by core.position_sizing.target_exit_round_trip_cost_per_unit for the min-net-target check (target exit = 0.26 USD/oz round trip). Declared 2026-10-17. OVERNIGHT SWAP (EPIC-87, user order 2026-11-06 'measure as per FundedNext'): FundedNext MT5 XAUUSD swap points buy -107.151 / sell -46.917 (MCP get_swap_points); swap_calculator for 1 lot gives -107.151 / -46.917 USD per night (Mon->Tue), 3x on Wed->Thu (-321.453 / -140.751) and 1x over Fri->Mon, and FundedNext help states triple swap on Wednesday for forex and metals. 1 lot = 100 oz (contract_size), so swap_long_per_night = -1.07151 and swap_short_per_night = -0.46917 USD per oz per night; swap_triple_weekday 2 = the rollover that closes Wednesday is charged 3 nights. This is the rate read on 2026-11-06 and is applied to the whole history; the broker's swap changes over time and the history of it was not read."
       }
     },
     "BTCUSDT": {
