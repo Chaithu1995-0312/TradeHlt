@@ -261,16 +261,6 @@ Next Step: Await user approval.
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 02:35 IST
-Topic: EPIC-87 Claude/Codex split queued (cross-link)
-Decision/Output: Codex stories: STORY-87.2, 87.6, 87.9, 87.10; Claude: 87.1, 87.3, 87.4, 87.5, 87.7, 87.8. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: User relays the Codex prompt.
-Next Step: Await user approval.
----
-
----
-📝 SESSION LOG ENTRY
 Date: 2026-11-06 14:40 IST
 Topic: EPIC-87 single-owner (cross-link)
 Decision/Output: User ended parallel sessions; Claude owns every EPIC-87 story, the Codex assignments for 87.2/87.6/87.9/87.10 are superseded. Full entry in assistant_project.md (same timestamp).
