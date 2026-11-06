@@ -288,3 +288,13 @@ Belief Update / ROI / Goal: none (coordination).
 Open Questions: none.
 Next Step: see assistant_project.md.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 16:19 IST
+Topic: EPIC-87 sealed (cross-link)
+Decision/Output: Workflow note only: user ordered the seal; Claude sealed MC-TFRAME-ACCTC-XAUUSD-V1 alone and disclosed an accidental stash/pop on the shared checkout. Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: none.
+Next Step: see assistant_project.md.
+---

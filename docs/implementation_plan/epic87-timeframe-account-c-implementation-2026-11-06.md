@@ -285,13 +285,13 @@ Related runs after STORY-87.4:
 |---|---|---|
 | 87.1 | in progress | The same record on the `backtest_v2.py` ledger, once another session's uncommitted edits there are resolved |
 | 87.2 | in progress | M5 stays out (user, 2026-11-06: only data the MT5 terminal shared; its M5 ends 2026-07-02, before the holdout, and has no clock). W1: not offered by the route |
-| 87.3 | in progress | Done when the plan is sealed (87.7) |
+| 87.3 | done | Corpus identity and holdout window sealed in the contract (2026-11-06) |
 | 87.4, 87.5 | done | — |
 | 87.6, 87.9 | in progress | Evidence rows and risk summary are built; the results page and the `trade_trace` adapter are not |
-| 87.7 | in progress | **Pre-registration drafted and unsealed.** Decisions recorded 2026-11-06 (advance rule K ≤ 5, look-ahead, M5 out). Left: the user's review of how the controls gate a PASS (its §7), then seal |
-| 87.8 | pending | Exploration on short slices, then one holdout shot per advancing trial; needs the sealed plan and the user's go-ahead |
+| 87.7 | done | **Sealed 2026-11-06** (user: "Yes, seal"): `MC-TFRAME-ACCTC-XAUUSD-V1`, frozen code `d264ea54`, pre-registration §11. mt00/mt01 UNRUN, `economic_claims_allowed` false |
+| 87.8 | pending | Unblocked. Plans are prepared **after** the sealing commit (the contract is under `configs/`, which the route hashes); exploration on train slices first, then one holdout shot per advancing trial |
 | 87.10 | in progress | Planted-break check done for all new tests; per-package coverage waits for the baseline run, which has not produced a result |
-| **87.11** | built | Random-entry (100 seeds) and every-bar same-side controls in the route; 11 tests, 19 planted breaks caught; waits for the user's review of the gating proposal |
+| **87.11** | done | Random-entry (100 seeds) and every-bar same-side controls in the route; 11 tests, 19 planted breaks caught; gating rule accepted and sealed in the contract |
 
 ## 5. Cautions
 
@@ -311,7 +311,7 @@ Related runs after STORY-87.4:
 - **Existing plans.** `configs/` is part of the plan's source hashes, so the policy-comment edit changes the source
   hash. The 9 saved route plans have already run, so nothing is lost. A plan prepared before this change and launched
   after it would be refused as "source changed", which is the existing fail-closed behaviour.
-- **No measurement has run.** No result exists to read, so no finding is registered.
+- **No measurement has run.** The plan is sealed, but no exploration run, holdout claim or result exists, so no finding is registered.
 
 ## 6. Reproduce
 

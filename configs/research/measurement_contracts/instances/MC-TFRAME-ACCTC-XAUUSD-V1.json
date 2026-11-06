@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "MC-TFRAME-ACCTC-XAUUSD-V1",
+  "experiment_id": "EPIC-87",
+  "created_utc": "2026-11-06T10:47:00Z",
+  "authority": {
+    "economic_admissible": false,
+    "requires_mt00_pass": true,
+    "note": "Research only (CLAUDE.md 6.5). Which registered strategy, on which of M15/H1/H4/D1, books positive net R under Account C admission rules on bars it was not selected on; plus descriptive risk figures. Pre-registration docs/research/preregistration-epic87-timeframe-account-c.md, sha256 32a499f53edc6c4abcc6ebbcf8c375eafe1326b2710cf45ba1e3ea957ca9b424 over the committed (LF) bytes. Sealed 2026-11-06 on the user's order ('Yes, seal') before any exploration run, holdout claim or result of this study was read. The holdout window was touched earlier by other rules (H1 PDL sweep, H4 lower wick, Program 12 one-month slice); a PASS is rung-1 information only and earns no sizing, fusion or production weight. economic_claims_allowed stays false while mt00 and mt01 are UNRUN."
+  },
+  "population": {
+    "unit_of_analysis": "trade_decision",
+    "instruments": ["XAUUSD"],
+    "timeframe": "M15+H1+H4+D1",
+    "calendar_window": {
+      "start": "2024-05-21 22:00:00",
+      "end": "2026-10-06 16:45:00",
+      "timezone": "UTC (canonical; mt5_icmarkets_xau server clock normalized once, F-120)"
+    },
+    "inclusion_rule": "Corpus data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv, 56,215 M15 bars, sha256 878c894288ec00e28767c24370eca0700307c088b2948b5d452443f3bf6aaf94, loaded through corpus_store.load (two user-reviewed parents joined, 2,208 overlap bars byte-identical). H1/H4/D1 are in-memory projections of that M15 corpus by features.parent_candle.ParentCandleBuilder, direct (no cascade), fx_metals calendar; a projected bar is inside a window only if all its M15 children are. Train/exploration = M15 bars before 2026-07-05 22:00 UTC (50,077 bars). Holdout = 2026-07-05 22:00 to 2026-10-06 16:45 UTC (M15 6,138, H1 1,534, H4 400, D1 66 bars). Cells = 17 strategies (S1..S17) x 2 directions x 4 timeframes = 136; a trial is (instrument, direction, strategy, timeframe). One position at a time per run (overlapping signals suppressed). Unit = one booked trade or one named refusal.",
+    "exclusion_rule": "M5 (the terminal file ends 2026-07-02 before the holdout and has no clock_id; the MT5 terminal shares only a limited number of past months and nothing is fetched or extrapolated past it). W1 (context only, no verdict). Other instruments. Stored HTF files (refused by the dataset registry as FORENSIC). The final confirmation window 2027-01-07 to 2027-03-31 (not spent by this study). Pending (limit) entries are refused, not assumed filled. Journal pnl of any backtest ledger is not a population.",
+    "n_declared_min": 30,
+    "detection_vs_trade": "trade_ledger",
+    "population_hash_inputs": [
+      "instrument",
+      "direction",
+      "strategy_id",
+      "timeframe",
+      "corpus_sha256",
+      "decision_bar_open_utc"
+    ]
+  },
+  "features": {
+    "feature_set_id": "canonical-schema-10.0-79dim-plus-strategy-context",
+    "feature_ids": ["CANONICAL_FEATURES schema 10.0, 79 dims, SCHEMA_HASH 3883362033ca8cfcc5a263306dd6b5fe"],
+    "formula_authority": "market_ontology",
+    "point_in_time_rule": "Features come from FeaturePipeline run on the evaluated timeframe's own bars with the declared warmup before the window; a strategy sees only completed-bar features; entry is the decision bar's close; no bar after the decision bar enters a feature, stop or target. Forward bars enter only the exit walk after admission. No full-sample rank.",
+    "name_binding": {
+      "atr": {
+        "fm_id": "FM-041",
+        "formula_ref": "market_ontology.yaml FM-041 atr, close-relative; converted to a price distance only by BaseStrategy._atr_price = atr * close (FM-074, F-115)",
+        "units": "close_relative",
+        "not_equal_to": ["FM-074", "price-unit atr"]
+      }
+    },
+    "forbidden_aliases": ["close-relative atr used as a price distance"],
+    "builder_entrypoints": [
+      "features.feature_pipeline:FeaturePipeline",
+      "src/research/timeframe_build.py:project_frame",
+      "features.strategy_context:context_arrays"
+    ]
+  },
+  "labels": {
+    "label_family": "forward_walk_economic",
+    "y_definition": "y = pnl_rr_net of each booked trade: entry at the decision bar close; the strategy's own stop (widened to the canonical journal risk floor when that is wider, both recorded) and target, TP2 as the only target (user rule 2026-10-29), full position (partial_fraction 0.0, no trail); walked forward by multi_tp_walk with tie_break production (SL first); cost from ComponentCostModel (SEM-015, instrument_specs XAUUSD round_trip_cost); ttl = setup.trade_ttl_candles (none: runs to stop, target or window end). Fixed account budget, no compounding. A refusal is never a trade and never a zero-R row.",
+    "derivation_authority": "forward_walk.other",
+    "stream_fields_banned_for_economic_claims": [
+      "opportunities.outcome",
+      "opportunities.rr_achieved",
+      "backtest ledger pnl_rr_net",
+      "backtest ledger pnl_rr_raw"
+    ],
+    "rederive_protocol": {
+      "enabled": false,
+      "matcher": "none: labels are produced by the walk itself; no stored outcome stream is read",
+      "min_agreement": 1.0,
+      "on_fail": "BLOCK_EXPERIMENT"
+    },
+    "horizon_bars": null,
+    "sign_convention": "positive R is profit in units of the booked risk distance"
+  },
+  "costs": {
+    "cost_model_id": "component_measured.v1",
+    "components": [
+      {"name": "half_spread", "bps_or_formula": "0.045 USD/oz per side (F-082 measured; configs instrument_specs.XAUUSD.round_trip_cost)", "applied_on": "round_trip"},
+      {"name": "commission", "bps_or_formula": "0.040 USD/oz per side (F-082 measured)", "applied_on": "round_trip"},
+      {"name": "entry_slippage", "bps_or_formula": "0.090 USD/oz PROXY_FROM_STOP", "applied_on": "entry"},
+      {"name": "stop_slippage", "bps_or_formula": "0.090 USD/oz", "applied_on": "exit"}
+    ],
+    "gross_vs_net": {
+      "report_gross": true,
+      "report_net": true,
+      "promotable": "none_info_stage"
+    },
+    "success_gate_uses": "net",
+    "code_entrypoint": "src/research/strategy_execution.py:make_journal"
+  },
+  "exits": {
+    "exit_model_id": "SEM-017-multi-tp-walk",
+    "exit_family": "intrabar_fixed_sl_tp",
+    "parameters": {
+      "target": "TP2 only, full position",
+      "partial_fraction": 0.0,
+      "trail_fraction": null,
+      "tie_break": "production",
+      "trade_ttl_candles": null,
+      "account_id": "C",
+      "capital_inr": 504000,
+      "max_daily_loss_pct": 4.5,
+      "max_portfolio_risk_pct": 1.5,
+      "trade_risk_pct": 1.5,
+      "next_trade_loss_lookahead": true,
+      "day_basis": "UTC calendar date of the decision bar",
+      "min_train_trades_to_advance": 30,
+      "max_cells_advanced": 5,
+      "holdout_min_trades": 30,
+      "holdout_bootstrap_resamples": 2000,
+      "holdout_bootstrap_seed": 20261101,
+      "holdout_ci_level": 0.95,
+      "holdout_min_ci_lower_net_r": 0.0,
+      "random_entry_seed_0": 20261005,
+      "random_entry_seeds": 100,
+      "random_entry_percentile_floor": 95
+    },
+    "intrabar_rule": "multi_tp_walk tie_break production (SL first on a same-bar tie). Account admission order: daily-loss cap (refuse once booked same-day pre-tax losses reach 4.5% of capital), then the study's next-trade-loss look-ahead (refuse when booked loss + 1.5% full-stop budget would pass 4.5%), then open-risk cap (open + trade risk above 1.5%), then minimum net target and sizing. No adverse-stop-fill model is applied by this route.",
+    "not_equal_to": [
+      "forward_walk.intrabar_fixed",
+      "backtest ledger pnl_rr",
+      "flat 12bps CostModel"
+    ],
+    "code_entrypoint": "src/research/strategy_execution.py:execute_frame"
+  },
+  "splits": {
+    "scheme": "single_holdout_chronologic",
+    "embargo": "Train ends before 2026-07-05 22:00 UTC; the holdout starts there (the weekend gap). Each run reads only its own window's bars; no trade is walked past its window end.",
+    "purge": "One position at a time (signals while a position is open are suppressed), so trade holding windows do not overlap inside a run.",
+    "n_folds_or_windows": 2,
+    "overlap_policy": "event_nonoverlap",
+    "seed": 20261101,
+    "oos_fraction_or_dates": "Train/exploration: M15 bars before 2026-07-05 22:00 UTC (50,077). Holdout: 2026-07-05 22:00 to 2026-10-06 16:45 UTC, one shot per (instrument, direction, strategy, timeframe) through the route ledger, only for cells that pass the advance rule. Final confirmation 2027-01-07 to 2027-03-31 is not spent."
+  },
+  "metrics": {
+    "information_metrics": [
+      "trades",
+      "refusals_by_reason",
+      "daily_loss_pct_booked",
+      "days_booked_over_cap",
+      "longest_losing_streak",
+      "stop_distance_pct",
+      "stops_widened_by_risk_floor",
+      "controls: random_entry percentile and every_bar_same_side mean"
+    ],
+    "economic_metrics": [
+      "mean net R per cell on the train window (advance ranking)",
+      "holdout mean net R and its 95% bootstrap lower bound (2000 resamples, seed 20261101)"
+    ],
+    "success_gate": "A cell advances from the train window only if it booked >= 30 trades and its mean net R > 0; at most 5 cells advance, ranked by train mean net R, ties by more trades. A holdout PASS needs >= 30 holdout trades AND a 95% bootstrap lower bound on mean net R > 0 (the route's existing rule). A PASS is read as rung-1 information only if, in addition, the cell's percentile among the 100 random-entry seed means is > 95 AND its mean net R exceeds the every-bar same-side mean. Every cell is reported, advancing or not; the number of PASSes is shown against the false-pass budget (about 0.025 per advancing cell).",
+    "kill_criteria": "Fewer than 30 trades: INSUFFICIENT_TRADES, publish no expectancy as a verdict. A cell whose strategy raises on missing inputs: INCOMPLETE_STRATEGY_INPUTS with the error counts, never dropped, never 'no trades'. Controls NO_TRADES or UNAVAILABLE: not a PASS. A cell that does not advance gets no holdout and no claim. Unmeasured overnight carry makes a PASS provisional.",
+    "multiplicity": {
+      "n_variants_preregistered": 136,
+      "control": "hierarchical_stage_gate"
+    },
+    "authority_ladder": {
+      "info_not_value": true,
+      "value_not_authority": true,
+      "insufficient_not_harmful": true
+    },
+    "forbidden_metric_substitutions": [
+      "gross_as_success",
+      "point_estimate_as_verdict_below_trade_floor",
+      "refusal_counted_as_zero_r_trade",
+      "train_result_as_holdout_claim",
+      "risk_figure_as_rule_before_retest_on_unseen_data"
+    ]
+  },
+  "pipeline_identity": {
+    "config_version_source": "configs/production/ACTIVE_VERSION read at run time (v2_htfcrt_2026_08 at sealing, account C active); the route plan binds config sha256 and the hash of every src/configs/models file, and refuses a run on a changed tree",
+    "active_version_file": "configs/production/ACTIVE_VERSION",
+    "engine_gate_mode": "research_custom",
+    "expected_engines": ["none: isolated registered strategies S1..S17; no CRT/fusion gating"],
+    "modules_in_path": [
+      "src/control_plane/research_execution.py",
+      "src/research/strategy_execution.py",
+      "src/research/timeframe_build.py",
+      "src/research/route_evidence.py",
+      "src/research/route_controls.py",
+      "features.feature_pipeline.FeaturePipeline",
+      "research.oracle.multi_tp_walk",
+      "core.position_sizing.AccountRules"
+    ],
+    "modules_explicitly_out_of_path": [
+      "EngineRunner fusion gate",
+      "UltronRiskGate (limits are read through AccountRules.gate_limit, the check is re-applied in the study)",
+      "ExecutionPlannerV1_2",
+      "CRT state machine",
+      "BitNet, rr_fusion, TradeNet"
+    ],
+    "dataset_integrity_level": "custom",
+    "feature_flags": {
+      "use_bitnet": false,
+      "rr_fusion_enabled": false,
+      "next_trade_loss_lookahead": true,
+      "htf_projection": "in_memory_parent_candle_builder",
+      "entry_semantics": "decision_bar_close"
+    }
+  },
+  "prohibited_substitutions": [
+    {"surface": "population", "forbidden": "Counting detections, refusals or strategy signals as trades, or swapping in another corpus, a stored HTF file, M5, or the Program 12 one-month slice", "historical_class": "FC-POP-DETECTION-AS-TRADE"},
+    {"surface": "features", "forbidden": "Using the close-relative atr as a price distance", "historical_class": "FC-FEATURE-NAME-COLLISION"},
+    {"surface": "features", "forbidden": "Any bar after the decision bar in a feature, stop or target", "historical_class": "FC-FEATURE-LOOKAHEAD-CENTER"},
+    {"surface": "labels", "forbidden": "Reading opportunities.outcome, rr_achieved or a backtest-ledger pnl as y", "historical_class": "FC-LABEL-STREAM-INCONSISTENT"},
+    {"surface": "costs", "forbidden": "Replacing the measured component cost with flat 12bps, or applying the XAUUSD components to another instrument", "historical_class": "FC-COST-MODEL-SUBSTITUTION"},
+    {"surface": "exits", "forbidden": "Using a single-target forward_walk or the engine ledger exit in place of multi_tp_walk, or adding a second target", "historical_class": "FC-EXIT-PROXY-NOT-GOVERNING"},
+    {"surface": "splits", "forbidden": "Choosing cells or parameters on the holdout, or spending a second holdout shot on a trial", "historical_class": "FC-SPLIT-OVERLAP-LEAKAGE"},
+    {"surface": "metrics", "forbidden": "Publishing a positive mean net R as a verdict below 30 trades, or counting a PASS without stating the false-pass budget", "historical_class": "FC-METRIC-OVERCLAIM-INSUFFICIENT"},
+    {"surface": "metrics", "forbidden": "Treating a control percentile or a bootstrap bound as an economic claim", "historical_class": "FC-METRIC-STAT-AS-ECON"},
+    {"surface": "pipeline", "forbidden": "Claiming the CRT or fusion gate was on, or running with the account limits off", "historical_class": "FC-ENGINE-GATE-OFF-SUBSTITUTION"},
+    {"surface": "pipeline", "forbidden": "Counting an unwired sidecar (TradeNet, BitNet, rr_fusion) as part of this measurement", "historical_class": "FC-ENGINE-ORPHAN-SIDECAR"}
+  ],
+  "evidence_artifacts": {
+    "contract_path": "configs/research/measurement_contracts/instances/MC-TFRAME-ACCTC-XAUUSD-V1.json",
+    "population_fingerprint_path": "data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv.join_manifest.json",
+    "feature_parity_path": "tests/test_timeframe_build.py",
+    "label_rederive_path": null,
+    "cost_exit_fixture_path": "tests/test_account_limits.py",
+    "split_manifest_path": "docs/research/preregistration-epic87-timeframe-account-c.md",
+    "metric_compute_path": "src/research/route_controls.py",
+    "mt00_report_path": "UNRUN",
+    "mt01_mutation_coverage_path": "UNRUN",
+    "code_commit": "d264ea54096e99e552db56fc3ececb983db4cdcd",
+    "data_snapshot_ids": [
+      "sha256:878c894288ec00e28767c24370eca0700307c088b2948b5d452443f3bf6aaf94"
+    ]
+  },
+  "trust_status": {
+    "mt00": "UNRUN",
+    "mt01_matrix_coverage": "UNRUN",
+    "economic_claims_allowed": false,
+    "failing_probes": [],
+    "open_risks_non_blocking": [
+      "The holdout window was already looked at by three earlier rules, so a PASS is rung-1 information on a touched window.",
+      "Controls are gross of cost (close-to-close drift) while the cell figure is net, so they are conservative against the strategy.",
+      "Overnight carry is unmeasured: a PASS is provisional.",
+      "The route applies no adverse-stop-fill model; the look-ahead budget bounds stops except across gaps, which are counted as days_booked_over_cap.",
+      "The working tree at sealing carried another session's uncommitted edits in src/core/position_sizing.py and src/features/registry/__init__.py.",
+      "mt00 and mt01 are UNRUN."
+    ]
+  }
+}

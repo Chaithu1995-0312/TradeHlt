@@ -387,3 +387,13 @@ Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Bel
 Open Questions: seal now (assign MC id and freeze hash)? the value of x.
 Next Step: commit; seal on approval; then exploration slices (87.8).
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 16:19 IST
+Topic: EPIC-87 pre-registration SEALED (MC-TFRAME-ACCTC-XAUUSD-V1); accidental git stash restored
+Decision/Output: On the user's order ("Yes, seal") I sealed the pre-registration: new contract configs/research/measurement_contracts/instances/MC-TFRAME-ACCTC-XAUUSD-V1.json (schema 1.0.0, validates; the 3 VCRT instances and the family-registry binding test fail for pre-existing reasons not touched here). It freezes code d264ea54, corpus sha256 878c8942, the pre-registration sha256 32a499f53edc6c4abcc6ebbcf8c375eafe1326b2710cf45ba1e3ea957ca9b424 over the committed LF bytes, 136 cells (17 strategies x 2 directions x 4 timeframes), train/holdout windows, Account C limits with the look-ahead, advance rule (>= 30 train trades, mean net R > 0, <= 5 cells), holdout rule (route: >= 30 trades and 95% bootstrap lower bound > 0) plus the accepted controls rule, multiplicity hierarchical_stage_gate, mt00/mt01 UNRUN, economic_claims_allowed false. Pre-registration header and section 11 record the seal; B5 closed. Queue: 87.7, 87.11, 87.3 done; 87.8 unblocked. MISTAKE (disclosed): while investigating a test failure I ran 'git stash -q' by accident on the shared working copy; it set aside every session's tracked edits for about a minute. I ran 'git stash pop' at once: it applied cleanly, the three older stashes are untouched, my sealed prereg hash re-verified (LF-normalized sha equal), and the log entries and index state are back. Any other session that wrote to a tracked file in that minute should be checked. Important for the next step: the research route hashes every src/ and configs/ file, so plans must be prepared AFTER the sealing commit. No exploration run, no holdout claim, no result read.
+Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: the plan is now frozen and auditable (contract + hash + code commit); a one-word exploratory command on a shared checkout can silently disturb other sessions, so read-only checks must be read-only. Knowledge ROI: medium (unblocks 87.8). Action: commit the seal, then prepare plans and run train-window slices.
+Open Questions: which train slice to start with (a cell and a short window); whether to commit the tracker file.
+Next Step: commit; prepare the first plan after the sealing commit; exploration slices (87.8).
+---

@@ -1,8 +1,8 @@
-# EPIC-87 pre-registration — entry/stop/target by timeframe under Account C (DRAFT)
+# EPIC-87 pre-registration — entry/stop/target by timeframe under Account C (SEALED 2026-11-06)
 
 | Field | Value |
 |---|---|
-| Status | **DRAFT. Not sealed. Nothing has been measured.** Sealing needs the user's decisions in §9 and the blockers in §8 cleared. |
+| Status | **SEALED 2026-11-06 (user: "Yes, seal").** Contract `MC-TFRAME-ACCTC-XAUUSD-V1`; record in §11. Nothing has been measured: no strategy has been run on the corpus by this study, no holdout spent. |
 | Date | 2026-11-06 |
 | Ordered by | User, 2026-11-06 ("trace all time bar ranges till 1 week; find at which time range which entry, SL, TP works; record each bit of evidence; apply Account C restrictions as hard constraints; gather risk management from it") |
 | Design | [`multi_timeframe_number_validation_design.md`](multi_timeframe_number_validation_design.md) §7 · implementation: [`../implementation_plan/epic87-timeframe-account-c-implementation-2026-11-06.md`](../implementation_plan/epic87-timeframe-account-c-implementation-2026-11-06.md) |
@@ -118,7 +118,7 @@ counted as `days_booked_over_cap`, not hidden. Checked at the 3-stop boundary by
 | B2 | RESOLVED 2026-11-06: advance rule accepted, K up to 5. | closed |
 | B3 | RESOLVED 2026-11-06 by a hard data constraint (§10): M5 has no terminal data on the holdout window and no declared clock, so M5 stays out; W1 stays out. | closed |
 | B4 | RESOLVED 2026-11-06: next-trade-loss look-ahead built (§5). | closed |
-| B5 | The contract id (`MC-…`) and the frozen commit hash are assigned at sealing. | at sealing |
+| B5 | RESOLVED 2026-11-06: contract id `MC-TFRAME-ACCTC-XAUUSD-V1` and the frozen code commit are recorded in §11 and in the contract. | closed |
 
 ## 10. Hard constraint: only what the MT5 terminal shared (user, 2026-11-06)
 
@@ -145,3 +145,20 @@ questions:
    check on the next trade's full-stop loss? (A gate change is an active-config/authority decision, not done here.)
 3. M5: declare its clock, or leave M5 out.
 4. Build the two missing controls (B1) before the exploration runs, as recommended.
+
+## 11. Sealing record (2026-11-06)
+
+| Item | Value |
+|---|---|
+| Ordered by | User, 2026-11-06: "Yes, seal" |
+| Contract | `configs/research/measurement_contracts/instances/MC-TFRAME-ACCTC-XAUUSD-V1.json` (schema 1.0.0) |
+| Frozen code | git `d264ea54096e99e552db56fc3ececb983db4cdcd` (the commit before the sealing commit). The working tree at sealing also carried another session's uncommitted edits to `src/core/position_sizing.py` and `src/features/registry/__init__.py`; the route binds every run to the hashes of the tree it actually ran on, so a run on a changed tree is refused. |
+| This document | Its sha256 is recorded in the contract (a file cannot hold its own hash). Any later change is a new dated amendment section below that does not apply to results already produced. |
+| Corpus | `sha256:878c894288ec00e28767c24370eca0700307c088b2948b5d452443f3bf6aaf94`, 56,215 bars |
+| Sealed before | any exploration run, any holdout claim, or any result of this study was read |
+| Trust status | `mt00` UNRUN, `mt01` UNRUN, `economic_claims_allowed` false |
+| Order of work | Sealing commit → plans are prepared **after** it (the contract file lives under `configs/`, which the route hashes, so a plan made earlier would be refused as "source changed") → exploration slices on the train window → advance rule (§6) → one holdout shot per advancing trial |
+
+### Amendments
+
+None.
