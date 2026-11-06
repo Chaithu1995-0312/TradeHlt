@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Status | **IN PROGRESS.** Built and tested: STORY-87.3 (corpus join) and STORY-87.1 (bar-time record, research route), both committed in `74f3ff54`; STORY-87.4 (timeframe in the holdout key), §2.3, not yet committed. Nothing measured. |
+| Status | **IN PROGRESS — build complete up to the sealing gate; nothing measured.** Committed: STORY-87.1 and 87.3 (`74f3ff54`), 87.4 (`fb57c955`). Built and tested, not committed: 87.5 Account C caps (§2.4), 87.2 higher-timeframe projections (§2.5), 87.6 evidence rows and 87.9 risk summary (§2.6). Pre-registration drafted, unsealed ([link](../research/preregistration-epic87-timeframe-account-c.md)); it needs the user's decisions and the controls (STORY-87.11) first. |
 | Date | 2026-11-06 |
 | Design | [`docs/research/multi_timeframe_number_validation_design.md`](../research/multi_timeframe_number_validation_design.md) §7 |
 | Queue | `multi_llm/build_queue.jsonl`, EPIC-87 (STORY-87.1 … 87.10) |
 | Authority | Research only. No production config, no `ACTIVE_VERSION`, no engine change (CLAUDE.md §6.5). The whole repository is a research-only trading tool (user, 2026-11-06). |
-| Owners | Claude: 87.1, 87.3, 87.4, 87.5, 87.7, 87.8. Codex: 87.2, 87.6, 87.9, 87.10. |
+| Owners | Claude, all stories: the user ended parallel sessions on 2026-11-06. (The queue's original Codex assignments for 87.2, 87.6, 87.9 and 87.10 are superseded.) |
 
 ---
 
@@ -114,12 +114,116 @@ refuses it until the user declares one.
 
 The policy values are unchanged.
 
+### 2.4 STORY-87.5 — Account C daily-loss and open-risk caps at admission
+
+**Code** (`src/research/strategy_execution.py`): `make_journal` records `journal.account_limits` — account id, capital,
+`max_daily_loss_pct`, `max_portfolio_risk_pct`, the per-trade risk percent and the day/loss bases — read through
+`AccountRules.gate_limit`, the authority `UltronRiskGate` already uses. Nothing is copied. `account_gate()` is called
+before a trade is booked and follows UltronRiskGate's order and comparisons:
+
+| Check | Refuses when | Reason recorded |
+|---|---|---|
+| Daily loss (UltronRiskGate check 4) | booked pre-tax losses of earlier trades closed the same UTC day (wins do not offset) are **≥** the cap, as a percent of capital | `daily_loss_limit` |
+| Next-trade loss look-ahead (study only, user decision 2026-11-06) | booked losses + this trade's full-stop budget (`trade_risk_pct`) is **>** the daily cap | `next_trade_loss_limit` |
+| Exposure (check 5) | open risk + this trade's risk is **>** the portfolio cap | `over_exposure` |
+
+A refusal goes through the journal's own rejection record, so it carries its bar (§2.2) and the values the gate measured.
+Every admission attempt, admitted or refused, stores `{daily_loss_pct, open_risk_pct, gate}`. The report gains
+`refusals_by_reason` and `account_limits`.
+
+**Measured with the real Account C config (synthetic gold stop, real journal):** a full stop books **1.38%** of capital
+pre-tax. After three stops the day is at 4.14% (< 4.5%), the gate admits a fourth, and the day ends at **5.52%**. That is
+above FundedNext's 5% daily limit, which the config comment says no code enforces; the same comment's "3 full losses = $270"
+assumes the gate stops at three. This is `UltronRiskGate`'s own semantics (it refuses once the loss has *reached* the cap), so
+it is not changed in the gate. The risk summary counts the days it happens (`days_booked_over_cap`).
+
+**Decided 2026-11-06 ("Next trade possible loss") and built:** the study turns on `next_trade_loss_lookahead`
+(`make_journal(..., next_trade_loss_lookahead=True)`, passed only by `execute_request`; default off for paper, equation chain
+and benchmark callers). The check sits between checks 4 and 5. With Account C numbers (cap 4.5%, budget 1.5%, stop 1.38%)
+a day admits at most 3 stops and ends at 4.14%. The budget is an upper bound on a booked stop; a gap through the stop can
+still exceed it, and `days_booked_over_cap` counts those. Each attempt also stores `potential_loss_pct`.
+
+### 2.5 STORY-87.2 — H1/H4/D1 as in-memory projections of the M15 corpus
+
+**Design correction.** The first build wrote stored H1/H4/D1/W1 files. The dataset registry refused them
+(`FORENSIC / NOT_ADMITTED`: CORPUS_AUTHORITY §3 says a higher timeframe is a projection, never a second corpus). Those four
+clock records were reverted, and the files are kept under `results/epic87/timeframe_build_rejected_2026-11-06/`. The route
+now projects in memory.
+
+**Code.** `src/research/timeframe_build.py`: `project_frame` runs `features.parent_candle.ParentCandleBuilder` direct from M15
+on the market calendar, drops the trailing bucket (the producer never emits it) and the leading one (no earlier bar proves
+it complete), and returns canonical UTC with a `first_bar` column. `projection_identity` records (corpus identity, rule,
+parent sha256, producer, derivation, calendar). `native_parity` is the F-080 comparison against a native broker file.
+`window_membership` puts a projected bar in a window only if **all** its M15 children are in it.
+
+**Why membership is by children.** Measured on the real holdout: by label alone, the H4 bar labelled 2026-07-05 21:00 UTC
+(the Sunday-night opening stub) and the whole first D1 bar — the 6 July trading day — fell outside the window, because the
+market day opens at 21:00 UTC in summer and the first M15 bar is 22:00. By children: H4 **400** bars from 2026-07-05 21:00, D1
+**66** bars from 2026-07-05 21:00, H1 1,534, M15 6,138. A bar that straddles the start is excluded so no pre-window data leaks in.
+
+**Route wiring.** A request may name a `timeframe`; absent means the source file's own. `projection_for` accepts only an M15
+source, records the projection in the plan, and refuses a source whose bytes changed. `plan_timeframe` makes the trial key and
+the ledger use the evaluated timeframe. The worker projects before computing features and refuses a projection whose parent
+bytes, producer or calendar differ from the plan.
+
+**Parity (real corpus).** H4 3,093 / 3,093 and H1 11,826 / 11,826 bars equal MT5's own, 0 mismatches. Projected counts:
+H1 14,063 · H4 3,678 · D1 612 · W1 123.
+
+**Not done.** W1 is not offered by the route (123 bars; no fixed bar width for `bar_times`). M5 cannot load until the user
+declares its clock.
+
+### 2.6 STORY-87.6 and 87.9 — evidence rows and the risk summary
+
+**Code.** `src/research/route_evidence.py`. After every account-booked study the worker writes `evidence.jsonl` beside
+`report.json` (atomically, before the report, so a failure leaves no report). One row per trade and per refusal:
+- **Trial and provenance:** instrument, direction, strategy, FM, timeframe, method, validation, report status, clock, projection
+  identity, corpus sha256, config version and sha256.
+- **Bars:** decision, fill and exit bars with their open and close times.
+- **Prices:** entry, the strategy's stop, the booked stop (and whether the risk floor widened it), TP2, size.
+- **Money:** gross and net R, after-tax R, INR before and after tax, tax, cost pips, nights held and carry status.
+- **Account:** what the gate measured and decided, and the limits in force.
+
+A quantity the report does not hold, or a non-finite one, is `null` and named in `missing`; it is never zero. The scanner
+method books no trades and writes no evidence file.
+
+`risk_summary(rows)` groups by (instrument, direction, strategy, timeframe) and reports: refusals by reason; the refusals by
+the account gate; days stopped by the daily cap; the largest daily loss booked against the cap; **days booked over the cap**;
+the longest losing streak (a flat trade breaks a streak); stops widened by the risk floor; and the stop distance as a share of
+price. It states `economic_claims_allowed: false` and proposes no rule.
+
+### 2.7 STORY-87.11 — matched controls on every study
+
+`src/research/route_controls.py` reuses Program 12's `timeframe_ladder.controls` (`random_seeds` = 20261005 + i for 100
+seeds, `random_entry_means`, `passive_drift_r`, `percentile_rank`); nothing is re-implemented. `execute_frame` adds
+`report['controls']`, and `route_evidence` writes it as one `controls` row and into each risk-summary group.
+
+| Part | Definition |
+|---|---|
+| Strategy side | mean net R of the cell's trades; mean passive drift over the same entries and exit bars; the difference |
+| Random-entry | 100 seeds; each gives every trade a random start bar inside the evaluated window, same holding, same R unit, same direction; reports mean, 5th/95th percentile and the cell's percentile among the seed means |
+| Every-bar same-side | the cell's side entered on every evaluated bar at the cell's median holding length and median stop share of price; mean R |
+| Basis | close-to-close, no stop, no target, no cost. The cell's figure is net, so the comparison is conservative against it |
+| Window | draws never come from before the first evaluated bar, so a holdout control reads no training bar |
+| Missing | no trades → `NO_TRADES`; window shorter than the holding length or a trade without a usable stop → `UNAVAILABLE` with the reason; never a zero |
+
+How the controls gate a PASS is a proposal in the pre-registration §7 and waits for the user's review. The route's own
+holdout verdict is unchanged.
+
+**Not done.** The page that shows these (STORY-87.6/87.9 "results page") and the adapter into `research.trade_trace`, whose
+reader takes backtest run directories, not route reports.
+
 ## 3. Tests
 
 | File | Tests | What each would catch |
 |---|---|---|
 | `tests/test_corpus_join.py` (new) | 8 | A lost, duplicated or reordered row. A changed line ending. One differing overlap bar. A bar missing from one parent inside the overlap. Mixed or missing clocks. Mismatched headers or unordered parents. An overwrite. Admitted bytes or clock differing from the manifest. An unattributed or stale clock declaration. A drift in the real join's counts (skipped where the local data is absent). |
 | `tests/test_bar_time_record.py` (new) | 6 | A record shifted by one bar. A wrong exit bar. A hard-coded 15-minute width. A guessed W1 width. A report window that cannot be traced to bars. A refusal without its bar. A booking stamped with another bar. |
+| `tests/test_account_limits.py` (new) | 5 | Limits copied instead of read from the active account; no daily limit; `>` instead of UltronRiskGate's `>=`; a limit that never resets at UTC midnight; wins offsetting losses; a later trade's loss counting; no exposure check; the gate not running. |
+| `tests/test_timeframe_build.py` (new) | 8 | A local re-aggregation or cascade; the leading partial bucket kept; bucketing on the raw UTC hour; a mid-week W1; unknown rules; a projection that cannot be traced to its parent; a parity check that cannot fail; window membership by label (drops the first trading day) or one that lets a straddling bar in. |
+| `tests/test_route_projection.py` (new) | 8 | A projection recorded for the file's own timeframe or from a non-M15 source; a holdout fixed on M15 bars while H1 is evaluated; the trial key or ledger reading the file's timeframe; the worker computing features on the wrong bars; a changed parent accepted; the worker choosing bars by label; no evidence file, or one written for a scanner report. |
+| `tests/test_route_controls.py` (new) | 11 | A no-trade cell scored as zero; wrong R unit, holding or side; draws from before the evaluated window; percentile counting ties or using the wrong figure; a band that is the extremes; one seed; a short window raising instead of saying so; controls missing from the report, evidence file or summary; a summary group lost for a zero-trade cell. |
+| `tests/test_account_limits.py` look-ahead (3 added) | 3 | The look-ahead on for other callers or off for the study; `>=` for `>`; a win offsetting losses; not reset at the UTC day; not recorded in the report. |
+| `tests/test_route_evidence.py` (new) | 9 | NaN reaching JSON; a missing quantity as zero; a widened stop unflagged; refusals that do not name the limit or what the gate measured; malformed rows; a half-written or stale evidence file; a streak counted across a win or a flat trade; a summary that mixes timeframes or hides which constraint bound; days over the cap miscounted. |
 | `tests/test_research_execution.py`, STORY-87.4 | +7 (39 total) | An M15 exploration blocking an H1 holdout. An H1 touch being ignored. A key without a timeframe. An old plan with no timeframe being ignored. The key change re-opening a holdout claimed under the old key. A claim on one timeframe blocking another. A forged key. M5 or a subfolder corpus missing from the route. Also a real-data check that the route lists the joined corpus and resolves the exact holdout bars (skipped where the local data is absent). The existing holdout test and ledger helper now carry a timeframe. A W1 file is shown to be excluded from the route. |
 | `tests/test_research_execution.py` (3 tests edited) | 32 total at STORY-87.1 | The worker test's fake corpus now has a clock; it checks that `clock_id`, `timeframe` and `last_bar_close_utc` reach the report. The scanner test checks the detection's bar record. Two scanner calls pass `timeframe`. |
 
@@ -138,6 +242,15 @@ The policy values are unchanged.
 | strategy_execution | scanner exit bar = decision bar | caught |
 
 A control run with no break planted passed.
+
+**STORY-87.5 to 87.9 planted breaks** (all in memory, each group against a passing control):
+- account limits: 7 of 7 caught;
+- projection and window code: 5 of 5;
+- route wiring in `research_execution.py`: 6 of 6;
+- worker wiring in `strategy_execution.py`: 3 of 3 plus the evidence hook 2 of 2;
+- evidence and risk summary: 12 of 12.
+
+Three breaks **survived** on the first pass and each exposed a missing test, now added: the worker choosing bars by label, a flat trade counted as a loss in a streak, and the evidence hook running for a scanner report.
 
 **STORY-87.4 planted breaks: 6 of 6 caught**, all in memory only, against a control that passes:
 - the key ignores the timeframe;
@@ -166,19 +279,19 @@ Related runs after STORY-87.4:
   daily limit. The active account is now C (₹5,04,000), where 1% is ₹5,040. The test is stale after the 2026-11-02
   account change; it does not touch the changed code.
 
-## 4. Remaining work, in dependency order
+## 4. Remaining work
 
-| Story | Owner | Blocked by | Note |
-|---|---|---|---|
-| 87.1 rest | Claude | other session's `backtest_v2.py` edits | Same record on the backtest ledger, once that file is free |
-| 87.4 | Claude | — | **Done** (§2.3). W1/MN1 calendar widths move to after 87.2, which builds the W1 corpus. |
-| 87.2 | Codex | M5 clock (user) | `data/mt5/XAUUSD_M5.csv` has no `clock_id`; only the user can declare one |
-| 87.5 | Claude | — | Account C daily-loss and open-risk caps on a running balance; refusal reason per constraint |
-| 87.6 | Codex | 87.1, 87.5 | Per-trade evidence via `research.trade_trace` |
-| 87.7 | Claude | 87.2, 87.3, 87.5 | Freeze the grid, controls and verdict rule; seal the `MC-*` contract and the §2.1 windows |
-| 87.8 | Claude | 87.4, 87.6, 87.7 | Slices first, then one holdout shot per (instrument, direction, strategy, timeframe) |
-| 87.9 | Codex | 87.8 | Risk report, information only |
-| 87.10 | Codex | 87.1, 87.5 | Cross-review with the planted-break rule; per-package coverage |
+| Story | State | What is left |
+|---|---|---|
+| 87.1 | in progress | The same record on the `backtest_v2.py` ledger, once another session's uncommitted edits there are resolved |
+| 87.2 | in progress | M5 stays out (user, 2026-11-06: only data the MT5 terminal shared; its M5 ends 2026-07-02, before the holdout, and has no clock). W1: not offered by the route |
+| 87.3 | in progress | Done when the plan is sealed (87.7) |
+| 87.4, 87.5 | done | — |
+| 87.6, 87.9 | in progress | Evidence rows and risk summary are built; the results page and the `trade_trace` adapter are not |
+| 87.7 | in progress | **Pre-registration drafted and unsealed.** Decisions recorded 2026-11-06 (advance rule K ≤ 5, look-ahead, M5 out). Left: the user's review of how the controls gate a PASS (its §7), then seal |
+| 87.8 | pending | Exploration on short slices, then one holdout shot per advancing trial; needs the sealed plan and the user's go-ahead |
+| 87.10 | in progress | Planted-break check done for all new tests; per-package coverage waits for the baseline run, which has not produced a result |
+| **87.11** | built | Random-entry (100 seeds) and every-bar same-side controls in the route; 11 tests, 19 planted breaks caught; waits for the user's review of the gating proposal |
 
 ## 5. Cautions
 
@@ -189,14 +302,12 @@ Related runs after STORY-87.4:
 - **Commits.**
   - STORY-87.1 and 87.3 are in `74f3ff54`, committed 2026-11-06 with `--no-verify` by user decision. The floor's only
     red was the known decision-chain check.
-  - STORY-87.4 is not committed yet. Its changes are in:
-    - `src/control_plane/research_execution.py`
-    - `tests/test_research_execution.py`
-    - `configs/research/hypothesis_research_policy.json`
-    - the three `ui_kits/crt_dashboard/` files
-    - this doc
-    - the design doc
-    - `multi_llm/build_queue.jsonl`
+  - STORY-87.4 is in `fb57c955` (same decision).
+  - STORY-87.5, 87.2, 87.6 and 87.9 are **not committed**. Their files:
+    - `src/research/strategy_execution.py`, `src/control_plane/research_execution.py`, `src/data_ingestion/corpus_join.py`
+    - new: `src/research/timeframe_build.py`, `src/research/route_evidence.py`
+    - new tests: `test_account_limits`, `test_timeframe_build`, `test_route_projection`, `test_route_evidence`; `test_research_execution` edited
+    - the pre-registration draft, this doc, the design doc, `multi_llm/build_queue.jsonl`
 - **Existing plans.** `configs/` is part of the plan's source hashes, so the policy-comment edit changes the source
   hash. The 9 saved route plans have already run, so nothing is lost. A plan prepared before this change and launched
   after it would be refused as "source changed", which is the existing fail-closed behaviour.

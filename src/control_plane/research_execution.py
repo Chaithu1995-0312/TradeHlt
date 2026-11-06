@@ -70,12 +70,17 @@ def legacy_trial_key(request):
     return hashlib.sha256('|'.join((request['instrument'], request['direction'], request['strategy_id'])).encode()).hexdigest()
 
 
+def plan_timeframe(plan):
+    """The timeframe a plan evaluates: its projection rule (STORY-87.2), else its source file's timeframe."""
+    return plan.get('timeframe') or plan.get('source', {}).get('timeframe')
+
+
 def _touches(item, request, timeframe):
     """Did a ledger plan research this trial? A plan without a recorded timeframe counts for every timeframe."""
     other = item['request']
     if (other['instrument'], other['direction'], other['strategy_id']) != (request['instrument'], request['direction'], request['strategy_id']):
         return False
-    recorded = item.get('source', {}).get('timeframe')
+    recorded = plan_timeframe(item)
     return recorded is None or recorded == timeframe
 
 
@@ -102,7 +107,7 @@ def _claim_path(key):
 
 def require_holdout_window(plan):
     """One shot per trial key, and only on data this route has not already touched for that key."""
-    request, timeframe = plan['request'], plan['source']['timeframe']
+    request, timeframe = plan['request'], plan_timeframe(plan)
     key = trial_key(request, timeframe)
     if plan['trial_key'] != key:
         raise ValueError('Holdout plan carries a trial key that does not match its instrument/direction/strategy/timeframe')
@@ -341,20 +346,54 @@ def _source_run(instrument, source_run_id):
             'manifest_sha256': _hash(run.run_dir / 'run_manifest.json'), 'clock': clock.describe()}
 
 
-def evaluation_window(source, window, instrument):
-    """The exact bars a preset evaluates: the saved run's window, then its tail. Loaded through the corpus SSOT."""
+def evaluation_window(source, window, instrument, projection=None):
+    """The exact bars a preset evaluates: the saved run's window, then its tail. Loaded through the corpus SSOT.
+
+    With a projection (STORY-87.2) the bars are the projected bars, so a holdout is fixed on what it evaluates."""
     from data_ingestion.corpus_store import load
     import pandas as pd
     corpus = load(ROOT / source['path'], instrument, source['timeframe'], sequence_check=True)
     if corpus.sha256 != source['sha256']:
         raise ValueError('Corpus changed since the saved run was bound')
-    stamps = pd.to_datetime(corpus.frame(parse_dates=['timestamp'])['timestamp'], utc=True).dt.tz_localize(None)
-    stamps = stamps[(stamps >= utc(source['start_utc'])) & (stamps <= utc(source['end_utc']))]
+    frame = corpus.frame(parse_dates=['timestamp'])
+    frame['timestamp'] = pd.to_datetime(frame['timestamp'], utc=True).dt.tz_localize(None)
+    if projection is not None:
+        frame = project_source(corpus, frame, projection)
+    from research.timeframe_build import window_membership
+    stamps = frame.loc[window_membership(frame, utc(source['start_utc']), utc(source['end_utc'])), 'timestamp']
     if window != 'full_run':
         stamps = stamps.tail(WINDOWS[window])
     if stamps.empty:
         raise ValueError('The selected window has no bars')
     return {'start_utc': stamps.iloc[0].isoformat(), 'end_utc': stamps.iloc[-1].isoformat(), 'bars': int(len(stamps))}
+
+
+def projection_for(source, timeframe, instrument):
+    """The projection identity for evaluating `source` (an M15 corpus) on `timeframe`, or None for the file itself.
+
+    CORPUS_AUTHORITY.md §3: a higher timeframe is a deterministic function of the admitted M15 artifact, never a
+    second corpus, so the route projects in memory instead of reading an HTF file."""
+    from data_ingestion.corpus_store import load
+    from research.timeframe_build import RULES, projection_identity
+    if timeframe not in TIMEFRAMES:
+        raise ValueError(f'Unsupported research timeframe {timeframe!r}; expected one of {TIMEFRAMES}')
+    if timeframe == source['timeframe']:
+        return None
+    if source['timeframe'] != 'M15' or timeframe not in RULES:
+        raise ValueError(f"Only an M15 corpus can be projected (to {', '.join(r for r in RULES if r in TIMEFRAMES)}); "
+                         f"this source is {source['timeframe']} and {timeframe} was asked")
+    corpus = load(ROOT / source['path'], instrument, source['timeframe'], sequence_check=True)
+    if corpus.sha256 != source['sha256']:
+        raise ValueError('Corpus changed since the saved run was bound')
+    return projection_identity(corpus, timeframe)
+
+
+def project_source(corpus, frame, projection):
+    """Project an admitted corpus frame as `projection` declares, refusing a parent that is not the one recorded."""
+    from research.timeframe_build import project_frame, projection_identity
+    if projection_identity(corpus, projection['rule']) != projection:
+        raise ValueError('Projection identity changed since preflight (parent bytes, producer or calendar)')
+    return project_frame(frame, projection['rule'], corpus.calendar)
 
 
 def _scanner_source(instrument):
@@ -371,7 +410,7 @@ def _scanner_source(instrument):
 
 def prepare_execution(body):
     from src.control_plane.research_capabilities import research_capabilities
-    allowed = {'instrument','source_run_id','strategy_id','fm_id','direction','window','method','expected_provenance','plan_id','retry_failed'}
+    allowed = {'instrument','source_run_id','strategy_id','fm_id','direction','window','method','timeframe','expected_provenance','plan_id','retry_failed'}
     if not isinstance(body, dict) or set(body) - allowed:
         raise ValueError('Unsupported research request fields')
     if 'retry_failed' in body and not isinstance(body['retry_failed'],bool):
@@ -398,12 +437,19 @@ def prepare_execution(body):
     account = account_context(config, request['instrument'], request['direction'])
     source = _source_run(request['instrument'], request['source_run_id'])
     method = request['method']
+    # STORY-87.2: the evaluated timeframe; absent = the source file's own timeframe (no projection).
+    if 'timeframe' in body and (not isinstance(body['timeframe'], str) or body['timeframe'] not in TIMEFRAMES):
+        raise ValueError(f'Choose a supported research timeframe ({", ".join(TIMEFRAMES)})')
+    timeframe = body.get('timeframe') or source['timeframe']
+    projection = projection_for(source, timeframe, request['instrument'])
+    request['timeframe'] = timeframe
     plan = {'schema':'strategy_research_request_v1','request':request,'config':identity,
             'source':source,'account':account,'strategy_source_sha256':strategy['source_sha256'],
             'source_hashes':_source_hashes(), 'capability_provenance':caps['provenance'],
             'exit_policy':'Strategy-native final target, full position, SL-first, configured TTL or window-end market close',
             'scope':'Isolated registered strategy; no CRT/Fusion veto or live order path; selected FM is an observation focus, not an ablation',
-            'validation':VALIDATION[method], 'trial_key':trial_key(request, source['timeframe']),
+            'validation':VALIDATION[method], 'trial_key':trial_key(request, timeframe),
+            'timeframe':timeframe, 'projection':projection,
             'max_evaluation_bars':policy['exploration']['max_evaluation_bars'],
             'policy':{'exploration':policy['exploration'], **({'holdout':policy['holdout']} if method=='holdout' else {}),
                       **({'scanner_attribution':policy['scanner_attribution']} if method=='scanner_results' else {})}}
@@ -411,7 +457,7 @@ def prepare_execution(body):
         plan['scanner'] = _scanner_source(request['instrument'])
     if method == 'holdout':
         # A holdout is judged on the bars it actually evaluates, fixed here and re-checked by the worker.
-        plan['evaluation_window'] = evaluation_window(source, request['window'], request['instrument'])
+        plan['evaluation_window'] = evaluation_window(source, request['window'], request['instrument'], projection)
     plan['plan_id'] = _token(plan)
     if method == 'holdout':
         require_holdout_window(plan)
@@ -482,6 +528,7 @@ def list_executions(manager, limit=200):
                 plan = json.loads((folder / 'request.json').read_text(encoding='utf-8'))
                 row['request'] = {**plan['request'], 'method': _plan_method(plan)}
                 row['source'] = {key: plan['source'][key] for key in ('timeframe', 'start_utc', 'end_utc')}
+                row['timeframe'] = plan_timeframe(plan)
                 row['config_version'] = plan['config'].get('version')
             row['retries'] = len(list(folder.glob('retry_*.json')))
             if (folder / 'job.json').is_file():

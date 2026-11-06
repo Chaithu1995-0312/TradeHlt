@@ -195,32 +195,41 @@ def verify_joined(out_path: "str | Path", manifest: dict, *, load: Optional[Call
     return corpus
 
 
+def declare_derived_clock(path: "str | Path", *, sha256: str, clock_id: str, parents: list, note: str,
+                          reviewed_by: str, registry: Optional[Path] = None):
+    """Add one clock record for a file derived from declared parents (a join, or a built timeframe).
+
+    The record carries the parents' configured clock and an attributable reviewer. Refuses when the file's
+    bytes no longer match `sha256`, when a record already exists, or when the clock is not configured."""
+    from data_ingestion import clock_registry as cr
+
+    if not reviewed_by.strip():
+        raise CorpusJoinError("a clock declaration needs an attributable reviewer")
+    sha = cr.sha256_file(Path(path))
+    if sha != sha256:
+        raise CorpusJoinError(f"{path}: bytes changed since it was derived (sha {sha[:12]}..)")
+    records = cr.load_registry(registry)
+    key = cr.normalize_key(path)
+    if key in records:
+        raise CorpusJoinError(f"{key} already has a clock record")
+    clock = cr.load_clocks(registry).get(clock_id)
+    if clock is None:
+        raise CorpusJoinError(f"clock {clock_id!r} is not configured")
+    names = ", ".join(f"{p['path']} ({p['sha256'][:12]})" for p in parents)
+    records[key] = cr.ClockRecord(
+        path=key, sha256=sha, timezone="", user_reviewed=True, reviewed_by=reviewed_by,
+        reviewed_at=cr.utcnow_iso(), notes=f"{note}; parents {names}; clock inherited from the parents.",
+        provider=clock.provider, broker=clock.broker, clock_id=clock_id)
+    cr.save_registry(records, registry)
+    return records[key]
+
+
 def declare_joined_clock(out_path: "str | Path", manifest: dict, *, reviewed_by: str,
                          registry: Optional[Path] = None):
     """Add the joined file's clock record: the parents' configured clock, attributed to a reviewer.
 
     Refuses when the file's bytes no longer match the manifest, or when a record already exists."""
-    from data_ingestion import clock_registry as cr
-
-    if not reviewed_by.strip():
-        raise CorpusJoinError("a clock declaration needs an attributable reviewer")
-    sha = cr.sha256_file(Path(out_path))
-    if sha != manifest["output"]["sha256"]:
-        raise CorpusJoinError(f"{out_path}: bytes changed since the join (sha {sha[:12]}..)")
-    records = cr.load_registry(registry)
-    key = cr.normalize_key(out_path)
-    if key in records:
-        raise CorpusJoinError(f"{key} already has a clock record")
-    clocks = cr.load_clocks(registry)
-    clock = clocks.get(manifest["clock_id"])
-    if clock is None:
-        raise CorpusJoinError(f"clock {manifest['clock_id']!r} is not configured")
-    parents = ", ".join(f"{p['path']} ({p['sha256'][:12]})" for p in manifest["parents"])
-    records[key] = cr.ClockRecord(
-        path=key, sha256=sha, timezone="", user_reviewed=True, reviewed_by=reviewed_by,
-        reviewed_at=cr.utcnow_iso(),
-        notes=(f"STORY-87.3 join of {parents}; overlap rows byte-identical "
-               f"({sum(o['rows'] for o in manifest['overlaps'])}); clock inherited from the parents."),
-        provider=clock.provider, broker=clock.broker, clock_id=manifest["clock_id"])
-    cr.save_registry(records, registry)
-    return records[key]
+    return declare_derived_clock(
+        out_path, sha256=manifest["output"]["sha256"], clock_id=manifest["clock_id"], parents=manifest["parents"],
+        note=(f"STORY-87.3 join; overlap rows byte-identical ({sum(o['rows'] for o in manifest['overlaps'])})"),
+        reviewed_by=reviewed_by, registry=registry)

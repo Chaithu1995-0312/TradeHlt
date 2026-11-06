@@ -258,3 +258,43 @@ Belief Update / ROI / Goal: none (coordination).
 Open Questions: User relays the Codex prompt.
 Next Step: Await user approval.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 02:35 IST
+Topic: EPIC-87 Claude/Codex split queued (cross-link)
+Decision/Output: Codex stories: STORY-87.2, 87.6, 87.9, 87.10; Claude: 87.1, 87.3, 87.4, 87.5, 87.7, 87.8. Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: User relays the Codex prompt.
+Next Step: Await user approval.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 14:40 IST
+Topic: EPIC-87 single-owner (cross-link)
+Decision/Output: User ended parallel sessions; Claude owns every EPIC-87 story, the Codex assignments for 87.2/87.6/87.9/87.10 are superseded. Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: none.
+Next Step: see assistant_project.md.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 15:00 IST
+Topic: EPIC-87 decisions applied (cross-link)
+Decision/Output: Workflow note only: user answered the pre-registration questions; Claude built the look-ahead and controls alone (no side sessions). Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: none.
+Next Step: see assistant_project.md.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 16:05 IST
+Topic: EPIC-87 answers recorded and commit approved (cross-link)
+Decision/Output: Workflow note only: user accepted the controls gating rule, confirmed the MT5 data constraint, approved the commit; Claude carries the work alone. Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: none.
+Next Step: see assistant_project.md.
+---

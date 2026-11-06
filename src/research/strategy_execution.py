@@ -12,6 +12,7 @@ from pathlib import Path
 from src.control_plane.research_execution import (
     ROOT, OUTPUT, WINDOWS, _hash, _token, _folder, _claim_path, _plan_method,
     _source_hashes, _config, account_context, priced_specs, require_holdout_window, _write,
+    plan_timeframe, project_source,
 )
 
 
@@ -20,7 +21,7 @@ def _cost_model(specs, instrument):
     return ComponentCostModel.from_spec_block(dict(specs[instrument]['round_trip_cost']), instrument=instrument)
 
 
-def make_journal(config, instrument):
+def make_journal(config, instrument, *, next_trade_loss_lookahead=False):
     from core.position_sizing import AccountRules, NetTargetPolicy, floor_to_lot_step
     from features.market_calendar import calendar_for_instrument
     from runtime.backtest_v2 import CapitalCurve, SlippageModel, TradeJournal, MultiInstrumentRunner, ledger_tax_basis
@@ -50,7 +51,51 @@ def make_journal(config, instrument):
             priced = priced_specs(specs, instrument, price)
             return _cost_model(priced, instrument), priced
         journal.research_reprice = reprice
+    # Account-level gate limits (EPIC-87 STORY-87.5). Values come from the active account entry, else the
+    # risk gate's own (AccountRules.gate_limit, the same authority UltronRiskGate uses); never copied here.
+    gate = config['ultron_risk_gate']
+    journal.account_limits = {
+        'account_id': rules.account_id, 'capital_inr': rules.capital_inr,
+        'max_daily_loss_pct': rules.gate_limit('max_daily_loss_pct', gate),
+        'max_portfolio_risk_pct': rules.gate_limit('max_portfolio_risk_pct', gate),
+        'trade_risk_pct': rules.max_sl_fraction_of_capital * 100.0,
+        # EPIC-87 user decision 2026-11-06 (pre-registration section 5): the study also refuses a trade whose
+        # full-stop loss, added to the day's booked losses, would pass the daily cap. Off for every other caller.
+        'next_trade_loss_lookahead': bool(next_trade_loss_lookahead),
+        'day_basis': 'UTC calendar date of the decision bar',
+        'loss_basis': 'pre-tax INR losses of trades closed earlier that day; wins do not offset; percent of capital',
+    }
     return journal
+
+
+def account_gate(journal, *, timestamp, open_positions):
+    """Account C hard limits at admission (STORY-87.5), in UltronRiskGate's order and comparisons.
+
+    Check 4 (daily loss): refuse when that UTC day's realised losses are >= max_daily_loss_pct of capital.
+    Look-ahead (study only, `next_trade_loss_lookahead`): refuse when the day's booked losses plus this trade's
+    full-stop budget (`trade_risk_pct`, an upper bound on a stop's booked loss) would pass max_daily_loss_pct, so
+    a day cannot be taken past the cap by one more stop. A gap through the stop can still exceed the budget;
+    those days are counted, not hidden (`days_booked_over_cap`).
+    Check 5 (exposure): refuse when open risk + this trade's risk > max_portfolio_risk_pct.
+    Returns the refusal reason ('daily_loss_limit' / 'next_trade_loss_limit' / 'over_exposure') or None, plus the
+    measured values.
+    """
+    limits = journal.account_limits
+    moment = _naive(timestamp)
+    losses = math.fsum(-min(0.0, float(record.pnl_inr_pre_tax)) for record in journal.closed
+                       if record.closed_at is not None and _naive(record.closed_at).date() == moment.date()
+                       and _naive(record.closed_at) <= moment)
+    daily_loss_pct = losses / limits['capital_inr'] * 100.0
+    open_risk_pct = open_positions * limits['trade_risk_pct']
+    potential_loss_pct = daily_loss_pct + limits['trade_risk_pct']
+    measured = {'daily_loss_pct': daily_loss_pct, 'open_risk_pct': open_risk_pct, 'potential_loss_pct': potential_loss_pct}
+    if daily_loss_pct >= limits['max_daily_loss_pct']:
+        return 'daily_loss_limit', measured
+    if limits['next_trade_loss_lookahead'] and potential_loss_pct > limits['max_daily_loss_pct']:
+        return 'next_trade_loss_limit', measured
+    if open_risk_pct + limits['trade_risk_pct'] > limits['max_portfolio_risk_pct']:
+        return 'over_exposure', measured
+    return None, measured
 
 
 def bar_times(timestamp, timeframe):
@@ -84,6 +129,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
     from research.oracle.multi_tp_walk import multi_tp_walk
     from src.control_plane.backtest_lab_api import _group_stats
     from strategies.base_strategy import BaseStrategy
+    from research import route_controls
     external_prices = price_rows is not None
     price_rows = rows if price_rows is None else price_rows
     previous = -1
@@ -97,6 +143,8 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
     bars = [Bar(high=float(r['high']),low=float(r['low']),close=float(r['close']),open=float(r['open']),index=i) for i,r in enumerate(price_rows)]
     counters, errors, geometry, busy_until = Counter(), {}, {}, -1
     first_evaluated = last_evaluated = None
+    first_position = None   # first evaluated bar's position: the controls never draw before it
+    attempts = {}   # position -> what the account gate measured and decided (STORY-87.5/87.6)
     for i,row in enumerate(rows):
         position = int(row.get('_research_position', i))
         features = {key:float(row[key]) for key in CANONICAL_FEATURES}
@@ -119,6 +167,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             continue
         counters['evaluation_bars'] += 1
         first_evaluated = first_evaluated or timestamp
+        first_position = position if first_position is None else first_position
         last_evaluated = timestamp
         if result.signal not in ('BUY','SELL'):
             counters['no_trade'] += 1
@@ -141,6 +190,13 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             continue
         if not math.isclose(entry,candle['close'],rel_tol=0.0,abs_tol=1e-9):
             counters['unsupported_pending_entry'] += 1
+            continue
+        refusal, measured = account_gate(journal, timestamp=timestamp, open_positions=0 if journal.open_trade is None else 1)
+        attempts[position] = {**measured, 'gate': refusal or 'PASSED'}
+        if refusal is not None:
+            # Recorded like every other account refusal, so it carries its bar (STORY-87.1).
+            journal.on_rejected(refusal, position, timestamp, [])
+            counters[refusal] += 1
             continue
         atr = BaseStrategy._atr_price(features,candle['close'])
         trade = Trade(id=f'R-{position}',direction=Direction.LONG if direction=='LONG' else Direction.SHORT,entry_price=entry,sl_price=sl,tp1_price=tp,tp2_price=tp)
@@ -171,6 +227,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         # Keep both authorities visible: proposed strategy geometry and booked risk floor.
         decision = {'position':position,**bar_times(timestamp,timeframe)}
         geometry[position] = {'strategy_stop_price':strategy_stop,'effective_stop_price':effective_stop,
+            'account_admission':attempts[position],
             'bar_time':{'timeframe':timeframe,'clock_id':clock_id,'decision_bar':decision,
                         'fill_bar':{**decision,'fill_at':'decision_bar_close'},
                         'exit_bar':{'position':end,**bar_times(exit_ts,timeframe)}}}
@@ -192,12 +249,16 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             raise ValueError(f'Refusal at position {rejection.candle_index} is stamped with another bar; report refused')
         row['bar_time'] = {'timeframe':timeframe,'clock_id':clock_id,
                            'decision_bar':{'position':rejection.candle_index,**bar_times(rejection.timestamp,timeframe)}}
+        row['account_admission'] = attempts.get(rejection.candle_index)
         rejections.append(row)
     incomplete = any(row.get('carry_status') == 'UNMEASURED' for row in trades)
     stats = _group_stats([{'r':row['pnl_rr_net']} for row in trades])
     return {'status':'INCOMPLETE_STRATEGY_INPUTS' if counters['strategy_errors'] else 'INCOMPLETE_CARRY_COSTS' if incomplete else 'COMPLETED',
         'counters':dict(counters),'strategy_errors':errors,'trades':trades,
         'rejections':rejections, 'statistics':stats,
+        'controls':route_controls.compute(trades,[float(r['close']) for r in price_rows],direction=direction,first_position=first_position),
+        'refusals_by_reason':dict(Counter(row['reason'] for row in rejections)),
+        'account_limits':dict(journal.account_limits),
         'bar_time':{'timeframe':timeframe,'clock_id':clock_id,
                     'first_evaluated_bar':bar_times(first_evaluated,timeframe) if first_evaluated else None,
                     'last_evaluated_bar':bar_times(last_evaluated,timeframe) if last_evaluated else None},
@@ -242,9 +303,14 @@ def execute_request(path, instrument):
         raise ValueError('Corpus changed before execution')
     frame = corpus.frame(parse_dates=['timestamp'])
     frame['timestamp'] = pd.to_datetime(frame['timestamp'],utc=True).dt.tz_localize(None)
+    timeframe = plan_timeframe(plan)
+    if plan.get('projection') is not None:
+        # STORY-87.2: evaluate the declared in-memory projection of the admitted M15 corpus.
+        frame = project_source(corpus,frame,plan['projection'])
     a,b = (pd.Timestamp(value).tz_convert('UTC').tz_localize(None) if pd.Timestamp(value).tzinfo is not None else pd.Timestamp(value)
            for value in (source['start_utc'],source['end_utc']))
-    sample = frame[(frame.timestamp>=a)&(frame.timestamp<=b)]
+    from research.timeframe_build import FIRST_BAR,window_membership
+    sample = frame[window_membership(frame,a,b)]
     if req['window'] != 'full_run':
         sample = sample.tail(WINDOWS[req['window']])
     if sample.empty or len(sample) > max_bars:
@@ -260,24 +326,27 @@ def execute_request(path, instrument):
         # Declared warmup (recorded in the plan): state starts `warmup` bars before the window.
         history = history.tail(warmup)
     frame = pd.concat([history, sample]).copy()
+    frame = frame.drop(columns=[FIRST_BAR],errors='ignore')    # window bookkeeping, not a bar field
+    sample = sample.drop(columns=[FIRST_BAR],errors='ignore')
     if warmup is None and len(frame) > max_bars:
         raise ValueError(f'Feature history exceeds the {max_bars:,}-bar processing limit; no history is silently truncated')
     frame['_research_position'] = range(len(frame))
     price_rows = frame.to_dict('records')
     frame.attrs['instrument'] = instrument
-    print(f"SOURCE {source['path']} sha256={corpus.sha256} rows={len(frame)} evaluation_rows={len(sample)} timeframe={source['timeframe']}",flush=True)
-    pipeline = FeaturePipeline(frame,timeframe=source['timeframe'])
+    print(f"SOURCE {source['path']} sha256={corpus.sha256} rows={len(frame)} evaluation_rows={len(sample)} timeframe={timeframe}"
+          f"{' (projected from ' + source['timeframe'] + ')' if plan.get('projection') else ''}",flush=True)
+    pipeline = FeaturePipeline(frame,timeframe=timeframe)
     enriched,_ = pipeline.run()
     context = context_arrays(enriched,pipeline._fp_cfg['swing_window'])
     rows = enriched.to_dict('records')
     def context_for(i,row,features):
-        return row_context_values(context,i,{'instrument':instrument,'timeframe':source['timeframe'],'timestamp':row['timestamp']},features)
-    strategy = _STRATEGY_CLASSES[req['strategy_id']](instrument,source['timeframe'])
+        return row_context_values(context,i,{'instrument':instrument,'timeframe':timeframe,'timestamp':row['timestamp']},features)
+    strategy = _STRATEGY_CLASSES[req['strategy_id']](instrument,timeframe)
     ttl = config['setup']['trade_ttl_candles']
     if method == 'scanner_results':
-        report = scanner_attribution(plan,rows,price_rows,strategy,config,instrument=instrument,direction=req['direction'],start=start,end=end,ttl=ttl,timeframe=source['timeframe'],contexts=context_for)
+        report = scanner_attribution(plan,rows,price_rows,strategy,config,instrument=instrument,direction=req['direction'],start=start,end=end,ttl=ttl,timeframe=timeframe,contexts=context_for)
     else:
-        report = execute_frame(rows,strategy,make_journal(config,instrument),instrument=instrument,direction=req['direction'],timeframe=source['timeframe'],start=start,ttl=ttl,contexts=context_for,price_rows=price_rows,
+        report = execute_frame(rows,strategy,make_journal(config,instrument,next_trade_loss_lookahead=True),instrument=instrument,direction=req['direction'],timeframe=timeframe,start=start,ttl=ttl,contexts=context_for,price_rows=price_rows,
                                clock_id=corpus.clock.clock_id if corpus.clock else None)
         if method == 'holdout':
             report['verdict'] = holdout_verdict(report,plan['policy']['holdout'])
@@ -288,9 +357,9 @@ def execute_request(path, instrument):
         raise ValueError('Scanner records changed during execution; result invalidated')
     report.update(execution_id=execution_id,source_run_id=req['source_run_id'],selection={**req,'method':method},
         account_policy=plan['account'],source=source,config=identity,provenance=plan['source_hashes'],scope=plan['scope'],
-        evaluation={'start_utc':str(start),'end_utc':str(end),'timeframe':source['timeframe'],
+        evaluation={'start_utc':str(start),'end_utc':str(end),'timeframe':timeframe,'projection':plan.get('projection'),
                     'clock_id':corpus.clock.clock_id if corpus.clock else None,
-                    'last_bar_close_utc':bar_times(end,source['timeframe'])['bar_close_utc'],
+                    'last_bar_close_utc':bar_times(end,timeframe)['bar_close_utc'],
                     'source_rows':len(sample),'feature_history_rows':len(frame),
                     'warmup_bars_declared':warmup,'corpus_admission':corpus.admission_decision},
         measured_at=datetime.now(timezone.utc).isoformat(),
@@ -301,6 +370,10 @@ def execute_request(path, instrument):
             report['comparison']=FORMULA_REGISTRY['passive_benchmark.calculate'](rows=sample.to_dict('records'),config=config,instrument=instrument,report=report)
         except Exception as exc:
             report['comparison']={'status':'UNAVAILABLE','reason':f'{type(exc).__name__}: {exc}'}
+    if method != 'scanner_results':
+        # STORY-87.6: one evidence row per trade and refusal, written before the report so a failure leaves no report.
+        from research.route_evidence import write_evidence
+        write_evidence(path.parent,report)
     _write(path.parent/'report.json',report)
     return report
 
