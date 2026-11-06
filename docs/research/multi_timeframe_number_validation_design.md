@@ -122,7 +122,7 @@ This brings M15 back for this study only. Program 12 §1 retired M15 for the lad
 | Role | Window | Note |
 |---|---|---|
 | Train / exploration | 2024-05-22 .. 2026-07-05 | `data/mt5/XAUUSD_M15.csv` (to 2026-05-21) joined with the reviewed `data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv`, as one identified corpus (Corpus SSOT, F-119). The overlap from 2026-04-20 must match bar for bar before the join is accepted. |
-| **Holdout (user, 2026-11-06)** | **2026-07-06 .. 2026-10-06** | One shot per (instrument, direction, strategy, timeframe). Already touched by the H1 PDL-sweep rule, the H4 lower-wick rule and the Program 12 one-month slice (2026-07-07..08-06). Those rules may not be re-tested on it, and every holdout report says the window was touched. |
+| **Holdout (user, 2026-11-06)** | **2026-07-06 .. 2026-10-06** | One shot per (instrument, direction, strategy, timeframe); the research route enforces this key since STORY-87.4. Already touched by the H1 PDL-sweep rule, the H4 lower-wick rule and the Program 12 one-month slice (2026-07-07..08-06). Those rules may not be re-tested on it, and every holdout report says the window was touched. |
 | Final confirmation | 2027-01-07 .. 2027-03-31 | §4's only untouched window. Unchanged; not spent by this study. |
 
 **Built 2026-11-06 (STORY-87.3).** The joined corpus is `data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv`:

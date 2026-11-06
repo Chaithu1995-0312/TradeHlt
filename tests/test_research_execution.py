@@ -181,9 +181,13 @@ def test_fraction_fee_needs_a_price(config):
     assert execution.priced_specs(config['instrument_specs'],'XAUUSD',0.0) is config['instrument_specs']
 
 
-def ledger_plan(tmp_path,end,start='2024-01-01T00:00:00',strategy='S2',method='account_backtest',plan_id=None):
+def ledger_plan(tmp_path,end,start='2024-01-01T00:00:00',strategy='S2',method='account_backtest',plan_id=None,timeframe='M15'):
     request={'instrument':'XAUUSD','direction':'LONG','strategy_id':strategy,'fm_id':'FM-042','source_run_id':'r','window':'last_500','method':method}
-    plan={'request':request,'source':{'start_utc':start,'end_utc':end},'trial_key':execution.trial_key(request),'plan_id':plan_id or execution._token([start,end,strategy,method])}
+    source={'start_utc':start,'end_utc':end}
+    if timeframe is not None:
+        source['timeframe']=timeframe
+    plan={'request':request,'source':source,'trial_key':execution.trial_key(request,timeframe or 'M15'),
+          'plan_id':plan_id or execution._token([start,end,strategy,method,timeframe])}
     folder=tmp_path/plan['plan_id'];folder.mkdir(parents=True,exist_ok=True)
     execution._write(folder/'request.json',plan)
     return plan
@@ -195,8 +199,8 @@ def test_holdout_must_start_after_every_touch_and_is_one_shot(tmp_path,monkeypat
     ledger_plan(tmp_path,'2026-01-01T00:00:00Z',strategy='S9')  # another strategy does not count
     request={'instrument':'XAUUSD','direction':'LONG','strategy_id':'S2','fm_id':'FM-091','source_run_id':'h','window':'full_run','method':'holdout'}
     # the saved run starts in 2024; only the evaluated bars must be untouched
-    holdout={'request':request,'trial_key':execution.trial_key(request),'plan_id':'f'*64,
-             'source':{'start_utc':'2024-05-01T00:00:00','end_utc':'2026-03-01T00:00:00Z'},
+    holdout={'request':request,'trial_key':execution.trial_key(request,'M15'),'plan_id':'f'*64,
+             'source':{'start_utc':'2024-05-01T00:00:00','end_utc':'2026-03-01T00:00:00Z','timeframe':'M15'},
              'evaluation_window':{'start_utc':'2025-06-01T00:00:00','end_utc':'2026-03-01T00:00:00','bars':500}}
     with pytest.raises(ValueError,match='already researched'):
         execution.require_holdout_window(holdout)
@@ -206,6 +210,71 @@ def test_holdout_must_start_after_every_touch_and_is_one_shot(tmp_path,monkeypat
     execution.require_holdout_window(later)  # the claim owner may retry its own plan
     with pytest.raises(ValueError,match='already spent'):
         execution.require_holdout_window({**later,'plan_id':'e'*64,'request':{**later['request'],'fm_id':'FM-041'}})
+
+
+def _holdout(timeframe,start='2025-07-01T00:00:00Z',plan_id='d'*64):
+    request={'instrument':'XAUUSD','direction':'LONG','strategy_id':'S2','fm_id':'FM-091','source_run_id':'h','window':'full_run','method':'holdout'}
+    return {'request':request,'trial_key':execution.trial_key(request,timeframe),'plan_id':plan_id,
+            'source':{'start_utc':'2024-05-01T00:00:00','end_utc':'2026-03-01T00:00:00Z','timeframe':timeframe},
+            'evaluation_window':{'start_utc':start,'end_utc':'2026-03-01T00:00:00','bars':500}}
+
+
+def test_trial_key_separates_timeframes_and_requires_one():
+    # STORY-87.4. Catches: one holdout covering every timeframe, or a key built without a timeframe.
+    request={'instrument':'XAUUSD','direction':'LONG','strategy_id':'S2'}
+    keys={tf:execution.trial_key(request,tf) for tf in execution.TIMEFRAMES}
+    assert len(set(keys.values()))==len(execution.TIMEFRAMES)
+    assert execution.trial_key({**request,'fm_id':'FM-001'},'H1')==keys['H1']   # FM labels stay one trial
+    assert execution.legacy_trial_key(request) not in keys.values()
+    for bad in (None,'W1','m15'):
+        with pytest.raises(ValueError,match='Unsupported research timeframe'):
+            execution.trial_key(request,bad)
+    with pytest.raises(TypeError):
+        execution.trial_key(request)
+
+
+def test_exploration_on_one_timeframe_does_not_spend_another_timeframes_holdout(tmp_path,monkeypatch):
+    # STORY-87.4. Catches: an M15 exploration blocking an H1 holdout, or an H1 touch being ignored.
+    monkeypatch.setattr(execution,'OUTPUT',tmp_path)
+    ledger_plan(tmp_path,'2026-01-01T00:00:00Z',timeframe='M15')
+    execution.require_holdout_window(_holdout('H1'))                      # M15 touches do not count for H1
+    with pytest.raises(ValueError,match='XAUUSD LONG S2 M15 was already researched'):
+        execution.require_holdout_window(_holdout('M15'))
+    ledger_plan(tmp_path,'2026-01-01T00:00:00Z',timeframe='H1')
+    with pytest.raises(ValueError,match='S2 H1 was already researched'):
+        execution.require_holdout_window(_holdout('H1'))
+
+
+def test_a_ledger_plan_without_a_timeframe_counts_for_every_timeframe(tmp_path,monkeypatch):
+    # STORY-87.4. Catches: an old plan with no recorded timeframe being silently ignored.
+    monkeypatch.setattr(execution,'OUTPUT',tmp_path)
+    ledger_plan(tmp_path,'2026-01-01T00:00:00Z',timeframe=None)
+    for tf in ('M15','H4'):
+        with pytest.raises(ValueError,match='already researched'):
+            execution.require_holdout_window(_holdout(tf))
+
+
+def test_a_holdout_claimed_under_the_old_key_spends_every_timeframe(tmp_path,monkeypatch):
+    # STORY-87.4. Catches: the key change silently re-opening a holdout spent before 2026-11-06.
+    monkeypatch.setattr(execution,'OUTPUT',tmp_path)
+    plan=_holdout('H4')
+    execution._write(execution._claim_path(execution.legacy_trial_key(plan['request'])),{'plan_id':'c'*64},exclusive=True)
+    for tf in ('M5','M15','H4'):
+        with pytest.raises(ValueError,match='on every timeframe'):
+            execution.require_holdout_window(_holdout(tf))
+
+
+def test_a_per_timeframe_claim_spends_only_that_timeframe(tmp_path,monkeypatch):
+    # STORY-87.4. Catches: a claim on one timeframe blocking another, or a forged key passing.
+    monkeypatch.setattr(execution,'OUTPUT',tmp_path)
+    h1=_holdout('H1')
+    execution._write(execution._claim_path(h1['trial_key']),{'plan_id':h1['plan_id']},exclusive=True)
+    with pytest.raises(ValueError,match='already spent for XAUUSD LONG S2 H1'):
+        execution.require_holdout_window(_holdout('H1',plan_id='b'*64))
+    execution.require_holdout_window(_holdout('H4',plan_id='b'*64))
+    forged={**_holdout('H4',plan_id='a'*64),'trial_key':h1['trial_key']}
+    with pytest.raises(ValueError,match='does not match'):
+        execution.require_holdout_window(forged)
 
 
 def test_holdout_verdict_follows_the_preregistered_rule():
@@ -423,8 +492,9 @@ def test_data_window_source_uses_only_clock_reviewed_exactly_named_corpora(tmp_p
     import pandas as pd
     from data_ingestion import clock_registry,corpus_store
     data=tmp_path/'data';data.mkdir()
-    for name in ('BTCUSDT_M15.csv','BTCUSDT_M15_setups.csv','BTCUSDT_H1.csv'):(data/name).write_text('x')
+    for name in ('BTCUSDT_M15.csv','BTCUSDT_M15_setups.csv','BTCUSDT_H1.csv','BTCUSDT_W1.csv'):(data/name).write_text('x')
     records={'data/BTCUSDT_M15.csv':SimpleNamespace(user_reviewed=True,clock_id='binance_utc',reviewed_by='u'),
+             'data/BTCUSDT_W1.csv':SimpleNamespace(user_reviewed=True,clock_id='binance_utc',reviewed_by='u'),
              'data/BTCUSDT_M15_setups.csv':SimpleNamespace(user_reviewed=True,clock_id='binance_utc',reviewed_by='u'),
              'data/BTCUSDT_H1.csv':SimpleNamespace(user_reviewed=False,clock_id=None,reviewed_by=None)}
     monkeypatch.setattr(clock_registry,'load_registry',lambda:records)
@@ -432,7 +502,7 @@ def test_data_window_source_uses_only_clock_reviewed_exactly_named_corpora(tmp_p
     stamps=pd.date_range('2025-06-30 23:45',periods=6,freq='15min')
     monkeypatch.setattr(corpus_store,'load',lambda *a,**k:SimpleNamespace(sha256='abc',frame=lambda **kw:pd.DataFrame({'timestamp':stamps})))
     listed=execution.research_corpora('BTCUSDT')['corpora']
-    assert [row['path'] for row in listed]==['data/BTCUSDT_M15.csv']  # unreviewed and derived files are excluded
+    assert [row['path'] for row in listed]==['data/BTCUSDT_M15.csv']  # unreviewed, derived and W1 (no bar width) files are excluded
     assert listed[0]['date_range']=={'status':'AVAILABLE','min_date':'2025-06-30','max_date':'2025-07-01','basis':'UTC'}
     source=execution._source_run('BTCUSDT','corpus:data/BTCUSDT_M15.csv@2025-07-01..2025-07-01')
     assert (source['start_utc'],source['end_utc'],source['timeframe'])==('2025-07-01T00:00:00','2025-07-01T01:00:00','M15')
@@ -463,3 +533,30 @@ def test_corpus_date_ranges_use_actual_utc_extrema_and_isolate_unreadable_files(
     assert rows['M15']=={'status':'AVAILABLE','min_date':'2025-06-30','max_date':'2025-07-03','basis':'UTC'}
     assert rows['H1']['status']=='UNAVAILABLE'
     assert rows['H4']=={'status':'UNAVAILABLE','reason':'Unreadable test file'}
+
+
+def test_route_lists_m5_and_a_corpus_in_a_subfolder(tmp_path,monkeypatch):
+    # STORY-87.4. Catches: M5 missing from the route, or the joined corpus folder layout not being listed.
+    import pandas as pd
+    from data_ingestion import clock_registry,corpus_store
+    records={}
+    for key in ('data/mt5/XAUUSD_M5.csv','data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv'):
+        (tmp_path/key).parent.mkdir(parents=True,exist_ok=True);(tmp_path/key).write_text('x')
+        records[key]=SimpleNamespace(user_reviewed=True,clock_id='mt5_icmarkets_xau',reviewed_by='u')
+    monkeypatch.setattr(clock_registry,'load_registry',lambda:records)
+    monkeypatch.setattr(execution,'ROOT',tmp_path)
+    monkeypatch.setattr(corpus_store,'load',lambda *a,**k:SimpleNamespace(frame=lambda **kw:pd.DataFrame({'timestamp':['2026-07-05 22:00:00']})))
+    listed={row['path']:row['timeframe'] for row in execution.research_corpora('XAUUSD')['corpora']}
+    assert listed=={'data/mt5/XAUUSD_M5.csv':'M5','data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv':'M15'}
+
+
+_JOINED='data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv'
+
+
+@pytest.mark.skipif(not (Path(__file__).resolve().parents[1]/_JOINED).is_file(),reason='joined XAUUSD corpus is local data (gitignored)')
+def test_real_route_lists_the_joined_corpus_through_the_holdout_end():
+    rows={row['path']:row for row in execution.research_corpora('XAUUSD')['corpora']}
+    assert rows[_JOINED]['timeframe']=='M15' and rows[_JOINED]['clock_id']=='mt5_icmarkets_xau'
+    assert rows[_JOINED]['date_range']=={'status':'AVAILABLE','min_date':'2024-05-21','max_date':'2026-10-06','basis':'UTC'}
+    source=execution._source_run('XAUUSD','corpus:'+_JOINED+'@2026-07-05..2026-10-06')
+    assert (source['start_utc'],source['end_utc'],source['timeframe'])==('2026-07-05T22:00:00','2026-10-06T16:45:00','M15')

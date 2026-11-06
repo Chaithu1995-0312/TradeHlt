@@ -2,8 +2,10 @@
 
 Three methods, all launched and monitored from the dashboard:
   account_backtest — exploration on any saved window (each launch is a ledger touch);
-  holdout          — one shot per (instrument, direction, strategy) on a window that starts
-                     after every touch this route has recorded for that key;
+  holdout          — one shot per (instrument, direction, strategy, timeframe) on a window that
+                     starts after every touch this route has recorded for that key (EPIC-87
+                     STORY-87.4; a claim made before the timeframe joined the key covers every
+                     timeframe);
   scanner_results  — re-walks recorded scanner detections and splits them by whether the
                      selected strategy agreed on that bar.
 No live orders, production mutation, parameter search or model promotion. FM selection
@@ -51,9 +53,30 @@ def utc(value):
     return moment.astimezone(timezone.utc).replace(tzinfo=None) if moment.tzinfo is not None else moment
 
 
-def trial_key(request):
-    """One trial per (instrument, direction, strategy): FM labels are observation focuses, not variants."""
+def trial_key(request, timeframe):
+    """One trial per (instrument, direction, strategy, timeframe); FM labels are observation focuses, not variants.
+
+    The same strategy on another timeframe is a different trial (EPIC-87 STORY-87.4): it reads different bars.
+    """
+    if timeframe not in TIMEFRAMES:
+        raise ValueError(f'Unsupported research timeframe {timeframe!r}; expected one of {TIMEFRAMES}')
+    return hashlib.sha256('|'.join((request['instrument'], request['direction'], request['strategy_id'], timeframe)).encode()).hexdigest()
+
+
+def legacy_trial_key(request):
+    """The key used before 2026-11-06: one trial per (instrument, direction, strategy) on every timeframe.
+
+    A holdout claimed under it spent that strategy on all timeframes, so it still refuses every timeframe."""
     return hashlib.sha256('|'.join((request['instrument'], request['direction'], request['strategy_id'])).encode()).hexdigest()
+
+
+def _touches(item, request, timeframe):
+    """Did a ledger plan research this trial? A plan without a recorded timeframe counts for every timeframe."""
+    other = item['request']
+    if (other['instrument'], other['direction'], other['strategy_id']) != (request['instrument'], request['direction'], request['strategy_id']):
+        return False
+    recorded = item.get('source', {}).get('timeframe')
+    return recorded is None or recorded == timeframe
 
 
 def _plan_method(plan):
@@ -79,19 +102,28 @@ def _claim_path(key):
 
 def require_holdout_window(plan):
     """One shot per trial key, and only on data this route has not already touched for that key."""
-    key = plan['trial_key']
+    request, timeframe = plan['request'], plan['source']['timeframe']
+    key = trial_key(request, timeframe)
+    if plan['trial_key'] != key:
+        raise ValueError('Holdout plan carries a trial key that does not match its instrument/direction/strategy/timeframe')
+    label = f"{request['instrument']} {request['direction']} {request['strategy_id']} {timeframe}"
+    legacy = _claim_path(legacy_trial_key(request))
+    if legacy.is_file():
+        owner = json.loads(legacy.read_text(encoding='utf-8'))
+        raise ValueError(f"Holdout already spent for {request['instrument']} {request['direction']} {request['strategy_id']} on every "
+                         f"timeframe (claimed before timeframes were separate; execution {owner.get('plan_id')}).")
     claim = _claim_path(key)
     if claim.is_file():
         owner = json.loads(claim.read_text(encoding='utf-8'))
         if owner.get('plan_id') != plan.get('plan_id'):
-            raise ValueError(f"Holdout already spent for {plan['request']['instrument']} {plan['request']['direction']} "
-                             f"{plan['request']['strategy_id']} (execution {owner.get('plan_id')}). A strategy gets one holdout.")
+            raise ValueError(f"Holdout already spent for {label} (execution {owner.get('plan_id')}). "
+                             f"A strategy gets one holdout per timeframe.")
         return
     touched = [utc(item['source']['end_utc']) for item in _ledger()
-               if item.get('plan_id') != plan.get('plan_id') and trial_key(item['request']) == key]
+               if item.get('plan_id') != plan.get('plan_id') and _touches(item, request, timeframe)]
     start = utc(plan['evaluation_window']['start_utc'])
     if touched and start <= max(touched):
-        raise ValueError(f'Holdout window starts {start.isoformat()} but this strategy/direction was already researched '
+        raise ValueError(f'Holdout window starts {start.isoformat()} but {label} was already researched '
                          f'through {max(touched).isoformat()}. Choose a saved run that starts after that date.')
 
 
@@ -215,7 +247,9 @@ def account_context(config, instrument, direction):
 
 
 CORPUS_SOURCE = re.compile(r'corpus:(?P<path>[A-Za-z0-9_./-]+)@(?P<start>\d{4}-\d{2}-\d{2})\.\.(?P<end>\d{4}-\d{2}-\d{2})')
-TIMEFRAMES = ('M15', 'H1', 'H4', 'D1')
+# Timeframes this route can read from a file. W1/MN1 follow the market calendar and have no fixed bar width
+# (strategy_execution.bar_times refuses them); they join once a calendar-built corpus exists (STORY-87.2).
+TIMEFRAMES = ('M5', 'M15', 'H1', 'H4', 'D1')
 
 
 def research_corpora(instrument):
@@ -228,7 +262,7 @@ def research_corpora(instrument):
     rows = []
     for key, record in sorted(load_registry().items()):
         name = Path(key).name
-        match = re.fullmatch(re.escape(instrument) + r'_(M15|H1|H4|D1)\.csv', name)
+        match = re.fullmatch(re.escape(instrument) + '_(' + '|'.join(TIMEFRAMES) + r')\.csv', name)
         path = ROOT / key
         if not (match and record.user_reviewed and key.startswith('data/') and path.is_file()):
             continue
@@ -299,7 +333,7 @@ def _source_run(instrument, source_run_id):
     if clock.status != 'RESOLVED':
         raise ValueError('Source run clock is unresolved: ' + clock.note)
     timeframe = ssot['timeframe']
-    if timeframe not in ('M15', 'H1', 'H4', 'D1'):
+    if timeframe not in TIMEFRAMES:
         raise ValueError('Unsupported recorded timeframe')
     period = manifest['corpus']
     return {'path': path.relative_to(ROOT).as_posix(), 'sha256': digest, 'timeframe': timeframe,
@@ -369,7 +403,7 @@ def prepare_execution(body):
             'source_hashes':_source_hashes(), 'capability_provenance':caps['provenance'],
             'exit_policy':'Strategy-native final target, full position, SL-first, configured TTL or window-end market close',
             'scope':'Isolated registered strategy; no CRT/Fusion veto or live order path; selected FM is an observation focus, not an ablation',
-            'validation':VALIDATION[method], 'trial_key':trial_key(request),
+            'validation':VALIDATION[method], 'trial_key':trial_key(request, source['timeframe']),
             'max_evaluation_bars':policy['exploration']['max_evaluation_bars'],
             'policy':{'exploration':policy['exploration'], **({'holdout':policy['holdout']} if method=='holdout' else {}),
                       **({'scanner_attribution':policy['scanner_attribution']} if method=='scanner_results' else {})}}
@@ -417,7 +451,7 @@ def launch_execution(body, manager):
             _write(_claim_path(plan['trial_key']), {'plan_id':plan['plan_id'],'request':plan['request'],
                    'claimed_at':datetime.now(timezone.utc).isoformat()}, exclusive=True)
         except FileExistsError:
-            raise ValueError('Holdout already spent for this strategy and direction') from None
+            raise ValueError('Holdout already spent for this strategy, direction and timeframe') from None
     record = manager.create_run('research.strategy_hypothesis', {'request':str((folder / 'request.json').relative_to(ROOT)), 'instrument':plan['request']['instrument']})
     _write(pointer, {'job_id':record.run_id,'execution_id':plan['plan_id']}, exclusive=True)
     return {'ok':True,'execution_id':plan['plan_id'],'job':manager.snapshot(record),'reused':False}

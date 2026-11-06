@@ -1,12 +1,12 @@
 {
   "_comment": "Pre-registered rules for UI-launched Strategy / FM hypothesis research (src/control_plane/research_execution.py, src/research/strategy_execution.py). Declared 2026-11-01 (user: research is triggered and monitored from the UI only; enable later windows, holdout, BTCUSDT spot and scanner attribution). Every execution plan embeds this file's values, so a plan_id commits to the rules it was judged by; changing a value changes later plans, never an earlier verdict.",
   "exploration": {
-    "_comment": "Exploration may read any saved window. Every launched exploration is a touch on (instrument, direction, strategy) in the route ledger results/research_execution; a later holdout for that key must start after the latest touched end. The ledger knows only this route, not studies run elsewhere in the repository. warmup_bars: feature/strategy state starts this many corpus bars before the evaluation window (declared, recorded in every plan); state older than that is not carried. Applies to every method.",
+    "_comment": "Exploration may read any saved window. Every launched exploration is a touch on (instrument, direction, strategy, timeframe) in the route ledger results/research_execution; a later holdout for that key must start after the latest touched end. The ledger knows only this route, not studies run elsewhere in the repository. warmup_bars: feature/strategy state starts this many corpus bars before the evaluation window (declared, recorded in every plan); state older than that is not carried. Applies to every method.",
     "max_evaluation_bars": 20000,
     "warmup_bars": 5000
   },
   "holdout": {
-    "_comment": "One shot per (instrument, direction, strategy). The FM is an observation focus of one unchanged strategy, so different FM labels are the same trial and share the claim. PASS needs the trade count AND a positive bootstrap lower bound on mean net R. A PASS is evidence, not production authority (CLAUDE.md 6.5).",
+    "_comment": "One shot per (instrument, direction, strategy, timeframe) since 2026-11-06 (EPIC-87 STORY-87.4); a claim made before then covers every timeframe, and a ledger plan with no recorded timeframe counts as a touch on every timeframe. The FM is an observation focus of one unchanged strategy, so different FM labels are the same trial and share the claim. PASS needs the trade count AND a positive bootstrap lower bound on mean net R. A PASS is evidence, not production authority (CLAUDE.md 6.5).",
     "min_trades": 30,
     "bootstrap_resamples": 2000,
     "bootstrap_seed": 20261101,

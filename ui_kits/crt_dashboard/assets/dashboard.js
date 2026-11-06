@@ -3345,7 +3345,7 @@ function ResearchExecutionPanel({
   const active = job && !['succeeded', 'failed', 'stopped'].includes(job.status);
   const intro = {
     account_backtest: "The strategy keeps its configured rules and books trades with the current account rules on the chosen source window. The FM is an observation focus, not a new filter. Each launch is recorded as research on this strategy and direction, which later holdouts must start after.",
-    holdout: 'One shot. The strategy and direction get a single holdout on bars that start after everything this route has already researched for them. The pass rule is fixed in advance and shown in the plan. Once launched, no second holdout is accepted for this strategy and direction, whatever the FM.',
+    holdout: 'One shot. The strategy and direction get a single holdout per timeframe, on bars that start after everything this route has already researched for them on that timeframe. The pass rule is fixed in advance and shown in the plan. Once launched, no second holdout is accepted for this strategy, direction and timeframe, whatever the FM.',
     scanner_results: "Recorded scanner detections in the window are re-walked through the canonical exit (stored outcomes are ignored) and split by whether this strategy gave the same direction on that bar. This attributes scanner outcomes to the strategy without booking an account."
   }[method];
   return React.createElement("section", {

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **IN PROGRESS.** STORY-87.3 (corpus join) and STORY-87.1 (bar-time record, research route) built and tested; nothing measured; no commit. |
+| Status | **IN PROGRESS.** Built and tested: STORY-87.3 (corpus join) and STORY-87.1 (bar-time record, research route), both committed in `74f3ff54`; STORY-87.4 (timeframe in the holdout key), §2.3, not yet committed. Nothing measured. |
 | Date | 2026-11-06 |
 | Design | [`docs/research/multi_timeframe_number_validation_design.md`](../research/multi_timeframe_number_validation_design.md) §7 |
 | Queue | `multi_llm/build_queue.jsonl`, EPIC-87 (STORY-87.1 … 87.10) |
@@ -84,13 +84,44 @@ is **not** changed: another session holds uncommitted edits in it (see §5).
   - A refusal stamped with a different bar than its position is refused the same way.
 - `scanner_attribution` now takes `timeframe` explicitly, like `execute_frame`.
 
+### 2.3 STORY-87.4 — one holdout per timeframe; the route reads M5 and the joined corpus
+
+**Why.** The one-shot key was (instrument, direction, strategy). A holdout of S2 on M15 would therefore have spent
+S2's holdout on H1, H4 and D1 too, and an M15 exploration would have counted as research on every timeframe.
+A strategy on another timeframe reads different bars, so it is a different trial.
+
+**Code** (`src/control_plane/research_execution.py`):
+
+| Change | Behaviour |
+|---|---|
+| `trial_key(request, timeframe)` | sha256 of instrument, direction, strategy and timeframe. The timeframe is required and must be in `TIMEFRAMES`; there is no default. FM labels are still one trial. |
+| `legacy_trial_key(request)` | The pre-2026-11-06 key. A holdout claimed under it covers every timeframe, so it refuses a holdout on any timeframe. No such claim exists today. |
+| `_touches(item, request, timeframe)` | Only explorations on the same timeframe count as earlier research. A ledger plan without a recorded timeframe counts for every timeframe. All 9 saved plans record M15. |
+| `require_holdout_window` | Recomputes the key from the plan's request and `source.timeframe`, and refuses a plan whose stored key differs. Messages name the timeframe. |
+| `TIMEFRAMES = ('M5', 'M15', 'H1', 'H4', 'D1')` | M5 added. The corpus filename pattern and `_source_run` read this one tuple instead of two literal copies. W1/MN1 stay out: they have no fixed bar width (`bar_times` refuses them), and no W1 corpus exists until STORY-87.2. |
+
+**Evidence.** The route lists the joined corpus:
+- `data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv`, M15, clock `mt5_icmarkets_xau`, 2024-05-21 → 2026-10-06 UTC.
+- `corpus:<that path>@2026-07-05..2026-10-06` resolves to exactly the holdout bars, 2026-07-05 22:00 → 2026-10-06 16:45 UTC.
+
+M5 (`data/mt5/XAUUSD_M5.csv`) is listed but still cannot execute: its clock record has no `clock_id`, so admission
+refuses it until the user declares one.
+
+**Rule text updated** wherever it appears:
+- `configs/research/hypothesis_research_policy.json` (exploration and holdout `_comment`);
+- the dashboard help text in `ui_kits/crt_dashboard/assets/dashboard.js` and `researchRecords.jsx`;
+- `ui_kits/crt_dashboard/README.md`.
+
+The policy values are unchanged.
+
 ## 3. Tests
 
 | File | Tests | What each would catch |
 |---|---|---|
 | `tests/test_corpus_join.py` (new) | 8 | A lost, duplicated or reordered row. A changed line ending. One differing overlap bar. A bar missing from one parent inside the overlap. Mixed or missing clocks. Mismatched headers or unordered parents. An overwrite. Admitted bytes or clock differing from the manifest. An unattributed or stale clock declaration. A drift in the real join's counts (skipped where the local data is absent). |
 | `tests/test_bar_time_record.py` (new) | 6 | A record shifted by one bar. A wrong exit bar. A hard-coded 15-minute width. A guessed W1 width. A report window that cannot be traced to bars. A refusal without its bar. A booking stamped with another bar. |
-| `tests/test_research_execution.py` (3 tests edited) | 32 total | The worker test's fake corpus now has a clock; it checks that `clock_id`, `timeframe` and `last_bar_close_utc` reach the report. The scanner test checks the detection's bar record. Two scanner calls pass `timeframe`. |
+| `tests/test_research_execution.py`, STORY-87.4 | +7 (39 total) | An M15 exploration blocking an H1 holdout. An H1 touch being ignored. A key without a timeframe. An old plan with no timeframe being ignored. The key change re-opening a holdout claimed under the old key. A claim on one timeframe blocking another. A forged key. M5 or a subfolder corpus missing from the route. Also a real-data check that the route lists the joined corpus and resolves the exact holdout bars (skipped where the local data is absent). The existing holdout test and ledger helper now carry a timeframe. A W1 file is shown to be excluded from the route. |
+| `tests/test_research_execution.py` (3 tests edited) | 32 total at STORY-87.1 | The worker test's fake corpus now has a clock; it checks that `clock_id`, `timeframe` and `last_bar_close_utc` reach the report. The scanner test checks the detection's bar record. Two scanner calls pass `timeframe`. |
 
 **Planted-break check: 9 of 9 caught.** Each break was a single changed line, run against the named test.
 
@@ -107,6 +138,18 @@ is **not** changed: another session holds uncommitted edits in it (see §5).
 | strategy_execution | scanner exit bar = decision bar | caught |
 
 A control run with no break planted passed.
+
+**STORY-87.4 planted breaks: 6 of 6 caught**, all in memory only, against a control that passes:
+- the key ignores the timeframe;
+- every same-strategy touch counts on every timeframe;
+- a plan without a timeframe is ignored;
+- the legacy-claim check is removed;
+- the forged-key check is removed;
+- M5 is dropped from `TIMEFRAMES`.
+
+Related runs after STORY-87.4:
+- `test_research_execution` + `test_bar_time_record` + `test_dashboard_operations`: 69 passed, 1 failed (the stale paper daily-limit test below);
+- `test_equation_chain`, which calls `research_corpora`: 6 passed.
 
 - The first seven breaks were written to disk and restored.
 - One write hit `Errno 22`. That was most likely the coverage run reading the file. The planted width break was then
@@ -128,7 +171,7 @@ A control run with no break planted passed.
 | Story | Owner | Blocked by | Note |
 |---|---|---|---|
 | 87.1 rest | Claude | other session's `backtest_v2.py` edits | Same record on the backtest ledger, once that file is free |
-| 87.4 | Claude | 87.3 ✔ | Timeframe in the one-shot trial key (`research_execution.py:54-56`). Route lists the joined corpus. M5/W1 widths. |
+| 87.4 | Claude | — | **Done** (§2.3). W1/MN1 calendar widths move to after 87.2, which builds the W1 corpus. |
 | 87.2 | Codex | M5 clock (user) | `data/mt5/XAUUSD_M5.csv` has no `clock_id`; only the user can declare one |
 | 87.5 | Claude | — | Account C daily-loss and open-risk caps on a running balance; refusal reason per constraint |
 | 87.6 | Codex | 87.1, 87.5 | Per-trade evidence via `research.trade_trace` |
@@ -143,16 +186,20 @@ A control run with no break planted passed.
   - `src/runtime/backtest_v2.py` has another session's uncommitted edits (46+/8−). This work does not touch it.
   - A Codex full-suite coverage run started 2026-11-06 01:25 and imported these modules before they changed. Its
     coverage numbers for `strategy_execution.py` and `test_research_execution.py` describe the earlier code.
-- **Nothing committed.** The new and changed files are:
-  - `src/data_ingestion/corpus_join.py`
-  - `src/research/strategy_execution.py`
-  - `tests/test_corpus_join.py`
-  - `tests/test_bar_time_record.py`
-  - `tests/test_research_execution.py`
-  - `configs/data_provenance/ohlcv_clock_registry.json`
-  - this doc
-  - design doc §7.2
-  - `multi_llm/build_queue.jsonl`
+- **Commits.**
+  - STORY-87.1 and 87.3 are in `74f3ff54`, committed 2026-11-06 with `--no-verify` by user decision. The floor's only
+    red was the known decision-chain check.
+  - STORY-87.4 is not committed yet. Its changes are in:
+    - `src/control_plane/research_execution.py`
+    - `tests/test_research_execution.py`
+    - `configs/research/hypothesis_research_policy.json`
+    - the three `ui_kits/crt_dashboard/` files
+    - this doc
+    - the design doc
+    - `multi_llm/build_queue.jsonl`
+- **Existing plans.** `configs/` is part of the plan's source hashes, so the policy-comment edit changes the source
+  hash. The 9 saved route plans have already run, so nothing is lost. A plan prepared before this change and launched
+  after it would be refused as "source changed", which is the existing fail-closed behaviour.
 - **No measurement has run.** No result exists to read, so no finding is registered.
 
 ## 6. Reproduce

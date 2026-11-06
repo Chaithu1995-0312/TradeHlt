@@ -115,10 +115,10 @@ The Strategy / FM hypothesis builder launches and monitors research from the UI
 
 Every method reads either the selected saved run (it must carry a bound corpus
 manifest) or a **date window from reviewed market data**: any clock-reviewed file named
-exactly `<INSTRUMENT>_<M15|H1|H4|D1>.csv` under `data/`, loaded through the corpus SSOT
+exactly `<INSTRUMENT>_<M5|M15|H1|H4|D1>.csv` under `data/` (any subfolder), loaded through the corpus SSOT
 in UTC (`/api/research_corpora`). Dates are UTC and the end date is inclusive.
-- **Holdout** (`holdout`): one shot per instrument, direction and strategy, whatever
-  the FM. The evaluated bars are fixed at preflight and must start after everything
+- **Holdout** (`holdout`): one shot per instrument, direction, strategy and timeframe,
+  whatever the FM (timeframe added 2026-11-06; an older claim covers every timeframe). The evaluated bars are fixed at preflight and must start after everything
   this route already researched for that key. Pass rule (trade count plus a positive
   bootstrap lower bound on mean net R) is pre-registered in
   `configs/research/hypothesis_research_policy.json` and embedded in the plan. The

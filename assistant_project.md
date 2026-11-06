@@ -337,3 +337,23 @@ Belief Update / ROI / Goal: none (verification).
 Open Questions: Commit approval.
 Next Step: Await user.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 03:55 IST
+Topic: EPIC-87 STORY-87.4 — one holdout per (instrument, direction, strategy, timeframe); route reads M5 and the joined corpus
+Decision/Output: src/control_plane/research_execution.py: trial_key(request, timeframe) (timeframe required, must be in TIMEFRAMES); legacy_trial_key(request) claims (pre-2026-11-06) still refuse every timeframe; _touches() counts only same-timeframe explorations, and a plan with no recorded timeframe counts for every timeframe (all 9 saved plans record M15; 0 holdout claims exist); require_holdout_window recomputes the key from request+source.timeframe and refuses a forged key; TIMEFRAMES = M5/M15/H1/H4/D1 drives the corpus filename pattern and _source_run (W1/MN1 wait for STORY-87.2: no fixed bar width, no W1 corpus). Rule text updated in configs/research/hypothesis_research_policy.json comments, ui_kits/crt_dashboard dashboard.js + researchRecords.jsx help text and README (values unchanged). Tests: +7 in tests/test_research_execution.py (39 pass), incl. a real-data check that the joined corpus lists 2024-05-21..2026-10-06 and corpus:...@2026-07-05..2026-10-06 resolves to 2026-07-05 22:00..2026-10-06 16:45 UTC. Planted breaks 6/6 caught in memory, control passes. Related: 69 passed / 1 known stale (paper daily limit); test_equation_chain 6 passed. Docs: implementation doc section 2.3 + tests + commits; design doc 7.2 note. STORY-87.4 -> done.
+Belief Update / ROI / Goal: Goal: honest one-shot holdouts per timeframe. Belief: before this, one holdout on M15 would have spent the strategy on every timeframe; now each timeframe is its own trial and old claims stay spent. Knowledge ROI: medium. Action: next STORY-87.5 (Account C daily-loss / open-risk caps).
+Open Questions: Commit approval; M5 clock declaration.
+Next Step: Floor result; commit on approval.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-06 04:15 IST
+Topic: Governance floor after STORY-87.4
+Decision/Output: check_governance_invariants --all: 2 failed. (1) known test_decision_chain_source_and_alias_floor (wave1 merge). (2) test_session_log_entry_count_is_bounded: the shared working copy of assistant_project.md holds 32 entries (cap 30) because other sessions' uncommitted entries sit there too; HEAD holds 24, so a commit of HEAD + this session's STORY-87.4 entry holds 25 and passes. Not rotated: rotation would move other sessions' uncommitted entries into the archive.
+Belief Update / ROI / Goal: none (verification).
+Open Questions: Commit approval for STORY-87.4.
+Next Step: Await user.
+---
