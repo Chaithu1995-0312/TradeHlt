@@ -22,6 +22,11 @@ field). Writes JSON only; no economic claim, no authority.
 
 Usage:
     python scripts/analysis/build_equation_map.py [--out results/equation_map/equation_map.json]
+    python scripts/analysis/build_equation_map.py --publish          # HtmlArtifacts/equation_map.html
+    python scripts/analysis/build_equation_map.py --check-published  # exit 1 if that page is stale
+
+The published page drops the build time and the local GPU status so it is reproducible; it links
+each FM row to its definition in HtmlArtifacts/fm_schema_names_aliases_formulas.html.
 """
 from __future__ import annotations
 
@@ -62,6 +67,37 @@ def _citation(obj) -> str:
 
 # ── layer 1: FM features ──────────────────────────────────────────────────────
 
+_TEMPLATE_KINDS = re.compile(r"\bFor kind in \{([^}]*)\}")
+_TEMPLATE_SUFFIX = re.compile(r"\{kind\}(_\w+)")
+_ID_SHAPE = re.compile(r"[A-Z]{2,4}-\d{3}")
+
+
+def _templated_names(formula) -> list[str]:
+    """Column names a templated formula produces: `For kind in {a, b}: {kind}_x ...` -> a_x, b_x."""
+    if not isinstance(formula, str):
+        return []
+    m = _TEMPLATE_KINDS.search(formula)
+    if not m:
+        return []
+    kinds = [k.strip() for k in m.group(1).split(",") if k.strip()]
+    return [f"{k}{s}" for k in kinds for s in sorted(set(_TEMPLATE_SUFFIX.findall(formula)))]
+
+
+def declared_ids(ontology) -> set[str]:
+    """Every id the ontology declares with an `id:` key (FM-*, SP-*, ...), at any depth."""
+    out: set[str] = set()
+    stack = [ontology]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            if isinstance(node.get("id"), str) and _ID_SHAPE.fullmatch(node["id"]):
+                out.add(node["id"])
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+    return out
+
+
 def fm_layer(ontology: dict, canonical: list[str]) -> tuple[list[dict], dict[str, str]]:
     """Every FM-* node, and an index name/alias/vector_key -> FM id."""
     nodes: list[dict] = []
@@ -70,7 +106,9 @@ def fm_layer(ontology: dict, canonical: list[str]) -> tuple[list[dict], dict[str
     def visit(section: str, key, node) -> None:
         if isinstance(node, dict):
             fid = node.get("id")
-            if isinstance(fid, str) and fid.startswith("FM-"):
+            # Only named entries are FM nodes; an id inside a list (e.g. `distinct_from: [{id: FM-011}]`)
+            # is a cross-reference to another entry, not a second definition.
+            if isinstance(fid, str) and fid.startswith("FM-") and isinstance(key, str):
                 lineage = node.get("lineage") or {}
                 vector_key = lineage.get("vector_key") if isinstance(lineage, dict) else None
                 name = key if isinstance(key, str) else (node.get("name") or fid)
@@ -84,7 +122,10 @@ def fm_layer(ontology: dict, canonical: list[str]) -> tuple[list[dict], dict[str
                     "vector_slot": canonical.index(slot_name) if slot_name else None,
                     "vector_key": slot_name,
                 })
-                for alias in [name, vector_key, *(node.get("aliases") or [])]:
+                # The id itself is a valid reference (many `depends_on` lists name inputs by id), as are
+                # the per-kind columns of a templated formula ("For kind in {a, b}: {kind}_zone_side ...").
+                for alias in [name, vector_key, fid, *(node.get("aliases") or []),
+                              *_templated_names(node.get("formula"))]:
                     if isinstance(alias, str):
                         index.setdefault(alias, fid)
             for k, v in node.items():
@@ -134,7 +175,7 @@ def walk_cards(doc: Path) -> list[dict]:
         elif current is not None and line.strip():
             current["body"].append(line.rstrip())
     for card in cards:
-        card["body"] = "\n".join(card["body"])[:1500]
+        card["body"] = "\n".join(card["body"])
         card["citation"] = f"{_rel(doc)}:{card['line']}"
     return cards
 
@@ -250,9 +291,13 @@ def strategy_layer(fm_index: dict[str, str], canonical: list[str], crt: dict) ->
         held, held_error = {}, None
         try:
             inst = cls("XAUUSD", "M15")
-            cfg = next((v for k, v in vars(inst).items() if k.startswith("_cfg") and isinstance(v, dict)), None)
-            if cfg is None:
-                cfg = next((getattr(cls, k) for k in dir(cls) if k.startswith("_cfg") and isinstance(getattr(cls, k, None), dict)), None)
+            # S1-S10 carry BaseStrategy's capital-management dict as `_cfg` next to their own
+            # `_cfg_sN`; taking the first `_cfg*` dict read the wrong one (every threshold None).
+            # Pick the dict that holds the most of the keys this strategy actually reads.
+            pools = [v for k, v in vars(inst).items() if k.startswith("_cfg") and isinstance(v, dict)]
+            pools += [getattr(cls, k) for k in dir(cls)
+                      if k.startswith("_cfg") and isinstance(getattr(cls, k, None), dict)]
+            cfg = max(pools, key=lambda p: sum(k in p for k in cfgs), default=None)
             held = {k: cfg.get(k) for k in sorted(cfgs)} if isinstance(cfg, dict) else {}
         except Exception as exc:  # reported in the map, never silently dropped
             held_error = f"{type(exc).__name__}: {exc}"
@@ -335,17 +380,25 @@ def exit_layer() -> dict:
 
 # ── joins and gaps ────────────────────────────────────────────────────────────
 
-def joins_and_gaps(fm: list[dict], fm_index: dict, crt: dict, strategies: list[dict]) -> dict:
+def joins_and_gaps(fm: list[dict], fm_index: dict, crt: dict, strategies: list[dict],
+                   known_ids: set[str] | None = None, base_inputs: set[str] | None = None) -> dict:
     fm_names = set(fm_index)
+    known_ids = known_ids or set()
+    # `base_inputs` is the ontology's own list of declared leaves of the dependency DAG (OHLCV plus
+    # event-bound candle references such as disp_open / retest_close, bar counters, trade-bracket
+    # prices). The registry's validators already treat it as known; so must the gap check.
+    base_inputs = base_inputs or set()
     gaps, seen_fm = [], set()
     for node in fm:
         if node["id"] in seen_fm:          # an FM listed in two ontology sections
             continue
         seen_fm.add(node["id"])
         for dep in node["depends_on"]:
-            if dep not in fm_names and dep not in CANDLE_FIELDS:
-                gaps.append({"layer": "FM", "where": node["id"], "item": dep,
-                             "gap": "depends_on is neither an FM name/alias nor a candle field"})
+            if dep in fm_names or dep in CANDLE_FIELDS or dep in known_ids or dep in base_inputs:
+                continue
+            gap = (f"references id {dep}, which no registry entry declares" if _ID_SHAPE.fullmatch(dep)
+                   else "depends_on is neither an FM name/alias nor a candle field")
+            gaps.append({"layer": "FM", "where": node["id"], "item": dep, "gap": gap})
     for fs in crt["feature_states"]:
         if not fs["fm_id"]:
             gaps.append({"layer": "FEATURE_STATE", "where": fs["name"], "item": fs["name"],
@@ -377,6 +430,30 @@ def joins_and_gaps(fm: list[dict], fm_index: dict, crt: dict, strategies: list[d
     return {"gaps": gaps, "crt_alignment": alignment, "edges": edges}
 
 
+def event_bound_layer(ontology: dict, fm: list[dict]) -> tuple[dict, list[dict]]:
+    """The ontology's `event_bound_inputs` bindings, plus the CRT-state -> FM edge each one creates.
+
+    A bound input is a value the CRT engine records at an event, so an FM that reads it depends on CRT
+    state: the REVERSE of the declared chain (candle -> feature -> CRT state). The edge is drawn here
+    rather than left implicit. `via` names the input; a bar-scoped binding (no CRT state) hangs off
+    the engine's per-bar tick instead.
+    """
+    bound = {k: dict(v) for k, v in (ontology.get("event_bound_inputs") or {}).items()}
+    readers: dict[str, list[str]] = {k: [] for k in bound}
+    for node in fm:
+        for dep in node["depends_on"]:
+            if dep in readers and node["id"] not in readers[dep]:
+                readers[dep].append(node["id"])
+    edges = []
+    for name, spec in sorted(bound.items()):
+        spec["read_by_fm"] = sorted(readers[name])
+        state = spec["event"]["state"]
+        src = f"CRT:{state}" if state else "CRT:process_candle"
+        edges += [{"from": src, "to": fid, "kind": "event_bound_input", "via": name}
+                  for fid in spec["read_by_fm"]]
+    return bound, edges
+
+
 def build() -> dict:
     import yaml
     from features.feature_schema import CANONICAL_FEATURES
@@ -400,7 +477,10 @@ def build() -> dict:
         "account": account_layer(),
         "exit": exit_layer(),
     }
-    result.update(joins_and_gaps(fm, fm_index, crt, strategies))
+    result.update(joins_and_gaps(fm, fm_index, crt, strategies, known_ids=declared_ids(ontology),
+                                 base_inputs=set(ontology.get("base_inputs") or ())))
+    result["event_bound"], bound_edges = event_bound_layer(ontology, fm)
+    result["edges"] += bound_edges
     result["counts"] = {
         "fm": len(fm), "fm_with_formula": sum(1 for n in fm if n["formula"]),
         "vector_slots": len(canonical),
@@ -421,12 +501,60 @@ def render_html(result: dict) -> str:
     return TEMPLATE.read_text(encoding="utf-8").replace("__EQUATION_MAP_JSON__", payload)
 
 
+#: The tracked, linkable copy of the page (research pages link here; results/ is gitignored).
+PUBLISHED_PAGE = REPO / "HtmlArtifacts" / "equation_map.html"
+_NAV_RE = re.compile(r"<!-- research-nav:start -->.*?<!-- research-nav:end -->", re.S)
+
+
+def publishable(result: dict) -> dict:
+    """The result without machine/time-specific fields, so the published page is reproducible."""
+    out = json.loads(json.dumps(result, default=str))
+    out["built_at_utc"] = None
+    out["exit"]["backend_status"] = None
+    out["published"] = True
+    return out
+
+
+def render_published(result: dict, page: Path = PUBLISHED_PAGE) -> str:
+    """Published page: deterministic content, plus the shared research-nav strip carried over verbatim."""
+    html = render_html(publishable(result))
+    nav = ""
+    if page.exists():
+        m = _NAV_RE.search(page.read_text(encoding="utf-8", errors="replace"))
+        nav = m.group(0) if m else ""
+    head = ("<!-- GENERATED by scripts/analysis/build_equation_map.py --publish; edit the sources, "
+            "not this file -->\n")
+    return head + html.replace('<div class="wrap">', f'{nav}\n<div class="wrap">', 1)
+
+
+def published_is_current(result: dict, page: Path = PUBLISHED_PAGE) -> bool:
+    if not page.exists():
+        return False
+    norm = lambda s: s.replace("\r\n", "\n")  # noqa: E731 - autocrlf checkouts
+    return norm(page.read_text(encoding="utf-8")) == norm(render_published(result, page))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=str(REPO / "results" / "equation_map" / "equation_map.json"))
     ap.add_argument("--html", default=None, help="also write the page (default: next to --out)")
+    pub = ap.add_mutually_exclusive_group()
+    pub.add_argument("--publish", action="store_true",
+                     help=f"write only the tracked page {_rel(PUBLISHED_PAGE)} (no timestamp, no local GPU status)")
+    pub.add_argument("--check-published", action="store_true",
+                     help=f"exit 1 if {_rel(PUBLISHED_PAGE)} differs from what the sources give now")
     args = ap.parse_args(argv)
     result = build()
+    if args.check_published:
+        ok = published_is_current(result)
+        print("OK" if ok else f"STALE {_rel(PUBLISHED_PAGE)}; run --publish")
+        return 0 if ok else 1
+    if args.publish:
+        text = render_published(result)
+        PUBLISHED_PAGE.write_text(text, encoding="utf-8", newline="\n")
+        print(json.dumps(result["counts"]))
+        print(f"wrote {_rel(PUBLISHED_PAGE)}")
+        return 0
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")

@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strategy Equation Map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +66,24 @@ input.search { font: 13px var(--sans); padding: 7px 10px; border: 1px solid var(
   color: var(--ink); width: min(100%, 360px); margin-bottom: 10px; }
 details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
+
+.walk-card { overflow: hidden; }
+.walk-card h2, .walk-card .note { overflow-wrap: anywhere; }
+.walk-card p { margin: 10px 0; }
+.walk-table { table-layout: fixed; min-width: 760px; }
+.walk-table col:nth-child(1) { width: 4%; }
+.walk-table col:nth-child(2) { width: 40%; }
+.walk-table col:nth-child(3) { width: 20%; }
+.walk-table col:nth-child(4) { width: 12%; }
+.walk-table col:nth-child(5) { width: 24%; }
+.walk-table th { background: var(--code); padding: 10px; }
+.walk-table td { padding: 10px; overflow-wrap: anywhere; }
+.walk-table tbody tr:nth-child(even) { background: var(--code); }
+.walk-table code { white-space: normal; overflow-wrap: anywhere; }
+.walk-table th:first-child, .walk-table td:first-child { text-align: center; }
+.walk-table .missing { color: var(--muted); }
+.walk-table-custom col:nth-child(n) { width: auto; }
+.walk-table-wrap { border: 1px solid var(--line); border-radius: 6px; }
 </style>
 
 <div class="wrap">
@@ -80,8 +100,27 @@ const M = JSON.parse(document.getElementById('data').textContent);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const C = M.counts;
 document.getElementById('lede').textContent =
-  `Every equation from candle to booked money, read from its own source on ${M.built_at_utc.replace('T',' ').slice(0,16)} UTC. ` +
-  `Active config ${M.account.active_version}, account ${M.account.active_account}. Exploratory map: no economic claim.`;
+  `Every equation from candle to booked money, read from its own source` +
+  (M.built_at_utc ? ` on ${M.built_at_utc.replace('T',' ').slice(0,16)} UTC. ` : ' when this page was built. ') +
+  `Active config ${M.account.active_version}, account ${M.account.active_account}. Exploratory map: no economic claim.` +
+  (M.published ? ' Generated page: rebuild with python scripts/analysis/build_equation_map.py --publish.' : '');
+// FM id -> the CRT states and strategies that read it (from the map's own edges).
+const readBy = {};
+M.edges.forEach(e => {
+  if (e.kind !== 'crt_predicate' && e.kind !== 'strategy_input') return;
+  (readBy[e.from] = readBy[e.from] || new Set()).add(e.to);
+});
+// An input the CRT engine records at an event (ontology `event_bound_inputs`): shown with the event
+// that writes it, because the FM then depends on CRT state - the reverse of the candle -> feature chain.
+const boundDep = d => {
+  const b = (M.event_bound || {})[d];
+  if (!b) return esc(d);
+  const where = b.event.state ? b.event.state : 'every bar';
+  return `${esc(d)} <span class="chip crt" title="${esc(b.event.when)}; held in ${esc(b.memory.owner)}.${esc(b.memory.field)}; ` +
+    `written by ${esc(b.written_by.join(', '))}">⟵ ${esc(where)}</span>`;
+};
+const defLink = id => M.published
+  ? ` <a class="note" href="fm_schema_names_aliases_formulas.html#${esc(id)}">definition</a>` : '';
 const chain = [
   ['Candles', 'OHLCV, UTC'], ['FM features', `${C.fm} equations · ${C.vector_slots} slots`],
   ['Feature states', `${C.feature_states} encoders`], ['CRT state', `${C.crt_states} states`],
@@ -165,25 +204,80 @@ function renderFeatures() {
   const q = fmQuery.toLowerCase();
   const seen = new Set();
   const rows = M.fm.filter(n => { if (seen.has(n.id)) return false; seen.add(n.id); return !q || (n.id + ' ' + n.name + ' ' + (n.formula || '')).toLowerCase().includes(q); })
-    .map(n => `<tr><td><span class="chip fm">${esc(n.id)}</span></td><td><code>${esc(n.name)}</code><br><span class="note">${esc(n.section)} · ${esc(n.lifecycle)}</span></td>
-      <td><div class="expr">${esc(n.formula || '—')}</div></td><td class="mono">${esc(n.depends_on.join(', '))}</td><td class="num">${n.vector_slot ?? '—'}</td></tr>`).join('');
+    .map(n => `<tr><td><span class="chip fm">${esc(n.id)}</span>${defLink(n.id)}</td><td><code>${esc(n.name)}</code><br><span class="note">${esc(n.section)} · ${esc(n.lifecycle)}</span></td>
+      <td><div class="expr">${esc(n.formula || '—')}</div></td><td class="mono">${n.depends_on.map(boundDep).join(', ')}</td><td class="num">${n.vector_slot ?? '—'}</td>
+      <td>${[...(readBy[n.id] || [])].sort().map(t => t.startsWith('CRT:') ? `<span class="chip crt">${esc(t.slice(4))}</span>` : `<span class="chip">${esc(t)}</span>`).join(' ') || '<span class="note">—</span>'}</td></tr>`).join('');
   return `<div class="panel"><input class="search" id="fmq" type="search" placeholder="Search FM id, name or formula" value="${esc(fmQuery)}" aria-label="Search features">
-    <div class="tbl"><table><thead><tr><th>FM</th><th>Name</th><th>Formula</th><th>Depends on</th><th>Slot</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <p class="note">Read by: the CRT states and strategies whose rules read this FM.</p>
+    <div class="tbl"><table><thead><tr><th>FM</th><th>Name</th><th>Formula</th><th>Depends on</th><th>Slot</th><th>Read by</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+// Pipes inside inline code are equation symbols, not cell separators.
+function walkCells(line) {
+  const cells = [];
+  let cell = '', code = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char.charCodeAt(0) === 92 && line[i + 1] === '|') { cell += '|'; i++; }
+    else if (char === '`') { code = !code; cell += char; }
+    else if (char === '|' && !code) { cells.push(cell.trim()); cell = ''; }
+    else cell += char;
+  }
+  cells.push(cell.trim());
+  if (cells[0] === '') cells.shift();
+  if (cells[cells.length - 1] === '') cells.pop();
+  return cells;
+}
+function walkInline(text) {
+  return String(text).split(/(`[^`]*`)/g).map(part =>
+    part.startsWith('`') && part.endsWith('`')
+      ? '<code>' + esc(part.slice(1, -1)) + '</code>'
+      : esc(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')).join('');
+}
+function renderWalkBody(body) {
+  const lines = body.split('\n');
+  const blocks = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    if (line.startsWith('|') && i + 1 < lines.length &&
+        walkCells(lines[i + 1]).every(cell => /^:?-{3,}:?$/.test(cell))) {
+      const headers = walkCells(line);
+      const standard = headers.includes('Source') && (headers.includes('Condition') || headers.includes('Equation'));
+      const keys = standard ? ['#', headers.includes('Condition') ? 'Condition' : 'Equation', 'Value', 'Registry', 'Source'] : headers;
+      const labels = standard ? ['#', 'Condition / equation', 'Value / setting', 'Registry', 'Source'] : headers;
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const cells = walkCells(lines[i]);
+        rows.push('<tr>' + keys.map(key => {
+          const index = headers.indexOf(key);
+          return '<td>' + (index < 0 || !cells[index] ? '<span class="missing">—</span>' : walkInline(cells[index])) + '</td>';
+        }).join('') + '</tr>');
+        i++;
+      }
+      i--;
+      blocks.push('<div class="tbl walk-table-wrap" role="region" aria-label="Walk conditions" tabindex="0"><table class="walk-table' + (standard ? '' : ' walk-table-custom') + '"><colgroup>' + keys.map(() => '<col>').join('') + '</colgroup><thead><tr>' + labels.map(label => '<th scope="col">' + esc(label) + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>');
+    } else {
+      blocks.push('<p>' + walkInline(line) + '</p>');
+    }
+  }
+  return blocks.join('');
 }
 
 function renderWalk() {
   const acct = M.account.equations.map(e => `<tr><td><code>${esc(e.symbol)}</code></td><td><div class="expr">${esc(e.equation)}</div></td>
     <td class="num">${e.value_pct != null ? e.value_pct + ' %' : e.value_usd != null ? '$' + e.value_usd.toLocaleString() : '—'}</td>
     <td class="num">${e.value_inr != null ? '₹' + Math.round(e.value_inr).toLocaleString('en-IN') : ''}</td></tr>`).join('');
-  const cards = M.walk_cards.map(c => `<div class="panel"><h2>${esc(c.card)} · ${esc(c.title)}</h2>
-    <p class="note"><code>${esc(c.citation)}</code></p><div class="expr">${esc(c.body)}</div></div>`).join('');
+  const cards = M.walk_cards.map(c => `<article class="panel walk-card"><h2>${esc(c.card)} · ${esc(c.title)}</h2>
+    <p class="note"><code>${esc(c.citation)}</code></p>${renderWalkBody(c.body)}</article>`).join('');
   return `<div class="stack"><div class="panel"><h2>Account ${esc(M.account.active_account)} (USD/INR ${M.account.usd_to_inr_rate})</h2>
     <div class="tbl"><table><thead><tr><th></th><th>Equation</th><th>USD / %</th><th>INR</th></tr></thead><tbody>${acct}</tbody></table></div>
     <p class="note">Tax on a winning trade: ${(M.account.tax_rate_on_profit * 100).toFixed(1)} %. Code: ${M.account.citations.map(c => `<code>${esc(c)}</code>`).join(' · ')}</p></div>
     <div class="panel"><h2>Exit walk</h2><dl class="kv"><dt>Policy</dt><dd>${esc(M.exit.policy)}</dd>
       <dt>CPU reference</dt><dd><code>${esc(M.exit.cpu_reference)}</code></dd><dt>Array kernel</dt><dd><code>${esc(M.exit.array_kernel)}</code></dd>
-      <dt>GPU route</dt><dd>${esc(M.exit.gpu_route)}</dd><dt>Local CUDA</dt><dd>${M.exit.backend_status.cuda_available ? 'available' : 'not available on this PC'}</dd></dl></div>
-    <h2>Walk cards (CRT M15)</h2><div class="grid2">${cards}</div></div>`;
+      <dt>GPU route</dt><dd>${esc(M.exit.gpu_route)}</dd><dt>Local CUDA</dt><dd>${M.exit.backend_status ? (M.exit.backend_status.cuda_available ? 'available' : 'not available on this PC') : 'depends on the machine; not recorded in the published page'}</dd></dl></div>
+    <h2>Walk cards (CRT M15)</h2><div class="stack">${cards}</div></div>`;
 }
 
 function renderGaps() {
@@ -202,6 +296,8 @@ function render() {
   if (q) q.addEventListener('input', e => { fmQuery = e.target.value; const pos = e.target.selectionStart; render();
     const n = document.getElementById('fmq'); n.focus(); n.setSelectionRange(pos, pos); });
 }
-const h = (location.hash || '').slice(1); if (TABS[h]) current = h;
+const h = decodeURIComponent((location.hash || '').slice(1));
+if (TABS[h]) current = h;
+else if (/^FM-\d{3}$/.test(h)) { current = 'features'; fmQuery = h; }   // link from a definition page
 render();
 </script>
