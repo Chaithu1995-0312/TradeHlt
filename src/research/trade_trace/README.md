@@ -90,3 +90,7 @@ records land; no clock-gate workaround exists in this package.
 `docs/research/trade_trace/` (moved out of `src/` at integration review, 2026-10-18).
 Mandatory checks may retain base failures; a passing focused suite is not a
 global completion claim. See the final handoff/evidence for executed results.
+
+## Research-route adapter (STORY-87.6)
+
+`route_adapter.read_route_execution(folder)` builds one record per booked trade from a research-route execution folder's `evidence.jsonl` (see `research.route_evidence`); `write_route_trace(folder, new_output)` writes a new JSONL and never overwrites. Same rules as `read_run`: nothing is derived locally, unrecorded quantities are null and named in `missing`, and only same-meaning columns are mapped (`position_size` is not lots, `pnl_rr_net` is not `r_multiple`, `pnl_inr_pre_tax` is not gross). The bar-time record and the Account gate verdict have no typed field in schema 1.0.0, so they travel in `measurement_basis_json` and `checks_json`; typed fields would be a schema bump. Tests: `tests/test_route_trace_and_page.py`.

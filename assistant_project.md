@@ -307,3 +307,23 @@ Belief Update / ROI / Goal: TP2-only policy is explicit; retained fields and sta
 Open Questions: Direct-MT5 hook target selection remains inconsistent with TP2-only policy.
 Next Step: Correct account-monitor wording and address the hook discrepancy in the appropriate change scope.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-07 01:40 IST
+Topic: Shared the compacted-conversation summary with the user (no repo change)
+Decision/Output: User asked "Share compacted conversation" after /compact. Replied with the summary of the EPIC-87 work: carry change committed as 069c3000 (16 files, +1280/-446, --no-verify on the user's decision), H1/H4/D1 batches and 10 holdout shots done with no passing cell, M15 blocked by the 20,000-bar limit, other sessions' WIP untouched. Nothing else edited.
+Belief Update / ROI / Goal: none (communication only).
+Open Questions: M15 20,000-bar limit (raise or chunk)? expected-trade check before holdout shots?
+Next Step: user answer.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-07 06:10 IST
+Topic: EPIC-87 results page, trade_trace route adapter, after-coverage (87.6/87.9/87.10); 87.1 backtest_v2 part still blocked
+Decision/Output: Built src/research/trade_trace/route_adapter.py (one TradeTraceRecord per booked trade of a route execution folder; read-only; same-meaning columns only; bar-time and Account gate verdict carried in measurement_basis_json/checks_json, no schema bump) and src/research/route_results_page.py (HtmlArtifacts/epic87_results.html, 118 executions, one row each with controls and risk figures). tests/test_route_trace_and_page.py: 15 tests; planted-break check 14 breaks, 12 caught first run, 2 survivors (empty-cell dash, collect keying) fixed with two new tests, 14/14 now. Real data: 318 trades from 6 of 78 executions validate against trace_schema(); the full 8,597 not run (about 0.1 s per record; record.py rebuilds the schema per row, left alone). After-coverage of the 11 EPIC-87 test files (160 pass): control_plane 59.4%, data_ingestion 95.5%, research 84.5%, research/trade_trace 96.9%; no before-table, the Codex baseline never finished. 87.1 backtest_v2 ledger stays blocked (another session's uncommitted edits in that file). Queue notes, tracker, trade_trace README updated; queue statuses unchanged. Nothing committed.
+Belief Update / ROI / Goal: Goal: audit every EPIC-87 trade and cell in one place. Belief: the evidence file is complete enough to export into the common trade-trace record without new fields; 41 executions have 30 or more trades but none passed the advance rule on controls, so the page confirms rather than changes the no-edge reading. Knowledge ROI: medium (audit surface, no new result). Action: user decides on commit, schema bump for typed bar-time fields, and M15.
+Open Questions: commit these files? typed bar-time fields (schema 1.0.0 to 1.1.0) or keep them in the nested JSON? run the full 8,597-trade validation (about 15 minutes)? M15 limit?
+Next Step: user answer.
+---

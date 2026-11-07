@@ -81,7 +81,7 @@ a { color: var(--accent); }
 <div class="wrap">
 
 <h1>EPIC-87 Audit Tracker</h1>
-<p class="sub">Entry, stop and target by timeframe under Account C, XAUUSD. Research only: no economic claim, 10 holdout shots spent (0 PASS), nothing claimed. Last updated <strong>2026-11-06 22:30 IST</strong> on branch <span class="mono">semanticos_impl</span>, committed up to <span class="mono">3979ffea</span>. Contract <span class="mono">MC-TFRAME-ACCTC-XAUUSD-V1</span> is sealed.</p>
+<p class="sub">Entry, stop and target by timeframe under Account C, XAUUSD. Research only: no economic claim, 10 holdout shots spent (0 PASS), nothing claimed. Last updated <strong>2026-11-07 06:10 IST</strong> on branch <span class="mono">semanticos_impl</span>, committed up to <span class="mono">069c3000</span>. Contract <span class="mono">MC-TFRAME-ACCTC-XAUUSD-V1</span> is sealed.</p>
 
 <div class="banner" role="status">
   <strong>Where it stands</strong>
@@ -252,9 +252,9 @@ a { color: var(--accent); }
 <div class="group">
   <h3>Claude builds next</h3>
   <ul class="check">
-    <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Results page and the adapter into <span class="mono">research.trade_trace</span> (stories 87.6 and 87.9).<span class="note">The evidence rows and risk summary exist; nothing displays them yet.</span></span><span class="chip open">open</span></li>
+    <li class="done"><span class="box" aria-hidden="true"></span><span class="what">Results page and the adapter into <span class="mono">research.trade_trace</span> (stories 87.6 and 87.9).<span class="note">Page: <span class="mono">HtmlArtifacts/epic87_results.html</span> (118 executions, regenerate with <span class="mono">python -m research.route_results_page --out ...</span>). Adapter: <span class="mono">trade_trace/route_adapter.py</span>, 318 real trades checked against the schema, the full 8,597 not run. Not committed.</span></span><span class="chip done">done</span></li>
     <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what">Same bar-time record on the <span class="mono">backtest_v2.py</span> ledger (87.1).<span class="note">Blocked: another session has uncommitted edits in that file.</span></span><span class="chip blocked">blocked</span></li>
-    <li class="blocked"><span class="box" aria-hidden="true"></span><span class="what">Per-package coverage (87.10).<span class="note">Waits for the Codex baseline run, which stalled near 7% and has produced no result.</span></span><span class="chip blocked">blocked</span></li>
+    <li class="wait"><span class="box" aria-hidden="true"></span><span class="what">Per-package coverage (87.10).<span class="note">After-table measured (research 84.5%, data_ingestion 95.5%, control_plane 59.4%, trade_trace 96.9%); there is no before-table because the Codex baseline never finished.</span></span><span class="chip wait">partly</span></li>
     <li class="open"><span class="box" aria-hidden="true"></span><span class="what">Re-port the decision-chain registry (85.1 / 85.2) so <span class="mono">test_decision_chain_source_and_alias_floor</span> goes green.<span class="note">Separate from EPIC-87; the red comes from the wave1 merge.</span></span><span class="chip open">open</span></li>
   </ul>
 </div>
@@ -337,11 +337,11 @@ a { color: var(--accent); }
 <tr><td class="mono">87.3</td><td>One joined M15 corpus, holdout sealed</td><td><span class="chip done">done</span></td><td>None</td></tr>
 <tr><td class="mono">87.4</td><td>One holdout per timeframe</td><td><span class="chip done">done</span></td><td>None</td></tr>
 <tr><td class="mono">87.5</td><td>Account C hard constraints at admission</td><td><span class="chip done">done</span></td><td>None (committed)</td></tr>
-<tr><td class="mono">87.6</td><td>Per-trade evidence and results page</td><td><span class="chip wait">in progress</span></td><td>Results page, <span class="mono">trade_trace</span> adapter</td></tr>
+<tr><td class="mono">87.6</td><td>Per-trade evidence and results page</td><td><span class="chip wait">in progress</span></td><td>Page and adapter built; waits on 87.1</td></tr>
 <tr><td class="mono">87.7</td><td>Pre-registration and measurement contract</td><td><span class="chip done">done</span></td><td>None (sealed)</td></tr>
 <tr><td class="mono">87.8</td><td>Exploration, then one holdout shot per advancing trial</td><td><span class="chip wait">in progress</span></td><td>2 runs: one month slice and one full-window cell (S1 LONG H1); 135 cells not yet run; M15 blocked by the bar limit</td></tr>
-<tr><td class="mono">87.9</td><td>Risk report from the results</td><td><span class="chip wait">in progress</span></td><td>Page to show it</td></tr>
-<tr><td class="mono">87.10</td><td>Test design review and coverage</td><td><span class="chip wait">in progress</span></td><td>Per-package coverage (baseline stalled)</td></tr>
+<tr><td class="mono">87.9</td><td>Risk report from the results</td><td><span class="chip wait">in progress</span></td><td>Shown on the results page</td></tr>
+<tr><td class="mono">87.10</td><td>Test design review and coverage</td><td><span class="chip wait">in progress</span></td><td>After-coverage measured; no baseline</td></tr>
 <tr><td class="mono">87.11</td><td>Route controls</td><td><span class="chip done">done</span></td><td>None (gating rule sealed)</td></tr>
 </tbody></table></div>
 
@@ -404,6 +404,7 @@ a { color: var(--accent); }
 
 <h2>6. Update log</h2>
 <ul class="log">
+  <li><strong>2026-11-07 06:10 IST.</strong> Results page (118 executions) and the trade_trace route adapter built; 15 tests, planted-break 14/14; after-coverage per package measured. 87.1 backtest_v2 part still blocked. Not committed.</li>
   <li><strong>2026-11-06 22:30 IST.</strong> D1 batch finished: 34 cells COMPLETED; no cell reaches 30 trades (max 19), none advances; 19 cells 0 trades. No holdout spent. Not committed.</li>
   <li><strong>2026-11-06 21:45 IST.</strong> Five H4 holdout shots spent on the user's order: 0 PASS, all INSUFFICIENT_TRADES (n 2, 9, 14, 14, 7). Not committed.</li>
   <li><strong>2026-11-06 21:25 IST.</strong> H4 batch finished: 34 cells COMPLETED; 5 advance by rule (S3, S15, S9, S12, S8 LONG), none >95th random-entry percentile, 10 cells 0 trades; an H4 holdout (400 bars) is underpowered for the 30-trade rule. No holdout spent. Not committed.</li>
