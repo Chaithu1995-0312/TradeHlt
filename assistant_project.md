@@ -1377,3 +1377,13 @@ Belief Update / ROI / Goal: Goal: reach >=20 trades/month under FundedNext limit
 Open Questions: Single 3-month window (85 sweeps); is M5/M1 data available for XAUUSD; which other instruments FundedNext CFD allows.
 Next Step: User picks the throughput source to test.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Combined replay CRT + S10 Trap (second entry family), XAUUSD M15 3 months, assumed account D rules (IN-SAMPLE, diagnostic)
+Decision/Output: Direct replay (FeaturePipeline + strategy_context + S10TrapStrategy.compute, active-config s10_trap) on the 6,072-bar corpus (sha 69cc596f...): 121 S10 signals (reproduces the 11-07 figure). forward_walk intrabar_fixed, 96-bar horizon, 2R target; net R = gross - measured round trip (0.35 SL / 0.26 TP USD/oz)/risk; USD = net R x $90 stop; one position at a time (CRT wins ties); firm_rules.replay_trials with Phase 1 target $480, 5 trading days, daily cap $270. RESULTS: CRT only n=2, +3.761R (+$338), 0.7/month; S10 only n=108 (36/month), win 35.2%, avg +0.014R net, +$133; CRT+S10 n=110 (36.7/month), win 36.4%, avg +0.048R, +$472. By side (CRT+S10): LONG n=50 avg -0.265R (-$1,194); SHORT n=60 avg +0.309R (+$1,666) - side split is post-hoc, as logged 11-07. Trial replay (a trial started at each trade): 31 PASS / 0 daily breach / 0 overall breach / 79 TIMEOUT of 110; the first trial (Aug 7) ended -$470 after 5 trades. Script in scratchpad (not in repo): combined_replay.py.
+Belief Update / ROI / Goal: Goal: >=20 trades/month under FundedNext limits. Belief: S10 supplies throughput (36/month) but its edge is ~0 (+0.014R net) and carried entirely by a post-hoc SHORT side; the 28% 'pass' rate is variance on a near-zero-edge stream, not evidence. Knowledge ROI: high.
+Open Questions: Net R uses a stop-budget scaling ($90 x net R) not lot-floored sizing; no sealed MC; S10's stop sits at close +/- 1 ATR (can sit inside the sweep wick); trials overlap heavily so the 31/110 are not independent.
+Next Step: user decides on a pre-registered forward-only S10 test (SHORT and LONG both declared up front) or a different family.
+---
