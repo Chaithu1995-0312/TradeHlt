@@ -1357,3 +1357,13 @@ Belief Update / ROI / Goal: Goal: model the account we intend to crack. Belief: 
 Open Questions: UNVERIFIED/ASSUMED: period_calendar_days 365 for "no time limit", EA add-on not purchased, $90 buffer copied from C. FundedNext connector AUTH_EXPIRED, so no live account read.
 Next Step: User reconnects connector or names the real account; wire the to-trader column.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Reward-share ledger report (ledger_reward_split) + fresh XAUUSD 3-month run
+Decision/Output: New src/core/ledger_reward_split.py (+ tests/test_ledger_reward_split.py, 4 passed): reads a run's trades.csv (pnl_inr_pre_tax, USD at the account's declared 84), writes <INSTR>_reward_split.json next to the run; no run artifact or backtest_v2 change, so run identity/hashes stay valid. Fresh XAUUSD M15 run (6,072 bars, config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11, results/claude_reward_xauusd_3m): 2 closed trades, gross pre-tax $317.70 (INR 26,686.65), assumed account D at 80%: $254.16 to trader / $63.54 to firm; Phase 1 NOT_PASSED (target $480 not reached, 2 of 5 trading days). Identical to the earlier candidate run. Tax not computed (FundedNext rate not established).
+Belief Update / ROI / Goal: Goal: model the account we will crack. Belief: 2 trades on 2 days cannot pass a 5-day phase regardless of size; frequency, not size, is the binding criterion. Knowledge ROI: medium. Action: throughput funnel analysis if requested.
+Open Questions: Reward split is on the run's net, not per payout cycle; account D is assumed; connector still expired.
+Next Step: User chooses throughput source to test.
+---
