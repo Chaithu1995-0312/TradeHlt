@@ -1,5 +1,14 @@
 # SIGNAL_FLOW.md — Candle → Order, end to end
 
+**Strategy alignment (2026-11-04):** the supported `LiveRailOrchestrator.from_config`
+path now runs `LiveRailFeeder` → `BacktestOrderSession` →
+`BacktestRunner.iter_steps` → `OrderManager`. Offline `BacktestRunner.run` drains
+the same walk. Construction, entry/SL/TP, post-construction gates, account admission,
+sizing and exit dispatch therefore have one implementation. The former
+HookedLiveEngine planner path remains diagnostic; submitting from its `process`
+method is refused. The live factory still refuses funded venues. See the
+[boundary map](entry-exit-map.md) for ownership, acknowledgement and evidence limits.
+
 > **Read this when you need to know:** what happens to an M15 candle from the
 > moment it is ingested until it becomes (or fails to become) an order, and which
 > async subsystem owns each input the per-candle path consumes.

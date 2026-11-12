@@ -40,7 +40,7 @@ def test_from_production_uses_the_declared_setup():
     ("setup", "target_policy"), ("setup", "trade_ttl_candles"), ("setup", "decider"),
     ("setup", "entry_semantics"), ("setup", "retest_stop_guard"),
     ("backtest", "sl_anchor"), ("backtest", "session_window_basis"),
-    ("backtest", "htf_reset_exempt_sweep"), ("crt_engine", "retrace_reset_pct"),
+    ("backtest", "htf_reset_exempt_sweep"), ("backtest", "htf_reset_exempt_displacement"), ("crt_engine", "retrace_reset_pct"),
 ])
 def test_setup_missing_key_fails_closed(monkeypatch, section, key):
     import config_layer.production_config as pc

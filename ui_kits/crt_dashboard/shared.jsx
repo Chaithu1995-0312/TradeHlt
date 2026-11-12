@@ -116,6 +116,7 @@ function workspaceShortcutEnabled(page) { return page==="Client Demo" || page===
 
 function TopBar({ activePage, onNav, instruments, selectedInstrument, instrumentLoading, status, onInstrumentChange, runs, selectedRun, runLoading, onRunChange, execDisabled, workspaceOnly=false }) {
   const modelVer = (status && status.active_model_version) ? status.active_model_version : "—";
+  const instrumentSelectLoading = instrumentLoading && instruments.length <= 1;
 
   return (
     <header className="top-bar">
@@ -155,20 +156,20 @@ function TopBar({ activePage, onNav, instruments, selectedInstrument, instrument
             id="dashboard-instrument"
             aria-label="Instrument"
             value={selectedInstrument || "EURUSD"}
-            disabled={instrumentLoading}
+            disabled={instrumentSelectLoading}
             onChange={(e) => onInstrumentChange && onInstrumentChange(e.target.value)}
             style={{
               background:"#0f1e30", color:"var(--text-primary)", border:"1px solid #23364e",
               borderRadius:6, padding:"4px 10px", fontSize:11, fontWeight:600,
-              cursor: instrumentLoading ? "not-allowed" : "pointer",
-              opacity: instrumentLoading ? 0.6 : 1,
+              cursor: instrumentSelectLoading ? "not-allowed" : "pointer",
+              opacity: instrumentSelectLoading ? 0.6 : 1,
               outline:"none", appearance:"none", WebkitAppearance:"none",
               paddingRight:22, backgroundImage:
                 "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237f8da6'/%3E%3C/svg%3E\")",
               backgroundRepeat:"no-repeat", backgroundPosition:"right 7px center",
             }}
           >
-            {(instruments || ["EURUSD"]).map(inst => (
+            {instruments.map(inst => (
               <option key={inst} value={inst}>{inst}</option>
             ))}
           </select>
@@ -282,26 +283,32 @@ const SIDEBAR_PAGE_MAP = {
   HistoricalRun:"Admin",
 };
 
-function SidebarNew({ activePage, activeSub, onNav, execDisabled, navigationOpen, workspaceOnly=false }) {
+function SidebarNew({ activePage, activeSub, onNav, execDisabled, navigationOpen, workspaceOnly=false, researchNavigation=null }) {
   return (
     <nav id="dashboard-navigation" className={`sidebar-new${navigationOpen ? " navigation-open" : ""}`} aria-label="Section navigation">
       {SIDEBAR_SECTIONS.map(sec => (
         <div key={sec.header}>
           <div className="sidebar-section-header">{sec.header}</div>
           {sec.items.map(item => {
-            const isActive = activeSub === item.id ||
+            const researchLink = researchNavigation?.links[item.id];
+            const isActive = (researchLink && researchLink.view === researchNavigation.view) || activeSub === item.id ||
               (!activeSub && activePage === item.id) ||
               (!activeSub && item.id === "Executive" && activePage === "Executive");
-            const isExecDisabled = (workspaceOnly && !workspaceShortcutEnabled(item.id)) || (item.id === "Executive" && !!execDisabled);
+            const needsWorkspace = workspaceOnly && !workspaceShortcutEnabled(item.id) && !researchLink;
+            const isExecDisabled = needsWorkspace || (item.id === "Executive" && !!execDisabled);
             return (
               <button key={item.id} type="button"
                 aria-current={isActive ? "page" : undefined}
                 disabled={isExecDisabled}
-                title={workspaceOnly && !workspaceShortcutEnabled(item.id) ? "Choose this check from Client Workspace" : undefined}
+                title={researchLink ? "Open this research execution screen" : needsWorkspace ? "Choose this check from Client Workspace" : undefined}
                 className={`sidebar-item${isActive ? " active" : ""}${isExecDisabled ? " disabled" : ""}`}
                 style={isExecDisabled ? { opacity: 0.45, cursor: "not-allowed" } : {}}
                 onClick={() => {
                   if (isExecDisabled) return;
+                  if (researchLink) {
+                    window.location.assign(researchLink.href);
+                    return;
+                  }
                   const page = SIDEBAR_PAGE_MAP[item.id] || item.id;
                   onNav(page, item.id);
                 }}

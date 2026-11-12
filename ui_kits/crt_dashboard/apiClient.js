@@ -6,11 +6,13 @@
 (function () {
   "use strict";
 
-  var BASE = "http://localhost:8787";
+  // The control plane serves both the UI and API on port 8787. Keep those
+  // requests on the page's origin, including when it was opened by IP.
+  var BASE = window.location.port === "8787" ? window.location.origin : "http://localhost:8787";
 
-  function get(url) {
+  function get(url, timeoutMs = 30000) {
     var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 30000);
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs);
     return fetch(BASE + url, { signal: controller.signal }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status + " " + url);
       return r.json();
@@ -22,7 +24,13 @@
     preflightResearch: function (body) { return fetch(BASE+'/api/research_execution/preflight',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}); },
     launchResearch: function (body) { return fetch(BASE+'/api/research_execution/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}); },
     fetchResearchResult: function (id) { return get('/api/research_execution/result?execution_id='+encodeURIComponent(id)); },
-    listResearchExecutions: function () { return get('/api/research_execution/list'); },
+    fetchResearchTradeChart: function (id, tradeId) {
+      return get('/api/research_execution/chart?'+new URLSearchParams({execution_id:id,trade_id:tradeId}), 120000);
+    },
+    listResearchExecutions: function (instrument) {
+      if (!instrument) return get('/api/research_execution/list');
+      return get('/api/research_execution/list?view=picker&instrument='+encodeURIComponent(instrument), 45000);
+    },
     listResearchCorpora: function (instrument) { return get('/api/research_corpora?instrument='+encodeURIComponent(instrument)); },
     fetchResearchReadiness: function (instrument,run,method,direction) {
       return get('/api/research_readiness?instrument='+encodeURIComponent(instrument)+'&run_id='+encodeURIComponent(run)+'&method='+encodeURIComponent(method)+'&direction='+encodeURIComponent(direction));
@@ -40,7 +48,7 @@
     },
     // Instrument discovery (reads from active prod config)
     fetchInstruments: function () {
-      return get("/api/instruments");
+      return get("/api/instruments", 15000);
     },
 
     // Per-instrument runtime status (model version, kill switch, trades_24h)
@@ -65,7 +73,7 @@
 
     // Per-instrument backtest runs (run dropdown) — results/run_<ts>_<INSTR>/
     fetchRuns: function (instrument) {
-      return get("/api/runs?instrument=" + encodeURIComponent(instrument));
+      return get("/api/runs?instrument=" + encodeURIComponent(instrument), 60000);
     },
 
     // Per-run consolidated Executive Overview payload

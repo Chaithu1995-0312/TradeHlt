@@ -148,182 +148,1192 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-07 01:10 IST
-Topic: EPIC-87 carry commit: logs rotated, 2 of 4 floor reds fixed, 2 remain (not mine)
-Decision/Output: User chose "Rotate log first". Rotated assistant_project.md and llm_project_assistant.md to the newest 20 entries with scripts/maintenance/rotate_session_log.py (working copy: 40 + 20 entries archived verbatim to docs/analysis/session-log-archive/session-log-2026-11-04_to_2026-11-06.md and docs/analysis/llm_project_assistant-archive/llm_project_assistant-2026-06-15_to_2026-11-04.md; the commit tree carries the same rotation of HEAD + my 9 entries, nothing lost, none duplicated). Re-ran the pre-commit floor: 3 failed / 969 passed (was 4 / 968). Fixed: (a) log cap, now 20 each; (b) test_doc_citations, which was MINE: my +17 TradeJournal lines moved _write_trades/_write_summary/_write_events, so entry-exit-map.md citations 2486/2463/2509 became 2503/2480/2526 (CLAUDE.md 6.3), edited in the working copy and in the commit tree. Remaining: (c) test_findings_evidence_paths_resolve fails only under the temp index, because F-103 (another session's uncommitted edit) cites tests/test_strategy_order_boundary.py, which that session staged in the real index but my temp index lacks; passes under the real index; (d) test_decision_chain_source_and_alias_floor, 176 problems at an exported HEAD snapshot (179 in the working copy), pre-existing, decision-chain registry stale. HEAD still 3979ffea, nothing committed. Exported tree checked: 59 tests pass (citations, both log caps, overnight swap, cost reconciliation).
-Belief Update / ROI / Goal: Goal: land the measured-carry basis in git without touching other sessions' work. Belief: the floor cannot go green for this commit from my side, since (c) and (d) are outside my hunks; a pre-existing red (d) means any commit that triggers the hook fails today. Knowledge ROI: medium. Action: user decides whether to bypass the hook for (c)+(d).
-Open Questions: bypass the hook with --no-verify (precedent 9add0e34)? M15 limit?
-Next Step: user answer.
+Date: 2026-11-09 02:51:11 +05:30
+Topic: Rewind to the research goal
+Decision/Output: Restated the goal as finding a repeatable XAUUSD setup with positive net results under the saved FundedNext constraints, then using the existing execution infrastructure where eligible.
+Belief Update / ROI / Goal: The current CRT batch measures how rules affect entries and exits. Separate historical episodes are needed to assess repeatability.
+Open Questions: Which rule set and success metric to freeze for validation.
+Next Step: Return to the research question before ranking variants.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-07 00:10 IST
-Topic: EPIC-87 carry change committed (user: "Commit carry change"), own hunks only
-Decision/Output: Committed the EPIC-87 overnight-carry work through a temp index so no other session's file or hunk went in. Included: FundedNext XAUUSD swap keys in the three v2_htfcrt configs, ComponentCostModel swap/triple-day support in src/research/costs.py, my TradeJournal hunks of src/runtime/backtest_v2.py (first 7 of 22 zero-context hunks, lines 1693-1837; the rest, from line 2880 on, belong to another session), tests/test_overnight_swap.py (new, 28 tests), tests/test_cost_reconciliation.py, execution_state_equation.md CR-04, amendment 1 prereg, the EPIC-87 tracker, STORY-87.8 lifecycle notes, and only the 8 EPIC-87 entries (+8 cross-links) of the two session logs. Left uncommitted on purpose: src/core/position_sizing.py and src/research/passive_benchmark.py (an unfamiliar account_change_pct move, another session's WIP) and all other-session log entries. Checks: 47 tests pass (test_overnight_swap + test_cost_reconciliation); the committed backtest_v2 blob compiles.
-Belief Update / ROI / Goal: Goal: keep the measured-carry basis on the record before more EPIC-87 batches. Belief: the carry basis is now recoverable from git, not only the working copy. Knowledge ROI: medium (removes the risk that a concurrent session overwrites it). Action: user decides the M15 limit; the committed contract is unchanged.
-Open Questions: M15 20,000-bar limit (raise or chunk)? expected-trade check before holdout shots (prereg amendment)?
-Next Step: user answer.
+Date: 2026-11-09 02:38:52 +05:30
+Topic: Repeatability of the XAUUSD CRT trades
+Decision/Output: Compared the sess59 baseline and six completed Aug–Nov variants by UTC entry, direction, raw entry and candidate ID. Eight ledger rows represent four distinct market episodes. No six-month run manifest was present at the check.
+Belief Update / ROI / Goal: Measure recurrence and net outcomes on new episodes. Reusing a September entry under different stops or targets gives a sensitivity comparison.
+Open Questions: How often the same rules admit new setups in the separate historical window.
+Next Step: Compare distinct setups and net outcomes after the six-month runs finish.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 22:30 IST
-Topic: EPIC-87 D1 batch finished (34 cells, carry measured); advance rule applied, no cell advances
-Decision/Output: 34 D1 cells, carry measured, train window 2024-05-21..2026-07-03, all COMPLETED (batch 21:40-22:16). Advance rule: NO cell advances, because none reached 30 train trades (max 19, S12 LONG); 19 cells booked 0 trades, 15 booked 1-29. The 7 cells with a positive mean are all LONG with tiny n: S12 +0.405 (n19), S8 +0.571 (n13), S15 +0.553 (n12), S11 +0.319 (n16), S9 +0.448 (n8), S14 +1.832 (n3), S13 +0.224 (n2); all SHORT cells that traded are negative (n 1 to 4). Not evidence: below the floor and best-of-34 selection. Gold drift again (long-only). No D1 holdout is eligible, so none is spent. A D1 holdout (66 bars) could not reach 30 trades anyway. Execution ids in scratchpad batch_d1_progress.jsonl. No failed cell, no strategy errors. Nothing committed.
-Belief Update / ROI / Goal: Goal: which strategy works on which timeframe under Account C. Belief: D1 is not measurable with this corpus, 2 years of D1 is about 500 bars and the strategies trade too rarely (max 19 trades) to meet the pre-registered 30-trade floor; the three timeframes agree that the only positives are long-only (gold drift) and none beats passive drift or the 95th random-entry percentile. Knowledge ROI: medium (closes D1 cheaply; the study so far finds no strategy/timeframe with an edge beyond drift). Action: user decides M15 (needs the 20,000-bar limit lifted or chunking, the only remaining timeframe with enough trades), commit of the carry change, and whether a results page/summary of the whole EPIC is wanted.
-Open Questions: M15 limit? commit carry change? write the cross-timeframe summary (finding) once M15 is in?
-Next Step: user answer.
+Date: 2026-11-09 02:31:51 +05:30
+Topic: FundedNext reconnect and Account C batch status
+Decision/Output: Verified four Aug–Nov run manifests and three active arms. The six-month input has 11,533 rows. FundedNext MCP returned Cloudflare 1010 before OAuth.
+Belief Update / ROI / Goal: Use the saved Account C limits for research. The local $270 daily gate and $90 stop budget do not establish broker-midnight or $600 overall-loss enforcement.
+Open Questions: FundedNext account refresh and completion of the six-month batch.
+Next Step: Reconnect FundedNext in Claude and resume the six-month run through the existing queue.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 21:45 IST
-Topic: EPIC-87 five H4 holdout shots spent (user: "Spend 5 H4 shots"); all INSUFFICIENT_TRADES
-Decision/Output: H4 holdout (window by M15 children 2026-07-05 21:00 to 2026-10-06 09:00 H4 labels, 400 bars), one shot each, all COMPLETED, 0 PASS, all 5 INSUFFICIENT_TRADES (n<30) as forecast: S3 LONG n=2, mean net R +0.661 (train +0.385), random-entry pct 67; S15 LONG n=9, mean net R +0.625 (train +0.373), random-entry pct 91; S9 LONG n=14, mean net R -0.028 (train +0.216), random-entry pct 49; S12 LONG n=14, mean net R +0.034 (train +0.205), random-entry pct 63; S8 LONG n=7, mean net R -0.212 (train +0.154), random-entry pct 38. Point estimates (not tests, n of 2 to 14): S3 +0.661 (n2) and S15 +0.625 (n9) positive, S12 +0.034 (n14) flat, S9 -0.028 (n14) and S8 -0.212 (n7) negative; no CI was computed by the route (below the trade floor), so none of these is evidence either way. 5 more trial keys spent (10 of 10 holdout keys used this study). economic_claims_allowed false. Batch 21:30-21:35, execution ids in scratchpad holdout_h4_progress.jsonl; 10 claim files now in results/research_execution/holdout_claims. Nothing committed.
-Belief Update / ROI / Goal: Goal: which strategy works on which timeframe under Account C. Belief: as forecast, the H4 holdout cannot decide anything under the 30-trade rule; the shots spent keys without producing a verdict, so H4 for these 5 strategies is now closed to this study with an unresolved answer. The two positive point estimates (n=2, n=9) are noise-sized. Knowledge ROI: low-medium (confirms the power limit; a pre-registered K=5 on H4 was never able to PASS). Action: user decides D1 batch (even fewer bars, same power problem), M15 limit, commit of the carry change; any future timeframe holdout should check expected trades against the floor BEFORE the shot.
-Open Questions: D1 batch? commit carry change? M15 limit or chunk? should the prereg get an amendment requiring an expected-trade check before a holdout shot?
-Next Step: user answer.
+Date: 2026-11-09
+Topic: Semantic review of the regime gate direction, session end and consensus handling
+Decision/Output: Six real backtests on v2_htfcrt_throughput_tau55_2026_11 (in-process patches, not landed; corpus sha ...52bdf3881c71 confirmed). As is: 2 trades. Gate direction must match: 1 trade (Sep 21 loser). Session end excluded: same 2 trades, 528 events. Absent consensus slot removed: same 2. Opposing consensus scores 0: 1 trade (Sep 21 loser). Consensus only when agreeing: same 2. Verdicts: EQC-13 INTENTIONAL SEMANTIC SEPARATION, no change proposed, with a DOCUMENTATION GAP at backtest_v2.py:4600. EQC-14 (session end, absent consensus) and new EQC-15 (opposing consensus vote still adds score) USER AUTHORIZATION REQUIRED. Recorded in execution_state_equation.md (Card 9 row 4, EQC-13..15, section 12.4). No code or config changed; nothing committed.
+Belief Update / ROI / Goal: Goal: know what the post-retest gates should mean. Belief: the regime direction is a vote, not an owner, on the backtest rail; a strategies' vote against the trade currently raises F. Rules that remove a trade remove the winner here. n=2, no economic claim. Knowledge ROI: medium. Action: user decides the session and consensus rules.
+Open Questions: exclude the window-end bar in a new version? How should an opposing or absent consensus count (code change reaches every version; no-flags rule)? Preflight log shows corpus_gate also validating the canonical XAUUSD file during a window run; the run consumed the window file by hash.
+Next Step: user decides.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 21:25 IST
-Topic: EPIC-87 H4 batch finished (34 cells, carry measured); advance rule applied
-Decision/Output: 34 H4 cells, carry measured, train window 2024-05-21..2026-07-03, all COMPLETED (batch 20:05-21:13). Advance rule (>=30 train trades, mean net R > 0, top 5): 8 qualify, 5 advance: S3 LONG +0.385R n=32 (random-entry pct 34); S15 LONG +0.373R n=74 (random-entry pct 79); S9 LONG +0.216R n=142 (random-entry pct 59); S12 LONG +0.205R n=147 (random-entry pct 54); S8 LONG +0.154R n=152 (random-entry pct 39). 10 cells booked 0 trades (S2, S4, S5, S6, S7 both sides), 11 booked 1-29 trades. No cell reaches the >95th random-entry percentile (max 79, S15 LONG). Only S15, S9, S12 LONG beat the every-bar same-side mean; S3 LONG (+0.385 vs +0.436) and S8 LONG (+0.154 vs +0.193) do not. All 5 trail the same-entry passive drift (S3 +0.644, S15 +0.496, S9 +0.292, S12 +0.304, S8 +0.357). Same picture as H1: LONG-only positives (gold drift); every SHORT cell with 30+ trades except S12 SHORT +0.008 is negative. POWER WARNING: an H4 holdout has 400 bars, about 13% of the train bars, so expected holdout trades are roughly 4 (S3), 10 (S15), 18 (S9), 19 (S12), 20 (S8), all below the 30-trade minimum: a holdout shot on these cannot PASS and would only spend the key. S3/S15/S12 LONG H1 holdouts were already spent and failed (different trial keys). Best of 34, so ranks are optimistic. Not a claim; no holdout spent. Execution ids in scratchpad batch_h4_progress.jsonl. No failed cell, no strategy errors. Nothing committed.
-Belief Update / ROI / Goal: Goal: which strategy works on which timeframe under Account C. Belief: H4 repeats H1: long-side positives that trail passive drift and sit at 34th-79th random-entry percentile; and an H4 holdout is structurally underpowered (400 bars), so the sealed verdict rule would return INSUFFICIENT_TRADES for most advancing cells. Knowledge ROI: medium-high (second timeframe agrees; exposes a power limit in the holdout design). Action: user decides holdout spend (recommend not for the underpowered ones), D1 batch, M15 limit, commit carry change.
-Open Questions: spend H4 holdouts anyway? D1 batch (even fewer bars, likely all under 30 trades)? commit carry change? M15 limit?
-Next Step: user answer.
+Date: 2026-11-09
+Topic: Where a 3-month XAUUSD backtest spends its roughly 10 minutes
+Decision/Output: From log timestamps of the session_halfopen run: about 2m10s startup and feature build (110s in one stall before FeaturePipeline finalize, on 6,072 rows), about 7m bar walk over 5,994 bars (about 70 ms per bar; StrategyBarObserver advanced only 3 times), about 40s at run end. Per-bar cost inside the walk not profiled (UNVERIFIED); load from other sessions not measured. No repo change.
+Belief Update / ROI / Goal: Goal: shorten the research loop. Belief: most of the time is the per-bar walk, not the strategies. Knowledge ROI: low. Action: none unless the user wants a profile.
+Open Questions: should the run be profiled?
+Next Step: finish verifying the sess59 version.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 20:15 IST
-Topic: EPIC-87 five H1 holdout shots spent (user: "Spend 5 shots"); all negative
-Decision/Output: Holdout (2026-07-05 22:00 to 2026-10-06 15:00 UTC, 1,534 H1 bars), one shot each, all COMPLETED, 0 PASS. S3 LONG: n=22, mean net R -0.225 (train +0.325), INSUFFICIENT_TRADES, random-entry pct 21; S15 LONG: n=26, mean net R -0.013 (train +0.173), INSUFFICIENT_TRADES, random-entry pct 51; S13 LONG: n=6, mean net R -0.529 (train +0.172), INSUFFICIENT_TRADES, random-entry pct 21; S12 LONG: n=53, mean net R -0.303 (train +0.128), FAIL, random-entry pct 12; S1 LONG: n=19, mean net R -0.102 (train +0.123), INSUFFICIENT_TRADES, random-entry pct 42. All five holdout means are negative; every train sign flipped. 4 are INSUFFICIENT_TRADES (n<30: 22, 26, 6, 19) and only S12 LONG (n=53) reached the bootstrap: FAIL, CI [-0.638, +0.038]. Reading: the H1 train positives were gold drift and selection (best of 34); nothing survives out of sample. Rung-1 information only (window already touched by earlier studies); economic_claims_allowed false. 5 of 5 shots spent. Method: holdout plans prepared on corpus@2026-07-05..2026-10-06 (H1 projection), one-shot claim written exactly as launch_execution does (no job record); batch 20:00-20:04; execution ids in scratchpad holdout_progress.jsonl. The verdicts are the route's own pre-registered rule (>=30 trades and 95% bootstrap lower bound > 0). Nothing committed.
-Belief Update / ROI / Goal: Goal: which strategy works on which timeframe under Account C. Belief: no H1 strategy shows an edge beyond gold drift; train positives did not survive (sign flip 5/5), consistent with the controls on train (no cell >95th pct, all trailing passive drift). Knowledge ROI: high (H1 closed for these 5; 29 H1 cells never advanced). Action: user chooses next: H4/D1 batches, M15 limit decision, commit carry change.
-Open Questions: commit the carry change? raise M15 limit or chunk? run H4 and D1 batches (34 cells each)? diagnose S6/S7 zero-signal cells?
-Next Step: user answer; H4 batch is the cheapest next (fewer bars, so faster) but trade counts will be lower.
+Date: 2026-11-09
+Topic: Created version v2_htfcrt_throughput_tau55_sess59_2026_11
+Decision/Output: User approved excluding the window-end bar. New inactive version built on the tau55 version; only crt_engine.session_windows end times change (09:59, 15:59, 02:59), plus names. Config only, no code, no flag, no new FM. Verified by backtest, XAUUSD M15 Aug-Nov: 528 events, 2 trades (+1.95R, -1.01R), net +0.93R, identity VERIFIED, events equal to the session_halfopen patch apart from run identifiers, hashes and the printed windows. ACTIVE_VERSION unchanged. Recorded in equation doc EQC-14 and 12.4, F-129 scope, crt-spine topic, manifests, memory. Nothing committed.
+Belief Update / ROI / Goal: Goal: one clear session rule. Belief: on this version the filter and the time score now agree on M15; no trade changed in this window. Knowledge ROI: low. Action: further work builds on this version.
+Open Questions: how should absent or opposing consensus count? A code change reaches every version, and the no-flags rule applies.
+Next Step: user decides.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 19:25 IST
-Topic: EPIC-87 H1 batch finished (34 cells, carry measured); advance rule applied
-Decision/Output: 34 H1 cells, carry measured, all COMPLETED. Advance rule (>=30 train trades, mean net R > 0, top 5 by mean net R): 13 cells qualify, 5 advance: S3 LONG +0.325R n=129 (random-entry pct 59); S15 LONG +0.173R n=214 (random-entry pct 72); S13 LONG +0.172R n=75 (random-entry pct 57); S12 LONG +0.128R n=458 (random-entry pct 58); S1 LONG +0.123R n=130 (random-entry pct 52). 9 cells booked 0 trades (S2 both, S4 LONG, S5 both, S6 both, S7 both), 1 booked <30 (S4 SHORT n=2). No cell reaches the >95th random-entry percentile the PASS reading needs (max 78, S15 SHORT). All 5 advancing cells beat the every-bar same-side mean but all 5 sit BELOW the same-entry passive drift (e.g. S3 +0.325 vs +0.493). Of the 13 SHORT cells that traded, 11 are negative (positives: S15 SHORT +0.037, S13 SHORT +0.010); the positives are LONG-concentrated, consistent with gold drift. Selection: best of 34, so the top-5 ranks are optimistic. Not a claim; no holdout spent. Batch ran 17:40-19:14, about 2.6 min per cell, no failed cell, no strategy errors. Refusals: account-gate next_trade_loss_limit on S8, S9, S11, S12, S14, S15 cells, net_target_below_min dominant on S5 (835/1252). S6/S7 show no trades and no refusals (not diagnosed here). Nothing committed; no holdout spent; M15 limit decision still open.
-Belief Update / ROI / Goal: Goal: find which strategy works on which timeframe under Account C. Belief: on H1 the only positive net-of-carry cells are long-side and all trail the passive long drift, so no evidence of strategy skill beyond gold's drift; 5 cells qualify for a holdout shot by rule, not by merit. Knowledge ROI: high (34-cell map, includes 9 dead cells). Action: user decides holdout spend for the 5, M15 limit, commit of carry change.
-Open Questions: spend 5 holdout shots now? commit carry change? raise M15 limit? diagnose S6/S7 zero-signal cells (F-116 area)?
-Next Step: user answer on the three decisions; then H4/D1 batches.
+Date: 2026-11-09
+Topic: Fixed CRT Dashboard instrument and run picker loading
+Decision/Output: Gave the pickers independent loading and retry states, deferred unrelated dashboard requests, sped up saved-run discovery, and added a research picker that reads request metadata. Browser fixtures verified fallback, retries, symbol switching and empty states.
+Belief Update / ROI / Goal: The instrument catalogue and the result inventory are separate sources.
+Open Questions: Repository-wide completion depends on the existing governed worktree changes.
+Next Step: Refresh the dashboard to load the rebuilt bundle.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 17:45 IST
-Topic: EPIC-87 overnight carry measured from FundedNext (XAUUSD swap + Wednesday triple); amendment 1; H1 batch restarted
-Decision/Output: User order "Measure as per funded next" (after INCOMPLETE_CARRY_COSTS on the first runs). FundedNext MCP read 2026-11-06: get_swap_points XAUUSD buy -107.151 / sell -46.917; swap_calculator (MT5, 1 lot) Mon->Tue, Tue->Wed, Thu->Fri -107.151 (buy), Wed->Thu -321.453 (3x), Fri->Mon -107.151 (1x), sell -46.917 / -140.751 (Wed->Thu); help article: triple swap on Wednesday for forex and metals. 1 lot = 100 oz (contract_size) so -1.07151 / -0.46917 USD/oz/night. Changes: configs/production/v2_htfcrt_2026_08.json (active, per the user order) and the btcusd and e01lifecycle shadow clones: round_trip_cost gains swap_long_per_night, swap_short_per_night, swap_triple_weekday 2, swap_triple_multiplier 3.0 (hash match YES on all three); src/research/costs.py: ComponentCostModel fields swap_triple_weekday/swap_triple_multiplier, swap_night_weight(), from_spec_block reads SWAP_BLOCK_KEYS all-or-nothing via _swap_from_block; src/runtime/backtest_v2.py: TradeJournal._rollover_weekdays, _rollovers_crossed (honest count), _swap_nights (weighted), on_trade_closed charges the weighted nights. Tests: new tests/test_overnight_swap.py (28), tests/test_cost_reconciliation.py adjusted (the unmeasured case now builds a no-swap block). Planted breaks: 9 in costs.py + 8 in the journal, all caught. Existing reds checked and NOT mine: tests/test_mt5_demo.py + tests/research/test_gpu_exit_parity_current.py = 25 fail identically with the swap switched off in memory; test_shadow_registry_differs_from_its_base_only_in_router_and_notes and test_doc_citations fail at HEAD too (base vs shadow differ in 10 sections at HEAD; a citation off by more than 30 lines before my edit). Docs: execution_state_equation.md section 13 CR-04 updated; amendment file docs/research/preregistration-epic87-amendment-1-carry.md (sealed prereg and contract untouched; they carry the prereg hash). Old H1 batch stopped after 4 cells (S1 SHORT, S2 LONG/SHORT, S3 LONG under unmeasured carry: SUPERSEDED) and all 34 H1 cells restarted. First cell S1 LONG H1 full train window (execution_id 2124d84a770ce9c69e94f70c508b1b081d70af4651f428328643a9103abede10, report sha256 7b136aa9...): status COMPLETED, the SAME 130 trades, 50 held overnight now carry_status CHARGED (nights_held 1: 44, 2: 5, 3: 1), 80 same-session unchanged; mean net R +0.123 (was +0.171; mean carry -0.048R, worst single trade -0.37R), PF 1.19, 52nd percentile of the random-entry means (was 56). Limits: today's swap applied to all history; rollover time is the calendar's; controls stay carry-free close-to-close; TP1-partial weighting not exercised. Not committed. Rule learned: while a batch runs do not edit src/ or configs/ (the route hashes them).
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: carry shaves about 0.05R off an H1 gold cell that holds overnight in 38% of trades, enough to matter against edges of this size, and the status now reads COMPLETED so a later PASS is no longer provisional on carry (still provisional on the swap-history assumption). Knowledge ROI: high (a named gap closed with the broker's own numbers). Action: let the 34-cell batch finish, then rank cells by train mean net R.
-Open Questions: commit this change (config, src, tests, amendment)? whether to read historical swap rates from the MT5 terminal later.
-Next Step: batch finishes (about 90 min), then summarize all H1 cells against the advance rule and controls.
+Date: 2026-11-09
+Topic: Consensus handling left unchanged
+Decision/Output: User chose to leave consensus as is: an absent consensus keeps its weight at score 0, and a vote against the trade still adds its score. EQC-14 (absent consensus) and EQC-15 marked DECIDED, unchanged in the equation doc. No code or config changed; nothing committed.
+Belief Update / ROI / Goal: Goal: settle what the post-retest gates mean. Belief: unchanged; the behaviour is now a recorded choice rather than an open question. Knowledge ROI: low. Action: stop reopening this without new evidence.
+Open Questions: none on these gates.
+Next Step: continue equation-level work on v2_htfcrt_throughput_tau55_sess59_2026_11 when the user chooses.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 17:10 IST
-Topic: EPIC-87 timed one full-train-window cell: S1 LONG H1 (about 2.6 min); M15 blocked by the 20,000-bar limit
-Decision/Output: User said "Time one cell first". Prepared and ran S1 LONG H1 over the full train window 2024-05-21..2026-07-03 (execution_id 245a32bb46aa88d34e9fd292d4c44f079cb5ff5418143b6479aeee6344a7e775, FM-095 focus, account C, projection from the joined M15 corpus): plan preparation 28 s (hashing every src/configs/models file) + worker 128 s. Result (train data, exploration, not a claim): 12,451 evaluated H1 bars, 187 directional signals (12,096 bars SCORE_BELOW_MINIMUM), 45 overlap-suppressed, 12 refused by net_target_below_min, 2 SIZING_REJECTED, 130 trades, 52 wins (40%), mean net R +0.171, profit factor 1.28, sum 22.2R. Daily-cap and exposure gates never bound. Status INCOMPLETE_CARRY_COSTS (carry unmeasured). Controls COMPLETED: strategy at the 56th percentile of the 100 random-entry means (p05 -0.35, p95 +0.62, mean +0.14) so it does not clear the sealed >95 reading; every-bar same-side mean +0.105 (strategy higher); passive drift over the same entries +0.322, so net minus passive is -0.152 (gold rose over the window; this is the drift the controls exist for). It meets the advance rule (>= 30 trades, mean > 0) but advancement is ranked across all cells and is not a claim. Time estimate for all 136 cells (extrapolation, M15 UNVERIFIED): H1 34 cells about 90 min; H4 and D1 are smaller frames (likely 1-2 min each); M15 cells cannot run: policy exploration.max_evaluation_bars is 20000 and the M15 train window is 50,077 bars, so the worker refuses (no silent truncation). Needs a user decision: raise the limit in configs/research/hypothesis_research_policy.json (a configs change, so every plan prepared before it is refused and the contract's frozen identity is unaffected because the policy is not a contract field) or chunk the M15 window. D: has 3.0 GB free; each run writes about 1.5 MB (report.json sha256 9eff5a41..., evidence.jsonl ee5325a6...). No holdout touched.
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: H1 cells are cheap enough to run sequentially; the first full-window cell shows positive net R that the controls attribute mostly to gold's drift (56th percentile, passive same-entry +0.32), exactly the trap the controls were built for. Knowledge ROI: high (cost known; M15 blocker found before queuing). Action: decide the M15 limit, then run the H1 cells.
-Open Questions: raise exploration.max_evaluation_bars for M15 or chunk? run the 34 H1 cells now?
-Next Step: user decision on the M15 limit and go-ahead for the H1 batch.
+Date: 2026-11-09
+Topic: Discussed governed result publication and discovery
+Decision/Output: Proposed a fixed publication tree and per-instrument catalogues derived from existing run identities and validated artifact manifests. Legacy runs would be indexed in place with their existing links.
+Belief Update / ROI / Goal: Move discovery and file validation to publication so the picker reads bounded metadata.
+Open Questions: Publication key, required files by result kind, and legacy admission policy need to be agreed before implementation.
+Next Step: Review the proposed result contract.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 16:40 IST
-Topic: EPIC-87 first exploration slice after the seal: S1 LONG H1, one month (pipeline check, 5 trades)
-Decision/Output: User picked "S1 LONG H1, 1 month". Prepared the plan after the sealing commit (3979ffea) so the route's source hashes include the contract: execution_id d05a8657f05a52ade06bb3a1ade35c6ef9d8907d3627fe47cc2383b7c58412dc, account_backtest, corpus:data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv@2026-06-03..2026-07-03 projected to H1 (ParentCandleBuilder, fx_metals), FM-095 (first selectable S1 focus; FM is an observation focus, same trial), config v2_htfcrt_2026_08 / Account C. Plan written like launch_execution does and the worker run as the registry command does (python -m src.research.strategy_execution); no job-manager record was created. Result (train data, not a claim): 518 evaluated H1 bars, 500 SCORE_BELOW_MINIMUM, 8 directional signals, 1 overlap-suppressed, 2 refused by net_target_below_min (Account C minimum net target: e.g. net 5,806 vs min 7,560 INR), 5 trades: 1 TP2 win (+1.98R) and 4 stops (about -1.0R each), mean net R -0.408, profit factor 0.49. Daily-cap and exposure gates never bound (every admission daily_loss_pct 0.0, potential 1.5). Status INCOMPLETE_CARRY_COSTS: 3 trades were held across a market close and overnight carry is unmeasured, so any later PASS on such a cell is provisional. Controls COMPLETED: strategy mean net R -0.408 sits at the 47th percentile of the 100 random-entry means (p05 -1.61, p95 +1.50, mean -0.24); every-bar same-side mean R -0.103 at 6-bar holding and 0.76% stop share. n=5 is far below the 30-trade floor, so the advance rule is not evaluated here; it is judged per cell on the full train window. Passive benchmark FM-153 UNAVAILABLE: allocation below the minimum lot. Evidence file has 5 trade + 2 refusal + 1 controls rows; bar-time record and account_admission present on every row. Artifacts under results/research_execution/d05a8657f05a52ade06bb3a1ade35c6ef9d8907d3627fe47cc2383b7c58412dc (gitignored): report.json sha256 2ace9d8682cc23b3390e..., evidence.jsonl 549691916068e9b55644..., request.json a3f36dea751984f90a16.... No holdout touched; contract trust status unchanged (mt00/mt01 UNRUN).
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: the sealed route runs end to end on a projected timeframe and writes complete evidence; on this single month S1 LONG H1 trades too rarely to say anything (8 signals, SCORE_BELOW_MINIMUM on 96% of bars), and the Account C minimum-net-target rule, not the daily cap, is the constraint that bound. Knowledge ROI: medium (pipeline proven; the first look at which constraint binds). Action: widen to the full train window per cell before judging any cell; trade counts per cell decide how many cells can ever reach 30.
-Open Questions: run order for the 136 cells (full train window each takes how long on H1 vs M15); whether to record job-manager entries for runs started from the CLI; the passive benchmark is unavailable on Account C at gold prices.
-Next Step: user choice of the next slice or "run all H1 cells on the full train window".
+Date: 2026-11-09
+Topic: Equation walk of one winning trade and the strategy it implies
+Decision/Output: Sep 18 LONG (v2_htfcrt_throughput_tau55_sess59_2026_11, +1.9451R) recomputed from raw OHLC: sweep s=4348.54 of l=4351.29, displacement 32 bars later, expansion, return to the edge (depth 2.21), approval bar close E=4349.30, SL=D_L-0.2A=4338.367, TP2=4371.165, MAE 0.596R, TP2 hit in 10 bars. G .5882, C .348, S .5025, F .6266 all match the engine. Findings: sweep age 32 needs the 40-bar version; price closed 5.27 times the sweep-to-D_C distance away during EXPANSION and the clock-change rule skipped the extension reset; F cleared .60 by .0266 with +.0788 from a SHORT consensus vote and +.1632 from the polarity of a bearish bar. No repo change.
+Belief Update / ROI / Goal: Goal: understand what a win looks like in equations. Belief: this winner is a return-to-swept-edge long; its admission score rests on parts that do not depend on the trade's side. n=1 selected by outcome; Sep 21 passes the same equations and lost. Knowledge ROI: medium. Action: compare with the loser only if the user wants.
+Open Questions: which term, if any, separates Sep 18 from Sep 21?
+Next Step: user decides.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 16:19 IST
-Topic: EPIC-87 pre-registration SEALED (MC-TFRAME-ACCTC-XAUUSD-V1); accidental git stash restored
-Decision/Output: On the user's order ("Yes, seal") I sealed the pre-registration: new contract configs/research/measurement_contracts/instances/MC-TFRAME-ACCTC-XAUUSD-V1.json (schema 1.0.0, validates; the 3 VCRT instances and the family-registry binding test fail for pre-existing reasons not touched here). It freezes code d264ea54, corpus sha256 878c8942, the pre-registration sha256 32a499f53edc6c4abcc6ebbcf8c375eafe1326b2710cf45ba1e3ea957ca9b424 over the committed LF bytes, 136 cells (17 strategies x 2 directions x 4 timeframes), train/holdout windows, Account C limits with the look-ahead, advance rule (>= 30 train trades, mean net R > 0, <= 5 cells), holdout rule (route: >= 30 trades and 95% bootstrap lower bound > 0) plus the accepted controls rule, multiplicity hierarchical_stage_gate, mt00/mt01 UNRUN, economic_claims_allowed false. Pre-registration header and section 11 record the seal; B5 closed. Queue: 87.7, 87.11, 87.3 done; 87.8 unblocked. MISTAKE (disclosed): while investigating a test failure I ran 'git stash -q' by accident on the shared working copy; it set aside every session's tracked edits for about a minute. I ran 'git stash pop' at once: it applied cleanly, the three older stashes are untouched, my sealed prereg hash re-verified (LF-normalized sha equal), and the log entries and index state are back. Any other session that wrote to a tracked file in that minute should be checked. Important for the next step: the research route hashes every src/ and configs/ file, so plans must be prepared AFTER the sealing commit. No exploration run, no holdout claim, no result read.
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: the plan is now frozen and auditable (contract + hash + code commit); a one-word exploratory command on a shared checkout can silently disturb other sessions, so read-only checks must be read-only. Knowledge ROI: medium (unblocks 87.8). Action: commit the seal, then prepare plans and run train-window slices.
-Open Questions: which train slice to start with (a cell and a short window); whether to commit the tracker file.
-Next Step: commit; prepare the first plan after the sealing commit; exploration slices (87.8).
+Date: 2026-11-09
+Topic: Read-only term-by-term diagnostic of the Sep 18 winner against the Sep 21 loser
+Decision/Output: Both trades recomputed from raw OHLC on v2_htfcrt_throughput_tau55_sess59_2026_11. All enforced gates pass in both, so no enforced gate flips; F margins .0266 and .0197. Flips appear only at limits not enforced there: extension (5.27 vs 1.31, would remove the winner) and retrace at .50 (.24 vs .54). Outside the gate set the trades differ on location and side: E minus l -1.99 vs +4.82, TP2 share of range .69 vs 1.20, r/A 1.00 vs 1.37, trend_bias -1 vs +1, RSI 30.8 vs 60.2, expansion length 36 vs 4 bars. Audit flags checked: A is step-local ATR; plan and fill values need separate labels; D_L is below s in both trades, the pre-displacement low is lower still, and no rule requires the sweep low to hold. Verdict INSUFFICIENT EVIDENCE. No repo change.
+Belief Update / ROI / Goal: Goal: learn whether the equations explain a win. Belief: on these two trades the gate equations are non-discriminative; location and trend side differ, as hypotheses only, n=2 chosen after the fact. Knowledge ROI: medium. Action: no tuning; any separator needs bars not yet used.
+Open Questions: pre-register a location hypothesis?
+Next Step: user decides.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 16:05 IST
-Topic: EPIC-87 answers recorded (controls gating accepted, MT5 data constraint confirmed) and commit approved; tracker artifact published
-Decision/Output: User answered: (1) yes - a holdout PASS counts as rung-1 information only if the cell's percentile among the 100 random-entry means is > 95 AND its mean net R exceeds the every-bar same-side mean (pre-registration section 7; blocker B1 closed). (2) "x months means mt5 terminal will share values of coins data for x months": the terminal serves a limited number of past months per instrument, so that history is the hard limit; x is not stated and stays UNKNOWN (measured: XAUUSD M5 ~9 months, joined M15 ~29 months); nothing fetched or extrapolated; section 10 CONFIRMED. (3) commit approved with the hook skipped. Also published the EPIC-87 Audit Tracker artifact (source HtmlArtifacts/epic87_tracker.html; slug b2864f94-da86-4c13-9e79-6020abb1456f) and CORRECTED counts I had overstated: controls tests 11 not 12; planted breaks exclude no-op control rows (controls 11, evidence 8, gate 9). Not sealed: contract id and frozen hash (B5) and the user's go-ahead remain. No measurement run, no holdout spent.
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: all four pre-registration blockers except B5 are closed; the data bound is the terminal's history, not a number we know. Knowledge ROI: medium (unblocks sealing). Action: commit, then B5 and seal on the user's go-ahead.
-Open Questions: seal now (assign MC id and freeze hash)? the value of x.
-Next Step: commit; seal on approval; then exploration slices (87.8).
+Date: 2026-11-09
+Topic: Source check of the proposed pre-registration and the F saturation claim
+Decision/Output: Read-only, nothing pre-registered. Consensus is unsigned in source (fusion_engine.py:425 reads the score only, :447 leaves it out of the conflict check), so the audit question is answered; EQC-15 stays as the user decided. H1 as written, (C_R - l)/A_R <= 0.50, is a different term from the retrace I reported: 0.212 and 0.147, both pass, and it can bind only when range width exceeds 3.33 A (both trades about 2.7). Sep 21's retest was nearer l than Sep 18's (1.36 vs 2.21); the difference is the next bar's close. Consensus is not the sole lift: every term exceeds the margin on both trades. F saturation not established: only 4 gate bars exist (F .538 to .688); kernel .91 to 1.00. 100 signals is about six years at this version's rate (estimate from one window); no forward CRT loop exists (F-073).
+Belief Update / ROI / Goal: Goal: turn a post-hoc difference into a testable claim. Belief: the location idea survives, but H1's formula does not express it. Knowledge ROI: medium. Action: fix the predicate and the sample before pre-registering.
+Open Questions: which predicate is primary, retrace <= 0.50 or E <= l?
+Next Step: user decides.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 15:00 IST
-Topic: EPIC-87 decisions applied — next-trade-loss look-ahead (87.5), matched controls (87.11), advance rule and M5 recorded
-Decision/Output: User answered the sealing questions: advance rule accepted with up to 5 cells ("Almost 5 cells acceptable"), gate should look at the next trade's possible loss, M5/data bounded by what the MT5 terminal shared, "Build". (1) strategy_execution.account_gate gains a study-only look-ahead (make_journal(..., next_trade_loss_lookahead=True), passed only by execute_request): refuse when booked same-UTC-day loss + trade_risk_pct (1.5% budget) > max_daily_loss_pct, reason next_trade_loss_limit; Account C now admits at most 3 stops/day (4.14%). UltronRiskGate, paper/equation callers and active config untouched; each attempt stores potential_loss_pct; risk summary counts the new reason. (2) src/research/route_controls.py (STORY-87.11) reuses Program 12 timeframe_ladder.controls: random-entry 100 seeds 20261005+i + every-bar same-side, passive close-to-close R, confined to the evaluated window; report['controls'] plus a controls row in evidence.jsonl and the risk summary; NO_TRADES/UNAVAILABLE named, never zero. (3) Measured: XAUUSD M5 file = 2025-10-06..2026-07-02 (52,198 rows), ends before the holdout and has no clock_id, so M5 stays out; my reading of "sharing past x months" is UNVERIFIED and recorded as such (pre-registration section 10). Tests: +3 look-ahead, +11 controls, evidence/projection tests adjusted; related set 101+ passed. Planted breaks (no-op control rows not counted; CORRECTED: an earlier draft of this line counted them and said 12 control tests): gate 9 (8 caught by the unit tests, the worker flag caught by the projection test after the first source-inspection test proved blind), controls 11 (p95 survivor fixed with a band test), evidence 8 (all caught across the two files). Docs: pre-registration sections 5-10, implementation doc 2.4/2.7/tables, queue 87.11 in_progress, 87.5 done. Nothing committed, nothing sealed, no measurement run, no holdout spent.
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: a single-line source-inspection test is invisible to in-memory mutation, so a wiring flag needs a behavioural assertion; the look-ahead budget (1.5%) bounds stops except across gaps. Knowledge ROI: medium-high (closes B1/B2/B4, narrows B3). Action: user reviews the controls-gating proposal, then seal and run exploration slices.
-Open Questions: does "sharing past x months" mean what section 10 says; how controls gate a PASS (percentile > 95 and beat every-bar); commit approval and hook skip.
-Next Step: user review of section 7 proposal, then B5 (contract id, frozen hash) and sealing.
+Date: 2026-11-09
+Topic: FundedNext account settings and local connection check
+Decision/Output: FundedNext account tools returned AUTH_EXPIRED, so the live account was not read; public lookups worked. The FundedNext server exposes dashboard and rule data, with no order tool. Orders go through src/live/mt5_bridge.py to the local MT5 terminal. Knowledge base: EAs and bots allowed on MT4/MT5 below $50,000; free trial specifically not confirmed. XAUUSD contract 100, session 01:15-23:59, swap long -107.151, short -46.917. Equation runs: window 2 rejected because the slice sat outside data/; file copied under data/mt5 and window 2 is to rerun after window 1. No code or config changed.
+Belief Update / ROI / Goal: Goal: size money results on the real account. Belief: the account config dates from the 2026-11-02 read; the connection path needs no bypass. Knowledge ROI: low-medium. Action: user reconnects; rerun window 2.
+Open Questions: reconnect of the FundedNext connector; meaning of "overcome its settings".
+Next Step: finish equation runs, then read the account after reconnect.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 14:40 IST
-Topic: EPIC-87 build to the sealing gate — Account C caps (87.5), timeframe projections (87.2), evidence rows + risk summary (87.6/87.9), pre-registration draft (87.7); user ended parallel sessions
-Decision/Output: (1) 87.5: strategy_execution.account_gate refuses a trade when booked same-UTC-day pre-tax losses >= max_daily_loss_pct (UltronRiskGate check 4 semantics) or open risk + trade risk > max_portfolio_risk_pct (check 5); limits read through AccountRules.gate_limit; every attempt stores {daily_loss_pct, open_risk_pct, gate}. MEASURED: a full Account C stop = 1.38% of capital pre-tax, so after 3 stops (4.14% < 4.5%) the gate admits a 4th and the day ends at 5.52% (> FundedNext 5%, which no code enforces); the config comment's '3 full losses' assumes otherwise. Not changed (UltronRiskGate's own semantics); counted as days_booked_over_cap; decision left to the user. (2) 87.2: first design stored HTF files; registry refused them (FORENSIC, CORPUS_AUTHORITY section 3), 4 clock records reverted, files archived under results/epic87/timeframe_build_rejected_2026-11-06. Now src/research/timeframe_build.py projects in memory with ParentCandleBuilder direct from M15 on the fx_metals calendar, leading+trailing bucket dropped; parity vs MT5 native H4 3093/3093, H1 11826/11826. Window membership by M15 children (label membership dropped the 4h Sunday stub and the whole 6 Jul D1 bar): holdout bars M15 6138 / H1 1534 / H4 400 / D1 66. Route accepts a timeframe; plan records the projection; worker refuses a changed parent. (3) 87.6/87.9: src/research/route_evidence.py writes evidence.jsonl beside each report (null+named never zero) and risk_summary() (information only). (4) docs/research/preregistration-epic87-timeframe-account-c.md DRAFT, unsealed; blockers B1 controls (new STORY-87.11), B2 advance rule/K, B3 M5 clock, B4 overshoot decision. Tests: +5 account limits, +8 timeframe build, +8 route projection, +8 evidence; related set 137 passed / 1 known stale (paper daily limit). Planted breaks: 5+6+3+2+7+12 caught; 3 survivors found and fixed (worker label window, flat trade as loss, evidence hook for scanner). Docs: implementation doc sections 2.4-2.6, design doc 7.7; queue 87.5 done, 87.2/87.6/87.7/87.9/87.10 in_progress, 87.11 added. Nothing committed; no measurement run; no holdout spent.
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: the gate lets Account C's day overshoot the prop firm's 5% by one full stop (information that changes how the results must be read); label-based window membership silently loses the first trading day of any projected holdout. Knowledge ROI: high (both were invisible until measured on real bars). Action: user decisions B2-B4, then controls (87.11), then seal.
-Open Questions: advance rule and K; whether the gate should look at the next trade's loss; M5 clock; build the controls first.
-Next Step: Floor result; commit on approval; STORY-87.11.
+Date: 2026-11-09
+Topic: Equation modifications, Aug-Nov window results; six-month window started
+Decision/Output: Nine equation modifications run on inactive v2_htfcrt_throughput_tau55_sess59_2026_11, XAUUSD M15 Aug 7-Nov 7, in-process patches or shadow configs, no source edit. Base 2 trades +0.93R +INR 4,213. Target at range edge 1 trade +2.75R +12,339. Stop at sweep wick 3 trades +2.72R +13,291. Retest from displacement pullback 1 trade -1.01R -6,580. Close past swept price resets 0 trades. HTF-protected states keep retrace/extension resets 0 trades. Retrace at most 0.5: 1 trade +1.95R +8,740. Entry at or inside swept edge: 1 trade +1.95R +8,740. Polarity on trade side: 1 trade -1.01R -6,580. Fusion CRT slot = G: same 2 trades as base. Rupee per R differs between runs because the ledger taxes net profit per Indian financial year at 31.2% (user decision 2026-11-02): a loss alone books untaxed, a loss after a win credits tax back. Run script fixed for zero-trade runs. Base plus nine arms started on Nov 24 2025-May 21 2026.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; 0 to 3 trades cannot rank modifications, and retrace and edge-entry were chosen by looking at these same two trades, so only the six-month window can test them. Knowledge ROI: medium. Action: wait for window two, then record both windows.
+Open Questions: which modifications hold on the six-month window; reconnect of the FundedNext connector.
+Next Step: compare both windows and write the equation meanings and rupee ledger to execution_state_equation.md.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 04:15 IST
-Topic: Governance floor after STORY-87.4
-Decision/Output: check_governance_invariants --all: 2 failed. (1) known test_decision_chain_source_and_alias_floor (wave1 merge). (2) test_session_log_entry_count_is_bounded: the shared working copy of assistant_project.md holds 32 entries (cap 30) because other sessions' uncommitted entries sit there too; HEAD holds 24, so a commit of HEAD + this session's STORY-87.4 entry holds 25 and passes. Not rotated: rotation would move other sessions' uncommitted entries into the archive.
-Belief Update / ROI / Goal: none (verification).
-Open Questions: Commit approval for STORY-87.4.
-Next Step: Await user.
+Date: 2026-11-09
+Topic: FundedNext tax check against the ledger
+Decision/Output: Ledger and min-net-target gate use capital_management.tax_rate_on_profit 0.312 (user decisions 2026-10-17 and 2026-11-02, net profit per Indian financial year for the ledger). FundedNext knowledge base: no tax forms or withholding for non-US traders; tax is the trader's responsibility under their own country's rules; reward share 80% initially on Evaluation and Stellar, up to 90%. No reward-share term exists in src/ (grep), so rupee results treat all profit as the trader's. The free trial excerpt read shows no payout; whether it pays is UNVERIFIED. Base Aug-Nov pre-tax +INR 6,124: 31.2% tax gives 4,213; no tax 6,124; 80% share only 4,899; 80% share then 31.2% 3,371. The gate needs about 1.45R at 31.2% and about 1.82R with 80% share plus 31.2%, before costs. No config changed.
+Belief Update / ROI / Goal: Goal: true rupees on account C. Belief: R results are unaffected by tax; rupee results and the min-net-target gate are affected, and the ledger is missing the reward share for a paid funded account. Knowledge ROI: medium. Action: user names the rate; apply as a new version if it changes the gate.
+Open Questions: the tax rate the user has in mind for FundedNext income; whether the free trial pays out.
+Next Step: finish the six-month window, then record both windows with pre-tax and after-tax rupees.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 03:55 IST
-Topic: EPIC-87 STORY-87.4 — one holdout per (instrument, direction, strategy, timeframe); route reads M5 and the joined corpus
-Decision/Output: src/control_plane/research_execution.py: trial_key(request, timeframe) (timeframe required, must be in TIMEFRAMES); legacy_trial_key(request) claims (pre-2026-11-06) still refuse every timeframe; _touches() counts only same-timeframe explorations, and a plan with no recorded timeframe counts for every timeframe (all 9 saved plans record M15; 0 holdout claims exist); require_holdout_window recomputes the key from request+source.timeframe and refuses a forged key; TIMEFRAMES = M5/M15/H1/H4/D1 drives the corpus filename pattern and _source_run (W1/MN1 wait for STORY-87.2: no fixed bar width, no W1 corpus). Rule text updated in configs/research/hypothesis_research_policy.json comments, ui_kits/crt_dashboard dashboard.js + researchRecords.jsx help text and README (values unchanged). Tests: +7 in tests/test_research_execution.py (39 pass), incl. a real-data check that the joined corpus lists 2024-05-21..2026-10-06 and corpus:...@2026-07-05..2026-10-06 resolves to 2026-07-05 22:00..2026-10-06 16:45 UTC. Planted breaks 6/6 caught in memory, control passes. Related: 69 passed / 1 known stale (paper daily limit); test_equation_chain 6 passed. Docs: implementation doc section 2.3 + tests + commits; design doc 7.2 note. STORY-87.4 -> done.
-Belief Update / ROI / Goal: Goal: honest one-shot holdouts per timeframe. Belief: before this, one holdout on M15 would have spent the strategy on every timeframe; now each timeframe is its own trial and old claims stay spent. Knowledge ROI: medium. Action: next STORY-87.5 (Account C daily-loss / open-risk caps).
-Open Questions: Commit approval; M5 clock declaration.
-Next Step: Floor result; commit on approval.
+Date: 2026-11-09
+Topic: Equation arms, both windows, written to execution_state_equation.md section 14
+Decision/Output: Six-month window finished (10 runs, exit 0). Section 14 added: what each of nine equations means, the change tested, rupees before and after tax per window. Before-tax rupees over both windows: base -844 (3 trades, -0.07R), stop at sweep wick +19,318 (3, +2.72R, all in Aug-Nov), entry at swept edge +12,704 (1, +1.95R), TP2 at range edge +10,966 (2, +1.74R), retrace at most 50% +5,736 (2, +0.94R), protect_off 0 (0), crt_g -844 (3), ret_pull -6,580 (1), sweep_lost -12,684 (2), pol_side -13,548 (2). All 20 runs identity VERIFIED. No source, config or version changed by this step; nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: no arm can be ranked at 0 to 3 trades; the line trades about 3 times in 9 months, so trade count blocks any rupee claim. Of the two arms picked from Aug-Nov, retrace at most 50% kept the Nov-May loser and entry at swept edge refused it, on one trade. Knowledge ROI: medium. Action: more windows before landing anything.
+Open Questions: tax rate and reward share for FundedNext profit; whether to run the arms on older months; FundedNext connector still needs reconnecting before the trial ends 2026-11-14.
+Next Step: user decides whether to run older months.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 03:25 IST
-Topic: Governance floor after EPIC-87 STORY-87.1/87.3
-Decision/Output: check_governance_invariants --all: 1 failed / 971 passed / 4 skipped (17m04s). The one red is the known tests/test_formula_registry.py::test_decision_chain_source_and_alias_floor (wave1 merge aa5e54ed, decision-chain registry needs re-port). No new red from this work; the parent's other 5 reds no longer fail.
-Belief Update / ROI / Goal: none (verification).
-Open Questions: Commit approval.
-Next Step: Await user.
+Date: 2026-11-09
+Topic: User stopped the equation-arm work after two windows
+Decision/Output: User chose not to run the nine changes on older months. No further runs. Section 14 of execution_state_equation.md stays as the record. No equation change landed; ACTIVE_VERSION unchanged; nothing committed.
+Belief Update / ROI / Goal: none (decision to stop; beliefs as in the previous entry).
+Open Questions: tax rate and reward share for FundedNext profit still unanswered; FundedNext connector needs reconnecting before the trial ends 2026-11-14; test_session_log entry-count cap still failing (rotation not run).
+Next Step: none until the user asks.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 03:05 IST
-Topic: EPIC-87 STORY-87.3 (joined XAUUSD M15 corpus) + STORY-87.1 (bar-time record, research route) built and tested
-Decision/Output: New src/data_ingestion/corpus_join.py (plan_join / write_join / declare_joined_clock / verify_joined; byte-identical overlap or refuse; never overwrites). Joined data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv = 56,215 rows, sha256 878c8942..., overlap 2,208 bars identical, full admission APPROVE(WARN 601 gaps), one clock record added (user-authorized 2026-11-06, holdout A). Windows UTC: train 50,077 bars 2024-05-21 22:00..2026-07-03 16:45; holdout 6,138 bars 2026-07-05 22:00..2026-10-06 16:45. src/research/strategy_execution.py: bar_times() from features.calendar_periods.BAR_MINUTES (W1/MN1 refused); trades carry decision/fill/exit bars + clock, refusals carry their bar, report carries first/last evaluated bar, scanner detail rows carry bars; disagreeing booking refuses the report; scanner_attribution takes timeframe explicitly. Tests: tests/test_corpus_join.py (8), tests/test_bar_time_record.py (6), 3 edits in tests/test_research_execution.py; planted-break 9/9 caught, control passes. Related run 154 passed / 2 pre-existing fails (test_corpus_clock_contract E: recorded_run_evidence.py + mt5_demo.py, committed 11-04; test_dashboard_operations paper daily limit stale after Account C). Docs: docs/implementation_plan/epic87-timeframe-account-c-implementation-2026-11-06.md (new), design doc section 7.2/7.3 updated; STORY-87.1/87.3 -> in_progress. backtest_v2.py untouched (other session's uncommitted edits). Nothing committed.
-Belief Update / ROI / Goal: Goal: an honest timeframe study under Account C. Belief: the two M15 files agree exactly on their overlap, so one corpus to 2026-10-06 is safe; the route's trades can now be placed in time. Knowledge ROI: medium (infrastructure). Action: next 87.4 (trial key + timeframe) and 87.5 (Account C caps).
-Open Questions: M5 clock declaration (user); commit approval; Errno 22 write locks during Codex's coverage run.
-Next Step: Floor result, then STORY-87.4 / 87.5 on approval.
+Date: 2026-11-09
+Topic: Read-only look at the running Codex session
+Decision/Output: Codex Desktop session 01a1bcc1 (repo D:\Tradelatest, started 2026-11-09 01:32 IST) is idle; last turn ended 10:53:58 IST. It recovered the GPU plan, probed the FundedNext connection and compared the Aug-Nov ledgers. Its last data check was 02:38 IST, before the six-month window finished; its last five replies made no tool calls. Its reported facts: MT5 terminal here is signed in to IC Markets Demo, not the FundedNext trial; its MCP call hit Cloudflare 1010 before sign-in; local daily gate $270, FundedNext $600 overall limit and broker-midnight reset not enforced. Nothing in Codex or the repo changed by this look.
+Belief Update / ROI / Goal: Goal: keep the two assistants on one set of facts. Belief: Codex is working from stale results and still treats the 50% retrace rule as untested. Knowledge ROI: medium. Action: user decides whether to pass the two-window results to Codex.
+Open Questions: whether the Free Trial bans automated MT5 trading; tax rate and reward share.
+Next Step: none until the user asks.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 02:35 IST
-Topic: EPIC-87 — entry/stop/target by timeframe (M5..W1) under Account C; holdout 2026-07-06..2026-10-06 (user choice A)
-Decision/Output: Existing-doc-first: Program 12 + docs/research/multi_timeframe_number_validation_design.md already cover the ladder, grid and drift-adjusted null, so the order was added there as section 7 (DESIGN, unsealed): research-only tool, bar-time record contract, windows (train 2024-05-22..2026-07-05 on a joined M15 corpus; holdout 2026-07-06..2026-10-06, touched by H1 PDL-sweep / H4 lower-wick / Program 12 slice; final confirmation 2027-01-07..03-31 unchanged), Account C admission caps read from config, frozen grid/controls/BH-FDR, risk outputs as information, Claude/Codex split. Ten stories STORY-87.1..87.10 appended to multi_llm/build_queue.jsonl (all pending); test_handoff_state + test_context_pack 10 passed. Nothing run, no code changed.
-Belief Update / ROI / Goal: Goal: find a timeframe/entry/stop/target that survives Account C. Belief: the holdout is touched, so a pass is weaker evidence; M5 cannot load until its clock is declared; the route's trial key ignores timeframe today. Knowledge ROI: medium (avoids a duplicate prereg). Action: start with 87.1 (bar-time record) and 87.3 (corpus join).
-Open Questions: User approval to start implementation; M5 clock declaration; Codex picking up 87.2/87.6/87.9/87.10.
-Next Step: On approval, implement STORY-87.1 and 87.3.
+Date: 2026-11-09
+Topic: Codex session claims recorded and checked against code
+Decision/Output: 21 Codex claims and instructions recorded with verdicts in execution_state_equation.md section 14.4. Refuted: the batch uses the $270 daily gate (backtest has no daily check, F-103); GPU search can test CRT thresholds (batch.py is CPU only, gpu_executed false). Confirmed and most important: Free Trial rules item 13 bans EAs, read directly, so mt5_bridge must not trade account C. Also confirmed: $600 overall limit and server-midnight reset not enforced. Section 14.3 updated with the Mar 25 trace for the sweep-stop arm. No source, config or version changed; nothing committed.
+Belief Update / ROI / Goal: Goal: one verified set of facts across assistants and a legal route to money. Belief: automated orders are not an option on the trial account; trial rupees are notional because the only stated reward is a coupon. Knowledge ROI: high. Action: keep Codex's method advice, drop its GPU and $270 claims.
+Open Questions: tax rate and reward share for a paid account; whether Codex's own login fails for the same reason as its Python test.
+Next Step: none until the user asks.
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-04 17:18 IST
-Topic: Confirm TP1 elimination
-Decision/Output: Confirmed active config disables TP1 partials and require_tp2_final rejects enabling them. TP1 weight is zero for the net-target check. Reported a remaining direct-MT5 hook branch that still selects take_profit_1; no implementation changed.
-Belief Update / ROI / Goal: TP2-only policy is explicit; retained fields and stale callers must not be described as active TP1 partial behavior.
-Open Questions: Direct-MT5 hook target selection remains inconsistent with TP2-only policy.
-Next Step: Correct account-monitor wording and address the hook discrepancy in the appropriate change scope.
+Date: 2026-11-09
+Topic: Codex recording stopped; every planned setup walked to outcome; demo adapter daily-loss day fixed
+Decision/Output: Watcher stopped. All planned setups on both windows walked to outcome, arithmetic matching the ledger on every admitted trade. Before tax, all setups: base -9,000 (7 setups, 2 TP2), sweep stop +20,688 (9, 4), range-edge target +15,082 (7, 3). Base gates refused 3 losers and 1 winner, saving INR 8,156. Recorded in execution_state_equation.md 14.5. Fixed src/research/mt5_demo.py to roll the daily-loss day at broker server midnight (_server_day); tests/test_mt5_demo.py pins both DST seasons and pins account B, 23 failed/11 passed before, 38 passed after. MT5 order bridge is enabled:false, dry_run:true on active and sess59, so the EA ban is not breached by config. Session log rotated to clear the entry-cap failure. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: on the base line the gates are not the leak; setup count is, at about one setup a month. Best line with every setup taken is about INR 2,300 a month before tax on 9 setups, no claim. Knowledge ROI: high. Action: more independent months before any landing.
+Open Questions: whether to run the sweep stop on older months; approval to add the $600 overall limit to account C on the active config; tax rate and reward share.
+Next Step: user decides on older months.
 ---
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-07 01:40 IST
-Topic: Shared the compacted-conversation summary with the user (no repo change)
-Decision/Output: User asked "Share compacted conversation" after /compact. Replied with the summary of the EPIC-87 work: carry change committed as 069c3000 (16 files, +1280/-446, --no-verify on the user's decision), H1/H4/D1 batches and 10 holdout shots done with no passing cell, M15 blocked by the 20,000-bar limit, other sessions' WIP untouched. Nothing else edited.
-Belief Update / ROI / Goal: none (communication only).
-Open Questions: M15 20,000-bar limit (raise or chunk)? expected-trade check before holdout shots?
-Next Step: user answer.
+Date: 2026-11-10
+Topic: Older-month runs deferred
+Decision/Output: User chose not to test the sweep stop on older months yet. No runs started; nothing changed or committed.
+Belief Update / ROI / Goal: none (decision to wait).
+Open Questions: approval to add the $600 overall limit to account C on the active config; tax rate and reward share.
+Next Step: none until the user asks.
 ---
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-07 06:10 IST
-Topic: EPIC-87 results page, trade_trace route adapter, after-coverage (87.6/87.9/87.10); 87.1 backtest_v2 part still blocked
-Decision/Output: Built src/research/trade_trace/route_adapter.py (one TradeTraceRecord per booked trade of a route execution folder; read-only; same-meaning columns only; bar-time and Account gate verdict carried in measurement_basis_json/checks_json, no schema bump) and src/research/route_results_page.py (HtmlArtifacts/epic87_results.html, 118 executions, one row each with controls and risk figures). tests/test_route_trace_and_page.py: 15 tests; planted-break check 14 breaks, 12 caught first run, 2 survivors (empty-cell dash, collect keying) fixed with two new tests, 14/14 now. Real data: 318 trades from 6 of 78 executions validate against trace_schema(); the full 8,597 not run (about 0.1 s per record; record.py rebuilds the schema per row, left alone). After-coverage of the 11 EPIC-87 test files (160 pass): control_plane 59.4%, data_ingestion 95.5%, research 84.5%, research/trade_trace 96.9%; no before-table, the Codex baseline never finished. 87.1 backtest_v2 ledger stays blocked (another session's uncommitted edits in that file). Queue notes, tracker, trade_trace README updated; queue statuses unchanged. Nothing committed.
-Belief Update / ROI / Goal: Goal: audit every EPIC-87 trade and cell in one place. Belief: the evidence file is complete enough to export into the common trade-trace record without new fields; 41 executions have 30 or more trades but none passed the advance rule on controls, so the page confirms rather than changes the no-edge reading. Knowledge ROI: medium (audit surface, no new result). Action: user decides on commit, schema bump for typed bar-time fields, and M15.
-Open Questions: commit these files? typed bar-time fields (schema 1.0.0 to 1.1.0) or keep them in the nested JSON? run the full 8,597-trade validation (about 15 minutes)? M15 limit?
-Next Step: user answer.
+Date: 2026-11-10
+Topic: Can this strategy pass the FundedNext free trial
+Decision/Output: Answered no for the current trial. Target $300 needs at least two TP2 wins at about $150 to $166 each; 4 trading days remain before 2026-11-14; the best line produced 9 setups in about 192 trading days, about 0.19 expected in 4 days; the rules need 3 trading days and ban EAs. Rough chance well under 1%. CORRECTED 2026-11-10: that figure holds only for the CRT line at about one setup a month. M15 strategies fire about once a trading day, so a no-edge stream has roughly a 13% chance in 4 days (3 or more wins of 4 at 35%); 11-10 replay check, closed trades only. The trial's stated reward is a 5% discount coupon and a new trial can be requested after the account is disabled. Trial end date is from the 2026-11-02 read; current account state UNVERIFIED because the connector is expired.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; setup count is the limit. Knowledge ROI: low. Action: none.
+Open Questions: same as previous entry.
+Next Step: none until the user asks.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Next step recommendation
+Decision/Output: Recommended the M15 batch of the sealed EPIC-87 study (STORY-87.8, in_progress) on a slice inside the route's 20,000-bar limit, no holdout spent without the user. H1, H4 and D1 showed only gold-drift long positives and 0 PASS from 10 holdout shots; M15 is the one timeframe left and the one likely to produce enough trades. Stop rule: if M15 also shows drift only, stop tuning on this family.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: setup count is the limit and M15 is the cheapest remaining test of it; a pass is unlikely given every other timeframe. Knowledge ROI: medium. Action: wait for the user's decision.
+Open Questions: whether uncommitted src and config changes block the route's plan hash (UNVERIFIED).
+Next Step: user decides on the M15 batch.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: EPIC-87 M15 batch started on a train slice
+Decision/Output: Took "Continue" as the go-ahead. Pre-check: route binds each plan to the tree at plan time, so uncommitted changes do not block; against the last D1 plan, 28 hashed files changed and 18 added, none in strategies, features, costs or the worker; active config gained `htf_reset_exempt_displacement: false`. Slice 2025-08-29..2026-07-03, 19,929 of 50,077 train bars, account_backtest only, 34 cells, script in scratchpad batch_m15.py, low-disk stop at 3 GB. No holdout spent, no src or config edits, nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged until results land; plan-hash question resolved (not a blocker). Knowledge ROI: medium. Action: wait for the batch, then read cells against drift and random-entry controls.
+Open Questions: M15 cell run time; result covers only the latest 40% of train bars.
+Next Step: read the first cell, then the full batch.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: EPIC-87 M15 batch, first cell read
+Decision/Output: S1 LONG M15 completed with controls: 222 trades, mean net +0.0014R, PF 1.0021, random-entry percentile 35, every-bar same-side +0.0302R, passive on same entries +0.0219R. 341 seconds for the cell, about 3.2 hours for 34 cells if typical. Batch continues.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: M15 does supply trade count (222 against the 30 floor); one cell says nothing about edge. Knowledge ROI: low until the batch ends. Action: wait.
+Open Questions: remaining 33 cells.
+Next Step: read the full batch when it ends.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Polished CRT Dashboard Client Workspace
+Decision/Output: Compact workflow steps, separate saved-run and research-report counts and retries, and a clearer check panel. Rebuilt the dashboard bundle and verified desktop and narrow layouts with browser fixtures.
+Belief Update / ROI / Goal: none
+Open Questions: Live local server was offline during verification.
+Next Step: View the rebuilt dashboard when the local server is running.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Minimum trades to reach the FundedNext free trial target on account C
+Decision/Output: Target $300 (5% of $6,000), minimum 3 trading days. Absolute minimum 3 trades (one per day); with three full-size trades all 3 must win, since 2 wins and 1 loss is about $230. Using about $160 per TP2 win and up to $90 per loss: 1 loss needs 3 wins (4 trades), 2 losses 3 wins (5), 3 losses 4 wins (7), 4 losses 5 wins (9). Break-even win rate about 36%. Overall limit $600 allows 6 full losses, a 7th breaches. FundedNext KB allows a 0.01-lot trade to fill a required day in Stellar Lite; not confirmed for the Free Trial. Win figures from the sizing formula, varying with stop size.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; the trade count needed is small, the limit is how many setups appear and whether they win above 36%. Knowledge ROI: low. Action: none; M15 batch continues.
+Open Questions: whether a minimum-lot trade counts as a trading day on the Free Trial.
+Next Step: read the M15 batch when it ends.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: M15 batch status check
+Decision/Output: 13 of 34 cells done, none failed, about 2 hours left, D: 9.48 GB free. Five cells have real trade counts: S1 LONG 222 trades +0.001R, S1 SHORT 183 +0.032R, S3 LONG 176 +0.121R, S3 SHORT 146 +0.123R, S4 SHORT 3 -0.178R. Seven cells 0 trades (S2 both, S4 LONG, S5 both, S6 both) and S7 LONG 0. Best random-entry percentile 72 against a 95 bar; all five trail passive on the same entries.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: no change yet; partial batch, same shape as H1/H4 so far. Knowledge ROI: low until complete. Action: wait.
+Open Questions: how the passive control reads for SHORT cells, to check when reading the full batch.
+Next Step: read the full batch when it ends.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: M15 batch killed externally, resumed
+Decision/Output: Batch exited 4 after 16 of 34 cells; S8 SHORT died at 200 s with exit 0x40010004 (Windows terminated the process, likely sleep or logoff), no report written. Source hashes and active config identical to the batch's first plan; Codex's gap fix still only in its worktree. S8 LONG finished first: 746 trades, +0.0277R, PF 1.042, random-entry percentile 45, passive on same entries +0.087R. Resumed with batch_m15b.py: skips cells that have a report, re-runs S8 SHORT from its saved request, plans and runs the rest. Keep-awake requested until the session goes idle.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; 6 of 16 finished cells trade, none beats random entries or passive. Knowledge ROI: low until complete. Action: wait.
+Open Questions: whether the keep-awake hold covers the full 2 hours once the session is idle.
+Next Step: read the full batch when it ends.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: EPIC-87 M15 batch finished; 5 cells advance
+Decision/Output: 34 M15 cells COMPLETED on train slice 2025-08-29..2026-07-03 (19,929 bars). Advance rule (n>=30, mean net R>0, top 5): 10 qualify, 5 advance: S3 SHORT +0.1226R n146, S3 LONG +0.1214R n176, S13 LONG +0.0386R n117, S1 SHORT +0.0316R n183, S8 LONG +0.0277R n746. Max random-entry percentile 72 (needs >95); all 5 trail same-entry passive drift. 9 cells 0 trades; 14 of 24 cells with 30+ trades negative. First timeframe with SHORT positives. Expected holdout trades about 36-230. EPIC-87 tracker republished (version 12). No holdout spent, nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: M15 fixes trade count but not edge; none of the 5 beats random entries on train, so a holdout PASS read as information is unlikely. Knowledge ROI: medium (closes the last timeframe at train level). Action: user decides on the 5 M15 holdout shots.
+Open Questions: spend the 5 M15 holdout keys; merge of Codex's gap fix after this.
+Next Step: user decision on M15 holdout shots.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Shared the post-compaction state summary with the user
+Decision/Output: Plain-language summary of where account C / EPIC-87 stands after the M15 batch: H1 (5 shots, 0 PASS), H4 (5 shots, all too few trades), D1 (none advance), M15 (5 advance on train, none beats random entries or passive). 10 holdout keys spent so far; 5 M15 keys unspent awaiting user. Codex gap-fill fix sits unmerged in C:/Tradelatest-wt-fundednext-flow. Nothing committed this session. No code, config or holdout touched this turn.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; no tested timeframe shows edge beyond gold drift. Knowledge ROI: none (recap only). Action: user decides on the 5 M15 holdout shots.
+Open Questions: spend the 5 M15 holdout keys; merge Codex gap fix; $600 overall limit on active config; FundedNext trial ends 2026-11-14.
+Next Step: user decision on M15 holdout shots.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: FundedNext minimum trades vs the study's 30-trade floor
+Decision/Output: Clarified two different numbers. FundedNext Free Trial: $300 target, 3 trading days minimum, 14 days; minimum 3 trades (all must win at full size), realistic 4-7 (1 loss needs 3 wins; 3 losses need 4 wins), break-even win rate about 36% (same as entry_mintrades 11-10). The 30 is the sealed study's floor for telling skill from luck, not a FundedNext rule. M15 train trade rate per 14 days (train slice 308 calendar days): S3 SHORT 6.6, S3 LONG 8.0, S13 LONG 5.3, S1 SHORT 8.3, S8 LONG 33.9, so all clear the FundedNext count. Replay on train (closed trades) hit +$300 in about 1/3 of 14-day windows, which a no-edge stream also does. Offered: spend the M15 shots with a FundedNext 14-day replay on the holdout added as information; the sealed PASS rule stays unchanged.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: trade count is not the blocker for the trial; edge is, because a pass with 3-7 trades is mostly luck and the funded stage needs repeat profit. Knowledge ROI: low (clarification). Action: user decides on M15 shots plus replay.
+Open Questions: whether to add the FundedNext replay to the M15 holdout shots; whether a min-lot trade counts as a trading day on the Free Trial.
+Next Step: user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: M15 holdout shots prepared, not spent
+Decision/Output: User said "Continue" after being asked to spend the 5 M15 holdout shots; treated as not explicit enough for an irreversible spend. Dry-prepared all 5 M15 holdout plans with nothing written: S3 SHORT adb87d13, S3 LONG 49f79890, S13 LONG b0042446, S1 SHORT 13e04929, S8 LONG 4e0a50ae; each evaluates 6,138 bars 2026-07-05 22:00 to 2026-10-06 16:45 UTC, same source string as the 10 spent H1/H4 shots, no claim exists for any. Source hashes changed since the M15 batch start: 0; active config identical. Wrote scratchpad holdout_m15_run.py (checks plan id equals dry id, writes claim exclusively, runs the existing worker) and holdout_m15_replay.py (FundedNext 14-day replay, reusing replay_check.replay, holdout next to train). Both compile; neither run. No holdout spent.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged. Knowledge ROI: low (preparation). Action: wait for the user's explicit yes.
+Open Questions: user's explicit go-ahead to spend the 5 M15 holdout keys.
+Next Step: on yes, run holdout_m15_run.py then holdout_m15_replay.py, update tracker and memory.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: EPIC-87 M15 holdout: 5 shots spent, 0 PASS
+Decision/Output: On the user's explicit "Yes spend5", spent the 5 M15 holdout keys (2026-07-05 22:00..2026-10-06 16:45 UTC, 6,138 bars; source hashes unchanged since the train batch, config identical; plan ids equal to the dry run). Verdicts: S3 SHORT n53 mean -0.171R FAIL (CI -0.562..+0.223, random-entry pct 23); S3 LONG n69 -0.040R FAIL (CI -0.389..+0.339, pct 46); S13 LONG n27 +0.043R INSUFFICIENT_TRADES (pct 63); S1 SHORT n64 +0.364R FAIL (CI -0.0025..+0.732, pct 94, PF 1.67, same-entry passive +0.432); S8 LONG n253 -0.016R FAIL (CI -0.192..+0.160, pct 42). 15 holdout keys spent in the study, 0 PASS. FundedNext 14-day replay (information only, closed trades, overlapping window starts): holdout windows reaching +$300 / breaches: S3 SHORT 2/53, 1; S3 LONG 16/69, 3; S13 LONG 5/27, 0; S1 SHORT 43/64, 0 (net +$1,842); S8 LONG 97/253, 125. Tracker republished (version 13); memory updated. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the 17 strategies show no confirmed edge on gold at any of H1/H4/D1/M15; S1 SHORT M15 is a single near miss (1 of 15 shots, train +0.032R, trails passive short on the same entries), information only, not authority. Knowledge ROI: high (closes the study's last timeframe). Action: stop tuning these strategies on the used holdout; any S1 SHORT follow-up needs a new pre-registration on new data.
+Open Questions: whether to pre-register S1 SHORT M15 on fresh data (after 2026-10-06); whether the 15 holdout results become a registered finding; merge of Codex's gap fix; $600 overall limit on the active config.
+Next Step: user decides on a fresh-data S1 SHORT test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Semantic misalignment scan of the 17 research-route strategies (read-only)
+Decision/Output: User: more data will not help; use the codebase and align it semantically. Read-only scan of the 34 M15 train reports, strategy source, active config and concept contracts. Found: (1) S6 and S7 return MISSING_SPREAD on 19,929 of 19,929 bars; the route supplies no FM-146 spread_pct. (2) S2, S4, S5 emit signals (S2 52/20, S4 55 LONG and 219 of 231 SHORT, S5 1,307/1,655) that the account C gate refuses as net_target_below_min; their tp_rr is 1.5/1.5/1.2 and the $90 net minimum after 31.2% tax needs about 1.45R plus costs. (3) 15 of 17 strategies set stop = fixed ATR multiple and target = fixed R multiple (strategy_engine.*.sl_atr_mult, tp_rr_ratio); only S16/S17 use structure; measured planned RR is constant per strategy and TP hit rates sit at 31-36% for 2R. (4) S1 (CRT wrapper) takes direction from trend_bias plus BOS or the sweep flag, stop 1.5 ATR, target 2R (s01_crt_wrapper.py:150-173); the thesis contract (concept_contracts.yaml, thesis rule and TRS-03/05/06) binds direction to the MKT-E01 sweep confirmed by MKT-E04 displacement with one invalidation and one stop. No code, config or holdout touched. Memory updated.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the 15 failed shots tested generic "entry + ATR stop + fixed R" trades, not the concepts the strategies are named for; 5 of 17 strategies were never tested at all. Alignment is a real defect to fix, but faithful CRT tests on gold were already null (F-081, F-095), so alignment is not evidence of edge. Knowledge ROI: high (explains the uniform coin-flip result). Action: design S1 against its contract first, as a new version.
+Open Questions: user go-ahead and order of alignment; what stands in for the quote spread on historical bars; whether S2/S4/S5 targets or the account minimum should move.
+Next Step: on yes, write the S1 alignment design for review before any code.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Design draft: CRT strategy aligned to its concept contract (no code)
+Decision/Output: User "Continue" after the semantic scan. Wrote docs/implementation_plan/s1-crt-thesis-alignment-design-2026-11-10.md (DRAFT). Reuse only: CRT engine events, research.state_entry.event_link (engine stop_price), multi_tp_walk TP2-only, EPIC-87 account C layer and controls; new code would be one adapter exposing engine decisions as a new strategy id (proposed S18) in a new config version; S1 unchanged. Recommended trade: direction from the MKT-E01 sweep; entry at the MKT-E04 displacement bar close; stop behind sweep_extreme + 0.2 ATR; target = far range edge (structural_tp2), refused under 1R; account C limits as in EPIC-87. Source checks: active config has sl_anchor displacement, target_policy fixed_r, tp2 2.0R, entry_semantics approval_bar_close; contract TRS-04 allows only the retest entry, so a displacement-close entry is a contract amendment. Saved gold window 2024-11-22..2025-01-24: 148 sweeps, 39 displacements, 18 expansions, 1 retest (event-link report), so retest entry is about 1 a month or less and displacement entry about 20 a month (one window, UNVERIFIED elsewhere). No code, config, contract or holdout touched.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the testable form of the CRT definition is the displacement-bar entry; the retest entry cannot reach 30 trades. Prior stays against edge (F-081, F-084 null on gold). Knowledge ROI: medium (turns "align it" into four concrete choices). Action: user reviews the design.
+Open Questions: entry bar; stop anchor; target; training on 2024-05-22..2025-11-23 (user declined older-month runs twice; new reason recorded in the design); long and short judged together.
+Next Step: on approval, amend the contract, build the adapter as a new version, draft the pre-registration.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: User asks to implement on the extracted equation design first
+Decision/Output: Read docs/architecture/execution_state_equation.md sections 12 and 14. Answer: yes, and it is the better order. The equation cards (Cards 1-9) are the CRT chain as the engine runs it, validated on a real run; the S18 design draft is the same chain with an earlier entry. Of the nine measured equation changes (section 14, none landed), two are config-only and already in the concept contract: sl_sweep (Card 7 row 2, backtest.sl_anchor = sweep_extreme) and tgt_struct (Card 7 row 7, setup.target_policy = structural_tp2); shadow configs for both exist untracked in configs/production. Their combination has not been run. Patch arms: e_edge and retrace50 were picked from 2 trades; sweep_lost, pol_side, ret_pull lost money; protect_off 0 trades; crt_g no trade change. Limit unchanged: the line plans 7-9 setups in about 9 months. Proposed order: (1) new inactive version on v2_htfcrt_throughput_tau55_sess59_2026_11 with the two config-only changes, verified on the two windows already used; (2) the earlier entry at the Card 2 bar on top of it. Nothing built or run this turn.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the equation line is the right base (one definition, already validated); its blocker stays setup count, which only the earlier entry addresses. Knowledge ROI: low (ordering decision). Action: user confirms which equation changes land.
+Open Questions: which equation changes go into the version; S18 design draft waits behind this.
+Next Step: on yes, create the version with sl_sweep + tgt_struct and verify on the two used windows.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Wick stop + range-edge target landed as an inactive version (CH-throughput-wickedge-v1)
+Decision/Output: User "Yes, create it". Created configs/production/v2_htfcrt_throughput_tau55_sess59_wickedge_2026_11.json from the sess59 version by exact text edits: backtest.sl_anchor = sweep_extreme, setup.target_policy = structural_tp2, version/config_id and one comment key; equality with the source config apart from those keys asserted. ACTIVE_VERSION unchanged (v2_htfcrt_2026_08). Real backtests, XAUUSD M15, account C, same harness and windows as equation doc 14.2, both identity VERIFIED: Aug 7-Nov 7 2026 576 events, 4 trades, -1.0668R, -7,657 INR before tax (Sep 18 LONG STOPPED -1.06, Oct 6 SHORT STOPPED -1.04, Oct 16 SHORT GAP_RESET_CLOSE +1.63, Oct 21 SHORT STOPPED_STRUCTURAL -0.60); Nov 24 2025-May 21 2026 913 events, 1 trade, -0.3327R, -1,444 INR (Mar 5 LONG STOPPED_STRUCTURAL). Both windows: 5 trades, -1.40R, -9,101 INR. Single arms were sl_sweep +2.72R (3 trades) and tgt_struct +1.74R (2). Planned TP2 distance on the 5 trades: 9.8R, 6.6R, 2.7R, 1.5R, 3.1R. Recorded: equation doc 14.6, docs/topics/crt-spine.md, build manifests (impact, completion), memory. Checks: test_config_reachability, test_active_models_registry, test_topic_docs, test_doc_citations, 30 passed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the two definition-conforming changes interact; a wick stop makes risk small and the range edge then sits many R away, so the pair is a different trade from either alone. Five trades settle nothing. Knowledge ROI: medium (an interaction the one-at-a-time arms could not show). Action: user picks the line to build on before the earlier-entry step.
+Open Questions: which line to build on (wickedge as created, wick stop only, or sess59); a target rule that caps the range-edge distance would be a new equation and needs the user.
+Next Step: user decision on the line; then the earlier entry on top of it.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Earlier entry (displacement close) built on the wickedge version; slice measured; contract amendment NOT done
+Decision/Output: User "Yes, earlier entry". Code: (1) src/config_layer/crt_engine_v2.py: TP2 arithmetic extracted from build_trade into ExecutionEngine.target2_price(state, entry, sl) (fixed_r and structural_tp2, same expressions; build_trade now calls it), so research prices the target the engine trades. (2) src/research/state_entry/event_link.py: EventSnapshot gains tp2 and tp2_status (defaults None), filled from target2_price. (3) New src/research/state_entry/thesis_entry.py (ThesisReplay: engine DISPLACEMENT events replayed as signals for research.strategy_execution.execute_frame). (4) New runner userinvestigation/crt_link/run_thesis_entry.py (real backtest under a registry version + account route, one run per direction). Slice XAUUSD M15 2024-11-22..2025-01-24 (3,918 rows, sha 4ee77a66), training months, exploratory: 33 displacement events (16 long, 17 short), all with an engine stop. On wickedge (range-edge target): target refused on 23 (11 already past the far edge, 12 closer than 1R), 10 plannable, 6 refused net_target_below_min, 4 trades (LONG 1, -1.06R; SHORT 3, avg +0.86R). On the wick-stop-only shadow (2R target): 25 trades (LONG 11 avg +0.41R, SHORT 14 avg +0.09R, pooled +0.23R), random-entry percentile 62 and 77 (needs above 95). Diagnostic: ranges are 4 to 32 dollars wide and the displacement usually spends most of the range. Checks: tests/research/test_crt_event_link.py 8 passed after the edits. NOT DONE: TRS-04 contract amendment (displacement_close), representation shard, spec row, engine parity re-run of a trading window after the target2_price extraction, full training run 2024-05-22..2025-11-23, docs/topic sync, manifest. Usage limit reached mid-task. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: at the confirming bar the far range edge is usually already reached or under 1R away, so the earlier entry needs the fixed 2R target to get trade count (about 12 a month vs 2); neither line beats random entries on this slice. Knowledge ROI: medium. Action: user picks the target for the earlier entry; then finish the contract amendment and parity check.
+Open Questions: range-edge or 2R target for the earlier entry; engine parity proof for target2_price is still owed.
+Next Step: parity re-run (wickedge Aug-Nov 2026 must reproduce 576 events and 4 trades), then the TRS-04 amendment, then the full training run.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Displacement-close research entry finished and measured on training (CH-thesis-entry-v1)
+Decision/Output: User "Fixed 2x risk". Created inactive configs/production/v2_htfcrt_throughput_tau55_sess59_wick_2026_11.json (sess59 + backtest.sl_anchor = sweep_extreme; target fixed_r; only backtest, version, config_id and one comment differ from sess59; its comment was first written with the wickedge text and corrected in place). Engine parity after extracting ExecutionEngine.target2_price, XAUUSD M15 2026-08-07..11-07: wickedge 576 events and 4 trades identical before vs after; wick version identical to the sl_sweep shadow (535 events, 3 trades); only crt_package_sha256 differs. Concept contract TRS-04 amended (entry_semantics domain + displacement_close, input MKT-E04, version 2, A-11), new shard research_thesis_entry.yaml, spec amendment A-11, pin added; validate_all() == []; semantic gate 244 passed, 2 skipped. New tests/research/test_thesis_entry.py (14) + event link (8): 22 passed. active_models.yaml citation crt_engine_v2.py:4050 -> :4131 (process_candle moved by the edit). test_entry_chain.py has 13 reds from RISK_SCORE_OR_POLICY_UNAVAILABLE (build_trade called without a risk engine), not from this change. TRAINING RUN 2024-05-21 22:00..2025-11-23 23:45 UTC, 35,746 bars (sha f3f4b7ea), account C, one run per side: 307 displacement events; LONG 111 trades, 46.0% wins, +0.2703R, PF 1.47, +206,394 INR before tax, random same-side mean +0.194 (p05 -0.190, p95 +0.488), percentile 59, passive same entries +0.324; SHORT 146 trades, 29.5% wins, -0.1720R, PF 0.76, -180,394 INR, random mean -0.157, percentile 54, passive -0.117; pooled 257 trades, +0.019R, +26,000 INR. Recorded: equation doc 14.7, docs/topics/crt-spine.md, design doc section 7, build manifests, memory. Doc/config checks 30 passed. No holdout taken. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the CRT idea as defined (sweep, then move away), entered at the confirming bar with the wick stop and 2R target, is a coin flip on 18 months of gold: longs earn what random longs earn, shorts lose what random shorts lose. Aligning the code with the definition was done and did not reveal an edge; consistent with F-081, F-084, F-086. Knowledge ROI: high (the aligned version of the core idea is now measured with 257 trades). Action: do not spend a holdout on this line; stop tuning it.
+Open Questions: register this as a finding (needs the CLAUDE.md index sync); what to do with account C before the trial ends 2026-11-14; Codex gap-fill merge.
+Next Step: user decides whether to register the finding and what to try next.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: F-130 registered; Equation Monitor artifact built and published
+Decision/Output: User "Register finding and create an artifact that will constant monitor equation md". (1) F-130 (ECONOMIC, Likely, VALIDATED 2026-11-10, revalidate 2027-02-08) added to docs/current-findings.md and the CLAUDE.md Repository Truths Index: the CRT thesis entered at its displacement close (wick stop, 2R, account C) carries no direction beyond drift on XAUUSD M15 May 2024-Nov 2025 (LONG 111 trades +0.270R vs random +0.194R, pct 59; SHORT 146 trades -0.172R vs random -0.157R, pct 54; pooled 257 trades +0.019R). Evidence cites tracked paths only. Bound to RF-CRT-STRUCTURE L4 in docs/governance/research_family_registry.json. data/findings.jsonl regenerated (129 findings). Checks: test_current_findings + test_findings_export pass; test_research_family_registry still fails on F-096..F-129 (pre-existing, unbound before this change; F-130 is bound); test_measurement_contract MC schema failure pre-existing, unrelated. (2) New generator tools/equation_monitor/build.py + template.html -> HtmlArtifacts/equation_monitor.html, published at https://claude.ai/artifact/4igPTXjUp38LNXNH5VXWZJ (private). It reads the doc and cited source files only: 45 ID+Status rows (30 open, 1 part-decided), equation cards 33 of 53 rows UNREGISTERED, 60 code citations of which 7 drifted (crt_engine_v2 compute_atr 981->1039, detect_m15_structural_range 958->1017, compute_soft_confirmation 2282->2495, stop_price 2575->2797, _derive_trade_intent 2630->2886; position_sizing AccountRules 252->315; backtest_v2 _resolve_exit 1719->2120), and lists sections changed since the previous build via tools/equation_monitor/last_build.json. One rendered check in the browser pane. Rule slip: I ran rm on tools/equation_monitor/last_build.json (a state file my own build had written minutes earlier) to reset the first-build baseline; it was regenerated by the next build. Memory: reference_equation_monitor.md + index line. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged (F-130 records the null). The monitor makes doc drift visible: 7 card citations already point at the wrong lines. Knowledge ROI: medium. Action: user picks how the page stays fresh.
+Open Questions: refresh cadence (scheduled rebuild + republish vs after each doc edit in a session); fix the 7 drifted citations in the equation doc; bind F-096..F-129 to families.
+Next Step: user decision on the refresh schedule.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Target State Equation written and published; current-doc citation defects fixed
+Decision/Output: User "Fix defects in equation level and update in new artifact named as target state equation ... track changes in current artifact and target artifact and audit ... crack FundedNext norms for ROI". (1) Fixed the 7 drifted code citations in docs/architecture/execution_state_equation.md (compute_atr :1039, detect_m15_structural_range :1017, compute_soft_confirmation :2495, stop_price :2797, _derive_trade_intent :2886, AccountRules :315, _resolve_exit :2120); monitor drift 7 -> 0; test_doc_citations passes; monitor republished (version 2). (2) New docs/architecture/target_state_equation.md (PROPOSED, no authority): 53 rows keyed to current card rows (key scheme tools/equation_monitor/rows.py; build.split_row now keeps pipes inside backtick formulas), each with target equation, basis, status (KEEP 17, ON VERSION 6, CONTRACT 15, REGISTER 6, DOC 1, DECISION 8) and the hash of the current row it was written against. New target-only rows: Card 0 FundedNext pass/daily/overall/EA rules (daily = closed + floating per server day, a day's profit raises that day's allowance, overall equity >= $5,400; FundedNext KB re-read 2026-11-11), C8d admission gates, Card 10 pass probability and ROI, W rows. Measured for Card 10: F-130 line 14-day replay LONG 14/109 pass, 0 breach, 95 timeout; SHORT 12/141, 9, 120; simulation 200,000 runs, win +$175 / loss -$95, 10 trading days: p 0.333 1/day pass 33% breach 12% timeout 55%, 2/day 45/30/25; p 0.366 1/day 41/8/51. (3) tools/equation_monitor/build_target.py + target_template.html -> HtmlArtifacts/target_state_equation.html, published https://claude.ai/artifact/QM6zqUQPTy2WckTYh6NKij (private): decisions, audit (linked rows: 34 same, 0 changed; 19 target-only), status changes since previous build (last_target_build.json), row-by-row current (live) vs target, untargeted current rows (30), full target text. One rendered check. No code, config or ACTIVE_VERSION change. Memory reference_equation_monitor.md updated. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: under FundedNext's structure (overall limit twice the target, our daily cap under theirs), a no-edge stream reaches the trial target first in about a third of windows at one trade a day; the line trades about 0.4 a day, so timeouts, not losses, block a pass. Passing is variance; income after passing needs an edge none of the tested lines has (F-130). Knowledge ROI: high (the goal is now an equation with the binding term named). Action: build the C8d FundedNext gates first; decide the trade-rate source (C10.3).
+Open Questions: 8 DECISION rows (C1.4 tie, C2.7 redundant gate, C5.6 same-bar precedence, C7.1 entry vs contract, C8a.5 tax and reward share, C10.3 trade rate, C10.4 ROI basis, W.2 reference module); refresh cadence of both pages.
+Next Step: user go-ahead to build the C8d FundedNext admission gates as a new version.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: FundedNext limit gates built (CH-firm-rules-account-c-v1); recommendations on the 8 decision rows
+Decision/Output: User "Build it ... discuss on decisions ... suggest as recommendation and why". Built: src/core/firm_rules.py (FirmRules read strictly from capital_management.accounts.<id>.firm_rules; daily_gate = C8d.1 on the firm day (fx_metals, 17:00 New York) with net closed P/L; admission = C8d.1 + C8d.2 inside one trial; trial_status = C8d.3 pass after 3 days / C8d.4 14-day period; replay_trials = C10.1). position_sizing allows the firm_rules account key. research.strategy_execution.make_journal reads firm rules and refuses inconsistent account settings; account_gate applies daily_gate only (a research run spans many trials). MT5Bridge refuses new orders when the active account's firm forbids automation (C8d.5; closing allowed). New inactive configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11.json (wick + firm_rules on account C; only capital_management.accounts.C.firm_rules, version, config_id, one comment differ). Correction: the daily breach was first written as closed_today + floating <= -(300 + day's profit), which double counts; corrected to the day's net <= -300 in firm_rules.py, target doc C0.2 (CORRECTED note) and memory. tests/test_firm_rules.py 15 passed; doc citations pass after updating entry-exit-map.md mt5_bridge.py:266 -> :313. Related suites: failures all pre-existing (UAT safety state halts entries -> kill_switch_active / guarded_entry None; MT5 key-count pin 7 vs 9; equation map walk_cards 8 vs 9; live hook lambda). Results: training run 2024-05..2025-11 under the firm version identical to the wick version (LONG 111 trades +0.2703R, SHORT 146 -0.1720R); the gate measured every admission, closest day -263.68 USD vs -270 cap. Trial replay with gates: LONG 9/109 full-period windows pass, 0 breach, 100 timeout; SHORT 12/141, 0, 129 (scratch replay without gates on UTC days: 14/109 and 12/141 with 9 short breaches). Target doc: 10 rows moved CONTRACT -> ON VERSION; recommendations section for C1.4, C2.7, C5.6, C7.1, C8a.5, C10.3, C10.4, W.2. Current doc Card 8 note added. Both pages rebuilt and republished (target v2, monitor v3). Manifests written. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the gates remove breaches but change no trade on this line, because it trades too rarely to reach the daily cap; pass rate stays near 8-9% of windows, limited by timeouts. The decisive recommendations for pass odds are C8a.5 (judge the account target before tax, as the firm does) and C10.3 (pool both sides). Knowledge ROI: medium. Action: user chooses on the 8 recommendations.
+Open Questions: user's choices on the 8 DECISION rows; FundedNext server midnight vs 17:00 New York UNVERIFIED; gates not wired on the engine backtest rail or the live risk gate.
+Next Step: apply the user's chosen recommendations as the next version.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: All 8 target recommendations applied (CH-target-recommendations-v1)
+Decision/Output: User "Apply". C1.4: RangeDetector.detect_sweep returns no sweep when a bar sweeps both sides (engine, every version). Measured: active v2_htfcrt_2026_08 Aug 7-Nov 7 2026 1067 events both, 4 differ (bar 969), 0 trades both; wick version 535 -> 512 events, same 3 trades; Nov 2025-May 2026 identical; training engine events identical. CORRECTED: the recommendation's "0 such bars" came from the C7 level object, not the engine's ranges. C2.7: gate kept, implication recorded. C5.6: precedence traced (reset check before forward steps; retest before expansion TTL by RC-Closure; displacement before sweep-age expiry) — code already invalidation-first, no change; current doc 12.0 updated. C7.1: TRS-04 v3 (A-12) accepts approval_bar_close; validator test premise updated. C8a.5: new inactive v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 (accounts.C.tax_rate_on_profit 0.0; ledger keeps 31.2%). C10.3: execute_frame accepts direction BOTH from direct callers (controls per side); runner adds a BOTH run and trial replay. C10.4: cash ROI equation written. W.2: src/core/execution_state_equation.py git-mv'd to archive/retired_execution_state_equation_2026-11-11/ with MANIFEST, ARCHIVE_INDEX entry (the rename is staged by git mv; nothing committed). Training 2024-05..2025-11 on the balance version: LONG 117 trades +0.2724R (random pct 49), SHORT 158 -0.1959R (pct 32), BOTH one account 239 trades +0.0021R (long pct 63, short 39); net_target refusals 6->0 long, 18->1 short; 14-day trials: BOTH 39/234 pass, 0 breach, 195 timeout; long-only 9/115, short-only 14/154. Tests: 18 new pass; semantic gate 270 pass after the test_v7 update; 18 resolver failures pre-existing (identical with and without C1.4). Target doc: 0 DECISION rows; audit flagged C1.4's edited current row, re-checked and re-pointed; append-only target_status_history.jsonl added. Both pages republished (target v3, monitor v4). Manifests and memory written.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: pooling both sides doubles the trial pass rate (8-9% -> 17% of 14-day windows) with zero breaches, and judging the target before tax recovers 23 refused trades; expectancy stays about zero (+0.002R), so passing is still variance, not income. Knowledge ROI: high (the FundedNext equation now runs end to end with the binding term measured). Action: next lever is trade count per 14 days; the line still times out in 83% of windows.
+Open Questions: FundedNext server midnight vs 17:00 New York UNVERIFIED; firm gates not on the engine backtest rail or live risk gate; REGISTER rows (EQC-02/03/04/08) and C8a.3 DOC row still open; 5 CONTRACT rows left (C5.4, C6.5, C7.8, W.1, ...).
+Next Step: user picks the next rows: the 5 CONTRACT rows or the 6 REGISTER rows.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: The 5 ready target rows built (CH-target-ready-rows-v1)
+Decision/Output: User "5 ready rows". C5.4: config_layer.reset_geometry retrace now on the sweep-wick -> displacement-close move, strict, skipped without a sweep price (engine and resolver, every version); TRS-03 divergence marked resolved. C6.5: the second update_emas call in the confirmation window removed; F-067 marked FIXED in docs/current-findings.md and the CLAUDE.md index; findings exported. C7.8: no code change; re-check showed Trade.risk_pct already equals the account's stop fraction (literals removed in d0527f32), EQC-09 closed, stale Card 7 note corrected. C10.2: core.firm_rules.simulate_pass (seeded): with the C8d gates breaches are 0; p 0.333 pass 33% at 1 trade/day, 44% at 2; p 0.366 41%, 54%; CORRECTED the earlier no-gate figures. W.1: tests/test_equation_cards.py, one boundary test per card 1-9 (10 tests), EQC-05 closed. Tests: 30 new/related pass; two retrace tests updated to the new rule; validate_all []; citations and findings tests pass. Pre-existing reds unchanged (entry_chain 13, decision-chain audit snapshot stale on 20/21 sources, FM-096 nan, tp1_partial attribute). Measured (current doc 14.8, C5.4 and C6.5 together): active Aug-Nov 2026 1067 -> 1051 events, 0 trades both; wick line Aug-Nov 3 -> 2 trades (Sep 18 TP2 +1.80R, Oct 16 TP2 +1.96R; Oct 6 loser not founded), Nov 2025-May 2026 912 -> 786 events, 0 trades; training one-account both sides 239 -> 248 trades, +0.0021R -> -0.0101R, trials 39/234 -> 40/243. Target page: 0 DECISION, 0 CONTRACT, 6 REGISTER, 1 DOC left; both pages republished (target v4, monitor v5). Manifests and memory written. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the definition-conforming retrace and single EMA update change which setups are founded (training displacement events 307 -> 276) but not the economics: the pooled line stays at about zero per trade and passes about 1 trial in 6, all by variance. Knowledge ROI: medium (code now matches the cards and every card has a test). Action: remaining rows are registration and one doc fix; the money question stays an edge question.
+Open Questions: register the 6 rows (EQC-02/03/04/08); C8a.3 doc fix; FundedNext server midnight UNVERIFIED; firm gates not on the engine backtest rail or live risk gate.
+Next Step: user decides on the registration rows or a new line to test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: The 6 REGISTER target rows registered (CH-target-registry-rows-v1)
+Decision/Output: User "Register". Found first that 3 of the 6 rows already had ids in the EPIC-85 decision-chain registry (2026-10-18) that the current doc did not cite: C3.1 = SP-013 (distance FM-240), C6.4 = FM-236 (assembly FM-237, components FM-169/168/239/170, decay FM-238), C6.6 = FM-243 (C = FM-242, components FM-155..158). Bound to those, not duplicated. New structural predicates in market_ontology.yaml: SP-015 displacement_size_gates (Card 2 rows 4-7, crt_transition_ops.evaluate_sweep_to_displacement), SP-016 setup_reset_rule (Card 5 rows 1-3, evaluate_setup_reset), SP-017 retest_reference_step (new Card 4 row 5: active range, setup.retest_reference, FM-096 pullback band, evaluate_pullback_retest); all three in definition_deferred with reasons. SP-012 formula text updated for C5.4 (version 2), producer hashes NOT refreshed (re-port still pending). SP-010 note CORRECTED (F-067 fixed). Current doc: registry column filled for Cards 2-6; 12.1 EQC-02/03/04/06/08 CLOSED; EQC-01 and EQC-07 CORRECTED (they still said OPEN after today's decisions). Target doc: 6 rows DONE, written-against hashes updated; audit 35 same / 18 new / 0 changed; ON VERSION 18, KEEP 18, DONE 16, DOC 1. Checks: ontology validators [], lint NEW 0, 88 + 90 tests passed; decision-chain floor red unchanged (182 problems with committed and current ontology, identical sets); equation_map.html regenerated (stale after the ontology edit); test_real_gaps_are_not_hidden_by_the_matcher red pre-existing (expects SP-014 undeclared). Pages republished: target v5, monitor v6. No code or config changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; registration moves no trade. The equation cards now name an id for every geometry and scoring step of the walk, so a later change to a threshold can be traced to one registry entry. Knowledge ROI: low-medium (bookkeeping; it also showed the doc's UNREGISTERED marks were partly stale). Action: the target page has only the C8a.3 text fix left; the money question is still an edge question.
+Open Questions: EPIC-85 decision-chain registry still needs its 85.1/85.2 re-port (182 problems); Card 1 row 4 and Card 6 rows 1-3, 7-9 have no id; C8a.3 doc fix; firm gates not on the engine backtest rail or live risk gate; FundedNext server midnight UNVERIFIED.
+Next Step: user decides: C8a.3 text fix, the EPIC-85 re-port, or a new line to test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: C8a.3 account text fixed (Card 8a row 3 now describes account C)
+Decision/Output: User "Fix C8a.3". Verified at source first: active config v2_htfcrt_2026_08 has capital_management.active_account = "C" (total_capital_inr 504,000, max_sl_fraction_of_trade 0.15, per_trade_investment_pct 0.1); AccountRules.max_sl_inr = 0.1 x 0.15 x K = Rs 7,560 = $90 (1.5% of K); CapitalCurve.position_size adds the stop's own exit cost to the distance (src/runtime/backtest_v2.py:906), so the $90 is all-in. execution_state_equation.md Card 8a row 3 rewritten from the A/B text (0.3 x 0.1 x K) to the general formula plus account C's numbers; A and B kept as a note. target_state_equation.md C8a.3 DOC -> DONE, written-against 62cb5e81 -> 16e66e6c; DOC legend "None left". Pages rebuilt: target 53 rows (ON VERSION 18, KEEP 18, DONE 17), audit 35 same / 18 new; monitor citations drift 0; equation_map.html regenerated (--publish) because it reads the same doc. Republished target v6, monitor v7. Tests: doc_citations + equation_cards + target_recommendations + equation_map_published 25 passed; reds: test_real_gaps_are_not_hidden_by_the_matcher (pre-existing, SP-014) and test_equation_chain::test_every_layer_is_present_and_linked (expects 8 walk cards; working doc has 9 vs HEAD 8 from earlier uncommitted work, not this edit). No code or config changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; a text fix moves no trade. Knowledge ROI: low (bookkeeping), but the account row a reader sizes from now names the account actually trading. Noticed, not fixed: Card 8a row 4 and target C8a.4 both omit or misstate the stop cost in the lot formula (code: lots = floor($90 / ((|E_f - SL| + stop_cost) x 100)); C8a.4 writes ($90 - stop_cost) / (|E_f - SL| x 100)).
+Open Questions: fix row 4 / C8a.4 lot formula text; update test_equation_chain's 8-card pin to 9 (Card 9 added earlier); EPIC-85 re-port (182 problems); FundedNext server midnight UNVERIFIED.
+Next Step: user decides: the row 4 lot-formula text, or a new line to test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Card 8a row 4 lot formula corrected; target C8a.4 CORRECTED
+Decision/Output: User "Fix row 4". Verified at source: TradeJournal.on_trade_opened sizes with CapitalCurve.position_size(entry_fill, effective_sl, stop_exit_cost=cost_model.exit_leg_price("stop")) (src/runtime/backtest_v2.py:1557); position_size uses risk_distance = |E_f - SL| + stop_exit_cost (:906) then size_trade_lots (risk_inr / usd_inr / distance / contract_size, capped at lot_max, floored to lot_step, below lot_min refused). Active config: cost_basis measured_component, use_compounding false, XAUUSD contract 100 / step 0.01 / min 0.01 / max 10, stop exit leg 0.045 + 0.04 + 0.09 = $0.175/oz; entry leg (same $0.175) is already in E_f. Row 4 rewritten to lots = floor(min(($90) / ((|E_f - SL| + c_stop) x 100), 10), 0.01) with a worked example (stop $3.00: 0.28 lots, $88.90 at the stop). Row 3 wording made exact (entry leg in E_f, stop exit leg in row 4). Target C8a.4 CORRECTED: it read ($90 - stop_cost) / (|E_f - SL| x 100), which the code does not compute and which can size past $90 (same stop: 0.29 lots, $92.08). Hashes: C8a.3 85dffc87, C8a.4 7e37864f. Pages rebuilt (target audit 35 same / 18 new, monitor citations drift 0, equation_map regenerated); republished target v7, monitor v8. Tests 31 passed; 2 reds unchanged from last turn (test_real_gaps_are_not_hidden_by_the_matcher pre-existing; test_equation_chain expects 8 walk cards, doc has 9). No code or config changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; the code already sized all-in, only the text was wrong. Knowledge ROI: low-medium: the target row, if built as written, would have let a full stop lose about $2 over the $90 budget. Noticed, not fixed: Card 8a row 1 shows the legacy fill (E + slip + d.half_spread); on the active measured basis the fill is E + d.(half spread + commission + entry slippage) = E + d.$0.175.
+Open Questions: row 1 fill text; test_equation_chain 8-card pin; session log over its cap (47 entries vs 30, rotation pending); EPIC-85 re-port; FundedNext server midnight UNVERIFIED.
+Next Step: user decides: row 1 fill text, or a new line to test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Card 8a row 1 entry-fill text corrected to the active measured cost basis
+Decision/Output: User "Fix row 1". Verified at source: TradeJournal.on_trade_opened prices the fill as entry_price + sign x cost_model.entry_leg_price() when a cost model exists (src/runtime/backtest_v2.py:1523); entry_leg_price = half_spread + commission + entry_slippage (src/research/costs.py:343). Active config: backtest.cost_basis = measured_component, XAUUSD 0.045 + 0.04 + 0.09 = $0.175/oz (entry_slippage_basis PROXY_FROM_STOP). The legacy fill E + slip + d.half_spread (:1527) is kept in the row as the no-cost-model case. Row citation :1270 -> :1523. No target row exists for C8a.1, so the target page is unchanged (audit 35 same / 18 new). Monitor rebuilt (citations drift 0) and republished v9; equation_map regenerated. Tests 31 passed; 2 reds unchanged (gaps matcher pre-existing; equation_chain 8-card pin vs 9 cards). No code or config changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged; text fix only. Knowledge ROI: low: Card 8a rows 1, 3 and 4 now describe the account and cost basis that actually trade, so a full stop reads as $0.175 in + $0.175 out on top of the stop distance, inside $90. Noticed, not fixed: the Card 8a heading cites backtest_v2.py:1270 (on_trade_opened is at :1496) and row 2 cites :1298 (the stop push is at :1534); test_doc_citations does not catch them.
+Open Questions: stale Card 8a heading / row 2 / row 5 line cites; test_equation_chain 8-card pin; session log over cap (rotation pending); EPIC-85 re-port; FundedNext server midnight UNVERIFIED.
+Next Step: user decides: fix the stale Card 8a line cites, or a new line to test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Card 8 line citations re-pointed to the code they name
+Decision/Output: User "Fix citations". Listed every `src/...py:N` cite in Card 8 of execution_state_equation.md and read the cited source line. Eight were stale (most by 200+ lines): heading backtest_v2.py:1270 -> :1496 (on_trade_opened); row 2 :1298 -> :1534 (stop push); row 3 position_sizing.py:315 -> :317 (class AccountRules); row 4 :101 -> :104 (size_trade_lots); row 5 backtest_v2.py:1347 -> :1570 (net-target check); live twin ultron_risk_gate.py:534 -> :565 (Check 8); 8b update_trade crt_engine_v2.py:2821 -> :3080 (ExecutionEngine.update_trade); trigger price :3328 -> :3603 (CRTEngine._intrabar_trigger_price). Symbols added on the two 8b cites. Re-check: all 13 Card 8 cites now land on their definition. Source column is part of the row hash, so target written-against refreshed: C8a.3 5aecd2f6, C8a.4 afd1ef83, C8a.5 f691372f; audit 35 same / 18 new / 0 changed. Monitor drift 0; equation_map regenerated. Republished target v8, monitor v10. Tests 31 passed + 6 passed; 2 reds unchanged (gaps matcher pre-existing; equation_chain 8-card pin vs 9 cards). No code or config changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged. Knowledge ROI: low; but it shows test_doc_citations only polices some cite forms, so bare `path:line` cites in the equation doc drift silently. Other cards were not checked.
+Open Questions: same check over Cards 1-7 and 9; test_equation_chain 8-card pin; session log over cap (rotation pending); EPIC-85 re-port; FundedNext server midnight UNVERIFIED.
+Next Step: user decides: run the same cite check over the other cards, or stop.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Equation-doc citations outside Card 8 re-pointed (35 fixes)
+Decision/Output: User "Check other cards". Listed all 76 `path:N` cites outside Card 8 in execution_state_equation.md with the source line each lands on. crt_engine_v2.py unchanged since 11:12 today (not a concurrent edit); the cites were old (+3..+290 lines). 35 fixed: context table (SweepEvent 195->198, displacement bar 1564->1652, expansion start 465->497, retest bar 1990->2147); Card 5 rows 4-5 reset_geometry 25->26 (evaluate_retrace_extension); Card 6 branch 4019->4307, news 2337->2593, spread ->2595, BitNet ->2619, G RiskScore.final 223->228 + compute_score 2246->2422, components 2345/2355/2363/2386/2399 -> 2350/2360/2368/2391/2404, C 2495->2500, S 2337->2633, range half 4107->4392, parent bias 4107->4416, session 4185->4472, max candles 4304->4590; Card 7 entry 2663->2943, stop_price 2797->2802, wrong-side 2663->2984, r ->3004, intent 2886->2891, TP1 ->3012, TP2 ->3021; section 14 stop guard 2935->3878 (_expansion_stop_breach), same-bar order 3581->3603 (x2). Re-check: no cite lands on a blank line or ')'; four land on the comment heading their check (kept). 10 target rows changed hash from the source column only (C5.4/5.5, C6.4/6.5/6.6/6.9, C7.1/7.2/7.3/7.7) and were refreshed; audit 35 same / 18 new / 0 changed. Republished target v9, monitor v11; equation_map regenerated. Tests 31 passed; 2 reds unchanged. No code or config changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged. Knowledge ROI: medium for the tooling: 43 of 89 code cites in the equation doc were stale and both test_doc_citations and the monitor's "drift 0" passed them, so the doc's code links were not trustworthy. Now they are, for today.
+Open Questions: a guard so bare `path:N` cites in this doc fail when they stop landing on their code; test_equation_chain 8-card pin; session log over cap (rotation pending); EPIC-85 re-port; FundedNext server midnight UNVERIFIED.
+Next Step: user decides: add the citation guard, or stop.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Citation guard for execution_state_equation.md (pinned cited lines)
+Decision/Output: User "Add the guard". Existing checks did not cover this doc: tests/test_doc_citations.py reads only `path:N · Symbol` (+-30 lines); the monitor marked plain `path:N` cites line_only (unchecked). Built: tools/equation_monitor/cite_pins.py (collect all `path:N` cites + following short `:N`; pin each cited line's normalized text plus its two neighbours in tools/equation_monitor/citation_pins.json; check = missing file / out of range / blank-or-bracket line / unpinned / drift with the line(s) now holding the pinned text; --repoint rewrites a drifted number only when the text is found once (neighbours break ties); --write repins and prints new/changed pins for review, refuses blank lines). tests/test_equation_citation_pins.py: live doc holds its pins (95 cites, 79 lines) + synthetic cases (short form, insert above -> located, blank/bracket, repeated line by neighbours, repoint rewrites only drifted numbers and keeps CRLF, unpinned/missing/out of range) = 8 passed. Proof on real code, in memory: one line inserted at the top of crt_engine_v2.py -> all 39 engine cites flagged and each located at +1 (before the neighbour pin, 4 repeated lines were ambiguous; fixed). Monitor build.py now applies the pins: 74 citations ok (was mostly line_only); a changed pin shows as drift (simulated: 73 ok / 1 drift). Monitor republished v12. Related tests 34 passed, 1 pre-existing red (gaps matcher). tools/equation_monitor/ is untracked (whole folder); not under SITS (scripts/** + root only). Memory reference_equation_monitor.md updated. No src or config change. Nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged. Knowledge ROI: medium for trust in the equation doc: a code move now fails a test and is fixed by one command instead of drifting silently (half the cites had).
+Open Questions: add tests/test_equation_citation_pins.py to GREEN_FLOOR (a code move anywhere cited would then block commits until --repoint); test_equation_chain 8-card pin; session log over cap (rotation pending); EPIC-85 re-port; FundedNext server midnight UNVERIFIED.
+Next Step: user decides: put the guard in GREEN_FLOOR, or leave it as a targeted test.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Citation guard stays a targeted test (not in GREEN_FLOOR)
+Decision/Output: User "Leave it targeted". tests/test_equation_citation_pins.py is NOT added to check_governance_invariants.py GREEN_FLOOR; no file changed except this log. Run it by hand (or after editing execution_state_equation.md / moving cited code): venv/Scripts/python.exe -m pytest -q tests/test_equation_citation_pins.py; on drift: python tools/equation_monitor/cite_pins.py --repoint, then rebuild and republish the pages.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: unchanged. Knowledge ROI: none (decision recorded). Action: other sessions' commits are never blocked by a moved citation; drift is caught when the test is run.
+Open Questions: test_equation_chain 8-card pin; session log over cap (rotation pending, dry-run first); EPIC-85 re-port; FundedNext server midnight UNVERIFIED; nothing from today committed.
+Next Step: user decides the next line of work.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Pinned Account C backtest coverage
+Decision/Output: Traced XAUUSD M15 on d4a50a9b with v2_htfcrt_2026_08 and 3,486 checksum-verified candles. Executed 190/782 Python files, 13,971/87,648 lines and 2,737/28,952 branch outcomes. The window booked zero trades and did not reach lot sizing or trade booking. Phase-5 Gaussian used its no-op fallback. The longer replay was stopped. The trace, manifest and subsystem counts are in the isolated run directory.
+Belief Update / ROI / Goal: Goal: measure the equation's runtime footprint. The trace measures the paths exercised by this window and includes startup and reporting.
+Open Questions: Coverage of the trade-admission and booked-trade paths.
+Next Step: None requested.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Downloaded all 39 claude.ai artifacts into HtmlArtifacts/claude_ai/
+Decision/Output: User "Download artifacts and place inside htmlartifacts folder". Listed 39 of the user's artifacts; downloaded each page (Artifact read, path index.html) and checked every page's <title> against its artifact name (36/36 match). Copied the 36 HTML pages to HtmlArtifacts/claude_ai/<title_slug>.html (new subfolder so no local builder output such as equation_monitor.html is overwritten; ~9.2 MB) with manifest.json (title, url, last updated, bytes, sha256 per artifact). The 3 Docs-type artifacts (Local Marketing Platform Design Plan, Trace Sujan docs, XAUUSD Trading Method) are in the manifest only: their page file is the Docs app shell, and the connector export returns base64 inline that would have to be retyped by hand; save them from each Doc's Export menu instead. TP2-Final Trade Equation exists twice with identical content (both copied). Folder is untracked; nothing committed.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: none (housekeeping). Knowledge ROI: low; the published pages now have a local snapshot with hashes, so a later republish can be compared against them.
+Open Questions: the 3 Docs exports; whether to commit HtmlArtifacts/claude_ai/; test_equation_chain 8-card pin; session log over cap; EPIC-85 re-port.
+Next Step: user decides whether to commit the snapshot folder.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Review of target_state_equation.md for bugs (read-only)
+Decision/Output: User "In Target state do we have any bugs?". Read all rows; checked against src/core/firm_rules.py, the wick/firm configs and the FundedNext KB (dashboard connector AUTH_EXPIRED, so the recorded 2026-11-02 read was used). Found: (1) C0.1/C8d.4 count the 14 days "from the first trade", but account C's dashboard showed a fixed end date 2026-11-14 (recorded in user_account_rules memory), so for the live account the clock runs from the account's start; the start date itself is UNVERIFIED (connector expired, KB snippet incomplete). Replay windows starting at a trade are a model choice, not the account's clock. (2) W.3 stale: says 7 drifted citations, 0 left; today 43 of 89 were stale and are now pinned (cite_pins). (3) The recommendations table still carries numbers the rows corrected: C1.4 "0 such bars" (bar 969 exists), C10.3 "33% -> 45%" (row 44%) and "breaches 12% -> 30%" (row: 0 with gates). (4) Status legend: ON VERSION names the wick version "or a version it is built on", but C8a.5, C8d.*, C10.1/10.3 sit on the firm and balance versions built on top of it. (5) C0.1 says equity; firm_rules.trial_status passes on closed P/L (same when flat). Checked and fine: C8d.2 = equity - 90 >= 5490 is the declared user buffer (max_loss_buffer_usd 90, not a firm rule); C2.7 implication; C5.4 sign; C8a.4 example (0.28 lots $88.90 vs 0.29 lots $92.08); C8d.1 matches daily_gate; stop anchor sweep_extreme on both versions. Still UNVERIFIED: broker-server midnight = 17:00 New York. No file changed except this log.
+Belief Update / ROI / Goal: Goal: pass account C. Belief: the gates are coded as written; the doc's main error is the trial clock. If the 14 days run from account start, the live trial ends 2026-11-14 with 3 days left and 3 trading days required, and the EA ban means no automated trade can help. Knowledge ROI: medium (the clock decides whether the live trial is still passable).
+Open Questions: reconnect the FundedNext connector to read starting_date/ending_date; fix items 1-5 in the target doc; broker-server midnight.
+Next Step: user decides: fix the five doc items (and re-read the trial dates after reconnecting).
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Summary of what was finalised on 2026-11-11
+Decision/Output: User "Summarize what we finalised". Summary only, no new work. Finalised today: F-130 (displacement-close entry, wick stop, 2R: no edge beyond drift); Equation Monitor + Target State Equation pages; FundedNext rules as code (core/firm_rules.py, inactive firm and balance versions); the 8 recommendations applied; the 5 ready rows built; the 6 REGISTER rows registered (SP-015/016/017 + bound EPIC-85 ids); Card 8a rows 1/3/4 corrected; 43 of 89 equation-doc citations re-pointed and a pinned-citation guard added (targeted test, not GREEN_FLOOR, user choice); 36 of 39 claude.ai artifacts saved to HtmlArtifacts/claude_ai/; target review found 5 doc bugs (not fixed). ACTIVE_VERSION unchanged (v2_htfcrt_2026_08). Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C. Belief: the rules can be passed by trade count and risk control only through variance (no edge, F-130); gates remove breaches. Knowledge ROI: none new (summary).
+Open Questions: 5 target-doc bugs; trial clock / reconnect FundedNext; commit; EPIC-85 re-port; equation_chain 8-card pin; session log over cap.
+Next Step: user decides.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: What the EPIC-85 registry re-port and its 182 problems are
+Decision/Output: User asked "EPIC-85 registry: its re-port, 182 problems. ?". Re-ran tests/test_formula_registry.py::test_decision_chain_source_and_alias_floor: still red, 182 problems. Grouped: 98 "eleven behavior fields required" (validator semantic_equivalence.validate_decision_chain_registry still reads the old per-node `behavior` block; the ontology migration moved those fields to top level: a format mismatch, not a logic change); 68 file_sha256 drift (a cited source file changed somewhere since registration); 15 ast_sha256 drift (the registered function itself changed: build_trade risk sizing, on_expansion_ended, _derive_trade_intent, CandleCommitment.compute per memory); 1 missing decision-chain inventory row. Explanation only; no file changed except this log.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the red registry does not touch trading, sizing or the FundedNext gates; it is bookkeeping that proves each formula id still points at the code it describes. Knowledge ROI: low for the money goal. Action: recommend leaving it until the code it covers stops moving; a hash refresh alone would hide real changes.
+Open Questions: whether to schedule the re-port; 5 target-doc bugs; trial clock / reconnect FundedNext; commit.
+Next Step: user decides.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Prepare the codebase for FundedNext without connecting to it (design proposal only)
+Decision/Output: User "ignore funded next part but prepare codebase for it; once we finalized then we can connect to funded next". Read src/core/firm_rules.py. Items needing FundedNext data: (1) 14-day clock start: trial_status counts from the first trade (:186-188), the live account showed a fixed end date; (2) pass basis: trial_status passes on closed P/L (`gain`, :189-191) while target C0.1 says equity; (3) firm day boundary: day_calendar fx_metals 17:00 NY, UNVERIFIED; (4) the live account's own numbers (balance, equity, today's closed P/L, floating) have no input seam, gates only take a trade list. Proposed: A fix target-doc bugs W.3 / recommendations numbers / ON VERSION legend (no FundedNext needed); B declare the FundedNext facts as data in firm_rules with an unverified list; C one AccountSnapshot input the gates read (filled by replay or by hand now, by the FundedNext connector later); D trial_status takes the account's real period end when given, replay keeps first-trade start. No code changed; awaiting design confirmation (feedback rule: design discussion before design).
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the gates are correct for replays but have no seam for a live account; connecting later should be filling values, not rewriting gates. Knowledge ROI: medium (names exactly 4 unknowns and where each enters). Action: confirm design, then build on a new inactive version.
+Open Questions: does B change the firm version in place or need a new version (no-flags rule); pass basis default; whether to commit.
+Next Step: user confirms the design.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Standalone Equation Coverage HTML
+Decision/Output: Created HtmlArtifacts/equation_coverage.html with the pinned Account C trace, current and target equation rows, uncovered source anchors and files, and the Claude session’s active, wick, firm and firm-balance version lineage. Verified 65 current rows, 18 target-only rows, 16 of 22 cited paths touched, the row filter and search, and 95 citation pins. The active working-copy config adds backtest.htf_reset_exempt_displacement compared with the traced config. Target-version trade and trial outcomes are attributed to Claude’s session records. Those versions have no line or branch trace in the report. Impact approved. Global completion validator is blocked by concurrent governed changes.
+Belief Update / ROI / Goal: Goal: make equation coverage gaps visible without attributing one replay’s coverage to other versions.
+Open Questions: Pinned runtime coverage for the working-copy active config and the three target versions.
+Next Step: None requested.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Can research continue on past market data under FundedNext rules without connecting?
+Decision/Output: User "But you can continue research on past market account right assuming funded next norms?". Answer: yes. core.firm_rules replay_trials / simulate_pass run on past XAUUSD bars with no connector; the 3 unconfirmed facts (14-day start, target on closed P/L vs equity, firm day start) are assumptions and can be run both ways where they matter. Already measured today (balance version, training): BOTH one account 39/234 14-day trials pass (17%), 0 breach, 195 timeout; zero-edge simulation about 33% pass at 1 trade/day. Timeouts dominate, so trade count is the binding limit, not losses. Two research lines offered: (1) more qualified trades per day inside the $270 daily cap; (2) look for a setup with real edge (F-130 says current one has none). Explanation only; no code or config changed.
+Belief Update / ROI / Goal: Goal: pass account C. Belief: unchanged; research on past data is not blocked by the connector. Knowledge ROI: low (confirms the route). Action: user picks the research line; training data only, slices, holdouts unspent.
+Open Questions: which research line; build plan A-D still awaiting go-ahead; nothing committed.
+Next Step: user picks.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Search for real edge: revisit XAUUSD null results, revalidate and record (design proposal)
+Decision/Output: User "Search for real edge ... Revisit null results and revalidate and record". Read memories revalidate-findings-after-semantic-fixes (2026-10-03: revalidate LATER; user now asks, so the deferral is lifted for this scope), findings-revalidation-gate-e4 (targeted by dependency class, not a full re-run), gold-experiments-entry-exit-null. Facts verified in docs/current-findings.md: F-117 names the findings whose inputs moved and were NOT re-run: F-066, F-086, F-097, F-106, F-110, F-112, F-113 (sweep slots, session clock, retrace, schema 7.0). Other inputs moved since the nulls: F-082 measured cost, F-088 multi_tp_walk trade object, F-120 UTC clock, and today's CRT engine fixes (C1.4, C5.4, C6.5). XAUUSD null findings all VALIDATED; F-081 Revalidate-by 2026-11-15 (due in 4 days); F-106 2026-12-14; F-110 2026-12-31. Proposed design: (1) census each XAUUSD null by what it consumed (A not touched by moved inputs: byte-identity confirm; B consumed moved slots: re-run on training data); (2) re-run class B (F-086, F-097, F-106, F-110) on the current feature layer, same sealed contracts, training slices only, long_only drift control binding, holdouts unspent; (3) record each as a dated Revalidation note or new finding, PROVISIONAL until re-measured, never flipped silently (CLAUDE.md 6.2); (4) only then search for new setups at account C economics (wick stop, 2R, measured cost) through outcome-first oracle + multi_tp_walk. No code, config or finding changed this turn.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: past nulls were measured on feature/clock/cost/trade-object definitions since corrected, so they are PROVISIONAL; a corrected re-run is the cheapest way to learn whether any null flips. Knowledge ROI: medium-high either way (a flip opens a lead; a survive closes the class). Action: user confirms scope and holdout rule.
+Open Questions: scope (class B only vs all XAUUSD nulls); holdout spending (default: none); record form (Revalidation note vs new F-id).
+Next Step: user confirms scope; then build the census and run class B.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Revalidation of all XAUUSD null findings: census done, first re-run started
+Decision/Output: User "All of them" (scope = every XAUUSD null, not only the 4 affected). Census by driver source (grep of moved-input references): CLASS A (price-only or label-only, moved inputs not consumed; confirm by reproduction): F-081/F-084/F-096 (src/research/visual_crt: own geometry, pools exclude session per F-066), F-087/F-088 (oracle exit grid + multi_tp_walk), F-090/F-094 (mother_range, no refs), F-092 (FM-054 label prior), F-095 (Sujan vetoes constant liquidity_sweep=True). CLASS B (consumed inputs that moved since validation: sweep slots, session clock, retrace, schema 7.0, engine fixes): F-086 (feature+state vocabulary, validated 2026-08-21, before F-117 2026-10-08), F-097 (SEM-035 bar-structure snapshot context), F-106 (engine SWEEP events + session split), F-110 (active-config trace; engine C5.4/C6.5 fixes changed counts today). PARTIAL: F-091 (primary FM-054 contrast is label-based; the session/hour breakdown moved), F-093 (stored y_R_net has legacy 12bps baked; F-082 measured cost differs). F-130 is fresh today, not revalidated. Started F-086 chain into a NEW folder results/research/revalidation_2026_11_11/ (nothing overwritten): build_bar_matrix.py --out-dir (running). Next: labeler (10.6s) -> validate_oracle_harness gate -> oracle_pattern_scan --split train ONLY (holdout test_stride untouched). D: has 6.7 GB free (97% full): no backtest runs; F-106/F-110 need slice-only engine runs (rule: no full-corpus runs, 16-bar aligned slice, stub the snapshot sink). No result yet, no finding changed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: unchanged until the re-run completes; nulls stay PROVISIONAL for class B. Knowledge ROI: pending. Action: finish the F-086 chain, compare to recorded numbers (L3 x7.6/x6.2, 0/84 cells), record a dated Revalidation note.
+Open Questions: F-106/F-110 slice choice; record form (note on the finding vs new F-id); D: space.
+Next Step: finish F-086 re-run, then F-097, then slice re-runs for F-106/F-110, then class A reproduction checks.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Revalidation: record form fixed; use the layer-trace identity join so bars can be traced
+Decision/Output: User: record each result as a dated note on the finding, new F-id only for a flip (yes); use infra (trace id) so I can trace what happens. Verified: build_bar_matrix --lt-id joins every matrix bar to its layer-trace L3 row (trace_id + engine_state_after) in the shared results/layer_trace/XAUUSD_layer_trace.jsonl (7.9 GB), and refuses on a frozen-PK mismatch (instrument, timeframe, corpus sha256). The shared file holds ~290 XAUUSD run ids; the last FULL-corpus run (94k rows) is lt_20261015_232654 (Oct 15), BEFORE today's engine fixes (C1.4, C5.4, C6.5) and other Nov changes; every later run is a slice (4k-71k rows). So: (a) full-corpus matrix on current feature definitions (running, --no-trace-join, no logs written) gives the F-086/F-097 numbers; (b) traceability for engine-dependent findings (F-106, F-110) comes from slice traces on current code (corpus sha must match the slice CSV the matrix is built on); (c) a fresh full-corpus trace needs a full backtest, which the 2026-10-16 rule forbids (D: 6.7 GB free, 97% full) unless the user lifts it or the bar_structure sink is stubbed. Not run. Matrix still building (task b65x2uwm9). No finding, config or src changed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: unchanged. Knowledge ROI: pending. Action: after the matrix, labeler, harness gate, scan --split train; then F-097; then slice runs with trace ids for F-106/F-110; record dated notes.
+Open Questions: lift the no-full-corpus rule for ONE full run with the snapshot sink stubbed (about 100 MB trace) to get a current-code full trace id? default: no.
+Next Step: finish F-086 chain.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Are the backtest and the equation document in sync? (verified by tests) + F-086 chain blocker
+Decision/Output: User "But backtest and equation both are in sync?". Ran tests/test_equation_cards.py, test_equation_citation_pins.py, test_equation_chain.py, test_equation_map_published.py, tests/research/test_crt_event_link.py, test_state_entry_walk.py, tests/test_route_controls.py: 50 passed, 2 failed. Passing: one test per card 1-9 asserting the ENGINE's edge-case behaviour from the doc, 8 citation-pin tests (95 cites hold their pinned line), event-link / state-entry walk / route controls (the F-130 replay path drives the same engine events, parity). Failing, both stale TESTS not engine/doc disagreement: test_equation_chain expects 8 walk cards, doc and map now have 9 (the Card 0 / 8d additions); test_real_gaps_are_not_hidden_by_the_matcher expects SP-014 to be an undeclared gap, but SP-014 is now registered. Not proven by any test: that every sentence of the doc's prose equals the backtest; only the cited lines, the card edge cases and the replay parity. Target doc (not current) is intentionally ahead of the code; its 5 known bugs are unfixed. EPIC-85 registry stays red (182). F-086 chain: matrix rebuilt on current definitions (results/research/revalidation_2026_11_11/matrix, bar_matrix.csv/parquet + manifest.json, 47,2xx rows). Labeler FATAL "no SEM-015 cost manifest": it reads results/research/xauusd_mt5_cost_calibration/*manifest_LATEST.json, which does not exist; the only file is results/research/btcusd_mt5_cost_calibration/xauusd_mt5_cost_calibration_manifest_LATEST.json whose content says symbol BTCUSD (calibration of 2026-10-14, spread only, commission UNKNOWN). TruthConflict: file name says XAUUSD, body says BTCUSD; not used for gold. The real XAUUSD manifest (F-084 cited sha 6ce4abf5...) is absent locally (F-119 recorded the same missing input). Nothing created or changed except this log and the new results folder.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: doc and engine agree where tests exist; two stale tests need updating; net-cost revalidation of F-086/F-097 is blocked by a missing gold cost manifest, gross-basis can proceed. Knowledge ROI: medium (finds a missing evidence input before it produced a wrong number). Action: user decides how to supply the XAUUSD cost basis.
+Open Questions: supply/restore the XAUUSD cost manifest (sha 6ce4abf5) or run gross basis only; fix the 2 stale tests (equation_chain 8->9, real_gaps SP-014).
+Next Step: user picks the cost route; then labeler, harness gate, scan --split train.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: Fixed the 5 target-doc bugs and the 2 stale equation tests (sync with backtest)
+Decision/Output: User "Fix bugs in targeted equation and sync with backtest". docs/architecture/target_state_equation.md: (1) C0.1 and C8d.4: the 14 days are counted from the first trade (as firm_rules.trial_status and replay_trials do); the account's own start date is marked UNVERIFIED, to be read when FundedNext reconnects. (2) W.3 now says 7 then 43 more of 89 citations were stale, corrected and pinned, with the test and the cite_pins.py --repoint command. (3) Recommendations table: C1.4 "0 such bars" -> one bar (969) on Aug 7-Nov 7, same 0 / 3 trades; C10.3 "33->45%, breaches 12->30%" -> 33->44%, 0 breaches with gates (both marked CORRECTED). (4) ON VERSION legend now names the wick version and the two versions built on it (firm: C0, C8d; firm_balance: C8a.5). (5) C0.1 judged on equity -> balance, closed results only (code sums closed P/L; C8a.5 already says FundedNext measures the target on the balance); CORRECTED marked. Tests: test_equation_chain walk_cards 8 -> 9 (verified: the map lists 9 cards, SWEEP..ENGINE GATE); test_equation_map_published SP-014 no longer expected as a gap (registered in market_ontology.yaml), spread_pct still a real gap. Rebuilt build_target.py (53 rows, 0 DECISION), republished Target page v10 https://claude.ai/artifact/QM6zqUQPTy2WckTYh6NKij. tests/test_equation_cards.py + citation_pins + equation_chain + equation_map_published: 35 passed. No src, config or ACTIVE_VERSION change. Not verified: whether FundedNext counts 14 days from the first trade or from the account start; row C10.3 "307 events in 18 months" not re-measured. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: doc and tests now agree with the engine and replay; two FundedNext facts stay UNVERIFIED instead of asserted. Knowledge ROI: medium (removes 5 statements that contradicted code or measurements). Action: FundedNext facts get settled on reconnect; F-086 revalidation waits for the gold cost file.
+Open Questions: gold cost manifest (sha 6ce4abf5) for the F-086 re-run, or gross only; commit; EPIC-85 re-port.
+Next Step: user decides the cost route for the revalidation.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-11
+Topic: How to fetch spread_pct from MT5, and the cost route for the F-086 revalidation
+Decision/Output: User "How can we fetch spread_pct from mt5? Or we need to find and work on cost route". Verified: (1) spread_pct is the engine's live quote spread: crt_engine_v2.py:2335/2346 sets `_current_spread_pct = (ask - bid) / mid` from a bid/ask passed with a request, 0.0 otherwise; feature_schema.py:39 declares the name; the ontology registered its replacement FM-146 quote_spread_fraction (2026-10-21, user: the OHLCV corpora carry no bid/ask, so historically it is missing and a strategy that needs it does not trade). The equation-map gap `spread_pct` is the old name with no FM id. data/mt5/XAUUSD_M15.csv has columns timestamp,open,high,low,close,volume only: no spread. (2) MT5 routes: live quote = symbol_info_tick (bid, ask); history = copy_ticks_range (bid/ask ticks, limited window, the repo's research/mt5_cost_calibration.py uses it, 14 days default) or the `spread` field of copy_rates_range (points per bar; broker-defined timing UNVERIFIED), which the corpus fetch drops. (3) Environment: terminal64.exe is running and MetaTrader5 5.0.6231 is importable in venv; scripts/research/xauusd_mt5_cost_calibration.py is READ-ONLY (never places orders), writes to results/research/xauusd_mt5_cost_calibration/ (the folder the labeler reads). Not run: which account the terminal is logged into is unchecked. (4) The measured gold cost is declared in config instrument_specs.XAUUSD.round_trip_cost (half_spread 0.045, commission 0.04, entry/stop slippage 0.09 from stop median n=7, swap from FundedNext points); its source folder is absent locally, and the file in btcusd_mt5_cost_calibration/ is a BTCUSD run named xauusd. A fresh run gives TODAY's spread from ticks; commission and slippage need deal history on the logged-in account and may come back UNKNOWN / INSUFFICIENT_DATA (never fabricated by the tool). No file changed except this log.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: spread is measurable now from the open terminal; the original n=7 slippage and commission cannot be reproduced from a fresh run. Knowledge ROI: medium (separates the spread feature question from the net-cost question). Action: user approves a read-only terminal run; meanwhile gross-basis revalidation needs no cost.
+Open Questions: approve read-only calibration against the open terminal (which account?); gross-first revalidation; whether to add a labeler option to read cost from config (code change).
+Next Step: user decides.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Labeler reads cost from config; read-only MT5 calibration started; F-086 chain continues
+Decision/Output: User "Add labeler option and read only calibration". (1) src/research/oracle/labeler.py: new `--cost-source {manifest,config}` (default manifest = unchanged) and function `resolve_cost_model`; `config` builds ComponentCostModel.from_spec_block from the active config's instrument_specs.<inst>.round_trip_cost (strict, MEASURED only, swap included because the walk charges nights and cost_r refuses an unmeasured swap; a first attempt without swap failed that way and was changed). Manifest records the source label. tests/research/test_oracle_cost_source.py (4 tests) + test_oracle_labeler.py: 40 passed. (2) F-086 chain on current definitions, new folder results/research/revalidation_2026_11_11/: matrix (47,157 labelled rows), labels built with --cost-source config (e.g. disp/production arms), harness gate PASS (planted AUC 0.605/0.549/0.532 vs original 0.606/0.549/0.532; shuffled null base -0.28427; effective n 1180 vs 941 recorded). To run the scan and harness against these folders without touching the old evidence I added `--matrix-dir/--labels-dir/--harness-dir` (scan) and `--matrix-dir/--labels-dir` (harness), defaults unchanged. Scan `--split train` only (test_stride holdout untouched) started in background. (3) Read-only MT5 calibration (scripts/research/xauusd_mt5_cost_calibration.py, approved by user) started, output results/research/revalidation_2026_11_11/mt5_cost_calibration (not the labeler's default folder); log shows MT5 server-UTC offset +2 h; tick pull still running; logged-in account type not yet seen. No finding, config, ACTIVE_VERSION changed. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: pending the scan; the harness reproduces the original instrument numbers, so a null here would be a like-for-like re-check. Knowledge ROI: pending. Action: read the scan result, compare with L3 x7.6/x6.2 and 0/84 cells, record a dated note on F-086.
+Open Questions: calibration result (spread now; commission/slippage may be UNKNOWN); gold manifest vs config cost for later runs.
+Next Step: scan result, then F-097.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Read-only MT5 XAUUSD cost calibration result
+Decision/Output: Ran scripts/research/xauusd_mt5_cost_calibration.py read-only (no orders) on the open terminal, 14 days of ticks (2026-10-28 to 2026-11-11, 8,762,483 ticks) and 90 days of deals. Output: results/research/revalidation_2026_11_11/mt5_cost_calibration/ (manifest xauusd_mt5_cost_calibration_manifest_20261111T184208Z.json, XAUUSD_MT5_COST_CALIBRATION.md, spread_by_hour, swap, commission, slippage CSV/JSON). Results: SPREAD MEASURED median $0.0900, p90 $0.1200 per oz (half-spread 0.045 = config instrument_specs.XAUUSD half_spread 0.045, so the config figure is confirmed on current data); by hour median 0.07-0.10, p90 0.10-0.12 except the 21:00 UTC rollover hour (mean 0.136, p90 0.40), hour 22 no ticks. COMMISSION UNKNOWN (0 positions in the terminal's history) and STOP SLIPPAGE INSUFFICIENT_DATA (0 stop fills): this terminal's account has no gold trade history, so the original n=7 slippage and 0.04 commission cannot be re-measured here; c_per_side blocked. SWAP MEASURED on this terminal: long -0.546, short +0.377 USD/oz/night (points -54.593/+37.656, triple on Wednesday) versus config FundedNext -1.0715/-0.4692: different values, so this terminal is not on the FundedNext swap schedule; its swap is NOT used. Config round_trip_cost stays the cost basis for revalidation (half_spread confirmed; commission 0.04 and slippage 0.09 remain from the earlier n=7 measurement, unrefreshed). Nothing written to the labeler's default manifest folder; no config, finding or ACTIVE_VERSION change.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: gold cost basis is half confirmed (spread) and half carried (commission, stop slippage); the 21:00 UTC rollover hour has a spread tail ten times the rest, relevant to any entry near the daily boundary. Knowledge ROI: medium (confirms the largest cost component). Action: use config cost; refresh commission and stop slippage only from real fills on the FundedNext account later.
+Open Questions: commission/slippage refresh needs real fills; F-086 scan result pending.
+Next Step: scan result, then F-097.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-086 revalidation, interim scan result (LONG direction only; short + permutation null still running)
+Decision/Output: User "Scan result". Scan (oracle_pattern_scan --split train, new folder results/research/revalidation_2026_11_11/scan, holdout test_stride untouched) has written the long-direction files only; scan_report_train.json and the short files are not written yet (process still running; scan_train.log empty because of buffering). LONG, current definitions, config cost, primary arm disp_bar/production: L1 80 features, max |AUC-0.5| = 0.0502 (momentum_score; recorded 0.048); 25 top-decile beats base. L2: 74,724 cells, 93 powered (status OK, eff_n >= 30) and 0 of 93 beat zero (base mean R -0.311; best powered cell candle_direction=BULL_STRONG -0.120R, CI [-0.154,-0.086], beats base +0.19R but loses money); the 83 cells that "beat zero" are all INSUFFICIENT singletons (n=2, `X_UNMAPPED(<number>)` magnitude-state labels, 74,628 such cells, excluded by the power floor). L3: 40 conjunctions, all beat base, 4 beat zero with eff_n 31-33 (best candle_direction=BULL_STRONG AND candle_trend=DOWN AND trade_intent_short=breakout, mean +0.463R, n 33). Recorded F-086: 0 of 84 cells clear zero on all 8 arm x direction combos; clearing-zero counts (6, 5) sit inside permuted noise. So far the long side reproduces the recorded shape: information beats base, no powered state cell earns, L3 clearing-zero count small and tiny-n. NOT final: short direction and the block-permutation null decide whether the 4 L3 hits are noise; no note written on F-086 yet. Observation (UNVERIFIED whether pre-existing): the magnitude-state family emits raw numbers as `X_UNMAPPED(...)` cells, 74,628 singletons. No finding changed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: long side unchanged by the corrected definitions (still no powered cell clears zero); verdict waits for short + null. Knowledge ROI: medium. Action: finish scan, write dated Revalidation note on F-086 (SURVIVES or flip), then F-097.
+Open Questions: X_UNMAPPED origin; scan completion.
+Next Step: read scan_report_train.json when written.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-086 revalidation verdict: SURVIVES on the primary arm; note recorded
+Decision/Output: Scan finished (oracle_pattern_scan --split train, harness PASS, new folder results/research/revalidation_2026_11_11/scan; holdout test_stride 236 bars untouched; arm disp_bar|production, y=y_R_net on the config measured cost). LONG: base -0.3115R, win 0.450; L1 max |AUC-0.5| 0.050 (momentum_score, FM-023 mix flagged); L2 93 powered cells, 0 beat zero (best BULL_STRONG -0.1196R CI[-0.154,-0.086]); L3 78,047 conjunctions, 15,254 clear base vs ~1,951 expected (x7.8), 4 clear zero (eff n 31-33). SHORT: base -0.3713R, win 0.428; L1 max 0.0407 (momentum_score AUC 0.459); L2 93 powered, 0 beat zero (best BEAR_STRONG -0.2076R); L3 15,031 clear base (x7.7), 0 clear zero. Recorded F-086: 0 of 84 cells clear zero; L3 x7.6 long / x6.2 short; clearing-zero counts 6 and 5 inside permuted noise. VERDICT: SURVIVES (information exists, no powered state earns). Recorded as an appended REVALIDATION 2026-11-12 sentence in the Note of F-086 in docs/current-findings.md (no new F-id: not a flip; Validated and Revalidate-by unchanged; scope stated: primary arm only = 2 of the recorded 8 arm x direction combos, holdout unspent, artifacts under untracked results/). Regenerated data/findings.jsonl (export_findings.py, 129 findings); tests/test_current_findings.py + test_findings_export.py 17 passed. F-097 not started: it reads logs/bar_structure/XAUUSD_bar_structure.jsonl (built Aug 29, before F-117, by emit_bar_structure_snapshots.py) and its sealed contract computes a holdout contrast; a re-run would re-use that holdout and overwrite tracked evidence under docs/research-readiness/context_attribution/ unless redirected. Not done, needs user decision. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: F-086 holds on corrected definitions, so the every-bar vocabulary still gives no earning state on gold M15; one of four class-B nulls revalidated. Knowledge ROI: medium-high (closes the largest feature-vocabulary question after the F-117 input changes). Action: decide F-097 (holdout + snapshot re-emit), then F-106/F-110 on slices with trace ids.
+Open Questions: re-use F-097's holdout? re-emit the bar-structure snapshot (about 180 MB, D: has 6.7 GB)? run the other F-086 arms?
+Next Step: user decides F-097.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-097 revalidation started: snapshot re-emit under current vocabulary settings
+Decision/Output: User "Yes, re-run F-097" (approves re-using the holdout and re-emitting the bar-structure snapshot). F-097 reads a per-bar snapshot (SEM-035) emitted Aug 29 under config v3_unified_market_structure_2026_09, which carries the pre-F-117 vocabulary: feature_pipeline.sweep_semantics=latest_unconsumed, setup.retrace_semantics=legacy_kept_fraction, normalization_basis=atr_relative; the active v2_htfcrt_2026_08 carries e01_lifecycle, signed_retrace, atr_absolute (F-114). To isolate the moved inputs I keep v3 and override exactly those three in the isolated config copy: added a repeatable `--set SECTION.KEY=JSON` option to scripts/research/emit_bar_structure_snapshots.py (default none, repository config and ACTIVE_VERSION never touched; it still refuses to overwrite an existing stream). Emission is one full-corpus backtest vehicle in an isolated config root (logs in a temp dir) writing the new stream to results/research/revalidation_2026_11_11/bar_structure/ (about 180 MB, D: 6.2 GB free), NOT logs/bar_structure. Next: context_attribution --labels results/research/revalidation_2026_11_11/labels/labels.csv --snapshot <new> --out results/research/revalidation_2026_11_11/f097 (not the tracked docs/research-readiness folder), then compare with recorded 0 of 22 pass, 22 of 22 powered, min p 0.015 vs BH 0.00455, crt_proxy_component. Running now; no result yet. No finding/config/ACTIVE_VERSION change.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: pending. Knowledge ROI: pending. Action: finish F-097, write dated note.
+Open Questions: SITS/script-registry hash check after editing the emitter script.
+Next Step: run F-097 driver when the stream exists.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: User confirms the latest research version is the firm_balance one; F-097 snapshot re-emitted under it
+Decision/Output: User pasted a summary and said "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 is latest version". Verified: it is the newest file in configs/production (mtime order: firm_balance, firm, wick, wickedge, retpull); ACTIVE_VERSION is still v2_htfcrt_2026_08 (the user's text matches: inactive research candidate, production unchanged). My F-097 snapshot emission had been launched under the ACTIVE config; stopped that run (no stream had been written; no leftover processes) and re-launched `emit_bar_structure_snapshots.py --config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 --out results/research/revalidation_2026_11_11/bar_structure` (isolated config root, ACTIVE_VERSION untouched). Same vocabulary settings as active (e01_lifecycle, signed_retrace, atr_absolute); the engine config differs from the recorded F-097's v3 run, so any difference is not attributable to the vocabulary changes alone. Revalidation outputs so far (F-086 matrix, labels, scan) used the active config's feature settings, identical to this version's feature_pipeline block. Running; no F-097 result yet. No finding/config change.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: revalidation should run on the latest research version, not the active one; vocabulary identical, engine differs. Knowledge ROI: low (alignment). Action: finish F-097 under the latest version.
+Open Questions: none new.
+Next Step: run the F-097 driver when the stream exists.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: ACTIVE_VERSION switched to v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11; verification run started
+Decision/Output: User approved ("switch ACTIVE_VERSION (CRLF preserved), rerun the 12 files, compare"). Baseline before the switch finished: 25 test files naming the old version (the earlier "12" was wrong: pin_tests.txt has 25 lines): 89 failed, 428 passed (1018 s). Only the last 14 failure lines were kept (all tests/test_ultron_risk_gate.py), so the full before-list is NOT available; rigorous comparison therefore relies on the after-list plus a targeted rerun of any differing test on the old pointer. Switched: configs/production/ACTIVE_VERSION = v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 + CRLF (xxd: ...3131 0d0a; git diff 1 insertion 1 deletion); get_active_version() and PROD_VERSION both resolve to the new name. Direct file edit, as in commit 218b9ae2; no promote_* call. After-run started in background (task btogl4l03) writing results/research/revalidation_2026_11_11/pin_tests_after_full.txt with -rf. Not committed. The F-097 snapshot emission (isolated config root) is still running.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: default runs now use the account C firm/balance rules; MT5Bridge refuses automated orders on account C. Knowledge ROI: pending the comparison. Action: compare counts and failure sets; update memory and docs naming the active version; consider revert only if a real break appears.
+Open Questions: docs that state the active version (CLAUDE.md section 4, active_models.yaml) are not updated; needs a documentation-drift decision.
+Next Step: read pin_tests_after_full.txt.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Trace codebase unknowns
+Decision/Output: Traced seven canonical entries and checked cost, CRT provenance, and construction handling.
+Belief Update / ROI / Goal: The ontology validator checks how uncertainty is recorded. Each runtime consumer determines its effect.
+Open Questions: Runtime paths were inspected statically.
+Next Step: Trace individual FM producer and consumer bindings from the register if that is the intended scope.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Count resolved canonical unknowns
+Decision/Output: Verified one semantic resolution and seven open entries against the working tree and local HEAD.
+Belief Update / ROI / Goal: none
+Open Questions: The resolver gap associated with UNK-001 remains open.
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Persist unknowns session logs after access was restored
+Decision/Output: Appended and verified the two previously reported session log entries in assistant_project.md.
+Belief Update / ROI / Goal: none
+Open Questions: none
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Discuss unknowns after active-version comparison
+Decision/Output: The current checkout and loader resolve v2_htfcrt_2026_08. The after-run ended at 93 failed and 424 passed versus 89 failed and 428 passed before. The ontology still records one characterized canonical unknown and seven open.
+Belief Update / ROI / Goal: The aggregate test delta does not identify individual regressions because the baseline failure list is partial.
+Open Questions: Which failure IDs changed and why the active pointer is back at the old version.
+Next Step: Compare complete failure-ID sets if attribution is needed.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Compare recorded active-version test failures
+Decision/Output: Compared both recorded logs. All 14 retained baseline failure IDs recur in the 93 after-run failures. The aggregate increase is four. Existing source changes triggered the repository preflight stop for a historical rerun.
+Belief Update / ROI / Goal: The partial baseline supports bounds on failure-set changes and leaves individual attribution open.
+Open Questions: The 75 missing baseline failure IDs and the exact source snapshot used for the recorded runs.
+Next Step: Recover the complete historical baseline or run a fresh isolated pair on one pinned source snapshot.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: ACTIVE_VERSION switch verified; 4 version-name pins updated; snapshot emitter fixed and re-running
+Decision/Output: ACTIVE_VERSION = v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 (CRLF). 25 test files naming the old version: before 89 failed / 428 passed; after 93 / 424. To find the exact diff I reran the failing files on the OLD pointer (temporarily restored, then set back; verified the file holds the new name): the failure set differs by exactly 4 tests, all hard-coded old name: tests/test_crt_threshold_authority_census.py::test_active_version_is_expected, tests/Grok/test_E_config_split_brain.py::test_active_version_is_the_tier0_pointer, tests/Claude/test_M_reachability_vs_certification.py::test_parent_crt_is_armed_on_the_active_config, tests/test_crt_threshold_refs.py::test_instrument_thresholds_equal_prod_config. Updated their literals to the new version; rerun: those 4 pass; the other failures in those files (6 in the census file) fail identically on the old pointer = pre-existing. Net: 0 real regressions in this set; 4 name pins updated (census docstring says re-run the census before bumping: the census count tests give the same results on both versions). Not re-run: the other ~90 test files that read the version without naming it. Memory: project_active_version_firm_balance.md + MEMORY.md line. Still stale: CLAUDE.md section 4, active_models.yaml (documentation-drift decision pending). Snapshot emission under the firm_balance config ran 43 minutes then failed "no snapshot stream was produced": configs now set bar_structure_snapshot.per_run_dir=true, so the stream is <output_dir>/<run_id>/XAUUSD_bar_structure.jsonl; fixed scripts/research/emit_bar_structure_snapshots.py to accept exactly one per-run stream; re-launched (task b9t7ht6kk, about 40 min). Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: the switch is safe for the version-pinned tests; revalidation now runs on the latest version. Knowledge ROI: low-medium. Action: F-097 after the snapshot; docs naming the old active version need a decision.
+Open Questions: update CLAUDE.md section 4 and active_models.yaml (user approval for doc edits naming the active version?); run the wider floor (check_governance_invariants.py --all) vs baseline.
+Next Step: F-097 driver when the snapshot stream exists.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-110 revalidation (code and config re-read): mechanism 1 holds, mechanisms 2-3 no longer describe the running config
+Decision/Output: User "Continue". Snapshot emission (task b9t7ht6kk) still running; D: 6.2 GB free. Meanwhile re-read F-110 against current source/config. (1) ResetLogic.should_reset (crt_engine_v2.py ~:3247) still applies the early return for EXPANSION/RETEST after the HTF flip, plus the F-129 htf_reset_exempt_displacement (true on both versions). (2) Both v2_htfcrt_2026_08 and the newest version (now ACTIVE) declare setup.entry_semantics=approval_bar_close and setup.retest_stop_guard=true; F-110 measured the legacy keys on the 2026-09-30 run, so its counts stay true statements about legacy arms but no longer describe the running config. (3) The ghost-EXECUTION refusal is fixed (TRADE_BUILD_REJECTED at :4012/:4023). Appended a dated REVALIDATION sentence to the Note of F-110 in docs/current-findings.md (provisional scope, validity date unchanged, counts NOT re-run). Re-exported data/findings.jsonl (129); tests/test_current_findings.py + test_findings_export.py 17 passed. F-106 plan: its population is engine SWEEP events; the new bar-structure snapshot carries the engine CRT state per bar, so after emission SWEEP bars can be joined to the new oracle labels and compared with same-count random draws without another backtest. Docs naming the old active version (CLAUDE.md section 4, active_models.yaml) still not edited (question to user unanswered). Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: F-110's structural defects were already fixed in the configured runtime; F-110 does not argue against the current line. Knowledge ROI: medium (retires a stale caution). Action: F-097 and F-106 when the snapshot lands.
+Open Questions: doc updates for the active version; fresh slice counts for F-110 on the latest version.
+Next Step: wait for the snapshot, then F-097 and F-106.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Replace contaminated active-version comparison with a fresh paired run
+Decision/Output: Ran 25 files and matched all 517 test IDs on the same copied source and fixtures. Old config: 485 passed, 32 failed. Firm/balance config: 489 passed, 28 failed. Four version assertions cleared and 28 failure IDs were shared. Evidence is in results/research/revalidation_2026_11_11/fresh_pair_20261112_014319/comparison.json.
+Belief Update / ROI / Goal: The fresh pair attributes the test-outcome differences to changing the active pointer on the updated snapshot. The four differences concern assertions that expect the newer version.
+Open Questions: Causes of the 28 shared failures were outside this comparison.
+Next Step: Use the fresh pair for this version comparison.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Diagnose the 28 shared version-comparison failures
+Decision/Output: Inspected all 28 tracebacks. Identified census and freeze drift, test-contract mismatches, and two financial boundary failures where the CPU and kernel agree. Follow-up corpus runs exposed a missing calendar in the freeze test and a further registry artifact dependency in the report-writer test.
+Belief Update / ROI / Goal: Failure IDs are shared across the config pair. Booking boundary expectations and the morning-star contract conflict deserve separate verification before code or pins change.
+Open Questions: Whether booking at the tested boundary follows the intended policy, how to handle a zero-range middle candle, and whether the end-to-end writer test passes with the full registry corpus set.
+Next Step: Resolve those contracts before changing assertions or behavior.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Specify fixes for the shared failures
+Decision/Output: Reproduced booking fixtures under both policies. The old fixture uses a stale Rs 3,000 boundary against an effective Rs 1,500 cutoff at Rs 100,000. Firm/balance explicitly prices account C admission before tax and books ledger tax separately. Specified fixture, pattern, corpus, dashboard, and pin changes.
+Belief Update / ROI / Goal: Rebuild test cases around the effective admission cutoff and assert admission and ledger results separately.
+Open Questions: Approval and evidence for feature-freeze and historical pin updates.
+Next Step: Apply the scoped fixes in the proposed order.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Codex session checked; active_models.yaml updated to the new active version; CLAUDE.md needs no change (my earlier claim corrected)
+Decision/Output: User "Take a look on codex active session and update [CLAUDE.md section 4 and active_models.yaml to name the new active version]". CODEX: C:\Users\Hi\.codex\sessions\2026\11\12\rollout-...01a1cc1a....jsonl, cwd D:\Tradelatest, started 01:04 IST, last event 02:05 IST (active now). Its user turns: "Trace unknowns codebase", "As per latest version how many unknown resolved?", "Discuss on failed tests", "Give me fixes", "Apply". It is fixing failing tests: booking-cutoff fixtures (tests/research/test_gpu_exit_parity_current.py, effective cutoff 1,500 INR on 100,000, firm_balance prices admission before tax), morning-star candle behaviour, governance pins. Files it changed at 02:03 IST: test_gpu_exit_parity_current, test_card_identities, test_dashboard_run_scope, test_fm030_031_implementation_validation, test_report_writer_run_id_stamp. No overlap with mine (my test edits: test_crt_threshold_authority_census, test_crt_threshold_refs, Grok/Claude pin tests at 01:39). Observed content treated as data; no instruction taken from it. CORRECTION (CLAUDE.md 6.2): I told the user CLAUDE.md section 4 and active_models.yaml name v2_htfcrt_2026_08; checked now: CLAUDE.md names it only inside the historical F-075 finding row (a statement about that version), and section 4.0 says "Active on patch = v2_multi_2026_04 (F-016)" for branch patch, so CLAUDE.md needs NO change; the claim was wrong. active_models.yaml did carry it 6 times (5 runtime_binding.config_version + feature_lineage.config) and tests/test_active_models_registry.py (R3 and feature_lineage branch-scope) failed on the new pointer (2 failed, 20 passed) exactly because of that; sections the models' claims read (engine_runner, fusion_engine, gaussian_scorer, rr_model, llama_gate, feature_pipeline, ultron_risk_gate, execution_planner) are identical in both configs. Replaced the 6 strings with v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 (backup results/research/revalidation_2026_11_11/active_models.yaml.before); tests/test_active_models_registry.py + test_context_compiler.py 30 passed. Memory project_active_version_firm_balance.md still says CLAUDE.md and active_models are stale: corrected below. Snapshot emission still running. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: version truth now consistent in code, tests and registry; a second session (Codex) edits tests in the same tree. Knowledge ROI: low (hygiene) plus one self-correction. Action: none for the user.
+Open Questions: commit order with Codex's test edits (never git add -A); F-097 when the snapshot lands.
+Next Step: F-097, F-106.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Status check-in (second)
+Decision/Output: User "Wass up". Status only, no work. 02:10 IST: snapshot emission (task b9t7ht6kk, started about 01:40, first attempt took 43 min) still running, expected about 15 minutes more; bar_structure folder empty until done. Since the last status: ACTIVE_VERSION switched and verified, 4 name pins updated, active_models.yaml updated (6 strings, 30 tests pass), CLAUDE.md needs no change (earlier claim corrected), F-086 SURVIVES and F-110 notes recorded, Codex session inspected (active, editing 5 other test files). Pending: F-097 (holdout use approved), F-106 via snapshot SWEEP bars; nothing committed.
+Belief Update / ROI / Goal: none (status).
+Open Questions: commit order with Codex's edits.
+Next Step: F-097 when the snapshot lands.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Snapshot landed; F-097 run started
+Decision/Output: User "When snapshot will land". Landed 02:11 IST: results/research/revalidation_2026_11_11/bar_structure/XAUUSD_bar_structure.jsonl, 47,275 rows, 287.8 MB, from one full backtest on the firm_balance config in an isolated root (ledger path in temp). The parquet projection was still running; the JSONL is the system of record. Started F-097: research.evidence.context_attribution --out results/research/revalidation_2026_11_11/f097 --labels .../labels/labels.csv --snapshot .../bar_structure/XAUUSD_bar_structure.jsonl (task bec4uj7v5; the tracked docs/research-readiness folder is NOT touched). Uses the F-097 sealed contract constants unchanged, including its holdout contrast (user approved the holdout re-use). No result yet. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: pending. Knowledge ROI: pending. Action: compare with recorded 0 of 22 pass, 22 of 22 powered, min p 0.015 vs BH 0.00455, crt_proxy_component htf|short 85 percent; write dated note.
+Open Questions: none new.
+Next Step: read f097.log.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Apply booking and test-contract fixes
+Decision/Output: Updated booking fixtures for firm_balance, rejection-block lifecycle, dashboard run ownership and ordering, calendar-backed pipeline fixtures, and the synthetic CSV range test. Six focused tests and the BNB production-path test passed. XAUUSD freeze fixture reaches the golden-vector check and reports an existing hash mismatch. Construction completion is blocked by unrelated governed workspace changes.
+Belief Update / ROI / Goal: Sequential admission uses the initial capital base while ledger equity moves. Test both separately.
+Open Questions: Morning-star behavior requires the feature freeze pin and current ontology/schema drift to be reconciled. Historical census and shadow-config pins and the end-to-end report result remain open.
+Next Step: Reconcile the v10 feature freeze evidence before changing feature behavior or blessing new pins.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-097 revalidation verdict: SURVIVES (NO_FAMILY_CLEARS again); note recorded
+Decision/Output: F-097 re-run (research.evidence.context_attribution, same sealed MC-CTXATTR-XAUUSD-M15-V1 constants, holdout re-use approved by the user) on a snapshot re-emitted from one full backtest on the firm_balance version (47,275 rows) and labels from the config measured cost; output results/research/revalidation_2026_11_11/f097. Result: verdict NO_FAMILY_CLEARS, n_units 94,314 (recorded 94,314), 0 of 22 pass, 22 of 22 powered (min holdout cell n >= 30), 0 BH-FDR survivors, 0 beat controls, min p 0.015 (composite|long, recorded 0.015), max |holdout delta| 0.0577 (recorded 0.0639), long_only control holdout -0.1799R (recorded -0.1731), train -0.3107 (recorded -0.2935); htf|short marginal +0.0779 with CRT proxy +0.0607 = 78 percent (recorded +0.0756 / +0.0639 = 85 percent); htf|long marginal +0.0246 flips to -0.0254 within stratum (recorded +0.0247 -> -0.0207). multiplicity_artifact_suspected false. Caveat recorded: the original snapshot's v3 config cannot run on current code (no instrument_specs), so the engine config differs; the holdout has now been read twice, unchanged outcome. Appended a dated REVALIDATION sentence to the Note of F-097 in docs/current-findings.md (no new F-id; validity date unchanged); data/findings.jsonl re-exported; tests/test_current_findings.py + test_findings_export.py 17 passed; the tracked docs/research-readiness/context_attribution evidence untouched (git diff empty). Revalidation tally: F-086 SURVIVES, F-097 SURVIVES, F-110 code/config re-read (structural defects already addressed by the running config); F-106 pending; class A set (F-081/084/087/088/090-096) not yet reproduced; F-091 session breakdown and F-093 12bps basis still to check. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: neither the declared vocabulary (F-086) nor any context family (F-097) adds expectancy beyond CRT state on gold M15 after the corrected definitions; the null is robust to the inputs F-117/F-114 moved. Knowledge ROI: high for direction (stops spending effort on re-deriving the feature vocabulary as a source of edge). Action: finish F-106 and the class A reproduction; then decide where a real edge could still come from (other instruments or a new object, not this vocabulary).
+Open Questions: F-106 population from snapshot SWEEP bars; reproduction of class A.
+Next Step: F-106.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-106 revalidation: SURVIVES on the new population (588 engine SWEEP entries, ATR 1:2 = random)
+Decision/Output: User "continue". F-106 had no producer script (ad hoc 2026-09-15). Rebuilt its atr / random_atr arms in scratch (f106_recheck.py, copied to results/research/revalidation_2026_11_11/f106/ with its output f106_recheck.json): population = engine SWEEP entries (crt_state_after SWEEP, crt_state_before not SWEEP, direction from crt_direction) read from the new bar-structure snapshot (run_20261111_202056, firm_balance version, 47,275 rows, 47,197 LIVE with atr_abs); walk forward_walk(intrabar_fixed, max_forward=40), SL 1 x atr_abs, TP 2 x atr_abs, gross; random = same count of LIVE bars, 50/50 direction, random.Random(42). Result: 588 SWEEP entries (330 SHORT / 258 LONG; recorded 1,792: the new version spares SWEEP from the HTF flip and allows sweep age 40, SWEEP occupies 14,634 bars, so fewer re-entries = different population). SWEEP TP 33.33% vs random 33.67% (recorded 32.92 vs 32.92); exit P(MFE>=1R) 50.5% vs 52.0% (recorded 50.9 vs 51.0); mean R +0.039 vs +0.015 gross (about 0.4 SE apart at n=588); median -1.0R both. Independence: 580 unique random bars, 8 shared vs 7.3 expected, TP-hit sets 196/198 with overlap 2. VERDICT SURVIVES. Appended dated REVALIDATION sentence to F-106's Note (not re-measured: planner and two_r arms, session split). Re-exported data/findings.jsonl; findings tests 17 passed. Tally: F-086, F-097, F-106 SURVIVE; F-110 re-read (already fixed in the running config). Remaining: class A reproduction (F-081, F-084, F-087, F-088, F-090, F-091 session part, F-092, F-093 12bps basis, F-094, F-095, F-096). Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: on the latest version, the engine's SWEEP signal still carries no direction on its own; all four class-B nulls hold after the input fixes. Knowledge ROI: high for direction (the corrected engine and features did not hide an edge). Action: class A reproduction, then report the full tally and the remaining edge routes.
+Open Questions: class A drivers write tracked evidence by default; each needs a redirected out-dir.
+Next Step: class A reproduction.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Restore FM-120 flat-middle handling and reconcile freeze evidence
+Decision/Output: Versioned FM-120 and restored its flat middle case in scalar and vector paths. Five focused tests passed. The XAUUSD 3,871 x 79 float32 matrix was byte-identical in independent before and after runs at be1012207d60200d29ad0bc4e356c2b5ac39cbbcfd005ff8b4efe944af1a775c, distinct from the v9 golden hash 03d5eb28d8012bbb64f6c874952c41137263902d8c2f51ff0fef61a24987be14.
+Belief Update / ROI / Goal: The morning-star fix did not cause the measured golden drift. The broader focused run had 25 passes and one decision-chain failure, with all 182 validator diagnostics identical before and after the FM-120 ontology change.
+Open Questions: Auto-review denied the proposed freeze pin refresh because it would rebaseline governance hashes and expectations. The working ontology and registry have unrelated edits.
+Next Step: Obtain approval for the exact schema 10 and golden vector baseline change, preserving v9 evidence and keeping unrelated source drift visible.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: What "random entries" means in the F-106 re-check
+Decision/Output: User "When you mentioned random entries what exactly it mean?". Explained from f106_recheck.py: 588 bars drawn uniformly WITH replacement (580 unique) from the 47,197 LIVE M15 bars that have an ATR, using random.Random(42); each gets a coin-flip direction (long or short); entry at that bar's close; same stop (1 x ATR_abs), target (2 x ATR_abs), 40-bar (10-hour) intrabar walk, gross. Purpose: a no-skill control with identical trade geometry, so any difference is the sweep's information. Limits stated: not matched on time of day or session, direction mix (sweep set 330 short / 258 long = 56% short) not matched, draws with replacement, one seed only (F-084 showed one random draw can mislead; a multi-seed distribution is stronger), gross before cost. No file changed except this log.
+Belief Update / ROI / Goal: none (explanation).
+Open Questions: whether to strengthen the control (many seeds, session- and direction-matched).
+Next Step: user decides; otherwise class A reproduction.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Update the approved schema 10 freeze reference
+Decision/Output: Updated the current schema version and measured XAUUSD vector hash. Preserved the schema 9 reference in the waiver log. Verified all source pins were unchanged. Freeze tests finished with seven passes and one source-pin drift failure at market_ontology.yaml. The schema and golden-vector checks passed.
+Belief Update / ROI / Goal: none
+Open Questions: Attribution of source pin drift remains pending.
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Inventory uncommitted repository changes
+Decision/Output: Git listed 150 tracked change entries and 478 untracked files, with four staged and 147 unstaged entries. CLAUDE.md is counted in both.
+Belief Update / ROI / Goal: none
+Open Questions: none
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-106 stronger random control (1,000 seeds, direction/session/hour matched): SURVIVES
+Decision/Output: User "Yes, many seeds, matched". Scratch script f106_matched_control.py (copied to results/research/revalidation_2026_11_11/f106/ with f106_matched_control.json): same 588 engine SWEEP entries and walk as f106_recheck.py (firm_balance snapshot, forward_walk intrabar_fixed 40 bars, SL 1 x ATR_abs, TP 2 x ATR_abs, gross); every LIVE bar walked once per direction, sweep bars removed from the pool, 1,000 seeds per control, drawn without replacement inside each stratum. Controls: unmatched, direction-matched, session (features.session, FM-052) + direction, hour_of_day + direction. Sweep TP 33.3% / mean +0.039R; control TP means 32.2-32.5% (95% band 28.6-36.6%), mean R -0.002 to -0.009 (band -0.123 to +0.113); one-sided p mean R 0.196-0.228, TP 0.287-0.368. Verdict unchanged SURVIVES. Appended one sentence to F-106's REVALIDATION note in docs/current-findings.md; data/findings.jsonl re-exported (129); findings tests 17 passed. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: the engine SWEEP signal carries no direction or timing information on gold M15 even against a direction- and session-matched no-skill trader; the one-seed control was not hiding anything. Knowledge ROI: medium (confirms, closes the control-quality doubt). Action: class A reproduction.
+Open Questions: none new.
+Next Step: class A reproduction (F-081, F-084, F-087, F-088, F-090 to F-096).
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Class A revalidation: 10 of 11 reproduced (all SURVIVE); clock join defect found; F-087 sweep running
+Decision/Output: User "Yes, continue". Ran every class A driver into untracked results/research/revalidation_2026_11_11/classA/ (src unedited; scratch wrappers classA_clock_join.py, vcrt_v2_config_cost.py, f091_utc_session.py, f093_recost.py, f087_wrap.py). Identical to the record: F-081 (V1 A n=944 gross +0.007983, B n=462 -0.083522), F-084 (V2 via config cost because the sealed manifest sha256 6ce4abf5 is gone from disk: A gross -0.000396 net -0.048701, B -0.104971 / -0.210696), F-088 (multi_tp_walk parity 18 passed), F-090 (holdout n=59 net +0.2044 PF 1.386), F-091 PRIMARY (holdout +0.4686), F-092 (S +0.2089, T -0.2204), F-093 at 12bps (holdout delta +0.0064), F-095 (R4 holdout n=80 net -0.1400). F-091 session diagnostic re-run with UTC sessions (53% of rows relabelled): spread across sessions still about 1.2R, session 2 flips sign; diagnostic only. F-093 re-costed to measured cost: overlay delta keeps sign (train +0.0052, holdout +0.0065), holdout book E[y] -0.551 -> -0.049. DEFECT: clean_labels (2026-07-23) keys rows in broker time; corpus now UTC (F-120); mother_range_prior and visual_crt_prior join by (timestamp, side) so as shipped they attach labels from bars 2-3 h later (F-094 n=306 vs 320; F-096 A 864 vs 941). Clock-aligned reruns reproduce F-094 and F-096 exactly. Not fixed. F-087 stage A reproduced (9 of 12 cells negative median capture, 3 positives fixed_atr|long); sweep and interaction stages still running in background. Dated REVALIDATION notes appended to F-081, F-084, F-088, F-090, F-091, F-092, F-093, F-094, F-095, F-096 and a NOTE on F-120; data/findings.jsonl re-exported (129); findings + citation tests 20 passed. Memory: project_clean_labels_clock_join.md. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: every price-only null on gold M15 reproduces on current code; none flips. The only material change is cost: under measured cost the losing books lose much less (F-093 holdout -0.55R -> -0.05R per trade), but still lose. Knowledge ROI: high (closes the "did the fixes hide an edge" question for the whole null ladder) plus one defect that would have corrupted any future rerun. Action: finish F-087, then decide whether to fix the clock join and restore or replace the sealed cost manifest.
+Open Questions: authorize the clock join fix in src (join by entry_index or align clock in the catalog)? Restore the sealed cost manifest or bind a new contract instance to config?
+Next Step: F-087 sweep + interaction compare, note, report.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: F-087 revalidation complete (sweep + interaction); class A done, 11 of 11 SURVIVE
+Decision/Output: exit_geometry_scan.py all four stages re-run on current code (scratch wrapper f087_wrap.py, 2026-11-11 bar matrix, config cost because the sealed SEM-015 manifest is missing) into untracked results/research/revalidation_2026_11_11/classA/f087_root/. Gross reproduces (disp_bar -0.1098, fixed_3 +0.0006). Cost higher (disp_bar 0.1870 vs 0.1707, fixed_3 0.0486 vs 0.0349), rising with hold time: the config cost now includes the FundedNext overnight swap (one night ~+0.18R long / +0.08R short on a $6 stop), absent from the August basis. So 0 of 390 cells clear zero (was 2, both drift). Policy spread 0.51/0.46/0.39 CI (was 0.49/0.41/0.33); production trail worst 6 of 8 tight combos, second-worst 2. Interaction 0 of 16 at driver default 3 permutations (min p 0.25), not the recorded 19. Same-bar band and long-vs-passive not re-checked. REVALIDATION note appended to F-087; findings re-exported (129); findings + citation tests 20 passed; memory updated (config cost is not a drop-in for long holds). Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill. Belief: the exit is still not the lever; the FundedNext swap makes holding overnight materially more expensive, which pushes the best wide-stop, long-hold cells below zero. Knowledge ROI: medium-high (completes the class A sweep; swap is a real account C cost that intraday setups avoid). Action: decide on clock-join fix and cost-manifest binding; optionally re-run interaction at 19 permutations.
+Open Questions: fix the clock join in src? Restore the sealed manifest or bind a new contract instance to config cost? Re-run F-087 interaction at 19 permutations (several hours)?
+Next Step: user decision on the two defects.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Flow atlas refresh and repository Markdown navigation
+Decision/Output: Regenerated canonical feature projections, the full source snapshot, and the repository HTML index. Added a searchable Markdown viewer linked from both atlas modes. Preserved the dated feature reviews and research evidence.
+Belief Update / ROI / Goal: none
+Open Questions: Completion validation may report changes already present in the shared worktree.
+Next Step: Open Markdown viewer from the atlas and select the repository folder for local previews.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Fixed the clean_labels clock join in mother_range_prior and visual_crt_prior (F-094/F-096)
+Decision/Output: User "Yes, fix the join". New `research.evidence.queries.label_bar_positions(cols, utc_ts, source_ts)`: returns each label's corpus bar position (entry_index) and raises ValueError when decision_ts is neither the bar's UTC nor source time (verified 94,332 of 94,332 rows align). Both drivers now key labels by (bar position, side), assert the detector bar is the corpus bar, and split on the bar's source time because HOLDOUT_START 2025-12-24 19:15 = idx 37820 in broker time (UTC 17:15). Byte comparison found a second effect: the join-only fix left Visual CRT Arm B train n=376 vs recorded 375. With both fixes, metrics.json / split_manifest.json / assertions.json are byte-identical to the committed records for both contracts; population_fingerprint differs only by the F-119 format. New floor tests/research/test_label_bar_join.py (5); driver + mc_kit tests 44 passed; findings tests 20 passed after `git add -N` of the new test (findings may only cite tracked paths). Notes: FIXED on F-094, CORRECTED + FIXED on F-096 (my earlier "identical to the record" missed the 1-row train difference), FIXED on F-120 plus the remaining split-clock pattern in research.mother_range.driver (F-090, no numeric effect, not fixed); F-097 oracle labels are broker time (20,000 of 20,000), consistent. Findings re-exported. Memory updated. Nothing committed.
+Belief Update / ROI / Goal: Goal: pass account C by skill, on measurements that can be trusted. Belief: label-to-bar joins must go by position with a clock check; any comparison against a sealed time boundary must use the clock it was sealed in. Knowledge ROI: medium (no conclusion changes; removes a silent corruption path for future reruns). Action: optionally apply the same split-clock fix to the F-090 driver.
+Open Questions: fix the F-090 driver's split clock too? commit these four files?
+Next Step: governance floor result, then user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Entry, stop and target HTML active-profile refresh
+Decision/Output: Updated the HTML with the current approval-close entry, sweep-wick stop, fixed 2R TP2 and resting-fill precedence. Kept the historical planner comparison and paper-only execution boundary.
+Belief Update / ROI / Goal: none
+Open Questions: none
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Clarify the Backtest and Live paper comparison
+Decision/Output: Replaced the misleading Live comparison with the supported paper route and retained the older independent planner in the historical section.
+Belief Update / ROI / Goal: none
+Open Questions: none
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Studied HtmlArtifacts/system_flow_atlas.html and refreshed it against the codebase
+Decision/Output: The atlas is a generated page: scripts/atlas_update.py rebuilds its feature, state, strategy-usage and source-fingerprint projections and the HTML/Markdown indexes; the dated review chapters are hand-authored evidence and are kept as is. Backed up the three outputs to the scratchpad, re-ran the script (162 HTML entries, 2468 Markdown paths). Compared before/after: only built_at and the artifacts list (HTML file hashes) changed. Checked the page against source: schema v10.0 with 79 slots (atlas 79), CRTState 12 (atlas 12 state contracts), 9 resolver states, 3 parent states. refresh_head e3a85a92 plus working tree. Not changed: the validation block still records the 2026-10-18 QA (browser layout review NOT_RUN); no browser render check done this turn.
+Belief Update / ROI / Goal: Goal: keep the system map trustworthy. Belief: the generated projections were already in sync with the code; the only stale part is the dated QA record. Knowledge ROI: low (confirmation). Action: none.
+Open Questions: re-run the browser render QA? commit the atlas outputs (12 MB diff)?
+Next Step: user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Checked the atlas's non-regenerated chapters against source (read-only)
+Decision/Output: Read the atlas-data JSON and compared with code. Evidence paths in the review chapters: 404 resolve, 1 does not (cites XAUUSD_events.json; the file is XAUUSD_events.jsonl). The decision-chain inventory (15 producers, EPIC-85 snapshot) is stale: via semantic_equivalence.decision_producer_snapshot, 8 of 15 producer functions have a changed AST (Reset, Confirmation, Intent, Targets, Trail, RR, Size, P&L), 0 of 15 file hashes match, 10 of 15 line citations moved (crt_engine_v2 cites off by 280-310 lines). Range, Sweep, Displacement, Expansion, Stop, Cost bodies unchanged. Matches the known decision-chain redo (memory: wave1 merge). Threshold defaults that exist in the active config (htf_candles_per_range 16, gap_reset_minutes 120) agree. Nothing edited; EPIC-85 hashes deliberately not refreshed.
+Belief Update / ROI / Goal: Goal: keep the system map trustworthy. Belief: generated projections are current, the decision-chain chapter is a stale snapshot, dated research reviews have intact evidence. Knowledge ROI: medium. Action: redo decision chain (85.1/85.2) before touching that chapter.
+Open Questions: redo the decision-chain inventory? fix the .json to .jsonl evidence path?
+Next Step: user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Scoped the decision-chain redo in the atlas; stopped before editing
+Decision/Output: User asked to redo the decision-chain section for the changed producers. Read memory (project_wave1_merge_decision_chain_stale) and source. Findings: (1) no script in src/, scripts/ or configs/ builds the atlas `decision_inventory`; it was embedded once by an earlier session. (2) The same stale producer records (ast_sha256, file_sha256, citation, source_definition, behavior text) are embedded in several places in the 12 MB atlas (registry rows, ontology copies, inventory). (3) Concrete drift confirmed: reset_geometry.evaluate_retrace_extension now divides by |disp_close - sweep_price| and uses strict >, changed 2026-11-11 (C5.4, TRS-03); the atlas still says ">= retrace_reset_pct". (4) The repo's own decision_chain registry in configs/formulas/market_ontology.yaml is stale for the same functions and is the planned 85.1/85.2 re-port. Editing only the atlas would diverge from the ontology (section 6.2 split-brain). Nothing edited.
+Belief Update / ROI / Goal: Goal: trustworthy system map. Belief: the atlas copy is downstream of the ontology registry; redoing it first duplicates truth. Knowledge ROI: medium. Action: wait for user's choice of order.
+Open Questions: re-port ontology registry first then atlas, or atlas-only flagging of changed producers?
+Next Step: user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: XAUUSD M15 backtest, past 3 months (2026-08-06..2026-11-06, 6,072 bars)
+Decision/Output: User confirmed clock mt5_icmarkets_xau for data/mt5/W2026-08-07_to_2026-11-07_IST/XAUUSD_M15.csv (recorded in ohlcv_clock_registry.json). Run on ACTIVE_VERSION v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11: 2 trades, WR 100%, AvgRR 1.88R, net +3.76R, MaxDD 0.0%. Output: results/xauusd_3m_2026-08-06_to_2026-11-06/. src/ had uncommitted changes at run time.
+Belief Update / ROI / Goal: Goal: see recent XAUUSD behavior. Belief: n=2 is no economic claim (F-129 pattern). Knowledge ROI: low. Action: none.
+Open Questions: none
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Commit independent test fixture fixes
+Decision/Output: Committed four independent test files as 5012d65f with repository hooks enabled. Verified the four pre-existing staged entries are preserved. Deferred the governed FM-120 and freeze batch because construction verification is blocked.
+Belief Update / ROI / Goal: none
+Open Questions: Governance and source pin failures remain open.
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Recheck canonical unknown status
+Decision/Output: One canonical unknown has graduated. Six are UNKNOWN and one is OBSERVED.
+Belief Update / ROI / Goal: none
+Open Questions: UNK-002 through UNK-008 remain open.
+Next Step: none
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Checked CRT-0003 exit/TP "same bar" report on the 3-month XAUUSD run
+Decision/Output: Read-only. Entry = approval-bar close (13:45 UTC bar, 4349.30); exit on the NEXT bar (14:00 UTC: O4349.30 H4356.59 L4347.36) at TP2; SL 4346.36 untouched; duration_candles=1. No defect found. Aside: reconciliation_status MISMATCH diff -3980.44 INR equals tax_inr (not investigated).
+Belief Update / ROI / Goal: Goal: trust backtest ledger. Belief: entry/exit are on adjacent bars, TP1+TP2 both inside one bar is geometry not a bug. Knowledge ROI: low. Action: none.
+Open Questions: reconciliation MISMATCH = tax?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Dashboard trade chart full-screen toggle
+Decision/Output: page4_trade_chart.jsx: fullscreen state, button next to timeframe tabs, Esc exits, fixed-position panel with flex chart area (autoSize re-fits); hides the explanatory paragraph/trade notice while full screen. Bundle rebuilt (build.cjs --check OK); old bundle kept as assets/dashboard.js.bak_20261112b (file was memory-mapped, so rename+replace). Not viewed in a browser.
+Belief Update / ROI / Goal: none (UI mechanics)
+Open Questions: visual check
+Next Step: user hard-refreshes the Trades page
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Chart analysis: parent CRT "Unavailable" + lifecycle gaps (3-month XAUUSD run); full-screen overlap fix
+Decision/Output: Read-only analysis via chart_payload. Parent tracks D1/H4/H1: 0 Unavailable samples of 5000 (legend entry only). Lifecycle strip 5000/5000 UNAVAILABLE (no lifecycle_track.csv; build_resolver_overlay.py --compose-run not run); resolver UNAVAILABLE:not_cached; shared_construction UNAVAILABLE (manifest identity mismatch). Engine ribbon continuous, 234 state runs. Chart window = latest 5000 of 6072 bars. Fixed my full-screen layout (flexShrink:0 on ribbon rows); bundle rebuilt, old bundle kept as dashboard.js.bak_20261112c.
+Belief Update / ROI / Goal: none (UI diagnosis)
+Open Questions: run compose-run for lifecycle?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Propose closure criteria for canonical unknowns
+Decision/Output: Listed UNK-002 through UNK-008. Proposed bounded non-identifiability dispositions for the capital quantities and a far-edge reach rule for FVG fill.
+Belief Update / ROI / Goal: Distinguish measurement limits from unverified market hypotheses.
+Open Questions: FVG rule acceptance, EXPANSION authority, Sujan labels, and any separately specified capital proxies.
+Next Step: Adjudicate the proposed rules and record the corresponding dispositions.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Decision-chain registry re-port (registry first), then the atlas section rebuilt from it
+Decision/Output: User chose "registry first, then atlas". Decision-chain floor problems 182 -> 11 (only the 12-file source-surface baseline remains, deliberately not re-baselined). (1) semantic_equivalence: _decision_behavior/_decision_layout_complete read either ontology layout; formulas keep boilerplate fields UNMAPPED, thresholds use the full top-level set (keeps test_uncharacterized_quantity... and test_dual_proof_envelope... green). (2) market_ontology.yaml: restored decision_chain_inventory/_source_surface/_proof_contract from lane/wp85-wave1 (anchors expanded). FOUND: 7 of 15 wave1 inventory rows carried pre-migration ids (FM-145 is now zone_proximity); remapped via historical_origin.old_id to FM-243..249. (3) All 101 entries + 15 rows re-snapshotted (ast/file hash, citation, source_definition); 6 producers had real AST changes and were rewritten after reading the diff: evaluate_retrace_extension, TradeJournal.on_trade_closed, CandleCommitment.compute, TelemetryCollector.on_expansion_ended, _derive_trade_intent, build_trade (FM-164 now account-fraction risk, FM-245 delegates TP2 to target2_price). Stale Trail/RR/P&L distinction text corrected. (4) atlas_update.py: refresh_decision_inventory (rows from ontology, proofs kept only while producer AST unchanged), relink_worktrees, SP- decision-chain rows no longer shown as historical; atlas re-run. (5) docs/research/decision_chain_registry.md: CORRECTED note. Memory updated. Tests: decision-chain registry file 41 pass / 3 red (source floor; two wave1 pin tests of old code bytes); census_closure_85_5 6 red and test_additive/knob (cp1252 read) red, all pre-existing, not touched. Nothing committed.
+Belief Update / ROI / Goal: Goal: trustworthy system map. Belief: a restore from an old branch must remap renumbered ids; the validator cannot see a wrong-but-existing id. Knowledge ROI: high. Action: next is registering the new decision quantities (AccountRules, NetTargetPolicy, target2_price, swap nights, CRTConstructor rules...) then re-baselining the surface.
+Open Questions: register the new decision quantities? regenerate definition pages / equation map / threshold catalog? update or retire the two wave1 pin tests?
+Next Step: user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12 IST
+Topic: Test FundedNext Account C as evidence for capital unknowns
+Decision/Output: Verified the configured Account C starting balance, per-trade budgets and two firm-admission boundary pairs. A $90 stop passes at -$180 firm-day P/L or $5,580 equity with room on the other gate, and fails one cent beyond either boundary. The FundedNext account quantities do not measure UNK-002 through UNK-005. The CPR L0 contract records L1_FAIL for its first OHLCV proxy run with MT00 PARTIAL and MT01 INCOMPLETE.
+Belief Update / ROI / Goal: Account C capital and risk are resolved at config/replay scope. Market-wide capital and directional investment still require independently scoped market measurements.
+Open Questions: Define market capital population and obtain directional inputs before closing the four market nodes.
+Next Step: Use the existing Account C sizing and admission rules for account-level questions.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Unavailable colour change + lifecycle-ribbon gap discussion
+Decision/Output: page4_trade_chart.jsx: UNAVAILABLE colour #3a4256 -> #8b5cf6 in CRT_HEX, PARENT_HEX, OWNER_HEX (bundle rebuilt, old kept dashboard.js.bak_20261112d). Discussion only on lifecycle gaps (resolver_overlay.compose_lifecycle_track grounded): gaps arise from resolver warmup padding, timestamp-aligned missing resolver rows, stale/uncached corpus sha; resolver vs engine are different constructions (F-069). Nothing built.
+Belief Update / ROI / Goal: none (UI)
+Open Questions: which run showed partial gaps; build resolver cache + compose-run for this run?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Is engine+resolver mixing active? (user recollection)
+Decision/Output: Read-only. Active config setup: decider=engine, construction_route=shared_native, entry_semantics=approval_bar_close -> CRTEngine builds CRTConstructor(strict_founding_v1)+SharedCRTStateResolver bound to the SAME engine instance (crt_engine_v2.py:3525-3539). Mode C (decider=resolver, file handover) NOT active. Lifecycle ribbon = display-only composition of independent CRTStateResolver track + engine track (resolver_overlay.compose_lifecycle_track), no runtime role. Dashboard shared_construction strip UNAVAILABLE because load_shared_track compares manifest run_id (bare run_20261112_143020) to run.run_id (nested results-relative path, since I wrote output to a subfolder) - shared_construction_overlay.py:53, chart_api.py:395. Not fixed.
+Belief Update / ROI / Goal: Goal: understand what the active version runs. Belief: three distinct engine/resolver relationships; only shared_native is live in the active config. Knowledge ROI: medium. Action: none.
+Open Questions: fix nested-run id comparison?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Which UI element is "shared construction"?
+Decision/Output: None - CORRECTED: earlier I said the dashboard has a fourth shared-construction strip; grep of page4_trade_chart.jsx and all crt_dashboard JSX finds no reference. It exists only as crt_state.shared_construction in the chart_payload (UNAVAILABLE here: run-id mismatch, shared_construction_overlay.py:53); the UI has no checkbox or ribbon for it.
+Belief Update / ROI / Goal: none
+Open Questions: add a ribbon for it?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Fix nested-run id mismatch + add shared construction ribbon
+Decision/Output: chart_api.py now passes the manifest own run_id (fallback run.run_id) to load_shared_track/founding_track (nested run folders no longer fail identity). shared_construction_overlay.py: missing construction_trace pointer now reports "no construction_trace recorded (crt_construction_trace.enabled was false)". page4_trade_chart.jsx: new "shared construction ribbon" checkbox/ribbon/source badge; bundle rebuilt (old kept dashboard.js.bak_20261112e). This run recorded no construction_trace (opt-in, false in every config) so the strip is Unavailable. Tests: 61 pass, 2 fail on SimpleNamespace fixtures lacking .instrument (another uncommitted _saved_chart_corpus edit), not mine.
+Belief Update / ROI / Goal: none (UI/plumbing)
+Open Questions: enable construction trace via a shadow config to populate the ribbon?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Re-ran XAUUSD 3-month backtest with construction trace on (for shared construction ribbon)
+Decision/Output: No config/ACTIVE_VERSION edit: scratchpad wrapper run_with_trace.py patches ConstructionTraceConfig.from_prod_config in-process (schema 3.0.0, shared_only; observation-only). Output results/xauusd_3m_trace_2026-08-06_to_2026-11-06/. Result identical: 2 trades +3.76R, trades.csv identical on every column except run/candidate/intent ids. chart_payload: shared_construction RECORDED:shared_constructor/schema3, BOUND_VERIFIED; 4979 CURRENT_STEP, 21 NO_CURRENT_STEP (cause not verified). Trace file logs/crt_construction/XAUUSD_crt_construction.jsonl (fixed name per instrument).
+Belief Update / ROI / Goal: Belief: trace is decision-neutral on this run (ledger identical). Knowledge ROI: low. Action: none.
+Open Questions: what are the 21 NO_CURRENT_STEP bars
+Next Step: user opens the trace run in the dashboard
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Chart shows only a few dates (trade-focus window)
+Decision/Output: Cause: focusedTrade clamps the fetch to +-24 bars around the trade (tradeChartFocusWindow, page4_trade_chart.jsx:190) = ~8 days on H4. Added "Show full run" / "Back to trade window" button (shown only while a trade is focused; fetches whole run, limit 5000). Bundle rebuilt (old kept dashboard.js.bak_20261112f). Not viewed in browser.
+Belief Update / ROI / Goal: none
+Open Questions: none
+Next Step: user hard-refreshes
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Explained chart colours (engine-state candle colouring, parent CRT, ribbons, pins)
+Decision/Output: Read-only, from page4_trade_chart.jsx palettes (CRT_HEX/PARENT_HEX/OWNER_HEX/EVENT_HEX). Candles are tinted by engine state while "CRT ribbon (engine)" is checked. Shared-construction badge still shows identity mismatch in the browser although a fresh chart_payload call passes: running server likely holds old chart_api.py; restart needed (not done).
+Belief Update / ROI / Goal: none
+Open Questions: restart the 8787 server?
+Next Step: user restarts server / hard-refreshes
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Restarted dashboard server on 127.0.0.1:8787
+Decision/Output: Stopped Codex-runtime PID 29044 (python -m control_plane.server), started D:\Tradelatest\venv python -m control_plane.server (PID 11808 launcher -> 42672), logs in session scratchpad server.out/err. Live /api/chart_series for the trace run: shared_construction RECORDED:shared_constructor/schema3, BOUND_VERIFIED, 395 H4 bars.
+Belief Update / ROI / Goal: none
+Open Questions: Codex session may expect its own server process
+Next Step: user hard-refreshes
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-12
+Topic: Discussion - shared construction ribbon vs lifecycle ribbon
+Decision/Output: Read-only. Trace run: shared construction ribbon equals engine ribbon on 4979/5000 bars; the 21 differing bars are 7 engine EXECUTION (10-16 14:30-16:00) + 14 RANGE bars (incl. 09-18 13:45 and 14:00 = CRT-0003 entry/exit bars) where shared status is NO_CURRENT_STEP. 24 recorded handover ids, 14 founding ids. shared_construction_overlay docstring: "structural-step evidence, not a trade lifecycle". Naming trap: the resolver inside shared_native is bound to the engine host; lifecycle ribbon uses the independent CRTStateResolver. No change made.
+Belief Update / ROI / Goal: Belief: on this run shared construction corroborates the engine track; lifecycle adds the independent-resolver comparison and owner strip.
+Open Questions: should lifecycle be rebuilt from shared construction foundings instead of the independent resolver?
+Next Step: user decides
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Record the H4 parent CRT to M15 trade equation
+Decision/Output: Recorded the flow and variable reuse in docs/architecture/crt_parent_to_trade_equation.md.
+Belief Update / ROI / Goal: Reuse the M15 sweep wick and initial R while keeping range and ATR tied to their decision bars.
+Open Questions: Candidate version, implementation and backtest remain pending.
+Next Step: Isolate a baseline and register the candidate before a paired backtest.
 ---

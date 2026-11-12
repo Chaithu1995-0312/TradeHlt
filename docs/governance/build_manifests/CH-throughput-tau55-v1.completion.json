@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-throughput-tau55-v1",
+  "date_utc": "2026-11-08",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "declared_files": [
+    "configs/production/v2_htfcrt_throughput_tau55_2026_11.json",
+    "docs/architecture/execution_state_equation.md",
+    "docs/current-findings.md",
+    "docs/topics/crt-spine.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-throughput-tau55-v1.impact.json",
+    "docs/governance/build_manifests/CH-throughput-tau55-v1.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_config_reachability.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_current_findings.py",
+    "tests/test_findings_export.py",
+    "tests/test_doc_citations.py"
+  ],
+  "parity": {
+    "new_version": "XAUUSD M15 2026-08-07..11-07: 530 events, 2 trades (+1.9451R, -1.0136R), identity VERIFIED, same result as the shadow probe"
+  },
+  "behavior_change_declared": "Only on the new inactive version.",
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files this change cannot declare truthfully.",
+  "production_behavior_changed": "NO"
+}

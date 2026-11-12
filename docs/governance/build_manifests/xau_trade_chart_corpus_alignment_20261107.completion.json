@@ -1,0 +1,17 @@
+{
+  "change_id": "xau_trade_chart_corpus_alignment_20261107",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "declared_files": [
+    "src/charts/chart_api.py",
+    "tests/test_chart_api.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/xau_trade_chart_corpus_alignment_20261107.impact.json",
+    "docs/governance/build_manifests/xau_trade_chart_corpus_alignment_20261107.completion.json",
+    "docs/topics/crt-spine.md"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE"
+}

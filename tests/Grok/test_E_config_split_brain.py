@@ -28,7 +28,7 @@ from tests.Grok._fixtures import filter_session_name
 
 def test_active_version_is_the_tier0_pointer():
     # v2_htfcrt_2026_08 (CH-htfcrt-parent-candle-smc-v1, 2026-08-15) — was v2_multi_2026_04.
-    assert get_active_version() == "v2_htfcrt_2026_08"
+    assert get_active_version() == "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
 
 
 def test_bare_builder_is_not_the_production_runtime_object():

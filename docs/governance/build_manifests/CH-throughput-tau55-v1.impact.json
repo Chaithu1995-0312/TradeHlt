@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-throughput-tau55-v1",
+  "date_utc": "2026-11-08",
+  "objective": "Create inactive version v2_htfcrt_throughput_tau55_2026_11 on top of v2_htfcrt_throughput_2026_11, fixing the decision threshold at 0.55 (decision_engine.threshold_min = threshold_max = 0.55), the value the live rail uses. Config only: no new code, no flag, no new FM.",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "change_class_rationale": "Adds one new config file. decision_engine is outside the hashed params block. ACTIVE_VERSION is not changed.",
+  "affected_files": [
+    "configs/production/v2_htfcrt_throughput_tau55_2026_11.json (new, inactive)",
+    "docs/architecture/execution_state_equation.md",
+    "docs/current-findings.md",
+    "docs/topics/crt-spine.md"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none: the active config v2_htfcrt_2026_08 is not edited.",
+  "ontology_nodes_added": [],
+  "required_checks_ack": [
+    "tests/test_config_reachability.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_active_models_registry.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the new version file and this manifest; nothing else depends on it.",
+  "authority_granted": "User 2026-11-08: 'Yes, fix at 0.55', and the rule that new work builds on a new version.",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no promotion, no claim that a fixed threshold improves results (2 trades on the measured window), no G001.",
+  "production_behavior_changed": "NO"
+}

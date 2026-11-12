@@ -64,12 +64,13 @@ class UltronLiveAdapter:
             equity=float(paper_balance),
         )
         self._day: date | None = None
+        self._model_loss_inr = 0.0
 
     def state(self) -> LivePortfolioState:
         return self._state
 
-    def _roll_day(self) -> None:
-        today = datetime.now(timezone.utc).date()
+    def _roll_day(self, event_time: datetime | None = None) -> None:
+        today = (event_time or datetime.now(timezone.utc)).astimezone(timezone.utc).date()
         if self._day is None:
             self._day = today
             return
@@ -77,11 +78,13 @@ class UltronLiveAdapter:
             return
         self._state.trades_today = 0
         self._state.daily_loss_pct = 0.0
+        self._model_loss_inr = 0.0
         self._day = today
 
-    def preflight(self, symbol: str) -> dict[str, Any]:
+    def preflight(self, symbol: str, *, event_time: datetime | None = None,
+                  risk_pct: float | None = None) -> dict[str, Any]:
         """READ-ONLY. Does not call evaluate() (Check 4 writes the KS file)."""
-        self._roll_day()
+        self._roll_day(event_time)
         if self._gate.is_tripped():
             logger.warning("UltronLiveAdapter.preflight REJECT kill_switch_active")
             return {
@@ -108,6 +111,11 @@ class UltronLiveAdapter:
                 "risk_reason": "position_already_open",
                 "final_position_size": 0.0,
             }
+        if risk_pct is not None:
+            if (not math.isfinite(risk_pct) or risk_pct <= 0
+                    or self._state.total_open_risk_pct + risk_pct
+                    > self._gate.gate_limit("max_portfolio_risk_pct")):
+                return {"decision": "reject", "risk_reason": "over_exposure", "final_position_size": 0.0}
         return {"decision": "pass", "risk_reason": "ok"}
 
     def mark_to_market(self, symbol: str, last: float) -> None:
@@ -145,10 +153,11 @@ class UltronLiveAdapter:
         if not math.isfinite(self._state.account_balance + realized_pnl_inr):
             raise ValueError("settled account_balance must be finite")
 
-    def register_close(self, symbol: str, realized_pnl_inr: float, daily_loss_pct: float) -> None:
+    def register_close(self, symbol: str, realized_pnl_inr: float, daily_loss_pct: float,
+                       *, event_time: datetime | None = None) -> None:
         """Book a confirmed close; same-day loss telemetry can never be lowered."""
         self.validate_close(symbol, realized_pnl_inr, daily_loss_pct)
-        self._roll_day()
+        self._roll_day(event_time)
         del self._state.positions[symbol]
         self._state.open_positions = len(self._state.positions)
         self._state.total_open_risk_pct = math.fsum(
@@ -161,3 +170,15 @@ class UltronLiveAdapter:
         if not self._state.positions:
             self._state.equity = self._state.account_balance
         self._state.asof = datetime.now(timezone.utc)
+
+    def register_model_close(self, record, *, initial_capital: float) -> None:
+        """Paper only: project canonical journal money through the existing account-percent authority."""
+        from core.position_sizing import account_change_pct
+        pnl = float(record.pnl_inr_net)
+        if not math.isfinite(pnl) or record.closed_at is None:
+            raise ValueError("model journal close has no priced outcome/time")
+        self._roll_day(record.closed_at)
+        losses = self._model_loss_inr + max(0.0, -pnl)
+        loss_pct = account_change_pct(initial_capital, initial_capital + losses)
+        self.register_close(record.instrument, pnl, loss_pct, event_time=record.closed_at)
+        self._model_loss_inr = losses

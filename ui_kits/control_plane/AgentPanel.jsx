@@ -167,7 +167,7 @@ function AgentPanel() {
   );
 
   return (
-    <div style={{ padding: 16, overflowY: "auto", height: "calc(100vh - 56px)" }}>
+    <main style={{ padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
         <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "var(--action-link)" }}>
           Agent — Post-Run Findings &amp; Audit
@@ -183,7 +183,7 @@ function AgentPanel() {
         REPL: <code style={{ background: "var(--surface-card)", padding: "1px 4px" }}>python -m src.agent.cli</code>
       </p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 480px", gap: 14 }}>
+      <div className="control-agent-grid">
         <div className="mermaid" ref={ref} style={{ background: "transparent", overflow: "auto" }} />
 
         <div style={{ background: "rgba(0,0,0,.2)", borderRadius: 6, border: "1px solid var(--border-subtle)", padding: 8 }}>
@@ -194,7 +194,7 @@ function AgentPanel() {
           {tab === "findings" ? <_FindingsList findings={findings} /> : <_AuditList audit={audit} />}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 window.AgentPanel = AgentPanel;

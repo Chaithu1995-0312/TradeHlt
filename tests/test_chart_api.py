@@ -52,6 +52,52 @@ def test_chart_payload_unsupported_timeframe_is_ok_false():
 
 # ── real-fixture scenarios (skip cleanly if absent) ─────────────────────────
 
+def test_chart_uses_saved_corpus_and_rejects_changed_bytes(monkeypatch, tmp_path):
+    from control_plane import dashboard_api as dash
+
+    data = tmp_path / "data"
+    data.mkdir()
+    source = data / "saved_slice.csv"
+    source.write_text("original corpus", encoding="utf-8")
+    digest = chart_api.cs.sha256_file(source)
+    run = dash.RunContext(tmp_path, "XAUUSD", "nested/saved-run")
+    run.summary_path.write_text(json.dumps({"run_id": "r1", "dataset_hash": digest}), encoding="utf-8")
+    (tmp_path / "run_manifest.json").write_text(json.dumps({
+        "run_id": "r1", "instrument": "XAUUSD",
+        "corpus": {"ssot": {"corpus_path": "data/saved_slice.csv", "corpus_sha256": digest,
+                            "instrument": "XAUUSD", "timeframe": "M15", "timestamp_clock": "UTC"}},
+    }), encoding="utf-8")
+    run.trades_path.write_text(
+        "trade_id,opened_at,closed_at,direction\nT1,2024-12-31T16:00:00,2024-12-31T16:15:00,SHORT\n",
+        encoding="utf-8",
+    )
+    stamp = datetime(2024, 12, 31, 16)
+    bars = [chart_api.cs.Candle(stamp + timedelta(minutes=m), 100, 101, 99, 100) for m in (0, 15)]
+    seen = []
+
+    def load_candles(path, instrument):
+        seen.append(path)
+        return bars
+
+    monkeypatch.setattr(dash, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(dash, "_resolve_run", lambda *_: run)
+    monkeypatch.setattr(chart_api, "_integrity_cached", lambda *_: {"decision": "APPROVE"})
+    monkeypatch.setattr(chart_api.cs, "load_base_candles", load_candles)
+    monkeypatch.setattr(chart_api.cs, "build_config_pin", lambda _i, path, **_kw: {
+        "corpus_sha256": chart_api.cs.sha256_file(path),
+    })
+
+    payload = chart_api.chart_payload("XAUUSD", run.run_id)
+    assert seen == [source.resolve()]
+    assert payload["recorded_clock"]["status"] == "RESOLVED"
+    assert [trade["trade_id"] for trade in payload["trades"]] == ["T1"]
+
+    source.write_text("changed corpus", encoding="utf-8")
+    refused = chart_api.chart_payload("XAUUSD", run.run_id)
+    assert refused["ok"] is False and "hash does not match" in refused["error"]
+    assert seen == [source.resolve()]
+
+
 def test_chart_payload_limit_clamped_and_window_is_tail():
     run = _any_xauusd_run()
     if run is None:

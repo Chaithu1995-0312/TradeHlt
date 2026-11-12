@@ -2,11 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CRT Web Control Plane — Tradelatest UI Kit</title>
 <style>
   html, body { margin: 0; padding: 0; }
   body { background: #0f1724; }
   * { box-sizing: border-box; }
+  .control-shell { min-height: 100dvh; padding-bottom: var(--appearance-clearance); }
+  .control-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px 24px; padding: 14px clamp(14px, 2vw, 24px);
+    background: var(--surface-card); border-bottom: 1px solid var(--border-subtle);
+  }
+  .control-header h1 { margin: 0; font-size: 18px; color: var(--text-primary); }
+  .control-header p { margin: 4px 0 0; color: var(--text-muted); }
+  .control-header nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .control-header nav button { min-height: 44px; }
+  .control-tab {
+    padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 8px;
+    background: transparent; color: var(--text-muted); font: inherit; cursor: pointer;
+  }
+  .control-tab:hover { background: var(--surface-raised); color: var(--text-primary); }
+  .control-tab[aria-current="page"] {
+    background: var(--surface-selected); border-color: var(--action-primary); color: var(--text-primary); font-weight: 700;
+  }
+  .control-grid { display: grid; gap: 14px; padding: 14px; }
+  .control-grid > *, .control-agent-grid > * { min-width: 0; }
+  .control-runs { grid-template-columns: minmax(0, 310px) minmax(0, 380px) minmax(0, 1fr); }
+  .control-explorer { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+  .control-agent-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 14px; }
+  @media (max-width: 1120px) {
+    .control-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .control-runs > :last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .control-grid, .control-agent-grid { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>

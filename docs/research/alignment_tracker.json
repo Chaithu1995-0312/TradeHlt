@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "snapshot_id": "xau-alignment-20261104",
-  "base_revision": "evidence-20261104-v4",
+  "base_revision": "evidence-20261104-v5",
   "revision": 0,
   "imported_on": "4 Nov 2026",
-  "updated_at": "2026-11-04T07:12:35.029208+00:00",
+  "updated_at": "2026-11-04T07:44:04.092489+00:00",
   "evidence_base": "file:///D:/Tradelatest/HtmlArtifacts/",
   "scope": "Recorded CRT alignment review; EMA/logistic proposal remains a separate unexecuted design.",
   "cases": [
@@ -278,22 +278,52 @@
       "id": "CASE-10",
       "date": "7 Jul 2026",
       "time": "16:15",
-      "title": "Next LONG sweep episode",
+      "title": "LONG sweep → clock reset",
+      "transition": "RANGE → SWEEP → RANGE",
+      "short": "16:15 episode reviewed",
+      "summary": "16:15 frozen-range LONG reclaim; both subsequent displacement candidates fail; 17:00 clock reset at age 3. No eligible entry.",
+      "equation": "Sweep: 4140.93 < 4141.79; 4146.11 > 4141.79\n16:30 bearish: displacement fails\n16:45 body 1.83 < 1.2 × ATR = 11.84571429\n17:00 reset clock changes; sweep exemption false\nAge 106 − 103 = 3, not > 20",
+      "expected": "Displacement never forms, so expansion, retest and confirmation entry never become eligible.",
+      "findings": [
+        "AL-04",
+        "AL-08",
+        "AL-09"
+      ],
+      "refs": [
+        {
+          "href": "../results/first_transition_review/xau_first_transition_20261103_181439/episode_1615_review.json",
+          "label": "16:15 complete episode evidence"
+        },
+        {
+          "href": "xau_1615_episode_review.html",
+          "label": "Candles and equations"
+        }
+      ],
+      "limit": "Frozen-boundary reclaim is not a fresh low. Recorded clock behavior is explained; native clock and full current-source proof remain open.",
+      "review": "Reviewed",
+      "code": "Recorded rule matches",
+      "entry": "No entry"
+    },
+    {
+      "id": "CASE-11",
+      "date": "8 Jul 2026",
+      "time": "03:30",
+      "title": "Next SHORT sweep episode",
       "transition": "RANGE → SWEEP",
       "short": "Next review",
-      "summary": "The saved run records the next LONG sweep after the 15:15 reset. Its lifecycle awaits review.",
-      "equation": "Low 4140.93; frozen lower 4141.79\nClose 4146.11\nIndependent episode review pending",
-      "expected": "Trace the new LONG setup through its next transitions before assigning an entry.",
+      "summary": "The saved run records a SHORT sweep on the following day. Its subsequent lifecycle awaits review.",
+      "equation": "High 4131.18; frozen upper 4126.74\nClose 4126.72\nIndependent episode review pending",
+      "expected": "Trace the new SHORT references and lifecycle before assigning an entry.",
       "findings": [
         "AL-09"
       ],
       "refs": [
         {
-          "href": "../results/first_transition_review/xau_first_transition_20261103_181439/episode_1330_review.json",
-          "label": "13:30 complete episode evidence"
+          "href": "../results/first_transition_review/xau_first_transition_20261103_181439/episode_1615_review.json",
+          "label": "16:15 complete episode evidence"
         }
       ],
-      "limit": "Queued only; prior SHORT setup references must not be carried forward.",
+      "limit": "Queued only; prior LONG setup references must not be reused.",
       "review": "Queued",
       "code": "Review pending",
       "entry": "Not reviewed"
@@ -408,7 +438,7 @@
       "status": "Decision needed",
       "impact": "Changes event meaning",
       "summary": "The 01:30 sweep reclaims a frozen boundary without making a new low versus 01:15.",
-      "observed": "4132.30 < frozen 4137.97, but 4132.30 > prior low 4125.77. SP-001 frozen-range rule passes.",
+      "observed": "4132.30 < frozen 4137.97, but 4132.30 > prior low 4125.77. SP-001 frozen-range rule passes. The 16:15 LONG episode also reclaims the frozen 15:15 lower edge while remaining above the 15:45 and 16:00 lows.",
       "question": "Is the intended event a frozen-range reclaim, a fresh rolling-extreme sweep, or two separately named profiles?",
       "equation": "Frozen-range condition: L < l_ref AND C > l_ref\nFresh-low condition would need a separately declared historical reference.",
       "next_action": "Name the intended reference, founding window and availability. Keep distinct measurements distinct.",
@@ -421,6 +451,10 @@
         {
           "href": "../results/first_transition_review/xau_first_transition_20261103_181439/next_sweep_review.md",
           "label": "Frozen-range finding"
+        },
+        {
+          "href": "../results/first_transition_review/xau_first_transition_20261103_181439/episode_1615_review.json",
+          "label": "16:15 complete episode evidence"
         }
       ],
       "updated_at": null,
@@ -554,6 +588,10 @@
         {
           "href": "../results/first_transition_review/xau_first_transition_20261103_181439/chart_price_audit.json",
           "label": "Exact chart/source join"
+        },
+        {
+          "href": "../results/first_transition_review/xau_first_transition_20261103_181439/episode_1615_review.json",
+          "label": "16:15 complete episode evidence"
         }
       ],
       "updated_at": null,
@@ -766,11 +804,18 @@
       "item": "CASE-09 / AL-01",
       "action": "Saved episode reviewed",
       "note": "13:45 displacement; 14:00 expansion; four swept-edge ceiling failures; no same-clock retest/reset overlap at candidate ATRs; 15:15 extension reset. No entry. CASE-10 16:15 LONG queued; open decisions retained."
+    },
+    {
+      "at": "2026-11-04T07:44:04.092489+00:00",
+      "item": "CASE-10 / AL-04",
+      "action": "Saved episode reviewed",
+      "note": "16:30 bearish candidate; 16:45 insufficient body; 17:00 clock reset at age 3 before displacement. Frozen-edge reclaim is not a fresh low. No entry. CASE-11 8 July 03:30 SHORT queued."
     }
   ],
   "compatible_workflow_bases": [
     "evidence-20261104-v1",
     "evidence-20261104-v2",
-    "evidence-20261104-v3"
+    "evidence-20261104-v3",
+    "evidence-20261104-v4"
   ]
 }

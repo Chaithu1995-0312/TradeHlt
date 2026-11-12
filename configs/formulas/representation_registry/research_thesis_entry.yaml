@@ -1,0 +1,18 @@
+# REP shard — producer: research_thesis_entry (research.state_entry.thesis_entry.ThesisReplay).
+# A research replay: engine DISPLACEMENT events (event_link.capture_transitions) become entries at the
+# close of that bar. Stop and target are the engine's own (ExecutionEngine.stop_price / target2_price);
+# this shard names only the entry. Not an engine or live entry mode (TRS-04 A-11).
+
+schema: representation_registry/v1
+producer_id: research_thesis_entry
+schema_version: "research_thesis_entry/1"
+
+representations:
+
+  ReplaySignal.entry:
+    concept_id: TRS-04
+    encoding: price
+    parameterization: {entry_semantics: displacement_close}
+    absence: "NaN with signal None when the bar has no thesis event, or the engine gives no stop or refuses the target"
+
+unmapped: {}

@@ -1,0 +1,62 @@
+{
+  "change_id": "mt5_tp2_consistency_20261104",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "src/runtime/live_engine_hook.py",
+    "tests/test_live_rail_hook_xor.py",
+    "HtmlArtifacts/accountmonitor.html",
+    "docs/current-findings.md",
+    "docs/topics/live-execution.md",
+    "docs/architecture/entry-exit-map.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/mt5_tp2_consistency_20261104.impact.json",
+    "docs/governance/build_manifests/mt5_tp2_consistency_20261104.completion.json",
+    "scripts/analysis/corpus_read_census.py",
+    "scripts/analysis/feature_math_lint.py",
+    "scripts/analysis/geometry_census.py",
+    "scripts/atlas_update.py"
+  ],
+  "preexisting_governed_changes": [
+    "scripts/analysis/corpus_read_census.py",
+    "scripts/analysis/feature_math_lint.py",
+    "scripts/analysis/geometry_census.py",
+    "scripts/atlas_update.py"
+  ],
+  "checks_executed": [
+    "tests/test_live_rail_hook_xor.py",
+    "tests/test_tp2_final_all_configs.py",
+    "tests/test_live_rail_order_manager.py",
+    "tests/test_net_target_rule.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_script_registry.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "5f7a801f7f5e+22e06407bc76",
+  "completion_status": "COMPLETE",
+  "test_results": {
+    "original_focused_baseline": "55 passed",
+    "new_regressions_on_original_source": "10 failed, 4 passed; wrong submitted target and invalid TP2 acceptance reproduced",
+    "focused_after_fix": "64 passed",
+    "required_gate": "COMPLETION: COMPLETE; required construction, current-findings, feature-math ownership and geometry census checks executed by construction_protocol.py",
+    "additional_integration_fixture": "Pre-existing failure: test_fr_113 zero-argument orchestrator mock called with pair/timeframe; reproduced with saved original hook source in an isolated Python process",
+    "script_registry": "49 passed (part of 54 passing checks; citation failure subsequently fixed)",
+    "documentation": "6 passed after source-citation refresh"
+  },
+  "browser_checks": [
+    "TP2 / net field and checklist render on both rails",
+    "submission prose matches source",
+    "all field symbol line references and embedded source hashes match files",
+    "390px and 1440px no horizontal overflow",
+    "browser console has no errors",
+    "copied LLM prompt includes TP2, corrected submission symbol and zero TP1 weight"
+  ],
+  "behavior_change_authorized": true,
+  "rollback_boundary": "Only task-owned code/test/docs/HTML hunks and these manifests; preserve pre-existing work. Direct submission remains disabled by default."
+}

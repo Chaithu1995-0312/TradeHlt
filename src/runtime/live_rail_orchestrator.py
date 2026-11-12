@@ -80,6 +80,7 @@ class LiveRailContext:
     breaker: CircuitBreaker
     ultron: UltronRiskGate
     feeder: LiveRailFeeder
+    strategy: Any = None  # injected legacy fixtures may still exercise the old hook in isolation
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,9 @@ class LiveRailOrchestrator:
         self.process_calls = 0
         self._settlement_lock = asyncio.Lock()
         self._settlements: dict[str, tuple[PaperSettlement, dict, bool]] = {}
+        self._strategy_open: dict[str, Any] = {}
+        self._strategy_balance = (None if ctx.strategy is None else ctx.strategy.runner.cfg.initial_capital)
+        self._strategy_halted = False
 
     @classmethod
     def from_config(
@@ -131,8 +135,12 @@ class LiveRailOrchestrator:
         without a caller reaching into the private context.
         """
         cfg.assert_safe_to_start()
+        if cfg.hook_submit_orders:
+            raise RuntimeError("independent planner submission is disabled; use the shared strategy boundary")
         if not cfg.enabled:
             raise RuntimeError("live_rail.enabled=false — refuse to start")
+        if not cfg.dry_run or not cfg.order_manager.enabled:
+            raise RuntimeError("aligned strategy requires enabled dry-run paper order management")
         if os.environ.get("LIVE_ENGINE_ENABLED", "0") != "1":
             raise RuntimeError(
                 "LIVE_ENGINE_ENABLED is not '1' — refuse to start "
@@ -165,7 +173,11 @@ class LiveRailOrchestrator:
                 get_prod_section("capital_management"), consumer="live_rail_orchestrator",
             ),
         )
-        risk = UltronLiveAdapter(ultron, paper_balance=cfg.portfolio.paper_balance)
+        feeder = LiveRailFeeder(symbol=cfg.symbol, timeframe=cfg.timeframe)
+        from runtime.strategy_order_boundary import BacktestOrderSession
+        strategy = BacktestOrderSession.from_prod_config(
+            cfg.symbol, cfg.timeframe, feeder.install_strategy_features)
+        risk = UltronLiveAdapter(ultron, paper_balance=strategy.runner.cfg.initial_capital)
         if cfg.order_venue is not OrderVenue.PAPER:
             raise RuntimeError("factory refused non-paper order_venue")
         orders = OrderManager(
@@ -182,10 +194,6 @@ class LiveRailOrchestrator:
             hook_submit_orders=cfg.hook_submit_orders,
             ultron_gate=ultron,
         )
-        feeder = LiveRailFeeder(
-            symbol=cfg.symbol, timeframe=cfg.timeframe,
-            crt_shadow=build_crt_shadow_if_configured(cfg.symbol),
-        )
         ctx = LiveRailContext(
             cfg=cfg,
             port=port,
@@ -196,6 +204,7 @@ class LiveRailOrchestrator:
             breaker=breaker,
             ultron=ultron,
             feeder=feeder,
+            strategy=strategy,
         )
         return cls(ctx, report_path=report_path)
 
@@ -269,6 +278,8 @@ class LiveRailOrchestrator:
         write fails, retry writes that record without closing or booking twice.
         This API is not restart recovery and does not infer market exit prices.
         """
+        if self._ctx.strategy is not None:
+            raise RuntimeError("aligned paper closes come from the canonical strategy walk, not external settlement")
         cfg = self._ctx.cfg
         if cfg.order_venue is not OrderVenue.PAPER or not cfg.dry_run or cfg.hook_submit_orders:
             raise RuntimeError("settlement requires paper dry_run with hook submission disabled")
@@ -317,6 +328,15 @@ class LiveRailOrchestrator:
 
     def paper_report(self) -> dict[str, Any]:
         """Current session evidence, including unclosed exposure and audit retries."""
+        if self._ctx.strategy is not None:
+            return {
+                "basis": "canonical_strategy_modelled_paper",
+                "economic_claims_allowed": False,
+                "account_balance_inr": self._strategy_balance,
+                "open_execution_ids": sorted(self._strategy_open),
+                "requires_reconciliation": self._strategy_halted,
+                "closed_bars_seen": self.closed_bars_seen,
+            }
         state = self._ctx.risk.state()
         return {
             "closed_bars": self.closed_bars_seen,
@@ -366,6 +386,9 @@ class LiveRailOrchestrator:
             raise
 
     async def _on_closed_bar(self, bar: ClosedBar) -> None:
+        if self._ctx.strategy is not None:
+            await self._on_strategy_bar(bar)
+            return
         cfg = self._ctx.cfg
         self.closed_bars_seen += 1
         feeder = self._ctx.feeder
@@ -429,6 +452,70 @@ class LiveRailOrchestrator:
                 "decision": decision,
                 "reason": ultron.get("risk_reason"),
             })
+
+    async def _on_strategy_bar(self, bar: ClosedBar) -> None:
+        """Strategy decisions are already admitted/sized; only venue I/O lives here.
+
+        Paper fills and closes model the canonical walk. They are never broker
+        observations. Any failed send/close/audit halts progression for reconciliation.
+        """
+        if self._strategy_halted:
+            return
+        ctx = self._ctx
+        self.closed_bars_seen += 1
+        try:
+            bar.validate()
+            if (bar.symbol != ctx.cfg.symbol or bar.candle.timestamp != bar.period_start
+                    or (bar.period_end - bar.period_start).total_seconds() != ctx.cfg.timeframe_seconds):
+                raise ValueError("closed candle identity/timeframe does not match the live strategy")
+            ctx.feeder.push(bar)  # warmup bars must also reach the CRT/parent clocks
+            step = ctx.strategy.push(bar.candle)
+            self._strategy_balance = step.balance
+            self.process_attempts += 1
+            self.process_calls += 1
+            for closed in step.closed:
+                if closed.trade_id not in self._strategy_open:
+                    raise RuntimeError("strategy close has no acknowledged paper fill")
+                if not ctx.orders.close(closed.trade_id):
+                    raise RuntimeError("strategy venue close requires reconciliation")
+                ctx.risk.register_model_close(closed, initial_capital=ctx.strategy.runner.cfg.initial_capital)
+                del self._strategy_open[closed.trade_id]
+                self._audit({"kind": "STRATEGY_CLOSE", "execution_id": closed.trade_id,
+                             "exit_reason": closed.exit_reason, "closed_at": closed.closed_at,
+                             "basis": "canonical_strategy_modelled_paper"})
+            if step.order is not None:
+                if (not ctx.cfg.dry_run or ctx.cfg.order_venue is not OrderVenue.PAPER
+                        or not ctx.cfg.order_manager.enabled or ctx.cfg.hook_submit_orders):
+                    raise RuntimeError("aligned strategy requires enabled, exclusive dry-run paper execution")
+                plan = step.order
+                safety = ctx.risk.preflight(plan["symbol"], event_time=step.timestamp,
+                                             risk_pct=plan["risk_percent"])
+                if safety["decision"] == "reject":
+                    raise RuntimeError("operational entry safeguard: " + safety["risk_reason"])
+                # Size is the already-admitted canonical journal size. No second
+                # planner, Ultron sizing or ATR/target recomputation at this boundary.
+                fill = ctx.orders.submit(plan, {
+                    "decision": "approve", "final_position_size": plan["position_size"]})
+                if fill.status != "FILLED" or fill.filled_qty != plan["position_size"]:
+                    raise RuntimeError("strategy venue fill requires reconciliation: " + fill.reason)
+                self._strategy_open[fill.execution_id] = fill
+                ctx.risk.register_fill(ctx.orders.to_position(plan, fill, plan["risk_percent"]),
+                                       plan["risk_percent"])
+                self._audit({"kind": "STRATEGY_FILL", "plan": plan, "fill": fill.__dict__,
+                             "basis": "canonical_strategy_modelled_paper"})
+            for rejected in step.rejected:
+                self._audit({"kind": "STRATEGY_REJECT", "reason": rejected.reason,
+                             "bar_timestamp": step.timestamp})
+            if step.order is not None or step.closed:
+                ctx.strategy.acknowledge(accepted=True)
+        except Exception as exc:
+            self._strategy_halted = True
+            try:
+                self._audit(_reject_record("STRATEGY_RECONCILIATION_REQUIRED", exc))
+            except Exception as audit_exc:
+                # Keep draining the queue while halted: a broken audit sink must
+                # not kill the consumer and leave bar_q.join() waiting forever.
+                logger.error("STRATEGY_RECONCILIATION_REQUIRED: %s; audit unavailable: %s", exc, audit_exc)
 
     def _audit(self, rec: dict[str, Any]) -> None:
         rec.setdefault("ts", datetime.now(timezone.utc).isoformat())

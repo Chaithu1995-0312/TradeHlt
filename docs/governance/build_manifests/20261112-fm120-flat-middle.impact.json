@@ -1,0 +1,25 @@
+{
+  "change_id": "20261112-fm120-flat-middle",
+  "objective": "Restore FM-120 flat middle candle semantics in the scalar and vector implementations, and measure schema 10 feature freeze drift.",
+  "change_classes": [
+    "FORMULA_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/candle_patterns.py",
+    "tests/test_card_identities.py",
+    "docs/governance/feature-layer-freeze-pin-2026-07-20.json",
+    "tests/test_feature_layer_freeze.py",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the FM-120 hunks and this change record only. Preserve concurrent ontology edits and the historical freeze evidence."
+}

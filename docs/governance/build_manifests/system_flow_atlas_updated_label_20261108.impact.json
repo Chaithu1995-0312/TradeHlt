@@ -1,0 +1,22 @@
+{
+  "change_id": "system_flow_atlas_updated_label_20261108",
+  "objective": "Populate the atlas page update label from the HTML file's last-modified metadata when it loads.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "authorities_inspected": [
+    "HtmlArtifacts/system_flow_atlas.html shared header and embedded snapshot date",
+    "scripts/atlas_update.py HTML refresh path",
+    "docs/governance/build_manifests/equation_walk_tables_20261104.impact.json static HTML precedent",
+    "HTML Standard Document.lastModified and the atlas initialization script"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the page-date label and this change's governance and session records."
+}

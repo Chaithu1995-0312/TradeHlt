@@ -1,0 +1,16 @@
+{
+  "change_id": "research_execution_screen_routes_20261107",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_execution_screen_routes_20261107.impact.json",
+    "docs/governance/build_manifests/research_execution_screen_routes_20261107.completion.json"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE"
+}

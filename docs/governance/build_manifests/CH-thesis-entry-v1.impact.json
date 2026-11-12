@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-thesis-entry-v1",
+  "date_utc": "2026-11-10",
+  "objective": "Research entry at the displacement close on the account route, reusing the engine's stop and target. Extract ExecutionEngine.target2_price from build_trade (same arithmetic, one authority). New inactive version for the wick stop with the fixed 2R target. Amend concept contract TRS-04 with displacement_close (research replay only).",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "change_class_rationale": "build_trade computes the same TP2 through the extracted method (parity proven on two real runs). One new inactive config file. ACTIVE_VERSION is not changed.",
+  "affected_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/research/state_entry/event_link.py",
+    "src/research/state_entry/thesis_entry.py (new)",
+    "userinvestigation/crt_link/run_thesis_entry.py (new)",
+    "tests/research/test_thesis_entry.py (new)",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_2026_11.json (new, inactive)",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/research_thesis_entry.yaml (new)",
+    "tests/governance/test_representation_registry.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "active_models.yaml (one citation line number)",
+    "docs/architecture/execution_state_equation.md",
+    "docs/topics/crt-spine.md",
+    "docs/implementation_plan/s1-crt-thesis-alignment-design-2026-11-10.md (new)"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none: the active config v2_htfcrt_2026_08 is not edited.",
+  "ontology_nodes_added": [],
+  "unknowns": [],
+  "rollback_boundary": "The files above; the engine edit is a pure extraction (archive, do not delete).",
+  "authority_granted": "User 2026-11-10: 'Yes, earlier entry' and 'Fixed 2x risk'.",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no promotion, no engine entry mode, no holdout, no economic claim, no G001.",
+  "production_behavior_changed": "NO"
+}

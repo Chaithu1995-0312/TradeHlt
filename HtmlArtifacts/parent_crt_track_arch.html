@@ -148,6 +148,18 @@
     font-size: 12px;
     border-top: 1px solid var(--border);
   }
+  .parent-preview { overflow-x: auto; margin: 10px 0; }
+  .parent-preview table { min-width: 620px; }
+  .parent-preview caption { text-align: left; color: var(--muted); padding-bottom: 6px; }
+  .parent-preview th small { display: block; text-transform: none; letter-spacing: normal; }
+  .parent-preview tbody th { position: sticky; left: 0; }
+  .parent-preview .parent-focus { box-shadow: inset 2px 0 var(--accent); }
+  .parent-chip { display: inline-block; border-radius: 4px; padding: 2px 7px; color: #0d1117; font-weight: 700; white-space: nowrap; }
+  .parent-c1 { background: #94a3b8; }
+  .parent-c2 { background: #fb7185; }
+  .parent-c3 { background: #2dd4bf; }
+  .parent-missing { background: #3a4256; color: var(--text); }
+  #top-down-design h2 { margin-top: 18px; }
   @media (max-width: 760px) {
     header.top { padding: 18px; }
     nav.tabs { padding: 0 18px; }
@@ -175,6 +187,7 @@
   <a href="#feed">Feed</a>
   <a href="#caller">Caller wire</a>
   <a href="#config">Config</a>
+  <a href="#top-down-design">Top-down design</a>
 </nav>
 
 <main>
@@ -199,11 +212,11 @@
           <tr>
             <td class="state-td">ParentCandleBuilder</td>
             <td>Calendar-true closed parents for <code>H1</code>, <code>H4</code>, <code>D1</code>, <code>W1</code>, <code>MN1</code>. A close is reported on the first child of the next period. The in-progress accumulator stays private.</td>
-            <td>The C1/C2/C3 classifier. <code>HTFBuilder</code>, which is the separate count-window clock that supplies <code>htf_candle_id</code>.</td>
+            <td>The C1/C2/C3 classifier. <code>HTFBuilder</code>, which is the separate reset clock that supplies <code>htf_candle_id</code> on the selected calendar grid or a count window.</td>
           </tr>
           <tr>
             <td class="state-td">ParentCRTFeed</td>
-            <td>One instance per instrument and parent rule. On each child bar: builder, then track, then <code>classify_htf_state</code> and <code>resolve_objective</code>. Exposes <code>bias</code>, <code>state</code>, <code>htf_state</code>, <code>objective</code>, <code>last_range_ratio</code>.</td>
+            <td>One instance per instrument and parent rule. At a parent close: builder, <code>classify_htf_state</code>, track, then <code>resolve_objective</code>. Exposes <code>bias</code>, <code>state</code>, <code>htf_state</code>, <code>objective</code>, <code>last_range_ratio</code>.</td>
             <td>A second copy of the walk. When <code>parent_crt.enabled</code> is false, <code>from_prod_config()</code> returns <code>None</code> and the engine keeps <code>parent_state=None</code>.</td>
           </tr>
           <tr>
@@ -428,7 +441,7 @@ DISTRIBUTION_C3
       <h1>Caller wire</h1>
       <p class="lead">On each backtest bar the feed is pushed before warmup handling and before <code>process_candle</code>. Warmup and the initialisation bar still advance the parent track. They return before the engine call. After initialisation, the engine receives the bias and the objective status that the feed is holding for the current child bar.</p>
       <div class="diag">BacktestRunner bar
-  HTFBuilder.push(candle)                  count-window id
+  HTFBuilder.push(candle)                  calendar or count-window id
   parent_feed.push(candle)                 if the feed exists
     _parent_closed is kept for the bar-structure snapshot
     the trade path does not branch on that flag
@@ -513,8 +526,60 @@ DISTRIBUTION_C3
       </table>
       <div class="legend">
         <span><span class="badge">Active file</span> v2_htfcrt_2026_08</span>
-        <span><span class="tag tag-note">Live</span> F-073: no production live <code>process_candle</code> loop. The backtest and the identity certify walk are the callers that thread the bias.</span>
+        <span><span class="tag tag-note">Live</span> The supported paper factory in this workspace uses <code>BacktestOrderSession</code> to walk the shared closed-bar strategy path. F-073 describes the earlier caller gap.</span>
       </div>
+    </div>
+  </section>
+
+  <section id="top-down-design">
+    <div class="card">
+      <h1>Top-down Parent CRT Track design</h1>
+      <p class="lead">Read D1, H4 and H1 above the same M15 price and execution chart. Each parent row shows its own closed-candle state. H4 is the parent configured for the current XAUUSD baseline. D1 and H1 provide context on that chart, and either can be selected as the single parent in a separate backtest.</p>
+
+      <h2>Chart layout</h2>
+      <p>Share one crosshair and time axis across all rows. Put the active parent badge beside the recorded row and show the source beside every row. The example below is illustrative.</p>
+      <div class="parent-preview" tabindex="0" role="region" aria-label="Illustrative top-down state ribbon">
+        <table>
+          <caption>Example around an H1 boundary. Times are M15 candle opens in UTC.</caption>
+          <thead><tr><th scope="col">Track</th><th scope="col">10:45</th><th scope="col" class="parent-focus">11:00 · selected</th><th scope="col">11:15</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">D1 <small>Reconstructed</small></th><td><span class="parent-chip parent-c1">C1 · Range</span></td><td class="parent-focus"><span class="parent-chip parent-c1">C1 · Range</span></td><td><span class="parent-chip parent-c1">C1 · Range</span></td></tr>
+            <tr><th scope="row">H4 <small>Recorded · used by run</small></th><td><span class="parent-chip parent-c3">C3 · Short</span></td><td class="parent-focus"><span class="parent-chip parent-c3">C3 · Short</span></td><td><span class="parent-chip parent-c3">C3 · Short</span></td></tr>
+            <tr><th scope="row">H1 <small>Reconstructed</small></th><td><span class="parent-chip parent-c2">C2 · High swept</span></td><td class="parent-focus"><span class="parent-chip parent-c3">C3 · Short</span> <strong aria-label="State updated">↳</strong></td><td><span class="parent-chip parent-c3">C3 · Short</span></td></tr>
+            <tr><th scope="row">M15 execution</th><td>Sweep</td><td class="parent-focus">Displacement</td><td>Expansion</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="legend"><span><span class="parent-chip parent-c1">C1</span> Range · slate #94A3B8</span><span><span class="parent-chip parent-c2">C2</span> Manipulation · rose #FB7185</span><span><span class="parent-chip parent-c3">C3</span> Distribution · teal #2DD4BF</span><span><span class="parent-chip parent-missing">—</span> Unavailable</span></p>
+      <p>Use the same parent colors across timeframes. Carry the state name in the legend and selected-bar details. M15 candles and the execution ribbon use the execution palette. Long and short appear as text on C3. On C2, show the swept side separately and show bias as <code>NONE</code>.</p>
+
+      <h2>When a state becomes visible</h2>
+      <ol>
+        <li>Use the run’s admitted M15 corpus, canonical UTC timestamps and instrument market calendar. Feed the same chronological prefix, including warmup, to one independent <code>ParentCRTFeed</code> per parent timeframe. The FX/metals calendar follows the New York trading day.</li>
+        <li><code>ParentCandleBuilder</code> finalizes the preceding parent when the first M15 bar of the next populated period is processed. Show the change on that M15 bar’s chart slot. For the close-only backtest, the updated state is available to its decision at that bar’s close. In the example the 10:00 H1 parent closes at 11:00, the ribbon changes at the 11:00 bar slot, and the M15 decision sees it at 11:15 UTC.</li>
+        <li>Carry the last observed state until another parent finalizes. Before the first close, show <em>Awaiting first closed parent</em>, even though the classifier initializes to C1. At a gap or weekend, show the update at the actual first processed M15 bar. Leave the unfinished parent at the end of the feed open.</li>
+        <li>On zoomed-out views, use the last available child observation in each displayed bucket. Preserve a transition count or marker for changes inside that bucket. Start with the run prefix before clipping the visible range so panning and zooming leave the state at a given M15 timestamp stable.</li>
+      </ol>
+
+      <h2>Evidence and selected-bar details</h2>
+      <ul>
+        <li><strong>Recorded</strong> reads the run-bound bar-structure sidecar for the configured parent. Check run ID, corpus hash, timeframe, artifact identity and clock alignment. The legacy <code>parent_last_close_ts</code> field carries the parent’s opening label. Keep it separate from the calendar close and the M15 bar that first observed the update. If the sidecar cannot substantiate a slot, show its unavailable reason.</li>
+        <li><strong>Reconstructed</strong> uses the canonical builder and feed over the exact run corpus prefix under pinned calendar, configuration and implementation identities. Provide independent D1, H4 or H1 rows as requested, with explicit source labels. If a recorded row has a gap, keep its unavailable slot visible and expose any reconstruction as a separate observation.</li>
+        <li>For each selected bar show timeframe, source, state, parent period open and close, availability bar, C1 high and low, sweep side and price where captured, and confirmed bias. Display HTF posture and objective status separately. Mark fields unavailable when the evidence omits them. Provide textual unavailable states for disabled feed, missing trace, unverifiable clock or artifact mismatch.</li>
+        <li>The chart reads observation data. The run’s selected parent continues to supply the bias and objective inputs to M15. Show a bias or objective rejection only when the run records that rejection.</li>
+      </ul>
+
+      <h2>Backtest comparison</h2>
+      <p>Use the integrated CRT runner with M15 execution. Compare three isolated runs over the same frozen XAUUSD corpus, warmup and window. Use H4 as the control, then select D1 and H1 separately. Pin the runner, config, account, cost model and scorer. With the current calendar reset mode, changing the selected parent also changes the reset cadence. Record both changes in the run label. A bias-only comparison would require a separately specified experiment with the reset clock held fixed.</p>
+      <p>Report C1/C2/C3 counts by closed parent, time spent in confirmed bias, M15 sweep-to-retest and entry counts, rejection reasons, admitted trades and net account results. Treat the three rows on the chart as a read-only comparison. Agreement across them would be a separate hypothesis with explicit handling of neutral and unavailable bias.</p>
+
+      <h2>Acceptance checks for implementation</h2>
+      <ul>
+        <li>A closed H1 update leaves the D1 and H4 rows alone unless their own boundaries occur on the same child bar. C2 has no confirmed bias. C3 shows the confirmed direction, and the next closed parent rolls the track to a fresh C1.</li>
+        <li>Use fixtures for the first close, C1 roll, failed C2, C3, simultaneous boundaries, a weekend or DST boundary, and an unfinished final parent. Verify exact recorded-row equality on a run with a verified sidecar and an explicit unavailable state for missing evidence.</li>
+        <li>Verify the same M15 slot after pan, zoom and timeframe changes. On narrow screens, scroll the time axis while keeping the timeframe labels readable. Confirm that enabling the chart observations preserves the same-input decision and trade outputs.</li>
+      </ul>
+      <p class="legend">Sources <a href="../src/config_layer/parent_crt.py">ParentCRTTrack</a> · <a href="../src/runtime/parent_crt_feed.py">ParentCRTFeed</a> · <a href="../src/features/parent_candle.py">ParentCandleBuilder</a> · <a href="../src/runtime/crt_bar_driver.py">CRTBarDriver</a> · <a href="../src/runtime/bar_structure_snapshot.py">Bar structure evidence</a> · <a href="../configs/data_provenance/market_calendar.json">Market calendar</a></p>
     </div>
   </section>
 

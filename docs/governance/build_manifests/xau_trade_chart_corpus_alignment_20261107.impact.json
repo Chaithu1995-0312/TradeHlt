@@ -1,0 +1,31 @@
+{
+  "change_id": "xau_trade_chart_corpus_alignment_20261107",
+  "objective": "Use the saved run's verified base candle corpus for Trade Chart overlays; preserve the legacy display path for runs without a corpus pointer.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "src/charts/chart_api.py",
+    "tests/test_chart_api.py",
+    "docs/topics/crt-spine.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/xau_trade_chart_corpus_alignment_20261107.impact.json",
+    "docs/governance/build_manifests/xau_trade_chart_corpus_alignment_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "src/control_plane/server.py",
+    "src/control_plane/dashboard_api.py",
+    "src/charts/chart_api.py",
+    "src/charts/chart_series.py",
+    "src/charts/recorded_run_evidence.py",
+    "src/data_ingestion/corpus_store.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert this chart corpus resolver, its regression coverage and audit records."
+}

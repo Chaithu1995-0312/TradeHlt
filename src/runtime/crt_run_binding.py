@@ -112,6 +112,7 @@ class CRTRunBinding:
                          "executor": {"sl_anchor": engine.executor.sl_anchor,
                                       "target_policy": engine.executor.target_policy},
                          "reset_exempt_sweep": engine.reset_lg.htf_reset_exempt_sweep,
+                         "reset_exempt_displacement": engine.reset_lg.htf_reset_exempt_displacement,
                          "state_contracts": engine.state_contracts,
                          "runtime_transitions": {str(k): sorted(str(v) for v in values)
                                                  for k, values in engine.runtime_transitions.items()}}

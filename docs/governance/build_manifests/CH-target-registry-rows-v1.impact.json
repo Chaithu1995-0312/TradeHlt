@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-target-registry-rows-v1",
+  "date_utc": "2026-11-11",
+  "objective": "Register the 6 REGISTER rows of target_state_equation.md (C2.4, C2.6, C3.1, C4.5, C6.4, C6.6; EQC-02/03/04/06/08) with no behaviour change.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "change_class_rationale": "Ontology nodes and document citations only. No src/ edit, no config edit, no threshold change. C3.1, C6.4 and C6.6 already had EPIC-85 decision-chain ids (SP-013/FM-240, FM-236/FM-237 and components, FM-243), so they are bound to those, not duplicated (§6.6 refine in place).",
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml (SP-015 displacement_size_gates, SP-016 setup_reset_rule, SP-017 retest_reference_step; definition_deferred for the three; SP-012 text updated for C5.4, version 2, hashes NOT refreshed; SP-010 note CORRECTED for F-067)",
+    "docs/architecture/execution_state_equation.md (registry column of Cards 2-6, new Card 4 row 5, 12.1 EQC-01/02/03/04/06/07/08)",
+    "docs/architecture/target_state_equation.md",
+    "HtmlArtifacts/equation_map.html (regenerated, build_equation_map.py --publish)",
+    "HtmlArtifacts/equation_monitor.html, HtmlArtifacts/target_state_equation.html (rebuilt)",
+    "docs/research-readiness/feature-math-lint-report.{json,md} (lint rerun)"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none",
+  "ontology_nodes_added": ["SP-015", "SP-016", "SP-017"],
+  "unknowns": [],
+  "rollback_boundary": "The files above (archive, never delete).",
+  "authority_granted": "User 2026-11-11: 'Register'.",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no threshold fitting, no re-port or hash refresh of the EPIC-85 decision-chain registry, no G001.",
+  "production_behavior_changed": "NO"
+}

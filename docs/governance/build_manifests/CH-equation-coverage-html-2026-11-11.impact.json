@@ -1,0 +1,38 @@
+{
+  "change_id": "CH-equation-coverage-html-2026-11-11",
+  "objective": "Publish a standalone read-only equation coverage report that relates the pinned Account C trace to current and target equation rows and identifies the Claude session's configuration lineage.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/equation_coverage.html",
+    "docs/governance/build_manifests/CH-equation-coverage-html-2026-11-11.impact.json",
+    "assistant_project.md"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/knowledge-map.md",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "tools/equation_monitor/rows.py",
+    "tools/equation_monitor/cite_pins.py",
+    "configs/production/ACTIVE_VERSION",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "question": "Line and branch traces for the inactive target configs are unavailable. Show recorded evidence and leave those coverage cells unmeasured.",
+      "blocking": false
+    },
+    {
+      "question": "Current source changes can prevent a citation from mapping to the pinned source. Classify those references as unmapped.",
+      "blocking": false
+    }
+  ],
+  "rollback_boundary": "Remove the new standalone HTML, its impact manifest and its specific appended session log entry."
+}

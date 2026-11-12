@@ -70,6 +70,19 @@ def test_morning_star_is_shape_only():
     assert "evening_star" not in CANONICAL_FEATURES
 
 
+@pytest.mark.parametrize("middle, contiguous, expected", [
+    ((9, 9, 9, 9), True, True),
+    ((9, 9, 9, 9.05), True, False),
+    ((9, 9.2, 8.9, 9.05), True, True),
+    ((9, 9, 9, 9), False, False),
+])
+def test_morning_star_scalar_vector_agree(middle, contiguous, expected):
+    bars = [(10, 10.2, 8.8, 9), middle, (9, 10.2, 8.8, 10)]
+    assert cp.morning_star(*(value for bar in bars for value in bar), True, contiguous, P) is expected
+    columns = np.asarray(bars, dtype=float).T
+    vector = cp.compute_all(*columns, np.ones(3), [False, True, contiguous], P)["morning_star"]
+    assert vector.tolist() == [0.0, 0.0, float(expected)]
+
 def test_sequence_states_persist_and_do_not_invent_sideways():
     # confirmation bars: high at 2 then 6, low at 3 then 7
     sh = np.array([0, 0, 1, 0, 0, 0, 1, 0], dtype=np.int8)
@@ -100,7 +113,7 @@ def test_sequence_states_persist_and_do_not_invent_sideways():
         swing_sequence_states(sh, sl[:-1], last_h, last_l)
 
 
-def test_rejection_block_lives_at_confirmation_and_dies_on_a_retest():
+def test_rejection_block_survives_a_wick_touch_and_dies_on_a_close_beyond_it():
     # k=2, pivot index 2, confirmation when the window includes bar 4.
     # highs stay under 110. Bar 0's low keeps this from also being the swing low.
     base = [
@@ -115,11 +128,11 @@ def test_rejection_block_lives_at_confirmation_and_dies_on_a_retest():
     assert bear is not None and bear.bullish is False
     assert bear.low == pytest.approx(106) and bear.high == pytest.approx(110)
     assert bear.formed_at_index == 2
-    # a later high into the wick kills it; a high that stops short of the body top does not
+    # A later wick touch leaves the block live until price closes beyond the far edge.
     kept = base + [_c(5, 105, 105.5, 104, 105)]
     assert find_live_rejection_blocks(kept, 2)[1] is not None
-    dropped = base + [_c(5, 105, 106.5, 104, 105)]
-    assert find_live_rejection_blocks(dropped, 2)[1] is None
+    touched = base + [_c(5, 105, 106.5, 104, 105)]
+    assert find_live_rejection_blocks(touched, 2)[1] is not None
     closed = base + [_c(5, 108, 112, 107, 111)]
     assert find_live_rejection_blocks(closed, 2)[1] is None
     assert rejection_bear_distance(closed, 2, 1.0) == 0.0
@@ -193,19 +206,21 @@ def test_registry_and_vector_split():
 
 def test_pipeline_tail_is_finite():
     from features.feature_pipeline import FeaturePipeline
+    from features.market_calendar import UTC_CALENDAR
+
     n = 220
     rng = np.random.default_rng(3)
     close = 2000 + np.cumsum(rng.normal(0, 0.4, n))
     open_ = np.r_[close[0], close[:-1]]
-    high = np.maximum(open_, close) + 0.3
-    low = np.minimum(open_, close) - 0.3
+    high = np.maximum(open_, close) + rng.uniform(0.2, 0.4, n)
+    low = np.minimum(open_, close) - rng.uniform(0.2, 0.4, n)
     ts = [datetime(2026, 3, 23) + timedelta(minutes=15 * i) for i in range(n)]
     import pandas as pd
     df = pd.DataFrame({
         "timestamp": ts, "open": open_, "high": high, "low": low, "close": close,
         "volume": np.full(n, 10.0),
     })
-    out, vectors = FeaturePipeline(df).run()
+    out, vectors = FeaturePipeline(df, calendar=UTC_CALENDAR).run()
     assert vectors.shape[1] == 79
     tail = (
         "morning_star", "higher_low", "lower_high", "sideways",

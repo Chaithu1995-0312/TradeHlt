@@ -1,0 +1,49 @@
+{
+  "change_id": "ui_kits_polish_20261108",
+  "objective": "Polish the five UI kits with responsive layouts, clearer controls and focus, and more readable shared appearance styling.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/shared/theme.css",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/control_plane/index.html",
+    "ui_kits/control_plane/App.jsx",
+    "ui_kits/control_plane/Header.jsx",
+    "ui_kits/control_plane/Primitives.jsx",
+    "ui_kits/control_plane/DashboardView.jsx",
+    "ui_kits/control_plane/ExplorerPanel.jsx",
+    "ui_kits/control_plane/AgentPanel.jsx",
+    "ui_kits/control_plane/Tour.jsx",
+    "ui_kits/run_trace/index.html",
+    "ui_kits/live_monitor/index.html",
+    "ui_kits/research_navigator/template.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/ui_kits_polish_20261108.impact.json",
+    "docs/governance/build_manifests/ui_kits_polish_20261108.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/shared/theme.css",
+    "ui_kits/shared/appearance.js",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/control_plane/App.jsx",
+    "ui_kits/control_plane/Header.jsx",
+    "ui_kits/run_trace/index.html",
+    "ui_kits/live_monitor/index.html",
+    "ui_kits/research_navigator/template.html",
+    "scripts/governance/nav_reconcile.py",
+    "src/control_plane/server.py",
+    "src/control_plane/dashboard_api.py"
+  ],
+  "pre_build_search": "Existing markup, shared semantic appearance tokens and static-serving/export entry points supply the implementation. The change adds no market quantities or changes to formula, model, configuration or execution consumers.",
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "additional_checks": [
+    "Cross-kit browser checks for responsive layout, navigation, focus and appearance",
+    "node --test ui_kits/shared/appearance.test.cjs ui_kits/crt_dashboard/tests/*.test.cjs",
+    "node ui_kits/crt_dashboard/build.cjs --check"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only this presentation pass and its records. Preserve concurrent edits and their original contents."
+}

@@ -62,7 +62,12 @@ def load_shared_track(run_dir: Path, *, run_id: str, instrument: str,
         if identity_evidence == "BOUND_UNVERIFIED":
             return unavailable("bound CRT identity is UNVERIFIED")
         bound_identity = evidence["identity"]
-        pointer = manifest["artifacts"]["construction_trace"]
+        pointer = (manifest.get("artifacts") or {}).get("construction_trace")
+        if pointer is None:
+            # The trace is opt-in (`crt_construction_trace.enabled`, false in every config):
+            # a run without one has recorded nothing, which is not an identity failure.
+            return unavailable("no construction_trace recorded for this run "
+                               "(crt_construction_trace.enabled was false)")
         if not isinstance(pointer, str) or not pointer:
             raise ValueError("missing construction_trace artifact pointer")
         path = Path(pointer)

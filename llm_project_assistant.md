@@ -26,6 +26,86 @@
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-11-09 18:40 IST
+Topic: Codex watcher restarted; instructions 27 to 29 recorded
+Decision/Output: Watcher state file was damaged when the earlier session ended; script now writes state atomically and resumes from the capture file. Rows 27 to 29 added to execution_state_equation.md section 14.4. Every stopped trade books at the stop plus a flat $0.175; none opened past its stop; no winner came within a spread of its stop; worse fills are not modelled in the backtest. The FundedNext feed comparison cannot run without FundedNext candles.
+Belief Update / ROI / Goal: Goal: one verified set of facts across assistants. Belief: Codex's fill concerns are real in kind and did not change these 9 trade versions. Knowledge ROI: low. Action: keep recording.
+Open Questions: whether the corpus bars are bid-based.
+Next Step: record the next Codex message.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-09 11:50 IST
+Topic: Codex instruction 26 recorded: sizing under the $90 budget
+Decision/Output: Added row 26 to execution_state_equation.md section 14.4. Sizing already floors to the 0.01 lot step and prices the stop's exit cost; stop-distance risk was $67.53 to $84.74 on 7 trade versions. Neither position_sizing nor backtest_v2 considers margin, and the ledger has no margin column; the largest trade (0.27 lot) needs about $2,936 at 1:40.
+Belief Update / ROI / Goal: none (recording).
+Open Questions: none new.
+Next Step: record the next Codex message.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-09 11:45 IST
+Topic: Codex instruction 25 recorded: Sep 18 trade under the two stop rules
+Decision/Output: Added row 25 to execution_state_equation.md section 14.4, confirmed against both ledgers. Same entry; 0.07 vs 0.27 lot; 10 bars vs 1 bar; +1.95R vs +1.80R; INR 12,704 vs 12,758 before tax.
+Belief Update / ROI / Goal: none (recording).
+Open Questions: none new.
+Next Step: record the next Codex message.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-09 11:40 IST
+Topic: Codex instruction 24 recorded: compare stop rules by usable trades and spacing
+Decision/Output: Added row 24 to execution_state_equation.md section 14.4. Entries cannot be held fixed with sl_anchor. Sweep stop's gain over base before tax: two removed losers +13,548, two added October trades +6,560, Sep 18 payout +54. Longest gap between trades: base 121 days, sweep stop 178 days.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: the sweep stop's gain comes mostly from losers it never took, which is the part least tied to the stop's meaning. Knowledge ROI: medium. Action: keep recording.
+Open Questions: none new.
+Next Step: record the next Codex message.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-09 11:30 IST
+Topic: Claude watches the active Codex session and records its instructions
+Decision/Output: Read-only watcher started on Codex session 01a1bcc1. New instructions are checked against code and added to docs/architecture/execution_state_equation.md section 14.4 (23 rows through 05:50 UTC). Verbatim text stays in Codex's own session file. Nothing is sent to Codex.
+Belief Update / ROI / Goal: Goal: one verified set of facts across assistants. Belief: Codex's method advice is sound, but its paper-trading step has no existing route for this CRT strategy. Knowledge ROI: medium. Action: keep recording.
+Open Questions: whether to build a paper route for CRT.
+Next Step: record each new Codex message as it arrives.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-08 18:27 IST
+Topic: Checked active Claude Desktop sessions
+Decision/Output: Two Claude Desktop sessions for D:\Tradelatest had live processes. Trade chart images for strategies was busy and last issued a backtest command. Research UI navigation path HTML was idle.
+Belief Update / ROI / Goal: none (status check).
+Open Questions: Backtest outcome was pending in the Claude transcript.
+Next Step: None.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-07 12:28 IST
+Topic: Checked Git publication status
+Decision/Output: The Parent CRT and Directional Research changes remain uncommitted. The local semanticos_impl branch is 222 commits ahead of the local tracking ref for origin/semanticos_impl.
+Belief Update / ROI / Goal: none.
+Open Questions: None.
+Next Step: None.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-07 06:53 IST
+Topic: Retrieved recent Claude directional research sessions
+Decision/Output: Located the EPIC-87 Claude update at 06:34 IST and the separate XAUUSD backtest trace at 06:52 IST. Verified that the collector's engine log recorded a fusion score of 0.5379.
+Belief Update / ROI / Goal: Keep the directional strategy study separate from the integrated CRT backtest trace.
+Open Questions: None.
+Next Step: None.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-07 06:10 IST
+Topic: EPIC-87 results page and trade_trace adapter built (cross-link)
+Decision/Output: Workflow note only: Claude built these alone on the user's order. Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: none.
+Next Step: see assistant_project.md.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-07 01:40 IST
+Topic: Compacted-conversation summary shared (cross-link)
+Decision/Output: Workflow note only. Full entry in assistant_project.md (same timestamp).
+Belief Update / ROI / Goal: none (coordination).
+Open Questions: none.
+Next Step: see assistant_project.md.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-11-07 01:10 IST
 Topic: EPIC-87 carry commit: logs rotated (cross-link)
 Decision/Output: Workflow note only: Claude rotated both session logs on the user's order and is waiting on a hook-bypass decision. Full entry in assistant_project.md (same timestamp).
@@ -105,103 +185,53 @@ Belief Update / ROI / Goal: none (coordination).
 Open Questions: none.
 Next Step: see assistant_project.md.
 ---
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 16:19 IST
-Topic: EPIC-87 sealed (cross-link)
-Decision/Output: Workflow note only: user ordered the seal; Claude sealed MC-TFRAME-ACCTC-XAUUSD-V1 alone and disclosed an accidental stash/pop on the shared checkout. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: none.
-Next Step: see assistant_project.md.
+
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-06 16:05 IST
-Topic: EPIC-87 answers recorded and commit approved (cross-link)
-Decision/Output: Workflow note only: user accepted the controls gating rule, confirmed the MT5 data constraint, approved the commit; Claude carries the work alone. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: none.
-Next Step: see assistant_project.md.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 15:00 IST
-Topic: EPIC-87 decisions applied (cross-link)
-Decision/Output: Workflow note only: user answered the pre-registration questions; Claude built the look-ahead and controls alone (no side sessions). Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: none.
-Next Step: see assistant_project.md.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 14:40 IST
-Topic: EPIC-87 single-owner (cross-link)
-Decision/Output: User ended parallel sessions; Claude owns every EPIC-87 story, the Codex assignments for 87.2/87.6/87.9/87.10 are superseded. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: none.
-Next Step: see assistant_project.md.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 02:35 IST
-Topic: EPIC-87 Claude/Codex split queued (cross-link)
-Decision/Output: Codex stories: STORY-87.2, 87.6, 87.9, 87.10; Claude: 87.1, 87.3, 87.4, 87.5, 87.7, 87.8. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: User relays the Codex prompt.
-Next Step: Await user approval.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 02:10 IST
-Topic: Holdout = "last 3 months" — which window the research route can actually read
-Decision/Output: Checked, nothing written. The UI research route (src/control_plane/research_execution.py:221-235) reads only data/**/<INSTR>_<M15|H1|H4|D1>.csv; data/mt5/XAUUSD_M15.csv ends 2026-05-21. The reviewed extension data/mt5/XAUUSD_M15_2026-04-20_to_2026-10-06.csv is invisible to it. Two readings: (a) 2026-07-06..2026-10-06 (needs the two files joined as one identified corpus; already used by the H1 PDL-sweep, H4 lower-wick and Program 12 slice studies); (b) 2026-02-21..2026-05-21 (route-visible; inside every 2-year in-sample study). Also: trial_key (:54-56) excludes timeframe, so one holdout per strategy would cover every timeframe; data/mt5/XAUUSD_M5.csv has no clock_id; route TIMEFRAMES lack M5/W1. 0 holdout claims exist yet.
-Belief Update / ROI / Goal: Goal: an honest holdout for the timeframe ladder. Belief: no XAUUSD window to 2026-10-06 is untouched; (a) is touched by 3 named rules, (b) by everything. Action: user picks; recommend (a).
-Open Questions: Holdout window (a) or (b).
-Next Step: On answer, write EPIC-87 stories + draft pre-registration.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 01:55 IST
-Topic: User reframed coverage work: research-only trading tool; timeframe ladder M5..W1 for entry/SL/TP under Account C
-Decision/Output: Memory saved (project_research_only_trading_tool.md). Design proposed in chat only: bar-time recording per flow stage, flow tests that can fail on R/time/cost/size errors, timeframe ladder from one projection authority (dataset_registry PROJECTION_RULES H1/H4/D1/W1/MN1; XAUUSD M5 file covers 2025-10-06..2026-07-02 only), pre-registered entry x SL x TP grid walked with multi_tp_walk TP2-only and measured cost, Account C limits enforced at admission with rejection reasons recorded, risk rules read off the results. Claude/Codex split revised accordingly.
-Belief Update / ROI / Goal: Goal: find which timeframe/entry/SL/TP survives Account C limits. Belief: W1 (~104 bars in 2 years) and D1 (~520) are structurally underpowered; most earlier holdouts on XAUUSD are already spent. Action: decide the holdout before any run.
-Open Questions: Approval of the design; which data is the holdout.
-Next Step: On approval, write EPIC-87 stories and the pre-registration.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 01:40 IST
-Topic: Design a Claude/Codex split for repository code coverage (proposal only)
-Decision/Output: Proposed in chat, nothing written: wait for Codex's running full-suite coverage baseline; tier targets (decision path 85% branch, governance/tooling 70%, research/one-off scripts import+CLI smoke only); disjoint package ownership (Claude: core/engines/runtime/features/config_layer/strategies/execution/portfolio/identity/governance/semantics + scripts/governance,maintenance; Codex: research/control_plane/agent/data_ingestion/bitnet/training/utils/retrieval/inout/charts/small src packages + tools, mt5_analytics, multi_llm, scripts/research,analysis,data,training); tests-only (EPIC-86 rule), new files under tests/coverage/, cross-review with a planted-break check; tracked as EPIC-87 in build_queue.jsonl after user approval.
-Belief Update / ROI / Goal: Goal: tests that catch regressions on the trading decision path. Belief: 384,300 tracked Python lines across 1,397 files; half are research/one-off scripts where a line target buys little. Action: weight effort to the decision path.
-Open Questions: User approval of the split and targets; CLAUDE.md 13.8 says implementation is Claude's alone, so Codex writing tests rests on the EPIC-86 precedent.
-Next Step: On approval, write EPIC-87 stories once the baseline report exists.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-06 01:30 IST
-Topic: Claude read Codex's active session (01a1ad31, "Respond to greeting")
-Decision/Output: Read-only. Codex audited HtmlArtifacts/equation_map.html (6 findings, no edits), measured builder coverage (90.6%, 24 pass / 2 fail), and is now running the full pytest suite under coverage (PID 18164, started 01:25, log results/repo-coverage-1d235fe3-.../pytest.log). One of its 2 failures, tests/test_equation_map_published.py:91 (untracked, Codex's) asserting SP-014 undeclared, is caused by Claude's merge aa5e54ed restoring SP-012..014.
-Belief Update / ROI / Goal: none (coordination lookup).
-Open Questions: Whether Codex should update its SP-014 assertion; D: has 3.7 GB free during a full-suite run.
-Next Step: Await user direction.
----
-📝 SESSION LOG ENTRY
-Date: 2026-10-18
-Topic: EPIC-85 wave plan issued to the queue (workflow cross-link)
-Decision/Output: STORY-85.1-85.6 added (L-A Claude, L-B DeepSeek, L-C Grok coding, L-D Codex as ChatGPT role; wave 2 85.5/85.6 held); HANDOFF.md next_actor DeepSeek + parallel lanes; prompts multi_llm/wave85_prompts_2026-10-18.md. Full entry in assistant_project.md (2026-10-18 03:30).
-Belief Update / ROI / Goal: none (coordination mechanics).
-Open Questions: worktrees not yet created.
-Next Step: relay wave 1 on the user's go.
+Date: 2026-11-09 18:50 IST
+Topic: Where Codex instructions are recorded
+Decision/Output: Told the user: checked instructions and verdicts are in docs/architecture/execution_state_equation.md section 14.4; each recording step is logged in llm_project_assistant.md; Codex's exact wording is in its own session file, with a temporary copy in the scratchpad.
+Belief Update / ROI / Goal: none (status answer).
+Open Questions: none new.
+Next Step: record the next Codex message.
 ---
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-07 01:40 IST
-Topic: Compacted-conversation summary shared (cross-link)
-Decision/Output: Workflow note only. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: none.
-Next Step: see assistant_project.md.
+Date: 2026-11-09 18:55 IST
+Topic: Codex capture published as a private artifact
+Decision/Output: Published the capture as Codex Instruction Log, https://claude.ai/artifact/WDb1fcUANSPT6N93WC9efm. Nine Codex messages word for word, 11:09 to 18:38 IST, each with its check: 2 confirmed, 4 partly, 2 usable, 1 progress note. It is a snapshot and does not update.
+Belief Update / ROI / Goal: none (publishing).
+Open Questions: Codex's reply on what the capture left out had not arrived at publish time.
+Next Step: record the next Codex message.
 ---
 
 ---
 📝 SESSION LOG ENTRY
-Date: 2026-11-07 06:10 IST
-Topic: EPIC-87 results page and trade_trace adapter built (cross-link)
-Decision/Output: Workflow note only: Claude built these alone on the user's order. Full entry in assistant_project.md (same timestamp).
-Belief Update / ROI / Goal: none (coordination).
-Open Questions: none.
-Next Step: see assistant_project.md.
+Date: 2026-11-09 19:00 IST
+Topic: Codex review of the capture recorded as row 30
+Decision/Output: Added row 30 to execution_state_equation.md section 14.4. Codex is right about what the capture file holds; the capture starts at 05:39 UTC by design and the missing items are rows 1 to 21. Two carried-over points corrected: the $270 gate does not run in the batch, and the $600 and server-midnight gaps are confirmed.
+Belief Update / ROI / Goal: none (recording).
+Open Questions: whether to add the earlier Codex messages to the published page.
+Next Step: record the next Codex message.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-09 19:15 IST
+Topic: Codex Instruction Log extended with the earlier messages
+Decision/Output: Republished https://claude.ai/artifact/WDb1fcUANSPT6N93WC9efm with all 34 Codex messages from 01:32 IST, word for word, with all 30 checked rows attached: 13 confirmed, 9 partly, 2 refuted, 2 stale, 1 reported, 3 usable. Snapshot; does not update.
+Belief Update / ROI / Goal: none (publishing).
+Open Questions: none new.
+Next Step: record the next Codex message.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-10
+Topic: Codex active session reviewed against code
+Decision/Output: Active session 01a1c1d7, 7 user messages (FundedNext tool, why M15, Account C match, minimum trades, fix flow bugs reusing infra). Codex built a trial replay page, audited floating loss on 68 windows, and is patching stop-gap fills in worktree codex/fundednext-flow. Confirmed in source: route walker calls pass no adverse_fill (strategy_execution.py:219, :536). Size on 4 finished M15 cells: 0-2 gapped stops per cell, at most +0.003R per trade. Replay recount for S1 LONG: 74 of 222 starts reach target by my method against Codex's 68; breach 17, timeout 131. No src or config writes on D: during the batch; batch at 14 of 34. Corrected the earlier "well under 1%" trial estimate in assistant_project.md.
+Belief Update / ROI / Goal: Goal: money on account C. Belief: trial target can be reached by variance on a no-edge high-frequency stream about a third of the time per 14-day window; that is not edge and the earlier under-1% figure applied only to the CRT line. Knowledge ROI: medium. Action: keep the gap fix out of D: until the batch ends.
+Open Questions: Codex's replay method for 68; merge of the gap fix after the batch.
+Next Step: read the full M15 batch; then the user decides on merging the gap fix.
 ---

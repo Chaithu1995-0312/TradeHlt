@@ -130,3 +130,23 @@ def test_new_http_routes_validate_queries(tmp_path, monkeypatch):
             assert error.value.code == expected
     finally:
         server.stop()
+
+
+def test_health_reports_file_the_latest_run_recorded(tmp_path):
+    run = tmp_path / "results" / "run_20260101_000000_XAUUSD"
+    run.mkdir(parents=True)
+    (run / "XAUUSD_summary.json").write_text("{}", encoding="utf-8")
+    csv = tmp_path / "data" / "mt5" / "W" / "XAUUSD_M15.csv"
+    csv.parent.mkdir(parents=True)
+    csv.write_text("timestamp,open,high,low,close,volume\n", encoding="utf-8")
+    assert system_health("XAUUSD", root=tmp_path)["run_source"]["status"] == "manifest_missing"
+    manifest = {"corpus": {"rows": 7, "start": "a", "end": "b", "ssot": {
+        "corpus_path": "data/mt5/W/XAUUSD_M15.csv", "corpus_sha256": "abc",
+        "clock": {"clock_id": "mt5_icmarkets_xau"}}}}
+    (run / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    src = system_health("XAUUSD", root=tmp_path)["run_source"]
+    assert src["status"] == "recorded" and src["recorded_path"] == "data/mt5/W/XAUUSD_M15.csv"
+    assert src["file"]["status"] == "observed" and src["rows"] == 7
+    manifest["corpus"]["ssot"]["corpus_path"] = "../../outside.csv"
+    (run / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert system_health("XAUUSD", root=tmp_path)["run_source"]["file"]["status"] == "refused"

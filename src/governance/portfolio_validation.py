@@ -358,6 +358,7 @@ def run_portfolio(
             strategy_id           = "",
             htf_clock_basis       = "count",
             htf_reset_exempt_sweep = False,
+            htf_reset_exempt_displacement = False,
             sl_anchor             = "displacement",
             session_window_basis  = "broker_static",
             exchange_session_windows = None,

@@ -3,8 +3,8 @@ const { useState, useEffect, useRef, useMemo } = React;
 
 function Panel({ title, children, id, style }) {
   return (
-    <section id={id} style={{ background: "var(--surface-card)", border: "1px solid #23364e", borderRadius: 12, overflow: "hidden", display: "flex", flexDirection: "column", ...style }}>
-      {title && <h2 style={{ fontSize: 14, margin: 0, padding: "10px 12px", borderBottom: "1px solid #23364e", fontWeight: 600 }}>{title}</h2>}
+    <section id={id} style={{ background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: 12, overflow: "hidden", display: "flex", flexDirection: "column", ...style }}>
+      {title && <h2 style={{ fontSize: 14, margin: 0, padding: "10px 12px", borderBottom: "1px solid var(--border-subtle)", fontWeight: 600 }}>{title}</h2>}
       <div style={{ padding: "10px 12px", overflow: "auto", flex: 1 }}>{children}</div>
     </section>
   );
@@ -29,7 +29,7 @@ function Chip({ children, completed }) {
 
 function Helper({ title, children }) {
   return (
-    <div style={{ border: "1px dashed #23364e", borderRadius: 8, padding: 8, marginTop: 8 }}>
+    <div style={{ border: "1px dashed var(--border-subtle)", borderRadius: 8, padding: 8, marginTop: 8 }}>
       <strong style={{ display: "block", fontSize: 12, marginBottom: 4, color: "var(--text-primary)", fontWeight: 600 }}>{title}</strong>
       <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{children}</div>
     </div>
@@ -38,7 +38,7 @@ function Helper({ title, children }) {
 
 function Pre({ children, style }) {
   return (
-    <pre style={{ background: "#091121", border: "1px solid #23364e", padding: 8, borderRadius: 8, maxHeight: 260, overflow: "auto", whiteSpace: "pre-wrap", margin: 0, fontFamily: "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace", fontSize: 12, color: "var(--text-muted)", ...style }}>
+    <pre style={{ background: "var(--surface-canvas)", border: "1px solid var(--border-subtle)", padding: 8, borderRadius: 8, maxHeight: 260, overflow: "auto", whiteSpace: "pre-wrap", margin: 0, fontFamily: "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace", fontSize: 12, color: "var(--text-muted)", ...style }}>
       {children}
     </pre>
   );
@@ -49,19 +49,19 @@ function Label({ children }) {
 }
 
 function Input(props) {
-  return <input {...props} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #23364e", background: "var(--surface-card)", color: "var(--text-primary)", fontFamily: "inherit", fontSize: 13, boxSizing: "border-box", ...props.style }} />;
+  return <input {...props} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border-subtle)", background: "var(--surface-card)", color: "var(--text-primary)", fontFamily: "inherit", fontSize: 13, boxSizing: "border-box", ...props.style }} />;
 }
 function Select(props) {
-  return <select {...props} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #23364e", background: "var(--surface-card)", color: "var(--text-primary)", fontFamily: "inherit", fontSize: 13, boxSizing: "border-box", ...props.style }}>{props.children}</select>;
+  return <select {...props} style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border-subtle)", background: "var(--surface-card)", color: "var(--text-primary)", fontFamily: "inherit", fontSize: 13, boxSizing: "border-box", ...props.style }}>{props.children}</select>;
 }
 function Button({ children, onClick, variant, style, autoWidth }) {
   const base = { cursor: "pointer", padding: "8px 12px", borderRadius: 8, color: "var(--text-primary)", fontFamily: "inherit", fontSize: 13, width: autoWidth ? "auto" : "100%", boxSizing: "border-box" };
   const variants = {
-    primary: { background: "#0c3342", border: "1px solid #15607d" },
-    ghost:   { background: "transparent", border: "1px solid #23364e", color: "var(--text-muted)" },
-    danger:  { background: "#2a0f12", border: "1px solid #ef4444", color: "#ef4444" },
+    primary: { background: "var(--action-primary)", border: "1px solid var(--action-primary)", color: "var(--action-on-primary)" },
+    ghost:   { background: "transparent", border: "1px solid var(--border-subtle)", color: "var(--text-muted)" },
+    danger:  { background: "var(--surface-card)", border: "1px solid var(--status-error)", color: "var(--text-primary)" },
   };
-  return <button onClick={onClick} style={{ ...base, ...(variants[variant || "primary"]), ...style }} onMouseEnter={e => e.currentTarget.style.filter = "brightness(1.12)"} onMouseLeave={e => e.currentTarget.style.filter = ""}>{children}</button>;
+  return <button type="button" onClick={onClick} style={{ ...base, ...(variants[variant || "primary"]), ...style }} onMouseEnter={e => e.currentTarget.style.filter = "brightness(1.12)"} onMouseLeave={e => e.currentTarget.style.filter = ""}>{children}</button>;
 }
 
 Object.assign(window, { Panel, StatusPill, Chip, Helper, Pre, Label, Input, Select, Button });

@@ -1,0 +1,27 @@
+{
+  "change_id": "research_execution_coverage_20261107",
+  "objective": "Show research-method coverage and recorded Trade Trace directly in exact research execution results. Scope the options to fields in the opened report.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_execution_coverage_20261107.impact.json",
+    "docs/governance/build_manifests/research_execution_coverage_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "src/control_plane/server.py",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/dashboard_api.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the execution coverage and recorded trace additions and the corresponding generated bundle hunks."
+}

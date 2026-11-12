@@ -105,6 +105,7 @@ def full_run(tmp_path, monkeypatch, request):
     cfg = replace(cfg, timeframe=timeframe, gap_reset_minutes=1920 if timeframe == "H4" else cfg.gap_reset_minutes,
                   htf_candles_per_range=4, warmup_candles=3,
                   htf_clock_basis='count', htf_reset_exempt_sweep=False,
+                  htf_reset_exempt_displacement=False,
                   sl_anchor='displacement', session_window_basis='broker_static',
                   exchange_session_windows=None, target_policy='fixed_r', trade_ttl_candles=None,
                   decider='resolver', entry_semantics=entry_semantics, retest_stop_guard=False,

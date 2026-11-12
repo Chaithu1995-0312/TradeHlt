@@ -1753,8 +1753,17 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     self._send_json(HTTPStatus.OK, payload)
                     return
                 if path == "/api/research_execution/list":
-                    from src.control_plane.research_execution import list_executions
-                    self._send_json(HTTPStatus.OK, list_executions(api.manager))
+                    from src.control_plane.research_execution import list_backtest_picker, list_executions
+                    try:
+                        payload = (
+                            list_backtest_picker(query.get("instrument", [""])[0])
+                            if query.get("view", [""])[0] == "picker"
+                            else list_executions(api.manager)
+                        )
+                    except ValueError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+                        return
+                    self._send_json(HTTPStatus.OK, payload)
                     return
                 if path == "/api/research_execution/result":
                     from src.control_plane.research_execution import execution_report
@@ -1763,6 +1772,14 @@ def create_handler(api: ControlPlaneAPI, dash_api: TradingDashboardAPI, report_a
                     except ValueError as exc:
                         self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
                         return
+                    self._send_json(HTTPStatus.OK, payload)
+                    return
+                if path == "/api/research_execution/chart":
+                    from src.control_plane.research_execution import execution_trade_chart
+                    try:
+                        payload = execution_trade_chart(query.get("execution_id", [""])[0], query.get("trade_id", [""])[0])
+                    except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+                        payload = {"ok": False, "error": str(exc)}
                     self._send_json(HTTPStatus.OK, payload)
                     return
                 if path == "/api/model_evidence":

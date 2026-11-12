@@ -1,0 +1,44 @@
+{
+  "change_id": "CH-definition-pages-from-registry-20261104",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "scripts/governance/build_definition_pages.py",
+    "tests/governance/test_definition_pages.py",
+    "HtmlArtifacts/fm_id_values.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "HtmlArtifacts/mkt_semantic_formulas.html",
+    "HtmlArtifacts/archive/fm_id_values.pre-generated-20261104.html",
+    "HtmlArtifacts/archive/fm_schema_names_aliases_formulas.pre-generated-20261104.html",
+    "HtmlArtifacts/archive/fm_formula_hardcoded_constants.pre-generated-20261104.html",
+    "HtmlArtifacts/archive/mkt_semantic_formulas.pre-generated-20261104.html",
+    "scripts/analysis/build_equation_map.py",
+    "tools/equation_map/template.html",
+    "HtmlArtifacts/equation_map.html",
+    "tests/test_equation_map_published.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "scripts/governance/seed_script_registry.py",
+    "docs/reference/script-matrix.md",
+    "docs/governance/build_manifests/CH-definition-pages-from-registry-20261104.impact.json",
+    "docs/governance/build_manifests/CH-definition-pages-from-registry-20261104.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/governance/test_definition_pages.py",
+    "tests/test_equation_chain.py",
+    "tests/test_equation_map_published.py",
+    "scripts/maintenance/check_governance_invariants.py --all (960 passed, 1 failed: tests/test_findings_export.py::test_on_disk_export_is_not_hand_edited, caused by another session's uncommitted docs/current-findings.md edit; not touched by this change)"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "completion_limit": "Nothing committed. The working tree holds other sessions' uncommitted src/, docs/ and HtmlArtifacts/ edits, and the green floor's one red (findings export) belongs to one of them. This change touches no src/, ontology or production config."
+}

@@ -1,0 +1,22 @@
+{
+  "change_id": "atlas_repository_navigation_20261112",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "HtmlArtifacts/markdown_viewer.html",
+    "scripts/atlas_update.py",
+    "docs/research/system_flow_atlas.sources.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/atlas_repository_navigation_20261112.impact.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_atlas_feature_usage.py",
+    "tests/test_script_registry.py"
+  ],
+  "repo_state_hash": "e3a85a929064+4ff087014141",
+  "completion_status": "INCOMPLETE",
+  "verification_notes": "73 focused tests passed. Headless Edge verified atlas navigation in both views, Markdown search, preview and source mode, mobile layout, empty and missing-file states, and the local directory-read flow with a simulated folder selection. Data checks verified 162 HTML fingerprints, 2468 Markdown paths, and matching embedded and downloadable snapshots. Completion validation is blocked by pre-existing governed changes in the shared worktree."
+}

@@ -1,18 +1,22 @@
 ﻿<!doctype html>
 <html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Live workflow — Control Plane architecture</title>
-<meta http-equiv="refresh" content="30"/>
 <style>
- body{font-family:Inter,system-ui,sans-serif;background:var(--surface-canvas);color:var(--text-primary);margin:0;padding:24px;line-height:1.45}
- a{color:var(--action-primary)} .card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:16px;margin:12px 0}
- .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#16303a;color:var(--action-primary);font-size:12px;margin:0 6px 6px 0}
- code,.mono{color:#fbbf24;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
- h1{font-size:20px;margin:0 0 8px} h3{margin:0 0 8px;font-size:14px;color:var(--text-muted)}
+ body{font-family:Inter,system-ui,sans-serif;background:var(--surface-canvas);color:var(--text-primary);margin:0;padding:clamp(16px,3vw,36px);padding-bottom:var(--appearance-clearance);line-height:1.55}
+ main{max-width:1050px;margin-inline:auto;overflow-wrap:anywhere}
+ a{color:var(--action-link);text-underline-offset:3px}
+ .card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:clamp(14px,2vw,22px);margin:14px 0}
+ .pill{display:inline-block;padding:3px 9px;border:1px solid var(--border-subtle);border-radius:999px;background:var(--surface-selected);color:var(--text-primary);font-size:12px;margin:0 6px 6px 0}
+ code,.mono{color:var(--text-primary);font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+ h1{font-size:clamp(22px,4vw,32px);margin:0 0 8px} h2{margin:0 0 8px;font-size:16px}
+ li+li{margin-top:4px}
  pre{background:var(--surface-canvas);border:1px solid var(--border-subtle);border-radius:8px;padding:12px;overflow:auto;max-height:320px;font-size:12px}
  .ok{color:#22c55e}.warn{color:#facc15}.bad{color:#ef4444}
 </style><link rel="stylesheet" href="../shared/theme.css">
 <script src="../shared/appearance.js"></script>
 </head><body>
+<main>
 <h1>Live monitoring — built architecture</h1>
 <p>Cloud Agents: <span class="bad">unavailable on plan</span>. Using Control Plane Workflow + <code>/flows</code> + <code>/workflow/nodes/…/context</code>.</p>
 <div class="card">
@@ -30,7 +34,7 @@
  </ul>
 </div>
 <div class="card">
- <h3>Architecture map (from module_role / runtime flow)</h3>
+ <h2>Architecture map (from module_role / runtime flow)</h2>
  <ol>
   <li><code>features.feature_pipeline</code> → <code>core.feature_store</code></li>
   <li><code>core.engine_runner</code> → fusion / decision</li>
@@ -40,14 +44,14 @@
 </div>
 
 <div class="card" id="alertsCard">
- <h3>Live alerts (<code>live_alert_v1</code>)</h3>
+ <h2>Live alerts (<code>live_alert_v1</code>)</h2>
  <p><span class="pill" id="alertCountPill">alerts</span>
     <span class="pill" id="alertActionPill">action</span>
     <span class="pill" id="alertBlockPill">blockers</span></p>
  <pre id="alertsSnap" style="max-height:220px">loading alerts.json…</pre>
 </div>
 <div class="card" id="chartStatusCard">
- <h3>Trade Chart bind status (REM-CRT-01)</h3>
+ <h2>Trade Chart bind status (REM-CRT-01)</h2>
  <p><span class="pill" id="boundPill">checking…</span>
     <span class="pill" id="costPill">cost</span>
     <span class="pill" id="playbookPill">playbook</span></p>
@@ -58,14 +62,20 @@
  <p style="color:var(--text-muted);font-size:13px">Schema: <code>live_chart_bind_v1</code> — desk chart binds engine occupancy; live rail stays unbound until REM-CRT-02.</p>
 </div>
 <div class="card">
- <h3>Live paper-run snapshot</h3>
+ <h2>Live paper-run snapshot</h2>
  <pre id="snap">loading state.json…</pre>
 </div>
+</main>
 <script>
+async function readSnapshot(file){
+  const response = await fetch(file, {cache:'no-store'});
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response.json();
+}
+
 async function tick(){
   try{
-    const r=await fetch('./state.json',{cache:'no-store'});
-    const j=await r.json();
+    const j = await readSnapshot('./state.json');
     document.getElementById('snap').textContent=JSON.stringify(j,null,2);
     const bound = !!j.chart_bound;
     const bp = document.getElementById('boundPill');
@@ -87,18 +97,38 @@ async function tick(){
       cl.href = j.architecture.urls.trade_chart;
     }
     const bl = document.getElementById("chartBindLine");
-    if (bl && j.chart_bind) {
-      bl.textContent = "bind " + (j.chart_bind.instrument||"") + " / api_run_id=" + (j.chart_bind.api_run_id||"") +
-        " / constructor=" + (j.chart_bind.constructor_id||"") + " / payload_ok=" + j.chart_bind.chart_payload_ok;
+    if (bl) {
+      const bind = j.chart_bind;
+      const rail = j.live_rail_chart_bound === false ? ("rail UNBOUND: " + (j.live_rail_chart_unbound_reason||"")) : "";
+      const binding = bind ? "bind " + (bind.instrument||"") + " / api_run_id=" + (bind.api_run_id||"") +
+        " / constructor=" + (bind.constructor_id||"") + " / payload_ok=" + bind.chart_payload_ok : "";
+      bl.textContent = [binding, rail].filter(Boolean).join(" | ");
     }
-    const rail = j.live_rail_chart_bound === false ? ("rail UNBOUND: " + (j.live_rail_chart_unbound_reason||"")) : "";
-    if (bl && rail) bl.textContent += " | " + rail;
-  }catch(e){ document.getElementById('snap').textContent=String(e); }
-});
-    const j=await r.json();
-    document.getElementById('snap').textContent=JSON.stringify(j,null,2);
   }catch(e){ document.getElementById('snap').textContent=String(e); }
 }
-tick(); setInterval(tick,4000);
+
+async function tickAlerts(){
+  const snap = document.getElementById('alertsSnap');
+  const counters = [
+    ['alertCountPill', 'Alerts', 'n_alerts'],
+    ['alertActionPill', 'Action', 'n_action'],
+    ['alertBlockPill', 'Blockers', 'n_blocker']
+  ];
+  try{
+    const alerts = await readSnapshot('./alerts.json');
+    snap.textContent = JSON.stringify(alerts, null, 2);
+    for (const [id, label, key] of counters) document.getElementById(id).textContent = `${label} ${alerts[key] ?? '—'}`;
+  }catch(e){
+    snap.textContent = String(e);
+    for (const [id, label] of counters) document.getElementById(id).textContent = `${label} —`;
+  }
+}
+
+function refresh(){
+  tick();
+  tickAlerts();
+}
+refresh();
+setInterval(refresh,4000);
 </script>
 </body></html>

@@ -1032,6 +1032,7 @@
     "timeframe": "M15",
     "sl_anchor": "displacement",
     "htf_reset_exempt_sweep": false,
+    "htf_reset_exempt_displacement": false,
     "session_window_basis": "broker_static",
     "htf_clock_basis": "calendar",
     "_comment_htf_clock_basis": "2026-10-18 user-authorized: count -> calendar. The reset clock now flips on calendar-true H4 boundaries (the parent_crt.timeframe grid, ParentCRTFeed rule; ids XAUUSD-HTFCAL-<period start>) instead of every 16th bar seen, so windows no longer depend on the corpus start and no longer drift across weekend/session gaps. Requires parent_crt.enabled=true. Measured on the XAUUSD slice bar 8624..2024-12-01 (diagnostic, n tiny): HTF-flip resets 192->211, sweeps 135->158, displacements 35->42, expansions 13->17, retests 5->3, trades opened 2->1. Rollback: count.",

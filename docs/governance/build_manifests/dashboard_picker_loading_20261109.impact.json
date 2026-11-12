@@ -1,0 +1,51 @@
+{
+  "change_id": "dashboard_picker_loading_20261109",
+  "objective": "Keep the instrument picker consistent with the selected symbol and make instrument, saved-run and research-report discovery independent of slower dashboard data. Prevent overlapping monitoring polls on the shared local server.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "src/control_plane/server.py",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/dashboard_api.py",
+    "tests/test_research_execution.py",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/shared.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/dashboard_picker_loading_20261109.impact.json",
+    "docs/governance/build_manifests/dashboard_picker_loading_20261109.completion.json",
+    "ui_kits/crt_dashboard/operations.jsx",
+    "ui_kits/control_plane/realApi.js"
+  ],
+  "authorities_inspected": [
+    "src/control_plane/server.py",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/dashboard_api.py",
+    "src/control_plane/run_trace_api.py",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/shared.jsx"
+  ],
+  "pre_build_search": "Preserve the existing symbol registry and run/report identity checks. Frontend changes stage read requests and isolate picker state. The optional workspace report listing uses existing recorded request metadata. No market quantities, formula logic, model promotion or execution changes apply.",
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "additional_checks": [
+    "Targeted recorded research listing test",
+    "Dashboard JavaScript suites and bundle check",
+    "Browser fixtures for picker timeout/retry and symbol switching",
+    "Cold and warm read-only listing measurement",
+    "tests/test_dashboard_run_scope.py",
+    "Monitoring poll scheduling check"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only the picker state and API-backed discovery changes, their tests, generated bundle and required change records."
+}

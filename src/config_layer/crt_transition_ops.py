@@ -115,6 +115,7 @@ def evaluate_setup_reset(
     current_clock_id: str,
     range_clock_id: str,
     htf_reset_exempt_sweep: bool,
+    htf_reset_exempt_displacement: bool,
     direction: int,
     close: float,
     disp_open: Optional[float],
@@ -127,8 +128,9 @@ def evaluate_setup_reset(
 
     Order: no range -> no reset; a live trade (OPEN/TP1) -> no reset; HTF clock flipped ->
     EXPANSION/RETEST protected from EVERY reset (including the two below), SWEEP protected when
-    ``htf_reset_exempt_sweep``, otherwise reset; same clock -> retrace then 1.618 extension
-    (``reset_geometry``).
+    ``htf_reset_exempt_sweep``, otherwise reset; DISPLACEMENT is not reset by the flip when
+    ``htf_reset_exempt_displacement`` and falls through to the retrace/extension rules;
+    same clock -> retrace then 1.618 extension (``reset_geometry``).
     """
     if not has_active_range:
         return False, ""
@@ -139,7 +141,8 @@ def evaluate_setup_reset(
             return False, ""
         if htf_reset_exempt_sweep and state_name == "SWEEP":
             return False, ""
-        return True, f"HTF changed: {range_clock_id} → {current_clock_id}"
+        if not (htf_reset_exempt_displacement and state_name == "DISPLACEMENT"):
+            return True, f"HTF changed: {range_clock_id} → {current_clock_id}"
     return evaluate_retrace_extension(
         direction=direction, close=close, disp_open=disp_open, disp_close=disp_close,
         sweep_price=sweep_price, retrace_reset_pct=retrace_reset_pct,

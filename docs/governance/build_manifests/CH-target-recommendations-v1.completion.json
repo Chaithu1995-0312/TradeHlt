@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-target-recommendations-v1",
+  "date_utc": "2026-11-11",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DEAD_CODE_REMOVAL"
+  ],
+  "declared_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/research/strategy_execution.py",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "archive/retired_execution_state_equation_2026-11-11/",
+    "archive/ARCHIVE_INDEX.md",
+    "userinvestigation/crt_link/run_thesis_entry.py",
+    "tests/test_target_recommendations.py",
+    "tests/semantics/trading/test_validator.py",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_target_recommendations.py + tests/test_firm_rules.py: 18 passed",
+    "semantic gate + doc citations + config reachability + active models: 270 passed, 2 skipped, 1 failed then fixed (test_v7 premise updated for A-12; 10 passed)",
+    "validate_all() == []",
+    "tests/test_crt_shared_resolver.py + tests/test_crt_state_resolver_sweep_geometry.py: 18 failed both with and without C1.4 (pre-existing: missing retest_flag_e01 supply, confirmation path)"
+  ],
+  "parity": {
+    "C1.4_active_w1": "v2_htfcrt_2026_08 Aug 7-Nov 7 2026: 1067 events both, 4 rows differ (bar 969 SHORT sweep -> LONG sweep at 970), 0 trades both",
+    "C1.4_wick_w1": "535 -> 512 events, same 3 trades",
+    "C1.4_wick_w2": "Nov 2025-May 2026 identical (912 events, 0 trades)",
+    "training": "engine events identical to before (497 sweeps, 307 displacements)"
+  },
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files.",
+  "production_behavior_changed": "YES (C1.4 only: a bar sweeping both sides of the range no longer starts a SHORT setup)"
+}

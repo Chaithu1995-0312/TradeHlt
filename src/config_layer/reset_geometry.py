@@ -7,9 +7,10 @@ extension reset at all, so its EXPANSION outlived moves the engine resets, and m
 handed the engine setups already past its own retrace limit (26 of 26 on XAUUSD M15).
 
 The rule, on the bar's close, given the setup's displacement candle and sweep:
-  * retrace (against direction only): LONG ``(disp_close - close) / |disp_close - disp_open|``
+  * retrace (against direction only): LONG ``(disp_close - close) / |disp_close - sweep_price|``
     when ``close < disp_close``; SHORT ``(close - disp_close) / move`` when ``close > disp_close``;
-    direction NONE or a zero body skips it. Reset when ``retrace >= retrace_reset_pct``.
+    direction NONE, no sweep price or a zero move skips it. Reset when ``retrace > retrace_reset_pct``
+    (strict). Changed 2026-11-11 (C5.4, TRS-03): before, the move was the displacement body and ``>=``.
   * extension (needs both sweep and displacement): ``size = |disp_close - sweep_price| * fib``;
     LONG resets at ``close >= sweep_price + size``; otherwise (SHORT, and NONE exactly as the
     engine always did) at ``close <= sweep_price - size``.
@@ -40,13 +41,19 @@ def evaluate_retrace_extension(
     if disp_open is None or disp_close is None:
         return False, ""
 
-    move = abs(disp_close - disp_open)
+    # target_state_equation.md C5.4 (user 2026-11-11; concept contract TRS-03): the retraced move is
+    # the ONE displacement move, from the sweep bar's wick (MKT-E01 sweep_extreme = ``sweep_price``)
+    # to the displacement close, and the breach is strict. It used to be the displacement candle's
+    # body with ``>=``. No sweep price -> no move -> no retrace reset (as the extension rule).
+    # The reason string is unchanged (terminal_reason_map keys on it).
     retrace = 0.0
-    if move > 0 and direction > 0 and close < disp_close:
-        retrace = (disp_close - close) / move
-    elif move > 0 and direction < 0 and close > disp_close:
-        retrace = (close - disp_close) / move
-    if retrace >= retrace_reset_pct:
+    if sweep_price is not None:
+        move = abs(disp_close - sweep_price)
+        if move > 0 and direction > 0 and close < disp_close:
+            retrace = (disp_close - close) / move
+        elif move > 0 and direction < 0 and close > disp_close:
+            retrace = (close - disp_close) / move
+    if retrace > retrace_reset_pct:
         return True, f"50% retrace hit (retrace={retrace:.3f})"
 
     if sweep_price is not None:

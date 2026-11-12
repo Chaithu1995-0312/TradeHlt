@@ -1,0 +1,53 @@
+{
+  "change_id": "dashboard_picker_loading_20261109",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "declared_files": [
+    "src/control_plane/server.py",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/dashboard_api.py",
+    "tests/test_research_execution.py",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/shared.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/dashboard_picker_loading_20261109.impact.json",
+    "docs/governance/build_manifests/dashboard_picker_loading_20261109.completion.json",
+    "ui_kits/crt_dashboard/operations.jsx",
+    "ui_kits/control_plane/realApi.js"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_dashboard_run_scope.py and targeted research picker/history tests",
+    "11 JavaScript tests",
+    "Dashboard bundle freshness check",
+    "Playwright picker fixture checks",
+    "Read-only discovery timings",
+    "git diff --check",
+    "Control Plane poll scheduling VM check",
+    "Same-process before/after saved-run discovery parity",
+    "Live listener reload and endpoint checks"
+  ],
+  "repo_state_hash": "d4a50a9bada9+44fcff9b8d7c",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "validation": [
+    "All 11 JavaScript tests passed and the dashboard bundle matches all 21 sources.",
+    "Browser fixtures verified instrument fallback and retry, saved-run retry, research picker retry, symbol switching, cached selection, empty states and deferred model/runtime requests.",
+    "Direct XAUUSD saved-run listing measured 1.702 seconds after the traversal change, compared with 4.784 seconds before. Compact XAUUSD research picker measured 0.998 seconds. The prior full all-instrument research listing took 8.923 seconds and local report files totaled about 80 MB.",
+    "Targeted Python regression run: 31 passed. One run-scope test asserted a full-ID ordering that differs from the implementation's existing folder chronology for nested IDs.",
+    "Same-process run discovery returned identical ordered IDs for XAUUSD, BTCUSDT and ETHUSDT. XAUUSD traversal took 4.416 seconds before and 1.106 seconds after.",
+    "Reloaded the local service after confirming 14 terminal jobs and no active jobs. The listener returned 17 instruments and three BTCUSDT compact research report entries. Some live XAUUSD calls still timed out under background polling load.",
+    "Monitoring now waits for pending reads before scheduling another poll and skips hidden tabs. The dashboard defers the strategy list until the Paper trading panel is open.",
+    "Completion validator ran the required tests and rejected undeclared governed worktree changes.",
+    "The isolated server returned HTTP 200 for 17 instruments in 0.232 seconds, 48 XAUUSD saved runs in 3.648 seconds, 123 XAUUSD research reports in 1.523 seconds and three BTCUSDT research reports in 0.899 seconds.",
+    "The latest live browser retry on the shared listener still timed out waiting for the instrument list. The instrument and BTCUSDT endpoints had returned successfully immediately after reloading the listener.",
+    "The Control Plane polling VM check passed. The final dashboard bundle matches 21 sources and all 11 JavaScript tests passed again."
+  ]
+}

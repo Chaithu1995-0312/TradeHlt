@@ -68,6 +68,42 @@ def _col(cols: dict[str, list], *names: str) -> list | None:
     return None
 
 
+def _ts19(ts: Any) -> str:
+    """'YYYY-MM-DD HH:MM:SS' from a str / datetime / Timestamp (T separator and offset dropped)."""
+    s = ts.isoformat(sep=" ") if hasattr(ts, "isoformat") else str(ts)
+    return s.strip().replace("T", " ")[:19]
+
+
+def label_bar_positions(
+    cols: dict[str, list], utc_ts: Sequence[Any], source_ts: Sequence[Any]
+) -> list[int]:
+    """Corpus bar position of every clean_labels row, verified against the corpus clock.
+
+    A label row carries `entry_index` (its corpus bar position) and `decision_ts` in whatever
+    clock its builder ran on: the 2026-07-23 build is broker-server time, while the corpus SSOT
+    now returns canonical UTC (F-120). Joining labels to bars by timestamp therefore attaches the
+    label of a bar 2-3 h away and still succeeds silently on M15. Join by position instead, and
+    refuse (ValueError) any row whose `decision_ts` is neither the UTC nor the source time of the
+    bar it names: a label built on a different corpus fails closed instead of misjoining.
+    """
+    idx = _col(cols, "entry_index")
+    ts_col = _col(cols, "decision_ts", "timestamp")
+    if idx is None or ts_col is None:
+        raise KeyError("clean_labels join needs entry_index and decision_ts")
+    n = len(utc_ts)
+    out: list[int] = []
+    for i, (ei, ts) in enumerate(zip(idx, ts_col)):
+        p = int(ei)
+        want = _ts19(ts)
+        if not 0 <= p < n or want not in (_ts19(utc_ts[p]), _ts19(source_ts[p])):
+            got = (_ts19(utc_ts[p]), _ts19(source_ts[p])) if 0 <= p < n else "out of range"
+            raise ValueError(
+                f"clean_labels row {i}: decision_ts {want} does not match bar {p} {got}"
+            )
+        out.append(p)
+    return out
+
+
 def _y_tp1(cols: dict[str, list]) -> list:
     y = _col(cols, "y_tp1")
     if y is None:

@@ -879,7 +879,7 @@
     "_comment_strategy_observation_schedule": "SB-03 (2026-10-27). WHEN strategy observation/state advances in BacktestRunner: 'candidate' = only on CRT trade-candidate bars (the historical behaviour); 'every_bar' = once per closed candle that has a feature row, after the engine step and independent of candidate approval. Strictly required, no code default. Phase 2c (active config only) flips this to every_bar after separate approval.",
     "strategy_observation_schedule": "candidate",
     "sl_anchor": "displacement",
-    "htf_reset_exempt_sweep": false,
+    "htf_reset_exempt_displacement": false, "htf_reset_exempt_sweep": false,
     "session_window_basis": "broker_static",
     "htf_clock_basis": "count",
     "htf_candles_per_range": 4,

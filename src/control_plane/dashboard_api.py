@@ -14,6 +14,7 @@ import csv
 import json
 import os
 import re
+import stat
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -110,6 +111,14 @@ def _hidden_run_ids(root: Path) -> set[str]:
     return set(ids)
 
 
+def _legacy_junction(entry: os.DirEntry) -> bool:
+    """Recognize Windows junctions on Python versions without DirEntry.is_junction."""
+    if os.name != "nt":
+        return False
+    metadata = entry.stat(follow_symlinks=False)
+    return metadata.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+
+
 def _iter_run_dirs(instrument: str, results_dir: Path | None = None):
     """Yield RunContext for every backtest run dir of ``instrument`` (oldest first).
 
@@ -124,14 +133,25 @@ def _iter_run_dirs(instrument: str, results_dir: Path | None = None):
     if not root.is_dir():
         return
     hidden = _hidden_run_ids(root)
-    for directory, child_dirs, _files in os.walk(root, followlinks=False):
-        parent = Path(directory)
-        child_dirs[:] = [name for name in child_dirs
-                         if not (parent / name).is_symlink() and not (parent / name).is_junction()
-                         and not (parent == root and name == RESULTS_ARCHIVE_NAME)]
-        if parent != root and _is_run_dir_name(parent.name, instrument) \
-                and parent.relative_to(root).as_posix() not in hidden:
-            found.append((parent.name, parent.relative_to(root).as_posix(), parent))
+    pending = [root]
+    is_junction = getattr(os.DirEntry, "is_junction", _legacy_junction)
+    while pending:
+        parent = pending.pop()
+        if parent != root and _is_run_dir_name(parent.name, instrument):
+            run_id = parent.relative_to(root).as_posix()
+            if run_id not in hidden:
+                found.append((parent.name, run_id, parent))
+        try:
+            with os.scandir(parent) as entries:
+                children = [
+                    Path(entry.path) for entry in entries
+                    if not (parent == root and entry.name == RESULTS_ARCHIVE_NAME)
+                    and entry.is_dir(follow_symlinks=False)
+                    and not is_junction(entry)
+                ]
+        except OSError:
+            continue
+        pending.extend(children)
     for _name, run_id, d in sorted(found, key=lambda t: (t[0], t[1])):
         # A trades csv (or summary json) confirms this is a real backtest run.
         if (d / f"{instrument}_trades.csv").exists() or (d / f"{instrument}_summary.json").exists():

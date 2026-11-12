@@ -270,7 +270,9 @@ ACCOUNT_GATE_OVERRIDE_KEYS: tuple[str, ...] = (
     "max_daily_loss_pct",
     "max_portfolio_risk_pct",
 )
-_ACCOUNT_ENTRY_KEYS: tuple[str, ...] = ("label", "total_capital_inr", "source")
+# firm_rules (2026-11-11): a prop firm's own limits on this account, read strictly by
+# core.firm_rules.FirmRules.from_account (target_state_equation.md Card 0 / C8d).
+_ACCOUNT_ENTRY_KEYS: tuple[str, ...] = ("label", "total_capital_inr", "source", "firm_rules")
 
 
 def _active_account(capital_management: Mapping, *, consumer: str) -> tuple[str, Mapping]:
@@ -302,6 +304,13 @@ def active_account_view(capital_management: Mapping, *, consumer: str) -> dict:
     _, account = _active_account(view, consumer=consumer)
     view.update({k: account[k] for k in ACCOUNT_RULE_OVERRIDE_KEYS if k in account})
     return view
+
+
+def account_change_pct(initial, final):
+    """Canonical account-money percentage projection; shared with passive reports."""
+    if not math.isfinite(initial) or initial <= 0 or not math.isfinite(final):
+        raise ValueError('Invalid account percentage basis')
+    return (final - initial) / initial * 100
 
 
 @dataclass(frozen=True)

@@ -36,7 +36,7 @@ _VALID_LIFECYCLE = (
 __all__ = [
     "FORMULA_REGISTRY", "compute_composition", "compute_derived", "compute_research",
     "validate_research_registry",
-    "validate_registry", "validate_semantic_registry",
+    "validate_registry", "validate_semantic_registry", "validate_event_bound_inputs",
     "load_structural_profiles", "validate_structural_profiles",
     "validate_crt_threshold_refs", "validate_review_ledger",
     "build_lineage_graph", "load_ontology", "_ONTOLOGY_PATH",
@@ -161,6 +161,84 @@ def validate_registry(ontology: dict | None = None) -> list[str]:
     problems.extend(validate_semantic_contracts(ont))
     problems.extend(_validate_spec_schema(ont))
     problems.extend(validate_research_registry(ont))
+    problems.extend(validate_event_bound_inputs(ont))
+    return problems
+
+
+def validate_event_bound_inputs(ontology: dict | None = None) -> list[str]:
+    """Data-shape check of the top-level `event_bound_inputs` section (CH-event-bound-inputs).
+
+    Pure data: it cannot import the CRT engine (the engine imports this package), so whether the named
+    engine fields / writer methods / CRT states really exist is proven by
+    tests/test_event_bound_inputs.py. Here: every key is a declared `base_inputs` leaf, every entry
+    carries the closed field set, and every value is in the vocabulary declared in
+    spec_schema.event_bound_inputs. An absent section is valid (older/synthetic ontologies).
+    """
+    ont = ontology or load_ontology()
+    section = ont.get("event_bound_inputs")
+    if section is None:
+        return []
+    vocab = (ont.get("spec_schema") or {}).get("event_bound_inputs") or {}
+    required = tuple(vocab.get("required_fields") or ())
+    if not required or not vocab.get("kinds"):
+        return ["spec_schema.event_bound_inputs: missing kinds / required_fields declaration"]
+    if not isinstance(section, dict):
+        return [f"event_bound_inputs: must be a mapping (got {type(section).__name__})"]
+    leaves = set(ont.get("base_inputs") or ())
+    kinds, scopes = set(vocab["kinds"]), set(vocab.get("scopes") or ())
+    candle_fields, equality = set(vocab.get("candle_fields") or ()), set(vocab.get("equality_values") or ())
+    problems: list[str] = []
+    for name, spec in section.items():
+        where = f"event_bound_inputs '{name}'"
+        if name not in leaves:
+            problems.append(f"{where}: not a declared base_inputs leaf (a binding refines a leaf, never mints one)")
+        if not isinstance(spec, dict):
+            problems.append(f"{where}: entry must be a mapping")
+            continue
+        for field in required:
+            if field not in spec:
+                problems.append(f"{where}: missing required field {field!r}")
+        unknown = set(spec) - set(required) - {"candle_field"}
+        if unknown:
+            problems.append(f"{where}: unknown field(s) {sorted(unknown)}")
+        if spec.get("kind") not in kinds:
+            problems.append(f"{where}: kind {spec.get('kind')!r} not in {sorted(kinds)}")
+        if spec.get("scope") not in scopes:
+            problems.append(f"{where}: scope {spec.get('scope')!r} not in {sorted(scopes)}")
+        if spec.get("kind") == "candle_field":
+            cf = spec.get("candle_field")
+            if cf not in candle_fields:
+                problems.append(f"{where}: candle_field {cf!r} not in {sorted(candle_fields)}")
+            elif not str(name).endswith(f"_{cf}"):
+                problems.append(f"{where}: name must end with _{cf} to match candle_field")
+        elif "candle_field" in spec:
+            problems.append(f"{where}: candle_field only applies to kind candle_field")
+        event, memory = spec.get("event"), spec.get("memory")
+        # `when`, not `on`: a bare `on:` key is the boolean True under YAML 1.1 (PyYAML).
+        if not isinstance(event, dict) or set(event) != {"state", "when"} or not event.get("when"):
+            problems.append(f"{where}: event must be {{state, when}} with a non-empty `when`")
+        elif event["state"] is None and spec.get("scope") != "BAR":
+            problems.append(f"{where}: event.state may be null only for scope BAR")
+        elif isinstance(event["state"], str) and not event["state"].isupper():
+            problems.append(f"{where}: event.state {event['state']!r} must be a CRT state name (UPPER_CASE)")
+        if not isinstance(memory, dict) or set(memory) != {"owner", "field"} or not all(memory.values()):
+            problems.append(f"{where}: memory must be {{owner, field}}, both non-empty")
+        for lf in ("written_by", "cleared_by", "other_holders", "evidence"):
+            if lf in spec and not isinstance(spec[lf], list):
+                problems.append(f"{where}: {lf} must be a list ([] when none), never null")
+        if not spec.get("written_by"):
+            problems.append(f"{where}: written_by must name at least one writer")
+        for w in list(spec.get("written_by") or []) + list(spec.get("cleared_by") or []):
+            if not (isinstance(w, str) and w.count(".") == 1 and all(w.split("."))):
+                problems.append(f"{where}: {w!r} must be 'Class.method'")
+        for h in spec.get("other_holders") or []:
+            if not (isinstance(h, dict) and set(h) == {"surface", "field", "equality"}
+                    and h.get("equality") in equality):
+                problems.append(f"{where}: other_holders entry {h!r} must be {{surface, field, equality in {sorted(equality)}}}")
+        if not spec.get("evidence"):
+            problems.append(f"{where}: evidence must be non-empty")
+        if not isinstance(spec.get("version"), int):
+            problems.append(f"{where}: version must be an int")
     return problems
 
 

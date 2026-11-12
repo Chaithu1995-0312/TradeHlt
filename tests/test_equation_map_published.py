@@ -88,7 +88,8 @@ def test_real_gaps_are_not_hidden_by_the_matcher(result):
     from features.registry import load_ontology
 
     items = {g["item"] for g in result["gaps"]}
-    assert {"SP-014", "spread_pct"} <= items                        # genuinely undeclared today
+    assert "spread_pct" in items                                    # genuinely undeclared today
+    assert "SP-014" not in items                                    # registered in the ontology (restored 2026-11-04)
     assert not any(re.fullmatch(r"FM-\d{3}", i) for i in items)     # a registered FM id is never a gap
     assert not items & set(load_ontology()["base_inputs"])          # a declared leaf is never a gap
 

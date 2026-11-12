@@ -18,6 +18,7 @@ import argparse
 from collections import Counter
 import dataclasses
 from datetime import datetime, timezone
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -512,24 +513,65 @@ def _report_summary(report):
     return summary
 
 
+def _execution_folders():
+    if not OUTPUT.is_dir():
+        return []
+    folders = [folder for folder in OUTPUT.iterdir() if folder.is_dir() and re.fullmatch('[a-f0-9]{64}', folder.name)]
+    return sorted(folders, key=lambda folder: _launch_time(folder) or 0, reverse=True)
+
+
+def _launch_time(folder):
+    claim = folder / 'launch_claim.json'
+    return claim.stat().st_mtime if claim.is_file() else None
+
+
+def _request_metadata(folder):
+    plan = json.loads((folder / 'request.json').read_text(encoding='utf-8'))
+    return {
+        'request': {**plan['request'], 'method': _plan_method(plan)},
+        'source': {key: plan['source'][key] for key in ('timeframe', 'start_utc', 'end_utc')},
+        'timeframe': plan_timeframe(plan),
+        'config_version': plan['config'].get('version'),
+    }
+
+
+def list_backtest_picker(instrument, limit=200):
+    """List report locations and request metadata for one workspace instrument."""
+    if not re.fullmatch(r'[A-Z0-9_.-]{1,64}', instrument):
+        raise ValueError('Choose a valid instrument for the research report picker')
+    rows = []
+    for folder in _execution_folders():
+        try:
+            if _execution_report_path(folder) is None:
+                continue
+            metadata = _request_metadata(folder)
+            request = metadata['request']
+            if request['instrument'] != instrument or request['method'] not in ('account_backtest', 'holdout'):
+                continue
+            launched_at = _launch_time(folder)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        rows.append({
+            'execution_id': folder.name,
+            'launched_at': datetime.fromtimestamp(launched_at, timezone.utc).isoformat() if launched_at is not None else None,
+            'report_available': True,
+            **metadata,
+        })
+        if len(rows) >= limit:
+            break
+    return {'ok': True, 'executions': rows}
+
+
 def list_executions(manager, limit=200):
     """Every research launch of this route, newest first, with live job state and result summary."""
     rows = []
-    if not OUTPUT.is_dir():
-        return {'ok': True, 'executions': rows}
-    folders = [f for f in OUTPUT.iterdir() if f.is_dir() and re.fullmatch('[a-f0-9]{64}', f.name)]
-    folders.sort(key=lambda f: (f / 'launch_claim.json').stat().st_mtime if (f / 'launch_claim.json').is_file() else 0, reverse=True)
-    for folder in folders[:limit]:
+    for folder in _execution_folders()[:limit]:
         row = {'execution_id': folder.name, 'job': None, 'summary': None, 'error': None}
         try:
-            claim = folder / 'launch_claim.json'
-            row['launched_at'] = datetime.fromtimestamp(claim.stat().st_mtime, timezone.utc).isoformat() if claim.is_file() else None
+            launched_at = _launch_time(folder)
+            row['launched_at'] = datetime.fromtimestamp(launched_at, timezone.utc).isoformat() if launched_at is not None else None
             if (folder / 'request.json').is_file():
-                plan = json.loads((folder / 'request.json').read_text(encoding='utf-8'))
-                row['request'] = {**plan['request'], 'method': _plan_method(plan)}
-                row['source'] = {key: plan['source'][key] for key in ('timeframe', 'start_utc', 'end_utc')}
-                row['timeframe'] = plan_timeframe(plan)
-                row['config_version'] = plan['config'].get('version')
+                row.update(_request_metadata(folder))
             row['retries'] = len(list(folder.glob('retry_*.json')))
             if (folder / 'job.json').is_file():
                 pointer = json.loads((folder / 'job.json').read_text(encoding='utf-8'))
@@ -543,11 +585,119 @@ def list_executions(manager, limit=200):
     return {'ok': True, 'executions': rows}
 
 
-def execution_report(execution_id):
-    folder = _folder(execution_id)
+def _execution_report_path(folder):
     path = folder / 'report.json'
     if not path.is_file():
-        return {'ok':True,'execution_id':execution_id,'report':None}
+        return None
     if not path.resolve().is_relative_to(OUTPUT.resolve()) or path.stat().st_size > 64 * 1024 * 1024:
         raise ValueError('Invalid research result artifact')
-    return {'ok':True,'execution_id':execution_id,'report':json.loads(path.read_text(encoding='utf-8'))}
+    return path
+
+
+def execution_report(execution_id):
+    path = _execution_report_path(_folder(execution_id))
+    report = json.loads(path.read_text(encoding='utf-8')) if path is not None else None
+    return {'ok': True, 'execution_id': execution_id, 'report': report}
+
+
+@lru_cache(maxsize=4)
+def _execution_chart_frame(file_key, instrument, source_timeframe, source_sha, clock_id, projection_json):
+    """Reuse a verified projection across trades from the same source file."""
+    import pandas as pd
+    from data_ingestion.corpus_store import load
+
+    # The report pins the bytes of the corpus already admitted by the executor.
+    if _hash(file_key[0]) != source_sha:
+        raise ValueError('The research candle source changed since execution')
+    corpus = load(file_key[0], instrument, source_timeframe, sequence_check=False)
+    if corpus.sha256 != source_sha or getattr(corpus.clock, 'clock_id', None) != clock_id:
+        raise ValueError('The research candle source or clock changed since execution')
+    frame = corpus.frame(parse_dates=['timestamp'])
+    frame['timestamp'] = pd.to_datetime(frame['timestamp'], utc=True).dt.tz_localize(None)
+    return project_source(corpus, frame, json.loads(projection_json)) if projection_json else frame
+
+
+def execution_trade_chart(execution_id: str, trade_id: str = '') -> dict:
+    """Read the pinned execution window or focus it on one recorded trade."""
+    import pandas as pd
+
+    if not isinstance(trade_id, str) or len(trade_id) > 128:
+        raise ValueError('Invalid research trade ID')
+    report = execution_report(execution_id)['report']
+    if not isinstance(report, dict) or report.get('execution_id') != execution_id:
+        raise ValueError('No matching research report is available')
+    selection = report['selection']
+    if selection.get('method', 'account_backtest') not in ('account_backtest', 'holdout'):
+        raise ValueError('This research method does not record booked trades')
+    source, evaluation = report['source'], report['evaluation']
+    instrument, timeframe = selection['instrument'], evaluation['timeframe']
+    source_clock = source['clock']
+    if source_clock['status'] != 'RESOLVED' or not source_clock.get('clock_id'):
+        raise ValueError('The research candle source has no verified clock')
+    if evaluation.get('clock_id', source_clock['clock_id']) != source_clock['clock_id']:
+        raise ValueError('The evaluation clock differs from the research candle source')
+    trade = None
+    if trade_id:
+        matches = [row for row in report.get('trades', []) if row.get('trade_id') == trade_id]
+        if len(matches) != 1:
+            raise ValueError('Trade ID does not uniquely identify a trade in this execution')
+        trade = matches[0]
+        clock = trade['bar_time']
+        if (trade.get('instrument', instrument) != instrument or clock['timeframe'] != timeframe
+                or clock.get('clock_id') != source_clock['clock_id']):
+            raise ValueError('The trade has no matching recorded instrument, timeframe and clock')
+    data_root = (ROOT / 'data').resolve()
+    path = ROOT / source['path']
+    if not path.is_relative_to(data_root):
+        raise ValueError('Research candle source is outside the repository data directory')
+    path = path.resolve()
+    if not path.is_relative_to(data_root) or not path.is_file() or path.suffix.lower() != '.csv':
+        raise ValueError('The recorded research candle source is unavailable')
+
+    projection = evaluation.get('projection')
+    if projection is not None:
+        if projection.get('rule') != timeframe:
+            raise ValueError('The recorded projection does not match the execution timeframe')
+    elif timeframe != source['timeframe']:
+        raise ValueError('The recorded execution has no matching candle projection')
+    stat = path.stat()
+    file_key = (path, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+    frame = _execution_chart_frame(file_key, instrument, source['timeframe'], source['sha256'],
+                                   source_clock['clock_id'], json.dumps(projection, sort_keys=True) if projection else '')
+    current_stat = path.stat()
+    if file_key[1:] != (current_stat.st_size, current_stat.st_mtime_ns, current_stat.st_ctime_ns):
+        raise ValueError('The research candle source changed during chart loading')
+    frame = frame.loc[frame.timestamp.between(utc(evaluation['start_utc']), utc(evaluation['end_utc']))]
+    stamps = pd.Index(frame.timestamp)
+    if not stamps.is_unique or not stamps.is_monotonic_increasing:
+        raise ValueError('The research candle timestamps are invalid')
+    if not len(stamps) or (evaluation.get('source_rows') is not None
+                           and len(stamps) != evaluation['source_rows']):
+        raise ValueError('The candle count differs from the recorded evaluation window')
+    limit = 5000
+    entry, exit_, levels = None, None, {}
+    if trade is None:
+        window = frame.tail(limit)
+    else:
+        entry = utc(clock['fill_bar']['bar_open_utc'])
+        exit_ = utc(clock['exit_bar']['bar_open_utc'])
+        start, end = stamps.get_indexer([entry, exit_])
+        if start < 0 or end < start:
+            raise ValueError('The recorded trade bars do not match this execution window')
+        if end - start >= limit:
+            raise ValueError('This trade spans more candles than the chart can display')
+        first = max(0, end - limit + 1, start - 12)
+        window = frame.iloc[first:min(end + 13, first + limit)]
+        levels = {'entry_fill': trade.get('entry_price_fill'), 'exit_fill': trade.get('exit_price_fill'),
+                  'sl': trade.get('effective_stop_price') if trade.get('effective_stop_price') is not None else trade.get('sl_price'),
+                  'tp1': trade.get('tp1_price'), 'tp2': trade.get('tp2_price')}
+    bars = [{'time':row.timestamp.isoformat(), 'open':float(row.open), 'high':float(row.high),
+             'low':float(row.low), 'close':float(row.close)} for row in window.itertuples(index=False)]
+    return {
+        'ok': True, 'execution_id': execution_id, 'trade_id': trade_id,
+        'instrument': instrument, 'timeframe': timeframe, 'source_sha256': source['sha256'],
+        'bars': bars, 'evaluation_bars': len(stamps),
+        'entry_bar': entry.isoformat() if entry is not None else None,
+        'exit_bar': exit_.isoformat() if exit_ is not None else None,
+        'levels': levels,
+    }

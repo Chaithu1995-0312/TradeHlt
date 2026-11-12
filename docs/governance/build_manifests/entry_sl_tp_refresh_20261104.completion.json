@@ -1,0 +1,10 @@
+{
+  "change_id": "entry_sl_tp_refresh_20261104",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": ["HtmlArtifacts/entry_sl_tp_investigation.html", "assistant_project.md", "docs/governance/build_manifests/entry_sl_tp_refresh_20261104.impact.json"],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope_note": "Report edits implemented. Documentation floors: 17 passed, one stale-findings warning. Desktop and 390px mobile browser checks passed; mobile page width equals viewport width. validate-completion executed required checks and remained BLOCKED by six pre-existing governed file changes and the pre-existing live-hook behavior diff. Those changes are not task-owned. No backtest or runtime edit.",
+  "validation_repo_state": "5f7a801f7f5e+a69ade2bc55c"
+}

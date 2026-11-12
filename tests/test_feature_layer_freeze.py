@@ -123,10 +123,11 @@ def test_schema_pins_match():
 
 def _run_vector(path: Path) -> tuple[np.ndarray, int, int]:
     from features.feature_pipeline import FeaturePipeline
+    from features.market_calendar import calendar_for_instrument
 
     df = pd.read_csv(path)
     n_in = len(df)
-    _out_df, vectors = FeaturePipeline(df).run()
+    _out_df, vectors = FeaturePipeline(df, calendar=calendar_for_instrument("XAUUSD")).run()
     v = np.ascontiguousarray(vectors)
     return v, n_in, int(v.shape[0])
 

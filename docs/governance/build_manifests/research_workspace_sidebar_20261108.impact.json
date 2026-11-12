@@ -1,0 +1,37 @@
+{
+  "change_id": "research_workspace_sidebar_20261108",
+  "objective": "Enable the existing research trade sidebar links in Client Workspace after the selected report passes the same execution and instrument checks.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_workspace_sidebar_20261108.impact.json",
+    "docs/governance/build_manifests/research_workspace_sidebar_20261108.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/shared.jsx",
+    "src/control_plane/server.py",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/dashboard_api.py"
+  ],
+  "pre_build_search": "Use the existing report identity checks, research sidebar routes and workspace URL formatter. No formula, market ontology, model, configuration or execution authority changes apply.",
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "additional_checks": [
+    "node --test ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "node ui_kits/crt_dashboard/build.cjs --check",
+    "Browser check of research report selection and same-execution sidebar routing"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only the workspace sidebar report wiring, shared research navigation helper and this task's tests, generated bundle and records. Existing concurrent changes are outside this scope."
+}

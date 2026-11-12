@@ -1,0 +1,18 @@
+{
+  "change_id": "workspace_research_backtest_picker_20261107",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/workspace_research_backtest_picker_20261107.impact.json",
+    "docs/governance/build_manifests/workspace_research_backtest_picker_20261107.completion.json"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE"
+}

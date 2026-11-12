@@ -3,11 +3,7 @@ from __future__ import annotations
 import math
 
 
-def account_change_pct(initial,final):
-    """Canonical percentage projection of account money (FM-153 report basis)."""
-    if not math.isfinite(initial) or initial<=0 or not math.isfinite(final):
-        raise ValueError('Invalid account percentage basis')
-    return (final-initial)/initial*100
+from core.position_sizing import account_change_pct
 
 
 def calculate(*,rows,config,instrument,report):

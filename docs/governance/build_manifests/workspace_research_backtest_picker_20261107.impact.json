@@ -1,0 +1,28 @@
+{
+  "change_id": "workspace_research_backtest_picker_20261107",
+  "objective": "Show research backtest reports beside saved backtests in Client Workspace and clear the report URL when leaving Research History.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/workspace_research_backtest_picker_20261107.impact.json",
+    "docs/governance/build_manifests/workspace_research_backtest_picker_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "src/control_plane/dashboard_api.py",
+    "src/control_plane/research_execution.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the workspace picker, URL cleanup, regression checks and associated bundle hunks."
+}

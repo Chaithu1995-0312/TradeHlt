@@ -1,0 +1,19 @@
+{
+  "change_id": "xau_btc_tracing_audit_20261106",
+  "objective": "Append the required audit session log. The runnable read-only Playwright audit and report are delivered outside the repository.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/governance/build_manifests/xau_btc_tracing_audit_20261106.impact.json",
+    "docs/governance/build_manifests/xau_btc_tracing_audit_20261106.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this appended session entry and its two manifests; preserve concurrent workspace changes."
+}

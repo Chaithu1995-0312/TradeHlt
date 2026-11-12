@@ -1,0 +1,20 @@
+{
+  "change_id": "shared_workspace_selection_20261107",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "assistant_project.md",
+    "docs/governance/build_manifests/shared_workspace_selection_20261107.impact.json",
+    "docs/governance/build_manifests/shared_workspace_selection_20261107.completion.json"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE"
+}

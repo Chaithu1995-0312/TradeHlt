@@ -1,0 +1,38 @@
+{
+  "change_id": "research_backtest_sidebar_chart_20261107",
+  "objective": "Enable research-backtest Trade Explorer, Trade Trace, Rejections and Trade Chart from the sidebar. Project chart candles from the report's verified source and recorded bar clock.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "src/control_plane/research_execution.py",
+    "src/control_plane/server.py",
+    "tests/test_research_execution.py",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/shared.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_backtest_sidebar_chart_20261107.impact.json",
+    "docs/governance/build_manifests/research_backtest_sidebar_chart_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "src/control_plane/server.py",
+    "src/control_plane/research_execution.py",
+    "src/research/strategy_execution.py",
+    "src/research/timeframe_build.py",
+    "src/data_ingestion/corpus_store.py",
+    "src/control_plane/dashboard_api.py",
+    "ui_kits/crt_dashboard/"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert this read-only endpoint, report navigation, chart presentation and matching test."
+}

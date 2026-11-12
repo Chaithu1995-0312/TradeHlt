@@ -5,6 +5,15 @@ Status: IMPLEMENTED. Required construction completion remains BLOCKED by existin
 IDs: FM-142 through FM-239 and SP-012 through SP-014. All 178 prior id-bearing records are unchanged.
 No frozen runtime entry, production config, feature vector or engine accounting formula is changed.
 
+CORRECTED 2026-11-12 (registry re-port; this document is the 2026-10-18 point-in-time record and its tables below are
+kept as written): the ontology migration renumbered the L-A identities. Authoritative now: Confirmation FM-243,
+Stop FM-244, Targets FM-245, Trail FM-246, P&L FM-247, RR FM-248, Size FM-249 (formerly FM-145..151; FM-145 today
+names `zone_proximity`). Producer hashes, citations and source text were re-snapshotted against current source; six
+producers had real changes and were re-read (reset retrace, journal swap weighting, candle polarity output, expansion
+telemetry, engine intent policy reads, build_trade risk and TP2). The 12-file source-surface baseline is NOT yet
+re-reviewed. Authority: `configs/formulas/market_ontology.yaml` (`decision_chain_*`); line numbers in the tables below
+are the 2026-10-18 ones.
+
 ## Fifteen decision-chain steps
 
 Each row names one primary producer/output. Displacement lists its already-registered primitive components;

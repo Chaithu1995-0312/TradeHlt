@@ -1,0 +1,45 @@
+{
+  "change_id": "CH-thesis-entry-v1",
+  "date_utc": "2026-11-10",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "declared_files": [
+    "src/config_layer/crt_engine_v2.py",
+    "src/research/state_entry/event_link.py",
+    "src/research/state_entry/thesis_entry.py",
+    "userinvestigation/crt_link/run_thesis_entry.py",
+    "tests/research/test_thesis_entry.py",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_2026_11.json",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/research_thesis_entry.yaml",
+    "tests/governance/test_representation_registry.py",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "active_models.yaml",
+    "docs/architecture/execution_state_equation.md",
+    "docs/topics/crt-spine.md",
+    "docs/implementation_plan/s1-crt-thesis-alignment-design-2026-11-10.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-thesis-entry-v1.impact.json",
+    "docs/governance/build_manifests/CH-thesis-entry-v1.completion.json"
+  ],
+  "checks_executed": [
+    "semantics.registry.validate_all() == []",
+    "tests/semantics + test_concept_contracts + test_representation_registry + test_terminal_reason_map + test_concept_grounding: 244 passed, 2 skipped",
+    "tests/research/test_thesis_entry.py + tests/research/test_crt_event_link.py: 22 passed",
+    "tests/test_doc_citations.py, tests/test_active_models_registry.py, tests/semantics/trading/test_plan.py, tests/research/test_sl_anchor_oracle_parity.py, tests/test_crt_one_position.py, tests/test_crt_setup_handover.py: 70 passed"
+  ],
+  "known_reds_not_from_this_change": "tests/test_entry_chain.py: 13 failures, build_trade refuses with RISK_SCORE_OR_POLICY_UNAVAILABLE when called without a risk engine (the refusal sits after the target arithmetic; same class as the recorded test_crt_replay_runner reds).",
+  "parity": {
+    "structural_tp2": "wickedge version, XAUUSD M15 2026-08-07..11-07, before vs after the extraction: 576 events identical, 4 trades identical except crt_package_sha256",
+    "fixed_r": "sl_sweep shadow before vs v2_htfcrt_throughput_tau55_sess59_wick_2026_11 after: 535 events identical, 3 trades identical except crt_package_sha256"
+  },
+  "behavior_change_declared": "None in the engine. New research path and new inactive version only.",
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files this change cannot declare truthfully.",
+  "production_behavior_changed": "NO"
+}

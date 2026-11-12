@@ -193,6 +193,19 @@ Concept contracts TRS-01…08 (thesis, objective, invalidation, entry, stop, tar
 | D2-7 | Trade intent (`liq_sweep`, `pullback`, `breakout`, `reversal`) is an identity-bearing parameter of TRS-06 target 1, not a concept. |
 | D2-8 | Slice 2 is implemented by Grok and reviewed by Claude; no separate audit (user). |
 
+Amendment A-11 (§13, user decision 2026-11-10): TRS-04 `entry_semantics` gains a second contract
+value, `displacement_close`: the plan is decided and filled at the close of the MKT-E04 bar on which
+the thesis is born (D2-1). Reason: the retest entry occurs about once a month on XAUUSD M15, too
+rarely to measure. It is a research replay only (`research.state_entry.thesis_entry`, representation
+shard `research_thesis_entry`); the engine's `setup.entry_semantics` values are unchanged and no
+engine or live entry uses it. D2-4 stands for the engine. No economic claim.
+
+Amendment A-12 (§13, user decision 2026-11-11): TRS-04 `approval_bar_close` moves from a legacy
+value to a contract value. The plan is decided and filled at the close of the approving bar and
+exits are walked from the next bar, so I-6 holds. It is the active config's entry since 2026-10-23
+(F-124) and every current measurement uses it; `resting_order` stays a contract value. This
+refines D2-4, which predates the confirmation-close entry. `approval_bar_legacy` stays legacy (F-110).
+
 ## 14. Slice 3 — Decision/Execution layer (user decisions 2026-10-02)
 
 Concept contracts DEX-01…09: position_size, portfolio_admission, fill, approval, position,

@@ -92,6 +92,7 @@ def test_wick_check_needs_positive_atr():
 _RESET = dict(
     has_active_range=True, trade_live=False, state_name="DISPLACEMENT",
     current_clock_id="H1", range_clock_id="H1", htf_reset_exempt_sweep=False,
+    htf_reset_exempt_displacement=False,
     direction=1, close=105.0, disp_open=100.0, disp_close=110.0, sweep_price=99.0,
     retrace_reset_pct=0.5, extension_reset_fib=1.618,
 )
@@ -122,8 +123,11 @@ def test_htf_flip_resets_other_states_and_sweep_unless_exempt():
 
 
 def test_same_clock_falls_through_to_retrace_and_extension():
-    assert _reset(close=105.0)[0] is True            # retrace 0.5 of a 10-point body
-    assert _reset(close=105.01) == (False, "")
+    # C5.4 / TRS-03 (2026-11-11): the move is sweep wick (99) -> displacement close (110) = 11 points,
+    # and the breach is strict: half of it is 104.5, which does not reset; 104.49 does.
+    assert _reset(close=104.49)[0] is True
+    assert _reset(close=104.5) == (False, "")
+    assert _reset(close=105.0) == (False, "")        # 0.5 of the 10-point body: no longer the rule
     assert _reset(close=200.0)[1].startswith("1.618 extension hit")
 
 

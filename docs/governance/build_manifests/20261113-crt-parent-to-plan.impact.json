@@ -1,0 +1,9 @@
+{
+  "change_id": "20261113-crt-parent-to-plan",
+  "objective": "Record the H4-to-M15 setup and trade pricing equation with its existing authorities and reuse boundaries.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/architecture/crt_parent_to_trade_equation.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove the equation note and the session log entry created for this change."
+}

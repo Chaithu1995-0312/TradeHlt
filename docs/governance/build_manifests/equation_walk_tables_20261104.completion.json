@@ -1,0 +1,65 @@
+{
+  "change_id": "equation_walk_tables_20261104",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/representation_registry/live_rail.yaml",
+    "scripts/analysis/build_equation_map.py",
+    "scripts/atlas_update.py",
+    "scripts/governance/seed_script_registry.py",
+    "src/core/position_sizing.py",
+    "src/core/ultron_live_adapter.py",
+    "src/research/passive_benchmark.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/live_engine_hook.py",
+    "src/runtime/live_rail_feeder.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "src/runtime/strategy_order_boundary.py",
+    "tests/test_live_rail_hook_xor.py",
+    "tests/test_strategy_order_boundary.py",
+    "scripts/governance/build_definition_pages.py",
+    "tests/governance/test_definition_pages.py",
+    "tests/test_equation_map_published.py",
+    "tools/equation_map/template.html",
+    "HtmlArtifacts/equation_map.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/equation_walk_tables_20261104.impact.json"
+  ],
+  "preexisting_governed_changes": [
+    "configs/formulas/representation_registry/live_rail.yaml",
+    "scripts/atlas_update.py",
+    "scripts/governance/seed_script_registry.py",
+    "src/core/position_sizing.py",
+    "src/core/ultron_live_adapter.py",
+    "src/research/passive_benchmark.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/live_engine_hook.py",
+    "src/runtime/live_rail_feeder.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "src/runtime/strategy_order_boundary.py",
+    "tests/test_live_rail_hook_xor.py",
+    "tests/test_strategy_order_boundary.py",
+    "scripts/governance/build_definition_pages.py",
+    "tests/governance/test_definition_pages.py",
+    "tests/test_equation_map_published.py"
+  ],
+  "task_owned_changes": [
+    "tools/equation_map/template.html table rendering/styles/encoding only",
+    "scripts/analysis/build_equation_map.py removal of 1500-character walk-card cutoff only",
+    "HtmlArtifacts/equation_map.html regenerated"
+  ],
+  "checks_executed": [
+    "tests/test_equation_map_published.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_script_registry.py"
+  ],
+  "repo_state_hash": "6a6ce91cea88+eab796c24b82",
+  "completion_status": "COMPLETE",
+  "results": {
+    "checks": "71 passed; final publisher check 5 passed",
+    "browser": "8 cards, 10 HTML tables, no JavaScript errors; displacement has all 7 rows and absolute-value pipes preserved; custom Output/Equation/Meaning headers retained; 390px mobile document width equals viewport and table keyboard scrolling works; tab navigation restores all cards",
+    "completion": "validate-completion passed"
+  },
+  "rollback_boundary": "Only this task's presentation/cutoff-removal hunks, generated page and log; preserve pre-existing shared edits."
+}

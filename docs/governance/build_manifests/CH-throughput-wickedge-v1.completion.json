@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-throughput-wickedge-v1",
+  "date_utc": "2026-11-10",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "declared_files": [
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wickedge_2026_11.json",
+    "docs/architecture/execution_state_equation.md",
+    "docs/topics/crt-spine.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-throughput-wickedge-v1.impact.json",
+    "docs/governance/build_manifests/CH-throughput-wickedge-v1.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_config_reachability.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_topic_docs.py",
+    "tests/test_doc_citations.py (30 passed, 2026-11-10)"
+  ],
+  "parity": {
+    "new_version": "XAUUSD M15 2026-08-07..11-07: 576 events, 4 trades, -1.0668R, identity VERIFIED; 2025-11-24..2026-05-21: 913 events, 1 trade, -0.3327R, identity VERIFIED"
+  },
+  "behavior_change_declared": "Only on the new inactive version.",
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files this change cannot declare truthfully.",
+  "production_behavior_changed": "NO"
+}

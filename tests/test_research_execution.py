@@ -12,6 +12,54 @@ from features.feature_schema import CANONICAL_FEATURES
 from core.position_sizing import AccountRules
 
 
+def test_execution_trade_chart_uses_recorded_trade_bars_and_refuses_changed_source(tmp_path, monkeypatch):
+    import pandas as pd
+
+    path = tmp_path / 'data' / 'XAUUSD_M15.csv'
+    path.parent.mkdir()
+    path.touch()
+    monkeypatch.setattr(execution, 'ROOT', tmp_path)
+    execution_id = 'a' * 64
+    stamps = pd.date_range('2025-01-02 12:00', periods=4, freq='15min')
+    frame = pd.DataFrame({'timestamp': stamps, 'open': 100, 'high': 101, 'low': 99, 'close': 100})
+    corpus = SimpleNamespace(sha256=execution._hash(path), clock=SimpleNamespace(clock_id='xau'),
+                             frame=lambda **_: frame.copy())
+    monkeypatch.setattr('data_ingestion.corpus_store.load', lambda *args, **kwargs: corpus)
+    report = {
+        'execution_id': execution_id,
+        'selection': {'instrument': 'XAUUSD', 'method': 'account_backtest'},
+        'source': {'path': 'data/XAUUSD_M15.csv', 'sha256': corpus.sha256, 'timeframe': 'M15',
+                   'clock': {'status': 'RESOLVED', 'clock_id': 'xau'}},
+        'evaluation': {'timeframe': 'M15', 'start_utc': stamps[1].isoformat(), 'end_utc': stamps[3].isoformat()},
+        'trades': [{'trade_id': 'T1', 'entry_price_fill': 100.5, 'bar_time': {
+            'timeframe': 'M15', 'clock_id': 'xau',
+            'fill_bar': {'bar_open_utc': stamps[1].isoformat()},
+            'exit_bar': {'bar_open_utc': stamps[2].isoformat()},
+        }}],
+    }
+    monkeypatch.setattr(execution, 'execution_report', lambda _: {'report': report})
+
+    chart = execution.execution_trade_chart(execution_id, 'T1')
+    assert chart['bars'][0]['time'] == chart['entry_bar'] == stamps[1].isoformat()
+    assert chart['exit_bar'] == stamps[2].isoformat()
+    assert chart['levels']['entry_fill'] == 100.5
+    booked = report['trades']
+    report['trades'] = []
+    window = execution.execution_trade_chart(execution_id, '')
+    assert [bar['time'] for bar in window['bars']] == [stamp.isoformat() for stamp in stamps[1:]]
+    assert window['trade_id'] == '' and window['entry_bar'] is None and window['levels'] == {}
+    report['evaluation']['source_rows'] = 4
+    with pytest.raises(ValueError, match='candle count differs'):
+        execution.execution_trade_chart(execution_id, '')
+    report['evaluation'].pop('source_rows')
+    report['trades'] = booked
+    with pytest.raises(ValueError, match='does not uniquely identify'):
+        execution.execution_trade_chart(execution_id, 'T2')
+    path.write_text('changed corpus', encoding='utf-8')
+    with pytest.raises(ValueError, match='changed since execution'):
+        execution.execution_trade_chart(execution_id, 'T1')
+
+
 @pytest.fixture
 def config():
     root=Path(__file__).resolve().parents[1]
@@ -344,6 +392,34 @@ def test_history_lists_launches_with_job_state_and_summary(tmp_path,monkeypatch)
     rows_=execution.list_executions(Manager())['executions']
     assert len(rows_)==1 and rows_[0]['job']['status']=='succeeded'
     assert rows_[0]['request']['method']=='account_backtest' and rows_[0]['summary']['account_rejected']==2
+
+
+def test_workspace_picker_uses_report_presence_and_matches_instrument(tmp_path, monkeypatch):
+    monkeypatch.setattr(execution, 'OUTPUT', tmp_path)
+    plan = ledger_plan(tmp_path, '2024-06-01T00:00:00Z')
+    plan['config'] = {'version': 'v'}
+    plan['source']['timeframe'] = 'M15'
+    variants = [
+        ('a', 'XAUUSD', 'account_backtest', True),
+        ('b', 'XAUUSD', 'holdout', True),
+        ('c', 'XAUUSD', 'scanner_results', True),
+        ('d', 'BTCUSDT', 'account_backtest', True),
+        ('e', 'XAUUSD', 'account_backtest', False),
+    ]
+    for token, instrument, method, available in variants:
+        folder = tmp_path / (token * 64)
+        execution._write(folder / 'request.json', {
+            **plan, 'request': {**plan['request'], 'instrument': instrument, 'method': method},
+        })
+        if available:
+            (folder / 'report.json').write_text('report body is read only on open', encoding='utf-8')
+
+    rows = execution.list_backtest_picker('XAUUSD')['executions']
+    assert {row['execution_id'] for row in rows} == {'a' * 64, 'b' * 64}
+    assert all(row['report_available'] and 'summary' not in row for row in rows)
+    assert execution.list_backtest_picker('ETHUSDT')['executions'] == []
+    with pytest.raises(ValueError, match='valid instrument'):
+        execution.list_backtest_picker('../outside')
 
 
 @pytest.mark.parametrize('fault',['missing','timestamp','noninteger','duplicate'])

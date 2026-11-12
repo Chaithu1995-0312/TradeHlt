@@ -1,0 +1,30 @@
+{
+  "change_id": "client_workspace_polish_20261110",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/client_workspace_polish_20261110.impact.json",
+    "docs/governance/build_manifests/client_workspace_polish_20261110.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "11 JavaScript tests",
+    "Dashboard bundle freshness check",
+    "Headless Chromium fixture checks and visual review",
+    "git diff --check"
+  ],
+  "repo_state_hash": "d4a50a9bada9+d2dac202c081",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "validation": [
+    "All 11 JavaScript tests passed and the rebuilt dashboard bundle matched all 21 sources.",
+    "Headless Chromium verified independent loading and list counts, saved-run evidence, check navigation, research-list retry, combined empty state, 320 px and 390 px layouts and the 44 px open-check touch target.",
+    "Desktop and mobile captures were visually inspected. Live port 8787 was offline, so the browser used an isolated fixture server.",
+    "Git diff whitespace check passed.",
+    "The required construction tests ran. Existing undeclared governed worktree changes blocked repository-wide completion."
+  ]
+}

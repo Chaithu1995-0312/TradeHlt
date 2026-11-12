@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-firm-rules-account-c-v1",
+  "date_utc": "2026-11-11",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "declared_files": [
+    "src/core/firm_rules.py",
+    "src/core/position_sizing.py",
+    "src/research/strategy_execution.py",
+    "src/live/mt5_bridge.py",
+    "tests/test_firm_rules.py",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11.json",
+    "docs/architecture/target_state_equation.md",
+    "docs/architecture/execution_state_equation.md",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_firm_rules.py: 15 passed",
+    "21 test files touching account_gate/make_journal/MT5Bridge/AccountRules/strategy_execution: failures all pre-existing and unrelated (local UAT safety state halts new entries -> kill_switch_active / guarded_entry None; MT5 key-count pin expects 7 of 9 keys; equation map expects 8 walk cards, doc has 9; live hook test lambda signature)"
+  ],
+  "parity": {
+    "training_run": "displacement-close entry, 2024-05-21..2025-11-23, firm version vs wick version: LONG 111 trades +0.2703R, SHORT 146 trades -0.1720R in both; firm gate measured on every admission, closest -263.68 USD vs -270 cap"
+  },
+  "behavior_change_declared": "Only on the new inactive version (account C firm_rules) and in MT5Bridge when an active account forbids automation.",
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files.",
+  "production_behavior_changed": "NO"
+}

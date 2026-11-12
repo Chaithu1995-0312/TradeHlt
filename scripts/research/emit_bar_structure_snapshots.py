@@ -31,6 +31,7 @@ USAGE
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 import tempfile
@@ -52,6 +53,10 @@ def main() -> int:
                     help="corpus path RELATIVE to the repo root; default data/mt5/<INSTRUMENT>_M15.csv")
     ap.add_argument("--out", default="logs/bar_structure",
                     help="destination directory for the JSONL stream (relative to repo root)")
+    ap.add_argument("--set", action="append", default=[], metavar="SECTION.KEY=JSON",
+                    help="override one key of the ISOLATED config copy (repeatable), e.g. "
+                         "--set feature_pipeline.sweep_semantics=\\\"e01_lifecycle\\\"; the value is JSON; "
+                         "the repository config and ACTIVE_VERSION are never touched")
     ap.add_argument("--no-parquet", action="store_true",
                     help="skip the parquet projection even when pyarrow is available")
     args = ap.parse_args()
@@ -80,6 +85,18 @@ def main() -> int:
                 raise SystemExit(f"{args.config} has no bar_structure_snapshot section")
             cfg["bar_structure_snapshot"]["enabled"] = True
             cfg["bar_structure_snapshot"]["output_dir"] = str(stream_dir)
+            for item in args.set:
+                path, sep, raw = item.partition("=")
+                parts = path.split(".")
+                if not sep or len(parts) < 2 or not all(parts):
+                    raise SystemExit(f"--set expects SECTION.KEY=JSON, got {item!r}")
+                node = cfg
+                for part in parts[:-1]:
+                    if not isinstance(node.get(part), dict):
+                        raise SystemExit(f"--set {path}: section {part!r} not found in {args.config}")
+                    node = node[part]
+                node[parts[-1]] = json.loads(raw)
+                print(f"override  : {path} = {raw}")
 
         print(f"config    : {args.config} (isolated root; ACTIVE_VERSION untouched)")
         print(f"corpus    : {corpus_rel}")
@@ -89,6 +106,15 @@ def main() -> int:
         print(f"  ledger  : {result_dir}")
 
         produced = stream_dir / f"{args.instrument}_bar_structure.jsonl"
+        if not produced.exists():
+            # Configs with `bar_structure_snapshot.per_run_dir: true` (the active and later
+            # versions) write <output_dir>/<run_id>/<INSTR>_bar_structure.jsonl instead. One
+            # backtest = one run folder; anything else is ambiguous and refused.
+            per_run = sorted(stream_dir.glob(f"*/{args.instrument}_bar_structure.jsonl"))
+            if len(per_run) == 1:
+                produced = per_run[0]
+            elif len(per_run) > 1:
+                raise SystemExit(f"{len(per_run)} per-run snapshot streams under {stream_dir}; expected one")
         if not produced.exists():
             raise SystemExit("no snapshot stream was produced (emission did not run)")
         shutil.copy2(produced, dest)

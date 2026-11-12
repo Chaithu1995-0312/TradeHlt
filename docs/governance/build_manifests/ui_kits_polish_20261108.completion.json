@@ -1,0 +1,49 @@
+{
+  "change_id": "ui_kits_polish_20261108",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "ui_kits/shared/theme.css",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/control_plane/index.html",
+    "ui_kits/control_plane/App.jsx",
+    "ui_kits/control_plane/Header.jsx",
+    "ui_kits/control_plane/Primitives.jsx",
+    "ui_kits/control_plane/DashboardView.jsx",
+    "ui_kits/control_plane/ExplorerPanel.jsx",
+    "ui_kits/control_plane/AgentPanel.jsx",
+    "ui_kits/control_plane/Tour.jsx",
+    "ui_kits/run_trace/index.html",
+    "ui_kits/live_monitor/index.html",
+    "ui_kits/research_navigator/template.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/ui_kits_polish_20261108.impact.json",
+    "docs/governance/build_manifests/ui_kits_polish_20261108.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_nav_reconcile.py",
+    "node --test ui_kits/shared/appearance.test.cjs ui_kits/crt_dashboard/tests/*.test.cjs",
+    "node ui_kits/crt_dashboard/build.cjs --check",
+    "Playwright cross-kit responsive and keyboard checks",
+    "git diff --check",
+    "tests/test_session_log.py"
+  ],
+  "repo_state_hash": "d4a50a9bada9+4aeeac4a86ec",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "scope_result": "Polished all five UI kits. Restored Live Monitor snapshot and alert rendering from its existing JSON files, and fixed the Navigator's first result click after typing in search.",
+  "validation": [
+    "11 JavaScript tests passed and the dashboard bundle matched all 21 sources.",
+    "The targeted construction and Navigator export tests passed (19 total). Both Navigator export tests passed again after the selection fix.",
+    "Playwright verified all five Control Plane views at 320, 390 and 1280 px, dashboard tap targets and focus, Appearance cross-kit persistence and Escape focus restoration, Live Monitor file loading, Run Trace keyboard selection and service error state with fixtures, and Navigator selection, coverage and theme with a standalone payload fixture.",
+    "Visually inspected the Control Plane at a 390 px viewport.",
+    "Session log checks: four passed and the size check failed. The log already contained 69 entries before this pass against a cap of 30."
+  ],
+  "completion_validation": {
+    "impact": "APPROVED",
+    "completion": "BLOCKED",
+    "reason": "Pre-existing governed changes outside this frontend presentation pass are undeclared. The validator's required construction tests did not report a failure."
+  },
+  "construction_floor": "Started with temporary-file access, then stopped after roughly ten minutes without a result. Completion validation had already rejected unrelated pre-existing governed changes."
+}

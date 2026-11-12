@@ -64,6 +64,7 @@ def setup(tmp_path, monkeypatch):
     safety.command('initialize', 'test-arm-demo', reviewed=True, expected_revision=0)
     config, _ = demo._config()
     config = deepcopy(config)
+    config['capital_management']['active_account'] = 'B'  # these cases are sized for account B's limits
     config['instrument_specs']['BTCUSD'] = {
         'contract_size': 1., 'lot_min': .01, 'lot_step': .01, 'lot_max': 10.,
         'round_trip_cost': {'half_spread': .01, 'commission': .01, 'entry_slippage': .01,
@@ -78,6 +79,19 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(demo, '_policy', lambda: deepcopy(policy))
     demo.snapshot(connect=True)
     return mt, config, policy
+
+
+@pytest.mark.parametrize('moment,day', [
+    (datetime(2026, 7, 15, 20, 59, tzinfo=timezone.utc), (2026, 7, 15)),  # server UTC+3: 23:59
+    (datetime(2026, 7, 15, 21, 0, tzinfo=timezone.utc), (2026, 7, 16)),   # server midnight, still Jul 15 in UTC
+    (datetime(2026, 1, 15, 21, 59, tzinfo=timezone.utc), (2026, 1, 15)),  # server UTC+2: 23:59
+    (datetime(2026, 1, 15, 22, 0, tzinfo=timezone.utc), (2026, 1, 16)),
+])
+def test_daily_loss_day_rolls_at_broker_server_midnight(moment, day):
+    from data_ingestion.clock_contract import parse_clock_defs
+    raw = json.loads((demo.ROOT/'configs/data_provenance/ohlcv_clock_registry.json').read_text(encoding='utf-8'))
+    clock = parse_clock_defs(raw['clocks'])['mt5_icmarkets_xau']
+    assert demo._server_day(moment, clock) == datetime(*day).date()
 
 
 def proposal(**changes):

@@ -45,7 +45,7 @@ def test_backtest_config_builds_from_active_config():
 
 
 @pytest.mark.parametrize("key", [
-    "htf_clock_basis", "htf_reset_exempt_sweep", "sl_anchor", "session_window_basis", "timeframe",
+    "htf_clock_basis", "htf_reset_exempt_sweep", "htf_reset_exempt_displacement", "sl_anchor", "session_window_basis", "timeframe",
 ])
 def test_backtest_key_required(monkeypatch, key):
     from runtime.backtest_v2 import BacktestConfig

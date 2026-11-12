@@ -1,0 +1,36 @@
+{
+  "change_id": "CH-event-bound-inputs-20261104",
+  "objective": "Declare, in the market ontology, which engine field holds each of the five CRT-bound base_inputs leaves (disp_open, disp_close, retest_close, retest_candle_index, current_candle_index), which CRT event writes it, who clears it and which other surface keeps a copy; validate the shape in validate_registry and prove every named engine field, writer, CRT state and resolver field exists; draw the resulting CRT-state -> FM edges on the equation map. Declaration only: no id minted, no runtime path reads the new section, no formula or config changes.",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/__init__.py",
+    "tests/test_event_bound_inputs.py",
+    "scripts/maintenance/check_governance_invariants.py",
+    "tests/test_governance_invariant_check.py",
+    "scripts/analysis/build_equation_map.py",
+    "tools/equation_map/template.html",
+    "HtmlArtifacts/equation_map.html",
+    "tests/test_equation_map_published.py",
+    "tests/test_equation_chain.py",
+    "docs/governance/build_manifests/CH-event-bound-inputs-20261104.impact.json",
+    "docs/governance/build_manifests/CH-event-bound-inputs-20261104.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_event_bound_inputs.py",
+    "tests/test_feature_spec_schema.py",
+    "tests/test_formula_registry.py",
+    "tests/test_governance_invariant_check.py",
+    "tests/test_equation_map_published.py",
+    "tests/test_equation_chain.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Single commit. Remove the top-level `event_bound_inputs` section and the `spec_schema.event_bound_inputs` vocabulary from market_ontology.yaml, the validate_event_bound_inputs function and its call in validate_registry, the new test and its GREEN_FLOOR line + pin, and the map's event_bound_layer / boundDep. The five base_inputs leaves stay declared as before. Frozen runtime sections (primitives, feature_compositions, derived_metrics) and the production config hash are untouched."
+}

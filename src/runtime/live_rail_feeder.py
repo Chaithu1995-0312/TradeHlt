@@ -116,6 +116,7 @@ class LiveRailFeeder:
         self._last_context: dict | None = None
         self._features_for_n = -1
         self._crt_shadow = crt_shadow
+        self._strategy_frame = (None, {}, {}, {})
 
     @property
     def warmup_rows(self) -> int:
@@ -132,6 +133,7 @@ class LiveRailFeeder:
         self._last_features = None
         self._last_bar_features = None
         self._last_context = None
+        self._strategy_frame = (None, {}, {}, {})
         if self._crt_shadow is not None:
             # Every bar reaches the shadow engine, warmup included (its driver skips warmup
             # itself). Its `bar_features` are this bar's pipeline row read through
@@ -228,6 +230,14 @@ class LiveRailFeeder:
             )
             return
         last_row = enriched.iloc[-1]
+        self._strategy_frame = (
+            _vectors,
+            {ts.strftime("%Y-%m-%d %H:%M:%S"): i
+             for i, ts in enumerate(pd.to_datetime(enriched["timestamp"]))},
+            {name: enriched[name].to_numpy() if name in enriched else None
+             for name in ("displacement_flag", "retest_flag", "rsi_state")},
+            context_arrays(enriched, pipeline._fp_cfg["swing_window"]),
+        )
         features = build_features(last_row)
         features[_HOOK_MACD_ALIAS] = float(features["macd_hist_z"])
         self._last_features = features
@@ -242,6 +252,15 @@ class LiveRailFeeder:
             from features.bar_feature_frame import BarFeatureFrame
             self._last_bar_features = BarFeatureFrame.from_enriched(
                 enriched, _vectors).for_candle(self._bars[-1].candle)
+
+    def install_strategy_features(self, runner, candle) -> None:
+        """The complete closed-prefix feature frame for the shared strategy walk."""
+        from runtime.strategy_order_boundary import install_feature_frame
+        self._ensure_features()
+        if (len(self._bars) > self._warmup
+                and candle.timestamp.strftime("%Y-%m-%d %H:%M:%S") not in self._strategy_frame[1]):
+            raise RuntimeError("canonical live feature row is unavailable for this closed candle")
+        install_feature_frame(runner, candle, self._strategy_frame)
 
     def _bars_to_frame(self) -> pd.DataFrame:
         rows = []

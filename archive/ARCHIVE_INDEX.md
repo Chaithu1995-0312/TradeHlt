@@ -260,3 +260,9 @@ Tracks migration batches that move/copy files into `archive/` instead of deletin
   `rnet_overlay`, `asymmetry_contract`) were read in full and found to share less than the plan assumed
   (`rnet_overlay` already imports `split_rows` from `magnitude_prior`; `verdict`/`overlay` differ by field
   name and required checks per contract) — migrating them is deferred, corrected scope recorded in the plan.
+
+## retired_execution_state_equation_2026-11-11
+- When (UTC): 2026-11-11T04:11:11Z
+- Purpose: Retire the reference module src/core/execution_state_equation.py (user 2026-11-11, target_state_equation.md W.2): 16 open defects (ESE-01..16), no importer, second copies of the fusion, convergence and decision rules (ESE-G0). Equation Cards 1-9 in docs/architecture/execution_state_equation.md describe the running code instead.
+- Manifest: archive/retired_execution_state_equation_2026-11-11/MANIFEST.csv
+- Deletes: none (git mv)
