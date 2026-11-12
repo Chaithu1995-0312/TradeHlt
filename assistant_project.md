@@ -1387,3 +1387,13 @@ Belief Update / ROI / Goal: Goal: >=20 trades/month under FundedNext limits. Bel
 Open Questions: Net R uses a stop-budget scaling ($90 x net R) not lot-floored sizing; no sealed MC; S10's stop sits at close +/- 1 ATR (can sit inside the sweep wick); trials overlap heavily so the 31/110 are not independent.
 Next Step: user decides on a pre-registered forward-only S10 test (SHORT and LONG both declared up front) or a different family.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: S10 Trap forward-only pre-registration (second entry family)
+Decision/Output: Added docs/analysis/s10-forward-prereg-2026-11-13.md and docs/analysis/s10-forward-replay-2026-11-13.script.txt (sha256 704fc633..., takes a forward-start date, run from repo root). Frozen: S10 s10_trap block sha256 6602a334..., 96-bar intrabar_fixed walk, 2R, measured cost, one position at a time, account D record. Rule: evaluate once at >=100 forward closed S10 trades (~3 months), pooled both sides, PASS only if the 95% bootstrap lower bound > 0 and mean >= +0.20R; side selection forbidden; FAIL closes S10 without retune; PASS earns shadow measurement only. Forward bars start 2026-11-07 UTC; the current corpus ends 2026-11-06 21:45, so none exist yet. Script smoke-tested on an in-sample window (Oct 15 - Nov 6: n=24, win 16.7%, -0.55R net), labelled not a result. Power note: at n=100 the 95% interval is about +/-0.28R. No code in src/ changed.
+Belief Update / ROI / Goal: Goal: a second entry family that reaches 20 trades a month with an edge. Belief: S10 throughput is real, edge unproven; the recent 3 weeks are far weaker than the 3-month mean; the test can only see edges >= ~0.3R. Knowledge ROI: medium-high (prevents a post-hoc SHORT claim).
+Open Questions: Forward data acquisition (MT5 export + declared clock) is the user's step; no sealed MC-*; account D is assumed.
+Next Step: user supplies forward M15 bars from 2026-11-07 as they accrue; evaluate once at n>=100.
+---
