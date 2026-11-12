@@ -2815,14 +2815,13 @@ class ExecutionEngine:
             # [K23 F3] Stop where the sweep idea is invalidated: beyond the swept wick extreme.
             if state.sweep_event is None:
                 return None
-            _sc = state.sweep_event.candle
-            return (_sc.low - self.config.sl_atr_buffer * atr) if direction == Direction.LONG \
-                else (_sc.high + self.config.sl_atr_buffer * atr)
+            anchor = state.sweep_event.candle
+        else:
+            anchor = state.displacement_candle
+        buffer = self.config.sl_atr_buffer * atr
         if direction == Direction.LONG:
-            # Swept LOW → displaced UP → SL below displacement candle low
-            return state.displacement_candle.low - self.config.sl_atr_buffer * atr
-        # Swept HIGH → displaced DOWN → SL above displacement candle high
-        return state.displacement_candle.high + self.config.sl_atr_buffer * atr
+            return anchor.low - buffer
+        return anchor.high + buffer
 
     def target2_price(self, state: EngineState, entry: float, sl: float):
         """TP2 `build_trade` places for this entry and stop under `target_policy`.
@@ -2836,8 +2835,10 @@ class ExecutionEngine:
         side, or a range narrower than the risk leg) — §10 Q2b: refuse rather than clamp or
         silently fall back to fixed_r, which would make one label cover two policies.
         """
+        return self._target2_from_risk(state, entry, abs(entry - sl))
+
+    def _target2_from_risk(self, state: EngineState, entry: float, risk_dist: float):
         direction = state.direction
-        risk_dist = abs(entry - sl)
         if self.target_policy != "structural_tp2":
             _tp2_mult = self.config.tp2_atr_multiplier
             if direction == Direction.LONG:
@@ -3016,9 +3017,9 @@ class ExecutionEngine:
         else:
             tp1 = entry - _tp1_mult * risk_dist
 
-        # TP2 arithmetic lives in `target2_price` (2026-11-10), the same way the stop lives in
-        # `stop_price`: one authority, so a research replay prices the target this method trades.
-        tp2, _reason = self.target2_price(state, entry, sl)
+        # Both targets use the initial distance computed from this entry and stop.
+        # Research replays enter the same target policy through target2_price.
+        tp2, _reason = self._target2_from_risk(state, entry, risk_dist)
         if _reason is not None:
             _structural_tp2 = rng.h_ref if direction == Direction.LONG else rng.l_ref
             self.log.warning(
@@ -4572,7 +4573,16 @@ class CRTEngine:
                                 "risk_pct": trade.risk_pct,
                                 **({"entry_semantics": "approval_bar_close",
                                     "entry_price_basis": "confirmation_bar_close",
-                                    "timestamp_basis": "candle_label; price known at candle completion"}
+                                    "timestamp_basis": "candle_label; price known at candle completion",
+                                    "plan_inputs": {
+                                        "parent_bias": parent_state.value if parent_state is not None else None,
+                                        "sweep_wick": self.state.sweep_event.price,
+                                        "displacement_close": self.state.displacement_candle.close,
+                                        "active_range_low": rng.l_ref,
+                                        "active_range_high": rng.h_ref,
+                                        "atr_abs": self.state.atr_abs,
+                                        "initial_risk_distance": trade.original_risk_distance,
+                                    }}
                                    if self.entry_semantics == "approval_bar_close" else {}),
                             },
                         )

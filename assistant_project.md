@@ -1337,3 +1337,23 @@ Belief Update / ROI / Goal: Reuse the M15 sweep wick and initial R while keeping
 Open Questions: Candidate version, implementation and backtest remain pending.
 Next Step: Isolate a baseline and register the candidate before a paired backtest.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Register and implement the CRT parent-to-trade equation candidate
+Decision/Output: Checkpointed the observed baseline at bd8e62be. Registered an inactive parity candidate and made the stop and target builders share their pricing inputs. Recorded those inputs on approval-close TRADE_OPENED events.
+Belief Update / ROI / Goal: Compare the candidate to the pinned baseline on the same XAUUSD corpus and account C.
+Open Questions: Paired backtest and governance validation results.
+Next Step: Compare decision events and trade prices, then record the result.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Record the paired CRT equation backtest
+Decision/Output: Baseline run_20261112_192352 and candidate run_20261112_192407 matched on 525 engine event decision rows, five opened plans, and two closed trades at +3.7611R net. The focused tests passed 24 of 24.
+Belief Update / ROI / Goal: The shared pricing composition preserved observed XAUUSD decisions and plan prices while exposing the plan inputs.
+Open Questions: Repository-wide governance validation remains separate from the XAUUSD result.
+Next Step: Review the candidate completion manifest before any promotion decision.
+---

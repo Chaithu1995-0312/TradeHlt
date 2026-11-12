@@ -31,3 +31,19 @@ The active TP1 multiples k1 are 0.8 for pullback, 1.0 for reversal, 1.2 for liqu
 - [M15 displacement checks](../../src/config_layer/crt_transition_ops.py), [expansion geometry](../../src/config_layer/expansion_geometry.py), [retest geometry](../../src/config_layer/retest_geometry.py) and [reset geometry](../../src/config_layer/reset_geometry.py)
 - [Engine approval, stop and target builders](../../src/config_layer/crt_engine_v2.py)
 - [Trading concept contracts](../../configs/formulas/concept_contracts.yaml) and [observed baseline configuration](../../configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json)
+
+## Candidate implementation
+
+Candidate version: `v2_htfcrt_parent_to_trade_equation_2026_11`. Baseline source commit: `bd8e62be807487b6683bf44d4f63cac16e307d74`. The candidate inherits the baseline parameters and account policy and is registered for explicit selection.
+
+The engine uses one stop buffer calculation for either stop anchor and passes the same initial risk distance to TP1 and the TP2 policy. The public TP2 research entry point still delegates to that policy. For approval-close entries, TRADE_OPENED records the observed parent bias, sweep wick, displacement close, approval range bounds, absolute ATR and initial risk distance beside the entry, SL and targets. When the engine has a construction handover, the existing event logger records it on that same event.
+
+The paired comparison uses XAUUSD M15, account C, 6,072 bars and corpus SHA-256 `69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71`.
+
+## Paired backtest result
+
+Baseline run `run_20261112_192352` and candidate run `run_20261112_192407` used the recorded 6,072-bar XAUUSD corpus and the same parameter fingerprint, `7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613`.
+
+The 525 engine event rows matched on event, timestamp, bar index, state transition, direction, price and reason. All five engine-opened plans matched on entry, stop, TP1, TP2 and risk fraction. The candidate recorded equation inputs on all five. Both trade journals closed two trades and reported +3.7611R net. The booked trades matched on entry, fill, stop, targets, exit, size and P&L. The 24 focused equation and thesis-entry tests passed.
+
+This comparison establishes parity on the recorded XAUUSD window. Repository-wide validation is tracked in the candidate completion manifest.
