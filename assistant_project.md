@@ -1367,3 +1367,13 @@ Belief Update / ROI / Goal: Goal: model the account we will crack. Belief: 2 tra
 Open Questions: Reward split is on the run's net, not per payout cycle; account D is assumed; connector still expired.
 Next Step: User chooses throughput source to test.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Throughput funnel of the XAUUSD M15 3-month run (why 5 trades, not 60)
+Decision/Output: From the run's events.jsonl (525 events, 6,072 bars): 85 sweeps -> 50 displacement (59%) -> 34 expansion (68%) -> 14 retest/soft-conf (41%) -> 5 TRADE_OPENED (36%) -> 2 journal-admitted (3 refused by Ultron regime_range_no_direction). Losses: sweep stage 28 expired + 7 session gaps + 13 displacement 50%-retrace resets; expansion->retest loses 20 of 34 (14 stop_breached before retest, 3 session gap, 1 retrace, 1 extension); of 14 retests 8 died to off_session_filter, 1 trade_build_rejected, 5 opened. 129 "HTF changed" resets are from RANGE (empty state), not lost setups. Even with every late-stage loss removed the funnel yields 14 retests in 3 months (~4.7/month) vs the 20/month goal: the cap is sweep supply x stage yield, not one gate. Analysis only: no code or config changed; no outcome measured on the rejected candidates (F-015: relaxation is not quality-preserving).
+Belief Update / ROI / Goal: Goal: reach >=20 trades/month under FundedNext limits. Belief: single-instrument M15 CRT cannot reach 20/month by gate tuning; needs a second source (lower timeframe, other instruments, or a second entry family) judged on expectancy first. Knowledge ROI: high. Action: pick one throughput source as an inactive candidate.
+Open Questions: Single 3-month window (85 sweeps); is M5/M1 data available for XAUUSD; which other instruments FundedNext CFD allows.
+Next Step: User picks the throughput source to test.
+---
