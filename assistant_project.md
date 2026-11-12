@@ -1337,3 +1337,13 @@ Belief Update / ROI / Goal: Reuse the M15 sweep wick and initial R while keeping
 Open Questions: Candidate version, implementation and backtest remain pending.
 Next Step: Isolate a baseline and register the candidate before a paired backtest.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: CRT setup identity carried from sweep to trade (parity candidate, isolated worktree claude/crt-equation)
+Decision/Output: Added src/config_layer/crt_setup_identity.py (frozen SetupIdentity + capture + reprice) and tests/test_crt_setup_identity.py. build_trade snapshots the identity; both TRADE_OPENED sites carry it as metadata setup_identity. Observation only: no price/stop/target/size change; no Trade field added (semantic registry covers every Trade field). Paired XAUUSD M15 run (6,072 bars, sha 69cc596f..., config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11), baseline = bd8e62be in a detached worktree vs candidate: 5/5 trades identical in time, direction, entry, SL, TP1, TP2, id; 525 events each; each candidate trade re-derived from its identity fields (SL = s - d*0.2*ATR, TP2 = 2R, TP1 k1 in {1.0, 1.2}) with 0 mismatches. Related tests 73 passed.
+Belief Update / ROI / Goal: Goal: trace every trade to the setup evidence that priced it. Belief: parity holds; identity is derivable from existing authorities. Knowledge ROI: medium (5 trades only, no economic claim). Action: none beyond review.
+Open Questions: Construction-protocol impact manifest/validate-completion not run; only the sweep_extreme stop anchor is re-derivable; baseline run needed copied gitignored data and models.
+Next Step: User review; then manifest + validate-completion before any merge.
+---
