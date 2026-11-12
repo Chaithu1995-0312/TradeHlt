@@ -170,9 +170,11 @@ def test_write_run_manifest_persists_verbatim(tmp_path):
     assert d == payload  # pure sink — verbatim, never recomputed
 
 
-def test_corpus_range_from_csv_first_and_last_rows(tmp_path):
+def test_corpus_range_from_csv_first_and_last_rows(tmp_path, monkeypatch):
     from runtime.backtest_v2 import _corpus_range_from_csv
-    csv = tmp_path / "mini.csv"
+    # Isolate the synthetic corpus from workstation-specific bound datasets.
+    monkeypatch.setattr("data_ingestion.dataset_registry.load_bound_datasets", lambda **_: {})
+    csv = tmp_path / "SYNTH_M15.csv"
     csv.write_text(
         "timestamp,open,high,low,close,volume\n"
         "2024-05-22 01:00:00,1,2,0.5,1.5,10\n"

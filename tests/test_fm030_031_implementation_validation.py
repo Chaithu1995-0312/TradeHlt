@@ -23,7 +23,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -157,12 +156,13 @@ def test_basis_reaches_pipeline_via_prod_version_path():
     ProductionSpineSource rebinds per run (spine_signal_source.py:152-173).
     """
     import config_layer.production_config as pc
+    from data_ingestion.corpus_store import load
     from features.feature_pipeline import FeaturePipeline
 
     csv = ROOT / "data" / "BNBUSDT_M15.csv"
     if not csv.is_file():
         pytest.skip(f"corpus absent: {csv}")
-    df = pd.read_csv(csv).head(2000)
+    df = load(csv, instrument="BNBUSDT", sequence_check=False).frame(nrows=2000)
 
     # 2026-10-07: the ACTIVE config (v2_htfcrt_2026_08) now selects atr_absolute, so the production
     # resolution path (cfg=None -> active PROD_VERSION) is the CORRECTED arm; the legacy arm is

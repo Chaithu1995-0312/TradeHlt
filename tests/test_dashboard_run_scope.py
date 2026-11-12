@@ -217,8 +217,13 @@ def test_runs_payload_newest_first_and_scoped_to_instrument():
     api = TradingDashboardAPI()
     out = api.runs_payload(inst)
     ids = [r["run_id"] for r in out["runs"]]
-    assert ids == sorted(ids, reverse=True)
-    assert all(rid.endswith(f"_{inst}") for rid in ids)
+    assert ids
+    assert ids == sorted(ids, key=lambda run_id: (run_id.rsplit("/", 1)[-1], run_id), reverse=True)
+    for row in out["runs"]:
+        assert row["instrument"] == inst
+        resolved = _resolve_run(inst, row["run_id"])
+        assert resolved is not None and resolved.instrument == inst
+        assert str(resolved.run_dir) == row["dir"]
 
 
 # ── session bucket mapping (what real trade CSVs carry) ────────────────────

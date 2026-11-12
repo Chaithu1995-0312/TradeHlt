@@ -21,6 +21,7 @@ EXIT_ABS_TOL = 1e-9
 RR_ABS_TOL = 1e-9
 INR_ABS_TOL = 1e-6
 _REPO = Path(__file__).resolve().parents[2]
+_FIRM_BALANCE = "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11"
 _T0 = datetime(2026, 3, 2, 14, 0, tzinfo=timezone.utc)    # Monday, inside one market day
 
 
@@ -85,12 +86,11 @@ def _account_cases():
     for direction in ("long", "short"):
         for name, target, bar in [
             ("account_tp2", 110.0, (100, 111, 99, 110)),
-            ("account_rejected", 104.0, (100, 104.5, 99, 104)),
+            ("account_rejected", 103.0, (100, 104.5, 99, 104)),
             ("account_stop", 110.0, (100, 101, 94, 95)),
-            # Either side of the Rs 3,000 line at 0.06 lot: TP2 distance 8.92 nets ~3,002.9,
-            # 8.90 nets ~2,998.7 (measured cost 0.26/oz round trip, tax 31.2%, 84 INR/USD).
-            ("account_just_above", 108.92, (100, 109.5, 99, 109)),
-            ("account_just_below", 108.90, (100, 109.5, 99, 109)),
+            # Account C admission is before tax: these bracket INR 1,500 at 0.06 lot.
+            ("account_just_above", 103.24, (100, 104, 99, 104)),
+            ("account_just_below", 103.23, (100, 104, 99, 104)),
         ]:
             case = _case(name, [bar], direction=direction)
             case["tp2"] = target if direction == "long" else 200.0 - target
@@ -146,13 +146,10 @@ def test_boundary_expectations_under_tp2_final(reference):
 
 
 def test_cpu_booking_matches_for_kernel_and_reference(cases, reference):
-    import json as _json
-    active = _json.loads((_REPO / "configs/production/v2_htfcrt_2026_08.json").read_text(encoding="utf-8"))
-    specs = {"XAUUSD": active["instrument_specs"]["XAUUSD"]}
-    tax = float(active["capital_management"]["tax_rate_on_profit"])
-    policy = NetTargetPolicy.from_capital_management(active["capital_management"], consumer="test")
-    kw = dict(instrument="XAUUSD", instrument_specs=specs, usd_inr_rate=84.0, tax_rate=tax,
-              tax_basis=active["capital_management"]["tax_basis"], net_target_policy=policy)
+    kw = _firm_balance_booking_kwargs()
+    policy = kw["net_target_policy"]
+    assert policy.min_net_target_inr(100_000.0) == pytest.approx(1500.0)
+    assert policy.tax_rate_on_profit == 0.0
     kernel = walk_cases(cases, backend="torch")
     ref_money = book_rows(cases, [r["expected"]["outcome"] for r in reference], **kw)
     ker_money = book_rows(cases, [r["outcome"] for r in kernel], **kw)
@@ -173,15 +170,14 @@ def test_cpu_booking_matches_for_kernel_and_reference(cases, reference):
     for direction in ("long", "short"):
         target = account[("account_tp2", direction)]
         assert target["status"] == "BOOKED"
-        assert target["pnl_inr_net"] == pytest.approx(target["admission_net_inr"], abs=INR_ABS_TOL)
-        assert target["pnl_inr_net"] >= policy.min_net_target_inr(100_000.0)
+        assert target["admission_net_inr"] == pytest.approx(4908.96)
+        assert target["pnl_inr_net"] == pytest.approx(3377.36448)
         assert account[("account_rejected", direction)]["status"] == "REJECTED"
         assert account[("account_stop", direction)]["pnl_inr_net"] < 0
         above = account[("account_just_above", direction)]
         assert above["status"] == "BOOKED"
-        assert 3000.0 <= above["admission_net_inr"] <= 3010.0
-        assert above["pnl_inr_net"] == pytest.approx(above["admission_net_inr"], abs=INR_ABS_TOL)
-        assert above["reconciliation_status"] == "MATCH"
+        assert above["admission_net_inr"] == pytest.approx(1501.92)
+        assert above["pnl_inr_net"] == pytest.approx(1033.32096)
         below = account[("account_just_below", direction)]
         assert below["status"] == "REJECTED" and below["reason"] == "net_target_below_min"
     assert sum(1 for m in ref_money if m["status"] == "BOOKED") > 0
@@ -223,10 +219,10 @@ def _sequence_cases():
     win, then a position still open at its bar limit. Each entry follows the previous exit."""
     plan = [
         ("seq_win", "long", 110.0, [(100, 111, 99, 110)], {}),
-        ("seq_rejected", "short", 104.0, [(100, 104.5, 99, 104)], {}),
+        ("seq_rejected", "short", 103.0, [(100, 104.5, 99, 104)], {}),
         ("seq_loss", "long", 110.0, [(100, 101, 94, 95)], {}),
-        ("seq_near_win", "short", 108.92, [(100, 109.5, 99, 109)], {}),
-        ("seq_near_reject", "long", 108.90, [(100, 109.5, 99, 109)], {}),
+        ("seq_near_win", "short", 103.24, [(100, 109.5, 99, 109)], {}),
+        ("seq_near_reject", "long", 103.23, [(100, 109.5, 99, 109)], {}),
         ("seq_timeout", "long", 110.0, [(100, 101, 99, 100.5), (100.5, 101, 99, 100.8)], {"ttl": 2}),
         ("seq_win_2", "short", 110.0, [(100, 111, 99, 110)], {}),
         ("seq_open", "long", 110.0, [(100, 101, 99, 100), (100, 101, 99, 100)], {"max_forward": 2}),
@@ -240,13 +236,16 @@ def _sequence_cases():
     return cases
 
 
-def _sequence_kw():
-    active = json.loads((_REPO / "configs/production/v2_htfcrt_2026_08.json").read_text(encoding="utf-8"))
+def _firm_balance_booking_kwargs():
+    active = json.loads((_REPO / f"configs/production/{_FIRM_BALANCE}.json").read_text(encoding="utf-8"))
     cm = active["capital_management"]
     return dict(instrument="XAUUSD", instrument_specs={"XAUUSD": active["instrument_specs"]["XAUUSD"]},
                 usd_inr_rate=84.0, tax_rate=float(cm["tax_rate_on_profit"]), tax_basis=cm["tax_basis"],
-                net_target_policy=NetTargetPolicy.from_capital_management(cm, consumer="test"),
-                capital_inr=100_000.0, risk_fraction=0.03)
+                net_target_policy=NetTargetPolicy.from_capital_management(cm, consumer="test"))
+
+
+def _sequence_kw():
+    return dict(_firm_balance_booking_kwargs(), capital_inr=100_000.0, risk_fraction=0.03)
 
 
 def test_sequential_account_matches_after_every_trade(engine):
@@ -278,9 +277,14 @@ def test_sequential_account_matches_after_every_trade(engine):
     assert {r["exit_reason"] for r in ref if r["status"] == "BOOKED"} >= {"TP2", "STOPPED", "TIMEOUT"}
     near = dict(zip([c["name"] for c in cases], ref))
     assert near["seq_near_reject"]["status"] == "REJECTED"
-    # Fixed Rs 3,000 (user 2026-10-29): after a win and a loss the target is still 3,000, so the
-    # near-line TP2 (~3,002.9) books exactly as on a fresh account, and no stop loses more.
-    assert near["seq_near_win"]["status"] == "BOOKED"
+    accepted = near["seq_near_win"]
+    assert accepted["status"] == "BOOKED"
+    # Admission prices against the fixed initial capital while the ledger balance moves.
+    assert accepted["capital_before"] != kw["capital_inr"]
+    cutoff = kw["net_target_policy"].min_net_target_inr(kw["capital_inr"])
+    assert 1496.88 < cutoff < accepted["admission_net_inr"]
+    assert accepted["admission_net_inr"] == pytest.approx(1501.92)
+    assert near["seq_near_reject"]["reason"] == "net_target_below_min"
     for rec in ref:
         if rec["status"] == "BOOKED":
             assert rec["pnl_inr_net"] >= -3000.0
