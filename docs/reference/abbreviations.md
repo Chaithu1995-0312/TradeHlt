@@ -13,26 +13,30 @@
 | **UNK-0NN** | Explicit "unknown" ontology node (recorded instead of a TODO, CLAUDE.md §6.6); shares one namespace with FM and SEM | `market_ontology.yaml` (`canonical_unknowns`) |
 | **SEM-0NN** | Semantic registry entry: a defined meaning or research object (SEM-011 M15 structural range, SEM-031 Sujan steelman) | `market_ontology.yaml` |
 | **FAM-NN-…** | Geometry **family**: group of derivation sites computing the same math (F-049 Gate-2B; 22 families / 123 variants; ids like `FAM-01-F1-BODY`, `FAM-12-F2-RANGE`). *Verified:* `docs/governance/geometry_family_registry.json` | geometry census |
-| **MKT-X0N** | Concept contract in layer `MARKET`. Letter groups verified by `canonical_name`: **L** liquidity_level / derived_level, **Z** range / fvg / order_block, **E** sweep / structure_break / choch, **C** structural_position / structural_trend / momentum_bias, **P** crt_episode. The letter's spelled-out word is not stated in the repo; the groupings are. | `configs/formulas/concept_contracts.yaml` |
+| **MKT-X0N** | Concept contract in layer `MARKET`. The letter is the concept **type**, verified by each entry's `kind` (and the type table in `SEMANTIC_OS_V2_MEANING_PLANE.md` §3): **L** = LEVEL (liquidity_level, derived_level), **Z** = ZONE (range, fvg, order_block, retest_band), **E** = EVENT (sweep, structure_break, choch, …), **C** = CONDITION (structural_trend, momentum_bias, session; some are MEASUREMENT), **P** = EPISODE / EPISODE_STAGE (crt_episode, with stage ids like `MKT-P01.SWEPT`). | `configs/formulas/concept_contracts.yaml` |
 | **F-0NN** | Finding in `docs/current-findings.md` (indexed in CLAUDE.md Repository Truths Index) | |
 | **CN-0NN** | Semantic OS **Concept** (CN-001 Canonical Feature Vector) | `docs/governance/semantic_os/concepts.yaml` |
 | **CT-0NN** | Semantic OS **Contract** — a constraint on behaviour: inputs, outputs, guarantees, non-guarantees, tests (CT-001 vector emission, CT-008 closed semantic environment, CT-009 CRT object relations) | `.../contracts.yaml` |
 | **BD-0NN** | Semantic OS **Boundary** — an architectural seam (a glob plus an invariant), not a file list (BD-001 Feature Vector Emission) | `.../boundaries.yaml` |
 | **JN-0NN** | Semantic OS **Journey** (JN-001 One Candle Journey, the 7-step candle walk) | `.../journeys.yaml` |
-| **DEX-0N / TRS-0N** | Concept contracts: execution (position, fill, approval) / thesis-trade layer | `concept_contracts.yaml` |
+| **TRS-0N** | Concept contract in layer `TRADING` (thesis, objective, invalidation, entry, stop, target, cost, outcome — roles and plans, never market facts) | `concept_contracts.yaml` |
+| **DEX-0N** | Concept contract in layer `DECISION_EXECUTION` (signal, decision, execution_spec, execution/position lifecycle, fills; DEX-01 position_size) | `concept_contracts.yaml` |
 | **GP-0N** | **Geometry Primitive** — concept contract with `layer: GEOMETRY`, `kind: PRIMITIVE` (GP-01 pierce, GP-02 beyond, GP-04 pierce_and_reject, GP-06 directional_impulse, GP-07 in_band, …). *CORRECTED: earlier guess "grounding principle" was wrong.* | `concept_contracts.yaml` |
 | **SP-0NN** | **Structural Predicate** (SP-001 swept_boundary, SP-002 directional_impulse, SP-003 retest_band); meaning lives in `market_ontology.yaml` `structural_predicates`, `src/structure/predicates.py` is only the conforming implementation | `src/structure/predicates.py` |
 | **SPP-0NN** | **Structural Profile** — the "founding" half of the kernel: names what box a predicate is evaluated against (SPP-001 = live CRT M15 range, SEM-011) | `configs/formulas/structure_profiles.yaml` |
+
+Layer order (a layer may reference only its own or lower layers, I-12): **GEOMETRY (GP) → MARKET (MKT) → TRADING (TRS) → DECISION_EXECUTION (DEX)**. *Verified:* `SEMANTIC_OS_V2_MEANING_PLANE.md` §3.
 
 ## Governance and audit IDs
 
 | Abbrev | Means |
 |---|---|
 | **GD-001..010** | Geometry/feature-math divergences from the F-047 ownership-lint census; append-only retirement ledger (GD-001 = live-hook `body/total_wick`) |
-| **IC-0NN** | Cleanup candidate from the three-authority surplus census (IC-001/002 strip numeric defaults, IC-008 WHO-vs-HOW drift, IC-007 `min_depth`). The spelled-out word is not stated in the repo. |
+| **IC-0NN** | **Ambiguous — two unrelated series share this prefix** (TruthConflict-shaped naming collision, §6.2 rule 3; no winner picked). (a) **Information Class** (ERP research): IC-001 static entry-time OHLCV information (COMPLETE), IC-002 entry evolution, IC-003/003B trajectory/shape library. *Verified:* `docs/research-readiness/erp-information-class-boundary.md`. (b) **Governance cleanup items** from the three-authority surplus census / behavioral-constant trace (IC-001/002 numeric defaults in WHO, IC-007 `min_depth`, IC-008 WHO-vs-HOW drift). The repo never spells out "IC" for series (b). Always qualify which one. |
 | **PLAN-0NN** | Planned remediation of an IC/SUR item, with a status such as IMPLEMENTED or REVISED (PLAN-001 `min_depth`, PLAN-002 F-052). *Verified:* `behavioral_constant_authority_trace-2026-07-11.md` |
 | **SUR-0NN** | Surplus-census record: numeric defaults duplicated across WHO / HOW / WHAT authorities |
-| **WHO-NUM-0NN** | Numeric declaration under the WHO authority (WHO = detection definition, HOW = runtime/config value) |
+| **WHO-NUM-0NN** | Numeric default declared under the WHO authority (a duplicate of a HOW value) |
+| **WHAT / WHO / HOW / CODE** | The four declaration authorities (frozen model, `three_authority_declaration_surplus_census-2026-07-11.md`): **WHAT** = `market_ontology.yaml` (FM identity, formulas); **WHO** = `active_models.yaml` (models, states, transitions, config *names*, no numbers); **HOW** = production JSON + `CRTConfig` (threshold values, TTLs, flags); **CODE** = `crt_engine_v2` + `features/*` (guards, enums, callables) |
 | **ADJ- / DEBT- / DUP-** | Adjudication record / tracked debt item / duplicate-data record |
 | **BC-N, BC-RAW** | OHLCV blocking conditions (BC-4 tick-volume residual, F-099/F-100); CX-/FC-/SEED-OHLCV = contract / failure-class / seed items of that audit |
 | **MC-… / MP-…** | Sealed measurement contract / per-asset-class measurement profile |
@@ -56,4 +60,4 @@
 
 ## Open (UNVERIFIED)
 
-The spelled-out word behind each MKT letter (L/Z/E/C/P) and behind IC; the DEX/TRS/WHO/HOW/WHAT layer definitions were not re-read.
+What "IC" stands for in the governance cleanup series (IC-001..008 of the surplus census); not defined in any file I found. Naming collision with ERP Information Class is unresolved and needs a user decision.
