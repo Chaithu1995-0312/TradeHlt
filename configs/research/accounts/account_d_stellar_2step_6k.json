@@ -1,0 +1,29 @@
+{
+  "_comment": "ASSUMED target account D (user 2026-11-13: 'assume account we will crack and update details'). Not a real login and not in any production config: research ledger only, no active_account change. Replace with the real account once one is cracked. Values from the FundedNext knowledge base read 2026-11-13 (Stellar 2-Step articles 8021071, 17255124, 8020768).",
+  "account_id": "D",
+  "label": "ASSUMED FundedNext Stellar 2-Step 6K (not purchased)",
+  "total_capital_inr": 504000,
+  "usd_to_inr_rate": 84,
+  "phases": {
+    "phase_1": {"profit_target_usd": 480, "profit_target_pct": 8, "min_trading_days": 5},
+    "phase_2": {"profit_target_usd": 300, "profit_target_pct": 5, "min_trading_days": 5},
+    "funded": {"profit_target_usd": null, "reward_share_first": 0.80, "reward_share_after_scale_up": 0.90,
+               "payout_option_assumed": "21_days", "first_reward_after_days": 21, "then_every_days": 14,
+               "min_trading_days_21_day_option": 0}
+  },
+  "firm_rules": {
+    "firm": "FundedNext",
+    "program": "Stellar 2-Step (assumed) - Phase 1",
+    "initial_balance_usd": 6000,
+    "profit_target_usd": 480,
+    "daily_loss_limit_usd": 300,
+    "max_loss_usd": 600,
+    "max_loss_buffer_usd": 90,
+    "min_trading_days": 5,
+    "period_calendar_days": 365,
+    "day_calendar": "fx_metals",
+    "automated_orders_allowed": false,
+    "reward_share_fraction": 0.80,
+    "_source": "Stellar 2-Step: Phase 1 target 8% ($480), Phase 2 5% ($300), 5% daily loss ($300), 10% max loss ($600), 5 minimum trading days per phase, 80% reward share (90% after Scale-Up). UNVERIFIED / ASSUMED: period_calendar_days 365 stands in for 'no time limit' (the articles state none); automated_orders_allowed false = the EA Add-On is not assumed purchased; max_loss_buffer_usd 90 is the user-side one-stop margin copied from account C, not a firm rule; the reward share applies to funded-account payouts only (the challenge phases carry none)."
+  }
+}

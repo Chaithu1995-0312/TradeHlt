@@ -39,6 +39,9 @@ FIRM_RULE_KEYS: tuple[str, ...] = (
     "max_loss_usd", "max_loss_buffer_usd", "min_trading_days", "period_calendar_days",
     "day_calendar", "automated_orders_allowed",
 )
+# Declared only where the firm pays a reward share on this account. Absent means "not declared"
+# (the payout split is then UNKNOWN, never a silent 100%), so existing accounts are unchanged.
+OPTIONAL_FIRM_RULE_KEYS: tuple[str, ...] = ("reward_share_fraction",)
 
 # Refusal / episode reasons (stable strings; ledgers and pages read them).
 REASON_DAILY = "firm_next_trade_daily_limit"
@@ -71,8 +74,11 @@ class FirmRules:
     period_calendar_days: int
     day_calendar: str
     automated_orders_allowed: bool
+    reward_share_fraction: Optional[float] = None   # trader's share of a funded-account payout
 
     def __post_init__(self) -> None:
+        if self.reward_share_fraction is not None and not 0 < float(self.reward_share_fraction) <= 1:
+            raise ValueError("firm_rules.reward_share_fraction must be in (0, 1]")
         for name in ("initial_balance_usd", "profit_target_usd", "daily_loss_limit_usd", "max_loss_usd"):
             v = float(getattr(self, name))
             if not (math.isfinite(v) and v > 0):
@@ -98,7 +104,8 @@ class FirmRules:
         if missing:
             raise ConfigKeyMissingError(missing, section=f"capital_management.accounts.{account_id}.firm_rules",
                                         consumer=consumer)
-        unknown = sorted(k for k in raw if not str(k).startswith("_") and k not in FIRM_RULE_KEYS)
+        unknown = sorted(k for k in raw if not str(k).startswith("_")
+                         and k not in FIRM_RULE_KEYS and k not in OPTIONAL_FIRM_RULE_KEYS)
         if unknown:
             raise ValueError(f"capital_management.accounts.{account_id}.firm_rules: unknown key(s) {unknown} ({consumer})")
         return cls(firm=str(raw["firm"]), program=str(raw["program"]),
@@ -106,7 +113,9 @@ class FirmRules:
                    daily_loss_limit_usd=float(raw["daily_loss_limit_usd"]), max_loss_usd=float(raw["max_loss_usd"]),
                    max_loss_buffer_usd=float(raw["max_loss_buffer_usd"]), min_trading_days=int(raw["min_trading_days"]),
                    period_calendar_days=int(raw["period_calendar_days"]), day_calendar=str(raw["day_calendar"]),
-                   automated_orders_allowed=raw["automated_orders_allowed"])
+                   automated_orders_allowed=raw["automated_orders_allowed"],
+                   reward_share_fraction=(float(raw["reward_share_fraction"])
+                                          if raw.get("reward_share_fraction") is not None else None))
 
     @classmethod
     def from_capital_management(cls, capital_management: Mapping, *, consumer: str) -> Optional["FirmRules"]:
@@ -118,6 +127,22 @@ class FirmRules:
         return cls.from_account(account, account_id=account_id, consumer=consumer)
 
     # ── equations ────────────────────────────────────────────────────────────────────────────
+    def payout_split_usd(self, profit_usd: float) -> Optional[dict]:
+        """C0.5 ledger effect of the reward share: of a funded-account PROFIT, the firm pays the trader
+        ``reward_share_fraction`` and keeps the rest; a loss or zero is never shared (no payout, and the
+        trader owes nothing). None when the account declares no reward share (UNKNOWN, not 100%).
+        Applies to payouts only: the target and both loss limits are still measured on the full balance,
+        so R, admission and breach logic are unchanged. Tax on the trader's part is a separate step."""
+        if self.reward_share_fraction is None:
+            return None
+        p = float(profit_usd)
+        if not math.isfinite(p):
+            raise ValueError("payout_split_usd: profit must be finite")
+        gain = max(p, 0.0)
+        to_trader = gain * float(self.reward_share_fraction)
+        return {"profit_usd": p, "to_trader_usd": to_trader, "to_firm_usd": gain - to_trader,
+                "reward_share_fraction": float(self.reward_share_fraction)}
+
     def day(self, ts) -> date:
         """The firm's trading day of a UTC moment (broker-server day of ``day_calendar``)."""
         from features.market_calendar import get_calendar

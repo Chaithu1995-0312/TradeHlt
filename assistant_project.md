@@ -1347,3 +1347,13 @@ Belief Update / ROI / Goal: Goal: trace every trade to the setup evidence that p
 Open Questions: Construction-protocol impact manifest/validate-completion not run; only the sweep_extreme stop anchor is re-derivable; baseline run needed copied gitignored data and models.
 Next Step: User review; then manifest + validate-completion before any merge.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Reward-share ledger effect + assumed target account D (Stellar 2-Step 6K), research only
+Decision/Output: core/firm_rules.py gains optional reward_share_fraction (absent = UNKNOWN, never 100%) and FirmRules.payout_split_usd (profit shared, loss/zero never shared; payouts only, limits still on full balance). New configs/research/accounts/account_d_stellar_2step_6k.json: ASSUMED account D, Phase 1 target $480 (8%), Phase 2 $300 (5%), daily $300, max loss $600, 5 min trading days, 80% share (90% after Scale-Up), 21-day payout option; FundedNext KB read 2026-11-13. No production config, ACTIVE_VERSION or active_account touched. Tests: new test_firm_rules_reward_share.py + test_firm_rules.py + test_target_recommendations.py = 26 passed. NOT done: backtest ledger output does not yet print a to-trader column (payout_split_usd is not wired into the ledger writer).
+Belief Update / ROI / Goal: Goal: model the account we intend to crack. Belief: reward share moves rupees only, never R or breach logic. Knowledge ROI: low-medium. Action: wire payout_split_usd into the ledger report on request.
+Open Questions: UNVERIFIED/ASSUMED: period_calendar_days 365 for "no time limit", EA add-on not purchased, $90 buffer copied from C. FundedNext connector AUTH_EXPIRED, so no live account read.
+Next Step: User reconnects connector or names the real account; wire the to-trader column.
+---
