@@ -1,0 +1,34 @@
+{
+  "change_id": "20261113-crt-equation-candidate",
+  "objective": "Register an inactive parity candidate and compose its initial trade prices from the existing stop and target authorities.",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "configs/production/v2_htfcrt_parent_to_trade_equation_2026_11.json",
+    "src/config_layer/crt_engine_v2.py",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_config_reachability.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Candidate branch only. Revert the candidate version, trade-pricing composition and their records together. The shared branch and ACTIVE_VERSION are outside the change.",
+  "declared_files": [
+    "configs/production/v2_htfcrt_parent_to_trade_equation_2026_11.json",
+    "src/config_layer/crt_engine_v2.py",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/20261113-crt-equation-candidate.impact.json"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "PENDING"
+}

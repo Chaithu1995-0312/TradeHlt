@@ -1346,6 +1346,11 @@ Decision/Output: Added src/config_layer/crt_setup_identity.py (frozen SetupIdent
 Belief Update / ROI / Goal: Goal: trace every trade to the setup evidence that priced it. Belief: parity holds; identity is derivable from existing authorities. Knowledge ROI: medium (5 trades only, no economic claim). Action: none beyond review.
 Open Questions: Construction-protocol impact manifest/validate-completion not run; only the sweep_extreme stop anchor is re-derivable; baseline run needed copied gitignored data and models.
 Next Step: User review; then manifest + validate-completion before any merge.
+Topic: Register and implement the CRT parent-to-trade equation candidate
+Decision/Output: Checkpointed the observed baseline at bd8e62be. Registered an inactive parity candidate and made the stop and target builders share their pricing inputs. Recorded those inputs on approval-close TRADE_OPENED events.
+Belief Update / ROI / Goal: Compare the candidate to the pinned baseline on the same XAUUSD corpus and account C.
+Open Questions: Paired backtest and governance validation results.
+Next Step: Compare decision events and trade prices, then record the result.
 ---
 
 ---
@@ -1396,4 +1401,9 @@ Decision/Output: Added docs/analysis/s10-forward-prereg-2026-11-13.md and docs/a
 Belief Update / ROI / Goal: Goal: a second entry family that reaches 20 trades a month with an edge. Belief: S10 throughput is real, edge unproven; the recent 3 weeks are far weaker than the 3-month mean; the test can only see edges >= ~0.3R. Knowledge ROI: medium-high (prevents a post-hoc SHORT claim).
 Open Questions: Forward data acquisition (MT5 export + declared clock) is the user's step; no sealed MC-*; account D is assumed.
 Next Step: user supplies forward M15 bars from 2026-11-07 as they accrue; evaluate once at n>=100.
+Topic: Record the paired CRT equation backtest
+Decision/Output: Baseline run_20261112_192352 and candidate run_20261112_192407 matched on 525 engine event decision rows, five opened plans, and two closed trades at +3.7611R net. The focused tests passed 24 of 24.
+Belief Update / ROI / Goal: The shared pricing composition preserved observed XAUUSD decisions and plan prices while exposing the plan inputs.
+Open Questions: Repository-wide governance validation remains separate from the XAUUSD result.
+Next Step: Review the candidate completion manifest before any promotion decision.
 ---
