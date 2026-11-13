@@ -1528,3 +1528,23 @@ Belief Update / ROI / Goal: Goal: one consolidated equation line. Belief: duplic
 Open Questions: S-2 refusal runs on every config with the structural exit on (changes the active-config control only when margin < 0, none of the 5 booked trades); scope decision pending with the user. Commit of this change needs the user's per-commit --no-verify approval.
 Next Step: user decides S-2 scope and commit; then re-run the three historical arms on the settled merged code (the earlier runs were stopped: pre-merge code).
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: S-1/S-2 historical arm runs on W2024-05-22_to_2025-11-23 (35,746 bars, in-sample diagnostic, settled merged code)
+Decision/Output: 27 setups. CONTROL (active config, flag absent): 4 trades (CRT-0003 SHORT STOPPED -1.0R, CRT-0007 LONG TP2 +2.0R, CRT-0009 LONG STOPPED -1.0R, CRT-0010 SHORT STOPPED_STRUCTURAL +0.112R), sum gross +0.112R, net -0.445R. S2 (entry_origin_margin_min 0.0): 10 build refusals entry_beyond_displacement_origin (margins -0.07R to -12.29R), 0 trades; it refused all four control trades, whose margins were -1.083, -1.459 (the +2R winner), -12.293 and -0.181 R, so paired delta gross -0.112R (removes -1, +2, -1, +0.112). S1 (structural exit off): same 4 trades, CRT-0010 becomes STOPPED -1.0R, sum gross -1.0R (-1.112R vs control). Contrast: in the Aug 7-Nov 6 2026 window all 5 booked trades had margin >= 0. n=4 trades: no inference; the window is the contract's tune window (spent per the pre-registration). Also noted: negative margin is common (10 of the build attempts here), and a negative-margin entry can still win (CRT-0007 +2R in one bar), so m < 0 is not 'dead on arrival' deterministically.
+Belief Update / ROI / Goal: Goal: positive gross R. Belief: S-2 at 0 does not obviously help (refused a +2R winner here, zero effect in total); S-1 off lowered gross by 1.11R in-sample (structural exit clipped one loss to +0.11R); both effects from 4 trades. Knowledge ROI: medium.
+Open Questions: governance floor named-failure comparison (baseline vs merged) still running; window 2 (2025-11-24..2026-05-21) not run.
+Next Step: wait for floor lists; decide whether to run window 2; forward-only test stays the evidence.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Why the governance floor is red (named failures, baseline vs merged) and the two failures this branch added
+Decision/Output: Full GREEN_FLOOR (33 targets) with -rf: baseline bd8e62be 12 failed / 960 passed (37 min); merged tree 16 failed / 956 passed. Baseline reds (pre-existing, not ours): tests/governance/test_archive_manifests, test_config_semantic_invariants, test_definition_pages (1 each), tests/semantics/integration/test_integration_checks (3), test_formula_registry::decision_chain_source_and_alias_floor (82 file_sha256 drift items), test_geometry_census (2), test_measurement_result_log (2), test_session_log (1). Merged-only (4): two test_active_models_registry failures were ARTIFACTS of the disposable S2 worktree (ACTIVE_VERSION pointed at the S2 version there); both pass in the real worktree. Two were REAL and caused by this branch: (1) test_corpus_read_lint::test_floor_is_green - src/core/ledger_reward_split.py read the trade ledger with csv.DictReader (UNKNOWN direct read); FIXED by parsing the plain unquoted ledger text with a fail-closed guard (quotes or short/long row refuse), no csv module; (2) test_doc_citations::test_every_code_citation_resolves - stale line citations after the engine/backtest edits: active_models.yaml:301 detect_sweep 1042->1083 (try_range_to_sweep 1107->1277), entry-exit-map.md backtest_v2 run 2419->3628, _write_trades 2546->2678, _write_summary 2480->2655, _write_events 2526->2701; FIXED (the three write-function numbers were already out of order before). After the fixes the four formerly-failing tests pass (33 passed with test_ledger_reward_split, test_doc_citations, test_corpus_read_lint, test_active_models_registry). The 12 baseline reds remain and are the reason the pre-commit hook fails; none are touched by this work.
+Belief Update / ROI / Goal: Goal: a mergeable, honest governance state. Belief: of 16 reds, 12 were red at the checkpoint, 2 were worktree artifacts, 2 were ours and are fixed. Knowledge ROI: high.
+Open Questions: commit of these fixes needs the user's per-commit --no-verify approval; whether to fix any of the 12 baseline reds is out of scope unless asked.
+Next Step: user approves the commit; optionally triage the 12 baseline reds.
+---

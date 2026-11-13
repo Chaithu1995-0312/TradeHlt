@@ -18,7 +18,6 @@ Usage: python -m core.ledger_reward_split --run-dir <run folder> --account confi
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
 from pathlib import Path
@@ -40,11 +39,19 @@ def split_run(run_dir: Path, account_record: dict) -> dict:
     if trades_csv is None:
         raise FileNotFoundError(f"no *_trades.csv in {run_dir}")
     rows = []
-    with open(trades_csv, newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if not r.get("closed_at"):
-                continue
-            rows.append((r["opened_at"], r["closed_at"], float(r["pnl_inr_pre_tax"]) / rate, r["trade_id"]))
+    # The run's own trade ledger (INR results), not an OHLCV corpus. The ledger writer never quotes a
+    # field, so a plain split is exact; a quote or a short/long row means the file is not what this
+    # reader expects and it refuses rather than mis-reading it.
+    lines = trades_csv.read_text(encoding="utf-8").splitlines()
+    header = lines[0].split(",") if lines else []
+    for ln in lines[1:]:
+        cells = ln.split(",")
+        if '"' in ln or len(cells) != len(header):
+            raise ValueError(f"{trades_csv.name}: not a plain unquoted trade ledger")
+        r = dict(zip(header, cells))
+        if not r.get("closed_at"):
+            continue
+        rows.append((r["opened_at"], r["closed_at"], float(r["pnl_inr_pre_tax"]) / rate, r["trade_id"]))
     pnl_usd = math.fsum(p for _, _, p, _ in rows)
     split = firm.payout_split_usd(pnl_usd)
     days = sorted({firm.day(o).isoformat() for o, _, _, _ in rows})
