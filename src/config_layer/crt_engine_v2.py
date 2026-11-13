@@ -1675,7 +1675,7 @@ class StateMachine:
     ) -> bool:
         """
         [PATCH 3] Strengthened expansion guard.
-        Requires: close > displacement_close AND close_distance ≥ 0.2 × ATR
+        Requires: close > displacement_close AND close_distance ≥ expansion_atr_min_distance × ATR (0.3 active)
         (in addition to directional close > open check).
         """
         _loc = "crt_engine_v2.StateMachine.try_displacement_to_expansion"
