@@ -48,7 +48,6 @@ def retrace_fm_for(semantics: str) -> str:
 from config_layer import expansion_geometry as _XG  # noqa: E402  shared with the resolver
 from config_layer import crt_transition_ops as _OPS  # noqa: E402  CH-crt-combined-constructor B1
 from config_layer.crt_setup_context import SetupContext, install_setup_delegation  # noqa: E402  B2
-from config_layer.crt_setup_identity import capture_setup_identity  # noqa: E402
 from config_layer.crt_entry_margin import entry_margin_r  # noqa: E402
 from config_layer.crt_construction_inputs import ATRObservation  # noqa: E402  B4b
 from config_layer.crt_setup_handover import (  # noqa: E402  B4d
@@ -2790,7 +2789,11 @@ class ExecutionEngine:
         self.log = logging.getLogger("CRT.Execution")
         self._trade_counter = 0
         self.last_build_attempt: Optional[BuildAttempt] = None
-        self.last_setup_identity = None
+        # S-2 (user-approved flag, 2026-11-13: explicit exception to the no-flags rule so the control
+        # stays untouched): minimum entry margin d(E - O_D)/R0 to the structural-exit level. None
+        # (every existing version) = no refusal. Fed from `backtest.entry_origin_margin_min` by
+        # CRTBarDriver.build_engine; meaningful only while displacement_origin_kill_enabled is true.
+        self.entry_origin_margin_min: Optional[float] = None
 
     def _remember_build(
         self,
@@ -2942,7 +2945,6 @@ class ExecutionEngine:
         *, entry_price: Optional[float] = None,
     ) -> Optional[Trade]:
         self.last_build_attempt = None
-        self.last_setup_identity = None   # identity of the setup of the LAST successful build only
         if state.active_range is None or state.sweep_event is None:
             self.log.error("Cannot build trade: missing range or sweep.")
             self._remember_build("REJECTED", "missing_range_or_sweep", None, None, None)
@@ -3016,16 +3018,18 @@ class ExecutionEngine:
             self._remember_build("REJECTED", "inverted_sl_short", sl, entry, direction)
             return None
 
-        # S-2 (structural-s1-s2-forward-prereg): an entry already beyond the founding displacement open
-        # is dead on arrival -- the structural exit closes the trade on the next close through that
-        # level. It exists only while the structural exit itself is enabled, so no new switch is added.
-        if self.config.displacement_origin_kill_enabled:
+        # S-2 (structural-s1-s2-forward-prereg): with a declared minimum margin, an entry beyond the
+        # founding displacement open (margin < minimum, 0 in the pre-registered arm) is dead on
+        # arrival -- the structural exit closes the trade on the next close through that level. Off
+        # (None) in every existing version; only meaningful while the structural exit is enabled.
+        if self.entry_origin_margin_min is not None and self.config.displacement_origin_kill_enabled:
             _margin = entry_margin_r(
                 1 if direction == Direction.LONG else -1, entry, sl, float(state.displacement_candle.open))
-            if _margin is not None and _margin < 0:
+            if _margin is not None and _margin < self.entry_origin_margin_min:
                 self.log.warning(
                     f"Trade REJECTED: entry beyond displacement origin "
-                    f"(entry={entry:.5f} origin={state.displacement_candle.open:.5f} margin={_margin:.3f}R)")
+                    f"(entry={entry:.5f} origin={state.displacement_candle.open:.5f} margin={_margin:.3f}R "
+                    f"< {self.entry_origin_margin_min})")
                 self._remember_build("REJECTED", "entry_beyond_displacement_origin", sl, entry, direction)
                 return None
 
@@ -3091,14 +3095,6 @@ class ExecutionEngine:
                 float(state.displacement_candle.open)
                 if state.displacement_candle is not None else None
             ),                                   # [SEM-021] persists through state reset
-        )
-        # Observation only: snapshot the setup's identity while the setup memory is still intact
-        # (reset_to_range moves the displacement away while the trade may stay open).
-        self.last_setup_identity = capture_setup_identity(
-            direction=direction, sweep_event=state.sweep_event,
-            displacement_candle=state.displacement_candle, active_range=rng,
-            retest_candle=state.retest_candle, atr_abs=atr,
-            sl_anchor=self.sl_anchor, sl_atr_buffer=self.config.sl_atr_buffer,
         )
         self.log.info(
             f"Trade built | {trade.id} | Dir={direction.value} "
@@ -3963,11 +3959,6 @@ class CRTEngine:
             # soft-confirmation bars that follow are walked for SL/TP.
             self._place_resting_order(candle, action)
 
-    def _setup_identity_metadata(self) -> dict:
-        """TRADE_OPENED evidence: the identity of the setup `build_trade` just priced."""
-        ident = self.executor.last_setup_identity
-        return {"setup_identity": ident.to_dict()} if ident is not None else {}
-
     def _place_resting_order(self, candle: Candle, action: dict) -> None:
         """entry_semantics="resting_order": fill the order at the RETEST close, on the bar that
         founded the RETEST (called right after BEGIN_SOFT_CONF). The soft-confirmation bars that
@@ -4001,7 +3992,6 @@ class CRTEngine:
                 "tp2": trade.tp2_price,
                 "risk_pct": trade.risk_pct,
                 "entry_semantics": "resting_order",
-                **self._setup_identity_metadata(),
             },
         )
         action["action"]       = "TRADE_OPENED"
@@ -4628,7 +4618,6 @@ class CRTEngine:
                                         "initial_risk_distance": trade.original_risk_distance,
                                     }}
                                    if self.entry_semantics == "approval_bar_close" else {}),
-                                **self._setup_identity_metadata(),
                             },
                         )
                         action["action"]       = "TRADE_OPENED"

@@ -22,6 +22,13 @@ Notation: d = +1 LONG / -1 SHORT, E = entry level (approval-bar close), SL = ini
 
 Declared on purpose: no buffer grid (Codex's 0.5R buffer is a fit on 52 plans and is **not** an arm here), no other threshold, no per-side selection.
 
+## Amendment 1 (2026-11-13, before any forward bar exists)
+
+- **S-2 is an optional flag, by user decision:** `backtest.entry_origin_margin_min` (absent everywhere except the S2 arm). It replaces the "refusal in every config" build, so the CONTROL and the active config are byte-untouched. Arms are config versions: CONTROL = `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11` (active, unchanged); S2 = `v2_htfcrt_structural_s2_2026_11` (active + `entry_origin_margin_min: 0.0`); S1 = `v2_htfcrt_structural_s1_2026_11` (active + `displacement_origin_kill_enabled: false`).
+- **S1+S2 is dropped:** the margin has no meaning once the structural exit is off.
+- **FM-303** (`entry_margin_r`) is registered in `configs/formulas/market_ontology.yaml`.
+- The "implementation gate" below is satisfied for the build (code, configs, tests); the sha256 freeze of the replay script and the three config files is still to be appended as Amendment 2 before the first forward bar is scored.
+
 ## Implementation gate (must be satisfied BEFORE any forward bar is scored)
 
 The S2 refusal does not exist in code yet, and S1 only exists as a config flag. Before scoring: (a) implement the S2 refusal additively behind a strict config key, with the default byte-identical to today (parity proven on the 6,072-bar corpus: 525 events, five plans); (b) register the four arms as inactive config versions; (c) freeze and record the sha256 of the replay script and of the four configs in an **amendment** appended to this file. An amendment made after a forward bar has been scored is invalid.

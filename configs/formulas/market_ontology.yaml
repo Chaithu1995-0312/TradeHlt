@@ -20846,6 +20846,60 @@ decision_chain_formulas:
       file_sha256: e958babe666422f82ff703b6eef038d631be5ff4307a8467113af9241a3fb7df
       citation: src/config_layer/crt_transition_timing.py:21
     semantic_equality: UNVERIFIED
+  crt_entry_margin_displacement_origin:
+    id: FM-303
+    canonical_name: DECISION_CHAIN__CRT_ENTRY_MARGIN_DISPLACEMENT_ORIGIN
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Entry distance to the structural-exit level in units of the initial risk.
+    observed_behaviour: m = d * (E - O_D) / R0 with R0 = d * (E - SL). A negative m means
+      the entry already lies beyond the founding displacement open, so the next close
+      through that level ends the trade at once. ExecutionEngine.build_trade refuses a
+      plan with m < 0 (reason entry_beyond_displacement_origin) while the structural
+      exit is enabled.
+    mathematical_definition: d = +1 for LONG and -1 for SHORT. E is the entry level, SL
+      the initial stop and O_D the open of the founding displacement candle. R0 = d *
+      (E - SL) must be finite and positive, otherwise the quantity is unavailable. m =
+      d * (E - O_D) / R0.
+    units: dimensionless, in multiples of the initial risk R0
+    formula: d * (E - O_D) / (d * (E - SL))
+    dependencies: []
+    required_inputs:
+    - direction
+    - entry
+    - stop
+    - displacement_open
+    produced_outputs:
+    - return
+    producers:
+    - src/config_layer/crt_entry_margin.py::entry_margin_r
+    consumers:
+    - ExecutionEngine.build_trade
+    transitions: []
+    validation_rules:
+    - Unavailable (None) when R0 is not finite and positive or an input is not finite.
+    - The m < 0 refusal applies only while displacement_origin_kill_enabled is true.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/config_layer/crt_entry_margin.py:21
+    - tests/test_crt_entry_margin.py
+    origin: Structural exit review (defect S-2), 2026-11-13
+    status: registered
+    version: 1
+    owner: ExecutionEngine
+    traceability: docs/analysis/structural-s1-s2-forward-prereg-2026-11-13.md
+    notes: New quantity. Effect on gross R is unmeasured; forward-only test pre-registered.
+    identity_kind: quantity
+    producer:
+      file: src/config_layer/crt_entry_margin.py
+      qualname: entry_margin_r
+      output: return
+      reference: src/config_layer/crt_entry_margin.py::entry_margin_r
+      ast_sha256: 30c861487ee64bc9a9def1af141306f7c6084b6541491a790957bcf1010e3cb3
+      file_sha256: 914eef94c1c259fa4b79f7bfdd2e81eab97ef2cf1a7c5fb9aa68305a1326c53a
+      citation: src/config_layer/crt_entry_margin.py:21
+    semantic_equality: UNVERIFIED
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184

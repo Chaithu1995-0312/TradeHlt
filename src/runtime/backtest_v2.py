@@ -424,6 +424,7 @@ class BacktestConfig:
     # EPIC-84 STORY-84.4: declared in backtest.timeframe (was a getattr fallback to "M15").
     timeframe: str
     crt_transition_timing: Optional[CRTTransitionTiming] = None
+    entry_origin_margin_min: Optional[float] = None   # S-2; None = off (see ExecutionEngine)
 
     @classmethod
     def from_prod_config(
@@ -596,6 +597,16 @@ class BacktestConfig:
                 float(cfg["simulated_spread_pct"]),
             )
 
+        # S-2 (user-approved flag): optional minimum entry margin to the structural-exit level;
+        # absent = None = no refusal, so every existing version is unchanged.
+        entry_origin_margin_min = cfg.get("entry_origin_margin_min")
+        if entry_origin_margin_min is not None:
+            if (isinstance(entry_origin_margin_min, bool)
+                    or not isinstance(entry_origin_margin_min, (int, float))
+                    or not math.isfinite(entry_origin_margin_min)):
+                raise ValueError("backtest.entry_origin_margin_min must be a finite number or absent")
+            entry_origin_margin_min = float(entry_origin_margin_min)
+
         crt_transition_timing = CRTTransitionTiming.from_config(cfg.get("crt_transition_timing"))
         if crt_transition_timing is not None and (
             construction_route != "shared_native" or entry_semantics != "approval_bar_close"
@@ -639,6 +650,7 @@ class BacktestConfig:
             tp1_partial = tp1_partial,
             timeframe = str(_bt("timeframe")),
             crt_transition_timing = crt_transition_timing,
+            entry_origin_margin_min = entry_origin_margin_min,
             scorer_mode = scorer_mode,
             allow_router_crt_config = bool(allow_router_crt_config),
             strategy_id = strategy_id,

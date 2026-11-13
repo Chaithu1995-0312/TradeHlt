@@ -325,6 +325,7 @@ class CRTBarDriver:
             tp1_partial=bt_cfg.tp1_partial,                         # execution_planner partial
         )
         engine.configure_construction_route(bt_cfg.construction_route)
+        engine.executor.entry_origin_margin_min = bt_cfg.entry_origin_margin_min   # S-2, optional
         return engine
 
     def advance(self, candle: Candle) -> str:
