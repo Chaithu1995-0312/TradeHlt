@@ -4680,6 +4680,50 @@
       "clock_id": "mt5_icmarkets_xau"
     },
     {
+      "path": "data/mt5/W2024-05-22_to_2025-11-23/XAUUSD_M15.csv",
+      "sha256": "f3f4b7eaa3e4db19d48cd7e76feb553ec71ce1f162b4cebfdc98c8f57619c056",
+      "timezone": "",
+      "user_reviewed": true,
+      "reviewed_by": "user (declared in chat 2026-11-13)",
+      "reviewed_at": "2026-11-13T07:04:57Z",
+      "detector": {
+        "verdict": "INCONCLUSIVE",
+        "confidence": "low",
+        "authority": "ADVISORY_ONLY - a human declares the clock; this never sets user_reviewed",
+        "reasoning": [
+          "T2/T1/T4: no declared-UTC reference corpus - DST and offset are not measurable from a single series (see module docstring)",
+          "T3: day opens 01:00 / closes 23:45"
+        ],
+        "rows_inspected": 35746,
+        "first_timestamp": "2024-05-22 01:00:00",
+        "last_timestamp": "2025-11-24 01:45:00",
+        "tests": {
+          "t1_seasonal_step": {
+            "status": "NO_REFERENCE",
+            "note": "DST is invisible from a single series - the broker's day boundary is defined in the broker's own clock, so the seasonal shift is absorbed. Needs a declared-UTC reference."
+          },
+          "t2_reference_xcorr": {
+            "status": "NO_REFERENCE",
+            "note": "no corpus is declared UTC in the registry, so there is no absolute reference; review a Binance corpus first to bootstrap"
+          },
+          "t3_daily_boundary": {
+            "modal_day_open": "01:00",
+            "modal_day_close": "23:45",
+            "days_observed": 391,
+            "opens_at_utc_midnight": false,
+            "note": "consistent-with only - the day boundary is expressed in the FILE's own clock, so it cannot distinguish a fixed offset from a DST-observing server"
+          },
+          "t4_ny_vs_eu": {
+            "status": "NO_REFERENCE"
+          }
+        }
+      },
+      "notes": "User confirmed the historical XAUUSD files share the clock of the Aug-Nov 2026 file (mt5_icmarkets_xau, IC Markets, NY 17:00 server midnight); declared for the S-1/S-2 historical arm runs.",
+      "provider": "mt5",
+      "broker": "ICMarkets",
+      "clock_id": "mt5_icmarkets_xau"
+    },
+    {
       "path": "data/mt5/W2024-11-22_to_2025-01-24/XAUUSD_M15.csv",
       "sha256": "4ee77a665c226c695e1d12f34caa0256e96eb4dc74584f3d0e98e3d7d8e8ca48",
       "timezone": "",

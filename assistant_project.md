@@ -1407,3 +1407,114 @@ Belief Update / ROI / Goal: The shared pricing composition preserved observed XA
 Open Questions: Repository-wide governance validation remains separate from the XAUUSD result.
 Next Step: Review the candidate completion manifest before any promotion decision.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: D1/D2 implemented and verified; structural-exit review (source + 5-trade data), candidate defects that could move gross R
+Decision/Output: D1: TradeRecord.pnl_r_gross + CSV column pnl_r_gross = d(X-E)/R0 on the entry level; D2: G001 avg_rr = mean planned TP2 reward:risk (_planned_rr_tp2), expectancy_r stays net. Real XAUUSD 3-month run (results/claude_d1d2_xauusd_3m): CRT-0003 raw 1.8877 / gross 2.0 / net 1.8043; CRT-0004 raw 1.9752 / gross 2.0 / net 1.9568; goal_report avg_rr_min PASS (2.0 vs 2.0), expectancy_r_min PASS (1.88), trades_per_month_min FAIL (0.96). 36 goal/backtest tests + 4 new pass. STRUCTURAL REVIEW (source: crt_engine_v2.py 3166-3190, 3588-3613, 4103-4152, 3890-3902; crt_constructor.py 474-485; data: setup_identity of the 5 opened trades): S-1 the post-entry kill level (founding displacement candle OPEN) is not tied to R0 or to the stop: entry-to-kill distance is +0.78R, +0.12R, +2.88R, +0.00R, +0.41R for CRT-0001..0005 (4 of 5 inside the 1R stop, so it acts as a variable tighter stop; CRT-0003's is beyond the stop and can never fire); S-2 no build-time check that entry sits on the valid side of the kill level (CRT-0004 entered at margin 0.00R; Codex reports the Sep 1 LONG at -2.6R = born dead); S-3 three different invalidation levels across the lifecycle: EXPANSION guard and build use the sweep-wick stop (stop_price), the post-entry kill uses the displacement open; S-4 retest_stop_guard runs only in the EXPANSION step (crt_constructor.py:474-485), not on the RETEST/soft-confirmation bars, so a setup can reach approval already through the stop (Oct 2 inverted_sl_long, 1 of 14); S-5 strict </> at the kill (exact-tie behaviour, minor). Direction of the effect on gross R is NOT measured; Codex's reported 0.5R-buffer result is a fit on 52 plans.
+Belief Update / ROI / Goal: Goal: positive net R and 20 trades/month. Belief: the structural kill is a second, inconsistent stop; it clips losses to about -0.1..-0.5R on some trades, so removing it is not obviously gross-R positive. Knowledge ROI: medium.
+Open Questions: merge commit (pre-commit floor) still running in the background; none of S-1..S-4 measured out of sample.
+Next Step: user picks which structural defect to pre-register for a forward-only test.
+---
+
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Enable RegimeGovernor in an inactive CRT equation candidate
+Decision/Output: Registered v2_htfcrt_parent_to_trade_equation_ultron_2026_11 with engine_runner.ultron_gate_enabled true.
+Belief Update / ROI / Goal: The existing range selection still uses trap_engine. The enabled governor scores the resulting signal through its penalty and percentile rules.
+Open Questions: Full-run impact on admissions and the trade ledger.
+Next Step: Use the Ultron-enabled candidate for a separate paired backtest arm.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Complete the CRT-to-Ultron equation and fix the governor clock fallback
+Decision/Output: Registered FM-298 through FM-301 and rejected invalid candle timestamps before the enabled governor updates state.
+Belief Update / ROI / Goal: Keep the setup sweep and approval-bar sweep distinct. Make quota evaluation reproducible from the candle clock.
+Open Questions: Full enabled-candidate backtest and repository-wide validation.
+Next Step: Compare the enabled candidate against the parity arm.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Record the missed +2R short and audit unbooked LONG setups
+Decision/Output: Recorded the Aug 27 SHORT session veto and the reproduced trap-governor veto. Listed eight unbooked LONG setups and their exit outcomes.
+Belief Update / ROI / Goal: One rejected SHORT reached TP2. Seven valid unbooked LONG plans reached no TP2 and totaled -3.162007R gross.
+Open Questions: Future fixes for the two vetoes and a complete admission replay.
+Next Step: Evaluate session and regime-policy changes in a separate comparison.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Mark missed XAUUSD setups reviewed and reconcile EXECUTION events
+Decision/Output: Marked bar 1309 and the eight previously audited LONG bars reviewed in the equation notes. Reconciled five EXECUTION transitions against opens and booked outcomes.
+Belief Update / ROI / Goal: No rejected EXECUTION-stage plan reached +2R in the canonical exit replay. The sole missed +2R short was blocked before EXECUTION.
+Open Questions: The session and downstream regime vetoes remain pending for a separate fix.
+Next Step: Use the recorded setup when comparing those gate policies.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Classify bar 1309 as a successful replay and audit its upstream CRT stages
+Decision/Output: Recorded session eligibility as an observation for missed-setup review. Marked bar 1309 successful at +2R gross in replay and traced SWEEP through soft confirmation and TP2.
+Belief Update / ROI / Goal: Both booked TP2 controls share the same upstream M15 stages. H4 bias was NONE at all three approvals.
+Open Questions: End-to-end admission under any future gate policy.
+Next Step: Use the recorded setup and controls to verify proposed gate changes.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Audit XAUUSD setup and trade lifecycle durations
+Decision/Output: Measured 14 setup handovers and three TP2 paths using UTC labels and engine bar indices.
+Belief Update / ROI / Goal: The Aug 27 replay took 25h from sweep to TP2, including 15h 45m before approval. Median setup time was 12h 30m.
+Open Questions: Timing outside this run remains unmeasured.
+Next Step: Use setup age and holding time as separate observations in gate comparisons.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Apply the frozen CRT transition-timing rule to two XAUUSD windows
+Decision/Output: Recorded the rule, price parity on 26 controls, and per-window replay results.
+Belief Update / ROI / Goal: The joint rule kept three of three discovery TP2s and two of eleven historical TP2s. Historical mean gross R rose while total gross R fell.
+Open Questions: Generalization outside these previously used windows remains unmeasured.
+Next Step: Retain both timings as observations rather than hard admission gates.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Implement FM-302 and backtest the inactive timing candidate
+Decision/Output: Added optional backtest transition timing with fixed thresholds. The 6,072-bar run matched the two booked control trades at +3.8630R gross and +3.7611R net.
+Belief Update / ROI / Goal: The timing rule moved two existing refusals earlier and made no change to the booked XAUUSD ledger on this window.
+Open Questions: The separately recorded reachability and decision-chain governance issues remain open.
+Next Step: Keep the timing candidate inactive while evaluating independent evidence.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Integrate Claude gross-R reporting, handover observations and inactive research
+Decision/Output: Ported D1/D2 with frozen original plan risk. Added corrected level evidence linked to the existing handover ID. Copied the account D and S10 research artifacts.
+Belief Update / ROI / Goal: The adjusted-stop regression verifies plan gross R and ledger R can differ while retaining each basis.
+Open Questions: Governed completion remains blocked by separate in-flight timing and Ultron changes on the same worktree.
+Next Step: Keep the candidate and copied research inactive. The account C rerun matched all six setup decisions and both booked trades, with 2.0000R gross at TP2 on each.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Safe merge of Codex's uncommitted equation work into claude/crt-equation (snapshot patch sha256 f15adec94654d266...)
+Decision/Output: Codex's committed 6c990f67 was already merged (staged). Its 30 uncommitted files were taken as a read-only snapshot (git diff vs 6c990f67 + untracked list; Codex worktree untouched) and applied here. CLEAN: engine_runner.py (Ultron candle-clock fix), crt_engine_v2.py (construction_handover_levels evidence; applies beside my identity/S-2 hooks), market_ontology.yaml (FM-298..FM-302), equation doc, config-reference, tests/test_engine_runner_dual_gate.py; new: crt_transition_timing.py, tests, 2 inactive configs (ultron, transition_timing), 12 build manifests. IDENTICAL to my committed work (Codex had copied it): firm_rules.py reward share, ledger_reward_split.py, account D record, S10 pre-reg + script, their tests. CONFLICTS (3): (1) src/runtime/backtest_v2.py D1/D2: Codex built the same feature as `plan_initial_risk` + Optional `pnl_r_gross` + `avg_planned_tp2_r` (manifest 20261113-crt-claude-gross-reporting); mine used `entry_price_raw - rec.sl_price`, where the journal's sl_price is FILL-ADJUSTED, so mine breaks when the stop is refloored (Codex test: pnl_rr_raw 1.0 vs gross 2.0). RESOLVED by dropping my D1/D2 edit (backup in scratchpad) and adopting Codex's, plus its transition-timing hook; (2) tests/test_gross_r_equation.py: same path, Codex's version taken (mine tests a signature that no longer exists); (3) assistant_project.md: both sides kept (append-only). Verification: 143 passed / 1 failed; the failure test_formula_registry::test_decision_chain_source_and_alias_floor (82 file_sha256 drift items) also fails at baseline bd8e62be and in Codex's tree, so pre-existing, not from the merge. Historical S-1/S-2 arm runs (hist_control/hist_s2/hist_s1) started BEFORE this merge from the pre-merge code state. NOT committed: merge + edits still staged/unstaged; the pre-commit floor is red at baseline, so committing needs `--no-verify` and explicit user approval.
+Belief Update / ROI / Goal: Goal: one consolidated equation line without duplicate implementations. Belief: two sessions built D1/D2 independently; the better-grounded variant (plan stop, not fill-adjusted stop) wins. Knowledge ROI: medium.
+Open Questions: user approval for --no-verify; FM-303 for entry margin still unregistered; Codex may keep changing its worktree after this snapshot.
+Next Step: user decision on committing; then re-run the S-1/S-2 arms on the merged code if the historical runs are to be compared with merged behaviour.
+---

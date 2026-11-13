@@ -20576,6 +20576,276 @@ decision_chain_formulas:
       engine.intent.pullback.lower: FM-191
       engine.intent.pullback.recency: FM-192
       engine.intent.pullback.upper: FM-193
+  engine_runner_regime:
+    id: FM-298
+    canonical_name: DECISION_CHAIN__ENGINE_RUNNER_REGIME
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: engine runner regime
+    observed_behaviour: trend when abs(ema_spread) >= trend_strength_threshold and abs(momentum_score)
+      >= momentum_threshold and the configured trend confirmation passes; otherwise
+      range when volatility_ratio <= range_volatility_threshold; otherwise neutral.
+    mathematical_definition: trend when abs(ema_spread) >= trend_strength_threshold
+      and abs(momentum_score) >= momentum_threshold and the configured trend confirmation
+      passes; otherwise range when volatility_ratio <= range_volatility_threshold; otherwise
+      neutral.
+    units: categorical regime
+    formula: trend when abs(ema_spread) >= trend_strength_threshold and abs(momentum_score)
+      >= momentum_threshold and the configured trend confirmation passes; otherwise
+      range when volatility_ratio <= range_volatility_threshold; otherwise neutral.
+    dependencies:
+    - FM-030
+    - FM-031
+    - FM-024
+    - FM-064
+    required_inputs:
+    - features
+    - cfg
+    produced_outputs:
+    - return
+    producers:
+    - src/core/engine_runner.py::detect_regime
+    consumers:
+    - EngineRunner admission
+    transitions: []
+    validation_rules:
+    - Use the named producer. Configuration supplies all runtime thresholds.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/engine_runner.py:206
+    origin: CRT-to-Ultron equation trace, 2026-11-13
+    status: registered
+    version: 1
+    owner: EngineRunner
+    traceability: docs/architecture/crt_parent_to_trade_equation.md
+    notes: Existing runtime calculation. Registration adds a source-bound declaration.
+    identity_kind: quantity
+    producer:
+      file: src/core/engine_runner.py
+      qualname: detect_regime
+      output: return
+      reference: src/core/engine_runner.py::detect_regime
+      ast_sha256: dddab04286ec1fff756c7d606c9a4389ada1a2e9ac0ba6769cb514920aaafe35
+      file_sha256: 733406992f883f945a5e7045b6565456b40130ff73359ae20a721ad910f8bd31
+      citation: src/core/engine_runner.py:206
+    semantic_equality: UNVERIFIED
+  engine_runner_breakout_vote:
+    id: FM-299
+    canonical_name: DECISION_CHAIN__ENGINE_RUNNER_BREAKOUT_VOTE
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: engine runner breakout vote
+    observed_behaviour: score = clip((abs(ema_spread) + abs(momentum_score)) / 2, 0,
+      1); direction = sign(trend_bias) if score >= breakout_min_score, else 0.
+    mathematical_definition: score = clip((abs(ema_spread) + abs(momentum_score)) /
+      2, 0, 1); direction = sign(trend_bias) if score >= breakout_min_score, else 0.
+    units: dimensionless score and signed direction
+    formula: score = clip((abs(ema_spread) + abs(momentum_score)) / 2, 0, 1); direction
+      = sign(trend_bias) if score >= breakout_min_score, else 0.
+    dependencies:
+    - FM-030
+    - FM-031
+    - FM-054
+    required_inputs:
+    - features
+    - cfg
+    produced_outputs:
+    - return
+    producers:
+    - src/core/engine_runner.py::breakout_engine
+    consumers:
+    - EngineRunner admission
+    transitions: []
+    validation_rules:
+    - Use the named producer. Configuration supplies all runtime thresholds.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/engine_runner.py:227
+    origin: CRT-to-Ultron equation trace, 2026-11-13
+    status: registered
+    version: 1
+    owner: EngineRunner
+    traceability: docs/architecture/crt_parent_to_trade_equation.md
+    notes: Existing runtime calculation. Registration adds a source-bound declaration.
+    identity_kind: quantity
+    producer:
+      file: src/core/engine_runner.py
+      qualname: breakout_engine
+      output: return
+      reference: src/core/engine_runner.py::breakout_engine
+      ast_sha256: 3cd8a9073adfa73c43544b7a1b6d905e1995b4bc6237ecb1096dff6ad3fafa8b
+      file_sha256: 733406992f883f945a5e7045b6565456b40130ff73359ae20a721ad910f8bd31
+      citation: src/core/engine_runner.py:227
+    semantic_equality: UNVERIFIED
+  engine_runner_trap_vote:
+    id: FM-300
+    canonical_name: DECISION_CHAIN__ENGINE_RUNNER_TRAP_VOTE
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: engine runner trap vote
+    observed_behaviour: If sweep_detected <= 0, score = 0 and direction = 0. Otherwise
+      score = clip(disp_strength, 0, 1); direction = -sign(trend_bias) if score >= trap_min_score,
+      else 0.
+    mathematical_definition: If sweep_detected <= 0, score = 0 and direction = 0. Otherwise
+      score = clip(disp_strength, 0, 1); direction = -sign(trend_bias) if score >= trap_min_score,
+      else 0.
+    units: dimensionless score and signed direction
+    formula: If sweep_detected <= 0, score = 0 and direction = 0. Otherwise score =
+      clip(disp_strength, 0, 1); direction = -sign(trend_bias) if score >= trap_min_score,
+      else 0.
+    dependencies:
+    - FM-059
+    - FM-020
+    - FM-054
+    required_inputs:
+    - features
+    - cfg
+    produced_outputs:
+    - return
+    producers:
+    - src/core/engine_runner.py::trap_engine
+    consumers:
+    - EngineRunner admission
+    transitions: []
+    validation_rules:
+    - Use the named producer. Configuration supplies all runtime thresholds.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/engine_runner.py:251
+    origin: CRT-to-Ultron equation trace, 2026-11-13
+    status: registered
+    version: 1
+    owner: EngineRunner
+    traceability: docs/architecture/crt_parent_to_trade_equation.md
+    notes: Existing runtime calculation. Registration adds a source-bound declaration.
+    identity_kind: quantity
+    producer:
+      file: src/core/engine_runner.py
+      qualname: trap_engine
+      output: return
+      reference: src/core/engine_runner.py::trap_engine
+      ast_sha256: 0122bbd812d30045556c8f4cce9c68514f8685ae24478079e94242456b9bc9f5
+      file_sha256: 733406992f883f945a5e7045b6565456b40130ff73359ae20a721ad910f8bd31
+      citation: src/core/engine_runner.py:251
+    semantic_equality: UNVERIFIED
+  engine_runner_regime_governor:
+    id: FM-301
+    canonical_name: DECISION_CHAIN__ENGINE_RUNNER_REGIME_GOVERNOR
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: engine runner regime governor
+    observed_behaviour: Select breakout in trend, trap in range, otherwise the higher
+      score with ties selecting breakout. Adjusted score = clip(raw score - regime_penalty
+      - direction_penalty * I(direction == 0), 0, 1). Append the adjusted score to the
+      regime window. Require adjusted score >= fallback_threshold until window_min_samples,
+      then >= sorted_window[min(int(percentile * n), n - 1)]. Also require daily_count
+      < max_trades_per_batch; reset the count on candle_date change.
+    mathematical_definition: Select breakout in trend, trap in range, otherwise the
+      higher score with ties selecting breakout. Adjusted score = clip(raw score - regime_penalty
+      - direction_penalty * I(direction == 0), 0, 1). Append the adjusted score to the
+      regime window. Require adjusted score >= fallback_threshold until window_min_samples,
+      then >= sorted_window[min(int(percentile * n), n - 1)]. Also require daily_count
+      < max_trades_per_batch; reset the count on candle_date change.
+    units: admission boolean, score, direction and reason
+    formula: Select breakout in trend, trap in range, otherwise the higher score with
+      ties selecting breakout. Adjusted score = clip(raw score - regime_penalty - direction_penalty
+      * I(direction == 0), 0, 1). Append the adjusted score to the regime window. Require
+      adjusted score >= fallback_threshold until window_min_samples, then >= sorted_window[min(int(percentile
+      * n), n - 1)]. Also require daily_count < max_trades_per_batch; reset the count
+      on candle_date change.
+    dependencies:
+    - FM-298
+    - FM-299
+    - FM-300
+    required_inputs:
+    - regime
+    - dual_results
+    - cfg
+    - candle_date
+    produced_outputs:
+    - return
+    producers:
+    - src/core/regime_governor.py::UltronGovernor.evaluate
+    consumers:
+    - EngineRunner admission
+    transitions: []
+    validation_rules:
+    - Use the named producer. Configuration supplies all runtime thresholds.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/core/regime_governor.py:180
+    origin: CRT-to-Ultron equation trace, 2026-11-13
+    status: registered
+    version: 1
+    owner: EngineRunner
+    traceability: docs/architecture/crt_parent_to_trade_equation.md
+    notes: Existing runtime calculation. Registration adds a source-bound declaration.
+    identity_kind: quantity
+    producer:
+      file: src/core/regime_governor.py
+      qualname: UltronGovernor.evaluate
+      output: return
+      reference: src/core/regime_governor.py::UltronGovernor.evaluate
+      ast_sha256: eaf29191102b0611bae9ddc4bc50b1d7f0f20836fd0873864359d873559ec4fc
+      file_sha256: 3b276368c67fcea7d815d23f22687ea2c006502918deefdc62998db9b919a53a
+      citation: src/core/regime_governor.py:180
+    semantic_equality: UNVERIFIED
+  crt_transition_timing_admission:
+    id: FM-302
+    canonical_name: DECISION_CHAIN__CRT_TRANSITION_TIMING_ADMISSION
+    aliases: []
+    semantic_category: ExecutionBehaviour
+    knowledge_status: OBSERVED
+    description: Opt-in backtest admission from two elapsed CRT transition times.
+    observed_behaviour: Both thresholds are inclusive. Missing or incompatible clocks
+      and invalid stage order refuse admission.
+    mathematical_definition: Require chronological sweep, displacement, expansion and
+      retest timestamps. Pass iff elapsed_seconds(displacement - sweep) >= min_sweep_to_displacement_seconds
+      and elapsed_seconds(retest - expansion) >= min_expansion_to_retest_seconds.
+    units: elapsed seconds and admission refusal reason
+    formula: Require chronological sweep, displacement, expansion and retest timestamps.
+      Pass iff elapsed_seconds(displacement - sweep) >= min_sweep_to_displacement_seconds
+      and elapsed_seconds(retest - expansion) >= min_expansion_to_retest_seconds.
+    dependencies: []
+    required_inputs:
+    - sweep
+    - displacement
+    - expansion
+    - retest
+    - min_sweep_to_displacement_seconds
+    - min_expansion_to_retest_seconds
+    produced_outputs:
+    - return
+    producers:
+    - src/config_layer/crt_transition_timing.py::CRTTransitionTiming.rejection_reason
+    consumers:
+    - BacktestRunner.iter_steps
+    transitions: []
+    validation_rules:
+    - Evaluate only from setup timestamps available by approval.
+    confidence: Source inspected; semantic equality UNVERIFIED
+    evidence:
+    - src/config_layer/crt_transition_timing.py:21
+    origin: Frozen XAUUSD transition timing experiment, 2026-11-13
+    status: registered
+    version: 1
+    owner: BacktestRunner
+    traceability: docs/architecture/crt_parent_to_trade_equation.md
+    notes: Runtime thresholds belong to the opt-in backtest configuration.
+    identity_kind: quantity
+    producer:
+      file: src/config_layer/crt_transition_timing.py
+      qualname: CRTTransitionTiming.rejection_reason
+      output: return
+      reference: src/config_layer/crt_transition_timing.py::CRTTransitionTiming.rejection_reason
+      ast_sha256: 0e7b780179a7932691e7fe4569f41ec3ab00766bc49f51b4f2d9ac3d297fffa3
+      file_sha256: e958babe666422f82ff703b6eef038d631be5ff4307a8467113af9241a3fb7df
+      citation: src/config_layer/crt_transition_timing.py:21
+    semantic_equality: UNVERIFIED
 decision_chain_thresholds:
   threshold__engine__approval__double_sweep_bonus:
     id: FM-184

@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd  # top-level so tests can monkeypatch backtest_v2.pd
 from config_layer.setup import ENTRY_SEMANTICS, CONFIRMED_ENTRY_SEMANTICS, validate_construction_route
+from config_layer.crt_transition_timing import CRTTransitionTiming
 
 from core.position_sizing import (
     NetTargetPolicy,
@@ -422,6 +423,7 @@ class BacktestConfig:
     tp1_partial: bool
     # EPIC-84 STORY-84.4: declared in backtest.timeframe (was a getattr fallback to "M15").
     timeframe: str
+    crt_transition_timing: Optional[CRTTransitionTiming] = None
 
     @classmethod
     def from_prod_config(
@@ -594,6 +596,13 @@ class BacktestConfig:
                 float(cfg["simulated_spread_pct"]),
             )
 
+        crt_transition_timing = CRTTransitionTiming.from_config(cfg.get("crt_transition_timing"))
+        if crt_transition_timing is not None and (
+            construction_route != "shared_native" or entry_semantics != "approval_bar_close"
+            or str(_bt("timeframe")) != "M15"
+        ):
+            raise ValueError("CRT transition timing requires shared_native, approval_bar_close and M15")
+
         return cls(
             htf_candles_per_range = int(cfg["htf_candles_per_range"]),
             warmup_candles        = int(cfg["warmup_candles"]),
@@ -629,6 +638,7 @@ class BacktestConfig:
             retest_stop_guard = retest_stop_guard,
             tp1_partial = tp1_partial,
             timeframe = str(_bt("timeframe")),
+            crt_transition_timing = crt_transition_timing,
             scorer_mode = scorer_mode,
             allow_router_crt_config = bool(allow_router_crt_config),
             strategy_id = strategy_id,
@@ -706,6 +716,8 @@ class TradeRecord:
     pnl_pips_net:      float = 0.0   # after slippage + spread
     pnl_rr_raw:        float = 0.0   # R-multiple on raw prices
     pnl_rr_net:        float = 0.0   # R-multiple on net prices (use this)
+    plan_initial_risk: Optional[float] = field(default=None, kw_only=True)
+    pnl_r_gross:       Optional[float] = field(default=None, kw_only=True)
     slippage_pips:     float = 0.0   # total slippage cost in pips
     spread_pips:       float = 0.0   # spread cost in pips
     # [G3] Capital curve fields
@@ -1613,6 +1625,7 @@ class TradeJournal:
             instrument            = self.instrument,
             direction             = trade.direction.value,
             entry_price_raw       = trade.entry_price,
+            plan_initial_risk     = trade.original_risk_distance,
             sl_price              = effective_sl,  # fill-adjusted; used for RR calc
             tp1_price             = trade.tp1_price,
             tp2_price             = trade.tp2_price,
@@ -1744,6 +1757,10 @@ class TradeJournal:
         risk_pips = abs(rec.entry_price_fill - rec.sl_price) / self.pip_size
         rec.pnl_rr_raw = (price_move_raw / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
         rec.pnl_rr_net = (price_move_net / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
+
+        plan_risk = rec.plan_initial_risk
+        if plan_risk is not None and math.isfinite(plan_risk) and plan_risk > 0:
+            rec.pnl_r_gross = price_move_raw / plan_risk
 
         # Cost breakdown
         if self.cost_model is not None:
@@ -1885,6 +1902,8 @@ class TradeJournal:
                 "pnl_pips_net":      round(r.pnl_pips_net, 1),
                 "pnl_rr_raw":        round(r.pnl_rr_raw, 4),
                 "pnl_rr_net":        round(r.pnl_rr_net, 4),
+                "plan_initial_risk": r.plan_initial_risk,
+                "pnl_r_gross":       None if r.pnl_r_gross is None else round(r.pnl_r_gross, 4),
                 "slippage_pips":     round(r.slippage_pips, 2),
                 "spread_pips":       round(r.spread_pips, 2),
                 "cost_basis":        r.cost_basis,
@@ -2204,6 +2223,14 @@ def _planned_rr(t) -> Optional[float]:
     return abs(t.tp1_price - t.entry_price_raw) / risk
 
 
+def _planned_rr_tp2(trade: TradeRecord) -> Optional[float]:
+    """Planned final-target reward:risk, measured against the original plan stop."""
+    risk = getattr(trade, "plan_initial_risk", None)
+    if risk is None or not math.isfinite(risk) or risk <= 0:
+        return None
+    return abs(trade.tp2_price - trade.entry_price_raw) / risk
+
+
 def _top_n_contribution_pct(rrs: list[float], n: int = 5) -> Optional[float]:
     """Share of GROSS winning R contributed by the top-n winners (concentration)."""
     wins = sorted((r for r in rrs if r > 0), reverse=True)
@@ -2317,6 +2344,8 @@ class MetricsEngine:
         m.trades_per_week  = round(m.approved_trades / weeks, 6) if weeks > 0 else 0.0
 
         # ── Goal Layer telemetry (additive, measure-only — never gates here) ──────
+        planned_tp2 = [ratio for trade in trades if (ratio := _planned_rr_tp2(trade)) is not None]
+        m.distribution["avg_planned_tp2_r"] = _v2_mean(planned_tp2)
         self._attach_goal_report(m)
 
     def _metrics_v2_block(self, m: BacktestMetrics, trades: list) -> None:
@@ -2394,10 +2423,11 @@ class MetricsEngine:
                 "win_rate":         m.win_rate,
                 "max_drawdown_pct": m.max_drawdown_pct,
                 "expectancy_r":     m.avg_rr_net,   # realized E[R] in R units
-                # [Metrics V2 — Phase 5] avg_rr bound = REALIZED avg RR (avg_rr_net),
-                # the meaningful outcome. avg_planned_rr is emitted as advisory
-                # telemetry in distribution['metrics_v2'].rr, NOT a goal bound.
-                "avg_rr":           m.avg_rr_net,
+                "avg_rr": (
+                    round(planned_tp2_r, 9)
+                    if (planned_tp2_r := m.distribution.get("avg_planned_tp2_r")) is not None
+                    else None
+                ),
             })
             m.distribution["goal_report"] = report.to_dict()
         except Exception as exc:   # pragma: no cover - telemetry must never block
@@ -4577,7 +4607,30 @@ class BacktestRunner:
                 # ── EngineRunner gate (adapter / fusion / dual / decision) ──
                 _engine_vetoed = False
                 _er_result = None   # default; set inside gate when BACKTEST_ENGINE_GATE=1
-                if not _p5_rejected and not _drift_vetoed and _engine_runner is not None:
+                _timing = self.cfg.crt_transition_timing
+                if _timing is not None and not _p5_rejected and not _drift_vetoed:
+                    state = engine.state
+                    sweep_candle = state.sweep_event.candle if state.sweep_event is not None else None
+                    _timing_reason = _timing.rejection_reason(
+                        getattr(sweep_candle, "timestamp", None),
+                        getattr(state.displacement_candle, "timestamp", None),
+                        state._expansion_entry_ts,
+                        getattr(state.retest_candle, "timestamp", None),
+                    )
+                    if _timing_reason is not None:
+                        journal.on_rejected(_timing_reason, candle_idx, candle.timestamp,
+                                            state_path, last_risk_score)
+                        self._episode_summarizer.on_rejected(_timing_reason, candle.timestamp)
+                        state_path = []
+                        _engine_vetoed = True
+                        if _layer_trace is not None and _lt_trace_id is not None:
+                            _layer_trace.emit(
+                                trace_id=_lt_trace_id, bar_idx=candle_idx - 1, bar_ts=candle.timestamp,
+                                layer="L5", module="config_layer.crt_transition_timing.CRTTransitionTiming",
+                                status="REJECT", trade_id=_lt_trade_id, note=_timing_reason,
+                            )
+
+                if not _p5_rejected and not _drift_vetoed and not _engine_vetoed and _engine_runner is not None:
                     try:
                         _feat_map_er = {
                             name: feature_vector[i]
@@ -4597,8 +4650,8 @@ class BacktestRunner:
                         # Adapter requires this sentinel; FeatureStore adds it in live path.
                         if self.feature_vectors is not None and _fv_idx >= 0:
                             _feat_map_er["_data_integrity"] = "real"
-                        # Pass CRT-determined direction so ultron_gate doesn't reject
-                        # with "<regime>_no_direction" when breakout/trap are tied.
+                        # Carry the CRT setup direction in the candidate payload. The
+                        # breakout and trap engines compute their own directions.
                         _dir_int = _crt_direction_to_int(engine.state.direction)
                         if _dir_int is not None:
                             _feat_map_er["direction"]       = _dir_int
@@ -5627,7 +5680,9 @@ class MultiInstrumentRunner:
                 "trades":           r.approved_trades,
                 "trades_pct":       round(r.approved_trades / total_trades, 4) if total_trades else 0.0,
                 "expectancy_rr":    round(r.avg_rr_net, 6),     # realized E[R]
-                "avg_rr":           round(r.avg_rr_net, 6),
+                "avg_rr":           round(r.avg_rr_net, 6),  # legacy aggregate field
+                "avg_realized_net_r": round(r.avg_rr_net, 6),
+                "avg_planned_tp2_r": r.distribution.get("avg_planned_tp2_r"),
                 "profit_factor":    round(r.profit_factor, 4),
                 "win_rate":         round(r.win_rate, 4),
                 "max_drawdown_pct": round(r.max_drawdown_pct, 4),

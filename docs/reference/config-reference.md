@@ -872,3 +872,11 @@ above and are **intentionally** left: `feature_monitor` (documented signature de
 `setup.construction_route` is required: `legacy` or `shared_native`. `Setup.from_prod_config` and `BacktestConfig.from_prod_config` reject missing/unknown values. `shared_native` requires `setup.decider=engine` and a supported confirmation-time entry. It uses the existing `strict_founding_v1` constructor and `SharedCRTStateResolver` over the same engine/context; `decider=resolver` remains a separate recorded-founding route.
 
 The user-authorized active profile declares `shared_native`, `approval_bar_close` and `retest_stop_guard=true`. Complete historical setup profiles explicitly declare `legacy`. `CRTEngine.from_setup`/`from_production` and `CRTBarDriver.build_engine` install the required combined components automatically. Driver advance and engine processing reject missing/replaced bindings before mutation; replay startup rejects a conflicting source/selection rather than falling back. The resolved setting is stamped in the summary/config dump, and combined replay retains the existing full-feed `crt_run_binding` identity checks. No risk, size, tax, cost, model or target threshold is changed by this route selection.
+
+### CRT equation candidate with RegimeGovernor
+
+The inactive version `v2_htfcrt_parent_to_trade_equation_ultron_2026_11` inherits the CRT equation candidate and sets `engine_runner.ultron_gate_enabled = true`. This selects `RegimeGovernor` with its score penalties, percentile gate and daily quota. Select this version explicitly for a separate backtest arm.
+
+### Timing-policy backtest candidate
+
+The inactive version `v2_htfcrt_transition_timing_2026_11` sets `backtest.crt_transition_timing` to a pair of positive integer second limits. The keys are `min_sweep_to_displacement_seconds` and `min_expansion_to_retest_seconds`. Omitting the section or declaring null disables the policy for existing versions. The enabled policy requires shared_native, approval_bar_close and M15. The engine prices the trade first. The backtest then applies FM-302 before EngineRunner and journal admission.

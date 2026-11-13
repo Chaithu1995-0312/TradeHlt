@@ -1,0 +1,9 @@
+{
+  "change_id": "20261113-crt-missed-setups",
+  "objective": "Record the rejected +2R short and audit the unbooked LONG setup cohort from XAUUSD run_20261112_192407.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["docs/architecture/crt_parent_to_trade_equation.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the missed-setup section, session log entry and their manifests."
+}

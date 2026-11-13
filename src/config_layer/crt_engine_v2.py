@@ -49,6 +49,7 @@ from config_layer import expansion_geometry as _XG  # noqa: E402  shared with th
 from config_layer import crt_transition_ops as _OPS  # noqa: E402  CH-crt-combined-constructor B1
 from config_layer.crt_setup_context import SetupContext, install_setup_delegation  # noqa: E402  B2
 from config_layer.crt_setup_identity import capture_setup_identity  # noqa: E402
+from config_layer.crt_entry_margin import entry_margin_r  # noqa: E402
 from config_layer.crt_construction_inputs import ATRObservation  # noqa: E402  B4b
 from config_layer.crt_setup_handover import (  # noqa: E402  B4d
     SetupHandover, HandoverError, capture_handover, inspect_pending_bar,
@@ -332,6 +333,7 @@ class EngineState:
     # runner sets the DECLARED timeframe's size; 15 is the M15 value every other caller has always had.
     bar_minutes: int = 15
     atr_observation: Optional[ATRObservation] = field(default=None, kw_only=True, repr=False, compare=False)
+    _retest_reference_for_evidence: Optional[str] = field(default=None, kw_only=True, repr=False, compare=False)
     construction_handover: Optional[SetupHandover] = field(default=None, kw_only=True, repr=False, compare=False)
     replay_source_policy_id: Optional[str] = field(default=None, kw_only=True, repr=False, compare=False)
     # The setup fields (active_range, sweep_event, direction, displacement_candle, retest_candle,
@@ -382,7 +384,18 @@ class EventLogger:
         if event in {"BEGIN_SOFT_CONF", "TRADE_OPENED", "TRADE_CONFIRMED"}:
             packet = self._state.construction_handover
             if packet is not None:
-                metadata = dict(metadata or {}, construction_handover=packet.to_dict())
+                handover = packet.to_dict()
+                locked = handover["payload"]["locked"]
+                retest_reference = self._state._retest_reference_for_evidence
+                range_edge = locked["range"]["l_ref" if locked["direction"] == "LONG" else "h_ref"]
+                metadata = dict(metadata or {}, construction_handover=handover,
+                                construction_handover_levels={
+                                    "handover_id": packet.handover_id,
+                                    "swept_range_boundary": locked["sweep"]["founding_reference"],
+                                    "sweep_wick": locked["sweep"]["price"],
+                                    "retest_reference": retest_reference,
+                                    "retest_range_edge": range_edge if retest_reference == "swept_edge" else None,
+                                })
         ev = EngineEvent(
             event=event,
             timestamp=candle.timestamp,
@@ -3003,6 +3016,19 @@ class ExecutionEngine:
             self._remember_build("REJECTED", "inverted_sl_short", sl, entry, direction)
             return None
 
+        # S-2 (structural-s1-s2-forward-prereg): an entry already beyond the founding displacement open
+        # is dead on arrival -- the structural exit closes the trade on the next close through that
+        # level. It exists only while the structural exit itself is enabled, so no new switch is added.
+        if self.config.displacement_origin_kill_enabled:
+            _margin = entry_margin_r(
+                1 if direction == Direction.LONG else -1, entry, sl, float(state.displacement_candle.open))
+            if _margin is not None and _margin < 0:
+                self.log.warning(
+                    f"Trade REJECTED: entry beyond displacement origin "
+                    f"(entry={entry:.5f} origin={state.displacement_candle.open:.5f} margin={_margin:.3f}R)")
+                self._remember_build("REJECTED", "entry_beyond_displacement_origin", sl, entry, direction)
+                return None
+
         # [Phase-2] Anchor TP1 and TP2 to actual risk distance (R-multiples)
         # TP1 uses per-intent multiplier; TP2 uses tp2_atr_multiplier (default 2R).
         risk_dist  = abs(entry - sl)
@@ -3927,6 +3953,7 @@ class CRTEngine:
                 return
         self.state.evaluating_soft_conf = True
         self.state.soft_conf_candles    = 0
+        self.state._retest_reference_for_evidence = self.sm._retest_reference
         self.ev_log.record(
             "BEGIN_SOFT_CONF", candle,
             reason="Retest locked — evaluating soft confirmation manifold"
