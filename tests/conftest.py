@@ -112,3 +112,40 @@ def canonical_vectors():
         "Run: python scripts/data/generate_vectors.py"
     )
     return json.loads(_FIXTURE_PATH.read_text())
+
+
+# --- archived audit ledgers (2026-11-15, user decision) -----------------------------------------
+# These append-only ledgers were moved to D:\_stale_archives on 2026-11-13 (see
+# docs/jsonl-archive-report-2026-11-13.md) and are deliberately NOT restored to save local disk.
+# Tests that read them must not fail: they WARN and SKIP, and every pytest run ends with a banner.
+ARCHIVED_LEDGERS = (
+    "configs/promotion_log.jsonl",
+    "configs/research/measurement_result_log.jsonl",
+    "configs/research/provenance_ledger.jsonl",
+)
+_ARCHIVED_HITS: list = []
+
+
+def require_archived_ledger(path, who: str = "") -> None:
+    """If `path` is absent because it was archived, warn + skip (never fail). No-op when it exists."""
+    import warnings
+
+    p = Path(path)
+    if p.exists():
+        return
+    msg = f"ARCHIVED LEDGER MISSING: {p.as_posix()} (archived 2026-11-13) - check not run: {who}"
+    _ARCHIVED_HITS.append(msg)
+    warnings.warn(msg, UserWarning, stacklevel=2)
+    pytest.skip(msg)
+
+
+def pytest_terminal_summary(terminalreporter):
+    missing = [p for p in ARCHIVED_LEDGERS if not (Path(__file__).parent.parent / p).exists()]
+    if not (missing or _ARCHIVED_HITS):
+        return
+    tr = terminalreporter
+    tr.section("ARCHIVED LEDGER ALERT", sep="!", yellow=True, bold=True)
+    for p in missing:
+        tr.write_line(f"  missing (archived, not restored): {p}", yellow=True)
+    tr.write_line(f"  {len(_ARCHIVED_HITS)} check(s) skipped because of it; they are NOT passing, they did not run.", yellow=True)
+    tr.write_line(r"  Archive: D:\_stale_archives\tradelatest_jsonl_untouched_before_2026-11-03", yellow=True)

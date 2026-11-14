@@ -184,6 +184,8 @@ def test_short_hash_is_rejected() -> None:
 
 
 def test_committed_log_exists_and_starts_with_the_meta_line() -> None:
+    from conftest import require_archived_ledger
+    require_archived_ledger(RESULT_LOG, "committed result log meta line")
     assert RESULT_LOG.exists(), "the result log is committed, not gitignored"
     first = json.loads(RESULT_LOG.read_text(encoding="utf-8").splitlines()[0])
     assert first == META_LINE
@@ -247,6 +249,8 @@ def test_grandfather_pin_is_empty_and_shrink_only() -> None:
 def test_every_scanned_instance_is_f083_honest() -> None:
     """The floor itself. No longer vacuous: MC-MAGPRIOR-XAUUSD-M15-V1 executed E-MT-00 on
     2026-08-26 and is backed by a real result line, so this now exercises the bound path."""
+    from conftest import require_archived_ledger
+    require_archived_ledger(RESULT_LOG, "F-083 honesty scan")
     failures = [r for r in audit_all() if not r["ok"]]
     assert not failures, f"F-083 violations: {failures}"
 
@@ -259,6 +263,8 @@ def test_unrun_needs_no_result_line() -> None:
     measurement layer actually ran. The invariant it meant to protect is the one asserted here,
     and it is the one `audit_instance` encodes.
     """
+    from conftest import require_archived_ledger
+    require_archived_ledger(RESULT_LOG, "UNRUN needs no result line")
     results = audit_all()
     assert results, "scan produced nothing"
     assert all(r["ok"] for r in results)

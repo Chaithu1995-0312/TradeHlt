@@ -210,6 +210,8 @@ def test_envelope_shape_grounds_without_the_gitignored_file(grounder: SemanticGr
 
 
 def test_promotion_log_grounds_and_states_its_bound(grounder: SemanticGrounder) -> None:
+    from conftest import require_archived_ledger
+    require_archived_ledger("configs/promotion_log.jsonl", "promotion log grounding")
     hit = grounder.ground("JSONL", "configs/promotion_log.jsonl", relation="CC-PROMOTION-LOG")
     assert hit.status == "GROUNDED"
     assert hit.payload["record_count"] > 0
