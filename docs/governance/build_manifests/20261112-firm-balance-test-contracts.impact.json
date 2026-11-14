@@ -1,0 +1,27 @@
+{
+  "change_id": "20261112-firm-balance-test-contracts",
+  "objective": "Correct test fixtures and assertions for the existing booking, rejection-block, calendar, and dashboard contracts.",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "RESEARCH_PARITY_TRANSCRIPTION",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "affected_files": [
+    "tests/research/test_gpu_exit_parity_current.py",
+    "tests/test_card_identities.py",
+    "tests/test_dashboard_run_scope.py",
+    "tests/test_fm030_031_implementation_validation.py",
+    "tests/test_report_writer_run_id_stamp.py",
+    "tests/test_feature_layer_freeze.py",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/research/test_gpu_exit_parity.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_dashboard_observability.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task\u2019s test edits and associated log and manifest records."
+}

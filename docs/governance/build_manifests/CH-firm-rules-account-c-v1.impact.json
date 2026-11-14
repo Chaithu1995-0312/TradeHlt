@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-firm-rules-account-c-v1",
+  "date_utc": "2026-11-11",
+  "objective": "Declare FundedNext Free Trial limits on account C as data (firm_rules) and enforce target_state_equation.md C8d: daily look-ahead on the firm day in the account route, overall/pass/period per trial in the replay, no automated orders in MT5Bridge.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "change_class_rationale": "New code paths run only when the active account declares firm_rules; no current config except the new inactive version does. ACTIVE_VERSION unchanged.",
+  "affected_files": [
+    "src/core/firm_rules.py (new)",
+    "src/core/position_sizing.py",
+    "src/research/strategy_execution.py",
+    "src/live/mt5_bridge.py",
+    "tests/test_firm_rules.py (new)",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11.json (new, inactive)",
+    "docs/architecture/target_state_equation.md",
+    "docs/architecture/execution_state_equation.md",
+    "tools/equation_monitor/* (pages)"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none: v2_htfcrt_2026_08 is not edited.",
+  "ontology_nodes_added": [],
+  "fm_note": "No FM added: firm equity, firm-day net P/L and trading days are account quantities, not market feature math.",
+  "unknowns": [
+    "FundedNext server midnight assumed equal to the fx_metals day (17:00 New York); not confirmed on the trial server."
+  ],
+  "rollback_boundary": "The files above (archive, do not delete).",
+  "authority_granted": "User 2026-11-11: 'Build it' (C8d rows).",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no live trading, no economic claim, no G001.",
+  "production_behavior_changed": "NO"
+}

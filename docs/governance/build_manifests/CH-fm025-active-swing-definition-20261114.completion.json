@@ -1,0 +1,17 @@
+{
+  "change_id": "CH-fm025-active-swing-definition-20261114",
+  "change_classes": ["DERIVED_METRIC_CHANGE"],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-fm025-active-swing-definition-20261114.impact.json",
+    "docs/governance/build_manifests/CH-fm025-active-swing-definition-20261114.completion.json"
+  ],
+  "checks_executed": ["tests/test_derived_math.py", "tests/test_formula_registry.py", "tests/test_feature_lineage.py", "tests/test_geometry_census.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE",
+  "validation_result": "BLOCKED: required checks executed by validate-completion, 69 passed and 3 failed; concurrent governed surfaces are undeclared by this task.",
+  "validation_artifact": "C:/Users/Hi/Downloads/CRT-FM-equation-2026-11-14/design-v2/fm025-repository-completion-check.txt",
+  "supplemental_validation": "7 level-lifecycle tests passed; controlled real-producer fixture, selected dependency counts, canonical definition hash and historical evidence preservation passed.",
+  "note": "User-selected FM-025 reference declaration and external equation bindings updated. Runtime source remains unchanged by this task. The decision-chain validator produces the same 11 errors with the before/after declarations; both census failures identify an untouched equation-card test. Concurrent changes and stale global pins are not claimed as this task's work or silently refreshed. No repository completion, semantic equality or economic certification is claimed."
+}

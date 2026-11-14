@@ -1,0 +1,34 @@
+{
+  "change_id": "20261112-firm-balance-test-contracts",
+  "change_classes": [
+    "CI_COVERAGE_CHANGE",
+    "RESEARCH_PARITY_TRANSCRIPTION",
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE"
+  ],
+  "declared_files": [
+    "tests/research/test_gpu_exit_parity_current.py",
+    "tests/test_card_identities.py",
+    "tests/test_dashboard_run_scope.py",
+    "tests/test_fm030_031_implementation_validation.py",
+    "tests/test_report_writer_run_id_stamp.py",
+    "tests/test_feature_layer_freeze.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/20261112-firm-balance-test-contracts.impact.json"
+  ],
+  "checks_executed": [
+    {
+      "check": "required checks via construction_protocol.py validate-completion",
+      "result": "PASS (validator reported only undeclared pre-existing surfaces)"
+    },
+    {
+      "check": "targeted booking, rejection-block, synthetic feature pipeline, dashboard scope, and CSV range",
+      "result": "6 passed"
+    },
+    {
+      "check": "normalization pipeline and feature-freeze XAUUSD vector",
+      "result": "1 passed, 1 failed (existing golden vector hash mismatch)"
+    }
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED"
+}

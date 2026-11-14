@@ -1,0 +1,35 @@
+{
+  "change_id": "CH-target-registry-rows-v1",
+  "date_utc": "2026-11-11",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "HtmlArtifacts/equation_map.html",
+    "HtmlArtifacts/equation_monitor.html",
+    "HtmlArtifacts/target_state_equation.html",
+    "docs/research-readiness/feature-math-lint-report.json",
+    "docs/research-readiness/feature-math-lint-report.md",
+    "docs/governance/build_manifests/CH-target-registry-rows-v1.impact.json",
+    "docs/governance/build_manifests/CH-target-registry-rows-v1.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "validate_semantic_registry() == [], validate_registry() == [], validate_predicate_definitions() == [], semantics validate_all() == []",
+    "feature_math_lint: NEW 0, stale 0",
+    "test_predicate_definition_binding + test_semantic_registry + test_structure_predicates + test_equation_cards + test_formula_registry: 90 passed, 1 failed (test_decision_chain_source_and_alias_floor, pre-existing: 182 problems with the committed ontology and 182 with this one, identical sets)",
+    "test_doc_citations + test_equation_cards + test_target_recommendations + test_firm_rules + test_semantic_registry + test_predicate_definition_binding: 88 passed",
+    "test_equation_map_published: 10 passed after --publish; 1 pre-existing red (test_real_gaps_are_not_hidden_by_the_matcher expects SP-014 undeclared; SP-014 was restored 2026-11-04)",
+    "query_semantic_os --ground --kind NOUN --token SP-015: GROUNDED",
+    "build_target.py audit: 35 same, 18 new, 0 changed; statuses ON VERSION 18, KEEP 18, DONE 16, DOC 1"
+  ],
+  "parity": "No code or config changed; nothing to re-run.",
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files.",
+  "production_behavior_changed": "NO"
+}

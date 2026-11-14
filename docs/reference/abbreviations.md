@@ -32,7 +32,7 @@ Layer order (a layer may reference only its own or lower layers, I-12): **GEOMET
 | Abbrev | Means |
 |---|---|
 | **GD-001..010** | Geometry/feature-math divergences from the F-047 ownership-lint census; append-only retirement ledger (GD-001 = live-hook `body/total_wick`) |
-| **IC-0NN** | **Ambiguous — two unrelated series share this prefix** (TruthConflict-shaped naming collision, §6.2 rule 3; no winner picked). (a) **Information Class** (ERP research): IC-001 static entry-time OHLCV information (COMPLETE), IC-002 entry evolution, IC-003/003B trajectory/shape library. *Verified:* `docs/research-readiness/erp-information-class-boundary.md`. (b) **Governance cleanup items** from the three-authority surplus census / behavioral-constant trace (IC-001/002 numeric defaults in WHO, IC-007 `min_depth`, IC-008 WHO-vs-HOW drift). The repo never spells out "IC" for series (b). Always qualify which one. |
+| **IC-0NN** | **Ambiguous — two unrelated series share this prefix** (TruthConflict-shaped naming collision, §6.2 rule 3; no winner picked). (a) **Information Class** (ERP research): IC-001 static entry-time OHLCV information (COMPLETE), IC-002 entry evolution, IC-003/003B trajectory/shape library. *Verified:* `docs/research-readiness/erp-information-class-boundary.md`. (b) **Governance cleanup items** from the three-authority surplus census / behavioral-constant trace (IC-001/002 numeric defaults in WHO, IC-007 `min_depth`, IC-008 WHO-vs-HOW drift). *CORRECTED 2026-11-12: earlier text said the repo never spells out "IC" for series (b); it does — the census JSON field is `implementation_candidate_id` (`three_authority_surplus_census.py:286`, `implementation_candidate_ledger`), so (b) = **Implementation Candidate**.* Always qualify which one. |
 | **PLAN-0NN** | Planned remediation of an IC/SUR item, with a status such as IMPLEMENTED or REVISED (PLAN-001 `min_depth`, PLAN-002 F-052). *Verified:* `behavioral_constant_authority_trace-2026-07-11.md` |
 | **SUR-0NN** | Surplus-census record: numeric defaults duplicated across WHO / HOW / WHAT authorities |
 | **WHO-NUM-0NN** | Numeric default declared under the WHO authority (a duplicate of a HOW value) |
@@ -60,4 +60,4 @@ Layer order (a layer may reference only its own or lower layers, I-12): **GEOMET
 
 ## Open (UNVERIFIED)
 
-What "IC" stands for in the governance cleanup series (IC-001..008 of the surplus census); not defined in any file I found. Naming collision with ERP Information Class is unresolved and needs a user decision.
+The IC prefix collision (ERP Information Class vs governance Implementation Candidate, IC-001..009) is still unresolved; rename to `CLN-` proposed and approved for census only, not yet executed.

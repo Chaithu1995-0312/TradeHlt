@@ -1,0 +1,25 @@
+{
+  "change_id": "research_execution_screen_routes_20261107",
+  "objective": "Route a research execution from its coverage table to dedicated report screens while preserving the exact execution ID.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_execution_screen_routes_20261107.impact.json",
+    "docs/governance/build_manifests/research_execution_screen_routes_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "src/control_plane/research_execution.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the report screen routing and generated bundle hunks."
+}

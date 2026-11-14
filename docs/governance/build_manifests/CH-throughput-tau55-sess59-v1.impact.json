@@ -1,0 +1,29 @@
+{
+  "change_id": "CH-throughput-tau55-sess59-v1",
+  "date_utc": "2026-11-09",
+  "objective": "Create inactive version v2_htfcrt_throughput_tau55_sess59_2026_11 on top of v2_htfcrt_throughput_tau55_2026_11, ending each crt_engine.session_windows entry at :59 so a bar stamped at the old window end is off-session. Config only: no new code, no flag, no new FM.",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "change_class_rationale": "Adds one new config file. crt_engine.session_windows is outside the hashed params block. ACTIVE_VERSION is not changed.",
+  "affected_files": [
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_2026_11.json (new, inactive)",
+    "docs/architecture/execution_state_equation.md",
+    "docs/current-findings.md",
+    "docs/topics/crt-spine.md"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none: the active config v2_htfcrt_2026_08 is not edited.",
+  "ontology_nodes_added": [],
+  "required_checks_ack": [
+    "tests/test_config_reachability.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_current_findings.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the new version file and this manifest's pair; nothing else depends on them.",
+  "authority_granted": "User 2026-11-09: 'Yes, new version' to excluding the window-end bar, and the rule that new work builds on a new version.",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no promotion, no change to the regime gate or consensus handling, no claim that the rule improves results, no G001.",
+  "production_behavior_changed": "NO"
+}

@@ -1,0 +1,8 @@
+{
+  "change_id": "ci_python_coverage_20261106",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "declared_files": [".github/coverage/coverage.ini", ".github/coverage/record.py", ".github/workflows/python-coverage.yml", "docs/governance/change_contracts.json", "tests/test_construction_protocol.py", "assistant_project.md"],
+  "checks_executed": ["tests/test_construction_protocol.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "PENDING"
+}

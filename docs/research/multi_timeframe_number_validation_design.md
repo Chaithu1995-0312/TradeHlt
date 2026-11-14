@@ -185,6 +185,8 @@ None of these is a rule until it holds on the holdout (CLAUDE.md §6.5).
 
 ### 7.7 Split
 
+**Superseded 2026-11-06:** the user ended parallel sessions, so Claude carries every story. The table below is kept as the original ownership record. The grid, controls and verdict of §7.5 are now stated in full, with measured numbers and the open decisions, in the draft [`preregistration-epic87-timeframe-account-c.md`](preregistration-epic87-timeframe-account-c.md) (unsealed).
+
 | Owner | Work |
 |---|---|
 | Claude | Bar-time record contract and flow tests (§7.3); corpus join and holdout seal (§7.2); research route timeframe key; Account C admission (§7.4); pre-registration and measurement contract (§7.5); fixes to issues found in those flows |

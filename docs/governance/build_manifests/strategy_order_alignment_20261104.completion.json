@@ -1,0 +1,84 @@
+{
+  "change_id": "strategy_order_alignment_20261104",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/representation_registry/live_rail.yaml",
+    "src/core/position_sizing.py",
+    "src/research/passive_benchmark.py",
+    "src/core/ultron_live_adapter.py",
+    "src/runtime/backtest_v2.py",
+    "src/runtime/strategy_order_boundary.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "src/runtime/live_rail_feeder.py",
+    "src/runtime/live_engine_hook.py",
+    "tests/test_strategy_order_boundary.py",
+    "tests/test_live_rail_hook_xor.py",
+    "scripts/analysis/build_equation_map.py",
+    "scripts/atlas_update.py",
+    "scripts/governance/seed_script_registry.py",
+    "scripts/governance/build_definition_pages.py",
+    "tests/governance/test_definition_pages.py",
+    "tests/test_equation_map_published.py",
+    "docs/architecture/entry-exit-map.md",
+    "docs/architecture/signal-flow.md",
+    "docs/topics/live-execution.md",
+    "docs/memory/runtime-memory.md",
+    "docs/current-findings.md",
+    "HtmlArtifacts/entry_sl_tp_investigation.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/strategy_order_alignment_20261104.impact.json"
+  ],
+  "preexisting_governed_changes": [
+    "scripts/analysis/build_equation_map.py",
+    "scripts/atlas_update.py",
+    "scripts/governance/seed_script_registry.py",
+    "scripts/governance/build_definition_pages.py",
+    "tests/governance/test_definition_pages.py",
+    "tests/test_equation_map_published.py",
+    "tests/test_live_rail_hook_xor.py",
+    "src/runtime/live_engine_hook.py TP2 correction"
+  ],
+  "checks_executed": [
+    "tests/test_script_registry.py",
+    "tests/test_strategy_order_boundary.py",
+    "tests/test_live_rail_orchestrator.py",
+    "tests/test_paper_happy_flow.py",
+    "tests/test_live_rail_hook_xor.py",
+    "tests/test_live_rail_ultron_adapter.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_crt_route_constraint.py",
+    "tests/test_findings_export.py",
+    "tests/test_runtime_boundary.py",
+    "semantics.registry.validate_all"
+  ],
+  "repo_state_hash": "6a6ce91cea88+e3f23e977351",
+  "completion_status": "COMPLETE",
+  "validation_note": "Final validate-completion returned COMPLETE; current repository state was independently rechecked and matched the returned hash. Existing shared-worktree edits were declared for surface reconciliation and remain unowned. No funded orders, deployment, production config change or economic claim.",
+  "results": {
+    "boundary_suite": "32 passed before extending I/O-failure matrix",
+    "io_failure_matrix": "6 passed (venue refusal, refused close, audit sink failure; both instruments)",
+    "neutral_refactor": "2 passed: original tracked BacktestRunner versus refactored run, complete synthetic ledgers, XAUUSD and BTCUSDT; only per-run audit UUID excluded",
+    "neutral_refactor_reference": "6a6ce91cea88dc104274e57fe444f670d1bbdd39",
+    "documentation_and_registry": "66 passed",
+    "route_and_findings_export": "21 passed",
+    "focused_execution_suite": "71 passed, 1 existing adapter fixture failure",
+    "semantic_registry": "validate_all() == []",
+    "browser": "1280px and 390px viewport widths equal document widths; screenshots inspected",
+    "factory": "shared_native, approval_bar_close, TP2-only order manager, canonical selected-account balance; no port started or orders sent"
+  },
+  "known_failures": {
+    "adapter": "test_live_rail_ultron_adapter.py::test_preflight_kill_switch sets an in-memory flag while its loader stub always returns false. Original HEAD adapter reproduces the failure.",
+    "runtime_boundary": "Existing cross-layer import edges remain; comparison of changed files against tracked source found no new research imports.",
+    "initial_lifecycle_baseline": "22 failed, 48 passed, 1 deselected in pre-change fusion/journal/live baseline. No historical full-corpus parity claim."
+  },
+  "input_scope": [
+    "Constructed in-memory 12-candle fixtures per XAUUSD/BTCUSDT; controlled upstream candidate formation, real builder/gates/journal/order manager and exit policy.",
+    "Actual FeaturePipeline on 90 deterministic synthetic XAUUSD candles, seed 20261104; closed prefix and batch vectors match exactly; active shared-native route exercised."
+  ]
+}

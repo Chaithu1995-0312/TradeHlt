@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-target-ready-rows-v1",
+  "date_utc": "2026-11-11",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "src/config_layer/reset_geometry.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/core/firm_rules.py",
+    "tests/test_equation_cards.py",
+    "tests/test_firm_rules.py",
+    "tests/test_crt_transition_ops.py",
+    "tests/test_decision_chain_registration_audit.py",
+    "configs/formulas/concept_contracts.yaml",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "data/findings.jsonl",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_equation_cards.py + test_firm_rules.py + test_target_recommendations.py: 30 passed",
+    "test_crt_transition_ops + updated decision-chain reset test: 25 passed",
+    "validate_all() == []",
+    "test_doc_citations + test_current_findings + test_findings_export: 20 passed",
+    "pre-existing reds untouched: test_entry_chain (13, RISK_SCORE_OR_POLICY_UNAVAILABLE), decision_chain audit snapshot STALE on 20 of 21 sources before this change, FM-096 nan (derived_math), ExecutionEngine.tp1_partial attribute"
+  ],
+  "parity": {
+    "active_w1": "1067 -> 1051 events, 0 -> 0 trades",
+    "wick_w1": "512 -> 525 events, 3 -> 2 trades (Oct 6 loser not founded)",
+    "wick_w2": "912 -> 786 events, 0 -> 0 trades",
+    "training_both": "239 trades +0.0021R -> 248 trades -0.0101R; trials 39/234 -> 40/243"
+  },
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED_SHARED_DIRTY_TREE",
+  "completion_status_reason": "validate-completion compares the whole working tree; other sessions hold uncommitted governed files.",
+  "production_behavior_changed": "YES (reset retrace measure and EMA update count; active config: 0 trades before and after on Aug-Nov 2026)"
+}

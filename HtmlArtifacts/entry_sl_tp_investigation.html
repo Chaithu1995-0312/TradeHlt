@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entry, Stop, Target Trace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +81,8 @@ a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
+</head>
+<body>
 <!-- research-nav:start -->
 <nav aria-label="Research navigation" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0;padding:7px 14px;background:#1f2937;color:#d1d5db;font:13px/1.45 system-ui,'Segoe UI',sans-serif;border-bottom:1px solid #374151;position:relative;z-index:50"><span><span style="color:#9ca3af">Start pages:</span> <a href="system_flow_atlas.html" style="color:#93c5fd;text-decoration:none">Flow atlas</a> · <a href="ui_review_hub.html" style="color:#93c5fd;text-decoration:none">Review hub</a> · <a href="alignment_tracker.html" style="color:#93c5fd;text-decoration:none">Alignment desk</a> · <a href="research_ui_navigation.html" style="color:#93c5fd;text-decoration:none">All research pages</a></span><span><span style="color:#9ca3af">Route “How does a candle become a sized trade?” · step 6 of 8:</span> <a href="crt_state_calculation.html" style="color:#93c5fd;text-decoration:none">← State calculation</a> · <a href="accountmonitor.html" style="color:#93c5fd;text-decoration:none">Next: Account monitor →</a></span></nav>
 <!-- research-nav:end -->
@@ -86,41 +93,54 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <header>
   <div class="eyebrow">Tradelatest · investigation · read-only</div>
   <h1>Entry, Stop, Target Trace</h1>
-  <p class="lead">How a bar's features become a state, the state becomes an entry, and the entry gets its stop and targets, on the two paths the repo actually runs. Every claim below was checked against source on 2026-10-15. Nothing on this page changes runtime behaviour.</p>
+  <p class="lead">How features become an entry, stop and final target on the backtest and live-hook paths. Refreshed on 2026-11-12 against the active profile and current working copy. This is source inspection, not a new backtest or proof of live fills.</p>
   <div class="meta">
     <span>branch semanticos_impl</span>
-    <span>ACTIVE_VERSION v2_htfcrt_2026_08</span>
-    <span>schema v9.0 · 79 slots</span>
+    <span>ACTIVE_VERSION v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11</span>
+    <span>schema v10.0 · 79 slots</span>
     <span>instrument scope XAUUSD M15</span>
   </div>
 </header>
 
 <section>
   <h2>What this check found</h2>
-  <div class="callout bad">
-    <h3>The two paths place the stop on different candles</h3>
-    <p>The backtest anchors SL to the <b>displacement candle</b> (or the sweep wick). The live hook anchors SL to the <b>current bar's</b> low or high. Both apply the same 0.2 × price ATR buffer, so they share a formula but use different anchors. The resulting risk distance, TP1, TP2 and position size can all differ for the same setup.</p>
-    <p class="cite">crt_engine_v2.py:2534-2538 · live_engine_hook.py (compute_crt_levels call) · gate_intelligence.py:69-72</p>
+  <div class="callout">
+    <h3>Strategy alignment: one decision walk for replay and live paper execution</h3>
+    <p>The supported live factory now resumes <code>BacktestRunner.iter_steps</code> through <code>BacktestOrderSession</code>. Offline <code>run</code> drains the same walk. CRT construction, approval-close entry, displacement stop, TP2, scorer/drift/fusion gates, journal admission, lot size and exits share their implementation.</p>
+    <p><code>OrderManager</code> receives the admitted stop, TP2 and size without a second planner interpretation. Failed or ambiguous venue operations halt progression for reconciliation. The factory remains paper-only; modelled outcomes are not broker fills. Disconnect does not create an end-of-backtest close.</p>
+    <p class="cite">src/runtime/strategy_order_boundary.py · src/runtime/backtest_v2.py (iter_steps) · src/runtime/live_rail_orchestrator.py (_on_strategy_bar) · tests/test_strategy_order_boundary.py</p>
   </div>
   <div class="callout">
-    <h3>Update 2026-10-15: the backtest anchor is now available to live, switched off</h3>
-    <p>New strict key <code>execution_planner.live_sl_anchor</code>. It stays <code>current_bar</code> on the active config, which keeps today's behaviour. Setting <code>crt_engine_stop</code> makes the live feeder run a shadow CRT engine through the same <code>CRTBarDriver</code> the backtest now uses. The hook then takes <code>ExecutionEngine.stop_price</code>, and when there's no setup in the plan's direction it rejects the trade with <code>sl_anchor_unavailable:*</code>.</p>
-    <p>Parity: the full XAUUSD backtest is identical before and after the driver extraction, and the live shadow matches a batch-fed driver on all 200 real bars tested.</p>
+    <h3>Current policy: approval-close entry, sweep-wick stop and a 2R target</h3>
+    <p>The active setup selects <code>construction_route=shared_native</code> and <code>entry_semantics=approval_bar_close</code>. The modeled entry uses the completed approval candle's close. <code>backtest.sl_anchor=sweep_extreme</code> places SL beyond the sweep candle wick using a buffer of <code>0.2 ×</code> the current price ATR. <code>target_policy=fixed_r</code> sets TP2 at 2R in the trade direction. <code>partial_tp_breakeven_enabled=false</code> keeps the whole position open through TP1 and disables its stop trail.</p>
+    <p>The historical hook uses TP2 for its reward:risk gate and minimum-net-target estimate. Its private MT5 transport helper retains the TP2 correction, but independent planner submission through <code>HookedLiveEngine.process</code> is now refused. The supported live factory uses the shared strategy boundary above. No broker routing was activated.</p>
+    <p class="cite">configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json:2-10, :444-449, :795-797, :1125 · src/config_layer/crt_engine_v2.py:2802-2844, :4390, :4545 · src/runtime/live_engine_hook.py:992-1002</p>
+  </div>
+  <div class="callout bad">
+    <h3>Historical mismatch: the independent planner used a different stop candle</h3>
+    <p>The November 4 profile anchored the backtest SL to the <b>displacement candle</b>. The currently selected profile anchors it to the <b>sweep candle wick</b>. With its current diagnostic setting, the independent hook anchors SL to the <b>current bar's</b> low or high. Their buffer coefficient is the same, but anchors and ATR provenance can differ. This mismatch no longer selects orders on the supported live factory route, which consumes the canonical admitted strategy order.</p>
+    <p class="cite">src/config_layer/crt_engine_v2.py:2802-2825, :2964-2974 · src/runtime/live_engine_hook.py:1268-1305</p>
+  </div>
+  <div class="callout">
+    <h3>Optional engine-stop anchor remains switched off</h3>
+    <p>New strict key <code>execution_planner.live_sl_anchor</code>. The active config sets this diagnostic selector to <code>current_bar</code>. The paper order route receives the admitted stop from the shared strategy walk. Setting <code>crt_engine_stop</code> makes the live feeder run a shadow CRT engine through the same <code>CRTBarDriver</code> the backtest now uses. The hook then takes <code>ExecutionEngine.stop_price</code>, and when there's no setup in the plan's direction it rejects the trade with <code>sl_anchor_unavailable:*</code>.</p>
+    <p><b>Historical evidence only:</b> the 2026-10-15 report recorded full-backtest extraction parity and a 200-bar shadow comparison. Those measurements were not rerun for this refresh and do not certify the current working copy.</p>
     <p class="cite">src/runtime/crt_bar_driver.py · tests/test_live_sl_anchor.py</p>
   </div>
   <div class="callout">
-    <h3>Three corrections to the earlier discussion</h3>
+    <h3>Corrections to the October snapshot</h3>
     <ul class="plain">
       <li>The live hook is <code>src/runtime/live_engine_hook.py</code>, not <code>src/inout/</code>.</li>
-      <li>The SMC and rejection naming proposals <b>are now registered</b> as read-side aliases in <code>market_ontology.yaml</code> (committed in <code>5f8a06af</code>). The earlier text said they were not.</li>
-      <li>The <code>hour_of_day</code> and <code>session</code> aliases exist only in the uncommitted working copy (lines 3492 and 3520). They are not at HEAD.</li>
+      <li>The feature schema is now <code>10.0</code>; the old schema version and line numbers are superseded. Use the <a href="canonical_feature_atlas.html">feature atlas</a> for per-slot identities.</li>
+      <li>The earlier planner claim <code>momentum_score &gt; 0</code> is superseded: it now checks <code>direction × momentum_score &gt; 0</code> and retest validity.</li>
+      <li>The earlier 0.5% risk-floor claim is superseded: engine trade construction now reads the selected account's fixed risk fraction and rejects unavailable risk inputs.</li>
     </ul>
   </div>
 </section>
 
 <section>
   <h2>Features, in reading order</h2>
-  <p>The vector has 79 slots (<span class="mono">feature_schema.py:340</span>). The per-slot formulas are in <a href="canonical_feature_atlas.html">canonical_feature_atlas.html</a>. This page groups them by what they measure, because the families mean different things.</p>
+  <p>The vector has 79 slots, derived from the ontology (<span class="mono">src/features/feature_schema.py:93-150, :365</span>). The per-slot formulas are in <a href="canonical_feature_atlas.html">canonical_feature_atlas.html</a>. The family list below is retained as an October reading guide, not an exhaustive v10 slot contract; use the generated canonical order for current names.</p>
   <div class="families">
     <div class="fam"><b>Price and volume</b><span class="names">open high low close volume · volume_ratio volume_spike</span></div>
     <div class="fam"><b>Trend</b><span class="names">ema_fast ema_slow ema_spread trend_bias trend_strength_z</span></div>
@@ -140,7 +160,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 </section>
 
 <section>
-  <h2>States need more than the vector</h2>
+  <h2>Legacy resolver reference · states need more than the vector</h2>
+  <p>The descriptions below retain the October legacy-resolver scope. They do not describe or certify every transition on the active shared-native route.</p>
   <p>The resolver combines features with previous state, stored levels, timing and transition rules. Three of its inputs are registered but sit outside the 79 slots: <code>retest_flag</code> FM-061, <code>rsi_state</code> FM-068 and <code>displacement_flag</code> FM-069.</p>
   <div class="tbl"><table>
     <thead><tr><th>State</th><th>What it means</th><th>Needs beyond the vector</th></tr></thead>
@@ -160,67 +181,74 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 </section>
 
 <section>
-  <h2>Two paths to an order</h2>
-  <p>Backtest and live share no decision plane (F-103), so compare them step by step before treating their entry, SL and TP as the same thing.</p>
+  <h2>Current path comparison</h2>
+  <p>Replay and live paper execution use the same strategy walk. The paper route submits the admitted order after operational preflight and records modeled fills and closes.</p>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">Step</th><th scope="col">Backtest</th><th scope="col">Live paper</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Entry</th><td>Completed approval candle's close is the raw modeled entry.</td><td>The shared walk passes that raw entry as a paper market order reference.</td></tr>
+      <tr><th scope="row">SL anchor</th><td>Sweep candle low for LONG or sweep candle high for SHORT.</td><td>The admitted strategy stop is passed to the paper order.</td></tr>
+      <tr><th scope="row">SL buffer</th><td>0.2 × current price ATR, applied outside the sweep wick.</td><td>The buffer is already included in the admitted stop.</td></tr>
+      <tr><th scope="row">Pullback intent</th><td>The engine uses direction-aligned momentum and its cached displacement retrace.</td><td>The same engine evaluates intent inside the shared walk.</td></tr>
+      <tr><th scope="row">TP1</th><td>Diagnostic level. Partial exit and stop trail are disabled.</td><td>TP1 is carried in the order data. The paper route uses TP2 for the full position.</td></tr>
+      <tr><th scope="row">TP2</th><td>Fixed 2R in the trade direction, with R measured from entry to SL.</td><td>The admitted TP2 price is passed to the paper order.</td></tr>
+      <tr><th scope="row">Exit precedence</th><td>Intrabar SL precedes TP2 on a candle that touches both. Displacement-origin invalidation follows resting fills.</td><td>The paper route applies the modeled close emitted by the shared walk.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cite">src/runtime/strategy_order_boundary.py:27-49, :77 · src/runtime/live_rail_orchestrator.py:456-503 · src/config_layer/crt_engine_v2.py:2802-2844, :3603, :4085</p>
+</section>
+
+<section>
+  <h2>Historical path comparison · diagnostic hook versus canonical strategy</h2>
+  <p>The following comparison shows the current canonical strategy beside the historical independent planner path for investigation. That hook remains diagnostic and cannot submit from <code>process</code>. The supported live factory consumes the backtest walk instead. Equality of strategy decisions still does not imply equality between modelled prices and actual broker fills.</p>
   <div class="lanes">
     <div class="lane">
       <h3>Backtest · <code>ExecutionEngine.build_trade</code></h3>
       <ol>
-        <li><b>Entry</b> = the RETEST candle close. On the active <code>approval_bar_legacy</code> setting the trade opens one bar later, and that bar is never walked (F-110). <span class="cite">crt_engine_v2.py:2616, :3061</span></li>
-        <li><b>Intent</b> from <code>_derive_trade_intent</code>, using the engine's RETEST cache. Pullback requires momentum in the trade's direction. <span class="cite">:2570-2601</span></li>
-        <li><b>SL</b> from <code>stop_price</code>, anchored to the displacement candle (<code>backtest.sl_anchor = displacement</code>). <span class="cite">:2515-2538</span></li>
-        <li>Rejects an inverted SL. <span class="cite">:2648-2661</span></li>
-        <li><b>TP1/TP2</b> = R-multiples of <code>|entry − SL|</code>. <code>target_policy = fixed_r</code> is active, and <code>structural_tp2</code> is available. <span class="cite">:2665-2708</span></li>
-        <li>Risk % comes from the Ultron score bands, with a 0.5% floor. <span class="cite">:2715-2724</span></li>
+        <li><b>Entry</b> = the completed approval candle's close under active <code>approval_bar_close</code>. The historical <code>approval_bar_legacy</code> route uses the cached RETEST close. <span class="cite">crt_engine_v2.py:4390, :4545</span></li>
+        <li><b>Intent</b> from <code>_derive_trade_intent</code>, using the engine's RETEST cache. Pullback requires momentum in the trade's direction. <span class="cite">crt_engine_v2.py:2852-2883</span></li>
+        <li><b>SL</b> uses the same anchor geometry exposed by <code>stop_price</code>: sweep candle low for LONG and sweep candle high for SHORT on the active <code>backtest.sl_anchor=sweep_extreme</code> policy, with the ATR buffer applied outside the wick. <span class="cite">crt_engine_v2.py:2802-2825, :2964-2974</span></li>
+        <li>Rejects an inverted SL. <span class="cite">crt_engine_v2.py:2946-2962</span></li>
+        <li><b>TP1/TP2</b> = R-multiples of <code>|entry − SL|</code>. <code>target_policy=fixed_r</code> is active; <code>structural_tp2</code> is an alternate policy. <span class="cite">crt_engine_v2.py:2963-3008</span></li>
+        <li>Trade risk fraction comes from the selected account policy. Missing risk score/policy or an invalid account fraction rejects construction; journal admission still owns booking. <span class="cite">crt_engine_v2.py:3014-3026</span></li>
       </ol>
     </div>
     <div class="lane">
-      <h3>Live · planner → <code>compute_crt_levels</code> → Ultron</h3>
+      <h3>Historical diagnostic hook · planner → <code>compute_crt_levels</code> → Ultron</h3>
       <ol>
-        <li><b>Intent</b> from the planner, using pipeline features. Pullback checks <code>momentum_score &gt; 0</code> regardless of direction and uses <code>retest_depth</code>. <span class="cite">execution_planner.py:402-442</span></li>
-        <li><b>Entry</b> depends on intent. PULLBACK uses a limit at the EMA, LIQ_SWEEP a limit at low/high ± 0.1·ATR, and everything else a market order at the close. <span class="cite">:446-480</span></li>
-        <li>TP multipliers are read from <code>crt_engine.tp1_atr_multiplier_&lt;intent&gt;</code>. A missing key rejects the trade. <span class="cite">live_engine_hook.py:1141-1151</span></li>
-        <li><b>SL</b> = the current bar's low/high ± 0.2 × <code>atr·close</code>. <span class="cite">:1171-1183</span></li>
-        <li><b>TP1/TP2</b> = R-multiples of <code>|entry − SL|</code>, and RR comes from that geometry. <span class="cite">:1191-1202</span></li>
-        <li>Rejects a missing SL/TP, then UltronRiskGate sizes and approves. <span class="cite">:1250-1265</span></li>
+        <li><b>Intent</b> from the planner, using pipeline features. Pullback checks direction-aligned momentum and valid <code>retest_depth</code>. The active sweep classifier requires the sweep bias to align with direction. <span class="cite">execution_planner.py:429-457</span></li>
+        <li><b>Entry</b> depends on intent. PULLBACK uses a limit at EMA fast (LONG) or slow (SHORT). LIQ_SWEEP uses low + 0.1·ATR (LONG) or high − 0.1·ATR (SHORT); other intents use the close. <span class="cite">execution_planner.py:463-502</span></li>
+        <li>TP1 multiplier comes from <code>crt_engine.tp1_atr_multiplier_&lt;intent&gt;</code>; TP2 uses <code>tp2_atr_multiplier</code>. Missing required keys reject the trade. <span class="cite">live_engine_hook.py:1253-1265</span></li>
+        <li><b>SL</b> = current low/high ± 0.2 × <code>atr·close</code> on the active anchor. <span class="cite">live_engine_hook.py:1300-1316</span></li>
+        <li><b>TP1/TP2</b> are R-multiples; <code>rr_ratio</code> uses TP2 geometry before any configured net-cost adjustment. <span class="cite">live_engine_hook.py:1318-1333</span></li>
+        <li>Rejects missing SL/TP2, then UltronRiskGate sizes and approves. Approval is not proof of order submission or fill. <span class="cite">live_engine_hook.py:1389-1455, :1517-1527</span></li>
       </ol>
     </div>
   </div>
 
-  <div class="tbl"><table>
-    <thead><tr><th>Step</th><th>Backtest</th><th>Live</th><th></th></tr></thead>
-    <tbody>
-      <tr><td>SL anchor</td><td>Displacement candle (or sweep wick)</td><td>Current bar</td><td><span class="pill p-diff">differs</span></td></tr>
-      <tr><td>SL buffer</td><td>0.2 × price ATR</td><td>0.2 × <code>atr·close</code></td><td><span class="pill p-same">same</span></td></tr>
-      <tr><td>Entry price</td><td>RETEST close</td><td>Intent-dependent limit or market</td><td><span class="pill p-diff">differs</span></td></tr>
-      <tr><td>Pullback test</td><td>Direction-aware momentum, FM-096 retrace</td><td><code>momentum &gt; 0</code>, pipeline <code>retest_depth</code></td><td><span class="pill p-diff">differs</span></td></tr>
-      <tr><td>TP1 multipliers</td><td>reversal 1.0 · breakout 1.5 · liq_sweep 1.2 · pullback 0.8</td><td>Same keys</td><td><span class="pill p-same">same</span></td></tr>
-      <tr><td>CONTINUATION intent</td><td>Not produced</td><td>Produced, but no <code>tp1_atr_multiplier_continuation</code> key exists, so it would reject</td><td><span class="pill p-note">latent</span></td></tr>
-      <tr><td>TP2</td><td>2.0R, or the structural opposite range edge</td><td>2.0R only</td><td><span class="pill p-note">policy</span></td></tr>
-    </tbody>
-  </table></div>
-  <p class="cite">CONTINUATION is gated to 0.0 approval today (F-108), so the missing key has not been hit. Multiplier values were read from the active config.</p>
+  <p class="cite">The diagnostic planner can classify CONTINUATION, which the canonical trade-intent path does not emit. The earlier 0.0% CONTINUATION approval figure describes a historical sample, not a structural guarantee. The planner source explicitly permits approval through other weighted components (execution_planner.py:402-413). The missing intent multiplier remains a fail-closed guard.</p>
 </section>
 
 <section>
   <h2>Stop and targets</h2>
-  <div class="formula">SL_long  = Anchor_low  − sl_atr_buffer × ATR$
-SL_short = Anchor_high + sl_atr_buffer × ATR$
+  <div class="formula">SL_long  = sweep_low  − 0.2 × current price ATR
+SL_short = sweep_high + 0.2 × current price ATR
 R        = |entry − SL|
-TP1      = entry ± tp1_mult(intent) × R
-TP2      = entry ± tp2_mult × R        (fixed_r)
-TP2      = range h_ref / l_ref          (structural_tp2)</div>
-  <p><b>Thesis invalidation and SL are separate meanings.</b> The engine's comment calls a stop beyond the displacement candle the point where the setup is structurally invalid (<span class="mono">:2622</span>). That is a design choice that aligns the two, not proof they are the same. The live anchor (current bar) does not make that claim.</p>
+TP1      = entry ± tp1_mult(intent) × R  (diagnostic)
+TP2      = entry ± 2.0 × R              (active fixed_r)
+TP2      = opposite frozen range edge   (alternate structural_tp2)</div>
+  <p>The stop and displacement-origin invalidation are separate exits. The active profile enables displacement-origin invalidation with <code>after_resting_fills</code> precedence. <code>advance_position</code> resolves resting SL and TP2 touches first, then checks the candle close against the displacement origin if the position is still open.</p>
   <div class="callout">
-    <h3>After TP1, the stop does not go to breakeven</h3>
-    <p><code>update_trade</code>'s docstring and its SL branch both say "breakeven". The code actually moves SL to <code>entry + 0.5 × (TP1 − entry)</code>, a half-way trail (F-088 naming trap). The same-bar priority comment reads TP2 &gt; SL &gt; TP1, but the trigger that takes effect is SL-first.</p>
-    <p class="cite">crt_engine_v2.py:2757-2759, :2786, :2807</p>
+    <h3>TP1 trail is a legacy option, disabled on the active profile</h3>
+    <p>With partial exits disabled, TP1 is not an exit event and does not move the original stop. The whole position targets TP2; structural invalidation and other configured close rules remain separate. If partial exits are enabled on another profile, the legacy branch moves SL to <code>entry + 0.5 × (TP1 − entry)</code>, despite its stale “breakeven” wording.</p>
+    <p>The active profile uses <code>intrabar_touch</code>. The model checks SL first when a candle spans both stop and target. The alternate close-only mode uses the candle close for the price trigger.</p>
+    <p class="cite">configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json:449, :786-787, :846 · src/config_layer/crt_engine_v2.py:3080, :3603, :4085</p>
   </div>
 </section>
 
 <section>
-  <h2>What the resolver could reuse from the engine</h2>
-  <p>This is a proposal and nothing below is implemented. The order puts the largest meaning gap first.</p>
+  <h2>Historical resolver reuse proposals · 2026-10-15</h2>
+  <p>The table records the October proposal, not current implementation status. The active profile now selects <code>shared_native</code>; the legacy feature resolver remains a separate source surface. Revalidate each row on the selected route before treating a gap as open.</p>
   <div class="tbl"><table>
     <thead><tr><th>Resolver gap</th><th>Engine authority</th><th>Status</th></tr></thead>
     <tbody>
@@ -238,15 +266,17 @@ TP2      = range h_ref / l_ref          (structural_tp2)</div>
 <section>
   <h2>Open questions</h2>
   <ul class="plain">
-    <li>Should live SL use the displacement-candle anchor the backtest uses? It's now available behind <code>live_sl_anchor=crt_engine_stop</code> and still off. Turning it on means live trades only on bars inside a CRT setup.</li>
-    <li>Should the planner's pullback test become direction-aware, matching the engine?</li>
+    <li><b>Resolved by user requirement:</b> live must implement the evaluated backtest strategy. The supported factory now shares the complete strategy walk; the legacy hook anchor selector is retained for diagnostics.</li>
+    <li><b>Resolved in source:</b> the planner's pullback momentum test is direction-aware. Equality of the cached and pipeline retrace inputs still requires separate evidence.</li>
     <li>Should <code>tp1_atr_multiplier_continuation</code> be declared, or should CONTINUATION stay unreachable on purpose?</li>
-    <li>Should resolver RESOLUTION read real trade status, given it currently can't tell TP from SL?</li>
+    <li>Does the selected route provide the needed trade-status evidence? The legacy feature resolver's heuristic RESOLUTION label alone is not a TP/SL record.</li>
   </ul>
 </section>
 
 <footer>
-  This page records source reading, not measurement. No backtest was run, no G001 claim is made, and it grants no authority. Paths are relative to the repo root, and bare <span class="mono">:NNNN</span> references are lines in <span class="mono">src/config_layer/crt_engine_v2.py</span> unless another file is named.
+  Refreshed 2026-11-12. This page records source inspection. No backtest was run, no G001 claim is made, and it grants no authority. Historical October citations retained in the state/proposal tables require revalidation; refreshed citations refer to the current working copy. Paths are relative to the repo root; the engine is <span class="mono">src/config_layer/crt_engine_v2.py</span>, planner is <span class="mono">src/config_layer/execution_planner.py</span>, and hook is <span class="mono">src/runtime/live_engine_hook.py</span>.
 </footer>
 
 </div>
+</body>
+</html>

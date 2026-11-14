@@ -1,5 +1,11 @@
 # Runtime Memory (navigation)
 
+> 2026-11-04 strategy alignment: `BacktestRunner.run` drains `iter_steps`; the
+> supported live factory uses `BacktestOrderSession` to resume the same strategy
+> and account walk from closed-prefix features, then passes admitted orders and
+> closes to the paper `OrderManager`. Independent hook submission is refused.
+> [Boundary map](../architecture/entry-exit-map.md); [scope](../topics/live-execution.md).
+
 > 2026-11-02 FM residual fixes: forced gap/end-of-feed closes pass a remaining-quantity
 > price to the journal, which retains the filled TP1 leg and its carry date. Enabled
 > BitNet requires artifact semantic compatibility; legacy approval scores fresh inputs.

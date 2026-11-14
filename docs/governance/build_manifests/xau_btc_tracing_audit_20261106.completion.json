@@ -1,0 +1,14 @@
+{
+  "change_id": "xau_btc_tracing_audit_20261106",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/governance/build_manifests/xau_btc_tracing_audit_20261106.impact.json",
+    "docs/governance/build_manifests/xau_btc_tracing_audit_20261106.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE"
+}

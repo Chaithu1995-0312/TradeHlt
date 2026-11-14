@@ -8,7 +8,7 @@
   "active_config_version": "v2_htfcrt_2026_08",
   "prod_version_constant": "v2_htfcrt_2026_08",
   "schema": {
-    "schema_version": "9.0",
+    "schema_version": "10.0",
     "schema_hash": "3883362033ca8cfcc5a263306dd6b5fe",
     "feature_dim": 79,
     "feature_count": 79,
@@ -144,7 +144,7 @@
         79
       ],
       "vector_dtype": "float32",
-      "vector_sha256": "03d5eb28d8012bbb64f6c874952c41137263902d8c2f51ff0fef61a24987be14",
+      "vector_sha256": "be1012207d60200d29ad0bc4e356c2b5ac39cbbcfd005ff8b4efe944af1a775c",
       "vector_nansum": 130351592.0,
       "coverage": {
         "benchmark_class": "FEATURE_MATRIX",
@@ -831,6 +831,32 @@
         "registry_init.py": "d7228bf393d38f94b89bdaf3ff9a5428e3653609680144e6e23f61a0d0aaf3e6",
         "ACTIVE_VERSION": "23f20fbfb4f5925c729eccb84850dc315647c181af117032fcd8fc30401eb889"
       }
+    },
+    {
+      "program_id": "20261112-fm120-flat-middle",
+      "date": "2026-11-12",
+      "authorization": "User approved updating only the current schema reference and measured XAUUSD vector hash, preserving schema 9 evidence and leaving source hashes pending.",
+      "schema_9_evidence": {
+        "schema_version": "9.0",
+        "schema_hash": "3883362033ca8cfcc5a263306dd6b5fe",
+        "xauusd_vector_sha256": "03d5eb28d8012bbb64f6c874952c41137263902d8c2f51ff0fef61a24987be14",
+        "vector_nansum": 130351592.0
+      },
+      "schema_10_measurement": {
+        "schema_version": "10.0",
+        "schema_hash": "3883362033ca8cfcc5a263306dd6b5fe",
+        "config_version": "v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11",
+        "input_sha256": "131647bae4a3235ac8f5df0bc86a50cafcd315c2d2bfc9ad60d6b91679d3d25d",
+        "vector_shape": [
+          3871,
+          79
+        ],
+        "vector_dtype": "float32",
+        "xauusd_vector_sha256": "be1012207d60200d29ad0bc4e356c2b5ac39cbbcfd005ff8b4efe944af1a775c",
+        "vector_nansum": 130355408.0,
+        "changed_cells_before_vs_after_fm120": 0
+      },
+      "scope": "The prior configuration, coverage, and source pins remain historical and pending reconciliation. The measured vector sum is recorded with the schema 10 evidence."
     }
   ],
   "runtime_benchmarks": {

@@ -1,0 +1,34 @@
+{
+  "change_id": "parent_crt_track_design_20261107",
+  "objective": "Complete the existing Parent CRT Track architecture viewer with a top-down D1/H4/H1 chart design, recorded versus reconstructed data rules, and a reproducible comparison design for the existing M15 backtest.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "HtmlArtifacts/parent_crt_track_arch.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/parent_crt_track_design_20261107.impact.json",
+    "docs/governance/build_manifests/parent_crt_track_design_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "CLAUDE.md",
+    "docs/governance/REPOSITORY_CONSTRUCTION_PROTOCOL.md",
+    "configs/production/ACTIVE_VERSION",
+    "configs/production/v2_htfcrt_2026_08.json",
+    "src/config_layer/parent_crt.py",
+    "src/runtime/parent_crt_feed.py",
+    "src/features/parent_candle.py",
+    "src/runtime/crt_bar_driver.py",
+    "src/runtime/bar_structure_snapshot.py",
+    "src/charts/chart_api.py",
+    "ui_kits/crt_dashboard/page4_trade_chart.jsx",
+    "HtmlArtifacts/parent_crt_track_arch.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the new design section, matching session entry and change records. Preserve concurrent source changes."
+}

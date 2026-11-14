@@ -288,7 +288,7 @@
         "L1": { "evidence_mass": "high", "status": "UNVERIFIED_HISTORICAL", "claims": ["F-067", "F-068", "F-074"] },
         "L2": { "evidence_mass": "med", "status": "UNVERIFIED_HISTORICAL", "claims": ["F-002", "F-015"] },
         "L3": { "evidence_mass": "med", "status": "UNVERIFIED_HISTORICAL", "claims": ["F-086"] },
-        "L4": { "evidence_mass": "med", "status": "UNVERIFIED_HISTORICAL", "claims": ["F-011", "F-019", "F-026", "F-035"] },
+        "L4": { "evidence_mass": "med", "status": "UNVERIFIED_HISTORICAL", "claims": ["F-011", "F-019", "F-026", "F-035", "F-130"] },
         "L5": { "evidence_mass": "med", "status": "UNVERIFIED_HISTORICAL", "claims": ["F-037", "F-070"] }
       },
       "script_evidence": ["crt_funnel_*", "funnel_*", "crt_fail_reason_*", "crt_predicate_failure_*", "crt_guard_ablation_*", "p3b_session_relax", "p3c_zone_relax", "detection_sweep", "opportunity_scanner", "qualify_majors", "gate_measurement_m_gate_01"],

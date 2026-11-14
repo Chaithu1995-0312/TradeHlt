@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-target-ready-rows-v1",
+  "date_utc": "2026-11-11",
+  "objective": "Build the 5 CONTRACT rows of target_state_equation.md: C5.4 retrace on the sweep-wick move, strict; C6.5 EMAs once per bar; C7.8 risk field re-checked (already one meaning); C10.2 pass simulation in code; W.1 one test per card.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "change_class_rationale": "C5.4 and C6.5 change the engine for every version (no flag, per the user's no-flags rule); measured on the active config (0 trades before and after on both windows).",
+  "affected_files": [
+    "src/config_layer/reset_geometry.py (C5.4)",
+    "src/config_layer/crt_engine_v2.py (C6.5)",
+    "src/core/firm_rules.py (C10.2 simulate_pass)",
+    "tests/test_equation_cards.py (new, W.1)",
+    "tests/test_firm_rules.py",
+    "tests/test_crt_transition_ops.py",
+    "tests/test_decision_chain_registration_audit.py",
+    "configs/formulas/concept_contracts.yaml (TRS-03 divergence resolved)",
+    "docs/current-findings.md (F-067 FIXED)",
+    "CLAUDE.md (F-067 row)",
+    "data/findings.jsonl",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "tools/equation_monitor/*"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none edited; engine changes apply to every config's runs.",
+  "ontology_nodes_added": [],
+  "unknowns": [],
+  "rollback_boundary": "The files above (archive, never delete).",
+  "authority_granted": "User 2026-11-11: '5 ready rows'.",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no live trading, no economic claim, no G001.",
+  "production_behavior_changed": "YES (reset retrace measure and EMA update count; active config: 0 trades before and after on Aug-Nov 2026)"
+}

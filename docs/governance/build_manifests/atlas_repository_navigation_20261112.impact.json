@@ -1,0 +1,23 @@
+{
+  "change_id": "atlas_repository_navigation_20261112",
+  "objective": "Refresh the atlas feature projections and HTML inventory, and add a local Markdown viewer linked from the atlas.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "HtmlArtifacts/markdown_viewer.html",
+    "scripts/atlas_update.py",
+    "docs/research/system_flow_atlas.sources.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "authorities_inspected": [
+    "HtmlArtifacts/system_flow_atlas.html static and interactive navigation and embedded records",
+    "scripts/atlas_update.py canonical ontology and feature usage projections",
+    "src/control_plane/server.py existing dashboard static serving boundary",
+    "src/control_plane/dashboard_api.py dashboard read paths",
+    "ui_kits/crt_dashboard/ existing dashboard presentation surface",
+    "Git index and ignore rules for repository artifact discovery"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the atlas refresh, Markdown viewer, updater changes and this change's governance and session records."
+}

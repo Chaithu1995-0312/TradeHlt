@@ -1,0 +1,10 @@
+{
+  "change_id": "ci_python_coverage_20261106",
+  "objective": "Run an opt-in GitHub Actions Python coverage job and archive HTML, Cobertura and one record per tracked source file. Allow optional SonarQube Cloud upload from the default branch.",
+  "change_classes": ["CI_COVERAGE_CHANGE"],
+  "affected_files": [".github/coverage/", ".github/workflows/python-coverage.yml", "docs/governance/change_contracts.json", "tests/test_construction_protocol.py", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "authorities_inspected": [".github/workflows/erp-test-harness.yml", ".github/workflows/governance.yml", "pyproject.toml", "SonarQube Python coverage documentation", "Coverage.py configuration reference"],
+  "unknowns": [],
+  "rollback_boundary": "Remove the standalone coverage workflow, its files and its governance registration."
+}

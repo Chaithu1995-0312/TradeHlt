@@ -1,0 +1,31 @@
+{
+  "change_id": "directional_result_review_20261107",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "src/charts/chart_api.py",
+    "src/charts/parent_crt_overlay.py",
+    "src/control_plane/research_execution.py",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "tests/test_parent_crt_chart.py",
+    "tests/test_research_execution.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/directional_result_review_20261107.impact.json",
+    "docs/governance/build_manifests/directional_result_review_20261107.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_parent_crt_chart.py",
+    "tests/test_research_execution.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE",
+  "verification_notes": "45 focused tests passed. Navigation assertions, bundle parity, and both D1 research browser journeys passed. The sweepage40 and topdown H1 saved chart APIs returned verified candles. Whole-worktree completion is blocked by concurrent changes."
+}

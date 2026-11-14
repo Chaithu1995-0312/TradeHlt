@@ -1,0 +1,33 @@
+{
+  "change_id": "client_workspace_polish_20261110",
+  "objective": "Polish the CRT Dashboard Client Workspace selection flow with a compact workflow, clearer instrument and result availability, and responsive check controls.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/client_workspace_polish_20261110.impact.json",
+    "docs/governance/build_manifests/client_workspace_polish_20261110.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/styles.css",
+    "ui_kits/crt_dashboard/apiClient.js",
+    "src/control_plane/server.py",
+    "src/control_plane/dashboard_api.py"
+  ],
+  "pre_build_search": "Use the existing run list, report list, evidence and workspace routing contracts. Counts describe listed rows. No new trading quantities or evidence authority changes.",
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "additional_checks": [
+    "Dashboard JavaScript tests and bundle freshness",
+    "Desktop and narrow viewport checks for loading, errors, empty and populated states"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only the Client Workspace presentation hunks, rebuilt dashboard bundle and this change's records."
+}

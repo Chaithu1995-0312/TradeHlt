@@ -1,0 +1,30 @@
+{
+  "change_id": "shared_workspace_selection_20261107",
+  "objective": "Use one result selection in Client Workspace for saved backtests and research executions. Resolve checks from the selected evidence and restore result and check on return.",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/client-workspace.smoke.js",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "assistant_project.md",
+    "docs/governance/build_manifests/shared_workspace_selection_20261107.impact.json",
+    "docs/governance/build_manifests/shared_workspace_selection_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "src/control_plane/dashboard_api.py",
+    "src/control_plane/research_execution.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the shared selection and route handling, matching tests and generated bundle hunks."
+}

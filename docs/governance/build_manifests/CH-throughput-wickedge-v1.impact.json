@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-throughput-wickedge-v1",
+  "date_utc": "2026-11-10",
+  "objective": "Create inactive version v2_htfcrt_throughput_tau55_sess59_wickedge_2026_11 on top of v2_htfcrt_throughput_tau55_sess59_2026_11 with backtest.sl_anchor = sweep_extreme and setup.target_policy = structural_tp2. Config only: no new code, no flag, no new FM.",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE"
+  ],
+  "change_class_rationale": "Adds one new config file. Both keys already exist and both values are already supported (concept contract TRS-05, TRS-06). ACTIVE_VERSION is not changed.",
+  "affected_files": [
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wickedge_2026_11.json (new, inactive)",
+    "docs/architecture/execution_state_equation.md",
+    "docs/topics/crt-spine.md"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none: the active config v2_htfcrt_2026_08 is not edited.",
+  "ontology_nodes_added": [],
+  "required_checks_ack": [
+    "tests/test_config_reachability.py",
+    "tests/test_active_models_registry.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "The new version file and this manifest pair; nothing else depends on them (archive, do not delete).",
+  "authority_granted": "User 2026-11-10: 'Yes, create it' to a new inactive version with the wick stop and range-edge target.",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no promotion, no claim that the pair improves results, no G001.",
+  "production_behavior_changed": "NO"
+}

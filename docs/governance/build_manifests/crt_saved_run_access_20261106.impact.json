@@ -1,0 +1,10 @@
+{
+  "change_id": "crt_saved_run_access_20261106",
+  "objective": "Make recorded research executions searchable and linkable by ID, show new command-line reports in the research monitor, and load the saved-run picker independently through the dashboard origin. Hide identified local coverage fixtures using the existing index.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["ui_kits/crt_dashboard/app.jsx", "ui_kits/crt_dashboard/apiClient.js", "ui_kits/crt_dashboard/clientWorkspace.jsx", "ui_kits/crt_dashboard/researchRecords.jsx", "ui_kits/crt_dashboard/assets/dashboard.js", "ui_kits/crt_dashboard/tests/client-workspace.smoke.js", "results/archive/hidden_runs.json", "assistant_project.md"],
+  "authorities_inspected": ["ui_kits/crt_dashboard/", "src/control_plane/server.py", "src/control_plane/dashboard_api.py", "src/control_plane/research_execution.py"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "unknowns": [],
+  "rollback_boundary": "Revert the workspace and research history presentation edits and remove only the newly appended coverage fixture IDs from the local hidden-run list."
+}

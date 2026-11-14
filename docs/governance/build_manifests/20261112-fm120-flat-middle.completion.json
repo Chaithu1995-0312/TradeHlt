@@ -1,0 +1,21 @@
+{
+  "change_id": "20261112-fm120-flat-middle",
+  "change_classes": [
+    "FORMULA_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/candle_patterns.py",
+    "tests/test_card_identities.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/20261112-fm120-flat-middle.impact.json"
+  ],
+  "checks_executed": [
+    "FM-120 scalar/vector tests: 5 passed",
+    "Card identities, candle math and formula registry: 25 passed, 1 pre-existing decision-chain failure",
+    "XAUUSD feature matrix: independent before/after hashes identical",
+    "Construction scope check: blocked by unrelated governed worktree changes"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED"
+}

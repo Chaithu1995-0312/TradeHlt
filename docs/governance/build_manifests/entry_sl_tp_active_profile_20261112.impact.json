@@ -1,0 +1,19 @@
+{
+  "change_id": "entry_sl_tp_active_profile_20261112",
+  "objective": "Refresh the entry, stop and target HTML against the active profile and current source while preserving historical comparisons.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["HtmlArtifacts/entry_sl_tp_investigation.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": [
+    "configs/production/ACTIVE_VERSION",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json",
+    "src/config_layer/crt_engine_v2.py",
+    "src/runtime/strategy_order_boundary.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "src/runtime/live_engine_hook.py",
+    "src/features/feature_schema.py",
+    "src/features/crt_state_resolver.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Only this HTML update and its change records."
+}

@@ -1,0 +1,41 @@
+{
+  "change_id": "parent_crt_chart_projection_20261107",
+  "objective": "Project independent D1/H4/H1 ParentCRT observations into saved Trade Charts with recorded-source separation, causal bucket alignment, and a verified archived candle fallback.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "src/charts/chart_api.py",
+    "src/charts/parent_crt_overlay.py",
+    "src/runtime/parent_crt_feed.py",
+    "ui_kits/crt_dashboard/page4_trade_chart.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "tests/test_parent_crt_chart.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/parent_crt_chart_projection_20261107.impact.json",
+    "docs/governance/build_manifests/parent_crt_chart_projection_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "src/charts/chart_api.py",
+    "src/charts/chart_series.py",
+    "src/control_plane/dashboard_api.py",
+    "src/control_plane/server.py",
+    "src/control_plane/run_trace_api.py",
+    "src/runtime/bar_structure_snapshot.py",
+    "src/runtime/parent_crt_feed.py",
+    "src/features/parent_candle.py",
+    "src/features/calendar_periods.py",
+    "src/governance/run_identity.py",
+    "ui_kits/crt_dashboard/page4_trade_chart.jsx",
+    "HtmlArtifacts/parent_crt_track_arch.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove the chart-only API projection, ribbon, focused tests and this change's records. Preserve concurrent work."
+}

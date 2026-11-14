@@ -1,0 +1,39 @@
+{
+  "change_id": "directional_result_review_20261107",
+  "objective": "Expose saved directional research review screens and verify sealed saved-run candles when the per-run trace is absent.",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "affected_files": [
+    "src/charts/chart_api.py",
+    "src/charts/parent_crt_overlay.py",
+    "src/control_plane/research_execution.py",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "tests/test_parent_crt_chart.py",
+    "tests/test_research_execution.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/directional_result_review_20261107.impact.json",
+    "docs/governance/build_manifests/directional_result_review_20261107.completion.json"
+  ],
+  "authorities_inspected": [
+    "src/charts/chart_api.py",
+    "src/charts/parent_crt_overlay.py",
+    "src/governance/run_identity.py",
+    "src/data_ingestion/clock_contract.py",
+    "src/control_plane/research_execution.py",
+    "src/control_plane/server.py",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert this read-only chart and research review delta, tests, bundle and records."
+}

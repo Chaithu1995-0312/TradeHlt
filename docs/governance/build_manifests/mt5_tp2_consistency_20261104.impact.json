@@ -1,0 +1,28 @@
+{
+  "change_id": "mt5_tp2_consistency_20261104",
+  "objective": "User-authorized behavior correction: opt-in direct MT5 hook submits only the planned TP2, refuses invalid/missing TP2, and documents TP2-only execution in account monitor. No production-config, sizing, financial formula or deployment changes.",
+  "change_classes": ["RUNTIME_DECISION_PATH_CHANGE", "FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": [
+    "src/runtime/live_engine_hook.py",
+    "tests/test_live_rail_hook_xor.py",
+    "HtmlArtifacts/accountmonitor.html",
+    "docs/current-findings.md",
+    "docs/topics/live-execution.md",
+    "docs/architecture/entry-exit-map.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/mt5_tp2_consistency_20261104.impact.json",
+    "docs/governance/build_manifests/mt5_tp2_consistency_20261104.completion.json",
+    "scripts/analysis/corpus_read_census.py",
+    "scripts/analysis/feature_math_lint.py",
+    "scripts/analysis/geometry_census.py",
+    "scripts/atlas_update.py"
+  ],
+  "task_owned_files": ["src/runtime/live_engine_hook.py", "tests/test_live_rail_hook_xor.py", "HtmlArtifacts/accountmonitor.html", "docs/current-findings.md", "docs/topics/live-execution.md", "docs/architecture/entry-exit-map.md", "assistant_project.md"],
+  "preexisting_governed_changes": ["scripts/analysis/corpus_read_census.py", "scripts/analysis/feature_math_lint.py", "scripts/analysis/geometry_census.py", "scripts/atlas_update.py"],
+  "required_checks_ack": ["tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_current_findings.py", "tests/test_construction_protocol.py", "tests/test_script_registry.py"],
+  "authorities_inspected": ["configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json execution_planner", "src/core/position_sizing.py require_tp2_final", "src/live/order_manager.py", "docs/architecture/signal-flow.md", "docs/current-findings.md F-010", "configs/formulas/market_ontology.yaml", "docs/governance/geometry_semantic_adjudication.jsonl"],
+  "behavior_change_authorized": true,
+  "finding": "docs/current-findings.md F-010 scoped update; live PnL remains unverified",
+  "unknowns": [],
+  "rollback_boundary": "Revert only this task's direct-hook TP selection/guard, regression tests and matching documentation/HTML/manifest hunks. Preserve all pre-existing shared-worktree edits. No recorded-ledger parity claim: correcting the submitted TP is the explicitly requested behavior change."
+}

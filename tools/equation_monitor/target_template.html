@@ -1,0 +1,206 @@
+<title>Target State Equation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: decisions and audit alerts first, then the card-by-card current-vs-target ledger, then the full target text. */
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --fg: #1d1f22; --muted: #62666b; --line: #dcdad2;
+  --accent: #8a5a12; --accent-soft: #f3e8d4;
+  --ok: #2c7a4b; --ok-soft: #e3f2e8; --warn: #9a6200; --warn-soft: #f8edd9; --bad: #b0281f; --bad-soft: #f9e4e2;
+  --info: #285f8f; --info-soft: #e2edf6; --code-bg: #efeee8;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121212; --surface: #1b1b1a; --fg: #e6e3dc; --muted: #a39f96; --line: #33312d;
+  --accent: #e0aa52; --accent-soft: #3a2d17;
+  --ok: #63bd86; --ok-soft: #173326; --warn: #e2a84a; --warn-soft: #3a2c12; --bad: #f08178; --bad-soft: #3d1c1a;
+  --info: #7fb2e0; --info-soft: #1a2a3a; --code-bg: #24231f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121212; --surface: #1b1b1a; --fg: #e6e3dc; --muted: #a39f96; --line: #33312d;
+  --accent: #e0aa52; --accent-soft: #3a2d17;
+  --ok: #63bd86; --ok-soft: #173326; --warn: #e2a84a; --warn-soft: #3a2c12; --bad: #f08178; --bad-soft: #3d1c1a;
+  --info: #7fb2e0; --info-soft: #1a2a3a; --code-bg: #24231f; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--f-body) }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px }
+h1, h2, h3 { font-family: var(--f-head); font-weight: 600; text-wrap: balance; margin: 0 }
+h1 { font-size: 30px } h2 { font-size: 20px } h3 { font-size: 16px }
+a { color: var(--accent) }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.eyebrow { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.muted { color: var(--muted) } .mono { font-family: var(--f-mono); font-size: 13px }
+header { display: flex; flex-direction: column; gap: 10px }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 13px/1.5 var(--f-mono); color: var(--muted) }
+.meta b { color: var(--fg); font-weight: 500 }
+.lede { max-width: 72ch; margin: 0 }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-decoration: none; color: inherit }
+.tile .n { font: 600 28px/1.1 var(--f-head); font-variant-numeric: tabular-nums }
+.tile .l { font-size: 12.5px; color: var(--muted) }
+.tile.hot { border-left: 4px solid var(--bad) } .tile.warm { border-left: 4px solid var(--warn) } .tile.cool { border-left: 4px solid var(--ok) } .tile.acc { border-left: 4px solid var(--accent) }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font: 500 11.5px/1.6 var(--f-mono); white-space: nowrap }
+.st-DECISION { background: var(--bad-soft); color: var(--bad) }
+.st-CONTRACT { background: var(--warn-soft); color: var(--warn) }
+.st-REGISTER { background: var(--info-soft); color: var(--info) }
+.st-DOC { background: var(--info-soft); color: var(--info) }
+.st-ON.VERSION, .st-ON_VERSION { background: var(--accent-soft); color: var(--accent) }
+.st-KEEP { background: var(--ok-soft); color: var(--ok) }
+.st-DONE { background: var(--ok-soft); color: var(--ok) }
+.au-same { background: var(--ok-soft); color: var(--ok) } .au-new { background: var(--code-bg); color: var(--muted) }
+.au-changed, .au-missing, .au-new_key_now_exists { background: var(--bad-soft); color: var(--bad) }
+.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none }
+.list li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 12px }
+.list .k { font: 500 13px/1.5 var(--f-mono) } .list .b { font-size: 13px; color: var(--muted); grid-column: 2 }
+.empty { padding: 14px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px }
+.filters { display: flex; flex-wrap: wrap; gap: 6px }
+.filters button { font: 500 12px/1 var(--f-mono); padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer }
+.filters button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent) }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line) }
+th { font: 500 12px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+tr.group td { background: var(--code-bg); font: 600 13px/1.4 var(--f-head); color: var(--fg) }
+td.key { font-family: var(--f-mono); white-space: nowrap }
+td.cur { color: var(--muted); min-width: 220px } td.tgt { min-width: 240px } td.basis { color: var(--muted); font-size: 12.5px; min-width: 200px }
+td code, .list code, article code { font-family: var(--f-mono); font-size: 12px; background: var(--code-bg); padding: 1px 4px; border-radius: 4px }
+td.cur code { color: var(--fg) }
+details summary { cursor: pointer; font-weight: 500 }
+article.doc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; min-width: 0; overflow-wrap: anywhere }
+article.doc h2 { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line) }
+article.doc p { max-width: 80ch }
+article.doc .tablewrap { overflow-x: auto; margin: 10px 0; border: 1px solid var(--line); border-radius: 8px }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Tradelatest · target for the CRT walk on FundedNext account C</span>
+    <h1>Target State Equation</h1>
+    <p class="lede">Each row pairs an equation as the code runs it today (read live from the current-state document) with the equation it should become, the reason, and its status. The audit column says whether the current row is still the one the target was written against.</p>
+    <div class="meta" id="meta"></div>
+    <div class="meta"><span>current-state page: <a href="https://claude.ai/artifact/4igPTXjUp38LNXNH5VXWZJ" target="_blank" rel="noopener">Equation Monitor</a></span></div>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section aria-labelledby="h-dec">
+    <div class="sec-head"><h2 id="h-dec">Needs your decision</h2><span class="muted mono" id="dec-n"></span></div>
+    <ul class="list" id="decisions"></ul>
+  </section>
+
+  <section aria-labelledby="h-audit">
+    <div class="sec-head"><h2 id="h-audit">Audit</h2><span class="muted mono" id="prev"></span></div>
+    <div id="audit"></div>
+  </section>
+
+  <section aria-labelledby="h-ledger">
+    <div class="sec-head">
+      <h2 id="h-ledger">Current against target, row by row</h2>
+      <div class="filters" role="group" aria-label="Filter rows by status" id="filters"></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Key</th><th>Current (live)</th><th>Target</th><th>Basis</th><th>Status</th><th>Audit</th></tr></thead><tbody id="ledger"></tbody></table></div>
+    <details id="untargeted-box"><summary id="untargeted-sum"></summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Key</th><th>Current row</th></tr></thead><tbody id="untargeted"></tbody></table></div></details>
+  </section>
+
+  <section aria-labelledby="h-doc">
+    <div class="sec-head"><h2 id="h-doc">The target document</h2><span class="muted mono" id="docpath"></span></div>
+    <article class="doc" id="doc"><pre id="docfallback"></pre></article>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const inl = (s) => (window.marked && window.marked.parseInline) ? window.marked.parseInline(String(s ?? "")) : esc(s);
+const ORDER = ["DECISION", "CONTRACT", "REGISTER", "DOC", "ON VERSION", "DONE", "KEEP"];
+const stCls = (s) => "st-" + String(s).replace(/\s+/g, "_");
+const AUDIT_TXT = { same: "current unchanged", changed: "current changed: re-check", missing: "current row gone", new: "target only", new_key_now_exists: "key now exists: link it" };
+const rows = DATA.rows;
+
+const g = (x) => x ? `${x.hash ? x.hash : "uncommitted file"}${x.uncommitted ? " + edits" : ""}` : "unknown";
+$("meta").innerHTML = [
+  `built <b>${esc(DATA.built_utc)}</b>`,
+  `target <b>${esc(DATA.target.sha256.slice(0, 12))}</b> · ${DATA.target.lines} lines · ${esc(g(DATA.target.git))}`,
+  `current <b>${esc(DATA.current.sha256.slice(0, 12))}</b> · ${DATA.current.rows} card rows · ${esc(g(DATA.current.git))}`,
+].map((x) => `<span>${x}</span>`).join("");
+$("docpath").textContent = DATA.target.path;
+
+const count = (f) => rows.filter(f).length;
+const auditBad = rows.filter((r) => ["changed", "missing", "new_key_now_exists"].includes(r.audit));
+const tiles = [
+  { n: count((r) => r.status === "DECISION"), l: "need your decision", c: "hot", h: "#h-dec" },
+  { n: count((r) => r.status === "CONTRACT"), l: "ready to build on your go-ahead", c: "warm", h: "#h-ledger" },
+  { n: count((r) => r.status === "REGISTER" || r.status === "DOC"), l: "register or reword, no behaviour change", c: "acc", h: "#h-ledger" },
+  { n: count((r) => r.status === "ON VERSION" || r.status === "DONE"), l: "built (on the target version or for every version)", c: "cool", h: "#h-ledger" },
+  { n: count((r) => r.status === "KEEP"), l: "current is already the target", c: "cool", h: "#h-ledger" },
+  { n: auditBad.length, l: "audit alerts", c: auditBad.length ? "hot" : "cool", h: "#h-audit" },
+];
+$("tiles").innerHTML = tiles.map((t) => `<a class="tile ${t.c}" href="${t.h}"><span class="n">${t.n}</span><span class="l">${esc(t.l)}</span></a>`).join("");
+
+const dec = rows.filter((r) => r.status === "DECISION");
+$("dec-n").textContent = `${dec.length} rows`;
+if (dec.length) $("decisions").innerHTML = dec.map((r) => `<li><span class="k">${esc(r.key)}</span><span>${inl(r.target)}</span><span class="b">${inl(r.basis)}</span></li>`).join("");
+else $("decisions").outerHTML = `<div class="empty" id="decisions">Nothing waits on a decision.</div>`;
+
+$("prev").textContent = DATA.previous_build ? `previous build ${DATA.previous_build.built_utc}` : "first build";
+const parts = [];
+if (auditBad.length) parts.push(`<ul class="list">${auditBad.map((r) => `<li><span class="k">${esc(r.key)}</span><span><span class="pill au-${r.audit}">${esc(AUDIT_TXT[r.audit])}</span> written against <code>${esc(r.written_against)}</code>, current <code>${esc(r.current ? r.current.hash : "none")}</code></span></li>`).join("")}</ul>`);
+else parts.push(`<div class="empty">Every target row still matches the current row it was written against (${count((r) => r.audit === "same")} linked, ${count((r) => r.audit === "new")} target-only).</div>`);
+if (DATA.previous_build) {
+  parts.push(DATA.status_changes.length
+    ? `<h3 style="margin-top:6px">Status changes since the previous build</h3><ul class="list">${DATA.status_changes.map((c) => `<li><span class="k">${esc(c.key)}</span><span>${esc(c.from || "new row")} → ${esc(c.to || "row removed")}</span></li>`).join("")}</ul>`
+    : `<div class="empty">No target row changed status since the previous build.</div>`);
+} else parts.push(`<div class="empty">First build. From the next build on, every status change (for example DECISION → ON VERSION) is listed here.</div>`);
+if (DATA.history && DATA.history.length) {
+  parts.push(`<h3 style="margin-top:6px">Status history (every build that changed a status)</h3>` + DATA.history.slice().reverse().map((h) =>
+    `<details${h === DATA.history[DATA.history.length - 1] ? " open" : ""}><summary>${esc(h.built_utc)} · ${h.changes.length} change${h.changes.length === 1 ? "" : "s"}</summary><ul class="list" style="margin-top:8px">${h.changes.map((c) => `<li><span class="k">${esc(c.key)}</span><span>${esc(c.from || "new row")} → ${esc(c.to || "row removed")}</span></li>`).join("")}</ul></details>`).join(""));
+}
+$("audit").innerHTML = parts.join("");
+
+let filt = "ALL";
+const statuses = ["ALL", ...ORDER.filter((s) => rows.some((r) => r.status === s))];
+$("filters").innerHTML = statuses.map((s) => `<button type="button" id="flt-${s.replace(/\s+/g, "_")}" data-s="${s}" aria-pressed="${s === filt}">${s === "ALL" ? "All" : esc(s)}</button>`).join("");
+function currentText(r) {
+  if (!r.current) return `<span class="muted">${r.audit === "new" ? "not in the current walk" : "no current row"}</span>`;
+  const h = r.current.header, c = r.current.cells;
+  const skip = new Set(["#", "source", "registry", "value"]);
+  const main = c.filter((_, i) => !skip.has(String(h[i] || "").toLowerCase()) || h.length <= 2);
+  const reg = h.findIndex((x) => x.toLowerCase() === "registry");
+  const val = h.findIndex((x) => x.toLowerCase() === "value");
+  return inl(main.join(" · ")) + (val >= 0 && c[val] && c[val] !== "—" ? `<div class="muted">value ${inl(c[val])}</div>` : "") + (reg >= 0 ? `<div class="muted">${inl(c[reg])}</div>` : "");
+}
+function renderLedger() {
+  let html = "", last = null;
+  rows.filter((r) => filt === "ALL" || r.status === filt).forEach((r) => {
+    if (r.group !== last) { html += `<tr class="group"><td colspan="6">${esc(r.group)}</td></tr>`; last = r.group; }
+    html += `<tr><td class="key">${esc(r.key)}</td><td class="cur">${currentText(r)}</td><td class="tgt">${inl(r.target)}</td><td class="basis">${inl(r.basis)}</td><td><span class="pill ${stCls(r.status)}">${esc(r.status)}</span></td><td><span class="pill au-${r.audit}">${esc(AUDIT_TXT[r.audit])}</span></td></tr>`;
+  });
+  $("ledger").innerHTML = html || `<tr><td colspan="6" class="muted">No rows with this status.</td></tr>`;
+  document.querySelectorAll("[data-s]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === filt)));
+}
+document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => { filt = b.dataset.s; renderLedger(); }));
+renderLedger();
+
+$("untargeted-sum").textContent = `${DATA.untargeted.length} current card rows have no target row (unchanged by the target)`;
+$("untargeted").innerHTML = DATA.untargeted.map((u) => `<tr><td class="key">${esc(u.key)}</td><td>${inl(u.text)}</td></tr>`).join("");
+
+(function renderDoc() {
+  if (!window.marked || !window.marked.parse) { $("docfallback").textContent = DATA.markdown; return; }
+  const host = $("doc");
+  host.innerHTML = window.marked.parse(DATA.markdown, { headerIds: false, mangle: false });
+  host.querySelectorAll("table").forEach((t) => { const w = document.createElement("div"); w.className = "tablewrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+  renderLedger();
+})();
+</script>

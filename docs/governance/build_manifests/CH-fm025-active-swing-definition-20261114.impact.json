@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-fm025-active-swing-definition-20261114",
+  "objective": "Apply the user's explicit active-swing-only choice to FM-025's current declaration and external equation input bindings. Preserve the already implemented one-bar reference lag, generic scalar kernel, recorded research worktree and historical outputs.",
+  "change_classes": ["DERIVED_METRIC_CHANGE"],
+  "affected_files": [
+    "configs/formulas/market_ontology.yaml",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-fm025-active-swing-definition-20261114.impact.json",
+    "docs/governance/build_manifests/CH-fm025-active-swing-definition-20261114.completion.json"
+  ],
+  "required_checks_ack": ["tests/test_derived_math.py", "tests/test_formula_registry.py", "tests/test_feature_lineage.py", "tests/test_geometry_census.py"],
+  "authorities_inspected": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/derived_registry.py",
+    "src/features/registry/semantic_contracts.py",
+    "src/features/derived_math.py",
+    "src/features/feature_pipeline.py",
+    "src/features/causal_structure.py",
+    "src/features/level_lifecycle.py",
+    "docs/governance/geometry_census.jsonl",
+    "active_models.yaml",
+    "configs/production/ACTIVE_VERSION",
+    "docs/governance/MARKET_ONTOLOGY_EVOLUTION_CONTRACT.md",
+    "docs/governance/feature-layer-mutation-freeze-2026-07-20.md"
+  ],
+  "authorization": "2026-11-14 user answer: Use active swing levels only (recommended).",
+  "accepted_program": "M16-WU-FM025-PROVENANCE: declaration/provenance alignment with existing runtime behavior. No production formula, vector schema, threshold, order or model change.",
+  "implementation_plan": [
+    "Advance FM-025 declaration revision to 3; remove bos_level from depends_on and source_inputs; explicitly bind ref_high/ref_low to the previous completed bar's FM-140/FM-141 outputs.",
+    "Define one-finite-side and absent-both-side behavior; retain semantic equality UNVERIFIED and economic validation NOT_ESTABLISHED. Recompute only this node's definition hash through the canonical helper and retain prior revision details.",
+    "Keep the old external inventory auditable; mark its BOS edge excluded by the user's decision and distinguish 36 consumed bindings from one resolved exclusion.",
+    "Run the required checks and completion validator. Preserve concurrent changes and do not refresh unrelated stale freeze or census pins."
+  ],
+  "unknowns": [
+    {"item": "Full semantic equivalence, live account inputs and trading edge", "blocking": false, "boundary": "This declaration correction and input disposition certify none of those properties."},
+    {"item": "Concurrent pre-existing source/config changes and stale global pins", "blocking": false, "boundary": "No performance comparison or backtest is run. Repository-wide completion may remain blocked; baseline failures are recorded separately."}
+  ],
+  "rollback_boundary": "Only this task's FM-025 declaration hunk, appended log and two manifests; preserve all other edits, the research worktree and saved evidence.",
+  "external_deliverable": "C:/Users/Hi/Downloads/CRT-FM-equation-2026-11-14/design-v2/input-resolution-and-ambiguities.md"
+}

@@ -1,0 +1,232 @@
+<title>Equation Monitor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: one column of status bands over the document; summary first, then issues, cards, citations, the full text. */
+:root {
+  --bg: #f4f7f7; --surface: #ffffff; --fg: #152225; --muted: #5a6a6e; --line: #d6dfe0;
+  --accent: #0d6a70; --accent-soft: #e0eff0;
+  --ok: #2c7a4b; --ok-soft: #e3f2e8; --warn: #9a6200; --warn-soft: #f8edd9; --bad: #b0281f; --bad-soft: #f9e4e2;
+  --code-bg: #eef2f2;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1416; --surface: #151d20; --fg: #dbe5e6; --muted: #93a4a8; --line: #2a373a;
+  --accent: #5bbcc2; --accent-soft: #17343a;
+  --ok: #63bd86; --ok-soft: #173326; --warn: #e2a84a; --warn-soft: #3a2c12; --bad: #f08178; --bad-soft: #3d1c1a;
+  --code-bg: #1b2528; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1416; --surface: #151d20; --fg: #dbe5e6; --muted: #93a4a8; --line: #2a373a;
+  --accent: #5bbcc2; --accent-soft: #17343a;
+  --ok: #63bd86; --ok-soft: #173326; --warn: #e2a84a; --warn-soft: #3a2c12; --bad: #f08178; --bad-soft: #3d1c1a;
+  --code-bg: #1b2528; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--f-head); font-weight: 600; text-wrap: balance; margin: 0 }
+h1 { font-size: 30px; letter-spacing: .01em }
+h2 { font-size: 20px }
+a { color: var(--accent) }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.eyebrow { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.mono { font-family: var(--f-mono); font-size: 13px }
+.muted { color: var(--muted) }
+header { display: flex; flex-direction: column; gap: 10px }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 13px/1.5 var(--f-mono); color: var(--muted) }
+.meta b { color: var(--fg); font-weight: 500 }
+.flag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font: 500 12px/1.6 var(--f-mono) }
+.flag.ok { background: var(--ok-soft); color: var(--ok) } .flag.warn { background: var(--warn-soft); color: var(--warn) }
+.flag.bad { background: var(--bad-soft); color: var(--bad) } .flag.info { background: var(--accent-soft); color: var(--accent) }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; text-decoration: none; color: inherit }
+.tile .n { font: 600 30px/1.1 var(--f-head); font-variant-numeric: tabular-nums }
+.tile .l { font-size: 13px; color: var(--muted) }
+.tile.bad { border-left: 4px solid var(--bad) } .tile.warn { border-left: 4px solid var(--warn) } .tile.ok { border-left: 4px solid var(--ok) }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px }
+.filters { display: flex; flex-wrap: wrap; gap: 6px }
+.filters button { font: 500 12px/1 var(--f-mono); padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer }
+.filters button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent) }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line) }
+th { font: 500 12px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--surface); position: sticky; top: 0 }
+tr:last-child td { border-bottom: 0 }
+td.id { font-family: var(--f-mono); white-space: nowrap }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font: 500 11.5px/1.6 var(--f-mono); white-space: nowrap }
+.pill.open { background: var(--bad-soft); color: var(--bad) } .pill.closed { background: var(--ok-soft); color: var(--ok) } .pill.other { background: var(--accent-soft); color: var(--accent) }
+.pill.drift, .pill.symbol_missing, .pill.missing_file, .pill.out_of_range { background: var(--bad-soft); color: var(--bad) }
+.pill.ok { background: var(--ok-soft); color: var(--ok) } .pill.line_only { background: var(--code-bg); color: var(--muted) }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.card a { font-weight: 500; text-decoration: none }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--code-bg) }
+.bar span { display: block; height: 100% }
+.bar .r { background: var(--ok) } .bar .u { background: var(--warn) } .bar .x { background: var(--line) }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted) }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0 }
+ul.changes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px }
+ul.changes li { display: flex; gap: 10px; align-items: baseline; min-width: 0 }
+.doc-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start }
+@media (max-width: 860px) { .doc-grid { grid-template-columns: minmax(0, 1fr) } nav.toc { position: static; max-height: none } }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: 80vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 13px }
+nav.toc a { display: block; padding: 3px 0; text-decoration: none; color: var(--fg) }
+nav.toc a.l3 { padding-left: 12px; color: var(--muted) } nav.toc a.l4 { padding-left: 24px; color: var(--muted) }
+nav.toc a:hover { color: var(--accent) }
+article.doc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; min-width: 0; overflow-wrap: anywhere }
+article.doc h1 { font-size: 24px } article.doc h2 { font-size: 20px; margin-top: 28px; padding-top: 10px; border-top: 1px solid var(--line) }
+article.doc h3 { font: 600 16.5px/1.35 var(--f-head); margin-top: 22px } article.doc h4 { font-size: 15px; margin-top: 16px }
+article.doc p, article.doc li { max-width: 78ch }
+article.doc code { font-family: var(--f-mono); font-size: 12.5px; background: var(--code-bg); padding: 1px 4px; border-radius: 4px }
+article.doc pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto }
+article.doc pre code { background: none; padding: 0 }
+article.doc .tablewrap { overflow-x: auto; margin: 10px 0; border: 1px solid var(--line); border-radius: 8px }
+article.doc table { font-size: 13px } article.doc th { position: static }
+article.doc blockquote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid var(--accent); color: var(--muted) }
+article.doc .hl { background: var(--warn-soft) }
+.empty { padding: 14px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Tradelatest · CRT execution walk</span>
+    <h1>Equation Monitor</h1>
+    <div class="meta" id="meta"></div>
+    <div class="meta" id="flags"></div>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section aria-labelledby="h-changes">
+    <div class="sec-head"><h2 id="h-changes">Changed since the previous build</h2><span class="muted mono" id="prevbuild"></span></div>
+    <div id="changes"></div>
+  </section>
+
+  <section aria-labelledby="h-issues">
+    <div class="sec-head">
+      <h2 id="h-issues">Issue and decision rows</h2>
+      <div class="filters" role="group" aria-label="Filter rows by status">
+        <button type="button" id="f-open" data-f="open" aria-pressed="true">Open</button>
+        <button type="button" id="f-other" data-f="other" aria-pressed="false">Other status</button>
+        <button type="button" id="f-closed" data-f="closed" aria-pressed="false">Closed</button>
+        <button type="button" id="f-all" data-f="all" aria-pressed="false">All</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:0">Every table in the document with both an ID and a Status column. Status is read as written; "Open" covers OPEN, BLOCKED, PENDING, NOT_REACHED and FAIL.</p>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Status</th><th>Issue</th><th>Category</th><th>Mandatory</th><th>Where</th></tr></thead><tbody id="issues"></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="h-cards">
+    <div class="sec-head"><h2 id="h-cards">Equation cards: registry coverage</h2>
+      <div class="legend"><span><i style="background:var(--ok)"></i>registered (SP-*)</span><span><i style="background:var(--warn)"></i>UNREGISTERED</span><span><i style="background:var(--line)"></i>no registry entry needed</span></div></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section aria-labelledby="h-cites">
+    <div class="sec-head"><h2 id="h-cites">Code citations</h2>
+      <div class="filters" role="group" aria-label="Filter citations">
+        <button type="button" id="c-bad" data-c="bad" aria-pressed="true">Needs a fix</button>
+        <button type="button" id="c-all" data-c="all" aria-pressed="false">All</button>
+      </div></div>
+    <p class="muted" style="margin:0">Each <span class="mono">path:line</span> in the document, checked against the file as it is on disk. When the citation names a symbol, the symbol must sit within 30 lines of the cited line (the rule of tests/test_doc_citations.py).</p>
+    <div class="scroll"><table><thead><tr><th>Citation</th><th>Check</th><th>What was found</th><th>Cited in</th></tr></thead><tbody id="cites"></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="h-doc">
+    <div class="sec-head"><h2 id="h-doc">The document</h2><span class="muted mono" id="docpath"></span></div>
+    <div class="doc-grid">
+      <nav class="toc" id="toc" aria-label="Sections"></nav>
+      <article class="doc" id="doc"><pre id="docfallback"></pre></article>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const d = DATA.doc;
+const changedSlugs = new Set(DATA.changes.filter((c) => c.kind !== "removed").map((c) => c.slug));
+
+$("meta").innerHTML = [
+  `built <b>${esc(DATA.built_utc)}</b>`,
+  `document <b>${d.lines.toLocaleString()}</b> lines`,
+  `edited <b>${esc(d.modified_local)}</b> local`,
+  `sha256 <b>${esc(d.sha256.slice(0, 12))}</b>`,
+  d.last_commit ? `last commit <b>${esc(d.last_commit.hash)}</b> ${esc(d.last_commit.date)}` : "not committed yet",
+].map((x) => `<span>${x}</span>`).join("");
+$("flags").innerHTML = [
+  d.uncommitted_changes ? `<span class="flag warn">uncommitted edits on disk</span>` : `<span class="flag ok">matches last commit</span>`,
+  DATA.previous_build ? (DATA.doc_changed_since_last_build ? `<span class="flag info">changed since previous build</span>` : `<span class="flag ok">unchanged since previous build</span>`) : `<span class="flag info">first build</span>`,
+].join("");
+$("docpath").textContent = d.path;
+
+const iss = DATA.issues, cit = DATA.citations, cards = DATA.cards;
+const BAD = new Set(["drift", "symbol_missing", "missing_file", "out_of_range"]);
+const nOpen = iss.filter((i) => i.class === "open").length;
+const nUnreg = cards.reduce((a, c) => a + c.unregistered, 0), nRows = cards.reduce((a, c) => a + c.rows, 0);
+const nDrift = cit.filter((c) => BAD.has(c.state)).length;
+const tiles = [
+  { n: nOpen, l: `open rows of ${iss.length} tracked`, cls: nOpen ? "bad" : "ok", href: "#h-issues" },
+  { n: nUnreg, l: `unregistered equations of ${nRows} card rows`, cls: nUnreg ? "warn" : "ok", href: "#h-cards" },
+  { n: nDrift, l: `citations needing a fix of ${cit.length}`, cls: nDrift ? "bad" : "ok", href: "#h-cites" },
+  { n: DATA.previous_build ? DATA.changes.length : "—", l: DATA.previous_build ? "sections changed since previous build" : "no previous build to compare", cls: "", href: "#h-changes" },
+];
+$("tiles").innerHTML = tiles.map((t) => `<a class="tile ${t.cls}" href="${t.href}"><span class="n">${esc(t.n)}</span><span class="l">${esc(t.l)}</span></a>`).join("");
+
+$("prevbuild").textContent = DATA.previous_build ? `previous build ${DATA.previous_build.built_utc}` : "";
+$("changes").innerHTML = !DATA.previous_build
+  ? `<div class="empty">This is the first build. From the next build on, sections added, edited or removed since this one are listed here.</div>`
+  : !DATA.changes.length ? `<div class="empty">No section changed since the previous build.</div>`
+  : `<ul class="changes">${DATA.changes.map((c) => `<li><span class="pill ${c.kind === "removed" ? "open" : c.kind === "added" ? "closed" : "other"}">${c.kind}</span>${c.slug ? `<a href="#${esc(c.slug)}">${esc(c.title)}</a>` : esc(c.title)}</li>`).join("")}</ul>`;
+
+let issueFilter = "open";
+function renderIssues() {
+  const rows = iss.filter((i) => issueFilter === "all" || i.class === issueFilter);
+  $("issues").innerHTML = rows.length ? rows.map((i) => `<tr><td class="id">${esc(i.id)}</td><td><span class="pill ${i.class}">${esc(i.status || "—")}</span></td><td>${esc(i.issue || "—")}</td><td>${esc(i.category || "—")}</td><td>${esc(i.mandatory || "—")}</td><td><a href="#${esc(i.slug)}">${esc(i.section)}</a> <span class="muted mono">L${i.line}</span></td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">No rows with this status.</td></tr>`;
+  document.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === issueFilter)));
+}
+document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { issueFilter = b.dataset.f; renderIssues(); }));
+renderIssues();
+
+$("cards").innerHTML = cards.length ? cards.map((c) => {
+  const pct = (n) => (c.rows ? (100 * n) / c.rows : 0);
+  return `<div class="card"><a href="#${esc(c.slug)}">${esc(c.title)}</a>
+    <div class="bar" role="img" aria-label="${c.registered} registered, ${c.unregistered} unregistered, ${c.none} without entry"><span class="r" style="width:${pct(c.registered)}%"></span><span class="u" style="width:${pct(c.unregistered)}%"></span><span class="x" style="width:${pct(c.none)}%"></span></div>
+    <span class="muted mono">${c.rows} rows · ${c.registered} registered · ${c.unregistered} unregistered · ${c.none} none</span></div>`;
+}).join("") : `<div class="empty">No equation cards found.</div>`;
+
+let citeFilter = "bad";
+function renderCites() {
+  const order = (c) => (BAD.has(c.state) ? 0 : c.state === "line_only" ? 2 : 1);
+  const rows = cit.filter((c) => citeFilter === "all" || BAD.has(c.state)).sort((a, b) => order(a) - order(b) || a.doc_line - b.doc_line);
+  $("cites").innerHTML = rows.length ? rows.map((c) => `<tr><td class="mono">${esc(c.path)}:${c.line}${c.symbol ? ` <b>${esc(c.symbol)}</b>` : ""}</td><td><span class="pill ${esc(c.state)}">${esc(c.state.replace("_", " "))}</span></td><td class="mono muted">${esc(c.note)}</td><td><a href="#${esc(c.slug)}">${esc(c.section)}</a> <span class="muted mono">L${c.doc_line}</span></td></tr>`).join("")
+    : `<tr><td colspan="4" class="muted">Every citation resolves.</td></tr>`;
+  document.querySelectorAll("[data-c]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === citeFilter)));
+}
+document.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => { citeFilter = b.dataset.c; renderCites(); }));
+renderCites();
+
+$("toc").innerHTML = DATA.sections.map((s) => `<a class="l${s.level}" href="#${esc(s.slug)}">${changedSlugs.has(s.slug) ? "● " : ""}${esc(s.title)}</a>`).join("");
+
+function renderDoc() {
+  const host = $("doc");
+  if (!window.marked || !window.marked.parse) { $("docfallback").textContent = DATA.markdown; return; }
+  host.innerHTML = window.marked.parse(DATA.markdown, { headerIds: false, mangle: false });
+  host.querySelectorAll("table").forEach((t) => { const w = document.createElement("div"); w.className = "tablewrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+  const heads = [...host.querySelectorAll("h2, h3, h4")];
+  heads.forEach((h, i) => { const s = DATA.sections[i]; if (s) { h.id = s.slug; if (changedSlugs.has(s.slug)) h.classList.add("hl"); } });
+}
+renderDoc();
+</script>

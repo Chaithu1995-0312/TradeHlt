@@ -1,0 +1,18 @@
+{
+  "change_id": "CH-crt-fm-fundednext-design-log-20261114",
+  "objective": "Record the user-requested external CRT/FM equation and FundedNext decision-support design in the mandatory session log. Design inventories remain in Downloads; no repository implementation, model fit, engine or config changes.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-crt-fm-fundednext-design-log-20261114.impact.json",
+    "docs/governance/build_manifests/CH-crt-fm-fundednext-design-log-20261114.completion.json"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["docs/knowledge-map.md", "CLAUDE.md", "docs/architecture/target_state_equation.md", "configs/production/ACTIVE_VERSION", "configs/formulas/market_ontology.yaml", "src/core/firm_rules.py", "src/core/position_sizing.py", "src/config_layer/crt_engine_v2.py", "src/research/oracle/crt_exit_walk.py"],
+  "unknowns": [
+    {"item": "Live FundedNext account status, clock, deadline and current symbol costs unconfirmed", "blocking": false, "boundary": "Blocks live eligibility, not this descriptive design or log"},
+    {"item": "Repository contains concurrent pre-existing behavior changes", "blocking": false, "boundary": "No performance run or implementation in this task; repository-wide completion may fail on those existing surfaces"}
+  ],
+  "rollback_boundary": "Only this task's appended log entry and these two manifest files. Preserve all concurrent user and Claude work.",
+  "external_deliverable": "C:/Users/Hi/Downloads/CRT-FM-equation-2026-11-14/design-v2/equation-and-fundednext-plan.md"
+}

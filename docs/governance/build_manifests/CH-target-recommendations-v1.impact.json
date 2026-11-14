@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-target-recommendations-v1",
+  "date_utc": "2026-11-11",
+  "objective": "Apply the 8 target_state_equation.md recommendations (user 'Apply'): C1.4 no sweep on a two-sided bar; C2.7 keep; C5.6 precedence traced; C7.1 contract accepts approval_bar_close; C8a.5 account C target before tax (new version); C10.3 one account both sides; C10.4 cash ROI equation; W.2 retire the reference module.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "RESEARCH_EXECUTION_CHANGE",
+    "PRODUCTION_CONFIG_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DEAD_CODE_REMOVAL"
+  ],
+  "change_class_rationale": "C1.4 changes the engine for every version, including the active one (measured: 4 events, 0 trades changed on Aug-Nov 2026; no change Nov 2025-May 2026 or on the training period). Everything else is an inactive version, research-route option, contract amendment or archive move.",
+  "affected_files": [
+    "src/config_layer/crt_engine_v2.py (C1.4 detect_sweep)",
+    "src/research/strategy_execution.py (direction BOTH)",
+    "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json (new, inactive)",
+    "configs/formulas/concept_contracts.yaml (TRS-04 v3, A-12)",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md (A-12)",
+    "archive/retired_execution_state_equation_2026-11-11/ (git mv of src/core/execution_state_equation.py)",
+    "archive/ARCHIVE_INDEX.md",
+    "userinvestigation/crt_link/run_thesis_entry.py",
+    "tests/test_target_recommendations.py (new)",
+    "tests/semantics/trading/test_validator.py",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "tools/equation_monitor/*"
+  ],
+  "affected_feature_ids": [],
+  "affected_models": "none",
+  "affected_production_config": "none edited; the engine change C1.4 applies to the active config's runs (no trade changed on the measured windows).",
+  "ontology_nodes_added": [],
+  "unknowns": [],
+  "rollback_boundary": "The files above; the module move is a git mv (archive, never delete).",
+  "authority_granted": "User 2026-11-11: 'Apply' (all 8 recommendations).",
+  "authority_NOT_granted": "No ACTIVE_VERSION change, no live trading, no economic claim, no G001.",
+  "production_behavior_changed": "YES (C1.4 only: a bar sweeping both sides of the range no longer starts a SHORT setup)"
+}

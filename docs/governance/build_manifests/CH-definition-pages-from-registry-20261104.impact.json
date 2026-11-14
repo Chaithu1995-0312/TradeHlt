@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-definition-pages-from-registry-20261104",
+  "objective": "Generate the four registry-view definition pages (fm_id_values, fm_schema_names_aliases_formulas, fm_formula_hardcoded_constants, mkt_semantic_formulas) from market_ontology.yaml, fm_review_ledger.yaml, concept_contracts.yaml and the active config, with a blocking floor that fails while a page and its sources disagree. Old pages archived, not deleted. Then publish the joined equation map as the tracked page HtmlArtifacts/equation_map.html (build_equation_map.py --publish, reproducible, non-floor up-to-date test), link every FM definition row to it and back, and stop its FM layer counting `distinct_from` list cross-references as FM entries.",
+  "change_classes": [
+    "SCRIPT_LIFECYCLE_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "scripts/governance/build_definition_pages.py",
+    "tests/governance/test_definition_pages.py",
+    "HtmlArtifacts/fm_id_values.html",
+    "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "HtmlArtifacts/mkt_semantic_formulas.html",
+    "HtmlArtifacts/archive/fm_id_values.pre-generated-20261104.html",
+    "HtmlArtifacts/archive/fm_schema_names_aliases_formulas.pre-generated-20261104.html",
+    "HtmlArtifacts/archive/fm_formula_hardcoded_constants.pre-generated-20261104.html",
+    "HtmlArtifacts/archive/mkt_semantic_formulas.pre-generated-20261104.html",
+    "scripts/analysis/build_equation_map.py",
+    "tools/equation_map/template.html",
+    "HtmlArtifacts/equation_map.html",
+    "tests/test_equation_map_published.py",
+    "docs/governance/script_registry_stubs.jsonl",
+    "scripts/governance/seed_script_registry.py",
+    "docs/reference/script-matrix.md",
+    "docs/governance/build_manifests/CH-definition-pages-from-registry-20261104.impact.json",
+    "docs/governance/build_manifests/CH-definition-pages-from-registry-20261104.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_script_registry.py",
+    "tests/test_script_matrix_sync.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/governance/test_definition_pages.py",
+    "tests/test_equation_chain.py",
+    "tests/test_equation_map_published.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Single commit. Restore the four pages from HtmlArtifacts/archive/*.pre-generated-20261104.html, remove the script, its test, its stub row and seed overlay, and regenerate the script matrix. No src/, ontology or config change."
+}

@@ -1,0 +1,66 @@
+{
+  "change_id": "strategy_order_alignment_20261104",
+  "objective": "User-authorized alignment: live closed-bar orders consume the same CRT construction, approval gates, journal admission/size and exit sequence as the backtest. Extract a resumable walk without duplicating financial formulas; deterministic same-input tests. No funded orders, deployment, promotion or production-config changes.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/runtime/backtest_v2.py",
+    "src/runtime/strategy_order_boundary.py",
+    "src/runtime/live_rail_orchestrator.py",
+    "src/runtime/live_rail_feeder.py",
+    "src/runtime/live_engine_hook.py",
+    "tests/test_strategy_order_boundary.py",
+    "docs/architecture/entry-exit-map.md",
+    "docs/architecture/signal-flow.md",
+    "docs/topics/live-execution.md",
+    "docs/memory/runtime-memory.md",
+    "docs/current-findings.md",
+    "HtmlArtifacts/entry_sl_tp_investigation.html",
+    "assistant_project.md",
+    "src/core/ultron_live_adapter.py",
+    "src/core/position_sizing.py",
+    "src/research/passive_benchmark.py",
+    "configs/formulas/representation_registry/live_rail.yaml"
+  ],
+  "preexisting_changes": [
+    "src/runtime/live_engine_hook.py TP2 correction",
+    "tests/test_live_rail_hook_xor.py",
+    "scripts/atlas_update.py",
+    "docs/current-findings.md",
+    "docs/topics/live-execution.md",
+    "docs/architecture/entry-exit-map.md",
+    "HTML and session logs"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py"
+  ],
+  "authorities_inspected": [
+    "configs/production/ACTIVE_VERSION",
+    "configs/production/v2_htfcrt_2026_08.json",
+    "configs/formulas/concept_contracts.yaml DEX-04",
+    "configs/formulas/representation_registry/live_rail.yaml",
+    "src/runtime/crt_bar_driver.py",
+    "src/runtime/backtest_v2.py TradeJournal/BacktestRunner",
+    "src/live/order_manager.py",
+    "src/core/position_sizing.py",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "active_models.yaml",
+    "docs/architecture/signal-flow.md",
+    "docs/reference/architecture.md",
+    "src/config_layer/config_validator.py",
+    "src/governance/promotion_manager.py",
+    "src/research/passive_benchmark.py account_change_pct (unchanged math moved to core.position_sizing, same-function research re-export)"
+  ],
+  "behavior_change_authorized": true,
+  "finding": "F-103 scoped alignment update; F-010 live PnL remains unverified",
+  "additional_affected_files": [
+    "src/core/ultron_live_adapter.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only alignment hunks and new boundary/tests. Preserve the pre-existing hook TP2 correction and all concurrent work. Offline replay retains its corpus binding; the open live stream must not publish a sealed historical run or invent an end-of-feed close.",
+  "validation_scope": "Operational daily loss/trade/exposure safeguards are retained; they may refuse venue execution without resizing a canonical strategy order. No new financial formula or threshold.",
+  "formula_relocation": "Existing account_change_pct mathematics moved unchanged from research.passive_benchmark to core.position_sizing; the research name re-exports the same function. No new financial formula, threshold or market meaning."
+}

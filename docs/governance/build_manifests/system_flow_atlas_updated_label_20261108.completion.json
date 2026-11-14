@@ -1,0 +1,18 @@
+{
+  "change_id": "system_flow_atlas_updated_label_20261108",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "HtmlArtifacts/system_flow_atlas.html",
+    "assistant_project.md",
+    "docs/governance/build_manifests/system_flow_atlas_updated_label_20261108.impact.json",
+    "docs/governance/build_manifests/system_flow_atlas_updated_label_20261108.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE",
+  "verification_notes": "Impact validation and required tests passed. Edge verified the live file date and a date change after reloading a temporary copy with a different filesystem timestamp. The label is hidden when JavaScript is disabled. Completion validation reported unrelated governed changes in the shared worktree."
+}

@@ -1,5 +1,34 @@
 # Entry & Exit Point Map (docs ↔ code)
 
+## Shared strategy-to-order boundary (2026-11-04)
+
+The user requires live execution to implement the evaluated backtest strategy.
+`BacktestRunner.run` drains `BacktestRunner.iter_steps`; the supported live factory
+resumes that same walk with `BacktestOrderSession`, once per closed candle.
+
+| Boundary | Shared authority | Live responsibility |
+|---|---|---|
+| Closed candles and features | `FeaturePipeline`, instrument calendar, canonical timestamp join | `LiveRailFeeder` supplies the actual closed-prefix arrays; no future rows or zero substitute |
+| Construction and entry | `CRTBarDriver`, configured CRT constructor, approval-close selector | Advance every candle, including warmup; no independent planner entry |
+| Approval | Existing backtest scorer, drift and EngineRunner gate sequence | Consume admitted results; no second planner/Ultron sizing verdict |
+| SL and TP | `ExecutionEngine.build_trade` / `stop_price` | Copy strategy stop and TP2 unchanged; disclose journal fill/SL adjustments separately |
+| Size and account admission | `TradeJournal.on_trade_opened`, `CapitalCurve`, canonical cost/account services | Submit the admitted lot size; no venue-side resizing |
+| Exit schedule | `CRTEngine.advance_position`, runner dispatch and journal | Close acknowledged paper execution before any same-bar new entry |
+| Venue effects | `OrderManager` and its entry safety guard | Failed/ambiguous fill, close or audit halts the session for reconciliation |
+
+Operational account preflight remains an execution safeguard: kill switch,
+daily trade/loss limits and exposure caps can refuse an order without changing
+its size or geometry. Canonical paper journal money feeds the portfolio adapter
+using candle UTC dates, not the test machine's current day.
+
+The factory remains dry-run paper only. Independent hook order submission is
+refused by `HookedLiveEngine.process`; its private transport helper remains for
+isolation tests. Legacy hook/Ultron DI fixtures are not a strategy-parity route.
+An open stream has no complete historical corpus: offline bindings remain mandatory
+for offline runs, while live does not publish sealed research artifacts. Disconnect
+does not invent a BACKTEST_END close. Paper model outcomes are explicitly labelled;
+no broker fill, restart recovery, deployment, G001 or live-PnL certification is implied.
+
 > **What this is.** The single reconciled catalog of how the application is **invoked** (entry points)
 > and every **external effect** it produces (exit points), each tied to its code location and the doc
 > that owns it, with a drift verdict. Living structural doc — sibling to
@@ -26,7 +55,7 @@ tool. The runtime harnesses (backtest / live) are programmatic entries; candle f
 | **Control-plane HTTP routes** (~40) | `src/control_plane/server.py:1689 · do_GET`, `src/control_plane/server.py:2217 · do_POST` | GET/POST `/runs`,`/commands`,`/api/*`,`/catalog`,… | [`control-plane.md`](../reference/control-plane.md) (full route table) | was DRIFT-DOC → now MATCH (route table added; re-verified 2026-09-15) |
 | **Agent tools** (25 / 17 intents) | `src/agent/cli.py:49 · main` (REPL) | `python -m src.agent.cli` | [`agent-reference.md`](../reference/agent-reference.md) | MATCH |
 | **Backtest replay** | `src/runtime/backtest_v2.py:2419 · run` (→ `src/core/engine_runner.py:640 · run`) | CSV in `data/` → metrics; cmd `backtest.v2` | [`signal-flow.md`](signal-flow.md) §1 | MATCH (exercised path; re-verified 2026-09-15 after layer_trace instrumentation shifted `run` +656 lines) |
-| **Live tick** | `src/runtime/live_engine_hook.py:961 · process` | one candle → engines → planner → Ultron → order | [`live-execution.md`](../topics/live-execution.md) | **NO-CALLER** — no production loop invokes it today (F-010 live unverified; F-013) |
+| **Live tick** | `src/runtime/live_engine_hook.py:992 · process` | one candle → engines → planner → Ultron → order | [`live-execution.md`](../topics/live-execution.md) | **NO-CALLER** — no production loop invokes it today (F-010 live unverified; F-013) |
 | **Candle / data ingestion** | `src/inout/` fetchers; `src/data_ingestion/historical_fetcher.py` | OHLCV → CSV (`data/`) | [`signal-flow.md`](signal-flow.md) §1 | DRIFT-DOC — fetcher/feed details thin |
 | **TradingView webhook** | — (not implemented) | — | plan-only | BY-DESIGN (no code) |
 
@@ -34,14 +63,14 @@ tool. The runtime harnesses (backtest / live) are programmatic entries; candle f
 
 | Exit | Writer (`path:line · Symbol`) | Artifact path | Doc | Verdict |
 |---|---|---|---|---|
-| **Broker order** | `src/live/mt5_bridge.py:185 · send_order`, `src/live/mt5_bridge.py:266 · close_position` | MetaTrader 5 (broker; dry-run-gated) | [`live-execution.md`](../topics/live-execution.md) | MATCH |
+| **Broker order** | `src/live/mt5_bridge.py:185 · send_order`, `src/live/mt5_bridge.py:313 · close_position` | MetaTrader 5 (broker; dry-run-gated) | [`live-execution.md`](../topics/live-execution.md) | MATCH |
 | **Telegram alert** | `src/live/telegram_bridge.py:152 · send_signal_alert`, `:181 · send_kill_switch`, `:200 · send_daily_summary` | Telegram Bot API | [`live-execution.md`](../topics/live-execution.md) | DRIFT-DOC — method list now noted |
 | **Decision audit (spine)** | `src/core/collector.py:73 · collect` | `logs/collector.jsonl` | [`schemas.md`](../reference/schemas.md) §9 | MATCH |
 | **Trade journal** | `src/journal/trade_logger.py` (`TradeLogger.log`) | `logs/trade_journal.jsonl` | [`schemas.md`](../reference/schemas.md) §9 | was DRIFT → catalogued |
 | **Integrity events** | `src/utils/integrity_events.py:50 · emit_integrity_event` | `logs/integrity_events.jsonl` | [`schemas.md`](../reference/schemas.md) §9 | was UNDOCUMENTED → catalogued |
 | **Canonical event envelope** | `src/events/event_fabric.py:119 · make_event_envelope` | per-channel JSONL (telemetry/audit) | [`event-fabric.md`](../topics/event-fabric.md), [`event-taxonomy.md`](event-taxonomy.md) | MATCH |
 | **CRT sweep trace** | `src/utils/sweep_trace_logger.py` (`log_sweep_decision`) | `logs/sweep_lifecycle.jsonl`, `logs/execution/runs/{run}/sweep_trace.jsonl` | [`schemas.md`](../reference/schemas.md) §9 | was UNDOCUMENTED → catalogued |
-| **Backtest outputs** | `src/runtime/backtest_v2.py:2503 · _write_trades`, `:2480 · _write_summary`, `:2526 · _write_events` | `results/…/{instrument}_{trades.csv,summary.json,events.jsonl}` | [`schemas.md`](../reference/schemas.md) §9 | was DRIFT → catalogued (re-verified 2026-09-15, layer_trace instrumentation + prior HTF-clock additions shifted these +52 lines since 2026-09-10; re-verified 2026-10-15 after HTFBuilder/GapDetector moved to `runtime/crt_bar_driver.py`, −147 lines) |
+| **Backtest outputs** | `src/runtime/backtest_v2.py:2546 · _write_trades`, `:2480 · _write_summary`, `:2526 · _write_events` | `results/…/{instrument}_{trades.csv,summary.json,events.jsonl}` | [`schemas.md`](../reference/schemas.md) §9 | was DRIFT → catalogued (re-verified 2026-09-15, layer_trace instrumentation + prior HTF-clock additions shifted these +52 lines since 2026-09-10; re-verified 2026-10-15 after HTFBuilder/GapDetector moved to `runtime/crt_bar_driver.py`, −147 lines) |
 | **Model artifacts** | `src/core/model_registry.py` (`register`/`_save_atomic`, GOV-3) | `models/{registry.json,gaussian_*.json,zone_registry.json,rr_model*}` | [`governance.md`](../reference/governance.md), [`training-calibration.md`](../topics/training-calibration.md) | DRIFT-DOC — atomic/active.txt details thin |
 | **Config promotion** | `src/governance/promotion_manager.py:499 · _write_to_registry`, `:723 · _log_event` | `configs/production/{version}.json`, `configs/promotion_log.jsonl`, `ACTIVE_VERSION` | [`governance.md`](../reference/governance.md) | MATCH |
 | **HTTP responses** | `src/control_plane/server.py:1689 · do_GET` / `:2217 · do_POST` | JSON to `localhost:8787` clients | [`control-plane.md`](../reference/control-plane.md) | MATCH |
@@ -60,7 +89,7 @@ tool. The runtime harnesses (backtest / live) are programmatic entries; candle f
   `src/control_plane/registry.py:197 · core_command_specs`.
 - **Still thin (acceptable):** model-registry atomic-write/`active.txt` internals; historical-fetcher feed
   config — covered at role level, deep detail lives in code.
-- **The load-bearing caveat:** the **live entry (`live_engine_hook.py:961 · process`) has no production
+- **The load-bearing caveat:** the **live entry (`live_engine_hook.py:992 · process`) has no production
   caller loop** — the exercised entry is `backtest_v2`. So most *exit* points on the live arm (MT5,
   Telegram, live trade journal) are reachable in code but **not driven live today** (findings F-010, F-013).
   Backtest exits (CSV/JSONL/summary) and governance exits (promotion log, configs) **are** driven.

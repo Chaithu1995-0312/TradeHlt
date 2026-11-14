@@ -1,0 +1,11 @@
+{
+  "change_id": "equation_walk_tables_20261104",
+  "objective": "Render equation-map walk cards as full-width aligned HTML tables, preserve complete source rows and notes, correct page encoding and mobile viewport. Presentation only; no trading calculations or source claims changed.",
+  "change_classes": ["FRONTEND_PRESENTATION_CHANGE"],
+  "affected_files": ["tools/equation_map/template.html", "scripts/analysis/build_equation_map.py", "HtmlArtifacts/equation_map.html", "assistant_project.md"],
+  "task_owned_files": ["tools/equation_map/template.html", "scripts/analysis/build_equation_map.py walk-card truncation only", "HtmlArtifacts/equation_map.html"],
+  "required_checks_ack": ["tests/test_construction_protocol.py"],
+  "authorities_inspected": ["tools/equation_map/template.html renderWalk", "scripts/analysis/build_equation_map.py walk_cards/render_published", "docs/architecture/execution_state_equation.md section 12", "tests/test_equation_map_published.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this task's template table renderer/styles, removal of the card text cutoff, regenerated page and session entry. Preserve all prior shared-worktree changes."
+}

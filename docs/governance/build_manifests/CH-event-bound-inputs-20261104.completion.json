@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-event-bound-inputs-20261104",
+  "change_classes": [
+    "SEMANTIC_REGISTRY_CHANGE"
+  ],
+  "declared_files": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/registry/__init__.py",
+    "tests/test_event_bound_inputs.py",
+    "scripts/maintenance/check_governance_invariants.py",
+    "tests/test_governance_invariant_check.py",
+    "scripts/analysis/build_equation_map.py",
+    "tools/equation_map/template.html",
+    "HtmlArtifacts/equation_map.html",
+    "tests/test_equation_map_published.py",
+    "tests/test_equation_chain.py",
+    "docs/governance/build_manifests/CH-event-bound-inputs-20261104.impact.json",
+    "docs/governance/build_manifests/CH-event-bound-inputs-20261104.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_event_bound_inputs.py",
+    "tests/test_feature_spec_schema.py",
+    "tests/test_formula_registry.py",
+    "tests/test_governance_invariant_check.py",
+    "tests/test_equation_map_published.py",
+    "tests/test_equation_chain.py",
+    "tests/governance/test_definition_pages.py",
+    "scripts/analysis/build_equation_map.py --check-published (OK)",
+    "scripts/governance/build_definition_pages.py --check (OK)",
+    "scripts/maintenance/check_governance_invariants.py --all (970 passed, 1 failed: tests/test_session_log.py::test_session_log_entry_count_is_bounded, 35 entries vs cap 30; log volume from today's sessions, not this change)"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "completion_limit": "Nothing committed. (1) The floor's one red is the session-log entry cap in assistant_project.md; the rotator dry-run would spill 15 entries and has not been run because it rewrites a file other sessions append to. (2) build_equation_map.py and tools/equation_map/template.html also hold another session's uncommitted walk-card changes, and other sessions have staged-but-uncommitted files. The ontology change is additive (112 lines added, none removed; frozen sections parse-equal to HEAD); no formula, config or runtime path changed."
+}

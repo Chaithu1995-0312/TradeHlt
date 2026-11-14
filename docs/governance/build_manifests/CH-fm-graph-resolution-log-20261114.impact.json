@@ -1,0 +1,11 @@
+{
+  "change_id": "CH-fm-graph-resolution-log-20261114",
+  "objective": "Log the user-authorized external FM dependency graph reconciliation and corrected 37-reference baseline. Repository trading implementation is unchanged.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["assistant_project.md", "docs/governance/build_manifests/CH-fm-graph-resolution-log-20261114.impact.json", "docs/governance/build_manifests/CH-fm-graph-resolution-log-20261114.completion.json"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["CLAUDE.md", "configs/formulas/market_ontology.yaml", "src/features/feature_pipeline.py", "src/features/reward_bracket.py", "src/features/strategy_context.py", "src/config_layer/semantic_parameters.py", "configs/formulas/decision_parameter_contracts.json", "configs/production/ACTIVE_VERSION"],
+  "unknowns": [{"item":"Historical/current graph source mismatch and incomplete runtime input/state contracts", "blocking":false, "boundary":"Blocks numeric graph execution, not this read-only reconciliation or log"}],
+  "rollback_boundary":"Only this appended log and its two manifests; preserve all concurrent work.",
+  "external_deliverable":"C:/Users/Hi/Downloads/CRT-FM-equation-2026-11-14/design-v2/graph-resolution/README.md"
+}

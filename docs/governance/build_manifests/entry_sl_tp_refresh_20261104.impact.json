@@ -1,0 +1,11 @@
+{
+  "change_id": "entry_sl_tp_refresh_20261104",
+  "objective": "Refresh the entry/SL/TP HTML investigation against current source and active configuration; preserve history and identify working-copy evidence. No runtime or configuration edits.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": ["HtmlArtifacts/entry_sl_tp_investigation.html", "assistant_project.md"],
+  "task_owned_files": ["HtmlArtifacts/entry_sl_tp_investigation.html", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "authorities_inspected": ["configs/production/ACTIVE_VERSION", "configs/production/v2_htfcrt_2026_08.json", "src/config_layer/crt_engine_v2.py", "src/config_layer/execution_planner.py", "src/core/gate_intelligence.py", "src/runtime/live_engine_hook.py", "src/features/feature_schema.py", "src/features/crt_state_resolver.py", "docs/knowledge-map.md"],
+  "unknowns": [],
+  "rollback_boundary": "Only this report's content, document metadata and session entry; preserve all concurrent work. Completion validator may refuse DOCUMENTATION_ONLY because of pre-existing src changes; report that outcome without changing classification to bypass it."
+}

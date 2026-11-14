@@ -1,0 +1,31 @@
+{
+  "change_id": "parent_crt_chart_projection_20261107",
+  "change_classes": [
+    "CONTROL_PLANE_OBSERVABILITY_CHANGE",
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "src/charts/chart_api.py",
+    "src/charts/parent_crt_overlay.py",
+    "ui_kits/crt_dashboard/page4_trade_chart.jsx",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "tests/test_parent_crt_chart.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/parent_crt_chart_projection_20261107.impact.json",
+    "docs/governance/build_manifests/parent_crt_chart_projection_20261107.completion.json",
+    "src/runtime/parent_crt_feed.py"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_dashboard_observability.py",
+    "tests/test_control_plane_api.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_parent_crt_chart.py",
+    "tests/test_parent_crt_feed.py",
+    "tests/test_chart_api.py",
+    "tests/test_ohlcv_clock_provenance.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "INCOMPLETE",
+  "verification_notes": "Observation only. 46 focused Python tests passed, the final subset passed, and the bundle and trade-chart focus checks passed. Headless Edge rendered the real XAUUSD M15/H1 payloads at 1280px and 390px. Shared-worktree validation remains blocked by unrelated changes."
+}

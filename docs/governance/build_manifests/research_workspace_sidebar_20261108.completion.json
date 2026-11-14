@@ -1,0 +1,31 @@
+{
+  "change_id": "research_workspace_sidebar_20261108",
+  "change_classes": [
+    "FRONTEND_PRESENTATION_CHANGE"
+  ],
+  "declared_files": [
+    "ui_kits/crt_dashboard/app.jsx",
+    "ui_kits/crt_dashboard/clientWorkspace.jsx",
+    "ui_kits/crt_dashboard/researchRecords.jsx",
+    "ui_kits/crt_dashboard/tests/workspace-navigation.test.cjs",
+    "ui_kits/crt_dashboard/assets/dashboard.js",
+    "assistant_project.md",
+    "docs/governance/build_manifests/research_workspace_sidebar_20261108.impact.json",
+    "docs/governance/build_manifests/research_workspace_sidebar_20261108.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "node --test ui_kits/shared/appearance.test.cjs ui_kits/crt_dashboard/tests/*.test.cjs",
+    "node ui_kits/crt_dashboard/build.cjs --check",
+    "Playwright research sidebar fixture check",
+    "git diff --check"
+  ],
+  "repo_state_hash": "d4a50a9bada9+4d102a82ccca",
+  "completion_status": "BLOCKED_GLOBAL_WORKTREE",
+  "validation": [
+    "All 11 JavaScript tests passed and the dashboard bundle matches 21 sources.",
+    "Playwright held the research report response, verified the links stayed disabled, then verified all five links for a matching zero-trade report. Trade Trace preserved its execution ID, and switching to an instrument mismatch cleared the links. The browser check used fixture responses because the live server timed out on repeated requests.",
+    "Git diff whitespace check passed.",
+    "Completion validator ran the required tests and rejected pre-existing undeclared governed worktree changes."
+  ]
+}
