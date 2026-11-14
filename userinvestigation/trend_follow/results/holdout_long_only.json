@@ -1,0 +1,124 @@
+{
+ "period": [
+  "2025-01-01",
+  "2026-10-09"
+ ],
+ "rules": [
+  {
+   "rule": "D1|exit_A|long",
+   "n": 14,
+   "mean_r": -0.26604285714285714,
+   "inr_after_tax": -170298,
+   "first_trade": "2025-01-18 00:00",
+   "max_drawdown_closed": -187198.0,
+   "max_drawdown_at": "2026-03-19 15:50:24",
+   "by_year_after_tax": {
+    "2025": -81952.0,
+    "2026": -88346.0
+   },
+   "exits": {
+    "SL_HIT": 9,
+    "TIMEOUT": 2,
+    "TP_HIT": 3
+   },
+   "mean_days": 12.204285714285716,
+   "top_trade_inr": 37862,
+   "verdict": "INSUFFICIENT",
+   "profitable": false
+  },
+  {
+   "rule": "D1|exit_B|long",
+   "n": 12,
+   "mean_r": -0.2934000000000001,
+   "inr_after_tax": -146318,
+   "first_trade": "2025-01-18 00:00",
+   "max_drawdown_closed": -181239.0,
+   "max_drawdown_at": "2026-03-19 15:50:24",
+   "by_year_after_tax": {
+    "2025": -92790.0,
+    "2026": -53528.0
+   },
+   "exits": {
+    "CAP": 1,
+    "CHANNEL": 5,
+    "SL_HIT": 6
+   },
+   "mean_days": 18.850833333333334,
+   "top_trade_inr": 45731,
+   "verdict": "INSUFFICIENT",
+   "profitable": false
+  },
+  {
+   "rule": "H4|exit_A|long",
+   "n": 81,
+   "mean_r": -0.1279493827160494,
+   "inr_after_tax": -674993,
+   "first_trade": "2025-01-02 12:00",
+   "max_drawdown_closed": -735746.0,
+   "max_drawdown_at": "2026-08-10 20:00:00",
+   "by_year_after_tax": {
+    "2025": -422181.0,
+    "2026": -252812.0
+   },
+   "exits": {
+    "SL_HIT": 46,
+    "TP_HIT": 21,
+    "TIMEOUT": 14
+   },
+   "mean_days": 2.1625925925925924,
+   "top_trade_inr": 37918,
+   "verdict": "DOES NOT BEAT BUY-AND-HOLD",
+   "profitable": false
+  },
+  {
+   "rule": "H4|exit_B|long",
+   "n": 65,
+   "mean_r": -0.09407846153846157,
+   "inr_after_tax": -500985,
+   "first_trade": "2025-01-02 12:00",
+   "max_drawdown_closed": -668577.0,
+   "max_drawdown_at": "2026-08-10 15:55:12",
+   "by_year_after_tax": {
+    "2025": -354681.0,
+    "2026": -146304.0
+   },
+   "exits": {
+    "SL_HIT": 31,
+    "CHANNEL": 34
+   },
+   "mean_days": 3.0129230769230766,
+   "top_trade_inr": 211369,
+   "verdict": "DOES NOT BEAT BUY-AND-HOLD",
+   "profitable": false
+  }
+ ],
+ "note": "pre-registered holdout run (PREREG.md addendum), run once",
+ "buy_and_hold": [
+  {
+   "invest": 100000.0,
+   "start_price": 93656.18,
+   "end_price": 81754.45,
+   "inr_pre_tax": -12927.896051280331,
+   "inr_after_tax": -12927.896051280331,
+   "max_drawdown": -70598.77949324861,
+   "max_drawdown_at": "2026-07-01 00:00:00+00:00",
+   "by_year_pre_tax": {
+    "2025": -5849.5484184813,
+    "2026": -7078.347632799031
+   }
+  },
+  {
+   "invest": 1000000.0,
+   "start_price": 93656.18,
+   "end_price": 81754.45,
+   "inr_pre_tax": -129278.96051280331,
+   "inr_after_tax": -129278.96051280331,
+   "max_drawdown": -705987.794932486,
+   "max_drawdown_at": "2026-07-01 00:00:00+00:00",
+   "by_year_pre_tax": {
+    "2025": -58495.484184813,
+    "2026": -70783.47632799031
+   }
+  }
+ ]
+}

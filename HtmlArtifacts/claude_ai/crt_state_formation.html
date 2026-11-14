@@ -1,0 +1,303 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CRT State Formation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a wide state diagram that scrolls sideways on phones, then the per-candle order and the rule table. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b2230;
+  --muted: #5b6577;
+  --line: #8a93a3;
+  --rule: #dfe3ea;
+  --con: #1f6f78;        /* constructor-owned states */
+  --con-tint: #e3f1f2;
+  --eng: #a1621a;        /* engine-service states */
+  --eng-tint: #f8ecdd;
+  --reset: #b23a48;      /* resets back to RANGE */
+  --shadow: #5a4fa3;     /* shadow branch */
+  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181d26; --fg: #e4e8ef; --muted: #9aa4b5; --line: #7c869a; --rule: #2a313d;
+    --con: #5cc0c9; --con-tint: #15343a; --eng: #e0a35a; --eng-tint: #3a2a16;
+    --reset: #ef7d8a; --shadow: #a79ef0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181d26; --fg: #e4e8ef; --muted: #9aa4b5; --line: #7c869a; --rule: #2a313d;
+  --con: #5cc0c9; --con-tint: #15343a; --eng: #e0a35a; --eng-tint: #3a2a16;
+  --reset: #ef7d8a; --shadow: #a79ef0; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 48px; }
+header { display: grid; gap: 10px; max-width: 70ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-stretch: 80%; font-weight: 800; font-size: clamp(32px, 6vw, 52px); line-height: 1.02; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-stretch: 85%; font-weight: 700; font-size: 24px; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 18px; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+section { display: grid; gap: 16px; min-width: 0; }
+.section-head { display: grid; gap: 6px; max-width: 70ch; }
+.section-head p { color: var(--muted); }
+
+/* Diagram */
+.diagram { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 880px; height: auto; }
+svg text { font-family: var(--font-body); fill: var(--fg); }
+.node rect { stroke-width: 1.5; }
+.n-con rect { fill: var(--con-tint); stroke: var(--con); }
+.n-eng rect { fill: var(--eng-tint); stroke: var(--eng); }
+.n-sh rect { fill: var(--surface); stroke: var(--shadow); stroke-dasharray: 5 3; }
+.protected rect { stroke-width: 3.5; }
+.node text { font-family: var(--font-display); font-stretch: 85%; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-anchor: middle; dominant-baseline: central; }
+.n-con text { fill: var(--con); } .n-eng text { fill: var(--eng); } .n-sh text { fill: var(--shadow); }
+.edge { fill: none; stroke: var(--line); stroke-width: 1.6; }
+.edge.sh { stroke: var(--shadow); }
+.edge.rs { stroke: var(--reset); stroke-dasharray: 5 4; }
+.lbl { font-size: 12px; fill: var(--muted); }
+.lbl.sh { fill: var(--shadow); } .lbl.rs { fill: var(--reset); }
+.lbl.mid { text-anchor: middle; } .lbl.end { text-anchor: end; }
+.ah { fill: var(--line); } .ah-sh { fill: var(--shadow); } .ah-rs { fill: var(--reset); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 12px 16px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 18px; height: 12px; border-radius: 3px; border: 1.5px solid; }
+.sw.con { background: var(--con-tint); border-color: var(--con); }
+.sw.eng { background: var(--eng-tint); border-color: var(--eng); }
+.sw.sh { background: transparent; border-color: var(--shadow); border-style: dashed; }
+.sw.thick { background: transparent; border: 3.5px solid var(--line); }
+.ln { width: 22px; height: 0; border-top: 2px dashed var(--reset); }
+
+/* Per-candle order */
+ol.order { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; border-left: 2px solid var(--rule); }
+ol.order li { counter-increment: step; position: relative; padding: 4px 0 18px 30px; max-width: 78ch; }
+ol.order li::before {
+  content: counter(step); position: absolute; left: -13px; top: 4px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--line); font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  display: grid; place-items: center; color: var(--fg);
+}
+ol.order li.hl::before { border-color: var(--con); color: var(--con); }
+ol.order b { font-weight: 600; }
+ol.order p { color: var(--muted); }
+
+/* Rules table */
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--bg); }
+tbody tr:last-child td { border-bottom: 0; }
+tr.grp td { background: var(--bg); font-family: var(--font-display); font-stretch: 85%; font-weight: 700; font-size: 14px; letter-spacing: .04em; padding-block: 6px; }
+td.id { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.to { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.to.c { color: var(--con); } .to.e { color: var(--eng); } .to.r { color: var(--reset); } .to.s { color: var(--shadow); } .to.n { color: var(--muted); }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+.pill.off { border-color: var(--reset); color: var(--reset); }
+
+/* Thresholds + what changed */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+.cols > section { align-content: start; }
+dl.kv { display: grid; grid-template-columns: 1fr auto; margin: 0; border-top: 1px solid var(--rule); }
+dl.kv dt, dl.kv dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+dl.kv dt { font-family: var(--font-mono); font-size: 13px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+dl.kv dd { font-family: var(--font-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; text-align: right; padding-left: 12px; }
+ul.changes { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+ul.changes li::marker { color: var(--con); }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 6px; max-width: 80ch; }
+@media (max-width: 480px) { body { padding-block: 28px 48px; } .wrap { gap: 40px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Tradelatest · CRT engine · semanticos_impl</div>
+    <h1>How a CRT setup forms, candle by candle</h1>
+    <p class="lede">The constructor walks each candle through a fixed list of rules for the current state. The first rule that fires uses up the candle. Retest confirmation, trade building and exits stay with the engine.</p>
+  </header>
+
+  <section aria-labelledby="h-map">
+    <div class="section-head">
+      <h2 id="h-map">State map</h2>
+      <p>Solid arrows build the setup. Dashed red lines send it back to RANGE. On a phone, scroll the diagram sideways.</p>
+    </div>
+    <figure class="diagram" style="margin:0">
+      <svg viewBox="0 0 1110 500" role="img" aria-labelledby="svg-t svg-d">
+        <title id="svg-t">CRT state transitions</title>
+        <desc id="svg-d">RANGE to SWEEP to DISPLACEMENT to EXPANSION to RETEST to EXECUTION to RESOLUTION. RANGE can go to SHADOW_PENDING, which resumes straight to EXPANSION. EXPANSION can expire to EXPIRED. Sweep age, the stop guard, EXPIRED and RESOLUTION all return to RANGE.</desc>
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="a-sh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-sh" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="a-rs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-rs" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+
+        <!-- main path edges -->
+        <path class="edge" d="M140,200 H209" marker-end="url(#a)"/>
+        <text class="lbl mid" x="175" y="190">sweep</text>
+        <path class="edge" d="M330,200 H399" marker-end="url(#a)"/>
+        <text class="lbl mid" x="365" y="190">impulse</text>
+        <path class="edge" d="M520,200 H589" marker-end="url(#a)"/>
+        <text class="lbl mid" x="555" y="190">extends</text>
+        <path class="edge" d="M710,200 H779" marker-end="url(#a)"/>
+        <text class="lbl mid" x="745" y="190">pullback</text>
+        <path class="edge" d="M900,200 H969" marker-end="url(#a)"/>
+        <text class="lbl mid" x="935" y="190">approved</text>
+        <path class="edge" d="M1030,223 V306" marker-end="url(#a)"/>
+        <text class="lbl end" x="1022" y="270">trade closes</text>
+
+        <!-- shadow branch -->
+        <path class="edge sh" d="M80,177 V60 H194" marker-end="url(#a-sh)"/>
+        <text class="lbl sh mid" x="137" y="52">same-side sweep</text>
+        <path class="edge sh" d="M346,60 H650 V176" marker-end="url(#a-sh)"/>
+        <text class="lbl sh mid" x="498" y="52">resume: SWEEP → EXPANSION in one candle</text>
+
+        <!-- expiry -->
+        <path class="edge" d="M690,223 V306" marker-end="url(#a)"/>
+        <text class="lbl" x="698" y="262">TTL &gt; 495 bars</text>
+        <text class="lbl" x="698" y="277">or &gt; 124 h</text>
+
+        <!-- resets to RANGE -->
+        <path class="edge rs" d="M270,223 V440"/>
+        <text class="lbl rs" x="278" y="300">sweep older</text>
+        <text class="lbl rs" x="278" y="315">than 20 bars</text>
+        <path class="edge rs" d="M610,223 V440"/>
+        <text class="lbl rs end" x="602" y="300">close through</text>
+        <text class="lbl rs end" x="602" y="315">stop (guard off)</text>
+        <path class="edge rs" d="M700,353 V440"/>
+        <text class="lbl rs" x="708" y="400">next candle</text>
+        <path class="edge rs" d="M1030,353 V440"/>
+        <text class="lbl rs end" x="1022" y="400">post-trade reset</text>
+        <path class="edge rs" d="M1030,440 H80 V224" marker-end="url(#a-rs)"/>
+        <text class="lbl rs mid" x="440" y="432">back to RANGE</text>
+        <text class="lbl mid" x="555" y="478">Before any rule runs, the setup reset can also send SWEEP or DISPLACEMENT here (HTF flip, 50% retrace, 1.618 extension).</text>
+
+        <!-- nodes -->
+        <g class="node n-con"><rect x="20" y="177" width="120" height="46" rx="8"/><text x="80" y="200">RANGE</text></g>
+        <g class="node n-con"><rect x="210" y="177" width="120" height="46" rx="8"/><text x="270" y="200">SWEEP</text></g>
+        <g class="node n-con"><rect x="400" y="177" width="120" height="46" rx="8"/><text x="460" y="200">DISPLACEMENT</text></g>
+        <g class="node n-con protected"><rect x="590" y="177" width="120" height="46" rx="8"/><text x="650" y="200">EXPANSION</text></g>
+        <g class="node n-eng protected"><rect x="780" y="177" width="120" height="46" rx="8"/><text x="840" y="200">RETEST</text></g>
+        <g class="node n-eng"><rect x="970" y="177" width="120" height="46" rx="8"/><text x="1030" y="200">EXECUTION</text></g>
+        <g class="node n-eng"><rect x="970" y="307" width="120" height="46" rx="8"/><text x="1030" y="330">RESOLUTION</text></g>
+        <g class="node n-con"><rect x="640" y="307" width="120" height="46" rx="8"/><text x="700" y="330">EXPIRED</text></g>
+        <g class="node n-sh"><rect x="195" y="37" width="150" height="46" rx="8"/><text x="270" y="60">SHADOW_PENDING</text></g>
+      </svg>
+      <figcaption class="legend">
+        <span><i class="sw con"></i>Constructor rules decide</span>
+        <span><i class="sw eng"></i>Engine service (confirmation, trade)</span>
+        <span><i class="sw sh"></i>Shadow branch</span>
+        <span><i class="sw thick"></i>Survives an HTF flip</span>
+        <span><i class="ln"></i>Reset to RANGE</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="h-order">
+    <div class="section-head">
+      <h2 id="h-order">What happens on each candle</h2>
+      <p>The order inside <code>CRTEngine.process_candle</code>. Steps 2 and 3 can end the candle early.</p>
+    </div>
+    <ol class="order">
+      <li><b>Update ATR</b><p>Simple average of true range over the last 14 bars, in price units, including this bar.</p></li>
+      <li><b>Setup reset check</b> <span class="mono">ES-SETUP-RESET</span><p>Skipped while a trade is open. On a new HTF candle, EXPANSION and RETEST are protected and other states reset. On the same HTF candle, a 50% retrace of the displacement candle or a 1.618 extension past the sweep resets. After a reset the candle keeps going, so a sweep can found a new setup on the same bar.</p></li>
+      <li><b>Manage the open trade</b><p>Stop, TP1/TP2, structural kill and trade time limit. A closed trade goes EXECUTION → RESOLUTION → RANGE and ends the candle.</p></li>
+      <li><b>Mode C founding</b><p>Only when the resolver is the decider: the resolver can found a RETEST directly. The active config uses the engine as decider.</p></li>
+      <li class="hl"><b>Constructor step</b> <span class="mono">CRTConstructor.step()</span><p>For RANGE, SHADOW_PENDING, SWEEP, DISPLACEMENT, EXPANSION and EXPIRED: run the rules for the current state in priority order. The first rule that fires uses up the candle. Every state change on the candle is recorded, including the hidden SWEEP hop in a shadow resume.</p></li>
+      <li><b>Soft confirmation</b> <span class="mono">ES-SOFT-CONFIRMATION</span><p>Opened when the constructor reports a confirmed RETEST. Scores the setup and applies session, parent-bias and price-location filters before the trade is built (RETEST → EXECUTION).</p></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <div class="section-head">
+      <h2 id="h-rules">The rules</h2>
+      <p>As declared in the <code>construction_policy</code> block of <code>configs/formulas/market_crt_states.yaml</code>. Lower priority runs first. Checks inside a rule stop at the first failure.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Rule</th><th style="text-align:right">Prio</th><th>Goes to</th><th>Fires when</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="4">RANGE</td></tr>
+          <tr><td class="id">CR-RANGE-SHADOW-TTL</td><td class="num">10</td><td><span class="to n">stays</span></td><td>Counts down the stored shadow's time limit. Never uses up the candle, and the bar that created the shadow does not count.</td></tr>
+          <tr><td class="id">CR-RANGE-SWEEP-FOUNDING</td><td class="num">20</td><td><span class="to c">SWEEP</span></td><td>The range is the highest high and lowest low of recent M15 bars. A sweep of the high (wick above, close back below) sets SHORT. A sweep of the low sets LONG. Touching or closing exactly on the level is not a sweep.</td></tr>
+          <tr><td class="id"></td><td class="num"></td><td><span class="to s">SHADOW_PENDING</span></td><td>Same rule, when the sweep matches the direction of a stored shadow displacement.</td></tr>
+          <tr class="grp"><td colspan="4">SHADOW_PENDING</td></tr>
+          <tr><td class="id">CR-SHADOW-LEAK</td><td class="num">10</td><td><span class="to r">RANGE</span></td><td>The stored sweep no longer matches the pending direction. Logged as a SHADOW_LEAK integrity error.</td></tr>
+          <tr><td class="id">CR-SHADOW-RESUME</td><td class="num">20</td><td><span class="to c">SWEEP → EXPANSION</span></td><td>Restores the earlier displacement and jumps to EXPANSION in one candle. The displacement strength check is skipped because it passed in the earlier window.</td></tr>
+          <tr class="grp"><td colspan="4">SWEEP</td></tr>
+          <tr><td class="id">CR-SWEEP-DISPLACEMENT</td><td class="num">10</td><td><span class="to c">DISPLACEMENT</span></td><td>Body points away from the swept side and closes past the sweep price; body ≥ 1.2 × ATR; sweep at most 20 bars old; body / range ≥ 0.65; bar range ≥ 1.0 × ATR.</td></tr>
+          <tr><td class="id">CR-SWEEP-AGE-EXPIRY</td><td class="num">20</td><td><span class="to r">RANGE</span></td><td>The sweep is more than 20 bars old.</td></tr>
+          <tr class="grp"><td colspan="4">DISPLACEMENT</td></tr>
+          <tr><td class="id">CR-DISPLACEMENT-EXPANSION</td><td class="num">10</td><td><span class="to c">EXPANSION</span></td><td>Bar body in the trade direction, close beyond the displacement close by at least 0.3 × ATR.</td></tr>
+          <tr class="grp"><td colspan="4">EXPANSION</td></tr>
+          <tr><td class="id">CR-EXPANSION-STOP-GUARD</td><td class="num">10</td><td><span class="to r">RANGE</span></td><td>A close at or through the stop a trade built now would use. <span class="pill off">off in active config</span></td></tr>
+          <tr><td class="id">CR-EXPANSION-RETEST</td><td class="num">20</td><td><span class="to e">RETEST</span></td><td>Engine decider only. Distance of the close from the swept edge is at least 0.1 × ATR and at most the larger of 0.15 × range height or 0.3 × ATR. Displacement strength (FM-028) at most 2.0. Wins over expiry on the same candle.</td></tr>
+          <tr><td class="id">CR-EXPANSION-TTL</td><td class="num">30</td><td><span class="to c">EXPIRED</span></td><td>Older than 495 bars or 124 hours (strictly greater). Only checked when no RETEST fired.</td></tr>
+          <tr class="grp"><td colspan="4">EXPIRED</td></tr>
+          <tr><td class="id">CR-EXPIRED-RESET</td><td class="num">10</td><td><span class="to r">RANGE</span></td><td>Always, on the next candle. EXPIRED is a one-candle archive label.</td></tr>
+          <tr class="grp"><td colspan="4">Engine services (declared in the policy, run by the engine)</td></tr>
+          <tr><td class="id">ES-SETUP-RESET</td><td class="num">—</td><td><span class="to r">RANGE</span></td><td>Runs before the constructor on every candle (step 2 above).</td></tr>
+          <tr><td class="id">ES-SOFT-CONFIRMATION</td><td class="num">—</td><td><span class="to e">EXECUTION</span></td><td>Approval and filters after a confirmed RETEST, then the trade is built.</td></tr>
+          <tr><td class="id">ES-POSITION-LIFECYCLE</td><td class="num">—</td><td><span class="to e">RESOLUTION</span></td><td>Only from a real trade open or close, never from a feature score.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section aria-labelledby="h-thr">
+      <div class="section-head">
+        <h2 id="h-thr">Thresholds in use</h2>
+        <p>From the active config, <code>v2_htfcrt_2026_08</code>.</p>
+      </div>
+      <dl class="kv">
+        <dt>atr_period</dt><dd>14</dd>
+        <dt>atr_min_displacement</dt><dd>1.2 × ATR</dd>
+        <dt>body_ratio_min</dt><dd>0.65</dd>
+        <dt>atr_multiplier_min</dt><dd>1.0 × ATR</dd>
+        <dt>max_sweep_age_candles</dt><dd>20</dd>
+        <dt>expansion_atr_min_distance</dt><dd>0.3 × ATR</dd>
+        <dt>retest_min_depth_atr_fraction</dt><dd>0.1 × ATR</dd>
+        <dt>retest_depth_max</dt><dd>0.15 × range</dd>
+        <dt>retest_atr_depth_fraction</dt><dd>0.3 × ATR</dd>
+        <dt>max_displacement_strength</dt><dd>2.0</dd>
+        <dt>max_expansion_age</dt><dd>495 bars / 124 h</dd>
+        <dt>retrace_reset_pct</dt><dd>0.5</dd>
+        <dt>extension_reset_fib</dt><dd>1.618</dd>
+        <dt>setup.decider</dt><dd>engine</dd>
+        <dt>setup.retest_stop_guard</dt><dd>false</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="h-new">
+      <div class="section-head">
+        <h2 id="h-new">What the new design changed</h2>
+      </div>
+      <ul class="changes">
+        <li><b>One owner for setup memory.</b> <code>SetupContext</code> holds range, sweep, direction, displacement, retest and shadow memory. The engine keeps a single copy.</li>
+        <li><b>One copy of each rule.</b> The engine, the resolver and the constructor all call the same pure checks in <code>crt_transition_ops.py</code> and the geometry modules.</li>
+        <li><b>Rules as data.</b> Each rule declares its state, kind, priority, inputs, what to do when an input is missing, and whether it uses up the candle. A validator rejects a policy that doesn't match the handlers or the legal transitions.</li>
+        <li><b>Two profiles.</b> <code>engine_compatible</code> (default) keeps engine behaviour. <code>strict_founding_v1</code> (opt-in) rejects founding rules with bad inputs, such as a missing ATR, instead of treating it as 0.</li>
+        <li><b>Every hop recorded.</b> Each step returns all state changes on the candle, including SHADOW_PENDING → SWEEP → EXPANSION.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <p>Read from <code>src/config_layer/crt_constructor.py</code>, <code>crt_transition_ops.py</code>, <code>expansion_geometry.py</code>, <code>retest_geometry.py</code>, <code>reset_geometry.py</code>, <code>crt_engine_v2.py</code> and <code>structure/predicates.py</code> on 2026-10-17.</p>
+    <p>The rules-as-data layer (policy block, schema validator, strict profile) is uncommitted work on branch <code>semanticos_impl</code>. The committed B2 step reports byte-identical results on the BTCUSD baseline; the uncommitted layer was not re-checked.</p>
+  </footer>
+</div>
+
+</body></html>

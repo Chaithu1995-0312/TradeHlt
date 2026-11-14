@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session Atlas — Claude & Codex Active Sessions</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background: #0b0f14; color: #e2e8f0; margin: 0; padding: 24px; line-height: 1.5; font-size: 14px; }
+  header { border-bottom: 1px solid #334155; padding-bottom: 14px; margin-bottom: 26px; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 1.2rem; margin: 0; letter-spacing: -0.02em; color: #f8fafc; }
+  .meta, .meta a { font-size: 0.78rem; color: #94a3b8; text-decoration: none; }
+  .meta a:hover { text-decoration: underline; color: #60a5fa; }
+  .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid #334155; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+  .card { border: 1px solid #334155; border-radius: 8px; padding: 20px; background: #111827; display: flex; flex-direction: column; }
+  .card h2 { font-size: 0.95rem; margin: 0 0 2px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: #f8fafc; }
+  .badge { padding: 1px 8px; border-radius: 4px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; white-space: nowrap; }
+  .badge.active { background: #064e3b; color: #bbf7d0; border: 1px solid #10b981; }
+  .badge.idle { background: #451a03; color: #fde68a; border: 1px solid #f59e0b; }
+  .badge.unverified { background: #3b1244; color: #e9d5ff; border: 1px solid #c084fc; }
+  .session-meta { font-size: 0.75rem; color: #94a3b8; margin: 5px 0 14px 0; }
+  .session-meta .source { color: #60a5fa; }
+  h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.09em; color: #94a3b8; margin: 16px 0 8px 0; border-bottom: 1px solid #334155; padding-bottom: 5px; }
+  .unverified-note { background: #1e1b4b; border: 1px solid #4338ca; border-radius: 6px; padding: 10px 14px; font-size: 0.75rem; color: #c7d2fe; margin-bottom: 14px; }
+  ol.next-steps { margin: 0 0 16px 0; padding-left: 21px; }
+  ol.next-steps li { margin-bottom: 7px; color: #cbd5e1; font-size: 0.82rem; }
+  table.stage-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-bottom: 16px; }
+  table.stage-table th { text-align: left; color: #94a3b8; padding: 6px 8px; border-bottom: 1px solid #334155; font-size: 0.68rem; text-transform: uppercase; vertical-align: bottom; }
+  table.stage-table td { padding: 8px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+  table.stage-table tr:last-child td { border-bottom: none; }
+  .stage-name { color: #f8fafc; font-weight: 600; font-size: 0.8rem; }
+  .status { font-size: 0.68rem; padding: 1px 7px; border-radius: 4px; font-weight: 700; white-space: nowrap; }
+  .status.complete { color: #34d399; border: 1px solid #064e3b; background: #064e3b; }
+  .status.in-progress { color: #60a5fa; border: 1px solid #1e3a8a; background: #1e3a8a; }
+  .status.pending { color: #94a3b8; border: 1px solid #334155; background: #0f172a; }
+  .status.blocked { color: #f87171; border: 1px solid #450a0a; background: #450a0a; }
+  .evidence { color: #a5b4fc; font-size: 0.72rem; word-break: break-all; }
+  .artifact { color: #34d399; font-size: 0.72rem; word-break: break-all; }
+  .stage-flow { display: flex; gap: 8px; margin: 10px 0 14px 0; flex-wrap: wrap; }
+  .stage-pill { padding: 4px 11px; border-radius: 999px; font-size: 0.68rem; border: 1px solid #334155; background: #0f172a; color: #94a3b8; }
+  .stage-pill.done { border-color: #34d399; color: #34d399; }
+  .stage-pill.active { border-color: #60a5fa; color: #60a5fa; }
+  .stage-pill.pending { border-color: #334155; color: #475569; }
+  .matrix { margin-top: 30px; border: 1px solid #334155; border-radius: 8px; overflow: hidden; background: #111827; }
+  .matrix h3 { margin: 0; padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+  .matrix table { width: 100%; border-collapse: collapse; }
+  .matrix th { background: #0f172a; color: #94a3b8; padding: 9px 12px; text-align: left; font-size: 0.68rem; border-bottom: 1px solid #334155; text-transform: uppercase; vertical-align: bottom; }
+  .matrix td { padding: 9px 12px; border-bottom: 1px solid #1e293b; font-size: 0.78rem; vertical-align: top; }
+  .matrix tr:last-child td { border-bottom: none; }
+  .matrix td.empty { color: #475569; font-style: italic; }
+  .stage-col { min-width: 150px; }
+  .cell-inner { display: flex; flex-direction: column; gap: 4px; }
+  .cell-out { font-size: 0.75rem; color: #cbd5e1; }
+  .cell-evid { font-size: 0.68rem; color: #a5b4fc; }
+  footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #334155; font-size: 0.75rem; color: #64748b; }
+  footer a { color: #60a5fa; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .col { flex: 1; min-width: 140px; }
+  .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 4px; }
+  .value { color: #f8fafc; font-size: 0.82rem; word-break: break-word; }
+  .value.muted { color: #94a3b8; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Session Atlas — Claude &amp; Codex Active Sessions</h1>
+    <div class="meta">Last refreshed: <span id="refreshStamp">—</span> &nbsp;|&nbsp; Status: <span id="statusSummary">loading…</span></div>
+  </div>
+  <div class="status-chip" id="overallChip">—</div>
+</header>
+
+<div class="grid">
+  <!-- ================= CLAUDE CARD ================= -->
+  <article class="card">
+    <h2>
+      Claude
+      <span class="badge active">ACTIVE</span>
+    </h2>
+    <div class="session-meta">
+      Session ID: <strong>claude-01</strong> &nbsp;•&nbsp; Mode/source:
+      <span class="source">assistant_project.md SESSION LOG</span>
+    </div>
+    <p class="unverified-note"><strong>Evidence verified at source:</strong> active task pulled from <code>assistant_project.md:52</code> (CURRENT_TASK). No facts invented.</p>
+
+    <h3>Active task</h3>
+    <p class="value">Raised whole-repo Jira file-coverage from 17.5% to 50.7% (exact-match methodology) via data-quality fixes, not new stories; added a pyan/graph.dot cross-check lens.</p>
+
+    <h3>Stage flow</h3>
+    <div class="stage-flow">
+      <span class="stage-pill done">1 · Orient / scan</span>
+      <span class="stage-pill done">2 · Data-quality fixes</span>
+      <span class="stage-pill active">3 · Gap TSV</span>
+      <span class="stage-pill pending">4 · Story triage</span>
+      <span class="stage-pill pending">5 · STORY-48.1 v7</span>
+      <span class="stage-pill pending">6 · Story intake</span>
+      <span class="stage-pill pending">7 · Research modules</span>
+      <span class="stage-pill pending">8 · Scratch cleanup</span>
+      <span class="stage-pill pending">9 · Regenerate context</span>
+      <span class="stage-pill pending">10 · Stage/commit</span>
+    </div>
+
+    <h3>Stage output</h3>
+    <table class="stage-table">
+      <thead><tr>
+        <th style="width:17%">Stage</th>
+        <th style="width:11%">Status</th>
+        <th>Output (summary)</th>
+        <th style="width:22%">Evidence</th>
+        <th style="width:18%">Output artifact</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="stage-name">1 · Orient / scan</span></td>
+          <td><span class="status complete">complete</span></td>
+          <td>Measured whole-repo Jira file-coverage 17.5% → 50.7% via exact-match methodology.</td>
+          <td class="evidence">assistant_project.md:52 (CURRENT_TASK)</td>
+          <td class="artifact">coverage measurement</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">2 · Data-quality fixes</span></td>
+          <td><span class="status complete">complete</span></td>
+          <td>Coverage raised through data-quality fixes, not new stories.</td>
+          <td class="evidence">assistant_project.md:52</td>
+          <td class="artifact">fixed Jira coverage</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">3 · Gap TSV</span></td>
+          <td><span class="status in-progress">in-progress</span></td>
+          <td>2,165-row residual gap TSV generated, awaiting user review.</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #1)</td>
+          <td class="artifact">residual gap TSV (2,165 rows)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">4 · Story triage</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>Decide whether to file stories for tools/ (3.6%), mt5_analytics/ (6.2%), grok/lowercase (0%).</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #2)</td>
+          <td class="artifact">story decision (pending)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">5 · STORY-48.1 v7</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>v7 rename-list recovery.</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #3)</td>
+          <td class="artifact">v7 rename list (pending)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">6 · Story intake</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>Start any STORY-19/25/44/49-55 work.</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #6)</td>
+          <td class="artifact">story work (pending)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">7 · Research modules</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>Wire the 387 pyan-uncovered src/research/-heavy modules into stories.</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #7)</td>
+          <td class="artifact">module mapping (pending)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">8 · Scratch cleanup</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>Decide on root-scratch-file cleanup (epic 11 adjacent).</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #8)</td>
+          <td class="artifact">cleanup decision (pending)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">9 · Regenerate context</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>Regenerate context/*.md (STORY-19.10), awaiting the user's prompts.</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #9)</td>
+          <td class="artifact">context/*.md (pending)</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">10 · Stage/commit</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td>Stage/commit context/ changes.</td>
+          <td class="evidence">assistant_project.md:52 (NEXT_10_STEPS #10)</td>
+          <td class="artifact">git commit (pending)</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+  <!-- ================= CODEX CARD ================= -->
+  <article class="card">
+    <h2>
+      Codex
+      <span class="badge unverified">UNVERIFIED</span>
+    </h2>
+    <div class="session-meta">
+      Session ID: <strong>codex-01</strong> &nbsp;•&nbsp; Mode/source:
+      <span class="source">none found in repo</span>
+    </div>
+    <p class="unverified-note"><strong>UNVERIFIED:</strong> no Codex current-task source found in this repository. All values below are placeholders for you to confirm or replace.</p>
+
+    <h3>Active task</h3>
+    <p class="value muted">Not set — confirm Codex's current task and edit this cell.</p>
+
+    <h3>Stage flow</h3>
+    <div class="stage-flow">
+      <span class="stage-pill pending">1 · Orient / scan</span>
+      <span class="stage-pill pending">2 · Plan</span>
+      <span class="stage-pill pending">3 · Implement</span>
+      <span class="stage-pill pending">4 · Verify</span>
+      <span class="stage-pill pending">5 · Document</span>
+    </div>
+    <h3>Next steps</h3>
+    <ol class="next-steps">
+      <li>Confirm Codex's active task (source / file:line).</li>
+      <li>Populate stage outputs for each completed stage.</li>
+      <li>Add any additional Codex-specific stages.</li>
+    </ol>
+
+    <h3>Stage output</h3>
+    <table class="stage-table">
+      <thead><tr>
+        <th style="width:17%">Stage</th>
+        <th style="width:11%">Status</th>
+        <th>Output (summary)</th>
+        <th style="width:22%">Evidence</th>
+        <th style="width:18%">Output artifact</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="stage-name">1 · Orient / scan</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td class="empty">— awaiting input —</td>
+          <td class="evidence">none</td>
+          <td class="artifact">none</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">2 · Plan</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td class="empty">— awaiting input —</td>
+          <td class="evidence">none</td>
+          <td class="artifact">none</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">3 · Implement</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td class="empty">— awaiting input —</td>
+          <td class="evidence">none</td>
+          <td class="artifact">none</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">4 · Verify</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td class="empty">— awaiting input —</td>
+          <td class="evidence">none</td>
+          <td class="artifact">none</td>
+        </tr>
+        <tr>
+          <td><span class="stage-name">5 · Document</span></td>
+          <td><span class="status pending">pending</span></td>
+          <td class="empty">— awaiting input —</td>
+          <td class="evidence">none</td>
+          <td class="artifact">none</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+</div>
+<!-- ================= COMBINED MATRIX ================= -->
+<section class="matrix">
+  <h3>Combined stage-output matrix (side-by-side)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="stage-col">Stage</th>
+        <th>Claude — output</th>
+        <th>Codex — output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="stage-name">1 · Orient / scan</span></td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">Measured Jira file-coverage 17.5% → 50.7% (exact-match methodology).</span>
+            <span class="cell-evid">assistant_project.md:52</span>
+          </div>
+        </td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">— not set —</span>
+            <span class="cell-evid">none</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td><span class="stage-name">2 · Plan / data-quality fixes</span></td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">Coverage raised via data-quality fixes, not new stories; added pyan/graph.dot cross-check lens.</span>
+            <span class="cell-evid">assistant_project.md:52</span>
+          </div>
+        </td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">— awaiting input —</span>
+            <span class="cell-evid">none</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td><span class="stage-name">3 · Gap TSV / implement</span></td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">2,165-row residual gap TSV ready for user review.</span>
+            <span class="cell-evid">assistant_project.md:52 (#1)</span>
+          </div>
+        </td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">— awaiting input —</span>
+            <span class="cell-evid">none</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td><span class="stage-name">4 · Story triage / verify</span></td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">Decide on tools/ / mt5_analytics/ / grok/ stories.</span>
+            <span class="cell-evid">assistant_project.md:52 (#2)</span>
+          </div>
+        </td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">— awaiting input —</span>
+            <span class="cell-evid">none</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td><span class="stage-name">5 · Remaining / document</span></td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">STORY-48.1 v7, STORY-19/25/44/49-55, research modules, scratch cleanup, regenerate context, commit.</span>
+            <span class="cell-evid">assistant_project.md:52 (#3–10)</span>
+          </div>
+        </td>
+        <td>
+          <div class="cell-inner">
+            <span class="cell-out">— awaiting input —</span>
+            <span class="cell-evid">none</span>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Governance notes: Claude's active task is verified from <code>assistant_project.md</code> SESSION LOG (CURRENT_TASK / NEXT_10_STEPS). Codex values are placeholders — confirm and replace them. This page is static, file-backed, and has no external dependencies. Open it directly in a browser.<br>
+  Related: <a href="assistant_project.md">assistant_project.md (SESSION LOG)</a> &nbsp;•&nbsp; <a href="logs/agent_audit.jsonl">logs/agent_audit.jsonl</a> &nbsp;•&nbsp; <a href="docs/architecture/signal-flow.md">docs/architecture/signal-flow.md</a>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var now = new Date();
+    var stamp = now.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    var el = document.getElementById('refreshStamp');
+    if (el) el.textContent = stamp;
+    var chip = document.getElementById('overallChip');
+    if (chip) chip.textContent = 'Claude active · Codex unverified';
+    var summary = document.getElementById('statusSummary');
+    if (summary) summary.textContent = '1 active · 1 unverified';
+  });
+</script>
+</body>
+</html>

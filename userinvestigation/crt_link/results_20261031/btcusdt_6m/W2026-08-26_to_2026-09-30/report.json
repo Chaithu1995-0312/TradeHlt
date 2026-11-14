@@ -1,0 +1,51 @@
+{
+ "window": "data/binance/W2026-08-26_to_2026-09-30/BTCUSDT_M15.csv",
+ "walk_corpus": "D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_M15.csv",
+ "walk_corpus_sha256": "73777a93936cb63da844e029d0ecc0b0a81359749496908c3641f0bea5d8127b",
+ "instrument": "BTCUSDT",
+ "registry": "v2_htfcrt_btcusd_shadow_2026_10",
+ "eval_start": "2026-09-01 00:00:00+00:00",
+ "max_forward": 960,
+ "basis": "gross R, TP2 final, SL-first; no cost/account",
+ "backtest": {
+  "total_setups": 0,
+  "approved_trades": 0,
+  "rejection_reasons": {}
+ },
+ "by_state": {
+  "SWEEP": {
+   "events": 116.0,
+   "walked": 0.0,
+   "not_walked:NO_ENGINE_STOP": 116.0,
+   "mean_R": null
+  },
+  "DISPLACEMENT": {
+   "events": 40.0,
+   "walked": 40.0,
+   "sum_R": -7.0,
+   "tp2": 11.0,
+   "stop": 29.0,
+   "timeout": 0.0,
+   "eng_walked": 40.0,
+   "eng_sum_R": -6.376908999999998,
+   "eng_exit:STOPPED": 22.0,
+   "eng_exit:TP2": 11.0,
+   "eng_exit:STOPPED_STRUCTURAL": 7.0,
+   "mean_R": -0.175
+  },
+  "EXPANSION": {
+   "events": 13.0,
+   "walked": 13.0,
+   "sum_R": -1.0,
+   "tp2": 4.0,
+   "stop": 9.0,
+   "timeout": 0.0,
+   "eng_walked": 13.0,
+   "eng_sum_R": -1.0,
+   "eng_exit:TP2": 4.0,
+   "eng_exit:STOPPED": 9.0,
+   "mean_R": -0.07692307692307693
+  }
+ },
+ "trade_parity": []
+}

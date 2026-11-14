@@ -1,0 +1,41 @@
+{
+ "period": "design",
+ "corpus": "D:\\Tradelatest\\data\\mt5\\XAUUSD_M15.csv",
+ "corpus_sha256": "4d73f5cebe33ec91c5312340337eb62c2cf1f49060c91c42761bf631b26aba56",
+ "start": "2024-05-22",
+ "end_exclusive": "2026-04-20",
+ "days_with_setup": 489,
+ "admitted": 373,
+ "rejected": {
+  "size_below_min_lot": 29,
+  "net_target_below_min": 87
+ },
+ "win_rate_tp2": 0.2546916890080429,
+ "mean_rr_gross": 0.02405129490616622,
+ "mean_rr_net": -0.011550341221030897,
+ "mean_cost_r": 0.03560163612719711,
+ "inr_net_total": -191538.312306373,
+ "inr_net_per_trade": -513.5075396953699,
+ "exits": {
+  "TP_HIT": 95,
+  "SL_HIT": 207,
+  "TIMEOUT": 71
+ },
+ "by_direction": {
+  "long": {
+   "n": 231,
+   "mean_rr_net": -0.020891522143030812
+  },
+  "short": {
+   "n": 142,
+   "mean_rr_net": 0.0036455235182788256
+  }
+ },
+ "control_long_only_mean_rr_net": 0.008675227775129272,
+ "control_random_mean_rr_net": {
+  "median": -0.028002151955726577,
+  "p95": 0.08508827637405549
+ },
+ "break_even_win_rate_after_tax_2R": 0.4209,
+ "gate_to_holdout": false
+}

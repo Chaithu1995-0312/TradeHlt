@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRT Rule Divergence Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one vertical lifecycle spine; each stage is a node whose branches hang to the right. */
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #1b2430;
+  --muted: #5d6b7a;
+  --line: #cfd7e0;
+  --accent: #1f6f8b;
+  --pick: #1d7a4f;
+  --pick-bg: #e3f3ea;
+  --open: #a2600b;
+  --open-bg: #fbf0dc;
+  --today: #44546a;
+  --today-bg: #e8edf3;
+  --drop: #8a95a3;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --ink: #e4eaf0; --muted: #9aa8b6; --line: #2f3b48;
+    --accent: #5fb3d1; --pick: #6fd3a0; --pick-bg: #16382a; --open: #f0b45a; --open-bg: #3a2c14;
+    --today: #b9c6d4; --today-bg: #26313d; --drop: #6d7a88; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --ink: #e4eaf0; --muted: #9aa8b6; --line: #2f3b48;
+  --accent: #5fb3d1; --pick: #6fd3a0; --pick-bg: #16382a; --open: #f0b45a; --open-bg: #3a2c14;
+  --today: #b9c6d4; --today-bg: #26313d; --drop: #6d7a88; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; display: grid; gap: 22px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.sub { color: var(--muted); }
+.mono, .eq { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 8px; }
+.summary { display: flex; flex-wrap: wrap; gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 150px; }
+.tile b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.p-today { background: var(--today-bg); color: var(--today); }
+.p-pick { background: var(--pick-bg); color: var(--pick); }
+.p-open { background: var(--open-bg); color: var(--open); }
+.p-drop { border: 1px dashed var(--drop); color: var(--drop); }
+.tree { display: grid; gap: 0; }
+.stage { display: grid; grid-template-columns: 34px 1fr; }
+.rail { position: relative; }
+.rail::before { content: ""; position: absolute; left: 16px; top: 0; bottom: 0; border-left: 2px solid var(--line); }
+.stage:first-child .rail::before { top: 22px; }
+.stage:last-child .rail::before { bottom: calc(100% - 22px); }
+.dot { position: absolute; left: 8px; top: 14px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.stage.pending .dot { border-color: var(--open); }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 10px; }
+.stage.pending .node { border-left: 4px solid var(--open); }
+.stage.decided .node { border-left: 4px solid var(--pick); }
+.nhead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+.nhead .id { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.evidence { font-size: 13.5px; color: var(--muted); }
+.eq { font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; white-space: pre-wrap; overflow-x: auto; }
+ul.branches { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 8px; }
+ul.branches li { position: relative; padding-left: 14px; display: grid; gap: 3px; }
+ul.branches li::before { content: ""; position: absolute; left: -14px; top: 11px; width: 22px; border-top: 2px solid var(--line); }
+ul.branches li.chosen::before { border-top-color: var(--pick); }
+ul.branches li.dropped { color: var(--drop); }
+.btitle { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; font-weight: 500; }
+.bnote { font-size: 13.5px; color: var(--muted); }
+ul.branches li.dropped .bnote { color: var(--drop); }
+ul.branches ul.branches { margin-top: 6px; }
+.followup { font-size: 13px; font-weight: 600; color: var(--open); margin-top: 4px; }
+footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+@media (max-width: 420px) {
+  .stage { grid-template-columns: 22px 1fr; }
+  .rail::before { left: 9px; }
+  .dot { left: 2px; width: 16px; height: 16px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CRT rule divergence tree</h1>
+    <p class="sub">The five open choices about how the XAUUSD M15 CRT setup should behave, in lifecycle order. For each choice: what the code does today, the alternatives, your pick and what is still open. Nothing here is implemented yet. Last updated 4 Nov 2026.</p>
+  </header>
+
+  <section class="summary" aria-label="Status summary">
+    <div class="tile"><b>4 of 5</b><span>choices picked</span></div>
+    <div class="tile"><b>4</b><span>follow-up questions open</span></div>
+    <div class="tile"><b>3</b><span>picks that change today's code</span></div>
+    <div class="tile"><b>0</b><span>implemented</span></div>
+  </section>
+
+  <div class="legend">
+    <span class="pill p-today">code today</span>
+    <span class="pill p-pick">your pick</span>
+    <span class="pill p-open">open</span>
+    <span class="pill p-drop">not chosen</span>
+    <span>· IDs match the alignment tracker (AL-xx).</span>
+  </div>
+
+  <div class="tree">
+
+    <!-- 1. Sweep -->
+    <section class="stage decided" id="sweep">
+      <div class="rail"><span class="dot"></span></div>
+      <div class="node">
+        <div class="nhead"><h2>1 · What counts as a sweep</h2><span class="id">AL-04</span><span class="pill p-pick">picked</span><span class="pill p-open">1 follow-up</span></div>
+        <p class="evidence">7 Jul 01:30 LONG: the low pokes below the frozen range edge and closes back inside, but the 01:15 candle had already gone lower. The 16:15 LONG has the same shape.</p>
+        <div class="eq">low 4132.30 &lt; frozen lower 4137.97   → frozen-range sweep = yes
+low 4132.30 &gt; 01:15 low 4125.77        → no new low taken</div>
+        <ul class="branches">
+          <li class="dropped">
+            <div class="btitle">Frozen-range reclaim only <span class="pill p-today">code today</span><span class="pill p-drop">not chosen as the only rule</span></div>
+            <div class="bnote">Any poke past the frozen edge that closes back inside counts. 01:30 is a sweep.</div>
+          </li>
+          <li class="dropped">
+            <div class="btitle">Level used up once taken <span class="pill p-drop">not chosen as the only rule</span></div>
+            <div class="bnote">A level can be swept once. 01:30 is not a sweep. Same rule the feature slots follow since F-112 (MKT-E01).</div>
+          </li>
+          <li class="chosen">
+            <div class="btitle">Keep both as named profiles <span class="pill p-pick">your pick</span></div>
+            <div class="bnote">Both definitions exist under their own names and are measured side by side.</div>
+            <div class="followup">Open: which profile does the engine use by default?</div>
+            <ul class="branches">
+              <li><div class="btitle">Level used up once <span class="pill p-open">recommended</span></div><div class="bnote">Frozen-range reclaim stays as the comparison variant.</div></li>
+              <li><div class="btitle">Frozen-range reclaim</div><div class="bnote">Default unchanged; level-once is the variant.</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Same candle -->
+    <section class="stage decided" id="same-candle">
+      <div class="rail"><span class="dot"></span></div>
+      <div class="node">
+        <div class="nhead"><h2>2 · Can one candle be sweep and displacement</h2><span class="id">AL-03</span><span class="pill p-pick">picked</span><span class="pill p-open">1 follow-up</span></div>
+        <p class="evidence">The 01:30 candle body would pass the displacement size test, but today the engine uses that candle only as the sweep. The 13 later displacement candidates all fail and the setup resets at 05:00.</p>
+        <div class="eq">body 9.50 ≥ displacement minimum 8.46771</div>
+        <ul class="branches">
+          <li class="dropped">
+            <div class="btitle">One stage per candle <span class="pill p-today">code today</span><span class="pill p-drop">not chosen</span></div>
+            <div class="bnote">A candle moves the setup at most one step.</div>
+          </li>
+          <li class="chosen">
+            <div class="btitle">Allow sweep + displacement on one candle <span class="pill p-pick">your pick</span></div>
+            <div class="bnote">Fixed order: sweep first, then displacement. This changes the strategy and needs its own test run.</div>
+            <div class="followup">Open: how far can one candle go?</div>
+            <ul class="branches">
+              <li><div class="btitle">Sweep + displacement only <span class="pill p-open">recommended</span></div><div class="bnote">Expansion, retest and confirmation still need later candles.</div></li>
+              <li><div class="btitle">Any steps, in order</div><div class="bnote">One candle may pass through every stage its numbers allow.</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. Retest zone and cancel line -->
+    <section class="stage decided" id="retest">
+      <div class="rail"><span class="dot"></span></div>
+      <div class="node">
+        <div class="nhead"><h2>3 · Retest zone and the setup-failed line</h2><span class="id">AL-01</span><span class="pill p-pick">picked</span><span class="pill p-open">1 follow-up</span></div>
+        <p class="evidence">Today the retest zone sits near the swept edge, about 100% back through the displacement, but the setup is cancelled at 50% back. The zone is past the cancel line, so retests almost never happen (10 of 10 setups in the one-month trace).</p>
+        <div class="eq">config: setup.retest_reference = swept_edge, crt_engine.retrace_reset_pct = 0.5
+13:30 SHORT: retest needs close ≥ 4170.3525, reset starts at 4168.16 → no overlap</div>
+        <ul class="branches">
+          <li class="dropped">
+            <div class="btitle">Edge zone, cancel at 50% <span class="pill p-today">code today</span><span class="pill p-drop">not chosen</span></div>
+            <div class="bnote">Zone and cancel line contradict each other.</div>
+          </li>
+          <li class="dropped">
+            <div class="btitle">30–70% pullback, cancel at 100% <span class="pill p-drop">not chosen</span></div>
+            <div class="bnote">Pullback into the displacement candle; fails on a close back past its open. Earlier small trials: 0 trades at 75% and 100%.</div>
+          </li>
+          <li class="chosen">
+            <div class="btitle">Edge zone, cancel past the sweep wick <span class="pill p-pick">your pick</span></div>
+            <div class="bnote">Keep the retest near the swept edge. The setup fails only beyond the sweep's wick extreme, so zone and cancel line no longer overlap.</div>
+            <div class="followup">Open: what triggers the fail?</div>
+            <ul class="branches">
+              <li><div class="btitle">Candle closes beyond the wick extreme <span class="pill p-open">recommended</span></div><div class="bnote">Checkable from candle closes; a brief poke does not kill the setup.</div></li>
+              <li><div class="btitle">Any trade beyond it</div><div class="bnote">A wick touch cancels. Stricter; matches where a stop would be hit.</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Run-away during confirmation -->
+    <section class="stage pending" id="run-away">
+      <div class="rail"><span class="dot"></span></div>
+      <div class="node">
+        <div class="nhead"><h2>4 · Price runs away before confirmation</h2><span class="id">AL-02</span><span class="pill p-open">open</span></div>
+        <p class="evidence">7 Jul, 75% research run: the setup reached RETEST at 00:15, then price ran past the 1.618 extension and the setup was reset at 00:30, before any confirmation entry.</p>
+        <div class="eq">config: crt_engine.extension_reset_fib = 1.618
+00:15 RETEST → 00:30 RANGE, extension level 4150.61110</div>
+        <ul class="branches">
+          <li>
+            <div class="btitle">Cancel, with a named reason <span class="pill p-today">code today (outcome)</span><span class="pill p-open">recommended</span></div>
+            <div class="bnote">No trade. Record "ran away before confirmation" instead of a generic reset label. Avoids chasing a move that has already happened.</div>
+          </li>
+          <li>
+            <div class="btitle">Stay eligible</div>
+            <div class="bnote">Keep waiting for a confirmation candle after the run. Can enter far from the zone with a wider stop.</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Entry -->
+    <section class="stage decided" id="entry">
+      <div class="rail"><span class="dot"></span></div>
+      <div class="node">
+        <div class="nhead"><h2>5 · When the trade is entered</h2><span class="id">AL-05</span><span class="pill p-pick">picked</span></div>
+        <p class="evidence">Today entry is the close of the candle that confirms the retest. A resting order inside the zone would fill within a candle, which candle data alone cannot prove.</p>
+        <div class="eq">config: setup.entry_semantics = approval_bar_close</div>
+        <ul class="branches">
+          <li class="chosen">
+            <div class="btitle">Confirmation candle close <span class="pill p-today">code today</span><span class="pill p-pick">your pick</span></div>
+            <div class="bnote">No change to the code. Every entry can be checked from candle closes.</div>
+          </li>
+          <li class="dropped">
+            <div class="btitle">Resting order in the zone <span class="pill p-drop">not chosen</span></div>
+            <div class="bnote">Better price, but fill timing inside the candle is unknown from OHLC.</div>
+          </li>
+        </ul>
+        <p class="evidence">Still to check: the premium/discount zone gate has not been re-checked against the edge retest zone chosen in step 3.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>Sources: <code>docs/research/alignment_tracker.json</code> (AL-01 to AL-05, cases 01–11), <code>docs/research/chart_code_alignment_findings_20261104.md</code>, active config <code>v2_htfcrt_2026_08</code>.</p>
+    <p>Next: answer the four open follow-ups, record the rules, then measure a per-bar match rate between the written rules and the engine on a short slice.</p>
+  </footer>
+</main>
+</body>
+</html>

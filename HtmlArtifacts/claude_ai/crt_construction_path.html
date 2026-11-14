@@ -1,0 +1,636 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CRT Construction Path</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; the state ledger breaks wide in its own scroller. Engine = steel blue, resolver = amber, shared rule = green. */
+:root {
+  --bg: #f5f6f7;
+  --surface: #ffffff;
+  --ink: #1b2329;
+  --muted: #5b6770;
+  --line: #d9dee2;
+  --engine: #2f5d8a;
+  --engine-soft: #e3ecf5;
+  --resolver: #a3620a;
+  --resolver-soft: #f7ecdc;
+  --shared: #2e7d4f;
+  --shared-soft: #e1f1e7;
+  --warn: #b0362b;
+  --warn-soft: #f8e3e0;
+  --code-bg: #eef1f3;
+  --st-range: #c9d1d7; --st-sweep: #e2a33b; --st-displacement: #d9713a; --st-expansion: #4f86c0;
+  --st-retest: #8a63c7; --st-execution: #2e8b57; --st-resolution: #3aa0a0;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12171b; --surface: #1a2126; --ink: #e4e9ec; --muted: #9aa6ae; --line: #2c363d;
+  --engine: #8db6df; --engine-soft: #1d2c3a; --resolver: #e6ad5c; --resolver-soft: #33281a;
+  --shared: #7fcf9e; --shared-soft: #1a3024; --warn: #ef8f84; --warn-soft: #3a201d; --code-bg: #222b31;
+  --st-range: #3a464f; --st-sweep: #c98b2a; --st-displacement: #c0612e; --st-expansion: #5d93cf; --st-retest: #9b78d6; --st-execution: #3fa56b; --st-resolution: #45b3b3;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12171b; --surface: #1a2126; --ink: #e4e9ec; --muted: #9aa6ae; --line: #2c363d;
+  --engine: #8db6df; --engine-soft: #1d2c3a; --resolver: #e6ad5c; --resolver-soft: #33281a;
+  --shared: #7fcf9e; --shared-soft: #1a3024; --warn: #ef8f84; --warn-soft: #3a201d; --code-bg: #222b31;
+  --st-range: #3a464f; --st-sweep: #c98b2a; --st-displacement: #c0612e; --st-expansion: #5d93cf; --st-retest: #9b78d6; --st-execution: #3fa56b; --st-resolution: #45b3b3;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+section { display: grid; gap: 16px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: 19px; color: var(--ink); }
+.note { color: var(--muted); font-size: 14px; }
+
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--f-mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.chip.ok { border-color: var(--shared); color: var(--shared); }
+.chip.wip { border-color: var(--resolver); color: var(--resolver); }
+.chip.no { border-color: var(--warn); color: var(--warn); }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.role { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.role ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.role.engine { border-top: 4px solid var(--engine); }
+.role.resolver { border-top: 4px solid var(--resolver); }
+.role.combined { border-top: 4px solid var(--shared); }
+.tag { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+.engine .tag, .t-engine { color: var(--engine); }
+.resolver .tag, .t-resolver { color: var(--resolver); }
+.combined .tag, .t-shared { color: var(--shared); }
+
+ol.order { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: step; }
+ol.order li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+ol.order li::before { content: counter(step); font-family: var(--f-mono); font-weight: 600; color: var(--engine); background: var(--engine-soft); border-radius: 6px; text-align: center; padding: 2px 0; }
+
+.scroller { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+.ledger { min-width: 1040px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+thead th { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--bg); position: sticky; top: 0; }
+th.c-engine { color: var(--engine); } th.c-resolver { color: var(--resolver); } th.c-shared { color: var(--shared); }
+tbody tr:last-child td { border-bottom: 0; }
+td.state { font-family: var(--f-display); font-weight: 700; white-space: nowrap; }
+td.state small { display: block; font-family: var(--f-body); font-weight: 400; color: var(--muted); font-size: 12.5px; white-space: normal; max-width: 14ch; }
+td.rule { background: var(--shared-soft); }
+td ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; }
+.diff { display: block; margin-top: 6px; color: var(--warn); font-size: 13.5px; }
+.diff::before { content: "Differs: "; font-weight: 600; }
+
+.flow { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.flow pre.mermaid { margin: 0; min-width: 640px; background: transparent; }
+
+.buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.bucket { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.bucket b { font-family: var(--f-display); }
+.callout { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.callout.info { border-left-color: var(--engine); background: var(--engine-soft); }
+footer { color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+
+.lc-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-tabs button { font: 600 14px var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.lc-tabs button[aria-selected="true"] { border-color: var(--engine); color: var(--engine); background: var(--engine-soft); }
+.lc-chart { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow-x: auto; }
+.lc-chart svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.lc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.lc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lc-legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.lc-detail { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; min-height: 150px; }
+.lc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lc-head span { color: var(--muted); font-size: 13px; }
+.lc-chip { color: #fff; font-family: var(--f-mono); font-size: 11.5px; padding: 2px 8px; border-radius: 4px; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.lc-kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px; font-size: 14px; }
+.lc-kv span { color: var(--muted); font-family: var(--f-mono); font-size: 12px; padding-top: 2px; }
+.lc-kv b { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lc-ev ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.lc-steps { display: grid; gap: 8px; }
+.lc-step { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--st-range); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 15px; }
+.lc-step.s-sweep { border-left-color: var(--st-sweep); } .lc-step.s-disp { border-left-color: var(--st-displacement); }
+.lc-step.s-exp { border-left-color: var(--st-expansion); } .lc-step.s-retest { border-left-color: var(--st-retest); }
+.lc-step.s-exec { border-left-color: var(--st-execution); } .lc-step.s-res { border-left-color: var(--st-resolution); }
+.lc-step.s-reset { border-left-color: var(--warn); }
+.lc-bar { font-family: var(--f-mono); font-weight: 600; color: var(--muted); font-size: 13px; padding-top: 2px; }
+@media (max-width: 520px) { .lc-step { grid-template-columns: 1fr; gap: 4px; } .lc-kv { grid-template-columns: 1fr; gap: 0; } }
+a { color: var(--engine); }
+:focus-visible { outline: 2px solid var(--engine); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:14px">
+  <div class="eyebrow">Tradelatest · XAUUSD M15 · CRT construction · 17 Oct 2026</div>
+  <h1>CRT Construction Path</h1>
+  <p class="lead">The engine is static: a fixed per-bar procedure that also owns resets, shadow memory, confirmation, trades and positions. The resolver is dynamic: a rule list read from config. The target is one construction path that keeps the engine's capabilities and writes the rules the resolver's way. There is then nothing left for the two to disagree about.</p>
+  <div class="status">
+    <span class="chip ok">B0–B2 committed (3d513b41)</span>
+    <span class="chip wip">B3–B6a uncommitted, completion BLOCKED</span>
+    <span class="chip wip">B6b run binding in progress</span>
+    <span class="chip no">not production-eligible</span>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">Who does what</div>
+  <h2>Engine, resolver, and the combined path</h2>
+  <div class="roles">
+    <div class="role engine">
+      <span class="tag">Engine · static</span>
+      <h3><code>CRTEngine.process_candle</code></h3>
+      <ul>
+        <li>Builds states from raw OHLC and its own ATR (SMA14 of true range, price units, FM-074).</li>
+        <li>Owns the setup reset rules: live-trade guard, HTF-flip protection, 50% retrace, 1.618 extension.</li>
+        <li>Owns shadow memory: a displacement killed by an HTF flip can resume later.</li>
+        <li>Owns soft confirmation, trade building, EXECUTION and RESOLUTION from real trade events.</li>
+      </ul>
+    </div>
+    <div class="role resolver">
+      <span class="tag">Resolver · dynamic</span>
+      <h3><code>CRTStateResolver.resolve</code></h3>
+      <ul>
+        <li>Reads states from <code>market_crt_states.yaml</code>: <code>when:</code> blocks over feature states plus continuous gates.</li>
+        <li>Uses the feature vector; ATR is the vector's <code>atr × close</code>, a different producer.</li>
+        <li>Holds states across bars with a "sticky dwell" rule instead of an event-driven state machine.</li>
+        <li>Has no trade: EXECUTION comes from a score threshold and RESOLUTION from a heuristic.</li>
+      </ul>
+    </div>
+    <div class="role combined">
+      <span class="tag">Combined path · target</span>
+      <h3><code>CRTConstructor.step</code></h3>
+      <ul>
+        <li>One builder, one <code>SetupContext</code> for setup memory (B2).</li>
+        <li>Rule order and handlers come from <code>construction_policy</code> in the YAML (B3).</li>
+        <li>Engine services keep confirmation, trades and positions; the handover is locked (B4d/e).</li>
+        <li>The resolver becomes a reader of the same step for traces and charts (B5a–c).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Inside one M15 bar</div>
+  <h2>Engine order per candle</h2>
+  <ol class="order">
+    <li><span><b>Setup reset check.</b> <code>evaluate_setup_reset</code>: no reset with a live trade; after an HTF flip EXPANSION and RETEST are protected; on the same clock, reset on a 50% retrace or the 1.618 extension.</span></li>
+    <li><span><b>Trade management.</b> An open trade is walked for TP1, TP2 and SL. A close moves EXECUTION to RESOLUTION.</span></li>
+    <li><span><b>Mode C founding (optional).</b> A resolver-recorded RETEST can be installed here when the engine is idle.</span></li>
+    <li><span><b>Construction step.</b> <code>CRTConstructor.step</code> runs the structural states RANGE to EXPIRED, in declared priority. Every committed hop is recorded separately from the displayed state.</span></li>
+    <li><span><b>Soft confirmation.</b> After RETEST, up to <code>soft_conf_max_candles</code> bars to approve. Approval builds the trade (EXECUTION); a timeout resets to RANGE.</span></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">The state ledger</div>
+  <h2>How each state is built</h2>
+  <p class="note">Green column = the rule function both sides call, where one exists. Red notes = places where the resolver still differs from the engine, read from <code>crt_state_resolver.py</code> on 17 Oct.</p>
+  <div class="scroller">
+    <table class="ledger">
+      <thead><tr>
+        <th>State</th>
+        <th class="c-engine">Engine builds it by</th>
+        <th class="c-resolver">Resolver builds it by</th>
+        <th class="c-shared">Transition rule</th>
+        <th>FM status</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="state">RANGE<small>ground state</small></td>
+          <td>Frozen <code>h_ref</code>/<code>l_ref</code> from the HTF parent range, tagged with its clock id. Shadow TTL ticks down here.</td>
+          <td>Range rebuilt from its OHLC buffer when the HTF clock advances. Also the fall-through when no rule matches.<span class="diff">a passive RANGE match does not end a sticky state</span></td>
+          <td class="rule">Entered by any reset. Shadow tick: <code>shadow_ttl_tick</code>.</td>
+          <td>Not a quantity. Structural object (CT-009).</td>
+        </tr>
+        <tr>
+          <td class="state">SWEEP<small>liquidity taken</small></td>
+          <td><code>detect_sweep</code>: <code>high &gt; h_ref</code> and <code>close &lt; h_ref</code> gives SHORT; <code>low &lt; l_ref</code> and <code>close &gt; l_ref</code> gives LONG.</td>
+          <td><code>_detect_htf_range_sweep</code> calls the same <code>_swept_high/_swept_low</code> helpers. Founding from RANGE skips the YAML <code>when:</code> block.</td>
+          <td class="rule">Exit on age <code>&gt; max_sweep_age_candles</code> (<code>sweep_age_exceeded</code>, both sides strict) or an HTF-flip reset.</td>
+          <td><b>Unregistered.</b> FM-090..093 test swing levels, not the HTF range edge. Candidate: new SP predicate.</td>
+        </tr>
+        <tr>
+          <td class="state">SHADOW_PENDING<small>carried displacement</small></td>
+          <td>In RANGE, a pending displacement plus a sweep in the same direction. Next bar collapses SHADOW_PENDING → SWEEP → EXPANSION (both hops recorded); a direction mismatch is SHADOW_LEAK → RANGE.</td>
+          <td>Same branches.<span class="diff">unknown pending direction is allowed to resume (fail-open); the engine requires an exact match</span></td>
+          <td class="rule"><code>shadow_direction_matches</code></td>
+          <td>Memory, not a quantity.</td>
+        </tr>
+        <tr>
+          <td class="state">DISPLACEMENT<small>impulse away from the sweep</small></td>
+          <td><code>evaluate_sweep_to_displacement</code>, first failure wins: direction known → body in direction (SP-002) → close beyond the sweep price (SP-002) → body ≥ <code>atr_min_displacement</code>×ATR → sweep age → body ratio ≥ min → candle range ≥ <code>atr_multiplier_min</code>×ATR.</td>
+          <td><code>_displacement_entry_allowed</code>, its own copy: raw <code>close &gt; open</code>, age, body move, body ratio, candle range.<span class="diff">no "close beyond the sweep price" check (the F-074 half); body ratio and range skipped when missing; ATR = atr × close</span></td>
+          <td class="rule">Engine: <code>op.displacement.from_sweep</code>. Resolver not yet on it.</td>
+          <td><b>Mostly FM:</b> FM-001 body_size, FM-010 body_ratio, FM-002 candle_range, SP-002, ATR = FM-074.</td>
+        </tr>
+        <tr>
+          <td class="state">EXPANSION<small>extension past the impulse</small></td>
+          <td>Bar in direction, close beyond the displacement close, distance ≥ <code>expansion_atr_min_distance</code>×ATR. Also reached by the shadow collapse.</td>
+          <td>Same function, enabled by <code>continuous_disp_to_expansion: true</code> (since 16 Oct). Holds by sticky dwell until RETEST, TTL or reset.<span class="diff">ATR = atr × close</span></td>
+          <td class="rule"><code>evaluate_displacement_to_expansion</code> (shared)</td>
+          <td><b>Unregistered:</b> distance in ATR. The bar-direction test is raw <code>close &gt; open</code>, not SP-002.</td>
+        </tr>
+        <tr>
+          <td class="state">RETEST<small>back into the band</small></td>
+          <td>Signed depth from the swept edge ≥ floor and ≤ <code>max(retest_depth_max×range, retest_atr_depth_fraction×ATR)</code>; displacement strength ≤ max. Checked before the TTL.</td>
+          <td>Same function, also checked before the TTL. On a shadow resume the displacement range is unknown, so the strength check is skipped.</td>
+          <td class="rule"><code>evaluate_retest_geometry</code> (shared)</td>
+          <td>FM-028 used. Depth band = SP-003, <code>definition_deferred</code>. FM-021 is a different quantity.</td>
+        </tr>
+        <tr>
+          <td class="state">EXPIRED<small>one-bar archive</small></td>
+          <td>Expansion age strictly greater than the candle or hour limit. Next bar → RANGE.</td>
+          <td><code>_check_expired</code>, its own code.<span class="diff">uses <code>&gt;=</code>, one bar earlier; does not call the shared TTL function</span></td>
+          <td class="rule"><code>expansion_ttl_exceeded</code> (<code>gt_engine</code>; <code>&gt;=</code> kept as a named research variant)</td>
+          <td>Counter. Not an FM.</td>
+        </tr>
+        <tr>
+          <td class="state">EXECUTION<small>live position</small></td>
+          <td>Soft confirmation approves → <code>build_trade</code> → <code>try_retest_to_execution</code> → TRADE_OPENED. A failed build is a recorded rejection.</td>
+          <td>RETEST → EXECUTION when <code>score ≥ score_threshold</code>; fails closed with no score. Capped at <code>soft_conf_max_candles</code> from the retest bar.<span class="diff">no trade exists; this is a score label</span></td>
+          <td class="rule">Engine services only.</td>
+          <td>Meaning is <code>REPRESENTATION UNKNOWN</code> (GAP-COMPOSED-003).</td>
+        </tr>
+        <tr>
+          <td class="state">RESOLUTION<small>cycle reset</small></td>
+          <td>A trade close (TP, SL; the engine also closes at TP1) → <code>try_execution_to_resolution</code>, then RANGE.</td>
+          <td>Heuristic: the RANGE <code>when:</code> block matches, or the EXECUTION age cap runs out.<span class="diff">not tied to any trade event</span></td>
+          <td class="rule">Engine services only.</td>
+          <td>Event, not a quantity.</td>
+        </tr>
+        <tr>
+          <td class="state">Setup reset<small>cross-state</small></td>
+          <td><code>evaluate_setup_reset</code>, before construction on every bar.</td>
+          <td>HTF and session-gap lifecycle resets, plus the shared retrace/extension rule in DISPLACEMENT and EXPANSION while the HTF clock has not flipped.</td>
+          <td class="rule"><code>evaluate_retrace_extension</code> (shared)</td>
+          <td>Retrace has the shape of FM-096 (needs an equality check). The 1.618 extension has no FM.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Transition graph</div>
+  <h2>Legal moves between states</h2>
+  <div class="flow">
+<pre class="mermaid">
+flowchart LR
+  RANGE -->|"sweep of h_ref / l_ref"| SWEEP
+  RANGE -->|"sweep matches pending displacement"| SHADOW_PENDING
+  SHADOW_PENDING -->|"resume, next bar"| SWEEP
+  SWEEP -->|"shadow collapse, same bar"| EXPANSION
+  SWEEP -->|"impulse away from sweep"| DISPLACEMENT
+  DISPLACEMENT -->|"close beyond disp close, distance >= k*ATR"| EXPANSION
+  EXPANSION -->|"depth in band, strength ok"| RETEST
+  EXPANSION -->|"age > TTL"| EXPIRED
+  EXPIRED --> RANGE
+  RETEST -->|"soft confirmation approves, trade built"| EXECUTION
+  RETEST -->|"confirmation timeout"| RANGE
+  EXECUTION -->|"trade closes"| RESOLUTION
+  RESOLUTION --> RANGE
+  SWEEP -.->|"age or HTF flip"| RANGE
+  DISPLACEMENT -.->|"reset"| RANGE
+  EXPANSION -.->|"same-clock retrace / extension"| RANGE
+</pre>
+  </div>
+  <p class="note">Dashed = reset edges. RETEST beats EXPIRED on the same bar. SHADOW_PENDING → EXPANSION is not a legal edge, so the resume is recorded as two hops. Parent states (RANGE_C1, MANIPULATION_C2, DISTRIBUTION_C3) are a separate sub-graph and unchanged.</p>
+</section>
+
+<section id="lifecycle">
+  <div class="eyebrow">Worked example · synthetic gold bars through the real engine</div>
+  <h2>One setup, bar by bar</h2>
+  <p>These candles are made up, but every state and reason below was produced by the real code. The candles were fed through <code>CRTShadowEngine.from_prod_config("XAUUSD")</code>, the same <code>CRTBarDriver</code> a backtest uses: 78 warmup bars, a 16-bar HTF clock, the active <code>v2_htfcrt_2026_08</code> thresholds, and the real approval scorer. Nothing was forced. Bars are M15 in UTC, and the run starts Monday 08:00.</p>
+
+  <div class="lc-tabs" role="tablist">
+    <button type="button" id="lc-tab-main" role="tab" aria-selected="true" data-run="main">A · Pullback after the HTF flip → trade</button>
+    <button type="button" id="lc-tab-early" role="tab" aria-selected="false" data-run="early">B · Same pullback before the flip → reset</button>
+  </div>
+
+  <div class="lc-chart">
+    <svg id="lc-svg" viewBox="0 0 960 400" role="img" aria-label="Candles with the CRT state under each bar"></svg>
+  </div>
+  <div class="lc-legend" id="lc-legend"></div>
+  <div class="lc-detail" id="lc-detail" aria-live="polite"></div>
+  <p class="note">Hover or tap a candle to see what the engine did on that bar. The band under the candles is the state after the bar. Dashed lines: the range (<code>h_ref</code>/<code>l_ref</code>), the 50% retrace reset level and the 1.618 extension reset level; during the trade (bars 96 to 98, solid lines), entry 2396.00 in ink, stop 2395.38 then trail 2396.46 in red, TP1 2396.93 and TP2 2397.24 in green. RESOLUTION has no band: the engine passes through it and resets to RANGE on the same bar.</p>
+
+  <div id="lc-steps-main" class="lc-steps">
+    <div class="lc-step"><span class="lc-bar">79</span><div><b>HTF flip in RANGE → range kept at 2405 / 2395.</b> RANGE is not protected, so the clock change resets it and rebuilds the range from the last 14 bars. The box is unchanged.</div></div>
+    <div class="lc-step s-sweep"><span class="lc-bar">82</span><div><b>RANGE → SWEEP (LONG).</b> Low 2393.5 &lt; <code>l_ref</code> 2395 and close 2396.0 &gt; 2395. The sell-side was taken and price closed back inside.</div></div>
+    <div class="lc-step s-disp"><span class="lc-bar">83</span><div><b>SWEEP → DISPLACEMENT.</b> Bull body 4.8 ≥ 1.2 × ATR 3.986 = 4.78. Body ratio 0.906 ≥ 0.65. Bar range 5.3 ≥ 1.0 × ATR. Close 2401 above the sweep price 2393.5. The body clears the floor by only 0.02.</div></div>
+    <div class="lc-step s-exp"><span class="lc-bar">84</span><div><b>DISPLACEMENT → EXPANSION.</b> Bull bar, close 2403.5 &gt; displacement close 2401. Distance 2.5 ≥ 0.3 × ATR 3.95 = 1.19.</div></div>
+    <div class="lc-step s-exp"><span class="lc-bar">85–94</span><div><b>EXPANSION holds.</b> Each bar runs the reset rule first. The lowest close, 2399.2, is a retrace of (2401 − 2399.2) / 4.8 = 0.375, below 0.5. The highest close, 2403.5, is below the extension 2393.5 + 7.5 × 1.618 = 2405.64. No close enters the retest band.</div></div>
+    <div class="lc-step s-retest"><span class="lc-bar">95</span><div><b>HTF flip → EXPANSION protected → RETEST.</b> The new clock does not reset an EXPANSION. Close 2396.0 sits 1.0 above <code>l_ref</code>: floor 0.1 × ATR 3.307 = 0.33, ceiling max(0.15 × range 10, 0.3 × ATR) = 1.5. Displacement strength 5.3 / 3.307 = 1.60 ≤ 2.0. Soft confirmation opens.</div></div>
+    <div class="lc-step s-exec"><span class="lc-bar">96</span><div><b>RETEST → EXECUTION.</b> The real scorer approves. <code>build_trade</code> sets entry 2396.0 (the RETEST close, filled one bar late, F-110), stop 2395.381 (displacement low 2396.0 − 0.2 × ATR 3.093), risk 0.619, TP1 2396.928 (1.5R, breakout intent) and TP2 2397.237 (2R).</div></div>
+    <div class="lc-step s-res"><span class="lc-bar">97</span><div><b>TP1: half closed, state goes back to RANGE.</b> High 2399.5 reaches TP1. Half books +0.464 and the stop moves to 2396.464, half-way to TP1. The engine records EXECUTION → RESOLUTION → RANGE on this bar, while the other half (status TP1) keeps running.</div></div>
+    <div class="lc-step s-res"><span class="lc-bar">98</span><div><b>TP2: runner closed.</b> Total +1.083 in price, which is 0.464 + 0.619. The state was already RANGE. This bar's reset check ran while the runner was still open, so it was skipped.</div></div>
+    <div class="lc-step"><span class="lc-bar">99</span><div><b>Range finally rebuilt.</b> The range still carried clock HTF-5, because the setup and trade blocked every reset. With no trade live, the HTF-changed reset fires and the new range is 2404.5 / 2395.6.</div></div>
+  </div>
+
+  <div id="lc-steps-early" class="lc-steps" hidden>
+    <div class="lc-step s-sweep"><span class="lc-bar">82–84</span><div><b>Same SWEEP → DISPLACEMENT → EXPANSION</b> as run A, with identical numbers.</div></div>
+    <div class="lc-step s-reset"><span class="lc-bar">90</span><div><b>Pullback inside the same HTF window → reset to RANGE.</b> Close 2396.0 is a retrace of (2401 − 2396) / 4.8 = 1.04 ≥ 0.5. The reset rule runs before construction, so the RETEST check never sees this bar. Engine reason: <code>50% retrace hit (retrace=1.042)</code>. The range is rebuilt to 2404.5 / 2393.5.</div></div>
+    <div class="lc-step"><span class="lc-bar">91–94</span><div><b>No setup, no trade.</b> A close that would pass the RETEST band in run A is a reset here. Only the timing of the HTF flip differs.</div></div>
+  </div>
+  <div class="callout info">
+    <b>What the two runs show</b>
+    <span>On the same clock, any pullback deep enough to reach the retest band is also a 50%+ retrace of the displacement, so the setup resets first. A RETEST is only reachable once the HTF clock flips and protects the EXPANSION. That matches the earlier XAUUSD probe, where both real RETESTs came after a flip. It also shows the two-clock lifecycle after TP1: the state is back to RANGE while the position is still open.</span>
+  </div>
+</section>
+
+<script id="lc-data" type="application/json">{"main":[[72,"02:00",2400,2402.5,2399.0,2401.5,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[73,"02:15",2401.5,2404.0,2400.5,2403.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[74,"02:30",2403.0,2405.0,2401.5,2402.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[75,"02:45",2402.0,2403.0,2399.5,2400.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[76,"03:00",2400.0,2401.0,2397.0,2398.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[77,"03:15",2398.0,2399.5,2395.0,2396.5,"RANGE","RANGE","WARMUP/INIT",3.786,2405.0,2395.0,"04",[],null],[78,"03:30",2396.5,2399.0,2395.5,2398.5,"RANGE","RANGE","NONE",3.929,2405.0,2395.0,"04",[],null],[79,"03:45",2398.5,2401.5,2397.5,2401.0,"RANGE","RANGE","RESET",3.964,2405.0,2395.0,"05",["RESET: HTF changed: XAUUSD-HTF-000004 → XAUUSD-HTF-000005"],null],[80,"04:00",2401.0,2402.0,2399.5,2400.5,"RANGE","RANGE","NONE",3.857,2405.0,2395.0,"05",[],null],[81,"04:15",2400.5,2401.0,2397.5,2398.0,"RANGE","RANGE","NONE",3.786,2405.0,2395.0,"05",[],null],[82,"04:30",2398.0,2398.5,2393.5,2396.0,"RANGE","SWEEP","SWEEP_DETECTED",3.893,2405.0,2395.0,"05",["SWEEP","STATE_TRANSITION: Sweep @ 2393.50000 idx=20"],null],[83,"04:45",2396.2,2401.3,2396.0,2401.0,"SWEEP","DISPLACEMENT","DISPLACEMENT_CONFIRMED",3.986,2405.0,2395.0,"05",["STATE_TRANSITION: Displacement | body_ratio=0.906 wick=5.30000"],null],[84,"05:00",2401.0,2403.8,2400.8,2403.5,"DISPLACEMENT","EXPANSION","EXPANSION_CONFIRMED",3.95,2405.0,2395.0,"05",["STATE_TRANSITION: Bullish expansion | close=2403.50000 disp_close=2401.00000"],null],[85,"05:15",2403.5,2404.5,2401.5,2402.0,"EXPANSION","EXPANSION","NONE",3.914,2405.0,2395.0,"05",[],null],[86,"05:30",2402.0,2403.0,2400.0,2401.0,"EXPANSION","EXPANSION","NONE",3.879,2405.0,2395.0,"05",[],null],[87,"05:45",2401.0,2402.5,2399.5,2400.5,"EXPANSION","EXPANSION","NONE",3.843,2405.0,2395.0,"05",[],null],[88,"06:00",2400.5,2402.0,2399.0,2401.5,"EXPANSION","EXPANSION","NONE",3.771,2405.0,2395.0,"05",[],null],[89,"06:15",2403.5,2404.5,2401.5,2402.0,"EXPANSION","EXPANSION","NONE",3.664,2405.0,2395.0,"05",[],null],[90,"06:30",2402.0,2403.0,2400.0,2401.0,"EXPANSION","EXPANSION","NONE",3.629,2405.0,2395.0,"05",[],null],[91,"06:45",2401.0,2402.5,2399.5,2400.5,"EXPANSION","EXPANSION","NONE",3.557,2405.0,2395.0,"05",[],null],[92,"07:00",2400.5,2402.0,2399.0,2401.5,"EXPANSION","EXPANSION","NONE",3.379,2405.0,2395.0,"05",[],null],[93,"07:15",2401.5,2402.5,2400.0,2400.5,"EXPANSION","EXPANSION","NONE",3.271,2405.0,2395.0,"05",[],null],[94,"07:30",2400.5,2401.5,2399.0,2399.2,"EXPANSION","EXPANSION","NONE",3.271,2405.0,2395.0,"05",[],null],[95,"07:45",2399.2,2399.6,2395.6,2396.0,"EXPANSION","RETEST","RETEST_CONFIRMED",3.307,2405.0,2395.0,"06",["STATE_TRANSITION: Retest | depth_abs=1.00000 ceiling=1.50000","BEGIN_SOFT_CONF: Retest locked — evaluating soft confirmation manifold"],null],[96,"08:00",2396.0,2397.8,2395.8,2397.5,"RETEST","EXECUTION","TRADE_OPENED",3.093,2405.0,2395.0,"06",["STATE_TRANSITION: Risk approved → entering execution","TRADE_OPENED"],["OPEN",2396.0,2395.381,2396.928,2397.237,0.0]],[97,"08:15",2397.5,2399.5,2397.2,2399.2,"EXECUTION","RANGE","TRADE_TP1",2.879,2405.0,2395.0,"06",["TRADE_TP1: Trade CRT-0001 closed: TP1","STATE_TRANSITION: Trade closed: TP1","RESET: Post-resolution reset"],["TP1",2396.0,2396.464,2396.928,2397.237,0.464]],[98,"08:30",2399.2,2401.0,2398.9,2400.6,"RANGE","RANGE","TRADE_TP2",2.814,2405.0,2395.0,"06",["TRADE_TP2: Trade CRT-0001 closed: TP2","RESET: Post-resolution reset"],["TP2",2396.0,2396.464,2396.928,2397.237,1.083]],[99,"08:45",2400.6,2402.5,2400.2,2402.2,"RANGE","RANGE","RESET",2.764,2404.5,2395.6,"06",["RESET: HTF changed: XAUUSD-HTF-000005 → XAUUSD-HTF-000006"],["TP2",2396.0,2396.464,2396.928,2397.237,1.083]],[100,"09:00",2402.2,2403.4,2401.0,2401.4,"RANGE","RANGE","NONE",2.721,2404.5,2395.6,"06",[],["TP2",2396.0,2396.464,2396.928,2397.237,1.083]],[101,"09:15",2401.4,2402.0,2399.0,2399.4,"RANGE","RANGE","NONE",2.721,2404.5,2395.6,"06",[],["TP2",2396.0,2396.464,2396.928,2397.237,1.083]],[102,"09:30",2399.4,2400.0,2396.5,2397.0,"RANGE","RANGE","NONE",2.757,2404.5,2395.6,"06",[],["TP2",2396.0,2396.464,2396.928,2397.237,1.083]],[103,"09:45",2397.0,2398.0,2395.0,2395.5,"RANGE","RANGE","NONE",2.757,2404.5,2395.6,"06",[],["TP2",2396.0,2396.464,2396.928,2397.237,1.083]]],"early":[[72,"02:00",2400,2402.5,2399.0,2401.5,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[73,"02:15",2401.5,2404.0,2400.5,2403.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[74,"02:30",2403.0,2405.0,2401.5,2402.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[75,"02:45",2402.0,2403.0,2399.5,2400.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[76,"03:00",2400.0,2401.0,2397.0,2398.0,"RANGE","RANGE","WARMUP/INIT",0.0,null,null,"04",[],null],[77,"03:15",2398.0,2399.5,2395.0,2396.5,"RANGE","RANGE","WARMUP/INIT",3.786,2405.0,2395.0,"04",[],null],[78,"03:30",2396.5,2399.0,2395.5,2398.5,"RANGE","RANGE","NONE",3.929,2405.0,2395.0,"04",[],null],[79,"03:45",2398.5,2401.5,2397.5,2401.0,"RANGE","RANGE","RESET",3.964,2405.0,2395.0,"05",["RESET: HTF changed: XAUUSD-HTF-000004 → XAUUSD-HTF-000005"],null],[80,"04:00",2401.0,2402.0,2399.5,2400.5,"RANGE","RANGE","NONE",3.857,2405.0,2395.0,"05",[],null],[81,"04:15",2400.5,2401.0,2397.5,2398.0,"RANGE","RANGE","NONE",3.786,2405.0,2395.0,"05",[],null],[82,"04:30",2398.0,2398.5,2393.5,2396.0,"RANGE","SWEEP","SWEEP_DETECTED",3.893,2405.0,2395.0,"05",["SWEEP","STATE_TRANSITION: Sweep @ 2393.50000 idx=20"],null],[83,"04:45",2396.2,2401.3,2396.0,2401.0,"SWEEP","DISPLACEMENT","DISPLACEMENT_CONFIRMED",3.986,2405.0,2395.0,"05",["STATE_TRANSITION: Displacement | body_ratio=0.906 wick=5.30000"],null],[84,"05:00",2401.0,2403.8,2400.8,2403.5,"DISPLACEMENT","EXPANSION","EXPANSION_CONFIRMED",3.95,2405.0,2395.0,"05",["STATE_TRANSITION: Bullish expansion | close=2403.50000 disp_close=2401.00000"],null],[85,"05:15",2403.5,2404.5,2401.5,2402.0,"EXPANSION","EXPANSION","NONE",3.914,2405.0,2395.0,"05",[],null],[86,"05:30",2402.0,2403.0,2400.0,2401.0,"EXPANSION","EXPANSION","NONE",3.879,2405.0,2395.0,"05",[],null],[87,"05:45",2401.0,2402.5,2399.5,2400.5,"EXPANSION","EXPANSION","NONE",3.843,2405.0,2395.0,"05",[],null],[88,"06:00",2400.5,2402.0,2399.0,2401.5,"EXPANSION","EXPANSION","NONE",3.771,2405.0,2395.0,"05",[],null],[89,"06:15",2403.5,2404.5,2401.5,2402.0,"EXPANSION","EXPANSION","NONE",3.664,2405.0,2395.0,"05",[],null],[90,"06:30",2400.5,2400.8,2395.6,2396.0,"EXPANSION","RANGE","RESET",3.871,2404.5,2393.5,"05",["RESET: 50% retrace hit (retrace=1.042)"],null],[91,"06:45",2396.0,2397.8,2395.8,2397.5,"RANGE","RANGE","NONE",3.729,2404.5,2393.5,"05",[],null],[92,"07:00",2397.5,2399.5,2397.2,2399.2,"RANGE","RANGE","NONE",3.5,2404.5,2393.5,"05",[],null],[93,"07:15",2399.2,2401.0,2398.9,2400.6,"RANGE","RANGE","NONE",3.364,2404.5,2393.5,"05",[],null],[94,"07:30",2400.6,2402.5,2400.2,2402.2,"RANGE","RANGE","NONE",3.35,2404.5,2393.5,"05",[],null]]}</script>
+<script>
+(function () {
+  const DATA = JSON.parse(document.getElementById("lc-data").textContent);
+  const STATES = ["RANGE", "SWEEP", "DISPLACEMENT", "EXPANSION", "RETEST", "EXECUTION", "RESOLUTION"];
+  const svg = document.getElementById("lc-svg");
+  const detail = document.getElementById("lc-detail");
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 960, H = 400, PADL = 56, PADR = 16, TOP = 16, PLOT_H = 300, BAND_Y = 330, BAND_H = 18;
+  let current = "main", selected = null;
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(n);
+    return n;
+  }
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function stateColor(s) { return cssVar("--st-" + s.toLowerCase()) || cssVar("--muted"); }
+
+  function legend() {
+    const box = document.getElementById("lc-legend");
+    box.innerHTML = STATES.map(s => `<span><i style="background:var(--st-${s.toLowerCase()})"></i>${s}</span>`).join("");
+  }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const rows = DATA[current];
+    const lo = Math.min(...rows.map(r => r[4])) - 1.0, hi = Math.max(...rows.map(r => r[3])) + 1.0;
+    const y = p => TOP + (hi - p) / (hi - lo) * PLOT_H;
+    const step = (W - PADL - PADR) / rows.length, bw = Math.max(4, step * 0.6);
+    const x = k => PADL + step * k + step / 2;
+    const ink = cssVar("--ink"), muted = cssVar("--muted"), line = cssVar("--line");
+
+    // grid + price axis
+    for (let p = Math.ceil(lo); p <= hi; p += 2) {
+      el("line", { x1: PADL, x2: W - PADR, y1: y(p), y2: y(p), stroke: line, "stroke-width": 1 });
+      const t = el("text", { x: PADL - 6, y: y(p) + 4, "text-anchor": "end", fill: muted, "font-size": 11, style: "font-family:var(--f-mono)" });
+      t.textContent = p.toFixed(0);
+    }
+    // HTF window boundaries
+    rows.forEach((r, k) => {
+      if (k > 0 && r[12] !== rows[k - 1][12]) {
+        el("line", { x1: x(k) - step / 2, x2: x(k) - step / 2, y1: TOP, y2: BAND_Y + BAND_H, stroke: muted, "stroke-width": 1, "stroke-dasharray": "2 3" });
+        const t = el("text", { x: x(k) - step / 2 + 4, y: TOP + 10, fill: muted, "font-size": 10.5, style: "font-family:var(--f-mono)" });
+        t.textContent = "HTF-" + Number(r[12]);
+      }
+    });
+    // level lines (segment spans)
+    function seg(k0, k1, price, color, label, dash) {
+      el("line", { x1: x(k0) - step / 2, x2: x(k1) + step / 2, y1: y(price), y2: y(price), stroke: color, "stroke-width": 1.4, "stroke-dasharray": dash || "5 4" });
+      if (label) {
+        const t = el("text", { x: x(k1) + step / 2 - 2, y: y(price) - 4, "text-anchor": "end", fill: color, "font-size": 10.5, style: "font-family:var(--f-mono)" });
+        t.textContent = label;
+      }
+    }
+    // range spans: contiguous runs of the same (h_ref, l_ref)
+    let s0 = null;
+    rows.forEach((r, k) => {
+      const key = r[10] === null ? null : r[10] + "/" + r[11];
+      const next = rows[k + 1];
+      const nkey = next && next[10] !== null ? next[10] + "/" + next[11] : null;
+      if (key && s0 === null) s0 = k;
+      if (key && key !== nkey) {
+        seg(s0, k, r[10], cssVar("--engine"), "h_ref " + r[10]);
+        seg(s0, k, r[11], cssVar("--engine"), "l_ref " + r[11]);
+        s0 = null;
+      }
+    });
+    const idx = i => rows.findIndex(r => r[0] === i);
+    const kd = idx(83);
+    if (kd >= 0) {
+      const kEnd = current === "main" ? idx(95) : idx(90);
+      seg(kd, kEnd, 2398.6, cssVar("--warn"), "50% retrace 2398.6", "2 3");
+      seg(kd, kEnd, 2405.64, cssVar("--warn"), "1.618 ext 2405.64", "2 3");
+    }
+    if (current === "main") {
+      const k0 = idx(96), k1 = idx(98);
+      seg(k0, k1, 2396.0, ink, null, "1 0");
+      seg(k0, idx(97), 2395.381, cssVar("--warn"), null, "1 0");
+      seg(idx(97), k1, 2396.464, cssVar("--warn"), null, "1 0");
+      seg(k0, k1, 2396.928, cssVar("--shared"), null, "1 0");
+      seg(k0, k1, 2397.237, cssVar("--shared"), null, "1 0");
+    }
+    // candles + state band + hit areas
+    rows.forEach((r, k) => {
+      const [i, ts, o, h, l, c, before, after] = r;
+      const up = c >= o, col = up ? cssVar("--shared") : cssVar("--warn");
+      el("line", { x1: x(k), x2: x(k), y1: y(h), y2: y(l), stroke: col, "stroke-width": 1.2 });
+      el("rect", { x: x(k) - bw / 2, y: y(Math.max(o, c)), width: bw, height: Math.max(1.2, Math.abs(y(o) - y(c))), fill: up ? col : col, "fill-opacity": up ? 0.35 : 0.85, stroke: col, "stroke-width": 1 });
+      el("rect", { x: x(k) - step / 2 + 0.5, y: BAND_Y, width: step - 1, height: BAND_H, fill: stateColor(after), rx: 2 });
+      if (r[8] !== "NONE" && r[8] !== "WARMUP/INIT") {
+        el("circle", { cx: x(k), cy: BAND_Y + BAND_H + 9, r: 3, fill: ink });
+      }
+      if (k % 2 === 0) {
+        const t = el("text", { x: x(k), y: H - 8, "text-anchor": "middle", fill: muted, "font-size": 10, style: "font-family:var(--f-mono)" });
+        t.textContent = i;
+      }
+      const hit = el("rect", { x: x(k) - step / 2, y: TOP, width: step, height: BAND_Y + BAND_H - TOP + 14, fill: "transparent", tabindex: 0, "data-k": k, style: "cursor:pointer" });
+      hit.addEventListener("mouseenter", () => show(k));
+      hit.addEventListener("focus", () => show(k));
+      hit.addEventListener("click", () => show(k));
+    });
+    const lab = el("text", { x: PADL - 6, y: BAND_Y + 13, "text-anchor": "end", fill: muted, "font-size": 10.5, style: "font-family:var(--f-mono)" });
+    lab.textContent = "state";
+    const bl = el("text", { x: PADL - 6, y: H - 8, "text-anchor": "end", fill: muted, "font-size": 10, style: "font-family:var(--f-mono)" });
+    bl.textContent = "bar";
+    show(selected !== null && selected < rows.length ? selected : defaultBar());
+  }
+
+  function defaultBar() {
+    const rows = DATA[current];
+    const target = current === "main" ? 95 : 90;
+    return Math.max(0, rows.findIndex(r => r[0] === target));
+  }
+
+  function show(k) {
+    selected = k;
+    const r = DATA[current][k];
+    const [i, ts, o, h, l, c, before, after, action, atr, href, lref, htf, events, trade] = r;
+    const chip = s => `<span class="lc-chip" style="background:var(--st-${s.toLowerCase()})">${s}</span>`;
+    const ev = events.length ? `<ul>${events.map(e => `<li><code>${e.replace(/</g, "&lt;")}</code></li>`).join("")}</ul>` : `<p class="note">No events on this bar.</p>`;
+    const tr = trade ? `<div class="lc-kv"><span>trade</span><b>${trade[0]} · entry ${trade[1]} · SL ${trade[2]} · TP1 ${trade[3]} · TP2 ${trade[4]} · pnl ${trade[5]}</b></div>` : "";
+    detail.innerHTML = `
+      <div class="lc-head"><b>Bar ${i}</b><span>${ts} UTC · HTF-${Number(htf)}</span>${chip(before)}<span>→</span>${chip(after)}<code>${action}</code></div>
+      <div class="lc-kv"><span>OHLC</span><b>${o} / ${h} / ${l} / ${c}</b></div>
+      <div class="lc-kv"><span>ATR (price)</span><b>${atr}</b></div>
+      <div class="lc-kv"><span>range</span><b>${href === null ? "not formed yet (warmup)" : href + " / " + lref}</b></div>
+      ${tr}
+      <div class="lc-ev">${ev}</div>`;
+  }
+
+  document.querySelectorAll(".lc-tabs button").forEach(b => b.addEventListener("click", () => {
+    current = b.dataset.run; selected = null;
+    document.querySelectorAll(".lc-tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    document.getElementById("lc-steps-main").hidden = current !== "main";
+    document.getElementById("lc-steps-early").hidden = current !== "early";
+    draw();
+  }));
+  legend();
+  draw();
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", draw);
+  }
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+
+<section>
+  <div class="eyebrow">After the migration</div>
+  <h2>Extract each state's recipe and map it to FM IDs</h2>
+  <p>The rules already sit in pure functions (<code>crt_transition_ops.py</code>, <code>expansion_geometry.py</code>, <code>retest_geometry.py</code>, <code>reset_geometry.py</code>). Each quantity they use falls into one of four buckets.</p>
+  <div class="buckets">
+    <div class="bucket"><b class="t-shared">1 · Already FM</b><span>Cite the ID in the policy rule. FM-001, FM-002, FM-010, FM-028, FM-074, SP-002.</span></div>
+    <div class="bucket"><b class="t-engine">2 · Same meaning, unregistered</b><span>Register a new FM or SP: expansion distance in ATR, the 1.618 extension level, the range-edge sweep.</span></div>
+    <div class="bucket"><b class="t-resolver">3 · Same name, different meaning</b><span>Keep apart: sweep vs FM-090..093, retest depth vs FM-021.</span></div>
+    <div class="bucket"><b>4 · Not a quantity</b><span>Memory, counters, clocks and TTLs stay structural. Thresholds stay config.</span></div>
+  </div>
+  <div class="callout info">
+    <b>What this buys</b>
+    <span>When every quantity has an FM, a state's recipe is FM IDs plus config thresholds in the policy YAML: the dynamic side becomes fully declarative. Research and the feature vector can then use the engine's exact quantities. Today construction from RANGE to EXPANSION uses raw OHLC and the engine's ATR; the canonical vector enters only at the RETEST commit.</span>
+  </div>
+  <div class="callout">
+    <b>Main risk: ATR units</b>
+    <span>The engine uses absolute ATR (FM-074). The resolver and the feature vector use close-relative ATR (FM-041) times close. Every mapping must state which one it uses; mixing them is the F-072 / F-109 defect class.</span>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Still open</div>
+  <h2>Before the path is purely migrated</h2>
+  <div class="roles">
+    <div class="role">
+      <h3>Resolver copies to retire</h3>
+      <ul>
+        <li>Its own DISPLACEMENT gate (missing the sweep-price check).</li>
+        <li><code>&gt;=</code> expansion expiry.</li>
+        <li>Fail-open shadow direction.</li>
+        <li>Score-based EXECUTION and heuristic RESOLUTION.</li>
+      </ul>
+    </div>
+    <div class="role">
+      <h3>Combined path gaps (B6a)</h3>
+      <ul>
+        <li>Run and feed identity (B6b, in progress).</li>
+        <li>Confirmed-position validation.</li>
+        <li>EXECUTION meaning.</li>
+        <li>Runtime selection and consumer migration.</li>
+        <li>Governance closure (census, adjudication).</li>
+      </ul>
+    </div>
+    <div class="role">
+      <h3>Timing choice</h3>
+      <ul>
+        <li>The extraction is read-only and can run now: the rule functions are stable.</li>
+        <li>Registering new FM and SP IDs waits until the path is fully migrated.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Sources: <code>src/config_layer/crt_transition_ops.py</code>, <code>expansion_geometry.py</code>, <code>retest_geometry.py</code>, <code>reset_geometry.py</code>, <code>crt_engine_v2.py</code> (<code>detect_sweep</code>, soft confirmation), <code>src/features/crt_state_resolver.py</code> (<code>_resolve_from_features</code>, entry gates, <code>_check_expired</code>, <code>_check_resolution</code>), <code>configs/formulas/market_ontology.yaml</code>.</span>
+  <span>Read on the working tree of <code>semanticos_impl</code> at 3d513b41 plus uncommitted B3–B6a. Description only: no code, config or ontology was changed.</span>
+</footer>
+
+</div>
+
+<!--claude-mermaid-runtime-begin:3477-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:pre.textContent||''};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+
+</body></html>

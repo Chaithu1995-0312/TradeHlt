@@ -1,0 +1,81 @@
+{
+ "window": "data/mt5/W2024-11-22_to_2025-01-24/XAUUSD_M15.csv",
+ "walk_corpus": "data\\mt5\\W2024-11-22_to_2025-01-24\\XAUUSD_M15.csv",
+ "walk_corpus_sha256": "4ee77a665c226c695e1d12f34caa0256e96eb4dc74584f3d0e98e3d7d8e8ca48",
+ "instrument": "XAUUSD",
+ "registry": "v2_htfcrt_2026_08",
+ "eval_start": "None",
+ "max_forward": 960,
+ "basis": "gross R, TP2 final, SL-first; no cost/account",
+ "backtest": {
+  "total_setups": 1,
+  "approved_trades": 1,
+  "rejection_reasons": {}
+ },
+ "by_state": {
+  "SWEEP": {
+   "events": 148.0,
+   "walked": 0.0,
+   "not_walked:NO_ENGINE_STOP": 148.0,
+   "mean_R": null
+  },
+  "DISPLACEMENT": {
+   "events": 39.0,
+   "walked": 39.0,
+   "sum_R": 4.563584,
+   "tp2": 14.0,
+   "stop": 24.0,
+   "timeout": 1.0,
+   "mean_R": 0.11701497435897434
+  },
+  "EXPANSION": {
+   "events": 18.0,
+   "walked": 18.0,
+   "sum_R": 1.310266,
+   "tp2": 6.0,
+   "stop": 11.0,
+   "timeout": 1.0,
+   "mean_R": 0.07279255555555555
+  },
+  "RETEST": {
+   "events": 1.0,
+   "walked": 1.0,
+   "sum_R": 2.0,
+   "tp2": 1.0,
+   "stop": 0.0,
+   "timeout": 0.0,
+   "mean_R": 2.0
+  },
+  "EXECUTION": {
+   "events": 1.0,
+   "walked": 1.0,
+   "sum_R": -1.0,
+   "tp2": 0.0,
+   "stop": 1.0,
+   "timeout": 0.0,
+   "mean_R": -1.0
+  }
+ },
+ "trade_parity": [
+  {
+   "trade_id": "CRT-0001",
+   "timestamp": "2024-12-31T16:00:00+00:00",
+   "direction": "SHORT",
+   "entry": 2625.25,
+   "sl": 2627.406285714286,
+   "tp2": 2620.9374285714284,
+   "walk_rr": -1.0,
+   "walk_exit": "SL_HIT",
+   "walk_bars": 5,
+   "walk_exit_ts": "2024-12-31 17:15:00+00:00",
+   "engine_exit_ts": "2024-12-31 17:15:00+00:00",
+   "in_ledger": true,
+   "ledger_rr_raw_field": -0.9249,
+   "ledger_rr_on_raw_risk": -0.9998674970186495,
+   "ledger_rr_net": -1.0751,
+   "ledger_exit": "STOPPED",
+   "ledger_risk_denominator": "entry_fill_to_sl__v1",
+   "match": true
+  }
+ ]
+}

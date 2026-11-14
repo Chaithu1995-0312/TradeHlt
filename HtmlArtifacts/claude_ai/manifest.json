@@ -1,0 +1,317 @@
+{
+ "downloaded_utc": "2026-11-11",
+ "artifacts": [
+  {
+   "title": "Equation Monitor",
+   "url": "https://claude.ai/artifact/4igPTXjUp38LNXNH5VXWZJ",
+   "updated": "2026-11-11",
+   "bytes": 155848,
+   "sha256": "fc889591af482a2fc5e893fa92a3eec0a2ddb8eee332dc9633e3ec18d16d13d2",
+   "file": "equation_monitor.html"
+  },
+  {
+   "title": "Target State Equation",
+   "url": "https://claude.ai/artifact/QM6zqUQPTy2WckTYh6NKij",
+   "updated": "2026-11-11",
+   "bytes": 85328,
+   "sha256": "936dff91170abba8f2925073285d7da5048ff43546bb176c3f421555c87576d6",
+   "file": "target_state_equation.html"
+  },
+  {
+   "title": "EPIC-87 Audit Tracker",
+   "url": "https://claude.ai/artifact/P3cL8gP7qBeyD15oVkhQdU",
+   "updated": "2026-11-10",
+   "bytes": 81507,
+   "sha256": "3f178ae19c7344db725ceaccdf107740002c31738c798175de665d3ce8f05c87",
+   "file": "epic_87_audit_tracker.html"
+  },
+  {
+   "title": "Codex Instruction Log",
+   "url": "https://claude.ai/artifact/WDb1fcUANSPT6N93WC9efm",
+   "updated": "2026-11-09",
+   "bytes": 56474,
+   "sha256": "e85e2dc31937ee31ffdfb3abd5da6551655f5d3eb7707ba2bbe2733df8d18bf3",
+   "file": "codex_instruction_log.html"
+  },
+  {
+   "title": "Strategy Happy Paths",
+   "url": "https://claude.ai/artifact/QmTE7utGq3kG4iE7v5Cvqg",
+   "updated": "2026-11-07",
+   "bytes": 2334867,
+   "sha256": "7821b6e3225176fb087dbff4d167be020af83f21633a654b64829cf2415f30ed",
+   "file": "strategy_happy_paths.html"
+  },
+  {
+   "title": "CRT Rule Divergence Tree",
+   "url": "https://claude.ai/artifact/YSzxrwCV52e29zZFMQoNFH",
+   "updated": "2026-11-04",
+   "bytes": 15674,
+   "sha256": "6d784f9dc114623e1248938cb1a5c0c63fff5db428afaed1a4062d3439354408",
+   "file": "crt_rule_divergence_tree.html"
+  },
+  {
+   "title": "Strategy Equation Map",
+   "url": "https://claude.ai/artifact/QWRGr9NZYeh7GejWNKMVqb",
+   "updated": "2026-11-01",
+   "bytes": 240111,
+   "sha256": "c1cd291296e6a218f0897254822a0d5a8b3644c3c3ccfdd8189051fe272dd8c5",
+   "file": "strategy_equation_map.html"
+  },
+  {
+   "title": "BTC Sweep-Reclaim Trade Log",
+   "url": "https://claude.ai/artifact/9vWxzc3bbPG1dc4aeCkcBN",
+   "updated": "2026-10-31",
+   "bytes": 377666,
+   "sha256": "ef3d9c3535f7effdcfddab61cb7b4291a6dbdf27c1287a511bc24c78c4fab2d7",
+   "file": "btc_sweep_reclaim_trade_log.html"
+  },
+  {
+   "title": "TP2-Final Trade Equation",
+   "url": "https://claude.ai/artifact/WkrbtS41dePowo7zEvR4jz",
+   "updated": "2026-10-30",
+   "bytes": 32109,
+   "sha256": "7a1c733db14abb2370841fbd02bd43f78f5b7039a1e51e6dc6dfa5a673d3acb0",
+   "file": "tp2_final_trade_equation.html"
+  },
+  {
+   "title": "TP2-Final Trade Equation (2)",
+   "url": "https://claude.ai/artifact/WomNTq9SRguc2UigU9Rj6g",
+   "updated": "2026-10-30",
+   "bytes": 32109,
+   "sha256": "7a1c733db14abb2370841fbd02bd43f78f5b7039a1e51e6dc6dfa5a673d3acb0",
+   "file": "tp2_final_trade_equation_2.html"
+  },
+  {
+   "title": "S15 OHLC Equations",
+   "url": "https://claude.ai/artifact/1TAEf2rN1nSRcTnKcqcYqc",
+   "updated": "2026-10-28",
+   "bytes": 36631,
+   "sha256": "164488678770b2c6953177a8db3fdedfb5210cf4b97d5ef07aea86a1afe95ca1",
+   "file": "s15_ohlc_equations.html"
+  },
+  {
+   "title": "EPIC-86 Review Status",
+   "url": "https://claude.ai/artifact/GHzkieeL3hfEtvUsr5XYwP",
+   "updated": "2026-10-26",
+   "bytes": 221914,
+   "sha256": "47abe7bdf240697a635cf1d9bb53eb843f49b93fe1edd393265fbe20592dc25e",
+   "file": "epic_86_review_status.html"
+  },
+  {
+   "title": "Divergence Branches",
+   "url": "https://claude.ai/artifact/AZnzfViBRctbrFARiCdBrt",
+   "updated": "2026-10-20",
+   "bytes": 1785276,
+   "sha256": "38b887790219d274fcd9f0f45a915582192febb9aabb4c9fc292e879e0bb61c4",
+   "file": "divergence_branches.html"
+  },
+  {
+   "title": "Local Marketing Platform Design Plan",
+   "url": "https://claude.ai/artifact/QivzVNXWRZ3hd91hvNnimi",
+   "updated": "2026-10-20",
+   "bytes": 28956,
+   "sha256": "391c8ea68a6721dd8542d09ac774057eea2b9a10d88991d029fa49822f24d63d",
+   "note": "Docs-type artifact: page file is the Docs app shell; content exported separately"
+  },
+  {
+   "title": "CRT Construction Path",
+   "url": "https://claude.ai/artifact/2WTwD8FJTedsbXxGQ1gz7t",
+   "updated": "2026-10-17",
+   "bytes": 50554,
+   "sha256": "b2cc1642a1a6651bd5bb3be226c292b11ce5a035c29ac8aa35ad6599c37264f5",
+   "file": "crt_construction_path.html"
+  },
+  {
+   "title": "CRT State Formation",
+   "url": "https://claude.ai/artifact/Scd4jZKVYun2rGhBV7pE4K",
+   "updated": "2026-10-16",
+   "bytes": 23388,
+   "sha256": "68a6f986daa932e44e85f2013640643c6d340f94f7b7ee6b9f7934276414dd2b",
+   "file": "crt_state_formation.html"
+  },
+  {
+   "title": "BTCUSD Bar Features",
+   "url": "https://claude.ai/artifact/ATxQE1xJHTHNG7hYT1D9TT",
+   "updated": "2026-10-14",
+   "bytes": 1368974,
+   "sha256": "a05ad4d49c1e82efed8e69d148c3730c74e143b96ad9239df4df116ab1ec440f",
+   "file": "btcusd_bar_features.html"
+  },
+  {
+   "title": "Entry Stop Target Trace",
+   "url": "https://claude.ai/artifact/2exkNTDsRCfVTbHni9GzzY",
+   "updated": "2026-10-15",
+   "bytes": 21151,
+   "sha256": "8e826820614c67c29ca3228aaab94ef315f72c8b1ab0cd414042b7cc50000439",
+   "file": "entry_stop_target_trace.html"
+  },
+  {
+   "title": "XAUUSD Bar Features",
+   "url": "https://claude.ai/artifact/Vjb2nDRmoebsxfswGwen7W",
+   "updated": "2026-10-08",
+   "bytes": 866722,
+   "sha256": "0c42685151370a69018dbef6bd8e59a1cee53e7c75799cf1607d10b849116317",
+   "file": "xauusd_bar_features.html"
+  },
+  {
+   "title": "H4 Long Holdout Ledger",
+   "url": "https://claude.ai/artifact/HR2YurD39GWZd5QneVPjMJ",
+   "updated": "2026-10-14",
+   "bytes": 152480,
+   "sha256": "bbb1c5a951fda3988ea5853c579ae393debe4f5922bbfd3ab924809508a7f0f9",
+   "file": "h4_long_holdout_ledger.html"
+  },
+  {
+   "title": "PDH-PDL Weekly-Open Backtest",
+   "url": "https://claude.ai/artifact/DwR7b67EdJhSMoc4d4UyB2",
+   "updated": "2026-09-25",
+   "bytes": 85549,
+   "sha256": "862f924df170851af952e1e50105c0402f07b62556db60257626933c2a5f9c27",
+   "file": "pdh_pdl_weekly_open_backtest.html"
+  },
+  {
+   "title": "Tradelatest Topic Atlas",
+   "url": "https://claude.ai/artifact/4rRPJbC82JHA3qEdfFFhRT",
+   "updated": "2026-09-08",
+   "bytes": 20256,
+   "sha256": "4f5cced643a10c5463fcfa501dcd8c2375cd6af196e24fed5da24e8763366588",
+   "file": "tradelatest_topic_atlas.html"
+  },
+  {
+   "title": "Tradelatest Architecture",
+   "url": "https://claude.ai/artifact/4m6r3SjjuRjfCzACraLgRq",
+   "updated": "2026-09-05",
+   "bytes": 66960,
+   "sha256": "1fd9bdc366fe5df4f115366955b7e02076cb39adcf4dc6bc890f2c3f17dd4cce",
+   "file": "tradelatest_architecture.html"
+  },
+  {
+   "title": "Tradelatest Capability Gaps",
+   "url": "https://claude.ai/artifact/E2kFEW2gXtqpGC5UFAfUTr",
+   "updated": "2026-09-02",
+   "bytes": 62856,
+   "sha256": "e123c8320f971d738b4f485a7c64e4c32b3e7482f9488d70f94f2156e71ae397",
+   "file": "tradelatest_capability_gaps.html"
+  },
+  {
+   "title": "Reading the Gold Experiments (Copy)",
+   "url": "https://claude.ai/artifact/2ZBJNEafd7e8sWJ5sztzwT",
+   "updated": "2026-08-21",
+   "bytes": 46980,
+   "sha256": "06d2a855bbe2dfe6be6d404e59f99070f167137717adc6bac4a42276d8330c42",
+   "file": "reading_the_gold_experiments_copy.html"
+  },
+  {
+   "title": "Pricing the Discretion",
+   "url": "https://claude.ai/artifact/CX2K6q9byzTSVnb2Htosgw",
+   "updated": "2026-08-21",
+   "bytes": 23256,
+   "sha256": "95bfe13a79008048bb79f796bc053efd4c38cdce6aa77c57de61f283068505b4",
+   "file": "pricing_the_discretion.html"
+  },
+  {
+   "title": "CRT Divergence Trace",
+   "url": "https://claude.ai/artifact/BuNZuNw4uEueQZz8xmcu2v",
+   "updated": "2026-08-21",
+   "bytes": 33629,
+   "sha256": "37249568bada37a90cbb2bdcaa170084c95626c8b97f3393513e4a313721e31f",
+   "file": "crt_divergence_trace.html"
+  },
+  {
+   "title": "Reading the Gold Experiments",
+   "url": "https://claude.ai/artifact/3ZVvkWkQdddr3tKrBRWr2X",
+   "updated": "2026-08-20",
+   "bytes": 46973,
+   "sha256": "7798174d82b45294d2f8bb01eaca5afb881a920181ca4b0160c0db5924d8eade",
+   "file": "reading_the_gold_experiments.html"
+  },
+  {
+   "title": "Candle Formulas on H4",
+   "url": "https://claude.ai/artifact/4gcymup16RhMX6vRW5ichD",
+   "updated": "2026-10-13",
+   "bytes": 268649,
+   "sha256": "57778ecafc7c44c3d73bd8181e673dd325f40985f2a9974625a4533a9156e40f",
+   "file": "candle_formulas_on_h4.html"
+  },
+  {
+   "title": "Candle Formula Audit",
+   "url": "https://claude.ai/artifact/WjA2uKhkizVqD394qVEoTm",
+   "updated": "2026-10-13",
+   "bytes": 26214,
+   "sha256": "8d30d978ad94248a11bafbd75b649078ebd32703944e4f8a9a0f20d2cf3e25ce",
+   "file": "candle_formula_audit.html"
+  },
+  {
+   "title": "Cards vs MT5 Page",
+   "url": "https://claude.ai/artifact/XuZ4UQtPPSQGdcjRv79C8D",
+   "updated": "2026-10-08",
+   "bytes": 20404,
+   "sha256": "1ad55f12988817df9401370eec30eaa2488a989422247844c73ef154244256b7",
+   "file": "cards_vs_mt5_page.html"
+  },
+  {
+   "title": "Candle Theory Explained",
+   "url": "https://claude.ai/artifact/2382k9d1atXzvU2nBjWgsC",
+   "updated": "2026-10-08",
+   "bytes": 29994,
+   "sha256": "3f9befad99a59c4ff123a75e0a353bc2b16d389d9dde61ee162bf922d1cd4367",
+   "file": "candle_theory_explained.html"
+  },
+  {
+   "title": "H4 Next-High Walk",
+   "url": "https://claude.ai/artifact/Jp7NcooT9zpPyKmsRyBmvp",
+   "updated": "2026-10-08",
+   "bytes": 29691,
+   "sha256": "562ba3ac61817b5cb24782c10244f92c6cca054368b003182a9369a97e18995a",
+   "file": "h4_next_high_walk.html"
+  },
+  {
+   "title": "Trace Sujan docs",
+   "url": "https://claude.ai/artifact/U7gqur85aa14JCBFUxCm9w",
+   "updated": "2026-10-09",
+   "bytes": 19007,
+   "sha256": "3cfd90ef3f1e5bcbf9c58782710dbb4bccbb5a022043ceefde37e86923148817",
+   "note": "Docs-type artifact: page file is the Docs app shell; content exported separately"
+  },
+  {
+   "title": "Feature Transition Explorer",
+   "url": "https://claude.ai/artifact/GFMhruoeJri7ezz7dH3adw",
+   "updated": "2026-10-11",
+   "bytes": 742623,
+   "sha256": "345111569beff0e347b5cf4612b4922012e9d61aa926728620206caae98f8c2a",
+   "file": "feature_transition_explorer.html"
+  },
+  {
+   "title": "XAUUSD Trading Method",
+   "url": "https://claude.ai/artifact/FuZaHyiGyhTV4igmXTXg12",
+   "updated": "2026-10-09",
+   "bytes": 19007,
+   "sha256": "8e3af81b93d6753b6f632e3cc3c2bf88954df31095f02a4b082e04a3e080103e",
+   "note": "Docs-type artifact: page file is the Docs app shell; content exported separately"
+  },
+  {
+   "title": "Candle Pattern Pay Test",
+   "url": "https://claude.ai/artifact/8cjP2nE1Q8xj2MGXdcZLM6",
+   "updated": "2026-10-08",
+   "bytes": 18009,
+   "sha256": "e615631f205c819a8c76ffb6bfcb7b7e59d8a5e370ee6c4e25d5c78ffc2f4cd0",
+   "file": "candle_pattern_pay_test.html"
+  },
+  {
+   "title": "CRT Engine v2 State Funnel",
+   "url": "https://claude.ai/artifact/DGMJFMFXwU4DXHK6CXy4r9",
+   "updated": "2026-10-05",
+   "bytes": 18596,
+   "sha256": "86b02aba925da2262e903828ed88767e8872deefb47f3d8b7f6c6133a7ceffad",
+   "file": "crt_engine_v2_state_funnel.html"
+  },
+  {
+   "title": "Tradelatest System Blueprint",
+   "url": "https://claude.ai/artifact/7MNSUvBKMwQa44crfJwoYF",
+   "updated": "2026-09-27",
+   "bytes": 29337,
+   "sha256": "e5c3b0381351ac49a731b55662a89eae8710b8ceef1e500c59eaea5bd2000aa6",
+   "file": "tradelatest_system_blueprint.html"
+  }
+ ]
+}

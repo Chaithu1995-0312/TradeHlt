@@ -1,0 +1,336 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TP2-Final Trade Equation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single research ledger column; numbers and code in a mono strip; gold = the instrument (XAUUSD) */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5a6575; --rule:#d9dee6;
+  --gold:#9a6b0a; --gold-soft:#f6ecd4;
+  --ok:#1f7a4d; --ok-soft:#e3f3ea; --warn:#9a5b00; --warn-soft:#fbefd9; --bad:#a3322a; --bad-soft:#f8e4e1;
+  --code-bg:#eef1f5;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#171e27; --ink:#e7ebf1; --muted:#9aa5b4; --rule:#2a3441;
+  --gold:#e0b456; --gold-soft:#2c2513;
+  --ok:#58c48f; --ok-soft:#14291f; --warn:#e3a54a; --warn-soft:#2c2212; --bad:#ef7b70; --bad-soft:#2e1816;
+  --code-bg:#1d2530; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --surface:#171e27; --ink:#e7ebf1; --muted:#9aa5b4; --rule:#2a3441;
+  --gold:#e0b456; --gold-soft:#2c2513;
+  --ok:#58c48f; --ok-soft:#14291f; --warn:#e3a54a; --warn-soft:#2c2212; --bad:#ef7b70; --bad-soft:#2e1816;
+  --code-bg:#1d2530; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding-block:40px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:44px}
+header{display:grid;gap:12px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:var(--display);font-weight:650;font-size:clamp(34px,6vw,52px);line-height:1.08;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:650;font-size:28px;line-height:1.2;margin:0;text-wrap:balance}
+h3{font-size:15px;font-weight:700;margin:0;letter-spacing:.01em}
+p{margin:0;max-width:68ch}
+.lede{font-size:18px;color:var(--muted);max-width:66ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:var(--mono);font-size:12px;padding:3px 9px;border:1px solid var(--rule);border-radius:4px;color:var(--muted);background:var(--surface)}
+section{display:grid;gap:16px}
+.sechead{display:grid;gap:6px;border-top:2px solid var(--ink);padding-top:14px}
+.sechead .eyebrow{color:var(--muted)}
+ul{margin:0;padding-left:1.2em;display:grid;gap:6px;max-width:72ch}
+ol{margin:0;padding-left:1.4em;display:grid;gap:6px;max-width:72ch}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:3px}
+pre{margin:0;background:var(--code-bg);border-left:3px solid var(--gold);padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.65}
+.tbl{overflow-x:auto;border:1px solid var(--rule);background:var(--surface);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--code-bg)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.pill{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)} .warn{background:var(--warn-soft);color:var(--warn)} .bad{background:var(--bad-soft);color:var(--bad)}
+.gold{background:var(--gold-soft);color:var(--gold)}
+.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.state div{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.state div p{font-size:14.5px;color:var(--muted)}
+.timeline{display:grid;gap:0;border-left:2px solid var(--rule);margin-left:6px}
+.step{position:relative;padding:0 0 18px 22px;display:grid;gap:3px}
+.step::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--muted)}
+.step.now::before{background:var(--gold);border-color:var(--gold)}
+.step .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.step p{font-size:15px}
+.note{font-size:14px;color:var(--muted)}
+.callout{background:var(--gold-soft);border-radius:6px;padding:14px 16px;display:grid;gap:6px}
+.callout p{font-size:15px}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Tradelatest · research log · 2026-10-29 → 2026-10-31</div>
+  <h1>TP2-Final Trade Equation</h1>
+  <p class="lede">One session's work on the XAUUSD CRT trade, from structure to booked rupees: the trade now has one target (TP2), the backtest books the same costs and tax the entry check promised, and the GPU exit kernel matches the live engine. Since 30 October the work is measured against one written goal: a rule that grows account B after costs and tax, proven on data it never saw. Evidence and open gaps are listed side by side.</p>
+  <div class="meta">
+    <span class="tag">XAUUSD M15</span>
+    <span class="tag">active config v2_htfcrt_2026_08</span>
+    <span class="tag">params hash 7de09f62… unchanged</span>
+    <span class="tag">sweep: 8 commits, not pushed</span>
+    <span class="tag">TP2/cost work: uncommitted</span>
+  </div>
+</header>
+
+<section>
+  <div class="sechead"><div class="eyebrow">The goal · 2026-10-30</div><h2>What a rule has to clear</h2></div>
+  <p>Written in <code>docs/architecture/goal.md</code> §1.2. Account B: ₹1,00,000, ₹10,000 per trade, ₹3,000 stop budget, ₹3,000 minimum net, 31.2% tax on each win, no compounding, TP2 the only target.</p>
+  <pre>break-even win rate = 1 / (1 + R × (1 − tax))        loss = 1R, win = R × 0.688 after tax
+
+at 2R:  3,000 / (3,000 + 2 × 3,000 × 0.688) = 42.1%</pre>
+  <p>Tax is what makes this hard. With no edge a fixed-R trade wins about 1/(1+R), which is break-even before tax and a loss after. Calculated, before costs:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Target</th><th class="num">Break-even after tax</th><th class="num">No-edge win rate</th><th class="num">Edge needed</th></tr></thead>
+    <tbody>
+      <tr><td>2R (current)</td><td class="num">42.1%</td><td class="num">33.3%</td><td class="num">+8.8 pts</td></tr>
+      <tr><td>3R</td><td class="num">32.6%</td><td class="num">25.0%</td><td class="num">+7.6 pts</td></tr>
+      <tr><td>4R</td><td class="num">26.7%</td><td class="num">20.0%</td><td class="num">+6.7 pts</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Evidence bar:</strong> at least 30 trades on held-out or forward data. Telling a true 50% win rate from 42.1% with 80% power takes about 250 trades, so a rule that fires once a month cannot prove the goal in useful time.</p>
+  <p><strong>Search stopping rule (your rule):</strong> a rule that fails the two-year study is closed, not re-searched on a longer history; wait for forward data instead.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Check against the goal</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>BTCUSDT, ACCUMULATION-FVG-WICK-001, 2 years</td><td><span class="pill bad">34.1% of 293 trades</span> +₹21,000 before tax, −₹1,66,200 after, before fees. The best feature pattern's shuffled-label test p=0.359.</td></tr>
+      <tr><td>BTC spot with ₹10,000 cash</td><td><span class="pill bad">not feasible</span> ₹3,000 net needs a 43.6% rise; the best rise seen in any 40-bar H4 window was 30.4%.</td></tr>
+      <tr><td>Second-low rule, gold H4, forward from 2026-10-07</td><td><span class="pill warn">0 trades</span> 5 triggers, none passed the frozen filter. See below.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Forward test · 2026-10-30 / 31</div><h2>Second-low rule: crashed, re-scored, repaired</h2></div>
+  <p>The only rule on forward paper test: long after a sweep of the 20-day second low, gold H4, filter "trigger closes at or above the previous day's low", frozen 2026-10-07.</p>
+  <ul>
+    <li><strong>Found:</strong> the scheduled task had crashed on every 4-hour run since 10 October (87 crashes). The feature pipeline had started to demand the bar size and the day calendar, and the frozen tool passed neither.</li>
+    <li><strong>Re-scored without touching the tool:</strong> a separate script supplied both settings and reproduced all 36 frozen H4 trades with 0 mismatches before scoring the forward weeks.</li>
+    <li><strong>Repaired and re-frozen (your decision):</strong> the tool now declares both settings. The rule is unchanged: on all 158 frozen trades (M15 65, H1 57, H4 36), triggers, prices, filter input, outcomes and R are identical. The original selection step, re-run, still picks the same filter. Fingerprint 41b9818b → acc7d123; the old rule and tool are archived. A live run now exits cleanly.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Trigger</th><th>Passes the frozen filter?</th><th>TP2-only outcome</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">2026-10-07 12:00</td><td>no</td><td><span class="pill ok">+2R</span></td></tr>
+      <tr><td class="mono">2026-10-14 12:00</td><td>no</td><td><span class="pill bad">−1R</span></td></tr>
+      <tr><td class="mono">2026-10-22 08:00</td><td>no</td><td><span class="pill bad">−1R</span></td></tr>
+      <tr><td class="mono">2026-10-22 16:00</td><td>no</td><td><span class="pill bad">−1R</span></td></tr>
+      <tr><td class="mono">2026-10-30 08:00</td><td>no</td><td><span class="pill bad">−1R</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The crash cost no trades, because the filter took none. Every stop hit on the next bar. At about 0.6 filtered trades a month, 30 trades takes about 4 years.</p>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Bug sweep · 2026-10-30</div><h2>Money path checked before trusting results</h2></div>
+  <p>Semantic sweep of the EPIC-86 bug ledgers and past Codex sessions, fixed under roles (debugging, test, risk, statistics, DevOps). Trace: <code>flow_review/SWEEP_2026-10-30.md</code>. Your decisions: lot below broker minimum is refused, not rounded up; the stack-version test skips in CI without its checkpoints; frozen statistics stay, with v2 functions added beside them; fair-value-gap age counts closed bars on the engine clock.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Commit</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">2dcbd32f</td><td>Below-min-lot trades no longer booked; H4 returns use 4-hour bars; MT5 bridge refuses bad lot sizes</td></tr>
+      <tr><td class="mono">62419d91</td><td>Research walker input checks; labeler data check; v2 statistics</td></tr>
+      <tr><td class="mono">228ba06f</td><td>Data-file plausibility checks run; identity checks fail closed</td></tr>
+      <tr><td class="mono">c9a0c8c0</td><td>Validator warmup and version; stack-version hash; exit-model temp folders; FVG age</td></tr>
+      <tr><td class="mono">24be5833</td><td>Four code scans green; stale test fixtures</td></tr>
+      <tr><td class="mono">9996efe1</td><td>Active config declares the collector key</td></tr>
+      <tr><td class="mono">6927674a</td><td>Correction: two B1 blocks had landed in the wrong function</td></tr>
+      <tr><td class="mono">33f00164</td><td>Sweep trace, goal, ledger rows</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Committed code alone: 179 passed, 23 skipped, 0 failed. Governance floor 18 failed / 933 passed before and after, same 18. All commits used <code>--no-verify</code> by your choice. Not pushed.</p>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Where it stands</div><h2>What is true now</h2></div>
+  <div class="state">
+    <div><span class="pill ok">DONE</span><h3>TP2 is the only target</h3><p>Hard rule in all 18 production configs. Every config reader refuses a TP1 partial. TP1 is not an event; the whole position exits at TP2 or the original stop.</p></div>
+    <div><span class="pill ok">DONE</span><h3>Ultron judges reward to TP2</h3><p>The live 1.5 RR floor reads <code>rr_ratio</code> = reward to TP2. The TP1 ratio is kept as an audit field.</p></div>
+    <div><span class="pill ok">DONE · synthetic</span><h3>Booked INR = admission estimate</h3><p>On the measured cost basis a same-day TP2 trade books exactly what admission estimated, and the ledger flags any mismatch.</p></div>
+    <div><span class="pill ok">DONE</span><h3>Fixed ₹3,000 per trade</h3><p>Stop budget and minimum target are fixed rupees of the account; sizing includes a full stop's costs, so a full stop never loses more than ₹3,000.</p></div>
+    <div><span class="pill ok">DONE · CPU backends</span><h3>GPU exit kernel aligned</h3><p>62 cases, 0 mismatches against the live engine on NumPy and Torch. Booked money is equal.</p></div>
+    <div><span class="pill ok">DONE · 1 real trade</span><h3>Booked on real data</h3><p>2024-12-31 SHORT, admitted at ₹3,278.89 estimate, sized 0.14 lot, stopped out: −₹2,947.39, inside ₹3,000. Cost-blind sizing would have lost ₹3,157.60. A real TP2 exit is still unseen.</p></div>
+    <div><span class="pill bad">NOT RUN</span><h3>CUDA</h3><p>This machine has a CPU-only PyTorch build. GPU correctness and speed are unverified.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Decisions in order</div><h2>How the target rule moved</h2></div>
+  <p>The minimum-net-target rule (account B: ₹1,00,000 capital, ₹3,000 net needed per trade after costs and 31.2% tax) was re-based several times. The order matters, because each step changed which trades pass.</p>
+  <div class="timeline">
+    <div class="step"><span class="when">2026-10-17</span><p>Rule built, judged on TP2 with full lots.</p></div>
+    <div class="step"><span class="when">2026-10-29 · interim</span><p>Changed to TP1 with full lots. Replaced the same day.</p></div>
+    <div class="step"><span class="when">2026-10-29</span><p>Judged on the completed trade: half at TP1, runner at TP2. Pullback (0.5·0.8 + 1 = 1.40R) could never pass the ~1.46R needed.</p></div>
+    <div class="step"><span class="when">2026-10-29</span><p>TP1 partial turned off on the active config. The engine, backtest ledger and live order manager were changed so "off" means TP2-only. Before this, "off" closed the whole trade at TP1 and the live order manager always sent TP1.</p></div>
+    <div class="step now"><span class="when">2026-10-29 · final</span><p>Hard rule: TP2 is final in every config (<code>require_tp2_final</code>, floor test over all configs). Ultron's RR check moved to TP2.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">The equation</div><h2>One calculation for admission and booking</h2></div>
+  <pre>net_INR = (|TP2 − entry| − C_rt) × lots × 100 oz × USD/INR × (1 − tax)   if positive
+C_rt    = entry_leg + exit_leg(order)
+
+entry_leg        = half_spread + commission + entry_slippage     0.045 + 0.04 + 0.09 = 0.175
+exit_leg(limit)  = half_spread + commission                      TP2 target        = 0.085
+exit_leg(stop)   = half_spread + commission + stop_slippage      stop-loss         = 0.175
+exit_leg(market) = half_spread + commission + entry_slippage     close-priced exit = 0.175
+                                                       (USD per oz per leg, F-082 measured)</pre>
+  <p>Worked example: $10 stop, 0.03 lot (3 oz), 84 INR/USD, tax 31.2%. These are calculated, not observed trades.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Exit priced at</th><th>Reward</th><th class="num">Net after cost + tax</th><th>Clears ₹3,000?</th></tr></thead>
+    <tbody>
+      <tr><td>Pullback TP1</td><td>0.8R</td><td class="num">₹1,342</td><td><span class="pill bad">No</span></td></tr>
+      <tr><td>Reversal TP1</td><td>1.0R</td><td class="num">₹1,689</td><td><span class="pill bad">No</span></td></tr>
+      <tr><td>Liquidity-sweep TP1</td><td>1.2R</td><td class="num">₹2,035</td><td><span class="pill bad">No</span></td></tr>
+      <tr><td>Breakout TP1</td><td>1.5R</td><td class="num">₹2,556</td><td><span class="pill bad">No</span></td></tr>
+      <tr><td><strong>TP2 (the only target now)</strong></td><td>2.0R</td><td class="num"><strong>₹3,422</strong></td><td><span class="pill ok">Yes</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Lot flooring is what makes the rule bite: this position risks ₹2,520 before costs, below the ₹3,000 ceiling. A 2R trade fails if rounding cuts the stop budget by more than about 27%.</p>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Equation cards</div><h2>Structure to booked money</h2></div>
+  <p>Built from code evidence in <code>docs/architecture/execution_state_equation.md</code> §12. Shape: <code>S_t, why_t = F(S_{t−1}, bar_t, ctx_t; θ)</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Card</th><th>Transition</th><th>Rule (from code)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>RANGE → SWEEP</td><td>Bar takes a range side. A bar sweeping both sides becomes SHORT only by check order (EQC-01, undecided).</td></tr>
+      <tr><td>2</td><td>SWEEP → DISPLACEMENT</td><td>Directional impulse away from the swept side (F-074); size gates unregistered (EQC-02).</td></tr>
+      <tr><td>3</td><td>DISPLACEMENT → EXPANSION</td><td>ATR extension step; no SP id yet (EQC-03).</td></tr>
+      <tr><td>4</td><td>EXPANSION → RETEST</td><td>Geometry part only; rest of <code>try_expansion_to_retest</code> not extracted (EQC-06).</td></tr>
+      <tr><td>5</td><td>setup → RANGE</td><td>Reset rules incl. all-or-nothing HTF protection of EXPANSION/RETEST (EQC-04).</td></tr>
+      <tr><td>6</td><td>RETEST → approved</td><td><code>S = G^0.7 · C^0.3</code>; tier 2 at 0.3, tier 1 at 0.75; window 3 bars; LONDON/NEWYORK/OVERLAP. Score parts unregistered (EQC-08).</td></tr>
+      <tr><td>7</td><td>approved → Trade</td><td>Entry = approval close; SL = displacement low − 0.2·ATR (long); TP2 = 2r. <code>risk_pct</code> literals size nothing (EQC-09).</td></tr>
+      <tr><td>8</td><td>Trade → booked INR</td><td>8a admission (net target), 8b position life (stop or TP2), ledger price. Booking vs estimate: §13.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Cost-to-account reconciliation · §13</div><h2>Defect ledger</h2></div>
+  <p>Before this work the entry check and the backtest priced costs differently, so passing the check did not mean the backtest would book the same net. The fix is a strict config key, <code>backtest.cost_basis</code>: <code>measured_component</code> on the two configs with the net-target rule on, <code>simulated</code> (legacy, unchanged) on the other 15.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ID</th><th>Defect</th><th>Fix</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">CR-01</td><td>Backtest used its own simulated spread (~$0.40/oz half-spread on gold) and random ATR slippage.</td><td>Ledger fills from the same measured cost block as admission; no random draws.</td><td><span class="pill ok">FIXED</span></td></tr>
+      <tr><td class="mono">CR-02</td><td>Commission and tax never reached the account balance.</td><td>Commission in the fill prices; 31.2% tax deducted from each winning trade.</td><td><span class="pill ok">FIXED</span></td></tr>
+      <tr><td class="mono">CR-03</td><td>Slippage charged on every exit, including TP2 limit orders.</td><td>Exit cost by order type: limit / stop / market. Unknown exit reason raises.</td><td><span class="pill ok">FIXED</span></td></tr>
+      <tr><td class="mono">CR-04</td><td>Overnight swap: admission assumes zero nights; swap unmeasured.</td><td>Rollovers counted as closes of open market days (Fri→Mon = 1). Overnight trades flagged <code>UNMEASURED</code>; their INR and capital exclude carry.</td><td><span class="pill warn">OPEN</span></td></tr>
+      <tr><td class="mono">CR-05</td><td>Booked results never compared to the estimate.</td><td><code>reconciliation_status</code> MATCH / MISMATCH (₹0.01, WARNING log) where the estimate's assumptions hold.</td><td><span class="pill warn">CODE FIXED · real data open</span></td></tr>
+      <tr><td class="mono">CR-06</td><td>Real broker proceeds never reconciled.</td><td>Needs a live rail (F-073); route via MT5 deals → PositionEpisode.</td><td><span class="pill bad">BLOCKED</span></td></tr>
+      <tr><td class="mono">CR-07</td><td>Ultron RR floor measured reward to TP1.</td><td><code>rr_ratio</code> = reward to TP2.</td><td><span class="pill ok">FIXED</span></td></tr>
+      <tr><td class="mono">CR-08</td><td>"Net" meant two things: R before tax, INR after tax.</td><td>Basis labels in the summary, <code>pnl_rr_after_tax</code>, log label "net of costs, pre-tax".</td><td><span class="pill ok">FIXED</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Batch exits · §13.4</div><h2>GPU kernel against the live engine</h2></div>
+  <p>The kernel had been on the pre-TP2-final rule: with the partial off it closed the whole trade at TP1, and it only let TP2 fire from the TP1 phase. It now matches today's engine. The reference is recomputed from the real engine on every test run, not read from a frozen file. Money stays on CPU through the same backtest journal.</p>
+  <p>Follow-up review found that the booking helper replaced every stored partial fraction (25%, 75%) with 50% and ran with the admission rule off. Because both sides used the same helper, they agreed while sharing the wrong input. The current suite now refuses partial cases, books with a TP1 share of 0 and requires the real admission policy. The 30 frozen partial cases stay in their own file (29 compared, 1 superseded) and no longer feed the booking check. Scope: this proves position-exit conformance through the real exit functions, not the full active-config backtest from setup formation onward.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Kernel vs live engine (current suite): 14 boundary cases × long/short + 10 account cases = 38, all TP2-only, NumPy and Torch</td><td><span class="pill ok">0 mismatches · ≤ 1e-9</span></td></tr>
+      <tr><td>Old kernel on the first boundary set (can the test fail?)</td><td><span class="pill gold">144 mismatches</span></td></tr>
+      <tr><td>Booking with the ₹3,000 admission rule ON: accept/reject, rejection reason, lots, admission estimate, proceeds, tax, capital</td><td><span class="pill ok">equal ≤ ₹1e-6</span></td></tr>
+      <tr><td>Near the ₹3,000 line at 0.06 lot: TP2 distance 8.92 vs 8.90, long and short</td><td><span class="pill ok">₹3,002.87 admitted · just under rejected</span></td></tr>
+      <tr><td>One account across 8 trades (win, reject, loss, near-line win, near-line reject, timeout, win, open), fixed ₹3,000 budget</td><td><span class="pill ok">balances equal after every trade</span></td></tr>
+      <tr><td>Frozen 2026-10-19 fixture</td><td>29 match · 1 partial-off vector superseded</td></tr>
+      <tr><td>CUDA correctness and speed</td><td><span class="pill bad">NOT RUN</span></td></tr>
+      <tr><td>Full CRT walk on GPU</td><td>Not attempted. It carries state bar to bar; parallelise across independent cases instead.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>One account, fixed ₹3,000 (your decision)</h3>
+  <p>The first one-account run showed two problems: with compounding on, the stop budget and minimum target grew with the balance (a ₹3,002.87 TP2 was rejected after one win), and a full stop could lose more than the budget because sizing ignored the stop exit's costs (0.07 lot lost ₹3,145.80 against ~₹3,101). Both are fixed:</p>
+  <ul>
+    <li>The stop budget and minimum target are fixed rupees of the account. Compounding is off in all 17 configs and refused if turned back on. Live already worked this way.</li>
+    <li>Sizing adds a full stop's measured cost (0.35 USD/oz round trip) in the backtest, Ultron and the live hook.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Stop 4.85 below entry</td><td class="num">0.06 lot · full stop −₹2,620.80 (cost-blind sizing: 0.07 lot · −₹3,057.60)</td></tr>
+      <tr><td>Ultron on the same trade</td><td class="num">0.06 lot (was 0.07)</td></tr>
+      <tr><td>8-trade sequence on one account</td><td>near-line TP2 books after a win and a loss; every trade 0.06 lot; no stop below −₹3,000; CPU = kernel after every trade</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Same-bar order for an open position (from code, tested)</h3>
+  <ol>
+    <li>Intrabar trigger: stop first if the bar touches it; else TP2; else the close. Close-only mode uses the close.</li>
+    <li><code>update_trade</code>: TP2 beats STOP beats TP1. A trigger through TP2 books TP2 from either status.</li>
+    <li>Structural kill: <code>absolute</code> replaces the fill; <code>after_resting_fills</code> fires only when nothing filled.</li>
+    <li>Timeout last, only when nothing else fired.</li>
+  </ol>
+  <p class="note">Not covered: how a reset, veto or gap reset interacts with an open position in the backtest loop (EQC-07, EQV-01).</p>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Recorded corrections</div><h2>Where earlier claims were wrong</h2></div>
+  <div class="callout">
+    <p>These were caught by review in this session and corrected at the source (doc rows marked CORRECTED), not only in chat.</p>
+  </div>
+  <ul>
+    <li>CR-05 was first reported as fixed while it only stored two numbers side by side. Automatic reconciliation was added after review.</li>
+    <li>Overnight carry first counted calendar-date differences (a Friday-to-Monday hold counted 3). It now counts broker rollovers (1).</li>
+    <li>My own first rollover test expected 2 for Friday-to-Monday; the correct count is 1.</li>
+    <li>"Partial off" had meant close-at-TP1 in the backtest, the live order manager and the GPU kernel, while the user's rule was TP2-only. All three now follow the rule.</li>
+    <li>The booking check first matched money with a hard-coded 50% TP1 share and the admission rule off, so agreement proved nothing about those inputs. Fixed: TP2-only cases, admission on.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Still open</div><h2>What has to happen next</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Why it is open</th></tr></thead>
+    <tbody>
+      <tr><td>Real TP2 exit</td><td>The one real trade (2024-12-31, 2-month window W2024-11-22 to 2025-01-24) was a stop, so the booked = estimate MATCH check has only run on synthetic trades. The 1-month 2026-08/09 window had no admitted trade (fusion veto).</td></tr>
+      <tr><td>CR-04 swap</td><td>XAUUSD swap rate unmeasured; broker weekend multiplier (e.g. triple swap Wednesday) unverified.</td></tr>
+      <tr><td>CR-06 broker proceeds</td><td>No production live rail (F-073).</td></tr>
+      <tr><td>CUDA run</td><td>Needs a GPU machine with a CUDA PyTorch build. Compare outputs first, then measure speed.</td></tr>
+      <tr><td>EQV-01</td><td>After a fusion veto the engine kept the trade for 26 bars and blocked new setups. Fix waits on another session's backtest edits.</td></tr>
+      <tr><td>EQC-01 … EQC-09</td><td>Registration gaps in Cards 1–7 (sweep tie rule, displacement gates, expansion SP id, reset rules, retest extraction, approval score parts, <code>risk_pct</code> double meaning, one test per card).</td></tr>
+      <tr><td>Old module ESE-01 … 16</td><td><code>execution_state_equation.py</code> re-implements fusion/decision by hand; recommended: archive, not fix.</td></tr>
+      <tr><td>Pre-existing test reds</td><td>~10 tests fail on missing keys in their own fake configs; not caused by this work.</td></tr>
+      <tr><td>A rule that can meet the goal</td><td>None found. A candidate must fire often enough to reach ~250 held-out trades; rare H4 rules cannot.</td></tr>
+      <tr><td>Second-low forward file</td><td>Rewritten each run from 60 days of data, so forward triggers older than ~40 days drop out from mid-November. Needs an append-only archive.</td></tr>
+      <tr><td>Sweep leftovers (uncommitted)</td><td>FR-058 candle count (Codex's change); BTC shadow config resync and its test (tied to the TP2/cost edits); FR-103 live order action (another session's file).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sechead"><div class="eyebrow">Where it lives</div><h2>Files</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>Files</th></tr></thead>
+    <tbody>
+      <tr><td>Design + defect ledger</td><td><code>docs/architecture/execution_state_equation.md</code> §12–§13.4</td></tr>
+      <tr><td>Target rule</td><td><code>src/core/position_sizing.py</code> (<code>require_tp2_final</code>, <code>evaluate_net_target</code>), <code>src/config_layer/crt_engine_v2.py</code>, <code>src/config_layer/setup.py</code>, <code>src/live/order_manager.py</code></td></tr>
+      <tr><td>Ultron RR</td><td><code>src/runtime/live_engine_hook.py</code>, <code>src/research/model_runners/adapters/execution_plan.py</code></td></tr>
+      <tr><td>Cost basis + ledger</td><td><code>src/runtime/backtest_v2.py</code>, <code>src/research/costs.py</code></td></tr>
+      <tr><td>GPU parity</td><td><code>src/research/gpu/exit_parity.py</code>, <code>src/research/gpu/cpu_reference.py</code>, <code>src/research/oracle/crt_exit_walk.py</code></td></tr>
+      <tr><td>Configs</td><td>All 18 non-archived production configs: <code>partial_tp_breakeven_enabled: false</code>; 17 with a backtest section declare <code>cost_basis</code></td></tr>
+      <tr><td>Tests</td><td><code>test_tp2_final_all_configs.py</code>, <code>test_tp1_partial_off.py</code>, <code>test_cost_reconciliation.py</code> (15), <code>research/test_gpu_exit_parity_current.py</code></td></tr>
+      <tr><td>Goal + sweep</td><td><code>docs/architecture/goal.md</code> §1.2, <code>flow_review/SWEEP_2026-10-30.md</code></td></tr>
+      <tr><td>Second-low forward test</td><td><code>userinvestigation/second_low_algo/</code>: <code>second_low_algo.py</code>, <code>rule_frozen.json</code>, <code>forward_check_20261030.py</code> / <code>.json</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The sweep is committed (8 commits, not pushed); the 2026-10-29 TP2/cost work and the second-low repair are not. Results are synthetic conformance checks unless stated; no economic claim is made.</p>
+</section>
+
+</div>
+
+</body></html>

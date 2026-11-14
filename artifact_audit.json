@@ -1,0 +1,282 @@
+[
+  {
+    "category": "Orders &amp; accounts",
+    "name": "Account Monitor - Entry, SL, TP, Capital and Lot Sizing",
+    "path": "HtmlArtifacts/accountmonitor.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/accountmonitor.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "Canonical Feature Atlas",
+    "path": "HtmlArtifacts/canonical_feature_atlas.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/canonical_feature_atlas.html",
+    "exists": true
+  },
+  {
+    "category": "CRT &amp; transitions",
+    "name": "CRT State Resolver Architecture - Predicates, Memory &amp; Shadow State",
+    "path": "HtmlArtifacts/crt_resolver_arch.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/crt_resolver_arch.html",
+    "exists": true
+  },
+  {
+    "category": "CRT &amp; transitions",
+    "name": "CRT State Architecture - Instruction Layer, Producers &amp; Consumers",
+    "path": "HtmlArtifacts/crt_state_arch.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/crt_state_arch.html",
+    "exists": true
+  },
+  {
+    "category": "CRT &amp; transitions",
+    "name": "CRT state calculation \u2014 engine clock and resolver clock",
+    "path": "HtmlArtifacts/crt_state_calculation.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/crt_state_calculation.html",
+    "exists": true
+  },
+  {
+    "category": "Orders &amp; accounts",
+    "name": "Entry, Stop, Target Trace",
+    "path": "HtmlArtifacts/entry_sl_tp_investigation.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/entry_sl_tp_investigation.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "FM formula constants",
+    "path": "HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/fm_formula_hardcoded_constants.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "FM id and value",
+    "path": "HtmlArtifacts/fm_id_values.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/fm_id_values.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "FM schema \u00b7 group audit",
+    "path": "HtmlArtifacts/fm_schema_group_audit.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/fm_schema_group_audit.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "FM formula audit",
+    "path": "HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/fm_schema_names_aliases_formulas.html",
+    "exists": true
+  },
+  {
+    "category": "GPU &amp; experiments",
+    "name": "Research conversation \u00b7 Evidence record",
+    "path": "HtmlArtifacts/gpu_research_conversation.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/gpu_research_conversation.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "MKT semantic formulas and rules",
+    "path": "HtmlArtifacts/mkt_semantic_formulas.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/mkt_semantic_formulas.html",
+    "exists": true
+  },
+  {
+    "category": "CRT &amp; transitions",
+    "name": "Parent CRT Track Architecture - C1/C2/C3, Feed, and Bias Gate",
+    "path": "HtmlArtifacts/parent_crt_track_arch.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/HtmlArtifacts/parent_crt_track_arch.html",
+    "exists": true
+  },
+  {
+    "category": "GPU &amp; experiments",
+    "name": "Reading the Gold Experiments",
+    "path": "docs/artifacts/2026-08-20_reading-the-gold-experiments.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-08-20_reading-the-gold-experiments.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "CRT Divergence Trace",
+    "path": "docs/artifacts/2026-08-21_crt-divergence-trace.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-08-21_crt-divergence-trace.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Pricing the Discretion",
+    "path": "docs/artifacts/2026-08-21_pricing-the-discretion.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-08-21_pricing-the-discretion.html",
+    "exists": true
+  },
+  {
+    "category": "GPU &amp; experiments",
+    "name": "Reading the Gold Experiments (Copy)",
+    "path": "docs/artifacts/2026-08-21_reading-the-gold-experiments-copy.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-08-21_reading-the-gold-experiments-copy.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Tradelatest Capability Gaps",
+    "path": "docs/artifacts/2026-09-02_tradelatest-capability-gaps.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-09-02_tradelatest-capability-gaps.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Tradelatest Architecture",
+    "path": "docs/artifacts/2026-09-05_tradelatest-architecture.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-09-05_tradelatest-architecture.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Tradelatest Topic Atlas",
+    "path": "docs/artifacts/2026-09-08_tradelatest-topic-atlas.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-09-08_tradelatest-topic-atlas.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "PDH\u2013PDL Weekly-Open Backtest",
+    "path": "docs/artifacts/2026-09-25_pdh-pdl-weekly-open-backtest.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-09-25_pdh-pdl-weekly-open-backtest.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Tradelatest System Blueprint",
+    "path": "docs/artifacts/2026-09-27_tradelatest-system-blueprint.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-09-27_tradelatest-system-blueprint.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "CRT Engine v2 State Funnel",
+    "path": "docs/artifacts/2026-10-05_crt-engine-v2-state-funnel.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-05_crt-engine-v2-state-funnel.html",
+    "exists": true
+  },
+  {
+    "category": "GPU &amp; experiments",
+    "name": "Candle Pattern Pay Test",
+    "path": "docs/artifacts/2026-10-08_candle-pattern-pay-test.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-08_candle-pattern-pay-test.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Candle Theory Explained",
+    "path": "docs/artifacts/2026-10-08_candle-theory-explained.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-08_candle-theory-explained.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Cards vs MT5 Page",
+    "path": "docs/artifacts/2026-10-08_cards-vs-mt5-page.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-08_cards-vs-mt5-page.html",
+    "exists": true
+  },
+  {
+    "category": "GPU &amp; experiments",
+    "name": "H4 Next-High Walk",
+    "path": "docs/artifacts/2026-10-08_h4-next-high-walk.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-08_h4-next-high-walk.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "XAUUSD Bar Features",
+    "path": "docs/artifacts/2026-10-08_xauusd-bar-features.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-08_xauusd-bar-features.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "Feature Transition Explorer",
+    "path": "docs/artifacts/2026-10-11_feature-transition-explorer.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-11_feature-transition-explorer.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "Candle Formula Audit",
+    "path": "docs/artifacts/2026-10-13_candle-formula-audit.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-13_candle-formula-audit.html",
+    "exists": true
+  },
+  {
+    "category": "Features &amp; formulas",
+    "name": "Candle Formulas on H4",
+    "path": "docs/artifacts/2026-10-13_candle-formulas-on-h4.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-13_candle-formulas-on-h4.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Divergence Branches",
+    "path": "docs/artifacts/2026-10-14_divergence-branches.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-14_divergence-branches.html",
+    "exists": true
+  },
+  {
+    "category": "GPU &amp; experiments",
+    "name": "H4 Long Holdout Ledger",
+    "path": "docs/artifacts/2026-10-14_h4-long-holdout-ledger.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-14_h4-long-holdout-ledger.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "BTCUSDT H4 long join",
+    "path": "docs/artifacts/2026-10-15_btc-h4-long-join.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-15_btc-h4-long-join.html",
+    "exists": true
+  },
+  {
+    "category": "Architecture &amp; historical studies",
+    "name": "Cards vs BTCUSDT month",
+    "path": "docs/artifacts/2026-10-15_cards-vs-btc-page.html",
+    "desc": "Existing point-in-time HTML; follow its own source/date/authority notes.",
+    "link": "file:///D:/Tradelatest/docs/artifacts/2026-10-15_cards-vs-btc-page.html",
+    "exists": true
+  }
+]

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM formula constants</title>
+<style>
+:root { color-scheme: dark }
+body { background:#111827; color:#e8eef8; font:14px/1.6 system-ui; margin:24px }
+main { max-width:1200px; margin:auto }
+a { color:#a4ceff }
+nav { display:flex; gap:12px; align-items:center; margin:18px 0; flex-wrap:wrap }
+input, button { font:inherit; padding:8px; background:#21314b; color:inherit; border:1px solid #60738d; border-radius:6px }
+.scroll { overflow:auto }
+table { border-collapse:collapse; width:100% }
+td, th { border:1px solid #3b4b63; padding:12px; vertical-align:top; text-align:left }
+th { background:#23344c }
+td:first-child { white-space:nowrap }
+code { color:#8bddce }
+</style>
+</head>
+<body>
+<!-- research-nav:start -->
+<nav aria-label="Research navigation" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0;padding:7px 14px;background:#1f2937;color:#d1d5db;font:13px/1.45 system-ui,'Segoe UI',sans-serif;border-bottom:1px solid #374151;position:relative;z-index:50"><span><span style="color:#9ca3af">Start pages:</span> <a href="system_flow_atlas.html" style="color:#93c5fd;text-decoration:none">Flow atlas</a> · <a href="ui_review_hub.html" style="color:#93c5fd;text-decoration:none">Review hub</a> · <a href="alignment_tracker.html" style="color:#93c5fd;text-decoration:none">Alignment desk</a> · <a href="research_ui_navigation.html" style="color:#93c5fd;text-decoration:none">All research pages</a></span><span><span style="color:#9ca3af">Route “Is this feature defined correctly?” · step 5 of 6:</span> <a href="fm_schema_names_aliases_formulas.html" style="color:#93c5fd;text-decoration:none">← FM formula audit</a> · <a href="mkt_semantic_formulas.html" style="color:#93c5fd;text-decoration:none">Next: MKT semantic formulas →</a></span></nav>
+<!-- research-nav:end -->
+
+<main>
+<h1>Hardcoded constants in FM formulas</h1>
+<p>86 rows · 49 keys · read from <a href="fm_schema_names_aliases_formulas.html">fm_schema_names_aliases_formulas.html</a></p>
+<p>Name is the feature whose formula cites the key. Value is the active config <code>v2_htfcrt_2026_08</code>, section <code>feature_pipeline</code>. A formula citation of a source file is omitted.</p>
+<nav>
+<input id="search" placeholder="Search name, key name or value" aria-label="Search">
+<span id="count"></span>
+</nav>
+<div class="scroll">
+<table>
+<thead><tr><th>Name</th><th>Key name</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>FM-020</code> disp_strength</td><td><code>feature_pipeline.disp_strength_clip_high</code></td><td><code>3.0</code></td></tr>
+<tr><td><code>FM-020</code> disp_strength</td><td><code>feature_pipeline.disp_strength_clip_low</code></td><td><code>0.0</code></td></tr>
+<tr><td><code>FM-021</code> retest_depth</td><td><code>feature_pipeline.retest_depth_clip_high</code></td><td><code>1.0</code></td></tr>
+<tr><td><code>FM-021</code> retest_depth</td><td><code>feature_pipeline.retest_depth_clip_low</code></td><td><code>0.0</code></td></tr>
+<tr><td><code>FM-022</code> ema_spread</td><td><code>feature_pipeline.normalization_basis</code></td><td><code>atr_absolute</code></td></tr>
+<tr><td><code>FM-023</code> momentum_score</td><td><code>feature_pipeline.normalization_basis</code></td><td><code>atr_absolute</code></td></tr>
+<tr><td><code>FM-026</code> liquidity_pressure_score</td><td><code>feature_pipeline.liquidity_decay_coeff</code></td><td><code>-0.5</code></td></tr>
+<tr><td><code>FM-026</code> liquidity_pressure_score</td><td><code>feature_pipeline.liquidity_nan_sentinel</code></td><td><code>10.0</code></td></tr>
+<tr><td><code>FM-030</code> ema_spread_atr</td><td><code>feature_pipeline.normalization_basis</code></td><td><code>atr_absolute</code></td></tr>
+<tr><td><code>FM-031</code> momentum_score_atr</td><td><code>feature_pipeline.normalization_basis</code></td><td><code>atr_absolute</code></td></tr>
+<tr><td><code>FM-041</code> atr</td><td><code>feature_pipeline.atr_period</code></td><td><code>14</code></td></tr>
+<tr><td><code>FM-042</code> rsi_14</td><td><code>feature_pipeline.rsi_period</code></td><td><code>14</code></td></tr>
+<tr><td><code>FM-043</code> ema_fast</td><td><code>feature_pipeline.ema_fast_span</code></td><td><code>9</code></td></tr>
+<tr><td><code>FM-044</code> ema_slow</td><td><code>feature_pipeline.ema_slow_span</code></td><td><code>21</code></td></tr>
+<tr><td><code>FM-045</code> swing_high</td><td><code>feature_pipeline.swing_window</code></td><td><code>2</code></td></tr>
+<tr><td><code>FM-046</code> swing_low</td><td><code>feature_pipeline.swing_window</code></td><td><code>2</code></td></tr>
+<tr><td><code>FM-047</code> macd_line</td><td><code>feature_pipeline.macd_fast</code></td><td><code>12</code></td></tr>
+<tr><td><code>FM-047</code> macd_line</td><td><code>feature_pipeline.macd_slow</code></td><td><code>26</code></td></tr>
+<tr><td><code>FM-048</code> macd_signal</td><td><code>feature_pipeline.macd_signal</code></td><td><code>9</code></td></tr>
+<tr><td><code>FM-050</code> volatility_regime</td><td><code>feature_pipeline.volatility_percentile_window</code></td><td><code>200</code></td></tr>
+<tr><td><code>FM-050</code> volatility_regime</td><td><code>feature_pipeline.volatility_tercile_high</code></td><td><code>0.66</code></td></tr>
+<tr><td><code>FM-050</code> volatility_regime</td><td><code>feature_pipeline.volatility_tercile_low</code></td><td><code>0.33</code></td></tr>
+<tr><td><code>FM-052</code> session</td><td><code>feature_pipeline.session_windows_utc</code></td><td><code>ASIA [0, 9]; LONDON [7, 16]; NEWYORK [12, 21]</code></td></tr>
+<tr><td><code>FM-053</code> macd_hist_z</td><td><code>feature_pipeline.zscore_window</code></td><td><code>50</code></td></tr>
+<tr><td><code>FM-060</code> double_sweep</td><td><code>feature_pipeline.double_sweep_window</code></td><td><code>5</code></td></tr>
+<tr><td><code>FM-061</code> retest_flag</td><td><code>feature_pipeline.retest_atr_band_mult</code></td><td><code>1.0</code></td></tr>
+<tr><td><code>FM-061</code> retest_flag</td><td><code>feature_pipeline.retest_lookback</code></td><td><code>10</code></td></tr>
+<tr><td><code>FM-062</code> volume_ratio</td><td><code>feature_pipeline.volume_ma_window</code></td><td><code>20</code></td></tr>
+<tr><td><code>FM-063</code> volume_spike</td><td><code>feature_pipeline.volume_spike_adaptive_window</code></td><td><code>50</code></td></tr>
+<tr><td><code>FM-063</code> volume_spike</td><td><code>feature_pipeline.volume_spike_fixed_fallback</code></td><td><code>1.5</code></td></tr>
+<tr><td><code>FM-063</code> volume_spike</td><td><code>feature_pipeline.volume_spike_min_samples</code></td><td><code>20</code></td></tr>
+<tr><td><code>FM-063</code> volume_spike</td><td><code>feature_pipeline.volume_spike_percentile</code></td><td><code>75</code></td></tr>
+<tr><td><code>FM-064</code> trend_strength_z</td><td><code>feature_pipeline.ma_periods[0]</code></td><td><code>20</code></td></tr>
+<tr><td><code>FM-064</code> trend_strength_z</td><td><code>feature_pipeline.trend_strength_window</code></td><td><code>10</code></td></tr>
+<tr><td><code>FM-064</code> trend_strength_z</td><td><code>feature_pipeline.zscore_window</code></td><td><code>50</code></td></tr>
+<tr><td><code>FM-066</code> last_swing_high_price</td><td><code>feature_pipeline.swing_window</code></td><td><code>2</code></td></tr>
+<tr><td><code>FM-067</code> last_swing_low_price</td><td><code>feature_pipeline.swing_window</code></td><td><code>2</code></td></tr>
+<tr><td><code>FM-068</code> rsi_state</td><td><code>feature_pipeline.rsi_overbought</code></td><td><code>70</code></td></tr>
+<tr><td><code>FM-068</code> rsi_state</td><td><code>feature_pipeline.rsi_oversold</code></td><td><code>30</code></td></tr>
+<tr><td><code>FM-069</code> displacement_flag</td><td><code>feature_pipeline.displacement_strong_body_mult</code></td><td><code>0.6</code></td></tr>
+<tr><td><code>FM-074</code> atr_absolute</td><td><code>feature_pipeline.atr_period</code></td><td><code>14</code></td></tr>
+<tr><td><code>FM-084</code> trend_strength_raw</td><td><code>feature_pipeline.ma_periods[0]</code></td><td><code>20</code></td></tr>
+<tr><td><code>FM-084</code> trend_strength_raw</td><td><code>feature_pipeline.trend_strength_window</code></td><td><code>10</code></td></tr>
+<tr><td><code>FM-090</code> liquidity_sweep_e01</td><td><code>feature_pipeline.sweep_semantics</code></td><td><code>e01_lifecycle</code></td></tr>
+<tr><td><code>FM-091</code> sweep_detected_e01</td><td><code>feature_pipeline.sweep_semantics</code></td><td><code>e01_lifecycle</code></td></tr>
+<tr><td><code>FM-092</code> double_sweep_e01</td><td><code>feature_pipeline.double_sweep_window</code></td><td><code>5</code></td></tr>
+<tr><td><code>FM-092</code> double_sweep_e01</td><td><code>feature_pipeline.sweep_semantics</code></td><td><code>e01_lifecycle</code></td></tr>
+<tr><td><code>FM-093</code> candles_since_sweep_e01</td><td><code>feature_pipeline.sweep_semantics</code></td><td><code>e01_lifecycle</code></td></tr>
+<tr><td><code>FM-094</code> retest_flag_e01</td><td><code>feature_pipeline.retest_atr_band_mult</code></td><td><code>1.0</code></td></tr>
+<tr><td><code>FM-094</code> retest_flag_e01</td><td><code>feature_pipeline.retest_lookback</code></td><td><code>10</code></td></tr>
+<tr><td><code>FM-094</code> retest_flag_e01</td><td><code>feature_pipeline.sweep_semantics</code></td><td><code>e01_lifecycle</code></td></tr>
+<tr><td><code>FM-095</code> retest_depth_e01</td><td><code>feature_pipeline.retest_depth_clip_high</code></td><td><code>1.0</code></td></tr>
+<tr><td><code>FM-095</code> retest_depth_e01</td><td><code>feature_pipeline.retest_depth_clip_low</code></td><td><code>0.0</code></td></tr>
+<tr><td><code>FM-095</code> retest_depth_e01</td><td><code>feature_pipeline.sweep_semantics</code></td><td><code>e01_lifecycle</code></td></tr>
+<tr><td><code>FM-105</code> pin_lower</td><td><code>feature_pipeline.candle_patterns.pin_body_max</code></td><td><code>0.25</code></td></tr>
+<tr><td><code>FM-105</code> pin_lower</td><td><code>feature_pipeline.candle_patterns.pin_opposite_wick_max</code></td><td><code>0.15</code></td></tr>
+<tr><td><code>FM-105</code> pin_lower</td><td><code>feature_pipeline.candle_patterns.pin_wick_min</code></td><td><code>0.6</code></td></tr>
+<tr><td><code>FM-105</code> pin_lower</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-106</code> pin_upper</td><td><code>feature_pipeline.candle_patterns.pin_body_max</code></td><td><code>0.25</code></td></tr>
+<tr><td><code>FM-106</code> pin_upper</td><td><code>feature_pipeline.candle_patterns.pin_opposite_wick_max</code></td><td><code>0.15</code></td></tr>
+<tr><td><code>FM-106</code> pin_upper</td><td><code>feature_pipeline.candle_patterns.pin_wick_min</code></td><td><code>0.6</code></td></tr>
+<tr><td><code>FM-106</code> pin_upper</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-107</code> hammer</td><td><code>feature_pipeline.candle_patterns.probe_opposite_wick_max</code></td><td><code>0.1</code></td></tr>
+<tr><td><code>FM-107</code> hammer</td><td><code>feature_pipeline.candle_patterns.probe_wick_body_multiple</code></td><td><code>2.0</code></td></tr>
+<tr><td><code>FM-107</code> hammer</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-107</code> hammer</td><td><code>feature_pipeline.candle_patterns.swing_lookback</code></td><td><code>5</code></td></tr>
+<tr><td><code>FM-108</code> shooting_star</td><td><code>feature_pipeline.candle_patterns.probe_opposite_wick_max</code></td><td><code>0.1</code></td></tr>
+<tr><td><code>FM-108</code> shooting_star</td><td><code>feature_pipeline.candle_patterns.probe_wick_body_multiple</code></td><td><code>2.0</code></td></tr>
+<tr><td><code>FM-108</code> shooting_star</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-108</code> shooting_star</td><td><code>feature_pipeline.candle_patterns.swing_lookback</code></td><td><code>5</code></td></tr>
+<tr><td><code>FM-109</code> doji_material</td><td><code>feature_pipeline.candle_patterns.doji_body_max</code></td><td><code>0.1</code></td></tr>
+<tr><td><code>FM-109</code> doji_material</td><td><code>feature_pipeline.candle_patterns.doji_wick_asymmetry_max</code></td><td><code>0.2</code></td></tr>
+<tr><td><code>FM-109</code> doji_material</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-110</code> dragonfly_doji</td><td><code>feature_pipeline.candle_patterns.doji_extreme_body_max</code></td><td><code>0.05</code></td></tr>
+<tr><td><code>FM-110</code> dragonfly_doji</td><td><code>feature_pipeline.candle_patterns.doji_extreme_wick_min</code></td><td><code>0.75</code></td></tr>
+<tr><td><code>FM-110</code> dragonfly_doji</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-111</code> gravestone_doji</td><td><code>feature_pipeline.candle_patterns.doji_extreme_body_max</code></td><td><code>0.05</code></td></tr>
+<tr><td><code>FM-111</code> gravestone_doji</td><td><code>feature_pipeline.candle_patterns.doji_extreme_wick_min</code></td><td><code>0.75</code></td></tr>
+<tr><td><code>FM-111</code> gravestone_doji</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-115</code> compression_ratio</td><td><code>feature_pipeline.candle_patterns.compression_ratio_cap</code></td><td><code>10.0</code></td></tr>
+<tr><td><code>FM-116</code> rejection_intensity_signed</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-117</code> rejection_intensity_lower</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-118</code> engulfing_strength</td><td><code>feature_pipeline.candle_patterns.engulfing_strength_cap</code></td><td><code>3.0</code></td></tr>
+<tr><td><code>FM-119</code> rejection_intensity_upper</td><td><code>feature_pipeline.candle_patterns.size_gate_atr_k</code></td><td><code>0.5</code></td></tr>
+<tr><td><code>FM-120</code> morning_star</td><td><code>feature_pipeline.candle_patterns.morning_star_body_min</code></td><td><code>0.6</code></td></tr>
+<tr><td><code>FM-120</code> morning_star</td><td><code>feature_pipeline.candle_patterns.morning_star_mid_max</code></td><td><code>0.25</code></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+<script>
+const q = document.querySelector('#search');
+const rows = [...document.querySelectorAll('tbody tr')];
+function filter() {
+  const needle = q.value.toLowerCase();
+  let shown = 0;
+  rows.forEach(row => {
+    row.hidden = !row.textContent.toLowerCase().includes(needle);
+    if (!row.hidden) shown += 1;
+  });
+  document.querySelector('#count').textContent = shown + ' / ' + rows.length;
+}
+q.oninput = filter;
+filter();
+</script>
+</body>
+</html>

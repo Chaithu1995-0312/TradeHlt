@@ -1,0 +1,136 @@
+{
+ "period": "design",
+ "corpus": "D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_M15.csv",
+ "corpus_sha256": "73777a93936cb63da844e029d0ecc0b0a81359749496908c3641f0bea5d8127b",
+ "account": {
+  "stop_budget_inr": 30000.0,
+  "min_net_inr": 30000.0,
+  "usd_inr": 84.0,
+  "tax": 0.312,
+  "capital_inr": 1000000.0
+ },
+ "cost_round_trip_bps": 22.0,
+ "btc_spec": {
+  "contract_size": 1.0,
+  "lot_step": 1e-05,
+  "lot_min": 1e-05,
+  "lot_max": 100.0
+ },
+ "break_even_win_rate_after_tax_2R": 0.4209,
+ "H4": {
+  "signals": 3818,
+  "taken": 2254,
+  "admitted": 1888,
+  "rejected": {
+   "net_target_below_min": 366
+  },
+  "win_rate_tp2": 0.2621822033898305,
+  "exits": {
+   "TP_HIT": 495,
+   "SL_HIT": 1084,
+   "TIMEOUT": 309
+  },
+  "mean_rr_gross": 0.007798555614406779,
+  "mean_cost_r": 0.2380931894059132,
+  "mean_rr_net": -0.23029463379150641,
+  "median_risk_pct": 0.010301933523243953,
+  "inr_net_total": -22061424.12693312,
+  "inr_net_per_trade": -11685.076338417966,
+  "by_direction": {
+   "long": {
+    "n": 974,
+    "mean_rr_net": -0.1908993747439669
+   },
+   "short": {
+    "n": 914,
+    "mean_rr_net": -0.2722760148771776
+   }
+  },
+  "by_year": {
+   "2020": {
+    "n": 369,
+    "mean_rr_net": -0.22535380727920373
+   },
+   "2021": {
+    "n": 470,
+    "mean_rr_net": -0.1973406485863827
+   },
+   "2022": {
+    "n": 384,
+    "mean_rr_net": -0.31122568582055865
+   },
+   "2023": {
+    "n": 300,
+    "mean_rr_net": -0.18607735220558166
+   },
+   "2024": {
+    "n": 365,
+    "mean_rr_net": -0.22892257495881932
+   }
+  },
+  "control_long_only_mean_rr_net": -0.24500993199065896,
+  "control_random_side": {
+   "median": -0.24263821271099795,
+   "p95": -0.20270288802879458
+  },
+  "gate_to_holdout": false
+ },
+ "H1": {
+  "signals": 15418,
+  "taken": 8930,
+  "admitted": 4771,
+  "rejected": {
+   "net_target_below_min": 4159
+  },
+  "win_rate_tp2": 0.2303500314399497,
+  "exits": {
+   "TP_HIT": 1099,
+   "SL_HIT": 2496,
+   "TIMEOUT": 1176
+  },
+  "mean_rr_gross": 0.028889086774261163,
+  "mean_cost_r": 0.31991039385122244,
+  "mean_rr_net": -0.2910213070769613,
+  "median_risk_pct": 0.0069060679953142625,
+  "inr_net_total": -61746298.940585695,
+  "inr_net_per_trade": -12942.003550741081,
+  "by_direction": {
+   "long": {
+    "n": 2531,
+    "mean_rr_net": -0.3055844912473265
+   },
+   "short": {
+    "n": 2240,
+    "mean_rr_net": -0.2745662092487495
+   }
+  },
+  "by_year": {
+   "2020": {
+    "n": 949,
+    "mean_rr_net": -0.326385207245347
+   },
+   "2021": {
+    "n": 1412,
+    "mean_rr_net": -0.24702815367901368
+   },
+   "2022": {
+    "n": 983,
+    "mean_rr_net": -0.2692681687912174
+   },
+   "2023": {
+    "n": 553,
+    "mean_rr_net": -0.3520002414673483
+   },
+   "2024": {
+    "n": 874,
+    "mean_rr_net": -0.3095796315107212
+   }
+  },
+  "control_long_only_mean_rr_net": -0.32738965333560727,
+  "control_random_side": {
+   "median": -0.3133806983995352,
+   "p95": -0.2851451209524591
+  },
+  "gate_to_holdout": false
+ }
+}

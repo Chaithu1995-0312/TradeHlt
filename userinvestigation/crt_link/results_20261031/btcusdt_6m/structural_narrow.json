@@ -1,0 +1,400 @@
+{
+ "population": {
+  "all": {
+   "n": 157,
+   "mean_R": -0.007,
+   "tp2_rate": 0.3248
+  },
+  "train": {
+   "n": 63,
+   "mean_R": 0.1109,
+   "tp2_rate": 0.3651
+  },
+  "test": {
+   "n": 94,
+   "mean_R": -0.0859,
+   "tp2_rate": 0.2979
+  },
+  "missing_feature_rows": 0
+ },
+ "selected": "session=0",
+ "selected_train": {
+  "n": 20,
+  "mean_R": 0.5259,
+  "tp2_rate": 0.5
+ },
+ "selected_test": {
+  "n": 24,
+  "mean_R": -0.099,
+  "tp2_rate": 0.2917
+ },
+ "verdict": "INSUFFICIENT",
+ "break_even_tp2_rate": 0.3333,
+ "corpus": {
+  "path": "D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_M15.csv",
+  "sha256": "73777a93936cb63da844e029d0ecc0b0a81359749496908c3641f0bea5d8127b"
+ },
+ "registry": "v2_htfcrt_btcusd_shadow_2026_10",
+ "conditions": {
+  "sweep_detected=1": {
+   "train": {
+    "n": 8,
+    "mean_R": 0.125,
+    "tp2_rate": 0.375
+   },
+   "test": {
+    "n": 11,
+    "mean_R": -0.1307,
+    "tp2_rate": 0.2727
+   }
+  },
+  "sweep_detected=0": {
+   "train": {
+    "n": 55,
+    "mean_R": 0.1088,
+    "tp2_rate": 0.3636
+   },
+   "test": {
+    "n": 83,
+    "mean_R": -0.08,
+    "tp2_rate": 0.3012
+   }
+  },
+  "swing_high=1": {
+   "train": {
+    "n": 7,
+    "mean_R": -0.1429,
+    "tp2_rate": 0.2857
+   },
+   "test": {
+    "n": 9,
+    "mean_R": -0.6486,
+    "tp2_rate": 0.1111
+   }
+  },
+  "swing_high=0": {
+   "train": {
+    "n": 56,
+    "mean_R": 0.1426,
+    "tp2_rate": 0.375
+   },
+   "test": {
+    "n": 85,
+    "mean_R": -0.0264,
+    "tp2_rate": 0.3176
+   }
+  },
+  "swing_low=1": {
+   "train": {
+    "n": 10,
+    "mean_R": -0.0785,
+    "tp2_rate": 0.3
+   },
+   "test": {
+    "n": 15,
+    "mean_R": 0.6031,
+    "tp2_rate": 0.5333
+   }
+  },
+  "swing_low=0": {
+   "train": {
+    "n": 53,
+    "mean_R": 0.1466,
+    "tp2_rate": 0.3774
+   },
+   "test": {
+    "n": 79,
+    "mean_R": -0.2168,
+    "tp2_rate": 0.2532
+   }
+  },
+  "higher_high=1": {
+   "train": {
+    "n": 20,
+    "mean_R": -0.3893,
+    "tp2_rate": 0.2
+   },
+   "test": {
+    "n": 41,
+    "mean_R": 0.054,
+    "tp2_rate": 0.3415
+   }
+  },
+  "higher_high=0": {
+   "train": {
+    "n": 43,
+    "mean_R": 0.3435,
+    "tp2_rate": 0.4419
+   },
+   "test": {
+    "n": 53,
+    "mean_R": -0.1942,
+    "tp2_rate": 0.2642
+   }
+  },
+  "lower_low=1": {
+   "train": {
+    "n": 31,
+    "mean_R": -0.0167,
+    "tp2_rate": 0.3226
+   },
+   "test": {
+    "n": 33,
+    "mean_R": -0.2577,
+    "tp2_rate": 0.2424
+   }
+  },
+  "lower_low=0": {
+   "train": {
+    "n": 32,
+    "mean_R": 0.2345,
+    "tp2_rate": 0.4062
+   },
+   "test": {
+    "n": 61,
+    "mean_R": 0.007,
+    "tp2_rate": 0.3279
+   }
+  },
+  "higher_low=1": {
+   "train": {
+    "n": 24,
+    "mean_R": -0.1088,
+    "tp2_rate": 0.2917
+   },
+   "test": {
+    "n": 40,
+    "mean_R": -0.3018,
+    "tp2_rate": 0.225
+   }
+  },
+  "higher_low=0": {
+   "train": {
+    "n": 39,
+    "mean_R": 0.2461,
+    "tp2_rate": 0.4103
+   },
+   "test": {
+    "n": 54,
+    "mean_R": 0.0739,
+    "tp2_rate": 0.3519
+   }
+  },
+  "lower_high=1": {
+   "train": {
+    "n": 29,
+    "mean_R": 0.053,
+    "tp2_rate": 0.3448
+   },
+   "test": {
+    "n": 41,
+    "mean_R": 0.1185,
+    "tp2_rate": 0.3659
+   }
+  },
+  "lower_high=0": {
+   "train": {
+    "n": 34,
+    "mean_R": 0.1602,
+    "tp2_rate": 0.3824
+   },
+   "test": {
+    "n": 53,
+    "mean_R": -0.2441,
+    "tp2_rate": 0.2453
+   }
+  },
+  "sideways=1": {
+   "train": {
+    "n": 28,
+    "mean_R": 0.3109,
+    "tp2_rate": 0.4286
+   },
+   "test": {
+    "n": 29,
+    "mean_R": -0.3593,
+    "tp2_rate": 0.2069
+   }
+  },
+  "sideways=0": {
+   "train": {
+    "n": 35,
+    "mean_R": -0.0492,
+    "tp2_rate": 0.3143
+   },
+   "test": {
+    "n": 65,
+    "mean_R": 0.036,
+    "tp2_rate": 0.3385
+   }
+  },
+  "sweep_on_setup_side": {
+   "train": {
+    "n": 0,
+    "mean_R": null,
+    "tp2_rate": null
+   },
+   "test": {
+    "n": 3,
+    "mean_R": -0.8276,
+    "tp2_rate": 0.0
+   }
+  },
+  "sweep_opposite_side": {
+   "train": {
+    "n": 8,
+    "mean_R": 0.125,
+    "tp2_rate": 0.375
+   },
+   "test": {
+    "n": 8,
+    "mean_R": 0.1306,
+    "tp2_rate": 0.375
+   }
+  },
+  "no_sweep_this_bar": {
+   "train": {
+    "n": 55,
+    "mean_R": 0.1088,
+    "tp2_rate": 0.3636
+   },
+   "test": {
+    "n": 83,
+    "mean_R": -0.08,
+    "tp2_rate": 0.3012
+   }
+  },
+  "break_of_structure_with_trade": {
+   "train": {
+    "n": 28,
+    "mean_R": -0.24,
+    "tp2_rate": 0.25
+   },
+   "test": {
+    "n": 50,
+    "mean_R": -0.0214,
+    "tp2_rate": 0.32
+   }
+  },
+  "break_of_structure_against_trade": {
+   "train": {
+    "n": 0,
+    "mean_R": null,
+    "tp2_rate": null
+   },
+   "test": {
+    "n": 3,
+    "mean_R": -0.9625,
+    "tp2_rate": 0.0
+   }
+  },
+  "break_of_structure_none": {
+   "train": {
+    "n": 35,
+    "mean_R": 0.3916,
+    "tp2_rate": 0.4571
+   },
+   "test": {
+    "n": 41,
+    "mean_R": -0.1005,
+    "tp2_rate": 0.2927
+   }
+  },
+  "trend_bias_with_trade": {
+   "train": {
+    "n": 22,
+    "mean_R": 0.0982,
+    "tp2_rate": 0.3636
+   },
+   "test": {
+    "n": 33,
+    "mean_R": 0.1198,
+    "tp2_rate": 0.3636
+   }
+  },
+  "trend_bias_against_trade": {
+   "train": {
+    "n": 41,
+    "mean_R": 0.1177,
+    "tp2_rate": 0.3659
+   },
+   "test": {
+    "n": 61,
+    "mean_R": -0.1972,
+    "tp2_rate": 0.2623
+   }
+  },
+  "trend_bias_none": {
+   "train": {
+    "n": 0,
+    "mean_R": null,
+    "tp2_rate": null
+   },
+   "test": {
+    "n": 0,
+    "mean_R": null,
+    "tp2_rate": null
+   }
+  },
+  "session=0": {
+   "train": {
+    "n": 20,
+    "mean_R": 0.5259,
+    "tp2_rate": 0.5
+   },
+   "test": {
+    "n": 24,
+    "mean_R": -0.099,
+    "tp2_rate": 0.2917
+   }
+  },
+  "session=1": {
+   "train": {
+    "n": 14,
+    "mean_R": -0.1429,
+    "tp2_rate": 0.2857
+   },
+   "test": {
+    "n": 22,
+    "mean_R": -0.0403,
+    "tp2_rate": 0.3182
+   }
+  },
+  "session=2": {
+   "train": {
+    "n": 5,
+    "mean_R": 0.2,
+    "tp2_rate": 0.4
+   },
+   "test": {
+    "n": 7,
+    "mean_R": -0.9884,
+    "tp2_rate": 0.0
+   }
+  },
+  "session=3": {
+   "train": {
+    "n": 18,
+    "mean_R": 0.026,
+    "tp2_rate": 0.3333
+   },
+   "test": {
+    "n": 30,
+    "mean_R": 0.027,
+    "tp2_rate": 0.3333
+   }
+  },
+  "session=4": {
+   "train": {
+    "n": 6,
+    "mean_R": -0.5,
+    "tp2_rate": 0.1667
+   },
+   "test": {
+    "n": 11,
+    "mean_R": 0.1176,
+    "tp2_rate": 0.3636
+   }
+  }
+ }
+}

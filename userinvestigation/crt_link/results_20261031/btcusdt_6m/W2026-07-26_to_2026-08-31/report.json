@@ -1,0 +1,103 @@
+{
+ "window": "data/binance/W2026-07-26_to_2026-08-31/BTCUSDT_M15.csv",
+ "walk_corpus": "D:\\Tradelatest\\data\\binance\\btcusdt_2020_2026\\BTCUSDT_M15.csv",
+ "walk_corpus_sha256": "73777a93936cb63da844e029d0ecc0b0a81359749496908c3641f0bea5d8127b",
+ "instrument": "BTCUSDT",
+ "registry": "v2_htfcrt_btcusd_shadow_2026_10",
+ "eval_start": "2026-08-01 00:00:00+00:00",
+ "max_forward": 960,
+ "basis": "gross R, TP2 final, SL-first; no cost/account",
+ "backtest": {
+  "total_setups": 1,
+  "approved_trades": 1,
+  "rejection_reasons": {}
+ },
+ "by_state": {
+  "SWEEP": {
+   "events": 124.0,
+   "walked": 0.0,
+   "not_walked:NO_ENGINE_STOP": 124.0,
+   "mean_R": null
+  },
+  "DISPLACEMENT": {
+   "events": 29.0,
+   "walked": 29.0,
+   "sum_R": -8.0,
+   "tp2": 7.0,
+   "stop": 22.0,
+   "timeout": 0.0,
+   "eng_walked": 29.0,
+   "eng_sum_R": -6.933244,
+   "eng_exit:STOPPED_STRUCTURAL": 7.0,
+   "eng_exit:STOPPED": 15.0,
+   "eng_exit:TP2": 7.0,
+   "mean_R": -0.27586206896551724
+  },
+  "EXPANSION": {
+   "events": 10.0,
+   "walked": 10.0,
+   "sum_R": -4.0,
+   "tp2": 2.0,
+   "stop": 8.0,
+   "timeout": 0.0,
+   "eng_walked": 10.0,
+   "eng_sum_R": -3.713807,
+   "eng_exit:STOPPED": 6.0,
+   "eng_exit:STOPPED_STRUCTURAL": 2.0,
+   "eng_exit:TP2": 2.0,
+   "mean_R": -0.4
+  },
+  "RETEST": {
+   "events": 2.0,
+   "walked": 2.0,
+   "sum_R": 1.0,
+   "tp2": 1.0,
+   "stop": 1.0,
+   "timeout": 0.0,
+   "eng_walked": 2.0,
+   "eng_sum_R": 1.6847210000000001,
+   "eng_exit:STOPPED_STRUCTURAL": 1.0,
+   "eng_exit:TP2": 1.0,
+   "mean_R": 0.5
+  },
+  "EXECUTION": {
+   "events": 1.0,
+   "walked": 1.0,
+   "sum_R": -1.0,
+   "tp2": 0.0,
+   "stop": 1.0,
+   "timeout": 0.0,
+   "eng_walked": 1.0,
+   "eng_sum_R": -0.294769,
+   "eng_exit:STOPPED_STRUCTURAL": 1.0,
+   "mean_R": -1.0
+  }
+ },
+ "trade_parity": [
+  {
+   "trade_id": "CRT-0001",
+   "timestamp": "2026-08-05T14:30:00+00:00",
+   "direction": "SHORT",
+   "entry": 64429.13,
+   "sl": 64589.45871428572,
+   "tp2": 64108.47257142855,
+   "walk_rr": -1.0,
+   "walk_exit": "SL_HIT",
+   "walk_bars": 2,
+   "walk_exit_ts": "2026-08-05 15:00:00+00:00",
+   "eng_rr": -0.294769,
+   "eng_exit": "STOPPED_STRUCTURAL",
+   "eng_status": "CLOSED",
+   "eng_exit_ts": "2026-08-05 14:45:00+00:00",
+   "engine_exit_ts": "2026-08-05 14:45:00+00:00",
+   "in_ledger": true,
+   "ledger_rr_raw_field": -0.2631,
+   "ledger_rr_on_raw_risk": -0.29501889421820254,
+   "ledger_rr_net": -0.4095,
+   "ledger_exit": "STOPPED_STRUCTURAL",
+   "ledger_risk_denominator": "entry_fill_to_sl__v1",
+   "match_barrier_walk": false,
+   "match_engine_walk": true
+  }
+ ]
+}

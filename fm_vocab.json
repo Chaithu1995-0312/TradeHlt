@@ -1,0 +1,2357 @@
+{
+  "unambiguous": {
+    "total_wick": "FM-013",
+    "disp_strength_clip_low": "FM-020",
+    "disp_strength_clip_high": "FM-020",
+    "finite": "FM-025",
+    "exp": "FM-026",
+    "liquidity_decay_coeff": "FM-026",
+    "liquidity_distance": "FM-026",
+    "distance": "FM-026",
+    "treated": "FM-026",
+    "liquidity_nan_sentinel": "FM-026",
+    "skip": "FM-027",
+    "state": "FM-028",
+    "now": "FM-028",
+    "registered": "FM-028",
+    "disp_strength": "FM-029",
+    "gain": "FM-042",
+    "loss": "FM-042",
+    "ema_fast_span": "FM-043",
+    "ema_slow_span": "FM-044",
+    "math": "FM-045",
+    "published": "FM-045",
+    "delay": "FM-045",
+    "macd_fast": "FM-047",
+    "macd_slow": "FM-047",
+    "tercile": "FM-050",
+    "volatility_percentile_window": "FM-050",
+    "rank": "FM-050",
+    "pct": "FM-050",
+    "cuts": "FM-050",
+    "volatility_tercile_low": "FM-050",
+    "volatility_tercile_high": "FM-050",
+    "timestamp": "FM-051",
+    "hour": "FM-051",
+    "window": "FM-052",
+    "model": "FM-052",
+    "session_windows_utc": "FM-052",
+    "half": "FM-052",
+    "start": "FM-052",
+    "end": "FM-052",
+    "macd_hist_raw": "FM-053",
+    "float32": "FM-054",
+    "ref_": "FM-058",
+    "last_swing_": "FM-058",
+    "_price": "FM-058",
+    "volume_ma_window": "FM-062",
+    "moving": "FM-062",
+    "average": "FM-062",
+    "volume_ratio": "FM-063",
+    "volume_spike_adaptive_window": "FM-063",
+    "volume_spike_min_samples": "FM-063",
+    "quantile": "FM-063",
+    "volume_spike_percentile": "FM-063",
+    "threshold": "FM-063",
+    "fall": "FM-063",
+    "volume_spike_fixed_fallback": "FM-063",
+    "keyed": "FM-065",
+    "grouping": "FM-065",
+    "absent": "FM-065",
+    "frame": "FM-065",
+    "non": "FM-065",
+    "authoritative": "FM-065",
+    "unreachable": "FM-065",
+    "production": "FM-065",
+    "certification": "FM-065",
+    "ledger": "FM-065",
+    "rsi_overbought": "FM-068",
+    "rsi_oversold": "FM-068",
+    "displacement_strong_body_mult": "FM-069",
+    "current_candle_index": "FM-070",
+    "retest_candle_index": "FM-070",
+    "ontology": "FM-071",
+    "owned": "FM-071",
+    "percentile": "FM-072",
+    "momentum_score": "FM-073",
+    "never": "FM-073",
+    "fixed": "FM-073",
+    "legacy": "FM-073",
+    "division": "FM-074",
+    "order_block_zone_edge": "FM-075",
+    "fvg_zone_edge": "FM-076",
+    "breaker_zone_edge": "FM-077",
+    "mitigation_zone_edge": "FM-078",
+    "prev_day_high": "FM-079",
+    "prev_day_low": "FM-080",
+    "eqh_level": "FM-081",
+    "eql_level": "FM-082",
+    "trend_bias": "FM-083",
+    "nonzero": "FM-083",
+    "swing_pivot": "FM-090",
+    "its": "FM-090",
+    "beyond": "FM-090",
+    "signed": "FM-092",
+    "within": "FM-092",
+    "included": "FM-092",
+    "resets": "FM-093",
+    "retest_flag_e01": "FM-095",
+    "vector": "FM-095",
+    "retest_depth": "FM-095",
+    "unclipped": "FM-096",
+    "unmitigated": "FM-097",
+    "order": "FM-097",
+    "find_active_order_block": "FM-097",
+    "unfilled": "FM-098",
+    "fair": "FM-098",
+    "find_active_fvg": "FM-098",
+    "retested": "FM-099",
+    "find_active_breaker": "FM-099",
+    "find_active_mitigation_block": "FM-100",
+    "doji_body_max": "FM-109",
+    "doji_wick_asymmetry_max": "FM-109",
+    "compression_ratio_cap": "FM-115",
+    "engulfing_strength_cap": "FM-118",
+    "engulfing_bull": "FM-118",
+    "engulfing_bear": "FM-118",
+    "morning_star_mid_max": "FM-120",
+    "joins": "FM-120",
+    "color": "FM-120",
+    "free": "FM-120",
+    "trend": "FM-120",
+    "argument": "FM-120",
+    "evening": "FM-120",
+    "star": "FM-120",
+    "swing_low": "FM-121",
+    "swing_high": "FM-122",
+    "pairs": "FM-123",
+    "known": "FM-123",
+    "pair": "FM-123",
+    "exist": "FM-123",
+    "swings": "FM-123",
+    "sideways": "FM-123",
+    "bullish": "FM-124",
+    "bearish": "FM-125",
+    "upper": "FM-125",
+    "bullish_rejection_body_bottom": "FM-126",
+    "bearish_rejection_body_top": "FM-127",
+    "armed": "FM-128",
+    "long": "FM-128",
+    "short": "FM-128",
+    "expires": "FM-128",
+    "neither": "FM-128",
+    "arms": "FM-128",
+    "wins": "FM-128",
+    "false": "FM-129",
+    "card": "FM-129",
+    "uses": "FM-129",
+    "min_rr_ratio": "FM-129",
+    "stays": "FM-129",
+    "this": "FM-129",
+    "function": "FM-129"
+  },
+  "ambiguous": {
+    "abs": [
+      "FM-001",
+      "FM-021",
+      "FM-025",
+      "FM-040",
+      "FM-040",
+      "FM-061",
+      "FM-073",
+      "FM-094",
+      "FM-095",
+      "FM-129",
+      "FM-129",
+      "FM-129"
+    ],
+    "max": [
+      "FM-003",
+      "FM-040",
+      "FM-045",
+      "FM-108"
+    ],
+    "min": [
+      "FM-004",
+      "FM-025",
+      "FM-046",
+      "FM-107",
+      "FM-118"
+    ],
+    "upper_wick": [
+      "FM-005",
+      "FM-011",
+      "FM-103",
+      "FM-108"
+    ],
+    "lower_wick": [
+      "FM-005",
+      "FM-012",
+      "FM-104",
+      "FM-107"
+    ],
+    "body_size": [
+      "FM-010",
+      "FM-013",
+      "FM-020",
+      "FM-069",
+      "FM-107",
+      "FM-108",
+      "FM-112",
+      "FM-112",
+      "FM-113",
+      "FM-113",
+      "FM-118",
+      "FM-118"
+    ],
+    "candle_range": [
+      "FM-010",
+      "FM-011",
+      "FM-012",
+      "FM-028",
+      "FM-069",
+      "FM-103",
+      "FM-103",
+      "FM-104",
+      "FM-104",
+      "FM-115",
+      "FM-115",
+      "FM-115"
+    ],
+    "clip": [
+      "FM-020",
+      "FM-021",
+      "FM-026",
+      "FM-027",
+      "FM-095",
+      "FM-116",
+      "FM-117",
+      "FM-119",
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "feature_pipeline": [
+      "FM-020",
+      "FM-020",
+      "FM-021",
+      "FM-021",
+      "FM-022",
+      "FM-023",
+      "FM-026",
+      "FM-026",
+      "FM-030",
+      "FM-031",
+      "FM-041",
+      "FM-041",
+      "FM-042",
+      "FM-042",
+      "FM-043",
+      "FM-044",
+      "FM-045",
+      "FM-046",
+      "FM-047",
+      "FM-047",
+      "FM-048",
+      "FM-050",
+      "FM-050",
+      "FM-050",
+      "FM-052",
+      "FM-053",
+      "FM-060",
+      "FM-061",
+      "FM-061",
+      "FM-062",
+      "FM-063",
+      "FM-063",
+      "FM-063",
+      "FM-063",
+      "FM-064",
+      "FM-064",
+      "FM-064",
+      "FM-065",
+      "FM-066",
+      "FM-067",
+      "FM-068",
+      "FM-068",
+      "FM-069",
+      "FM-074",
+      "FM-074",
+      "FM-084",
+      "FM-084",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-094",
+      "FM-094",
+      "FM-095",
+      "FM-095",
+      "FM-095",
+      "FM-105",
+      "FM-105",
+      "FM-105",
+      "FM-105",
+      "FM-106",
+      "FM-106",
+      "FM-106",
+      "FM-106",
+      "FM-107",
+      "FM-107",
+      "FM-107",
+      "FM-107",
+      "FM-108",
+      "FM-108",
+      "FM-108",
+      "FM-108",
+      "FM-109",
+      "FM-109",
+      "FM-109",
+      "FM-110",
+      "FM-110",
+      "FM-110",
+      "FM-111",
+      "FM-111",
+      "FM-111",
+      "FM-115",
+      "FM-116",
+      "FM-117",
+      "FM-118",
+      "FM-119",
+      "FM-120",
+      "FM-120",
+      "FM-120"
+    ],
+    "and": [
+      "FM-020",
+      "FM-021",
+      "FM-021",
+      "FM-024",
+      "FM-030",
+      "FM-031",
+      "FM-052",
+      "FM-058",
+      "FM-058",
+      "FM-060",
+      "FM-061",
+      "FM-069",
+      "FM-083",
+      "FM-090",
+      "FM-090",
+      "FM-092",
+      "FM-094",
+      "FM-095",
+      "FM-095",
+      "FM-105",
+      "FM-105",
+      "FM-105",
+      "FM-105",
+      "FM-106",
+      "FM-106",
+      "FM-106",
+      "FM-106",
+      "FM-107",
+      "FM-107",
+      "FM-107",
+      "FM-107",
+      "FM-108",
+      "FM-108",
+      "FM-108",
+      "FM-108",
+      "FM-109",
+      "FM-109",
+      "FM-109",
+      "FM-110",
+      "FM-110",
+      "FM-110",
+      "FM-111",
+      "FM-111",
+      "FM-111",
+      "FM-112",
+      "FM-112",
+      "FM-112",
+      "FM-112",
+      "FM-112",
+      "FM-113",
+      "FM-113",
+      "FM-113",
+      "FM-113",
+      "FM-113",
+      "FM-114",
+      "FM-114",
+      "FM-116",
+      "FM-117",
+      "FM-119",
+      "FM-120",
+      "FM-120",
+      "FM-120",
+      "FM-120",
+      "FM-123",
+      "FM-123",
+      "FM-123",
+      "FM-123",
+      "FM-123",
+      "FM-123",
+      "FM-128",
+      "FM-128",
+      "FM-129"
+    ],
+    "else": [
+      "FM-020",
+      "FM-021",
+      "FM-022",
+      "FM-023",
+      "FM-024",
+      "FM-030",
+      "FM-031",
+      "FM-052",
+      "FM-052",
+      "FM-052",
+      "FM-052",
+      "FM-057",
+      "FM-058",
+      "FM-068",
+      "FM-083",
+      "FM-090",
+      "FM-090",
+      "FM-095",
+      "FM-097",
+      "FM-098",
+      "FM-099",
+      "FM-100",
+      "FM-101",
+      "FM-102",
+      "FM-103",
+      "FM-104",
+      "FM-105",
+      "FM-106",
+      "FM-107",
+      "FM-108",
+      "FM-109",
+      "FM-110",
+      "FM-111",
+      "FM-112",
+      "FM-113",
+      "FM-114",
+      "FM-116",
+      "FM-117",
+      "FM-118",
+      "FM-119",
+      "FM-120",
+      "FM-124",
+      "FM-125",
+      "FM-128"
+    ],
+    "defaults": [
+      "FM-020",
+      "FM-021",
+      "FM-026",
+      "FM-047",
+      "FM-050",
+      "FM-052",
+      "FM-061",
+      "FM-063",
+      "FM-064",
+      "FM-068",
+      "FM-084"
+    ],
+    "ema_fast": [
+      "FM-021",
+      "FM-022",
+      "FM-030",
+      "FM-054",
+      "FM-061",
+      "FM-094",
+      "FM-095"
+    ],
+    "retest_depth_clip_low": [
+      "FM-021",
+      "FM-095"
+    ],
+    "retest_depth_clip_high": [
+      "FM-021",
+      "FM-095"
+    ],
+    "retest_flag": [
+      "FM-021",
+      "FM-065"
+    ],
+    "ema_slow": [
+      "FM-022",
+      "FM-030",
+      "FM-054"
+    ],
+    "emitted": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031"
+    ],
+    "only": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095"
+    ],
+    "when": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031",
+      "FM-065",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095",
+      "FM-115",
+      "FM-123",
+      "FM-126",
+      "FM-127",
+      "FM-129",
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "normalization_basis": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031"
+    ],
+    "atr_relative": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031"
+    ],
+    "the": [
+      "FM-022",
+      "FM-023",
+      "FM-028",
+      "FM-030",
+      "FM-031",
+      "FM-062",
+      "FM-065",
+      "FM-065",
+      "FM-065",
+      "FM-065",
+      "FM-066",
+      "FM-067",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089",
+      "FM-090",
+      "FM-090",
+      "FM-091",
+      "FM-091",
+      "FM-092",
+      "FM-092",
+      "FM-093",
+      "FM-093",
+      "FM-093",
+      "FM-094",
+      "FM-095",
+      "FM-097",
+      "FM-098",
+      "FM-099",
+      "FM-100",
+      "FM-101",
+      "FM-102",
+      "FM-121",
+      "FM-121",
+      "FM-121",
+      "FM-122",
+      "FM-122",
+      "FM-122",
+      "FM-123",
+      "FM-128",
+      "FM-128",
+      "FM-128",
+      "FM-128",
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "default": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031",
+      "FM-041",
+      "FM-042",
+      "FM-043",
+      "FM-044",
+      "FM-045",
+      "FM-046",
+      "FM-048",
+      "FM-053",
+      "FM-060",
+      "FM-062",
+      "FM-066",
+      "FM-067",
+      "FM-069",
+      "FM-074",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095"
+    ],
+    "atr_absolute": [
+      "FM-022",
+      "FM-023",
+      "FM-028",
+      "FM-030",
+      "FM-031",
+      "FM-105",
+      "FM-106",
+      "FM-107",
+      "FM-108",
+      "FM-109",
+      "FM-110",
+      "FM-111",
+      "FM-116",
+      "FM-117",
+      "FM-119"
+    ],
+    "selects": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095"
+    ],
+    "instead": [
+      "FM-022",
+      "FM-023",
+      "FM-030",
+      "FM-031"
+    ],
+    "diff": [
+      "FM-023",
+      "FM-031",
+      "FM-064",
+      "FM-084"
+    ],
+    "over": [
+      "FM-025",
+      "FM-045",
+      "FM-046",
+      "FM-052",
+      "FM-060"
+    ],
+    "levels": [
+      "FM-025",
+      "FM-101",
+      "FM-102"
+    ],
+    "level": [
+      "FM-025",
+      "FM-025",
+      "FM-090",
+      "FM-090",
+      "FM-090"
+    ],
+    "clipped": [
+      "FM-025",
+      "FM-042",
+      "FM-115"
+    ],
+    "retest_close": [
+      "FM-027",
+      "FM-096"
+    ],
+    "disp_open": [
+      "FM-027",
+      "FM-027",
+      "FM-096"
+    ],
+    "disp_close": [
+      "FM-027",
+      "FM-096",
+      "FM-096"
+    ],
+    "atr_abs": [
+      "FM-028",
+      "FM-028",
+      "FM-028",
+      "FM-028"
+    ],
+    "SMA": [
+      "FM-028",
+      "FM-041",
+      "FM-042",
+      "FM-042",
+      "FM-050",
+      "FM-062",
+      "FM-064",
+      "FM-064",
+      "FM-074",
+      "FM-084",
+      "FM-084"
+    ],
+    "period": [
+      "FM-028",
+      "FM-042"
+    ],
+    "ABSOLUTE": [
+      "FM-028",
+      "FM-050",
+      "FM-074"
+    ],
+    "price": [
+      "FM-028",
+      "FM-074",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088"
+    ],
+    "units": [
+      "FM-028",
+      "FM-074"
+    ],
+    "NOT": [
+      "FM-028",
+      "FM-092"
+    ],
+    "relative": [
+      "FM-028",
+      "FM-041",
+      "FM-072"
+    ],
+    "prev_close": [
+      "FM-040",
+      "FM-040"
+    ],
+    "atr_period": [
+      "FM-041",
+      "FM-041",
+      "FM-074",
+      "FM-074"
+    ],
+    "atr_14_raw": [
+      "FM-041",
+      "FM-041"
+    ],
+    "rolling": [
+      "FM-041",
+      "FM-045",
+      "FM-046",
+      "FM-050",
+      "FM-053",
+      "FM-060",
+      "FM-063",
+      "FM-064",
+      "FM-074",
+      "FM-092"
+    ],
+    "mean": [
+      "FM-041",
+      "FM-043",
+      "FM-044",
+      "FM-047",
+      "FM-047",
+      "FM-048",
+      "FM-074"
+    ],
+    "rsi_period": [
+      "FM-042",
+      "FM-042"
+    ],
+    "ewm": [
+      "FM-043",
+      "FM-044",
+      "FM-047",
+      "FM-047",
+      "FM-048"
+    ],
+    "span": [
+      "FM-043",
+      "FM-044",
+      "FM-047",
+      "FM-047",
+      "FM-048"
+    ],
+    "adjust": [
+      "FM-043",
+      "FM-044",
+      "FM-047",
+      "FM-047",
+      "FM-048"
+    ],
+    "causal": [
+      "FM-045",
+      "FM-046",
+      "FM-066",
+      "FM-067",
+      "FM-121",
+      "FM-122",
+      "FM-124",
+      "FM-125"
+    ],
+    "DELAYED": [
+      "FM-045",
+      "FM-046"
+    ],
+    "publication": [
+      "FM-045",
+      "FM-046",
+      "FM-066",
+      "FM-067"
+    ],
+    "centered": [
+      "FM-045",
+      "FM-046",
+      "FM-066",
+      "FM-067"
+    ],
+    "width": [
+      "FM-045",
+      "FM-046"
+    ],
+    "FC1": [
+      "FM-045",
+      "FM-046",
+      "FM-066",
+      "FM-067"
+    ],
+    "with": [
+      "FM-045",
+      "FM-093"
+    ],
+    "bar": [
+      "FM-045",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089",
+      "FM-090",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-097",
+      "FM-098",
+      "FM-099",
+      "FM-100",
+      "FM-101",
+      "FM-102",
+      "FM-107",
+      "FM-108",
+      "FM-121",
+      "FM-122",
+      "FM-128",
+      "FM-128"
+    ],
+    "available_at": [
+      "FM-045",
+      "FM-090"
+    ],
+    "swing_window": [
+      "FM-045",
+      "FM-046",
+      "FM-066",
+      "FM-067"
+    ],
+    "macd_line": [
+      "FM-048",
+      "FM-049"
+    ],
+    "macd_signal": [
+      "FM-048",
+      "FM-049"
+    ],
+    "atr_14": [
+      "FM-050",
+      "FM-050"
+    ],
+    "min_periods": [
+      "FM-050",
+      "FM-060",
+      "FM-063"
+    ],
+    "int8": [
+      "FM-050",
+      "FM-051",
+      "FM-052",
+      "FM-055",
+      "FM-056",
+      "FM-057",
+      "FM-058",
+      "FM-059",
+      "FM-060",
+      "FM-061",
+      "FM-063",
+      "FM-068",
+      "FM-069",
+      "FM-071",
+      "FM-072",
+      "FM-073",
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-094"
+    ],
+    "LONDON": [
+      "FM-052",
+      "FM-052",
+      "FM-052"
+    ],
+    "NEWYORK": [
+      "FM-052",
+      "FM-052",
+      "FM-052"
+    ],
+    "ASIA": [
+      "FM-052",
+      "FM-052"
+    ],
+    "zscore_window": [
+      "FM-053",
+      "FM-064"
+    ],
+    "score": [
+      "FM-053",
+      "FM-064"
+    ],
+    "sign": [
+      "FM-054",
+      "FM-075",
+      "FM-076",
+      "FM-077",
+      "FM-078",
+      "FM-083",
+      "FM-083"
+    ],
+    "prev": [
+      "FM-055",
+      "FM-056",
+      "FM-057",
+      "FM-057",
+      "FM-058"
+    ],
+    "last_swing_high_price": [
+      "FM-055",
+      "FM-057",
+      "FM-122"
+    ],
+    "NaN": [
+      "FM-055",
+      "FM-056",
+      "FM-063"
+    ],
+    "reference": [
+      "FM-055",
+      "FM-056"
+    ],
+    "compares": [
+      "FM-055",
+      "FM-056"
+    ],
+    "last_swing_low_price": [
+      "FM-056",
+      "FM-057",
+      "FM-121"
+    ],
+    "ref_high": [
+      "FM-058",
+      "FM-058"
+    ],
+    "ref_low": [
+      "FM-058",
+      "FM-058"
+    ],
+    "liquidity_sweep": [
+      "FM-059",
+      "FM-060",
+      "FM-060",
+      "FM-061",
+      "FM-065",
+      "FM-065",
+      "FM-065"
+    ],
+    "any": [
+      "FM-060",
+      "FM-060",
+      "FM-090",
+      "FM-090",
+      "FM-093"
+    ],
+    "double_sweep_window": [
+      "FM-060",
+      "FM-092"
+    ],
+    "rolling_any": [
+      "FM-061",
+      "FM-094"
+    ],
+    "retest_lookback": [
+      "FM-061",
+      "FM-094"
+    ],
+    "retest_atr_band_mult": [
+      "FM-061",
+      "FM-094"
+    ],
+    "where": [
+      "FM-062",
+      "FM-063",
+      "FM-066",
+      "FM-067"
+    ],
+    "that": [
+      "FM-063",
+      "FM-121",
+      "FM-122"
+    ],
+    "back": [
+      "FM-063",
+      "FM-065"
+    ],
+    "trend_strength_window": [
+      "FM-064",
+      "FM-084"
+    ],
+    "ma_periods": [
+      "FM-064",
+      "FM-084"
+    ],
+    "cumcount": [
+      "FM-065",
+      "FM-093"
+    ],
+    "bars": [
+      "FM-065",
+      "FM-092",
+      "FM-093"
+    ],
+    "since": [
+      "FM-065",
+      "FM-093"
+    ],
+    "last": [
+      "FM-065",
+      "FM-093"
+    ],
+    "event": [
+      "FM-065",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-093",
+      "FM-093"
+    ],
+    "groupby": [
+      "FM-065",
+      "FM-093"
+    ],
+    "cumsum": [
+      "FM-065",
+      "FM-093"
+    ],
+    "before": [
+      "FM-065",
+      "FM-093",
+      "FM-121",
+      "FM-122"
+    ],
+    "first": [
+      "FM-065",
+      "FM-093"
+    ],
+    "sweep": [
+      "FM-065",
+      "FM-093"
+    ],
+    "from": [
+      "FM-065",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089",
+      "FM-090"
+    ],
+    "per": [
+      "FM-065",
+      "FM-092"
+    ],
+    "forward": [
+      "FM-066",
+      "FM-067"
+    ],
+    "fill": [
+      "FM-066",
+      "FM-067"
+    ],
+    "pivot": [
+      "FM-066",
+      "FM-067"
+    ],
+    "fired": [
+      "FM-066",
+      "FM-067",
+      "FM-128",
+      "FM-128",
+      "FM-128"
+    ],
+    "then": [
+      "FM-066",
+      "FM-067"
+    ],
+    "shifted": [
+      "FM-066",
+      "FM-067"
+    ],
+    "rsi_14": [
+      "FM-068",
+      "FM-068"
+    ],
+    "bin": [
+      "FM-071",
+      "FM-072",
+      "FM-073"
+    ],
+    "body_ratio": [
+      "FM-071",
+      "FM-105",
+      "FM-106",
+      "FM-109",
+      "FM-110",
+      "FM-111",
+      "FM-117",
+      "FM-119",
+      "FM-120",
+      "FM-120",
+      "FM-120"
+    ],
+    "band_edges": [
+      "FM-071",
+      "FM-072",
+      "FM-073"
+    ],
+    "identity": [
+      "FM-071",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089",
+      "FM-129"
+    ],
+    "transform": [
+      "FM-071",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089"
+    ],
+    "edges": [
+      "FM-071",
+      "FM-073"
+    ],
+    "percentile_rank": [
+      "FM-072",
+      "FM-073"
+    ],
+    "series": [
+      "FM-072",
+      "FM-072",
+      "FM-073",
+      "FM-121",
+      "FM-122"
+    ],
+    "tanh": [
+      "FM-075",
+      "FM-076",
+      "FM-077",
+      "FM-078",
+      "FM-079",
+      "FM-080",
+      "FM-081",
+      "FM-082"
+    ],
+    "active": [
+      "FM-075",
+      "FM-076",
+      "FM-077"
+    ],
+    "live": [
+      "FM-078",
+      "FM-100",
+      "FM-124",
+      "FM-125",
+      "FM-129"
+    ],
+    "block": [
+      "FM-078",
+      "FM-097",
+      "FM-100",
+      "FM-124",
+      "FM-125",
+      "FM-126",
+      "FM-127"
+    ],
+    "closed": [
+      "FM-079",
+      "FM-080",
+      "FM-090"
+    ],
+    "parent": [
+      "FM-079",
+      "FM-080"
+    ],
+    "yet": [
+      "FM-079",
+      "FM-080"
+    ],
+    "equal": [
+      "FM-081",
+      "FM-082",
+      "FM-101",
+      "FM-102",
+      "FM-123"
+    ],
+    "highs": [
+      "FM-081",
+      "FM-101",
+      "FM-123"
+    ],
+    "cluster": [
+      "FM-081",
+      "FM-082",
+      "FM-101",
+      "FM-102"
+    ],
+    "found": [
+      "FM-081",
+      "FM-082"
+    ],
+    "lows": [
+      "FM-082",
+      "FM-102",
+      "FM-123"
+    ],
+    "break_of_structure": [
+      "FM-083",
+      "FM-083"
+    ],
+    "both": [
+      "FM-083",
+      "FM-120",
+      "FM-123",
+      "FM-128"
+    ],
+    "raw": [
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089"
+    ],
+    "ingested": [
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089"
+    ],
+    "broker": [
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089"
+    ],
+    "data": [
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089"
+    ],
+    "feed": [
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088",
+      "FM-089"
+    ],
+    "ACTIVE": [
+      "FM-090",
+      "FM-090",
+      "FM-090"
+    ],
+    "UPPER": [
+      "FM-090",
+      "FM-092"
+    ],
+    "swept": [
+      "FM-090",
+      "FM-090",
+      "FM-090"
+    ],
+    "LOWER": [
+      "FM-090",
+      "FM-092"
+    ],
+    "until": [
+      "FM-090",
+      "FM-121",
+      "FM-122",
+      "FM-123"
+    ],
+    "Emitted": [
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095"
+    ],
+    "sweep_semantics": [
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095"
+    ],
+    "e01_lifecycle": [
+      "FM-090",
+      "FM-091",
+      "FM-092",
+      "FM-093",
+      "FM-094",
+      "FM-095"
+    ],
+    "liquidity_sweep_e01": [
+      "FM-091",
+      "FM-093",
+      "FM-094"
+    ],
+    "least": [
+      "FM-091",
+      "FM-092",
+      "FM-092"
+    ],
+    "one": [
+      "FM-091",
+      "FM-092",
+      "FM-092",
+      "FM-121",
+      "FM-122"
+    ],
+    "MKT": [
+      "FM-091",
+      "FM-092",
+      "FM-092",
+      "FM-093"
+    ],
+    "E01": [
+      "FM-091",
+      "FM-092",
+      "FM-093"
+    ],
+    "lifecycle": [
+      "FM-092",
+      "FM-093"
+    ],
+    "side": [
+      "FM-092",
+      "FM-128"
+    ],
+    "slot": [
+      "FM-092",
+      "FM-095"
+    ],
+    "exists": [
+      "FM-097",
+      "FM-098",
+      "FM-099",
+      "FM-100",
+      "FM-101",
+      "FM-102",
+      "FM-124",
+      "FM-125"
+    ],
+    "value": [
+      "FM-098",
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "gap": [
+      "FM-098",
+      "FM-128"
+    ],
+    "find_equal_clusters": [
+      "FM-101",
+      "FM-102"
+    ],
+    "lower_wick_ratio": [
+      "FM-105",
+      "FM-106",
+      "FM-108",
+      "FM-109",
+      "FM-110",
+      "FM-116",
+      "FM-117"
+    ],
+    "candle_patterns": [
+      "FM-105",
+      "FM-105",
+      "FM-105",
+      "FM-105",
+      "FM-106",
+      "FM-106",
+      "FM-106",
+      "FM-106",
+      "FM-107",
+      "FM-107",
+      "FM-107",
+      "FM-107",
+      "FM-108",
+      "FM-108",
+      "FM-108",
+      "FM-108",
+      "FM-109",
+      "FM-109",
+      "FM-109",
+      "FM-110",
+      "FM-110",
+      "FM-110",
+      "FM-111",
+      "FM-111",
+      "FM-111",
+      "FM-115",
+      "FM-116",
+      "FM-117",
+      "FM-118",
+      "FM-119",
+      "FM-120",
+      "FM-120",
+      "FM-120"
+    ],
+    "pin_wick_min": [
+      "FM-105",
+      "FM-106"
+    ],
+    "pin_body_max": [
+      "FM-105",
+      "FM-106"
+    ],
+    "upper_wick_ratio": [
+      "FM-105",
+      "FM-106",
+      "FM-107",
+      "FM-109",
+      "FM-111",
+      "FM-116",
+      "FM-119"
+    ],
+    "pin_opposite_wick_max": [
+      "FM-105",
+      "FM-106"
+    ],
+    "size_gate_atr_k": [
+      "FM-105",
+      "FM-106",
+      "FM-107",
+      "FM-108",
+      "FM-109",
+      "FM-110",
+      "FM-111",
+      "FM-116",
+      "FM-117",
+      "FM-119"
+    ],
+    "probe_wick_body_multiple": [
+      "FM-107",
+      "FM-108"
+    ],
+    "probe_opposite_wick_max": [
+      "FM-107",
+      "FM-108"
+    ],
+    "swing_lookback": [
+      "FM-107",
+      "FM-108"
+    ],
+    "current": [
+      "FM-107",
+      "FM-108"
+    ],
+    "excluded": [
+      "FM-107",
+      "FM-108"
+    ],
+    "doji_extreme_body_max": [
+      "FM-110",
+      "FM-111"
+    ],
+    "doji_extreme_wick_min": [
+      "FM-110",
+      "FM-111"
+    ],
+    "contiguous": [
+      "FM-112",
+      "FM-113",
+      "FM-114",
+      "FM-115",
+      "FM-120",
+      "FM-128"
+    ],
+    "not": [
+      "FM-115",
+      "FM-121",
+      "FM-122",
+      "FM-123",
+      "FM-123",
+      "FM-129"
+    ],
+    "morning_star_body_min": [
+      "FM-120",
+      "FM-120"
+    ],
+    "gate": [
+      "FM-120",
+      "FM-129"
+    ],
+    "confirmation": [
+      "FM-121",
+      "FM-122"
+    ],
+    "same": [
+      "FM-121",
+      "FM-122"
+    ],
+    "earlier": [
+      "FM-121",
+      "FM-122"
+    ],
+    "strict": [
+      "FM-121",
+      "FM-122"
+    ],
+    "persists": [
+      "FM-121",
+      "FM-122"
+    ],
+    "next": [
+      "FM-121",
+      "FM-122"
+    ],
+    "strictly": [
+      "FM-121",
+      "FM-122"
+    ],
+    "higher": [
+      "FM-121",
+      "FM-123",
+      "FM-123"
+    ],
+    "second": [
+      "FM-121",
+      "FM-122"
+    ],
+    "Equals": [
+      "FM-121",
+      "FM-122"
+    ],
+    "are": [
+      "FM-121",
+      "FM-122",
+      "FM-123",
+      "FM-123"
+    ],
+    "lower": [
+      "FM-122",
+      "FM-123",
+      "FM-123",
+      "FM-124"
+    ],
+    "two": [
+      "FM-123",
+      "FM-123"
+    ],
+    "confirmed": [
+      "FM-124",
+      "FM-125"
+    ],
+    "signed_atr_distance": [
+      "FM-126",
+      "FM-127"
+    ],
+    "favorable_sign": [
+      "FM-126",
+      "FM-127"
+    ],
+    "setup": [
+      "FM-128",
+      "FM-128"
+    ],
+    "confirms": [
+      "FM-128",
+      "FM-128"
+    ],
+    "arm": [
+      "FM-128",
+      "FM-128"
+    ],
+    "multiple": [
+      "FM-129",
+      "FM-129"
+    ],
+    "The": [
+      "FM-129",
+      "FM-129"
+    ],
+    "atanh": [
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "order_block_distance": [
+      "FM-130",
+      "FM-130"
+    ],
+    "zone": [
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "edge": [
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "capped": [
+      "FM-130",
+      "FM-131",
+      "FM-132",
+      "FM-133",
+      "FM-134",
+      "FM-135",
+      "FM-136",
+      "FM-137",
+      "FM-138",
+      "FM-139"
+    ],
+    "fvg_distance": [
+      "FM-131",
+      "FM-131"
+    ],
+    "breaker_distance": [
+      "FM-132",
+      "FM-132"
+    ],
+    "mitigation_block_distance": [
+      "FM-133",
+      "FM-133"
+    ],
+    "pdh_distance": [
+      "FM-134",
+      "FM-134"
+    ],
+    "pdl_distance": [
+      "FM-135",
+      "FM-135"
+    ],
+    "eqh_distance": [
+      "FM-136",
+      "FM-136"
+    ],
+    "eql_distance": [
+      "FM-137",
+      "FM-137"
+    ],
+    "rejection_bull_distance": [
+      "FM-138",
+      "FM-138"
+    ],
+    "rejection_bear_distance": [
+      "FM-139",
+      "FM-139"
+    ]
+  },
+  "all_fm_ids": [
+    "FM-001",
+    "FM-002",
+    "FM-003",
+    "FM-004",
+    "FM-005",
+    "FM-010",
+    "FM-011",
+    "FM-012",
+    "FM-013",
+    "FM-020",
+    "FM-021",
+    "FM-022",
+    "FM-023",
+    "FM-024",
+    "FM-025",
+    "FM-026",
+    "FM-027",
+    "FM-028",
+    "FM-029",
+    "FM-030",
+    "FM-031",
+    "FM-040",
+    "FM-041",
+    "FM-042",
+    "FM-043",
+    "FM-044",
+    "FM-045",
+    "FM-046",
+    "FM-047",
+    "FM-048",
+    "FM-049",
+    "FM-050",
+    "FM-051",
+    "FM-052",
+    "FM-053",
+    "FM-054",
+    "FM-055",
+    "FM-056",
+    "FM-057",
+    "FM-058",
+    "FM-059",
+    "FM-060",
+    "FM-061",
+    "FM-062",
+    "FM-063",
+    "FM-064",
+    "FM-065",
+    "FM-066",
+    "FM-067",
+    "FM-068",
+    "FM-069",
+    "FM-070",
+    "FM-071",
+    "FM-072",
+    "FM-073",
+    "FM-074",
+    "FM-075",
+    "FM-076",
+    "FM-077",
+    "FM-078",
+    "FM-079",
+    "FM-080",
+    "FM-081",
+    "FM-082",
+    "FM-083",
+    "FM-084",
+    "FM-085",
+    "FM-086",
+    "FM-087",
+    "FM-088",
+    "FM-089",
+    "FM-090",
+    "FM-091",
+    "FM-092",
+    "FM-093",
+    "FM-094",
+    "FM-095",
+    "FM-096",
+    "FM-097",
+    "FM-098",
+    "FM-099",
+    "FM-100",
+    "FM-101",
+    "FM-102",
+    "FM-103",
+    "FM-104",
+    "FM-105",
+    "FM-106",
+    "FM-107",
+    "FM-108",
+    "FM-109",
+    "FM-110",
+    "FM-111",
+    "FM-112",
+    "FM-113",
+    "FM-114",
+    "FM-115",
+    "FM-116",
+    "FM-117",
+    "FM-118",
+    "FM-119",
+    "FM-120",
+    "FM-121",
+    "FM-122",
+    "FM-123",
+    "FM-124",
+    "FM-125",
+    "FM-126",
+    "FM-127",
+    "FM-128",
+    "FM-129",
+    "FM-130",
+    "FM-131",
+    "FM-132",
+    "FM-133",
+    "FM-134",
+    "FM-135",
+    "FM-136",
+    "FM-137",
+    "FM-138",
+    "FM-139"
+  ],
+  "entries": [
+    [
+      "FM-001",
+      "abs(close - open)"
+    ],
+    [
+      "FM-002",
+      "high - low"
+    ],
+    [
+      "FM-003",
+      "high - max(open, close)"
+    ],
+    [
+      "FM-004",
+      "min(open, close) - low"
+    ],
+    [
+      "FM-005",
+      "upper_wick + lower_wick"
+    ],
+    [
+      "FM-010",
+      "body_size / candle_range"
+    ],
+    [
+      "FM-011",
+      "upper_wick / candle_range"
+    ],
+    [
+      "FM-012",
+      "lower_wick / candle_range"
+    ],
+    [
+      "FM-013",
+      "body_size / total_wick"
+    ],
+    [
+      "FM-020",
+      "clip(body_size / (atr * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>) if atr>0 and close>0 else nan # defaults 0.0, 3.0"
+    ],
+    [
+      "FM-021",
+      "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag==1 and atr>0 and close>0 else 0.0 # defaults 0.0, 1.0"
+    ],
+    [
+      "FM-022",
+      "(ema_fast - ema_slow) / atr if atr>0 else nan # emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-030 instead"
+    ],
+    [
+      "FM-023",
+      "close_delta / atr if atr>0 else nan # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_relative' (the default); 'atr_absolute' selects FM-031 instead"
+    ],
+    [
+      "FM-024",
+      "(high - low) / (atr * close) if atr>0 and close>0 else 1.0"
+    ],
+    [
+      "FM-025",
+      "min over levels of abs(close - level) / (atr * close), clipped >= 0; nan if atr*close<=0 or no finite level"
+    ],
+    [
+      "FM-026",
+      "clip(exp(<feature_pipeline.liquidity_decay_coeff> * liquidity_distance), 0.0, 1.0); nan distance -> treated as <feature_pipeline.liquidity_nan_sentinel> # defaults -0.5, 10.0"
+    ],
+    [
+      "FM-027",
+      "clip(|retest_close - disp_open| / |disp_close - disp_open|, 0.0, 1.0); disp body 0 -> skip"
+    ],
+    [
+      "FM-028",
+      "candle_range / atr_abs; atr_abs<=0 -> 0.0 # atr_abs = SMA(period) of true_range, ABSOLUTE price units (state.atr_abs, now registered as FM-074 atr_absolute), NOT the close-relative FM-041 `atr`"
+    ],
+    [
+      "FM-029",
+      "disp_strength / atr; atr<=0 -> 0.0"
+    ],
+    [
+      "FM-030",
+      "(ema_fast - ema_slow) / (atr * close) if atr>0 and close>0 else nan # emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-022 instead"
+    ],
+    [
+      "FM-031",
+      "close_delta / (atr * close) if atr>0 and close>0 else nan # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis> == 'atr_absolute'; the default 'atr_relative' selects FM-023 instead"
+    ],
+    [
+      "FM-040",
+      "max(high - low, abs(high - prev_close), abs(low - prev_close))"
+    ],
+    [
+      "FM-041",
+      "SMA(<feature_pipeline.atr_period>) of true_range, close-relative: atr_14_raw / close (atr_14_raw = true_range.rolling(<feature_pipeline.atr_period>).mean()) # default 14"
+    ],
+    [
+      "FM-042",
+      "100 - 100/(1+RS); RS = SMA(<feature_pipeline.rsi_period>) gain / (SMA(<feature_pipeline.rsi_period>) loss + 1e-9); clipped [0,100] # default period 14"
+    ],
+    [
+      "FM-043",
+      "close.ewm(span=<feature_pipeline.ema_fast_span>, adjust=False).mean() # default 9"
+    ],
+    [
+      "FM-044",
+      "close.ewm(span=<feature_pipeline.ema_slow_span>, adjust=False).mean() # default 21"
+    ],
+    [
+      "FM-045",
+      "causal DELAYED publication of a centered rolling-max swing high over width 2k+1 (FC1-A: math at t, published with k-bar delay, available_at = t+k); k = <feature_pipeline.swing_window> # default 2"
+    ],
+    [
+      "FM-046",
+      "causal DELAYED publication of a centered rolling-min swing low over width 2k+1 (FC1-A); k = <feature_pipeline.swing_window> # default 2"
+    ],
+    [
+      "FM-047",
+      "close.ewm(span=<feature_pipeline.macd_fast>, adjust=False).mean() - close.ewm(span=<feature_pipeline.macd_slow>, adjust=False).mean() # defaults 12, 26"
+    ],
+    [
+      "FM-048",
+      "macd_line.ewm(span=<feature_pipeline.macd_signal>, adjust=False).mean() # default 9"
+    ],
+    [
+      "FM-049",
+      "macd_line - macd_signal"
+    ],
+    [
+      "FM-050",
+      "tercile(atr_14.rolling(<feature_pipeline.volatility_percentile_window>, min_periods=1).rank(pct=True)); atr_14 = SMA(14) of true_range (ABSOLUTE); cuts at <feature_pipeline.volatility_tercile_low>/<feature_pipeline.volatility_tercile_high> -> int8 {0,1,2} # defaults 200, 0.33/0.66"
+    ],
+    [
+      "FM-051",
+      "timestamp.dt.hour -> int8"
+    ],
+    [
+      "FM-052",
+      "window model over <feature_pipeline.session_windows_utc>, half-open [start, end): OVERLAP if in LONDON and NEWYORK; else NEWYORK; else LONDON; else ASIA; else CLOSED -> int8 # defaults ASIA [0,9) LONDON [7,16) NEWYORK [12,21)"
+    ],
+    [
+      "FM-053",
+      "rolling(<feature_pipeline.zscore_window>) z-score of macd_hist_raw # default 50"
+    ],
+    [
+      "FM-054",
+      "sign(ema_fast - ema_slow) -> float32 {-1, 0, +1}"
+    ],
+    [
+      "FM-055",
+      "high > prev(last_swing_high_price) -> int8 {0, 1}; NaN reference compares False"
+    ],
+    [
+      "FM-056",
+      "low < prev(last_swing_low_price) -> int8 {0, 1}; NaN reference compares False"
+    ],
+    [
+      "FM-057",
+      "+1 if close > prev(last_swing_high_price); -1 if close < prev(last_swing_low_price); else 0 -> int8"
+    ],
+    [
+      "FM-058",
+      "+1 if high > ref_high and close <= ref_high; -1 if low < ref_low and close >= ref_low; else 0 -> int8 # ref_* = prev(last_swing_*_price)"
+    ],
+    [
+      "FM-059",
+      "liquidity_sweep != 0 -> int8 {0, 1}"
+    ],
+    [
+      "FM-060",
+      "any(liquidity_sweep > 0) and any(liquidity_sweep < 0) over rolling(<feature_pipeline.double_sweep_window>, min_periods=1) -> int8 {0, 1} # default 5"
+    ],
+    [
+      "FM-061",
+      "rolling_any(liquidity_sweep != 0, <feature_pipeline.retest_lookback>) and abs(close - ema_fast) <= <feature_pipeline.retest_atr_band_mult> * atr * close -> int8 {0, 1} # defaults 10, 1.0"
+    ],
+    [
+      "FM-062",
+      "volume / SMA(volume, <feature_pipeline.volume_ma_window>); 1.0 where the moving average is <= 0 # default 20"
+    ],
+    [
+      "FM-063",
+      "volume_ratio > rolling(<feature_pipeline.volume_spike_adaptive_window>, min_periods=<feature_pipeline.volume_spike_min_samples>).quantile(<feature_pipeline.volume_spike_percentile>/100); where that threshold is NaN fall back to <feature_pipeline.volume_spike_fixed_fallback> -> int8 {0, 1} # defaults 50, 20, 75, 1.5"
+    ],
+    [
+      "FM-064",
+      "rolling(<feature_pipeline.zscore_window>) z-score of SMA(<feature_pipeline.trend_strength_window>) of diff(SMA(<feature_pipeline.ma_periods[0]>) of close) # defaults 50, 10, 20"
+    ],
+    [
+      "FM-065",
+      "cumcount of bars since the last liquidity_sweep event (groupby (liquidity_sweep != 0).cumsum()); 0 before the first sweep. Falls back to a retest_flag-keyed grouping ONLY when liquidity_sweep is absent from the frame (feature_pipeline.py:988-991) \u2014 non-authoritative, unreachable in production per the certification ledger."
+    ],
+    [
+      "FM-066",
+      "forward-fill of high where the centered swing-high pivot fired, then shifted by k = <feature_pipeline.swing_window> (FC1-A causal publication) # default 2"
+    ],
+    [
+      "FM-067",
+      "forward-fill of low where the centered swing-low pivot fired, then shifted by k = <feature_pipeline.swing_window> (FC1-A causal publication) # default 2"
+    ],
+    [
+      "FM-068",
+      "+1 if rsi_14 > <feature_pipeline.rsi_overbought>; -1 if rsi_14 < <feature_pipeline.rsi_oversold>; else 0 -> int8 # defaults 70, 30"
+    ],
+    [
+      "FM-069",
+      "body_size > candle_range * <feature_pipeline.displacement_strong_body_mult> and atr > 0 -> int8 {0, 1} # default 0.6"
+    ],
+    [
+      "FM-070",
+      "current_candle_index - retest_candle_index"
+    ],
+    [
+      "FM-071",
+      "bin(body_ratio; band_edges) -> int8 {0,1,2} # identity transform; edges ontology-owned"
+    ],
+    [
+      "FM-072",
+      "bin(percentile_rank(atr | series); band_edges) -> int8 {0,1,2} # series percentile of FM-041 relative atr"
+    ],
+    [
+      "FM-073",
+      "bin(percentile_rank(|momentum_score| | series); band_edges) -> int8 {0,1,2} # F-061: never fixed abs edges on legacy FM-023"
+    ],
+    [
+      "FM-074",
+      "SMA(<feature_pipeline.atr_period>) of true_range, ABSOLUTE price units (no division by close): true_range.rolling(<feature_pipeline.atr_period>).mean() # default 14"
+    ],
+    [
+      "FM-075",
+      "tanh(sign * (close - order_block_zone_edge) / atr); 0.0 if no active OB or atr<=0"
+    ],
+    [
+      "FM-076",
+      "tanh(sign * (close - fvg_zone_edge) / atr); 0.0 if no active FVG or atr<=0"
+    ],
+    [
+      "FM-077",
+      "tanh(sign * (close - breaker_zone_edge) / atr); 0.0 if no active breaker or atr<=0"
+    ],
+    [
+      "FM-078",
+      "tanh(sign * (close - mitigation_zone_edge) / atr); 0.0 if no live mitigation block or atr<=0"
+    ],
+    [
+      "FM-079",
+      "tanh(-(close - prev_day_high) / atr); 0.0 if no closed D1 parent yet or atr<=0"
+    ],
+    [
+      "FM-080",
+      "tanh((close - prev_day_low) / atr); 0.0 if no closed D1 parent yet or atr<=0"
+    ],
+    [
+      "FM-081",
+      "tanh(-(close - eqh_level) / atr); 0.0 if no equal-highs cluster found or atr<=0"
+    ],
+    [
+      "FM-082",
+      "tanh((close - eql_level) / atr); 0.0 if no equal-lows cluster found or atr<=0"
+    ],
+    [
+      "FM-083",
+      "break_of_structure if sign(break_of_structure) != sign(trend_bias) and both nonzero, else 0"
+    ],
+    [
+      "FM-084",
+      "SMA(<feature_pipeline.trend_strength_window>) of diff(SMA(<feature_pipeline.ma_periods[0]>) of close) # defaults 10, 20"
+    ],
+    [
+      "FM-085",
+      "identity \u2014 raw bar-open price as ingested from the broker/data feed; no transform"
+    ],
+    [
+      "FM-086",
+      "identity \u2014 raw bar-high price as ingested from the broker/data feed; no transform"
+    ],
+    [
+      "FM-087",
+      "identity \u2014 raw bar-low price as ingested from the broker/data feed; no transform"
+    ],
+    [
+      "FM-088",
+      "identity \u2014 raw bar-close price as ingested from the broker/data feed; no transform"
+    ],
+    [
+      "FM-089",
+      "identity \u2014 raw bar volume as ingested from the broker/data feed; no transform"
+    ],
+    [
+      "FM-090",
+      "+1 if any ACTIVE UPPER swing_pivot(k) level is swept (high > L and close < L) on the bar; else -1 if any ACTIVE LOWER level is swept (low < L and close > L); else 0 -> int8. A level is ACTIVE from its available_at bar until it is swept (SWEPT) or closed beyond (BROKEN). Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-058."
+    ],
+    [
+      "FM-091",
+      "liquidity_sweep_e01 != 0 -> int8 {0, 1} (= at least one MKT-E01 event on the bar). Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-059."
+    ],
+    [
+      "FM-092",
+      "MKT-C04 v2: at least one UPPER and at least one LOWER MKT-E01 event (FM-090 lifecycle, per side, NOT the signed slot) within rolling(<feature_pipeline.double_sweep_window>) bars, bar i included -> int8 {0, 1}. Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-060."
+    ],
+    [
+      "FM-093",
+      "cumcount of bars since the last MKT-E01 event (groupby (liquidity_sweep_e01 != 0).cumsum(); a bar with any lifecycle sweep event resets it to 0); 0 before the first event. Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-065."
+    ],
+    [
+      "FM-094",
+      "rolling_any(liquidity_sweep_e01 != 0, <feature_pipeline.retest_lookback>) and abs(close - ema_fast) <= <feature_pipeline.retest_atr_band_mult> * atr * close -> int8 {0, 1}. Emitted only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-061."
+    ],
+    [
+      "FM-095",
+      "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag_e01==1 and atr>0 and close>0 else 0.0. Emitted at vector slot retest_depth only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; the default selects FM-021."
+    ],
+    [
+      "FM-096",
+      "(disp_close - retest_close) / (disp_close - disp_open); unclipped; disp body 0 -> 0.0"
+    ],
+    [
+      "FM-097",
+      "1.0 if an unmitigated order block exists as of the bar (find_active_order_block) else 0.0"
+    ],
+    [
+      "FM-098",
+      "1.0 if an unfilled fair value gap exists as of the bar (find_active_fvg) else 0.0"
+    ],
+    [
+      "FM-099",
+      "1.0 if an un-retested breaker exists as of the bar (find_active_breaker) else 0.0"
+    ],
+    [
+      "FM-100",
+      "1.0 if a live mitigation block exists as of the bar (find_active_mitigation_block) else 0.0"
+    ],
+    [
+      "FM-101",
+      "1.0 if an equal-highs cluster exists as of the bar (levels.find_equal_clusters) else 0.0"
+    ],
+    [
+      "FM-102",
+      "1.0 if an equal-lows cluster exists as of the bar (levels.find_equal_clusters) else 0.0"
+    ],
+    [
+      "FM-103",
+      "upper_wick / candle_range if candle_range > 0 else 0.0"
+    ],
+    [
+      "FM-104",
+      "lower_wick / candle_range if candle_range > 0 else 0.0"
+    ],
+    [
+      "FM-105",
+      "1 if lower_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <= <feature_pipeline.candle_patterns.pin_body_max> and upper_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-106",
+      "1 if upper_wick_ratio >= <feature_pipeline.candle_patterns.pin_wick_min> and body_ratio <= <feature_pipeline.candle_patterns.pin_body_max> and lower_wick_ratio <= <feature_pipeline.candle_patterns.pin_opposite_wick_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-107",
+      "1 if lower_wick >= <feature_pipeline.candle_patterns.probe_wick_body_multiple> * body_size and upper_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and low <= min(low[i-k..i-1]) (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-108",
+      "1 if upper_wick >= <feature_pipeline.candle_patterns.probe_wick_body_multiple> * body_size and lower_wick_ratio <= <feature_pipeline.candle_patterns.probe_opposite_wick_max> and high >= max(high[i-k..i-1]) (k = <feature_pipeline.candle_patterns.swing_lookback>, current bar excluded) and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-109",
+      "1 if body_ratio <= <feature_pipeline.candle_patterns.doji_body_max> and |upper_wick_ratio - lower_wick_ratio| <= <feature_pipeline.candle_patterns.doji_wick_asymmetry_max> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-110",
+      "1 if body_ratio <= <feature_pipeline.candle_patterns.doji_extreme_body_max> and lower_wick_ratio >= <feature_pipeline.candle_patterns.doji_extreme_wick_min> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-111",
+      "1 if body_ratio <= <feature_pipeline.candle_patterns.doji_extreme_body_max> and upper_wick_ratio >= <feature_pipeline.candle_patterns.doji_extreme_wick_min> and range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0"
+    ],
+    [
+      "FM-112",
+      "1 if contiguous(i-1,i) and close[i-1] < open[i-1] and close > open and open <= close[i-1] and close >= open[i-1] and body_size > body_size[i-1] else 0"
+    ],
+    [
+      "FM-113",
+      "1 if contiguous(i-1,i) and close[i-1] > open[i-1] and close < open and open >= close[i-1] and close <= open[i-1] and body_size > body_size[i-1] else 0"
+    ],
+    [
+      "FM-114",
+      "1 if contiguous(i-1,i) and high <= high[i-1] and low >= low[i-1] else 0"
+    ],
+    [
+      "FM-115",
+      "candle_range / candle_range[i-1] clipped to [0, <feature_pipeline.candle_patterns.compression_ratio_cap>]; 1.0 when candle_range[i-1] == 0 or not contiguous"
+    ],
+    [
+      "FM-116",
+      "clip(lower_wick_ratio - upper_wick_ratio, -1, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
+    ],
+    [
+      "FM-117",
+      "clip(lower_wick_ratio - body_ratio, 0, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
+    ],
+    [
+      "FM-118",
+      "min(body_size / body_size[i-1], <feature_pipeline.candle_patterns.engulfing_strength_cap>) if engulfing_bull or engulfing_bear else 0.0"
+    ],
+    [
+      "FM-119",
+      "clip(upper_wick_ratio - body_ratio, 0, 1) if range >= <feature_pipeline.candle_patterns.size_gate_atr_k> * atr_absolute and range > 0 else 0.0"
+    ],
+    [
+      "FM-120",
+      "close[i-2] < open[i-2] and body_ratio[i-2] >= <feature_pipeline.candle_patterns.morning_star_body_min> and body_ratio[i-1] <= <feature_pipeline.candle_patterns.morning_star_mid_max> and close[i] > open[i] and body_ratio[i] >= <feature_pipeline.candle_patterns.morning_star_body_min>, both joins contiguous; else 0. Middle color is free. No ATR gate. No trend argument. No evening star."
+    ],
+    [
+      "FM-121",
+      "On a causal swing_low confirmation, last_swing_low_price > the same series one bar earlier (strict). 1 persists until the next swing low that is not strictly higher. 0 before the second swing low. Equals are 0."
+    ],
+    [
+      "FM-122",
+      "On a causal swing_high confirmation, last_swing_high_price < the same series one bar earlier (strict). 1 persists until the next swing high that is not strictly lower. 0 before the second swing high. Equals are 0."
+    ],
+    [
+      "FM-123",
+      "1 when both swing pairs are known and the pair is not (higher high and higher low) and not (lower high and lower low). 0 until two swing highs and two swing lows exist. Expanding range and equal swings are sideways."
+    ],
+    [
+      "FM-124",
+      "1.0 if a live bullish rejection block (lower wick of a confirmed causal swing low) exists else 0.0"
+    ],
+    [
+      "FM-125",
+      "1.0 if a live bearish rejection block (upper wick of a confirmed causal swing high) exists else 0.0"
+    ],
+    [
+      "FM-126",
+      "signed_atr_distance(close, bullish_rejection_body_bottom, atr, favorable_sign=1); 0.0 when no block"
+    ],
+    [
+      "FM-127",
+      "signed_atr_distance(close, bearish_rejection_body_top, atr, favorable_sign=-1); 0.0 when no block"
+    ],
+    [
+      "FM-128",
+      "A setup armed on bar t-1 confirms on contiguous bar t: +1 if close > open and the long arm fired, -1 if close < open and the short arm fired, else 0. A gap expires the setup. close == open confirms neither. If both arms fired, the close side wins."
+    ],
+    [
+      "FM-129",
+      "abs(target - entry) / abs(entry - stop) >= multiple; false when abs(entry - stop) == 0. The card identity uses multiple = 3. The live gate min_rr_ratio stays 1.5 and is not this function."
+    ],
+    [
+      "FM-130",
+      "atanh(clip(order_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when order_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-131",
+      "atanh(clip(fvg_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when fvg_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-132",
+      "atanh(clip(breaker_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when breaker_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-133",
+      "atanh(clip(mitigation_block_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when mitigation_block_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-134",
+      "atanh(clip(pdh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-135",
+      "atanh(clip(pdl_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when pdl_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-136",
+      "atanh(clip(eqh_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eqh_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-137",
+      "atanh(clip(eql_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when eql_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-138",
+      "atanh(clip(rejection_bull_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bull_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ],
+    [
+      "FM-139",
+      "atanh(clip(rejection_bear_distance, -(1 - 2**-24), 1 - 2**-24)); 0.0 when rejection_bear_distance is 0.0 (no zone, or on the edge). |value| capped at ~8.66."
+    ]
+  ]
+}

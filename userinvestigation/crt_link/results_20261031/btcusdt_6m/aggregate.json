@@ -1,0 +1,893 @@
+{
+ "break_even_tp2_rate_at_2R": 0.3333,
+ "setups_per_window": {
+  "W2026-03-26_to_2026-04-30": {
+   "total_setups": 0,
+   "approved_trades": 0,
+   "rejection_reasons": {}
+  },
+  "W2026-04-25_to_2026-05-31": {
+   "total_setups": 0,
+   "approved_trades": 0,
+   "rejection_reasons": {}
+  },
+  "W2026-05-26_to_2026-06-30": {
+   "total_setups": 0,
+   "approved_trades": 0,
+   "rejection_reasons": {}
+  },
+  "W2026-06-25_to_2026-07-31": {
+   "total_setups": 0,
+   "approved_trades": 0,
+   "rejection_reasons": {}
+  },
+  "W2026-07-26_to_2026-08-31": {
+   "total_setups": 1,
+   "approved_trades": 1,
+   "rejection_reasons": {}
+  },
+  "W2026-08-26_to_2026-09-30": {
+   "total_setups": 0,
+   "approved_trades": 0,
+   "rejection_reasons": {}
+  }
+ },
+ "overall": {
+  "SWEEP": {
+   "events": 602,
+   "walked": 0,
+   "tp2": 0,
+   "stop": 0,
+   "timeout": 0,
+   "tp2_rate": null,
+   "mean_R": null,
+   "se": null,
+   "sum_R": 0,
+   "eng_walked": 0,
+   "eng_mean_R": null,
+   "eng_se": null,
+   "eng_sum_R": 0,
+   "eng_exits": {}
+  },
+  "DISPLACEMENT": {
+   "events": 157,
+   "walked": 157,
+   "tp2": 51,
+   "stop": 106,
+   "timeout": 0,
+   "tp2_rate": 0.3248,
+   "mean_R": -0.0255,
+   "se": 0.1125,
+   "sum_R": -4.0,
+   "eng_walked": 157,
+   "eng_mean_R": -0.007,
+   "eng_se": 0.1115,
+   "eng_sum_R": -1.093,
+   "eng_exits": {
+    "STOPPED_STRUCTURAL": 21,
+    "TP2": 51,
+    "STOPPED": 85
+   }
+  },
+  "EXPANSION": {
+   "events": 64,
+   "walked": 64,
+   "tp2": 23,
+   "stop": 41,
+   "timeout": 0,
+   "tp2_rate": 0.3594,
+   "mean_R": 0.0781,
+   "se": 0.1814,
+   "sum_R": 5.0,
+   "eng_walked": 64,
+   "eng_mean_R": 0.0888,
+   "eng_se": 0.1804,
+   "eng_sum_R": 5.684,
+   "eng_exits": {
+    "TP2": 23,
+    "STOPPED": 36,
+    "STOPPED_STRUCTURAL": 5
+   }
+  },
+  "RETEST": {
+   "events": 4,
+   "walked": 4,
+   "tp2": 2,
+   "stop": 2,
+   "timeout": 0,
+   "tp2_rate": 0.5,
+   "mean_R": 0.5,
+   "se": 0.866,
+   "sum_R": 2.0,
+   "eng_walked": 4,
+   "eng_mean_R": 0.6712,
+   "eng_se": 0.7798,
+   "eng_sum_R": 2.685,
+   "eng_exits": {
+    "TP2": 2,
+    "STOPPED": 1,
+    "STOPPED_STRUCTURAL": 1
+   }
+  },
+  "EXECUTION": {
+   "events": 1,
+   "walked": 1,
+   "tp2": 0,
+   "stop": 1,
+   "timeout": 0,
+   "tp2_rate": 0.0,
+   "mean_R": -1.0,
+   "se": null,
+   "sum_R": -1.0,
+   "eng_walked": 1,
+   "eng_mean_R": -0.2948,
+   "eng_se": null,
+   "eng_sum_R": -0.295,
+   "eng_exits": {
+    "STOPPED_STRUCTURAL": 1
+   }
+  }
+ },
+ "by_direction": {
+  "SWEEP|long": {
+   "events": 292,
+   "walked": 0,
+   "tp2": 0,
+   "stop": 0,
+   "timeout": 0,
+   "tp2_rate": null,
+   "mean_R": null,
+   "se": null,
+   "sum_R": 0,
+   "eng_walked": 0,
+   "eng_mean_R": null,
+   "eng_se": null,
+   "eng_sum_R": 0,
+   "eng_exits": {}
+  },
+  "SWEEP|short": {
+   "events": 310,
+   "walked": 0,
+   "tp2": 0,
+   "stop": 0,
+   "timeout": 0,
+   "tp2_rate": null,
+   "mean_R": null,
+   "se": null,
+   "sum_R": 0,
+   "eng_walked": 0,
+   "eng_mean_R": null,
+   "eng_se": null,
+   "eng_sum_R": 0,
+   "eng_exits": {}
+  },
+  "DISPLACEMENT|long": {
+   "events": 80,
+   "walked": 80,
+   "tp2": 30,
+   "stop": 50,
+   "timeout": 0,
+   "tp2_rate": 0.375,
+   "mean_R": 0.125,
+   "se": 0.1634,
+   "sum_R": 10.0,
+   "eng_walked": 80,
+   "eng_mean_R": 0.1487,
+   "eng_se": 0.1615,
+   "eng_sum_R": 11.895,
+   "eng_exits": {
+    "STOPPED_STRUCTURAL": 13,
+    "TP2": 30,
+    "STOPPED": 37
+   }
+  },
+  "DISPLACEMENT|short": {
+   "events": 77,
+   "walked": 77,
+   "tp2": 21,
+   "stop": 56,
+   "timeout": 0,
+   "tp2_rate": 0.2727,
+   "mean_R": -0.1818,
+   "se": 0.1533,
+   "sum_R": -14.0,
+   "eng_walked": 77,
+   "eng_mean_R": -0.1687,
+   "eng_se": 0.1524,
+   "eng_sum_R": -12.988,
+   "eng_exits": {
+    "TP2": 21,
+    "STOPPED": 48,
+    "STOPPED_STRUCTURAL": 8
+   }
+  },
+  "EXPANSION|long": {
+   "events": 33,
+   "walked": 33,
+   "tp2": 12,
+   "stop": 21,
+   "timeout": 0,
+   "tp2_rate": 0.3636,
+   "mean_R": 0.0909,
+   "se": 0.2551,
+   "sum_R": 3.0,
+   "eng_walked": 33,
+   "eng_mean_R": 0.1023,
+   "eng_se": 0.2537,
+   "eng_sum_R": 3.377,
+   "eng_exits": {
+    "TP2": 12,
+    "STOPPED": 18,
+    "STOPPED_STRUCTURAL": 3
+   }
+  },
+  "EXPANSION|short": {
+   "events": 31,
+   "walked": 31,
+   "tp2": 11,
+   "stop": 20,
+   "timeout": 0,
+   "tp2_rate": 0.3548,
+   "mean_R": 0.0645,
+   "se": 0.2621,
+   "sum_R": 2.0,
+   "eng_walked": 31,
+   "eng_mean_R": 0.0744,
+   "eng_se": 0.2608,
+   "eng_sum_R": 2.307,
+   "eng_exits": {
+    "STOPPED": 18,
+    "TP2": 11,
+    "STOPPED_STRUCTURAL": 2
+   }
+  },
+  "RETEST|long": {
+   "events": 1,
+   "walked": 1,
+   "tp2": 1,
+   "stop": 0,
+   "timeout": 0,
+   "tp2_rate": 1.0,
+   "mean_R": 2.0,
+   "se": null,
+   "sum_R": 2.0,
+   "eng_walked": 1,
+   "eng_mean_R": 2.0,
+   "eng_se": null,
+   "eng_sum_R": 2.0,
+   "eng_exits": {
+    "TP2": 1
+   }
+  },
+  "RETEST|short": {
+   "events": 3,
+   "walked": 3,
+   "tp2": 1,
+   "stop": 2,
+   "timeout": 0,
+   "tp2_rate": 0.3333,
+   "mean_R": 0.0,
+   "se": 1.0,
+   "sum_R": 0.0,
+   "eng_walked": 3,
+   "eng_mean_R": 0.2282,
+   "eng_se": 0.9077,
+   "eng_sum_R": 0.685,
+   "eng_exits": {
+    "STOPPED": 1,
+    "STOPPED_STRUCTURAL": 1,
+    "TP2": 1
+   }
+  },
+  "EXECUTION|long": {
+   "events": 0,
+   "walked": 0,
+   "tp2": 0,
+   "stop": 0,
+   "timeout": 0,
+   "tp2_rate": null,
+   "mean_R": null,
+   "se": null,
+   "sum_R": 0,
+   "eng_walked": 0,
+   "eng_mean_R": null,
+   "eng_se": null,
+   "eng_sum_R": 0,
+   "eng_exits": {}
+  },
+  "EXECUTION|short": {
+   "events": 1,
+   "walked": 1,
+   "tp2": 0,
+   "stop": 1,
+   "timeout": 0,
+   "tp2_rate": 0.0,
+   "mean_R": -1.0,
+   "se": null,
+   "sum_R": -1.0,
+   "eng_walked": 1,
+   "eng_mean_R": -0.2948,
+   "eng_se": null,
+   "eng_sum_R": -0.295,
+   "eng_exits": {
+    "STOPPED_STRUCTURAL": 1
+   }
+  }
+ },
+ "by_window": {
+  "W2026-03-26_to_2026-04-30": {
+   "SWEEP": {
+    "events": 105,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "DISPLACEMENT": {
+    "events": 24,
+    "walked": 24,
+    "tp2": 10,
+    "stop": 14,
+    "timeout": 0,
+    "tp2_rate": 0.4167,
+    "mean_R": 0.25,
+    "se": 0.3084,
+    "sum_R": 6.0,
+    "eng_walked": 24,
+    "eng_mean_R": 0.2621,
+    "eng_se": 0.3064,
+    "eng_sum_R": 6.289,
+    "eng_exits": {
+     "STOPPED_STRUCTURAL": 2,
+     "TP2": 10,
+     "STOPPED": 12
+    }
+   },
+   "EXPANSION": {
+    "events": 8,
+    "walked": 8,
+    "tp2": 3,
+    "stop": 5,
+    "timeout": 0,
+    "tp2_rate": 0.375,
+    "mean_R": 0.125,
+    "se": 0.5489,
+    "sum_R": 1.0,
+    "eng_walked": 8,
+    "eng_mean_R": 0.125,
+    "eng_se": 0.5489,
+    "eng_sum_R": 1.0,
+    "eng_exits": {
+     "TP2": 3,
+     "STOPPED": 5
+    }
+   },
+   "RETEST": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "EXECUTION": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   }
+  },
+  "W2026-04-25_to_2026-05-31": {
+   "SWEEP": {
+    "events": 82,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "DISPLACEMENT": {
+    "events": 20,
+    "walked": 20,
+    "tp2": 9,
+    "stop": 11,
+    "timeout": 0,
+    "tp2_rate": 0.45,
+    "mean_R": 0.35,
+    "se": 0.3424,
+    "sum_R": 7.0,
+    "eng_walked": 20,
+    "eng_mean_R": 0.3532,
+    "eng_se": 0.3417,
+    "eng_sum_R": 7.065,
+    "eng_exits": {
+     "STOPPED": 10,
+     "TP2": 9,
+     "STOPPED_STRUCTURAL": 1
+    }
+   },
+   "EXPANSION": {
+    "events": 12,
+    "walked": 12,
+    "tp2": 7,
+    "stop": 5,
+    "timeout": 0,
+    "tp2_rate": 0.5833,
+    "mean_R": 0.75,
+    "se": 0.4459,
+    "sum_R": 9.0,
+    "eng_walked": 12,
+    "eng_mean_R": 0.7548,
+    "eng_se": 0.4443,
+    "eng_sum_R": 9.057,
+    "eng_exits": {
+     "TP2": 7,
+     "STOPPED": 4,
+     "STOPPED_STRUCTURAL": 1
+    }
+   },
+   "RETEST": {
+    "events": 1,
+    "walked": 1,
+    "tp2": 1,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": 1.0,
+    "mean_R": 2.0,
+    "se": null,
+    "sum_R": 2.0,
+    "eng_walked": 1,
+    "eng_mean_R": 2.0,
+    "eng_se": null,
+    "eng_sum_R": 2.0,
+    "eng_exits": {
+     "TP2": 1
+    }
+   },
+   "EXECUTION": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   }
+  },
+  "W2026-05-26_to_2026-06-30": {
+   "SWEEP": {
+    "events": 96,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "DISPLACEMENT": {
+    "events": 19,
+    "walked": 19,
+    "tp2": 4,
+    "stop": 15,
+    "timeout": 0,
+    "tp2_rate": 0.2105,
+    "mean_R": -0.3684,
+    "se": 0.2883,
+    "sum_R": -7.0,
+    "eng_walked": 19,
+    "eng_mean_R": -0.3352,
+    "eng_se": 0.2848,
+    "eng_sum_R": -6.368,
+    "eng_exits": {
+     "STOPPED": 12,
+     "TP2": 4,
+     "STOPPED_STRUCTURAL": 3
+    }
+   },
+   "EXPANSION": {
+    "events": 10,
+    "walked": 10,
+    "tp2": 2,
+    "stop": 8,
+    "timeout": 0,
+    "tp2_rate": 0.2,
+    "mean_R": -0.4,
+    "se": 0.4,
+    "sum_R": -4.0,
+    "eng_walked": 10,
+    "eng_mean_R": -0.366,
+    "eng_se": 0.395,
+    "eng_sum_R": -3.66,
+    "eng_exits": {
+     "STOPPED": 6,
+     "TP2": 2,
+     "STOPPED_STRUCTURAL": 2
+    }
+   },
+   "RETEST": {
+    "events": 1,
+    "walked": 1,
+    "tp2": 0,
+    "stop": 1,
+    "timeout": 0,
+    "tp2_rate": 0.0,
+    "mean_R": -1.0,
+    "se": null,
+    "sum_R": -1.0,
+    "eng_walked": 1,
+    "eng_mean_R": -1.0,
+    "eng_se": null,
+    "eng_sum_R": -1.0,
+    "eng_exits": {
+     "STOPPED": 1
+    }
+   },
+   "EXECUTION": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   }
+  },
+  "W2026-06-25_to_2026-07-31": {
+   "SWEEP": {
+    "events": 79,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "DISPLACEMENT": {
+    "events": 25,
+    "walked": 25,
+    "tp2": 10,
+    "stop": 15,
+    "timeout": 0,
+    "tp2_rate": 0.4,
+    "mean_R": 0.2,
+    "se": 0.3,
+    "sum_R": 5.0,
+    "eng_walked": 25,
+    "eng_mean_R": 0.2093,
+    "eng_se": 0.2986,
+    "eng_sum_R": 5.232,
+    "eng_exits": {
+     "TP2": 10,
+     "STOPPED": 14,
+     "STOPPED_STRUCTURAL": 1
+    }
+   },
+   "EXPANSION": {
+    "events": 11,
+    "walked": 11,
+    "tp2": 5,
+    "stop": 6,
+    "timeout": 0,
+    "tp2_rate": 0.4545,
+    "mean_R": 0.3636,
+    "se": 0.4724,
+    "sum_R": 4.0,
+    "eng_walked": 11,
+    "eng_mean_R": 0.3636,
+    "eng_se": 0.4724,
+    "eng_sum_R": 4.0,
+    "eng_exits": {
+     "TP2": 5,
+     "STOPPED": 6
+    }
+   },
+   "RETEST": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "EXECUTION": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   }
+  },
+  "W2026-07-26_to_2026-08-31": {
+   "SWEEP": {
+    "events": 124,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "DISPLACEMENT": {
+    "events": 29,
+    "walked": 29,
+    "tp2": 7,
+    "stop": 22,
+    "timeout": 0,
+    "tp2_rate": 0.2414,
+    "mean_R": -0.2759,
+    "se": 0.2426,
+    "sum_R": -8.0,
+    "eng_walked": 29,
+    "eng_mean_R": -0.2391,
+    "eng_se": 0.2392,
+    "eng_sum_R": -6.933,
+    "eng_exits": {
+     "STOPPED_STRUCTURAL": 7,
+     "STOPPED": 15,
+     "TP2": 7
+    }
+   },
+   "EXPANSION": {
+    "events": 10,
+    "walked": 10,
+    "tp2": 2,
+    "stop": 8,
+    "timeout": 0,
+    "tp2_rate": 0.2,
+    "mean_R": -0.4,
+    "se": 0.4,
+    "sum_R": -4.0,
+    "eng_walked": 10,
+    "eng_mean_R": -0.3714,
+    "eng_se": 0.396,
+    "eng_sum_R": -3.714,
+    "eng_exits": {
+     "STOPPED": 6,
+     "STOPPED_STRUCTURAL": 2,
+     "TP2": 2
+    }
+   },
+   "RETEST": {
+    "events": 2,
+    "walked": 2,
+    "tp2": 1,
+    "stop": 1,
+    "timeout": 0,
+    "tp2_rate": 0.5,
+    "mean_R": 0.5,
+    "se": 1.5,
+    "sum_R": 1.0,
+    "eng_walked": 2,
+    "eng_mean_R": 0.8424,
+    "eng_se": 1.1576,
+    "eng_sum_R": 1.685,
+    "eng_exits": {
+     "STOPPED_STRUCTURAL": 1,
+     "TP2": 1
+    }
+   },
+   "EXECUTION": {
+    "events": 1,
+    "walked": 1,
+    "tp2": 0,
+    "stop": 1,
+    "timeout": 0,
+    "tp2_rate": 0.0,
+    "mean_R": -1.0,
+    "se": null,
+    "sum_R": -1.0,
+    "eng_walked": 1,
+    "eng_mean_R": -0.2948,
+    "eng_se": null,
+    "eng_sum_R": -0.295,
+    "eng_exits": {
+     "STOPPED_STRUCTURAL": 1
+    }
+   }
+  },
+  "W2026-08-26_to_2026-09-30": {
+   "SWEEP": {
+    "events": 116,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "DISPLACEMENT": {
+    "events": 40,
+    "walked": 40,
+    "tp2": 11,
+    "stop": 29,
+    "timeout": 0,
+    "tp2_rate": 0.275,
+    "mean_R": -0.175,
+    "se": 0.2145,
+    "sum_R": -7.0,
+    "eng_walked": 40,
+    "eng_mean_R": -0.1594,
+    "eng_se": 0.2131,
+    "eng_sum_R": -6.377,
+    "eng_exits": {
+     "STOPPED": 22,
+     "TP2": 11,
+     "STOPPED_STRUCTURAL": 7
+    }
+   },
+   "EXPANSION": {
+    "events": 13,
+    "walked": 13,
+    "tp2": 4,
+    "stop": 9,
+    "timeout": 0,
+    "tp2_rate": 0.3077,
+    "mean_R": -0.0769,
+    "se": 0.3997,
+    "sum_R": -1.0,
+    "eng_walked": 13,
+    "eng_mean_R": -0.0769,
+    "eng_se": 0.3997,
+    "eng_sum_R": -1.0,
+    "eng_exits": {
+     "TP2": 4,
+     "STOPPED": 9
+    }
+   },
+   "RETEST": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   },
+   "EXECUTION": {
+    "events": 0,
+    "walked": 0,
+    "tp2": 0,
+    "stop": 0,
+    "timeout": 0,
+    "tp2_rate": null,
+    "mean_R": null,
+    "se": null,
+    "sum_R": 0,
+    "eng_walked": 0,
+    "eng_mean_R": null,
+    "eng_se": null,
+    "eng_sum_R": 0,
+    "eng_exits": {}
+   }
+  }
+ },
+ "trade_parity": [
+  {
+   "trade_id": "CRT-0001",
+   "timestamp": "2026-08-05T14:30:00+00:00",
+   "direction": "SHORT",
+   "entry": 64429.13,
+   "sl": 64589.45871428572,
+   "tp2": 64108.47257142855,
+   "walk_rr": -1.0,
+   "walk_exit": "SL_HIT",
+   "walk_bars": 2,
+   "walk_exit_ts": "2026-08-05 15:00:00+00:00",
+   "eng_rr": -0.294769,
+   "eng_exit": "STOPPED_STRUCTURAL",
+   "eng_status": "CLOSED",
+   "eng_exit_ts": "2026-08-05 14:45:00+00:00",
+   "engine_exit_ts": "2026-08-05 14:45:00+00:00",
+   "in_ledger": true,
+   "ledger_rr_raw_field": -0.2631,
+   "ledger_rr_on_raw_risk": -0.29501889421820254,
+   "ledger_rr_net": -0.4095,
+   "ledger_exit": "STOPPED_STRUCTURAL",
+   "ledger_risk_denominator": "entry_fill_to_sl__v1",
+   "match_barrier_walk": false,
+   "match_engine_walk": true,
+   "window": "W2026-07-26_to_2026-08-31"
+  }
+ ]
+}
