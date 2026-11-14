@@ -15867,7 +15867,7 @@ decision_chain_formulas:
       reference: src/config_layer/expansion_geometry.py::evaluate_displacement_to_expansion
       citation: src/config_layer/expansion_geometry.py:43
       ast_sha256: 99fef3a20bbdeaf32da02777015894bcfa0cdde7f73b62d90c00476264b4d887
-      file_sha256: ff58d286a4fd639ce3aaffc3dd20a4337471f0f1d9ce532c7015a18cec15b662
+      file_sha256: bc4973f69a596ad2d02e679f6030640c808dc93bd159f26072355d6cec9cc9c0
       source_inputs:
       - direction
       - open_
@@ -16080,7 +16080,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
       citation: "src/config_layer/crt_engine_v2.py:2500"
       ast_sha256: "fdc0670ea1474fdbde73083f4629c2f7475214190213fdb79d038c564abd311a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle
@@ -16181,7 +16181,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve_with_soft_conf
       citation: "src/config_layer/crt_engine_v2.py:2577"
       ast_sha256: "40c0c0b0b56bf875bac481f03ec81da4c4e95847016d66f1ce05b49d40927cf6"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -16280,8 +16280,8 @@ decision_chain_formulas:
       output: return
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.stop_price
       citation: "src/config_layer/crt_engine_v2.py:2802"
-      ast_sha256: "8f6105289e9fb353d47244cd39397a18de005247fb16f930a93837af20d691ee"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      ast_sha256: "94f7f4d34638be5b384c5ffa4fe7d650b6e48518b739fd142fbefd191a93e9f8"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -16369,8 +16369,8 @@ decision_chain_formulas:
       output: tp1,tp2
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
       citation: "src/config_layer/crt_engine_v2.py:2924"
-      ast_sha256: "09701b2f45bda40b044bd166c3a5f9bd30b9908a15de586b9fb3370403fd4ea9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -16463,7 +16463,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
       citation: "src/config_layer/crt_engine_v2.py:3080"
       ast_sha256: "f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - trade
@@ -16561,7 +16561,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
       citation: "src/config_layer/crt_engine_v2.py:3080"
       ast_sha256: "f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - trade
@@ -16658,7 +16658,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1
       citation: "src/config_layer/crt_engine_v2.py:288"
       ast_sha256: "e2e2eeb91990e6570d9f4ef34d1b2809b7a1bba7d2522221b023d058962793ba"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       source_definition: "def risk_reward_tp1(self) -> float:\n        risk = self.original_risk_distance\n        return abs(self.tp1_price - self.entry_price) / risk if risk > 0 else math.nan"
@@ -16973,7 +16973,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::CapitalCurve.apply_trade
       citation: "src/runtime/backtest_v2.py:918"
       ast_sha256: "469770753a553e2754a5852caa72a54a2f385850698183d97f02ba49152dd998"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - self
       - pnl_per_unit
@@ -17067,8 +17067,8 @@ decision_chain_formulas:
       output: rec.pnl_rr_net
       reference: src/runtime/backtest_v2.py::TradeJournal.on_trade_closed
       citation: "src/runtime/backtest_v2.py:1665"
-      ast_sha256: "15b3d335c12be90cc3a73a02fe019a12df66d7a102d43f3b767b3ec9c8ec058b"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      ast_sha256: "9bcf6f3a6b04e7d9ba9985b9eb68b2ebcd8bd3e6d945643935a3526c7f5b03ff"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - self
       - trade
@@ -17181,7 +17181,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
       citation: "src/config_layer/crt_engine_v2.py:2500"
       ast_sha256: "fdc0670ea1474fdbde73083f4629c2f7475214190213fdb79d038c564abd311a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle
@@ -17272,7 +17272,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
       citation: "src/config_layer/crt_engine_v2.py:2500"
       ast_sha256: "fdc0670ea1474fdbde73083f4629c2f7475214190213fdb79d038c564abd311a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle
@@ -17367,7 +17367,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
       citation: "src/config_layer/crt_engine_v2.py:2500"
       ast_sha256: "fdc0670ea1474fdbde73083f4629c2f7475214190213fdb79d038c564abd311a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle
@@ -17461,7 +17461,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
       citation: "src/config_layer/crt_engine_v2.py:2500"
       ast_sha256: "fdc0670ea1474fdbde73083f4629c2f7475214190213fdb79d038c564abd311a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle
@@ -18002,8 +18002,8 @@ decision_chain_formulas:
       output: risk_pct
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
       citation: "src/config_layer/crt_engine_v2.py:2924"
-      ast_sha256: "09701b2f45bda40b044bd166c3a5f9bd30b9908a15de586b9fb3370403fd4ea9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -18100,7 +18100,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::Trade
       citation: "src/config_layer/crt_engine_v2.py:252"
       ast_sha256: "5d7451d52853c708979a0d6947f1347a764009fa971b9715780b714ca1a7ae3a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - constructor fields
       source_definition: "class Trade:\n    id:           str\n    direction:    Direction\n    entry_price:  float\n    sl_price:     float\n    tp1_price:    float\n    tp2_price:    float\n    risk_pct:       float = math.nan  # construction-only: no admitted economic risk yet\n    runner_active:  bool  = True\n    opened_at:      Optional[datetime] = None\n    closed_at:      Optional[datetime] = None\n    pnl:            float = 0.0\n    partial_pnl:    float = 0.0    # [P2] PnL from TP1 partial close (50%)\n    status:         str   = \"PENDING\"\n    cached_features: Optional[dict] = None   # features copied from state at build time; survives reset\n    open_candle_index: int = 0     # [P1] candle index at open, for time-stop tracking\n    # [SEM-021] open() of the displacement candle that founded this setup. Captured HERE,\n    # at build time, and NOT read from EngineState at kill time: reset_to_range moves\n    # state.displacement_candle into pending_displacement_candle while the trade may still\n    # be open, so an engine-state read would silently no-op after any reset — an inertness\n    # bug indistinguishable from \"measured and found ineffective\" (cf. F-083, F-085).\n    displacement_origin: Optional[float] = None\n    initial_sl_price: Optional[float] = None\n    partial_fraction: float = 0.5\n\n    def __post_init__(self):\n        if self.initial_sl_price is None:\n            self.initial_sl_price = self.sl_price\n        if not 0 <= self.partial_fraction < 1:\n            raise ValueError(\"partial_fraction must be in [0,1)\")\n\n    @property\n    def original_risk_distance(self) -> float:\n        return abs(self.entry_price - self.initial_sl_price)\n\n    @property\n    def risk_reward_tp1(self) -> float:\n        risk = self.original_risk_distance\n        return abs(self.tp1_price - self.entry_price) / risk if risk > 0 else math.nan"
@@ -18308,7 +18308,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve
       citation: "src/config_layer/crt_engine_v2.py:2652"
       ast_sha256: "79a3d9f728f333ac26ba7fe77fc75f84ef9c71cce4bcc0362dcdb01170c9f846"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -18412,7 +18412,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
       citation: "src/config_layer/crt_engine_v2.py:2360"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - displacement_candle
@@ -18511,7 +18511,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep
       citation: "src/config_layer/crt_engine_v2.py:2350"
       ast_sha256: "fbbe489ecd1e16ad2417d36e67c85cf6fef3c7059f5fed430dd7cf9d38c4df7f"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - sweep
@@ -18607,7 +18607,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_time
       citation: "src/config_layer/crt_engine_v2.py:2391"
       ast_sha256: "a0888da51f00c3ca4ee68782214f926a87ba4c3387d0b844b960fa4952e065a1"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - timestamp
@@ -19096,7 +19096,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::run_backtest
       citation: "src/runtime/backtest_v2.py:5842"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - config
       - csv_path
@@ -19398,7 +19398,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended
       citation: "src/config_layer/crt_engine_v2.py:537"
       ast_sha256: "40521fe6fff19343755df19d94d54bd65b7ea37ac07fba2362b5e29646f86d5c"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle_index
@@ -19501,7 +19501,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
       citation: "src/config_layer/crt_engine_v2.py:912"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       source_definition: "def flush(self) -> list[dict]:\n        \"\"\"Return all telemetry records. Called once at end-of-run.\"\"\"\n        # Phase 3b RC1: use _last_expansion_seen_idx/ts, not _expansion_start_idx.\n        # Using start_idx caused open episodes to collapse to zero duration at flush time.\n        if self._expansion_active:\n            self.on_expansion_ended(\n                self._last_expansion_seen_idx, \"RUN_END\",\n                end_ts=self._last_expansion_seen_ts,\n                # run end: shadow/age context is not tracked at flush time (recorded as 0/False)\n                shadow_used=False,\n                candidate_age_at_entry=0,\n                age_pct_of_threshold=0.0,\n            )\n        if self._active_candidate is not None:\n            self._close_candidate(\"RUN_END\", self._state_entered_idx)\n\n        # Closed episodes include zero dwell. Right-censored observations remain in\n        # the records/counts, but cannot establish a completed-duration distribution.\n        _dwells = [r['duration_candles'] for r in self._expansion_records if r['ended_by'] != 'eof']\n        _sorted_d = sorted(_dwells) if _dwells else []\n        _enough = len(_dwells) >= _policy('telemetry.dwell.minimum_sample')\n        def _percentile(p):\n            if not _enough:\n                return None\n            pos = (len(_sorted_d) - 1) * p\n            lo = math.floor(pos)\n            hi = math.ceil(pos)\n            return _sorted_d[lo] + (pos - lo) * (_sorted_d[hi] - _sorted_d[lo])\n        _dwell_stats: dict = {\n            \"count\":   len(_dwells),\n            \"total_observations\": len(self._expansion_records),\n            \"censored_count\": sum(r['ended_by'] == 'eof' for r in self._expansion_records),\n            \"sample_status\": 'SUFFICIENT_SAMPLE' if _enough else 'INSUFFICIENT_SAMPLE',\n            \"percentile_interpolation\": 'linear at (n-1)*p',\n            \"mean\":    _statistics.mean(_dwells) if _dwells else None,\n            \"median\":  _statistics.median(_dwells) if _dwells else None,\n            \"p90\":     _percentile(.90),\n            \"p99\":     _percentile(.99),\n            \"max\":     max(_dwells) if _dwells else None,\n            # Phase 3a: ended_by_counts — primary Case A/B diagnostic\n            \"ended_by_counts\": {\n                \"retest\":  sum(1 for r in self._expansion_records if r.get(\"ended_by\") == \"retest\"),\n                \"reset\":   sum(1 for r in self._expansion_records if r.get(\"ended_by\") == \"reset\"),\n                \"eof\":     sum(1 for r in self._expansion_records if r.get(\"ended_by\") == \"eof\"),\n                \"expired\": sum(1 for r in self._expansion_records if r.get(\"ended_by\") == \"expired\"),\n            },\n        }\n\n        # Phase 3b RC3: UNBOUNDED_STATE — CRITICAL if any episode exceeds max(P95×3, median×25).\n        # P99 is self-referential with small N (the anomaly inflates P99, masking itself).\n        # P95×3 is stable: normal episodes stay below, the 20k-candle outlier fires reliably.\n        if _enough:\n            # FR-021: baseline P95 excludes the single largest dwell, otherwise at small n\n            # (int(0.95*n) == n-1 for n<=20) P95 IS the outlier and the rule can never fire.\n            _base   = _sorted_d[:-1]\n            _p95    = _base[int(0.95 * len(_base))]\n            _median = _statistics.median(_dwells)\n            _threshold = max(_p95 * _policy('telemetry.unbounded.p95_multiplier'), _median * _policy('telemetry.unbounded.median_multiplier'))\n            _unbounded = [d for d in _dwells if d > _threshold]\n            if _unbounded:\n                emit_integrity_event(\n                    \"UNBOUNDED_STATE\", \"CRITICAL\", \"crt_engine\",\n                    {\n                        \"state\":     \"EXPANSION\",\n                        \"p95\":       _p95,\n                        \"median\":    _median,\n                        \"threshold\": _threshold,\n                        \"offenders\": _unbounded,\n                    },\n                )\n\n        # NOTE (documented 2026-08-30, not changed -- behavior-preserving): RANGE has two\n        # increment sites (this generic path at ~:425 AND the unconditional\n        # `on_reset()` bump at :580, which fires even when RANGE is already the current\n        # state), while every other state has exactly one. So\n        # state_entry_counts[\"RANGE\"] counts \"entered-or-re-entered-via-reset\", not\n        # \"distinct RANGE episodes\" -- it will read higher than a state-CHANGE-based\n        # count (e.g. crt_state_changed in bar_structure_snapshot.py) for RANGE only.\n        # Confirmed empirically: XAUUSD Jul-Aug 2026 window, telemetry RANGE=144 vs\n        # 83 real before!=after transitions into RANGE (+57 RANGE->RANGE resets, +4\n        # warmup residual). Do not \"fix\" this counter without checking every consumer\n        # first -- it would change committed telemetry (F-068-style ledger impact).\n        records: list[dict] = [{\n            \"kind\":                  \"TRANSITION_COUNTER\",\n            \"state_entry_counts\":    dict(self._transition_counts),\n            \"expansion_dwell_stats\": _dwell_stats,\n        }]\n        records.extend(self._expansion_records)\n        records.extend(self._reset_records)\n        records.extend(self._candidate_records)\n        records.extend(self._decision_records)\n        records.extend(self._retest_replay_records)\n        return records"
@@ -19592,8 +19592,8 @@ decision_chain_formulas:
       output: return / declared side effects
       reference: src/runtime/backtest_v2.py::TradeJournal.to_csv_rows
       citation: "src/runtime/backtest_v2.py:1867"
-      ast_sha256: "ae810eb32c5d711011c571b6cf3f01679f50dd70250773102e72f5e8f6a7163b"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      ast_sha256: "dd3ff4fb3ee40bc155b60c92b4c2098321d88f5a300181cba9c64ba562fbe242"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - self
       source_definition: "def to_csv_rows(self) -> list[dict]:\n        rows = []\n        for r in self.closed:\n            row = {\n                \"trade_id\":          r.trade_id,\n                \"instrument\":        r.instrument,\n                \"direction\":         r.direction,\n                \"entry_raw\":         r.entry_price_raw,\n                \"entry_fill\":        r.entry_price_fill,\n                \"sl\":                r.sl_price,\n                \"tp1\":               r.tp1_price,\n                \"tp2\":               r.tp2_price,\n                \"exit_fill\":         r.exit_price_fill,\n                \"exit_reason\":       r.exit_reason,\n                \"opened_at\":         r.opened_at.isoformat() if r.opened_at else \"\",\n                \"closed_at\":         r.closed_at.isoformat() if r.closed_at else \"\",\n                \"duration_candles\":  r.duration_candles,\n                \"pnl_pips_raw\":      round(r.pnl_pips_raw, 1),\n                \"pnl_pips_net\":      round(r.pnl_pips_net, 1),\n                \"pnl_rr_raw\":        round(r.pnl_rr_raw, 4),\n                \"pnl_rr_net\":        round(r.pnl_rr_net, 4),\n                \"slippage_pips\":     round(r.slippage_pips, 2),\n                \"spread_pips\":       round(r.spread_pips, 2),\n                \"cost_basis\":        r.cost_basis,\n                \"exit_order\":        r.exit_order,\n                \"commission_pips\":   round(r.commission_pips, 2),\n                \"pnl_inr_pre_tax\":   round(r.pnl_inr_pre_tax, 2),\n                \"tax_inr\":           round(r.tax_inr, 2),\n                \"pnl_inr_net\":       round(r.pnl_inr_net, 2),\n                \"admission_net_inr\": (\"\" if r.admission_net_inr is None\n                                      else round(r.admission_net_inr, 2)),\n                \"nights_held\":       r.nights_held,\n                \"carry_status\":      r.carry_status,\n                \"pnl_rr_after_tax\":  round(r.pnl_rr_after_tax, 4),\n                \"reconciliation_status\": r.reconciliation_status,\n                \"reconciliation_diff_inr\": (\"\" if r.reconciliation_diff_inr is None\n                                            else round(r.reconciliation_diff_inr, 4)),\n                \"capital_before\":    round(r.capital_before, 2),\n                \"capital_after\":     round(r.capital_after, 2),\n                \"position_size\":     round(r.position_size, 2),\n                \"risk_score\":        round(r.risk_score, 4),\n                \"session\":           r.session,\n                \"day_of_week\":       r.day_of_week,\n                \"hour_of_day\":       r.hour_of_day,\n                \"htf_id\":            r.htf_id,\n                \"candle_idx\":        r.candle_open,\n            }\n            # ── Universe-A canonical features (35-dim, timestamp-keyed batch) ──\n            row.update(r.features)\n\n            # ── [Zero-Feature WARNING] ────────────────────────────────────────\n            # If the timestamp-keyed batch lookup missed (wrong ts format or\n            # CSV column mismatch), every canonical feature will be 0.0.\n            # Detecting this here surfaces the problem in the log rather than\n            # silently writing a useless all-zero row.\n            _zero_count = sum(1 for v in r.features.values() if v == 0.0)\n            _invalid_join = (set(r.features) != set(CANONICAL_FEATURES)\n                             or any(not math.isfinite(float(v)) for v in r.features.values()))\n            if _invalid_join:\n                self.log.warning(\n                    \"ZERO FEATURES | trade=%s candle_open=%d \"\n                    \"zero_count=%d/%d — batch timestamp lookup likely missed. \"\n                    \"live_atr=%.6g (should be non-zero if engine is healthy).\",\n                    r.trade_id, r.candle_open,\n                    _zero_count, len(r.features),\n                    r.live_atr,\n                )\n\n            # ── Universe-B live audit columns (always from engine state) ─────\n            # These are guaranteed non-zero whenever a trade fires because they\n            # come directly from CRTEngine.get_live_metrics(), not a batch array.\n            # live_atr lets you cross-check: sl_distance ≈ sl_atr_buffer × live_atr.\n            row[\"live_atr\"]             = round(r.live_atr,             8)\n            row[\"live_ema_fast\"]        = round(r.live_ema_fast,        8)\n            row[\"live_ema_slow\"]        = round(r.live_ema_slow,        8)\n            row[\"cached_retest_depth\"]  = round(r.cached_retest_depth,  6)\n            row[\"cached_body_ratio\"]    = round(r.cached_body_ratio,    6)\n            row[\"cached_disp_strength\"] = round(r.cached_disp_strength, 6)\n            row[\"cached_session\"]       = r.cached_session\n            row[\"cached_double_sweep\"]  = int(r.cached_double_sweep)\n            # ── BitNet adaptive-threshold audit ──────────────────────────────\n            row[\"bitnet_score_at_entry\"]    = round(r.bitnet_score_at_entry, 6)\n            row[\"bitnet_decision_at_entry\"] = r.bitnet_decision_at_entry\n            row[\"config_version\"]       = r.config_version\n            row[\"shadow_used\"]          = int(r.shadow_used)\n            row[\"cost_model_id\"]        = r.cost_model_id\n            row[\"cost_model_params_hash\"] = r.cost_model_params_hash\n            row[\"risk_denominator_id\"]  = r.risk_denominator_id\n            # ── [CH-measurement-basis-declaration] ───────────────────────────\n            row[\"walk_kernel\"]          = r.walk_kernel\n            row[\"reference_level\"]      = r.reference_level\n            row[\"fill_model_id\"]        = r.fill_model_id\n            row[\"tie_break\"]            = r.tie_break\n            row[\"sl_refloored\"]         = int(r.sl_refloored)\n            # ── [Phase 3] Closed identity chain — trailing additive columns ─────\n            # Appended AFTER every pre-existing column (incl. the feature block), so a\n            # positional reader sees zero shifts; by-header readers pick them up by name.\n            row[\"candidate_id\"]        = r.candidate_id\n            row[\"execution_intent_id\"] = r.execution_intent_id\n            rows.append(row)\n        return rows"
@@ -19693,7 +19693,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
       citation: "src/config_layer/crt_engine_v2.py:653"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - from_state
@@ -19917,7 +19917,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size
       citation: "src/runtime/backtest_v2.py:5445"
       ast_sha256: "3b35196868f284376556428dcf0d80db5f6ca6b669d2fe5b299059a885dfa9e9"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - cfg
       - timestamps
@@ -20013,7 +20013,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::RiskScore.final
       citation: "src/config_layer/crt_engine_v2.py:228"
       ast_sha256: "ed2bb13a8d36a4038db808523443abf6f22f0e7af549024d6c6511eee3d05023"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       source_definition_status: "CURRENT_SOURCE_CAPTURE; semantic conformance requires independent evidence"
@@ -20107,7 +20107,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_score
       citation: "src/config_layer/crt_engine_v2.py:2422"
       ast_sha256: "8ad89fa428223f2293d5f814c51d1601742c17f8a2166ec4e267e719594c42b7"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -20204,7 +20204,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_decay_factor
       citation: "src/config_layer/crt_engine_v2.py:2404"
       ast_sha256: "df15e5e37278dd8c0e3876a02b0717a8a2b4aa2e9a6ee89915aa40a34c0e8730"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -20296,7 +20296,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_retest
       citation: "src/config_layer/crt_engine_v2.py:2368"
       ast_sha256: "9e3e8aeef9a74517d5fa846b9b9c72958418eb1c5591de160de35058e99a2499"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - retest_candle
@@ -20493,7 +20493,7 @@ decision_chain_formulas:
       reference: src/config_layer/expansion_geometry.py::evaluate_displacement_to_expansion
       citation: src/config_layer/expansion_geometry.py:43
       ast_sha256: 99fef3a20bbdeaf32da02777015894bcfa0cdde7f73b62d90c00476264b4d887
-      file_sha256: ff58d286a4fd639ce3aaffc3dd20a4337471f0f1d9ce532c7015a18cec15b662
+      file_sha256: bc4973f69a596ad2d02e679f6030640c808dc93bd159f26072355d6cec9cc9c0
       source_inputs: *w85_expansion_predicate_004
       source_definition_status: SOURCE_EVIDENCE_NOT_A_SECOND_IMPLEMENTATION
       source_definition_ref: FM-142
@@ -20561,7 +20561,7 @@ decision_chain_formulas:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
       citation: src/config_layer/crt_engine_v2.py:2891
       ast_sha256: dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs: *w85_engine_intent_007
       source_definition: "def _derive_trade_intent(inputs: dict, breakout_disp_threshold: float,\n                             direction: \"Direction\") -> str:\n        \"\"\"Classify trade intent for TP1 multiplier selection (EPIC-84 A3b).\n\n        All seven INTENT_INPUT_KEYS are read strictly (a missing key raises KeyError): the engine\n        supplies them from its RETEST cache, which now carries the three canonical bar features\n        it used to lack (sweep_detected / candles_since_sweep / momentum_score). The legacy\n        retest_depth / disp_strength / disp_str aliases are gone; a caller holding other\n        quantities (the oracle's pipeline proxies) maps them explicitly at its own call site.\n\n        Pullback is DIRECTION-AWARE (user decision 2026-09-28): the RETEST bar's momentum must\n        point in the trade's direction (LONG > 0, SHORT < 0). Before A3b the three keys were\n        never supplied, so pullback was unreachable and liq_sweep rested on double_sweep alone.\n        \"\"\"\n        if direction == Direction.LONG:\n            sign = 1.0\n        elif direction == Direction.SHORT:\n            sign = -1.0\n        else:\n            raise ValueError(f\"_derive_trade_intent needs LONG or SHORT, got {direction!r}\")\n        if bool(inputs[\"sweep_detected\"]) or bool(inputs[\"double_sweep\"]):\n            return \"liq_sweep\"\n        rd = float(inputs[\"displacement_retrace\"])\n        csr = int(inputs[\"candles_since_sweep\"])\n        mom = float(inputs[\"momentum_score\"])\n        if _policy('engine.intent.pullback.lower') <= rd <= _policy('engine.intent.pullback.upper') and csr <= _policy('engine.intent.pullback.recency') and mom * sign > 0:\n            return \"pullback\"\n        body = float(inputs[\"body_ratio\"])\n        disp = float(inputs[\"displacement_atr_ratio\"])\n        if body > _policy('engine.intent.breakout.body_min') and disp > breakout_disp_threshold:\n            return \"breakout\"\n        return \"reversal\""
       source_definition_status: SOURCE_EVIDENCE_NOT_A_SECOND_IMPLEMENTATION
@@ -20943,7 +20943,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve
       citation: "src/config_layer/crt_engine_v2.py:2652"
       ast_sha256: "79a3d9f728f333ac26ba7fe77fc75f84ef9c71cce4bcc0362dcdb01170c9f846"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -21058,7 +21058,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve
       citation: "src/config_layer/crt_engine_v2.py:2652"
       ast_sha256: "79a3d9f728f333ac26ba7fe77fc75f84ef9c71cce4bcc0362dcdb01170c9f846"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -21173,7 +21173,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
       citation: "src/config_layer/crt_engine_v2.py:2360"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - displacement_candle
@@ -21289,7 +21289,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
       citation: "src/config_layer/crt_engine_v2.py:2360"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - displacement_candle
@@ -21405,7 +21405,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_breakout
       citation: "src/config_layer/crt_engine_v2.py:2360"
       ast_sha256: "5989fe16bd9427dcc29a8fb755be7ba2411a4a57b42d537a23688febe3f41653"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - displacement_candle
@@ -21521,7 +21521,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.compute_soft_confirmation
       citation: "src/config_layer/crt_engine_v2.py:2500"
       ast_sha256: "fdc0670ea1474fdbde73083f4629c2f7475214190213fdb79d038c564abd311a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle
@@ -21637,7 +21637,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
       citation: "src/config_layer/crt_engine_v2.py:2891"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - inputs
       - breakout_disp_threshold
@@ -21753,7 +21753,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
       citation: "src/config_layer/crt_engine_v2.py:2891"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - inputs
       - breakout_disp_threshold
@@ -21869,7 +21869,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
       citation: "src/config_layer/crt_engine_v2.py:2891"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - inputs
       - breakout_disp_threshold
@@ -21985,7 +21985,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
       citation: "src/config_layer/crt_engine_v2.py:2891"
       ast_sha256: "dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - inputs
       - breakout_disp_threshold
@@ -22101,7 +22101,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep
       citation: "src/config_layer/crt_engine_v2.py:2350"
       ast_sha256: "fbbe489ecd1e16ad2417d36e67c85cf6fef3c7059f5fed430dd7cf9d38c4df7f"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - sweep
@@ -22217,7 +22217,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_sweep
       citation: "src/config_layer/crt_engine_v2.py:2350"
       ast_sha256: "fbbe489ecd1e16ad2417d36e67c85cf6fef3c7059f5fed430dd7cf9d38c4df7f"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - sweep
@@ -22333,7 +22333,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.score_time
       citation: "src/config_layer/crt_engine_v2.py:2391"
       ast_sha256: "a0888da51f00c3ca4ee68782214f926a87ba4c3387d0b844b960fa4952e065a1"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - timestamp
@@ -22448,7 +22448,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::Trade
       citation: "src/config_layer/crt_engine_v2.py:252"
       ast_sha256: "5d7451d52853c708979a0d6947f1347a764009fa971b9715780b714ca1a7ae3a"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - constructor fields
       source_definition_ref: FM-165
@@ -22563,8 +22563,8 @@ decision_chain_thresholds:
       output: 'literal parameter: engine.trade.risk_cap'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
       citation: "src/config_layer/crt_engine_v2.py:2924"
-      ast_sha256: "09701b2f45bda40b044bd166c3a5f9bd30b9908a15de586b9fb3370403fd4ea9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -22683,8 +22683,8 @@ decision_chain_thresholds:
       output: 'literal parameter: engine.trade.risk_floor'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
       citation: "src/config_layer/crt_engine_v2.py:2924"
-      ast_sha256: "09701b2f45bda40b044bd166c3a5f9bd30b9908a15de586b9fb3370403fd4ea9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -22809,8 +22809,8 @@ decision_chain_thresholds:
       output: 'literal parameter: engine.trade.risk_gain'
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
       citation: "src/config_layer/crt_engine_v2.py:2924"
-      ast_sha256: "09701b2f45bda40b044bd166c3a5f9bd30b9908a15de586b9fb3370403fd4ea9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      ast_sha256: "68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - state
@@ -24840,7 +24840,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::run_backtest
       citation: "src/runtime/backtest_v2.py:5842"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - config
       - csv_path
@@ -24955,7 +24955,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::run_backtest
       citation: "src/runtime/backtest_v2.py:5842"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - config
       - csv_path
@@ -25671,7 +25671,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended
       citation: "src/config_layer/crt_engine_v2.py:537"
       ast_sha256: "40521fe6fff19343755df19d94d54bd65b7ea37ac07fba2362b5e29646f86d5c"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle_index
@@ -25791,7 +25791,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_expansion_ended
       citation: "src/config_layer/crt_engine_v2.py:537"
       ast_sha256: "40521fe6fff19343755df19d94d54bd65b7ea37ac07fba2362b5e29646f86d5c"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - candle_index
@@ -25913,7 +25913,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
       citation: "src/config_layer/crt_engine_v2.py:912"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       source_definition_ref: FM-179
@@ -26001,9 +26001,9 @@ decision_chain_thresholds:
     knowledge_status: OBSERVED
     description: Divisor of feature count that sets the all-zero-feature warning threshold.
     observed_behaviour: Divisor of feature count that sets the all-zero-feature warning threshold.
-    mathematical_definition: Owning rule consumes parameter telemetry.feature_zero.warning_divisor.
+    mathematical_definition: "Retired telemetry parameter: the all-zero-feature warning no longer divides the feature count; it fires on a feature-join/schema mismatch or a non-finite value (FM-180). No current runtime role. Historical rule: warn when zero features exceeded len(features)//warning_divisor."
     units: divisor
-    formula: parameter(telemetry.feature_zero.warning_divisor)
+    formula: "Retired telemetry parameter: the all-zero-feature warning no longer divides the feature count; it fires on a feature-join/schema mismatch or a non-finite value (FM-180). No current runtime role. Historical rule: warn when zero features exceeded len(features)//warning_divisor."
     dependencies:
     - FM-180
     required_inputs:
@@ -26022,8 +26022,8 @@ decision_chain_thresholds:
     evidence:
     - src/runtime/backtest_v2.py:1436
     origin: STORY-85.7 source triage; user-approved STORY-85.1 registration
-    status: registered
-    version: 1
+    status: "retired"
+    version: 2
     owner: EPIC-85-L-A
     traceability: docs/research/decision_chain_registry.md
     notes: REAL_KNOB describes a source parameter role; it does not certify search eligibility.
@@ -26034,8 +26034,8 @@ decision_chain_thresholds:
       output: 'literal parameter: telemetry.feature_zero.warning_divisor'
       reference: src/runtime/backtest_v2.py::TradeJournal.to_csv_rows
       citation: "src/runtime/backtest_v2.py:1867"
-      ast_sha256: "ae810eb32c5d711011c571b6cf3f01679f50dd70250773102e72f5e8f6a7163b"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      ast_sha256: "dd3ff4fb3ee40bc155b60c92b4c2098321d88f5a300181cba9c64ba562fbe242"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - self
       source_definition_ref: FM-180
@@ -26151,7 +26151,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
       citation: "src/config_layer/crt_engine_v2.py:912"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       source_definition_ref: FM-179
@@ -26265,7 +26265,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.flush
       citation: "src/config_layer/crt_engine_v2.py:912"
       ast_sha256: "287e415692924905f47e43f061807d6698d1dd30b09e791b6fcb894fecd52ac8"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       source_definition_ref: FM-179
@@ -26379,7 +26379,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
       citation: "src/config_layer/crt_engine_v2.py:653"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - from_state
@@ -26504,7 +26504,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
       citation: "src/config_layer/crt_engine_v2.py:653"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - from_state
@@ -26629,7 +26629,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
       citation: "src/config_layer/crt_engine_v2.py:653"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - from_state
@@ -26754,7 +26754,7 @@ decision_chain_thresholds:
       reference: src/config_layer/crt_engine_v2.py::TelemetryCollector.on_reset
       citation: "src/config_layer/crt_engine_v2.py:653"
       ast_sha256: "104c21a8818c5a34126089248174184ff4e8f1f54b95390225bfde47cfa64ce9"
-      file_sha256: "7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae"
+      file_sha256: "8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7"
       source_inputs:
       - self
       - from_state
@@ -26995,7 +26995,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size
       citation: "src/runtime/backtest_v2.py:5445"
       ast_sha256: "3b35196868f284376556428dcf0d80db5f6ca6b669d2fe5b299059a885dfa9e9"
-      file_sha256: "57bbebd846a27e7590fa4dfab193f48d403a110fd45ab8f02c1ff5fd487bbdcf"
+      file_sha256: "807ae948fda2776f0c959ff9bf381213ac86a290c26030b33c3de5d65a232261"
       source_inputs:
       - cfg
       - timestamps
@@ -27368,7 +27368,7 @@ decision_chain_inventory:
       reference: src/config_layer/expansion_geometry.py::evaluate_displacement_to_expansion
       citation: src/config_layer/expansion_geometry.py:43
       ast_sha256: 99fef3a20bbdeaf32da02777015894bcfa0cdde7f73b62d90c00476264b4d887
-      file_sha256: ff58d286a4fd639ce3aaffc3dd20a4337471f0f1d9ce532c7015a18cec15b662
+      file_sha256: bc4973f69a596ad2d02e679f6030640c808dc93bd159f26072355d6cec9cc9c0
       source_inputs:
       - direction
       - open_
@@ -27560,7 +27560,7 @@ decision_chain_inventory:
       reference: src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve_with_soft_conf
       citation: src/config_layer/crt_engine_v2.py:2577
       ast_sha256: 40c0c0b0b56bf875bac481f03ec81da4c4e95847016d66f1ce05b49d40927cf6
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - self
       - state
@@ -27599,7 +27599,7 @@ decision_chain_inventory:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent
       citation: src/config_layer/crt_engine_v2.py:2891
       ast_sha256: dddcfe8b26cd7046840b78164e5565ebf27e234a6bcc383cd468fe8a9a3c0649
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - inputs
       - breakout_disp_threshold
@@ -27637,8 +27637,8 @@ decision_chain_inventory:
       output: return
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.stop_price
       citation: src/config_layer/crt_engine_v2.py:2802
-      ast_sha256: 8f6105289e9fb353d47244cd39397a18de005247fb16f930a93837af20d691ee
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      ast_sha256: 94f7f4d34638be5b384c5ffa4fe7d650b6e48518b739fd142fbefd191a93e9f8
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - self
       - state
@@ -27674,8 +27674,8 @@ decision_chain_inventory:
       output: tp1,tp2
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade
       citation: src/config_layer/crt_engine_v2.py:2924
-      ast_sha256: 09701b2f45bda40b044bd166c3a5f9bd30b9908a15de586b9fb3370403fd4ea9
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      ast_sha256: 68617e467df3a4fa7a318fc36946f59b9ba22cbb0535e4ffe2221aa902bb37d1
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - self
       - state
@@ -27714,7 +27714,7 @@ decision_chain_inventory:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
       citation: src/config_layer/crt_engine_v2.py:3080
       ast_sha256: f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - self
       - trade
@@ -27754,7 +27754,7 @@ decision_chain_inventory:
       reference: src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1
       citation: src/config_layer/crt_engine_v2.py:288
       ast_sha256: e2e2eeb91990e6570d9f4ef34d1b2809b7a1bba7d2522221b023d058962793ba
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - self
       source_definition: "def risk_reward_tp1(self) -> float:\n        risk = self.original_risk_distance\n        return abs(self.tp1_price - self.entry_price) / risk if risk > 0 else math.nan"
@@ -27865,7 +27865,7 @@ decision_chain_inventory:
       reference: src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade
       citation: src/config_layer/crt_engine_v2.py:3080
       ast_sha256: f1a1525384bc87c2b2a6bf5bc0738e2eaaa6872afc752234321aed2be46230ac
-      file_sha256: 7cc1b02ab3c99f6ac5d2099e42863f8040fd719a657977c70010f501cf1387ae
+      file_sha256: 8f72c16e4c92c7565b6ed258954e794764f99e2d6b7d527b69839a862ab1e8a7
       source_inputs:
       - self
       - trade
@@ -27898,18 +27898,18 @@ decision_chain_inventory:
     identity_entry: decision_chain_formulas.engine_price_pnl
 
 decision_chain_source_surface:
-  src/config_layer/crt_engine_v2.py: 140837cf5bfbfb552e8669852598e548c23f225b66bb2b78d4b518e7baa6f3b3
-  src/config_layer/crt_constructor.py: 0e30b58eccd6708d2a89257a210ff04be809aa554db1c127414a920f76a0bdc9
-  src/config_layer/crt_transition_ops.py: cdd2a54da14f19de82284ceddba9ea9cab34bad8be5a00510d04e2d12a2095dc
-  src/config_layer/retest_geometry.py: fd327be3114075d9081bee27669ad32728847839c6916734f346b842baf4dc56
+  src/config_layer/crt_engine_v2.py: 3596a9bc12f40a33a98f46378b5eb20cbd1ec0fb6cef3dc028fc6ab434a0b8c2
+  src/config_layer/crt_constructor.py: 5f706898c3f11209e71650a28fb4660f4d2a24ebff7cef1eeeeb9c208a580819
+  src/config_layer/crt_transition_ops.py: 51c955f8dcd61309a92336edcd72a22ab2106af3b2c7ce2d2377bb05c1fffdf4
+  src/config_layer/retest_geometry.py: 5ebb6a7faf09848849b3ae7d4890b2b30bb79414c45fdae7bf9bc78d31297f60
   src/config_layer/expansion_geometry.py: 571ae09c3fa0be5bcd3f09d7113857979c224d4857f587b252d63a7f13a66452
-  src/config_layer/reset_geometry.py: cdc056ee455b85e5eb4a4c1380b0ce75004a01790a9fa6da0e7b3a2b36412bfd
-  src/core/position_sizing.py: b617ecf0a13370a08bdebb1a3da076262632f55ecc379288c27f152036904fcc
-  src/core/ultron_risk_gate.py: 9b8fcfb06e7142098307fd85e813d44711005ccaf93c2d56e0df5f4c7c780e1b
-  src/core/gate_intelligence.py: f00d2524d5c0f23264390d46dc61b5ca30a200dd3622a854fb65d58e6f1a3b64
-  src/config_layer/execution_planner.py: aaa695ef339f33f5c123c097fafa987c5b98f5d5b03e3202a821731f0f7be1ed
-  src/runtime/backtest_v2.py: 4393937a3ddf95ea88142f845d6a206bacbaf295039940af78af420509a51453
-  src/runtime/live_engine_hook.py: 83379b9d337ce5b1fe56e20198a8051a8d7c32f87f723ff36fdc1641d4954906
+  src/config_layer/reset_geometry.py: 6fc0d5161104a80c22038810133e0616539fbad86f6afbc0df4f00fb02d114cb
+  src/core/position_sizing.py: 0244d1433b69bea340aa4f918fdeb5b938d96428fdefab9d0902819d8d854317
+  src/core/ultron_risk_gate.py: 47c9e86df411f24bcf85ee1ed6de4bc2524c75d32ebf960d0c6502b9d92a1ff3
+  src/core/gate_intelligence.py: 38045e6b0d1784a83380eb4dccb594b9924ee6747f4ba99cc74d5856583817ed
+  src/config_layer/execution_planner.py: be66838ebad513e7483a41df910786bc4aaf869d162082d1111e462b7d0afd28
+  src/runtime/backtest_v2.py: a77e5ef174e0b97f048ef31603ecd2ce347a0e16f9e066b48f957d617e680c9e
+  src/runtime/live_engine_hook.py: 5d47399bba75033cedce40aeb5a64309a8fa492dece847b31cf18360296ffbaf
 
 decision_chain_proof_contract:
   schema: decision_chain_dual_proof/v1

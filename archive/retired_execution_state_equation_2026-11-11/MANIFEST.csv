@@ -1,2 +1,2 @@
-source,destination,sha256,action
-src/core/execution_state_equation.py,archive/retired_execution_state_equation_2026-11-11/execution_state_equation.py,6052814918a80a38ef75474e6f415f4d64e0bc8e6f3bd6e2b27e2a1f01741e95,moved
+timestamp_utc,action,original_path,archive_path,sha256_before,reason,sha256_after
+2026-11-11T04:11:11Z,moved_to_archive,src/core/execution_state_equation.py,archive/retired_execution_state_equation_2026-11-11/execution_state_equation.py,6052814918a80a38ef75474e6f415f4d64e0bc8e6f3bd6e2b27e2a1f01741e95,retired reference module (git mv); header rewritten to canonical 2026-11-13,

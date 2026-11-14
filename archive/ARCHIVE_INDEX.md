@@ -266,3 +266,9 @@ Tracks migration batches that move/copy files into `archive/` instead of deletin
 - Purpose: Retire the reference module src/core/execution_state_equation.py (user 2026-11-11, target_state_equation.md W.2): 16 open defects (ESE-01..16), no importer, second copies of the fusion, convergence and decision rules (ESE-G0). Equation Cards 1-9 in docs/architecture/execution_state_equation.md describe the running code instead.
 - Manifest: archive/retired_execution_state_equation_2026-11-11/MANIFEST.csv
 - Deletes: none (git mv)
+
+## retired_crt_setup_identity_2026-11-13
+- When (UTC): 2026-11-13
+- Purpose: Retire src/config_layer/crt_setup_identity.py and its test. handover_id stays the single setup identity (user decision); the module's `swept_level` field was mislabeled (it equals the sweep wick, SweepEvent.price).
+- Manifest: archive/retired_crt_setup_identity_2026-11-13/MANIFEST.csv
+- Deletes: none (archived, live copies removed)

@@ -1,0 +1,3 @@
+timestamp_utc,action,original_path,archive_path,sha256_before,reason,sha256_after
+2026-11-13T00:00:00Z,moved_to_archive,src/config_layer/crt_setup_identity.py,archive/retired_crt_setup_identity_2026-11-13/crt_setup_identity.py,987908e3ca06d4032a06b9ed711a318398a7d6f06b243847fa4158a3099afef4,retired: handover_id is the single setup identity (user decision),
+2026-11-13T00:00:00Z,moved_to_archive,tests/test_crt_setup_identity.py,archive/retired_crt_setup_identity_2026-11-13/test_crt_setup_identity.py,9dc44ba9f827821510ec2d1598a6a75068de97728affab21c6f42ce02361e621,retired with its module,
