@@ -844,7 +844,9 @@ construction_policy:
       description: >
         Evaluated BEFORE the constructor each candle. No reset while a trade is OPEN/TP1. After an
         HTF clock flip EXPANSION/RETEST are protected from every reset; SWEEP only when
-        htf_reset_exempt_sweep. Same clock: 50% retrace, then 1.618 extension. After a reset the
+        htf_reset_exempt_sweep; DISPLACEMENT survives the flip only when
+        htf_reset_exempt_displacement and stays subject to the retrace and extension rules.
+        Same clock: 50% retrace, then 1.618 extension. After a reset the
         candle still falls through to the constructor ([DEADLOCK FIX]).
 
     - id: ES-SOFT-CONFIRMATION

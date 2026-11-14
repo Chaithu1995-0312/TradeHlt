@@ -1,6 +1,8 @@
 # REP shard — producer: live_rail (config_layer.execution_planner.ExecutionPlannerV1_2 +
-# core.ultron_risk_gate.UltronRiskGate). The live rail never reaches the CRT engine and the
-# backtest rail never reaches this one (F-103); the DEX-04 `rail` parameter keeps them apart.
+# core.ultron_risk_gate.UltronRiskGate). These mappings describe the retained legacy
+# planner/Ultron surface. Since 2026-11-04 the supported live factory consumes the
+# backtest strategy walk instead (F-103); do not relabel these legacy verdicts as
+# backtest approvals. The DEX-04 `rail` parameter keeps those identities apart.
 
 schema: representation_registry/v1
 producer_id: live_rail

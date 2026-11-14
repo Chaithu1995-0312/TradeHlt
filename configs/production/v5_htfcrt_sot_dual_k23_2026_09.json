@@ -994,7 +994,7 @@
     "bypass_zone_invalid": true,
     "per_trade_investment_inr": 10000.0,
     "sizing_mode": "fixed_investment_inr",
-    "htf_reset_exempt_sweep": false,
+    "htf_reset_exempt_displacement": false, "htf_reset_exempt_sweep": false,
     "sl_anchor": "displacement",
     "session_window_basis": "broker_static",
     "exchange_session_windows": null

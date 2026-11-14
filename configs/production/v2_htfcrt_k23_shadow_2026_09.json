@@ -974,7 +974,7 @@
       }
     },
     "sl_anchor": "sweep_extreme",
-    "htf_reset_exempt_sweep": true
+    "htf_reset_exempt_displacement": false, "htf_reset_exempt_sweep": true
   },
   "feature_monitor": {
     "window_size": 500,
