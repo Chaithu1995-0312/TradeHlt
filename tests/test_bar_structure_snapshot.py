@@ -307,6 +307,40 @@ def test_disabled_emitter_writes_nothing():
     assert not em.path.exists()
 
 
+# ---- trade-open flag -------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "status, expected_open",
+    [("OPEN", True), ("TP1", True), ("PENDING", False), ("STOPPED", False),
+     ("STOPPED_STRUCTURAL", False), ("TP2", False)],
+)
+def test_trade_open_follows_trade_status_not_object_presence(status, expected_open):
+    """The engine keeps `active_trade` set after a close, so object presence is not liveness.
+
+    Before 2026-11-14 the flag was `bool(active_trade)`: on the 2-year XAUUSD run it read open
+    on 15,088 of 35,668 live bars against four ledger trades lasting one to five bars.
+    """
+    from types import SimpleNamespace
+
+    em = _emitter(Path(tempfile.mkdtemp()))
+    st = _FakeEngineState()
+    st.active_trade = SimpleNamespace(
+        id="CRT-0001", status=status, direction=None,
+        entry_price=100.0, sl_price=99.0, tp1_price=101.0, tp2_price=102.0)
+    block = em._crt_block(st, {"action": "NONE"}, "RANGE", "RANGE")
+    assert block["crt_trade_open"] is expected_open
+    # the last trade's identity and status stay readable after a close
+    assert block["crt_trade_id"] == "CRT-0001"
+    assert block["crt_trade_status"] == status
+
+
+def test_trade_open_is_false_when_no_trade_was_ever_built():
+    em = _emitter(Path(tempfile.mkdtemp()))
+    block = em._crt_block(_FakeEngineState(), {"action": "NONE"}, "RANGE", "RANGE")
+    assert block["crt_trade_open"] is False
+    assert block["crt_trade_id"] is None and block["crt_trade_status"] is None
+
+
 # ---- state normalisation ---------------------------------------------------------------
 
 def test_state_name_accepts_both_enum_and_string():
