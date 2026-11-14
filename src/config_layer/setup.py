@@ -60,6 +60,7 @@ V5_BASELINE: dict = {
     "retrace_reset_pct": 0.5,
     "session_window_basis": "broker_static",
     "htf_reset_exempt_sweep": False,
+    "htf_reset_exempt_displacement": False,
     "tp1_partial": True,
 }
 
@@ -90,6 +91,7 @@ class Setup:
     retrace_reset_pct: float
     session_window_basis: str
     htf_reset_exempt_sweep: bool
+    htf_reset_exempt_displacement: bool
     #: Required when session_window_basis == "exchange_local"; None (declared "off") otherwise.
     exchange_session_windows: Optional[dict]
     #: EXISTING key execution_planner.partial_tp_breakeven_enabled (user 2026-10-29): False =
@@ -164,6 +166,12 @@ class Setup:
                 "Setup: backtest.htf_reset_exempt_sweep must be a JSON boolean, got "
                 f"{htf_reset_exempt_sweep!r}"
             )
+        htf_reset_exempt_displacement = _req(backtest, "backtest", "htf_reset_exempt_displacement")
+        if not isinstance(htf_reset_exempt_displacement, bool):
+            raise ValueError(
+                "Setup: backtest.htf_reset_exempt_displacement must be a JSON boolean, got "
+                f"{htf_reset_exempt_displacement!r}"
+            )
 
         execution_planner = get_prod_section("execution_planner", version=version)
         from core.position_sizing import require_tp2_final
@@ -199,6 +207,7 @@ class Setup:
             retrace_reset_pct=float(retrace_reset_pct),
             session_window_basis=session_window_basis,
             htf_reset_exempt_sweep=htf_reset_exempt_sweep,
+            htf_reset_exempt_displacement=htf_reset_exempt_displacement,
             exchange_session_windows=exchange_session_windows,
             tp1_partial=tp1_partial,
         )

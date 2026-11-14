@@ -80,6 +80,8 @@ def test_policy_constants_are_named_and_typed() -> None:
     assert "archive/" in chk.GOVERNED_PREFIXES
     assert "src/governance/archive_manifest.py" in chk.GOVERNED_FILES
     assert "tests/governance/" in chk.GREEN_FLOOR
+    # CH-event-bound-inputs: the ontology's engine-binding declarations are checked against real code.
+    assert "tests/test_event_bound_inputs.py" in chk.GREEN_FLOOR
     assert chk.requires_run(["scripts/probes/foo.py"])
     assert chk.requires_run(["scripts/tmp/scratch.py"])
 

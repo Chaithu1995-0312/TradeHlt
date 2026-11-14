@@ -46,6 +46,7 @@ def _full_backtest_cfg() -> dict:
         "event_flush_every": 100,
         "htf_clock_basis": "count",
         "htf_reset_exempt_sweep": False,
+        "htf_reset_exempt_displacement": False,
         "sl_anchor": "displacement",
         "session_window_basis": "broker_static",
         "timeframe": "M15",

@@ -54,6 +54,10 @@ class EventSnapshot:
     tp2_multiple: float
     stop_status: str
     displacement_origin: Optional[float] = None   # displacement candle open (structural exit input)
+    # The engine's own TP2 for an entry at this bar's close (ExecutionEngine.target2_price under the
+    # run's setup.target_policy). None with a reason when the engine refuses it, or when no stop exists.
+    tp2: Optional[float] = None
+    tp2_status: Optional[str] = None
 
 
 def _snapshot(engine, candle, target: str) -> EventSnapshot:
@@ -71,13 +75,18 @@ def _snapshot(engine, candle, target: str) -> EventSnapshot:
         if stop is None:
             status = STOP_NONE
     disp = st.displacement_candle
+    tp2, tp2_status = None, None
+    if stop is not None:
+        tp2, tp2_status = engine.executor.target2_price(st, float(candle.close), float(stop))
+        tp2 = None if tp2 is None else float(tp2)
     return EventSnapshot(
         timestamp=str(candle.timestamp), candle_index=int(candle.index), state=target,
         end_state=end, direction=side, close=float(candle.close),
         stop=None if stop is None else float(stop),
         atr_abs=None if st.atr_abs is None else float(st.atr_abs),
         tp2_multiple=float(engine.config.tp2_atr_multiplier), stop_status=status,
-        displacement_origin=None if disp is None else float(disp.open))
+        displacement_origin=None if disp is None else float(disp.open),
+        tp2=tp2, tp2_status=tp2_status)
 
 
 @contextlib.contextmanager

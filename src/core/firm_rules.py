@@ -1,0 +1,284 @@
+"""firm_rules.py — a prop firm's account rules as equations (target_state_equation.md Card 0, C8d).
+
+An account entry in ``capital_management.accounts`` may declare ``firm_rules``; every key below is
+then required (strict, no defaults). Accounts without it (A, B) are untouched. Money is in USD, the
+firm's own currency; callers convert INR ledgers with ``capital_management.usd_to_inr_rate``.
+
+Rules (FundedNext knowledge base, read 2026-11-11; Free Trial rules for account C):
+  C0.1 pass           equity - initial >= profit_target  and  trading_days >= min_trading_days,
+                      inside period_calendar_days from the first trade
+  C0.2 daily breach   closed_today + floating <= -daily_loss_limit, where closed_today is the day's
+                      NET closed result (a profit earlier that day therefore raises the room left;
+                      FundedNext's example: +$5,000 then -$10,000 breaches a $5,000 limit)
+  C0.3 overall breach equity < initial - max_loss  (not trailing)
+  C0.4                no automated orders while automated_orders_allowed is false
+The firm's day is the market day of ``day_calendar`` (broker-server day: fx_metals starts 17:00
+New York), never the UTC date.
+
+Admission gates built on them (C8d):
+  C8d.1 admit only if closed_today + floating - stop_budget >= -own_daily_cap
+  C8d.2 admit only if equity - stop_budget >= initial - max_loss + max_loss_buffer
+  C8d.3 no new trade once C0.1 holds          (trial episode only)
+  C8d.4 no new trade after the period ends     (trial episode only)
+C8d.1 applies to every admission on the account, in any run (``daily_gate``). C8d.2, C8d.3 and C8d.4
+describe one trial (equity counted from the trial's start, a 14-day episode), so they are used by the
+trial replay and by a live trial account (``admission``, ``trial_status``), never by a research run
+that spans many trials: there the overall limit would freeze every later trade.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from typing import Iterable, Mapping, Optional
+
+from config_layer.strict_config import ConfigKeyMissingError
+
+FIRM_RULE_KEYS: tuple[str, ...] = (
+    "firm", "program", "initial_balance_usd", "profit_target_usd", "daily_loss_limit_usd",
+    "max_loss_usd", "max_loss_buffer_usd", "min_trading_days", "period_calendar_days",
+    "day_calendar", "automated_orders_allowed",
+)
+
+# Refusal / episode reasons (stable strings; ledgers and pages read them).
+REASON_DAILY = "firm_next_trade_daily_limit"
+REASON_OVERALL = "firm_max_loss_room"
+REASON_PASSED = "firm_target_reached"
+REASON_PERIOD = "firm_period_ended"
+REASON_NO_AUTOMATION = "firm_automated_orders_not_allowed"
+
+
+def _naive(ts) -> datetime:
+    t = ts.to_pydatetime() if hasattr(ts, "to_pydatetime") else ts
+    if isinstance(t, str):
+        t = datetime.fromisoformat(t.replace("Z", "+00:00"))
+    if t.tzinfo is not None:
+        from datetime import timezone
+        t = t.astimezone(timezone.utc).replace(tzinfo=None)
+    return t
+
+
+@dataclass(frozen=True)
+class FirmRules:
+    firm: str
+    program: str
+    initial_balance_usd: float
+    profit_target_usd: float
+    daily_loss_limit_usd: float
+    max_loss_usd: float
+    max_loss_buffer_usd: float
+    min_trading_days: int
+    period_calendar_days: int
+    day_calendar: str
+    automated_orders_allowed: bool
+
+    def __post_init__(self) -> None:
+        for name in ("initial_balance_usd", "profit_target_usd", "daily_loss_limit_usd", "max_loss_usd"):
+            v = float(getattr(self, name))
+            if not (math.isfinite(v) and v > 0):
+                raise ValueError(f"firm_rules.{name} must be > 0, got {v}")
+        if not 0 <= float(self.max_loss_buffer_usd) < float(self.max_loss_usd):
+            raise ValueError("firm_rules.max_loss_buffer_usd must be in [0, max_loss_usd)")
+        if int(self.min_trading_days) < 0 or int(self.period_calendar_days) <= 0:
+            raise ValueError("firm_rules day counts must be min >= 0 and period > 0")
+        if not isinstance(self.automated_orders_allowed, bool):
+            raise ValueError("firm_rules.automated_orders_allowed must be true or false")
+        from features.market_calendar import get_calendar
+        get_calendar(self.day_calendar)          # an undeclared calendar fails here, not mid-run
+
+    @classmethod
+    def from_account(cls, account: Mapping, *, account_id: str, consumer: str) -> Optional["FirmRules"]:
+        """The account's firm rules, or None when the account declares none. Strict when declared."""
+        raw = account.get("firm_rules")
+        if raw is None:
+            return None
+        if not isinstance(raw, Mapping):
+            raise ValueError(f"capital_management.accounts.{account_id}.firm_rules must be a mapping ({consumer})")
+        missing = [k for k in FIRM_RULE_KEYS if k not in raw]
+        if missing:
+            raise ConfigKeyMissingError(missing, section=f"capital_management.accounts.{account_id}.firm_rules",
+                                        consumer=consumer)
+        unknown = sorted(k for k in raw if not str(k).startswith("_") and k not in FIRM_RULE_KEYS)
+        if unknown:
+            raise ValueError(f"capital_management.accounts.{account_id}.firm_rules: unknown key(s) {unknown} ({consumer})")
+        return cls(firm=str(raw["firm"]), program=str(raw["program"]),
+                   initial_balance_usd=float(raw["initial_balance_usd"]), profit_target_usd=float(raw["profit_target_usd"]),
+                   daily_loss_limit_usd=float(raw["daily_loss_limit_usd"]), max_loss_usd=float(raw["max_loss_usd"]),
+                   max_loss_buffer_usd=float(raw["max_loss_buffer_usd"]), min_trading_days=int(raw["min_trading_days"]),
+                   period_calendar_days=int(raw["period_calendar_days"]), day_calendar=str(raw["day_calendar"]),
+                   automated_orders_allowed=raw["automated_orders_allowed"])
+
+    @classmethod
+    def from_capital_management(cls, capital_management: Mapping, *, consumer: str) -> Optional["FirmRules"]:
+        """Firm rules of the active account (None when it declares none)."""
+        from core.position_sizing import _active_account
+        if "accounts" not in capital_management or "active_account" not in capital_management:
+            return None
+        account_id, account = _active_account(capital_management, consumer=consumer)
+        return cls.from_account(account, account_id=account_id, consumer=consumer)
+
+    # ── equations ────────────────────────────────────────────────────────────────────────────
+    def day(self, ts) -> date:
+        """The firm's trading day of a UTC moment (broker-server day of ``day_calendar``)."""
+        from features.market_calendar import get_calendar
+        return get_calendar(self.day_calendar).wall(_naive(ts)).date()
+
+    def check_account(self, *, capital_inr: float, usd_inr_rate: float, own_daily_cap_usd: float,
+                      stop_budget_usd: float) -> list[str]:
+        """Problems that make the account's own settings unsafe under these rules ([] = consistent)."""
+        problems = []
+        if abs(capital_inr / usd_inr_rate - self.initial_balance_usd) > 1.0:
+            problems.append(f"account capital {capital_inr / usd_inr_rate:.2f} USD != firm initial balance {self.initial_balance_usd}")
+        if own_daily_cap_usd > self.daily_loss_limit_usd:
+            problems.append(f"own daily cap {own_daily_cap_usd:.2f} USD > firm daily limit {self.daily_loss_limit_usd}")
+        if stop_budget_usd + self.max_loss_buffer_usd > self.max_loss_usd:
+            problems.append("one stop plus the buffer exceeds the firm's maximum loss")
+        return problems
+
+
+def _closed(trades: Iterable, now: datetime):
+    for opened_at, closed_at, pnl_usd in trades:
+        if closed_at is not None and _naive(closed_at) <= now:
+            yield _naive(opened_at) if opened_at is not None else None, _naive(closed_at), float(pnl_usd)
+
+
+def _account_state(firm: FirmRules, now: datetime, trades: Iterable, floating_usd: float, stop_budget_usd: float) -> dict:
+    closed = list(_closed(trades, now))
+    today = firm.day(now)
+    closed_today = math.fsum(p for _, c, p in closed if firm.day(c) == today)
+    equity = firm.initial_balance_usd + math.fsum(p for _, _, p in closed) + float(floating_usd)
+    return {"firm_day": today.isoformat(), "closed_today_usd": closed_today, "floating_usd": float(floating_usd),
+            "equity_usd": equity, "stop_budget_usd": float(stop_budget_usd),
+            "worst_day_after_stop_usd": closed_today + float(floating_usd) - float(stop_budget_usd),
+            "equity_after_stop_usd": equity - float(stop_budget_usd),
+            "max_loss_floor_usd": firm.initial_balance_usd - firm.max_loss_usd + firm.max_loss_buffer_usd}
+
+
+def daily_gate(firm: FirmRules, *, now, trades: Iterable, floating_usd: float, stop_budget_usd: float,
+               own_daily_cap_usd: float) -> tuple[Optional[str], dict]:
+    """C8d.1 alone: one more full stop may not take the firm day's net past the account's own cap.
+    Valid for any run on the account, however long (a day is a day)."""
+    m = _account_state(firm, _naive(now), trades, floating_usd, stop_budget_usd)
+    return (REASON_DAILY if m["worst_day_after_stop_usd"] < -float(own_daily_cap_usd) else None), m
+
+
+def admission(firm: FirmRules, *, now, trades: Iterable, floating_usd: float, stop_budget_usd: float,
+              own_daily_cap_usd: float) -> tuple[Optional[str], dict]:
+    """C8d.1 then C8d.2 for one candidate trade inside ONE trial (equity counted from the trial's
+    start). ``trades`` = (opened_at, closed_at, pnl_usd) of that trial so far. A run spanning many
+    trials must use ``daily_gate`` instead: the overall limit belongs to one trial's balance."""
+    reason, m = daily_gate(firm, now=now, trades=trades, floating_usd=floating_usd, stop_budget_usd=stop_budget_usd,
+                           own_daily_cap_usd=own_daily_cap_usd)
+    if reason is not None:
+        return reason, m
+    if m["equity_after_stop_usd"] < m["max_loss_floor_usd"]:
+        return REASON_OVERALL, m
+    return None, m
+
+
+def trial_status(firm: FirmRules, *, now, trades: Iterable) -> Optional[str]:
+    """C8d.3 / C8d.4 for one trial episode whose first trade is the first in ``trades``."""
+    now = _naive(now)
+    rows = [(_naive(o) if o is not None else None, _naive(c) if c is not None else None, float(p)) for o, c, p in trades]
+    opens = [o for o, _, _ in rows if o is not None]
+    if not opens:
+        return None
+    first = min(opens)
+    if now >= first + timedelta(days=firm.period_calendar_days):
+        return REASON_PERIOD
+    days = {firm.day(o) for o in opens if o <= now}
+    gain = math.fsum(p for _, c, p in rows if c is not None and c <= now)
+    if gain >= firm.profit_target_usd and len(days) >= firm.min_trading_days:
+        return REASON_PASSED
+    return None
+
+
+def replay_trials(firm: FirmRules, trades: list[tuple], *, own_daily_cap_usd: float, stop_budget_usd: float) -> dict:
+    """C10.1: start one trial at each trade of a time-ordered closed-trade list and run it under the
+    firm's rules plus the account's own admission (C8d.1/.2, C8d.3/.4). Closed trades only: a trade's
+    P/L counts on the day it closes (no intrabar floating, so a floating breach is not seen).
+
+    Returns counts of PASS / DAILY_BREACH / OVERALL_BREACH / TIMEOUT over all starts and over starts
+    whose full period lies inside the data, plus each trial's outcome.
+    """
+    rows = sorted(((_naive(o), _naive(c), float(p)) for o, c, p in trades), key=lambda r: r[0])
+    if not rows:
+        return {"starts": 0, "outcomes": [], "all": {}, "full_period": {}}
+    last_close = max(c for _, c, _ in rows)
+    outcomes = []
+    for i, (start, _, _) in enumerate(rows):
+        taken, result = [], "TIMEOUT"
+        end = start + timedelta(days=firm.period_calendar_days)
+        for o, c, p in rows[i:]:
+            if o >= end:
+                break
+            if trial_status(firm, now=o, trades=taken) is not None:
+                break
+            reason, _ = admission(firm, now=o, trades=taken, floating_usd=0.0, stop_budget_usd=stop_budget_usd,
+                                  own_daily_cap_usd=own_daily_cap_usd)
+            if reason is not None:
+                continue
+            taken.append((o, c, p))
+            day_net = math.fsum(x for _, cc, x in taken if firm.day(cc) == firm.day(c))
+            if day_net <= -firm.daily_loss_limit_usd:
+                result = "DAILY_BREACH"
+                break
+            if firm.initial_balance_usd + math.fsum(x for _, _, x in taken) < firm.initial_balance_usd - firm.max_loss_usd:
+                result = "OVERALL_BREACH"
+                break
+            if trial_status(firm, now=c, trades=taken) == REASON_PASSED:
+                result = "PASS"
+                break
+        outcomes.append({"start": start.isoformat(), "result": result, "trades": len(taken),
+                         "trading_days": len({firm.day(o) for o, _, _ in taken}),
+                         "net_usd": round(math.fsum(x for _, _, x in taken), 2), "full_period": end <= last_close})
+    def tally(items):
+        out = {"PASS": 0, "DAILY_BREACH": 0, "OVERALL_BREACH": 0, "TIMEOUT": 0}
+        for o in items:
+            out[o["result"]] += 1
+        return out
+    full = [o for o in outcomes if o["full_period"]]
+    return {"starts": len(outcomes), "all": tally(outcomes), "full_period_starts": len(full),
+            "full_period": tally(full), "outcomes": outcomes}
+
+
+def simulate_pass(firm: FirmRules, *, win_rate: float, win_usd: float, loss_usd: float, trades_per_day: int,
+                  trading_days: int, own_daily_cap_usd: float, stop_budget_usd: float, runs: int, seed: int) -> dict:
+    """C10.2: share of simulated trials that PASS / breach / time out, for independent trades with a
+    fixed win rate and fixed win/loss sizes, ``trades_per_day`` attempts on each of ``trading_days``
+    days. The same rules as ``replay_trials``: C8d.1 skips an attempt when one more stop would pass the
+    own daily cap; C8d.2 skips it when equity after a stop would fall under the floor; a trial passes
+    at +target with at least ``min_trading_days`` days traded; a day's net at or under -daily limit or
+    equity under initial - max loss is a breach. Deterministic for a given ``seed``.
+    """
+    import random
+    if not 0.0 <= win_rate <= 1.0 or win_usd <= 0 or loss_usd <= 0 or trades_per_day < 1 or trading_days < 1 or runs < 1:
+        raise ValueError("simulate_pass: win_rate in [0, 1], positive sizes, >= 1 trade a day, day and run counts")
+    rnd = random.Random(seed)
+    floor = firm.initial_balance_usd - firm.max_loss_usd + firm.max_loss_buffer_usd
+    out = {"PASS": 0, "DAILY_BREACH": 0, "OVERALL_BREACH": 0, "TIMEOUT": 0}
+    for _ in range(runs):
+        equity, days_traded, result = firm.initial_balance_usd, 0, "TIMEOUT"
+        for _day in range(trading_days):
+            day_net, traded = 0.0, False
+            for _k in range(trades_per_day):
+                if day_net - stop_budget_usd < -own_daily_cap_usd or equity - stop_budget_usd < floor:
+                    break
+                x = win_usd if rnd.random() < win_rate else -loss_usd
+                day_net += x
+                equity += x
+                traded = True
+                if day_net <= -firm.daily_loss_limit_usd:
+                    result = "DAILY_BREACH"
+                    break
+                if equity < firm.initial_balance_usd - firm.max_loss_usd:
+                    result = "OVERALL_BREACH"
+                    break
+                if equity - firm.initial_balance_usd >= firm.profit_target_usd and days_traded + 1 >= firm.min_trading_days:
+                    result = "PASS"
+                    break
+            days_traded += int(traded)
+            if result != "TIMEOUT":
+                break
+        out[result] += 1
+    return {"runs": runs, "seed": seed, "counts": out, "share": {k: v / runs for k, v in out.items()}}

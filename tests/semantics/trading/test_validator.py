@@ -111,6 +111,12 @@ def test_v14_outcome_basis_and_walk_are_required():
 
 def test_v7_a_config_reference_is_judged_on_its_resolved_legacy_value():
     concepts = load_concept_contracts()["concepts"]
+    # A-12 (2026-11-11) made approval_bar_close a contract value. The check under test is that a
+    # config reference is resolved before V-7 judges it, so the value is put back on the legacy list
+    # in this in-memory copy to keep a legacy value the active config actually resolves to.
+    es = concepts["TRS-04"]["parameterization"]["entry_semantics"]
+    es["domain"] = [v for v in es["domain"] if v != "approval_bar_close"]
+    es["legacy_values"] = list(es["legacy_values"]) + ["approval_bar_close"]
     shards = _shards()
     rep = shards["crt_engine.yaml"]["representations"]["Trade.entry_price"]
     rep["parameterization"]["entry_semantics"] = "setup.entry_semantics"

@@ -21,6 +21,7 @@ from typing import Any, Optional
 
 from charts import chart_series as cs
 from charts import crt_overlay as co
+from charts import parent_crt_overlay as parent_crt
 
 log = logging.getLogger("charts.chart_api")
 
@@ -40,10 +41,37 @@ _INTEGRITY_CACHE: dict[tuple, dict] = {}
 _CACHE_MAX_ENTRIES = 8
 
 _STATE_EVENT_KINDS = ("SWEEP", "DISPLACEMENT", "RETEST", "EXECUTION", "RESET")
+_PARENT_REJECTION_REASONS = ("Against parent-timeframe bias (", "Against parent-timeframe objective (")
 
 
 def _corpus_path(instrument: str) -> Path:
     return Path("data") / "mt5" / f"{instrument}_M15.csv"
+
+
+def _saved_chart_corpus(run, summary: dict, manifest: dict, repo_root: Path) -> tuple[Path, str | None]:
+    """Resolve the run's declared M15 source. Older runs may lack a path."""
+    corpus = manifest.get("corpus")
+    ssot = corpus.get("ssot") if isinstance(corpus, dict) else None
+    if not isinstance(ssot, dict) or "corpus_path" not in ssot:
+        return _corpus_path(run.instrument), None
+    digest = ssot.get("corpus_sha256")
+    path = ssot["corpus_path"]
+    if (not summary.get("run_id") or manifest.get("run_id") != summary["run_id"]
+            or manifest.get("instrument") != run.instrument or ssot.get("instrument") != run.instrument
+            or not isinstance(digest, str) or not digest or summary.get("dataset_hash") != digest):
+        raise ValueError("saved run and chart corpus identities do not match")
+    if ssot.get("timeframe") != "M15":
+        raise ValueError("saved run corpus is not an M15 chart source")
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError("saved run corpus path is invalid")
+    data_root = (repo_root / "data").resolve()
+    candidate = repo_root / path
+    if not candidate.is_relative_to(data_root):
+        raise ValueError("saved run corpus is outside the repository data directory")
+    candidate = candidate.resolve()
+    if not candidate.is_relative_to(data_root) or candidate.suffix.lower() != ".csv" or not candidate.is_file():
+        raise ValueError("saved run corpus is unavailable or outside the repository data directory")
+    return candidate, digest
 
 
 def _cache_key(path: Path) -> Optional[tuple]:
@@ -175,13 +203,16 @@ def _read_event_pins(events_path: Path,
     with open(events_path, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
-            if not line or not any(k in line for k in _STATE_EVENT_KINDS):
+            if not line or not any(k in line for k in (*_STATE_EVENT_KINDS, "FILTER_REJECTED")):
                 continue
             try:
                 rec = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if rec.get("event") not in _STATE_EVENT_KINDS:
+            kind, reason = rec.get("event"), rec.get("reason")
+            parent_rejection = (kind == "FILTER_REJECTED" and isinstance(reason, str)
+                                and reason.startswith(_PARENT_REJECTION_REASONS))
+            if kind not in _STATE_EVENT_KINDS and not parent_rejection:
                 continue
             source_timestamp = rec.get("timestamp")
             if normalize:
@@ -199,7 +230,8 @@ def _read_event_pins(events_path: Path,
                 "timestamp": rec.get("timestamp"),
                 "direction": rec.get("direction"),
                 "price":     rec.get("price"),
-                "reason":    rec.get("reason"),
+                "reason":    reason,
+                **({"parent_rejection": True} if parent_rejection else {}),
             })
     return out
 
@@ -277,19 +309,20 @@ def chart_payload(
         return {"ok": False, "instrument": instrument, "run_id": run_id,
                 "error": "no backtest run found for this instrument/run_id"}
 
-    corpus_path = _corpus_path(instrument)
-    integrity = _integrity_cached(corpus_path, instrument)
-
-    base_bars, load_err = _load_base_cached(corpus_path, instrument)
-    if load_err:
-        return {"ok": False, "instrument": instrument, "run_id": run.run_id,
-                "error": load_err, "integrity": integrity}
-
-    base_ts = [c.timestamp for c in base_bars]
     # G4 (2026-09-10): pull THIS run's own recorded config provenance from its
     # summary.json so the legend can't imply the CURRENT active config governs states
     # an archived run actually produced under a different one.
-    run_summary = dash._read_json(run.summary_path) if run.summary_path.exists() else {}
+    run_summary = dash._read_json(run.summary_path)
+    run_summary = run_summary if isinstance(run_summary, dict) else {}
+    manifest = dash._read_json(run.run_dir / "run_manifest.json")
+    manifest = manifest if isinstance(manifest, dict) else {}
+    try:
+        corpus_path, expected_sha = _saved_chart_corpus(
+            run, run_summary, manifest, dash.REPO_ROOT,
+        )
+    except (ValueError, OSError, RuntimeError) as exc:
+        return {"ok": False, "instrument": instrument, "run_id": run.run_id, "error": str(exc)}
+
     config_pin = cs.build_config_pin(
         instrument, corpus_path,
         run_config_version=run_summary.get("config_version"),
@@ -297,6 +330,39 @@ def chart_payload(
         run_htf_candles_per_range=run_summary.get("htf_candles_per_range"),
     )
     corpus_sha = config_pin.get("corpus_sha256")
+    trace, trace_error = parent_crt.load_trace(
+        dash.REPO_ROOT, run_summary, manifest, instrument, expected_sha or corpus_sha,
+    )
+    archived_bars = None
+    ssot = manifest["corpus"]["ssot"] if expected_sha else {}
+    saved_clock = ssot.get("clock")
+    if (expected_sha and isinstance(corpus_sha, str) and corpus_sha.startswith("UNRESOLVED:")
+            and isinstance(saved_clock, dict) and saved_clock.get("origin") == "in_process"):
+        try:
+            archived_bars = parent_crt.archived_candles(
+                corpus_path, manifest, trace, dash.REPO_ROOT, expected_sha,
+            )
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError) as exc:
+            return {"ok": False, "instrument": instrument, "run_id": run.run_id,
+                    "error": f"saved run candle snapshot unavailable: {exc}"}
+        corpus_sha = expected_sha
+        config_pin.update(corpus_sha256=corpus_sha, dataset_id=ssot.get("dataset_id"),
+                          clock_id=ssot["clock"]["clock_id"], candle_source="sealed_run_snapshot")
+    if expected_sha is not None and corpus_sha != expected_sha:
+        return {"ok": False, "instrument": instrument, "run_id": run.run_id,
+                "error": "saved run corpus hash does not match the chart candle source"}
+    if archived_bars is not None:
+        integrity = {"decision": "UNAVAILABLE",
+                     "warnings": ["Fresh source-clock validation is unavailable. The chart uses the sealed UTC run snapshot."]}
+        base_bars, load_err = archived_bars, None
+    else:
+        integrity = _integrity_cached(corpus_path, instrument)
+        base_bars, load_err = _load_base_cached(corpus_path, instrument)
+    if load_err:
+        return {"ok": False, "instrument": instrument, "run_id": run.run_id,
+                "error": load_err, "integrity": integrity}
+
+    base_ts = [c.timestamp for c in base_bars]
     from charts.recorded_run_evidence import recorded_clock
     clock = recorded_clock(run, run_summary, corpus_sha=corpus_sha)
     event_base_ts = clock.event_times(base_ts) if clock.status == "RESOLVED" else base_ts
@@ -325,13 +391,17 @@ def chart_payload(
     lc_htf_owners = cs.downsample_states(base_bars, lc_owners_full, htf_bars, timeframe, _cal)
 
     # B5c: recorded shared steps, separate from historical resolver/lifecycle.
+    # `run.run_id` is the dashboard's results-relative id (a nested run is
+    # "<subdir>/<run folder>"); the recorded artifacts carry the run's OWN id from its
+    # manifest, so identity is checked against that, never against the folder path.
+    own_run_id = manifest.get("run_id") if isinstance(manifest.get("run_id"), str) else run.run_id
     from charts.shared_construction_overlay import load_shared_track
-    shared = load_shared_track(run.run_dir, run_id=run.run_id, instrument=instrument,
+    shared = load_shared_track(run.run_dir, run_id=own_run_id, instrument=instrument,
                                corpus_sha=corpus_sha, base_ts=base_ts)
     shared_htf = {key: cs.downsample_states(base_bars, shared[key], htf_bars, timeframe, _cal)
                   for key in ("states", "statuses", "handover_ids")}
     from charts.recorded_foundings import founding_track, project_founding_ids
-    foundings = founding_track(run.run_dir, run_id=run.run_id, instrument=instrument,
+    foundings = founding_track(run.run_dir, run_id=own_run_id, instrument=instrument,
                                 corpus_sha=corpus_sha, base_ts=base_ts)
     founding_htf = project_founding_ids(base_bars, foundings["founding_handover_ids"],
                                         htf_bars, timeframe, _cal)
@@ -414,6 +484,9 @@ def chart_payload(
                 "founding_source": foundings["founding_source"],
             },
         },
+        "parent_crt": parent_crt.build_tracks(
+            base_bars, windowed_bars, timeframe, _cal, manifest, trace, trace_error,
+        ),
         "recorded_clock": clock.describe(),
         "trades": _read_trades(run.trades_path, instrument, win_start, win_end, clock.convert) if clock.status == "RESOLVED" else [],
         "event_pins": _read_event_pins(run.events_path, win_start, win_end, clock.convert) if clock.status == "RESOLVED" else [],

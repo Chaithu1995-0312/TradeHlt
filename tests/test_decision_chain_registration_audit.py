@@ -208,14 +208,17 @@ def test_real_xauusd_contract_parity():
     assert values == block("audit")["measurements"]["real"]
 
 
-def test_reset_is_not_raw_fm096_and_exact_touch_is_inclusive():
+def test_reset_is_not_raw_fm096_and_exact_touch_is_strict():
+    # C5.4 (2026-11-11, TRS-03): the reset retrace is measured on the sweep-wick -> displacement-close
+    # move and the breach is strict (GP-02 beyond); FM-096 stays the body-based signed retrace.
     from config_layer.reset_geometry import evaluate_retrace_extension
     from features.derived_math import displacement_retrace_signed
-    args = dict(direction=1, close=105., disp_open=100., disp_close=110., sweep_price=None,
+    args = dict(direction=1, close=105., disp_open=100., disp_close=110., sweep_price=100.,
                 retrace_reset_pct=.5, extension_reset_fib=1.618)
-    assert evaluate_retrace_extension(**args)[0] is True
+    assert evaluate_retrace_extension(**args)[0] is False          # exactly 50%: strict, no reset
+    assert evaluate_retrace_extension(**{**args, "close": 104.99})[0] is True
     assert displacement_retrace_signed(105., 100., 110.) == .5
-    # Equality at 50% is included by the engine policy; GP-02 beyond is strict.
+    assert evaluate_retrace_extension(**{**args, "close": 104.0, "sweep_price": None})[0] is False   # no sweep, no move
     args.update(close=112.)
     assert evaluate_retrace_extension(**args)[0] is False
     assert displacement_retrace_signed(112., 100., 110.) == -.2

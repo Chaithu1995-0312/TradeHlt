@@ -25,6 +25,7 @@ rejected — that is the only mode the engine implements.
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from typing import Optional
 
@@ -59,7 +60,8 @@ class ParentCRTFeed:
     """One instance per instrument / parent timeframe. Push every child candle
     (including warmup); read `.bias` / `.htf_state` / `.objective` after `push`."""
 
-    def __init__(self, rule: str, thresholds: HTFStateThresholds, calendar=None) -> None:
+    def __init__(self, rule: str, thresholds: HTFStateThresholds, calendar=None,
+                 *, log_transitions: bool = True) -> None:
         if rule not in SUPPORTED_RULES:
             raise ValueError(
                 f"ParentCRTFeed: unsupported parent timeframe {rule!r} "
@@ -67,6 +69,7 @@ class ParentCRTFeed:
             )
         self._rule = rule
         self._thresholds = thresholds
+        self._log_transitions = log_transitions
         # CH-corpus-clock-contract-v1: candles arrive on canonical UTC; `calendar` is the
         # instrument's market calendar (None = UTC grid, for constructed data).
         self._builder = ParentCandleBuilder(rule, keep=3, calendar=calendar)
@@ -90,6 +93,11 @@ class ParentCRTFeed:
     @property
     def track(self) -> ParentCRTTrack:
         return self._track
+
+    @property
+    def last_parent_open(self) -> Optional[datetime]:
+        """Canonical opening label of the last finalized parent."""
+        return self._prev_parent.timestamp if self._prev_parent is not None else None
 
     @property
     def htf_state(self) -> HTFState:
@@ -141,7 +149,7 @@ class ParentCRTFeed:
             self._track.bias, self._track.range, parent.close
         )
         self._prev_parent = parent
-        if self._track.state != prev:
+        if self._log_transitions and self._track.state != prev:
             logger.info(
                 "parent_crt %s %s -> %s bias=%s htf=%s obj=%s ts=%s",
                 self._rule, prev.name, self._track.state.name,

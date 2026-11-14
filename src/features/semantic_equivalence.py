@@ -945,13 +945,46 @@ def decision_producer_snapshot(producer: Mapping, cache: Optional[dict] = None) 
     }
 
 
+def _decision_behavior(spec: Mapping) -> dict:
+    """The eleven behavior fields of a decision-chain identity, in either ontology layout.
+
+    EPIC-85 (85.1) stored them in a nested ``behavior`` block. The shared semantic-contract layout
+    (ontology migration, 2026-11) keeps them at the top level, with the inputs under ``required_inputs``.
+    Both read the same eleven fields; a field the entry does not state stays UNMAPPED.
+    """
+    if spec.get("behavior"):
+        return _normalize_implementation(spec["behavior"])
+    if "owning_formula_id" in spec:
+        # A threshold is a configuration parameter: "not applicable: configuration parameter" is a real, complete
+        # statement of its lookback/timing/availability, as it was in the 85.1 registry.
+        return _normalize_implementation(_behavior({**spec, "source_inputs": spec.get("required_inputs")}))
+    # A formula in the migrated layout carries the same generic sentence in lookback/warmup/timing/normalization/
+    # encoding/causal_availability on every entry. That characterizes nothing, so those fields stay UNMAPPED
+    # exactly as in the 85.1 registry (an uncharacterized quantity must not reach EQUAL on boilerplate). What the
+    # entry does state about itself is its formula, units, inputs and the observed source behavior.
+    observed = spec.get("observed_behaviour")
+    return _normalize_implementation({
+        "formula": spec.get("formula"), "source_inputs": spec.get("required_inputs"), "units": spec.get("units"),
+        "edge_cases": observed, "missing_value_policy": observed,
+    })
+
+
+def _decision_layout_complete(spec: Mapping) -> bool:
+    """True when the entry states what the eleven-field comparison needs, in either layout."""
+    behavior = spec.get("behavior")
+    if behavior:
+        return set(behavior) == set(BEHAVIOR_FIELDS)
+    return bool(spec.get("formula") and spec.get("units") and spec.get("observed_behaviour")
+                and "required_inputs" in spec)
+
+
 def build_decision_chain_contract(ontology: Optional[Mapping] = None) -> dict:
     """Load declaration-only quantities and thresholds without changing vector slots."""
     ont = load_ontology() if ontology is None else ontology
     definitions = {}
     for section in _DECISION_SECTIONS:
         for name, spec in (ont.get(section) or {}).items():
-            behavior = _normalize_implementation(spec.get("behavior"))
+            behavior = _decision_behavior(spec)
             definition = {
                 "concept_id": spec["id"], "entry_name": name, "ontology_section": section,
                 "identity_kind": spec["identity_kind"], "producer": spec["producer"],
@@ -966,7 +999,7 @@ def build_decision_chain_contract(ontology: Optional[Mapping] = None) -> dict:
             definition = {
                 "concept_id": ident, "entry_name": name, "ontology_section": "decision_chain_inventory",
                 "identity_kind": "quantity", "producer": spec["producer"],
-                **_normalize_implementation(spec.get("behavior")),
+                **_decision_behavior(spec),
             }
             definition["definition_hash"] = feature_definition_hash(definition)
             definitions[ident] = definition
@@ -1010,7 +1043,7 @@ def validate_decision_chain_registry(ontology: Optional[Mapping] = None) -> list
     for section in _DECISION_SECTIONS:
         for name, spec in (ont.get(section) or {}).items():
             where = f"{section}.{name}"
-            if set(spec.get("behavior") or {}) != set(BEHAVIOR_FIELDS):
+            if not _decision_layout_complete(spec):
                 errors.append(f"{where}: eleven behavior fields required")
             producer = spec.get("producer") or {}
             if spec.get("producers") != [producer.get("reference")]:

@@ -40,6 +40,7 @@ _PINNED = {
     "parent_crt": _PARENT_UNMAPPED,
     "research_walks": (),
     "research_costs": (),
+    "research_thesis_entry": (),   # A-11 (2026-11-10): TRS-04 displacement_close research replay
     "live_rail": ("PortfolioAllocator.allocate",),
 }
 

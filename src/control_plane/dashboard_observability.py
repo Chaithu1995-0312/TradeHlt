@@ -34,6 +34,39 @@ def _file_observation(path: Path, root: Path) -> dict[str, Any]:
         return {"path": relative, "status": "unreadable", "reason": type(exc).__name__}
 
 
+def _latest_run_source(instrument: str, root: Path) -> dict[str, Any]:
+    """Corpus file the latest backtest run recorded in its own run_manifest.json.
+
+    Reads only what the run wrote (``corpus.ssot``); a missing/invalid manifest is
+    reported as such, never guessed from files on disk.
+    """
+    try:
+        runs = list(dashboard_api._iter_run_dirs(instrument, root / "results"))
+    except (OSError, ValueError) as exc:
+        return {"status": "unavailable", "reason": type(exc).__name__}
+    if not runs:
+        return {"status": "no_run"}
+    run = runs[-1]
+    base = {"run_id": run.run_id}
+    manifest_path = run.run_dir / "run_manifest.json"
+    try:
+        corpus = json.loads(manifest_path.read_text(encoding="utf-8"))["corpus"]
+        ssot = corpus.get("ssot") or {}
+        recorded = ssot.get("corpus_path") or ssot.get("requested_path")
+        if not isinstance(recorded, str) or not recorded:
+            raise KeyError("corpus_path")
+    except FileNotFoundError:
+        return {**base, "status": "manifest_missing"}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return {**base, "status": "manifest_invalid", "reason": type(exc).__name__}
+    candidate = Path(recorded)
+    file_obs = _file_observation(candidate if candidate.is_absolute() else root / candidate, root)
+    clock = ssot.get("clock") or {}
+    return {**base, "status": "recorded", "recorded_path": recorded, "file": file_obs,
+            "rows": corpus.get("rows"), "start": corpus.get("start"), "end": corpus.get("end"),
+            "corpus_sha256": ssot.get("corpus_sha256"), "clock_id": clock.get("clock_id")}
+
+
 def system_health(instrument: str, *, root: Path | None = None) -> dict[str, Any]:
     """Current disk observation and source metadata; missing kill state is UNKNOWN."""
     if not re.fullmatch(r"[A-Z0-9_.-]+", instrument):
@@ -59,6 +92,7 @@ def system_health(instrument: str, *, root: Path | None = None) -> dict[str, Any
             kill.update(status="invalid", reason=type(exc).__name__)
     return {"ok": True, "observed_at": now, "instrument": instrument,
             "storage": storage, "kill_switch": kill,
+            "run_source": _latest_run_source(instrument, root),
             "sources": [_file_observation(root / "data" / f"{instrument}_M15.csv", root),
                         _file_observation(root / "data" / "mt5" / f"{instrument}_M15.csv", root)],
             "feed_health": {"status": "not_measured", "reason": "File timestamps do not establish a live market-feed heartbeat."}}

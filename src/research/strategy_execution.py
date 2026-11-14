@@ -64,7 +64,24 @@ def make_journal(config, instrument, *, next_trade_loss_lookahead=False):
         'next_trade_loss_lookahead': bool(next_trade_loss_lookahead),
         'day_basis': 'UTC calendar date of the decision bar',
         'loss_basis': 'pre-tax INR losses of trades closed earlier that day; wins do not offset; percent of capital',
+        'usd_inr_rate': float(rate),
     }
+    # Firm rules of the active account (target_state_equation.md C8d.1/.2), when it declares them.
+    from core.firm_rules import FirmRules
+    firm = FirmRules.from_capital_management(config['capital_management'], consumer='research_execution')
+    journal.firm_rules = firm
+    if firm is not None:
+        cap_usd = rules.capital_inr * journal.account_limits['max_daily_loss_pct'] / 100.0 / rate
+        stop_usd = rules.max_sl_inr / rate
+        problems = firm.check_account(capital_inr=rules.capital_inr, usd_inr_rate=rate, own_daily_cap_usd=cap_usd,
+                                      stop_budget_usd=stop_usd)
+        if problems:
+            raise ValueError('Account settings break the firm rules: ' + '; '.join(problems))
+        journal.account_limits['firm_rules'] = {
+            'firm': firm.firm, 'program': firm.program, 'day_calendar': firm.day_calendar,
+            'gates': 'C8d.1 day net + floating - stop >= -own cap (firm day); C8d.2-C8d.4 per trial in core.firm_rules.replay_trials',
+            'daily_loss_limit_usd': firm.daily_loss_limit_usd, 'max_loss_usd': firm.max_loss_usd,
+            'max_loss_buffer_usd': firm.max_loss_buffer_usd, 'own_daily_cap_usd': cap_usd, 'stop_budget_usd': stop_usd}
     return journal
 
 
@@ -95,6 +112,25 @@ def account_gate(journal, *, timestamp, open_positions):
         return 'next_trade_loss_limit', measured
     if open_risk_pct + limits['trade_risk_pct'] > limits['max_portfolio_risk_pct']:
         return 'over_exposure', measured
+    firm = getattr(journal, 'firm_rules', None)
+    if firm is not None:
+        # target_state_equation.md C8d.1: the firm's day (broker-server day) and its net P/L. A research run
+        # spans many 14-day trials, so the overall limit (C8d.2) is applied per trial by the trial replay
+        # (core.firm_rules.replay_trials), not here, where it would freeze every later trade.
+        from core.firm_rules import daily_gate
+        rate = limits['usd_inr_rate']
+        trades = [(r.opened_at, r.closed_at, float(r.pnl_inr_pre_tax) / rate) for r in journal.closed]
+        stop_usd = limits['capital_inr'] * limits['trade_risk_pct'] / 100.0 / rate
+        cap_usd = limits['capital_inr'] * limits['max_daily_loss_pct'] / 100.0 / rate
+        if open_positions:
+            # A second admission would need the open position's floating P/L, which this route does not
+            # track (it walks each trade to its exit before the next bar), so it is refused, not guessed.
+            return 'over_exposure', measured
+        reason, firm_measured = daily_gate(firm, now=timestamp, trades=trades, floating_usd=0.0,
+                                          stop_budget_usd=stop_usd, own_daily_cap_usd=cap_usd)
+        measured = {**measured, 'firm': firm_measured}
+        if reason is not None:
+            return reason, measured
     return None, measured
 
 
@@ -173,7 +209,11 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             counters['no_trade'] += 1
             counters['reason:' + str(result.reason or 'NO_TRADE')] += 1
             continue
-        if result.signal != ('BUY' if direction == 'LONG' else 'SELL'):
+        # direction 'BOTH' (target_state_equation.md C10.3, 2026-11-11): one account takes either side,
+        # one trade at a time; the side of each trade is its signal's. Reached only by direct callers
+        # (prepare_execution still accepts only LONG / SHORT, so trial keys are unchanged).
+        side = ('LONG' if result.signal == 'BUY' else 'SHORT') if direction == 'BOTH' else direction
+        if result.signal != ('BUY' if side == 'LONG' else 'SELL'):
             counters['other_direction'] += 1
             continue
         counters['directional_signals'] += 1
@@ -184,7 +224,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             counters['no_future_bar'] += 1
             continue
         entry,sl,tp = float(result.entry),float(result.sl),float(result.tp)
-        valid = all(math.isfinite(v) for v in (entry,sl,tp)) and (sl < entry < tp if direction == 'LONG' else tp < entry < sl)
+        valid = all(math.isfinite(v) for v in (entry,sl,tp)) and (sl < entry < tp if side == 'LONG' else tp < entry < sl)
         if not valid:
             counters['invalid_geometry'] += 1
             continue
@@ -199,7 +239,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             counters[refusal] += 1
             continue
         atr = BaseStrategy._atr_price(features,candle['close'])
-        trade = Trade(id=f'R-{position}',direction=Direction.LONG if direction=='LONG' else Direction.SHORT,entry_price=entry,sl_price=sl,tp1_price=tp,tp2_price=tp)
+        trade = Trade(id=f'R-{position}',direction=Direction.LONG if side=='LONG' else Direction.SHORT,entry_price=entry,sl_price=sl,tp1_price=tp,tp2_price=tp)
         opened = Candle(timestamp=timestamp,open=candle['open'],high=candle['high'],low=candle['low'],close=candle['close'],volume=candle['volume'],index=position)
         session = next((name for name,value in SESSION_MAP.items() if value==features['session']),'UNKNOWN')
         reprice = getattr(journal,'research_reprice',None)
@@ -216,7 +256,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
             raise ValueError('Journal changed entry/target geometry; research walk refused')
         future = bars[position+1:]
         horizon = min(ttl,len(future)) if ttl is not None else len(future)
-        outcome = multi_tp_walk(entry,direction.lower(),journal.open_trade.sl_price,tp,tp,future,
+        outcome = multi_tp_walk(entry,side.lower(),journal.open_trade.sl_price,tp,tp,future,
             partial_fraction=0.0,trail_fraction=None,tie_break='production',max_forward=horizon,entry_index=position)
         end = position + outcome.duration_candles
         exit_row = price_rows[end]
@@ -256,7 +296,11 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
     return {'status':'INCOMPLETE_STRATEGY_INPUTS' if counters['strategy_errors'] else 'INCOMPLETE_CARRY_COSTS' if incomplete else 'COMPLETED',
         'counters':dict(counters),'strategy_errors':errors,'trades':trades,
         'rejections':rejections, 'statistics':stats,
-        'controls':route_controls.compute(trades,[float(r['close']) for r in price_rows],direction=direction,first_position=first_position),
+        'controls':(route_controls.compute(trades,[float(r['close']) for r in price_rows],direction=direction,first_position=first_position)
+                    if direction != 'BOTH' else
+                    {'status':'BY_SIDE','basis':"one account taking both sides; controls computed on each side's trades",
+                     **{s:route_controls.compute([r for r in trades if str(r.get('direction')).upper()==s],[float(r['close']) for r in price_rows],
+                                                 direction=s,first_position=first_position) for s in ('LONG','SHORT')}}),
         'refusals_by_reason':dict(Counter(row['reason'] for row in rejections)),
         'account_limits':dict(journal.account_limits),
         'bar_time':{'timeframe':timeframe,'clock_id':clock_id,

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, datetime, timezone
+import math
 
 import core.collector as collector
 
@@ -968,7 +969,12 @@ class HookedLiveEngine(LiveEngine):
                 _lot = float(_lot_raw)
                 _act = str(trade_plan.get("trade_intent", "BUY"))
                 _sl_p = float(trade_plan.get("stop_loss", trade_plan.get("sl_price", 0.0)))
-                _tp_p = float(trade_plan.get("take_profit_1", trade_plan.get("tp_price", 0.0)))
+                # TP2 is the only executable target. Never substitute a diagnostic
+                # TP1 or generic target when the approved plan is incomplete.
+                _tp_p = float(trade_plan["take_profit_2"])
+                if not math.isfinite(_tp_p) or _tp_p <= 0:
+                    logger.error("LIVE_HOOK: MT5 order skipped -- invalid take_profit_2")
+                    return None
                 ticket = _mt5_bridge.send_order(
                     symbol=pair, action=_act,
                     lot_size=_lot, sl_price=_sl_p, tp_price=_tp_p,
@@ -992,6 +998,8 @@ class HookedLiveEngine(LiveEngine):
         candle_idx: int = 0,
         timeframe: str = "M15",
     ) -> dict:
+        if self._hook_submit_orders:
+            raise RuntimeError("independent planner submission is disabled; use the canonical strategy boundary")
         result = super().process(
             trade_data, gaussian_model, scaler, neural_fn, candle_idx, timeframe
         )
@@ -1385,12 +1393,12 @@ class HookedLiveEngine(LiveEngine):
             # but never validates TP — a broker order with tp=0 goes out naked.
             # Reject before touching portfolio state to keep the gate stateless.
             _sl_ok = bool(trade_plan.get("stop_loss"))
-            _tp_ok = bool(trade_plan.get("take_profit_1"))
+            _tp_ok = bool(trade_plan.get("take_profit_2"))
             if not _sl_ok or not _tp_ok:
                 logger.error(
                     "LIVE_HOOK: SL/TP incomplete after CRT levels "
-                    "(sl=%s tp1=%s risk_dist=%.5f) — rejecting to prevent naked order.",
-                    trade_plan.get("stop_loss"), trade_plan.get("take_profit_1"), _risk_dist,
+                    "(sl=%s tp2=%s risk_dist=%.5f) — rejecting to prevent naked order.",
+                    trade_plan.get("stop_loss"), trade_plan.get("take_profit_2"), _risk_dist,
                 )
                 ultron_result = {
                     "decision":            "reject",
@@ -1439,7 +1447,7 @@ class HookedLiveEngine(LiveEngine):
                     tp1_fraction=tp1_fraction_from_execution_planner(
                         get_prod_section("execution_planner"), consumer="live_engine_hook",
                     ),
-                    # User account rules 2026-10-17: min net target on the completed trade (TP1 part + runner at TP2, 2026-10-29) (None = declared off).
+                    # TP2-only policy: minimum net target on the whole position at TP2 (None = declared off).
                     net_target_policy=NetTargetPolicy.from_capital_management(
                         get_prod_section("capital_management"), consumer="live_engine_hook",
                     ),

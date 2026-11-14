@@ -54,6 +54,12 @@ def _config():
     return load()
 
 
+def _server_day(moment, clock):
+    """Broker-server calendar day of a UTC moment: prop-firm daily loss limits reset at server midnight."""
+    from data_ingestion.clock_contract import from_utc_scalar
+    return from_utc_scalar(moment, clock).date()
+
+
 def _clock(policy, server):
     from data_ingestion.clock_contract import parse_clock_defs
     raw = json.loads((ROOT/'configs/data_provenance/ohlcv_clock_registry.json').read_text(encoding='utf-8'))
@@ -304,8 +310,9 @@ def _admit(mt, account, body, policy, state):
     broker = _broker(mt, policy)
     if broker['positions'] or broker['orders']:
         raise ValueError('Existing demo exposure/orders must be resolved before another entry')
-    today = datetime.now(timezone.utc).date()
-    daily = [r for r in broker['deals'] if datetime.fromtimestamp(r['time_utc'], timezone.utc).date() == today]
+    clock = _clock(policy, account.server)
+    today = _server_day(datetime.now(timezone.utc), clock)
+    daily = [r for r in broker['deals'] if _server_day(datetime.fromtimestamp(r['time_utc'], timezone.utc), clock) == today]
     # Broker reports account-currency amounts. Charge every negative deal component conservatively.
     if not all(math.isfinite(float(r[key])) for r in broker['deals']
                for key in ('profit', 'commission', 'swap', 'fee')):

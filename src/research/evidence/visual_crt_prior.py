@@ -24,7 +24,7 @@ from research.evidence.asymmetry_contract import (
 from research.evidence.catalog import SURFACES
 from research.evidence.driver import _load_cols
 from research.evidence.magnitude_prior import _sign, _tb_sign, _agree
-from research.evidence.queries import _as_float_y, _col, _mean
+from research.evidence.queries import _as_float_y, _col, _mean, _ts19, label_bar_positions
 from research.visual_crt.driver import ARMS, load_bars, run_arm
 
 CONTRACT_ID = "MC-VCRTPRIOR-XAUUSD-M15-V1"
@@ -42,19 +42,25 @@ def _ts(ts: Any) -> str:
     return str(ts)
 
 
-def _label_lookup(cols: dict[str, list]) -> dict[tuple[str, str], dict[str, Any]]:
+def _label_lookup(
+    cols: dict[str, list], utc_ts: list, source_ts: list
+) -> dict[tuple[int, str], dict[str, Any]]:
+    """Labels keyed by (corpus bar position, side); see `queries.label_bar_positions`."""
     ts_col = _col(cols, "decision_ts", "timestamp") or []
+    if not ts_col:
+        return {}
+    pos = label_bar_positions(cols, utc_ts, source_ts)
     side_col = [str(s or "").lower() for s in (_col(cols, "side", "direction") or [])]
     mfe = _as_float_y(_col(cols, "y_mfe_r", "path_mfe_r") or [])
     ttm = _as_float_y(_col(cols, "y_time_to_mfe") or [])
     tb_raw = _col(cols, "features.trend_bias") or []
     inst = _col(cols, "instrument") or []
     lookup: dict[tuple[str, str], dict[str, Any]] = {}
-    for i, raw_ts in enumerate(ts_col):
+    for i in range(len(ts_col)):
         side = side_col[i] if i < len(side_col) else ""
         if side == "":
             continue
-        lookup[(_ts(raw_ts), side)] = {
+        lookup[(pos[i], side)] = {
             "y_mfe_r": mfe[i] if i < len(mfe) else None,
             "y_time_to_mfe": ttm[i] if i < len(ttm) else None,
             "trend_bias": _tb_sign(tb_raw[i] if i < len(tb_raw) else None),
@@ -66,11 +72,14 @@ def _label_lookup(cols: dict[str, list]) -> dict[tuple[str, str], dict[str, Any]
 def unit_rows(cols: dict[str, list], bars: list[Any]) -> list[dict[str, Any]]:
     if not bars:
         return []
-    lookup = _label_lookup(cols)
+    corpus = contract_corpus()   # CH-corpus-ssot: same cached SSOT object run() consumed
+    frame = corpus.frame()
+    utc_ts = frame["timestamp"].tolist()
+    src_ts = frame["source_timestamp"].tolist()
+    lookup = _label_lookup(cols, utc_ts, src_ts)
     if not lookup:
         return []
     rows: list[dict[str, Any]] = []
-    corpus = contract_corpus()   # CH-corpus-ssot: same cached SSOT object run() consumed
     for arm in VISUAL_ARMS:
         detected = run_arm(
             bars, arm,
@@ -80,14 +89,17 @@ def unit_rows(cols: dict[str, list], bars: list[Any]) -> list[dict[str, Any]]:
             calendar=corpus.calendar,
         )
         for ev in detected:
-            key = (_ts(ev.entry_ts), str(ev.direction).lower())
-            row = lookup.get(key)
+            entry_ts = _ts(ev.entry_ts)
+            if entry_ts != _ts19(utc_ts[ev.entry_index]):
+                raise ValueError(f"detector bar {ev.entry_index} is not corpus bar {ev.entry_index}")
+            row = lookup.get((ev.entry_index, str(ev.direction).lower()))
             if row is None:
                 continue
             agree = _agree(str(ev.direction).lower(), row["trend_bias"])
             rows.append({
-                "decision_ts": key[0],
-                "ts": _parse_ts(ev.entry_ts),
+                "decision_ts": entry_ts,
+                # Split clock = the contract's: HOLDOUT_START (idx 37820) was sealed in broker time.
+                "ts": _parse_ts(_ts19(src_ts[ev.entry_index])),
                 "entry_index": ev.entry_index,
                 "instrument": row["instrument"],
                 "side": str(ev.direction).lower(),

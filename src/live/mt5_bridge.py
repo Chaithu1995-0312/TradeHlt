@@ -100,7 +100,11 @@ class MT5Bridge:
         lot_max: float = 5.0,
         max_quote_age_seconds: float = 30.0,
         max_future_skew_seconds: float = 1.0,
+        refuse_new_orders_reason: Optional[str] = None,
     ) -> None:
+        # target_state_equation.md C8d.5: the active account's firm forbids automated orders
+        # (FundedNext Free Trial rule 13). New orders are refused; closing a position is not.
+        self._refuse_new_orders_reason = refuse_new_orders_reason
         self._enabled   = enabled
         self._dry_run   = dry_run or not _MT5_AVAILABLE
         self._magic     = magic
@@ -143,7 +147,18 @@ class MT5Bridge:
             lot_max   = float(cfg["lot_max"]),
             max_quote_age_seconds=float(cfg["max_quote_age_seconds"]),
             max_future_skew_seconds=float(cfg["max_future_skew_seconds"]),
+            refuse_new_orders_reason=cls._firm_refusal(),
         )
+
+    @staticmethod
+    def _firm_refusal() -> Optional[str]:
+        """C8d.5: a reason to refuse every new order when the active account's firm rules forbid
+        automated orders, else None. An account without firm rules is not affected."""
+        from core.firm_rules import REASON_NO_AUTOMATION, FirmRules
+        firm = FirmRules.from_capital_management(get_prod_section("capital_management"), consumer="MT5Bridge")
+        if firm is None or firm.automated_orders_allowed:
+            return None
+        return f"{REASON_NO_AUTOMATION}: {firm.firm} {firm.program}"
 
     # ── Connection ─────────────────────────────────────────────────────────────
 
@@ -209,6 +224,10 @@ class MT5Bridge:
         """
         if not self._enabled:
             logger.debug("MT5Bridge: disabled — order not sent.")
+            return None
+
+        if self._refuse_new_orders_reason is not None:
+            logger.warning("MT5Bridge: new order refused (%s)", self._refuse_new_orders_reason)
             return None
 
         if action.upper() not in ("BUY", "SELL"):

@@ -1081,6 +1081,11 @@ class RangeDetector:
 
         if not swept_high and not swept_low:
             return None
+        if swept_high and swept_low:
+            # target_state_equation.md C1.4 (user 2026-11-11, EQC-01): a bar that takes both sides has
+            # no single swept side, so it has no implied direction (MKT-E01). It used to become SHORT
+            # only because the high was tested first. No sweep event; the bar stays in RANGE.
+            return None
 
         direction = Direction.SHORT if swept_high else Direction.LONG
         price = candle.high if swept_high else candle.low
@@ -2819,6 +2824,40 @@ class ExecutionEngine:
         # Swept HIGH → displaced DOWN → SL above displacement candle high
         return state.displacement_candle.high + self.config.sl_atr_buffer * atr
 
+    def target2_price(self, state: EngineState, entry: float, sl: float):
+        """TP2 `build_trade` places for this entry and stop under `target_policy`.
+
+        Returns ``(tp2, None)``, or ``(None, reason)`` when the target is refused. Pure: reads
+        state, writes nothing, never touches `last_build_attempt`.
+
+        fixed_r: ``entry +/- tp2_atr_multiplier * |entry - sl|`` (cannot invert).
+        structural_tp2 [STORY-83.11 §3.2 key 2 / §3.4 key 2]: the opposite side of the range frozen
+        at build time (§10 Q2c). A structural level CAN invert (entry already past the opposite
+        side, or a range narrower than the risk leg) — §10 Q2b: refuse rather than clamp or
+        silently fall back to fixed_r, which would make one label cover two policies.
+        """
+        direction = state.direction
+        risk_dist = abs(entry - sl)
+        if self.target_policy != "structural_tp2":
+            _tp2_mult = self.config.tp2_atr_multiplier
+            if direction == Direction.LONG:
+                return entry + _tp2_mult * risk_dist, None
+            return entry - _tp2_mult * risk_dist, None
+        rng = state.active_range
+        if rng is None or direction not in (Direction.LONG, Direction.SHORT):
+            return None, "missing_range_or_direction"
+        if direction == Direction.LONG:
+            _structural_tp2 = rng.h_ref
+            _inverted = _structural_tp2 <= entry
+            _too_close = (_structural_tp2 - entry) < risk_dist
+        else:
+            _structural_tp2 = rng.l_ref
+            _inverted = _structural_tp2 >= entry
+            _too_close = (entry - _structural_tp2) < risk_dist
+        if _inverted or _too_close:
+            return None, "structural_tp2_inverted" if _inverted else "structural_tp2_too_close"
+        return _structural_tp2, None
+
     @staticmethod
     def generate_trade_id(instrument: str, opened_at, direction: str, entry: float) -> str:
         """
@@ -2972,40 +3011,23 @@ class ExecutionEngine:
         )
         _tp1_key   = f"tp1_atr_multiplier_{_intent}"
         _tp1_mult  = getattr(self.config, _tp1_key)   # every intent has a declared CRTConfig field
-        _tp2_mult  = self.config.tp2_atr_multiplier
         if direction == Direction.LONG:
             tp1 = entry + _tp1_mult * risk_dist
-            tp2 = entry + _tp2_mult * risk_dist
         else:
             tp1 = entry - _tp1_mult * risk_dist
-            tp2 = entry - _tp2_mult * risk_dist
 
-        # [STORY-83.11 §3.2 key 2 / §3.4 key 2] structural_tp2: TP2 = the opposite side of the
-        # range frozen at build time (§10 Q2c — `rng` is already bound above, the same object
-        # ResetLogic protects from a reset on an open trade). TP1 is UNCHANGED (§10 Q2a — only
-        # TP2 moves). No inverted-TP guard exists for `fixed_r`'s TP2 today because a fixed
-        # R-multiple can never invert; a structural level CAN (entry already past the opposite
-        # side, or a range narrower than the risk leg) — §10 Q2b: reject rather than clamp or
-        # silently fall back to fixed_r, which would make one label cover two policies.
-        if self.target_policy == "structural_tp2":
-            if direction == Direction.LONG:
-                _structural_tp2 = rng.h_ref
-                _inverted = _structural_tp2 <= entry
-                _too_close = (_structural_tp2 - entry) < risk_dist
-            else:
-                _structural_tp2 = rng.l_ref
-                _inverted = _structural_tp2 >= entry
-                _too_close = (entry - _structural_tp2) < risk_dist
-            if _inverted or _too_close:
-                _reason = "structural_tp2_inverted" if _inverted else "structural_tp2_too_close"
-                self.log.warning(
-                    f"Trade REJECTED: {_reason} "
-                    f"(entry={entry:.5f} structural_tp2={_structural_tp2:.5f} "
-                    f"risk_dist={risk_dist:.5f} h_ref={rng.h_ref:.5f} l_ref={rng.l_ref:.5f})"
-                )
-                self._remember_build("REJECTED", _reason, sl, entry, direction)
-                return None
-            tp2 = _structural_tp2
+        # TP2 arithmetic lives in `target2_price` (2026-11-10), the same way the stop lives in
+        # `stop_price`: one authority, so a research replay prices the target this method trades.
+        tp2, _reason = self.target2_price(state, entry, sl)
+        if _reason is not None:
+            _structural_tp2 = rng.h_ref if direction == Direction.LONG else rng.l_ref
+            self.log.warning(
+                f"Trade REJECTED: {_reason} "
+                f"(entry={entry:.5f} structural_tp2={_structural_tp2:.5f} "
+                f"risk_dist={risk_dist:.5f} h_ref={rng.h_ref:.5f} l_ref={rng.l_ref:.5f})"
+            )
+            self._remember_build("REJECTED", _reason, sl, entry, direction)
+            return None
 
         # [PATCH: Proportional sizing — priority order]
         # 1. Gaussian scorer already wrote risk_pct onto the Trade object via runner
@@ -3212,11 +3234,14 @@ class ExecutionEngine:
 
 class ResetLogic:
 
-    def __init__(self, config: CRTConfig, *, htf_reset_exempt_sweep: bool):
+    def __init__(self, config: CRTConfig, *, htf_reset_exempt_sweep: bool,
+                 htf_reset_exempt_displacement: bool):
         self.config = config
         # [K23 F4] Not a CRTConfig field (that census pins every field): sourced from
         # backtest.htf_reset_exempt_sweep via CRTEngine. False = legacy rule.
         self.htf_reset_exempt_sweep = bool(htf_reset_exempt_sweep)
+        # CH-displacement-htf-exempt-v1: same source and same reason as the sweep flag.
+        self.htf_reset_exempt_displacement = bool(htf_reset_exempt_displacement)
         self.log = logging.getLogger("CRT.Reset")
 
     def should_reset(
@@ -3236,6 +3261,7 @@ class ResetLogic:
         #       stop stays alive unless setup.retest_stop_guard is on (_expansion_stop_breach).
         #       K23's F1 (retrace_reset_pct) therefore acts on EXPANSION only before the flip.
         #       SWEEP -> no reset when htf_reset_exempt_sweep ([K23 F4]); else reset.
+        #       DISPLACEMENT -> not reset by the flip when htf_reset_exempt_displacement; retrace/extension still apply.
         #   * otherwise retrace (against direction; NONE skips) then 1.618 extension
         #     (config_layer.reset_geometry, shared with CRTStateResolver).
         rng = state.active_range
@@ -3249,6 +3275,7 @@ class ResetLogic:
             current_clock_id=current_htf_id,
             range_clock_id=rng.clock_id if rng is not None else "",
             htf_reset_exempt_sweep=self.htf_reset_exempt_sweep,
+            htf_reset_exempt_displacement=self.htf_reset_exempt_displacement,
             direction=(1 if state.direction == Direction.LONG
                        else -1 if state.direction == Direction.SHORT else 0),
             close=current_candle.close,
@@ -3276,6 +3303,7 @@ class CRTEngine:
                  intrabar_exits: Optional[bool] = None,
                  *,
                  htf_reset_exempt_sweep: bool,
+                 htf_reset_exempt_displacement: bool,
                  sl_anchor: str,
                  exchange_session_windows: Optional[dict],
                  target_policy: str,
@@ -3392,7 +3420,8 @@ class CRTEngine:
             _atr_cap + config.max_sweep_age_candles + config.max_expansion_age_candles
             + config.pending_displacement_ttl_candles
         )
-        self.reset_lg = ResetLogic(self.config, htf_reset_exempt_sweep=htf_reset_exempt_sweep)
+        self.reset_lg = ResetLogic(self.config, htf_reset_exempt_sweep=htf_reset_exempt_sweep,
+                                   htf_reset_exempt_displacement=htf_reset_exempt_displacement)
         # [K23 F2] Not a CRTConfig field (census pins); fed from backtest.exchange_session_windows.
         # None = legacy static windows. Set = each session is defined in its own exchange zone
         # and resolved per date via features.broker_clock (filter AND score_time share it).
@@ -3459,6 +3488,7 @@ class CRTEngine:
         """
         engine = cls(config, sweep_tracer, intrabar_exits,
                    htf_reset_exempt_sweep=setup.htf_reset_exempt_sweep,
+                   htf_reset_exempt_displacement=setup.htf_reset_exempt_displacement,
                    sl_anchor=setup.sl_anchor,
                    exchange_session_windows=setup.exchange_session_windows,
                    target_policy=setup.target_policy,
@@ -4285,12 +4315,10 @@ class CRTEngine:
                     return self._baseline_trace_finish(action)
 
             self.state.soft_conf_candles += 1
-            # Update EMA state every candle (used by compute_soft_confirmation)
-            self.state.update_emas(
-                candle.close,
-                fast=self.config.ema_fast,
-                slow=self.config.ema_slow,
-            )
+            # target_state_equation.md C6.5 (user 2026-11-11, F-067): the EMAs were updated a second
+            # time here on every confirmation bar, after the unconditional update at the top of
+            # process_candle, so f_mom read EMA(EMA(close)) (effective alpha 2a - a^2). They are now
+            # updated once per bar, by that top-of-bar call only.
 
             # ── Evaluate geometric fusion score on this candle ──
             approved, reason, final_S = self.risk.approve_with_soft_conf(

@@ -312,6 +312,7 @@ class CRTBarDriver:
         engine = CRTEngine(
             crt_cfg, sweep_tracer=sweep_tracer,
             htf_reset_exempt_sweep=bt_cfg.htf_reset_exempt_sweep,   # [K23 F4]
+            htf_reset_exempt_displacement=bt_cfg.htf_reset_exempt_displacement,
             sl_anchor=bt_cfg.sl_anchor,                             # [K23 F3]
             exchange_session_windows=(                              # [K23 F2]
                 bt_cfg.exchange_session_windows

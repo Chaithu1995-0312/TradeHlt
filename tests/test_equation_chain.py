@@ -40,11 +40,14 @@ def test_reads_recognise_every_feature_access_form():
 
 def test_every_layer_is_present_and_linked(eq_map):
     counts = eq_map["counts"]
-    assert counts["strategies"] == 17 and counts["crt_states"] >= 9 and counts["walk_cards"] == 8
+    assert counts["strategies"] == 17 and counts["crt_states"] >= 9 and counts["walk_cards"] == 9      # Cards 1-9: SWEEP ... ENGINE GATE
     assert counts["vector_slots_with_fm"] == counts["vector_slots"]       # every slot has an FM id
     assert counts["fm_with_formula"] >= counts["fm"] - 4
     kinds = {e["kind"] for e in eq_map["edges"]}
-    assert kinds == {"fm_depends_on", "crt_predicate", "strategy_input", "trade_plan", "booked_trade"}
+    # event_bound_input (CH-event-bound-inputs): FM reads a value the CRT engine records at an event,
+    # drawn as CRT state -> FM (the reverse of the candle -> feature -> CRT state chain).
+    assert kinds == {"fm_depends_on", "crt_predicate", "strategy_input", "trade_plan", "booked_trade",
+                     "event_bound_input"}
 
 
 def test_strategy_equations_come_from_source(eq_map):

@@ -388,6 +388,9 @@ class BacktestConfig:
     # EXPANSION/RETEST are always exempt). True = SWEEP is exempt too. The documented,
     # unchanged legacy behaviour is the default, so no existing config changes.
     htf_reset_exempt_sweep: bool
+    # CH-displacement-htf-exempt-v1: True = an HTF window flip does not reset DISPLACEMENT;
+    # the retrace and extension resets still apply. Strictly required, declared in the config.
+    htf_reset_exempt_displacement: bool
     # [K23 F3] Optional: "displacement" = legacy SL anchor; "sweep_extreme" = swept wick extreme
     # -/+ crt sl_atr_buffer*atr. Default legacy, so no existing config changes.
     sl_anchor: str
@@ -482,6 +485,12 @@ class BacktestConfig:
         if not isinstance(htf_reset_exempt_sweep, bool):
             raise ValueError(
                 f"BacktestConfig: backtest.htf_reset_exempt_sweep={htf_reset_exempt_sweep!r} "
+                "must be a JSON boolean."
+            )
+        htf_reset_exempt_displacement = _bt("htf_reset_exempt_displacement")
+        if not isinstance(htf_reset_exempt_displacement, bool):
+            raise ValueError(
+                f"BacktestConfig: backtest.htf_reset_exempt_displacement={htf_reset_exempt_displacement!r} "
                 "must be a JSON boolean."
             )
         # [K23 F3] optional str, Python-level default "displacement" (legacy).
@@ -608,6 +617,7 @@ class BacktestConfig:
             crt_config            = crt_config,
             htf_clock_basis       = htf_clock_basis,
             htf_reset_exempt_sweep = htf_reset_exempt_sweep,
+            htf_reset_exempt_displacement = htf_reset_exempt_displacement,
             sl_anchor = sl_anchor,
             session_window_basis = session_window_basis,
             exchange_session_windows = exchange_session_windows,
@@ -2005,6 +2015,7 @@ class BacktestMetrics:
     htf_candles_per_range: int   = 0
     htf_clock_basis:       str   = "count"
     htf_reset_exempt_sweep: bool = False   # [K23 F4] stamped so a run is self-describing
+    htf_reset_exempt_displacement: bool = False   # stamped so a run is self-describing
     sl_anchor:              str  = "displacement"   # [K23 F3] stamped so a run is self-describing
     session_window_basis:   str  = "broker_static"  # [K23 F2] stamped so a run is self-describing
     target_policy:          str  = "fixed_r"        # [STORY-83.11] stamped so a run is self-describing
@@ -2072,6 +2083,7 @@ class BacktestMetrics:
             "htf_candles_per_range": self.htf_candles_per_range,   # [G3]
             "htf_clock_basis":       self.htf_clock_basis,         # [G3]
             "htf_reset_exempt_sweep": self.htf_reset_exempt_sweep, # [K23 F4]
+            "htf_reset_exempt_displacement": self.htf_reset_exempt_displacement,
             "sl_anchor":             self.sl_anchor,               # [K23 F3]
             "session_window_basis":  self.session_window_basis,    # [K23 F2]
             "target_policy":         self.target_policy,           # [STORY-83.11]
@@ -2214,6 +2226,7 @@ class MetricsEngine:
         total_candles: int, state_counts: dict, gap_resets: int,
         htf_candles_per_range: int = 0, htf_clock_basis: str = "count",
         htf_reset_exempt_sweep: bool = False,
+        htf_reset_exempt_displacement: bool = False,
         sl_anchor: str = "displacement",
         session_window_basis: str = "broker_static",
         target_policy: str = "fixed_r",
@@ -2228,6 +2241,7 @@ class MetricsEngine:
         m.htf_candles_per_range = htf_candles_per_range   # [G3]
         m.htf_clock_basis       = htf_clock_basis         # [G3]
         m.htf_reset_exempt_sweep = htf_reset_exempt_sweep  # [K23 F4]
+        m.htf_reset_exempt_displacement = htf_reset_exempt_displacement
         m.sl_anchor              = sl_anchor               # [K23 F3]
         m.session_window_basis   = session_window_basis    # [K23 F2]
         m.target_policy          = target_policy           # [STORY-83.11]
@@ -2875,6 +2889,9 @@ def _crt_direction_to_int(direction: Direction) -> Optional[int]:
     if direction == Direction.SHORT:
         return -1
     return None
+
+
+DEFAULT_SCORER_MODE = "calibrated"  # shared CLI/live invocation default
 
 
 class BacktestRunner:
@@ -3568,11 +3585,30 @@ class BacktestRunner:
 
     def run(self, candle_source: Iterator[Candle], total_candles: int,
             output_dir: str = "results") -> BacktestMetrics:
+        """Drain the same resumable strategy walk used by the closed-bar live adapter."""
+        steps = self.iter_steps(candle_source, total_candles, output_dir, publish_steps=False)
+        while True:
+            try:
+                next(steps)
+            except StopIteration as done:
+                return done.value
+
+    def iter_steps(self, candle_source: Iterator[Candle], total_candles: int,
+                   output_dir: str = "results", *, open_stream: bool = False,
+                   feature_provider=None, publish_steps: bool = True):
+        """One suspension per closed candle, AFTER all strategy/account decisions.
+
+        Offline walks retain corpus binding and finalization. An open stream has no
+        declared future corpus/end: it cannot publish a sealed replay or synthesize
+        BACKTEST_END. The live boundary supplies causally available pipeline frames.
+        """
+        if open_stream and (feature_provider is None or self._recorded_founding_source is not None):
+            raise ValueError("open strategy stream requires features and forbids recorded replay")
         validate_construction_route(self.cfg.construction_route, self.cfg.decider, self.cfg.entry_semantics)
         if self.cfg.construction_route == "shared_native" and (
                 not self._shared_construction_selected or self._recorded_founding_source is not None):
             raise ValueError("required shared_native route selection is missing or conflicting")
-        if self._shared_construction_selected:
+        if self._shared_construction_selected and not open_stream:
             from runtime.crt_replay_source import require_route_corpus
             require_route_corpus(self.corpus, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
         self.log.info("Required construction route: %s", self.cfg.construction_route)
@@ -3793,7 +3829,7 @@ class BacktestRunner:
         # default on v3), so on every existing config this is a `None` check per bar and
         # nothing else. Construction failure NEVER breaks a backtest: this surface is an
         # observation sidecar and must not be able to take the spine down with it.
-        _bar_structure = self._build_bar_structure_emitter(writer.run_id, total_candles=total_candles)
+        _bar_structure = None if open_stream else self._build_bar_structure_emitter(writer.run_id, total_candles=total_candles)
 
         # ── CH-v4-dual-construction-crt-trace-2026-08-30: CRTConstructionTrace ──
         # OBSERVATION ONLY, same discipline as `_bar_structure` immediately above. `None`
@@ -3802,7 +3838,7 @@ class BacktestRunner:
         # `engine.baseline_trace` ONCE below (not per bar) — the engine's own
         # `process_candle` calls `reset_bar()` on it internally every bar when enabled
         # (crt_engine_v2.py:2856), so the object is reusable across the whole run.
-        _construction_trace = self._build_construction_trace_emitter(writer.run_id)
+        _construction_trace = None if open_stream else self._build_construction_trace_emitter(writer.run_id)
         _gate_hooks = _construction_trace.new_gate_hooks() if _construction_trace is not None else None
         # `engine` already exists (constructed above) — attach ONCE, not per bar. Inherits the
         # pre-existing CRTBaselineTraceHooks contract (crt_baseline_trace.py docstring: "Does
@@ -3818,14 +3854,14 @@ class BacktestRunner:
         # OBSERVATION ONLY, same discipline as `_bar_structure`/`_construction_trace` above.
         # `None` unless an explicit `bar_clock_bridge.enabled: true` section exists. This is
         # the canonical index->bar_open_ts bridge the Phase-3 chain checkers join through.
-        _bar_clock = self._build_bar_clock_bridge(writer.run_id)
+        _bar_clock = None if open_stream else self._build_bar_clock_bridge(writer.run_id)
 
         # ── layer_trace: cross-layer LayerProof identity spine ──────────────
         # OBSERVATION ONLY, same discipline as `_bar_structure`/`_construction_trace` above.
         # `None` only when `layer_trace.enabled: false` (absent section defaults ON as of
         # module's introduction). Construction failure NEVER breaks a backtest.
-        _layer_trace = self._build_layer_trace_emitter(
-            writer.run_id, canonical_run_id=_canonical_run_id)
+        _layer_trace = (None if open_stream else self._build_layer_trace_emitter(
+            writer.run_id, canonical_run_id=_canonical_run_id))
         # also reflect on self (the pre-existing last-ran + manifest readers look it up here)
         self._layer_trace = _layer_trace
         if _layer_trace is not None:
@@ -4046,7 +4082,7 @@ class BacktestRunner:
         _shadow_leak_count:      int = 0   # SHADOW_LEAK integrity events
 
         _crt_binding = None
-        if self._recorded_founding_source is not None or self._shared_construction_selected:
+        if not open_stream and (self._recorded_founding_source is not None or self._shared_construction_selected):
             from runtime.crt_run_binding import CRTRunBinding
             _crt_binding = CRTRunBinding(self, driver, _canonical_run_id, total_candles, {
                 "engine_gate_enabled": _gate_enabled, "bypass_zone_invalid": _bypass_zone_enabled,
@@ -4055,7 +4091,11 @@ class BacktestRunner:
                 "min_p_win": _p5_min_pwin,
             })
 
+        self._strategy_engine, self._strategy_journal = engine, journal
         for candle in candle_source:
+            _closed_before, _rejected_before = len(journal.closed), len(journal.rejections)
+            if feature_provider is not None:
+                feature_provider(self, candle)
             if _crt_binding is not None:
                 _crt_binding.admit(candle)  # reject foreign/reordered data before any engine mutation
             if _crt_binding is not None:
@@ -4097,6 +4137,7 @@ class BacktestRunner:
                 if _construction_trace is not None:
                     _construction_trace.emit_warmup(candle_idx - 1, candle.timestamp)
                 prev_candle = candle
+                yield self._order_step(candle, journal, engine, _closed_before, _rejected_before, publish_steps)
                 continue
 
             # ── Initialise ─────────────────────────────────────────
@@ -4113,6 +4154,7 @@ class BacktestRunner:
                 if _construction_trace is not None:
                     _construction_trace.emit_warmup(candle_idx - 1, candle.timestamp)
                 prev_candle = candle
+                yield self._order_step(candle, journal, engine, _closed_before, _rejected_before, publish_steps)
                 continue
 
             # ── [Metrics V2 — Layer A] within-trade path observation ──
@@ -4980,6 +5022,10 @@ class BacktestRunner:
                 engine.state.event_log.clear()
 
             prev_candle = candle
+            yield self._order_step(candle, journal, engine, _closed_before, _rejected_before, publish_steps)
+
+        if open_stream:
+            return None  # no synthetic liquidation or sealed historical-run publication
 
         if _bar_structure is not None:
             _bs_manifest = _bar_structure.close()
@@ -5058,6 +5104,7 @@ class BacktestRunner:
             htf_candles_per_range=self.cfg.htf_candles_per_range,   # [G3]
             htf_clock_basis=self.cfg.htf_clock_basis,               # [G3]
             htf_reset_exempt_sweep=self.cfg.htf_reset_exempt_sweep, # [K23 F4]
+            htf_reset_exempt_displacement=self.cfg.htf_reset_exempt_displacement,
             sl_anchor=self.cfg.sl_anchor,                           # [K23 F3]
             session_window_basis=self.cfg.session_window_basis,     # [K23 F2]
             target_policy=self.cfg.target_policy,                   # [STORY-83.11]
@@ -5288,6 +5335,12 @@ class BacktestRunner:
         self._sweep_tracer.close()
 
         return m
+
+    def _order_step(self, candle, journal, engine, closed_before, rejected_before, publish):
+        if not publish:
+            return None
+        from runtime.strategy_order_boundary import StrategyOrderStep
+        return StrategyOrderStep.capture(candle, journal, engine, closed_before, rejected_before)
 
     def _session(self, ts: datetime) -> str:
         # The CRT-engine session LABEL; one authority (runtime.crt_bar_driver.SessionLabeler).
@@ -5671,7 +5724,7 @@ def main():
     ap.add_argument("--decay",        type=float, default=None)
     ap.add_argument("--threshold",    type=float, default=None)
     ap.add_argument("--config", help="JSON config file (not used by CRT backtest)")
-    ap.add_argument("--scorer", choices=["static", "calibrated"], default="calibrated",
+    ap.add_argument("--scorer", choices=["static", "calibrated"], default=DEFAULT_SCORER_MODE,
                     help="static = no-op scorer (CRT-only); calibrated = phase-5 GaussianNB gate")
     args = ap.parse_args()
 

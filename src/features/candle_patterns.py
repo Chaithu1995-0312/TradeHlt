@@ -224,17 +224,18 @@ def morning_star(
     """Three contiguous bars: big bearish, small middle, big bullish. Known on the third bar.
 
     Shape only. No ATR gate and no trend argument. The middle bar's color is free.
-    Thresholds are inclusive. A zero-range middle has body_ratio 0, so it counts as small.
+    Thresholds are inclusive. A flat middle counts as small even without a body ratio.
     A zero-range third fails the big-body test. Not an evening star.
     """
     if not (contiguous_01 and contiguous_12):
         return False
     b0 = _cm.body_ratio(open0, high0, low0, close0)
     b1 = _cm.body_ratio(open1, high1, low1, close1)
+    flat_middle = open1 == high1 == low1 == close1
     b2 = _cm.body_ratio(open2, high2, low2, close2)
     return bool(
         close0 < open0 and b0 >= p.morning_star_body_min
-        and b1 <= p.morning_star_mid_max
+        and (flat_middle or b1 <= p.morning_star_mid_max)
         and close2 > open2 and b2 >= p.morning_star_body_min
     )
 
@@ -357,6 +358,7 @@ def compute_all(o, h, l, c, atr_absolute, contiguous, p: CandlePatternParams) ->
     # morning_star: bar i-2 big bearish, bar i-1 small, bar i big bullish, both joins contiguous.
     b_mid = _prev(b_hat)
     b_first = _prev(b_mid)
+    flat_middle = _prev(((o == h) & (h == l) & (l == c)).astype(float)) == 1.0
     o_first = _prev(_prev(o))
     c_first = _prev(_prev(c))
     contig_prev = np.zeros(len(contig), dtype=bool)
@@ -366,7 +368,7 @@ def compute_all(o, h, l, c, atr_absolute, contiguous, p: CandlePatternParams) ->
         morning = (
             contig & contig_prev
             & (c_first < o_first) & (b_first >= p.morning_star_body_min)
-            & (b_mid <= p.morning_star_mid_max)
+            & (flat_middle | (b_mid <= p.morning_star_mid_max))
             & (c > o) & (b_hat >= p.morning_star_body_min)
         )
 

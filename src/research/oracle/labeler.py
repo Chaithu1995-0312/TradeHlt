@@ -374,6 +374,36 @@ def _arm_summary(labels: pd.DataFrame) -> dict:
     return out
 
 
+COST_SOURCE_MANIFEST = "manifest"
+COST_SOURCE_CONFIG = "config"
+
+
+def resolve_cost_model(instrument: str, cost_source: str, *,
+                       root: Path = _ROOT) -> tuple[ComponentCostModel, str]:
+    """The SEM-015 cost model and a provenance label for the manifest.
+
+    ``manifest``: the calibration manifest the labeler always read
+    (``results/research/xauusd_mt5_cost_calibration/*manifest_LATEST.json``).
+    ``config``: the active config's ``instrument_specs.<instrument>.round_trip_cost`` block, the same
+    measured numbers (swap included) the min-net-target check and the account route already charge.
+    Strict: a missing block or key raises and its status must be MEASURED. The walk charges every night
+    a trade is held, so a model without a swap is refused by ``cost_r`` rather than treated as free.
+    """
+    if cost_source == COST_SOURCE_CONFIG:
+        specs = get_prod_section("instrument_specs")
+        block = dict(specs[instrument]["round_trip_cost"])
+        label = f"config:instrument_specs.{instrument}.round_trip_cost"
+        return ComponentCostModel.from_spec_block(block, instrument=instrument), label
+    manifest_glob = sorted(glob.glob(
+        str(root / "results" / "research" / "xauusd_mt5_cost_calibration" / "*manifest_LATEST.json")))
+    if not manifest_glob:
+        raise FileNotFoundError("no SEM-015 cost manifest found")
+    path = manifest_glob[-1]
+    model = ComponentCostModel.from_manifest(
+        json.loads(Path(path).read_text(encoding="utf-8")), instrument=instrument, source=path)
+    return model, path
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--instrument", default="XAUUSD")
@@ -384,6 +414,10 @@ def main(argv=None) -> int:
     ap.add_argument("--limit-bars", type=int, default=None, help="first N matrix rows (smoke)")
     ap.add_argument("--no-adverse-fill", action="store_true",
                     help="perfect stop fills; every stop books exactly -1R (diagnostic only)")
+    ap.add_argument("--cost-source", choices=[COST_SOURCE_MANIFEST, COST_SOURCE_CONFIG],
+                    default=COST_SOURCE_MANIFEST,
+                    help="manifest (default): the MT5 calibration manifest file; config: the active "
+                         "config's instrument_specs.<instrument>.round_trip_cost measured block")
     args = ap.parse_args(argv)
 
     tag = f"{args.instrument}_{args.timeframe}"
@@ -448,17 +482,12 @@ def main(argv=None) -> int:
     # sweep_extreme proxy arm. A missing key raises KeyError rather than silently changing N.
     sweep_lookback = int(get_prod_section("backtest")["htf_candles_per_range"])
 
-    manifest_glob = sorted(glob.glob(
-        str(_ROOT / "results" / "research" / "xauusd_mt5_cost_calibration"
-            / "*manifest_LATEST.json")))
-    if not manifest_glob:
-        print("[FATAL] no SEM-015 cost manifest found")
+    try:
+        cost_model, cost_manifest_path = resolve_cost_model(
+            args.instrument, args.cost_source)
+    except (FileNotFoundError, ValueError, KeyError) as exc:
+        print(f"[FATAL] {exc}")
         return 2
-    cost_manifest_path = manifest_glob[-1]
-    cost_model = ComponentCostModel.from_manifest(
-        json.loads(Path(cost_manifest_path).read_text(encoding="utf-8")),
-        instrument=args.instrument, source=cost_manifest_path,
-    )
     adverse = None if args.no_adverse_fill else AdverseFill(
         stop_slippage=cost_model.stop_slippage, model_gaps=True)
 

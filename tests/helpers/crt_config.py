@@ -101,6 +101,7 @@ def crt_config_for_test(**overrides) -> CRTConfig:
 #: (legacy / v5-baseline values). TEST FIXTURE: production uses CRTEngine.from_production.
 ENGINE_TEST_KWARGS = dict(
     htf_reset_exempt_sweep=False,
+    htf_reset_exempt_displacement=False,
     sl_anchor="displacement",
     exchange_session_windows=None,
     target_policy="fixed_r",
@@ -134,7 +135,8 @@ def reset_logic_for_test(cfg=None, **kw):
     """ResetLogic with htf_reset_exempt_sweep declared (overridable)."""
     from config_layer.crt_engine_v2 import ResetLogic
 
-    base = {"htf_reset_exempt_sweep": ENGINE_TEST_KWARGS["htf_reset_exempt_sweep"]}
+    base = {"htf_reset_exempt_sweep": ENGINE_TEST_KWARGS["htf_reset_exempt_sweep"],
+            "htf_reset_exempt_displacement": ENGINE_TEST_KWARGS["htf_reset_exempt_displacement"]}
     return ResetLogic(cfg if cfg is not None else crt_config_for_test(), **{**base, **kw})
 
 

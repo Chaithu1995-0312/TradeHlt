@@ -25,7 +25,7 @@ from research.evidence.asymmetry_contract import (
 from research.evidence.catalog import SURFACES
 from research.evidence.driver import _load_cols
 from research.evidence.magnitude_prior import _sign, _tb_sign, _agree
-from research.evidence.queries import _as_float_y, _col
+from research.evidence.queries import _as_float_y, _col, _ts19, label_bar_positions
 from research.mc_kit.bars import load_bars as _kit_load_bars
 from research.mc_kit.stats import arm_cells as _arm_cells
 from research.mother_range.geometry import Bar, detect_inside_close_entries
@@ -60,10 +60,15 @@ def unit_rows(cols: dict[str, list], bars: list[Any], calendar=None) -> list[dic
     if not ts_col:
         return []
 
+    # Join by corpus bar position, not timestamp: label clock != corpus clock (F-120 note).
+    frame = contract_corpus().frame()
+    utc_ts = frame["timestamp"].tolist()
+    src_ts = frame["source_timestamp"].tolist()
+    pos = label_bar_positions(cols, utc_ts, src_ts)
     n = len(ts_col)
-    lookup: dict[tuple[str, str], dict[str, Any]] = {}
+    lookup: dict[tuple[int, str], dict[str, Any]] = {}
     for i in range(n):
-        key = (_ts(ts_col[i]), side_col[i] if i < len(side_col) else "")
+        key = (pos[i], side_col[i] if i < len(side_col) else "")
         if key[1] == "":
             continue
         lookup[key] = {
@@ -77,14 +82,17 @@ def unit_rows(cols: dict[str, list], bars: list[Any], calendar=None) -> list[dic
     detected = detect_inside_close_entries(bars, calendar=calendar)
     rows: list[dict[str, Any]] = []
     for ev in detected:
-        key = (_ts(ev.timestamp), str(ev.direction).lower())
+        if _ts(ev.timestamp) != _ts19(utc_ts[ev.entry_index]):
+            raise ValueError(f"detector bar {ev.entry_index} is not corpus bar {ev.entry_index}")
+        key = (ev.entry_index, str(ev.direction).lower())
         row = lookup.get(key)
         if row is None:
             continue
         agree = _agree(str(ev.direction).lower(), row["trend_bias"])
         rows.append({
             "decision_ts": _ts(ev.timestamp),
-            "ts": ev.timestamp,
+            # Split clock = the contract's: HOLDOUT_START (idx 37820) was sealed in broker time.
+            "ts": _parse_ts(_ts19(src_ts[ev.entry_index])),
             "entry_index": ev.entry_index,
             "instrument": row["instrument"],
             "side": str(ev.direction).lower(),
