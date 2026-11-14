@@ -992,17 +992,25 @@ class EngineRunner:
 
         if getattr(self, "_regime_governor_enabled", False):
             # Extract candle date for daily quota boundary
-            from datetime import datetime as _dt, date as _date
-            _ts_raw = input_data.get("timestamp", "")
+            from datetime import datetime
             try:
-                _candle_date = _dt.fromisoformat(str(_ts_raw)).date() if _ts_raw else _date.today()
-            except (ValueError, TypeError):
-                _candle_date = _date.today()
+                candle_date = datetime.fromisoformat(timestamp).date()
+            except ValueError:
+                return self._reject(
+                    "ultron_gate:invalid_candle_timestamp",
+                    input_data=input_data,
+                    actual_pnl=actual_pnl,
+                    adapter_result=adapter_result,
+                    engine_results=engine_results,
+                    fusion_result=fusion_result,
+                    dual_results=dual_results,
+                    gate_result={"regime": regime},
+                )
             # Lazy-init guard (supports test runners created via __new__)
             if not hasattr(self, "_regime_governor"):
                 self._regime_governor = RegimeGovernor()
             gate_result = self._regime_governor.evaluate(
-                regime, dual_results, self.dual_cfg, _candle_date
+                regime, dual_results, self.dual_cfg, candle_date
             )
             gate_result["regime"] = regime
 

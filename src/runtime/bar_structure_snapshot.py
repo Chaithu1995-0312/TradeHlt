@@ -641,10 +641,15 @@ class BarStructureEmitter:
         out["crt_pending_displacement_ttl"] = getattr(st, "pending_displacement_ttl", None)
         out["crt_htf_remaining_candles"] = getattr(st, "htf_remaining_candles", None)
         out["crt_evaluating_soft_conf"] = getattr(st, "evaluating_soft_conf", None)
-        out["crt_trade_open"] = bool(getattr(st, "active_trade", None))
-        # Run Trace (2026-09-30): the open trade's planned geometry, read-only from the engine's
-        # Trade object (null when flat). Engine prices, not fills (slippage lives in the journal).
+        # Fix (2026-11-14): the engine never sets `active_trade` back to None after a close
+        # (crt_engine_v2 founding guard), so `bool(active_trade)` read "open" on every bar after
+        # the first closed trade. Open means the engine's own liveness test: status OPEN or TP1.
         at = getattr(st, "active_trade", None)
+        out["crt_trade_open"] = at is not None and getattr(at, "status", None) in ("OPEN", "TP1")
+        # Run Trace (2026-09-30): the engine's Trade object, read-only. Null until the first
+        # trade is built; after a close these keep the LAST trade's geometry and its closed
+        # status until the next build, so read them with `crt_trade_open` / `crt_trade_status`.
+        # Engine prices, not fills (slippage lives in the journal).
         out["crt_trade_id"] = getattr(at, "id", None) if at is not None else None
         out["crt_trade_direction"] = (
             getattr(getattr(at, "direction", None), "name", None) if at is not None else None

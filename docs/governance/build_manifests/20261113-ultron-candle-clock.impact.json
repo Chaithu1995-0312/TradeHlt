@@ -1,0 +1,30 @@
+{
+  "change_id": "20261113-ultron-candle-clock",
+  "objective": "Fix the enabled governor candle-clock fallback and register the existing CRT-to-Ultron admission equations.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "FORMULA_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/engine_runner.py",
+    "src/runtime/backtest_v2.py",
+    "tests/test_engine_runner_dual_gate.py",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "assistant_project.md",
+    "configs/formulas/market_ontology.yaml"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_decision_chain_registry.py",
+    "tests/test_engine_runner_dual_gate.py",
+    "tests/test_ultron_gate.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the timestamp refusal, stale comment correction and their regression coverage. Valid timestamps keep their existing calendar-date semantics."
+}

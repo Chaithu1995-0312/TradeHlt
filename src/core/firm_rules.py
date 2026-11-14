@@ -39,6 +39,9 @@ FIRM_RULE_KEYS: tuple[str, ...] = (
     "max_loss_usd", "max_loss_buffer_usd", "min_trading_days", "period_calendar_days",
     "day_calendar", "automated_orders_allowed",
 )
+# Declared only where the firm pays a reward share on this account. Absent means "not declared"
+# (the payout split is then UNKNOWN, never a silent 100%), so existing accounts are unchanged.
+OPTIONAL_FIRM_RULE_KEYS: tuple[str, ...] = ("reward_share_fraction",)
 
 # Refusal / episode reasons (stable strings; ledgers and pages read them).
 REASON_DAILY = "firm_next_trade_daily_limit"
@@ -71,8 +74,11 @@ class FirmRules:
     period_calendar_days: int
     day_calendar: str
     automated_orders_allowed: bool
+    reward_share_fraction: Optional[float] = None   # trader's share of a funded-account payout
 
     def __post_init__(self) -> None:
+        if self.reward_share_fraction is not None and not 0 < float(self.reward_share_fraction) <= 1:
+            raise ValueError("firm_rules.reward_share_fraction must be in (0, 1]")
         for name in ("initial_balance_usd", "profit_target_usd", "daily_loss_limit_usd", "max_loss_usd"):
             v = float(getattr(self, name))
             if not (math.isfinite(v) and v > 0):
@@ -98,7 +104,8 @@ class FirmRules:
         if missing:
             raise ConfigKeyMissingError(missing, section=f"capital_management.accounts.{account_id}.firm_rules",
                                         consumer=consumer)
-        unknown = sorted(k for k in raw if not str(k).startswith("_") and k not in FIRM_RULE_KEYS)
+        unknown = sorted(k for k in raw if not str(k).startswith("_")
+                         and k not in FIRM_RULE_KEYS and k not in OPTIONAL_FIRM_RULE_KEYS)
         if unknown:
             raise ValueError(f"capital_management.accounts.{account_id}.firm_rules: unknown key(s) {unknown} ({consumer})")
         return cls(firm=str(raw["firm"]), program=str(raw["program"]),
@@ -106,7 +113,9 @@ class FirmRules:
                    daily_loss_limit_usd=float(raw["daily_loss_limit_usd"]), max_loss_usd=float(raw["max_loss_usd"]),
                    max_loss_buffer_usd=float(raw["max_loss_buffer_usd"]), min_trading_days=int(raw["min_trading_days"]),
                    period_calendar_days=int(raw["period_calendar_days"]), day_calendar=str(raw["day_calendar"]),
-                   automated_orders_allowed=raw["automated_orders_allowed"])
+                   automated_orders_allowed=raw["automated_orders_allowed"],
+                   reward_share_fraction=(float(raw["reward_share_fraction"])
+                                          if raw.get("reward_share_fraction") is not None else None))
 
     @classmethod
     def from_capital_management(cls, capital_management: Mapping, *, consumer: str) -> Optional["FirmRules"]:
@@ -118,6 +127,22 @@ class FirmRules:
         return cls.from_account(account, account_id=account_id, consumer=consumer)
 
     # ── equations ────────────────────────────────────────────────────────────────────────────
+    def payout_split_usd(self, profit_usd: float) -> Optional[dict]:
+        """C0.5 ledger effect of the reward share: of a funded-account PROFIT, the firm pays the trader
+        ``reward_share_fraction`` and keeps the rest; a loss or zero is never shared (no payout, and the
+        trader owes nothing). None when the account declares no reward share (UNKNOWN, not 100%).
+        Applies to payouts only: the target and both loss limits are still measured on the full balance,
+        so R, admission and breach logic are unchanged. Tax on the trader's part is a separate step."""
+        if self.reward_share_fraction is None:
+            return None
+        p = float(profit_usd)
+        if not math.isfinite(p):
+            raise ValueError("payout_split_usd: profit must be finite")
+        gain = max(p, 0.0)
+        to_trader = gain * float(self.reward_share_fraction)
+        return {"profit_usd": p, "to_trader_usd": to_trader, "to_firm_usd": gain - to_trader,
+                "reward_share_fraction": float(self.reward_share_fraction)}
+
     def day(self, ts) -> date:
         """The firm's trading day of a UTC moment (broker-server day of ``day_calendar``)."""
         from features.market_calendar import get_calendar
@@ -282,3 +307,86 @@ def simulate_pass(firm: FirmRules, *, win_rate: float, win_usd: float, loss_usd:
                 break
         out[result] += 1
     return {"runs": runs, "seed": seed, "counts": out, "share": {k: v / runs for k, v in out.items()}}
+
+
+def account_limits_usd(capital_management: Mapping, gate_config: Mapping, *, consumer: str) -> Optional[dict]:
+    """The active account's firm rules with its own limits in the firm's currency, or None when the
+    account declares no firm rules. ONE place computes them, for every rail:
+      own_daily_cap_usd = capital x max_daily_loss_pct / 100 / rate   (the account's value, else the gate's)
+      stop_budget_usd   = AccountRules.max_sl_inr / rate              (one full stop, all-in)
+    Raises when the account's own settings break the firm's rules (``FirmRules.check_account``)."""
+    from core.position_sizing import AccountRules
+    firm = FirmRules.from_capital_management(capital_management, consumer=consumer)
+    if firm is None:
+        return None
+    rules = AccountRules.from_capital_management(capital_management, consumer=consumer)
+    rate = float(capital_management["usd_to_inr_rate"])
+    if not (math.isfinite(rate) and rate > 0):
+        raise ValueError(f"capital_management.usd_to_inr_rate must be > 0 ({consumer})")
+    cap_usd = rules.capital_inr * rules.gate_limit("max_daily_loss_pct", gate_config) / 100.0 / rate
+    stop_usd = rules.max_sl_inr / rate
+    problems = firm.check_account(capital_inr=rules.capital_inr, usd_inr_rate=rate, own_daily_cap_usd=cap_usd,
+                                  stop_budget_usd=stop_usd)
+    if problems:
+        raise ValueError("Account settings break the firm rules: " + "; ".join(problems))
+    return {"firm": firm, "account_id": rules.account_id, "usd_inr_rate": rate,
+            "own_daily_cap_usd": cap_usd, "stop_budget_usd": stop_usd}
+
+
+def goal_row(firm: FirmRules, trades: Iterable, *, own_daily_cap_usd: float, stop_budget_usd: float,
+             span_start, span_end) -> dict:
+    """C10.5: what one finished ledger says about the firm's goal. Measure-only: it gates nothing.
+
+    ``trades`` = (opened_at, closed_at, pnl_usd) of the run's closed trades; ``span_start`` / ``span_end``
+    = the first and last bar the run walked (calendar time, so weekends count, as they do in the firm's
+    period). States, from the ledger alone:
+      trades_per_period   closed trades x period_calendar_days / span days
+      win_rate            share of closed trades with pnl > 0
+      avg_win_usd, avg_loss_usd, breakeven_win_rate = avg_loss / (avg_win + avg_loss)
+      replay              C10.1 (``replay_trials``): one trial started at each trade, with the gates
+    A run shorter than one period has no full-period window; the row then says so instead of a share."""
+    rows = sorted(((_naive(o), _naive(c), float(p)) for o, c, p in trades if o is not None and c is not None),
+                  key=lambda r: r[0])
+    span_days = None
+    if span_start is not None and span_end is not None:
+        span_days = (_naive(span_end) - _naive(span_start)).total_seconds() / 86400.0
+    wins = [p for _, _, p in rows if p > 0]
+    losses = [-p for _, _, p in rows if p <= 0]
+    avg_win = math.fsum(wins) / len(wins) if wins else None
+    avg_loss = math.fsum(losses) / len(losses) if losses else None
+    replay = replay_trials(firm, rows, own_daily_cap_usd=own_daily_cap_usd, stop_budget_usd=stop_budget_usd)
+    # A window is fully observed when its whole period lies inside the bars the run walked.
+    # ``replay_trials`` only knows the last trade's close, so with the run's own end known the
+    # full-period set is re-counted against it (a quiet tail after the last trade still counts).
+    full = {"PASS": 0, "DAILY_BREACH": 0, "OVERALL_BREACH": 0, "TIMEOUT": 0}
+    if span_end is not None:
+        data_end, period = _naive(span_end), timedelta(days=firm.period_calendar_days)
+        observed = [o for o in replay.get("outcomes", []) if _naive(o["start"]) + period <= data_end]
+    else:
+        observed = [o for o in replay.get("outcomes", []) if o["full_period"]]
+    for o in observed:
+        full[o["result"]] += 1
+    full_starts = len(observed)
+    return {
+        "schema": "firm_goal_row.v1",
+        "firm": firm.firm, "program": firm.program,
+        "target_usd": firm.profit_target_usd, "min_trading_days": firm.min_trading_days,
+        "period_calendar_days": firm.period_calendar_days,
+        "own_daily_cap_usd": round(float(own_daily_cap_usd), 2), "stop_budget_usd": round(float(stop_budget_usd), 2),
+        "span_days": None if span_days is None else round(span_days, 2),
+        "trades_closed": len(rows),
+        "trades_per_period": (round(len(rows) * firm.period_calendar_days / span_days, 3)
+                              if span_days and span_days > 0 else None),
+        "trading_days": len({firm.day(o) for o, _, _ in rows}),
+        "win_rate": round(len(wins) / len(rows), 4) if rows else None,
+        "avg_win_usd": None if avg_win is None else round(avg_win, 2),
+        "avg_loss_usd": None if avg_loss is None else round(avg_loss, 2),
+        "breakeven_win_rate": (round(avg_loss / (avg_win + avg_loss), 4)
+                               if avg_win is not None and avg_loss is not None and avg_win + avg_loss > 0 else None),
+        "net_usd": round(math.fsum(p for _, _, p in rows), 2),
+        "replay": {"basis": "one trial started at each closed trade; windows with the full period inside the run",
+                   "starts": int(replay.get("starts") or 0), "full_period_starts": full_starts,
+                   "full_period": dict(full),
+                   "pass_share": round(full.get("PASS", 0) / full_starts, 4) if full_starts else None},
+        "note": "research figure on closed trades; floating loss inside a bar is not seen; no economic claim",
+    }

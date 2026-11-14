@@ -89,6 +89,33 @@ def _stub_zone_gate(*args, **kwargs):
     return {"score": 0.4, "passed": True, "meta": {}}
 
 
+def test_enabled_governor_rejects_invalid_candle_time_without_updating_history(monkeypatch):
+    monkeypatch.setattr(engine_runner, "crt_compute",
+                        lambda trade_id, features, context: {"score": 0.1})
+    monkeypatch.setattr(engine_runner, "score_zone_cluster", _stub_zone_gate)
+    runner = _make_runner()
+    runner._regime_governor_enabled = True
+    features = {
+        "direction": 1,
+        "trend_bias": 1.0,
+        "ema_spread": 0.9,
+        "momentum_score": 0.8,
+        "volatility_ratio": 1.2,
+        "sweep_detected": 1.0,
+        "disp_strength": 1.0,
+    }
+    for payload in (features, {**features, "timestamp": "invalid"}):
+        result = runner.run(payload, {"symbol": "AUDUSD"})
+        assert result["decision"] == "REJECT"
+        assert result["reason"] == "ultron_gate:invalid_candle_timestamp"
+        assert "evaluated=0" in runner._regime_governor.report()
+
+    result = runner.run({**features, "timestamp": "2026-09-10T08:45:00+00:00"},
+                        {"symbol": "AUDUSD"})
+    assert result["selected_direction"] == 1
+    assert "evaluated=1" in runner._regime_governor.report()
+
+
 def test_dual_gate_trend_selects_breakout(monkeypatch):
     monkeypatch.setattr(engine_runner, "crt_compute",
                         lambda trade_id, features, context: {"score": 0.1})

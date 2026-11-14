@@ -67,16 +67,14 @@ def make_journal(config, instrument, *, next_trade_loss_lookahead=False):
         'usd_inr_rate': float(rate),
     }
     # Firm rules of the active account (target_state_equation.md C8d.1/.2), when it declares them.
-    from core.firm_rules import FirmRules
-    firm = FirmRules.from_capital_management(config['capital_management'], consumer='research_execution')
+    # One authority for the account's own limits in the firm's currency (core.firm_rules.account_limits_usd),
+    # shared with the engine backtest rail.
+    from core.firm_rules import account_limits_usd
+    firm_limits = account_limits_usd(config['capital_management'], gate, consumer='research_execution')
+    firm = None if firm_limits is None else firm_limits['firm']
     journal.firm_rules = firm
     if firm is not None:
-        cap_usd = rules.capital_inr * journal.account_limits['max_daily_loss_pct'] / 100.0 / rate
-        stop_usd = rules.max_sl_inr / rate
-        problems = firm.check_account(capital_inr=rules.capital_inr, usd_inr_rate=rate, own_daily_cap_usd=cap_usd,
-                                      stop_budget_usd=stop_usd)
-        if problems:
-            raise ValueError('Account settings break the firm rules: ' + '; '.join(problems))
+        cap_usd, stop_usd = firm_limits['own_daily_cap_usd'], firm_limits['stop_budget_usd']
         journal.account_limits['firm_rules'] = {
             'firm': firm.firm, 'program': firm.program, 'day_calendar': firm.day_calendar,
             'gates': 'C8d.1 day net + floating - stop >= -own cap (firm day); C8d.2-C8d.4 per trial in core.firm_rules.replay_trials',

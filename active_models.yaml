@@ -298,7 +298,7 @@ crt:
 
       sweep:
         method: boundary_breach_with_rejection
-        file_line: src/config_layer/crt_engine_v2.py:1042 · detect_sweep   # + try_range_to_sweep :1107
+        file_line: src/config_layer/crt_engine_v2.py:1083 · detect_sweep   # + try_range_to_sweep :1277
         logic_long:  "candle.high > range.h_ref AND candle.close < range.h_ref"
         logic_short: "candle.low  < range.l_ref AND candle.close > range.l_ref"
         ohlcv_inputs: [high, low, close]

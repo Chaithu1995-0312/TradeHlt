@@ -48,6 +48,7 @@ def retrace_fm_for(semantics: str) -> str:
 from config_layer import expansion_geometry as _XG  # noqa: E402  shared with the resolver
 from config_layer import crt_transition_ops as _OPS  # noqa: E402  CH-crt-combined-constructor B1
 from config_layer.crt_setup_context import SetupContext, install_setup_delegation  # noqa: E402  B2
+from config_layer.crt_entry_margin import entry_margin_r  # noqa: E402
 from config_layer.crt_construction_inputs import ATRObservation  # noqa: E402  B4b
 from config_layer.crt_setup_handover import (  # noqa: E402  B4d
     SetupHandover, HandoverError, capture_handover, inspect_pending_bar,
@@ -331,6 +332,7 @@ class EngineState:
     # runner sets the DECLARED timeframe's size; 15 is the M15 value every other caller has always had.
     bar_minutes: int = 15
     atr_observation: Optional[ATRObservation] = field(default=None, kw_only=True, repr=False, compare=False)
+    _retest_reference_for_evidence: Optional[str] = field(default=None, kw_only=True, repr=False, compare=False)
     construction_handover: Optional[SetupHandover] = field(default=None, kw_only=True, repr=False, compare=False)
     replay_source_policy_id: Optional[str] = field(default=None, kw_only=True, repr=False, compare=False)
     # The setup fields (active_range, sweep_event, direction, displacement_candle, retest_candle,
@@ -381,7 +383,18 @@ class EventLogger:
         if event in {"BEGIN_SOFT_CONF", "TRADE_OPENED", "TRADE_CONFIRMED"}:
             packet = self._state.construction_handover
             if packet is not None:
-                metadata = dict(metadata or {}, construction_handover=packet.to_dict())
+                handover = packet.to_dict()
+                locked = handover["payload"]["locked"]
+                retest_reference = self._state._retest_reference_for_evidence
+                range_edge = locked["range"]["l_ref" if locked["direction"] == "LONG" else "h_ref"]
+                metadata = dict(metadata or {}, construction_handover=handover,
+                                construction_handover_levels={
+                                    "handover_id": packet.handover_id,
+                                    "swept_range_boundary": locked["sweep"]["founding_reference"],
+                                    "sweep_wick": locked["sweep"]["price"],
+                                    "retest_reference": retest_reference,
+                                    "retest_range_edge": range_edge if retest_reference == "swept_edge" else None,
+                                })
         ev = EngineEvent(
             event=event,
             timestamp=candle.timestamp,
@@ -1662,7 +1675,7 @@ class StateMachine:
     ) -> bool:
         """
         [PATCH 3] Strengthened expansion guard.
-        Requires: close > displacement_close AND close_distance ≥ 0.2 × ATR
+        Requires: close > displacement_close AND close_distance ≥ expansion_atr_min_distance × ATR (0.3 active)
         (in addition to directional close > open check).
         """
         _loc = "crt_engine_v2.StateMachine.try_displacement_to_expansion"
@@ -2776,6 +2789,11 @@ class ExecutionEngine:
         self.log = logging.getLogger("CRT.Execution")
         self._trade_counter = 0
         self.last_build_attempt: Optional[BuildAttempt] = None
+        # S-2 (user-approved flag, 2026-11-13: explicit exception to the no-flags rule so the control
+        # stays untouched): minimum entry margin d(E - O_D)/R0 to the structural-exit level. None
+        # (every existing version) = no refusal. Fed from `backtest.entry_origin_margin_min` by
+        # CRTBarDriver.build_engine; meaningful only while displacement_origin_kill_enabled is true.
+        self.entry_origin_margin_min: Optional[float] = None
 
     def _remember_build(
         self,
@@ -2815,14 +2833,13 @@ class ExecutionEngine:
             # [K23 F3] Stop where the sweep idea is invalidated: beyond the swept wick extreme.
             if state.sweep_event is None:
                 return None
-            _sc = state.sweep_event.candle
-            return (_sc.low - self.config.sl_atr_buffer * atr) if direction == Direction.LONG \
-                else (_sc.high + self.config.sl_atr_buffer * atr)
+            anchor = state.sweep_event.candle
+        else:
+            anchor = state.displacement_candle
+        buffer = self.config.sl_atr_buffer * atr
         if direction == Direction.LONG:
-            # Swept LOW → displaced UP → SL below displacement candle low
-            return state.displacement_candle.low - self.config.sl_atr_buffer * atr
-        # Swept HIGH → displaced DOWN → SL above displacement candle high
-        return state.displacement_candle.high + self.config.sl_atr_buffer * atr
+            return anchor.low - buffer
+        return anchor.high + buffer
 
     def target2_price(self, state: EngineState, entry: float, sl: float):
         """TP2 `build_trade` places for this entry and stop under `target_policy`.
@@ -2836,8 +2853,10 @@ class ExecutionEngine:
         side, or a range narrower than the risk leg) — §10 Q2b: refuse rather than clamp or
         silently fall back to fixed_r, which would make one label cover two policies.
         """
+        return self._target2_from_risk(state, entry, abs(entry - sl))
+
+    def _target2_from_risk(self, state: EngineState, entry: float, risk_dist: float):
         direction = state.direction
-        risk_dist = abs(entry - sl)
         if self.target_policy != "structural_tp2":
             _tp2_mult = self.config.tp2_atr_multiplier
             if direction == Direction.LONG:
@@ -2999,6 +3018,21 @@ class ExecutionEngine:
             self._remember_build("REJECTED", "inverted_sl_short", sl, entry, direction)
             return None
 
+        # S-2 (structural-s1-s2-forward-prereg): with a declared minimum margin, an entry beyond the
+        # founding displacement open (margin < minimum, 0 in the pre-registered arm) is dead on
+        # arrival -- the structural exit closes the trade on the next close through that level. Off
+        # (None) in every existing version; only meaningful while the structural exit is enabled.
+        if self.entry_origin_margin_min is not None and self.config.displacement_origin_kill_enabled:
+            _margin = entry_margin_r(
+                1 if direction == Direction.LONG else -1, entry, sl, float(state.displacement_candle.open))
+            if _margin is not None and _margin < self.entry_origin_margin_min:
+                self.log.warning(
+                    f"Trade REJECTED: entry beyond displacement origin "
+                    f"(entry={entry:.5f} origin={state.displacement_candle.open:.5f} margin={_margin:.3f}R "
+                    f"< {self.entry_origin_margin_min})")
+                self._remember_build("REJECTED", "entry_beyond_displacement_origin", sl, entry, direction)
+                return None
+
         # [Phase-2] Anchor TP1 and TP2 to actual risk distance (R-multiples)
         # TP1 uses per-intent multiplier; TP2 uses tp2_atr_multiplier (default 2R).
         risk_dist  = abs(entry - sl)
@@ -3016,9 +3050,9 @@ class ExecutionEngine:
         else:
             tp1 = entry - _tp1_mult * risk_dist
 
-        # TP2 arithmetic lives in `target2_price` (2026-11-10), the same way the stop lives in
-        # `stop_price`: one authority, so a research replay prices the target this method trades.
-        tp2, _reason = self.target2_price(state, entry, sl)
+        # Both targets use the initial distance computed from this entry and stop.
+        # Research replays enter the same target policy through target2_price.
+        tp2, _reason = self._target2_from_risk(state, entry, risk_dist)
         if _reason is not None:
             _structural_tp2 = rng.h_ref if direction == Direction.LONG else rng.l_ref
             self.log.warning(
@@ -3915,6 +3949,7 @@ class CRTEngine:
                 return
         self.state.evaluating_soft_conf = True
         self.state.soft_conf_candles    = 0
+        self.state._retest_reference_for_evidence = self.sm._retest_reference
         self.ev_log.record(
             "BEGIN_SOFT_CONF", candle,
             reason="Retest locked — evaluating soft confirmation manifold"
@@ -4572,7 +4607,16 @@ class CRTEngine:
                                 "risk_pct": trade.risk_pct,
                                 **({"entry_semantics": "approval_bar_close",
                                     "entry_price_basis": "confirmation_bar_close",
-                                    "timestamp_basis": "candle_label; price known at candle completion"}
+                                    "timestamp_basis": "candle_label; price known at candle completion",
+                                    "plan_inputs": {
+                                        "parent_bias": parent_state.value if parent_state is not None else None,
+                                        "sweep_wick": self.state.sweep_event.price,
+                                        "displacement_close": self.state.displacement_candle.close,
+                                        "active_range_low": rng.l_ref,
+                                        "active_range_high": rng.h_ref,
+                                        "atr_abs": self.state.atr_abs,
+                                        "initial_risk_distance": trade.original_risk_distance,
+                                    }}
                                    if self.entry_semantics == "approval_bar_close" else {}),
                             },
                         )

@@ -1,0 +1,9 @@
+{
+  "change_id": "20261113-crt-equation-ultron",
+  "objective": "Register an inactive derivative of the CRT equation candidate with the existing RegimeGovernor switch enabled.",
+  "change_classes": ["PRODUCTION_CONFIG_CHANGE"],
+  "affected_files": ["configs/production/v2_htfcrt_parent_to_trade_equation_ultron_2026_11.json", "docs/reference/config-reference.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_config_reachability.py", "tests/test_reachability_golden.py", "tests/test_active_models_registry.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove the inactive derivative and its documentation. The active pointer and parity candidate are outside the change."
+}

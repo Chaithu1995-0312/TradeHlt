@@ -21,6 +21,19 @@ from semantics.integration.observe import replay_gate
 from semantics.integration.report import d_levels, summarize
 from semantics.registry import load_concept_contracts, load_representation_shards
 
+from semantics.integration import checks as _checks
+
+# These synthetic bars are drawn for the 50% retrace / 1.618 extension geometry (the labels the engine
+# still prints). The active config moved to 0.786 / 2.618, so the fixture pins its own two thresholds
+# instead of reading the live config; every other config read passes through unchanged.
+_FIXTURE_GEOMETRY = {"crt_engine.retrace_reset_pct": 0.5, "crt_engine.extension_reset_fib": 1.618}
+
+
+@pytest.fixture(autouse=True)
+def _pin_reset_geometry(monkeypatch):
+    real = _checks.active_config_value
+    monkeypatch.setattr(_checks, "active_config_value", lambda ref: _FIXTURE_GEOMETRY.get(ref, real(ref)))
+
 RANGE = {"h_ref": 120.0, "l_ref": 100.0, "size": 20.0, "session": "LONDON", "htf_candle_id": "H1"}
 SWEEP_EV = {"price": 99.0, "direction": "LONG", "candle_index": 2, "double_confirmed": False}
 SWEEP_C = {"index": 2, "timestamp": "t2", "open": 103.0, "high": 104.0, "low": 99.0, "close": 102.0}

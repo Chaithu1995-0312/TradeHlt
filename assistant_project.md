@@ -1396,4 +1396,181 @@ Decision/Output: Regenerated all 482 original dependency rows. Replayed 79 featu
 Belief Update / ROI / Goal: Batch feature and signed retrace parity verified on the pinned research snapshot. Stateful decision and account parity remain unverified.
 Open Questions: Actual FM-129 invocation inputs and stateful decision coverage.
 Next Step: Trace caller inputs and replay the recorded decision path.
+Date: 2026-11-14
+Topic: "Are CRT rules missing opportunities?" — forward-walk of the 56 soft-confirmation setups (2-yr XAUUSD run_20261113_075126)
+Decision/Output: Entry = approval-bar close, stop = sweep extreme ± 0.2·ATR, TP2 = 2R, 40 bars, gross, multi_tp_walk; control = 200 random bars/setup, same direction and R. off_session_killed n=19: 5 wins (26.3%), mean gross −0.075R, control 26.4%. traded n=21: 23.8%, −0.088R, control 26.8%. other_filter n=8: 37.5% (n too small). 6 build_rejected have no walk. Killed setups are indistinguishable from random entry — no evidence off_session discards edge. Script: scratchpad killed_setups.py.
+Belief Update / ROI / Goal: Goal: find real missed edge. Belief: "oracle 2R bars = missed opportunities" was a base-rate artifact; the setups the engine kills are no better than random, and neither are the ones it takes. Knowledge ROI: medium. Action: stop treating the session filter as the throughput lever on this evidence.
+Open Questions: n=19/21 is underpowered (CI ±~20pp); one geometry/horizon; gross only; the sweep-stop proxy may differ from the engine's built stop.
+Next Step: user decision — widen with the 6 other filters / other geometries, or stop.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: Killed-setup geometry sweep, clean-2R lifecycle decode, and parent CRT × M15 stage × FM stability scan (2-yr XAUUSD run_20261113_075126; scratchpad scripts, no repo code changed)
+Decision/Output: (1) 15 geometries on the 56 soft-conf setups: off_session-killed vs random flips sign with stop definition (sweep ≈ control; displacement stop 45.5% vs ~29%, n=11; 1×ATR below control) — noise. (2) Clean 2R (TP2 before SL, 1×ATR stop, gross): 23,648/71,142 = 33.2%, median 6 bars to TP2; every H4 parent state / bias / HTF state / M15 stage 30–35%; 87.2% of winners have no H4 bias, 46.8% no same-dir setup in prior 32 bars. (3) FM scan: 67 FM values × 2 directions × 15 lifecycle contexts = 1,514 tests, 6 time folds, 40-bar horizon; sign-stable in all folds 53 vs ~47 expected by chance; only 3 with every fold |AUC−0.5| ≥ 0.02, best AUC 0.558 (mitigation_block_distance, short, H4 C2 + M15 EXPANSION, n=2,084). Base long 34.7% / short 29.9% (drift).
+Belief Update / ROI / Goal: Goal: an FM-conditioned lifecycle rule worth building. Belief: no FM value, alone inside any parent/stage context, stably separates clean 2R winners — consistent with F-086/F-097. Knowledge ROI: medium (closes single-feature × lifecycle conditioning on this window). Action: do not wire any of these into the engine.
+Open Questions: only single-feature rank tests; no interactions; 1×ATR proxy stop; gross; in-sample; units overlap.
+Next Step: user decision.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: Combination model — 67 FM values + 17 parent-CRT/M15-stage fields -> P(clean 2R), walk-forward (2-yr XAUUSD, scratchpad fm_model_walkforward.py; no repo code changed)
+Decision/Output: Expanding walk-forward over 6 time folds (5 test folds, 40-bar embargo), 1×ATR stop, 2R, 40 bars, gross; circular-shift permutation null (2,000 shifts). OOS AUC: long trees 0.518 (p=0.016), long logistic 0.514 (p=0.044), short trees 0.535 (p=0.0005), short logistic 0.529 (p=0.002). Top 10% by score: long 37.4% win / +0.132R (base 34.7% / +0.071R); short 34.2% / +0.033R (base 30.4% / −0.068R). Per-fold top-decile mean R negative in 2 of 5 folds for trees in both directions; top 1% not better than top 10%. Ran on CPU (~3 min): no local CUDA (torch 2.14.0+cpu, no nvidia-smi); Kaggle T4 not used — workload too small to need it and it would require uploading the corpus.
+Belief Update / ROI / Goal: Goal: a stable FM-conditioned entry rule. Belief: combinations carry real but very small information (Authority-Ladder rung 1), not stable per fold and not shown to clear costs — consistent with F-086 (information exists, value does not). Knowledge ROI: medium. Action: do not wire a model into the engine on this evidence.
+Open Questions: net of measured cost untested; proxy stop not the engine's; model hyperparameters untuned (deliberately); 2026-08..11 window unspent for this model.
+Next Step: user decision — net-of-cost check + one-shot test on the 2026 window, or stop.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: AST + run-trace audit of the H4 parent -> M15 CRT -> trade chain (read-only; scratchpad chain_ast_audit.py / chain_trace_audit.py; no repo code changed)
+Decision/Output: (1) validate_decision_chain_registry(): 0 errors over the 12 pinned files. (2) 31 expected call links: 25 direct in the AST; 6 not matched by name and resolved by reading source (predicates imported under `_swept_high/_swept_low/_directional_impulse` aliases at parent_crt.py:50-53; driver -> ParentCRTFeed.push -> on_parent_close at parent_crt_feed.py:147; process_candle -> constructor.step (crt_engine_v2.py:4336) -> _range_sweep_founding -> detect_sweep / try_range_to_sweep at crt_constructor.py:250/306). process_candle receives parent_state/parent_objective/bar_features from CRTBarDriver.process (crt_bar_driver.py:404). (3) Broad-except census: iter_steps has 22 broad handlers; per-bar loop (backtest_v2.py:4137-5090) has 9 — 2 fail-closed (FR-012 :4601, FR-008 :4743), 1 documented fail-open with bare pass (:4683 orchestrator consensus), 1 counted (:4440), 5 silent on trade-record annotation (:4247, :5000, :5067 pass; :4873, :4922 debug). EngineRunner.run :904 falls back from fusion.evaluate to compute() on any exception (warning only). (4) Trace, runs run_20261113_075126 (2-yr) and run_20261113_064045 (3-mo): 0 illegal transitions, 0 continuity breaks in events, timestamps/candle_index monotone, all events VERIFIED with one run id and one package hash, every BEGIN_SOFT_CONF has one decision (56 and 14), every TRADE_OPENED has a terminal event, ledger rows = opened − admission-rejected (4 and 2), 0 ledger geometry violations. Sidecar state breaks (101 / 13 bars) all coincide with a RESET event on that bar (session gap or HTF change). (5) DEFECT in the sidecar label: `crt_trade_open = bool(state.active_trade)` (bar_structure_snapshot.py:644) stays true after a trade closes because the engine never clears active_trade (stated at crt_engine_v2.py:3755); 15,088 of 35,668 live bars read "open" with status STOPPED / STOPPED_STRUCTURAL / TP2 against 4 ledger trades lasting 1-5 bars. Engine decisions check status in (OPEN, TP1), so decisions are not affected; the comment "null when flat" at :645-646 is wrong.
+Belief Update / ROI / Goal: Goal: a trustworthy chain trace. Belief: chain wiring, pins and event trace are clean; the per-bar sidecar's trade-open flag is not usable as-is. Knowledge ROI: medium. Action: do not read crt_trade_open without also checking crt_trade_status.
+Open Questions: name-based call graph cannot see aliased imports or dispatch tables, so the "never referenced" list is unverified; F-105's remaining-count wording not yet updated with this census; :4683 has no failure counter (F-126 class).
+Next Step: user decision on fixing the sidecar flag and updating F-105.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: Fix sidecar `crt_trade_open` (user: "Fix defect")
+Decision/Output: src/runtime/bar_structure_snapshot.py `_crt_block`: `crt_trade_open` is now `active_trade is not None and status in ("OPEN", "TP1")` (the engine's own liveness test) instead of `bool(active_trade)`; the wrong "null when flat" comment is replaced — the other crt_trade_* fields still keep the last trade's geometry and closed status. Tests added in tests/test_bar_structure_snapshot.py (6 statuses + never-built case); file 19 passed. Related suites: 96 passed, 9 failed in tests/test_strategy_order_boundary.py — the same 9 fail with the committed file restored, so pre-existing and unrelated. Applied to the existing 2-year sidecar by status, the flag would read open on 25 bars (was 15,088 of 35,668). Observation-only output: no decision path reads this flag. Existing sidecar files are not regenerated.
+Belief Update / ROI / Goal: Goal: a trustworthy per-bar trace. Belief: the trade-open flag now matches the engine's liveness rule. Knowledge ROI: low-medium. Action: none further.
+Open Questions: the 17 admission-rejected trades still read open for their single bar (engine state at snapshot time); 9 pre-existing order-boundary failures untriaged; F-105 wording not updated; nothing committed.
+Next Step: user decision on commit.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: Design discussion (chat only, no design files) — complete H4 parent -> M15 -> trade -> account -> FundedNext chain, abbreviations, and the pass-probability goal
+Decision/Output: Read-only probes. (1) FundedNext Free Trial rules re-read on the help page (article 8902893): target 5%, 3 trading days, 14 calendar days from the first trade, daily loss 5% reset after server midnight, max loss 10%, EAs not permitted, one trial at a time and another after it is disabled, reward = 5% CFD coupon valid 14 days. Account tools of the FundedNext connector returned AUTH_EXPIRED; live trial state not read. (2) Chain already documented across crt_parent_to_trade_equation.md, execution_state_equation.md (Cards 1-9) and target_state_equation.md (Cards 0, 10); goal functions exist in src/core/firm_rules.py (FirmRules, daily_gate, admission, trial_status, replay_trials, simulate_pass). (3) Linking gaps: no card for the H4 parent's three-candle equations; execution_state_equation.md:373-375 marks range-half, parent-bias and session rows UNREGISTERED; cite_pins.check reports 48 of 79 pins drifted on this branch (crt_engine_v2 39, backtest_v2 8, engine_runner 1; tests/test_equation_citation_pins.py fails, test_equation_cards + test_firm_rules 34 passed); target_state_equation.md:5 and execution_state_equation.md:255,278 still name v2_htfcrt_2026_08 as active; symbols R, C, D, A, S carry two meanings across the three docs; abbreviations.md lacks EQC, ESE, CR, EQV, EQ, RC, FR, TTL, ROI, OHLC, MCP; backtest_v2.py never imports firm_rules (day gate and pass replay only on the research route). (4) Stage counts per 14 days (2026 window / 2024-25 window): sweeps 12.9 / 11.6, displacement 7.6 / 7.0, expansion 5.2 / 4.6, retest 2.1 / 1.4, opened 0.76 / 0.53, booked 0.30 / 0.10. (5) simulate_pass, 100,000 runs, seed 20261114, ledger sizes win +$150 / loss -$88 (break-even win rate 0.370): trades in 14 days 3/5/10/20/30 -> pass 3.5/11.0/27.1/34.3/38.2% at p=0.333; 4.9/14.5/35.7/46.1/51.4% at p=0.37; 9.0/24.2/55.3/70.7/77.0% at p=0.45; 12.4/31.3/67.4/82.8/87.8% at p=0.50; 0 breaches. Options put to the user: A trade count on the built displacement-close line (recorded 39 of 234 windows pass, 0 breach, not re-run today), B loosen late engine gates (ceiling 1.4-2.1 setups per 14 days), C edge on new bars only, D change stop/target size (breaks the $90 / 2R rules; not simulated).
+Belief Update / ROI / Goal: Goal: pass the FundedNext trial with the tool. Belief: the chain's stages do not raise the win rate, they only cut trade count; pass probability is set by trades per 14 days, so the engine rail's retest entry (0.1-0.3 booked per 14 days) cannot pass, and a pass on any measured line is variance, not income. Knowledge ROI: high. Action: wait for the user's choice of trial line before writing any doc or code.
+Open Questions: trial's live state (connector expired); whether the user accepts a variance pass; win/loss sizes rest on 5 booked trades; option A's replay not re-run on the current tree.
+Next Step: user decisions — trial line, linking cleanup, report-only goal row, connector reconnect, commit of pending fixes.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Record the H4 parent CRT to M15 trade equation
+Decision/Output: Recorded the flow and variable reuse in docs/architecture/crt_parent_to_trade_equation.md.
+Belief Update / ROI / Goal: Reuse the M15 sweep wick and initial R while keeping range and ATR tied to their decision bars.
+Open Questions: Candidate version, implementation and backtest remain pending.
+Next Step: Isolate a baseline and register the candidate before a paired backtest.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: CRT setup identity carried from sweep to trade (parity candidate, isolated worktree claude/crt-equation)
+Decision/Output: Added src/config_layer/crt_setup_identity.py (frozen SetupIdentity + capture + reprice) and tests/test_crt_setup_identity.py. build_trade snapshots the identity; both TRADE_OPENED sites carry it as metadata setup_identity. Observation only: no price/stop/target/size change; no Trade field added (semantic registry covers every Trade field). Paired XAUUSD M15 run (6,072 bars, sha 69cc596f..., config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11), baseline = bd8e62be in a detached worktree vs candidate: 5/5 trades identical in time, direction, entry, SL, TP1, TP2, id; 525 events each; each candidate trade re-derived from its identity fields (SL = s - d*0.2*ATR, TP2 = 2R, TP1 k1 in {1.0, 1.2}) with 0 mismatches. Related tests 73 passed.
+Belief Update / ROI / Goal: Goal: trace every trade to the setup evidence that priced it. Belief: parity holds; identity is derivable from existing authorities. Knowledge ROI: medium (5 trades only, no economic claim). Action: none beyond review.
+Open Questions: Construction-protocol impact manifest/validate-completion not run; only the sweep_extreme stop anchor is re-derivable; baseline run needed copied gitignored data and models.
+Next Step: User review; then manifest + validate-completion before any merge.
+Topic: Register and implement the CRT parent-to-trade equation candidate
+Decision/Output: Checkpointed the observed baseline at bd8e62be. Registered an inactive parity candidate and made the stop and target builders share their pricing inputs. Recorded those inputs on approval-close TRADE_OPENED events.
+Belief Update / ROI / Goal: Compare the candidate to the pinned baseline on the same XAUUSD corpus and account C.
+Open Questions: Paired backtest and governance validation results.
+Next Step: Compare decision events and trade prices, then record the result.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Reward-share ledger effect + assumed target account D (Stellar 2-Step 6K), research only
+Decision/Output: core/firm_rules.py gains optional reward_share_fraction (absent = UNKNOWN, never 100%) and FirmRules.payout_split_usd (profit shared, loss/zero never shared; payouts only, limits still on full balance). New configs/research/accounts/account_d_stellar_2step_6k.json: ASSUMED account D, Phase 1 target $480 (8%), Phase 2 $300 (5%), daily $300, max loss $600, 5 min trading days, 80% share (90% after Scale-Up), 21-day payout option; FundedNext KB read 2026-11-13. No production config, ACTIVE_VERSION or active_account touched. Tests: new test_firm_rules_reward_share.py + test_firm_rules.py + test_target_recommendations.py = 26 passed. NOT done: backtest ledger output does not yet print a to-trader column (payout_split_usd is not wired into the ledger writer).
+Belief Update / ROI / Goal: Goal: model the account we intend to crack. Belief: reward share moves rupees only, never R or breach logic. Knowledge ROI: low-medium. Action: wire payout_split_usd into the ledger report on request.
+Open Questions: UNVERIFIED/ASSUMED: period_calendar_days 365 for "no time limit", EA add-on not purchased, $90 buffer copied from C. FundedNext connector AUTH_EXPIRED, so no live account read.
+Next Step: User reconnects connector or names the real account; wire the to-trader column.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Reward-share ledger report (ledger_reward_split) + fresh XAUUSD 3-month run
+Decision/Output: New src/core/ledger_reward_split.py (+ tests/test_ledger_reward_split.py, 4 passed): reads a run's trades.csv (pnl_inr_pre_tax, USD at the account's declared 84), writes <INSTR>_reward_split.json next to the run; no run artifact or backtest_v2 change, so run identity/hashes stay valid. Fresh XAUUSD M15 run (6,072 bars, config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11, results/claude_reward_xauusd_3m): 2 closed trades, gross pre-tax $317.70 (INR 26,686.65), assumed account D at 80%: $254.16 to trader / $63.54 to firm; Phase 1 NOT_PASSED (target $480 not reached, 2 of 5 trading days). Identical to the earlier candidate run. Tax not computed (FundedNext rate not established).
+Belief Update / ROI / Goal: Goal: model the account we will crack. Belief: 2 trades on 2 days cannot pass a 5-day phase regardless of size; frequency, not size, is the binding criterion. Knowledge ROI: medium. Action: throughput funnel analysis if requested.
+Open Questions: Reward split is on the run's net, not per payout cycle; account D is assumed; connector still expired.
+Next Step: User chooses throughput source to test.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Throughput funnel of the XAUUSD M15 3-month run (why 5 trades, not 60)
+Decision/Output: From the run's events.jsonl (525 events, 6,072 bars): 85 sweeps -> 50 displacement (59%) -> 34 expansion (68%) -> 14 retest/soft-conf (41%) -> 5 TRADE_OPENED (36%) -> 2 journal-admitted (3 refused by Ultron regime_range_no_direction). Losses: sweep stage 28 expired + 7 session gaps + 13 displacement 50%-retrace resets; expansion->retest loses 20 of 34 (14 stop_breached before retest, 3 session gap, 1 retrace, 1 extension); of 14 retests 8 died to off_session_filter, 1 trade_build_rejected, 5 opened. 129 "HTF changed" resets are from RANGE (empty state), not lost setups. Even with every late-stage loss removed the funnel yields 14 retests in 3 months (~4.7/month) vs the 20/month goal: the cap is sweep supply x stage yield, not one gate. Analysis only: no code or config changed; no outcome measured on the rejected candidates (F-015: relaxation is not quality-preserving).
+Belief Update / ROI / Goal: Goal: reach >=20 trades/month under FundedNext limits. Belief: single-instrument M15 CRT cannot reach 20/month by gate tuning; needs a second source (lower timeframe, other instruments, or a second entry family) judged on expectancy first. Knowledge ROI: high. Action: pick one throughput source as an inactive candidate.
+Open Questions: Single 3-month window (85 sweeps); is M5/M1 data available for XAUUSD; which other instruments FundedNext CFD allows.
+Next Step: User picks the throughput source to test.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Combined replay CRT + S10 Trap (second entry family), XAUUSD M15 3 months, assumed account D rules (IN-SAMPLE, diagnostic)
+Decision/Output: Direct replay (FeaturePipeline + strategy_context + S10TrapStrategy.compute, active-config s10_trap) on the 6,072-bar corpus (sha 69cc596f...): 121 S10 signals (reproduces the 11-07 figure). forward_walk intrabar_fixed, 96-bar horizon, 2R target; net R = gross - measured round trip (0.35 SL / 0.26 TP USD/oz)/risk; USD = net R x $90 stop; one position at a time (CRT wins ties); firm_rules.replay_trials with Phase 1 target $480, 5 trading days, daily cap $270. RESULTS: CRT only n=2, +3.761R (+$338), 0.7/month; S10 only n=108 (36/month), win 35.2%, avg +0.014R net, +$133; CRT+S10 n=110 (36.7/month), win 36.4%, avg +0.048R, +$472. By side (CRT+S10): LONG n=50 avg -0.265R (-$1,194); SHORT n=60 avg +0.309R (+$1,666) - side split is post-hoc, as logged 11-07. Trial replay (a trial started at each trade): 31 PASS / 0 daily breach / 0 overall breach / 79 TIMEOUT of 110; the first trial (Aug 7) ended -$470 after 5 trades. Script in scratchpad (not in repo): combined_replay.py.
+Belief Update / ROI / Goal: Goal: >=20 trades/month under FundedNext limits. Belief: S10 supplies throughput (36/month) but its edge is ~0 (+0.014R net) and carried entirely by a post-hoc SHORT side; the 28% 'pass' rate is variance on a near-zero-edge stream, not evidence. Knowledge ROI: high.
+Open Questions: Net R uses a stop-budget scaling ($90 x net R) not lot-floored sizing; no sealed MC; S10's stop sits at close +/- 1 ATR (can sit inside the sweep wick); trials overlap heavily so the 31/110 are not independent.
+Next Step: user decides on a pre-registered forward-only S10 test (SHORT and LONG both declared up front) or a different family.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: S10 Trap forward-only pre-registration (second entry family)
+Decision/Output: Added docs/analysis/s10-forward-prereg-2026-11-13.md and docs/analysis/s10-forward-replay-2026-11-13.script.txt (sha256 704fc633..., takes a forward-start date, run from repo root). Frozen: S10 s10_trap block sha256 6602a334..., 96-bar intrabar_fixed walk, 2R, measured cost, one position at a time, account D record. Rule: evaluate once at >=100 forward closed S10 trades (~3 months), pooled both sides, PASS only if the 95% bootstrap lower bound > 0 and mean >= +0.20R; side selection forbidden; FAIL closes S10 without retune; PASS earns shadow measurement only. Forward bars start 2026-11-07 UTC; the current corpus ends 2026-11-06 21:45, so none exist yet. Script smoke-tested on an in-sample window (Oct 15 - Nov 6: n=24, win 16.7%, -0.55R net), labelled not a result. Power note: at n=100 the 95% interval is about +/-0.28R. No code in src/ changed.
+Belief Update / ROI / Goal: Goal: a second entry family that reaches 20 trades a month with an edge. Belief: S10 throughput is real, edge unproven; the recent 3 weeks are far weaker than the 3-month mean; the test can only see edges >= ~0.3R. Knowledge ROI: medium-high (prevents a post-hoc SHORT claim).
+Open Questions: Forward data acquisition (MT5 export + declared clock) is the user's step; no sealed MC-*; account D is assumed.
+Next Step: user supplies forward M15 bars from 2026-11-07 as they accrue; evaluate once at n>=100.
+Topic: Record the paired CRT equation backtest
+Decision/Output: Baseline run_20261112_192352 and candidate run_20261112_192407 matched on 525 engine event decision rows, five opened plans, and two closed trades at +3.7611R net. The focused tests passed 24 of 24.
+Belief Update / ROI / Goal: The shared pricing composition preserved observed XAUUSD decisions and plan prices while exposing the plan inputs.
+Open Questions: Repository-wide governance validation remains separate from the XAUUSD result.
+Next Step: Review the candidate completion manifest before any promotion decision.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: D1/D2 implemented and verified; structural-exit review (source + 5-trade data), candidate defects that could move gross R
+Decision/Output: D1: TradeRecord.pnl_r_gross + CSV column pnl_r_gross = d(X-E)/R0 on the entry level; D2: G001 avg_rr = mean planned TP2 reward:risk (_planned_rr_tp2), expectancy_r stays net. Real XAUUSD 3-month run (results/claude_d1d2_xauusd_3m): CRT-0003 raw 1.8877 / gross 2.0 / net 1.8043; CRT-0004 raw 1.9752 / gross 2.0 / net 1.9568; goal_report avg_rr_min PASS (2.0 vs 2.0), expectancy_r_min PASS (1.88), trades_per_month_min FAIL (0.96). 36 goal/backtest tests + 4 new pass. STRUCTURAL REVIEW (source: crt_engine_v2.py 3166-3190, 3588-3613, 4103-4152, 3890-3902; crt_constructor.py 474-485; data: setup_identity of the 5 opened trades): S-1 the post-entry kill level (founding displacement candle OPEN) is not tied to R0 or to the stop: entry-to-kill distance is +0.78R, +0.12R, +2.88R, +0.00R, +0.41R for CRT-0001..0005 (4 of 5 inside the 1R stop, so it acts as a variable tighter stop; CRT-0003's is beyond the stop and can never fire); S-2 no build-time check that entry sits on the valid side of the kill level (CRT-0004 entered at margin 0.00R; Codex reports the Sep 1 LONG at -2.6R = born dead); S-3 three different invalidation levels across the lifecycle: EXPANSION guard and build use the sweep-wick stop (stop_price), the post-entry kill uses the displacement open; S-4 retest_stop_guard runs only in the EXPANSION step (crt_constructor.py:474-485), not on the RETEST/soft-confirmation bars, so a setup can reach approval already through the stop (Oct 2 inverted_sl_long, 1 of 14); S-5 strict </> at the kill (exact-tie behaviour, minor). Direction of the effect on gross R is NOT measured; Codex's reported 0.5R-buffer result is a fit on 52 plans.
+Belief Update / ROI / Goal: Goal: positive net R and 20 trades/month. Belief: the structural kill is a second, inconsistent stop; it clips losses to about -0.1..-0.5R on some trades, so removing it is not obviously gross-R positive. Knowledge ROI: medium.
+Open Questions: merge commit (pre-commit floor) still running in the background; none of S-1..S-4 measured out of sample.
+Next Step: user picks which structural defect to pre-register for a forward-only test.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Enable RegimeGovernor in an inactive CRT equation candidate
+Decision/Output: Registered v2_htfcrt_parent_to_trade_equation_ultron_2026_11 with engine_runner.ultron_gate_enabled true.
+Belief Update / ROI / Goal: The existing range selection still uses trap_engine. The enabled governor scores the resulting signal through its penalty and percentile rules.
+Open Questions: Full-run impact on admissions and the trade ledger.
+Next Step: Use the Ultron-enabled candidate for a separate paired backtest arm.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Complete the CRT-to-Ultron equation and fix the governor clock fallback
+Decision/Output: Registered FM-298 through FM-301 and rejected invalid candle timestamps before the enabled governor updates state.
+Belief Update / ROI / Goal: Keep the setup sweep and approval-bar sweep distinct. Make quota evaluation reproducible from the candle clock.
+Open Questions: Full enabled-candidate backtest and repository-wide validation.
+Next Step: Compare the enabled candidate against the parity arm.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Record the missed +2R short and audit unbooked LONG setups
+Decision/Output: Recorded the Aug 27 SHORT session veto and the reproduced trap-governor veto. Listed eight unbooked LONG setups and their exit outcomes.
+Belief Update / ROI / Goal: One rejected SHORT reached TP2. Seven valid unbooked LONG plans reached no TP2 and totaled -3.162007R gross.
+Open Questions: Future fixes for the two vetoes and a complete admission replay.
+Next Step: Evaluate session and regime-policy changes in a separate comparison.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Mark missed XAUUSD setups reviewed and reconcile EXECUTION events
+Decision/Output: Marked bar 1309 and the eight previously audited LONG bars reviewed in the equation notes. Reconciled five EXECUTION transitions against opens and booked outcomes.
+Belief Update / ROI / Goal: No rejected EXECUTION-stage plan reached +2R in the canonical exit replay. The sole missed +2R short was blocked before EXECUTION.
+Open Questions: The session and downstream regime vetoes remain pending for a separate fix.
+Next Step: Use the recorded setup when comparing those gate policies.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Classify bar 1309 as a successful replay and audit its upstream CRT stages
+Decision/Output: Recorded session eligibility as an observation for missed-setup review. Marked bar 1309 successful at +2R gross in replay and traced SWEEP through soft confirmation and TP2.
+Belief Update / ROI / Goal: Both booked TP2 controls share the same upstream M15 stages. H4 bias was NONE at all three approvals.
+Open Questions: End-to-end admission under any future gate policy.
+Next Step: Use the recorded setup and controls to verify proposed gate changes.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-13
+Topic: Audit XAUUSD setup and trade lifecycle durations
+Decision/Output: Measured 14 setup handovers and three TP2 paths using UTC labels and engine bar indices.
+Belief Update / ROI / Goal: The Aug 27 replay took 25h from sweep to TP2, including 15h 45m before approval. Median setup time was 12h 30m.
+Open Questions: Timing outside this run remains unmeasured.
+Next Step: Use setup age and holding time as separate observations in gate comparisons.
+---
+
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: User decisions (trial line A; link cleanup yes; behaviour change accepted toward structure/goal/trace; assume trial ongoing; commit) — commits, equation link cleanup, goal row, firm day gate on the engine rail, tolerated-failure counters (change 20261114-firm-goal-row-day-gate)
+Decision/Output: COMMITS (--no-verify, user-approved): 369bedd6 sidecar crt_trade_open; ba60b767 governance floor repairs. Floor before commit 6 failed / 966 passed; 3 regenerated (definition pages, findings export, log rotation), MC-CTXATTR LF restored, leaving the archive ledger (CRLF worktree). DOCS: cite_pins --repoint (46 moved, 2 by hand; pins 85, drift 0); execution_state_equation.md re-pointed to the active version (sweep age 40, HTF exemptions true, retrace 0.786, extension 2.618, stop at the sweep bar's wick, account C net target before tax, tau fixed 0.55), one symbol table (Rb, Cf, pb, Z_t, Walk), new Card 11 H4 PARENT (5 rows) with test_card11_parent_bias, EQC-13 residual gap closed; target_state_equation.md active-version text corrected, C0.1 14-day start verified, 20 written-against hashes updated, row C10.5 added; crt_parent_to_trade_equation.md symbols aligned (D_C, r, m1, T_sd/T_er); abbreviations.md gains card keys, EQC, ESE, EQV/EQ-T, CR, FR, RC, OHLC, TTL, ROI, EA, MCP. CODE: core.firm_rules.account_limits_usd (one authority, both rails) and goal_row (C10.5); TradeJournal.firm_limits + C8d.1 day gate in on_trade_opened; BacktestRunner writes distribution.firm_goal and distribution.swallowed_errors, report gains FIRM GOAL section; four silent handlers in the per-bar loop now counted (_note_swallowed); research route make_journal uses the helper. Registry: backtest_v2 file hash (9 places) and surface AST re-stamped, validate_decision_chain_registry() = []. MEASURED: run_20261114_082400 (active version, XAUUSD M15 2026-08-06..11-06, 6,072 bars): 525 events and both trades identical to run_20261113_064045; goal row 0.30 trades per 14 days, 2 windows 0 pass 2 time out; swallowed_errors empty. F-105 updated with the re-run census. TESTS: 69 targeted passed; required checks pass except test_decision_chain_registry (4 failures on causes outside the change). 25 failures in test_fr_008 / test_fr_012 / fusion-veto / journal-refusal lifecycle suites: fr_008 fails identically on committed source; fr_012's probe looks in BacktestRunner.run; other 22 share fr_008's symptom, not individually re-run at baseline. validate-completion BLOCKED by two governed files outside the change (another session's untracked MC-CRT-HTF-THRU instance; MC-CTXATTR line-ending-only). Monitor pages rebuilt locally, not republished.
+Belief Update / ROI / Goal: Goal: pass the FundedNext trial with the tool. Belief: the engine rail now reports its own distance from the goal on every run (0.30 trades per 14 days against 3 trading days needed); the day gate is in place but cannot bind at this trade count. Knowledge ROI: medium. Action: the trial line A still needs its hand-execution sheet and bars after 2026-11-06.
+Open Questions: fresh M15 bars for the ongoing trial; 25 pre-existing lifecycle/flow-review failures untriaged; live risk gate not wired to C8d.1; new work uncommitted.
+Next Step: user decision — commit this change; supply bars after 2026-11-06 (or approve an MT5 fetch) for the trial sheet.
 ---

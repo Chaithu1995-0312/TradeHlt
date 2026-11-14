@@ -1,0 +1,60 @@
+{
+  "change_id": "20261113-crt-claude-gross-reporting",
+  "objective": "Port approved gross-R reporting, link setup fields to the existing handover identity, and import inactive account D payout and S10 research.",
+  "change_classes": [
+    "FORMULA_CHANGE"
+  ],
+  "affected_files": [
+    "src/runtime/backtest_v2.py",
+    "tests/test_gross_r_equation.py",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "assistant_project.md",
+    "src/config_layer/crt_engine_v2.py",
+    "src/core/firm_rules.py",
+    "src/core/ledger_reward_split.py",
+    "tests/test_firm_rules_reward_share.py",
+    "tests/test_ledger_reward_split.py",
+    "configs/research/accounts/account_d_stellar_2step_6k.json",
+    "docs/analysis/s10-forward-prereg-2026-11-13.md",
+    "docs/analysis/s10-forward-replay-2026-11-13.script.txt"
+  ],
+  "required_checks_ack": [
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_gate2b_closure.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert the additive reporting changes and their regression coverage.",
+  "declared_files": [
+    "src/runtime/backtest_v2.py",
+    "tests/test_gross_r_equation.py",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "assistant_project.md",
+    "src/config_layer/crt_engine_v2.py",
+    "src/core/firm_rules.py",
+    "src/core/ledger_reward_split.py",
+    "tests/test_firm_rules_reward_share.py",
+    "tests/test_ledger_reward_split.py",
+    "configs/research/accounts/account_d_stellar_2step_6k.json",
+    "docs/analysis/s10-forward-prereg-2026-11-13.md",
+    "docs/analysis/s10-forward-replay-2026-11-13.script.txt",
+    "docs/governance/build_manifests/20261113-crt-claude-gross-reporting.impact.json",
+    "configs/research/accounts/"
+  ],
+  "checks_executed": [
+    "tests/test_gross_r_equation.py",
+    "tests/test_crt_setup_handover.py",
+    "tests/test_goal_metrics.py",
+    "tests/test_goal_alignment.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_firm_rules_reward_share.py",
+    "tests/test_ledger_reward_split.py",
+    "tests/test_crt_transition_timing.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "validation_note": "71 focused tests passed. The 6,072-bar account C parity backtest reproduced all six setup decisions and both TP2 trades with 2.0000R gross each. All 19 handover events retained their original IDs. The full validator reported 83 passed and 3 failed, including two named geometry census checks, and flagged separate timing and Ultron changes. See results/crt-transition-timing-claude-merge/validation.log. The untracked account research directory is declared as a directory as well as a file because git status collapses it."
+}

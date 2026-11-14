@@ -1,0 +1,9 @@
+{
+  "change_id": "20261113-crt-transition-timing",
+  "objective": "Implement the frozen two-transition timing equation as an inactive M15 backtest admission policy and measure it against the existing equation candidate.",
+  "change_classes": ["FORMULA_CHANGE", "PRODUCTION_CONFIG_CHANGE", "RUNTIME_DECISION_PATH_CHANGE"],
+  "affected_files": ["src/config_layer/crt_transition_timing.py", "src/runtime/backtest_v2.py", "configs/formulas/market_ontology.yaml", "configs/production/v2_htfcrt_transition_timing_2026_11.json", "tests/test_crt_transition_timing.py", "docs/architecture/crt_parent_to_trade_equation.md", "docs/reference/config-reference.md", "assistant_project.md"],
+  "required_checks_ack": ["tests/test_candle_math.py", "tests/test_derived_math.py", "tests/test_formula_registry.py", "tests/test_feature_math_lint.py", "tests/test_geometry_census.py", "tests/test_gate2b_closure.py", "tests/test_config_reachability.py", "tests/test_reachability_golden.py", "tests/test_active_models_registry.py", "tests/test_current_findings.py", "tests/test_crt_transition_timing.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove the inactive candidate, timing formula and its backtest consumer. Existing versions omit the optional policy."
+}

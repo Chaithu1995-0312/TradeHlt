@@ -1,0 +1,122 @@
+"""Combined replay: CRT booked trades + S10 Trap signals (same corpus), one position at a time,
+under assumed account D (Stellar 2-Step 6K) rules. IN-SAMPLE, diagnostic only.
+usage: s10_forward_replay.py <csv> <crt_trades.csv> <out.json> <forward_start_utc, e.g. 2026-11-07T00:00:00>
+"""
+import csv, json, math, sys
+from datetime import timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
+import pandas as pd
+
+ROOT = Path.cwd()   # run from the repo root of a checkout that carries the corpus, models and account record
+sys.path.insert(0, str(ROOT / "src"))
+from data_ingestion.corpus_store import load  # noqa: E402
+from features.feature_pipeline import FeaturePipeline  # noqa: E402
+from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
+from features.strategy_context import context_arrays, row_context_values  # noqa: E402
+from strategies.s10_trap_strategy import S10TrapStrategy  # noqa: E402
+from research.contracts import Signal  # noqa: E402
+from research.measurement.forward_walk import forward_walk  # noqa: E402
+from core.firm_rules import FirmRules, replay_trials  # noqa: E402
+
+csv_path, crt_csv, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+FORWARD_START = pd.Timestamp(sys.argv[4], tz="UTC")
+STOP_USD, SL_COST, TP_COST = 90.0, 0.35, 0.26      # account D stop budget; measured XAU round trip USD/oz
+corp = load(csv_path, "XAUUSD", "M15", sequence_check=False)
+raw = corp.frame(); raw.columns = [c.strip().lower() for c in raw.columns]
+pipe = FeaturePipeline(raw, calendar=corp.calendar, timeframe="M15")
+enriched, vectors = pipe.run()
+ts = pd.to_datetime(enriched["timestamp"], utc=True)
+arrays = context_arrays(enriched, pipe._fp_cfg["swing_window"])
+MONTHS = max((ts.iloc[-1] - FORWARD_START).days / 30.44, 1e-9)   # forward window length in months
+print("forward window months", round(MONTHS, 2))
+print("corpus", corp.identity, "rows", len(raw), "feature rows", len(vectors), flush=True)
+
+bars = [SimpleNamespace(index=i, open=float(r.open), high=float(r.high), low=float(r.low), close=float(r.close))
+        for i, r in enumerate(enriched.itertuples())]
+cols = list(CANONICAL_FEATURES)
+s10 = S10TrapStrategy("XAUUSD", "M15")
+sigs, errs = [], {}
+for i in range(len(vectors)):
+    v = vectors[i].tolist()
+    feat = {n: v[k] for k, n in enumerate(cols) if k < len(v)}
+    feat["close"] = bars[i].close
+    candle = {"close": bars[i].close, "high": bars[i].high, "low": bars[i].low, "open": bars[i].open,
+              "volume": float(enriched.iloc[i]["volume"]), "timestamp": ts.iloc[i].to_pydatetime()}
+    try:
+        feat.update(row_context_values(arrays, i, {"instrument": "XAUUSD", "timeframe": "M15",
+                                                   "timestamp": candle["timestamp"]}, feat))
+        feat["spread_pct"] = 0.0
+        res = s10.compute(feat, candle)
+    except Exception as exc:  # no signal, as the orchestrator treats it
+        errs[type(exc).__name__] = errs.get(type(exc).__name__, 0) + 1
+        continue
+    if res.signal in ("BUY", "SELL") and ts.iloc[i] >= FORWARD_START:   # forward bars only
+        sigs.append((i, res))
+print("S10 signals", len(sigs), "errors", errs, flush=True)
+
+trades = []   # dict(family, open, close, dir, net_r, gross_r, risk)
+for i, res in sigs:
+    risk = abs(res.entry - res.sl)
+    d = "long" if res.signal == "BUY" else "short"
+    sig = Signal(instrument="XAUUSD", timestamp=ts.iloc[i].to_pydatetime(), entry_index=i, direction=d,
+                 entry=res.entry, sl_atr_mult=1.0, tp_atr_mult=abs(res.tp - res.entry) / risk, atr=risk)
+    fut = bars[i + 1: i + 1 + 96]
+    if not fut:
+        continue
+    o = forward_walk(sig, fut, max_forward=96, exit_model="intrabar_fixed")
+    cost = (SL_COST if o.outcome == "SL_HIT" else TP_COST) / risk
+    exit_idx = min(i + max(o.duration_candles, 1), len(bars) - 1)
+    trades.append({"family": "S10", "open": ts.iloc[i].to_pydatetime(), "close": ts.iloc[exit_idx].to_pydatetime(),
+                   "dir": d, "outcome": o.outcome, "gross_r": o.rr_achieved, "net_r": o.rr_achieved - cost, "risk": risk})
+
+crt = []
+with open(crt_csv, newline="", encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        if pd.Timestamp(r["opened_at"]) < FORWARD_START:
+            continue
+        crt.append({"family": "CRT", "open": pd.Timestamp(r["opened_at"]).to_pydatetime(),
+                    "close": pd.Timestamp(r["closed_at"]).to_pydatetime(), "dir": r["direction"].lower(),
+                    "outcome": r["exit_reason"], "gross_r": float(r["pnl_rr_raw"]), "net_r": float(r["pnl_rr_net"]), "risk": None})
+
+
+def one_at_a_time(rows):
+    taken, busy_until = [], None
+    for t in sorted(rows, key=lambda x: (x["open"], x["family"] != "CRT")):   # CRT wins a tie
+        if busy_until is not None and t["open"] < busy_until:
+            continue
+        taken.append(t); busy_until = t["close"]
+    return taken
+
+
+def stats(rows):
+    n = len(rows)
+    if not n:
+        return {"n": 0}
+    net = [t["net_r"] for t in rows]
+    months = {(t["open"].year, t["open"].month) for t in rows}
+    return {"n": n, "win_rate": round(sum(1 for x in net if x > 0) / n, 3), "avg_net_r": round(sum(net) / n, 4),
+            "sum_net_r": round(sum(net), 3), "sum_usd": round(sum(net) * STOP_USD, 2),
+            "trades_per_month": round(n / MONTHS, 1)}
+
+
+rec = json.loads((ROOT / "configs/research/accounts/account_d_stellar_2step_6k.json").read_text(encoding="utf-8"))
+firm = FirmRules.from_account(rec, account_id="D", consumer="combined_replay")
+
+
+def firm_replay(rows):
+    tr = [(t["open"], t["close"], t["net_r"] * STOP_USD) for t in rows]
+    r = replay_trials(firm, tr, own_daily_cap_usd=270.0, stop_budget_usd=STOP_USD)
+    return {"starts": r["starts"], "all": r["all"], "first_start": r["outcomes"][0] if r["outcomes"] else None}
+
+
+arms = {"CRT_only": crt, "S10_only": one_at_a_time(trades), "CRT+S10": one_at_a_time(crt + trades)}
+report = {"corpus": corp.identity, "bars": len(raw), "s10_signals": len(sigs), "assumptions":
+          "in-sample; net R = intrabar_fixed gross R minus measured round-trip (0.35 SL / 0.26 TP USD/oz) / risk; "
+          "USD = net R x $90; 96-bar horizon; one position at a time; account D Phase 1 rules; no sealed contract"}
+for name, rows in arms.items():
+    sides = {s: stats([t for t in rows if t["dir"] == s]) for s in ("long", "short")}
+    report[name] = {"stats": stats(rows), "by_side": sides, "firm_replay": firm_replay(rows)}
+out.write_text(json.dumps(report, indent=1, default=str))
+print(json.dumps(report, indent=1, default=str))
