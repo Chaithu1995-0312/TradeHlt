@@ -333,3 +333,29 @@ Belief Update / ROI / Goal: Goal: one clean branch carrying the CRT equation wor
 Open Questions: test_decision_chain_source_and_alias_floor and the archive-manifest byte checks are still red; the skipped checks are not passing.
 Next Step: triage the two remaining reds; push when the user decides.
 ---
+
+📝 SESSION LOG ENTRY
+Date: 2026-11-14
+Topic: Commit 074786b2 (user "Yes, commit"); MT5 fetch of XAUUSD M15 for the trial sheet (user "Yes, fetch")
+Decision/Output: Committed the goal row / day gate / equation-doc change as 074786b2 (--no-verify, unpushed). Fetched XAUUSD M15 from the running MT5 terminal via scripts/data/fetch_and_verify_mt5.py --start 2026-08-07 --end 2026-11-15 --out data/mt5/W2026-08-07_to_2026-11-15: 6,522 bars, 2026-08-07 01:00 -> 2026-11-13 23:45 (broker labels), sha256 55534ce74aa7b21d…. 6,062 bars overlap the user-reviewed corpus W2026-08-07_to_2026-11-07_IST and all 6,062 have identical OHLC; 460 new bars (2026-11-09 01:00 -> 11-13 23:45); the 10 old-only bars are 2026-08-06, before the requested start. Strict verification stopped by design at the clock gate: the new file has no human-reviewed clock record (ClockProvenanceError).
+Belief Update / ROI / Goal: Goal: trial sheet on current bars. Belief: the new file is the same feed and clock as the reviewed one on every overlapping bar; only a human may declare its clock. Knowledge ROI: low. Action: wait for the user's clock review.
+Open Questions: strict gap check not yet run on the new file (it runs after the clock gate).
+Next Step: user runs the clock review; then re-run the strict check and build the line-A sheet.
+---
+
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Clock review entered on the user's approval ("You do it i am approving"); strict check; line A run on the new corpus
+Decision/Output: review_ohlcv_clocks.py --review data/mt5/W2026-08-07_to_2026-11-15/XAUUSD_M15.csv --clock-id mt5_icmarkets_xau, reviewed_by "user (approved in chat 2026-11-15; entered by Claude)", notes cite the 6,062/6,062 identical overlap. Strict fetch+verify then APPROVE: 6,522 rows, 0 failures, sha256 55534ce7…. Line A (CRT thesis at the displacement close, both sides, one account, account route execute_frame + ThesisReplay, active version, account C): corpus 2026-08-06 22:00 -> 2026-11-13 21:45 UTC; 53 displacement events, 52 trades (1 overlap-suppressed), 0 account refusals; 98.2 days = 7.4 trades per 14 days, 36 trading days; win 30.8% vs break-even 35.0% (avg win $151.67, avg loss $81.59); net -$510.64 pre-tax; LONG 31 trades -$1,108.15 (mean -0.46R, random-entry percentile 5), SHORT 21 trades +$597.48 (+0.39R, percentile 81, trails passive short +0.54R); 14-day replay 9 PASS / 0 breach / 38 time out of 47 full windows (19%). Last 14 days: 5 trades, 3 TP2, net +$267.10. The journal logs RECONCILIATION MISMATCH on winners: the ledger books 31.2% tax while account C's admission is judged before tax (C8a.5) — known design, log noise. Scratch: scratchpad/line_a_sheet.py, line_a_20261115/line_a_trades.csv + line_a_report.json.
+Belief Update / ROI / Goal: Goal: pass the trial. Belief: line A supplies the trade count (7.4 per 14 days vs 0.30 on the engine rail) and passed 19% of windows on this in-sample window with no breach, but loses money (win rate below break-even; the short side's profit is gold's fall). A pass is variance, not edge. Knowledge ROI: medium. Action: any live use is the user's hand-placed decision; the tool must be re-run on each new bar.
+Open Questions: clock-registry edit uncommitted; live trial state unread (connector expired); no day-by-day signal runner exists for new bars.
+Next Step: user decision — commit the clock record; whether to build a daily signal runner for line A.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-10-03 12:00
+Topic: rotate_session_log.py — never overwrite an existing archive
+Decision/Output: rotate() overwrote a same-date-range archive via write_text (observed 2026-10-02_to_2026-10-02). Added _free_archive_path (stem.md, stem-2.md, stem-3.md ...) + _write_archive_exclusive (open mode "x", retries on FileExistsError so concurrent sessions cannot clobber). --dry-run prints the resolved name. Test test_rotate_twice_same_date_range_never_overwrites_archive (tmp dir, two rotations into one range, both archives keep their entries); red on old rotator, green on new. tests/test_session_log.py 6 passed. Governance --all: 11 red = 6 known + 5 worktree-only (archive_manifests CRLF hash pins, epistemic Certain, active_models r4, measurement_result_log x2) — all 52 pass in base checkout. Work done on branch fix/rotate-session-log-no-overwrite (worktree; base-checkout edits blocked by hook, reverted).
+Belief Update / ROI / Goal: Goal: never-delete rule enforced mechanically in the rotator. Belief: none new. Knowledge ROI: low. Action: merge branch into semanticos_impl.
+Open Questions: session-log-part2-2026-10-02_to_2026-10-02.md was a manual workaround — leave as-is (renaming = churn).
+Next Step: user merges/cherry-picks fix/rotate-session-log-no-overwrite.
+---
