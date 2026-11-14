@@ -189,3 +189,88 @@ def test_simulate_pass_certain_wins_pass_on_the_third_day():
     r = simulate_pass(firm(), win_rate=1.0, win_usd=175.0, loss_usd=95.0, trades_per_day=1, trading_days=2,
                       own_daily_cap_usd=CAP, stop_budget_usd=STOP, runs=10, seed=1)
     assert r["counts"]["TIMEOUT"] == 10                           # only 2 trading days: never passes
+
+
+# ── one authority for the account's limits; C10.5 goal row; day gate on the engine rail ──────
+
+def _active_config():
+    root = Path(__file__).resolve().parents[1] / "configs" / "production"
+    return json.loads((root / f"{(root / 'ACTIVE_VERSION').read_text().strip()}.json").read_bytes())
+
+
+def test_account_limits_usd_is_account_c_and_none_without_firm_rules():
+    from core.firm_rules import account_limits_usd
+    cfg = _active_config()
+    lim = account_limits_usd(cfg["capital_management"], cfg["ultron_risk_gate"], consumer="test")
+    assert lim["account_id"] == "C" and lim["firm"].program == "Free Trial"
+    assert lim["stop_budget_usd"] == pytest.approx(90.0) and lim["own_daily_cap_usd"] == pytest.approx(270.0)
+    cm_b = {**cfg["capital_management"], "active_account": "B"}
+    assert account_limits_usd(cm_b, cfg["ultron_risk_gate"], consumer="test") is None
+    # an own cap above the firm's daily limit stops the run instead of being used
+    cm_bad = json.loads(json.dumps(cfg["capital_management"]))
+    cm_bad["accounts"]["C"]["max_daily_loss_pct"] = 5.52
+    with pytest.raises(ValueError, match="daily"):
+        account_limits_usd(cm_bad, cfg["ultron_risk_gate"], consumer="test")
+
+
+def test_goal_row_states_count_sizes_and_replay_from_the_ledger():
+    from core.firm_rules import goal_row
+    trades = [(T("2026-07-06 10:00"), T("2026-07-06 12:00"), 150.0),
+              (T("2026-07-07 10:00"), T("2026-07-07 11:00"), -88.0),
+              (T("2026-07-08 10:00"), T("2026-07-08 12:00"), 150.0),
+              (T("2026-07-09 10:00"), T("2026-07-09 12:00"), 150.0)]
+    row = goal_row(firm(), trades, own_daily_cap_usd=CAP, stop_budget_usd=STOP,
+                   span_start=T("2026-07-06 00:00"), span_end=T("2026-08-03 00:00"))
+    assert row["trades_closed"] == 4 and row["span_days"] == 28.0 and row["trades_per_period"] == 2.0
+    assert row["trading_days"] == 4 and row["win_rate"] == 0.75 and row["net_usd"] == 362.0
+    assert (row["avg_win_usd"], row["avg_loss_usd"]) == (150.0, 88.0)
+    assert row["breakeven_win_rate"] == pytest.approx(88 / 238, abs=1e-4)
+    # the trial started at the first trade passes on the fourth (3 days and $362); later starts time out
+    assert row["replay"]["starts"] == 4 and row["replay"]["full_period"]["PASS"] == 1
+    assert row["replay"]["full_period"]["DAILY_BREACH"] == 0 and row["replay"]["pass_share"] == 0.25
+    empty = goal_row(firm(), [], own_daily_cap_usd=CAP, stop_budget_usd=STOP, span_start=None, span_end=None)
+    assert empty["trades_closed"] == 0 and empty["win_rate"] is None and empty["trades_per_period"] is None
+    assert empty["replay"]["pass_share"] is None
+
+
+def _engine_rail_journal(closed_usd_today):
+    from core.firm_rules import account_limits_usd
+    from runtime.backtest_v2 import CapitalCurve, SlippageModel, TradeJournal
+    cfg = _active_config()
+    specs, rate = {"XAUUSD": cfg["instrument_specs"]["XAUUSD"]}, cfg["capital_management"]["usd_to_inr_rate"]
+    cap = CapitalCurve(504_000.0, 0.015, False, instrument="XAUUSD", instrument_specs=specs, usd_inr_rate=rate)
+    j = TradeJournal("XAUUSD", 0.01, SlippageModel(0.0, 42), cap, sl_atr_buffer=0.2, instrument_specs=specs,
+                     usd_inr_rate=rate,
+                     firm_limits=account_limits_usd(cfg["capital_management"], cfg["ultron_risk_gate"], consumer="test"))
+    j.closed = [SimpleNamespace(opened_at=T("2026-03-02 07:00"), closed_at=T("2026-03-02 08:00"),
+                                pnl_inr_pre_tax=usd * rate) for usd in closed_usd_today]
+    return j
+
+
+def _open_long(j):
+    from config_layer.crt_engine_v2 import Candle, Direction, Trade
+    from features.feature_schema import CANONICAL_FEATURES
+    t = Trade(id="T1", direction=Direction.LONG, entry_price=2000.0, sl_price=1990.0, tp1_price=2020.0, tp2_price=2020.0)
+    c = Candle(timestamp=T("2026-03-02 10:00"), open=2000.0, high=2001.0, low=1999.0, close=2000.0)
+    j.on_trade_opened(t, c, 1, 0.5, ["RETEST"], "H1", "LONDON", atr=5.0, spread_half=0.0,
+                      feature_vector=[0.0] * len(CANONICAL_FEATURES))
+
+
+def test_engine_rail_journal_applies_the_firm_day_gate():
+    """C8d.1 on the backtest journal: day net minus one $90 stop may not pass the $270 cap."""
+    j = _engine_rail_journal([-90.0, -90.0])          # -180 - 90 = -270: exactly at the cap, admitted
+    _open_long(j)
+    assert j.open_trade is not None and j.rejections == []
+    j = _engine_rail_journal([-90.0, -90.0, -1.0])    # -181 - 90 = -271: refused
+    _open_long(j)
+    assert j.open_trade is None and [r.reason for r in j.rejections] == [REASON_DAILY]
+    j = _engine_rail_journal([150.0, -90.0, -90.0, -90.0])   # a win earlier that day raises the room
+    _open_long(j)
+    assert j.open_trade is not None
+
+
+def test_engine_rail_journal_without_firm_limits_has_no_day_gate():
+    j = _engine_rail_journal([-90.0] * 5)
+    j.firm_limits = None
+    _open_long(j)
+    assert j.open_trade is not None

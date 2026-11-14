@@ -1,187 +1,187 @@
 {
  "doc": "docs/architecture/execution_state_equation.md",
  "pins": {
-  "src/config_layer/crt_engine_v2.py:1011": {
+  "src/config_layer/crt_engine_v2.py:1024": {
    "text": "class RangeDetector:",
    "before": "",
    "after": ""
   },
-  "src/config_layer/crt_engine_v2.py:1017": {
+  "src/config_layer/crt_engine_v2.py:1030": {
    "text": "def detect_m15_structural_range(",
    "before": "",
    "after": "self, candles: list[Candle], clock_id: str, session: str"
   },
-  "src/config_layer/crt_engine_v2.py:1039": {
+  "src/config_layer/crt_engine_v2.py:1052": {
    "text": "def compute_atr(self, candles: list[Candle], period: int) -> float:",
    "before": "",
    "after": "if len(candles) < 2:"
   },
-  "src/config_layer/crt_engine_v2.py:1070": {
+  "src/config_layer/crt_engine_v2.py:1083": {
    "text": "def detect_sweep(",
    "before": "",
    "after": "self,"
   },
-  "src/config_layer/crt_engine_v2.py:1652": {
+  "src/config_layer/crt_engine_v2.py:1665": {
    "text": "state.displacement_candle = candle",
    "before": ")",
    "after": "return self._transition("
   },
-  "src/config_layer/crt_engine_v2.py:1842": {
+  "src/config_layer/crt_engine_v2.py:1855": {
    "text": "def try_expansion_to_retest(",
    "before": "",
    "after": "self, state: EngineState, candle: Candle, atr: float,"
   },
-  "src/config_layer/crt_engine_v2.py:198": {
+  "src/config_layer/crt_engine_v2.py:199": {
    "text": "class SweepEvent:",
    "before": "@dataclass",
    "after": "direction: Direction"
   },
-  "src/config_layer/crt_engine_v2.py:2147": {
+  "src/config_layer/crt_engine_v2.py:2160": {
    "text": "state.retest_candle = candle",
    "before": "return False",
    "after": "state.retest_candle_index = state.current_candle_index # [PATCH 6]"
   },
-  "src/config_layer/crt_engine_v2.py:228": {
+  "src/config_layer/crt_engine_v2.py:229": {
    "text": "def final(self) -> float:",
    "before": "@property",
    "after": "values = (*self.weights, self.sweep_score, self.breakout_score,"
   },
-  "src/config_layer/crt_engine_v2.py:2350": {
+  "src/config_layer/crt_engine_v2.py:2363": {
    "text": "def score_sweep(self, sweep: SweepEvent, active_range: Range) -> float:",
    "before": "",
    "after": "base = _policy('engine.sweep.base_score')"
   },
-  "src/config_layer/crt_engine_v2.py:2360": {
+  "src/config_layer/crt_engine_v2.py:2373": {
    "text": "def score_breakout(self, displacement_candle: Candle, atr: float) -> float:",
    "before": "",
    "after": "if not math.isfinite(atr) or atr <= 0 or not math.isfinite(displacement_candle.body_ratio):"
   },
-  "src/config_layer/crt_engine_v2.py:2368": {
+  "src/config_layer/crt_engine_v2.py:2381": {
    "text": "def score_retest(self, retest_candle: Candle, active_range: Range, direction: Direction, atr: float) -> float:",
    "before": "",
    "after": "\"\"\""
   },
-  "src/config_layer/crt_engine_v2.py:2391": {
+  "src/config_layer/crt_engine_v2.py:2404": {
    "text": "def score_time(self, timestamp: datetime) -> float:",
    "before": "",
    "after": "if self.exchange_windows is not None: # [K23 F2] exact per-date exchange windows"
   },
-  "src/config_layer/crt_engine_v2.py:2404": {
+  "src/config_layer/crt_engine_v2.py:2417": {
    "text": "def compute_decay_factor(self, state: EngineState) -> float:",
    "before": "",
    "after": "\"\"\""
   },
-  "src/config_layer/crt_engine_v2.py:2422": {
+  "src/config_layer/crt_engine_v2.py:2435": {
    "text": "def compute_score(self, state: EngineState) -> RiskScore:",
    "before": "",
    "after": "if (state.sweep_event is None or state.active_range is None"
   },
-  "src/config_layer/crt_engine_v2.py:2500": {
+  "src/config_layer/crt_engine_v2.py:2513": {
    "text": "def compute_soft_confirmation(",
    "before": "",
    "after": "self, candle: Candle, state: EngineState"
   },
-  "src/config_layer/crt_engine_v2.py:2593": {
+  "src/config_layer/crt_engine_v2.py:2606": {
    "text": "if self._news_active:",
    "before": "return False, RejectReason.LOW_SCORE, 0.0",
    "after": "return False, RejectReason.NEWS_FILTER, 0.0"
   },
-  "src/config_layer/crt_engine_v2.py:2595": {
+  "src/config_layer/crt_engine_v2.py:2608": {
    "text": "if self._current_spread_pct > self.config.max_spread_pct:",
    "before": "return False, RejectReason.NEWS_FILTER, 0.0",
    "after": "return False, RejectReason.HIGH_SPREAD, 0.0"
   },
-  "src/config_layer/crt_engine_v2.py:2619": {
+  "src/config_layer/crt_engine_v2.py:2632": {
    "text": "if self.config.use_bitnet and self._bitnet_rejects(state, cache=False):",
    "before": "# `candles_since_sweep` at schema v6.0 — the two names are now disjoint at the source).",
    "after": "return False, RejectReason.LOW_SCORE, 0.0"
   },
-  "src/config_layer/crt_engine_v2.py:2633": {
+  "src/config_layer/crt_engine_v2.py:2646": {
    "text": "S = (G ** self.config.conf_alpha) * (C ** self.config.conf_beta)",
    "before": "# Geometric fusion",
    "after": ""
   },
-  "src/config_layer/crt_engine_v2.py:2802": {
+  "src/config_layer/crt_engine_v2.py:2820": {
    "text": "def stop_price(self, state: EngineState) -> Optional[float]:",
    "before": "",
    "after": "\"\"\"The stop `build_trade` would place for the CURRENT state, or None when it cannot be"
   },
-  "src/config_layer/crt_engine_v2.py:2891": {
+  "src/config_layer/crt_engine_v2.py:2910": {
    "text": "def _derive_trade_intent(inputs: dict, breakout_disp_threshold: float,",
    "before": "@staticmethod",
    "after": "direction: \"Direction\") -> str:"
   },
-  "src/config_layer/crt_engine_v2.py:2943": {
+  "src/config_layer/crt_engine_v2.py:2962": {
    "text": "entry = state.retest_candle.close if entry_price is None else entry_price",
    "before": "return None",
    "after": "if entry_price is not None:"
   },
-  "src/config_layer/crt_engine_v2.py:2984": {
+  "src/config_layer/crt_engine_v2.py:3003": {
    "text": "# Rejects when SL lands on the wrong side of entry — happens when the",
    "before": "# ── Inverted SL guard ──────────────────────────────────────────────",
    "after": "# sweep is extremely close to the range boundary, making risk_distance"
   },
-  "src/config_layer/crt_engine_v2.py:3004": {
+  "src/config_layer/crt_engine_v2.py:3038": {
    "text": "risk_dist = abs(entry - sl)",
    "before": "# TP1 uses per-intent multiplier; TP2 uses tp2_atr_multiplier (default 2R).",
    "after": "if state.cached_features is None:"
   },
-  "src/config_layer/crt_engine_v2.py:3012": {
+  "src/config_layer/crt_engine_v2.py:3046": {
    "text": "_tp1_key = f\"tp1_atr_multiplier_{_intent}\"",
    "before": ")",
    "after": "_tp1_mult = getattr(self.config, _tp1_key) # every intent has a declared CRTConfig field"
   },
-  "src/config_layer/crt_engine_v2.py:3021": {
-   "text": "tp2, _reason = self.target2_price(state, entry, sl)",
-   "before": "# `stop_price`: one authority, so a research replay prices the target this method trades.",
+  "src/config_layer/crt_engine_v2.py:3055": {
+   "text": "tp2, _reason = self._target2_from_risk(state, entry, risk_dist)",
+   "before": "# Research replays enter the same target policy through target2_price.",
    "after": "if _reason is not None:"
   },
-  "src/config_layer/crt_engine_v2.py:3080": {
+  "src/config_layer/crt_engine_v2.py:3114": {
    "text": "def update_trade(self, trade: Trade, current_price: float) -> str:",
    "before": "",
    "after": "\"\"\""
   },
-  "src/config_layer/crt_engine_v2.py:3603": {
+  "src/config_layer/crt_engine_v2.py:3637": {
    "text": "def _intrabar_trigger_price(self, trade: Trade, candle: Candle) -> float:",
    "before": "",
    "after": "\"\"\"[trust-layer F2/WS4B] Intrabar high/low-touch trigger price for the active"
   },
-  "src/config_layer/crt_engine_v2.py:3878": {
+  "src/config_layer/crt_engine_v2.py:3912": {
    "text": "def _expansion_stop_breach(self, candle: Candle) -> Optional[float]:",
    "before": "",
    "after": "\"\"\"retest_stop_guard: the stop price when `candle`'s CLOSE has reached it, else None."
   },
-  "src/config_layer/crt_engine_v2.py:4227": {
+  "src/config_layer/crt_engine_v2.py:4262": {
    "text": "if self.state.active_trade and self.state.active_trade.status == \"OPEN\":",
    "before": "if should_reset:",
    "after": "self.log.warning(\"Active trade aborted on reset.\")"
   },
-  "src/config_layer/crt_engine_v2.py:4307": {
+  "src/config_layer/crt_engine_v2.py:4342": {
    "text": "elif self.state.evaluating_soft_conf:",
    "before": "# ── SOFT CONFIRMATION MANIFOLD (replaces binary awaiting_confirmation) ──",
    "after": ""
   },
-  "src/config_layer/crt_engine_v2.py:4392": {
+  "src/config_layer/crt_engine_v2.py:4427": {
    "text": "mid = (rng.h_ref + rng.l_ref) / 2",
    "before": "else self.state.retest_candle.close)",
    "after": "if self.state.direction == Direction.LONG and entry_price > mid:"
   },
-  "src/config_layer/crt_engine_v2.py:4416": {
+  "src/config_layer/crt_engine_v2.py:4451": {
    "text": "elif (",
    "before": "# enabled=false (v2_multi_2026_04) keeps this elif unreachable.",
    "after": "self._parent_crt_enabled"
   },
-  "src/config_layer/crt_engine_v2.py:4472": {
+  "src/config_layer/crt_engine_v2.py:4507": {
    "text": "if _sess_name not in self.config.allowed_sessions:",
    "before": "_sess_name = self._session_name_at(candle)",
    "after": "self.ev_log.record("
   },
-  "src/config_layer/crt_engine_v2.py:4590": {
+  "src/config_layer/crt_engine_v2.py:4634": {
    "text": "elif self.state.soft_conf_candles >= self.config.soft_conf_max_candles:",
    "before": "",
    "after": "# Evaluation window expired — no qualifying manifold found"
   },
-  "src/config_layer/crt_engine_v2.py:497": {
+  "src/config_layer/crt_engine_v2.py:510": {
    "text": "self._expansion_start_idx = candle_index",
    "before": "self._expansion_active = True",
    "after": "self._expansion_start_ts = candle_ts # Phase 3a"
@@ -216,6 +216,31 @@
    "before": "",
    "after": "*,"
   },
+  "src/config_layer/parent_crt.py:102": {
+   "text": "def bias(self) -> Direction:",
+   "before": "@property",
+   "after": "\"\"\"The parent-CRT's directional bias for the M15 bridge (`process_candle`'s"
+  },
+  "src/config_layer/parent_crt.py:112": {
+   "text": "def on_parent_close(self, parent: \"Candle\") -> CRTState:",
+   "before": "",
+   "after": "\"\"\"Feed exactly one newly-closed parent candle. Returns the resulting state."
+  },
+  "src/config_layer/parent_crt.py:152": {
+   "text": "def _become_c1(self, candle: \"Candle\") -> None:",
+   "before": "",
+   "after": "self._range = ParentRange(h_ref=candle.high, l_ref=candle.low, formed_at_index=candle.index)"
+  },
+  "src/config_layer/parent_crt.py:157": {
+   "text": "def _detect_parent_sweep(self, candle: \"Candle\", rng: ParentRange) -> Optional[ParentSweepEvent]:",
+   "before": "",
+   "after": "\"\"\"Boundary-cross-then-close-back-inside, at parent scale. Mirrors"
+  },
+  "src/config_layer/parent_crt.py:169": {
+   "text": "def _directional_impulse_confirmed(self, candle: \"Candle\", sweep: ParentSweepEvent) -> bool:",
+   "before": "",
+   "after": "\"\"\"The F-074 directional displacement contract, reimplemented at parent scale:"
+  },
   "src/config_layer/reset_geometry.py:26": {
    "text": "def evaluate_retrace_extension(",
    "before": "",
@@ -246,7 +271,7 @@
    "before": "",
    "after": "\"\"\""
   },
-  "src/core/engine_runner.py:1086": {
+  "src/core/engine_runner.py:1094": {
    "text": "# Attach routing metadata (read-only — does NOT change the decision)",
    "before": ")",
    "after": "decision_result[\"regime\"] = regime"
@@ -331,47 +356,47 @@
    "before": "if quote.ask-quote.bid > 2*float(specs[symbol]['round_trip_cost']['half_spread']):",
    "after": "if specs[symbol].get('market') == 'SPOT' and side != 'BUY':"
   },
-  "src/research/strategy_execution.py:74": {
-   "text": "cap_usd = rules.capital_inr * journal.account_limits['max_daily_loss_pct'] / 100.0 / rate",
-   "before": "if firm is not None:",
-   "after": "stop_usd = rules.max_sl_inr / rate"
+  "src/research/strategy_execution.py:101": {
+   "text": "if record.closed_at is not None and _naive(record.closed_at).date() == moment.date()",
+   "before": "losses = math.fsum(-min(0.0, float(record.pnl_inr_pre_tax)) for record in journal.closed",
+   "after": "and _naive(record.closed_at) <= moment)"
   },
-  "src/runtime/backtest_v2.py:1496": {
+  "src/runtime/backtest_v2.py:1525": {
    "text": "def on_trade_opened(",
    "before": "",
    "after": "self, trade: Trade, candle: Candle, candle_index: int,"
   },
-  "src/runtime/backtest_v2.py:1523": {
+  "src/runtime/backtest_v2.py:1552": {
    "text": "entry_fill = trade.entry_price + _sgn * self.cost_model.entry_leg_price()",
    "before": "# Measured basis: half spread + commission + entry slippage, the admission's entry leg.",
    "after": "else:"
   },
-  "src/runtime/backtest_v2.py:1534": {
+  "src/runtime/backtest_v2.py:1563": {
    "text": "_min_sl_dist = self.sl_atr_buffer * atr",
    "before": "# the resolved CRTConfig) instead of duplicating it as a 0.2 literal.",
    "after": "_raw_sl_dist = abs(entry_fill - trade.sl_price)"
   },
-  "src/runtime/backtest_v2.py:1570": {
+  "src/runtime/backtest_v2.py:1599": {
    "text": "if self.net_target_policy is not None:",
    "before": "_nt_detail: dict = {}",
    "after": "if self._tp1_fraction is None:"
   },
-  "src/runtime/backtest_v2.py:2120": {
+  "src/runtime/backtest_v2.py:2175": {
    "text": "def _resolve_exit(",
    "before": "",
    "after": "action: str, t, trade_status: str, candle: \"Candle\","
   },
-  "src/runtime/backtest_v2.py:4600": {
-   "text": "# Pass CRT-determined direction so ultron_gate doesn't reject",
-   "before": "_feat_map_er[\"_data_integrity\"] = \"real\"",
-   "after": "# with \"<regime>_no_direction\" when breakout/trap are tied."
+  "src/runtime/backtest_v2.py:4743": {
+   "text": "_feat_map_er[\"direction\"] = _dir_int",
+   "before": "if _dir_int is not None:",
+   "after": "_feat_map_er[\"signal_dir\"] = _dir_int"
   },
-  "src/runtime/backtest_v2.py:895": {
+  "src/runtime/backtest_v2.py:919": {
    "text": "def position_size(self, entry: float, sl: float, pip_size: float, *,",
    "before": "",
    "after": "stop_exit_cost: float = 0.0) -> float:"
   },
-  "src/runtime/backtest_v2.py:906": {
+  "src/runtime/backtest_v2.py:930": {
    "text": "risk_distance = abs(entry - sl) + stop_exit_cost",
    "before": "\"\"\"",
    "after": "if risk_distance == 0:"
@@ -380,6 +405,11 @@
    "text": "engine_outputs = EngineRunner(engine_config).run(engine_input, context)",
    "before": "engine_config[\"instrument\"] = _orch_pair",
    "after": ""
+  },
+  "src/runtime/parent_crt_feed.py:131": {
+   "text": "def push(self, candle) -> bool:",
+   "before": "",
+   "after": "\"\"\"Feed one child candle. Returns True iff a parent just closed and the"
   },
   "src/structure/predicates.py:71": {
    "text": "def swept_high(high: float, close: float, h_ref: float) -> bool:",

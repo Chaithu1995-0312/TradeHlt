@@ -149,3 +149,35 @@ def test_card9_dynamic_threshold():
     for f in (0.9,) * 10:
         t.update(f)
     assert t.compute() == pytest.approx(0.65)                     # clipped to the maximum
+
+
+# Card 11 — H4 PARENT: C1 range, C2 sweep (SP-001), C3 impulse away from the sweep (SP-002) ⇒ bP;
+# bP ≠ 0 only in DISTRIBUTION_C3 and for one parent candle
+def test_card11_parent_bias():
+    from config_layer.parent_crt import ParentCRTTrack
+    from config_layer.state_identity import CRTState
+
+    def track_after(*candles):
+        t = ParentCRTTrack()
+        for i, (o, h, l, c) in enumerate(candles):
+            t.on_parent_close(_candle(i, o, h, l, c))
+        return t
+
+    c1 = (100, 110, 90, 100)                                       # row 1: ph = 110, pl = 90
+    t = track_after(c1)
+    assert t.state == CRTState.RANGE_C1 and (t.range.h_ref, t.range.l_ref) == (110, 90) and t.bias == Direction.NONE
+    # row 2: low swept and closed back inside ⇒ C2 LONG at the low; bias still 0
+    t = track_after(c1, (95, 100, 90 - EPS, 90 + EPS))
+    assert t.state == CRTState.MANIPULATION_C2 and t.sweep.direction == Direction.LONG and t.bias == Direction.NONE
+    assert track_after(c1, (95, 100, 90, 95)).state == CRTState.RANGE_C1          # touching pl is not beyond it
+    # both sides swept: the high is checked first ⇒ SHORT (unlike Card 1 row 4)
+    assert track_after(c1, (100, 111, 89, 100)).sweep.direction == Direction.SHORT
+    # row 3: bullish close above the sweep price ⇒ C3, bP = LONG; a bearish candle sends it back to C1
+    sweep = (95, 100, 89, 92)
+    t = track_after(c1, sweep, (92, 99, 91, 98))
+    assert t.state == CRTState.DISTRIBUTION_C3 and t.bias == Direction.LONG
+    assert track_after(c1, sweep, (98, 99, 91, 92)).bias == Direction.NONE
+    assert track_after(c1, sweep, (88, 89, 87, 88.5)).state == CRTState.RANGE_C1   # bullish but not above the sweep price
+    # rows 4–5: the candle after C3 restarts the range, so the bias lasts one parent candle
+    t = track_after(c1, sweep, (92, 99, 91, 98), (98, 101, 97, 100))
+    assert t.state == CRTState.RANGE_C1 and t.bias == Direction.NONE and (t.range.h_ref, t.range.l_ref) == (101, 97)

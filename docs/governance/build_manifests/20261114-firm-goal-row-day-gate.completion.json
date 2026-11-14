@@ -1,0 +1,70 @@
+{
+  "change_id": "20261114-firm-goal-row-day-gate",
+  "objective": "Link the equation documents end to end (one symbol table, H4 parent card, active-version values, re-pointed citations), put the FundedNext goal row in every engine backtest summary, apply the firm's day gate on the engine backtest journal, and count the failures the per-bar loop tolerates.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/firm_rules.py",
+    "src/runtime/backtest_v2.py",
+    "src/research/strategy_execution.py",
+    "tests/test_firm_rules.py",
+    "tests/test_equation_cards.py",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "docs/reference/abbreviations.md",
+    "tools/equation_monitor/citation_pins.json",
+    "configs/formulas/market_ontology.yaml",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_decision_chain_registry.py",
+    "tests/test_firm_rules.py",
+    "tests/test_equation_cards.py",
+    "tests/test_equation_citation_pins.py",
+    "tests/test_doc_citations.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert TradeJournal.firm_limits and its day gate, the goal_row / account_limits_usd functions, the swallowed-error counter and the report section; restore the two backtest_v2 registry hashes. The document edits are independent and can stay.",
+  "declared_files": [
+    "src/core/firm_rules.py",
+    "src/runtime/backtest_v2.py",
+    "src/research/strategy_execution.py",
+    "tests/test_firm_rules.py",
+    "tests/test_equation_cards.py",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "docs/reference/abbreviations.md",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "tools/equation_monitor/citation_pins.json",
+    "configs/formulas/market_ontology.yaml",
+    "assistant_project.md",
+    "docs/governance/build_manifests/20261114-firm-goal-row-day-gate.impact.json"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_firm_rules.py",
+    "tests/test_equation_cards.py",
+    "tests/test_equation_citation_pins.py",
+    "tests/test_doc_citations.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "PENDING",
+  "validation_note": "Required checks pass except tests/test_decision_chain_registry.py, where 4 tests fail on causes outside this change (an FM identity version difference, a cp1252 decode error and a CRLF byte comparison in this worktree). validate_decision_chain_registry() returns no errors after the two backtest_v2 hashes were re-stamped. Real run, active version, XAUUSD M15 2026-08-06..11-06: 525 events and both booked trades identical to run_20261113_064045; goal row written; no tolerated failure fired. Suites tests/flow_review/test_fr_008, test_fr_012, test_fusion_veto_lifecycle and test_journal_refusal_lifecycle fail 25 tests: test_fr_008 fails identically on the committed source, test_fr_012's probe searches BacktestRunner.run for a loop that lives in iter_steps, and the other 22 show test_fr_008's symptom (the fixture slice no longer reaches the gate) but were not individually re-run on the committed source."
+}

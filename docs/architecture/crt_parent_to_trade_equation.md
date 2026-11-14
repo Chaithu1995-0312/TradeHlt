@@ -4,18 +4,20 @@ Recorded 2026-11-13. Baseline observed in the checkout is the version selected b
 
 ## Flow and variables
 
+Symbols follow the one table in [Execution State Equation, section 12 Notation](execution_state_equation.md) (2026-11-14): `d` direction, `s` the sweep bar's extreme, `D_C` the displacement bar's close, `M = abs(D_C - s)`, `E` entry, `SL` stop, `r` the stop distance, `m1` the TP1 multiple, `bP` the H4 parent bias. A result written in R is a price move divided by `r`. The H4 parent's own step-by-step rows are Card 11 of that document.
+
 | Stage | Equation or decision | Evidence to retain |
 |---|---|---|
 | H4 parent | C1 sets a range. C2 sweeps an edge. C3 confirms bias bP in {-1, +1}. Outside C3 the bias is 0. At M15 approval, allow bP = 0 or bP = d. | Parent candle identity, bias and availability timestamp |
 | M15 sweep | A single low sweep gives d = +1 and wick s = low. A single high sweep gives d = -1 and wick s = high. A dual sweep produces no M15 sweep event. | Setup identity, direction, sweep candle, wick and range identity |
-| Displacement | A body in direction d and a close beyond s in direction d must also pass the engine's checks: body >= 1.2 * ATR (`atr_min_displacement`), body ratio >= 0.65 (`params.body_ratio_min`), candle range >= 1.0 * ATR (`params.atr_multiplier_min`), and the sweep no older than 40 bars (`max_sweep_age_candles`). Retain displacement close D. | Displacement candle and ATR at that check |
-| Expansion | A candle in direction d must close beyond D. With positive ATR, d * (C - D) must be at least 0.3 * ATR (`params.expansion_atr_min_distance`). | Expansion observation and its ATR |
-| Reset geometry | M = abs(D - s). For M > 0 the adverse retracement is d * (D - C) / M and the extension is d * (C - s) / M. Reset when the retracement is above 0.786 (`retrace_reset_pct`, strict) or the extension reaches 2.618 (`extension_reset_fib`). The logged reason strings still read "50% retrace hit" and "1.618 extension hit": they are kept for the terminal-reason map and do not state the thresholds. Apply the registered reset policy with its state and clock guards. | Sweep wick and displacement close shared across both checks |
+| Displacement | A body in direction d and a close beyond s in direction d must also pass the engine's checks: body >= 1.2 * ATR (`atr_min_displacement`), body ratio >= 0.65 (`params.body_ratio_min`), candle range >= 1.0 * ATR (`params.atr_multiplier_min`), and the sweep no older than 40 bars (`max_sweep_age_candles`). Retain displacement close D_C. | Displacement candle and ATR at that check |
+| Expansion | A candle in direction d must close beyond D_C. With positive ATR, d * (C - D_C) must be at least 0.3 * ATR (`params.expansion_atr_min_distance`). | Expansion observation and its ATR |
+| Reset geometry | M = abs(D_C - s). For M > 0 the adverse retracement is d * (D_C - C) / M and the extension is d * (C - s) / M. Reset when the retracement is above 0.786 (`retrace_reset_pct`, strict) or the extension reaches 2.618 (`extension_reset_fib`). The logged reason strings still read "50% retrace hit" and "1.618 extension hit": they are kept for the terminal-reason map and do not state the thresholds. Apply the registered reset policy with its state and clock guards. | Sweep wick and displacement close shared across both checks |
 | Swept-edge retest | With the active RANGE edges h_ref and l_ref (not the retest bar's high and low), depth = C_r - l_ref for a long and h_ref - C_r for a short. The active band is 0.1 * ATR (`retest_min_depth_atr_fraction`) through max(0.15 * (h_ref - l_ref), 0.3 * ATR) (`params.retest_depth_max`, `params.retest_atr_depth_fraction`), with the separate displacement-strength check (FM-028 <= 2.0). Source: `retest_geometry.py` `evaluate_retest_geometry`. | Retest bar, active range, ATR and cached features |
 | Approval | Apply engine confirmation and decision gates. At approval a, E = C_a. With m = (h_ref + l_ref) / 2 of the active RANGE (not the approval bar), the range position condition is d * (E - m) <= 0: a long must enter at or below the midpoint, a short at or above it. Source: `crt_engine_v2.py` range position filter. Apply the recorded H4 bias available at a. | Decision bar and result, approval range, approval ATR and H4 evidence |
-| Trade plan | SL = s - d * (0.2 * ATR_a). R = d * (E - SL). Reject R <= 0. TP1 = E + d * k1 * R. TP2 = E + d * 2 * R. | Initial entry, stop, risk distance, targets and intent |
+| Trade plan | SL = s - d * (0.2 * ATR_a). r = d * (E - SL). Reject r <= 0. TP1 = E + d * m1 * r. TP2 = E + d * 2 * r. | Initial entry, stop, risk distance, targets and intent |
 
-The active TP1 multiples k1 are 0.8 for pullback, 1.0 for reversal, 1.2 for liquidity sweep and 1.5 for breakout. The legacy config key names say ATR, while the target calculation uses initial R. Account admission, fills and outcomes are downstream of price construction.
+The active TP1 multiples m1 are 0.8 for pullback, 1.0 for reversal, 1.2 for liquidity sweep and 1.5 for breakout. The legacy config key names say ATR, while the target calculation uses the initial stop distance r. Account admission, fills and outcomes are downstream of price construction.
 
 ## Reuse and policy boundaries
 
@@ -54,7 +56,7 @@ This comparison establishes parity on the recorded XAUUSD window. Repository-wid
 |---|---|
 | CRT, HTF, H4, M15 | CRT state machine, higher timeframe, four-hour parent, and 15-minute execution bars |
 | OHLCV, EMA, ATR | Open, high, low, close, volume. Exponential moving average. Average true range. |
-| E, SL, R, TP1, TP2 | Entry, stop loss, initial price distance from entry to stop, and first and second take-profit prices |
+| E, SL, r, TP1, TP2 | Entry, stop loss, initial price distance from entry to stop, and first and second take-profit prices |
 | FM, SP, TRS | Formula identity, structural predicate, and trading concept contract |
 
 CRT uses the registered sweep and transition predicates, FM-074 absolute ATR, FM-240 expansion distance, FM-241 extension level and FM-236/242/243 approval scores. TRS-04, TRS-05 and TRS-06 own entry, stop and target semantics. The candidate prices the plan at the approval close and passes it to EngineRunner for a separate admission decision.
@@ -137,7 +139,7 @@ In the historical window the combined rule raised mean gross R from +0.085530 to
 
 ### FM-302 timing candidate
 
-Let A = elapsed seconds from SWEEP to DISPLACEMENT and B = elapsed seconds from EXPANSION to RETEST. The inactive timing candidate adds the admission condition A >= 17,550 AND B >= 22,500. It uses the four recorded setup timestamps. Missing time, mixed timestamp awareness or invalid stage order produces a timing-specific refusal. The prior equation candidate supplies the control configuration. Entry, SL, TP1, TP2, session rules and account policy are inherited.
+Let T_sd = elapsed seconds from SWEEP to DISPLACEMENT and T_er = elapsed seconds from EXPANSION to RETEST. The inactive timing candidate adds the admission condition T_sd >= 17,550 AND T_er >= 22,500. It uses the four recorded setup timestamps. Missing time, mixed timestamp awareness or invalid stage order produces a timing-specific refusal. The prior equation candidate supplies the control configuration. Entry, SL, TP1, TP2, session rules and account policy are inherited.
 
 #### Backtest result
 

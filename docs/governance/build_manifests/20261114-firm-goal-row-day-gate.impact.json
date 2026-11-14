@@ -1,0 +1,37 @@
+{
+  "change_id": "20261114-firm-goal-row-day-gate",
+  "objective": "Link the equation documents end to end (one symbol table, H4 parent card, active-version values, re-pointed citations), put the FundedNext goal row in every engine backtest summary, apply the firm's day gate on the engine backtest journal, and count the failures the per-bar loop tolerates.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE"
+  ],
+  "affected_files": [
+    "src/core/firm_rules.py",
+    "src/runtime/backtest_v2.py",
+    "src/research/strategy_execution.py",
+    "tests/test_firm_rules.py",
+    "tests/test_equation_cards.py",
+    "docs/architecture/execution_state_equation.md",
+    "docs/architecture/target_state_equation.md",
+    "docs/architecture/crt_parent_to_trade_equation.md",
+    "docs/reference/abbreviations.md",
+    "tools/equation_monitor/citation_pins.json",
+    "configs/formulas/market_ontology.yaml",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_candle_math.py",
+    "tests/test_derived_math.py",
+    "tests/test_formula_registry.py",
+    "tests/test_gate2b_closure.py",
+    "tests/test_decision_chain_registry.py",
+    "tests/test_firm_rules.py",
+    "tests/test_equation_cards.py",
+    "tests/test_equation_citation_pins.py",
+    "tests/test_doc_citations.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert TradeJournal.firm_limits and its day gate, the goal_row / account_limits_usd functions, the swallowed-error counter and the report section; restore the two backtest_v2 registry hashes. The document edits are independent and can stay."
+}

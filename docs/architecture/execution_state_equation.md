@@ -252,19 +252,44 @@ Script: `scripts/analysis/equation_validation.py` (SCR-520). `run` executes the 
 
 The core rules as short OHLC equations, read from the shared rule files that the engine, the resolver and the combined constructor all call. The walk order is **SP-010** (`STRUCTURAL_WALK__CRT_M15_EXECUTION`): sweep → displacement → expansion → retest. These cards describe **what the code does today**; they are not a recommendation.
 
-- **Values:** resolved for XAUUSD on `v2_htfcrt_2026_08` via `load_prod_config_from_registry` (2026-10-29).
+- **Values:** the active version `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11` (active since 2026-11-12; rows re-pointed to it 2026-11-14, each value read from that config). The cards were first resolved on `v2_htfcrt_2026_08` (2026-10-29); a row whose value differs between the two says so.
 - **Reviewed:** Codex and Grok, one single-turn call each (2026-10-29). Every claim either bot made was re-checked against source before it went into a card.
 - **Registry column:** an `SP-*` id means the equation is registered in `configs/formulas/market_ontology.yaml` and reused here. `UNREGISTERED` means the equation exists only in code (tracked in §12.1).
 - **Order matters:** within a card, conditions are checked top to bottom and the first failure wins. `[skip …]` names the case where a condition is not evaluated at all.
 
-**Notation.** `O H L C` = current bar. `h`, `l` = active HTF range high / low. `A` = `state.atr_abs` (ATR in price units, current bar). `d` = +1 LONG, −1 SHORT. `s` = swept price, `t_s` = sweep bar index. `D` = displacement bar (`D_O D_H D_L D_C`). Definitions: `|C−O|` = body (`candle_math.body_size`); `H−L` = range (FM-002; the engine's `Candle.wick_size` is the full range despite its name); `|C−O|/(H−L)` = body ratio (FM-010).
+**Notation — one meaning per symbol (2026-11-14).** The cards, `target_state_equation.md` and `crt_parent_to_trade_equation.md` share this table. Sections 1–9 describe the retired module and keep their own symbols (`E_t`, `T`, `W`, `ρ` there are not the ones below).
+
+| Symbol | Meaning |
+|---|---|
+| `O H L C` | open, high, low, close of the current M15 bar |
+| `t`, `ts` | bar index, bar timestamp |
+| `h`, `l` | high and low of the active range (the completed HTF child window) |
+| `A` | ATR in price units on the current bar (`state.atr_abs`, FM-040) |
+| `d` | direction: +1 LONG, −1 SHORT |
+| `s`, `t_s` | the sweep bar's extreme (the swept price) and the sweep bar's index |
+| `D`; `D_O D_H D_L D_C` | the displacement bar; its open, high, low, close |
+| `M` | impulse size, `abs(D_C − s)` |
+| `Rb`, `t_Rb` | the retest bar and its index |
+| `pb` | pullback ratio FM-096 (Card 4 row 5) |
+| `bP` | parent-timeframe (H4) bias: +1, −1 or 0 (Card 11) |
+| `G`, `Cf`, `S` | approval scores: setup score, confirmation score, combined score (Card 6) |
+| `E`, `SL`, `TP1`, `TP2` | entry, stop and target prices |
+| `r` | stop distance in price, `abs(E − SL)`; a result written in R is a price move divided by `r` |
+| `m1` | TP1 multiple of `r` |
+| `E_f`, `c_entry`, `c_stop` | fill price; entry cost leg; stop-exit cost leg (Card 8) |
+| `K`, `SL_max` | account capital; the account's stop budget (Card 8) |
+| `k`, `k_0` | HTF clock id; the clock id the range was founded on |
+| `q`, `Z_t` | current CRT state; the engine's memory after bar `t` |
+| `F`, `τ` | fused engine-gate score and its threshold (Card 9) |
+
+Definitions: `|C−O|` = body (`candle_math.body_size`); `H−L` = range (FM-002; the engine's `Candle.wick_size` is the full range despite its name); `|C−O|/(H−L)` = body ratio (FM-010). Changed 2026-11-14 so no letter carries two meanings: the retest bar was `R` (now `Rb`), the confirmation score was `C` (now `Cf`), the pullback ratio was `r` (now `pb`), the engine memory was `S_t` (now `Z_t`), and the walk function was `F` (now `Walk`).
 
 ### 12.0 Equation inputs and outputs
 
 The whole walk is one equation, applied once per bar; the current state `q` picks which card runs:
 
 ```
-S_t , why_t = F( S_{t-1} , bar_t , ctx_t ; θ )
+Z_t , why_t = Walk( Z_{t-1} , bar_t , ctx_t ; θ )
 ```
 
 **Inputs**
@@ -272,15 +297,15 @@ S_t , why_t = F( S_{t-1} , bar_t , ctx_t ; θ )
 | Group | Symbol | Meaning | Source |
 |---|---|---|---|
 | Bar | `O H L C`, `t`, `ts` | current M15 bar, its index, its timestamp | admitted corpus |
-| Context (computed per bar, outside the cards) | `A` | ATR in price units: simple mean of the last 14 true ranges (FM-040) | `src/config_layer/crt_engine_v2.py:1039` `compute_atr` |
-| | `h`, `l` | active range high / low (max high / min low of the completed HTF child window) | `src/config_layer/crt_engine_v2.py:1017` `detect_m15_structural_range` |
+| Context (computed per bar, outside the cards) | `A` | ATR in price units: simple mean of the last 14 true ranges (FM-040) | `src/config_layer/crt_engine_v2.py:1052` `compute_atr` |
+| | `h`, `l` | active range high / low (max high / min low of the completed HTF child window) | `src/config_layer/crt_engine_v2.py:1030` `detect_m15_structural_range` |
 | | `k` | HTF clock id; changes every 16 M15 bars (`htf_candles_per_range`) | HTFBuilder |
-| Config `θ` | — | thresholds on the cards, plus expansion TTL 495 bars / 124 h, shadow TTL 4, stop buffer 0.2 | `v2_htfcrt_2026_08` |
-| Memory `S_{t-1}` | `q` | current state | EngineState |
-| | `d`, `s`, `t_s`, `dbl` | direction, swept price, sweep bar index, double-sweep flag | `src/config_layer/crt_engine_v2.py:198` `SweepEvent` |
-| | `D` = `D_O D_H D_L D_C` | displacement bar | `src/config_layer/crt_engine_v2.py:1652` |
-| | `t_E`, `ts_E` | expansion start bar / time | `src/config_layer/crt_engine_v2.py:497` |
-| | `R`, `t_R` | retest bar and index | `src/config_layer/crt_engine_v2.py:2147` |
+| Config `θ` | — | thresholds on the cards, plus expansion TTL 495 bars / 124 h, shadow TTL 4, stop buffer 0.2 | the active version (see **Values** above) |
+| Memory `Z_{t-1}` | `q` | current state | EngineState |
+| | `d`, `s`, `t_s`, `dbl` | direction, swept price, sweep bar index, double-sweep flag | `src/config_layer/crt_engine_v2.py:199` `SweepEvent` |
+| | `D` = `D_O D_H D_L D_C` | displacement bar | `src/config_layer/crt_engine_v2.py:1665` |
+| | `t_E`, `ts_E` | expansion start bar / time | `src/config_layer/crt_engine_v2.py:510` |
+| | `Rb`, `t_Rb` | retest bar and index | `src/config_layer/crt_engine_v2.py:2160` |
 | | `k_0` | clock id the range was founded on | active range |
 | | `(d*, D*, ttl)` | shadow memory (pending displacement) | shadow memory |
 | | `live` | a trade is OPEN or at TP1 | active trade |
@@ -292,9 +317,9 @@ S_t , why_t = F( S_{t-1} , bar_t , ctx_t ; θ )
 | Card | Pass: `q` becomes | Memory written | Fail |
 |---|---|---|---|
 | 1 SWEEP | SWEEP (SHADOW_PENDING if shadow memory matches) | `d, s, t_s, dbl` | stay RANGE |
-| 2 DISPLACEMENT | DISPLACEMENT | `D` | stay SWEEP; sweep older than 20 bars expires |
+| 2 DISPLACEMENT | DISPLACEMENT | `D` | stay SWEEP; sweep older than 40 bars expires |
 | 3 EXPANSION | EXPANSION | `t_E, ts_E` | stay DISPLACEMENT |
-| 4 RETEST | RETEST | `R, t_R` | stay EXPANSION |
+| 4 RETEST | RETEST | `Rb, t_Rb` | stay EXPANSION |
 | 5 RESET / TTL / stop | RANGE (EXPIRED → RANGE on TTL) | all memory above cleared | no change |
 
 `why_t` = the first failing condition, written as `card.row` (e.g. `2.4`). The code already returns it for card 2 (`DisplacementCheck.failure_reason`, `src/config_layer/crt_transition_ops.py:40`); it becomes an output of every card so validation can report a value per equation term.
@@ -305,10 +330,10 @@ S_t , why_t = F( S_{t-1} , bar_t , ctx_t ; θ )
 
 | Condition | Registry | Source |
 |---|---|---|
-| precondition: an active range exists | — | `src/config_layer/crt_engine_v2.py:1011` |
+| precondition: an active range exists | — | `src/config_layer/crt_engine_v2.py:1024` |
 | `H > h ∧ C < h` ⇒ `d = −1`, `s = H` | SP-001 | `src/structure/predicates.py:71` |
 | `L < l ∧ C > l` ⇒ `d = +1`, `s = L` | SP-001 | `src/structure/predicates.py:83` |
-| both true on one bar ⇒ **no sweep**, the bar stays RANGE (changed 2026-11-11, C1.4; before: SHORT because the high was checked first) | UNREGISTERED | `src/config_layer/crt_engine_v2.py:1070` `detect_sweep` |
+| both true on one bar ⇒ **no sweep**, the bar stays RANGE (changed 2026-11-11, C1.4; before: SHORT because the high was checked first) | UNREGISTERED | `src/config_layer/crt_engine_v2.py:1083` `detect_sweep` |
 
 ### Card 2 — DISPLACEMENT · SWEEP → DISPLACEMENT
 
@@ -318,7 +343,7 @@ S_t , why_t = F( S_{t-1} , bar_t , ctx_t ; θ )
 | 2 | `d·(C − O) > 0` — bar moves away from the swept side | — | SP-002 | `src/structure/predicates.py:95` |
 | 3 | `d·(C − s) > 0` — close clears the swept level `[skip if no sweep price]` | — | SP-002 (F-074) | `src/structure/predicates.py:95` |
 | 4 | `|C − O| ≥ 1.2·A` | `atr_min_displacement` | SP-015 | `src/config_layer/crt_transition_ops.py:55` |
-| 5 | `t − t_s ≤ 20` `[skip if no sweep index]` | `max_sweep_age_candles` | SP-015 | `src/config_layer/crt_transition_ops.py:50` |
+| 5 | `t − t_s ≤ 40` `[skip if no sweep index]` (20 on `v2_htfcrt_2026_08`) | `max_sweep_age_candles` | SP-015 | `src/config_layer/crt_transition_ops.py:50` |
 | 6 | `|C − O| / (H − L) ≥ 0.65` | `body_ratio_min` | SP-015 | `src/config_layer/crt_transition_ops.py:55` |
 | 7 | `(H − L) ≥ 1.0·A` `[skip if A ≤ 0]` | `atr_multiplier_min` | SP-015 | `src/config_layer/crt_transition_ops.py:55` |
 
@@ -343,7 +368,7 @@ Equivalent single form when `A > 0`: `d·(C − O) > 0 ∧ d·(C − D_C) ≥ 0.
 | 2 | `depth ≥ 0.1·A` `[A ≤ 0 ⇒ floor = 0]` | `retest_min_depth_atr_fraction` | SP-003 | `src/config_layer/retest_geometry.py:49` |
 | 3 | `depth ≤ max(0.15·(h − l), 0.3·A)` `[A ≤ 0 ⇒ 0.15·(h − l)]` | `retest_depth_max`, `retest_atr_depth_fraction` | SP-003 | `src/config_layer/retest_geometry.py:49` |
 | 4 | `(D_H − D_L) / A ≤ 2.0` — displacement not overextended; `A` is the **current** ATR, not the displacement bar's `[skip if no D range or A ≤ 0]` | `max_displacement_strength` | SP-003 | `src/config_layer/retest_geometry.py:49` |
-| 5 | precondition: an active range exists; `retest_reference = swept_edge` ⇒ rows 1–4 decide; `= displacement_pullback` ⇒ `r = FM-096(C, D_O, D_C)` finite, `pullback_min ≤ r ≤ pullback_max` (inclusive), then row 4; a pass commits the RETEST | `setup.retest_reference` (`swept_edge` on active and the target line), `pullback_retest_depth_min/max` | SP-017 | `src/config_layer/crt_engine_v2.py:1842` `try_expansion_to_retest`, `src/config_layer/retest_geometry.py:55` |
+| 5 | precondition: an active range exists; `retest_reference = swept_edge` ⇒ rows 1–4 decide; `= displacement_pullback` ⇒ `pb = FM-096(C, D_O, D_C)` finite, `pullback_min ≤ pb ≤ pullback_max` (inclusive), then row 4; a pass commits the RETEST | `setup.retest_reference` (`swept_edge` on active and the target line), `pullback_retest_depth_min/max` | SP-017 | `src/config_layer/crt_engine_v2.py:1855` `try_expansion_to_retest`, `src/config_layer/retest_geometry.py:55` |
 
 Rows 1–4 are the geometry; row 5 is the rest of `try_expansion_to_retest` (extracted 2026-11-11, EQC-06). The commit itself (`_commit_retest`, cache and transition) is state handling, not an equation. The soft confirmation that follows is Card 6.
 
@@ -353,27 +378,27 @@ Rows 1–4 are the geometry; row 5 is the rest of `try_expansion_to_retest` (ext
 |---|---|---|---|---|
 | 1 | no active range ⇒ no reset | — | SP-016 | `src/config_layer/crt_transition_ops.py:110` |
 | 2 | a trade is live (OPEN / TP1) ⇒ no reset | — | SP-016 | `src/config_layer/crt_transition_ops.py:110` |
-| 3 | HTF clock changed ⇒ state ∈ {EXPANSION, RETEST}: **no reset of any kind** (rows 4–5 are skipped too); state = SWEEP and `htf_reset_exempt_sweep`: no reset; state = DISPLACEMENT and `htf_reset_exempt_displacement`: this row does not reset, rows 4–5 still apply; otherwise RESET | `htf_reset_exempt_sweep = false`, `htf_reset_exempt_displacement = false` (active; both true on `v2_htfcrt_throughput_2026_11`) | SP-016 | `src/config_layer/crt_transition_ops.py:110` |
-| 4 | same clock: `retrace = d·(D_C − C) / |D_C − s| > 0.5` ⇒ RESET (only counted when price is back past `D_C`; `s` = the sweep bar's wick; strict) `[skip if no D, no sweep price, or D_C = s]` — changed 2026-11-11 (C5.4, TRS-03); before: the displacement body `|D_C − D_O|` and `≥` | `retrace_reset_pct` | SP-012 | `src/config_layer/reset_geometry.py:26` |
-| 5 | same clock: `d·(C − s) ≥ 1.618·|D_C − s|` ⇒ RESET `[skip if no D or no sweep price]` | `extension_reset_fib` | SP-012 (level FM-241) | `src/config_layer/reset_geometry.py:26` |
+| 3 | HTF clock changed ⇒ state ∈ {EXPANSION, RETEST}: **no reset of any kind** (rows 4–5 are skipped too); state = SWEEP and `htf_reset_exempt_sweep`: no reset; state = DISPLACEMENT and `htf_reset_exempt_displacement`: this row does not reset, rows 4–5 still apply; otherwise RESET | `htf_reset_exempt_sweep = true`, `htf_reset_exempt_displacement = true` (active: the HTF flip spares SWEEP, and DISPLACEMENT keeps rows 4–5; both false on `v2_htfcrt_2026_08`) | SP-016 | `src/config_layer/crt_transition_ops.py:110` |
+| 4 | same clock: `retrace = d·(D_C − C) / |D_C − s| > 0.786` ⇒ RESET (only counted when price is back past `D_C`; `s` = the sweep bar's wick; strict; 0.5 on `v2_htfcrt_2026_08`) `[skip if no D, no sweep price, or D_C = s]` — changed 2026-11-11 (C5.4, TRS-03); before: the displacement body `|D_C − D_O|` and `≥` | `retrace_reset_pct` | SP-012 | `src/config_layer/reset_geometry.py:26` |
+| 5 | same clock: `d·(C − s) ≥ 2.618·|D_C − s|` ⇒ RESET (1.618 on `v2_htfcrt_2026_08`) `[skip if no D or no sweep price]` | `extension_reset_fib` | SP-012 (level FM-241) | `src/config_layer/reset_geometry.py:26` |
 
 ### Card 6 — APPROVAL · RETEST → approved candidate (soft confirmation)
 
-Runs on each bar after the retest while `evaluating_soft_conf` is set (`src/config_layer/crt_engine_v2.py:4307`). First failure wins.
+Runs on each bar after the retest while `evaluating_soft_conf` is set (`src/config_layer/crt_engine_v2.py:4342`). First failure wins.
 
 | # | Condition | Value | Registry | Source |
 |---|---|---|---|---|
-| 1 | no news window active | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2593` |
-| 2 | spread ≤ `max_spread_pct` | 0.05 | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2595` |
-| 3 | BitNet score ≥ threshold `[skip: use_bitnet = false]` | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2619` |
-| 4 | `G = (0.35·sweep + 0.25·breakout + 0.20·retest + 0.20·time) × decay` (components: row 4a) | `risk_score_weights`, `score_decay_lambda` 0.05 | FM-236 (assembly FM-237) | `src/config_layer/crt_engine_v2.py:228` `RiskScore.final`, `:2422` |
-| 4a | `sweep = clip(base + bonus·dbl − min(|s − ref| / size, cap), 0, 1)` (`ref`, `size` frozen at the sweep); `breakout = w_b·min(BR_D, 1) + w_a·min(((D_H − D_L)/A)/sat, 1)`; `retest = clip(1 − max(0, depth_R)/ceiling, 0, 1)`; `time` = overlap / single / none by how many session windows hold the **retest** bar (`start ≤ t < end`); `decay = exp(−0.05·bars since the retest)` | `engine.sweep.*`, `engine.breakout.*`, `engine.time_score.*` | sweep FM-169, breakout FM-168, retest FM-239, time FM-170, decay FM-238 | `src/config_layer/crt_engine_v2.py:2350` `score_sweep`, `:2360`, `:2368`, `:2391`, `:2404` |
-| 5 | `C = max(0.2, 0.7·(0.35·f_body + 0.35·f_mom + 0.15·f_dist + 0.15·f_disp) + 0.3·min(f_body, f_mom))` with `f_body = min(1, BR/0.6)`, `f_mom = clip(d·(EMA_f − EMA_s)/A, 0, 1)`, `f_dist = exp(−(depth/ceiling)²)`, `f_disp = min(1, abs(D_C − D_O)/(1.5·A))` | `conf_weights`, `weak_link_weight`, `conf_floor`, `confirmation_body_min` | FM-242 (components FM-155–158) | `src/config_layer/crt_engine_v2.py:2500` `compute_soft_confirmation` |
-| 6 | `S = G^0.7 · C^0.3 ≥ 0.3` (tier 2; tier 1 at 0.75) — shadow candidates use `S·exp(−λ·age)` | `conf_alpha`, `conf_beta`, `tier_2_threshold`, `tier_1_threshold` | FM-243 | `src/config_layer/crt_engine_v2.py:2633` |
-| 7 | entry in the right half of the range: LONG `E ≤ (h+l)/2`, SHORT `E ≥ (h+l)/2`, else RESET | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4392` |
-| 8 | parent-timeframe bias agrees (`parent_crt.enabled = true`; objective gate off) else RESET | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4416` |
-| 9 | approval bar's session ∈ {LONDON, NEWYORK, OVERLAP} else RESET (here `start ≤ t ≤ end`, end included, unlike row 4a) | `allowed_sessions`, `session_windows` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4472` |
-| — | not approved within 3 bars ⇒ RESET (`CONFIRMATION_FAILED`) | `soft_conf_max_candles` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4590` |
+| 1 | no news window active | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2606` |
+| 2 | spread ≤ `max_spread_pct` | 0.05 | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2608` |
+| 3 | BitNet score ≥ threshold `[skip: use_bitnet = false]` | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2632` |
+| 4 | `G = (0.35·sweep + 0.25·breakout + 0.20·retest + 0.20·time) × decay` (components: row 4a) | `risk_score_weights`, `score_decay_lambda` 0.05 | FM-236 (assembly FM-237) | `src/config_layer/crt_engine_v2.py:229` `RiskScore.final`, `:2435` |
+| 4a | `sweep = clip(base + bonus·dbl − min(|s − ref| / size, cap), 0, 1)` (`ref`, `size` frozen at the sweep); `breakout = w_b·min(BR_D, 1) + w_a·min(((D_H − D_L)/A)/sat, 1)`; `retest = clip(1 − max(0, depth_Rb)/ceiling, 0, 1)`; `time` = overlap / single / none by how many session windows hold the **retest** bar (`start ≤ t < end`); `decay = exp(−0.05·bars since the retest)` | `engine.sweep.*`, `engine.breakout.*`, `engine.time_score.*` | sweep FM-169, breakout FM-168, retest FM-239, time FM-170, decay FM-238 | `src/config_layer/crt_engine_v2.py:2363` `score_sweep`, `:2373`, `:2381`, `:2404`, `:2417` |
+| 5 | `Cf = max(0.2, 0.7·(0.35·f_body + 0.35·f_mom + 0.15·f_dist + 0.15·f_disp) + 0.3·min(f_body, f_mom))` with `f_body = min(1, BR/0.6)`, `f_mom = clip(d·(EMA_f − EMA_s)/A, 0, 1)`, `f_dist = exp(−(depth/ceiling)²)`, `f_disp = min(1, abs(D_C − D_O)/(1.5·A))` | `conf_weights`, `weak_link_weight`, `conf_floor`, `confirmation_body_min` | FM-242 (components FM-155–158) | `src/config_layer/crt_engine_v2.py:2513` `compute_soft_confirmation` |
+| 6 | `S = G^0.7 · Cf^0.3 ≥ 0.3` (tier 2; tier 1 at 0.75) — shadow candidates use `S·exp(−λ·age)` | `conf_alpha`, `conf_beta`, `tier_2_threshold`, `tier_1_threshold` | FM-243 | `src/config_layer/crt_engine_v2.py:2646` |
+| 7 | entry in the right half of the range: LONG `E ≤ (h+l)/2`, SHORT `E ≥ (h+l)/2`, else RESET | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4427` |
+| 8 | parent-timeframe bias agrees: `bP = 0 ∨ bP = d`, else RESET (`bP` from Card 11; `parent_crt.enabled = true`, `bias_gate_mode = reject_on_mismatch`; objective gate off) | — | UNREGISTERED (the gate; `bP` itself is Card 11, SP-001 / SP-002) | `src/config_layer/crt_engine_v2.py:4451` |
+| 9 | approval bar's session ∈ {LONDON, NEWYORK, OVERLAP} else RESET (here `start ≤ t ≤ end`, end included, unlike row 4a; the active windows end at :59 — LONDON 07:00–09:59, NEWYORK 13:00–15:59 UTC — so the filter and row 4a's time score agree on every M15 bar, EQC-14) | `allowed_sessions`, `session_windows` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4507` |
+| — | not approved within 3 bars ⇒ RESET (`CONFIRMATION_FAILED`) | `soft_conf_max_candles` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:4634` |
 
 Output: approved candidate (→ Card 7) or `why_t` = `6.n`. The EMAs used by `f_mom` update once per bar (fixed 2026-11-11, C6.5; before, a second update ran on every confirmation bar, F-067).
 
@@ -381,33 +406,33 @@ Output: approved candidate (→ Card 7) or `why_t` = `6.n`. The EMAs used by `f_
 
 | # | Equation | Value | Registry | Source |
 |---|---|---|---|---|
-| 1 | `E` = close of the approval bar | `setup.entry_semantics = approval_bar_close` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2943` |
-| 2 | `SL` = LONG `D_L − 0.2·A`, SHORT `D_H + 0.2·A` | `sl_atr_buffer`, `backtest.sl_anchor = displacement` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2802` `stop_price` |
-| 3 | reject if `d·(E − SL) ≤ 0` (stop on the wrong side) | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2984` |
-| 4 | `r = abs(E − SL)` | — | — | `src/config_layer/crt_engine_v2.py:3004` |
-| 5 | intent (first match): `liq_sweep` if a sweep is on the retest bar or double sweep; `pullback` if retrace ∈ [0.3, 0.7] ∧ bars since sweep ≤ 5 ∧ momentum points with `d`; `breakout` if `BR > 0.6` ∧ displacement/ATR > 1.5; else `reversal` | `breakout_disp_threshold` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2891` `_derive_trade_intent` |
-| 6 | `TP1 = E + d·m1·r`, m1 = pullback 0.8 · reversal 1.0 · liq_sweep 1.2 · breakout 1.5 | `tp1_atr_multiplier_<intent>` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:3012` |
-| 7 | `TP2 = E + d·2·r` | `tp2_atr_multiplier`, `setup.target_policy = fixed_r` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:3021` |
+| 1 | `E` = close of the approval bar | `setup.entry_semantics = approval_bar_close` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2962` |
+| 2 | `SL` = LONG `low(sweep bar) − 0.2·A`, SHORT `high(sweep bar) + 0.2·A` (the displacement bar's `D_L` / `D_H` on `v2_htfcrt_2026_08`) | `sl_atr_buffer`, `backtest.sl_anchor = sweep_extreme` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2820` `stop_price` |
+| 3 | reject if `d·(E − SL) ≤ 0` (stop on the wrong side) | — | UNREGISTERED | `src/config_layer/crt_engine_v2.py:3003` |
+| 4 | `r = abs(E − SL)` | — | — | `src/config_layer/crt_engine_v2.py:3038` |
+| 5 | intent (first match): `liq_sweep` if a sweep is on the retest bar or double sweep; `pullback` if retrace ∈ [0.3, 0.7] ∧ bars since sweep ≤ 5 ∧ momentum points with `d`; `breakout` if `BR > 0.6` ∧ displacement/ATR > 1.5; else `reversal` | `breakout_disp_threshold` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:2910` `_derive_trade_intent` |
+| 6 | `TP1 = E + d·m1·r`, m1 = pullback 0.8 · reversal 1.0 · liq_sweep 1.2 · breakout 1.5 | `tp1_atr_multiplier_<intent>` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:3046` |
+| 7 | `TP2 = E + d·2·r` | `tp2_atr_multiplier`, `setup.target_policy = fixed_r` | UNREGISTERED | `src/config_layer/crt_engine_v2.py:3055` |
 
 Output: `Trade(E, SL, TP1, TP2, intent)` or `why_t` = `7.3`. The `risk_pct` it also writes is the account's stop budget as a fraction of capital (`AccountRules.max_sl_fraction_of_capital`, 1.5% on account C), recorded on the trade; sizing is Card 8 (EQC-09, closed 2026-11-11: the 0.005 / 0.015 literals were removed earlier, in d0527f32).
 
 ### Card 8 — ACCOUNT + POSITION LIFE · Trade → booked money (backtest rail)
 
-**8a — admission** (`TradeJournal.on_trade_opened`, `src/runtime/backtest_v2.py:1496`):
+**8a — admission** (`TradeJournal.on_trade_opened`, `src/runtime/backtest_v2.py:1525`):
 
 | # | Equation | Value | Source |
 |---|---|---|---|
-| 1 | fill `E_f = E + d·c_entry`; `c_entry` = entry leg = half spread + commission + entry slippage = `0.045 + 0.04 + 0.09 = $0.175` per oz on the measured cost basis (active, `backtest.cost_basis = measured_component`; the entry slippage is the measured stop slippage used as a proxy). Without a cost model (legacy basis) `E_f = E + slip + d·half_spread`, `slip` drawn from the slippage model | `instrument_specs.XAUUSD.round_trip_cost` | `src/runtime/backtest_v2.py:1523` |
-| 2 | if `abs(E_f − SL) < 0.2·A` the stop is pushed out to `E_f − d·0.2·A` | `sl_atr_buffer` | `src/runtime/backtest_v2.py:1534` |
-| 3 | `K` = capital of the selected account (`capital_management.active_account`, **C** on the active config); `SL_max = per_trade_investment_pct × max_sl_fraction_of_trade × K`. Account C: `0.1 × 0.15 × ₹504,000 = ₹7,560` = **$90**, 1.5% of `K`, **all-in**: the fill `E_f` already carries the entry leg and row 4 adds the stop exit leg to the distance (`src/runtime/backtest_v2.py:906`). Accounts A and B keep `0.1 × 0.3` (₹30,000 / ₹3,000) | `capital_management.accounts.<id>` | `src/core/position_sizing.py:317` `AccountRules` |
-| 4 | `lots = floor(min((SL_max / 84) / ((abs(E_f − SL) + c_stop) × 100), 10), 0.01)`; `lots < 0.01` ⇒ reject `size_below_min_lot`. `c_stop` = stop exit leg = half spread + commission + stop slippage = `0.045 + 0.04 + 0.09 = $0.175` per oz on the measured cost basis (active; 0 without a cost model). Account C: `SL_max / 84 = $90`, so a full stop loses at most $90. Example: stop $3.00 away ⇒ `90 / 317.5 = 0.283` ⇒ 0.28 lots, loss at the stop $88.90 | `usd_to_inr_rate`, `instrument_specs.XAUUSD` (contract 100, step 0.01, min 0.01, max 10, `round_trip_cost`) | `src/core/position_sizing.py:104` `size_trade_lots`, `src/runtime/backtest_v2.py:895` `CapitalCurve.position_size` |
-| 5 | **Completed-trade target:** `P_c = f·TP1 + (1 − f)·TP2` with `f = 0.5`; `(abs(P_c − E) − 0.26) × 100·lots × 84 × (1 − 0.312) ≥ 0.3 × 0.1 × K`, else reject `net_target_below_min` | `partial_tp_fraction`, `min_net_target_fraction_of_trade`, `tax_rate_on_profit`, `round_trip_cost` | `src/runtime/backtest_v2.py:1570`, `src/core/position_sizing.py:455` |
+| 1 | fill `E_f = E + d·c_entry`; `c_entry` = entry leg = half spread + commission + entry slippage = `0.045 + 0.04 + 0.09 = $0.175` per oz on the measured cost basis (active, `backtest.cost_basis = measured_component`; the entry slippage is the measured stop slippage used as a proxy). Without a cost model (legacy basis) `E_f = E + slip + d·half_spread`, `slip` drawn from the slippage model | `instrument_specs.XAUUSD.round_trip_cost` | `src/runtime/backtest_v2.py:1552` |
+| 2 | if `abs(E_f − SL) < 0.2·A` the stop is pushed out to `E_f − d·0.2·A` | `sl_atr_buffer` | `src/runtime/backtest_v2.py:1563` |
+| 3 | `K` = capital of the selected account (`capital_management.active_account`, **C** on the active config); `SL_max = per_trade_investment_pct × max_sl_fraction_of_trade × K`. Account C: `0.1 × 0.15 × ₹504,000 = ₹7,560` = **$90**, 1.5% of `K`, **all-in**: the fill `E_f` already carries the entry leg and row 4 adds the stop exit leg to the distance (`src/runtime/backtest_v2.py:930`). Accounts A and B keep `0.1 × 0.3` (₹30,000 / ₹3,000) | `capital_management.accounts.<id>` | `src/core/position_sizing.py:317` `AccountRules` |
+| 4 | `lots = floor(min((SL_max / 84) / ((abs(E_f − SL) + c_stop) × 100), 10), 0.01)`; `lots < 0.01` ⇒ reject `size_below_min_lot`. `c_stop` = stop exit leg = half spread + commission + stop slippage = `0.045 + 0.04 + 0.09 = $0.175` per oz on the measured cost basis (active; 0 without a cost model). Account C: `SL_max / 84 = $90`, so a full stop loses at most $90. Example: stop $3.00 away ⇒ `90 / 317.5 = 0.283` ⇒ 0.28 lots, loss at the stop $88.90 | `usd_to_inr_rate`, `instrument_specs.XAUUSD` (contract 100, step 0.01, min 0.01, max 10, `round_trip_cost`) | `src/core/position_sizing.py:104` `size_trade_lots`, `src/runtime/backtest_v2.py:919` `CapitalCurve.position_size` |
+| 5 | **Completed-trade target:** `P_c = f·TP1 + (1 − f)·TP2`; `(abs(P_c − E) − 0.26) × 100·lots × 84 × (1 − tax) ≥ min_share × 0.1 × K`, else reject `net_target_below_min`. Active (account C): `f = 0` so `P_c = TP2`, `tax = 0.0` at admission (C8a.5: the firm measures on the balance), `min_share = 0.15`, so the trade must net ₹7,560 = $90 at TP2. Accounts A and B: `tax = 0.312`, `min_share = 0.3`; `f = 0.5` only where the partial is on (no config) | `partial_tp_fraction`, `min_net_target_fraction_of_trade`, `tax_rate_on_profit`, `round_trip_cost` | `src/runtime/backtest_v2.py:1599`, `src/core/position_sizing.py:455` |
 
-**Firm rules (2026-11-11).** An account may declare `firm_rules` (`core.firm_rules`). Only inactive `v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11` does, for account C. There the account route adds, after the checks above, C8d.1 of `target_state_equation.md`: refuse when the firm day's net closed P/L minus one full stop would pass the account's own $270 cap; the firm's day is the fx_metals market day (17:00 New York), not the UTC date. The overall $600 limit, the pass and the 14-day period are applied per trial by `core.firm_rules.replay_trials`, and `MT5Bridge` refuses new orders when the firm forbids automation. Training run 2024-05..2025-11 on the displacement-close entry: identical trades with and without it (closest day −$263.68 after a stop).
+**Firm rules (2026-11-11).** An account may declare `firm_rules` (`core.firm_rules`). The active version does, for account C (declared first on `v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11`). There the account route adds, after the checks above, C8d.1 of `target_state_equation.md`: refuse when the firm day's net closed P/L minus one full stop would pass the account's own $270 cap; the firm's day is the fx_metals market day (17:00 New York), not the UTC date. The overall $600 limit, the pass and the 14-day period are applied per trial by `core.firm_rules.replay_trials`, and `MT5Bridge` refuses new orders when the firm forbids automation. Training run 2024-05..2025-11 on the displacement-close entry: identical trades with and without it (closest day −$263.68 after a stop). Since 2026-11-14 the engine backtest's journal applies the same C8d.1 after rows 4–5 (`TradeJournal.firm_limits`, refusal `firm_next_trade_daily_limit`), both rails take the account's limits from `core.firm_rules.account_limits_usd`, and every run summary carries the goal row C10.5 (`distribution.firm_goal`) and the counts of failures the per-bar loop tolerates (`distribution.swallowed_errors`: strategy consensus and the three trade-annotation sites). Aug 6–Nov 6 2026 on the active version: 525 events and both trades identical before and after; no tolerated failure fired.
 
 Row 5 by user decision 2026-10-29: the completed trade, runner included, must make ₹3,000 net (account B). With the partial OFF (active), `f = 0` and `P_c = TP2`: the whole trade at 2R must clear ~1.46R after tax, i.e. lot rounding may lose up to about 27% of the stop budget; the trade type (m1) no longer matters. With the partial ON: History: TP2 on the full lots (2026-10-17) → TP1 on the full lots (2026-10-29, same day replaced). Live twin: `src/core/ultron_risk_gate.py:565` (Check 8). In R the completed trade is `0.5·m1 + 1.0` against ~1.46R needed: pullback (1.40R) can never pass; reversal (1.50R), liq_sweep (1.60R) and breakout (1.75R) pass only when lot rounding loses less than about 3%, 9% and 17% of the stop budget.
 
-**8b — position life**, per bar after entry (`update_trade`, `src/config_layer/crt_engine_v2.py:3080` `ExecutionEngine.update_trade`; trigger price `src/config_layer/crt_engine_v2.py:3603` `CRTEngine._intrabar_trigger_price`).
+**8b — position life**, per bar after entry (`update_trade`, `src/config_layer/crt_engine_v2.py:3114` `ExecutionEngine.update_trade`; trigger price `src/config_layer/crt_engine_v2.py:3637` `CRTEngine._intrabar_trigger_price`).
 
 **Active since 2026-10-29 (user): TP1 partial OFF** (`execution_planner.partial_tp_breakeven_enabled = false` → `ExecutionEngine.tp1_partial = False`). TP1 is not an event; the original stop stays; outcomes are stop `−r` or TP2 `+2r` on the whole position, plus the bar-close exits of row 4. Hard rule in every config (`require_tp2_final` refuses `true`); Ultron's RR floor (`min_rr_ratio` 1.5) is judged on reward to TP2. The table below is the partial-ON (`true`) object, kept for reference:
 
@@ -418,7 +443,7 @@ Row 5 by user decision 2026-10-29: the completed trade, runner included, must ma
 | 3 | TP1 touched (OPEN) | `0.5` of lots at `+m1·r`; stop moves to `E + 0.5·(TP1 − E)` |
 | 4 | displacement negated (SEM-021) / timeout / unconfirmed | close at the bar close; a banked TP1 half is kept |
 
-Ledger price of a closed trade (`src/runtime/backtest_v2.py:2120` `_resolve_exit`): `P_x = 0.5·TP1 + 0.5·exit` once TP1 was hit, else `exit`. Money: `(P_x − E_f)·d × 100·lots × 84`, minus costs.
+Ledger price of a closed trade (`src/runtime/backtest_v2.py:2175` `_resolve_exit`): `P_x = 0.5·TP1 + 0.5·exit` once TP1 was hit, else `exit`. Money: `(P_x − E_f)·d × 100·lots × 84`, minus costs.
 
 **Two separate outputs (do not merge):**
 
@@ -448,10 +473,24 @@ Runs once, on the bar Card 7 opens a trade. First failure refuses the trade and 
 | 7 | regime: `trend` if `|ema_spread| ≥ 0.15 ∧ |momentum| ≥ 0.3`; else `range` if `volatility_ratio ≤ 0.8`; else `neutral` | `dual_engine.*` | UNREGISTERED | `src/core/engine_runner.py:206` `detect_regime` |
 | 8 | `B = clip((|ema_spread| + |momentum|)/2, 0, 1)`, `dir_B = sign(trend_bias)` if `B ≥ 0.3` else 0; `T = min(1, disp_strength)` if `sweep_detected` else 0, `dir_T = −sign(trend_bias)` if `T ≥ 0.32` else 0 | `breakout_min_score`, `trap_min_score` | UNREGISTERED | `src/core/engine_runner.py:227` `breakout_engine` |
 | 9 | trend needs `dir_B ≠ 0`; range needs `dir_T ≠ 0`; neutral needs `max(B, T) ≥ 0.45` and a non-zero selected direction. **The selected direction is not compared with the trade's `d`** | `neutral_min_score` | UNREGISTERED | `src/core/engine_runner.py:284` `_regime_governor_legacy` |
-| 10 | `τ₀ = (0.45 + 0.65)/2 = 0.55`; then `τₙ = clip(x₍min(⌊0.85·n⌋, n−1)₎, 0.45, 0.65)` over the sorted last 1000 `F`, including refused ones. For `n ≤ 6` this is the highest past `F` | `threshold_percentile`, `threshold_min`, `threshold_max` | UNREGISTERED | `src/core/dynamic_threshold.py:56` |
+| 10 | `τₙ = clip(x₍min(⌊0.85·n⌋, n−1)₎, threshold_min, threshold_max)` over the sorted last 1000 `F`, including refused ones, starting from `τ₀ = (threshold_min + threshold_max)/2`. Active: `threshold_min = threshold_max = 0.55`, so `τ = 0.55` on every bar (EQC-12, C9.10). On `v2_htfcrt_2026_08` the bounds were 0.45 and 0.65, and for `n ≤ 6` the value was the highest past `F` | `threshold_percentile`, `threshold_min`, `threshold_max` | UNREGISTERED | `src/core/dynamic_threshold.py:56` |
 | 11 | zone eligible, else `feature_cluster_similarity_invalid` (bypassed on the backtest when configured); `F ≥ τₙ` else `low_score`; `s_kernel ≥ 0.4` else `low_probability`; `1 − F ≤ 0.4` else `weak_setup` | `p_win_threshold`, `weak_component_threshold` | UNREGISTERED | `src/core/decision_engine.py:138` `evaluate` |
 
-Output: admitted, or `why_t` = the refusal. Row 11 in one line: admitted iff `F ≥ max(τₙ, 0.6) ∧ s_kernel ≥ 0.4`, and any `F ≥ 0.65` clears `τₙ` for good.
+Output: admitted, or `why_t` = the refusal. Row 11 in one line: admitted iff `F ≥ max(τₙ, 0.6) ∧ s_kernel ≥ 0.4`; with the active fixed `τ = 0.55` that is `F ≥ 0.6 ∧ s_kernel ≥ 0.4`.
+
+### Card 11 — H4 PARENT · closed parent candles → bias `bP` (added 2026-11-14)
+
+One `ParentCRTTrack` per parent timeframe (`parent_crt.timeframe = H4` on the active version). It reads only **closed** parent candles, one per call, and moves one step per candle. `ph`, `pl` = high and low of the parent range; `PO PH PL PC` = the closed parent candle. Its bias feeds Card 6 row 8.
+
+| # | Condition | Value | Registry | Source |
+|---|---|---|---|---|
+| 1 | first parent candle, or no sweep on this one ⇒ state `RANGE_C1`, `ph = PH`, `pl = PL` (the range rolls forward to this candle), `bP = 0` | — | UNREGISTERED | `src/config_layer/parent_crt.py:152` `_become_c1` |
+| 2 | in `RANGE_C1`: `PH > ph ∧ PC < ph` ⇒ `MANIPULATION_C2`, sweep SHORT at `PH`; else `PL < pl ∧ PC > pl` ⇒ `MANIPULATION_C2`, sweep LONG at `PL`. A candle that sweeps both sides is taken as SHORT (the high is checked first), unlike Card 1 row 4. `bP = 0` | — | SP-001 | `src/config_layer/parent_crt.py:157` `_detect_parent_sweep` |
+| 3 | in `MANIPULATION_C2`: the next candle is an impulse away from the sweep — LONG: `PC > PO ∧ PC > sweep price`; SHORT: `PC < PO ∧ PC < sweep price` ⇒ `DISTRIBUTION_C3`, `bP` = the sweep's direction; otherwise back to row 1 with this candle | — | SP-002 (F-074) | `src/config_layer/parent_crt.py:169` `_directional_impulse_confirmed` |
+| 4 | in `DISTRIBUTION_C3`: the next closed candle restarts row 1, so `bP ≠ 0` lasts one parent candle | — | UNREGISTERED | `src/config_layer/parent_crt.py:112` `on_parent_close` |
+| 5 | `bP` = the sweep's direction only in `DISTRIBUTION_C3`, else 0 | — | UNREGISTERED | `src/config_layer/parent_crt.py:102` `bias` |
+
+Feed: `CRTBarDriver.advance` pushes each M15 bar into `ParentCRTFeed.push` (`src/runtime/parent_crt_feed.py:131`), which calls `on_parent_close` when a calendar parent candle completes, and `process_candle` receives the bias as `parent_state`. Measured on the active version, XAUUSD M15: `bP ≠ 0` on 672 of 5,953 bars (Aug 6–Nov 6 2026) and 4,746 of 35,668 bars (May 2024–Nov 2025); Card 6 row 8 refused 4 of 56 soft-confirmation setups in the longer run and none of 14 in the shorter.
 
 ### 12.2 Validated on a real run (2026-11-08)
 
@@ -513,7 +552,7 @@ Per the reuse rule: reuse a registered equation where one exists; otherwise regi
 | EQC-09 | 7 | `build_trade` writes `risk_pct` from 0.005/0.015 literals that size nothing — the name `risk_pct` has two meanings. CLOSED 2026-11-11 on re-check: `risk_pct` is now the account's stop budget fraction, one meaning; the literals were removed in d0527f32. | YES | CLOSED |
 | EQC-11 | 9 | Two different scores carry the CRT name: `S` from the setup's own sweep, displacement and retest (.35–.50), and `s_crt` from pipeline features on the entry bar (.17–.32). On the 4 measured bars `a = 0`, and `c ≈ .002` on 3 of them, so .55 of the weight is nearly empty. Reviewed 2026-11-08: two scores are intended (`crt_intent_contract.md` Surface 1 and 2), so this is INTENTIONAL SEMANTIC SEPARATION; no contract says which bar Surface 1 reads. Feeding `G` instead admits the same extra trade as fixing `τ` (12.3). | YES (decision) | OPEN |
 | EQC-12 | 9 | `τₙ` is a percentile of the candidates' own past `F`, so with few candidates it equals the highest past `F`, and a refused setup still raises it. Setup 5 was refused at .620 because setup 4 scored .627. Reviewed 2026-11-08: no contract names the population, and the rails differ. The live rail builds a new `EngineRunner` per call (`src/runtime/live_engine_hook.py:1207`), so its history is always empty and `τ = 0.55`; the backtest gate runs only on opened trades, so `τ` is a percentile of candidates. User decided 2026-11-08: fixed at 0.55 on inactive `v2_htfcrt_throughput_tau55_2026_11`; the active config still has the percentile. | YES (decision) | DECIDED for that version |
-| EQC-13 | 9 | The regime gate tests only that a direction exists. Setups 2 and 4 passed with the gate's direction opposite to the trade. Reviewed 2026-11-09: INTENTIONAL SEMANTIC SEPARATION on the backtest rail. The CRT state machine owns trade direction; the gate's direction is declared read-only metadata (`src/core/engine_runner.py:1086`), and MIAR 3.10 and 3.11 make breakout and trap votes only. A CRT entry reverses the swept side, so it can legitimately oppose the EMA trend. On the live rail the same field is the trade direction (`src/config_layer/execution_planner.py:259`), and no CRT state machine exists there (F-103). Residual DOCUMENTATION GAP: the comment at `src/runtime/backtest_v2.py:4600` says passing the CRT direction stops `<regime>_no_direction` refusals, but `breakout_engine` and `trap_engine` read only `trend_bias`. Measured in 12.4. | YES (decision) | REVIEWED, no change proposed |
+| EQC-13 | 9 | The regime gate tests only that a direction exists. Setups 2 and 4 passed with the gate's direction opposite to the trade. Reviewed 2026-11-09: INTENTIONAL SEMANTIC SEPARATION on the backtest rail. The CRT state machine owns trade direction; the gate's direction is declared read-only metadata (`src/core/engine_runner.py:1094`), and MIAR 3.10 and 3.11 make breakout and trap votes only. A CRT entry reverses the swept side, so it can legitimately oppose the EMA trend. On the live rail the same field is the trade direction (`src/config_layer/execution_planner.py:259`), and no CRT state machine exists there (F-103). The residual documentation gap is closed (2026-11-14): the comment that said passing the CRT direction stops `<regime>_no_direction` refusals was removed in 20f9458d; the direction is still passed (`src/runtime/backtest_v2.py:4743`), and `breakout_engine` and `trap_engine` read only `trend_bias`. Measured in 12.4. | YES (decision) | REVIEWED, no change proposed |
 | EQC-14 | 6, 9 | Session end is exclusive in `time` (row 4a) and inclusive in the filter (row 9); missing consensus counts as a score of 0 while keeping its weight. Reviewed 2026-11-09. Session end: the filter's inclusive end is kept to preserve "incumbent filter behavior" (`src/features/session_classifier.py:237`), with no market reason given; timestamps are bar opens (F-098), so a bar stamped at the window end trades entirely after the window. Absent consensus: "deliberately preserved" in `docs/implementation_plan/strategy-feature-model-design-2026-10-27.md`, no reason given; a setup with no consensus must score 0.667 on the other slots to reach `F = 0.6`. Session end: user decided 2026-11-09, window ends moved to `:59` on inactive `v2_htfcrt_throughput_tau55_sess59_2026_11`; the active config still includes the end bar. Absent consensus: user decided 2026-11-09 to leave it as is. Measured in 12.4. | YES (decision) | Session end DECIDED for that version; absent consensus DECIDED, unchanged |
 | EQC-15 | 9 | The consensus score is added whatever its direction. The `F ≥ 0.6` of setup 4 (LONG) relied on a SHORT vote worth +.0788. The conflict check (row 3) covers only the four core slots, and the 2026-10-27 design says no consensus direction veto was added. On the 4 measured bars only the zone slot expressed a direction (+1 each time, shorts included), so row 3 could not fire. No contract says what an opposing vote should do. User decided 2026-11-09 to leave it as is. Measured in 12.4. | YES (decision) | DECIDED, unchanged |
 | EQC-10 | 8 | Net-target basis. RESOLVED 2026-10-29 (user): judged on the completed trade (half at TP1 + runner at TP2). Booked-at-TP1 money stays a separate output. Pullback can never pass. | YES (decision) | CLOSED |
@@ -660,8 +699,8 @@ Codex Desktop session `01a1bcc1`, ran 2026-11-09 01:32–11:08 IST alongside thi
 |---|---|---|---|
 | 1 | Account C: $6,000, $300 daily, $600 overall, $90 per trade; three stops use $270 of $300 | `capital_management.accounts.C` on the sess59 version; largest booked loss ₹7,369 ≤ $90 × 84 = ₹7,560 | CONFIRMED |
 | 2 | The batch uses a stricter $270 local daily gate | The config declares 4.5% (= $270), but `src/runtime/backtest_v2.py` has no daily-loss check and is independent of `UltronRiskGate` (F-103). It runs only on the live, paper and MT5-demo routes | REFUTED for the batch; no effect at 0–3 trades |
-| 3 | The $600 overall limit and the broker-midnight reset are not enforced | No overall-loss key or check in `src/`. Daily loss groups by UTC date (`src/research/mt5_demo.py:307`, `src/research/strategy_execution.py:74`). FundedNext resets at server midnight (Free Trial rules, item 4). The demo adapter now rolls its day at broker server midnight (2026-11-09); the live rail's day and the research route's sealed study still use UTC | CONFIRMED; demo adapter fixed |
-| 4 | A 1.5% cap gives $90 open risk, so a second overlapping signal is skipped | Cap is in the config and read by `UltronRiskGate` and the research route, not by the backtest. On the backtest one instrument has one state machine, so no setup forms during a live trade (`src/config_layer/crt_engine_v2.py:4227`; base EXECUTION 12 bars = its 10 + 2 trade bars) | PARTLY: not on the backtest rail |
+| 3 | The $600 overall limit and the broker-midnight reset are not enforced | No overall-loss key or check in `src/`. Daily loss groups by UTC date (`src/research/mt5_demo.py:307`, `src/research/strategy_execution.py:101`). FundedNext resets at server midnight (Free Trial rules, item 4). The demo adapter now rolls its day at broker server midnight (2026-11-09); the live rail's day and the research route's sealed study still use UTC | CONFIRMED; demo adapter fixed |
+| 4 | A 1.5% cap gives $90 open risk, so a second overlapping signal is skipped | Cap is in the config and read by `UltronRiskGate` and the research route, not by the backtest. On the backtest one instrument has one state machine, so no setup forms during a live trade (`src/config_layer/crt_engine_v2.py:4262`; base EXECUTION 12 bars = its 10 + 2 trade bars) | PARTLY: not on the backtest rail |
 | 5 | Returns are after costs and before tax | Ledger has `pnl_rr_net` and a separate `pnl_rr_after_tax` | CONFIRMED |
 | 6 | FundedNext MCP supplies the account settings for the evaluation | Nothing in `src/` reads it. The values were copied by hand into the config on 2026-11-02 | PARTLY: manual copy |
 | 7 | The MCP is for monitoring and cannot send orders | Its tool list has no order tool | CONFIRMED |
@@ -671,10 +710,10 @@ Codex Desktop session `01a1bcc1`, ran 2026-11-09 01:32–11:08 IST alongside thi
 | 11 | Reconnect through the FundedNext dashboard | FundedNext's help article describes dashboard token and OAuth sign-in. The menu name "Connect with AI" was not seen | PARTLY |
 | 12 | Eight rows are four episodes; Sep 18 in four runs | True of the seven runs finished then. All 10 arms over both windows give 6 episodes, Sep 18 in 6 of 10 | STALE |
 | 13 | The sweep stop adds two shorts on new dates | Oct 6 (−1.04R) and Oct 16 (+1.96R); no trades in Nov–May | CONFIRMED, one window |
-| 14 | Changing the stop changes which entries qualify | The stop guard reads the same `stop_price` as `build_trade` (`src/config_layer/crt_engine_v2.py:3878` `_expansion_stop_breach`); Mar 25 trace in 14.3 | CONFIRMED |
+| 14 | Changing the stop changes which entries qualify | The stop guard reads the same `stop_price` as `build_trade` (`src/config_layer/crt_engine_v2.py:3912` `_expansion_stop_breach`); Mar 25 trace in 14.3 | CONFIRMED |
 | 15 | The 50% retrace rule is a hypothesis to test on other trades | Tested since: it kept the Mar 25 loser | STALE |
 | 16 | The next executable quote can be worse than the close | Entry books at the approval close plus cost. Next bar's open was between $0.08 better and $0.10 worse on all 9 trade versions (worst 2.2% of risk). Does not measure live quote delay | CONFIRMED in kind, small here |
-| 17 | A bar touching stop and target has no known order; check each ordering | The engine assumes stop first (`src/config_layer/crt_engine_v2.py:3603`, `exit_model = intrabar_touch`). 0 of the 9 trade versions had such a bar | CONFIRMED in kind, no effect here |
+| 17 | A bar touching stop and target has no known order; check each ordering | The engine assumes stop first (`src/config_layer/crt_engine_v2.py:3637`, `exit_model = intrabar_touch`). 0 of the 9 trade versions had such a bar | CONFIRMED in kind, no effect here |
 | 18 | GPU plan facts: 5,733 BTC and 47,275 XAU bars, Story 85.6 blocked, November search pending, profitable-zone ratio open | File row counts, `completion_status: BLOCKED`, `PENDING_FINAL_PHASE`. The Kaggle 7.35× figure was not rechecked | CONFIRMED |
 | 19 | GPU search can quickly test nearby values such as 45/50/55% retrace | `src/research/gpu/batch.py` runs complete CPU engines with no grid or ranking; `gpu_executed` and `search_started` are false; the GPU kernel covers confirmed-position exits only. The retrace rule is a patch, not a config key. At 1–2 trades nearby values show nothing | REFUTED for CRT thresholds |
 | 20 | Read results as setup view and account view; split trades into both, removed, added | Admitted trades can be split from the ledgers. Refused setups have no outcome in the run, so a setup view needs a separate walk | PARTLY |
@@ -689,7 +728,7 @@ Codex Desktop session `01a1bcc1`, ran 2026-11-09 01:32–11:08 IST alongside thi
 | 26 | Check each trade can be sized under $90; a replay sized at exactly $90 overstates P&L; show lot, planned loss, margin and net | Sizing floors to the 0.01 lot step (`src/core/position_sizing.py:94`), so the replay does not use exactly $90: stop-distance risk on the 7 trade versions was $67.53–$84.74, and one more 0.01 lot would have stayed at or under $90 on 3 of them, whose room went to the stop's exit cost. Largest size, 0.27 lot, needs about $2,936 margin at the rules' 1:40 commodity leverage. Margin is not in the ledger | PARTLY: already floored; margin column missing |
 
 | 27 | A worse stop fill can breach the daily limit even when sizing fits; a tighter stop means a bigger position, so the same bad fill costs more | Sensitivity holds: Sep 18 base 0.07 lot = $7 per extra $1, sweep stop 0.27 lot = $27 per extra $1. The backtest books every stop at the stop plus a flat $0.175 (all 5 stopped trade versions) and has no daily check, so a worse fill is not modelled. None of those 5 opened past the stop on the exit bar; worst booked loss $87.72 | CONFIRMED; backtest does not model it |
-| 28 | A tight stop can trigger on the executable quote; a midpoint replay would miss it | The backtest triggers on the bar's high and low, not a midpoint (`src/config_layer/crt_engine_v2.py:3603`). Whether the corpus bars are bid-based is not recorded in the repo. No winning trade came within a spread of its stop (closest +$1.00, sweep-stop Sep 18; measured half-spread $0.045) | PARTLY: not a midpoint replay, no effect here |
+| 28 | A tight stop can trigger on the executable quote; a midpoint replay would miss it | The backtest triggers on the bar's high and low, not a midpoint (`src/config_layer/crt_engine_v2.py:3637`). Whether the corpus bars are bid-based is not recorded in the repo. No winning trade came within a spread of its stop (closest +$1.00, sweep-stop Sep 18; measured half-spread $0.045) | PARTLY: not a midpoint replay, no effect here |
 | 29 | Check the setup transfers from IC Markets candles to a FundedNext feed: same signal, then same economics | Sound test, not runnable today: the local terminal is on IC Markets demo (row 9) and no FundedNext candle history is in the repo. The window's IC Markets label is the clock id declared for these runs. F-080 is the prior cross-feed comparison (OANDA, exact except the daily-open bar) | USABLE, not run |
 
 | 30 | The capture file holds eight substantive replies and leaves out the goal, repeatability plan, full account limits, execution checks and GPU and MCP context; stop, target and holding time on Sep 18 changed together, so isolating a cause needs separate variations | Eight replies and its line ranges are right. The capture starts at 05:39 UTC by design; the items it lists as missing are rows 1–4, 6–21 here. It repeats two points already corrected: the $270 gate does not run in the batch (row 2), and the $600 and server-midnight gaps are now confirmed, not unverified (row 3). Stop and target are linked by `TP2 = E + 2r`; holding time is an outcome, not a setting, so only stop and target can be varied | CONFIRMED for the capture; two carried-over points corrected |

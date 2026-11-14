@@ -3,3 +3,4 @@
 {"built_utc": "2026-11-11 06:23 UTC", "changes": [{"key": "C5.4", "from": "CONTRACT", "to": "DONE"}, {"key": "C6.5", "from": "CONTRACT", "to": "DONE"}, {"key": "C7.8", "from": "CONTRACT", "to": "DONE"}, {"key": "C10.2", "from": "CONTRACT", "to": "DONE"}, {"key": "W.1", "from": "CONTRACT", "to": "DONE"}]}
 {"built_utc": "2026-11-11 12:40 UTC", "changes": [{"key": "C2.4", "from": "REGISTER", "to": "DONE"}, {"key": "C2.6", "from": "REGISTER", "to": "DONE"}, {"key": "C3.1", "from": "REGISTER", "to": "DONE"}, {"key": "C4.5", "from": "REGISTER", "to": "DONE"}, {"key": "C6.4", "from": "REGISTER", "to": "DONE"}, {"key": "C6.6", "from": "REGISTER", "to": "DONE"}]}
 {"built_utc": "2026-11-11 12:54 UTC", "changes": [{"key": "C8a.3", "from": "DOC", "to": "DONE"}]}
+{"built_utc": "2026-11-14 15:42 UTC", "changes": [{"key": "C10.5", "from": null, "to": "DONE"}]}

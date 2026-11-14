@@ -47,6 +47,13 @@ Layer order (a layer may reference only its own or lower layers, I-12): **GEOMET
 | **SITS** | **Implementation Traceability System** — the script registry/census (`src/governance/script_census.py`; "register it the same turn", CLAUDE.md §3.1 1b) |
 | **SCR-0NNN / MOD-0NNN** | Script registry id / module inventory id |
 | **RR-FEAT / RR-LAB / RR-GOV** | RR-model lineage audit groups |
+| **C<n>.<row>, W.<n>** | Equation-card row keys: `C7.2` = Card 7 row 2, `C8a.3` = Card 8 first table row 3, `C8d.*` / `C10.*` = rows that exist only in the target document, `W.*` = whole-walk rows. Cards 1–9 and 11 are in `docs/architecture/execution_state_equation.md` §12, Cards 0 and 10 in `target_state_equation.md`; key scheme in `tools/equation_monitor/rows.py` |
+| **EQC-NN** | Equation-card registration gap (an equation that runs in code without a registry identity, or an undecided rule on a card). *Verified:* `execution_state_equation.md` §12.1 |
+| **ESE-NN / ESE-GN** | Issue ids of the Execution State Equation document (§11 issue tracker) and its numbered semantic goals (§10: ESE-G0 "one authority per quantity" … ESE-G6 evidence). *Verified:* same document |
+| **EQV-NN / EQ-TNN** | Equation-validation run findings, and the equation terms that `scripts/analysis/equation_validation.py` checks one row each. *Verified:* `execution_state_equation.md` §11.1 |
+| **CR-NN** | Cost-reconciliation defect ledger (admission estimate vs booked money). *Verified:* `execution_state_equation.md` §13.3 |
+| **FR-NNN** | Flow-review finding (EPIC-86), one regression test each in `tests/flow_review/test_fr_NNN.py` (FR-008 = the engine gate fails closed) |
+| **RC-NNN / RC-Closure** | **Two uses.** `RC-001` is a reasoning-capability node in `market_ontology.yaml` (`reasoning_capabilities`). `RC-Closure` in the equation cards names the rule "a retest on the last allowed bar counts"; its expansion is *(inferred)* and UNVERIFIED |
 
 ## Trading and runtime shorthand
 
@@ -56,6 +63,8 @@ Layer order (a layer may reference only its own or lower layers, I-12): **GEOMET
 - **PF, OOS, ATR, EMA, HTF, M15/H1/H4** — profit factor, out-of-sample, average true range, moving average, higher timeframe, bar sizes.
 - **PIT** — point-in-time (no lookahead). **SSOT** — single source of truth. **ERP** — **Edge Research Platform** (`docs/research-readiness/edge-research-platform-*`); the story library/harness is one part of it. *CORRECTED: earlier guess "story-library/test harness" was too narrow.*
 - **MIAR** — Model Intent Authority Register. **MPA** — Measurement Provenance Architecture.
+- **OHLC / OHLCV** — open, high, low, close (and volume) of a bar. **TTL** — time to live: how many bars a setup or a remembered displacement stays valid. **ROI** — return on investment. **EA** — Expert Advisor, an automated trading program (banned on the FundedNext Free Trial). **MCP** — Model Context Protocol, the connector type used to read FundedNext.
+- **Equation symbols** (`O H L C`, `h`, `l`, `A`, `d`, `s`, `D_C`, `Rb`, `bP`, `G`, `Cf`, `S`, `E`, `SL`, `r`, `m1`, `K`, `F`, `τ` …) — one table, one meaning per symbol: `docs/architecture/execution_state_equation.md` §12 Notation.
 - **Status tokens** — AUDITED, CLOSED, FROZEN, INERT, PROMOTE/REJECT/INSUFFICIENT, UNRUN: see the Closure & Authority Index in `CLAUDE.md`.
 
 ## Open (UNVERIFIED)

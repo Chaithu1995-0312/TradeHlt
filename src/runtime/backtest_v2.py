@@ -1432,7 +1432,12 @@ class TradeJournal:
         cost_model=None,
         tax_rate: Optional[float] = None,
         tax_basis: Optional[str] = None,
+        firm_limits: Optional[dict] = None,
     ):
+        # Firm rules of the active account (core.firm_rules.account_limits_usd), None when the
+        # account declares none. When present, on_trade_opened applies the firm's day gate
+        # (target_state_equation.md C8d.1), the same equation the research route applies.
+        self.firm_limits = firm_limits
         # Measured cost basis (backtest.cost_basis = measured_component): fills are priced by
         # this research.costs.ComponentCostModel (no RNG draw, spread_half ignored) and
         # tax_rate is booked under tax_basis (TAX_BASES). None = the legacy simulated basis.
@@ -1630,6 +1635,25 @@ class TradeJournal:
             self.log.info("SIZE REJECT %s | %s", trade.id, REASON_SIZE_BELOW_MIN_LOT)
             self.on_rejected(REASON_SIZE_BELOW_MIN_LOT, candle_index, candle.timestamp, state_path, risk_score)
             return
+
+        # Firm day gate (target_state_equation.md C8d.1, 2026-11-14 on this rail): refuse when the
+        # firm day's net closed result minus one full stop would pass the account's own daily cap.
+        # One trade at a time on this rail, so nothing is floating at admission. The overall limit,
+        # the pass and the period belong to one trial and are applied by the trial replay.
+        if self.firm_limits is not None:
+            from core.firm_rules import daily_gate
+            _fl = self.firm_limits
+            _fr_reason, _fr_measured = daily_gate(
+                _fl["firm"], now=candle.timestamp,
+                trades=[(r.opened_at, r.closed_at, float(r.pnl_inr_pre_tax) / _fl["usd_inr_rate"])
+                        for r in self.closed],
+                floating_usd=0.0, stop_budget_usd=_fl["stop_budget_usd"],
+                own_daily_cap_usd=_fl["own_daily_cap_usd"])
+            if _fr_reason is not None:
+                self.log.info("FIRM DAY GATE REJECT %s | %s | day %s net %.2f USD", trade.id, _fr_reason,
+                              _fr_measured["firm_day"], _fr_measured["closed_today_usd"])
+                self.on_rejected(_fr_reason, candle_index, candle.timestamp, state_path, risk_score)
+                return
 
         lm = live_metrics or {}
         self.open_trade = TradeRecord(
@@ -2807,6 +2831,33 @@ class ReportWriter:
             bar = "█" * max(0, int(abs(pnl)))
             lines.append(f"  {month}  {'+'if pnl>=0 else '-'}{abs(pnl):.2f}R  {bar}")
 
+        # Firm goal row (target_state_equation.md C10.5) and tolerated-failure counts: printed
+        # from the summary's own values, never recomputed here.
+        _fg = (m.distribution or {}).get("firm_goal")
+        if _fg:
+            lines += ["", "── FIRM GOAL (measure-only) ──────────────────────────────────"]
+            if _fg.get("status") == "FAILED":
+                lines.append(f"  not computed: {_fg.get('reason')}")
+            else:
+                _rp = _fg.get("replay") or {}
+                _show = lambda v, fmt: "n/a" if v is None else format(v, fmt)
+                lines += [
+                    f"  {_fg['firm']} {_fg['program']}: target ${_fg['target_usd']:.0f}, "
+                    f"{_fg['min_trading_days']} trading days, {_fg['period_calendar_days']} days",
+                    f"  Closed trades          : {_fg['trades_closed']} over {_show(_fg['span_days'], '.1f')} days "
+                    f"= {_show(_fg['trades_per_period'], '.2f')} per {_fg['period_calendar_days']} days",
+                    f"  Win rate / break-even  : {_show(_fg['win_rate'], '.1%')} / {_show(_fg['breakeven_win_rate'], '.1%')}",
+                    f"  Avg win / avg loss USD : {_show(_fg['avg_win_usd'], '.2f')} / {_show(_fg['avg_loss_usd'], '.2f')}",
+                    f"  Trial replay           : {_rp.get('full_period_starts', 0)} full windows, "
+                    f"{(_rp.get('full_period') or {}).get('PASS', 0)} pass, "
+                    f"{(_rp.get('full_period') or {}).get('DAILY_BREACH', 0) + (_rp.get('full_period') or {}).get('OVERALL_BREACH', 0)} breach, "
+                    f"{(_rp.get('full_period') or {}).get('TIMEOUT', 0)} time out",
+                ]
+        _sw = (m.distribution or {}).get("swallowed_errors")
+        if _sw:
+            lines += ["", "── TOLERATED FAILURES (counted) ──────────────────────────────"]
+            lines += [f"  {site:<38} {count:>5}" for site, count in _sw.items()]
+
         lines += ["", "═" * 65]  # structural: console report width (presentation)
 
         text = "\n".join(lines)
@@ -3801,6 +3852,18 @@ class BacktestRunner:
             f"{_ledger_cost_model.exit_leg_price('limit'):.3f} per unit; tax {_ledger_tax_rate:.1%}, "
             f"basis {_ledger_tax_basis})",
         )
+        # Firm rules of the active account, with its own limits in the firm's currency (None when
+        # the account declares none). Strict: an account that breaks its firm's rules stops the run.
+        _firm_limits = None
+        if _cm_cfg is not None:
+            from core.firm_rules import account_limits_usd as _account_limits_usd
+            _firm_limits = _account_limits_usd(_cm_cfg, _gps_sizing("ultron_risk_gate"),
+                                               consumer="BacktestRunner.run")
+        self.log.info(
+            "Firm rules: %s", "none declared on the active account" if _firm_limits is None else (
+                f"{_firm_limits['firm'].firm} {_firm_limits['firm'].program} on account "
+                f"{_firm_limits['account_id']} — day gate at ${_firm_limits['own_daily_cap_usd']:.2f}, "
+                f"stop budget ${_firm_limits['stop_budget_usd']:.2f}"))
         journal = TradeJournal(
             self.cfg.instrument, self.cfg.pip_size, slip, cap,
             cost_model=_ledger_cost_model,
@@ -3817,6 +3880,7 @@ class BacktestRunner:
             instrument_specs=_instrument_specs_cfg,
             usd_inr_rate=_usd_inr_rate_cfg,
             tp1_fraction=_nt_tp1_fraction,
+            firm_limits=_firm_limits,
         )
         _run_bar_minutes = _TF_MINUTES.get(str(self.cfg.timeframe).upper())
         if _run_bar_minutes is None:   # FR-055: never annualize an unknown bar length as M15
@@ -3990,6 +4054,16 @@ class BacktestRunner:
             _observer = StrategyBarObserver(
                 self._orch, instrument=self.cfg.instrument, timeframe=self.cfg.timeframe)
         _strat_obs_failures = 0
+        # Trace (2026-11-14): failures this loop tolerates are counted by site and the first one
+        # of each site is logged, so a swallowed error cannot hide that a path never ran (the
+        # F-126 class). The counts are written to the run summary (`swallowed_errors`).
+        _swallowed: dict = {}
+
+        def _note_swallowed(site: str, exc: BaseException) -> None:
+            _swallowed[site] = _swallowed.get(site, 0) + 1
+            if _swallowed[site] == 1:
+                self.log.warning("Tolerated failure at %s (counted; first one shown): %s: %s",
+                                 site, type(exc).__name__, exc)
 
         _drift_pause_remaining = 0
         _hard_drift_pauses     = 0
@@ -4244,8 +4318,8 @@ class BacktestRunner:
                             _gap_closed.pattern_hash        = _comp_hash(
                                 _gap_closed.features, sweep_type=_last_sweep_type or None,
                             )
-                        except Exception:
-                            pass
+                        except Exception as _sw_exc:
+                            _note_swallowed("trade_annotation.gap_close", _sw_exc)
             # _gap_fired is observation only: the L3 note names the state the gap reset ended
             # (_trace_state_before), since prev_state below already shows the post-reset state.
             _gap_fired = driver.gap_reset(candle, before_reset=_close_book_on_gap)
@@ -4680,8 +4754,9 @@ class BacktestRunner:
                                     candle.timestamp,
                                     lambda: _strategy_inputs(candle, _fv_idx, feature_vector))
                                 _strat_consensus_context = _orch_result.to_fusion_context()
-                            except Exception:
-                                pass  # fail-open
+                            except Exception as _sw_exc:
+                                # fail-open (the gate then scores without a consensus), but counted
+                                _note_swallowed("strategy_consensus", _sw_exc)
 
                         _er_context = {
                             "instrument":                    self.cfg.instrument,
@@ -4997,8 +5072,8 @@ class BacktestRunner:
                                 _closed.pattern_hash        = _comp_hash(
                                     _closed.features, sweep_type=_last_sweep_type or None,
                                 )
-                            except Exception:
-                                pass
+                            except Exception as _sw_exc:
+                                _note_swallowed("trade_annotation.close", _sw_exc)
                         self._trade_logger.log_exit(
                             trade_id         = _closed.trade_id,
                             pnl_rr_net       = _closed.pnl_rr_net,
@@ -5064,8 +5139,8 @@ class BacktestRunner:
                             _closed.pattern_hash        = _comp_hash(
                                 _closed.features, sweep_type=_last_sweep_type or None,
                             )
-                        except Exception:
-                            pass
+                        except Exception as _sw_exc:
+                            _note_swallowed("trade_annotation.reset_close", _sw_exc)
                     self._trade_logger.log_exit(
                         trade_id         = _closed.trade_id,
                         pnl_rr_net       = _closed.pnl_rr_net,
@@ -5200,6 +5275,29 @@ class BacktestRunner:
         # streamed timestamps; CSV pre-read is the folder fallback when nothing walked).
         m.corpus_start = str(_walk_first_ts or (_corpus_range[0] if _corpus_range else ""))
         m.corpus_end   = str(_walk_last_ts  or (_corpus_range[1] if _corpus_range else ""))
+
+        # Trace + goal (2026-11-14), both measure-only. `swallowed_errors` = how often each
+        # tolerated failure site fired. `firm_goal` = target_state_equation.md C10.5: what this
+        # run's ledger says about the firm's goal (trade count per period, win rate, sizes, and
+        # the trial replay). A failure here is recorded in the row itself, never dropped.
+        if m.distribution is None:
+            m.distribution = {}
+        m.distribution["swallowed_errors"] = dict(sorted(_swallowed.items()))
+        if _firm_limits is not None:
+            try:
+                from core.firm_rules import goal_row as _firm_goal_row
+                m.distribution["firm_goal"] = _firm_goal_row(
+                    _firm_limits["firm"],
+                    [(r.opened_at, r.closed_at, float(r.pnl_inr_pre_tax) / _firm_limits["usd_inr_rate"])
+                     for r in journal.closed],
+                    own_daily_cap_usd=_firm_limits["own_daily_cap_usd"],
+                    stop_budget_usd=_firm_limits["stop_budget_usd"],
+                    span_start=_walk_first_ts or None, span_end=_walk_last_ts or None)
+            except Exception as _fg_exc:
+                self.log.warning("Firm goal row failed (run metrics unaffected): %s", _fg_exc)
+                m.distribution["firm_goal"] = {
+                    "schema": "firm_goal_row.v1", "status": "FAILED",
+                    "reason": f"{type(_fg_exc).__name__}: {_fg_exc}"}
 
         # Selected CRT runs cannot degrade a missing or changed package into a successful run.
         _crt_package = _crt_binding.finish() if _crt_binding is not None else None

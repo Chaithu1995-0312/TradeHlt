@@ -2,7 +2,7 @@
 
 **Status:** PROPOSED target, 2026-11-11 (user: "fix defects in equation level ... target state equation ... goal is to crack FundedNext norms for ROI").
 **Current state:** `docs/architecture/execution_state_equation.md` (what the code does today; monitored by the Equation Monitor page).
-**Authority:** None. A target row changes no code and no config. Each row moves to the code only through its own approved change, on a new version (no flags; user rule 2026-11-08). `ACTIVE_VERSION` stays `v2_htfcrt_2026_08`.
+**Authority:** None. A target row changes no code and no config. Each row moves to the code only through its own approved change, on a new version (no flags; user rule 2026-11-08). CORRECTED 2026-11-14: this line said `ACTIVE_VERSION` stays `v2_htfcrt_2026_08`; the user switched it on 2026-11-12 to `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`, the target line below, so every ON VERSION row is now live and the current document's cards were re-pointed to that version on 2026-11-14.
 
 ## How to read this
 
@@ -13,14 +13,14 @@ Every row has a **key** that names a row of the current document (`C7.2` = Card 
 | Status | Meaning |
 |---|---|
 | KEEP | The current equation is the target. |
-| ON VERSION | The target is already built, in inactive version `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` or in a version built on top of it: `..._wick_firm_2026_11` (C0, C8d rows) or `..._wick_firm_balance_2026_11` (C8a.5). |
+| ON VERSION | The target is built and, since 2026-11-12, live on the active version (the status name is kept so the status history stays readable). First built in `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` or in a version built on top of it: `..._wick_firm_2026_11` (C0, C8d rows) or `..._wick_firm_balance_2026_11` (C8a.5). |
 | DONE | The target is in the code or contract for every version (no config change), or the decision is written down and needs no code. |
 | CONTRACT | The target is fixed by an accepted concept contract, a FundedNext rule or a recorded finding. Building it needs only the user's go-ahead. |
 | REGISTER | The equation stays; it needs a registry identity (EQC-02/03/04/08). No behaviour change. (None left: all six done 2026-11-11, three new ids SP-015/016/017 and three bound to EPIC-85 ids. The EPIC-85 entries carry stale source hashes and still need their 85.1/85.2 re-port against today's code.) |
 | DECISION | The target needs a choice from the user. |
 | DOC | The current document describes the wrong account or value; a text fix. (None left: C8a.3 fixed 2026-11-11.) |
 
-Target line: inactive `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11` (2026-11-11: account C's minimum target judged before tax, C8a.5) on top of `v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11` (the wick version plus FundedNext's rules declared on account C) on top of `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` (sweep and displacement spared by the HTF flip, sweep age 40, retrace reset 0.786, extension reset 2.618, decision threshold fixed 0.55, sessions end at :59, stop past the sweep wick, TP2 = 2R). Values below are that version's unless a row says otherwise.
+Target line: `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`, the active version since 2026-11-12 (2026-11-11: account C's minimum target judged before tax, C8a.5) on top of `v2_htfcrt_throughput_tau55_sess59_wick_firm_2026_11` (the wick version plus FundedNext's rules declared on account C) on top of `v2_htfcrt_throughput_tau55_sess59_wick_2026_11` (sweep and displacement spared by the HTF flip, sweep age 40, retrace reset 0.786, extension reset 2.618, decision threshold fixed 0.55, sessions end at :59, stop past the sweep wick, TP2 = 2R). Values below are that version's unless a row says otherwise.
 
 ## Card 0 — The goal: pass the FundedNext Free Trial on account C
 
@@ -28,7 +28,7 @@ Rules read from the FundedNext knowledge base and dashboard (2026-11-02 and 2026
 
 | Key | Target equation | Basis | Status | Written against |
 |---|---|---|---|---|
-| C0.1 | **Pass** at the first moment `balance − 6000 ≥ 300` (closed results only; floating profit does not count) with `trading_days ≥ 3`, inside 14 calendar days counted from the first trade | Free Trial rules (target 5%, 3 days, 14 days). CORRECTED 2026-11-11: first written on equity; the code (`firm_rules.trial_status`) sums closed results, and C8a.5 already says FundedNext measures the target on the balance. UNVERIFIED: whether the 14 days start at the first trade (code and replay) or at the account's start (the account page showed a fixed end date, 2026-11-14); read the account when the FundedNext connection is back | ON VERSION | new |
+| C0.1 | **Pass** at the first moment `balance − 6000 ≥ 300` (closed results only; floating profit does not count) with `trading_days ≥ 3`, inside 14 calendar days counted from the first trade | Free Trial rules (target 5%, 3 days, 14 days). CORRECTED 2026-11-11: first written on equity; the code (`firm_rules.trial_status`) sums closed results, and C8a.5 already says FundedNext measures the target on the balance. VERIFIED at the rules level 2026-11-14: rule 6 of the Free Trial rules page reads "14 calendar days from the date of the first trade", which is what the code and the replay use. Still unread: the live account's own dates (the account page showed a fixed end date, 2026-11-14; the FundedNext account tools returned "connection expired" on 2026-11-14). Same page, same day: one trial at a time and another may be requested once it is disabled (rule 1), at most 30 open positions (rule 14), reward = a coupon for 5% off a CFD plan, valid 14 days | ON VERSION | new |
 | C0.2 | **Daily breach** when `closed_today + floating ≤ −300`, with `closed_today` the day's **net** closed result (a profit earlier that day raises the room left); the day is the broker-server day | FundedNext "How can I calculate the daily loss limit": current daily loss = closed results of the day + open positions; their example: +$5,000 profit, then a $10,000 loss breaches a $5,000 limit. CORRECTED 2026-11-11: first written as `≤ −(300 + profit)`, which counted the day's profit twice | ON VERSION | new |
 | C0.3 | **Overall breach** when `equity < 5400` at any moment (10% of the initial balance, not trailing) | FundedNext "What is the Maximum Loss Limit" (10% of initial balance) | ON VERSION | new |
 | C0.4 | No automated orders on account C while it is a trial | Free Trial rule 13 (EA ban) | ON VERSION | new |
@@ -37,10 +37,10 @@ Rules read from the FundedNext knowledge base and dashboard (2026-11-02 and 2026
 
 | Key | Target equation | Basis | Status | Written against |
 |---|---|---|---|---|
-| C1.1 | precondition: an active range exists | current | KEEP | 8141399c |
+| C1.1 | precondition: an active range exists | current | KEEP | 68f8cdf0 |
 | C1.2 | `H > h ∧ C < h` ⇒ `d = −1`, `s = H` | SP-001 | KEEP | 84c9cb55 |
 | C1.3 | `L < l ∧ C > l` ⇒ `d = +1`, `s = L` | SP-001 | KEEP | 8f714976 |
-| C1.4 | A bar that sweeps both sides makes **no** sweep event (no direction), instead of SHORT by check order | EQC-01; MKT-E01. Applied 2026-11-11 in `RangeDetector.detect_sweep` for every version. CORRECTED: the recommendation cited 0 such bars (C7, a different level object); on the engine's ranges Aug 7–Nov 7 2026 has one (bar 969): the live version now records 4 different events and the same 0 trades, the wick version 512 events instead of 535 and the same 3 trades; Nov 2025–May 2026 and the training period are unchanged | DONE | b819680a |
+| C1.4 | A bar that sweeps both sides makes **no** sweep event (no direction), instead of SHORT by check order | EQC-01; MKT-E01. Applied 2026-11-11 in `RangeDetector.detect_sweep` for every version. CORRECTED: the recommendation cited 0 such bars (C7, a different level object); on the engine's ranges Aug 7–Nov 7 2026 has one (bar 969): the live version now records 4 different events and the same 0 trades, the wick version 512 events instead of 535 and the same 3 trades; Nov 2025–May 2026 and the training period are unchanged | DONE | 00de1720 |
 
 ## Card 2 — DISPLACEMENT
 
@@ -50,7 +50,7 @@ Rules read from the FundedNext knowledge base and dashboard (2026-11-02 and 2026
 | C2.2 | `d·(C − O) > 0` | SP-002 | KEEP | 98ceba1a |
 | C2.3 | `d·(C − s) > 0` | SP-002 (F-074) | KEEP | 1c41565d |
 | C2.4 | `|C − O| ≥ 1.2·A`, registered | EQC-02. Registered 2026-11-11 as SP-015 (Card 2 rows 4–7); no code or value changed | DONE | d6dc7b34 |
-| C2.5 | `t − t_s ≤ 40` (was 20), registered | throughput version (F-129); EQC-02, SP-015 | ON VERSION | f01610ab |
+| C2.5 | `t − t_s ≤ 40` (was 20), registered | throughput version (F-129); EQC-02, SP-015 | ON VERSION | 3e520aa0 |
 | C2.6 | `|C − O| / (H − L) ≥ 0.65`, registered | EQC-02. Registered 2026-11-11 as SP-015 | DONE | dd026072 |
 | C2.7 | Kept: `(H − L) ≥ 1.0·A`, implied by C2.4 at today's values (`|C − O| ≥ 1.2·A` ⇒ `H − L ≥ 1.2·A`); it binds again only if C2.4's multiple drops below 1.0. Registered with SP-015, which records the implication | user 2026-11-11, recommendation applied | KEEP | b5f64f85 |
 
@@ -68,44 +68,44 @@ Rules read from the FundedNext knowledge base and dashboard (2026-11-02 and 2026
 | C4.2 | `depth ≥ 0.1·A` | SP-003 | KEEP | fdb2b2d5 |
 | C4.3 | `depth ≤ max(0.15·(h − l), 0.3·A)` | SP-003 | KEEP | 80e7f816 |
 | C4.4 | `(D_H − D_L)/A ≤ 2.0` | SP-003 | KEEP | 5c289de4 |
-| C4.5 | The rest of `try_expansion_to_retest`, extracted and registered | EQC-06. Extracted 2026-11-11 as current Card 4 row 5 (active range, `retest_reference`, the FM-096 pullback band) and registered as SP-017 | DONE | 862c5de8 |
+| C4.5 | The rest of `try_expansion_to_retest`, extracted and registered | EQC-06. Extracted 2026-11-11 as current Card 4 row 5 (active range, `retest_reference`, the FM-096 pullback band) and registered as SP-017 | DONE | bcbab47f |
 
 ## Card 5 — RESET
 
 | Key | Target equation | Basis | Status | Written against |
 |---|---|---|---|---|
-| C5.3 | HTF flip spares SWEEP and DISPLACEMENT (rows 4–5 still apply to DISPLACEMENT); registered | throughput version (F-129); EQC-04, registered 2026-11-11 as SP-016 | ON VERSION | 9713bc68 |
-| C5.4 | `retrace = d·(D_C − C) / |D_C − s_x| > pct` (0.786 on the target line, 0.5 active), `s_x` = the sweep bar's wick, strict; no sweep price → no retrace reset | Built 2026-11-11 in `config_layer.reset_geometry` (engine and resolver), TRS-03 divergence resolved. Measured with C6.5 in the current doc 14.8. Registry SP-012 (text updated, version 2) | DONE | 56e856c7 |
-| C5.5 | `d·(C − s) ≥ 2.618·|D_C − s|` ⇒ RESET | throughput version; already matches TRS-03's move. SP-012, level FM-241 | ON VERSION | 4923172b |
+| C5.3 | HTF flip spares SWEEP and DISPLACEMENT (rows 4–5 still apply to DISPLACEMENT); registered | throughput version (F-129); EQC-04, registered 2026-11-11 as SP-016 | ON VERSION | c9a79b96 |
+| C5.4 | `retrace = d·(D_C − C) / |D_C − s_x| > pct` (0.786 on the active version, 0.5 on `v2_htfcrt_2026_08`), `s_x` = the sweep bar's wick, strict; no sweep price → no retrace reset | Built 2026-11-11 in `config_layer.reset_geometry` (engine and resolver), TRS-03 divergence resolved. Measured with C6.5 in the current doc 14.8. Registry SP-012 (text updated, version 2) | DONE | bacb51d9 |
+| C5.5 | `d·(C − s) ≥ 2.618·|D_C − s|` ⇒ RESET | throughput version; already matches TRS-03's move. SP-012, level FM-241 | ON VERSION | cfa07749 |
 | C5.6 | Same-bar precedence: the reset check (HTF flip, retrace, extension, stop breach) runs before any forward step; after a reset the RANGE card still runs on the bar. A qualifying RETEST is tried before the expansion TTL expiry (a retest on the last allowed bar counts: expiry is not an invalidation, TRS-01) | EQC-07, traced 2026-11-11 in `process_candle` and `CRTConstructor.step`; the code already puts invalidations first, so nothing changed | DONE | new |
 
 ## Card 6 — APPROVAL
 
 | Key | Target equation | Basis | Status | Written against |
 |---|---|---|---|---|
-| C6.4 | `G` unchanged, registered | EQC-08. Already registered: FM-236 (assembly FM-237), components FM-169/168/239/170, decay FM-238 (EPIC-85, 2026-10-18); the current document now cites them. CORRECTED: this row assumed no id existed | DONE | 2d1d6600 |
-| C6.5 | `C` unchanged, `EMA_f`, `EMA_s` updated **once** per bar | Built 2026-11-11: the second update in the confirmation window removed; F-067 marked FIXED. `C` is FM-242 | DONE | 1f55aabe |
-| C6.6 | `S = G^0.7 · C^0.3 ≥ 0.3`, registered | EQC-08. Already registered: FM-243 (EPIC-85, 2026-10-18). CORRECTED: this row assumed no id existed | DONE | 451c469e |
-| C6.9 | session windows end at :59, so filter and time score agree | EQC-14, decided 2026-11-09 | ON VERSION | 4d8ff4b6 |
+| C6.4 | `G` unchanged, registered | EQC-08. Already registered: FM-236 (assembly FM-237), components FM-169/168/239/170, decay FM-238 (EPIC-85, 2026-10-18); the current document now cites them. CORRECTED: this row assumed no id existed | DONE | c8ae0807 |
+| C6.5 | `Cf` unchanged, `EMA_f`, `EMA_s` updated **once** per bar | Built 2026-11-11: the second update in the confirmation window removed; F-067 marked FIXED. `Cf` (written `C` before 2026-11-14) is FM-242 | DONE | e848ef09 |
+| C6.6 | `S = G^0.7 · Cf^0.3 ≥ 0.3`, registered | EQC-08. Already registered: FM-243 (EPIC-85, 2026-10-18). CORRECTED: this row assumed no id existed | DONE | ae8a1696 |
+| C6.9 | session windows end at :59, so filter and time score agree | EQC-14, decided 2026-11-09 | ON VERSION | 57df193e |
 
 ## Card 7 — TRADE PLAN
 
 | Key | Target equation | Basis | Status | Written against |
 |---|---|---|---|---|
-| C7.1 | `E` = close of the approval bar (`approval_bar_close`), a contract value; `resting_order` stays a contract value | Contract TRS-04 amended 2026-11-11 (A-12): decided and filled on the same bar close, I-6 holds; every measurement uses it. No code change | DONE | 2f30b6d4 |
-| C7.2 | `SL` = LONG `low(sweep bar) − 0.2·A`, SHORT `high(sweep bar) + 0.2·A` | TRS-05 `sweep_extreme`; user 2026-11-10 | ON VERSION | 08bdd9be |
-| C7.3 | reject if `d·(E − SL) ≤ 0` | current | KEEP | f6eb5e8a |
-| C7.7 | `TP2 = E + d·2·r` | user 2026-11-10 ("Fixed 2x risk"); range-edge target refused on 23 of 33 events | KEEP | 451bc4a8 |
+| C7.1 | `E` = close of the approval bar (`approval_bar_close`), a contract value; `resting_order` stays a contract value | Contract TRS-04 amended 2026-11-11 (A-12): decided and filled on the same bar close, I-6 holds; every measurement uses it. No code change | DONE | 32888a7e |
+| C7.2 | `SL` = LONG `low(sweep bar) − 0.2·A`, SHORT `high(sweep bar) + 0.2·A` | TRS-05 `sweep_extreme`; user 2026-11-10 | ON VERSION | 8ffeeb84 |
+| C7.3 | reject if `d·(E − SL) ≤ 0` | current | KEEP | c5cd7cd4 |
+| C7.7 | `TP2 = E + d·2·r` | user 2026-11-10 ("Fixed 2x risk"); range-edge target refused on 23 of 33 events | KEEP | b85667e0 |
 | C7.8 | `Trade.risk_pct` = the account's stop budget as a fraction of capital (one meaning, 1.5% on account C), recorded only; risk is sized in Card 8 | Re-checked 2026-11-11: the 0.005/0.015 literals were already removed (d0527f32), so EQC-09 is closed with no code change; the current doc's Card 7 note was stale. CORRECTED target: keeping the field is fine now that it has one meaning | DONE | new |
 
 ## Card 8 — ACCOUNT C and FundedNext limits
 
 | Key | Target equation | Basis | Status | Written against |
 |---|---|---|---|---|
-| C8a.3 | `K = $6,000` (₹504,000); `SL_max = 1.5% × K = $90` **all-in** (stop distance plus round-trip cost) | active account C (user 2026-11-02). Fixed 2026-11-11: the current row now states account C (0.1 × 0.15 × ₹504,000 = ₹7,560 = $90) and that the stop's own round-trip cost is added to the stop distance | DONE | 5aecd2f6 |
-| C8a.4 | `lots = floor($90 / ((|E_f − SL| + c_stop) × 100), 0.01)`, capped at 10 lots; below 0.01 ⇒ refuse. `c_stop` = stop exit leg, $0.175 per oz on XAUUSD; the entry leg is already in `E_f` | current sizing on account C. CORRECTED 2026-11-11: this row read `($90 − stop_cost) / (|E_f − SL| × 100)`, which is not what the code computes and can size past $90 (stop $3.00 away: 0.29 lots, $92.08 lost, against 0.28 lots and $88.90) | KEEP | afd1ef83 |
-| C8a.5 | On account C the minimum target is judged in account dollars after costs, **before** tax and reward share: net at TP2 ≥ $90 | FundedNext measures the target and the limits on the balance. Built 2026-11-11: `accounts.C.tax_rate_on_profit = 0.0` on the balance version; the ledger still books tax at the flat 31.2%. Training: `net_target_below_min` refusals 6 → 0 long, 18 → 1 short | ON VERSION | f691372f |
-| C8d.1 | **Admit** only if `closed_today + floating − SL_max ≥ −270` (one more full stop cannot pass $270 that day); day = broker-server day | C0.2. Built 2026-11-11: `core.firm_rules.daily_gate`, called by the account route (`research.strategy_execution.account_gate`) on the firm version; the old UTC-day check stays in front of it. Not wired: the engine backtest rail and the live risk gate | ON VERSION | new |
+| C8a.3 | `K = $6,000` (₹504,000); `SL_max = 1.5% × K = $90` **all-in** (stop distance plus round-trip cost) | active account C (user 2026-11-02). Fixed 2026-11-11: the current row now states account C (0.1 × 0.15 × ₹504,000 = ₹7,560 = $90) and that the stop's own round-trip cost is added to the stop distance | DONE | 3ff1478c |
+| C8a.4 | `lots = floor($90 / ((|E_f − SL| + c_stop) × 100), 0.01)`, capped at 10 lots; below 0.01 ⇒ refuse. `c_stop` = stop exit leg, $0.175 per oz on XAUUSD; the entry leg is already in `E_f` | current sizing on account C. CORRECTED 2026-11-11: this row read `($90 − stop_cost) / (|E_f − SL| × 100)`, which is not what the code computes and can size past $90 (stop $3.00 away: 0.29 lots, $92.08 lost, against 0.28 lots and $88.90) | KEEP | 4dbde95f |
+| C8a.5 | On account C the minimum target is judged in account dollars after costs, **before** tax and reward share: net at TP2 ≥ $90 | FundedNext measures the target and the limits on the balance. Built 2026-11-11: `accounts.C.tax_rate_on_profit = 0.0` on the balance version; the ledger still books tax at the flat 31.2%. Training: `net_target_below_min` refusals 6 → 0 long, 18 → 1 short | ON VERSION | 5c72ab3d |
+| C8d.1 | **Admit** only if `closed_today + floating − SL_max ≥ −270` (one more full stop cannot pass $270 that day); day = broker-server day | C0.2. Built 2026-11-11: `core.firm_rules.daily_gate`, called by the account route (`research.strategy_execution.account_gate`) on the firm version; the old UTC-day check stays in front of it. 2026-11-14 (user: behaviour change accepted when it moves toward the goal): also applied on the engine backtest rail, in `TradeJournal.on_trade_opened`, with the account's limits from the one authority `core.firm_rules.account_limits_usd` (both rails). Measured on the active version, XAUUSD M15 Aug 6–Nov 6 2026: 525 events and the 2 booked trades identical before and after (the gate never binds at 0.3 trades per 14 days). Not wired: the live risk gate | ON VERSION | new |
 | C8d.2 | **Admit** only if `equity − SL_max ≥ 5400 + 90` (one stop of room kept above the overall limit), equity counted from the trial's start | C0.3. Built 2026-11-11 inside one trial (`core.firm_rules.admission`, used by `replay_trials`). A research run spans many trials, so the route does not apply it: there it would freeze every later trade | ON VERSION | new |
 | C8d.3 | **Stop opening trades** once C0.1 holds (target and 3 days reached) | C0.1; a trade after passing can only lose the pass. Built 2026-11-11: `core.firm_rules.trial_status`, used by `replay_trials` | ON VERSION | new |
 | C8d.4 | Count `trading_days` as broker-server days with at least one trade; refuse new trades after day 14 from the first trade | C0.1 (day-14 start UNVERIFIED, see C0.1). Built 2026-11-11: `core.firm_rules.trial_status` | ON VERSION | new |
@@ -118,7 +118,7 @@ Rules read from the FundedNext knowledge base and dashboard (2026-11-02 and 2026
 | C9.1 | `s_crt` unchanged (two CRT scores are intended) | EQC-11, reviewed | KEEP | f27ef25f |
 | C9.4 | consensus handling unchanged | EQC-14, EQC-15, decided 2026-11-09 | KEEP | 008e7838 |
 | C9.9 | regime gate unchanged | EQC-13, reviewed | KEEP | 9fb17f55 |
-| C9.10 | `τ = 0.55` fixed | EQC-12, decided 2026-11-08 | ON VERSION | 699b66f6 |
+| C9.10 | `τ = 0.55` fixed | EQC-12, decided 2026-11-08 | ON VERSION | f55905f8 |
 
 ## Card 10 — Pass probability and ROI
 
@@ -130,6 +130,7 @@ All numbers in R and dollars on account C ($90 stop all-in). Research figures, n
 | C10.2 | `P_pass(p, n)` for win rate `p`, `n` trades a day, fixed win and loss, 10 trading days, with the C8d gates | Built 2026-11-11: `core.firm_rules.simulate_pass` (seeded). 200,000 runs, win +$175, loss −$95: `p` 0.333 → 1/day pass 33%, 2/day 44%; `p` 0.366 → 41%, 54%; breaches 0 in every case (the gates stop trading first). CORRECTED: the earlier scratch figures (breach 12% → 30%) had no gates | DONE | new |
 | C10.3 | One account takes both sides of the same entry, one trade at a time | Built 2026-11-11: the account route accepts direction `BOTH` from direct callers (`execute_frame`), controls per side. Training, balance version: 239 trades, +0.0021R; long side random-entry percentile 63, short 39. 14-day trials: 39 of 234 pass (17%), 0 breach, 195 time out, against 9 of 115 long-only and 14 of 154 short-only | ON VERSION | new |
 | C10.4 | `E[cash] = P_pass × P(payout | pass) × E[payout] − fee`. Free Trial: cash 0 (the reward is a coupon). Paid challenge on this line: no positive value, since with no edge (F-130) `E[payout]` is about zero before costs | user 2026-11-11, recommendation applied; FundedNext KB; F-130 | DONE | new |
+| C10.5 | **Goal row on every engine backtest**: `trades_per_period = closed trades × 14 / span days`; `win_rate`; `avg_win_usd`, `avg_loss_usd`; `breakeven_win_rate = avg_loss / (avg_win + avg_loss)`; C10.1 replayed on the run's own ledger, counting the windows whose 14 days lie inside the walked bars. Measure-only | Built 2026-11-14: `core.firm_rules.goal_row`, written to the run summary (`distribution.firm_goal`) and the report's FIRM GOAL section. Active version, XAUUSD M15 Aug 6–Nov 6 2026 (`run_20261114_082400`): 2 closed trades in 92.1 days = 0.30 per 14 days, both wins averaging $158.85, 2 full windows, 0 pass, 0 breach, 2 time out. Stage counts per 14 days on that run and on May 2024–Nov 2025: sweeps 12.9 / 11.6, displacement 7.6 / 7.0, expansion 5.2 / 4.6, retest 2.1 / 1.4, trade opened 0.76 / 0.53, booked 0.30 / 0.10 — the retest entry cannot supply the 3 trading days | DONE | new |
 
 Reading Card 10: because the overall limit ($600) is twice the target ($300) and the daily cap keeps a day under $270, a stream with **no edge** still reaches the target first in about a third of windows at one trade a day. That is variance, not income: the same stream has no positive expected value once funded (F-130). The rules can be passed by trade count and risk control; making money after passing needs an edge that no tested line has shown.
 
