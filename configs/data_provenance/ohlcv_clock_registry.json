@@ -4951,6 +4951,50 @@
       "clock_id": "mt5_icmarkets_xau"
     },
     {
+      "path": "data/mt5/W2026-08-07_to_2026-11-15/XAUUSD_M15.csv",
+      "sha256": "55534ce74aa7b21d8f0937f44bf4375a36880ac576c97da6d43c5739ed97651e",
+      "timezone": "",
+      "user_reviewed": true,
+      "reviewed_by": "user (approved in chat 2026-11-15; entered by Claude)",
+      "reviewed_at": "2026-11-14T19:07:26Z",
+      "detector": {
+        "verdict": "INCONCLUSIVE",
+        "confidence": "low",
+        "authority": "ADVISORY_ONLY - a human declares the clock; this never sets user_reviewed",
+        "reasoning": [
+          "T2/T1/T4: no declared-UTC reference corpus - DST and offset are not measurable from a single series (see module docstring)",
+          "T3: day opens 01:00 / closes 23:45"
+        ],
+        "rows_inspected": 6522,
+        "first_timestamp": "2026-08-07 01:00:00",
+        "last_timestamp": "2026-11-13 23:45:00",
+        "tests": {
+          "t1_seasonal_step": {
+            "status": "NO_REFERENCE",
+            "note": "DST is invisible from a single series - the broker's day boundary is defined in the broker's own clock, so the seasonal shift is absorbed. Needs a declared-UTC reference."
+          },
+          "t2_reference_xcorr": {
+            "status": "NO_REFERENCE",
+            "note": "no corpus is declared UTC in the registry, so there is no absolute reference; review a Binance corpus first to bootstrap"
+          },
+          "t3_daily_boundary": {
+            "modal_day_open": "01:00",
+            "modal_day_close": "23:45",
+            "days_observed": 71,
+            "opens_at_utc_midnight": false,
+            "note": "consistent-with only - the day boundary is expressed in the FILE's own clock, so it cannot distinguish a fixed offset from a DST-observing server"
+          },
+          "t4_ny_vs_eu": {
+            "status": "NO_REFERENCE"
+          }
+        }
+      },
+      "notes": "Same ICMarkets MT5 server and clock as the user-reviewed data/mt5/W2026-08-07_to_2026-11-07_IST/XAUUSD_M15.csv: 6,062 of 6,062 overlapping bars have identical OHLC; day opens 01:00. Fetched 2026-11-14 via scripts/data/fetch_and_verify_mt5.py, adds 460 bars 2026-11-09..11-13.",
+      "provider": "mt5",
+      "broker": "ICMarkets",
+      "clock_id": "mt5_icmarkets_xau"
+    },
+    {
       "path": "data/mt5/W2026-08-17_to_2026-09-16/XAUUSD_M15.csv",
       "sha256": "504f054c612e9d4a351afb1487005f9768e6ccd73ae531b4cc3247107525dd80",
       "timezone": "",
