@@ -16,7 +16,7 @@ function Tour({ open, onClose }) {
   return (
     <React.Fragment>
       <div style={{ position: "fixed", inset: 0, background: "rgba(3,8,15,.64)", zIndex: 999 }} />
-      <div style={{ position: "fixed", right: 20, bottom: 20, width: 340, background: "var(--surface-card)", border: "1px solid #23364e", borderRadius: 12, padding: 12, zIndex: 1000 }}>
+      <div style={{ position: "fixed", right: 20, bottom: 20, width: "min(340px, calc(100% - 40px))", background: "var(--surface-card)", border: "1px solid var(--border-subtle)", borderRadius: 12, padding: 12, zIndex: 1000 }}>
         <h3 style={{ margin: "0 0 6px 0", fontSize: 14, fontWeight: 600 }}>Step {idx + 1}/{TOUR_STEPS.length}: {step.title}</h3>
         <p style={{ margin: "0 0 8px 0", fontSize: 12, color: "var(--text-muted)" }}>{step.text}</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>

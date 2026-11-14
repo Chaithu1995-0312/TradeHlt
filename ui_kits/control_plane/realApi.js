@@ -30,7 +30,7 @@ async function _fetchCommands() {
 
 async function _fetchRuns(search = "") {
   try {
-    const d = await fetch(BASE + `/runs?q=${encodeURIComponent(search)}`).then(r => r.json());
+    const d = await fetch(BASE + `/runs?q=${encodeURIComponent(search)}`, { signal: AbortSignal.timeout(20000) }).then(r => r.json());
     _cache.runs = d.runs || [];
     _cache.runs.forEach(r => { _runCache[r.run_id] = r; });
     _notify();
@@ -39,7 +39,7 @@ async function _fetchRuns(search = "") {
 
 async function _fetchDashboard() {
   try {
-    const d = await fetch(BASE + "/monitors/dashboard").then(r => r.json());
+    const d = await fetch(BASE + "/monitors/dashboard", { signal: AbortSignal.timeout(20000) }).then(r => r.json());
     _cache.dashboard = d;
     _notify();
   } catch (e) { console.warn("[realApi] fetchDashboard failed:", e.message); }
@@ -53,9 +53,14 @@ async function _fetchCatalog() {
   } catch (e) { console.warn("[realApi] fetchCatalog failed:", e.message); }
 }
 
-// --- Startup + 2-second polling ---
-Promise.all([_fetchCommands(), _fetchRuns(), _fetchDashboard(), _fetchCatalog()]).catch(() => {});
-setInterval(() => Promise.all([_fetchRuns(), _fetchDashboard()]).catch(() => {}), 2000);
+// Wait for the current monitor requests before polling again.
+_fetchCommands();
+_fetchCatalog();
+async function pollControlPlane() {
+  if (!document.hidden) await Promise.all([_fetchRuns(), _fetchDashboard()]);
+  setTimeout(pollControlPlane, 2000);
+}
+pollControlPlane();
 
 // --- Public API (matches mockApi interface exactly) ---
 const mockApi = {

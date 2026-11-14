@@ -1,63 +1,21 @@
 #!/usr/bin/env python3
-"""Update system_flow_atlas.html with refreshed data.
-
-Updates:
-  1. built_at timestamp → today
-  2. Source SHA-256 fingerprints for changed source files
-  3. Artifact SHA-256 fingerprints for changed artifacts
-  4. Add new artifacts created since Oct 18 snapshot
-  5. Update artifact count
-"""
+"""Refresh the flow atlas and its local repository document indexes."""
 from __future__ import annotations
 
-import hashlib
 import ast
+import hashlib
 import json
 import re
+import subprocess
 from datetime import datetime, timezone
+from html import escape, unescape
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 ATLAS = ROOT / "HtmlArtifacts" / "system_flow_atlas.html"
-
-# Files whose SHA-256 fingerprints need updating in the sources array
-SOURCE_FILES = [
-    ROOT / "src" / "core" / "decision_engine.py",
-    ROOT / "src" / "core" / "engine_runner.py",
-    ROOT / "src" / "core" / "fusion_engine.py",
-]
-
-# New artifacts to add (path, title, category)
-NEW_ARTIFACTS = [
-    ("HtmlArtifacts/gpu_exit_parity_design.html",
-     "GPU exit parity design", "GPU & experiments"),
-    ("HtmlArtifacts/strategy_business_functionality.html",
-     "Strategy business functionality", "Strategy"),
-    ("docs/artifacts/2026-10-19_crt-lifecycle-equations.html",
-     "CRT lifecycle equations", "CRT & transitions"),
-    ("docs/artifacts/2026-10-19_multi-tp-walk-equations.html",
-     "Multi-TP walk equations", "CRT & transitions"),
-    ("docs/artifacts/2026-10-19_state-sequences-to-multi-tp.html",
-     "State sequences to multi-TP", "CRT & transitions"),
-    ("docs/artifacts/2026-10-20_accumulation-long-equation-check.html",
-     "Accumulation long equation check", "Equations & accounting"),
-    ("docs/artifacts/2026-10-20_accumulation-long-schema-ranges.html",
-     "Accumulation long schema ranges", "Equations & accounting"),
-    ("docs/artifacts/2026-10-20_equation-trade-account-table.html",
-     "Equation trade account table", "Equations & accounting"),
-    ("docs/artifacts/2026-10-20_h113-intrabar-evidence.html",
-     "H113 intrabar evidence", "Equations & accounting"),
-    ("docs/artifacts/2026-10-20_h113-investigation.html",
-     "H113 investigation", "Equations & accounting"),
-    ("docs/artifacts/2026-10-26_epic86-review-status.html",
-     "EPIC-86 review status", "Architecture & historical studies"),
-    ("docs/artifacts/2026-10-28_s15-actionable-signals.html",
-     "S15 actionable signals", "Research findings"),
-    ("docs/artifacts/2026-10-28_s15-buy-fm-sequencing.html",
-     "S15 buy FM sequencing", "Research findings"),
-    ("docs/artifacts/2026-10-28_s15-ohlc-equations.html",
-     "S15 OHLC equations", "Research findings"),
-]
+MARKDOWN_VIEWER = ATLAS.with_name("markdown_viewer.html")
+SNAPSHOT = ROOT / "docs/research/system_flow_atlas.sources.json"
 
 
 def sha256(path: Path) -> str:
@@ -235,7 +193,8 @@ def refresh_feature_usage(data: dict, content: str) -> tuple[dict, str]:
     # Replace a bounded function, not arbitrary repeated strings in embedded declarations.
     start = content.index('function features(){')
     end = content.index('function stateGraph(', start)
-    content = content[:start] + FEATURE_UI + '\n' + content[end:]
+    if not data.get('full_fm_review'):
+        content = content[:start] + FEATURE_UI + '\n' + content[end:]
     # Static fallback gets the same evidence, including non-vector current identities.
     cells = []
     for row in rows:
@@ -303,8 +262,22 @@ def refresh_measurement_contracts(data: dict, content: str) -> tuple[dict, str]:
     rows.sort(key=lambda r: (group_order.index(r['section']) if r['section'] in group_order else 99, int(r['id'][3:])))
     vector = sorted((dict(r, name=r["spec"]["lineage"]["vector_key"])
                      for r in rows if r["index"] is not None), key=lambda r: r["index"])
-    historical = [dict(r, origin="HISTORICAL integrated non-FM identity; not re-reviewed")
-                  for r in data["registry"] if not r["id"].startswith("FM-")]
+    # Non-FM ids (SP-/SEM-) sit outside the FM semantic contract, so the loop above never sees them. The ones the
+    # decision-chain registry declares are current: take them from it instead of carrying an older embedded copy.
+    decision_chain = {spec["id"]: (group, name, spec)
+                      for group in ("decision_chain_formulas", "decision_chain_thresholds")
+                      for name, spec in (ontology.get(group) or {}).items() if not spec["id"].startswith("FM-")}
+
+    def historical_or_current(row: dict) -> dict:
+        hit = decision_chain.get(row["id"])
+        if hit is None:
+            return dict(row, origin="HISTORICAL integrated non-FM identity; not re-reviewed")
+        group, name, spec = hit
+        return dict(row, name=name, section=group, description=spec.get("description") or name,
+                    formula=spec.get("formula", ""), unit=spec.get("units", ""),
+                    producer=(spec.get("producer") or {}).get("reference", ""), spec=spec,
+                    origin="CURRENT decision-chain registry row (non-FM id); conformance and economic evidence are separate")
+    historical = [historical_or_current(r) for r in data["registry"] if not r["id"].startswith("FM-")]
     data["features"], data["registry"] = vector, rows + historical
     data["stateful"] = [r for r in rows if r["states"]]
     data["semantic_alignment"] = {
@@ -334,7 +307,6 @@ def refresh_measurement_contracts(data: dict, content: str) -> tuple[dict, str]:
     content = re.sub(r'LOCAL SOURCE SNAPSHOT · [^<]+', 'FM CONTRACT REFRESH · 02 NOV 2026', content)
     content = content.replace("badge(scope==='registry'?'EPIC-85 integration':'D working tree')", "badge(n.origin||'Historical declaration')")
     content = content.replace("<dt>Formula / declaration</dt>", "<dt>Conformance</dt><dd>${E(n.spec.implementation_conformance||'HISTORICAL / NOT RE-REVIEWED')} · ${E(n.spec.semantic_equality||'UNVERIFIED')}</dd><dt>Formula / declaration</dt>") if '<dt>Conformance</dt>' not in content else content
-    content = content.replace('35 HTML artifacts indexed', str(len(data['artifacts']))+' HTML artifacts indexed')
     content = content.replace('Threshold · current ', 'Threshold · declared baseline ')
     content = content.replace('Includes 49 quantities + 52 thresholds', str(len(rows))+' current FMs + '+str(len(historical))+' historical non-FMs')
     content = content.replace("['277','INTEGRATED IDENTITIES'", "['"+total+"','REGISTERED IDENTITIES'")
@@ -369,111 +341,174 @@ def refresh_measurement_contracts(data: dict, content: str) -> tuple[dict, str]:
     return data, content
 
 
+def refresh_decision_inventory(data: dict, content: str) -> tuple[dict, str]:
+    """Rebuild the decision-chain inventory from the ontology registry, its single source of truth.
+
+    The atlas used to carry its own copy, embedded once from the EPIC-85 integration worktree, so it kept
+    describing producers after they changed. A row keeps its recorded equality proofs only while the
+    producer AST those proofs ran against is still the registered one; every other field is the registry's.
+    """
+    import sys
+    sys.path.insert(0, str(ROOT / 'src'))
+    from features.formula_registry import load_ontology
+    inventory = load_ontology()['decision_chain_inventory']
+    previous = data.get('decision_inventory', {})
+    proof_keys = ('proof_origin', 'source_proof', 'numerical_proof', 'tolerance', 'component_ids')
+    rows = {}
+    for name, spec in sorted(inventory.items(), key=lambda item: item[1]['row']):
+        row = {**spec, 'name': name}
+        old = previous.get(name, {})
+        if old.get('producer', {}).get('ast_sha256') == spec['producer']['ast_sha256']:
+            row.update({key: old[key] for key in proof_keys if key in old})
+        rows[name] = row
+    data['decision_inventory'] = rows
+    body = ''.join(
+        '<tr><td>' + str(row['row']) + ' \u00b7 <strong>' + escape(name) + '</strong></td><td><code>' +
+        escape(row['formula_id']) + '</code></td><td>' + escape(row['unit']) + '</td><td class="small">' +
+        escape(row['producer']['reference']) + '</td></tr>'
+        for name, row in rows.items()
+    )
+    pattern = (r'(<h2>All \d+ registered decision-chain inventory steps</h2></div><div class="table-wrap"><table>'
+               r'<thead>.*?</thead><tbody>)(.*?)(</tbody></table></div>)')
+    content, count = re.subn(pattern, lambda m: m[1] + body + m[3], content, count=1, flags=re.S)
+    if count != 1:
+        raise SystemExit('decision-chain inventory table not found in the atlas')
+    return data, content
+
+
+def relink_worktrees(content: str) -> str:
+    """Links into a retired integration worktree: point at the same repository path when it exists here."""
+    def relink(match: re.Match) -> str:
+        return ('file:///' + ROOT.as_posix() + '/' + match[2]) if (ROOT / match[2]).exists() else match[0]
+    return re.sub(r'file:///C:/(Tradelatest-wt-[\w-]+)/([^"#]+)', relink, content)
+
+
+def json_for_script(data: object) -> str:
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def repository_documents() -> list[str]:
+    output = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT,
+    )
+    return sorted({
+        path for path in output.decode("utf-8").split("\0")
+        if Path(path).suffix.lower() in {".html", ".md"} and (ROOT / path).is_file()
+    }, key=str.casefold)
+
+
+def update_document_indexes(data: dict, paths: list[str]) -> None:
+    markdown_paths = [path for path in paths if Path(path).suffix.lower() == ".md"]
+    viewer = MARKDOWN_VIEWER.read_text(encoding="utf-8")
+    viewer = re.sub(
+        r'(<script id="markdown-index" type="application/json">).*?(</script>)',
+        lambda match: match[1] + json_for_script(markdown_paths) + match[2], viewer, count=1, flags=re.S,
+    )
+    MARKDOWN_VIEWER.write_text(viewer, encoding="utf-8")
+
+    previous = {item["path"]: item for item in data["artifacts"]}
+    artifacts = []
+    for relative in paths:
+        path = ROOT / relative
+        if path.suffix.lower() != ".html" or path == ATLAS:
+            continue
+        entry = previous.get(relative)
+        if entry is None:
+            with path.open("rb") as file:
+                header = file.read(65536).decode("utf-8-sig", errors="replace")
+            title = re.search(r"<title[^>]*>(.*?)</title>", header, re.I | re.S)
+            entry = {
+                "path": relative,
+                "title": " ".join(unescape(title[1]).split()) if title else path.stem,
+                "category": path.parent.relative_to(ROOT).as_posix(),
+                "scope": "Repository HTML. See the linked page for its scope and date.",
+            }
+        artifacts.append({**entry, "href": "../" + quote(relative), "sha256": sha256(path)})
+    data["artifacts"] = artifacts
+    data["markdown_index"] = {"count": len(markdown_paths), "href": "markdown_viewer.html"}
+
+
+def section(content: str, chapter: str) -> re.Match:
+    return re.search(
+        rf'<section class="static-chapter" id="chapter-{chapter}">.*?</section>(?=<section)',
+        content, re.S,
+    )
+
+
+def static_library(data: dict) -> str:
+    cards = "".join(
+        '<div class="card card-link"><div class="eyebrow">' + escape(a["category"]) +
+        '</div><h3>' + escape(a["title"]) + '</h3><div class="path">' + escape(a["path"]) +
+        '</div><p class="small">' + escape(a["scope"]) + '</p><a class="jump" href="' +
+        escape(a["href"]) + '" target="_blank" rel="noopener">Open original artifact ↗</a></div>'
+        for a in data["artifacts"]
+    )
+    return (
+        '<section class="static-chapter" id="chapter-artifacts"><div class="eyebrow">08 / Repository library</div>'
+        '<h1>Repository HTML</h1><p class="lede">Tracked and non-ignored untracked HTML files present at refresh time. '
+        'The atlas is the library entry point.</p><div class="toolbar"><span class="small">' +
+        str(len(data["artifacts"])) + ' HTML files</span> · <a href="markdown_viewer.html">Browse ' +
+        str(data["markdown_index"]["count"]) + ' Markdown files →</a></div><div class="grid three">' +
+        cards + '</div></section>'
+    )
+
+
 def main() -> None:
     content = ATLAS.read_text(encoding="utf-8")
+    data_pattern = r'(<script id="atlas-data" type="application/json">)(.*?)(</script>)'
+    data = json.loads(re.search(data_pattern, content, re.S)[2])
+    prior_sources = data["sources"]
+    reviewed = {row["id"]: row for row in data["registry"] if "review" in row}
+    data, rebuilt = refresh_measurement_contracts(data, content)
+    data, rebuilt = refresh_feature_usage(data, rebuilt)
+    if data.get("full_fm_review"):
+        for collection in ("features", "registry", "stateful"):
+            for row in data[collection]:
+                if row["id"] in reviewed:
+                    row["review"] = reviewed[row["id"]]["review"]
+        current = section(rebuilt, "features")[0]
+        projection = current[current.index('<div id="feature-usage-summary">'):-len("</section>")]
+        projection = projection.replace('id="identity-', 'id="refresh-identity-').replace(
+            'href="#identity-', 'href="#refresh-identity-')
+        block = ('<!-- atlas-projection:start --><details><summary>Refreshed feature definitions and source references</summary>' +
+                 projection + '</details><!-- atlas-projection:end -->')
+        content = re.sub(r'<!-- atlas-projection:start -->.*?<!-- atlas-projection:end -->', "", content, flags=re.S)
+        feature_start = section(content, "features").start()
+        insert = content.index("</h1>", feature_start) + len("</h1>")
+        content = content[:insert] + block + content[insert:]
+    else:
+        content = rebuilt
 
-    # Extract embedded JSON
-    match = re.search(
-        r'<script id="atlas-data" type="application/json">(.*?)</script>',
-        content, re.DOTALL,
-    )
-    if not match:
-        raise SystemExit("ERROR: <script id=\"atlas-data\"> block not found")
+    data, content = refresh_decision_inventory(data, content)
+    # Preserve the fingerprints of dated evidence. Only regenerated projections receive new source records.
+    def source_key(item: dict) -> str:
+        return item["path"].replace("\\", "/").casefold()
 
-    data = json.loads(match.group(1))
-    archive = ATLAS.with_name("system_flow_atlas.pre-fm-alignment-20261102.html")
-    if not archive.exists():
-        archive.write_bytes(ATLAS.read_bytes())
-    data, content = refresh_measurement_contracts(data, content)
-    data, content = refresh_feature_usage(data, content)
-    # Static regeneration changed the offsets of the JSON script.
-    match = re.search(r'<script id="atlas-data" type="application/json">(.*?)</script>', content, re.DOTALL)
-
-    # 1. Update built_at
-    data["built_at"] = datetime.now(timezone.utc).isoformat()
-
-    # 2. Update source tree head hashes from git
-    import subprocess
-    try:
-        head = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip()
-        for st in data.get("source_trees", []):
-            if st.get("label", "").startswith("D working tree"):
-                st["head"] = head
-    except Exception as e:
-        print(f"WARNING: could not get git HEAD: {e}")
-
-    # 3. Update source fingerprints (sources array)
-    source_map = {}
-    for sf in SOURCE_FILES:
-        if sf.exists():
-            source_map[str(sf)] = sha256(sf)
-            print(f"  source hash {sf.name}: {sha256(sf)[:16]}...")
-
-    # Match sources by path (Windows backslashes → forward slashes)
-    for src_entry in data.get("sources", []):
-        path = src_entry.get("path", "").replace("\\", "/")
-        for sf_path, sf_hash in source_map.items():
-            sf_rel = Path(sf_path).relative_to(ROOT).as_posix()
-            if path.lower() == sf_path.replace("\\", "/").lower():
-                src_entry["sha256"] = sf_hash
-                print(f"  updated source: {sf_rel}")
-
-    # 4. Update artifact fingerprints and add new artifacts
-    for art in data.get("artifacts", []):
-        p = art.get("path", "")
-        full = ROOT / p
-        if full.exists():
-            art["sha256"] = sha256(full)
-            print(f"  updated artifact: {art.get('title')} ({p})")
-
-    # 5. Add new artifacts not already in the list
-    existing_paths = {a.get("path", "") for a in data.get("artifacts", [])}
-    for rel_path, title, category in NEW_ARTIFACTS:
-        full = ROOT / rel_path
-        if not full.exists():
-            print(f"  SKIP (missing): {rel_path}")
-            continue
-        if rel_path in existing_paths:
-            print(f"  SKIP (exists): {rel_path}")
-            continue
-        data["artifacts"].append({
-            "title": title,
-            "path": rel_path,
-            "href": rel_path,
-            "category": category,
-            "sha256": sha256(full),
-            "scope": "New HTML artifact; follows its own source/date/authority notes.",
-        })
-        print(f"  added artifact: {title} ({rel_path})")
-
-    # 6. Re-serialize JSON and replace in HTML (preserve script tags)
-    new_json = json.dumps(data, separators=(",", ":"))
-    new_content = (
-        content[: match.start()]
-        + '<script id="atlas-data" type="application/json">'
-        + new_json
-        + "</script>"
-        + content[match.end() :]
-    )
-
-    # 7. Update static date badge
-    new_content = new_content.replace(
-        "LOCAL SOURCE SNAPSHOT \u00b7 18 OCT 2026",
-        "LOCAL SOURCE SNAPSHOT \u00b7 28 Oct 2026",
-    )
-
-    ATLAS.write_text(new_content, encoding="utf-8")
-    (ROOT / "docs/research/system_flow_atlas.sources.json").write_text(
-        json.dumps({"built_at":data['built_at'],"sources":data['sources'],
-                    "semantic_alignment":data['semantic_alignment'],
-                    "feature_column_summary":data['feature_column_summary'],
-                    "strategy_usage_review":data['strategy_usage_review']},indent=2),encoding="utf-8")
-    print(f"\nUpdated {ATLAS}")
-    print(f"  built_at: {data['built_at']}")
-    print(f"  artifacts: {len(data['artifacts'])} (was 35)")
-    print(f"  sources: {len(data['sources'])}")
+    refreshed = {source_key(item) for item in data["sources"]}
+    data["sources"].extend(item for item in prior_sources if source_key(item) not in refreshed)
+    data["built_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    data["refresh_head"] = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+    ).strip()
+    update_document_indexes(data, repository_documents())
+    library = section(content, "artifacts")
+    content = content[:library.start()] + static_library(data) + content[library.end():]
+    content = re.sub(r'\d+ HTML artifacts indexed', f'{len(data["artifacts"])} HTML artifacts indexed', content)
+    content = re.sub(r'<span class="status">[^<]+</span>',
+                     '<span class="status">REPOSITORY REFRESH · ' +
+                     data["built_at"][:10] + '</span>', content, count=1)
+    status = ('<!-- atlas-refresh:start --><p class="small">Refreshed feature definitions, bounded source references and '
+              'repository navigation at <code>' + data["refresh_head"][:12] +
+              '</code> plus local working-tree changes. Dated reviews and research evidence retain their original scope.</p>'
+              '<!-- atlas-refresh:end -->')
+    content = re.sub(r'<!-- atlas-refresh:start -->.*?<!-- atlas-refresh:end -->', "", content, flags=re.S)
+    content = content.replace('<div id="content">', status + '<div id="content">', 1)
+    content = re.sub(data_pattern, lambda match: match[1] + json_for_script(data) + match[3], content, count=1, flags=re.S)
+    content = relink_worktrees(content)
+    ATLAS.write_text(content, encoding="utf-8")
+    SNAPSHOT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Refreshed {len(data['artifacts'])} HTML entries and {data['markdown_index']['count']} Markdown paths.")
 
 
 if __name__ == "__main__":

@@ -26,8 +26,10 @@ The pure helper (``requires_run``) is git-free so it unit-tests deterministicall
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 # ── policy (named constants — pinned by tests/test_governance_invariant_check.py) ──
@@ -137,6 +139,9 @@ GREEN_FLOOR: tuple[str, ...] = (
     "tests/test_aggregation_authority.py",
     # CH-timeframe-ssot-v2: the resolver's HTF window equals backtest.htf_candles_per_range (stale copy read 4 vs 16).
     "tests/test_resolver_htf_window_alignment.py",
+    # CH-event-bound-inputs (2026-11-04): the ontology's event_bound_inputs bindings name real
+    # engine fields / writers / CRT states / resolver fields (a declaration nothing checks is decoration).
+    "tests/test_event_bound_inputs.py",
 )
 
 
@@ -164,12 +169,122 @@ def _staged_paths() -> list[str]:
     return [ln for ln in out.splitlines() if ln.strip()]
 
 
-def _run_green_floor() -> int:
+def _run_green_floor(cwd: str | None = None, env: dict[str, str] | None = None) -> int:
     """Run the curated floor; return pytest's exit code."""
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", *GREEN_FLOOR],
-        check=False,
+        check=False, cwd=cwd, env=env,
     ).returncode
+
+
+# ── staged-snapshot mode (pre-commit only) ─────────────────────────────────────
+# Several agents share one working tree. Run in place, the floor tested every session's
+# uncommitted edits, so one session's half-done file blocked every other session's commit
+# (2026-11-06: 112 uncommitted ontology lines kept the decision-chain floor red for all).
+# When `git config governance.snapshotDir <path>` names a dedicated checkout of this repo
+# (`git worktree add --detach <path>`), the hook loads the STAGED tree into it and runs the
+# floor there — the commit is judged on exactly what it contains, as a fresh CI clone would.
+# Unset → old behaviour (run in place). `--all` (CI) is unchanged.
+
+SNAPSHOT_CONFIG_KEY = "governance.snapshotDir"
+SNAPSHOT_LOCK_NAME = ".precommit-snapshot.lock"
+SNAPSHOT_LOCK_WAIT_S = 45 * 60  # one floor run is ~19 min; two queued commits fit
+
+
+def _clean_git_env() -> dict[str, str]:
+    """Environment without the hook's GIT_* variables.
+
+    During a commit git exports GIT_INDEX_FILE (and sometimes GIT_DIR); a git command run
+    for the snapshot checkout — or by a test inside it — would otherwise act on the main
+    repository's index instead of the snapshot's own.
+    """
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def _snapshot_dir() -> str | None:
+    out = subprocess.run(
+        ["git", "config", "--get", SNAPSHOT_CONFIG_KEY],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    ).stdout.strip()
+    return out or None
+
+
+def _staged_tree() -> str:
+    """Tree id of the index being committed (honours the hook's GIT_INDEX_FILE)."""
+    return subprocess.run(
+        ["git", "write-tree"], capture_output=True, text=True, check=True,
+    ).stdout.strip()
+
+
+def sync_snapshot(snapshot: str, tree: str, head: str | None = None) -> None:
+    """Make the snapshot checkout equal the commit being made: HEAD = `head`, index = files = `tree`.
+
+    `read-tree --reset -u` rewrites only files that differ and drops tracked files the tree
+    no longer has. It touches tracked paths of the snapshot checkout only — never the main
+    working tree, never untracked files. Moving the snapshot's detached HEAD to the main
+    HEAD makes `git diff --cached` there show exactly the staged change.
+    """
+    env = _clean_git_env()
+    if head:
+        subprocess.run(
+            ["git", "-C", snapshot, "update-ref", "--no-deref", "HEAD", head],
+            check=True, env=env, capture_output=True, text=True,
+        )
+    subprocess.run(
+        ["git", "-C", snapshot, "read-tree", "--reset", "-u", tree],
+        check=True, env=env, capture_output=True, text=True,
+    )
+
+
+def _main_head() -> str | None:
+    r = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"],
+                       capture_output=True, text=True, check=False)
+    return r.stdout.strip() or None  # None on the very first commit
+
+
+def _acquire_lock(snapshot: str) -> Path:
+    """One commit at a time per snapshot checkout; a second commit waits its turn."""
+    lock = Path(snapshot) / SNAPSHOT_LOCK_NAME
+    deadline = time.monotonic() + SNAPSHOT_LOCK_WAIT_S
+    told = False
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"pid={os.getpid()} started={time.strftime('%Y-%m-%d %H:%M:%S')}\n".encode())
+            os.close(fd)
+            return lock
+        except FileExistsError:
+            if time.monotonic() > deadline:
+                raise TimeoutError(
+                    f"snapshot checkout busy for {SNAPSHOT_LOCK_WAIT_S // 60} min: {lock}\n"
+                    "  If no other commit is running, that lock file is left over from a crash."
+                )
+            if not told:
+                sys.stderr.write(f"Waiting for another commit's floor run ({lock}) ...\n")
+                told = True
+            time.sleep(5)
+
+
+def _run_on_snapshot(snapshot: str) -> int:
+    if not (Path(snapshot) / ".git").exists():
+        sys.stderr.write(
+            f"{SNAPSHOT_CONFIG_KEY}={snapshot} is not a checkout of this repo.\n"
+            f"  Create it with: git worktree add --detach {snapshot}\n"
+        )
+        return 2
+    tree = _staged_tree()
+    lock = _acquire_lock(snapshot)
+    try:
+        sync_snapshot(snapshot, tree, _main_head())
+        sys.stderr.write(f"Governance floor on the staged files only (tree {tree[:12]}, {snapshot})\n")
+        # Run the snapshot's OWN copy of this script: the floor list is policy too, and an
+        # unstaged edit to GREEN_FLOOR must not decide which tests a commit is judged by.
+        return subprocess.run(
+            [sys.executable, "scripts/maintenance/check_governance_invariants.py", "--all"],
+            cwd=snapshot, env=_clean_git_env(), check=False,
+        ).returncode
+    finally:
+        lock.unlink(missing_ok=True)  # our own lock file, nothing else
 
 
 def main(argv: list[str]) -> int:
@@ -178,7 +293,8 @@ def main(argv: list[str]) -> int:
     if not run_all and not requires_run(_staged_paths()):
         return 0  # no governed paths staged — gate not applicable
 
-    rc = _run_green_floor()
+    snapshot = None if run_all else _snapshot_dir()
+    rc = _run_on_snapshot(snapshot) if snapshot else _run_green_floor()
     if rc != 0:
         sys.stderr.write(
             "\nGovernance-invariant gate FAILED (Program E-001).\n"

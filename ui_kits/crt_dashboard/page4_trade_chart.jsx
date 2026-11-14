@@ -26,8 +26,16 @@ const CRT_HEX = {
   EXECUTION:      "#22c55e",
   RESOLUTION:     "#3b82f6",
   EXPIRED:        "#ef4444",
-  UNAVAILABLE:    "#3a4256",
+  UNAVAILABLE:     "#8b5cf6",
 };
+const PARENT_HEX = {
+  RANGE_C1: "#94a3b8",
+  MANIPULATION_C2: "#fb7185",
+  DISTRIBUTION_C3: "#2dd4bf",
+  UNAVAILABLE:     "#8b5cf6",
+};
+const PARENT_LABEL = { RANGE_C1: "C1 · Range", MANIPULATION_C2: "C2 · Manipulation",
+                       DISTRIBUTION_C3: "C3 · Distribution", UNAVAILABLE: "Unavailable" };
 const EVENT_HEX = { SWEEP: "#38bdf8", DISPLACEMENT: "#f59e0b", RETEST: "#eab308",
                     EXECUTION: "#22c55e", RESET: "#7f8da6" };
 // P1 lifecycle ribbon: who decided the shown state (charts.resolver_overlay OWNER_*).
@@ -35,7 +43,7 @@ const OWNER_HEX = {
   resolver:        "#7f8da6",   // setup formation (independent resolver)
   engine:          "#22d3ee",   // engine RETEST / EXECUTION / RESOLUTION or a live trade
   engine_rejected: "#ef4444",   // resolver founded it, the engine did not take it
-  UNAVAILABLE:     "#3a4256",
+  UNAVAILABLE:     "#8b5cf6",
 };
 const OWNER_LABEL = { resolver: "resolver formed", engine: "engine took it",
                       engine_rejected: "engine rejected" };
@@ -77,7 +85,7 @@ function sourceTone(source) {
 // One row of colour-coded rectangles under the chart, aligned to the chart's own time
 // scale. `chart` and `canvas` are refs' current values; `bars`/`states` are the SAME
 // windowed arrays fed to the candle series (1:1, same length).
-function drawRibbon(chart, canvas, bars, states) {
+function drawRibbon(chart, canvas, bars, states, parent = null) {
   if (!chart || !canvas || !bars || !bars.length) return;
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
@@ -91,15 +99,36 @@ function drawRibbon(chart, canvas, bars, states) {
 
   const ts = chart.timeScale();
   const xs = bars.map((b) => ts.timeToCoordinate(b.time));
+  const palette = parent ? PARENT_HEX : CRT_HEX;
+  if (parent) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, ts.width(), h);
+    ctx.clip();
+  }
   for (let i = 0; i < bars.length; i++) {
     const x = xs[i];
     if (x == null) continue;
     const nextX = i + 1 < xs.length && xs[i + 1] != null ? xs[i + 1]
                 : i > 0 && xs[i - 1] != null ? x + (x - xs[i - 1]) : x + 6;
     const width = Math.max(1, nextX - x);
-    ctx.fillStyle = CRT_HEX[states[i]] || CRT_HEX.UNAVAILABLE;
+    ctx.fillStyle = palette[states[i]] || palette.UNAVAILABLE;
     ctx.fillRect(x - width / 2, 0, width, h);
+    if (parent?.samples[i]?.transitions > 0) {
+      ctx.fillStyle = "#0d1117";
+      ctx.fillRect(x - width / 2, 0, Math.min(2, width), h);
+    }
   }
+  if (parent?.cursor != null) {
+    const x = ts.timeToCoordinate(parent.cursor);
+    if (x != null && x >= 0 && x < ts.width()) {
+      ctx.fillStyle = "#0d1117";
+      ctx.fillRect(x - 2, 0, 4, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x - 1, 0, 2, h);
+    }
+  }
+  if (parent) ctx.restore();
 }
 
 // Lifecycle ribbon: the shown state as the main colour, and a strip along the bottom edge
@@ -179,23 +208,49 @@ function tradeChartMarkerTime(time, bars, timeframe="M15") {
   return bars[low].time;
 }
 
+function ParentTrackDetails({ track, sample }) {
+  const clock = value => value ? fmtWallClock(parseWallClockToUnix(value)) : "—";
+  const name = PARENT_LABEL[sample?.state] || PARENT_LABEL.UNAVAILABLE;
+  if (!sample?.state) return <span>{sample?.reason || track.reason || name}</span>;
+  const price = value => value == null ? "—" : value;
+  return (
+    <div>
+      <strong>{name}</strong> · Bias {sample.bias || "—"} · HTF posture {sample.htf_state || "—"} · Objective {sample.objective || "—"}
+      <div>Observed on M15 {clock(sample.observed_on_bar)} · Parent open {clock(sample.period_open)} · Close {clock(sample.period_close)} · M15 update slot {clock(sample.available_on_bar)} · Available at M15 close {clock(sample.available_at_close)}</div>
+      <div>C1 low {price(sample.range_low)} · High {price(sample.range_high)} · Swept side {sample.swept_side || "—"} · Sweep price {price(sample.sweep_price)}
+        {sample.transitions > 0 && ` · ${sample.transitions} state change${sample.transitions === 1 ? "" : "s"} in this bar`}
+      </div>
+    </div>
+  );
+}
+
 function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, directionFilter="" }) {
   const containerRef   = React.useRef(null);
   const gapCanvasRef    = React.useRef(null);
   const engineCanvasRef = React.useRef(null);
   const resolverCanvasRef = React.useRef(null);
+  const sharedCanvasRef = React.useRef(null);
   const lifecycleCanvasRef = React.useRef(null);
+  const parentCanvases = React.useRef({});
+  const parentCursor = React.useRef(null);
+  const redrawParentRef = React.useRef(null);
+  const [parentTime, setParentTime] = React.useState(null);
 
   const chartRef        = React.useRef(null);
   const candleSeriesRef = React.useRef(null);
   const volumeSeriesRef = React.useRef(null);
   const priceLinesRef   = React.useRef([]);
-  const drawStateRef    = React.useRef({ bars: [], engine: [], resolver: [], lifecycle: [],
+  const drawStateRef    = React.useRef({ bars: [], engine: [], resolver: [], shared: [], lifecycle: [],
                                          owners: [], gaps: [] });
 
+  const [fullscreen, setFullscreen] = React.useState(false);
+  // A focused trade clamps the request to +-24 bars around it; this lifts the clamp so the
+  // whole run (up to the API's 5000-bar cap) is shown. Reset whenever the focus changes.
+  const [showFullRun, setShowFullRun] = React.useState(false);
+  React.useEffect(() => { setShowFullRun(false); }, [focusedTrade]);
   const [timeframe, setTimeframe] = React.useState("M15");
   const [overlays, setOverlays] = React.useState({
-    crt: true, resolverRibbon: true, lifecycleRibbon: true, trades: true, events: true, gaps: true,
+    parentCrt: true, crt: true, resolverRibbon: true, sharedRibbon: true, lifecycleRibbon: true, trades: true, events: true, gaps: true,
   });
   const [data, setData]       = React.useState(null);
   const [loading, setLoading] = React.useState(false);
@@ -213,8 +268,8 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
     setData(null);
     setLoading(true);
     setErrorMsg(null);
-    const windowBounds = tradeChartFocusWindow(focusedTrade, timeframe);
-    window.ApiClient.fetchChartSeries(selectedInstrument, selectedRun, timeframe, 1500, windowBounds?.from, windowBounds?.to)
+    const windowBounds = showFullRun ? null : tradeChartFocusWindow(focusedTrade, timeframe);
+    window.ApiClient.fetchChartSeries(selectedInstrument, selectedRun, timeframe, showFullRun ? 5000 : 1500, windowBounds?.from, windowBounds?.to)
       .then((d) => {
         if (ignore) return;
         setData(d);
@@ -227,7 +282,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
         setErrorMsg(String(e && e.message || e));
       });
     return () => { ignore = true; };
-  }, [selectedInstrument, selectedRun, timeframe, focusedTrade]);
+  }, [selectedInstrument, selectedRun, timeframe, focusedTrade, showFullRun]);
 
   // ── create chart once ─────────────────────────────────────────────────
   React.useEffect(() => {
@@ -263,11 +318,29 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
     candleSeriesRef.current = candleSeries;
     volumeSeriesRef.current = volumeSeries;
 
+    const redrawParent = () => {
+      const {bars, parents} = drawStateRef.current;
+      (parents || []).forEach(track => {
+        const key = `${track.timeframe}-${track.source}`;
+        drawRibbon(chart, parentCanvases.current[key], bars, track.states,
+                   {samples: track.samples, cursor: parentCursor.current});
+      });
+    };
+    redrawParentRef.current = redrawParent;
+    const crosshair = event => {
+      if (typeof event.time !== "number") return;
+      parentCursor.current = event.time;
+      setParentTime(event.time);
+      redrawParent();
+    };
+    chart.subscribeCrosshairMove(crosshair);
     const redraw = () => {
       const st = drawStateRef.current;
+      redrawParent();
       drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? st.gaps : []);
       drawRibbon(chart, engineCanvasRef.current, st.bars, st.engine);
       drawRibbon(chart, resolverCanvasRef.current, st.bars, st.resolver);
+      drawRibbon(chart, sharedCanvasRef.current, st.bars, st.shared);
       drawLifecycleRibbon(chart, lifecycleCanvasRef.current, st.bars, st.lifecycle, st.owners);
     };
     chart.timeScale().subscribeVisibleLogicalRangeChange(redraw);
@@ -276,6 +349,8 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
 
     return () => {
       chart.timeScale().unsubscribeVisibleLogicalRangeChange(redraw);
+      chart.unsubscribeCrosshairMove(crosshair);
+      redrawParentRef.current = null;
       resizeObs.disconnect();
       window.removeEventListener('appearancechange',updateAppearance);
       chart.remove();
@@ -296,8 +371,8 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
       candleSeries.setData([]); candleSeries.setMarkers([]); volumeSeries.setData([]);
       (priceLinesRef.current || []).forEach(pl=>candleSeries.removePriceLine(pl));
       priceLinesRef.current=[];
-      drawStateRef.current={bars:[],engine:[],resolver:[],lifecycle:[],owners:[],gaps:[]};
-      [gapCanvasRef,engineCanvasRef,resolverCanvasRef,lifecycleCanvasRef].forEach(ref=>{
+      drawStateRef.current={bars:[],engine:[],resolver:[],shared:[],lifecycle:[],owners:[],gaps:[]};
+      [gapCanvasRef,engineCanvasRef,resolverCanvasRef,sharedCanvasRef,lifecycleCanvasRef].forEach(ref=>{
         const canvas=ref.current;if(canvas)canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
       });
       return;
@@ -308,6 +383,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
     })).filter((b) => b.time != null);
     const engineStates   = data.crt_state.engine.states || [];
     const resolverStates = data.crt_state.resolver.states || [];
+    const sharedStates   = data.crt_state.shared_construction?.states || [];
     const lc = data.crt_state.lifecycle || {};
     const lifecycleStates = lc.states || [];
     const lifecycleOwners = lc.owners || [];
@@ -366,11 +442,12 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
     }
     if (overlays.events) {
       (data.event_pins || []).forEach((ev) => {
-        const t = parseWallClockToUnix(ev.timestamp);
+        const eventTime = parseWallClockToUnix(ev.timestamp);
+        const t = ev.parent_rejection ? tradeChartMarkerTime(eventTime, bars, timeframe) : eventTime;
         if (t == null) return;
         markers.push({
           time: t, position: "belowBar", color: EVENT_HEX[ev.event] || "#7f8da6",
-          shape: "circle", text: (ev.event || "?")[0],
+          shape: "circle", text: ev.parent_rejection ? ev.reason : (ev.event || "?")[0],
         });
       });
     }
@@ -388,18 +465,41 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
     priceLinesRef.current = newLines;
 
     drawStateRef.current = {
-      bars, engine: engineStates, resolver: resolverStates,
+      bars, engine: engineStates, resolver: resolverStates, shared: sharedStates,
       lifecycle: lifecycleStates, owners: lifecycleOwners,
+      parents: (data.parent_crt?.tracks || []).map(track => ({
+        ...track, states: track.samples.map(sample => sample.state),
+      })),
       gaps: data.gap_bands || [],
     };
     chart.timeScale().fitContent();
     drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? (data.gap_bands || []) : []);
     drawRibbon(chart, engineCanvasRef.current, bars, engineStates);
     drawRibbon(chart, resolverCanvasRef.current, bars, resolverStates);
+    drawRibbon(chart, sharedCanvasRef.current, bars, sharedStates);
     drawLifecycleRibbon(chart, lifecycleCanvasRef.current, bars, lifecycleStates, lifecycleOwners);
+    redrawParentRef.current?.();
   }, [data, overlays, focusedTrade, directionFilter]);
 
+  React.useEffect(() => {
+    chartRef.current?.clearCrosshairPosition();
+    parentCursor.current = null;
+    setParentTime(null);
+    redrawParentRef.current?.();
+  }, [data]);
+
   const toggleOverlay = (key) => setOverlays((o) => ({ ...o, [key]: !o[key] }));
+
+  // Full-screen tracing view: the whole chart panel (toolbar, overlays, ribbons) covers the
+  // viewport; Esc exits. The chart uses autoSize + a ResizeObserver, so it re-fits by itself.
+  React.useEffect(() => {
+    if (!fullscreen) return undefined;
+    const onKey = e => { if (e.key === "Escape") setFullscreen(false); };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow; };
+  }, [fullscreen]);
 
   if (!selectedInstrument || !selectedRun) {
     return (
@@ -419,18 +519,38 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
   const iTone = integrityTone(integrity && integrity.decision);
   const eTone = sourceTone(engineSource);
   const rTone = sourceTone(resolverSource);
+  const sharedSource = data && data.ok ? data.crt_state.shared_construction?.source : null;
+  const sTone = sourceTone(sharedSource);
   const statesPresent = legend ? legend.states_present || [] : [];
   const aliasing = legend ? legend.crt_aliasing : null;
+  const parent = data?.ok ? data.parent_crt : null;
+  const parentBars = data?.ok ? data.bars : [];
+  const hoveredIndex = parentTime == null ? -1 :
+    parentBars.findIndex(bar => parseWallClockToUnix(bar.time) === parentTime);
+  const parentIndex = hoveredIndex >= 0 ? hoveredIndex : parentBars.length - 1;
+  const selectParentBar = event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key) || !parentBars.length) return;
+    event.preventDefault();
+    const index = Math.min(parentBars.length - 1, Math.max(0, parentIndex + (event.key === "ArrowLeft" ? -1 : 1)));
+    const bar = parentBars[index];
+    const time = parseWallClockToUnix(bar.time);
+    if (time == null) return;
+    parentCursor.current = time;
+    setParentTime(time);
+    chartRef.current?.setCrosshairPosition(bar.close, time, candleSeriesRef.current);
+    redrawParentRef.current?.();
+  };
 
   return (
-    <div>
+    <div style={fullscreen ? { position: "fixed", inset: 0, zIndex: 1000, padding: 12, overflow: "auto",
+                                display: "flex", flexDirection: "column", background: "var(--surface-card, #0b1220)" } : undefined}>
       <ChartLevelLegend/>
       {focusedTrade?.kind!=="setup" && focusedTrade && <PositionActionSummary direction={focusedTrade.direction}/>}
-      <p className="muted">BUY/SELL are entry/exit action mappings from position direction; they do not confirm broker orders. {directionFilter && `Trade markers: ${directionFilter} only. `}Candle and engine-state context covers the full displayed window.</p>
-{focusedTrade && <div className="data-notice" role="status"><strong>{focusedTrade.kind==="setup" ? `Selected unentered setup: ${focusedTrade.setup_id}` : `Selected trade: ${focusedTrade.trade_id}`}</strong><div>{focusedTrade.direction || "Direction not recorded"} · {focusedTrade.opened_at} UTC{focusedTrade.kind!=="setup" && ` → ${focusedTrade.closed_at || "Still open"}`}</div>{focusedTrade.kind==="setup" ? <div>Not entered: {focusedTrade.reason}. The yellow marker identifies the recorded refusal candle; no hypothetical entry, targets or profit are drawn.</div> : <div>Cyan candle borders identify this trade. Entry markers are blue and exit markers are purple. Saved entry, exit and stop/target levels are shown when trade overlays are enabled.</div>}{!loading && data?.ok && focusedTrade.kind!=="setup" && !(data.trades || []).some(t=>t.trade_id===focusedTrade.trade_id) && <div>No matching trade record is available in this chart window.</div>}{!loading && data?.ok && !data.bars?.length && <div>No recorded candles are available for these dates.</div>}</div>}
+      {!fullscreen && <p className="muted">BUY/SELL are entry/exit action mappings from position direction; they do not confirm broker orders. {directionFilter && `Trade markers: ${directionFilter} only. `}Candle and engine-state context covers the full displayed window.</p>}
+{!fullscreen && focusedTrade && <div className="data-notice" role="status"><strong>{focusedTrade.kind==="setup" ? `Selected unentered setup: ${focusedTrade.setup_id}` : `Selected trade: ${focusedTrade.trade_id}`}</strong><div>{focusedTrade.direction || "Direction not recorded"} · {focusedTrade.opened_at} UTC{focusedTrade.kind!=="setup" && ` → ${focusedTrade.closed_at || "Still open"}`}</div>{focusedTrade.kind==="setup" ? <div>Not entered: {focusedTrade.reason}. The yellow marker identifies the recorded refusal candle; no hypothetical entry, targets or profit are drawn.</div> : <div>Cyan candle borders identify this trade. Entry markers are blue and exit markers are purple. Saved entry, exit and stop/target levels are shown when trade overlays are enabled.</div>}{!loading && data?.ok && focusedTrade.kind!=="setup" && !(data.trades || []).some(t=>t.trade_id===focusedTrade.trade_id) && <div>No matching trade record is available in this chart window.</div>}{!loading && data?.ok && !data.bars?.length && <div>No recorded candles are available for these dates.</div>}</div>}
       {data?.recorded_clock?.status==="UNAVAILABLE" && <div className="data-notice">Recorded run clock is unverified. Trade and event markers are hidden: {data.recorded_clock.note}</div>}
       {/* ── toolbar ─────────────────────────────────────────────────── */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10, overflowWrap: "anywhere" }}>
         <span style={{ fontSize: 13, color: "var(--muted)" }}>
           <span className="mono">{runLabel || selectedRun}</span>
         </span>
@@ -453,6 +573,12 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
             resolver {resolverSource}
           </span>
         )}
+        {sharedSource && (
+          <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6,
+                          background: sTone.bg, color: sTone.fg }}>
+            shared construction {sharedSource}
+          </span>
+        )}
         {lifecycleSource && (
           <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6,
                           background: lTone.bg, color: lTone.fg }}>
@@ -472,12 +598,28 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
             }}>{tf}</span>
           ))}
         </span>
+        {focusedTrade && (
+          <button type="button" onClick={() => setShowFullRun(v => !v)} aria-pressed={showFullRun}
+                  title={showFullRun ? "Zoom back to the selected trade (±24 bars)" : "Lift the trade-focus window and show the whole run"}
+                  style={{ fontSize: 12, padding: "4px 10px", cursor: "pointer", borderRadius: 6,
+                           border: "1px solid rgba(127,141,166,0.3)", background: "transparent", color: "var(--accent)" }}>
+            {showFullRun ? "Back to trade window" : "Show full run"}
+          </button>
+        )}
+        <button type="button" onClick={() => setFullscreen(f => !f)}
+                aria-pressed={fullscreen} title={fullscreen ? "Exit full screen (Esc)" : "Full screen for tracing"}
+                style={{ fontSize: 12, padding: "4px 10px", cursor: "pointer", borderRadius: 6,
+                         border: "1px solid rgba(127,141,166,0.3)", background: "transparent", color: "var(--accent)" }}>
+          {fullscreen ? "Exit full screen (Esc)" : "⛶ Full screen"}
+        </button>
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8, fontSize: 12, color: "var(--muted)" }}>
         {[
+          ["parentCrt", "Parent CRT tracks"],
           ["crt", "CRT ribbon (engine)"],
           ["resolverRibbon", "resolver ribbon"],
+          ["sharedRibbon", "shared construction ribbon"],
           ["lifecycleRibbon", "lifecycle ribbon (who decided)"],
           ["trades", "trades + SL/TP"],
           ["events", "event pins"],
@@ -497,14 +639,45 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
       )}
 
       {/* ── chart + overlay canvases ────────────────────────────────── */}
-      <div className="card" style={{ padding: "10px 12px 4px" }}>
-        <div style={{ position: "relative", height: 420 }}>
+      <div className="card" style={fullscreen ? { padding: "10px 12px 4px", flex: 1, minHeight: 0,
+                                                   display: "flex", flexDirection: "column" } : { padding: "10px 12px 4px" }}>
+        {overlays.parentCrt && parent && (
+          <section aria-label="Parent CRT tracks" style={{ marginBottom: 10, flexShrink: 0 }}>
+            <strong>Parent CRT tracks</strong>
+            {parent.reason && <p className="muted">{parent.reason}</p>}
+            {parent.tracks.length > 0 && (
+              <>
+                <div className="muted" style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 11 }}>
+                  {Object.entries(PARENT_LABEL).map(([state, label]) => (
+                    <span key={state}><span aria-hidden="true" style={{ display: "inline-block", width: 9, height: 9,
+                      marginRight: 4, borderRadius: 2, background: PARENT_HEX[state] }} />{label}</span>
+                  ))}
+                </div>
+                {parent.tracks.map(track => {
+                  const key = `${track.timeframe}-${track.source}`;
+                  const source = track.source === "recorded" ? "Recorded" : "Reconstructed";
+                  return (
+                    <div key={key} style={{ marginTop: 4 }}>
+                      <div className="muted" style={{ fontSize: 11 }}>
+                        <strong>{track.timeframe}</strong> · {source}{track.used_by_run ? " · Used by run" : " · Context only"}
+                        {track.reason && ` · ${track.reason}`}
+                      </div>
+                      <canvas ref={el => { parentCanvases.current[key] = el; }} aria-hidden="true"
+                              style={{ display: "block", width: "100%", height: 12 }} />
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          </section>
+        )}
+        <div style={fullscreen ? { position: "relative", flex: 1, minHeight: 300 } : { position: "relative", height: 420 }}>
           <div ref={containerRef} style={{ position: "absolute", inset: 0 }} />
           <canvas ref={gapCanvasRef} style={{ position: "absolute", inset: 0, width: "100%",
                                                height: "100%", pointerEvents: "none" }} />
         </div>
         {overlays.crt && (
-          <div style={{ marginTop: 4 }}>
+          <div style={{ marginTop: 4, flexShrink: 0 }}>
             <div style={{ position: "relative", height: 14 }}>
               <canvas ref={engineCanvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
             </div>
@@ -512,7 +685,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
           </div>
         )}
         {overlays.resolverRibbon && (
-          <div style={{ marginTop: 4 }}>
+          <div style={{ marginTop: 4, flexShrink: 0 }}>
             <div style={{ position: "relative", height: 14 }}>
               <canvas ref={resolverCanvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
             </div>
@@ -521,8 +694,18 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
             </div>
           </div>
         )}
+        {overlays.sharedRibbon && (
+          <div style={{ marginTop: 4, flexShrink: 0 }}>
+            <div style={{ position: "relative", height: 14 }}>
+              <canvas ref={sharedCanvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+            </div>
+            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 1 }}>
+              shared construction (the engine's own constructor + resolver step, recorded per bar in construction_trace; opt-in)
+            </div>
+          </div>
+        )}
         {overlays.lifecycleRibbon && (
-          <div style={{ marginTop: 4 }}>
+          <div style={{ marginTop: 4, flexShrink: 0 }}>
             <div style={{ position: "relative", height: 18 }}>
               <canvas ref={lifecycleCanvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
             </div>
@@ -539,6 +722,23 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
         )}
       </div>
 
+      {overlays.parentCrt && parent?.tracks.length > 0 && parentIndex >= 0 && (
+        <details className="card" style={{ marginTop: 8, padding: "8px 12px" }}>
+          <summary>Parent states at {fmtWallClock(parseWallClockToUnix(parentBars[parentIndex].time))} UTC</summary>
+          <div tabIndex={0} onKeyDown={selectParentBar} aria-label="Parent CRT bar details. Use left or right arrow to select a bar."
+               className="muted" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
+            <div>Move the chart crosshair or use the arrow keys here to select a bar. Times are UTC.</div>
+            {parent.tracks.map(track => (
+              <div key={`${track.timeframe}-${track.source}`} style={{ marginTop: 6 }}>
+                <strong>{track.timeframe} · {track.source}</strong>
+                <ParentTrackDetails track={track} sample={track.samples[parentIndex]} />
+              </div>
+            ))}
+            {parent.provenance && <div>Calendar {parent.provenance.calendar} · Reconstructed using chart implementation {parent.provenance.implementation_sha256.slice(0, 12)}</div>}
+          </div>
+        </details>
+      )}
+
       {/* ── legend + provenance footer ──────────────────────────────── */}
       {legend && (
         <div style={{ marginTop: 10, fontSize: 11.5, color: "var(--muted)" }}>
@@ -554,6 +754,7 @@ function TradeChartPanel({ selectedInstrument, selectedRun, runs, focusedTrade, 
           <div>
             chart clock {legend.timestamp_clock || data.config_pin.timestamp_clock || "Unverified"} · recorded clock {data.recorded_clock?.recorded_basis || "Unverified"}
             {" · "}corpus sha {(data.config_pin.corpus_sha256 || "").slice(0, 12)}
+            {data.config_pin.candle_source === "sealed_run_snapshot" && " · Candles from sealed UTC run snapshot"}
             {" · "}{aliasing && aliasing.note}
           </div>
           {/* G4 (2026-09-10): the RUN's own config, not the CURRENT active config — an

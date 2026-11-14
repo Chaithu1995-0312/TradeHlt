@@ -30,7 +30,7 @@ function ExplorerPanel({ initialFlow }) {
   const isModule = detail?.scope === "module";
 
   return (
-    <main style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: 14, padding: 14, minHeight: "calc(100vh - 56px)", boxSizing: "border-box" }}>
+    <main className="control-grid control-explorer">
       {/* ── Left: flows → modules (start→end) ── */}
       <Panel title="Flows" id="explorerFlows">
         <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 8 }}>All flows; expand for modules (start → end). Select a flow or a module.</div>

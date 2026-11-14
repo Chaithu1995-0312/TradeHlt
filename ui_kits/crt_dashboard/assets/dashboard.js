@@ -505,7 +505,7 @@ Object.assign(window, {
   Heatmap
 });
 
-// shared.jsx sha256:6440b4184faf0f520068e57038b4b697c0b264d8351e179cc48088100f94b909
+// shared.jsx sha256:86d63581ff77f0547c8b60a6097fedf449ee264c6e77a27378e014e837c9849e
 function runOptionLabel(r) {
   const m = /^run_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_/.exec(r.run_id || "");
   const ts = m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}` : r.run_id;
@@ -733,6 +733,7 @@ function TopBar({
   workspaceOnly = false
 }) {
   const modelVer = status && status.active_model_version ? status.active_model_version : "—";
+  const instrumentSelectLoading = instrumentLoading && instruments.length <= 1;
   return React.createElement("header", {
     className: "top-bar"
   }, React.createElement("div", {
@@ -786,7 +787,7 @@ function TopBar({
     id: "dashboard-instrument",
     "aria-label": "Instrument",
     value: selectedInstrument || "EURUSD",
-    disabled: instrumentLoading,
+    disabled: instrumentSelectLoading,
     onChange: e => onInstrumentChange && onInstrumentChange(e.target.value),
     style: {
       background: "#0f1e30",
@@ -796,8 +797,8 @@ function TopBar({
       padding: "4px 10px",
       fontSize: 11,
       fontWeight: 600,
-      cursor: instrumentLoading ? "not-allowed" : "pointer",
-      opacity: instrumentLoading ? 0.6 : 1,
+      cursor: instrumentSelectLoading ? "not-allowed" : "pointer",
+      opacity: instrumentSelectLoading ? 0.6 : 1,
       outline: "none",
       appearance: "none",
       WebkitAppearance: "none",
@@ -806,7 +807,7 @@ function TopBar({
       backgroundRepeat: "no-repeat",
       backgroundPosition: "right 7px center"
     }
-  }, (instruments || ["EURUSD"]).map(inst => React.createElement("option", {
+  }, instruments.map(inst => React.createElement("option", {
     key: inst,
     value: inst
   }, inst)))), React.createElement("div", {
@@ -1060,7 +1061,8 @@ function SidebarNew({
   onNav,
   execDisabled,
   navigationOpen,
-  workspaceOnly = false
+  workspaceOnly = false,
+  researchNavigation = null
 }) {
   return React.createElement("nav", {
     id: "dashboard-navigation",
@@ -1071,14 +1073,16 @@ function SidebarNew({
   }, React.createElement("div", {
     className: "sidebar-section-header"
   }, sec.header), sec.items.map(item => {
-    const isActive = activeSub === item.id || !activeSub && activePage === item.id || !activeSub && item.id === "Executive" && activePage === "Executive";
-    const isExecDisabled = workspaceOnly && !workspaceShortcutEnabled(item.id) || item.id === "Executive" && !!execDisabled;
+    const researchLink = researchNavigation?.links[item.id];
+    const isActive = researchLink && researchLink.view === researchNavigation.view || activeSub === item.id || !activeSub && activePage === item.id || !activeSub && item.id === "Executive" && activePage === "Executive";
+    const needsWorkspace = workspaceOnly && !workspaceShortcutEnabled(item.id) && !researchLink;
+    const isExecDisabled = needsWorkspace || item.id === "Executive" && !!execDisabled;
     return React.createElement("button", {
       key: item.id,
       type: "button",
       "aria-current": isActive ? "page" : undefined,
       disabled: isExecDisabled,
-      title: workspaceOnly && !workspaceShortcutEnabled(item.id) ? "Choose this check from Client Workspace" : undefined,
+      title: researchLink ? "Open this research execution screen" : needsWorkspace ? "Choose this check from Client Workspace" : undefined,
       className: `sidebar-item${isActive ? " active" : ""}${isExecDisabled ? " disabled" : ""}`,
       style: isExecDisabled ? {
         opacity: 0.45,
@@ -1086,6 +1090,10 @@ function SidebarNew({
       } : {},
       onClick: () => {
         if (isExecDisabled) return;
+        if (researchLink) {
+          window.location.assign(researchLink.href);
+          return;
+        }
         const page = SIDEBAR_PAGE_MAP[item.id] || item.id;
         onNav(page, item.id);
       }
@@ -1859,7 +1867,7 @@ function MT5DemoPanel({
   }, JSON.stringify(data.requests, null, 2)))));
 }
 
-// operations.jsx sha256:6816b8c2f0ee9dfac9893a2fb1e56636f74c40dc29f5d9f7ddc00367228e4064
+// operations.jsx sha256:02c681ca82d0619090ddf3548e3312219d312f89421ebfb6bcf079204b24629d
 function operationsId() {
   return window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
 }
@@ -1871,7 +1879,9 @@ async function operationsCall(action, body, token) {
       'X-Operations-Token': token
     },
     body: JSON.stringify(body)
-  } : {});
+  } : {
+    signal: AbortSignal.timeout(15000)
+  });
   const value = await response.json();
   if (!response.ok || value.ok === false) throw Error(value.error || 'Operation unavailable');
   return value;
@@ -1974,27 +1984,32 @@ function OperationsControl({
     }
   }
   React.useEffect(() => {
-    let cancelled = false;
+    let cancelled = false,
+      timer;
     async function poll() {
-      try {
-        const value = await operationsCall('status');
-        if (!cancelled) {
-          setData(value);
-          setConnectionError('');
+      if (!document.hidden) {
+        try {
+          const value = await operationsCall('status');
+          if (!cancelled) {
+            setData(value);
+            setConnectionError('');
+          }
+        } catch (reason) {
+          if (!cancelled) setConnectionError(reason.message);
         }
-      } catch (reason) {
-        if (!cancelled) setConnectionError(reason.message);
       }
+      if (!cancelled) timer = setTimeout(poll, 3000);
     }
     poll();
-    const timer = setInterval(poll, 3000);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, []);
   React.useEffect(() => {
+    if (!open || tab !== 'paper' || strategies.length) return;
     let cancelled = false;
+    setStrategyError('');
     window.ApiClient.fetchResearchCapabilities().then(value => {
       if (value.ok !== true) throw Error(value.error || 'Registered strategies unavailable');
       if (!cancelled) setStrategies(value.strategies || []);
@@ -2004,7 +2019,7 @@ function OperationsControl({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [open, tab, strategies.length]);
   React.useEffect(() => {
     setReviewed(false);
   }, [tab, data?.safety?.revision, data?.paper_profile?.config?.sha256, data?.paper_profile?.policy_sha256]);
@@ -2480,7 +2495,7 @@ function StrategyPlayground({
   }, "Export FM and timing evidence")));
 }
 
-// researchRecords.jsx sha256:5a1fbff3171c701d36a3d2f34e111728e8cfc3de258d056074df43dcb4f474db
+// researchRecords.jsx sha256:ae6b3a81768ef68e0825bac4edad3df1b308259afe2d9a6bec1ac085b2c8c439
 function researchScopeKey(instrument, direction) {
   return `${instrument}|${direction}`;
 }
@@ -2699,6 +2714,28 @@ function HypothesisRuleBuilder({
   }, "Add at least one rule. Every rule needs an available FM, a comparison and a finite numeric value before review."));
 }
 function ResearchPage({
+  activeSub,
+  ...props
+}) {
+  if (activeSub === 'ResearchHistory') return React.createElement("div", {
+    className: "directional-research"
+  }, React.createElement("div", {
+    className: "page-header"
+  }, React.createElement("div", null, React.createElement("h1", {
+    className: "page-title"
+  }, "Research run details"), React.createElement("div", {
+    className: "page-sub"
+  }, "Open recorded reports from the Trading Playground and command-line research batches."))), React.createElement(ResearchHistoryPanel, {
+    refreshKey: props.refreshKey,
+    monitor: true,
+    initialExecutionId: props.linkedExecutionId,
+    initialInstrument: props.linkedResearchInstrument,
+    initialTimeframe: props.researchTimeframe,
+    onNavigation: props.onResearchNavigation
+  }));
+  return React.createElement(ResearchPlaygroundPage, props);
+}
+function ResearchPlaygroundPage({
   selectedInstrument,
   selectedRun,
   refreshKey,
@@ -3098,21 +3135,284 @@ function researchDateWindowValid(range, start, end) {
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
   return !!range && validDate(start) && validDate(end) && start >= range.min_date && end <= range.max_date && start <= end;
 }
+function ResearchExecutionTradeTrace({
+  id,
+  trades,
+  chartLink
+}) {
+  const [selected, setSelected] = React.useState(0);
+  const trade = trades[selected] || trades[0];
+  const fields = [['Position direction', trade.direction], ['Recorded entry time', trade.opened_at], ['Recorded exit time', trade.closed_at], ['Entry fill', trade.entry_price_fill], ['Exit fill', trade.exit_price_fill], ['Recorded stop', trade.sl_price], ['Effective stop', trade.effective_stop_price], ['Target 1', trade.tp1_price], ['Target 2', trade.tp2_price], ['Exit reason', trade.exit_reason], ['Net R', trade.pnl_rr_net], ['Net R after tax', trade.pnl_rr_after_tax], ['Decision bar close (UTC)', trade.bar_time?.decision_bar?.bar_close_utc], ['Fill bar close (UTC)', trade.bar_time?.fill_bar?.bar_close_utc], ['Exit bar close (UTC)', trade.bar_time?.exit_bar?.bar_close_utc]];
+  return React.createElement("section", {
+    id: id,
+    className: "card",
+    "aria-label": "Research execution Trade Trace"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Trade Trace and lifecycle"), React.createElement("label", {
+    htmlFor: id + '-trade'
+  }, "Trace research trade"), React.createElement("select", {
+    id: id + '-trade',
+    className: "select",
+    value: trades[selected] ? selected : 0,
+    onChange: event => setSelected(Number(event.target.value))
+  }, trades.map((row, index) => React.createElement("option", {
+    key: index,
+    value: index
+  }, row.trade_id || `Trade ${index + 1}`))), chartLink(trade.trade_id), React.createElement("dl", {
+    className: "detail-grid"
+  }, fields.map(([label, value]) => React.createElement(React.Fragment, {
+    key: label
+  }, React.createElement("dt", null, label), React.createElement("dd", null, value == null || value === '' ? 'Not recorded' : String(value))))));
+}
+function ResearchExecutionTradeChart({
+  report,
+  trades,
+  initialTradeId
+}) {
+  const [selected, setSelected] = React.useState(initialTradeId || '');
+  const trade = trades.find(row => row.trade_id === selected);
+  const tradeId = trade?.trade_id || '';
+  const [result, setResult] = React.useState(null);
+  const container = React.useRef(null);
+  const current = result?.tradeId === tradeId ? result : null;
+  const data = current?.data;
+  React.useEffect(() => {
+    let cancelled = false;
+    window.ApiClient.fetchResearchTradeChart(report.execution_id, tradeId).then(payload => {
+      if (payload.ok !== true) throw Error(payload.error || 'Research chart unavailable');
+      if (payload.execution_id !== report.execution_id || payload.trade_id !== tradeId || payload.timeframe !== report.evaluation.timeframe || payload.source_sha256 !== report.source.sha256) throw Error('Chart evidence does not match this research trade');
+      if (!cancelled) setResult({
+        tradeId,
+        data: payload
+      });
+    }).catch(error => {
+      if (!cancelled) setResult({
+        tradeId,
+        error: error.message
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [report.execution_id, report.evaluation.timeframe, report.source.sha256, tradeId]);
+  React.useEffect(() => {
+    if (!data || !container.current || !window.LightweightCharts) return;
+    const time = value => Date.parse(value + 'Z') / 1000;
+    const chart = window.LightweightCharts.createChart(container.current, {
+      autoSize: true,
+      layout: {
+        background: {
+          color: 'transparent'
+        },
+        textColor: '#7f8da6'
+      },
+      grid: {
+        vertLines: {
+          color: '#1e2a44'
+        },
+        horzLines: {
+          color: '#1e2a44'
+        }
+      },
+      timeScale: {
+        timeVisible: true,
+        secondsVisible: false
+      }
+    });
+    const candles = chart.addCandlestickSeries();
+    candles.setData(data.bars.map(row => ({
+      ...row,
+      time: time(row.time)
+    })));
+    if (tradeId) {
+      const entry = time(data.entry_bar),
+        exit = time(data.exit_bar);
+      candles.setMarkers([{
+        time: entry,
+        position: 'belowBar',
+        color: '#3b82f6',
+        shape: 'arrowUp',
+        text: 'Entry bar'
+      }, {
+        time: exit,
+        position: 'aboveBar',
+        color: '#a855f7',
+        shape: 'arrowDown',
+        text: 'Exit bar'
+      }]);
+      chartTradeLevelLines({
+        ...data.levels,
+        trade_id: tradeId
+      }).forEach(level => candles.createPriceLine(level));
+    }
+    chart.timeScale().fitContent();
+    return () => chart.remove();
+  }, [data, tradeId]);
+  return React.createElement("section", {
+    className: "card",
+    "aria-label": "Research execution Trade Chart"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Trade Chart \xB7 ", report.evaluation.timeframe), React.createElement("label", null, "Chart focus ", React.createElement("select", {
+    className: "select",
+    value: tradeId,
+    onChange: event => setSelected(event.target.value)
+  }, React.createElement("option", {
+    value: ""
+  }, "Evaluation window"), trades.map(row => React.createElement("option", {
+    key: row.trade_id,
+    value: row.trade_id
+  }, row.trade_id)))), !current && React.createElement("p", {
+    role: "status"
+  }, "Loading recorded candles\u2026"), current?.error && React.createElement("p", {
+    role: "alert"
+  }, current.error), data && React.createElement(React.Fragment, null, React.createElement("p", null, tradeId ? `${tradeId} · ${data.bars.length} candles · UTC. Markers identify the entry and exit bars.` : `Evaluation window · showing ${data.bars.length} of ${data.evaluation_bars} candles · UTC.`), React.createElement("div", {
+    ref: container,
+    role: "img",
+    "aria-label": tradeId ? `Candles and recorded trade levels for ${tradeId}` : 'Research evaluation candles',
+    style: {
+      height: 420
+    }
+  }), trade && React.createElement("dl", {
+    className: "detail-grid"
+  }, React.createElement("dt", null, "Entry bar open (UTC)"), React.createElement("dd", null, data.entry_bar), React.createElement("dt", null, "Entry fill timing"), React.createElement("dd", null, trade.bar_time.fill_bar.fill_at || 'Not recorded'), React.createElement("dt", null, "Exit bar open (UTC)"), React.createElement("dd", null, data.exit_bar))));
+}
+function researchScreenHref(executionId, view, tradeId = '') {
+  const workspace = readWorkspaceResult(new URLSearchParams(window.location.search));
+  if (workspace?.result.kind === 'research_execution' && workspace.result.id === executionId) {
+    return workspaceResultHref(workspace.result, {
+      ...workspace.scope,
+      methodId: view
+    }, true, tradeId);
+  }
+  const params = new URLSearchParams({
+    execution_id: executionId
+  });
+  if (view !== 'overview') params.set('research_view', view);
+  if (tradeId) params.set('trade_id', tradeId);
+  return '?' + params.toString();
+}
+function researchReportNavigation(report, view, href) {
+  const instrument = report.selection?.instrument;
+  const executionId = report.execution_id;
+  const routes = report.selection?.method === 'scanner_results' ? {} : {
+    Trades: 'trades',
+    TradeTrace: 'trace',
+    Rejections: 'refusals',
+    SessionAnalysis: 'sessions',
+    TradeChart: 'chart'
+  };
+  const links = Object.fromEntries(Object.entries(routes).map(([item, screen]) => [item, {
+    view: screen,
+    href: href(screen)
+  }]));
+  return {
+    links,
+    view,
+    instrument,
+    executionId
+  };
+}
+function researchExecutionEvidence(report) {
+  const scanner = report.selection?.method === 'scanner_results';
+  const trades = Array.isArray(report.trades) ? report.trades : [];
+  const refusals = Array.isArray(report.rejections) ? report.rejections : [];
+  const clockId = report.source?.clock?.clock_id;
+  const timeframe = report.evaluation?.timeframe;
+  const chartSourceAvailable = !!(!scanner && timeframe && clockId && report.source?.clock?.status === 'RESOLVED' && report.source?.sha256 && report.source?.path && report.evaluation?.start_utc && report.evaluation?.end_utc);
+  const chartTrades = chartSourceAvailable ? trades.filter(trade => trade.trade_id && trade.bar_time?.timeframe === timeframe && trade.bar_time?.clock_id === clockId && trade.bar_time.fill_bar?.bar_open_utc && trade.bar_time.exit_bar?.bar_open_utc) : [];
+  const provenance = [['Execution ID', report.execution_id], ['Source run ID', report.source_run_id || report.selection?.source_run_id], ['Candle source', report.source?.path], ['Candle source SHA-256', report.source?.sha256], ['Source timeframe', report.source?.timeframe], ['Execution timeframe', report.bar_time?.timeframe], ['Configuration version', report.config?.version], ['Configuration SHA-256', report.config?.sha256]].filter(([, value]) => value != null && value !== '');
+  const checks = [['overview', scanner ? 'Scanner attribution' : 'Execution overview', 'Available'], ...(!scanner ? [['trades', 'Trade Explorer', trades.length ? `${trades.length} booked trades` : 'No booked trades'], ['trace', 'Trade Trace', trades.length ? `${trades.length} recorded trades` : 'No booked trades'], ['refusals', 'Rejections', refusals.length ? `${refusals.length} recorded refusals` : 'No refusal rows in this report'], ['sessions', 'Session Analysis', trades.some(trade => trade.session) ? 'Recorded trade sessions' : 'No recorded trade sessions'], ['chart', 'Trade Chart', chartSourceAvailable ? `Evaluation candles · ${chartTrades.length} chartable trades` : 'Candle source evidence unavailable'], ['comparison', 'Strategy vs buy-and-hold', report.comparison ? 'Recorded comparison' : 'Comparison screen available']] : []), ...(report.verdict ? [['verdict', 'Holdout verdict', 'Recorded']] : []), ['provenance', 'Execution and source evidence', provenance.length ? 'Recorded' : 'Unavailable', provenance.length > 0], ['limits', 'Limits of this result', report.limits?.length ? 'Recorded' : 'No limits recorded', !!report.limits?.length]];
+  return {
+    scanner,
+    trades,
+    refusals,
+    chartTrades,
+    chartSourceAvailable,
+    provenance,
+    checks
+  };
+}
 function ResearchResultView({
-  report
+  report,
+  routed = false,
+  onNavigation
 }) {
   const method = report.selection?.method || 'account_backtest',
     verdict = report.verdict,
     stats = report.statistics || {};
   const name = `${report.selection?.instrument}-${report.selection?.direction}-${report.selection?.strategy_id}-${report.selection?.fm_id}-${method}-result.json`;
+  const scopeId = React.useId();
+  const sectionId = key => `research-${scopeId}-${key}`;
+  const [localView, setLocalView] = React.useState('overview');
+  const [localTrade, setLocalTrade] = React.useState('');
+  const {
+    scanner,
+    trades,
+    refusals,
+    chartTrades,
+    chartSourceAvailable,
+    provenance,
+    checks
+  } = researchExecutionEvidence(report);
+  const sessions = new Map();
+  trades.forEach(trade => {
+    const session = trade.session || 'Unrecorded';
+    sessions.set(session, (sessions.get(session) || 0) + 1);
+  });
+  const screens = [['coverage', 'Coverage'], ...checks.filter(([,,, available = true]) => available).map(([key, label]) => [key, key === 'trace' ? 'Trade Trace' : label])];
+  const query = new URLSearchParams(window.location.search);
+  const workspace = readWorkspaceResult(query);
+  const workspaceLinked = workspace?.inspect && workspace.result.kind === 'research_execution' && workspace.result.id === report.execution_id;
+  const linked = routed && (workspaceLinked || query.get('execution_id') === report.execution_id);
+  const requestedView = linked ? (workspaceLinked ? workspace.scope.methodId : query.get('research_view')) || 'overview' : localView;
+  const screenExists = screens.some(([key]) => key === requestedView);
+  const view = screenExists ? requestedView : 'overview';
+  const screenHref = (key, tradeId) => researchScreenHref(report.execution_id, key, tradeId);
+  const switchView = (key, tradeId = '') => routed ? undefined : event => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    setLocalView(key);
+    setLocalTrade(tradeId);
+  };
+  React.useEffect(() => {
+    if (!onNavigation) return;
+    onNavigation(researchReportNavigation(report, view, screen => researchScreenHref(report.execution_id, screen)));
+    return () => onNavigation(null);
+  }, [onNavigation, view, report]);
   return React.createElement("div", {
     className: "research-result"
-  }, React.createElement("div", {
-    className: "data-notice"
-  }, React.createElement("strong", null, RESEARCH_METHOD_LABELS[method] || method, " \xB7 ", report.status), React.createElement("p", null, report.evaluation ? `${report.evaluation.start_utc} → ${report.evaluation.end_utc} · ${report.evaluation.source_rows} bars evaluated${report.evaluation.warmup_bars_declared != null ? ` · ${report.evaluation.warmup_bars_declared} warmup bars` : ''}. ` : '', method === 'scanner_results' ? 'Scanner detections re-walked through the canonical exit; unsized R, not account bookings.' : report.account?.economics_complete ? 'Carry-cost coverage is complete for the booked trades.' : 'Overnight carry is unmeasured; booked account values are provisional.')), verdict && React.createElement("div", {
-    className: "data-notice",
+  }, React.createElement("p", null, React.createElement("strong", null, report.selection?.instrument, " ", report.selection?.direction, " ", report.selection?.strategy_id), " \xB7 ", RESEARCH_METHOD_LABELS[method] || method, " \xB7 ", report.status), React.createElement("nav", {
+    className: "tab-controls",
+    "aria-label": "Research execution screens"
+  }, screens.map(([key, label]) => React.createElement("a", {
+    key: key,
+    className: `btn ${view === key ? '' : 'outline'}`,
+    "aria-current": view === key ? 'page' : undefined,
+    href: screenHref(key),
+    onClick: switchView(key)
+  }, label))), !screenExists && React.createElement("p", {
     role: "status"
-  }, React.createElement("strong", null, "Holdout verdict: ", verdict.verdict), React.createElement("p", null, verdict.trades, " trades (needs ", verdict.policy.min_trades, "). Mean net R ", researchR(verdict.mean_net_r), verdict.ci_net_r ? ` · ${Math.round(verdict.policy.ci_level * 100)}% bootstrap interval ${researchR(verdict.ci_net_r[0])} to ${researchR(verdict.ci_net_r[1])}` : '', ". PASS needs mean > 0 and the lower bound > ", verdict.policy.min_ci_lower_net_r, ". This holdout is now spent for this strategy and direction; a PASS is evidence, not production authority.")), method === 'scanner_results' ? React.createElement(React.Fragment, null, React.createElement("div", {
+  }, checks.find(([key]) => key === requestedView)?.[2] || 'This screen is unavailable for the selected execution.'), (view === 'coverage' || view === 'overview') && React.createElement("section", {
+    className: "card",
+    "aria-labelledby": sectionId('coverage')
+  }, React.createElement("h2", {
+    className: "card-title",
+    id: sectionId('coverage')
+  }, "Research-method coverage"), React.createElement("p", null, "Open a screen for this research execution."), React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "dt"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Check / screen"), React.createElement("th", null, "Availability"), React.createElement("th", null, "Open"))), React.createElement("tbody", null, checks.map(([key, label, status, available = true]) => React.createElement("tr", {
+    key: key
+  }, React.createElement("td", null, label), React.createElement("td", null, status), React.createElement("td", null, available ? React.createElement("a", {
+    href: screenHref(key),
+    onClick: switchView(key)
+  }, "Open ", label) : '—'))))))), view === 'overview' && React.createElement(React.Fragment, null, React.createElement("div", {
+    id: sectionId('overview'),
+    className: "data-notice"
+  }, React.createElement("strong", null, RESEARCH_METHOD_LABELS[method] || method, " \xB7 ", report.status), React.createElement("p", null, report.evaluation ? `${report.evaluation.start_utc} → ${report.evaluation.end_utc} · ${report.evaluation.source_rows} bars evaluated${report.evaluation.warmup_bars_declared != null ? ` · ${report.evaluation.warmup_bars_declared} warmup bars` : ''}. ` : '', scanner ? 'Scanner detections re-walked through the canonical exit; unsized R, not account bookings.' : report.account?.economics_complete ? 'Carry-cost coverage is complete for the booked trades.' : 'Overnight carry is unmeasured; booked account values are provisional.')), method === 'scanner_results' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "kpis",
     style: {
       gridTemplateColumns: 'repeat(3,minmax(0,1fr))'
@@ -3157,29 +3457,97 @@ function ResearchResultView({
   }), React.createElement(Kpi, {
     label: "Account refusals",
     value: report.counters?.account_rejected || 0
-  })), React.createElement("p", null, "Booked balance", report.account.economics_complete ? '' : ' (provisional)', ": \u20B9", Number(report.account.booked_capital_inr).toLocaleString(), " from \u20B9", Number(report.account.initial_capital_inr).toLocaleString(), ". Source and configuration fingerprints are included in the result."), report.rejections?.length > 0 && React.createElement("details", null, React.createElement("summary", null, "Account refusal evidence (", report.rejections.length, ")"), React.createElement("div", {
-    className: "table-scroll"
-  }, React.createElement("table", {
-    className: "dt"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Time"), React.createElement("th", null, "Bar"), React.createElement("th", null, "Reason"))), React.createElement("tbody", null, report.rejections.map((row, index) => React.createElement("tr", {
-    key: index
-  }, React.createElement("td", null, row.timestamp), React.createElement("td", null, row.candle_index), React.createElement("td", null, row.reason))))))), React.createElement("div", {
-    className: "table-scroll"
-  }, React.createElement("table", {
-    className: "dt"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Trade"), React.createElement("th", null, "Direction"), React.createElement("th", null, "Entry time"), React.createElement("th", null, "Exit time"), React.createElement("th", null, "Exit"), React.createElement("th", null, "Net R"), React.createElement("th", null, "Booked INR"), React.createElement("th", null, "Carry"))), React.createElement("tbody", null, report.trades.map(row => React.createElement("tr", {
-    key: row.trade_id
-  }, React.createElement("td", null, row.trade_id), React.createElement("td", null, row.direction), React.createElement("td", null, row.opened_at), React.createElement("td", null, row.closed_at), React.createElement("td", null, row.exit_reason), React.createElement("td", null, researchR(row.pnl_rr_net)), React.createElement("td", null, row.pnl_inr_net), React.createElement("td", null, row.carry_status)))))), stats.trades === 0 && React.createElement("p", null, "No trades were booked. Refusals and missing inputs are retained in the result; this is not evidence of profitability.")), Object.keys(report.strategy_errors || {}).length > 0 && React.createElement("div", {
+  })), report.account && React.createElement("p", null, "Booked balance", report.account.economics_complete ? '' : ' (provisional)', ": \u20B9", Number(report.account.booked_capital_inr).toLocaleString(), " from \u20B9", Number(report.account.initial_capital_inr).toLocaleString(), "."), stats.trades === 0 && React.createElement("p", null, "No trades were booked. Refusals and missing inputs are retained in the result; this is not evidence of profitability.")), Object.keys(report.strategy_errors || {}).length > 0 && React.createElement("div", {
     className: "data-notice",
     role: "alert"
   }, React.createElement("strong", null, "Strategy input errors"), React.createElement("ul", null, Object.entries(report.strategy_errors).map(([message, count]) => React.createElement("li", {
     key: message
-  }, message, " \xD7 ", count)))), React.createElement("details", null, React.createElement("summary", null, "Limits of this result"), React.createElement("ul", null, (report.limits || []).map(note => React.createElement("li", {
+  }, message, " \xD7 ", count))))), !scanner && (view === 'trades' || view === 'overview' && trades.length > 0) && React.createElement("section", {
+    className: "card",
+    "aria-label": "Research execution Trade Explorer"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Trade Explorer"), !trades.length ? React.createElement("p", null, Array.isArray(report.trades) ? 'No booked trades in this execution.' : 'Trade records unavailable for this execution.') : React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "dt"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Trade"), React.createElement("th", null, "Direction"), React.createElement("th", null, "Entry time"), React.createElement("th", null, "Exit time"), React.createElement("th", null, "Exit"), React.createElement("th", null, "Net R"), React.createElement("th", null, "Booked INR"), React.createElement("th", null, "Carry"))), React.createElement("tbody", null, trades.map(row => React.createElement("tr", {
+    key: row.trade_id
+  }, React.createElement("td", null, row.trade_id), React.createElement("td", null, row.direction), React.createElement("td", null, row.opened_at), React.createElement("td", null, row.closed_at), React.createElement("td", null, row.exit_reason), React.createElement("td", null, researchR(row.pnl_rr_net)), React.createElement("td", null, row.pnl_inr_net), React.createElement("td", null, row.carry_status))))))), view === 'trace' && (trades.length ? React.createElement(ResearchExecutionTradeTrace, {
+    key: report.execution_id,
+    id: sectionId('trace'),
+    trades: trades,
+    chartLink: tradeId => chartTrades.some(row => row.trade_id === tradeId) && React.createElement("a", {
+      className: "btn outline",
+      href: screenHref('chart', tradeId),
+      onClick: switchView('chart', tradeId)
+    }, "View trade on chart")
+  }) : React.createElement("section", {
+    className: "card",
+    "aria-label": "Research execution Trade Trace"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Trade Trace"), React.createElement("p", null, "No booked trade lifecycle is available."))), view === 'chart' && (chartSourceAvailable ? React.createElement(ResearchExecutionTradeChart, {
+    key: report.execution_id,
+    report: report,
+    trades: chartTrades,
+    initialTradeId: linked ? query.get('trade_id') : localTrade
+  }) : React.createElement("section", {
+    className: "card"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Trade Chart"), React.createElement("p", null, "Verified evaluation candles are unavailable for this execution."))), view === 'refusals' && React.createElement("section", {
+    className: "card",
+    "aria-label": "Account refusal evidence"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Rejections \xB7 account refusals (", refusals.length, ")"), !refusals.length ? React.createElement("p", null, "No refusal rows are recorded in this report.") : React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "dt"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Time"), React.createElement("th", null, "Bar"), React.createElement("th", null, "Reason"))), React.createElement("tbody", null, refusals.map((row, index) => React.createElement("tr", {
+    key: index
+  }, React.createElement("td", null, row.timestamp), React.createElement("td", null, row.candle_index), React.createElement("td", null, row.reason))))))), view === 'sessions' && React.createElement("section", {
+    className: "card",
+    "aria-label": "Research execution Session Analysis"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Session Analysis"), !sessions.size ? React.createElement("p", null, "No booked trade sessions are available.") : React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "dt"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Recorded session"), React.createElement("th", null, "Booked trades"))), React.createElement("tbody", null, [...sessions].map(([session, count]) => React.createElement("tr", {
+    key: session
+  }, React.createElement("th", {
+    scope: "row"
+  }, session), React.createElement("td", null, count))))))), view === 'verdict' && React.createElement("div", {
+    className: "data-notice",
+    role: "status"
+  }, React.createElement("strong", null, "Holdout verdict: ", verdict.verdict), React.createElement("p", null, verdict.trades, " trades (needs ", verdict.policy.min_trades, "). Mean net R ", researchR(verdict.mean_net_r), verdict.ci_net_r ? ` · ${Math.round(verdict.policy.ci_level * 100)}% bootstrap interval ${researchR(verdict.ci_net_r[0])} to ${researchR(verdict.ci_net_r[1])}` : '', ". PASS needs mean > 0 and the lower bound > ", verdict.policy.min_ci_lower_net_r, ". This holdout is now spent for this strategy and direction; a PASS is evidence, not production authority.")), view === 'provenance' && React.createElement("section", {
+    className: "card",
+    "aria-label": "Execution and source evidence"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Execution and source evidence"), React.createElement("dl", {
+    className: "detail-grid"
+  }, provenance.map(([label, value]) => React.createElement(React.Fragment, {
+    key: label
+  }, React.createElement("dt", null, label), React.createElement("dd", {
+    style: {
+      overflowWrap: 'anywhere'
+    }
+  }, value))))), view === 'limits' && React.createElement("section", {
+    className: "card"
+  }, React.createElement("h3", {
+    className: "card-title"
+  }, "Limits of this result"), React.createElement("ul", null, report.limits.map(note => React.createElement("li", {
     key: note
-  }, note)))), method !== 'scanner_results' && React.createElement(ComparisonPanel, {
+  }, note)))), !scanner && React.createElement("div", {
+    hidden: view !== 'comparison'
+  }, React.createElement(ComparisonPanel, {
     key: report.execution_id,
     report: report
-  }), React.createElement("button", {
+  })), React.createElement("button", {
     className: "btn outline",
     onClick: () => researchDownload(report, name)
   }, "Export research result"));
@@ -3460,17 +3828,37 @@ function ResearchExecutionPanel({
     className: "data-notice",
     role: "alert"
   }, error), current && React.createElement(ResearchResultView, {
+    key: current.execution_id,
     report: current
   }));
 }
+function researchHistoryTimeframe(row) {
+  return row.timeframe || row.source?.timeframe;
+}
+function researchExecutionIdValid(id) {
+  return /^[a-f0-9]{64}$/.test(id);
+}
+function researchExecutionUtc(value) {
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString().replace('T', ' ').slice(0, 19) : '—';
+}
 function ResearchHistoryPanel({
-  refreshKey
+  refreshKey,
+  monitor = false,
+  initialExecutionId = '',
+  initialInstrument = '',
+  initialTimeframe = '',
+  onNavigation
 }) {
   const [rows, setRows] = React.useState(null),
     [error, setError] = React.useState(''),
-    [openId, setOpenId] = React.useState(null),
+    [openId, setOpenId] = React.useState(initialExecutionId),
     [opened, setOpened] = React.useState(null),
     [tick, setTick] = React.useState(0);
+  const [timeframe, setTimeframe] = React.useState(initialTimeframe);
+  const [query, setQuery] = React.useState(initialExecutionId);
+  const idQuery = query.trim().toLowerCase();
+  const listedReport = !!rows?.find(row => row.execution_id === openId)?.summary;
   React.useEffect(() => {
     let cancelled = false,
       timer;
@@ -3479,39 +3867,65 @@ function ResearchHistoryPanel({
       if (!result.ok) throw new Error(result.error || 'Research history unavailable');
       setRows(result.executions);
       setError('');
-      if (result.executions.some(row => row.job && !['succeeded', 'failed', 'stopped', 'unknown'].includes(row.job.status))) timer = setTimeout(() => setTick(value => value + 1), 3000);
+      if (result.executions.some(row => row.job && !['succeeded', 'failed', 'stopped', 'unknown'].includes(row.job.status))) timer = setTimeout(() => setTick(value => value + 1), 3000);else if (monitor) timer = setTimeout(() => setTick(value => value + 1), 15000);
     }).catch(reason => {
-      if (!cancelled) setError(reason.message);
+      if (!cancelled) {
+        setError(reason.message);
+        if (monitor) timer = setTimeout(() => setTick(value => value + 1), 15000);
+      }
     });
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [refreshKey, tick]);
-  async function open(id) {
-    if (openId === id) {
-      setOpenId(null);
-      setOpened(null);
-      return;
-    }
-    setOpenId(id);
-    setOpened(null);
-    try {
-      const result = await window.ApiClient.fetchResearchResult(id);
+  }, [refreshKey, tick, monitor]);
+  React.useEffect(() => {
+    if (!openId) return;
+    let cancelled = false;
+    window.ApiClient.fetchResearchResult(openId).then(result => {
+      if (cancelled) return;
+      if (result.ok === false) throw new Error(result.error || 'Research report unavailable');
+      if (result.report && result.report.execution_id !== openId) throw new Error('The report ID does not match this execution.');
+      if (result.report && initialInstrument && openId === initialExecutionId && result.report.selection?.instrument !== initialInstrument) throw new Error('The report instrument does not match this selection.');
       setOpened({
-        id,
+        id: openId,
         report: result.report,
-        error: result.ok === false ? result.error : ''
+        error: ''
       });
-    } catch (reason) {
-      setOpened({
-        id,
+    }).catch(reason => {
+      if (!cancelled) setOpened({
+        id: openId,
         report: null,
         error: reason.message
       });
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [openId, listedReport, initialExecutionId, initialInstrument]);
+  function open(id) {
+    setOpened(null);
+    setOpenId(openId === id ? null : id);
   }
   const running = (rows || []).filter(row => row.job && !['succeeded', 'failed', 'stopped', 'unknown'].includes(row.job.status)).length;
+  const timeframes = [...new Set([timeframe, ...(rows || []).map(researchHistoryTimeframe)].filter(Boolean))];
+  const visibleRows = (rows || []).filter(row => (!timeframe || researchHistoryTimeframe(row) === timeframe) && (!idQuery || row.execution_id.startsWith(idQuery) || row.job?.run_id?.toLowerCase() === idQuery));
+  const detail = openId && React.createElement("div", null, React.createElement("p", null, "Execution ID ", React.createElement("code", {
+    style: {
+      overflowWrap: 'anywhere'
+    }
+  }, openId), " \xB7 ", React.createElement("a", {
+    href: `?execution_id=${openId}`
+  }, "Link to this execution")), opened?.id !== openId ? React.createElement("p", {
+    role: "status"
+  }, "Loading result\u2026") : opened.error ? React.createElement("p", {
+    role: "alert"
+  }, opened.error) : opened.report ? React.createElement(ResearchResultView, {
+    key: openId,
+    report: opened.report,
+    routed: monitor,
+    onNavigation: onNavigation
+  }) : React.createElement("p", null, "No report recorded for this ID yet. Check the ID or refresh the monitor."));
   return React.createElement("section", {
     className: "card",
     style: {
@@ -3521,9 +3935,45 @@ function ResearchHistoryPanel({
     className: "card-title"
   }, "Research history and monitor"), React.createElement("p", {
     className: "muted"
-  }, "Every research run launched from this page, newest first, with its live job state. ", running ? `${running} running — refreshing every 3 seconds.` : 'No research job is running.'), React.createElement("div", {
+  }, "Recorded research runs, newest first. ", running ? `${running} dashboard jobs running. ` : '', monitor ? 'The monitor refreshes automatically for new execution records and reports. Command-line executions can publish reports without a dashboard job.' : 'Use Refresh to check for new reports.'), React.createElement("form", {
+    className: "toolbar-actions",
+    onSubmit: event => {
+      event.preventDefault();
+      if (researchExecutionIdValid(idQuery)) {
+        setTimeframe('');
+        setOpenId(idQuery);
+      }
+    }
+  }, React.createElement("label", {
+    htmlFor: "research-execution-search"
+  }, "Research execution ID"), React.createElement("input", {
+    type: "search",
+    id: "research-execution-search",
+    className: "select",
+    value: query,
+    onChange: event => setQuery(event.target.value),
+    placeholder: "Paste an ID or type its prefix"
+  }), React.createElement("button", {
+    className: "btn outline",
+    disabled: !researchExecutionIdValid(idQuery)
+  }, "Open by ID")), React.createElement("div", {
     className: "toolbar-actions"
-  }, React.createElement("button", {
+  }, React.createElement("label", {
+    htmlFor: "research-history-timeframe"
+  }, "Research timeframe"), React.createElement("select", {
+    id: "research-history-timeframe",
+    className: "select",
+    value: timeframe,
+    onChange: event => {
+      setTimeframe(event.target.value);
+      setOpenId(null);
+      setOpened(null);
+    }
+  }, React.createElement("option", {
+    value: ""
+  }, "All timeframes"), timeframes.map(value => React.createElement("option", {
+    key: value
+  }, value))), React.createElement("button", {
     className: "btn outline",
     onClick: () => setTick(value => value + 1)
   }, "Refresh")), error && React.createElement("div", {
@@ -3531,29 +3981,24 @@ function ResearchHistoryPanel({
     role: "alert"
   }, error), !rows && !error && React.createElement("p", {
     role: "status"
-  }, "Loading research history\u2026"), rows && !rows.length && React.createElement("p", null, "No research has been launched yet."), rows && rows.length > 0 && React.createElement("div", {
+  }, "Loading research history\u2026"), rows && !visibleRows.length && React.createElement("p", null, timeframe || idQuery ? 'No recent executions match these filters.' : 'No research runs recorded yet.'), detail, visibleRows.length > 0 && React.createElement("div", {
     className: "table-scroll"
   }, React.createElement("table", {
     className: "dt"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Launched (UTC)"), React.createElement("th", null, "Method"), React.createElement("th", null, "Hypothesis"), React.createElement("th", null, "Window"), React.createElement("th", null, "Job"), React.createElement("th", null, "Outcome"), React.createElement("th", null))), React.createElement("tbody", null, rows.map(row => {
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Execution ID"), React.createElement("th", null, "Launched (UTC)"), React.createElement("th", null, "Method"), React.createElement("th", null, "Hypothesis"), React.createElement("th", null, "Window"), React.createElement("th", null, "Job"), React.createElement("th", null, "Outcome"), React.createElement("th", null))), React.createElement("tbody", null, visibleRows.map(row => {
     const summary = row.summary,
       req = row.request || {};
-    const outcome = row.error ? row.error : summary ? (summary.verdict ? `${summary.verdict.verdict} · ` : '') + (summary.statistics ? `${summary.statistics.trades} ${req.method === 'scanner_results' ? 'detections' : 'trades'} · avg net R ${researchR(summary.statistics.avg_r)}` : summary.status) : '—';
+    const outcome = row.error || (summary ? [summary.verdict?.verdict || summary.status, summary.statistics && `${summary.statistics.trades} ${req.method === 'scanner_results' ? 'detections' : 'trades'} · avg net R ${researchR(summary.statistics.avg_r)}`].filter(Boolean).join(' · ') : 'Awaiting report');
     return React.createElement(React.Fragment, {
       key: row.execution_id
-    }, React.createElement("tr", null, React.createElement("td", null, row.launched_at?.replace('T', ' ').slice(0, 19) || '—'), React.createElement("td", null, RESEARCH_METHOD_LABELS[req.method] || req.method || '—'), React.createElement("td", null, req.instrument, " ", req.direction, " ", req.strategy_id, " \xB7 ", req.fm_id), React.createElement("td", null, row.source ? `${row.source.timeframe} ${req.window} · ends ${String(row.source.end_utc).slice(0, 10)}` : '—'), React.createElement("td", null, row.job ? row.job.status : 'no job', row.retries ? ` · ${row.retries} retr${row.retries > 1 ? 'ies' : 'y'}` : ''), React.createElement("td", null, outcome), React.createElement("td", null, React.createElement("button", {
+    }, React.createElement("tr", null, React.createElement("td", null, React.createElement("a", {
+      href: `?execution_id=${row.execution_id}`,
+      title: row.execution_id
+    }, React.createElement("code", null, row.execution_id.slice(0, 12)))), React.createElement("td", null, researchExecutionUtc(row.launched_at)), React.createElement("td", null, RESEARCH_METHOD_LABELS[req.method] || req.method || '—'), React.createElement("td", null, req.instrument, " ", req.direction, " ", req.strategy_id, " \xB7 ", req.fm_id), React.createElement("td", null, row.source ? `${researchHistoryTimeframe(row)} ${req.window} · ends ${String(row.source.end_utc).slice(0, 10)}` : '—'), React.createElement("td", null, row.job?.status || 'No dashboard job', row.retries ? ` · ${row.retries} retr${row.retries > 1 ? 'ies' : 'y'}` : ''), React.createElement("td", null, outcome), React.createElement("td", null, React.createElement("button", {
       className: "btn outline",
-      disabled: !summary,
+      disabled: !summary && openId !== row.execution_id,
       onClick: () => open(row.execution_id)
-    }, openId === row.execution_id ? 'Close' : 'Open result'))), openId === row.execution_id && React.createElement("tr", null, React.createElement("td", {
-      colSpan: 7
-    }, !opened ? React.createElement("p", {
-      role: "status"
-    }, "Loading result\u2026") : opened.error ? React.createElement("p", {
-      role: "alert"
-    }, opened.error) : opened.report ? React.createElement(ResearchResultView, {
-      report: opened.report
-    }) : React.createElement("p", null, "No result artifact yet."))));
+    }, openId === row.execution_id ? 'Close' : 'Open result'))));
   })))), rows?.some(row => row.job?.status === 'failed') && React.createElement("p", {
     className: "muted"
   }, "A failed job can be retried from its hypothesis panel after the process exit is confirmed. Logs: ", React.createElement("a", {
@@ -5284,7 +5729,7 @@ function ViewModal({
 }
 window.ModelsPage = ModelsPage;
 
-// page4_trade_chart.jsx sha256:5a58de62533fde856a514fd8bccd884a2cb27dd6922a67b00d72d2f931036a03
+// page4_trade_chart.jsx sha256:eaf2afff0fbc0234499dfe764eadfceed495deef9ff51847d813eb0e2763412c
 const CRT_HEX = {
   RANGE: "#6b7280",
   SHADOW_PENDING: "#a78bfa",
@@ -5295,7 +5740,19 @@ const CRT_HEX = {
   EXECUTION: "#22c55e",
   RESOLUTION: "#3b82f6",
   EXPIRED: "#ef4444",
-  UNAVAILABLE: "#3a4256"
+  UNAVAILABLE: "#8b5cf6"
+};
+const PARENT_HEX = {
+  RANGE_C1: "#94a3b8",
+  MANIPULATION_C2: "#fb7185",
+  DISTRIBUTION_C3: "#2dd4bf",
+  UNAVAILABLE: "#8b5cf6"
+};
+const PARENT_LABEL = {
+  RANGE_C1: "C1 · Range",
+  MANIPULATION_C2: "C2 · Manipulation",
+  DISTRIBUTION_C3: "C3 · Distribution",
+  UNAVAILABLE: "Unavailable"
 };
 const EVENT_HEX = {
   SWEEP: "#38bdf8",
@@ -5308,7 +5765,7 @@ const OWNER_HEX = {
   resolver: "#7f8da6",
   engine: "#22d3ee",
   engine_rejected: "#ef4444",
-  UNAVAILABLE: "#3a4256"
+  UNAVAILABLE: "#8b5cf6"
 };
 const OWNER_LABEL = {
   resolver: "resolver formed",
@@ -5354,7 +5811,7 @@ function sourceTone(source) {
     fg: "#7f8da6"
   };
 }
-function drawRibbon(chart, canvas, bars, states) {
+function drawRibbon(chart, canvas, bars, states, parent = null) {
   if (!chart || !canvas || !bars || !bars.length) return;
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
@@ -5369,14 +5826,35 @@ function drawRibbon(chart, canvas, bars, states) {
   ctx.clearRect(0, 0, w, h);
   const ts = chart.timeScale();
   const xs = bars.map(b => ts.timeToCoordinate(b.time));
+  const palette = parent ? PARENT_HEX : CRT_HEX;
+  if (parent) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, ts.width(), h);
+    ctx.clip();
+  }
   for (let i = 0; i < bars.length; i++) {
     const x = xs[i];
     if (x == null) continue;
     const nextX = i + 1 < xs.length && xs[i + 1] != null ? xs[i + 1] : i > 0 && xs[i - 1] != null ? x + (x - xs[i - 1]) : x + 6;
     const width = Math.max(1, nextX - x);
-    ctx.fillStyle = CRT_HEX[states[i]] || CRT_HEX.UNAVAILABLE;
+    ctx.fillStyle = palette[states[i]] || palette.UNAVAILABLE;
     ctx.fillRect(x - width / 2, 0, width, h);
+    if (parent?.samples[i]?.transitions > 0) {
+      ctx.fillStyle = "#0d1117";
+      ctx.fillRect(x - width / 2, 0, Math.min(2, width), h);
+    }
   }
+  if (parent?.cursor != null) {
+    const x = ts.timeToCoordinate(parent.cursor);
+    if (x != null && x >= 0 && x < ts.width()) {
+      ctx.fillStyle = "#0d1117";
+      ctx.fillRect(x - 2, 0, 4, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x - 1, 0, 2, h);
+    }
+  }
+  if (parent) ctx.restore();
 }
 function drawLifecycleRibbon(chart, canvas, bars, states, owners) {
   drawRibbon(chart, canvas, bars, states);
@@ -5463,6 +5941,16 @@ function tradeChartMarkerTime(time, bars, timeframe = "M15") {
   }
   return bars[low].time;
 }
+function ParentTrackDetails({
+  track,
+  sample
+}) {
+  const clock = value => value ? fmtWallClock(parseWallClockToUnix(value)) : "—";
+  const name = PARENT_LABEL[sample?.state] || PARENT_LABEL.UNAVAILABLE;
+  if (!sample?.state) return React.createElement("span", null, sample?.reason || track.reason || name);
+  const price = value => value == null ? "—" : value;
+  return React.createElement("div", null, React.createElement("strong", null, name), " \xB7 Bias ", sample.bias || "—", " \xB7 HTF posture ", sample.htf_state || "—", " \xB7 Objective ", sample.objective || "—", React.createElement("div", null, "Observed on M15 ", clock(sample.observed_on_bar), " \xB7 Parent open ", clock(sample.period_open), " \xB7 Close ", clock(sample.period_close), " \xB7 M15 update slot ", clock(sample.available_on_bar), " \xB7 Available at M15 close ", clock(sample.available_at_close)), React.createElement("div", null, "C1 low ", price(sample.range_low), " \xB7 High ", price(sample.range_high), " \xB7 Swept side ", sample.swept_side || "—", " \xB7 Sweep price ", price(sample.sweep_price), sample.transitions > 0 && ` · ${sample.transitions} state change${sample.transitions === 1 ? "" : "s"} in this bar`));
+}
 function TradeChartPanel({
   selectedInstrument,
   selectedRun,
@@ -5474,7 +5962,12 @@ function TradeChartPanel({
   const gapCanvasRef = React.useRef(null);
   const engineCanvasRef = React.useRef(null);
   const resolverCanvasRef = React.useRef(null);
+  const sharedCanvasRef = React.useRef(null);
   const lifecycleCanvasRef = React.useRef(null);
+  const parentCanvases = React.useRef({});
+  const parentCursor = React.useRef(null);
+  const redrawParentRef = React.useRef(null);
+  const [parentTime, setParentTime] = React.useState(null);
   const chartRef = React.useRef(null);
   const candleSeriesRef = React.useRef(null);
   const volumeSeriesRef = React.useRef(null);
@@ -5483,14 +5976,22 @@ function TradeChartPanel({
     bars: [],
     engine: [],
     resolver: [],
+    shared: [],
     lifecycle: [],
     owners: [],
     gaps: []
   });
+  const [fullscreen, setFullscreen] = React.useState(false);
+  const [showFullRun, setShowFullRun] = React.useState(false);
+  React.useEffect(() => {
+    setShowFullRun(false);
+  }, [focusedTrade]);
   const [timeframe, setTimeframe] = React.useState("M15");
   const [overlays, setOverlays] = React.useState({
+    parentCrt: true,
     crt: true,
     resolverRibbon: true,
+    sharedRibbon: true,
     lifecycleRibbon: true,
     trades: true,
     events: true,
@@ -5513,8 +6014,8 @@ function TradeChartPanel({
     setData(null);
     setLoading(true);
     setErrorMsg(null);
-    const windowBounds = tradeChartFocusWindow(focusedTrade, timeframe);
-    window.ApiClient.fetchChartSeries(selectedInstrument, selectedRun, timeframe, 1500, windowBounds?.from, windowBounds?.to).then(d => {
+    const windowBounds = showFullRun ? null : tradeChartFocusWindow(focusedTrade, timeframe);
+    window.ApiClient.fetchChartSeries(selectedInstrument, selectedRun, timeframe, showFullRun ? 5000 : 1500, windowBounds?.from, windowBounds?.to).then(d => {
       if (ignore) return;
       setData(d);
       setLoading(false);
@@ -5527,7 +6028,7 @@ function TradeChartPanel({
     return () => {
       ignore = true;
     };
-  }, [selectedInstrument, selectedRun, timeframe, focusedTrade]);
+  }, [selectedInstrument, selectedRun, timeframe, focusedTrade, showFullRun]);
   React.useEffect(() => {
     if (!containerRef.current || !window.LightweightCharts) return;
     const themeColor = token => window.UiAppearance ? window.UiAppearance.color(token) : getComputedStyle(document.documentElement).getPropertyValue(token).trim();
@@ -5624,11 +6125,34 @@ function TradeChartPanel({
     chartRef.current = chart;
     candleSeriesRef.current = candleSeries;
     volumeSeriesRef.current = volumeSeries;
+    const redrawParent = () => {
+      const {
+        bars,
+        parents
+      } = drawStateRef.current;
+      (parents || []).forEach(track => {
+        const key = `${track.timeframe}-${track.source}`;
+        drawRibbon(chart, parentCanvases.current[key], bars, track.states, {
+          samples: track.samples,
+          cursor: parentCursor.current
+        });
+      });
+    };
+    redrawParentRef.current = redrawParent;
+    const crosshair = event => {
+      if (typeof event.time !== "number") return;
+      parentCursor.current = event.time;
+      setParentTime(event.time);
+      redrawParent();
+    };
+    chart.subscribeCrosshairMove(crosshair);
     const redraw = () => {
       const st = drawStateRef.current;
+      redrawParent();
       drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? st.gaps : []);
       drawRibbon(chart, engineCanvasRef.current, st.bars, st.engine);
       drawRibbon(chart, resolverCanvasRef.current, st.bars, st.resolver);
+      drawRibbon(chart, sharedCanvasRef.current, st.bars, st.shared);
       drawLifecycleRibbon(chart, lifecycleCanvasRef.current, st.bars, st.lifecycle, st.owners);
     };
     chart.timeScale().subscribeVisibleLogicalRangeChange(redraw);
@@ -5636,6 +6160,8 @@ function TradeChartPanel({
     resizeObs.observe(containerRef.current);
     return () => {
       chart.timeScale().unsubscribeVisibleLogicalRangeChange(redraw);
+      chart.unsubscribeCrosshairMove(crosshair);
+      redrawParentRef.current = null;
       resizeObs.disconnect();
       window.removeEventListener('appearancechange', updateAppearance);
       chart.remove();
@@ -5659,11 +6185,12 @@ function TradeChartPanel({
         bars: [],
         engine: [],
         resolver: [],
+        shared: [],
         lifecycle: [],
         owners: [],
         gaps: []
       };
-      [gapCanvasRef, engineCanvasRef, resolverCanvasRef, lifecycleCanvasRef].forEach(ref => {
+      [gapCanvasRef, engineCanvasRef, resolverCanvasRef, sharedCanvasRef, lifecycleCanvasRef].forEach(ref => {
         const canvas = ref.current;
         if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
       });
@@ -5678,6 +6205,7 @@ function TradeChartPanel({
     })).filter(b => b.time != null);
     const engineStates = data.crt_state.engine.states || [];
     const resolverStates = data.crt_state.resolver.states || [];
+    const sharedStates = data.crt_state.shared_construction?.states || [];
     const lc = data.crt_state.lifecycle || {};
     const lifecycleStates = lc.states || [];
     const lifecycleOwners = lc.owners || [];
@@ -5753,14 +6281,15 @@ function TradeChartPanel({
     }
     if (overlays.events) {
       (data.event_pins || []).forEach(ev => {
-        const t = parseWallClockToUnix(ev.timestamp);
+        const eventTime = parseWallClockToUnix(ev.timestamp);
+        const t = ev.parent_rejection ? tradeChartMarkerTime(eventTime, bars, timeframe) : eventTime;
         if (t == null) return;
         markers.push({
           time: t,
           position: "belowBar",
           color: EVENT_HEX[ev.event] || "#7f8da6",
           shape: "circle",
-          text: (ev.event || "?")[0]
+          text: ev.parent_rejection ? ev.reason : (ev.event || "?")[0]
         });
       });
     }
@@ -5782,20 +6311,46 @@ function TradeChartPanel({
       bars,
       engine: engineStates,
       resolver: resolverStates,
+      shared: sharedStates,
       lifecycle: lifecycleStates,
       owners: lifecycleOwners,
+      parents: (data.parent_crt?.tracks || []).map(track => ({
+        ...track,
+        states: track.samples.map(sample => sample.state)
+      })),
       gaps: data.gap_bands || []
     };
     chart.timeScale().fitContent();
     drawGapBands(chart, gapCanvasRef.current, overlays.gaps ? data.gap_bands || [] : []);
     drawRibbon(chart, engineCanvasRef.current, bars, engineStates);
     drawRibbon(chart, resolverCanvasRef.current, bars, resolverStates);
+    drawRibbon(chart, sharedCanvasRef.current, bars, sharedStates);
     drawLifecycleRibbon(chart, lifecycleCanvasRef.current, bars, lifecycleStates, lifecycleOwners);
+    redrawParentRef.current?.();
   }, [data, overlays, focusedTrade, directionFilter]);
+  React.useEffect(() => {
+    chartRef.current?.clearCrosshairPosition();
+    parentCursor.current = null;
+    setParentTime(null);
+    redrawParentRef.current?.();
+  }, [data]);
   const toggleOverlay = key => setOverlays(o => ({
     ...o,
     [key]: !o[key]
   }));
+  React.useEffect(() => {
+    if (!fullscreen) return undefined;
+    const onKey = e => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [fullscreen]);
   if (!selectedInstrument || !selectedRun) {
     return React.createElement("div", {
       className: "card",
@@ -5815,13 +6370,42 @@ function TradeChartPanel({
   const iTone = integrityTone(integrity && integrity.decision);
   const eTone = sourceTone(engineSource);
   const rTone = sourceTone(resolverSource);
+  const sharedSource = data && data.ok ? data.crt_state.shared_construction?.source : null;
+  const sTone = sourceTone(sharedSource);
   const statesPresent = legend ? legend.states_present || [] : [];
   const aliasing = legend ? legend.crt_aliasing : null;
-  return React.createElement("div", null, React.createElement(ChartLevelLegend, null), focusedTrade?.kind !== "setup" && focusedTrade && React.createElement(PositionActionSummary, {
+  const parent = data?.ok ? data.parent_crt : null;
+  const parentBars = data?.ok ? data.bars : [];
+  const hoveredIndex = parentTime == null ? -1 : parentBars.findIndex(bar => parseWallClockToUnix(bar.time) === parentTime);
+  const parentIndex = hoveredIndex >= 0 ? hoveredIndex : parentBars.length - 1;
+  const selectParentBar = event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key) || !parentBars.length) return;
+    event.preventDefault();
+    const index = Math.min(parentBars.length - 1, Math.max(0, parentIndex + (event.key === "ArrowLeft" ? -1 : 1)));
+    const bar = parentBars[index];
+    const time = parseWallClockToUnix(bar.time);
+    if (time == null) return;
+    parentCursor.current = time;
+    setParentTime(time);
+    chartRef.current?.setCrosshairPosition(bar.close, time, candleSeriesRef.current);
+    redrawParentRef.current?.();
+  };
+  return React.createElement("div", {
+    style: fullscreen ? {
+      position: "fixed",
+      inset: 0,
+      zIndex: 1000,
+      padding: 12,
+      overflow: "auto",
+      display: "flex",
+      flexDirection: "column",
+      background: "var(--surface-card, #0b1220)"
+    } : undefined
+  }, React.createElement(ChartLevelLegend, null), focusedTrade?.kind !== "setup" && focusedTrade && React.createElement(PositionActionSummary, {
     direction: focusedTrade.direction
-  }), React.createElement("p", {
+  }), !fullscreen && React.createElement("p", {
     className: "muted"
-  }, "BUY/SELL are entry/exit action mappings from position direction; they do not confirm broker orders. ", directionFilter && `Trade markers: ${directionFilter} only. `, "Candle and engine-state context covers the full displayed window."), focusedTrade && React.createElement("div", {
+  }, "BUY/SELL are entry/exit action mappings from position direction; they do not confirm broker orders. ", directionFilter && `Trade markers: ${directionFilter} only. `, "Candle and engine-state context covers the full displayed window."), !fullscreen && focusedTrade && React.createElement("div", {
     className: "data-notice",
     role: "status"
   }, React.createElement("strong", null, focusedTrade.kind === "setup" ? `Selected unentered setup: ${focusedTrade.setup_id}` : `Selected trade: ${focusedTrade.trade_id}`), React.createElement("div", null, focusedTrade.direction || "Direction not recorded", " \xB7 ", focusedTrade.opened_at, " UTC", focusedTrade.kind !== "setup" && ` → ${focusedTrade.closed_at || "Still open"}`), focusedTrade.kind === "setup" ? React.createElement("div", null, "Not entered: ", focusedTrade.reason, ". The yellow marker identifies the recorded refusal candle; no hypothetical entry, targets or profit are drawn.") : React.createElement("div", null, "Cyan candle borders identify this trade. Entry markers are blue and exit markers are purple. Saved entry, exit and stop/target levels are shown when trade overlays are enabled."), !loading && data?.ok && focusedTrade.kind !== "setup" && !(data.trades || []).some(t => t.trade_id === focusedTrade.trade_id) && React.createElement("div", null, "No matching trade record is available in this chart window."), !loading && data?.ok && !data.bars?.length && React.createElement("div", null, "No recorded candles are available for these dates.")), data?.recorded_clock?.status === "UNAVAILABLE" && React.createElement("div", {
@@ -5832,7 +6416,8 @@ function TradeChartPanel({
       alignItems: "center",
       gap: 10,
       flexWrap: "wrap",
-      marginBottom: 10
+      marginBottom: 10,
+      overflowWrap: "anywhere"
     }
   }, React.createElement("span", {
     style: {
@@ -5865,7 +6450,15 @@ function TradeChartPanel({
       background: rTone.bg,
       color: rTone.fg
     }
-  }, "resolver ", resolverSource), lifecycleSource && React.createElement("span", {
+  }, "resolver ", resolverSource), sharedSource && React.createElement("span", {
+    style: {
+      fontSize: 11,
+      padding: "2px 8px",
+      borderRadius: 6,
+      background: sTone.bg,
+      color: sTone.fg
+    }
+  }, "shared construction ", sharedSource), lifecycleSource && React.createElement("span", {
     style: {
       fontSize: 11,
       padding: "2px 8px",
@@ -5898,7 +6491,35 @@ function TradeChartPanel({
       color: tf === timeframe ? "var(--accent)" : "var(--muted)",
       fontWeight: tf === timeframe ? 600 : 400
     }
-  }, tf)))), React.createElement("div", {
+  }, tf))), focusedTrade && React.createElement("button", {
+    type: "button",
+    onClick: () => setShowFullRun(v => !v),
+    "aria-pressed": showFullRun,
+    title: showFullRun ? "Zoom back to the selected trade (±24 bars)" : "Lift the trade-focus window and show the whole run",
+    style: {
+      fontSize: 12,
+      padding: "4px 10px",
+      cursor: "pointer",
+      borderRadius: 6,
+      border: "1px solid rgba(127,141,166,0.3)",
+      background: "transparent",
+      color: "var(--accent)"
+    }
+  }, showFullRun ? "Back to trade window" : "Show full run"), React.createElement("button", {
+    type: "button",
+    onClick: () => setFullscreen(f => !f),
+    "aria-pressed": fullscreen,
+    title: fullscreen ? "Exit full screen (Esc)" : "Full screen for tracing",
+    style: {
+      fontSize: 12,
+      padding: "4px 10px",
+      cursor: "pointer",
+      borderRadius: 6,
+      border: "1px solid rgba(127,141,166,0.3)",
+      background: "transparent",
+      color: "var(--accent)"
+    }
+  }, fullscreen ? "Exit full screen (Esc)" : "⛶ Full screen")), React.createElement("div", {
     style: {
       display: "flex",
       gap: 16,
@@ -5907,7 +6528,7 @@ function TradeChartPanel({
       fontSize: 12,
       color: "var(--muted)"
     }
-  }, [["crt", "CRT ribbon (engine)"], ["resolverRibbon", "resolver ribbon"], ["lifecycleRibbon", "lifecycle ribbon (who decided)"], ["trades", "trades + SL/TP"], ["events", "event pins"], ["gaps", "gap bands"]].map(([key, label]) => React.createElement("label", {
+  }, [["parentCrt", "Parent CRT tracks"], ["crt", "CRT ribbon (engine)"], ["resolverRibbon", "resolver ribbon"], ["sharedRibbon", "shared construction ribbon"], ["lifecycleRibbon", "lifecycle ribbon (who decided)"], ["trades", "trades + SL/TP"], ["events", "event pins"], ["gaps", "gap bands"]].map(([key, label]) => React.createElement("label", {
     key: key,
     style: {
       display: "flex",
@@ -5929,11 +6550,73 @@ function TradeChartPanel({
     }
   }, errorMsg), React.createElement("div", {
     className: "card",
-    style: {
+    style: fullscreen ? {
+      padding: "10px 12px 4px",
+      flex: 1,
+      minHeight: 0,
+      display: "flex",
+      flexDirection: "column"
+    } : {
       padding: "10px 12px 4px"
     }
-  }, React.createElement("div", {
+  }, overlays.parentCrt && parent && React.createElement("section", {
+    "aria-label": "Parent CRT tracks",
     style: {
+      marginBottom: 10,
+      flexShrink: 0
+    }
+  }, React.createElement("strong", null, "Parent CRT tracks"), parent.reason && React.createElement("p", {
+    className: "muted"
+  }, parent.reason), parent.tracks.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "muted",
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "4px 12px",
+      fontSize: 11
+    }
+  }, Object.entries(PARENT_LABEL).map(([state, label]) => React.createElement("span", {
+    key: state
+  }, React.createElement("span", {
+    "aria-hidden": "true",
+    style: {
+      display: "inline-block",
+      width: 9,
+      height: 9,
+      marginRight: 4,
+      borderRadius: 2,
+      background: PARENT_HEX[state]
+    }
+  }), label))), parent.tracks.map(track => {
+    const key = `${track.timeframe}-${track.source}`;
+    const source = track.source === "recorded" ? "Recorded" : "Reconstructed";
+    return React.createElement("div", {
+      key: key,
+      style: {
+        marginTop: 4
+      }
+    }, React.createElement("div", {
+      className: "muted",
+      style: {
+        fontSize: 11
+      }
+    }, React.createElement("strong", null, track.timeframe), " \xB7 ", source, track.used_by_run ? " · Used by run" : " · Context only", track.reason && ` · ${track.reason}`), React.createElement("canvas", {
+      ref: el => {
+        parentCanvases.current[key] = el;
+      },
+      "aria-hidden": "true",
+      style: {
+        display: "block",
+        width: "100%",
+        height: 12
+      }
+    }));
+  }))), React.createElement("div", {
+    style: fullscreen ? {
+      position: "relative",
+      flex: 1,
+      minHeight: 300
+    } : {
       position: "relative",
       height: 420
     }
@@ -5954,7 +6637,8 @@ function TradeChartPanel({
     }
   })), overlays.crt && React.createElement("div", {
     style: {
-      marginTop: 4
+      marginTop: 4,
+      flexShrink: 0
     }
   }, React.createElement("div", {
     style: {
@@ -5977,7 +6661,8 @@ function TradeChartPanel({
     }
   }, "engine (spine)")), overlays.resolverRibbon && React.createElement("div", {
     style: {
-      marginTop: 4
+      marginTop: 4,
+      flexShrink: 0
     }
   }, React.createElement("div", {
     style: {
@@ -5998,9 +6683,34 @@ function TradeChartPanel({
       color: "var(--muted)",
       marginTop: 1
     }
-  }, "resolver (CRTStateResolver \u2014 different construction, see F-069)")), overlays.lifecycleRibbon && React.createElement("div", {
+  }, "resolver (CRTStateResolver \u2014 different construction, see F-069)")), overlays.sharedRibbon && React.createElement("div", {
     style: {
-      marginTop: 4
+      marginTop: 4,
+      flexShrink: 0
+    }
+  }, React.createElement("div", {
+    style: {
+      position: "relative",
+      height: 14
+    }
+  }, React.createElement("canvas", {
+    ref: sharedCanvasRef,
+    style: {
+      position: "absolute",
+      inset: 0,
+      width: "100%",
+      height: "100%"
+    }
+  })), React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--muted)",
+      marginTop: 1
+    }
+  }, "shared construction (the engine's own constructor + resolver step, recorded per bar in construction_trace; opt-in)")), overlays.lifecycleRibbon && React.createElement("div", {
+    style: {
+      marginTop: 4,
+      flexShrink: 0
     }
   }, React.createElement("div", {
     style: {
@@ -6038,7 +6748,30 @@ function TradeChartPanel({
       background: OWNER_HEX[k],
       display: "inline-block"
     }
-  }), OWNER_LABEL[k]))))), legend && React.createElement("div", {
+  }), OWNER_LABEL[k]))))), overlays.parentCrt && parent?.tracks.length > 0 && parentIndex >= 0 && React.createElement("details", {
+    className: "card",
+    style: {
+      marginTop: 8,
+      padding: "8px 12px"
+    }
+  }, React.createElement("summary", null, "Parent states at ", fmtWallClock(parseWallClockToUnix(parentBars[parentIndex].time)), " UTC"), React.createElement("div", {
+    tabIndex: 0,
+    onKeyDown: selectParentBar,
+    "aria-label": "Parent CRT bar details. Use left or right arrow to select a bar.",
+    className: "muted",
+    style: {
+      fontSize: 12,
+      overflowWrap: "anywhere"
+    }
+  }, React.createElement("div", null, "Move the chart crosshair or use the arrow keys here to select a bar. Times are UTC."), parent.tracks.map(track => React.createElement("div", {
+    key: `${track.timeframe}-${track.source}`,
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement("strong", null, track.timeframe, " \xB7 ", track.source), React.createElement(ParentTrackDetails, {
+    track: track,
+    sample: track.samples[parentIndex]
+  }))), parent.provenance && React.createElement("div", null, "Calendar ", parent.provenance.calendar, " \xB7 Reconstructed using chart implementation ", parent.provenance.implementation_sha256.slice(0, 12)))), legend && React.createElement("div", {
     style: {
       marginTop: 10,
       fontSize: 11.5,
@@ -6066,7 +6799,7 @@ function TradeChartPanel({
       background: CRT_HEX[st] || CRT_HEX.UNAVAILABLE,
       display: "inline-block"
     }
-  }), st.toLowerCase()))), React.createElement("div", null, "chart clock ", legend.timestamp_clock || data.config_pin.timestamp_clock || "Unverified", " \xB7 recorded clock ", data.recorded_clock?.recorded_basis || "Unverified", " · ", "corpus sha ", (data.config_pin.corpus_sha256 || "").slice(0, 12), " · ", aliasing && aliasing.note), React.createElement("div", {
+  }), st.toLowerCase()))), React.createElement("div", null, "chart clock ", legend.timestamp_clock || data.config_pin.timestamp_clock || "Unverified", " \xB7 recorded clock ", data.recorded_clock?.recorded_basis || "Unverified", " · ", "corpus sha ", (data.config_pin.corpus_sha256 || "").slice(0, 12), data.config_pin.candle_source === "sealed_run_snapshot" && " · Candles from sealed UTC run snapshot", " · ", aliasing && aliasing.note), React.createElement("div", {
     style: {
       marginTop: 2
     }
@@ -7168,7 +7901,7 @@ function BacktestsPage({
 }
 window.BacktestsPage = BacktestsPage;
 
-// systemOverview.jsx sha256:16c99e926f5ddf587a74a807c0f9be372525d64cbd053a12d3a55fc7e337f0b5
+// systemOverview.jsx sha256:1e115e29899e27272c6f4027181cea85f7e90d759af9a832e859e6b63b467427
 function SystemPage({
   activeSub,
   status,
@@ -7262,13 +7995,24 @@ function SystemPage({
     target: "_blank",
     rel: "noreferrer"
   }, "Open job launcher and logs \u2197"))), React.createElement("section", {
+    className: "card",
+    style: {
+      marginTop: 14
+    }
+  }, React.createElement("div", {
+    className: "card-title"
+  }, "Data used by the latest run"), health?.run_source?.status === "recorded" ? React.createElement("dl", {
+    className: "detail-grid"
+  }, React.createElement("dt", null, "Run"), React.createElement("dd", null, health.run_source.run_id), React.createElement("dt", null, "File recorded by run"), React.createElement("dd", null, health.run_source.recorded_path), React.createElement("dt", null, "File on disk"), React.createElement("dd", null, health.run_source.file?.status === "observed" ? `observed · ${health.run_source.file.bytes} bytes · changed ${health.run_source.file.modified_at}` : health.run_source.file?.status || "unknown"), React.createElement("dt", null, "Rows"), React.createElement("dd", null, health.run_source.rows ?? "—"), React.createElement("dt", null, "Bar range"), React.createElement("dd", null, `${health.run_source.start ?? "—"} → ${health.run_source.end ?? "—"}`), React.createElement("dt", null, "Corpus sha256"), React.createElement("dd", null, health.run_source.corpus_sha256 || "—"), React.createElement("dt", null, "Clock"), React.createElement("dd", null, health.run_source.clock_id || "Not recorded")) : React.createElement("p", {
+    className: "muted"
+  }, `No data file recorded for the latest run (${health?.run_source?.status || "not reported"}).`)), React.createElement("section", {
     className: "card table-scroll",
     style: {
       marginTop: 14
     }
   }, React.createElement("div", {
     className: "card-title"
-  }, "Data source metadata"), React.createElement("table", {
+  }, "Data files on disk (not run-specific)"), React.createElement("table", {
     className: "dt"
   }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Source"), React.createElement("th", null, "Status"), React.createElement("th", null, "Last file change"), React.createElement("th", null, "Bytes"))), React.createElement("tbody", null, (health?.sources || []).map((s, i) => React.createElement("tr", {
     key: i
@@ -8673,7 +9417,7 @@ function AdminPage({
 }
 window.AdminPage = AdminPage;
 
-// clientWorkspace.jsx sha256:83d06de6982c07454a00b3b56806dbb4ed80c1046ad39e2b6a3e7ba6e2369fe9
+// clientWorkspace.jsx sha256:c59a1c936498453126e9da98a79b3756fbf9aa771d24d21d84bd1db9f555c4e8
 const WORKSPACE_CATEGORIES = ['All checks', 'Saved-run review', 'Directional research', 'Runtime audit', 'Model audit', 'System and tools'];
 const WORKSPACE_METHODS = [{
   id: 'performance',
@@ -9075,6 +9819,9 @@ function workspaceMethodById(id) {
 function workspaceMethodEnabled(method, ready) {
   return WORKSPACE_METHODS.includes(method) && (!method.pending || method.setupAvailable === true) && !!method.page && (ready === true || method.page === 'Research');
 }
+function workspaceSavedMethodEnabled(method, ready, run) {
+  return workspaceMethodEnabled(method, ready) && (!['runtime', 'signal_counts', 'state_graph'].includes(method.id) || run?.has_events === true);
+}
 function workspaceRunReady(result, key, runId, runs, loading) {
   return !!runId && !loading && result?.key === key && result.value?.ok === true && (runs || []).some(run => run.run_id === runId);
 }
@@ -9087,12 +9834,87 @@ function workspaceMethodDirection(method, direction) {
 function workspaceMethodState(method, ready) {
   return method.page === 'Research' ? 'Playground available' : !ready ? 'Select a saved run' : method.setupAvailable ? 'Setup available · experiment pending' : method.pending ? 'Pending — not available' : method.mode === 'limited' ? 'Limited analysis' : method.mode === 'workflow' ? 'Workflow available' : 'Recorded inspection';
 }
+function readWorkspaceResult(params) {
+  const kind = params.get('result_kind'),
+    id = params.get('result_id'),
+    instrument = params.get('instrument');
+  if (!['saved_run', 'research_execution'].includes(kind) || !id || id.length > 1024 || !/^[A-Z0-9_.-]+$/.test(instrument || '') || kind === 'research_execution' && !researchExecutionIdValid(id)) return null;
+  const research = kind === 'research_execution';
+  const service = params.get('service');
+  const check = params.get('check');
+  const direction = params.get('direction');
+  return {
+    result: {
+      kind,
+      id,
+      instrument
+    },
+    scope: {
+      category: WORKSPACE_CATEGORIES.includes(service) ? service : research ? 'Directional research' : 'All checks',
+      methodId: research ? check || 'overview' : workspaceMethodById(check)?.id || 'performance',
+      direction: ['', 'LONG', 'SHORT', 'UNASSIGNED'].includes(direction) ? direction : 'LONG'
+    },
+    inspect: params.get('screen') === 'inspect'
+  };
+}
+function workspaceResultHref(result, scope, inspect = false, tradeId = '') {
+  const params = new URLSearchParams({
+    result_kind: result.kind,
+    result_id: result.id,
+    instrument: result.instrument,
+    service: scope.category,
+    check: scope.methodId
+  });
+  if (result.kind === 'saved_run') params.set('direction', scope.direction);
+  if (inspect) params.set('screen', 'inspect');
+  if (inspect && tradeId) params.set('trade_id', tradeId);
+  return '?' + params.toString();
+}
+function workspaceResearchSidebar(report, result, scope) {
+  if (!report || result?.kind !== 'research_execution' || report.execution_id !== result.id || report.selection?.instrument !== result.instrument) return null;
+  return researchReportNavigation(report, null, methodId => workspaceResultHref(result, {
+    ...scope,
+    methodId
+  }, true));
+}
+function WorkspaceInventory({
+  title,
+  count,
+  loading,
+  error,
+  retry,
+  retryLabel
+}) {
+  const status = loading ? 'Loading…' : error ? 'Unavailable' : count ? `${count} listed` : 'None listed';
+  return React.createElement("div", {
+    className: "workspace-inventory",
+    "data-unavailable": error ? true : undefined
+  }, React.createElement("div", {
+    className: "workspace-inventory-row"
+  }, React.createElement("span", null, title), React.createElement("strong", {
+    role: "status",
+    "aria-label": title
+  }, status)), error && React.createElement("div", {
+    className: "workspace-inventory-retry"
+  }, typeof error === 'string' && React.createElement("span", {
+    className: "muted"
+  }, error), React.createElement("button", {
+    type: "button",
+    className: "btn outline",
+    onClick: retry
+  }, retryLabel)));
+}
 function ClientWorkspace({
   selectedInstrument,
   selectedRun,
   setSelectedRun,
+  selectedResult,
+  selectResearchResult,
+  openWorkspaceCheck,
   runs,
   runLoading,
+  runListError,
+  retryRunList,
   refreshKey,
   navigate,
   workspaceScope,
@@ -9112,12 +9934,30 @@ function ClientWorkspace({
     [secondaryResult, setSecondaryResult] = React.useState(null);
   const [error, setError] = React.useState(''),
     [comparisonError, setComparisonError] = React.useState('');
+  const [researchList, setResearchList] = React.useState(null);
+  const [researchListRetry, setResearchListRetry] = React.useState(0);
+  const researchListKey = `${selectedInstrument}|${refreshKey}|${researchListRetry}`;
+  const currentResearchList = researchList?.key === researchListKey ? researchList : null;
+  const researchReports = currentResearchList?.reports;
+  const researchListError = currentResearchList?.error;
+  const [reportState, setReportState] = React.useState(null);
+  const researchId = selectedResult?.kind === 'research_execution' ? selectedResult.id : '';
+  const researchKey = `${selectedInstrument}|${researchId}|${refreshKey}`;
+  const selectedReport = reportState?.key === researchKey ? reportState.report : null;
+  const reportError = reportState?.key === researchKey ? reportState.error : '';
+  const researchChecks = selectedReport ? researchExecutionEvidence(selectedReport).checks : [];
+  const researchService = ['All checks', 'Directional research'].includes(scope.category);
+  const researchCheck = researchService ? researchChecks.find(([id]) => id === scope.methodId) : null;
+  const researchRuns = (researchReports || []).filter(row => row.request?.instrument === selectedInstrument && ['account_backtest', 'holdout'].includes(row.request.method) && (row.report_available || row.summary) && researchExecutionIdValid(row.execution_id));
+  const savedRunsAvailable = !runLoading && !runListError;
   const runKey = `${selectedInstrument}|${selectedRun}`;
   const comparisonKey = `${selectedInstrument}|${comparison}`;
   const primary = primaryResult?.key === runKey ? primaryResult.value : null;
   const secondary = secondaryResult?.key === comparisonKey && comparison !== selectedRun ? secondaryResult.value : null;
-  const listed = !!selectedRun && (runs || []).some(run => run.run_id === selectedRun);
+  const savedRun = (runs || []).find(run => run.run_id === selectedRun);
+  const listed = !!selectedRun && !!savedRun;
   const ready = workspaceRunReady(primaryResult, runKey, selectedRun, runs, runLoading);
+  const canOpen = researchId ? !!researchCheck && researchCheck[3] !== false : workspaceSavedMethodEnabled(method, ready, savedRun);
   React.useEffect(() => {
     setComparison('');
   }, [selectedInstrument]);
@@ -9126,12 +9966,53 @@ function ClientWorkspace({
   }, [selectedRun, comparison]);
   React.useEffect(() => {
     let cancelled = false;
+    window.ApiClient.listResearchExecutions(selectedInstrument).then(result => {
+      if (result.ok !== true || !Array.isArray(result.executions)) throw Error('Research reports unavailable');
+      if (!cancelled) setResearchList({
+        key: researchListKey,
+        reports: result.executions
+      });
+    }).catch(() => {
+      if (!cancelled) setResearchList({
+        key: researchListKey,
+        error: true
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedInstrument, researchListKey]);
+  React.useEffect(() => {
+    setReportState(null);
+    if (!researchId) return;
+    let cancelled = false;
+    window.ApiClient.fetchResearchResult(researchId).then(value => {
+      if (value.ok !== true) throw Error(value.error || 'Research report unavailable');
+      if (!value.report) throw Error('No report recorded for this execution ID');
+      if (value.report.execution_id !== researchId || value.report.selection?.instrument !== selectedInstrument) throw Error('The report identity does not match the selected execution and instrument');
+      if (!cancelled) setReportState({
+        key: researchKey,
+        report: value.report
+      });
+    }).catch(error => {
+      if (!cancelled) setReportState({
+        key: researchKey,
+        error: error.message
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [researchKey]);
+  React.useEffect(() => {
+    let cancelled = false;
     setPrimaryResult(null);
     setError('');
     if (!selectedRun || !listed) return;
     window.ApiClient.fetchBacktestLab(selectedInstrument, selectedRun).then(value => {
       if (cancelled) return;
-      if (value.ok !== true) throw new Error(value.error || 'Run evidence unavailable');
+      if (value.ok !== true) throw Error(value.error || 'Run evidence unavailable');
+      if (value.run_id !== selectedRun || value.instrument !== selectedInstrument) throw Error('The evidence does not match the selected saved run and instrument');
       setPrimaryResult({
         key: runKey,
         value
@@ -9166,10 +10047,19 @@ function ClientWorkspace({
     onWorkspaceEvidence?.({
       instrument: selectedInstrument,
       run: selectedRun,
-      ready
+      ready,
+      report: selectedReport,
+      refreshKey
     });
-  }, [selectedInstrument, selectedRun, ready, onWorkspaceEvidence]);
+  }, [selectedInstrument, selectedRun, ready, selectedReport, refreshKey, onWorkspaceEvidence]);
   const chooseCategory = category => {
+    if (researchId) {
+      setScope(previous => ({
+        ...previous,
+        category
+      }));
+      return;
+    }
     const first = WORKSPACE_METHODS.find(item => !item.pending && (category === 'All checks' || item.category === category));
     setScope(previous => ({
       ...previous,
@@ -9225,42 +10115,24 @@ function ClientWorkspace({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const openMethod = item => {
-    if (!workspaceMethodEnabled(item, ready)) return;
+    if (!workspaceSavedMethodEnabled(item, ready, savedRun)) return;
     if (item.export) {
       exportScope();
       return;
     }
-    setScope(previous => ({
-      ...previous,
-      category: item.category,
-      methodId: item.id
-    }));
-    navigate(item.page, item.sub || item.page);
+    if (ready) openWorkspaceCheck(item.id);else {
+      setScope(previous => ({
+        ...previous,
+        methodId: item.id
+      }));
+      navigate(item.page, item.sub || item.page);
+    }
   };
-  return React.createElement("div", {
-    className: "client-workspace"
-  }, React.createElement("div", {
-    className: "page-header"
-  }, React.createElement("div", null, React.createElement("div", {
-    className: "page-title"
-  }, "Client Workspace"), React.createElement("div", {
-    className: "page-sub"
-  }, "Choose a supported check \u2192 Select a saved run \u2192 Open its screen")), React.createElement("button", {
-    className: "btn",
-    disabled: !ready || !workspaceMethodEnabled(method, ready),
-    onClick: exportScope
-  }, "Export scope and evidence")), React.createElement("ol", {
-    className: "workspace-steps",
-    "aria-label": "Workspace workflow"
-  }, React.createElement("li", null, React.createElement("span", {
-    className: "step-number"
-  }, "1"), React.createElement("div", null, React.createElement("strong", null, "Choose a supported check"), React.createElement("span", null, "Select from the tool's existing capabilities."))), React.createElement("li", null, React.createElement("span", {
-    className: "step-number"
-  }, "2"), React.createElement("div", null, React.createElement("strong", null, "Select a saved run"), React.createElement("span", null, "Recorded evidence must load before navigation unlocks."))), React.createElement("li", null, React.createElement("span", {
-    className: "step-number"
-  }, "3"), React.createElement("div", null, React.createElement("strong", null, "Open the relevant screen"), React.createElement("span", null, "Return here to choose another check.")))), React.createElement("section", {
-    className: "card workspace-selection"
-  }, React.createElement("div", {
+  function selectBacktest(value) {
+    const research = researchRuns.find(row => value === `research:${row.execution_id}`);
+    if (research) selectResearchResult(research.execution_id);else if (savedRunsAvailable || !value) setSelectedRun(value);
+  }
+  const checkControls = React.createElement("div", {
     className: "workspace-selector-grid"
   }, React.createElement("div", null, React.createElement("label", {
     htmlFor: "client-approach"
@@ -9278,12 +10150,20 @@ function ClientWorkspace({
   }, "Client question / hypothesis"), React.createElement("select", {
     id: "client-question",
     className: "select",
-    value: scope.methodId,
+    disabled: !!researchId && (!researchService || !selectedReport),
+    value: researchId && !researchCheck ? '' : scope.methodId,
     onChange: event => setScope(previous => ({
       ...previous,
       methodId: event.target.value
     }))
-  }, WORKSPACE_CATEGORIES.slice(1).map(category => React.createElement("optgroup", {
+  }, researchId ? React.createElement(React.Fragment, null, React.createElement("option", {
+    value: "",
+    disabled: true
+  }, "Choose a check"), researchService && researchChecks.map(([id, label,, available]) => React.createElement("option", {
+    key: id,
+    value: id,
+    disabled: available === false
+  }, label))) : WORKSPACE_CATEGORIES.slice(1).map(category => React.createElement("optgroup", {
     key: category,
     label: category
   }, WORKSPACE_METHODS.filter(item => item.category === category && (scope.category === 'All checks' || item.category === scope.category)).map(item => React.createElement("option", {
@@ -9292,7 +10172,11 @@ function ClientWorkspace({
     disabled: !!item.pending && !item.setupAvailable
   }, item.setupAvailable ? `Setup: ${item.name}` : item.pending ? `Pending: ${item.name}` : item.question)))))), React.createElement("div", null, React.createElement("label", {
     htmlFor: "client-direction"
-  }, "Direction"), React.createElement("select", {
+  }, "Direction"), researchId ? React.createElement("select", {
+    id: "client-direction",
+    className: "select",
+    disabled: true
+  }, React.createElement("option", null, selectedReport?.selection?.direction || 'Awaiting report')) : React.createElement("select", {
     id: "client-direction",
     className: "select",
     disabled: !method?.direction,
@@ -9306,41 +10190,143 @@ function ClientWorkspace({
     disabled: ['Research', 'Validation'].includes(method?.page)
   }, "Combined overview / not applicable"), React.createElement("option", null, "LONG"), React.createElement("option", null, "SHORT"), method?.page === 'Trades' && React.createElement("option", {
     value: "UNASSIGNED"
-  }, "Unassigned")))), React.createElement("p", {
-    className: "muted"
-  }, "Only supported questions can be selected. Pending experiments have readiness screens; experimental execution stays unavailable. Availability is not a passed research test."), React.createElement("div", {
+  }, "Unassigned"))));
+  const hasResult = !!(selectedRun || researchId);
+  const step = hasResult ? canOpen ? 3 : 2 : 1;
+  const savedCount = (runs || []).length;
+  const noResults = savedRunsAvailable && !!researchReports && !savedCount && !researchRuns.length;
+  return React.createElement("div", {
+    className: "client-workspace"
+  }, React.createElement("header", {
+    className: "page-header workspace-page-header"
+  }, React.createElement("div", null, React.createElement("h1", {
+    className: "page-title"
+  }, "Client Workspace"), React.createElement("p", {
+    className: "page-sub"
+  }, "Review recorded backtests and research evidence.")), React.createElement("div", {
+    className: "toolbar-actions"
+  }, React.createElement("button", {
+    type: "button",
+    className: "btn outline",
+    onClick: () => navigate('Research', 'ResearchHistory')
+  }, "Open research run details"), !researchId && React.createElement("button", {
+    type: "button",
+    className: "btn outline",
+    disabled: !ready || !workspaceMethodEnabled(method, ready),
+    onClick: exportScope
+  }, "Export scope and evidence"))), React.createElement("ol", {
+    className: "workspace-steps",
+    "aria-label": "Workspace workflow"
+  }, ['Select a result', 'Choose a check', 'Open the check'].map((label, index) => React.createElement("li", {
+    key: label,
+    "aria-current": step === index + 1 ? 'step' : undefined
+  }, React.createElement("span", {
+    className: "step-number",
+    "aria-hidden": "true"
+  }, index + 1), React.createElement("strong", null, label)))), React.createElement("section", {
+    className: "card workspace-selection",
+    "aria-labelledby": "workspace-selection-title"
+  }, React.createElement("div", {
+    className: "workspace-section-heading"
+  }, React.createElement("h2", {
+    id: "workspace-selection-title"
+  }, "Choose a result"), React.createElement("span", {
+    className: "workspace-instrument",
+    "aria-label": `Instrument ${selectedInstrument}`
+  }, selectedInstrument)), React.createElement("div", {
+    className: "workspace-inventories",
+    "aria-label": "Listed results"
+  }, React.createElement(WorkspaceInventory, {
+    title: "Saved backtests",
+    count: savedCount,
+    loading: runLoading,
+    error: runListError,
+    retry: retryRunList,
+    retryLabel: "Retry saved run list"
+  }), React.createElement(WorkspaceInventory, {
+    title: "Research reports",
+    count: researchRuns.length,
+    loading: !researchReports && !researchListError,
+    error: researchListError,
+    retry: () => setResearchListRetry(attempt => attempt + 1),
+    retryLabel: "Retry research reports"
+  })), React.createElement("div", {
     className: "workspace-run-picker"
   }, React.createElement("label", {
     htmlFor: "workspace-run"
   }, "Saved run to inspect"), React.createElement("select", {
     id: "workspace-run",
     className: "select",
-    disabled: runLoading,
-    value: selectedRun || '',
-    onChange: event => setSelectedRun(event.target.value)
+    disabled: !savedRunsAvailable && !researchRuns.length && !researchId,
+    value: researchId ? `research:${researchId}` : selectedRun || '',
+    onChange: event => selectBacktest(event.target.value),
+    "aria-describedby": "workspace-backtest-scope"
   }, React.createElement("option", {
     value: ""
-  }, runLoading ? 'Loading saved runs…' : 'Select a saved run'), (runs || []).map(run => React.createElement("option", {
+  }, "Select a backtest"), React.createElement("optgroup", {
+    label: "Saved backtest runs",
+    disabled: !savedRunsAvailable
+  }, (runs || []).map(run => React.createElement("option", {
     key: run.run_id,
     value: run.run_id
-  }, runOptionLabel(run)))), React.createElement("span", {
-    className: "muted",
+  }, runOptionLabel(run))), selectedRun && !listed && React.createElement("option", {
+    value: selectedRun
+  }, "Saved run \xB7 ", selectedRun)), (researchRuns.length > 0 || researchId) && React.createElement("optgroup", {
+    label: "Research backtest reports"
+  }, researchId && !researchRuns.some(row => row.execution_id === researchId) && React.createElement("option", {
+    value: `research:${researchId}`
+  }, "Research execution \xB7 ", researchId.slice(0, 12)), researchRuns.map(row => {
+    const trades = row.summary?.statistics?.trades;
+    return React.createElement("option", {
+      key: row.execution_id,
+      value: `research:${row.execution_id}`
+    }, row.request.instrument, " \xB7 ", researchHistoryTimeframe(row) || 'Timeframe unavailable', " \xB7 ", row.request.strategy_id, " ", row.request.direction, trades == null ? '' : ` · ${trades} trades`, " \xB7 ", row.summary?.status || 'Report available', ' · ', researchExecutionUtc(row.launched_at), " \xB7 ", row.execution_id.slice(0, 12));
+  }))), React.createElement("p", {
+    id: "workspace-backtest-scope",
+    className: "muted"
+  }, noResults && !hasResult ? `No recorded results are listed for ${selectedInstrument}.` : 'Saved runs and research reports for the selected instrument.'), hasResult && React.createElement("p", {
+    className: "workspace-evidence-status muted",
     role: "status"
-  }, ready ? 'Saved-run evidence loaded' : error ? 'Evidence unavailable' : selectedRun ? 'Loading recorded evidence…' : 'Select a saved run to enable available checks.')), method && React.createElement("div", {
+  }, researchId ? selectedReport ? 'Research execution evidence loaded' : reportError ? 'Research evidence unavailable' : 'Loading research execution evidence…' : ready ? 'Saved-run evidence loaded' : error || !runLoading && !listed ? 'Saved-run evidence unavailable' : 'Loading recorded evidence…'), React.createElement("button", {
+    type: "button",
+    className: "btn outline",
+    onClick: () => navigate('Research', 'ResearchHistory')
+  }, "Find research execution by ID")), React.createElement("div", {
+    className: "workspace-check-section"
+  }, React.createElement("h2", null, "Choose a check"), checkControls, React.createElement("div", {
+    className: "workspace-check-footer"
+  }, researchId ? researchCheck && React.createElement("div", {
+    className: "workspace-selected-check"
+  }, React.createElement("strong", null, researchCheck[1]), React.createElement("p", null, researchCheck[2])) : method && React.createElement("div", {
     className: "workspace-selected-check"
   }, React.createElement("strong", null, method.name), React.createElement("p", null, method.detail), React.createElement("span", {
     className: "muted"
   }, "Scope: ", method.context || 'Pending study setup')), React.createElement("button", {
+    type: "button",
     className: "btn",
-    disabled: !workspaceMethodEnabled(method, ready),
-    onClick: () => openMethod(method)
-  }, "Open selected check")), error && React.createElement("div", {
+    disabled: !canOpen,
+    onClick: () => researchId ? openWorkspaceCheck(researchCheck[0]) : openMethod(method)
+  }, "Open selected check")))), reportError && React.createElement("div", {
     className: "data-notice",
     role: "alert"
-  }, React.createElement("strong", null, "Run evidence could not be loaded"), React.createElement("p", null, error), "Choose another saved run or use Refresh data."), !selectedRun && React.createElement("div", {
+  }, reportError), researchId && !researchService && React.createElement("p", {
+    className: "data-notice"
+  }, "Choose Directional research to inspect this execution. Saved-run audit checks use a saved backtest's records."), error && React.createElement("div", {
     className: "data-notice",
-    role: "status"
-  }, "Choose a saved run above. Menu shortcuts are disabled; available methods open from this workspace after the run's evidence loads.", !runLoading && !(runs || []).length && ` No saved runs are currently listed for ${selectedInstrument}.`), React.createElement("section", {
+    role: "alert"
+  }, React.createElement("strong", null, "Run evidence could not be loaded"), React.createElement("p", null, error), "Choose another saved run or use Refresh data."), researchId ? React.createElement("section", {
+    className: "card",
+    "aria-label": "Research execution coverage"
+  }, React.createElement("div", {
+    className: "card-title"
+  }, "Research-method coverage"), selectedReport && React.createElement("div", {
+    className: "table-scroll"
+  }, React.createElement("table", {
+    className: "dt"
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Check / screen"), React.createElement("th", null, "Availability"))), React.createElement("tbody", null, researchChecks.map(([id, label, status]) => React.createElement("tr", {
+    key: id,
+    className: id === scope.methodId ? 'workspace-method-selected' : ''
+  }, React.createElement("td", null, label), React.createElement("td", null, status))))))) : React.createElement("section", {
     className: "card workspace-coverage"
   }, React.createElement("div", {
     className: "card-title"
@@ -9350,17 +10336,21 @@ function ClientWorkspace({
     className: "table-scroll"
   }, React.createElement("table", {
     className: "dt"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Check / screen"), React.createElement("th", null, "Service"), React.createElement("th", null, "Availability"), React.createElement("th", null, "Evidence scope and limits"), React.createElement("th", null, "Open"))), React.createElement("tbody", null, WORKSPACE_METHODS.map(item => React.createElement("tr", {
-    key: item.id,
-    className: item.id === scope.methodId ? 'workspace-method-selected' : ''
-  }, React.createElement("td", null, item.name), React.createElement("td", null, item.category), React.createElement("td", null, React.createElement("span", {
-    className: `capability-state${item.pending ? ' pending' : ready ? ' available' : ''}`
-  }, workspaceMethodState(item, ready))), React.createElement("td", null, item.context && React.createElement("strong", null, item.context, ". "), item.detail), React.createElement("td", null, React.createElement("button", {
-    className: "btn outline",
-    disabled: !workspaceMethodEnabled(item, ready),
-    "aria-label": `Open ${item.name}`,
-    onClick: () => openMethod(item)
-  }, item.setupAvailable ? 'Open validation setup' : item.pending ? 'Pending' : item.export ? 'Export scope' : 'Open selected run')))))))), ready && React.createElement("section", {
+  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Check / screen"), React.createElement("th", null, "Service"), React.createElement("th", null, "Availability"), React.createElement("th", null, "Evidence scope and limits"), React.createElement("th", null, "Open"))), React.createElement("tbody", null, WORKSPACE_METHODS.map(item => {
+    const available = workspaceSavedMethodEnabled(item, ready, savedRun);
+    const status = ready && workspaceMethodEnabled(item, ready) && !available ? 'No recorded engine events' : workspaceMethodState(item, ready);
+    return React.createElement("tr", {
+      key: item.id,
+      className: item.id === scope.methodId ? 'workspace-method-selected' : ''
+    }, React.createElement("td", null, item.name), React.createElement("td", null, item.category), React.createElement("td", null, React.createElement("span", {
+      className: `capability-state${item.pending ? ' pending' : available ? ' available' : ''}`
+    }, status)), React.createElement("td", null, item.context && React.createElement("strong", null, item.context, ". "), item.detail), React.createElement("td", null, React.createElement("button", {
+      className: "btn outline",
+      disabled: !available,
+      "aria-label": `Open ${item.name}`,
+      onClick: () => openMethod(item)
+    }, item.setupAvailable ? 'Open validation setup' : item.pending ? 'Pending' : item.export ? 'Export scope' : 'Open selected run')));
+  }))))), ready && React.createElement("section", {
     className: "card table-scroll",
     style: {
       marginTop: 16
@@ -9611,26 +10601,56 @@ function ValidationPage({
 }
 window.ValidationPage = ValidationPage;
 
-// app.jsx sha256:bfa92c48ddaa34690a9ef43a41a20b2347ce00d824cd63b914a00065ace09dcf
+// app.jsx sha256:26b6ee4be4a9a8753c8ea74ecdeabadc19970f7b57699e16a21ee63127f25588
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const DASHBOARD_INSTRUMENTS_KEY = "crt_instruments";
+function dashboardInstrumentList(values) {
+  if (!Array.isArray(values)) return [];
+  return [...new Set(values.filter(value => typeof value === "string" && /^[A-Z0-9_.-]{1,64}$/.test(value)))];
+}
+function cachedDashboardInstruments() {
+  try {
+    return dashboardInstrumentList(JSON.parse(localStorage.getItem(DASHBOARD_INSTRUMENTS_KEY)));
+  } catch (_) {
+    return [];
+  }
+}
 function CrtDashboard() {
-  const [activePage, setActivePage] = React.useState("Client Demo");
-  const [activeSub, setActiveSub] = React.useState("Client Demo");
+  const link = new URLSearchParams(window.location.search);
+  const workspaceRoute = readWorkspaceResult(link);
+  const researchInspection = workspaceRoute?.inspect && workspaceRoute.result.kind === "research_execution";
+  const linkedId = researchInspection ? workspaceRoute.result.id : workspaceRoute ? "" : link.get("execution_id") || "";
+  const linkedExecutionId = researchExecutionIdValid(linkedId) ? linkedId : "";
+  const linkedTimeframe = link.get("research_timeframe") || "";
+  const researchTimeframe = /^[MHD]\d{1,2}$/.test(linkedTimeframe) ? linkedTimeframe : "";
+  const openResearchHistory = !!(linkedExecutionId || researchTimeframe);
+  const [activePage, setActivePage] = React.useState(openResearchHistory ? "Research" : "Client Demo");
+  const [activeSub, setActiveSub] = React.useState(openResearchHistory ? "ResearchHistory" : "Client Demo");
   const [navigationOpen, setNavigationOpen] = React.useState(false);
-  const [workspaceScope, setWorkspaceScope] = React.useState({
+  const [workspaceScope, setWorkspaceScope] = React.useState(() => workspaceRoute?.scope || {
     category: "All checks",
     methodId: "performance",
     direction: "LONG"
   });
+  const [selectedResult, setSelectedResult] = React.useState(() => workspaceRoute?.result || null);
+  const [restoreSavedScreen, setRestoreSavedScreen] = React.useState(() => workspaceRoute?.inspect && workspaceRoute.result.kind === "saved_run");
   const [workspaceEvidence, setWorkspaceEvidence] = React.useState(null);
+  const [researchNavigation, setResearchNavigation] = React.useState(null);
   const onWorkspaceEvidence = React.useCallback(value => setWorkspaceEvidence(value), []);
   window.__crtNav = navigate;
-  const [instruments, setInstruments] = React.useState(["EURUSD"]);
-  const [selectedInstrument, setSelectedInstrument] = React.useState(() => localStorage.getItem("crt_instrument") || "EURUSD");
-  const [instrumentLoading, setInstrumentLoading] = React.useState(true);
+  const [instruments, setInstruments] = React.useState(cachedDashboardInstruments);
+  const [instrumentListLoading, setInstrumentListLoading] = React.useState(true);
+  const [instrumentListError, setInstrumentListError] = React.useState("");
+  const [instrumentListRetry, setInstrumentListRetry] = React.useState(0);
+  const [selectedInstrument, setSelectedInstrument] = React.useState(() => workspaceRoute?.result.instrument || localStorage.getItem("crt_instrument") || "EURUSD");
+  const [instrumentLoading, setInstrumentLoading] = React.useState(false);
+  const instrumentOptions = instruments.includes(selectedInstrument) ? instruments : [selectedInstrument, ...instruments];
+  const loadDetailData = activePage !== "Client Demo" && activePage !== "Research";
   const [runs, setRuns] = React.useState([]);
-  const [selectedRun, setSelectedRun] = React.useState("");
-  const [runLoading, setRunLoading] = React.useState(false);
+  const selectedRun = selectedResult?.kind === "saved_run" && selectedResult.instrument === selectedInstrument ? selectedResult.id : "";
+  const [runLoading, setRunLoading] = React.useState(true);
+  const [runListError, setRunListError] = React.useState("");
+  const [runListRetry, setRunListRetry] = React.useState(0);
   const [executive, setExecutive] = React.useState(null);
   const [refreshKey, setRefreshKey] = React.useState(0);
   const [executiveError, setExecutiveError] = React.useState("");
@@ -9683,20 +10703,57 @@ function CrtDashboard() {
     return (pts || []).map(p => +(p.cumulative_pnl_rr || 0));
   }
   React.useEffect(() => {
-    window.ApiClient.fetchInstruments().then(d => {
-      const list = d.instruments || ["EURUSD"];
+    let cancelled = false;
+    setInstrumentListLoading(true);
+    setInstrumentListError("");
+    window.ApiClient.fetchInstruments().then(value => {
+      if (cancelled) return;
+      const list = dashboardInstrumentList(value.instruments);
+      if (!list.length) throw new Error("The server returned no instrument list.");
       setInstruments(list);
-      const stored = localStorage.getItem("crt_instrument");
-      if (stored && !list.includes(stored)) {
-        localStorage.setItem("crt_instrument", list[0]);
-        setSelectedInstrument(list[0]);
-      }
-    }).catch(() => {});
-  }, []);
+      try {
+        localStorage.setItem(DASHBOARD_INSTRUMENTS_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }).catch(error => {
+      if (!cancelled) setInstrumentListError(error.name === "AbortError" ? "Instrument discovery timed out." : error.message);
+    }).finally(() => {
+      if (!cancelled) setInstrumentListLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey, instrumentListRetry]);
+  React.useEffect(() => {
+    localStorage.setItem("crt_instrument", selectedInstrument);
+    setStatus(null);
+  }, [selectedInstrument]);
   React.useEffect(() => {
     let cancelled = false;
-    setInstrumentLoading(true);
     setRunLoading(true);
+    setRunListError("");
+    setRuns([]);
+    window.ApiClient.fetchRuns(selectedInstrument).then(value => {
+      if (cancelled) return;
+      if (!Array.isArray(value.runs)) throw new Error(value.error || "Invalid run list response");
+      setRuns(value.runs);
+    }).catch(error => {
+      if (cancelled) return;
+      setRuns([]);
+      setRunListError(error.name === "AbortError" ? "The saved-run request timed out." : error.message);
+    }).finally(() => {
+      if (!cancelled) setRunLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedInstrument, refreshKey, runListRetry]);
+  React.useEffect(() => {
+    if (!loadDetailData) {
+      setInstrumentLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setInstrumentLoading(true);
     setStatus(null);
     setTrades([]);
     setTradeKpis(null);
@@ -9704,8 +10761,7 @@ function CrtDashboard() {
     setOppStats(null);
     setScanJobs([]);
     setOpportunityAnalytics(null);
-    localStorage.setItem("crt_instrument", selectedInstrument);
-    Promise.allSettled([window.ApiClient.fetchStatus(selectedInstrument), window.ApiClient.fetchTrades(selectedInstrument), window.ApiClient.fetchEquityCurve(selectedInstrument), window.ApiClient.fetchOpportunityStats(selectedInstrument), window.ApiClient.fetchModels(), window.ApiClient.fetchZoneGateModels(), window.ApiClient.fetchRRModels(), window.ApiClient.fetchTradeNetModels(), window.ApiClient.fetchBacktestHistory(), window.ApiClient.fetchScanJobs(selectedInstrument), window.ApiClient.fetchOpportunityAnalytics(selectedInstrument), window.ApiClient.fetchRuns(selectedInstrument)]).then(([sR, tR, eR, oR, mR, zgR, rrR, tnR, btR, sjR, oaR, rR]) => {
+    Promise.allSettled([window.ApiClient.fetchStatus(selectedInstrument), window.ApiClient.fetchTrades(selectedInstrument), window.ApiClient.fetchEquityCurve(selectedInstrument), window.ApiClient.fetchOpportunityStats(selectedInstrument), window.ApiClient.fetchModels(), window.ApiClient.fetchZoneGateModels(), window.ApiClient.fetchRRModels(), window.ApiClient.fetchTradeNetModels(), window.ApiClient.fetchBacktestHistory(), window.ApiClient.fetchScanJobs(selectedInstrument), window.ApiClient.fetchOpportunityAnalytics(selectedInstrument)]).then(([sR, tR, eR, oR, mR, zgR, rrR, tnR, btR, sjR, oaR]) => {
       if (cancelled) return;
       if (sR.status === "fulfilled") setStatus(sR.value);
       if (tR.status === "fulfilled") {
@@ -9783,22 +10839,14 @@ function CrtDashboard() {
       }
       if (sjR.status === "fulfilled") setScanJobs(sjR.value.jobs || []);
       if (oaR.status === "fulfilled") setOpportunityAnalytics(oaR.value);
-      if (rR.status === "fulfilled") {
-        const list = rR.value.runs || [];
-        setRuns(list);
-        const ids = list.map(r => r.run_id);
-        setSelectedRun(current => ids.includes(current) ? current : "");
-      } else {
-        setRuns([]);
-      }
-      setRunLoading(false);
       setInstrumentLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [selectedInstrument, refreshKey]);
+  }, [selectedInstrument, refreshKey, loadDetailData]);
   React.useEffect(() => {
+    if (!loadDetailData) return;
     let cancelled = false;
     const id = setInterval(function () {
       Promise.allSettled([window.ApiClient.fetchStatus(selectedInstrument), window.ApiClient.fetchTrades(selectedInstrument), window.ApiClient.fetchEquityCurve(selectedInstrument)]).then(function ([sR, tR, eR]) {
@@ -9816,11 +10864,127 @@ function CrtDashboard() {
       cancelled = true;
       clearInterval(id);
     };
-  }, [selectedInstrument]);
+  }, [selectedInstrument, loadDetailData]);
   const execReady = !!selectedInstrument && !!selectedRun;
-  const workspaceReady = execReady && !runLoading && runs.some(run => run.run_id === selectedRun) && workspaceEvidence?.ready && workspaceEvidence.instrument === selectedInstrument && workspaceEvidence.run === selectedRun;
+  const workspaceSavedRun = runs.find(run => run.run_id === selectedRun);
+  const workspaceReady = execReady && !runLoading && !!workspaceSavedRun && workspaceEvidence?.ready && workspaceEvidence.instrument === selectedInstrument && workspaceEvidence.run === selectedRun;
+  const workspaceSidebar = activePage === "Client Demo" && workspaceEvidence?.refreshKey === refreshKey ? workspaceResearchSidebar(workspaceEvidence.report, selectedResult, workspaceScope) : null;
+  function setSelectedRun(id) {
+    setRestoreSavedScreen(false);
+    setSelectedResult(id ? {
+      kind: "saved_run",
+      instrument: selectedInstrument,
+      id
+    } : null);
+    if (selectedResult?.kind === "research_execution" || researchNavigation) {
+      setWorkspaceScope({
+        category: "All checks",
+        methodId: "performance",
+        direction: "LONG"
+      });
+      if (activeSub === "ResearchHistory") {
+        window.history.replaceState(window.history.state, "", window.location.pathname);
+        setActivePage("Client Demo");
+        setActiveSub("Client Demo");
+      }
+    }
+  }
+  function selectResearchResult(id) {
+    setRestoreSavedScreen(false);
+    setSelectedResult({
+      kind: "research_execution",
+      instrument: selectedInstrument,
+      id
+    });
+    setWorkspaceScope({
+      category: "Directional research",
+      methodId: "overview",
+      direction: "LONG"
+    });
+  }
+  React.useEffect(() => {
+    if (activePage !== "Client Demo" || restoreSavedScreen) return;
+    const url = new URL(window.location.href);
+    if (selectedResult) {
+      const destination = workspaceResultHref(selectedResult, workspaceScope);
+      if (url.search !== destination) window.history.replaceState(window.history.state, "", destination);
+    } else if (readWorkspaceResult(url.searchParams)) {
+      window.history.replaceState(window.history.state, "", url.pathname);
+    }
+  }, [selectedResult, workspaceScope, activePage, restoreSavedScreen]);
+  React.useEffect(() => {
+    function restoreWorkspaceLocation() {
+      const url = new URL(window.location.href);
+      const route = readWorkspaceResult(url.searchParams);
+      const legacyResearch = !route && (researchExecutionIdValid(url.searchParams.get("execution_id") || "") || url.searchParams.has("research_timeframe"));
+      const report = route?.inspect && route.result.kind === "research_execution";
+      setSelectedResult(route?.result || null);
+      if (route) {
+        setSelectedInstrument(route.result.instrument);
+        setWorkspaceScope(route.scope);
+      }
+      setRestoreSavedScreen(!!route?.inspect && route.result.kind === "saved_run");
+      setActivePage(report || legacyResearch ? "Research" : "Client Demo");
+      setActiveSub(report || legacyResearch ? "ResearchHistory" : "Client Demo");
+    }
+    window.addEventListener("popstate", restoreWorkspaceLocation);
+    return () => window.removeEventListener("popstate", restoreWorkspaceLocation);
+  }, []);
+  React.useEffect(() => {
+    if (!restoreSavedScreen || !workspaceReady) return;
+    const method = workspaceMethodById(workspaceScope.methodId);
+    setRestoreSavedScreen(false);
+    if (workspaceSavedMethodEnabled(method, true, workspaceSavedRun) && !method.export) navigate(method.page, method.sub || method.page);
+  }, [restoreSavedScreen, workspaceReady, workspaceScope.methodId]);
+  function openWorkspaceCheck(id) {
+    if (!selectedResult) return;
+    const scope = {
+      ...workspaceScope,
+      methodId: id
+    };
+    if (selectedResult.kind === "research_execution") {
+      window.history.replaceState(window.history.state, "", workspaceResultHref(selectedResult, scope));
+      window.location.assign(workspaceResultHref(selectedResult, scope, true));
+      return;
+    }
+    const method = workspaceMethodById(id);
+    if (!workspaceReady || !workspaceSavedMethodEnabled(method, true, workspaceSavedRun) || method.export) return;
+    if (scope.category !== "All checks") scope.category = method.category;
+    setWorkspaceScope(scope);
+    window.history.replaceState(window.history.state, "", workspaceResultHref(selectedResult, scope));
+    window.history.pushState(null, "", workspaceResultHref(selectedResult, scope, true));
+    navigate(method.page, method.sub || method.page);
+  }
   function navigate(page, sub) {
     if (!workspaceCanNavigate(page, workspaceReady, activePage)) return;
+    if (activeSub === "ResearchHistory" && sub !== "ResearchHistory") {
+      const url = new URL(window.location.href);
+      if (page === "Client Demo" && researchNavigation?.instrument) {
+        const {
+          instrument,
+          executionId,
+          view
+        } = researchNavigation;
+        const result = {
+          kind: "research_execution",
+          instrument,
+          id: executionId
+        };
+        const scope = {
+          ...workspaceScope,
+          category: researchInspection ? workspaceScope.category : "Directional research",
+          methodId: view === "coverage" ? "overview" : view
+        };
+        setSelectedInstrument(instrument);
+        setSelectedResult(result);
+        setWorkspaceScope(scope);
+        window.history.replaceState(window.history.state, "", workspaceResultHref(result, scope));
+      } else {
+        for (const key of ["execution_id", "research_view", "research_timeframe", "trade_id", "screen"]) url.searchParams.delete(key);
+        if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+      }
+    }
+    if (page === "Client Demo") setRestoreSavedScreen(false);
     setActivePage(page);
     setActiveSub(sub || page);
     setNavigationOpen(false);
@@ -9867,8 +11031,15 @@ function CrtDashboard() {
   const runtimeProps = {
     navigate,
     workspaceScope,
+    linkedExecutionId,
+    linkedResearchInstrument: researchInspection ? workspaceRoute.result.instrument : "",
+    researchTimeframe,
     onWorkspaceScopeChange: setWorkspaceScope,
     onWorkspaceEvidence,
+    onResearchNavigation: setResearchNavigation,
+    selectedResult,
+    selectResearchResult,
+    openWorkspaceCheck,
     initialDirection: workspaceMethodDirection(workspaceMethodById(workspaceScope.methodId), workspaceScope.direction),
     refreshKey,
     refreshDashboard: () => setRefreshKey(k => k + 1),
@@ -9881,6 +11052,8 @@ function CrtDashboard() {
     runs,
     selectedRun,
     runLoading,
+    runListError,
+    retryRunList: () => setRunListRetry(attempt => attempt + 1),
     execReady,
     executive,
     status,
@@ -9949,20 +11122,23 @@ function CrtDashboard() {
   }, "Skip to content"), React.createElement(TopBar, {
     activePage: activePage,
     onNav: navigate,
-    instruments: instruments,
+    instruments: instrumentOptions,
     selectedInstrument: selectedInstrument,
-    instrumentLoading: instrumentLoading,
+    instrumentLoading: instrumentListLoading,
     status: status,
     onInstrumentChange: inst => {
       if (inst === selectedInstrument) return;
       localStorage.removeItem("crt_run");
+      setRuns([]);
+      setRunLoading(true);
+      setRunListError("");
       setSelectedInstrument(inst);
       setSelectedRun("");
     },
     runs: runs,
     selectedRun: selectedRun,
     runLoading: runLoading,
-    onRunChange: r => setSelectedRun(r),
+    onRunChange: setSelectedRun,
     execDisabled: !execReady,
     workspaceOnly: true
   }), React.createElement("button", {
@@ -9976,6 +11152,7 @@ function CrtDashboard() {
     activeSub: activeSub,
     onNav: navigate,
     navigationOpen: navigationOpen,
+    researchNavigation: activeSub === "ResearchHistory" ? researchNavigation : workspaceSidebar,
     execDisabled: !execReady,
     workspaceOnly: true
   }), React.createElement("main", {
@@ -9985,7 +11162,13 @@ function CrtDashboard() {
   }, React.createElement(OperationsControl, {
     selectedInstrument: selectedInstrument,
     selectedRun: selectedRun
-  }), activePage !== "Client Demo" && React.createElement("div", {
+  }), instrumentListError && React.createElement("div", {
+    className: "data-notice",
+    role: "alert"
+  }, React.createElement("strong", null, instrumentListError), React.createElement("p", null, instruments.length ? "Showing the last loaded instrument list." : "Showing the selected instrument while the list is unavailable."), React.createElement("button", {
+    className: "btn outline",
+    onClick: () => setInstrumentListRetry(attempt => attempt + 1)
+  }, "Retry instruments")), activePage !== "Client Demo" && React.createElement("div", {
     className: "workspace-return"
   }, React.createElement("button", {
     className: "btn outline",
@@ -9996,9 +11179,13 @@ function CrtDashboard() {
     className: "showcase-toolbar"
   }, React.createElement("div", {
     className: "workspace-context"
-  }, React.createElement("strong", null, selectedInstrument, " \xB7 ", selectedRun ? "Saved-run workspace" : "Choose a saved run"), React.createElement("span", {
+  }, activeSub === "ResearchHistory" && researchNavigation ? React.createElement(React.Fragment, null, React.createElement("strong", null, researchNavigation.instrument, " \xB7 Research execution"), React.createElement("span", {
     className: "muted"
-  }, instrumentLoading ? "Loading data…" : status ? "Backend available" : "Backend unavailable", selectedRun ? ` · ${selectedRun}` : " · Select a run above to inspect recorded results.")), React.createElement("div", {
+  }, researchNavigation.executionId.slice(0, 12))) : activePage === "Client Demo" && selectedResult?.kind === "research_execution" ? React.createElement(React.Fragment, null, React.createElement("strong", null, selectedInstrument, " \xB7 Research execution selected"), React.createElement("span", {
+    className: "muted"
+  }, selectedResult.id.slice(0, 12))) : React.createElement(React.Fragment, null, React.createElement("strong", null, selectedInstrument, " \xB7 ", selectedRun ? "Saved-run workspace" : "Choose a saved run"), React.createElement("span", {
+    className: "muted"
+  }, instrumentListLoading ? "Loading instruments…" : instrumentListError ? "Instrument list unavailable" : instrumentLoading ? "Loading page data…" : "Instrument list loaded", selectedRun ? ` · ${selectedRun}` : " · Select a run above to inspect recorded results."))), React.createElement("div", {
     className: "toolbar-actions"
   }, React.createElement("button", {
     className: "btn outline",
@@ -10006,8 +11193,7 @@ function CrtDashboard() {
     "aria-expanded": showGuide
   }, "Showcase guide"), React.createElement("button", {
     className: "btn outline",
-    onClick: () => setRefreshKey(k => k + 1),
-    disabled: instrumentLoading
+    onClick: () => setRefreshKey(k => k + 1)
   }, "Refresh data"))), showGuide && React.createElement("section", {
     className: "card showcase-guide",
     "aria-label": "Showcase guide"

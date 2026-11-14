@@ -454,9 +454,12 @@ OVERLAYS: list[dict[str, Any]] = [
             "Read-only joined equation map (user design 2026-11-02): FM formulas, CRT feature "
             "states and state rules, walk cards, S1-S17 strategy conditions (AST of compute), "
             "account and exit equations, with links and gaps; writes results/equation_map/ "
-            "JSON + HTML page. Reference evaluator: src/research/equation_chain.py."
+            "JSON + HTML page. Reference evaluator: src/research/equation_chain.py. --publish writes the "
+            "tracked, reproducible HtmlArtifacts/equation_map.html (no timestamp / local GPU status), linked "
+            "both ways with the generated FM definition pages; --check-published exits 1 when it is stale."
         ),
-        "task_refs": ["SITS"],
+        "task_refs": ["SITS", "Definition pages from registry 2026-11-04"],
+        "tests": ["tests/test_equation_chain.py", "tests/test_equation_map_published.py"],
         "notes": "wontfix:reason=research navigation tool; logic is extraction only, no runtime consumer",
     },
     {
@@ -1256,6 +1259,30 @@ OVERLAYS: list[dict[str, Any]] = [
             "Read-only, production_behavior_changed: NO, no promotion. Derived outputs land under "
             "gitignored data/nav_index/ (not a governed surface), including a self-contained "
             "index.html that does not record decisions. Registered SCR-515."
+        ),
+    },
+    # Definition pages (2026-11-04): four HtmlArtifacts registry views generated from their sources.
+    {
+        "path": "scripts/governance/build_definition_pages.py",
+        "category": "GOVERNANCE",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "logic_in_script": True,
+        "dest_modules": [],
+        "purpose": (
+            "Generates HtmlArtifacts/fm_id_values.html, fm_schema_names_aliases_formulas.html, "
+            "fm_formula_hardcoded_constants.html and mkt_semantic_formulas.html from "
+            "configs/formulas/market_ontology.yaml, fm_review_ledger.yaml, concept_contracts.yaml and the "
+            "active production config, so those pages cannot drift from the registry. --write rebuilds, "
+            "--check exits 1 on a stale page. Each FM row links to HtmlArtifacts/equation_map.html (the trade "
+            "flow that reads it). Keeps the shared research-nav strip verbatim. Reads sources "
+            "only; makes no economic claim and no G001 assertion (CLAUDE.md §6.5)."
+        ),
+        "task_refs": ["Definition pages from registry 2026-11-04", "SITS"],
+        "tests": ["tests/governance/test_definition_pages.py"],
+        "notes": (
+            "Self-contained page builder, logic in-script (dest_modules=[]). production_behavior_changed: NO. "
+            "Writes only the four HtmlArtifacts pages it owns. Registered SCR-533."
         ),
     },
     # EPIC-85 L-C / STORY-85.3 — inline-literal threshold catalog + ratchet.

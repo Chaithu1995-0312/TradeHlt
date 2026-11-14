@@ -234,11 +234,14 @@ def main(argv=None) -> int:
     ap.add_argument("--horizon", type=int, default=DEFAULT_HORIZON)
     ap.add_argument("--seed", type=int, default=20260820)
     ap.add_argument("--out-dir", default=None)
+    ap.add_argument("--matrix-dir", default=None, help="folder holding bar_matrix.csv (default: results/research/bar_matrix/<tag>)")
+    ap.add_argument("--labels-dir", default=None, help="folder holding labels.csv (default: results/research/oracle_labels/<tag>)")
     args = ap.parse_args(argv)
 
     tag = f"{args.instrument}_{args.timeframe}"
-    matrix_csv = _ROOT / "results" / "research" / "bar_matrix" / tag / "bar_matrix.csv"
-    labels_csv = _ROOT / "results" / "research" / "oracle_labels" / tag / "labels.csv"
+    _res = _ROOT / "results" / "research"
+    matrix_csv = (Path(args.matrix_dir) if args.matrix_dir else _res / "bar_matrix" / tag) / "bar_matrix.csv"
+    labels_csv = (Path(args.labels_dir) if args.labels_dir else _res / "oracle_labels" / tag) / "labels.csv"
     for p in (matrix_csv, labels_csv):
         if not p.exists():
             print(f"[FATAL] missing {p}")

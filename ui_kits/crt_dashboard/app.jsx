@@ -2,27 +2,57 @@
 // Owns ALL runtime state. Pages are pure projections receiving data via props.
 // ApiClient (window.ApiClient) is the only fetch surface.
 
+const DASHBOARD_INSTRUMENTS_KEY = "crt_instruments";
+
+function dashboardInstrumentList(values) {
+  if (!Array.isArray(values)) return [];
+  return [...new Set(values.filter(value => typeof value === "string" && /^[A-Z0-9_.-]{1,64}$/.test(value)))];
+}
+
+function cachedDashboardInstruments() {
+  try { return dashboardInstrumentList(JSON.parse(localStorage.getItem(DASHBOARD_INSTRUMENTS_KEY))); }
+  catch (_) { return []; }
+}
+
 function CrtDashboard() {
   // ── Navigation ────────────────────────────────────────────────────────────
-  const [activePage, setActivePage] = React.useState("Client Demo");
-  const [activeSub,  setActiveSub]  = React.useState("Client Demo");
+  const link = new URLSearchParams(window.location.search);
+  const workspaceRoute = readWorkspaceResult(link);
+  const researchInspection = workspaceRoute?.inspect && workspaceRoute.result.kind==="research_execution";
+  const linkedId = researchInspection ? workspaceRoute.result.id : workspaceRoute ? "" : link.get("execution_id") || "";
+  const linkedExecutionId = researchExecutionIdValid(linkedId) ? linkedId : "";
+  const linkedTimeframe = link.get("research_timeframe") || "";
+  const researchTimeframe = /^[MHD]\d{1,2}$/.test(linkedTimeframe) ? linkedTimeframe : "";
+  const openResearchHistory = !!(linkedExecutionId || researchTimeframe);
+  const [activePage, setActivePage] = React.useState(openResearchHistory ? "Research" : "Client Demo");
+  const [activeSub,  setActiveSub]  = React.useState(openResearchHistory ? "ResearchHistory" : "Client Demo");
   const [navigationOpen, setNavigationOpen] = React.useState(false);
-  const [workspaceScope,setWorkspaceScope] = React.useState({category:"All checks",methodId:"performance",direction:"LONG"});
+  const [workspaceScope,setWorkspaceScope] = React.useState(()=>workspaceRoute?.scope || {category:"All checks",methodId:"performance",direction:"LONG"});
+  const [selectedResult,setSelectedResult] = React.useState(()=>workspaceRoute?.result || null);
+  const [restoreSavedScreen,setRestoreSavedScreen] = React.useState(()=>workspaceRoute?.inspect && workspaceRoute.result.kind==="saved_run");
   const [workspaceEvidence,setWorkspaceEvidence] = React.useState(null);
+  const [researchNavigation,setResearchNavigation] = React.useState(null);
   const onWorkspaceEvidence = React.useCallback(value=>setWorkspaceEvidence(value),[]);
   window.__crtNav = navigate;
 
   // ── Instrument state ──────────────────────────────────────────────────────
-  const [instruments,       setInstruments]       = React.useState(["EURUSD"]);
+  const [instruments, setInstruments] = React.useState(cachedDashboardInstruments);
+  const [instrumentListLoading, setInstrumentListLoading] = React.useState(true);
+  const [instrumentListError, setInstrumentListError] = React.useState("");
+  const [instrumentListRetry, setInstrumentListRetry] = React.useState(0);
   const [selectedInstrument,setSelectedInstrument]= React.useState(
-    () => localStorage.getItem("crt_instrument") || "EURUSD"
+    () => workspaceRoute?.result.instrument || localStorage.getItem("crt_instrument") || "EURUSD"
   );
-  const [instrumentLoading, setInstrumentLoading] = React.useState(true);
+  const [instrumentLoading, setInstrumentLoading] = React.useState(false);
+  const instrumentOptions = instruments.includes(selectedInstrument) ? instruments : [selectedInstrument, ...instruments];
+  const loadDetailData = activePage !== "Client Demo" && activePage !== "Research";
 
   // ── Run state (per-instrument backtest runs) ──────────────────────────────
   const [runs,              setRuns]              = React.useState([]);
-  const [selectedRun,       setSelectedRun]       = React.useState("");
-  const [runLoading,        setRunLoading]        = React.useState(false);
+  const selectedRun=selectedResult?.kind==="saved_run" && selectedResult.instrument===selectedInstrument ? selectedResult.id : "";
+  const [runLoading,        setRunLoading]        = React.useState(true);
+  const [runListError,      setRunListError]      = React.useState("");
+  const [runListRetry,      setRunListRetry]      = React.useState(0);
   // Consolidated Executive Overview payload for (instrument, run).
   const [executive,         setExecutive]         = React.useState(null);
   const [refreshKey, setRefreshKey] = React.useState(0);
@@ -84,27 +114,57 @@ function CrtDashboard() {
     return (pts || []).map(p => +(p.cumulative_pnl_rr || 0));
   }
 
-  // ── On mount: fetch instrument list ──────────────────────────────────────
-  React.useEffect(() => {
-    window.ApiClient.fetchInstruments()
-      .then(d => {
-        const list = d.instruments || ["EURUSD"];
-        setInstruments(list);
-        // Validate stored instrument is still valid
-        const stored = localStorage.getItem("crt_instrument");
-        if (stored && !list.includes(stored)) {
-          localStorage.setItem("crt_instrument", list[0]);
-          setSelectedInstrument(list[0]);
-        }
-      })
-      .catch(() => {/* keep default ["EURUSD"] */});
-  }, []);
-
-  // ── On mount + instrument change: full data reload ────────────────────────
+  // Instrument discovery has its own loading and retry state.
   React.useEffect(() => {
     let cancelled = false;
-    setInstrumentLoading(true);
+    setInstrumentListLoading(true);
+    setInstrumentListError("");
+    window.ApiClient.fetchInstruments().then(value => {
+      if (cancelled) return;
+      const list = dashboardInstrumentList(value.instruments);
+      if (!list.length) throw new Error("The server returned no instrument list.");
+      setInstruments(list);
+      try { localStorage.setItem(DASHBOARD_INSTRUMENTS_KEY, JSON.stringify(list)); } catch (_) {}
+    }).catch(error => {
+      if (!cancelled) setInstrumentListError(error.name === "AbortError" ? "Instrument discovery timed out." : error.message);
+    }).finally(() => {
+      if (!cancelled) setInstrumentListLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [refreshKey, instrumentListRetry]);
+
+  React.useEffect(() => {
+    localStorage.setItem("crt_instrument", selectedInstrument);
+    setStatus(null);
+  }, [selectedInstrument]);
+
+  React.useEffect(() => {
+    let cancelled = false;
     setRunLoading(true);
+    setRunListError("");
+    setRuns([]);
+    window.ApiClient.fetchRuns(selectedInstrument).then(value => {
+      if (cancelled) return;
+      if (!Array.isArray(value.runs)) throw new Error(value.error || "Invalid run list response");
+      setRuns(value.runs);
+    }).catch(error => {
+      if (cancelled) return;
+      setRuns([]);
+      setRunListError(error.name === "AbortError" ? "The saved-run request timed out." : error.message);
+    }).finally(() => {
+      if (!cancelled) setRunLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [selectedInstrument, refreshKey, runListRetry]);
+
+  // Load the other dashboard data when a screen needs it.
+  React.useEffect(() => {
+    if (!loadDetailData) {
+      setInstrumentLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setInstrumentLoading(true);
     setStatus(null);
     setTrades([]);
     setTradeKpis(null);
@@ -112,8 +172,6 @@ function CrtDashboard() {
     setOppStats(null);
     setScanJobs([]);
     setOpportunityAnalytics(null);
-    localStorage.setItem("crt_instrument", selectedInstrument);
-
     Promise.allSettled([
       window.ApiClient.fetchStatus(selectedInstrument),
       window.ApiClient.fetchTrades(selectedInstrument),
@@ -126,8 +184,7 @@ function CrtDashboard() {
       window.ApiClient.fetchBacktestHistory(),
       window.ApiClient.fetchScanJobs(selectedInstrument),
       window.ApiClient.fetchOpportunityAnalytics(selectedInstrument),
-      window.ApiClient.fetchRuns(selectedInstrument),
-    ]).then(([sR, tR, eR, oR, mR, zgR, rrR, tnR, btR, sjR, oaR, rR]) => {
+    ]).then(([sR, tR, eR, oR, mR, zgR, rrR, tnR, btR, sjR, oaR]) => {
       if (cancelled) return;
       if (sR.status === "fulfilled") setStatus(sR.value);
 
@@ -209,24 +266,14 @@ function CrtDashboard() {
       if (sjR.status === "fulfilled") setScanJobs(sjR.value.jobs || []);
       if (oaR.status === "fulfilled") setOpportunityAnalytics(oaR.value);
 
-      if (rR.status === "fulfilled") {
-        const list = rR.value.runs || [];
-        setRuns(list);
-        const ids = list.map(r => r.run_id);
-        // Selecting a run is an explicit workspace step, never an automatic default.
-        setSelectedRun(current=>ids.includes(current)?current:"");
-      } else {
-        setRuns([]);
-      }
-      setRunLoading(false);
-
       setInstrumentLoading(false);
     });
     return () => { cancelled = true; };
-  }, [selectedInstrument, refreshKey]);
+  }, [selectedInstrument, refreshKey, loadDetailData]);
 
   // ── 30s lightweight refresh (status + trades + equity only) ──────────────
   React.useEffect(() => {
+    if (!loadDetailData) return;
     let cancelled = false;
     const id = setInterval(function () {
       Promise.allSettled([
@@ -245,13 +292,105 @@ function CrtDashboard() {
       });
     }, 30000);
     return function () { cancelled = true; clearInterval(id); };
-  }, [selectedInstrument]);
+  }, [selectedInstrument, loadDetailData]);
 
   // ── Executive Overview (run-scoped): fetch when both instrument + run set ──
   const execReady = !!selectedInstrument && !!selectedRun;
-  const workspaceReady=execReady && !runLoading && runs.some(run=>run.run_id===selectedRun) && workspaceEvidence?.ready && workspaceEvidence.instrument===selectedInstrument && workspaceEvidence.run===selectedRun;
+  const workspaceSavedRun=runs.find(run=>run.run_id===selectedRun);
+  const workspaceReady=execReady && !runLoading && !!workspaceSavedRun && workspaceEvidence?.ready && workspaceEvidence.instrument===selectedInstrument && workspaceEvidence.run===selectedRun;
+
+  const workspaceSidebar=activePage==="Client Demo" && workspaceEvidence?.refreshKey===refreshKey
+    ? workspaceResearchSidebar(workspaceEvidence.report,selectedResult,workspaceScope) : null;
+
+  function setSelectedRun(id) {
+    setRestoreSavedScreen(false);
+    setSelectedResult(id ? {kind:"saved_run",instrument:selectedInstrument,id} : null);
+    if(selectedResult?.kind==="research_execution" || researchNavigation){
+      setWorkspaceScope({category:"All checks",methodId:"performance",direction:"LONG"});
+      if(activeSub==="ResearchHistory"){
+        window.history.replaceState(window.history.state,"",window.location.pathname);
+        setActivePage("Client Demo");
+        setActiveSub("Client Demo");
+      }
+    }
+  }
+
+  function selectResearchResult(id) {
+    setRestoreSavedScreen(false);
+    setSelectedResult({kind:"research_execution",instrument:selectedInstrument,id});
+    setWorkspaceScope({category:"Directional research",methodId:"overview",direction:"LONG"});
+  }
+
+  React.useEffect(()=>{
+    if(activePage!=="Client Demo" || restoreSavedScreen)return;
+    const url=new URL(window.location.href);
+    if(selectedResult){
+      const destination=workspaceResultHref(selectedResult,workspaceScope);
+      if(url.search!==destination)window.history.replaceState(window.history.state,"",destination);
+    }else if(readWorkspaceResult(url.searchParams)){
+      window.history.replaceState(window.history.state,"",url.pathname);
+    }
+  },[selectedResult,workspaceScope,activePage,restoreSavedScreen]);
+
+  React.useEffect(()=>{
+    function restoreWorkspaceLocation(){
+      const url=new URL(window.location.href);
+      const route=readWorkspaceResult(url.searchParams);
+      const legacyResearch=!route && (researchExecutionIdValid(url.searchParams.get("execution_id") || "") || url.searchParams.has("research_timeframe"));
+      const report=route?.inspect && route.result.kind==="research_execution";
+      setSelectedResult(route?.result || null);
+      if(route){setSelectedInstrument(route.result.instrument);setWorkspaceScope(route.scope);}
+      setRestoreSavedScreen(!!route?.inspect && route.result.kind==="saved_run");
+      setActivePage(report || legacyResearch?"Research":"Client Demo");
+      setActiveSub(report || legacyResearch?"ResearchHistory":"Client Demo");
+    }
+    window.addEventListener("popstate",restoreWorkspaceLocation);
+    return ()=>window.removeEventListener("popstate",restoreWorkspaceLocation);
+  },[]);
+
+  React.useEffect(()=>{
+    if(!restoreSavedScreen || !workspaceReady)return;
+    const method=workspaceMethodById(workspaceScope.methodId);
+    setRestoreSavedScreen(false);
+    if(workspaceSavedMethodEnabled(method,true,workspaceSavedRun) && !method.export)navigate(method.page,method.sub || method.page);
+  },[restoreSavedScreen,workspaceReady,workspaceScope.methodId]);
+
+  function openWorkspaceCheck(id) {
+    if(!selectedResult)return;
+    const scope={...workspaceScope,methodId:id};
+    if(selectedResult.kind==="research_execution"){
+      window.history.replaceState(window.history.state,"",workspaceResultHref(selectedResult,scope));
+      window.location.assign(workspaceResultHref(selectedResult,scope,true));
+      return;
+    }
+    const method=workspaceMethodById(id);
+    if(!workspaceReady || !workspaceSavedMethodEnabled(method,true,workspaceSavedRun) || method.export)return;
+    if(scope.category!=="All checks")scope.category=method.category;
+    setWorkspaceScope(scope);
+    window.history.replaceState(window.history.state,"",workspaceResultHref(selectedResult,scope));
+    window.history.pushState(null,"",workspaceResultHref(selectedResult,scope,true));
+    navigate(method.page,method.sub || method.page);
+  }
+
   function navigate(page, sub) {
     if (!workspaceCanNavigate(page,workspaceReady,activePage)) return;
+    if (activeSub==="ResearchHistory" && sub!=="ResearchHistory") {
+      const url=new URL(window.location.href);
+      if(page==="Client Demo" && researchNavigation?.instrument){
+        const {instrument,executionId,view}=researchNavigation;
+        const result={kind:"research_execution",instrument,id:executionId};
+        const scope={...workspaceScope,category:researchInspection?workspaceScope.category:"Directional research",
+          methodId:view==="coverage"?"overview":view};
+        setSelectedInstrument(instrument);
+        setSelectedResult(result);
+        setWorkspaceScope(scope);
+        window.history.replaceState(window.history.state,"",workspaceResultHref(result,scope));
+      }else{
+        for(const key of ["execution_id","research_view","research_timeframe","trade_id","screen"])url.searchParams.delete(key);
+        if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url);
+      }
+    }
+    if(page==="Client Demo")setRestoreSavedScreen(false);
     setActivePage(page);
     setActiveSub(sub || page);
     setNavigationOpen(false);
@@ -284,8 +423,15 @@ function CrtDashboard() {
   const runtimeProps = {
     navigate,
     workspaceScope,
+    linkedExecutionId,
+    linkedResearchInstrument:researchInspection ? workspaceRoute.result.instrument : "",
+    researchTimeframe,
     onWorkspaceScopeChange:setWorkspaceScope,
     onWorkspaceEvidence,
+    onResearchNavigation:setResearchNavigation,
+    selectedResult,
+    selectResearchResult,
+    openWorkspaceCheck,
     initialDirection:workspaceMethodDirection(workspaceMethodById(workspaceScope.methodId),workspaceScope.direction),
     refreshKey,
     refreshDashboard: () => setRefreshKey(k => k + 1),
@@ -298,6 +444,8 @@ function CrtDashboard() {
     runs,
     selectedRun,
     runLoading,
+    runListError,
+    retryRunList: () => setRunListRetry(attempt => attempt + 1),
     execReady,
     executive,
     status,
@@ -343,15 +491,23 @@ function CrtDashboard() {
       <TopBar
         activePage={activePage}
         onNav={navigate}
-        instruments={instruments}
+        instruments={instrumentOptions}
         selectedInstrument={selectedInstrument}
-        instrumentLoading={instrumentLoading}
+        instrumentLoading={instrumentListLoading}
         status={status}
-        onInstrumentChange={(inst) => { if (inst === selectedInstrument) return; localStorage.removeItem("crt_run"); setSelectedInstrument(inst); setSelectedRun(""); }}
+        onInstrumentChange={(inst) => {
+          if (inst === selectedInstrument) return;
+          localStorage.removeItem("crt_run");
+          setRuns([]);
+          setRunLoading(true);
+          setRunListError("");
+          setSelectedInstrument(inst);
+          setSelectedRun("");
+        }}
         runs={runs}
         selectedRun={selectedRun}
         runLoading={runLoading}
-        onRunChange={(r) => setSelectedRun(r)}
+        onRunChange={setSelectedRun}
         execDisabled={!execReady}
         workspaceOnly
       />
@@ -364,17 +520,27 @@ function CrtDashboard() {
           activeSub={activeSub}
           onNav={navigate}
           navigationOpen={navigationOpen}
+          researchNavigation={activeSub==="ResearchHistory" ? researchNavigation : workspaceSidebar}
           execDisabled={!execReady}
           workspaceOnly
         />
         <main className="content-area" id="main-content" tabIndex={-1}>
           <OperationsControl selectedInstrument={selectedInstrument} selectedRun={selectedRun}/>
+          {instrumentListError && <div className="data-notice" role="alert">
+            <strong>{instrumentListError}</strong>
+            <p>{instruments.length ? "Showing the last loaded instrument list." : "Showing the selected instrument while the list is unavailable."}</p>
+            <button className="btn outline" onClick={() => setInstrumentListRetry(attempt => attempt + 1)}>Retry instruments</button>
+          </div>}
           {activePage!=="Client Demo" && <div className="workspace-return"><button className="btn outline" onClick={()=>navigate("Client Demo")}>← Back to Client Workspace</button><span className="muted">Choose another check from Research-method coverage.</span></div>}
           <div className="showcase-toolbar">
-            <div className="workspace-context"><strong>{selectedInstrument} · {selectedRun ? "Saved-run workspace" : "Choose a saved run"}</strong><span className="muted">{instrumentLoading ? "Loading data…" : status ? "Backend available" : "Backend unavailable"}{selectedRun ? ` · ${selectedRun}` : " · Select a run above to inspect recorded results."}</span></div>
+            <div className="workspace-context">{activeSub==="ResearchHistory" && researchNavigation
+              ? <><strong>{researchNavigation.instrument} · Research execution</strong><span className="muted">{researchNavigation.executionId.slice(0,12)}</span></>
+              : activePage==="Client Demo" && selectedResult?.kind==="research_execution"
+              ? <><strong>{selectedInstrument} · Research execution selected</strong><span className="muted">{selectedResult.id.slice(0,12)}</span></>
+              : <><strong>{selectedInstrument} · {selectedRun ? "Saved-run workspace" : "Choose a saved run"}</strong><span className="muted">{instrumentListLoading ? "Loading instruments…" : instrumentListError ? "Instrument list unavailable" : instrumentLoading ? "Loading page data…" : "Instrument list loaded"}{selectedRun ? ` · ${selectedRun}` : " · Select a run above to inspect recorded results."}</span></>}</div>
             <div className="toolbar-actions">
               <button className="btn outline" onClick={() => setShowGuide(v => !v)} aria-expanded={showGuide}>Showcase guide</button>
-              <button className="btn outline" onClick={() => setRefreshKey(k => k + 1)} disabled={instrumentLoading}>Refresh data</button>
+              <button className="btn outline" onClick={() => setRefreshKey(k => k + 1)}>Refresh data</button>
             </div>
           </div>
           {showGuide && <section className="card showcase-guide" aria-label="Showcase guide">

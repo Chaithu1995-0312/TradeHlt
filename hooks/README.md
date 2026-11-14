@@ -25,6 +25,21 @@ so hook == CI by construction. It runs a **curated green floor**, never `pytest`
 gate enforces nothing (decorative wiring, E-001F). The floor (`GREEN_FLOOR`) grows monotonically as the
 F-018 split-brain reds are resolved.
 
+**Staged-snapshot mode (shared working tree).** Several agents share `D:\Tradelatest`, so a floor run
+in place also tests every other session's unfinished edits. One session's half-done file then blocks
+everyone's commit. Point the hook at a dedicated checkout and it judges the commit on its staged files only:
+
+```bash
+git worktree add --detach C:/Tradelatest-wt-precommit-snapshot
+git config governance.snapshotDir C:/Tradelatest-wt-precommit-snapshot
+```
+
+Each governed commit loads the staged tree into that checkout (only changed files are rewritten) and runs
+the snapshot's own copy of the floor script with `--all`. One commit runs there at a time; a second one
+waits. Like a fresh CI clone, the snapshot has no gitignored data (`data/`, `models/`, `results/`).
+With `governance.snapshotDir` unset, the floor runs in place as before. Never `git worktree remove` the
+snapshot without checking it for junctions first.
+
 This is the **forward** half of the Persistent Logging Mandate (a missing log on a real change);
 the **timeless** half (a malformed log) is enforced by `tests/test_session_log.py`. Neither checks
 whether the recorded belief is *true* — that residual stays doctrine (CLAUDE.md §6.1).

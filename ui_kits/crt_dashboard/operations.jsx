@@ -1,7 +1,7 @@
 // Current operations are independent of historical run selection.
 function operationsId(){return window.crypto?.randomUUID?window.crypto.randomUUID():`${Date.now()}-${Math.random()}`;}
 async function operationsCall(action,body,token){
-  const response=await fetch('/api/operations/'+action,body?{method:'POST',headers:{'Content-Type':'application/json','X-Operations-Token':token},body:JSON.stringify(body)}:{});
+  const response=await fetch('/api/operations/'+action,body?{method:'POST',headers:{'Content-Type':'application/json','X-Operations-Token':token},body:JSON.stringify(body)}:{signal:AbortSignal.timeout(15000)});
   const value=await response.json();if(!response.ok || value.ok===false)throw Error(value.error || 'Operation unavailable');return value;
 }
 function ComparisonPanel({report}){
@@ -24,8 +24,32 @@ function OperationsControl({selectedInstrument,selectedRun}){
   const [strategyError,setStrategyError]=React.useState(''),[connectionError,setConnectionError]=React.useState('');
   const [data,setData]=React.useState(null),[error,setError]=React.useState(''),[open,setOpen]=React.useState(false),[tab,setTab]=React.useState('safety'),[busy,setBusy]=React.useState(false),[reviewed,setReviewed]=React.useState(false),[strategy,setStrategy]=React.useState('S2'),[strategies,setStrategies]=React.useState([]),[task,setTask]=React.useState('inspect_run');
   async function refresh(){try{const value=await operationsCall('status');setData(value);setError('');}catch(reason){setError(reason.message);}}
-  React.useEffect(()=>{let cancelled=false;async function poll(){try{const value=await operationsCall('status');if(!cancelled){setData(value);setConnectionError('');}}catch(reason){if(!cancelled)setConnectionError(reason.message);}}poll();const timer=setInterval(poll,3000);return()=>{cancelled=true;clearInterval(timer);};},[]);
-  React.useEffect(()=>{let cancelled=false;window.ApiClient.fetchResearchCapabilities().then(value=>{if(value.ok!==true)throw Error(value.error || 'Registered strategies unavailable');if(!cancelled)setStrategies(value.strategies || []);}).catch(reason=>{if(!cancelled)setStrategyError(reason.message);});return()=>{cancelled=true;};},[]);
+  React.useEffect(()=>{
+    let cancelled=false,timer;
+    async function poll(){
+      if(!document.hidden){
+        try{
+          const value=await operationsCall('status');
+          if(!cancelled){setData(value);setConnectionError('');}
+        }catch(reason){
+          if(!cancelled)setConnectionError(reason.message);
+        }
+      }
+      if(!cancelled)timer=setTimeout(poll,3000);
+    }
+    poll();
+    return()=>{cancelled=true;clearTimeout(timer);};
+  },[]);
+  React.useEffect(()=>{
+    if(!open || tab!=='paper' || strategies.length)return;
+    let cancelled=false;
+    setStrategyError('');
+    window.ApiClient.fetchResearchCapabilities().then(value=>{
+      if(value.ok!==true)throw Error(value.error || 'Registered strategies unavailable');
+      if(!cancelled)setStrategies(value.strategies || []);
+    }).catch(reason=>{if(!cancelled)setStrategyError(reason.message);});
+    return()=>{cancelled=true;};
+  },[open,tab,strategies.length]);
   React.useEffect(()=>{setReviewed(false);},[tab,data?.safety?.revision,data?.paper_profile?.config?.sha256,data?.paper_profile?.policy_sha256]);
   async function act(action,body){if(!data || busy)return;setBusy(true);setError('');try{await operationsCall(action,body,data.token);setReviewed(false);await refresh();}catch(reason){setError(reason.message);}finally{setBusy(false);}}
   const safety=data?.safety,halted=safety?.tripped || !safety?.initialized || !safety?.ok;

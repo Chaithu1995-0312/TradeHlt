@@ -62,7 +62,16 @@ function HypothesisRuleBuilder({rules,formulas,valid,onChange}){
     {!valid && <p role="status">Add at least one rule. Every rule needs an available FM, a comparison and a finite numeric value before review.</p>}
   </section>;
 }
-function ResearchPage({selectedInstrument,selectedRun,refreshKey,initialDirection='LONG',navigate,onWorkspaceScopeChange}) {
+function ResearchPage({activeSub,...props}) {
+  if(activeSub==='ResearchHistory')return <div className="directional-research">
+    <div className="page-header"><div><h1 className="page-title">Research run details</h1><div className="page-sub">Open recorded reports from the Trading Playground and command-line research batches.</div></div></div>
+    <ResearchHistoryPanel refreshKey={props.refreshKey} monitor initialExecutionId={props.linkedExecutionId}
+      initialInstrument={props.linkedResearchInstrument} initialTimeframe={props.researchTimeframe} onNavigation={props.onResearchNavigation}/>
+  </div>;
+  return <ResearchPlaygroundPage {...props}/>;
+}
+
+function ResearchPlaygroundPage({selectedInstrument,selectedRun,refreshKey,initialDirection='LONG',navigate,onWorkspaceScopeChange}) {
   const [direction,setDirection]=React.useState(['LONG','SHORT'].includes(initialDirection)?initialDirection:'LONG');
   const [studies,setStudies]=React.useState(()=>hypothesisLoadDrafts()),[catalog,setCatalog]=React.useState(null),[error,setError]=React.useState(''),[draftSaved,setDraftSaved]=React.useState(null),[historyKey,setHistoryKey]=React.useState(0);
   React.useEffect(()=>{setDraftSaved(hypothesisSaveDrafts(studies));},[studies]);
@@ -134,13 +143,210 @@ function researchDateWindowValid(range,start,end){
   return !!range && validDate(start) && validDate(end) && start>=range.min_date && end<=range.max_date && start<=end;
 }
 
+function ResearchExecutionTradeTrace({id,trades,chartLink}){
+  const [selected,setSelected]=React.useState(0);
+  const trade=trades[selected] || trades[0];
+  const fields=[
+    ['Position direction',trade.direction],
+    ['Recorded entry time',trade.opened_at],
+    ['Recorded exit time',trade.closed_at],
+    ['Entry fill',trade.entry_price_fill],
+    ['Exit fill',trade.exit_price_fill],
+    ['Recorded stop',trade.sl_price],
+    ['Effective stop',trade.effective_stop_price],
+    ['Target 1',trade.tp1_price],
+    ['Target 2',trade.tp2_price],
+    ['Exit reason',trade.exit_reason],
+    ['Net R',trade.pnl_rr_net],
+    ['Net R after tax',trade.pnl_rr_after_tax],
+    ['Decision bar close (UTC)',trade.bar_time?.decision_bar?.bar_close_utc],
+    ['Fill bar close (UTC)',trade.bar_time?.fill_bar?.bar_close_utc],
+    ['Exit bar close (UTC)',trade.bar_time?.exit_bar?.bar_close_utc],
+  ];
+  return <section id={id} className="card" aria-label="Research execution Trade Trace">
+    <h3 className="card-title">Trade Trace and lifecycle</h3>
+    <label htmlFor={id+'-trade'}>Trace research trade</label>
+    <select id={id+'-trade'} className="select" value={trades[selected]?selected:0} onChange={event=>setSelected(Number(event.target.value))}>
+      {trades.map((row,index)=><option key={index} value={index}>{row.trade_id || `Trade ${index+1}`}</option>)}
+    </select>
+    {chartLink(trade.trade_id)}
+    <dl className="detail-grid">{fields.map(([label,value])=><React.Fragment key={label}><dt>{label}</dt><dd>{value==null || value===''?'Not recorded':String(value)}</dd></React.Fragment>)}</dl>
+  </section>;
+}
+
+function ResearchExecutionTradeChart({report,trades,initialTradeId}){
+  const [selected,setSelected]=React.useState(initialTradeId || '');
+  const trade=trades.find(row=>row.trade_id===selected);
+  const tradeId=trade?.trade_id || '';
+  const [result,setResult]=React.useState(null);
+  const container=React.useRef(null);
+  const current=result?.tradeId===tradeId?result:null;
+  const data=current?.data;
+  React.useEffect(()=>{
+    let cancelled=false;
+    window.ApiClient.fetchResearchTradeChart(report.execution_id,tradeId).then(payload=>{
+      if(payload.ok!==true)throw Error(payload.error || 'Research chart unavailable');
+      if(payload.execution_id!==report.execution_id || payload.trade_id!==tradeId ||
+          payload.timeframe!==report.evaluation.timeframe || payload.source_sha256!==report.source.sha256)
+        throw Error('Chart evidence does not match this research trade');
+      if(!cancelled)setResult({tradeId,data:payload});
+    }).catch(error=>{if(!cancelled)setResult({tradeId,error:error.message});});
+    return ()=>{cancelled=true;};
+  },[report.execution_id,report.evaluation.timeframe,report.source.sha256,tradeId]);
+  React.useEffect(()=>{
+    if(!data || !container.current || !window.LightweightCharts)return;
+    const time=value=>Date.parse(value+'Z')/1000;
+    const chart=window.LightweightCharts.createChart(container.current,{
+      autoSize:true,layout:{background:{color:'transparent'},textColor:'#7f8da6'},
+      grid:{vertLines:{color:'#1e2a44'},horzLines:{color:'#1e2a44'}},
+      timeScale:{timeVisible:true,secondsVisible:false},
+    });
+    const candles=chart.addCandlestickSeries();
+    candles.setData(data.bars.map(row=>({...row,time:time(row.time)})));
+    if(tradeId){
+      const entry=time(data.entry_bar),exit=time(data.exit_bar);
+      candles.setMarkers([
+        {time:entry,position:'belowBar',color:'#3b82f6',shape:'arrowUp',text:'Entry bar'},
+        {time:exit,position:'aboveBar',color:'#a855f7',shape:'arrowDown',text:'Exit bar'},
+      ]);
+      chartTradeLevelLines({...data.levels,trade_id:tradeId}).forEach(level=>candles.createPriceLine(level));
+    }
+    chart.timeScale().fitContent();
+    return ()=>chart.remove();
+  },[data,tradeId]);
+  return <section className="card" aria-label="Research execution Trade Chart">
+    <h3 className="card-title">Trade Chart · {report.evaluation.timeframe}</h3>
+    <label>Chart focus <select className="select" value={tradeId} onChange={event=>setSelected(event.target.value)}>
+      <option value="">Evaluation window</option>
+      {trades.map(row=><option key={row.trade_id} value={row.trade_id}>{row.trade_id}</option>)}
+    </select></label>
+    {!current && <p role="status">Loading recorded candles…</p>}
+    {current?.error && <p role="alert">{current.error}</p>}
+    {data && <><p>{tradeId ? `${tradeId} · ${data.bars.length} candles · UTC. Markers identify the entry and exit bars.` :
+      `Evaluation window · showing ${data.bars.length} of ${data.evaluation_bars} candles · UTC.`}</p>
+      <div ref={container} role="img" aria-label={tradeId ? `Candles and recorded trade levels for ${tradeId}` : 'Research evaluation candles'} style={{height:420}}/>
+      {trade && <dl className="detail-grid">
+        <dt>Entry bar open (UTC)</dt><dd>{data.entry_bar}</dd>
+        <dt>Entry fill timing</dt><dd>{trade.bar_time.fill_bar.fill_at || 'Not recorded'}</dd>
+        <dt>Exit bar open (UTC)</dt><dd>{data.exit_bar}</dd>
+      </dl>}
+    </>}
+  </section>;
+}
+
+function researchScreenHref(executionId,view,tradeId=''){
+  const workspace=readWorkspaceResult(new URLSearchParams(window.location.search));
+  if(workspace?.result.kind==='research_execution' && workspace.result.id===executionId){
+    return workspaceResultHref(workspace.result,{...workspace.scope,methodId:view},true,tradeId);
+  }
+  const params=new URLSearchParams({execution_id:executionId});
+  if(view!=='overview')params.set('research_view',view);
+  if(tradeId)params.set('trade_id',tradeId);
+  return '?'+params.toString();
+}
+
+function researchReportNavigation(report,view,href){
+  const instrument=report.selection?.instrument;
+  const executionId=report.execution_id;
+  const routes=report.selection?.method==='scanner_results'?{}:{
+    Trades:'trades',TradeTrace:'trace',Rejections:'refusals',SessionAnalysis:'sessions',TradeChart:'chart',
+  };
+  const links=Object.fromEntries(Object.entries(routes).map(([item,screen])=>[item,{view:screen,href:href(screen)}]));
+  return {links,view,instrument,executionId};
+}
+
+function researchExecutionEvidence(report){
+  const scanner=report.selection?.method==='scanner_results';
+  const trades=Array.isArray(report.trades)?report.trades:[];
+  const refusals=Array.isArray(report.rejections)?report.rejections:[];
+  const clockId=report.source?.clock?.clock_id;
+  const timeframe=report.evaluation?.timeframe;
+  const chartSourceAvailable=!!(!scanner && timeframe && clockId && report.source?.clock?.status==='RESOLVED'
+    && report.source?.sha256 && report.source?.path && report.evaluation?.start_utc && report.evaluation?.end_utc);
+  const chartTrades=chartSourceAvailable ? trades.filter(trade=>trade.trade_id && trade.bar_time?.timeframe===timeframe && trade.bar_time?.clock_id===clockId
+        && trade.bar_time.fill_bar?.bar_open_utc && trade.bar_time.exit_bar?.bar_open_utc)
+    : [];
+
+  const provenance=[
+    ['Execution ID',report.execution_id], ['Source run ID',report.source_run_id || report.selection?.source_run_id],
+    ['Candle source',report.source?.path], ['Candle source SHA-256',report.source?.sha256],
+    ['Source timeframe',report.source?.timeframe], ['Execution timeframe',report.bar_time?.timeframe],
+    ['Configuration version',report.config?.version], ['Configuration SHA-256',report.config?.sha256],
+  ].filter(([,value])=>value!=null && value!=='');
+  const checks=[
+    ['overview',scanner?'Scanner attribution':'Execution overview','Available'],
+    ...(!scanner?[
+      ['trades','Trade Explorer',trades.length?`${trades.length} booked trades`:'No booked trades'],
+      ['trace','Trade Trace',trades.length?`${trades.length} recorded trades`:'No booked trades'],
+      ['refusals','Rejections',refusals.length?`${refusals.length} recorded refusals`:'No refusal rows in this report'],
+      ['sessions','Session Analysis',trades.some(trade=>trade.session)?'Recorded trade sessions':'No recorded trade sessions'],
+      ['chart','Trade Chart',chartSourceAvailable?`Evaluation candles · ${chartTrades.length} chartable trades`:'Candle source evidence unavailable'],
+      ['comparison','Strategy vs buy-and-hold',report.comparison?'Recorded comparison':'Comparison screen available'],
+    ]:[]),
+    ...(report.verdict?[['verdict','Holdout verdict','Recorded']]:[]),
+    ['provenance','Execution and source evidence',provenance.length?'Recorded':'Unavailable',provenance.length>0],
+    ['limits','Limits of this result',report.limits?.length?'Recorded':'No limits recorded',!!report.limits?.length],
+  ];
+  return {scanner,trades,refusals,chartTrades,chartSourceAvailable,provenance,checks};
+}
+
 // One renderer for every research result, used by the launch panel and by history.
-function ResearchResultView({report}){
+function ResearchResultView({report,routed=false,onNavigation}){
   const method=report.selection?.method || 'account_backtest',verdict=report.verdict,stats=report.statistics || {};
   const name=`${report.selection?.instrument}-${report.selection?.direction}-${report.selection?.strategy_id}-${report.selection?.fm_id}-${method}-result.json`;
+  const scopeId=React.useId();
+  const sectionId=key=>`research-${scopeId}-${key}`;
+  const [localView,setLocalView]=React.useState('overview');
+  const [localTrade,setLocalTrade]=React.useState('');
+  const {scanner,trades,refusals,chartTrades,chartSourceAvailable,provenance,checks}=researchExecutionEvidence(report);
+  const sessions=new Map();
+  trades.forEach(trade=>{
+    const session=trade.session || 'Unrecorded';
+    sessions.set(session,(sessions.get(session) || 0)+1);
+  });
+  const screens=[['coverage','Coverage'],...checks.filter(([, , , available=true])=>available)
+    .map(([key,label])=>[key,key==='trace'?'Trade Trace':label])];
+  const query=new URLSearchParams(window.location.search);
+  const workspace=readWorkspaceResult(query);
+  const workspaceLinked=workspace?.inspect && workspace.result.kind==='research_execution' && workspace.result.id===report.execution_id;
+  const linked=routed && (workspaceLinked || query.get('execution_id')===report.execution_id);
+  const requestedView=linked
+    ? (workspaceLinked?workspace.scope.methodId:query.get('research_view')) || 'overview'
+    : localView;
+  const screenExists=screens.some(([key])=>key===requestedView);
+  const view=screenExists?requestedView:'overview';
+  const screenHref=(key,tradeId)=>researchScreenHref(report.execution_id,key,tradeId);
+  const switchView=(key,tradeId='')=>routed?undefined:event=>{
+    if(event.button!==0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return;
+    event.preventDefault();
+    setLocalView(key);
+    setLocalTrade(tradeId);
+  };
+  React.useEffect(()=>{
+    if(!onNavigation)return;
+    onNavigation(researchReportNavigation(report,view,screen=>researchScreenHref(report.execution_id,screen)));
+    return ()=>onNavigation(null);
+  },[onNavigation,view,report]);
   return <div className="research-result">
-    <div className="data-notice"><strong>{RESEARCH_METHOD_LABELS[method] || method} · {report.status}</strong><p>{report.evaluation?`${report.evaluation.start_utc} → ${report.evaluation.end_utc} · ${report.evaluation.source_rows} bars evaluated${report.evaluation.warmup_bars_declared!=null?` · ${report.evaluation.warmup_bars_declared} warmup bars`:''}. `:''}{method==='scanner_results'?'Scanner detections re-walked through the canonical exit; unsized R, not account bookings.':report.account?.economics_complete?'Carry-cost coverage is complete for the booked trades.':'Overnight carry is unmeasured; booked account values are provisional.'}</p></div>
-    {verdict && <div className="data-notice" role="status"><strong>Holdout verdict: {verdict.verdict}</strong><p>{verdict.trades} trades (needs {verdict.policy.min_trades}). Mean net R {researchR(verdict.mean_net_r)}{verdict.ci_net_r?` · ${Math.round(verdict.policy.ci_level*100)}% bootstrap interval ${researchR(verdict.ci_net_r[0])} to ${researchR(verdict.ci_net_r[1])}`:''}. PASS needs mean &gt; 0 and the lower bound &gt; {verdict.policy.min_ci_lower_net_r}. This holdout is now spent for this strategy and direction; a PASS is evidence, not production authority.</p></div>}
+    <p><strong>{report.selection?.instrument} {report.selection?.direction} {report.selection?.strategy_id}</strong> · {RESEARCH_METHOD_LABELS[method] || method} · {report.status}</p>
+    <nav className="tab-controls" aria-label="Research execution screens">
+      {screens.map(([key,label])=><a key={key} className={`btn ${view===key?'':'outline'}`}
+        aria-current={view===key?'page':undefined} href={screenHref(key)} onClick={switchView(key)}>{label}</a>)}
+    </nav>
+    {!screenExists && <p role="status">{checks.find(([key])=>key===requestedView)?.[2] || 'This screen is unavailable for the selected execution.'}</p>}
+    {(view==='coverage' || view==='overview') && <section className="card" aria-labelledby={sectionId('coverage')}>
+      <h2 className="card-title" id={sectionId('coverage')}>Research-method coverage</h2>
+      <p>Open a screen for this research execution.</p>
+      <div className="table-scroll"><table className="dt">
+        <thead><tr><th>Check / screen</th><th>Availability</th><th>Open</th></tr></thead>
+        <tbody>{checks.map(([key,label,status,available=true])=><tr key={key}>
+          <td>{label}</td><td>{status}</td>
+          <td>{available?<a href={screenHref(key)} onClick={switchView(key)}>Open {label}</a>:'—'}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </section>}
+    {view==='overview' && <>
+    <div id={sectionId('overview')} className="data-notice"><strong>{RESEARCH_METHOD_LABELS[method] || method} · {report.status}</strong><p>{report.evaluation?`${report.evaluation.start_utc} → ${report.evaluation.end_utc} · ${report.evaluation.source_rows} bars evaluated${report.evaluation.warmup_bars_declared!=null?` · ${report.evaluation.warmup_bars_declared} warmup bars`:''}. `:''}{scanner?'Scanner detections re-walked through the canonical exit; unsized R, not account bookings.':report.account?.economics_complete?'Carry-cost coverage is complete for the booked trades.':'Overnight carry is unmeasured; booked account values are provisional.'}</p></div>
     {method==='scanner_results'?<>
       <div className="kpis" style={{gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}><Kpi label="Detections walked" value={stats.trades ?? 0}/><Kpi label="Net R lift when strategy agrees" value={researchR(report.agreement_lift_net_r)}/><Kpi label="Scanner clock" value={`${report.scanner.clock_offset_hours>=0?'+':''}${report.scanner.clock_offset_hours}h · ${report.scanner.clock_match[0]}/${report.scanner.clock_match[1]}`}/></div>
       <div className="table-scroll"><table className="dt"><caption>Scanner outcomes by strategy agreement (net of measured cost)</caption><thead><tr><th>Group</th><th>Detections</th><th>Win rate</th><th>Avg net R</th><th>Avg gross R</th><th>Profit factor</th></tr></thead><tbody>{Object.entries(report.groups || {}).map(([group,value])=><tr key={group}><td>{group.replace('strategy_','Strategy ')}</td><td>{value.statistics.trades}</td><td>{value.statistics.win_rate_pct==null?'—':`${value.statistics.win_rate_pct}%`}</td><td>{researchR(value.statistics.avg_r)}</td><td>{researchR(value.mean_gross_r)}</td><td>{value.statistics.profit_factor ?? '—'}</td></tr>)}</tbody></table></div>
@@ -148,14 +354,41 @@ function ResearchResultView({report}){
       {report.detections?.length>0 && <details><summary>Detection sample ({report.detections.length})</summary><div className="table-scroll"><table className="dt"><thead><tr><th>Time</th><th>Group</th><th>Exit</th><th>Stored</th><th>Net R</th><th>Bars</th></tr></thead><tbody>{report.detections.map((row,index)=><tr key={index}><td>{row.timestamp}</td><td>{row.group}</td><td>{row.exit_kind}</td><td>{row.stored_outcome ?? '—'}</td><td>{researchR(row.net_r)}</td><td>{row.bars}</td></tr>)}</tbody></table></div></details>}
     </>:<>
       <div className="kpis" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}}><Kpi label="Booked trades" value={stats.trades}/><Kpi label="Recorded win rate" value={stats.win_rate_pct==null?'No trade denominator':`${stats.win_rate_pct}%`}/><Kpi label="Avg net R" value={researchR(stats.avg_r)}/><Kpi label="Account refusals" value={report.counters?.account_rejected || 0}/></div>
-      <p>Booked balance{report.account.economics_complete?'':' (provisional)'}: ₹{Number(report.account.booked_capital_inr).toLocaleString()} from ₹{Number(report.account.initial_capital_inr).toLocaleString()}. Source and configuration fingerprints are included in the result.</p>
-      {report.rejections?.length>0 && <details><summary>Account refusal evidence ({report.rejections.length})</summary><div className="table-scroll"><table className="dt"><thead><tr><th>Time</th><th>Bar</th><th>Reason</th></tr></thead><tbody>{report.rejections.map((row,index)=><tr key={index}><td>{row.timestamp}</td><td>{row.candle_index}</td><td>{row.reason}</td></tr>)}</tbody></table></div></details>}
-      <div className="table-scroll"><table className="dt"><thead><tr><th>Trade</th><th>Direction</th><th>Entry time</th><th>Exit time</th><th>Exit</th><th>Net R</th><th>Booked INR</th><th>Carry</th></tr></thead><tbody>{report.trades.map(row=><tr key={row.trade_id}><td>{row.trade_id}</td><td>{row.direction}</td><td>{row.opened_at}</td><td>{row.closed_at}</td><td>{row.exit_reason}</td><td>{researchR(row.pnl_rr_net)}</td><td>{row.pnl_inr_net}</td><td>{row.carry_status}</td></tr>)}</tbody></table></div>
+      {report.account && <p>Booked balance{report.account.economics_complete?'':' (provisional)'}: ₹{Number(report.account.booked_capital_inr).toLocaleString()} from ₹{Number(report.account.initial_capital_inr).toLocaleString()}.</p>}
       {stats.trades===0 && <p>No trades were booked. Refusals and missing inputs are retained in the result; this is not evidence of profitability.</p>}
     </>}
     {Object.keys(report.strategy_errors || {}).length>0 && <div className="data-notice" role="alert"><strong>Strategy input errors</strong><ul>{Object.entries(report.strategy_errors).map(([message,count])=><li key={message}>{message} × {count}</li>)}</ul></div>}
-    <details><summary>Limits of this result</summary><ul>{(report.limits || []).map(note=><li key={note}>{note}</li>)}</ul></details>
-    {method!=='scanner_results' && <ComparisonPanel key={report.execution_id} report={report}/>}
+    </>}
+    {!scanner && (view==='trades' || view==='overview' && trades.length>0) && <section className="card" aria-label="Research execution Trade Explorer">
+      <h3 className="card-title">Trade Explorer</h3>
+      {!trades.length ? <p>{Array.isArray(report.trades)?'No booked trades in this execution.':'Trade records unavailable for this execution.'}</p> :
+      <div className="table-scroll"><table className="dt"><thead><tr><th>Trade</th><th>Direction</th><th>Entry time</th><th>Exit time</th><th>Exit</th><th>Net R</th><th>Booked INR</th><th>Carry</th></tr></thead><tbody>{trades.map(row=><tr key={row.trade_id}><td>{row.trade_id}</td><td>{row.direction}</td><td>{row.opened_at}</td><td>{row.closed_at}</td><td>{row.exit_reason}</td><td>{researchR(row.pnl_rr_net)}</td><td>{row.pnl_inr_net}</td><td>{row.carry_status}</td></tr>)}</tbody></table></div>}
+    </section>}
+    {view==='trace' && (trades.length ? <ResearchExecutionTradeTrace key={report.execution_id} id={sectionId('trace')} trades={trades}
+      chartLink={tradeId=>chartTrades.some(row=>row.trade_id===tradeId) &&
+        <a className="btn outline" href={screenHref('chart',tradeId)} onClick={switchView('chart',tradeId)}>View trade on chart</a>}/>
+      : <section className="card" aria-label="Research execution Trade Trace"><h3 className="card-title">Trade Trace</h3><p>No booked trade lifecycle is available.</p></section>)}
+    {view==='chart' && (chartSourceAvailable ?
+      <ResearchExecutionTradeChart key={report.execution_id} report={report} trades={chartTrades} initialTradeId={linked?query.get('trade_id'):localTrade}/>
+      : <section className="card"><h3 className="card-title">Trade Chart</h3><p>Verified evaluation candles are unavailable for this execution.</p></section>)}
+    {view==='refusals' && <section className="card" aria-label="Account refusal evidence">
+      <h3 className="card-title">Rejections · account refusals ({refusals.length})</h3>
+      {!refusals.length ? <p>No refusal rows are recorded in this report.</p> :
+      <div className="table-scroll"><table className="dt"><thead><tr><th>Time</th><th>Bar</th><th>Reason</th></tr></thead><tbody>{refusals.map((row,index)=><tr key={index}><td>{row.timestamp}</td><td>{row.candle_index}</td><td>{row.reason}</td></tr>)}</tbody></table></div>}
+    </section>}
+    {view==='sessions' && <section className="card" aria-label="Research execution Session Analysis">
+      <h3 className="card-title">Session Analysis</h3>
+      {!sessions.size ? <p>No booked trade sessions are available.</p> :
+      <div className="table-scroll"><table className="dt"><thead><tr><th>Recorded session</th><th>Booked trades</th></tr></thead>
+        <tbody>{[...sessions].map(([session,count])=><tr key={session}><th scope="row">{session}</th><td>{count}</td></tr>)}</tbody></table></div>}
+    </section>}
+    {view==='verdict' && <div className="data-notice" role="status"><strong>Holdout verdict: {verdict.verdict}</strong><p>{verdict.trades} trades (needs {verdict.policy.min_trades}). Mean net R {researchR(verdict.mean_net_r)}{verdict.ci_net_r?` · ${Math.round(verdict.policy.ci_level*100)}% bootstrap interval ${researchR(verdict.ci_net_r[0])} to ${researchR(verdict.ci_net_r[1])}`:''}. PASS needs mean &gt; 0 and the lower bound &gt; {verdict.policy.min_ci_lower_net_r}. This holdout is now spent for this strategy and direction; a PASS is evidence, not production authority.</p></div>}
+    {view==='provenance' && <section className="card" aria-label="Execution and source evidence">
+      <h3 className="card-title">Execution and source evidence</h3>
+      <dl className="detail-grid">{provenance.map(([label,value])=><React.Fragment key={label}><dt>{label}</dt><dd style={{overflowWrap:'anywhere'}}>{value}</dd></React.Fragment>)}</dl>
+    </section>}
+    {view==='limits' && <section className="card"><h3 className="card-title">Limits of this result</h3><ul>{report.limits.map(note=><li key={note}>{note}</li>)}</ul></section>}
+    {!scanner && <div hidden={view!=='comparison'}><ComparisonPanel key={report.execution_id} report={report}/></div>}
     <button className="btn outline" onClick={()=>researchDownload(report,name)}>Export research result</button>
   </div>;
 }
@@ -209,25 +442,53 @@ function ResearchExecutionPanel({instrument,sourceRun,direction,strategyId,fmId,
       {plan.scanner && <p>Scanner records {plan.scanner.path} · {(plan.scanner.bytes/1048576).toFixed(1)} MB · sha256 {plan.scanner.sha256.slice(0,12)}… · clock resolved from the data at run time.</p>}</div>}
     {plan && method==='holdout' && <label className="research-review"><input type="checkbox" checked={confirmHoldout} onChange={event=>setConfirmHoldout(event.target.checked)}/>I understand this spends the only holdout for {instrument} {direction} {strategyId}.</label>}
     {job && <p role="status">Research job {job.status} · {job.run_id}</p>}{job?.status==='failed' && job.exit_code!=null && <button className="btn outline" disabled={!reviewed || !plan || busy} onClick={()=>run(true)}>Retry confirmed failed job</button>}{error && <div className="data-notice" role="alert">{error}</div>}
-    {current && <ResearchResultView report={current}/>}
+    {current && <ResearchResultView key={current.execution_id} report={current}/>}
   </section>;
 }
 
-// Every launch from this route, newest first. Polls while any job is still running.
-function ResearchHistoryPanel({refreshKey}){
-  const [rows,setRows]=React.useState(null),[error,setError]=React.useState(''),[openId,setOpenId]=React.useState(null),[opened,setOpened]=React.useState(null),[tick,setTick]=React.useState(0);
+function researchHistoryTimeframe(row){return row.timeframe || row.source?.timeframe;}
+function researchExecutionIdValid(id){return /^[a-f0-9]{64}$/.test(id);}
+function researchExecutionUtc(value){const timestamp=Date.parse(value);return Number.isFinite(timestamp)?new Date(timestamp).toISOString().replace('T',' ').slice(0,19):'—';}
+
+// Recorded research executions, newest first. Polls while a managed job is running.
+function ResearchHistoryPanel({refreshKey,monitor=false,initialExecutionId='',initialInstrument='',initialTimeframe='',onNavigation}){
+  const [rows,setRows]=React.useState(null),[error,setError]=React.useState(''),[openId,setOpenId]=React.useState(initialExecutionId),[opened,setOpened]=React.useState(null),[tick,setTick]=React.useState(0);
+  const [timeframe,setTimeframe]=React.useState(initialTimeframe);
+  const [query,setQuery]=React.useState(initialExecutionId);
+  const idQuery=query.trim().toLowerCase();
+  const listedReport=!!rows?.find(row=>row.execution_id===openId)?.summary;
   React.useEffect(()=>{let cancelled=false,timer;window.ApiClient.listResearchExecutions().then(result=>{if(cancelled)return;if(!result.ok)throw new Error(result.error || 'Research history unavailable');setRows(result.executions);setError('');
-    if(result.executions.some(row=>row.job && !['succeeded','failed','stopped','unknown'].includes(row.job.status)))timer=setTimeout(()=>setTick(value=>value+1),3000);}).catch(reason=>{if(!cancelled)setError(reason.message);});return()=>{cancelled=true;clearTimeout(timer);};},[refreshKey,tick]);
-  async function open(id){if(openId===id){setOpenId(null);setOpened(null);return;}setOpenId(id);setOpened(null);try{const result=await window.ApiClient.fetchResearchResult(id);setOpened({id,report:result.report,error:result.ok===false?result.error:''});}catch(reason){setOpened({id,report:null,error:reason.message});}}
+    if(result.executions.some(row=>row.job && !['succeeded','failed','stopped','unknown'].includes(row.job.status)))timer=setTimeout(()=>setTick(value=>value+1),3000);
+    else if(monitor)timer=setTimeout(()=>setTick(value=>value+1),15000);
+  }).catch(reason=>{if(!cancelled){setError(reason.message);if(monitor)timer=setTimeout(()=>setTick(value=>value+1),15000);}});return()=>{cancelled=true;clearTimeout(timer);};},[refreshKey,tick,monitor]);
+  React.useEffect(()=>{
+    if(!openId)return;
+    let cancelled=false;
+    window.ApiClient.fetchResearchResult(openId).then(result=>{
+      if(cancelled)return;
+      if(result.ok===false)throw new Error(result.error || 'Research report unavailable');
+      if(result.report && result.report.execution_id!==openId)throw new Error('The report ID does not match this execution.');
+      if(result.report && initialInstrument && openId===initialExecutionId && result.report.selection?.instrument!==initialInstrument)
+        throw new Error('The report instrument does not match this selection.');
+      setOpened({id:openId,report:result.report,error:''});
+    }).catch(reason=>{if(!cancelled)setOpened({id:openId,report:null,error:reason.message});});
+    return()=>{cancelled=true;};
+  },[openId,listedReport,initialExecutionId,initialInstrument]);
+  function open(id){setOpened(null);setOpenId(openId===id?null:id);}
   const running=(rows || []).filter(row=>row.job && !['succeeded','failed','stopped','unknown'].includes(row.job.status)).length;
-  return <section className="card" style={{marginTop:14}}><div className="card-title">Research history and monitor</div><p className="muted">Every research run launched from this page, newest first, with its live job state. {running?`${running} running — refreshing every 3 seconds.`:'No research job is running.'}</p>
-    <div className="toolbar-actions"><button className="btn outline" onClick={()=>setTick(value=>value+1)}>Refresh</button></div>
+  const timeframes=[...new Set([timeframe,...(rows || []).map(researchHistoryTimeframe)].filter(Boolean))];
+  const visibleRows=(rows || []).filter(row=>(!timeframe || researchHistoryTimeframe(row)===timeframe) && (!idQuery || row.execution_id.startsWith(idQuery) || row.job?.run_id?.toLowerCase()===idQuery));
+  const detail=openId && <div><p>Execution ID <code style={{overflowWrap:'anywhere'}}>{openId}</code> · <a href={`?execution_id=${openId}`}>Link to this execution</a></p>{opened?.id!==openId?<p role="status">Loading result…</p>:opened.error?<p role="alert">{opened.error}</p>:opened.report?<ResearchResultView key={openId} report={opened.report} routed={monitor} onNavigation={onNavigation}/>:<p>No report recorded for this ID yet. Check the ID or refresh the monitor.</p>}</div>;
+  return <section className="card" style={{marginTop:14}}><div className="card-title">Research history and monitor</div><p className="muted">Recorded research runs, newest first. {running?`${running} dashboard jobs running. `:''}{monitor?'The monitor refreshes automatically for new execution records and reports. Command-line executions can publish reports without a dashboard job.':'Use Refresh to check for new reports.'}</p>
+    <form className="toolbar-actions" onSubmit={event=>{event.preventDefault();if(researchExecutionIdValid(idQuery)){setTimeframe('');setOpenId(idQuery);}}}><label htmlFor="research-execution-search">Research execution ID</label><input type="search" id="research-execution-search" className="select" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Paste an ID or type its prefix"/><button className="btn outline" disabled={!researchExecutionIdValid(idQuery)}>Open by ID</button></form>
+    <div className="toolbar-actions"><label htmlFor="research-history-timeframe">Research timeframe</label><select id="research-history-timeframe" className="select" value={timeframe} onChange={event=>{setTimeframe(event.target.value);setOpenId(null);setOpened(null);}}><option value="">All timeframes</option>{timeframes.map(value=><option key={value}>{value}</option>)}</select><button className="btn outline" onClick={()=>setTick(value=>value+1)}>Refresh</button></div>
     {error && <div className="data-notice" role="alert">{error}</div>}{!rows && !error && <p role="status">Loading research history…</p>}
-    {rows && !rows.length && <p>No research has been launched yet.</p>}
-    {rows && rows.length>0 && <div className="table-scroll"><table className="dt"><thead><tr><th>Launched (UTC)</th><th>Method</th><th>Hypothesis</th><th>Window</th><th>Job</th><th>Outcome</th><th></th></tr></thead><tbody>{rows.map(row=>{const summary=row.summary,req=row.request || {};
-      const outcome=row.error?row.error:summary?(summary.verdict?`${summary.verdict.verdict} · `:'')+(summary.statistics?`${summary.statistics.trades} ${req.method==='scanner_results'?'detections':'trades'} · avg net R ${researchR(summary.statistics.avg_r)}`:summary.status):'—';
-      return <React.Fragment key={row.execution_id}><tr><td>{row.launched_at?.replace('T',' ').slice(0,19) || '—'}</td><td>{RESEARCH_METHOD_LABELS[req.method] || req.method || '—'}</td><td>{req.instrument} {req.direction} {req.strategy_id} · {req.fm_id}</td><td>{row.source?`${row.source.timeframe} ${req.window} · ends ${String(row.source.end_utc).slice(0,10)}`:'—'}</td><td>{row.job?row.job.status:'no job'}{row.retries?` · ${row.retries} retr${row.retries>1?'ies':'y'}`:''}</td><td>{outcome}</td><td><button className="btn outline" disabled={!summary} onClick={()=>open(row.execution_id)}>{openId===row.execution_id?'Close':'Open result'}</button></td></tr>
-        {openId===row.execution_id && <tr><td colSpan={7}>{!opened?<p role="status">Loading result…</p>:opened.error?<p role="alert">{opened.error}</p>:opened.report?<ResearchResultView report={opened.report}/>:<p>No result artifact yet.</p>}</td></tr>}</React.Fragment>;})}</tbody></table></div>}
+    {rows && !visibleRows.length && <p>{timeframe || idQuery?'No recent executions match these filters.':'No research runs recorded yet.'}</p>}
+    {detail}
+    {visibleRows.length>0 && <div className="table-scroll"><table className="dt"><thead><tr><th>Execution ID</th><th>Launched (UTC)</th><th>Method</th><th>Hypothesis</th><th>Window</th><th>Job</th><th>Outcome</th><th></th></tr></thead><tbody>{visibleRows.map(row=>{const summary=row.summary,req=row.request || {};
+      const outcome=row.error || (summary?[summary.verdict?.verdict || summary.status,summary.statistics && `${summary.statistics.trades} ${req.method==='scanner_results'?'detections':'trades'} · avg net R ${researchR(summary.statistics.avg_r)}`].filter(Boolean).join(' · '):'Awaiting report');
+      return <React.Fragment key={row.execution_id}><tr><td><a href={`?execution_id=${row.execution_id}`} title={row.execution_id}><code>{row.execution_id.slice(0,12)}</code></a></td><td>{researchExecutionUtc(row.launched_at)}</td><td>{RESEARCH_METHOD_LABELS[req.method] || req.method || '—'}</td><td>{req.instrument} {req.direction} {req.strategy_id} · {req.fm_id}</td><td>{row.source?`${researchHistoryTimeframe(row)} ${req.window} · ends ${String(row.source.end_utc).slice(0,10)}`:'—'}</td><td>{row.job?.status || 'No dashboard job'}{row.retries?` · ${row.retries} retr${row.retries>1?'ies':'y'}`:''}</td><td>{outcome}</td><td><button className="btn outline" disabled={!summary && openId!==row.execution_id} onClick={()=>open(row.execution_id)}>{openId===row.execution_id?'Close':'Open result'}</button></td></tr>
+        </React.Fragment>;})}</tbody></table></div>}
     {rows?.some(row=>row.job?.status==='failed') && <p className="muted">A failed job can be retried from its hypothesis panel after the process exit is confirmed. Logs: <a href="http://localhost:8787/ui_kits/control_plane/" target="_blank" rel="noreferrer">control-plane job history ↗</a></p>}
   </section>;
 }

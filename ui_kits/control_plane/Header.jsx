@@ -1,23 +1,24 @@
 function Header({ view, setView, onHelp }) {
   const btn = (label, target) => (
-    <Button autoWidth
-      onClick={() => setView(target)}
-      style={{ opacity: view === target ? 1 : 0.55, fontWeight: view === target ? 700 : 400 }}>
+    <button className="control-tab" type="button" aria-current={view === target ? "page" : undefined}
+      onClick={() => setView(target)}>
       {label}
-    </Button>
+    </button>
   );
   return (
-    <header style={{ padding: "14px 18px", borderBottom: "1px solid #23364e", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(0,0,0,.18)" }}>
-      <h1 style={{ fontSize: 18, margin: 0, fontWeight: 700, color: "var(--action-link)" }}>CRT Web Control Plane</h1>
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Data Prep → Tuning → Validation & Promotion → Replay & Backtest → Live Runner</span>
+    <header className="control-header">
+      <div>
+        <h1>CRT Web Control Plane</h1>
+        <p>Data Prep → Tuning → Validation &amp; Promotion → Replay &amp; Backtest → Live Runner</p>
+      </div>
+      <nav aria-label="Control Plane views">
         {btn("Runs", "runs")}
         {btn("Dashboard", "dashboard")}
         {btn("Workflow", "workflow")}
         {btn("Explore", "explore")}
         {btn("Agent", "agent")}
         <Button autoWidth onClick={onHelp}>Help / Start Tour</Button>
-      </div>
+      </nav>
     </header>
   );
 }

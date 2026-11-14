@@ -11,9 +11,17 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--panel:#171b21;--ink:#e6e9ee;--muted:#98a2b0;--line:#2a3039;--accent:#5b8ff0;--sel:#1f2b40}}
 :root[data-theme="dark"]{--bg:#0f1216;--panel:#171b21;--ink:#e6e9ee;--muted:#98a2b0;--line:#2a3039;--accent:#5b8ff0;--sel:#1f2b40}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;padding-bottom:var(--appearance-clearance);background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-h1{font-size:15px;margin:0 8px 0 0}
+h1{font-size:18px;margin:0 8px 0 0}
+header label{display:inline-flex;align-items:center;gap:4px}
+#runSel{min-width:0;max-width:100%;text-overflow:ellipsis}
+header :is(select,button,label){min-height:36px}
+@media (max-width:600px){
+  header{position:static}
+  header h1,#runSel{flex-basis:100%}
+  header :is(select,button,label){min-height:44px}
+}
 select,input,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
 button{cursor:pointer}
 .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px}
@@ -22,12 +30,16 @@ button{cursor:pointer}
 .prog>div{height:100%;background:var(--accent);width:0}
 .muted{color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12px}
+.meta span{min-width:0;overflow-wrap:anywhere}
 .meta b{font-weight:600}
 code{font:12px ui-monospace,Consolas,monospace}
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:12px 16px}
-@media (max-width:900px){main{grid-template-columns:1fr}}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.card h2{font-size:13px;margin:0;padding:8px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2{font-size:14px;margin:0;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.tbl:focus-visible{outline-offset:-3px}
+th,td{font-variant-numeric:tabular-nums}
+#rows tr:hover td,#rows tr:focus-within td{background:var(--sel)}
 #chart{height:340px}
 .tbl{max-height:320px;overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:12px}
@@ -35,7 +47,9 @@ th,td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th{position:sticky;top:0;background:var(--panel);text-align:right;color:var(--muted);font-weight:600}
 td.l,th.l{text-align:left}
 tr.sel td{background:var(--sel)}
-tbody tr{cursor:pointer}
+#rows tr{cursor:pointer}
+#rows button{padding:3px 6px;color:var(--action-link);background:var(--panel)}
+#rows button:focus-visible{outline-offset:-2px}
 .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .kv{max-height:420px;overflow:auto}
@@ -48,7 +62,7 @@ summary{cursor:pointer}
 #cfg{max-height:360px;overflow:auto;padding:6px 10px;font:12px ui-monospace,Consolas,monospace;white-space:pre}
 .empty{padding:24px;text-align:center;color:var(--muted)}
 .err{color:var(--bad)}
-tr.trade td{background:color-mix(in srgb,var(--good) 10%,transparent)}
+tr.trade:not(.sel):not(:hover):not(:focus-within) td{background:color-mix(in srgb,var(--good) 10%,transparent)}
 .sl{color:var(--bad)}.tp{color:var(--good)}
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
@@ -64,19 +78,19 @@ tr.trade td{background:color-mix(in srgb,var(--good) 10%,transparent)}
   <span id="src" class="muted"></span>
   <label class="muted"><input type="checkbox" id="follow" checked> follow</label>
   <button id="pause">Pause</button>
-  <button id="theme" title="Toggle theme">◐</button>
+  <button id="theme" type="button">Toggle theme</button>
 </header>
 <div class="meta" id="meta"><span class="muted">Loading runs…</span></div>
 <main>
   <div class="side">
     <div class="card"><h2>Price &amp; CRT state (engine) <span class="muted" id="legend"></span></h2><div id="chart"></div></div>
     <div class="card"><h2>Bars <span class="muted" id="barCount"></span></h2>
-      <div class="tbl"><table><thead><tr><th class="l">#</th><th class="l">time</th><th>open</th><th>high</th><th>low</th><th>close</th><th class="l">CRT state</th><th class="l">trade</th><th>entry</th><th>SL</th><th>TP1</th><th>TP2</th><th class="l">parent</th><th class="l">phase</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="tbl" tabindex="0" role="region" aria-label="Recorded bars table"><table><thead><tr><th class="l">#</th><th class="l">time</th><th>open</th><th>high</th><th>low</th><th>close</th><th class="l">CRT state</th><th class="l">trade</th><th>entry</th><th>SL</th><th>TP1</th><th>TP2</th><th class="l">parent</th><th class="l">phase</th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>
   </div>
   <div class="side">
-    <div class="card"><h2>Bar inspector <input id="featFilter" placeholder="filter…" size="10"></h2><div class="kv" id="inspect"><div class="empty">Click a bar or row.</div></div></div>
-    <div class="card"><h2>Resolved config <input id="cfgFilter" placeholder="search key…" size="12"></h2><div id="cfg" class="muted">—</div></div>
+    <div class="card"><h2>Bar inspector <input id="featFilter" type="search" aria-label="Filter bar features" placeholder="Filter features…" size="10"></h2><div class="kv" id="inspect"><div class="empty">Click a bar or row.</div></div></div>
+    <div class="card"><h2>Resolved config <input id="cfgFilter" type="search" aria-label="Filter resolved config" placeholder="Search keys…" size="12"></h2><div id="cfg" class="muted">—</div></div>
   </div>
 </main>
 <script>
@@ -141,6 +155,7 @@ tr.trade td{background:color-mix(in srgb,var(--good) 10%,transparent)}
   }
 
   function renderConfig(){
+    if(!S.meta){ $("cfg").textContent = "No run selected."; return; }
     const cfg = S.meta.config; const q = $("cfgFilter").value.trim().toLowerCase();
     if(!cfg){ $("cfg").textContent = "not recorded in manifest"; return; }
     if(!q){ $("cfg").textContent = JSON.stringify(cfg, null, 2); return; }
@@ -198,15 +213,22 @@ tr.trade td{background:color-mix(in srgb,var(--good) 10%,transparent)}
 
   function renderTable(){
     const tail = S.rows.slice(-MAX_TABLE).reverse();
-    $("rows").innerHTML = tail.map(r => {
+    const rows = $("rows");
+    const focusedBar = rows.contains(document.activeElement) ? document.activeElement.closest("tr")?.dataset.i : null;
+    rows.innerHTML = tail.map(r => {
       const st = r.crt_state_after;
-      const cls = [S.sel && S.sel.bar_index === r.bar_index ? "sel" : "", r.crt_trade_open ? "trade" : ""].join(" ");
-      return `<tr data-i="${r.bar_index}" class="${cls}"><td class="l">${r.bar_index}</td><td class="l">${esc(r.timestamp||"")}</td>
+      const selected = S.sel?.bar_index === r.bar_index;
+      const cls = [selected ? "sel" : "", r.crt_trade_open ? "trade" : ""].join(" ");
+      return `<tr data-i="${r.bar_index}" class="${cls}"><td class="l"><button type="button" aria-label="Inspect bar ${r.bar_index}" aria-pressed="${selected}">${r.bar_index}</button></td><td class="l">${esc(r.timestamp||"")}</td>
         <td>${fmt(r.open)}</td><td>${fmt(r.high)}</td><td>${fmt(r.low)}</td><td>${fmt(r.close)}</td>
         <td class="l">${st ? `<span class="sw" style="background:${stateColor(st)}"></span>${esc(st)}` : "—"}</td>
         <td class="l">${esc(r.crt_trade_direction||"—")}</td><td>${fmt(r.crt_trade_entry)}</td><td class="sl">${fmt(r.crt_trade_sl)}</td><td class="tp">${fmt(r.crt_trade_tp1)}</td><td class="tp">${fmt(r.crt_trade_tp2)}</td>
         <td class="l">${esc(r.parent_crt_state||"—")}</td><td class="l">${esc(r.phase||"")}</td></tr>`;
     }).join("");
+    if (focusedBar) {
+      const target = rows.querySelector(`[data-i="${CSS.escape(focusedBar)}"] button`) || rows.closest(".tbl");
+      target.focus({preventScroll:true});
+    }
   }
 
   function select(r){

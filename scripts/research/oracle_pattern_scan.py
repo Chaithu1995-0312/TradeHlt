@@ -93,12 +93,16 @@ def main(argv=None) -> int:
                          "the control that turns a raw 'beats base' count into a claim.")
     ap.add_argument("--allow-unproven-harness", action="store_true",
                     help="run without a PASSing Stage 0.5 gate; results are NOT interpretable")
+    ap.add_argument("--matrix-dir", default=None, help="folder holding bar_matrix.csv (default: results/research/bar_matrix/<tag>)")
+    ap.add_argument("--labels-dir", default=None, help="folder holding labels.csv (default: results/research/oracle_labels/<tag>)")
+    ap.add_argument("--harness-dir", default=None, help="folder holding harness_report.json (default: results/research/oracle_harness/<tag>)")
     args = ap.parse_args(argv)
 
     tag = f"{args.instrument}_{args.timeframe}"
-    matrix_csv = _ROOT / "results" / "research" / "bar_matrix" / tag / "bar_matrix.csv"
-    labels_csv = _ROOT / "results" / "research" / "oracle_labels" / tag / "labels.csv"
-    harness_json = _ROOT / "results" / "research" / "oracle_harness" / tag / "harness_report.json"
+    _res = _ROOT / "results" / "research"
+    matrix_csv = (Path(args.matrix_dir) if args.matrix_dir else _res / "bar_matrix" / tag) / "bar_matrix.csv"
+    labels_csv = (Path(args.labels_dir) if args.labels_dir else _res / "oracle_labels" / tag) / "labels.csv"
+    harness_json = (Path(args.harness_dir) if args.harness_dir else _res / "oracle_harness" / tag) / "harness_report.json"
     out_dir = Path(args.out_dir) if args.out_dir else (
         _ROOT / "results" / "research" / "oracle_scan" / tag)
     out_dir.mkdir(parents=True, exist_ok=True)
