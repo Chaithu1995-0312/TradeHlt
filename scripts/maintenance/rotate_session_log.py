@@ -117,6 +117,32 @@ def render_archive(entries: list[str], source_name: str = "assistant_project.md"
     return render(header.rstrip(), entries)
 
 
+def _free_archive_path(archive_dir: Path, stem: str) -> Path:
+    """First of `{stem}.md`, `{stem}-2.md`, `{stem}-3.md`, ... that does not exist yet.
+
+    2026-10-03: two rotations on the same day produce the same date-range name; the second
+    `write_text` silently overwrote the first archive and its entries were lost (repo rule: never
+    delete — archive). A collision now gets a numeric suffix instead.
+    """
+    path, n = archive_dir / f"{stem}.md", 2
+    while path.exists():
+        path, n = archive_dir / f"{stem}-{n}.md", n + 1
+    return path
+
+
+def _write_archive_exclusive(archive_dir: Path, stem: str, text: str) -> Path:
+    """Create a NEW archive file — mode "x" never overwrites, even if another session creates the
+    chosen name between the existence probe and the write (~15 concurrent sessions on this repo)."""
+    while True:
+        path = _free_archive_path(archive_dir, stem)
+        try:
+            with path.open("x", encoding="utf-8") as fh:
+                fh.write(text)
+            return path
+        except FileExistsError:
+            continue  # lost the race — probe again for the next free suffix
+
+
 def rotate(keep: int, dry_run: bool, *, log_path: Path = _DEFAULT_LOG,
            archive_dir: Path = _ARCHIVE_DIR, prefix: str = "session-log") -> int:
     text = log_path.read_text(encoding="utf-8")
@@ -143,8 +169,8 @@ def rotate(keep: int, dry_run: bool, *, log_path: Path = _DEFAULT_LOG,
         print("Nothing to rotate (already within --keep). No-op.")
         return 0
 
-    archive_name = f"{prefix}-{_date_str(spilled[-1])}_to_{_date_str(spilled[0])}.md"
-    archive_path = archive_dir / archive_name
+    archive_stem = f"{prefix}-{_date_str(spilled[-1])}_to_{_date_str(spilled[0])}"
+    archive_path = _free_archive_path(archive_dir, archive_stem)  # never an existing archive
     print(f"Archive → {archive_path}")
 
     if dry_run:
@@ -153,7 +179,8 @@ def rotate(keep: int, dry_run: bool, *, log_path: Path = _DEFAULT_LOG,
 
     assert len(kept) + len(spilled) == len(entries), "conservation check failed"
     archive_dir.mkdir(parents=True, exist_ok=True)
-    archive_path.write_text(render_archive(spilled, source_name=log_path.name), encoding="utf-8")
+    archive_path = _write_archive_exclusive(
+        archive_dir, archive_stem, render_archive(spilled, source_name=log_path.name))
     log_path.write_text(render(preamble, kept), encoding="utf-8")
     print(f"Done. Live log now {len(kept)} entries; {len(spilled)} archived to {archive_path}.")
     return 0
