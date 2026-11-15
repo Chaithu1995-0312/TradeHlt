@@ -14598,7 +14598,7 @@ execution_behaviours:
         - "This node's own comparator crashing on any real pair of distinct bases present in a corpus (verified never to happen on the golden fixture and the synthetic test corpus; NOT yet verified against a real multi-run results/ directory -- tracked in the follow-up backlog alongside I8's identical gap)."
 
   reviewed_frozen_sweep_execution:
-    id: SEM-039
+    id: SEM-042
     canonical_name: REVIEWED_FROZEN_SWEEP_EXECUTION
     aliases:
     - reviewed_next_quote
@@ -14675,7 +14675,7 @@ execution_behaviours:
     semantic_category: ExecutionBehaviour
     knowledge_status: MATHEMATICALLY_DEFINED
     description: 'User-frozen research hypothesis: bearish H4 high rejection, closed M15 downside break and later
-      retest; SHORT or no trade. Distinct from SEM-039 and accepted CRT episode meaning.'
+      retest; SHORT or no trade. Distinct from SEM-042 and accepted CRT episode meaning.'
     observed_behaviour: Explicit opt-in research_custom projection. Frozen specification remains immutable; market
       edge and forward measurement trust not established.
     mathematical_definition: Use only complete calendar H4 parents and closed M15 history. Freeze L at break, SL Ask
@@ -15867,7 +15867,7 @@ regimes:
       authority.
     impl: derived_math.trailing_price_change_moments
   volatility_time_scaling:
-    id: SEM-040
+    id: SEM-043
     canonical_name: VOLATILITY_TIME_SCALING
     aliases: []
     semantic_category: VolatilityBehaviour

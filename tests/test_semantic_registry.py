@@ -284,7 +284,7 @@ def test_btc_research_quantities_have_scoped_implementation(ont):
     nodes = ont["regimes"]
     expected = {
         "trailing_price_change_moments": ("SEM-039", "FORMULA_DERIVED"),
-        "volatility_time_scaling": ("SEM-040", "MATHEMATICALLY_DEFINED"),
+        "volatility_time_scaling": ("SEM-043", "MATHEMATICALLY_DEFINED"),
         "eventual_brownian_barrier_null": ("SEM-041", "FORMULA_DERIVED"),
     }
     for name, (identifier, status) in expected.items():

@@ -1125,7 +1125,7 @@ concepts:
     authority: {evidence: [REPO], sources: [src/config_layer/crt_engine_v2.py], lineage: [F-072]}
     divergences:
       - {surface: "other stop constructions in the active config", current: "strategy_engine.s01..s10.sl_atr_mult, inout.exit.sl_atr_buffer_mult, sl_tp_comparison.legacy_sl_atr_mult build stops by other rules", contract: "one stop concept; other constructions are separate representations (unmapped in slice 2)", disposition: RECORDED}
-      - {surface: "reviewed_next_quote comparison", current: "Optional SEM-039 pre-fill ATR stop floor uses the last closed approval ATR and executable entry; structural thesis invalidation and target remain frozen. Alternative admission-only floor and pre-entry wick veto are compared separately", contract: "Accepted stop uses structural anchor plus ATR buffer; widening is a declared comparison hypothesis", disposition: RECORDED, decided_in: "User2026-10-13", resolution: "Compare declared variants without selecting or activating one"}
+      - {surface: "reviewed_next_quote comparison", current: "Optional SEM-042 pre-fill ATR stop floor uses the last closed approval ATR and executable entry; structural thesis invalidation and target remain frozen. Alternative admission-only floor and pre-entry wick veto are compared separately", contract: "Accepted stop uses structural anchor plus ATR buffer; widening is a declared comparison hypothesis", disposition: RECORDED, decided_in: "User2026-10-13", resolution: "Compare declared variants without selecting or activating one"}
     version: 2
 
   TRS-06:
@@ -1256,7 +1256,7 @@ concepts:
     definition: "The moment an admitted plan becomes a position: one fill bar and one fill price."
     identity: {reference: TRS-01, timeframe: bar, clock: bar_close, availability_rule: "fill bar"}
     parameterization:
-      entry_semantics: {domain: TRS-04.entry_semantics, legacy_values: [approval_bar_legacy, approval_bar_close], identity_bearing: true}
+      entry_semantics: {domain: TRS-04.entry_semantics, legacy_values: [approval_bar_legacy, approval_bar_close, reviewed_next_quote], identity_bearing: true}
     inputs: [TRS-04, DEX-02]
     rule: "resting_order: fill bar = the MKT-E09 retest bar, fill price = its close (TRS-04). Entry slippage is a cost (TRS-07 component), never folded into the fill price, so it is charged once. An unadmitted plan never fills. A fill is observable only on its own bar or later (I-6)."
     units: {unit: price, normalization_basis: none}
@@ -1398,6 +1398,28 @@ concepts:
       - {surface: "F-110 ledger fix", current: "the TP1 partial was not booked in the ledger before 2026-10-01", contract: "every exit is part of the result", evidence: "F-110", disposition: RECORDED}
     version: 1
 
+  DEX-10:
+    canonical_name: short_break_retest_research_execution
+    layer: DECISION_EXECUTION
+    kind: EXECUTION_SPEC
+    status: ACCEPTED
+    definition: "The user-frozen SBR-XAUUSD-M15-V1 research policy, separate from the CRT episode and SEM-042 target."
+    identity: {reference: SEM-040, timeframe: M15_calendar_H4, clock: broker_server, availability_rule: "closed signal then next OPEN quote"}
+    parameterization:
+      arm: {domain: [SBR, NO_TOUCH_CONTROL], identity_bearing: true}
+      quote_basis: {domain: [OHLC_BID_PROXY], identity_bearing: true}
+      stop_atr_buffer: {domain: float, identity_bearing: true}
+      net_rr: {domain: float, identity_bearing: true}
+      tie_break: {domain: [stop_first], identity_bearing: true}
+    inputs: [DEX-01, DEX-08, TRS-07]
+    rule: "Exactly the immutable specification and validation plan: completed16-child H4 rejection; closed downside crossing; strictly later bearish retest (control removes touch alone); freeze stop at retest high+signal spread+0.2ATR14; next Bid-entry slip entry; TP Ask=entry-[1.5*(SL-entry+stop slip+fees+reserve)+market slip+fees+reserve]. Closed reclaim invalidates unfilled episode or queues next-quote exit. H4 rollover/gap expires unfilled episodes only. Ask-side full-position SL-first. Canonical INR lot sizing and cashflow, current-rate broker-midnight carry proxy."
+    units: {domain: execution_policy}
+    lifecycle: null
+    absence: "No position until an admitted next-quote fill; an unresolved position has no settled result."
+    authority: {evidence: [USER_DECISION], sources: [docs/research/short-break-retest-v1/specification.json, docs/research/short-break-retest-v1/validation-plan.json], lineage: [SEM-040]}
+    divergences: []
+    version: 1
+
   MKT-C08:
     canonical_name: trailing_price_change_moments
     layer: MARKET
@@ -1495,7 +1517,7 @@ concepts:
       - configs/formulas/market_ontology.yaml
       - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
       lineage:
-      - SEM-040
+      - SEM-043
     divergences: []
     version: 1
   TRS-09:

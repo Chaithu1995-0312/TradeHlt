@@ -38,7 +38,7 @@ def validate_construction_route(route, decider, entry_semantics):
 #: RETEST bar's close but only opened on the NEXT bar, after soft-confirmation approves, and the
 #: approval bar is never walked for SL/TP. `resting_order` = the order fills at the retest close
 #: and every soft-confirmation bar is walked; an unconfirmed setup is flattened at that bar's close.
-ENTRY_SEMANTICS = ("approval_bar_legacy", "resting_order", "approval_bar_close")
+ENTRY_SEMANTICS = ("approval_bar_legacy", "resting_order", "approval_bar_close", "reviewed_next_quote")
 # Confirmation-time entries have no live position during soft confirmation.
 CONFIRMED_ENTRY_SEMANTICS = ("approval_bar_legacy", "approval_bar_close")
 #: §3.2 key 1 / K23 F3 allowed values (existing, mirrors BacktestConfig.from_prod_config).

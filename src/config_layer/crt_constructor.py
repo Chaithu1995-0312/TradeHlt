@@ -407,6 +407,8 @@ class CRTConstructor:
         h = self._host
         if h.sm.try_sweep_to_displacement(h.state, candle, h.ev_log):
             action["action"] = "DISPLACEMENT_CONFIRMED"
+            if h.reviewed_execution is not None:
+                h.reviewed_execution.capture(h, candle)
             return RuleResult(fired=True)
 
         return RuleResult()

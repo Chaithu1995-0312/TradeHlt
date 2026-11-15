@@ -1,4 +1,4 @@
-"""Causal SEM-039 scenarios; synthetic setup/score fixtures are not market profitability."""
+"""Causal SEM-042 scenarios; synthetic setup/score fixtures are not market profitability."""
 from dataclasses import replace
 from datetime import timedelta
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from config_layer.reviewed_lifecycle import ReviewedExecution, MODE
-from config_layer.crt_engine_v2 import CRTState, Direction
+from config_layer.crt_engine_v2 import CRTState, Direction, RiskScore
 from runtime.backtest_v2 import CapitalCurve, SlippageModel, TradeJournal
 from tests.test_entry_chain import _engine, _c, _step, _APPROVE, _RETEST_BAR, _BENIGN
 from tests.helpers.crt_config import bar_features_for_test
@@ -18,6 +18,14 @@ SPEC = {"XAUUSD": dict(contract_size=100., lot_step=.01, lot_min=.01, lot_max=10
 
 def policy_engine(**cfg):
     engine = _engine(approve=_APPROVE)
+    # build_trade now refuses a missing structural score (RISK_SCORE_OR_POLICY_UNAVAILABLE); the stubbed
+    # approval stands in for the soft-confirmation that would have set it.
+    _stub_approve = engine.risk.approve_with_soft_conf
+
+    def _approve_with_score(state, candle):
+        state.risk_score = RiskScore(0.8, 0.8, 0.8, 0.8, 1.0)
+        return _stub_approve(state, candle)
+    engine.risk.approve_with_soft_conf = _approve_with_score
     engine.config = replace(engine.config, **cfg) if cfg else engine.config
     engine.entry_semantics = MODE
     engine.executor.sl_anchor = "sweep_extreme"

@@ -307,6 +307,14 @@ class CRTBarDriver:
         )
 
     @staticmethod
+    def _reviewed_execution(bt_cfg):
+        if bt_cfg.entry_semantics != "reviewed_next_quote":
+            return None
+        from config_layer.reviewed_lifecycle import ReviewedExecution
+        from config_layer.production_config import get_prod_section
+        return ReviewedExecution(get_prod_section("setup")["reviewed_execution"])
+
+    @staticmethod
     def build_engine(bt_cfg, crt_cfg: CRTConfig, *, sweep_tracer=None) -> CRTEngine:
         """The `CRTEngine` a `BacktestConfig` declares (every behaviour key passed explicitly)."""
         engine = CRTEngine(
@@ -323,6 +331,7 @@ class CRTBarDriver:
             entry_semantics=bt_cfg.entry_semantics,                 # [entry-chain 2026-10-01]
             retest_stop_guard=bt_cfg.retest_stop_guard,             # [entry-chain 2026-10-01]
             tp1_partial=bt_cfg.tp1_partial,                         # execution_planner partial
+            reviewed_execution=CRTBarDriver._reviewed_execution(bt_cfg),   # SEM-042 (None unless reviewed_next_quote)
         )
         engine.configure_construction_route(bt_cfg.construction_route)
         engine.executor.entry_origin_margin_min = bt_cfg.entry_origin_margin_min   # S-2, optional
@@ -380,13 +389,21 @@ class CRTBarDriver:
             if before_reset is not None:
                 before_reset(reason)
             engine = self.engine
+            _rev = engine.reviewed_execution
+            if _rev is not None and _rev.pending is not None:
+                # SEM-042: a data gap cancels an unfilled order before any quote can fill it.
+                candle.index = engine.state.current_candle_index + 1
+                _rev.cancel(engine, candle, reason, "CANCELLED")
             # This runs before process_candle stamps candle.index with the engine counter
             # (crt_engine_v2 process_candle), so the candle still carries the loader position.
             # Stamp the index process_candle will give it, so the reset's telemetry and event
             # use the same index basis as every other engine record. The gap reason carries no
             # "HTF", so no shadow is created here and nothing decision-side reads this index.
             candle.index = engine.state.current_candle_index + 1
-            engine.sm.reset_to_range(engine.state, reason, candle, engine.ev_log)
+            if _rev is not None and _rev.setup is not None:
+                _rev.cancel(engine, candle, reason, "GAP_RESET")
+            else:
+                engine.sm.reset_to_range(engine.state, reason, candle, engine.ev_log)
         return fired
 
     def apply_spread(self, candle: Candle) -> None:

@@ -1,4 +1,4 @@
-"""SEM-039: opt-in reviewed lifecycle. No live orders; explicit Bid-OHLC replay proxy."""
+"""SEM-042: opt-in reviewed lifecycle. No live orders; explicit Bid-OHLC replay proxy."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
@@ -169,7 +169,7 @@ class ReviewedExecution:
         reward = d * (target - entry)
         if risk <= 0 or reward <= 0:
             return None, "inverted_geometry"
-        # SEM-039 execution comparison: raw thesis level is never changed.
+        # SEM-042 execution comparison: raw thesis level is never changed.
         # Approval ATR is frozen; only the executable stop may widen before fill.
         if self.comparison and self.comparison["stop_policy"] != "structural":
             if self.approval_atr is None or not math.isfinite(self.approval_atr) or self.approval_atr <= 0:
