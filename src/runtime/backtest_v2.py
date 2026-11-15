@@ -769,7 +769,6 @@ class TradeRecord:
     # ── [CH-cost-model-identity-stamp] ───────────────────────────────────
     # Cost/denominator identity on the trade record. Which cost model and which
     # R-denominator produced pnl_rr_net. Pure additive metadata; no PnL change.
-    execution: Optional[dict] = None  # SEM-039 only; never fabricated for legacy
     cost_model_id:          str   = ""
     cost_model_params_hash: str   = ""
     risk_denominator_id:    str   = ""
@@ -1563,7 +1562,7 @@ class TradeJournal:
         # the resolved CRTConfig) instead of duplicating it as a 0.2 literal.
         _min_sl_dist = self.sl_atr_buffer * atr
         _raw_sl_dist = abs(entry_fill - trade.sl_price)
-        if not _reviewed_trade and atr > 0 and _raw_sl_dist < _min_sl_dist:
+        if atr > 0 and _raw_sl_dist < _min_sl_dist:
             effective_sl = (
                 entry_fill - _min_sl_dist
                 if trade.direction == Direction.LONG
@@ -1788,15 +1787,10 @@ class TradeJournal:
         price_move_net = (exit_fill - rec.entry_price_fill) if direction == Direction.LONG \
                          else (rec.entry_price_fill - exit_fill)
 
-        if _reviewed_trade:
-            price_move_net -= _fees_carry
-            trade.execution["net_move_price"] = price_move_net
-            trade.execution["gross_move_price"] = price_move_raw
-            trade.execution["realized_net_r"] = price_move_net / trade.execution["ordinary_loss"]
         rec.pnl_pips_raw  = price_move_raw / self.pip_size
         rec.pnl_pips_net  = price_move_net / self.pip_size
 
-        risk_pips = (trade.execution["ordinary_loss"] if _reviewed_trade else abs(rec.entry_price_fill - rec.sl_price)) / self.pip_size
+        risk_pips = abs(rec.entry_price_fill - rec.sl_price) / self.pip_size
         rec.pnl_rr_raw = (price_move_raw / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
         rec.pnl_rr_net = (price_move_net / self.pip_size) / risk_pips if risk_pips > 0 else 0.0
 
@@ -2024,8 +2018,6 @@ class TradeJournal:
             # positional reader sees zero shifts; by-header readers pick them up by name.
             row["candidate_id"]        = r.candidate_id
             row["execution_intent_id"] = r.execution_intent_id
-            if r.execution is not None:
-                row["execution_trace"] = json.dumps(r.execution, sort_keys=True)
             rows.append(row)
         return rows
 
@@ -2697,10 +2689,6 @@ class ReportWriter:
             d["cost_model_id"]           = cost_model_id
             d["cost_model_params_hash"]  = cost_model_params_hash
             d["risk_denominator_id"]     = risk_denominator_id
-        if m.entry_semantics == "reviewed_next_quote":
-            d.update(walk_kernel="reviewed_fixed_structural", fill_model_id="next_open_bidask_proxy",
-                     quote_basis="OHLC_BID_PROXY", net_basis="DECLARED_COMPONENT_PROXY",
-                     actual_broker_costs="UNKNOWN", exit_schedule="FULL_STRUCTURAL_TARGET_FIXED_STOP")
         # ── [EFAP run-identity] full identity record on the summary carrier ──
         if run_identity:
             for _k in ("run_id", "config_version", "config_hash", "dataset_hash",
@@ -3719,15 +3707,6 @@ class BacktestRunner:
         self.log.info("Required construction route: %s", self.cfg.construction_route)
         self.log.info("Production config version: %s", PROD_VERSION)
 
-        from config_layer.reviewed_lifecycle import ReviewedExecution, MODE as _REVIEWED_MODE
-        _reviewed = None
-        if self.cfg.entry_semantics == _REVIEWED_MODE:
-            from config_layer.production_config import get_prod_section as _reviewed_section
-            _reviewed = ReviewedExecution(_reviewed_section("setup")["reviewed_execution"])
-            self.cfg.cost_model_id = "reviewed_component_proxy_v1"
-            self.cfg.cost_model_params_hash = _reviewed.params_hash
-
-
         # [CH-run-identity-range-folder-manifest] recorded (not collapsed) ids from the
         # config-dump mint below — surfaced on run_manifest.json so the F-101 family is
         # traceable instead of re-derived by clock arithmetic.
@@ -3893,7 +3872,7 @@ class BacktestRunner:
             sl_atr_buffer=self.crt_cfg.sl_atr_buffer,
             cost_model_id=self.cfg.cost_model_id,
             cost_model_params_hash=self.cfg.cost_model_params_hash,
-            risk_denominator_id=("net_ordinary_loss_price" if _reviewed is not None else BACKTEST_RISK_DENOM_ID),
+            risk_denominator_id=BACKTEST_RISK_DENOM_ID,
             intrabar_exits=engine.intrabar_exits,
             sl_anchor=engine.executor.sl_anchor,                      # [K23 F3]
             calendar=self.calendar,
@@ -4210,7 +4189,6 @@ class BacktestRunner:
         _walk_first_ts: Optional[str] = None
         _walk_last_ts:   str = ""
 
-        journal.reviewed_execution = _reviewed
         prev_candle: Optional[Candle] = None
         # [Phase 0b] HTF window position (driver.htf_pos / driver.htf_remaining) and the
         # declared bar size (CH-timeframe-ssot-v1) are tracked by the CRTBarDriver.
@@ -4312,12 +4290,11 @@ class BacktestRunner:
             # `_trace_state_before` is captured here rather than reusing `prev_state`, which is
             # read AFTER the reset and therefore already shows the post-reset state.
             # Observation only; `prev_state` and everything downstream are untouched.
-            if _reviewed is None:
-                _tlog_mark = (
-                    len(engine.state.transition_log)
-                    if _construction_trace is not None else 0
-                )
-                _trace_state_before = engine.state.current_state.name
+            _tlog_mark = (
+                len(engine.state.transition_log)
+                if _construction_trace is not None else 0
+            )
+            _trace_state_before = engine.state.current_state.name
 
             # ── [G4] Gap detection ─────────────────────────────────
             # The driver detects the gap and resets the engine; this callback closes the
@@ -4550,7 +4527,7 @@ class BacktestRunner:
                 # here, pre-veto, gave a vetoed trade an L8 row with no trades.csv row
                 # (k23 run lt_20260924_194133: 28 L8 vs 27 trades, CRT-0024 vetoed by
                 # EngineRunner invalid_session:4.0), breaking identity-chain I5/I6.
-                _lt_at = (_reviewed.pending["trade"] if action == "ORDER_READY" else engine.state.active_trade)
+                _lt_at = engine.state.active_trade
                 _lt_trade_id = getattr(_lt_at, "id", None)
                 last_risk_score = engine.state.risk_score.final \
                                   if engine.state.risk_score else 0.0
@@ -4866,22 +4843,6 @@ class BacktestRunner:
                                 trade_id=_lt_trade_id,
                                 note=f"fail-soft: {type(_er_exc).__name__}: {_er_exc} — trade vetoed (fail-closed)",
                             )
-
-                if action == "ORDER_READY":
-                    if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
-                        _reviewed.pending["journal_kwargs"] = dict(
-                            risk_score=last_risk_score, state_path=state_path[:],
-                            htf_id=htf.current_htf_id, session=last_session,
-                            atr=engine.state.atr_abs, spread_half=0.0,
-                            feature_vector=feature_vector, live_metrics=result.get("live_metrics", {}),
-                            shadow_used=_is_shadow_trade,
-                            _strategy_id=str((_er_result or {}).get("top_strategy_id", "")))
-                        _reviewed.pending["trace_id"] = _lt_trace_id
-                        _reviewed.record(engine, candle, "ADMITTED", "downstream_gates_passed")
-                    else:
-                        _reviewed.cancel(engine, candle, "downstream_gate_rejected", "REJECTED")
-                    prev_candle = candle
-                    continue
 
                 # ── layer_trace: post-commit outcome (L5 veto row for drift/P5, then L8) ──
                 # Drift and Phase-5 vetoes previously left NO trace row at all. They veto before
@@ -5234,12 +5195,6 @@ class BacktestRunner:
         if _gate_hooks is not None:
             engine.baseline_trace = None
 
-        if _reviewed is not None and _reviewed.pending is not None and prev_candle is not None:
-            _reviewed.cancel(engine, prev_candle, "end_of_data_unfilled", "UNFILLED")
-        elif (_reviewed is not None and _reviewed.setup is not None
-              and prev_candle is not None
-              and not (engine.state.active_trade and engine.state.active_trade.status in ("OPEN", "TP1"))):
-            _reviewed.record(engine, prev_candle, "UNRESOLVED", "end_of_data_active_setup")
         flushed_events.extend(engine.dump_event_log())
 
         # Force-close at end
@@ -5377,16 +5332,11 @@ class BacktestRunner:
         # docstring), and it must run before any artifact write below.
         writer.finalize_folder(_walk_first_ts, _walk_last_ts)
 
-        if _reviewed is not None:
-            # Explicit basis/cost assumptions accompany both zero-fill and filled runs.
-            (writer.output_dir / "reviewed_lifecycle_audit.json").write_text(
-                json.dumps({"policy": _reviewed.declaration, "params_hash": _reviewed.params_hash,
-                            "audit": _reviewed.audit}, indent=2, default=str), encoding="utf-8")
         paths = writer.write_all(
             m, journal, flushed_events, run_id=_canonical_run_id,
             cost_model_id=self.cfg.cost_model_id,
             cost_model_params_hash=self.cfg.cost_model_params_hash,
-            risk_denominator_id=("net_ordinary_loss_price" if _reviewed is not None else BACKTEST_RISK_DENOM_ID),
+            risk_denominator_id=BACKTEST_RISK_DENOM_ID,
             run_identity=_identity,
         )
         try:
