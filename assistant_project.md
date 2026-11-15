@@ -359,3 +359,13 @@ Belief Update / ROI / Goal: Goal: never-delete rule enforced mechanically in the
 Open Questions: session-log-part2-2026-10-02_to_2026-10-02.md was a manual workaround — leave as-is (renaming = churn).
 Next Step: user merges/cherry-picks fix/rotate-session-log-no-overwrite.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Trial-merge of every branch not yet in semanticos_impl; conflict census
+Decision/Output: 9 unmerged branches trial-merged (git merge --no-commit, aborted) in D:\Tradelatest-merge-tmp at 45fe8feb. Clean: lane/mc-d0a-base (merged as 6abf174d, no tree change). Conflicting, NOT merged: codex/crt-b3-continuation (7 files), lane/fr86-codex2 (12), lane/wp84-lb (11), lane/wp84-lc (13), lane/wp84-le (10), lane/wp84-lf (24), codex/crt-replay-match-design (16 of 521 changed), claude/elegant-dubinsky-a2b441 (296, branch from 2026-06-26, 554 commits behind). Excluded by rule: backup/pre-env-scrub-20260702, snapshot/tree-restore-2026-08-19. Nothing pushed.
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: which side wins per conflicting branch; elegant-dubinsky is a June line whose merge would touch ACTIVE_VERSION and production configs.
+Next Step: user decides per branch; resolve one at a time, floor after each.
+---
