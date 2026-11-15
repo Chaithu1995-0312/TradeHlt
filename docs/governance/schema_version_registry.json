@@ -363,50 +363,6 @@
           }
         }
       ]
-    },
-    {
-      "schema_id": "CRT_CONSTRUCTION_POLICY",
-      "declaration": {
-        "locator": {
-          "kind": "python_symbol",
-          "module": "config_layer.crt_construction_schema",
-          "symbol": "POLICY_SCHEMA_VERSION"
-        }
-      },
-      "current_version": "1.0",
-      "history": [
-        "1.0"
-      ],
-      "owning_contract": "docs/governance/SCHEMA_EVOLUTION_CONTRACT.md; construction_policy in configs/formulas/market_crt_states.yaml",
-      "slots": [
-        {
-          "kind": "ACCUMULATES",
-          "locator": {
-            "kind": "python_symbol",
-            "module": "config_layer.crt_construction_schema",
-            "symbol": "ACCEPTED_POLICY_VERSIONS"
-          },
-          "note": "Accepted policy schema versions accumulate; historical policy identities are never silently reassigned."
-        },
-        {
-          "kind": "TRACKS_HEAD",
-          "locator": {
-            "kind": "text_contains",
-            "path": "configs/formulas/market_crt_states.yaml",
-            "pattern": "construction_policy:\\s*\\n\\s+schema_version:\\s*\"1\\.0\""
-          },
-          "note": "The executable construction-policy declaration follows the schema token; update this slot and declaration together on evolution."
-        },
-        {
-          "kind": "TRACKS_HEAD",
-          "locator": {
-            "kind": "text_contains",
-            "path": "src/config_layer/crt_constructor.py",
-            "pattern": "policy_schema_version: str = POLICY_SCHEMA_VERSION"
-          },
-          "note": "ConstructionStep emits the imported declaration token instead of a hardcoded version."
-        }
-      ]
     }
   ],
   "unregistered_pinned": [
