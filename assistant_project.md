@@ -380,3 +380,14 @@ Decision/Output: Saved Claude's unfinished B3 as 3a79eca2 on codex/crt-b3-contin
 Belief Update / ROI / Goal: The YAML now controls actual constructor order; shared setup and execution behavior are preserved for the tested engine-compatible profile.
 Open Questions: Repository-wide governance/census closure and later combined-profile batches remain open; no unrelated artifacts were rewritten.
 Next Step: Review B3 before continuing the execution/input-contract work in B4.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Merge of the remaining branches into semanticos_impl; SEM-039 reviewed lifecycle ported by hand
+Decision/Output: Merged lane/mc-d0a-base (no tree change), codex/crt-b3-continuation, lane/fr86-codex2, lane/wp84-lb/lc/le/lf (semanticos_impl side kept on every clash; net new content = two flow_review notes + log lines; stale s04_stat_arb key list and duplicate CRT_CONSTRUCTION_POLICY registry row removed; tests/test_gaussian_impl_switch.py stays deleted). codex/crt-replay-match-design: 491 new files merged; its reviewed_next_quote lifecycle (SEM-039 there) rebuilt by hand onto the current crt_engine_v2 / backtest_v2 / crt_bar_driver (opt-in; active config unchanged), the branch's allowed_sessions widening applied to v2_htfcrt_2026_08 only, DEX-10 concept contract added, reviewed_next_quote declared an opt-in DEX-03 value. Id collisions: branch SEM-039 -> SEM-042 (reviewed lifecycle), this tree's volatility_time_scaling SEM-040 -> SEM-043 (SBR keeps SEM-040, sealed binding names it). Decision-chain pins re-stamped (72 producer hashes + 3 source-surface hashes) after review: legacy path unchanged, new code only under entry_semantics=reviewed_next_quote. Dataset record XAUUSD_MT5_FRESH_20260921_20261012 given provider/broker/clock_id (same fetcher family as W20260803); its corpus csv (sha256 ce0f63f0, 84,948 bytes) copied from the codex worktree into the gitignored data/mt5. tests/test_reviewed_lifecycle.py 35 passed. Not verified: a full active-config backtest ledger comparison.
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: tests/research/test_short_break_retest.py binding drift (EB-SBR source hashes pinned to older sources; needs a new binding); claude/elegant-dubinsky-a2b441 (June line, 296 conflicts) unmerged.
+Next Step: governance floor on semanticos_impl; then the reds.
+---
