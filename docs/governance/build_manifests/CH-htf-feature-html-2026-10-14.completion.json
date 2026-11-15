@@ -1,0 +1,58 @@
+{
+  "change_id": "CH-htf-feature-html-2026-10-14",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/htf-july22-july30-features.html",
+    "docs/analysis/evidence/htf-feature-comparison-2026-10-14/data.json",
+    "docs/analysis/evidence/htf-feature-comparison-2026-10-14/method.txt",
+    ".gitattributes",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-htf-feature-html-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-feature-html-2026-10-14.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "3efc6b7a329a+8ea7b956c882",
+  "completion_status": "COMPLETE",
+  "source_and_snapshot_checks": [
+    "Source/input/clock admission passed",
+    "Both 17-feature dictionaries reconstructed exactly through original producers",
+    "Both 14-TR windows verified through RangeDetector.compute_atr",
+    "48 ordered vector keys match canonical schema; 8 recorded slots and 40 absent per case",
+    "No future candles, new target rules, or full-vector values computed"
+  ],
+  "browser_checks": {
+    "recorded_rows": 17,
+    "schema_rows": 48,
+    "recorded_schema_slots": 8,
+    "atr_window_rows": 28,
+    "search": true,
+    "tabs": true,
+    "formula_toggle": true,
+    "json_download": true,
+    "desktop_1440_no_page_overflow": true,
+    "mobile_390_no_page_overflow": true,
+    "conditional_controls_hidden": true,
+    "peak_sl_timestamps_verified": true
+  },
+  "html_sha256": "08fb9cb862c5cb11fb5a610603d6d2581bf5e00c321459be31dff7302ba26768",
+  "source_changes": false,
+  "economic_claims_allowed": false,
+  "validation_errors": [],
+  "validation_detail": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "3efc6b7a329a+8ea7b956c882",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.11s"
+  }
+}

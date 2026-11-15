@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-sbr-july-august-trace-review-2026-10-13",
+  "objective": "Review existing saved historical fills against original M15 candles and frozen spec, documenting timing/anchors/exits/fees and limitations. No strategy, source or frozen evidence changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/trace-review.json",
+    "docs/analysis/sbr-july-august-2026-trace-review.md",
+    "docs/governance/build_manifests/CH-sbr-july-august-trace-review-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-july-august-trace-review-2026-10-13.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "M15 OHLC cannot identify tick sequence or actual historical Ask/spread/slippage; exit-bar extrema may occur after execution. No actual-MFE or counterfactual-profit claims."
+    }
+  ],
+  "rollback_boundary": "Revert new review evidence/report and its session log/manifests only. Preserve original runs and declarations."
+}

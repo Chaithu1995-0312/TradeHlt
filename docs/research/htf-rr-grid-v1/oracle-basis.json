@@ -1,0 +1,104 @@
+{
+  "basis_id": "PROPOSED-HTF-NEXTQUOTE-FIXED-RR-V1",
+  "status": "FROZEN_ADAPTER_CONTRACT_NOT_REGISTERED_OR_EXECUTED",
+  "concept_grounding": {
+    "concept": "TRS-08",
+    "status": "GROUNDED_ACCEPTED",
+    "meaning": "Outcome identity includes walk, basis, cost model and walk parameters; custom normalization must not masquerade as existing native field."
+  },
+  "registration": "Before execution, register/version the composed adapter walk/fill/cost/normalization identities and bind actual implementation source. Do not stamp native multi_tp_walk as if it owned the entire lifecycle.",
+  "price_sides": {
+    "input": "Original M15 Bid OHLC",
+    "LONG": {
+      "entry": "Ask+entryslip",
+      "SL": "Bid",
+      "TP": "Bid",
+      "oracle_bars": "OriginalBidOHLC"
+    },
+    "SHORT": {
+      "entry": "Bid-entryslip",
+      "SL": "Ask",
+      "TP": "Ask",
+      "oracle_bars": "Add declared scenario spread to all M15OHLC for trigger checks"
+    }
+  },
+  "event_order": [
+    "Admit new position using availableOPEN only",
+    "Check opening quote hardSL/TP before any candleHLC; gapSL fills at adverseOPEN reference plusstopslip; TP gap gets no favorable improvement",
+    "If still open, closed-candle intrabarSL first, thenTP",
+    "At EOF retainunresolved; no oracle timeout settlement"
+  ],
+  "entry_bar": {
+    "owner": "Existing ReviewedExecution.manage on originalBid candle afterOPEN fill, withfixedSL/TP and noTTL",
+    "oracle_exclusion": "Do not call multi_tp_walk/reference_walk onentrybar: real entry_index=e andentrybar.index=e mustremaintrue",
+    "independent_witness": "Separate direct quote/intrabar evaluator must agree onbothsides; evidence muststateentrybarwasnotownedbynativeoracle"
+  },
+  "later_bars": {
+    "owner": "OneM15bar trigger-step wrapper aroundmulti_tp_walk, triangulated withreference_walk",
+    "actual_indices": "KeeprealM15indices; everykernelbar.index>actualentry_index=e",
+    "before_kernel": "Opening quote prepass settles anySL/TP hit before laterHLC",
+    "kernel_call": {
+      "partial_fraction": 0,
+      "trail_fraction": null,
+      "tp1": "TP_m inert becausepartial=0",
+      "tp2": "TP_m",
+      "runner_stop_pricing": "ledger_blend (inactive)",
+      "timeout_pricing": "mark_to_close (ignoredforno-eventstep)",
+      "max_forward": 1,
+      "adverse_fill": null,
+      "stop_policy": null,
+      "same_bar_update": false,
+      "tie_break": "production",
+      "entry": "FilledE",
+      "sl": "Trigger-sideSL",
+      "direction": "long/short",
+      "future": "Exactlycurrentlatertrigger-sideM15bar"
+    },
+    "reference_call": {
+      "partial_fraction": 0,
+      "trail_fraction": 0,
+      "tp1": "TP_m inert",
+      "tp2": "TP_m",
+      "max_forward": 1,
+      "adverse_fill": null,
+      "tie_break": "production",
+      "entry_index": "actuale",
+      "unused_trail_reason": "Source reference_walk multipliestrail_fraction beforecheckingzero partial. None raisesTypeError. Numeric0 is inert withpartial0; synthetic parity required."
+    },
+    "interpretation": "SL_HIT/TP_HIT select reference trigger; applyReviewedExecution.exit_fill once afterward. TIMEOUT meansnoeventonthisstep; discard timeoutmarkandcontinue.",
+    "why_no_adverse_fill": "Opening gaps handledbeforekernel. Intrabarrawkernelreturns touchreference; wrapper appliesexecutionSLslip once. Native stop slippage plus wrapper slippage woulddoublecharge."
+  },
+  "cost_and_r": {
+    "native_cost_model": "none: rawkerneltriggergrossRonly",
+    "execution_cost_owner": "ReviewedExecution prices/exit_fill +fees +signedcarry once",
+    "native_risk": "R=abs(filledE-triggerSL)",
+    "primary_risk": "D=R+stopslip+roundtripcommission+reserve",
+    "field_names": [
+      "native_rr_gross",
+      "net_raw_r",
+      "net_ordinary_r"
+    ],
+    "not_comparable_without_contract": "Legacy y_R_net uses rawR/cost_r; generic five-axis equality alone cannot establish match forordinaryR/phaseadapter.",
+    "cost_reference": "Pinned reviewed_lifecycle profile pluspinned scenario parameters andsignedcarrypolicy"
+  },
+  "ambiguity": {
+    "primary": "SL-firstafterknownopeningquote",
+    "diagnostic": "Callnativeandreference observable_only onambiguouslaterbar; maprawbranches toexecutionfill/cost/funding andordinaryRbounds; no assumedtickorder",
+    "entry_bar": "Independentliteralbranchbounds; do notfakekernelownership",
+    "gap_rule": "Openingquoteobservabilitytakesprecedenceoverwhole-barbranches"
+  },
+  "timeout_and_censoring": {
+    "native_one_step_timeout": "No event, not settlement",
+    "physical_EOF": "Unresolved, notTIMEOUTfilled",
+    "hold_duration": "No40barcap or newTTL",
+    "economic_claim_gate": "Any unhandledcensoring blocksfull-populationRRsuperlative"
+  },
+  "parity": {
+    "primary_reference": "Original source study's90m1.5books mustmatch economic events, cash, sizing, funding andcensors",
+    "kernel_reference": "Native andnaivereference mustagree rawgrossR oneligiblelaterbarsteps",
+    "entry_bar": "Independentphaseevaluator andexistingReviewedExecution mustagree",
+    "failure": "QuarantineallRR results if basis, event, hash orcashparity fails; no selectivepreferredRR publication"
+  },
+  "implementation_status": "UNIMPLEMENTED",
+  "market_outcomes_evaluated": false
+}

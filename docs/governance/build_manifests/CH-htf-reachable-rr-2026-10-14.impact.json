@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-htf-reachable-rr-2026-10-14",
+  "objective": "Measure historical quote-side favourable reach before the original SL for the nine H8 BASE selected-book entry candidates; report confirmed and stop-candle-ambiguous RR ceilings using existing planner and oracle only. No strategy change or future period access.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/htf-reachable-rr-2026-10-14.md",
+    "docs/analysis/evidence/htf-reachable-rr-2026-10-14/method.txt",
+    "docs/analysis/evidence/htf-reachable-rr-2026-10-14/results.json",
+    ".gitattributes",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-htf-reachable-rr-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-reachable-rr-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "prebuild_sources": [
+    "src/research/oracle/htf_fixed_rr.py",
+    "src/config_layer/reviewed_lifecycle.py",
+    "docs/research/htf-rr-adapter-v1/source-binding.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/paired.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/portfolios.json"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this diagnostic; original evidence, strategy sources and future declaration remain unchanged."
+}

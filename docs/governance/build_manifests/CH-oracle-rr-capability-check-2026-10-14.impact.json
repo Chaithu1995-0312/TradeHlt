@@ -1,0 +1,25 @@
+{
+  "change_id": "CH-oracle-rr-capability-check-2026-10-14",
+  "objective": "Record verified existing RR/outcome oracle capabilities and compatibility limits for the current HTF exploratory study. No changed targets, new adapter or strategy replay.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/analysis/oracle-rr-capability-check-2026-10-14.md",
+    "docs/governance/build_manifests/CH-oracle-rr-capability-check-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-oracle-rr-capability-check-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Oracle basis adaptation remains unimplemented; no5R outcome claim. Existing metrics checks do not certify economic validity."
+    }
+  ],
+  "rollback_boundary": "Revert this capability check/log/manifests only; preserve sources and study outputs."
+}

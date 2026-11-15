@@ -1,0 +1,19 @@
+{
+  "change_id": "CH-bearish-rule-review-qna-2026-10-13",
+  "objective": "Required discussion log only: verify proposed bearish-candle rule, cost basis, dimensional stop cap, net RR and causal target availability. No source, strategy or production change.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-bearish-rule-review-qna-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-bearish-rule-review-qna-2026-10-13.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove this Q&A log and its manifests together."
+}

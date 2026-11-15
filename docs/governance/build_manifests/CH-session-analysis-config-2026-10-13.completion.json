@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-session-analysis-config-2026-10-13",
+  "change_classes": [
+    "PRODUCTION_CONFIG_CHANGE",
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "configs/production/v2_htfcrt_2026_08.json",
+    "docs/reference/config-reference.md",
+    "docs/current-findings.md",
+    "docs/analysis/session-analysis-config-2026-10-13.md",
+    "docs/analysis/evidence/session-analysis-config-2026-10-13/summary.json",
+    "docs/governance/build_manifests/CH-session-analysis-config-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-session-analysis-config-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_active_models_registry.py",
+    "tests/test_config_reachability.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "completed_scope": "User-authorized all-session eligibility through existing config, documentation and nonzero-trade integrated replay with preserved feature/session annotations.",
+  "validation": [
+    "Pre-change config/session baseline50passed.",
+    "All valid adapter session ordinals accepted; invalid99 rejected; CRT allowed list resolves all labels.",
+    "Control0trades; both all-session arms2trades; normalized nonzero-trade values/events/telemetry/summaries identical.",
+    "All1469canonical feature vectors unchanged between session policies; source hashes match previous replay."
+  ],
+  "limits": [
+    "Explicit whitelist veto removed; session score contributions remain unchanged.",
+    "Legacy synthetic P&L and stop-widening divergence preserved, not economically certified.",
+    "Reviewed lifecycle/next-quote/netRR design remains unimplemented.",
+    "No deployment to shared original checkout or running service."
+  ]
+}

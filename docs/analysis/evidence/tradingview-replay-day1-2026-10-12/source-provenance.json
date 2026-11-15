@@ -1,0 +1,21 @@
+{
+  "baseline_head": "764cff60e88996042d082758070a7c6fc5b57826",
+  "hashes": {
+    "src/config_layer/crt_engine_v2.py": "61868bf6f2c8cc4e5d0c77a3f638e5d8159ea4d0412e71cc2965730e11fea61b",
+    "src/features/crt_state_resolver.py": "d2606a2d6aeb7dddfc490264f0aebfd4e942ab077463f3968f63374444216078",
+    "src/features/feature_pipeline.py": "220575f5ab5ad7f49c0f7a975a99415b6712f058df01055e190ec4a014afd382",
+    "src/features/parent_candle.py": "a90dab45edc2b9d08b60896ff98dd8e310a21dd3143490b0c5d1a07d9768d484",
+    "src/runtime/crt_construction_trace.py": "67ea967bb6a62132a976ace48d19c200a918c3257a3332e0afd4d4389723920a",
+    "src/runtime/backtest_v2.py": "68f452960d49bf6f4830f1cfb0711b4e759b77c4f057370b43a4c1f97c6c9b6c",
+    "src/utils/isolated_config_root.py": "a7a45d493fd6f2f1020d84081a9fce623436f7b0d6d4e945834b8b361e7b52f7",
+    "scripts/analysis/v3_config_parity.py": "da62dfc971f4f3a414e5bc89cff2f262f77c7c314ab60cd3283f795fedb88013",
+    "configs/formulas/market_crt_states.yaml": "f9caa3d519041aef3ae9973d830841d59dbe13a53e7b5eebd97781626968fad3",
+    "configs/production/v2_htfcrt_2026_08.json": "3e4606692a68d6a38159231f745dd9c3ceb4cb88ddedad90bb9987cb9245de51"
+  },
+  "only_scratch_config_sections_changed": [
+    "bar_structure_snapshot",
+    "crt_construction_trace"
+  ],
+  "repository_source_and_configs_modified": false,
+  "scratch_non_observation_config_equality_verified": true
+}

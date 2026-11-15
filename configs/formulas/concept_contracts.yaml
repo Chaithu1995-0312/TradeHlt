@@ -1125,7 +1125,8 @@ concepts:
     authority: {evidence: [REPO], sources: [src/config_layer/crt_engine_v2.py], lineage: [F-072]}
     divergences:
       - {surface: "other stop constructions in the active config", current: "strategy_engine.s01..s10.sl_atr_mult, inout.exit.sl_atr_buffer_mult, sl_tp_comparison.legacy_sl_atr_mult build stops by other rules", contract: "one stop concept; other constructions are separate representations (unmapped in slice 2)", disposition: RECORDED}
-    version: 1
+      - {surface: "reviewed_next_quote comparison", current: "Optional SEM-039 pre-fill ATR stop floor uses the last closed approval ATR and executable entry; structural thesis invalidation and target remain frozen. Alternative admission-only floor and pre-entry wick veto are compared separately", contract: "Accepted stop uses structural anchor plus ATR buffer; widening is a declared comparison hypothesis", disposition: RECORDED, decided_in: "User2026-10-13", resolution: "Compare declared variants without selecting or activating one"}
+    version: 2
 
   TRS-06:
     canonical_name: target
@@ -1178,20 +1179,21 @@ concepts:
     definition: "The R result of walking one plan forward through a named walk under a named cost model (I-15)."
     identity: {reference: TRS-01, timeframe: bar, clock: bar_close, availability_rule: "exit bar"}
     parameterization:
-      walk: {domain: [forward_walk, multi_tp_walk], identity_bearing: true}   # forward_walk_oco removed 2026-10-02: it walks a two-sided box, not the thesis direction
+      walk: {domain: [forward_walk, multi_tp_walk, htf_quote_phase_v1], identity_bearing: true}   # forward_walk_oco removed 2026-10-02: it walks a two-sided box, not the thesis direction
       basis: {domain: [gross, net], identity_bearing: true}
+      risk_normalization: {domain: [raw_price_risk, ordinary_stop_loss], identity_bearing: true} # absent on legacy records means their recorded raw-price basis
       cost_model: {domain: [component, flat_bps, none], identity_bearing: true}
       cost_source: {domain: str, identity_bearing: true, applies_to: [net]}
       walk_params: {domain: mapping, identity_bearing: true}
     inputs: [TRS-04, TRS-05, TRS-06, TRS-07]
-    rule: "gross: R from the walk (intrabar high/low touch; stop is checked before targets on the same bar), cost_model none. net: gross minus TRS-07 cost_r computed from the walk's actual exit; cost_model and cost_source name the TRS-07 model and its calibration. A walk_params value that is a dataclass (SEM-016 AdverseFill) enters the identity as its type name plus fields. walk_params holds every walk argument that changes the result (multi_tp_walk partial_fraction, trail_fraction, stop_policy, tie_break, max_forward; forward_walk exit_model, max_forward) and is declared by the caller at measurement time, so a REP names the walk and the measurement records walk_params."
-    units: {unit: R, normalization_basis: "risk distance |entry - stop|", missing_rule: "an unwalkable plan (no future bars) has no outcome (None)"}
+    rule: "gross: R from the walk (intrabar high/low touch; stop is checked before targets on the same bar), cost_model none. net: gross minus TRS-07 cost_r computed from the walk's actual exit; cost_model and cost_source name the TRS-07 model and its calibration. A walk_params value that is a dataclass (SEM-016 AdverseFill) enters the identity as its type name plus fields. walk_params holds every walk argument that changes the result (multi_tp_walk partial_fraction, trail_fraction, stop_policy, tie_break, max_forward; forward_walk exit_model, max_forward) and is declared by the caller at measurement time, so a REP names the walk and the measurement records walk_params. For htf_quote_phase_v1 only, the separately frozen composed contract owns opening quote priority, entry-bar ReviewedExecution and later native/reference trigger steps. Costs and signed broker-midnight Wednesday-triple carry are booked once through ReviewedExecution; raw_price_risk divides by |filled entry-trigger stop|, ordinary_stop_loss divides by that distance plus modeled stop slippage/round-trip commission/reserve. Entry/open events are never stamped as native oracle events. EOF is unresolved, not a timeout fill. Legacy walk definitions and normalization remain unchanged."
+    units: {unit: R, normalization_basis: "declared raw |entry-stop| or ordinary stop loss including modeled stop exit costs", missing_rule: "an unwalkable plan (no future bars) has no outcome (None)"}
     lifecycle: null
     absence: "None until the walk reaches an exit or its horizon."
-    authority: {evidence: [REPO], sources: [src/research/measurement/forward_walk.py, src/research/oracle/multi_tp_walk.py], lineage: [SEM-017, F-088]}
+    authority: {evidence: [REPO], sources: [src/research/measurement/forward_walk.py, src/research/oracle/multi_tp_walk.py, docs/research/htf-rr-grid-v1/oracle-basis.json], lineage: [SEM-017, F-088]}
     divergences:
       - {surface: "forward_walk", current: "one target, no partial exit, no stop move", contract: "an outcome is only comparable to production when its walk matches production's exit plan; the walk is identity-bearing", evidence: "F-088", disposition: RECORDED}
-    version: 1
+    version: 2
 
   # ═══════════════════════════════ DECISION / EXECUTION (slice 3) ═══════════════════════════════
   # What happens to a real position: size, admission, fill, approval, lifecycle, exits, carry,

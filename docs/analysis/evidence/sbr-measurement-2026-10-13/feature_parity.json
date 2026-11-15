@@ -1,0 +1,124 @@
+{
+  "emitted": {
+    "atr_absolute": 9.885714285714286,
+    "body": 1.5999999999999943,
+    "close": 100.4,
+    "high": 102.2,
+    "low": 99.8,
+    "open": 102.0
+  },
+  "expected": {
+    "atr_absolute": 9.885714285714286,
+    "body": 1.5999999999999943,
+    "close": 100.4,
+    "high": 102.2,
+    "low": 99.8,
+    "open": 102.0
+  },
+  "name_binding": {
+    "atr_absolute": {
+      "fm_id": "FM-074",
+      "formula_ref": "RangeDetector.compute_atr(period14), trailing mean TR",
+      "not_equal_to": [
+        "FM-041 close-relative ATR",
+        "Wilder ATR without parity"
+      ],
+      "units": "USD/oz"
+    },
+    "body": {
+      "fm_id": "FM-001",
+      "formula_ref": "canonical absolute body, signed bearish predicate separately specified",
+      "not_equal_to": [
+        "future return",
+        "expected profit"
+      ],
+      "units": "USD/oz"
+    },
+    "close": {
+      "fm_id": "FM-088",
+      "formula_ref": "admitted closed Bid close",
+      "not_equal_to": [
+        "future fill-bar close"
+      ],
+      "units": "USD/oz"
+    },
+    "high": {
+      "fm_id": "FM-086",
+      "formula_ref": "admitted closed Bid high",
+      "not_equal_to": [],
+      "units": "USD/oz"
+    },
+    "low": {
+      "fm_id": "FM-087",
+      "formula_ref": "admitted closed Bid low",
+      "not_equal_to": [],
+      "units": "USD/oz"
+    },
+    "open": {
+      "fm_id": "FM-085",
+      "formula_ref": "admitted closed Bid open",
+      "not_equal_to": [],
+      "units": "USD/oz"
+    }
+  },
+  "pit": [
+    [
+      {
+        "at": "2026-01-05T08:15:00",
+        "break_at": "2026-01-05T08:00:00",
+        "event": "CANDIDATE",
+        "level": 101,
+        "parent_at": "2026-01-05T04:00:00",
+        "parent_ohlc": [
+          108,
+          112,
+          101,
+          104
+        ],
+        "previous_parent_high": 110,
+        "reason": "CLOSED_BREAK",
+        "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+      },
+      {
+        "at": "2026-01-05T08:30:00",
+        "atr": 9.885714285714286,
+        "body": 1.5999999999999943,
+        "event": "ORDER",
+        "reason": "CLOSED_RETEST",
+        "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+        "signal_at": "2026-01-05T08:15:00",
+        "stop": 104.26714285714286
+      }
+    ],
+    [
+      {
+        "at": "2026-01-05T08:15:00",
+        "break_at": "2026-01-05T08:00:00",
+        "event": "CANDIDATE",
+        "level": 101,
+        "parent_at": "2026-01-05T04:00:00",
+        "parent_ohlc": [
+          108,
+          112,
+          101,
+          104
+        ],
+        "previous_parent_high": 110,
+        "reason": "CLOSED_BREAK",
+        "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+      },
+      {
+        "at": "2026-01-05T08:30:00",
+        "atr": 9.885714285714286,
+        "body": 1.5999999999999943,
+        "event": "ORDER",
+        "reason": "CLOSED_RETEST",
+        "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+        "signal_at": "2026-01-05T08:15:00",
+        "stop": 104.26714285714286
+      }
+    ]
+  ],
+  "source_binding": "docs/analysis/evidence/sbr-measurement-2026-10-13/source_binding.json",
+  "status": "PASS"
+}

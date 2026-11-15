@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-oracle-rr-capability-check-2026-10-14",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md",
+    "docs/analysis/oracle-rr-capability-check-2026-10-14.md",
+    "docs/governance/build_manifests/CH-oracle-rr-capability-check-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-oracle-rr-capability-check-2026-10-14.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "oracle_tests": "45passed",
+  "saved_books_metrics_match": 90,
+  "scope": "Capability/basis check only;5R replay NOT_RUN",
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "ce89d7ead172+d15bad39cd12",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 2.85s"
+  },
+  "validation_problems": []
+}

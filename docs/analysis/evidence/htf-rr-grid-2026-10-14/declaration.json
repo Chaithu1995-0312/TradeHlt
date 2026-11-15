@@ -1,0 +1,35 @@
+{
+  "study_id": "HTF-RR-GRID-20261014",
+  "frozen_specification": "docs/research/htf-rr-grid-v1/specification.json",
+  "original_freeze_sha256": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
+  "authorization": "Continue reviewed adapter, parity and declared RR grid",
+  "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+  "targets": [
+    1.5,
+    3,
+    5
+  ],
+  "candidate_count": 666,
+  "expected_paired_records": 1998,
+  "expected_books": 270,
+  "data": {
+    "corpus": "data/mt5/XAUUSD_W2026-07-06-to-2026-08-07.csv",
+    "sha256": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+    "rows": 2300,
+    "start": "2026-07-16T00:00:00",
+    "end_exclusive": "2026-08-08T00:00:00",
+    "clock": "MT5_SERVER_NY_DST",
+    "clock_admission": "Verify existing path+hash reviewed record before load; no new declaration inferred",
+    "read_scope": "No new dates, no future SBR corpus, no extension to obtain5R exits",
+    "admission": "R3 named bound corpus + canonical integrity/plausibility gate + CandleLoader; retain24known gap warnings subject to recheck"
+  },
+  "run_order": [
+    "registered source and fixture gates",
+    "666label/all90book1.5Rparity",
+    "all3R/5Rcells once, publish every attempt"
+  ],
+  "entry_hypothesis_change": false,
+  "source_input_v1_unchanged": true,
+  "economic_claims_allowed": false,
+  "driver_sha256": "beb8383aadbdd6ac197303bc8a3cb5fa6ebd061a4f9ecdcaefca2e28fbd39f1c"
+}

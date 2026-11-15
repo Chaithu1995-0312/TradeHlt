@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-13",
+  "instrument": "XAUUSD",
+  "timeframe": "M15",
+  "timestamp_basis": "broker_server_label",
+  "visible_start": "2026-07-06 03:45:00",
+  "visible_end": "2026-07-07 04:30:00",
+  "cutoff_available_at": "2026-07-07 04:45:00",
+  "visible_candles": 96,
+  "new_sweeps": 5,
+  "carried_in_sweep_episodes": 1,
+  "reviewed_sweep_episodes": 6,
+  "confirmed_displacements": 0,
+  "confirmed_expansions": 0,
+  "confirmed_retests": 0,
+  "configured_crt_entries": 0,
+  "state_counts": {
+    "SWEEP": 54,
+    "RANGE": 42
+  },
+  "first_failure_counts": {
+    "move_below_atr_min_displacement": 15,
+    "short_displacement_not_bearish": 11,
+    "no_sweep_detected": 42,
+    "long_displacement_not_bullish": 16,
+    "long_close_not_above_sweep": 4,
+    "short_close_not_below_sweep": 3
+  },
+  "episodes": [
+    {
+      "origin": "2026-07-06 03:00:00",
+      "visible_from": "2026-07-06 03:45:00",
+      "direction": "SHORT",
+      "sweep_price": 4185.39,
+      "carried_in": true,
+      "end": "2026-07-06 04:45:00",
+      "outcome": "HTF reset; no confirmed displacement"
+    },
+    {
+      "origin": "2026-07-06 05:30:00",
+      "visible_from": "2026-07-06 05:30:00",
+      "direction": "LONG",
+      "sweep_price": 4168.82,
+      "carried_in": false,
+      "end": "2026-07-06 08:45:00",
+      "outcome": "HTF reset; no confirmed displacement"
+    },
+    {
+      "origin": "2026-07-06 15:45:00",
+      "visible_from": "2026-07-06 15:45:00",
+      "direction": "LONG",
+      "sweep_price": 4133.26,
+      "carried_in": false,
+      "end": "2026-07-06 16:45:00",
+      "outcome": "HTF reset; no confirmed displacement"
+    },
+    {
+      "origin": "2026-07-06 17:45:00",
+      "visible_from": "2026-07-06 17:45:00",
+      "direction": "LONG",
+      "sweep_price": 4129.14,
+      "carried_in": false,
+      "end": "2026-07-06 20:45:00",
+      "outcome": "HTF reset; no confirmed displacement"
+    },
+    {
+      "origin": "2026-07-06 21:00:00",
+      "visible_from": "2026-07-06 21:00:00",
+      "direction": "SHORT",
+      "sweep_price": 4161.95,
+      "carried_in": false,
+      "end": "2026-07-07 01:45:00",
+      "outcome": "HTF reset; no confirmed displacement"
+    },
+    {
+      "origin": "2026-07-07 03:15:00",
+      "visible_from": "2026-07-07 03:15:00",
+      "direction": "LONG",
+      "sweep_price": 4152.06,
+      "carried_in": false,
+      "end": null,
+      "outcome": "Still SWEEP at displayed cutoff; no confirmed displacement"
+    }
+  ],
+  "clock_resets": 6,
+  "meaning_of_ideal": "Complete CRT entry qualification under replay-pinned configuration; no hindsight optimization or strategy-independent ideal trade count.",
+  "coverage": "All 96 visible candles processed chronologically after prehistory warmup; all 96 feature inputs rebuilt on their own available prefix.",
+  "checks": {
+    "unique_rows": true,
+    "visible_OHLCV_exact_match_to_original": true,
+    "no_future_rows_in_visible_feature_prefix": true,
+    "visible_feature_supply_complete": true,
+    "one_canonical_guard_record_each_bar": true,
+    "no_advanced_structural_state": true,
+    "no_active_trade_or_build_attempt": true,
+    "no_pending_displacement_or_soft_confirmation": true,
+    "history_sensitivity_visible_decisions_match": true
+  },
+  "original_run_live_overlap": 29,
+  "original_run_state_differences": [
+    {
+      "timestamp": "2026-07-06 20:30:00",
+      "recorded_state": "RANGE",
+      "review_state": "SWEEP"
+    }
+  ]
+}

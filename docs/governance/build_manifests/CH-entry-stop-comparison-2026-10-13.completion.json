@@ -1,0 +1,41 @@
+{
+  "change_id": "CH-entry-stop-comparison-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/entry-stop-comparison-2026-10-13.md",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/comparison-spec.json",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/signals.json",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/candidates.csv",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/trades.csv",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/summary.json",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/provenance.json",
+    "docs/governance/build_manifests/CH-entry-stop-comparison-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-entry-stop-comparison-2026-10-13.completion.json",
+    "assistant_project.md",
+    "docs/analysis/evidence/entry-stop-comparison-2026-10-13/calculation-transcript.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "completed_scope": "Six entry/stop counterfactuals, two account presets, primary plus additional slippage sensitivity, all candidates and account rows, matched-stage examples and causal entry/SL/TP mathematics. No production changes.",
+  "validation": [
+    "Pre-change documentation baseline:17 passed with existing stale-findings warning.",
+    "Canonical exit and sizing targeted tests:39 passed.",
+    "Independent ledger reconciliation:24 combinations passed; planned net target RR1.5, ordinary-stop budget and causal fills asserted.",
+    "Timestamp joins avoid mixed recorded index conventions; normalized279 event contents agree across original arms."
+  ],
+  "limits": [
+    "Saved month already inspected; no untouched validation/economic acceptance.",
+    "Commission/swap excluded and margin/leverage unknown; hypothetical costs/fills.",
+    "Stage variants bypass production downstream gates, whose zero-trade result remains unchanged.",
+    "Fixed recorded engine signals, no hypothetical trade feedback into engine state.",
+    "Primary specification frozen before outcomes; sensitivity additionally explored."
+  ],
+  "commit_policy": "Explicit named documentation paths only, user-authorized no-verify, no push."
+}

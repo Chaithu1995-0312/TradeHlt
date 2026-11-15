@@ -14597,6 +14597,147 @@ execution_behaviours:
       falsification_conditions:
         - "This node's own comparator crashing on any real pair of distinct bases present in a corpus (verified never to happen on the golden fixture and the synthetic test corpus; NOT yet verified against a real multi-run results/ directory -- tracked in the follow-up backlog alongside I8's identical gap)."
 
+  reviewed_frozen_sweep_execution:
+    id: SEM-039
+    canonical_name: REVIEWED_FROZEN_SWEEP_EXECUTION
+    aliases:
+    - reviewed_next_quote
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: Opt-in user-reviewed execution hypothesis; not accepted TRS-03 retracement semantics.
+    observed_behaviour: Implemented separately from legacy approval_bar_legacy. Market validity is not established
+      by implementation parity.
+    mathematical_definition: Freeze structural sweep stop and opposite range target at displacement. A closed breach
+      or enabled expiry kills the setup before retest/order. Approval becomes available at bar close; fill on next
+      quote only, conditional on validity, gates, geometry and net ordinary RR >= configured minimum1.5.
+    units: price units per unit traded per side (USD/oz for XAUUSD)
+    formula: ordinary_loss = direction*(entry_fill-stop) + stop_exit_slip + 2*commission + carry_reserve; target_profit
+      = direction*(target-entry_fill) - market_exit_slip - 2*commission - carry_reserve; net_rr = target_profit/ordinary_loss;
+      net_move = direction*(exit_fill-entry_fill) - 2*commission + signed_swap; lots = canonical size_trade_lots(risk_budget,
+      ordinary_loss)
+    dependencies:
+    - SEM-015
+    - SEM-016
+    required_inputs:
+    - frozen_sweep_stop
+    - frozen_opposite_range_target
+    - closed_bar
+    - next_quote
+    - component_costs
+    - risk_budget
+    produced_outputs:
+    - setup_status
+    - order_status
+    - ordinary_loss
+    - target_profit
+    - planned_net_rr
+    - fill
+    - net_move
+    producers:
+    - src/config_layer/reviewed_lifecycle.py
+    - src/core/execution_costs.py
+    consumers:
+    - src/config_layer/crt_engine_v2.py
+    - src/runtime/backtest_v2.py
+    transitions: []
+    validation_rules:
+    - Legacy mode unchanged; no future candle HLC used to admit next-open fill.
+    - Expiry before admission; closed invalidation is permanent; no shadow resurrection.
+    - One filled stop for engine, journal and sizing; full position at structural target; SL wins same-bar ambiguity.
+    - Bid OHLC proxy with modeled Ask; gaps and slippage booked once; costs and carry source explicit; missing actual
+      cost UNKNOWN.
+    confidence: Certain
+    evidence:
+    - docs/analysis/timing-invalidation-cost-review-2026-10-13.md section5/6
+    - 'User approval2026-10-13: Implement the reviewed lifecycle and validate a replay with nonzero fills.'
+    origin: User-reviewed lifecycle implementation2026-10-13
+    status: opt_in_hypothesis
+    version: 2
+    owner: execution
+    traceability:
+      manifest: docs/governance/build_manifests/CH-reviewed-lifecycle-2026-10-13.impact.json
+    notes: NetRR is conditional on declared execution/carry allowance, not a gap guarantee. Captured current demo
+      rates and historical entry STOP fills are proxies for historical market/protective exits. Accepted TRS-03 remains
+      unchanged.
+    comparison_parameters: >-
+      Optional explicit comparison {stop_policy: structural|reject_below_atr|widen_to_atr,
+      atr_multiple: nonnegative float, wick_policy: diagnostic|reject_pre_entry}. Missing comparison preserves baseline.
+    comparison_rule: Freeze approval-bar absolute ATR before submission. Reject if structural fill risk < k*ATR,
+      or widen executable stop before fill to E-d*max(d*(E-Sstructural),k*ATR). Never widen an inverted structural
+      quote into eligibility. Target and close-based thesis invalidation stay frozen. Optional wick veto rejects at
+      approval after any post-formation closed candle touched the structural stop. Fill HLC is unavailable to admission.
+
+  short_break_retest_execution:
+    id: SEM-040
+    canonical_name: SHORT_BREAK_RETEST_NET_RR_EXECUTION
+    aliases:
+    - SBR-XAUUSD-M15-V1
+    semantic_category: ExecutionBehaviour
+    knowledge_status: MATHEMATICALLY_DEFINED
+    description: 'User-frozen research hypothesis: bearish H4 high rejection, closed M15 downside break and later
+      retest; SHORT or no trade. Distinct from SEM-039 and accepted CRT episode meaning.'
+    observed_behaviour: Explicit opt-in research_custom projection. Frozen specification remains immutable; market
+      edge and forward measurement trust not established.
+    mathematical_definition: Use only complete calendar H4 parents and closed M15 history. Freeze L at break, SL Ask
+      at later bearish retest high plus signal spread plus 0.2 ATR14. Admit next OPEN only; close>=L invalidates before
+      entry and queues next-quote thesis exit after entry. New parent/gap expires unfilled orders. Fixed net RR1.5
+      target and full-position Ask-side SL-first walk.
+    units: USD/oz price; INR account cash; lots
+    formula: E=nextBid-entry_slip; SL=retestBidHigh+signalSpread+0.2*ATR14; R=SL-E; cSL=stop_slip+2*fee+reserve; cTP=market_slip+2*fee+reserve;
+      TP=E-[1.5*(R+cSL)+cTP]; ordinary exposure=lots*100*84*(R+cSL); net move=E-exit_fill-2*fee+signed_carry
+    dependencies:
+    - SEM-015
+    - SEM-016
+    - FM-001
+    - FM-074
+    - FM-085
+    - FM-086
+    - FM-087
+    - FM-088
+    required_inputs:
+    - complete_closed_calendar_H4_pair
+    - closed_M15
+    - next_OPEN_Bid
+    - declared_cost_scenario
+    - account_risk_budget
+    produced_outputs:
+    - candidate
+    - frozen_order
+    - fill
+    - exit
+    - net_INR
+    - net_R
+    - unresolved
+    producers:
+    - src/research/short_break_retest.py
+    consumers:
+    - src/research/short_break_retest_development.py
+    transitions: []
+    validation_rules:
+    - Freeze hash must match before interpreting settings; development entry point cannot consume reserved forward
+      data.
+    - Only16-child complete adjacent parents; no warmup orders; gap>120min cancels unfilled setups, never open positions.
+    - No next-fill HLC input to admission; strictly later retest; no same-break entry; one order per break and one
+      open position.
+    - Frozen stop and net-RR target; ordinary cost-inclusive risk capped through canonical sizing, gap overrun explicitly
+      disclosed.
+    - All cost/account arms fully rerun; fees/carry charged once; no profitable-session filter; unresolved is not
+      zero P&L.
+    confidence: Certain
+    evidence:
+    - docs/research/short-break-retest-v1/specification.json
+    - docs/research/short-break-retest-v1/validation-plan.json
+    - 'User2026-10-13: Freeze specification and predeclare validation; Continue implementation.'
+    origin: User-frozen strategy hypothesis2026-10-13
+    status: opt_in_hypothesis
+    version: 1
+    owner: research-execution
+    traceability:
+      manifest: docs/governance/build_manifests/CH-short-break-retest-implementation-2026-10-13.impact.json
+      implements: src/research/short_break_retest.py
+    notes: NetRR conditional on declared cost/carry proxy. No economic success, production, Sujan identity or G001
+      authority. Forward execution blocked until separately sealed measurement evidence.
+
 risk_behaviours:
 
   structural_rr_floor:

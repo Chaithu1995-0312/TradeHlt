@@ -1,0 +1,2425 @@
+{
+  "authority": "cashflow_ledger",
+  "conformance_examples": [
+    {
+      "account": "baseline",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.35000000000000003,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.02,
+          "planned_exposure_inr": 710.1600000000011,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.7892857142857,
+          "net_inr": 1065.2400000000018,
+          "net_r": 1.5000000000000002,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 101065.24,
+      "capital_start": 100000,
+      "cost_scenario": "BASE",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 101065.24,
+          "marked": 101065.24
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 101065.24,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 13.44,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.7892857142857,
+          "exit_reference": 93.6992857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 1078.6800000000019,
+          "level": 101,
+          "lots": 0.02,
+          "net_inr": 1065.2400000000018,
+          "net_r": 1.5000000000000002,
+          "net_without_swap_credit_inr": 1065.2400000000018,
+          "ordinary_loss_price": 4.227142857142864,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 710.1600000000011,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 1000.0,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "A",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.35000000000000003,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.84,
+          "planned_exposure_inr": 29826.720000000045,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.7892857142857,
+          "net_inr": 44740.080000000075,
+          "net_r": 1.5000000000000002,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 1044740.0800000001,
+      "capital_start": 1000000,
+      "cost_scenario": "BASE",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 1044740.0800000001,
+          "marked": 1044740.0800000001
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 1044740.0800000001,
+          "capital_before": 1000000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 564.48,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.7892857142857,
+          "exit_reference": 93.6992857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 45304.56000000008,
+          "level": 101,
+          "lots": 0.84,
+          "net_inr": 44740.080000000075,
+          "net_r": 1.5000000000000002,
+          "net_without_swap_credit_inr": 44740.080000000075,
+          "ordinary_loss_price": 4.227142857142864,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 29826.720000000045,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 30000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "B",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.35000000000000003,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.08,
+          "planned_exposure_inr": 2840.6400000000044,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.7892857142857,
+          "net_inr": 4260.960000000007,
+          "net_r": 1.5000000000000002,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 104260.96,
+      "capital_start": 100000,
+      "cost_scenario": "BASE",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 104260.96,
+          "marked": 104260.96
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 104260.96,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 53.76,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.7892857142857,
+          "exit_reference": 93.6992857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 4314.7200000000075,
+          "level": 101,
+          "lots": 0.08,
+          "net_inr": 4260.960000000007,
+          "net_r": 1.5000000000000002,
+          "net_without_swap_credit_inr": 4260.960000000007,
+          "ordinary_loss_price": 4.227142857142864,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 2840.6400000000044,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 3000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "baseline",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.37000000000000005,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.02,
+          "planned_exposure_inr": 713.5200000000004,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.75928571428571,
+          "net_inr": 1070.2799999999997,
+          "net_r": 1.4999999999999987,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 101070.28,
+      "capital_start": 100000,
+      "cost_scenario": "SPREAD_011",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 101070.28,
+          "marked": 101070.28
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 101070.28,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 13.44,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.75928571428571,
+          "exit_reference": 93.6692857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 1083.7199999999998,
+          "level": 101,
+          "lots": 0.02,
+          "net_inr": 1070.2799999999997,
+          "net_r": 1.4999999999999987,
+          "net_without_swap_credit_inr": 1070.2799999999997,
+          "ordinary_loss_price": 4.24714285714286,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 713.5200000000004,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 1000.0,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "A",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.37000000000000005,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.84,
+          "planned_exposure_inr": 29967.84000000002,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.75928571428571,
+          "net_inr": 44951.75999999998,
+          "net_r": 1.4999999999999984,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 1044951.76,
+      "capital_start": 1000000,
+      "cost_scenario": "SPREAD_011",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 1044951.76,
+          "marked": 1044951.76
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 1044951.76,
+          "capital_before": 1000000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 564.48,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.75928571428571,
+          "exit_reference": 93.6692857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 45516.23999999999,
+          "level": 101,
+          "lots": 0.84,
+          "net_inr": 44951.75999999998,
+          "net_r": 1.4999999999999984,
+          "net_without_swap_credit_inr": 44951.75999999998,
+          "ordinary_loss_price": 4.24714285714286,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 29967.84000000002,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 30000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "B",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.37000000000000005,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.08,
+          "planned_exposure_inr": 2854.0800000000017,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.75928571428571,
+          "net_inr": 4281.119999999999,
+          "net_r": 1.4999999999999987,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 104281.12,
+      "capital_start": 100000,
+      "cost_scenario": "SPREAD_011",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 104281.12,
+          "marked": 104281.12
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 104281.12,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 53.76,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.75928571428571,
+          "exit_reference": 93.6692857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 4334.879999999999,
+          "level": 101,
+          "lots": 0.08,
+          "net_inr": 4281.119999999999,
+          "net_r": 1.4999999999999987,
+          "net_without_swap_credit_inr": 4281.119999999999,
+          "ordinary_loss_price": 4.24714285714286,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 2854.0800000000017,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 3000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "baseline",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 1.12,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 99.98,
+          "event": "FILLED",
+          "lots": 0.02,
+          "planned_exposure_inr": 839.5199999999999,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 92.4042857142857,
+          "net_inr": 1259.280000000002,
+          "net_r": 1.5000000000000027,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 101259.28,
+      "capital_start": 100000,
+      "cost_scenario": "JOINT_TAIL_PROXY",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 101259.28,
+          "marked": 101259.28
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 101259.28,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 13.44,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 99.98,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 92.4042857142857,
+          "exit_reference": 92.08428571428571,
+          "exit_slip": 0.32,
+          "gap_budget_excess": false,
+          "gross_inr": 1272.720000000002,
+          "level": 101,
+          "lots": 0.02,
+          "net_inr": 1259.280000000002,
+          "net_r": 1.5000000000000027,
+          "net_without_swap_credit_inr": 1259.280000000002,
+          "ordinary_loss_price": 4.997142857142856,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 839.5199999999999,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 1000.0,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "A",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 1.12,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 99.98,
+          "event": "FILLED",
+          "lots": 0.71,
+          "planned_exposure_inr": 29802.96,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 92.4042857142857,
+          "net_inr": 44704.44000000007,
+          "net_r": 1.5000000000000022,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 1044704.4400000001,
+      "capital_start": 1000000,
+      "cost_scenario": "JOINT_TAIL_PROXY",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 1044704.4400000001,
+          "marked": 1044704.4400000001
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 1044704.4400000001,
+          "capital_before": 1000000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 477.12,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 99.98,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 92.4042857142857,
+          "exit_reference": 92.08428571428571,
+          "exit_slip": 0.32,
+          "gap_budget_excess": false,
+          "gross_inr": 45181.56000000007,
+          "level": 101,
+          "lots": 0.71,
+          "net_inr": 44704.44000000007,
+          "net_r": 1.5000000000000022,
+          "net_without_swap_credit_inr": 44704.44000000007,
+          "ordinary_loss_price": 4.997142857142856,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 29802.96,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 30000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "B",
+      "arm": "SBR",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 1.12,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 99.98,
+          "event": "FILLED",
+          "lots": 0.07,
+          "planned_exposure_inr": 2938.3199999999997,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 92.4042857142857,
+          "net_inr": 4407.480000000008,
+          "net_r": 1.5000000000000029,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 104407.48000000001,
+      "capital_start": 100000,
+      "cost_scenario": "JOINT_TAIL_PROXY",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 104407.48000000001,
+          "marked": 104407.48000000001
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 104407.48000000001,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 47.040000000000006,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 99.98,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 92.4042857142857,
+          "exit_reference": 92.08428571428571,
+          "exit_slip": 0.32,
+          "gap_budget_excess": false,
+          "gross_inr": 4454.520000000008,
+          "level": 101,
+          "lots": 0.07,
+          "net_inr": 4407.480000000008,
+          "net_r": 1.5000000000000029,
+          "net_without_swap_credit_inr": 4407.480000000008,
+          "ordinary_loss_price": 4.997142857142856,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 2938.3199999999997,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 3000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "baseline",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.35000000000000003,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.02,
+          "planned_exposure_inr": 710.1600000000011,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.7892857142857,
+          "net_inr": 1065.2400000000018,
+          "net_r": 1.5000000000000002,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 101065.24,
+      "capital_start": 100000,
+      "cost_scenario": "BASE",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 101065.24,
+          "marked": 101065.24
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 101065.24,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 13.44,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.7892857142857,
+          "exit_reference": 93.6992857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 1078.6800000000019,
+          "level": 101,
+          "lots": 0.02,
+          "net_inr": 1065.2400000000018,
+          "net_r": 1.5000000000000002,
+          "net_without_swap_credit_inr": 1065.2400000000018,
+          "ordinary_loss_price": 4.227142857142864,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 710.1600000000011,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 1000.0,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "A",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.35000000000000003,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.84,
+          "planned_exposure_inr": 29826.720000000045,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.7892857142857,
+          "net_inr": 44740.080000000075,
+          "net_r": 1.5000000000000002,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 1044740.0800000001,
+      "capital_start": 1000000,
+      "cost_scenario": "BASE",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 1044740.0800000001,
+          "marked": 1044740.0800000001
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 1044740.0800000001,
+          "capital_before": 1000000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 564.48,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.7892857142857,
+          "exit_reference": 93.6992857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 45304.56000000008,
+          "level": 101,
+          "lots": 0.84,
+          "net_inr": 44740.080000000075,
+          "net_r": 1.5000000000000002,
+          "net_without_swap_credit_inr": 44740.080000000075,
+          "ordinary_loss_price": 4.227142857142864,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 29826.720000000045,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 30000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "B",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.35000000000000003,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.08,
+          "planned_exposure_inr": 2840.6400000000044,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.7892857142857,
+          "net_inr": 4260.960000000007,
+          "net_r": 1.5000000000000002,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 104260.96,
+      "capital_start": 100000,
+      "cost_scenario": "BASE",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 104260.96,
+          "marked": 104260.96
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 104260.96,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 53.76,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.7892857142857,
+          "exit_reference": 93.6992857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 4314.7200000000075,
+          "level": 101,
+          "lots": 0.08,
+          "net_inr": 4260.960000000007,
+          "net_r": 1.5000000000000002,
+          "net_without_swap_credit_inr": 4260.960000000007,
+          "ordinary_loss_price": 4.227142857142864,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 2840.6400000000044,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 3000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.26714285714286,
+          "target": 93.6992857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "baseline",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.37000000000000005,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.02,
+          "planned_exposure_inr": 713.5200000000004,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.75928571428571,
+          "net_inr": 1070.2799999999997,
+          "net_r": 1.4999999999999987,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 101070.28,
+      "capital_start": 100000,
+      "cost_scenario": "SPREAD_011",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 101070.28,
+          "marked": 101070.28
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 101070.28,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 13.44,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.75928571428571,
+          "exit_reference": 93.6692857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 1083.7199999999998,
+          "level": 101,
+          "lots": 0.02,
+          "net_inr": 1070.2799999999997,
+          "net_r": 1.4999999999999987,
+          "net_without_swap_credit_inr": 1070.2799999999997,
+          "ordinary_loss_price": 4.24714285714286,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 713.5200000000004,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 1000.0,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "A",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.37000000000000005,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.84,
+          "planned_exposure_inr": 29967.84000000002,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.75928571428571,
+          "net_inr": 44951.75999999998,
+          "net_r": 1.4999999999999984,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 1044951.76,
+      "capital_start": 1000000,
+      "cost_scenario": "SPREAD_011",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 1044951.76,
+          "marked": 1044951.76
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 1044951.76,
+          "capital_before": 1000000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 564.48,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.75928571428571,
+          "exit_reference": 93.6692857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 45516.23999999999,
+          "level": 101,
+          "lots": 0.84,
+          "net_inr": 44951.75999999998,
+          "net_r": 1.4999999999999984,
+          "net_without_swap_credit_inr": 44951.75999999998,
+          "ordinary_loss_price": 4.24714285714286,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 29967.84000000002,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 30000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "B",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 0.37000000000000005,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 100.21,
+          "event": "FILLED",
+          "lots": 0.08,
+          "planned_exposure_inr": 2854.0800000000017,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 93.75928571428571,
+          "net_inr": 4281.119999999999,
+          "net_r": 1.4999999999999987,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 104281.12,
+      "capital_start": 100000,
+      "cost_scenario": "SPREAD_011",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 104281.12,
+          "marked": 104281.12
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 104281.12,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 53.76,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 100.21,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 93.75928571428571,
+          "exit_reference": 93.6692857142857,
+          "exit_slip": 0.09,
+          "gap_budget_excess": false,
+          "gross_inr": 4334.879999999999,
+          "level": 101,
+          "lots": 0.08,
+          "net_inr": 4281.119999999999,
+          "net_r": 1.4999999999999987,
+          "net_without_swap_credit_inr": 4281.119999999999,
+          "ordinary_loss_price": 4.24714285714286,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 2854.0800000000017,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 3000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.28714285714285,
+          "target": 93.6692857142857,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "baseline",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 1.12,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 99.98,
+          "event": "FILLED",
+          "lots": 0.02,
+          "planned_exposure_inr": 839.5199999999999,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 92.4042857142857,
+          "net_inr": 1259.280000000002,
+          "net_r": 1.5000000000000027,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 101259.28,
+      "capital_start": 100000,
+      "cost_scenario": "JOINT_TAIL_PROXY",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 101259.28,
+          "marked": 101259.28
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 101259.28,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 13.44,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 99.98,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 92.4042857142857,
+          "exit_reference": 92.08428571428571,
+          "exit_slip": 0.32,
+          "gap_budget_excess": false,
+          "gross_inr": 1272.720000000002,
+          "level": 101,
+          "lots": 0.02,
+          "net_inr": 1259.280000000002,
+          "net_r": 1.5000000000000027,
+          "net_without_swap_credit_inr": 1259.280000000002,
+          "ordinary_loss_price": 4.997142857142856,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 839.5199999999999,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 1000.0,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "A",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 1.12,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 99.98,
+          "event": "FILLED",
+          "lots": 0.71,
+          "planned_exposure_inr": 29802.96,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 92.4042857142857,
+          "net_inr": 44704.44000000007,
+          "net_r": 1.5000000000000022,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 1044704.4400000001,
+      "capital_start": 1000000,
+      "cost_scenario": "JOINT_TAIL_PROXY",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 1000000.0,
+          "marked": 1000000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 1044704.4400000001,
+          "marked": 1044704.4400000001
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 1044704.4400000001,
+          "capital_before": 1000000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 477.12,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 99.98,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 92.4042857142857,
+          "exit_reference": 92.08428571428571,
+          "exit_slip": 0.32,
+          "gap_budget_excess": false,
+          "gross_inr": 45181.56000000007,
+          "level": 101,
+          "lots": 0.71,
+          "net_inr": 44704.44000000007,
+          "net_r": 1.5000000000000022,
+          "net_without_swap_credit_inr": 44704.44000000007,
+          "ordinary_loss_price": 4.997142857142856,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 29802.96,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 30000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    },
+    {
+      "account": "B",
+      "arm": "NO_TOUCH_CONTROL",
+      "audit": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "break_at": "2026-01-05T08:00:00",
+          "event": "CANDIDATE",
+          "level": 101,
+          "parent_at": "2026-01-05T04:00:00",
+          "parent_ohlc": [
+            108,
+            112,
+            101,
+            104
+          ],
+          "previous_parent_high": 110,
+          "reason": "CLOSED_BREAK",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "bearish": true,
+          "body": 1.5999999999999943,
+          "close": 100.4,
+          "event": "RETEST_CHECK",
+          "friction": 1.12,
+          "high": 102.2,
+          "low": 99.8,
+          "open": 102.0,
+          "reason": "CLOSED_CANDLE",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "touch": true
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "atr": 9.885714285714286,
+          "body": 1.5999999999999943,
+          "event": "ORDER",
+          "reason": "CLOSED_RETEST",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "entry": 99.98,
+          "event": "FILLED",
+          "lots": 0.07,
+          "planned_exposure_inr": 2938.3199999999997,
+          "reason": "NEXT_OPEN",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "event": "EXIT",
+          "exit_fill": 92.4042857142857,
+          "net_inr": 4407.480000000008,
+          "net_r": 1.5000000000000029,
+          "reason": "TP_HIT",
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT"
+        }
+      ],
+      "capital_end": 104407.48000000001,
+      "capital_start": 100000,
+      "cost_scenario": "JOINT_TAIL_PROXY",
+      "end_exclusive": "2026-01-06T00:00:00",
+      "equity": [
+        {
+          "at": "2026-01-05T08:15:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:30:00",
+          "balance": 100000.0,
+          "marked": 100000.0
+        },
+        {
+          "at": "2026-01-05T08:45:00",
+          "balance": 104407.48000000001,
+          "marked": 104407.48000000001
+        }
+      ],
+      "semantic_id": "SEM-040",
+      "start": "2026-01-05T08:00:00",
+      "strategy_id": "SBR-XAUUSD-M15-V1",
+      "trades": [
+        {
+          "atr": 9.885714285714286,
+          "break_at": "2026-01-05T08:00:00",
+          "capital_after": 104407.48000000001,
+          "capital_before": 100000.0,
+          "carry_inr": 0.0,
+          "carry_price": 0.0,
+          "commission_inr": 47.040000000000006,
+          "commission_price": 0.08,
+          "decision_available_at": "2026-01-05T08:30:00",
+          "direction": "SHORT",
+          "entry": 99.98,
+          "entry_at": "2026-01-05T08:30:00",
+          "entry_bid": 100.3,
+          "exit_at": "2026-01-05T08:30:00",
+          "exit_fill": 92.4042857142857,
+          "exit_reference": 92.08428571428571,
+          "exit_slip": 0.32,
+          "gap_budget_excess": false,
+          "gross_inr": 4454.520000000008,
+          "level": 101,
+          "lots": 0.07,
+          "net_inr": 4407.480000000008,
+          "net_r": 1.5000000000000029,
+          "net_without_swap_credit_inr": 4407.480000000008,
+          "ordinary_loss_price": 4.997142857142856,
+          "parent_at": "2026-01-05T04:00:00",
+          "planned_exposure_inr": 2938.3199999999997,
+          "reason": "TP_HIT",
+          "risk_budget_inr": 3000,
+          "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+          "signal_at": "2026-01-05T08:15:00",
+          "stop": 104.57714285714286,
+          "target": 92.08428571428571,
+          "weighted_nights": 0
+        }
+      ],
+      "unfilled": null,
+      "unresolved": null
+    }
+  ],
+  "fills": [
+    {
+      "atr": 9.885714285714286,
+      "break_at": "2026-01-05T08:00:00",
+      "capital_after": 101065.24,
+      "capital_before": 100000.0,
+      "carry_inr": 0.0,
+      "carry_price": 0.0,
+      "commission_inr": 13.44,
+      "commission_price": 0.08,
+      "decision_available_at": "2026-01-05T08:30:00",
+      "direction": "SHORT",
+      "entry": 100.21,
+      "entry_at": "2026-01-05T08:30:00",
+      "entry_bid": 100.3,
+      "exit_at": "2026-01-05T08:30:00",
+      "exit_fill": 93.7892857142857,
+      "exit_reference": 93.6992857142857,
+      "exit_slip": 0.09,
+      "gap_budget_excess": false,
+      "gross_inr": 1078.6800000000019,
+      "level": 101,
+      "lots": 0.02,
+      "net_inr": 1065.2400000000018,
+      "net_r": 1.5000000000000002,
+      "net_without_swap_credit_inr": 1065.2400000000018,
+      "ordinary_loss_price": 4.227142857142864,
+      "parent_at": "2026-01-05T04:00:00",
+      "planned_exposure_inr": 710.1600000000011,
+      "reason": "TP_HIT",
+      "risk_budget_inr": 1000.0,
+      "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+      "signal_at": "2026-01-05T08:15:00",
+      "stop": 104.26714285714286,
+      "target": 93.6992857142857,
+      "weighted_nights": 0
+    }
+  ],
+  "label_values": [
+    1.5000000000000002
+  ],
+  "note": "Synthetic fixtures; development has zero fills; no forward labels",
+  "stop": [
+    {
+      "atr": 9.885714285714286,
+      "break_at": "2026-01-05T08:00:00",
+      "capital_after": 99289.84,
+      "capital_before": 100000.0,
+      "carry_inr": 0.0,
+      "carry_price": 0.0,
+      "commission_inr": 13.44,
+      "commission_price": 0.08,
+      "decision_available_at": "2026-01-05T08:30:00",
+      "direction": "SHORT",
+      "entry": 100.21,
+      "entry_at": "2026-01-05T08:30:00",
+      "entry_bid": 100.3,
+      "exit_at": "2026-01-05T08:30:00",
+      "exit_fill": 104.35714285714286,
+      "exit_reference": 104.26714285714286,
+      "exit_slip": 0.09,
+      "gap_budget_excess": false,
+      "gross_inr": -696.7200000000017,
+      "level": 101,
+      "lots": 0.02,
+      "net_inr": -710.1600000000018,
+      "net_r": -1.0000000000000009,
+      "net_without_swap_credit_inr": -710.1600000000018,
+      "ordinary_loss_price": 4.227142857142864,
+      "parent_at": "2026-01-05T04:00:00",
+      "planned_exposure_inr": 710.1600000000011,
+      "reason": "SL_HIT",
+      "risk_budget_inr": 1000.0,
+      "setup_id": "XAUUSD:2026-01-05T04:00:00:2026-01-05T08:00:00:SHORT",
+      "signal_at": "2026-01-05T08:15:00",
+      "stop": 104.26714285714286,
+      "target": 93.6992857142857,
+      "weighted_nights": 0
+    }
+  ]
+}

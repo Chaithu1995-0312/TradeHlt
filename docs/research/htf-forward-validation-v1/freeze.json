@@ -1,0 +1,17 @@
+{
+  "freeze_id": "FREEZE-HTF-XAUUSD-FORWARD-VALIDATION-V1",
+  "version": "1.0.0",
+  "status": "FROZEN_DECLARATION_NOT_EXECUTED",
+  "created_utc": "2026-10-14T05:48:22Z",
+  "frozen_files": {
+    "docs/research/htf-forward-validation-v1/specification.json": "0aff88e2f3e07dc1b7df99f731336811f22272d5aee0e348b6efbf03a844b05d",
+    "docs/research/htf-forward-validation-v1/validation-plan.json": "523dfb16eec3ad15acaa242024b464df91a479d89d50301dd5ee5b4df648d49b",
+    "docs/research/htf-forward-validation-v1/README.md": "d53ec0dcf5fa996fc359cea2b7fddf05bc105be6e6900ad7cff4817321c6352d"
+  },
+  "source_parent_commit": "f6a5076",
+  "serialization": "UTF-8 LF; scoped .gitattributes",
+  "future_data_admitted": false,
+  "period_specific_runner_bound": false,
+  "economic_claims_allowed": false,
+  "amendment_rule": "Never overwrite this version; revisions require a new future preregistration before exposure."
+}

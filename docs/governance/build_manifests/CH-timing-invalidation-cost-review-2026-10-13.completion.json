@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-timing-invalidation-cost-review-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/timing-invalidation-cost-review-2026-10-13.md",
+    "docs/analysis/evidence/timing-invalidation-cost-review-2026-10-13/trace.json",
+    "docs/analysis/evidence/timing-invalidation-cost-review-2026-10-13/calculation-transcript.md",
+    "docs/analysis/entry-stop-comparison-2026-10-13.md",
+    "docs/governance/build_manifests/CH-timing-invalidation-cost-review-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-timing-invalidation-cost-review-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "completed_scope": "Source-linked timing and invalidation proposal, per-leg cost-tracing design, prior-breach trace for both late setups, historical cost provenance limits, net-RR arithmetic verification and interpretation notice on prior comparison.",
+  "validation": [
+    "Canonical component-cost and adverse-fill tests24passed,2skipped:original calibration manifest absent.",
+    "Both anchors under frozen and dynamic ATR breach before both retests; asserted.",
+    "Exact Fraction verification:netRR1.5 targets4012 and4008.285 under two explicit cost bases."
+  ],
+  "limits": [
+    "Historical demo cost declarations are not fresh calibration; original source manifest unavailable.",
+    "No runtime/config activation, new strategy economics or live trades.",
+    "The proposed market invalidation remains design for review, not a self-certified accepted semantic contract."
+  ]
+}

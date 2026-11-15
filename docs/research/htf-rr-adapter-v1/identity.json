@@ -1,0 +1,22 @@
+{
+  "adapter_id": "HTF-QUOTE-PHASE-FIXED-RR-V1",
+  "version": 1,
+  "walk_kernel": "htf_quote_phase_v1",
+  "fill_model_id": "next_open_bidask_proxy",
+  "cost_model_id": "reviewed_component_proxy_v1",
+  "reference_level": "signal_bar_extreme",
+  "tie_break": "production",
+  "concept": "TRS-08",
+  "concept_version": 2,
+  "normalizations": {
+    "native_rr_gross": "raw_price_risk; only when native owns event",
+    "net_raw_r": "raw_price_risk",
+    "net_ordinary_r": "ordinary_stop_loss"
+  },
+  "source": "src/research/oracle/htf_fixed_rr.py",
+  "original_RR_freeze_sha256": "9721d17364d6934b79b9a7a8033ec41d23ab48879f2a010f6f7768fcafc517bd",
+  "source_binding": "docs/research/htf-rr-adapter-v1/source-binding.json",
+  "oracle_rules": "docs/research/htf-rr-grid-v1/oracle-basis.json",
+  "production_wired": false,
+  "economic_claims_allowed": false
+}

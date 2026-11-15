@@ -1,0 +1,90 @@
+{
+  "study_id": "admission-stop-comparison-2026-10-13",
+  "classification": "EXPLORATORY_RESEARCH",
+  "selection": "NONE",
+  "period": {
+    "csv": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "context_start": "2026-09-21",
+    "analysis_start": "2026-09-28",
+    "analysis_end": "2026-10-12",
+    "clock": "MT5_SERVER_NY_DST; approved UTC+3",
+    "unseen": false
+  },
+  "variants": [
+    {
+      "name": "baseline",
+      "stop_policy": "structural",
+      "atr_multiple": 0,
+      "wick_policy": "diagnostic"
+    },
+    {
+      "name": "wick_veto",
+      "stop_policy": "structural",
+      "atr_multiple": 0,
+      "wick_policy": "reject_pre_entry"
+    },
+    {
+      "name": "reject_1p0",
+      "stop_policy": "reject_below_atr",
+      "atr_multiple": 1.0,
+      "wick_policy": "diagnostic"
+    },
+    {
+      "name": "reject_1p5",
+      "stop_policy": "reject_below_atr",
+      "atr_multiple": 1.5,
+      "wick_policy": "diagnostic"
+    },
+    {
+      "name": "widen_1p0",
+      "stop_policy": "widen_to_atr",
+      "atr_multiple": 1.0,
+      "wick_policy": "diagnostic"
+    },
+    {
+      "name": "widen_1p5",
+      "stop_policy": "widen_to_atr",
+      "atr_multiple": 1.5,
+      "wick_policy": "diagnostic"
+    }
+  ],
+  "accounts": [
+    {
+      "name": "baseline",
+      "capital": 100000,
+      "risk": 0.01,
+      "compounding": "retain"
+    },
+    {
+      "name": "account_a",
+      "capital": 1000000,
+      "risk": 0.03,
+      "compounding": false,
+      "allocation": 100000,
+      "risk_of_allocation": 0.3,
+      "assumption": "30% carried forward for comparison"
+    },
+    {
+      "name": "account_b",
+      "capital": 100000,
+      "risk": 0.03,
+      "compounding": false,
+      "allocation": 10000,
+      "risk_of_allocation": 0.3
+    }
+  ],
+  "cost_profile": "configs/research/reviewed_lifecycle_20261013.json",
+  "invariants": [
+    "fixed structural target",
+    "raw structural close invalidation unchanged",
+    "native gates/gap/session/expiry unchanged",
+    "same cost proxies",
+    "last closed approval ATR only; no fill HLC",
+    "full native replay per account and variant"
+  ],
+  "repeats": [
+    "baseline",
+    "widen_1p5"
+  ]
+}

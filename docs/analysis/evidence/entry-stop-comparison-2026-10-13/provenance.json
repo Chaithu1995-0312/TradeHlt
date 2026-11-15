@@ -1,0 +1,59 @@
+{
+  "source_head": "5b4c2ba2f18a7c407abbf2a5210bd2d65994ad75",
+  "dataset_rows": 2300,
+  "dataset_first": "2026-07-06 01:00:00",
+  "dataset_last": "2026-08-07 23:45:00",
+  "dataset_sha256": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+  "config_sha256": "3e4606692a68d6a38159231f745dd9c3ceb4cb88ddedad90bb9987cb9245de51",
+  "arm_a_events_sha256": "f08cfb31656b2898ec5512de5f8e4b3f69440ec8c5da9d0332dd310dbf7a5f38",
+  "arm_b_events_sha256": "56849e48e9c42550fcb716b0cf556d02d67bf17c85e05e3cdd4e75b1c1f9302a",
+  "normalized_event_parity": true,
+  "normalization_drops": [
+    "run_id",
+    "identity_status"
+  ],
+  "trace_sha256": "9c00b2173fc228a6d7d03bdb6be6bb2fc17825de6e076abff8e484d6914fe305",
+  "engine_to_raw_index_offset": {
+    "62": 275,
+    "0": 4
+  },
+  "canonical_source_hashes": {
+    "src/config_layer/crt_engine_v2.py": "61868bf6f2c8cc4e5d0c77a3f638e5d8159ea4d0412e71cc2965730e11fea61b",
+    "src/config_layer/state_identity.py": "a4e40fdecfffc3817dbc4ff2b624257692aa79e83234175e56d5b0e893a595ec",
+    "src/research/measurement/forward_walk.py": "ed2d9b34a3166357cd422e83ab7ae9957eeab99c6d26da25d7a90a40b07c1681",
+    "src/core/position_sizing.py": "e9c228ca7b723c0cab0227956e75baa5cc6d3ffb10dfdbb7baf3eee891c26064",
+    "src/config_layer/config_builder.py": "d27dca3909a70f6cf2f5c050b23875a8f48eef541db8b91e4f4f6b79e4fd4c93",
+    "src/config_layer/production_config.py": "8555bd5e1ddf2fbe721e6c1926c7ee64fa94a6782035aa004ef8e478b2e7e05c"
+  },
+  "comparison_spec_sha256": "c3c7a987b0c0dfae1b24a291059e17f93c1c91764809044f374e4609fcff9b77",
+  "validation": {
+    "same_bar_outcomes_not_used_for_signal": true,
+    "fill_bar_included_in_forward_outcomes": true,
+    "all_opportunities_40_forward_bars": true,
+    "tp_net_rr_exact": true,
+    "planned_loss_within_budget": true,
+    "money_does_not_use_rounded_rr": true
+  },
+  "limits": [
+    "Synthetic mean/bounded cost assumptions; no observed quotes or real fills.",
+    "Commission/swap excluded, margin unknown.",
+    "Frozen engine signal stream replay, not hypothetical-trade feedback into state machine.",
+    "All source period previously seen; no OOS economics."
+  ],
+  "primary_spec_frozen_before_outcomes": true,
+  "secondary_sensitivity_status": "Additional exploration, not preregistered in primary comparison-spec.",
+  "verification": {
+    "canonical_targeted_tests_passed": 39,
+    "independent_ledger_reconciliation": "24 account combinations passed",
+    "documentation_baseline_passed": 17,
+    "baseline_warning": "Pre-existing stale findings"
+  },
+  "evidence_hashes": {
+    "comparison-spec.json": "c3c7a987b0c0dfae1b24a291059e17f93c1c91764809044f374e4609fcff9b77",
+    "signals.json": "9ea84035f9ae5dd82e202d29725360bcc1bf608e4f958ab9d87afb527f4b3652",
+    "candidates.csv": "368e54a6c5081ffd87827ae807adba65ab55e4bfa8b92277ab97ee3b4d055b9f",
+    "trades.csv": "3a46a298ace808eeaad28813e0c349743a95454b32be69dcd3565692df4e4351",
+    "summary.json": "b6544784d18776f2618f59a0ce7331902fc068d831e8f9faa5305ebd496f8f55",
+    "calculation-transcript.md": "6bb1528076d78692c2e23c1fda286e02d0e085aa48dbedca0337e269153557be"
+  }
+}

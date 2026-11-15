@@ -1,0 +1,127 @@
+"""Once-only frozen historical RR grid. No source fitting or altered entry/stop populations."""
+import ast,hashlib,json,logging,math,subprocess,sys
+from pathlib import Path
+from collections import Counter,defaultdict
+from copy import deepcopy
+import numpy as np
+ROOT=Path.cwd();OUT=ROOT/'docs/analysis/evidence/htf-rr-grid-2026-10-14'
+sys.path.insert(0,str(ROOT/'src'))
+from research.oracle.htf_fixed_rr import admitted_inputs,policy_from,plan_candidate,walk,ADAPTER_ID
+from runtime.backtest_v2 import CandleLoader
+from core.position_sizing import size_trade_lots,usd_quote_pnl_inr
+from identity.hashes import canonical_json_hash
+logging.disable(logging.CRITICAL)
+assert not (OUT/'paired.json').exists(),'Once-only frozen market comparison already exists'
+assert not subprocess.check_output(['git','diff','--name-only','--','src','configs']).strip(),'uncommitted source/config'
+validation=json.loads((OUT/'validation.json').read_text(encoding='utf-8'));assert validation['status']=='PASS'
+rows,matrix,binding=admitted_inputs(ROOT)
+assert len(rows)==666
+assert binding['candidate_rows_sha256']=='823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a'
+SPEC=json.loads((ROOT/'docs/research/htf-rr-grid-v1/specification.json').read_text(encoding='utf-8'))
+PLAN=json.loads((ROOT/binding['cost_plan']).read_text(encoding='utf-8'))
+ACCOUNTS={a['id']:a for a in json.loads((ROOT/binding['account_spec']).read_text(encoding='utf-8'))['risk']['accounts']}
+SCENARIOS={s['id']:s for s in PLAN['cost_scenarios']}
+BARS=list(CandleLoader(str(ROOT/binding['data']['path']),'XAUUSD').stream())
+LOOK={b.timestamp.isoformat():i for i,b in enumerate(BARS)}
+assert len(BARS)==2300
+OLD=json.loads((ROOT/'docs/analysis/evidence/htf-range-discovery-2026-10-14/results.json').read_text(encoding='utf-8'))
+producer=ROOT/binding['producer_method'];tree=ast.parse(producer.read_text(encoding='utf-8'))
+functions={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+book_loop=next(n for n in tree.body if isinstance(n,ast.For) and 'PORTFOLIOS.append(' in ast.unparse(n))
+selected={(r['tf'],r['side']):dict(feature=r['feature'],operator=r['op'],threshold=r['cut']) for r in SPEC['frozen_gates']['selected_rules']}
+ns=dict(np=np,defaultdict=defaultdict,SCENARIOS=SCENARIOS,ACCOUNTS=ACCOUNTS,SELECTED=selected,
+ DECL=json.loads((ROOT/'docs/analysis/evidence/htf-range-discovery-2026-10-14/declaration.json').read_text(encoding='utf-8')),
+ size_trade_lots=size_trade_lots,usd_quote_pnl_inr=usd_quote_pnl_inr)
+for name in ['cash','qualifies']:
+ exec(compile(ast.fix_missing_locations(ast.Module(body=[functions[name]],type_ignores=[])),str(producer),'exec'),ns)
+def dump(name,obj):
+ p=OUT/name;assert not p.exists(),name
+ p.write_bytes((json.dumps(obj,indent=2,allow_nan=False,default=str)+'\n').encode())
+def compare(old,new,path=''):
+ if isinstance(old,dict):
+  for k,v in old.items():
+   assert k in new,(path,k,'missing')
+   compare(v,new[k],path+'.'+k)
+ elif isinstance(old,list):
+  assert len(old)==len(new),(path,len(old),len(new))
+  for i,(a,b) in enumerate(zip(old,new)):compare(a,b,path+'['+str(i)+']')
+ elif isinstance(old,(int,float)) and not isinstance(old,bool):
+  tol=1e-6 if any(k in path for k in ['inr','capital_']) else (1e-10 if 'planned_net_rr' in path else 1e-8)
+  assert isinstance(new,(int,float)) and abs(old-new)<=tol,(path,old,new,tol)
+ else:assert old==new,(path,old,new)
+def run(m):
+ labels=[];policies={c:policy_from(ROOT,s) for c,s in SCENARIOS.items()}
+ for r in rows:
+  row=deepcopy(r);row['source_commit']=binding['source_commit'];row['input_fingerprint']=binding['candidate_rows_sha256'];ei=LOOK[r['entry_at']];pol=policies[r['cost']]
+  plan=plan_candidate(row,BARS[ei].open,m,pol,ei)
+  row.update(target=plan['target'],planned_net_rr=plan['planned_net_rr'])
+  row.update(walk(row,row['target'],BARS,ei,pol))
+  row['legal_initial_accounts']={}
+  for aid,a in ACCOUNTS.items():
+   budget=a['capital']*a['risk_fraction'] if a.get('compounding') else a['risk_budget']
+   lots,reject=size_trade_lots(budget,84,row['ordinary_loss_price'],100,.01,.01,10)
+   row['legal_initial_accounts'][aid]=dict(lots=lots,reject=reject,net_inr=usd_quote_pnl_inr(row['net_price'],100,lots,84) if lots is not None and row['status']=='SETTLED' else None)
+  labels.append(row)
+ ns['LABELS']=labels;ns['PORTFOLIOS']=[]
+ exec(compile(ast.fix_missing_locations(ast.Module(body=[book_loop],type_ignores=[])),str(producer),'exec'),ns)
+ books=ns['PORTFOLIOS'];assert len(books)==90
+ print('RR',m,'LABELS',dict(Counter(r['status'] for r in labels)),'BOOKS',len(books),flush=True)
+ return labels,books
+labels15,books15=run(1.5)
+try:
+ assert len(OLD['labels'])==len(labels15)==666 and len(OLD['portfolios'])==len(books15)==90
+ for a,b in zip(OLD['labels'],labels15):compare(a,b,a['id'])
+ for a,b in zip(OLD['portfolios'],books15):compare(a,b,str((a['timeframe'],a['cost'],a['account'],a['arm'])))
+ parity=dict(status='PASS',labels=666,books=90,comparison='All original fields, economic events, times, costs, funding, lots, cash, rejects and censors; declared tolerances',source_commit=binding['source_commit'])
+ dump('parity.json',parity)
+except Exception as e:
+ dump('parity.json',dict(status='FAIL',error=str(e),source_commit=binding['source_commit']))
+ raise
+ALL_LABELS=[];ALL_BOOKS=[]
+for m,pre in [(1.5,(labels15,books15)),(3,None),(5,None)]:
+ labels,books=pre if pre is not None else run(m)
+ byid={r['id']:r for r in labels}
+ for r in labels:r['RR']=m
+ for b in books:
+  b['RR']=m;b['settled_trades']=len(b['trades']);b['entered_positions']=len(b['trades'])+int(b['unresolved'] is not None)
+  for t in b['trades']:
+   source=byid[t['label_id']];t['carry_price']=source['carry_price'];t['duration_bars']=source['duration_bars'];t['event_owner']=source['event_owner']
+   t['budget_excess_inr']=max(0.,-t['net_inr']-t['risk_budget'])
+   t['normalization']='net_ordinary_r'
+   assert abs(t['net_inr']-usd_quote_pnl_inr(source['net_price'],100,t['lots'],84))<1e-6
+  b['direction_contributions']={side:dict(settled=sum(t['direction']==side for t in b['trades']),wins=sum(t['direction']==side and t['net_inr']>0 for t in b['trades']),net_inr=sum(t['net_inr'] for t in b['trades'] if t['direction']==side)) for side in ['LONG','SHORT']}
+  b['actual_budget_overrun_count']=sum(t['budget_excess_inr']>1e-6 for t in b['trades'])
+  b['max_actual_budget_excess_inr']=max([t['budget_excess_inr'] for t in b['trades']]+[0.])
+  b['mean_hold_bars']=float(np.mean([t['duration_bars'] for t in b['trades']])) if b['trades'] else None
+  b['unresolved_mark']='NOT_COMPUTED; excluded from settled cash' if b['unresolved'] else None
+ ALL_LABELS.extend(labels);ALL_BOOKS.extend(books)
+assert len(ALL_LABELS)==1998 and len(ALL_BOOKS)==270
+assert len({(r['id'],r['RR']) for r in ALL_LABELS})==1998
+for r in rows:
+ variants=[x for x in ALL_LABELS if x['id']==r['id']]
+ assert len(variants)==3 and all(x['entry']==r['entry'] and x['stop']==r['stop'] and x['features']==r['features'] for x in variants)
+paired_groups=[]
+for rr in [1.5,3,5]:
+ for tf in ['H4','H8']:
+  for side in ['LONG','SHORT']:
+   for cost in SCENARIOS:
+    pop=[r for r in ALL_LABELS if r['RR']==rr and r['timeframe']==tf and r['direction']==side and r['cost']==cost]
+    settled=[r for r in pop if r['status']=='SETTLED']
+    paired_groups.append(dict(RR=rr,timeframe=tf,direction=side,cost=cost,total=len(pop),settled=len(settled),wins=sum(r['net_price']>0 for r in settled),unresolved=sum(r['status']=='UNRESOLVED' for r in pop),mean_settled_net_ordinary_r=float(np.mean([r['net_ordinary_r'] for r in settled])) if settled else None,oracle_steps=sum(r['oracle_steps'] for r in pop),ambiguous=sum(r['ambiguous_candles'] for r in pop)))
+common=[]
+for rr in [3,5]:
+ for tf in ['H4','H8']:
+  for side in ['LONG','SHORT']:
+   for cost in SCENARIOS:
+    a={r['id']:r for r in ALL_LABELS if r['RR']==1.5 and r['timeframe']==tf and r['direction']==side and r['cost']==cost}
+    b={r['id']:r for r in ALL_LABELS if r['RR']==rr and r['timeframe']==tf and r['direction']==side and r['cost']==cost}
+    ids=[i for i in a if a[i]['status']==b[i]['status']=='SETTLED']
+    common.append(dict(RR=rr,timeframe=tf,direction=side,cost=cost,total=len(a),common_settled=len(ids),mean_delta=float(np.mean([b[i]['net_ordinary_r']-a[i]['net_ordinary_r'] for i in ids])) if ids else None,basis='Common-settled subset diagnostic only; no full-population ranking'))
+summary=dict(status='COMPLETE_EXPOSED_HISTORICAL_GRID',adapter_id=ADAPTER_ID,source_commit=binding['source_commit'],paired_records=1998,portfolio_books=270,parity=parity,paired_groups=paired_groups,common_settled_diagnostics=common,books_with_unresolved=sum(b['unresolved'] is not None for b in ALL_BOOKS),paired_unresolved=sum(r['status']=='UNRESOLVED' for r in ALL_LABELS),native_reference_steps=sum(r['oracle_steps'] for r in ALL_LABELS),full_population_RR_ranking_allowed=False,economic_claims_allowed=False,forward_validation='NOT_RUN',selection_history='56 exposed feature cuts plus all270 portfolio cells; no refit or date extension')
+dump('paired.json',dict(basis='Overlapping candidate outcomes, not portfolio returns',rows=ALL_LABELS))
+dump('portfolios.json',dict(basis='Separate sequential books; settled cash separate from unresolved positions',rows=ALL_BOOKS))
+dump('summary.json',summary)
+validation.update(phase='ADAPTER_AND_HISTORICAL_GRID',market_grid='COMPLETE_EXPOSED_HISTORICAL_GRID',parity='PASS_666_LABELS_90_BOOKS',paired_records=1998,portfolio_books=270,economic_claims_allowed=False)
+validation['artifact_sha256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.iterdir() if p.is_file() and p.name!='validation.json'}
+(OUT/'validation.json').write_bytes((json.dumps(validation,indent=2)+'\n').encode())
+print('GRID_COMPLETE',json.dumps({k:summary[k] for k in ['paired_records','portfolio_books','paired_unresolved','books_with_unresolved','native_reference_steps']}),flush=True)

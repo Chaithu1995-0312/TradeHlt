@@ -1,0 +1,40 @@
+{
+  "change_id": "CH-sbr-july-august-trace-review-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/trace-review.json",
+    "docs/analysis/sbr-july-august-2026-trace-review.md",
+    "docs/governance/build_manifests/CH-sbr-july-august-trace-review-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-july-august-trace-review-2026-10-13.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "scope": "Recorded filled-trade review only",
+  "review_status": "PASS",
+  "cells": 18,
+  "trade_instances": 137,
+  "trace_checks": 1817,
+  "cost_identities": 137,
+  "failed_trace_checks": 0,
+  "forward_status": "UNTESTED",
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "85d6aae12922+77fd40c98bf5",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 5.21s"
+  },
+  "validation_problems": []
+}

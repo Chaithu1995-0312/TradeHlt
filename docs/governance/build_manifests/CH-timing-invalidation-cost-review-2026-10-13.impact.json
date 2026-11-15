@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-timing-invalidation-cost-review-2026-10-13",
+  "objective": "Trace cost assumptions and prior setup breaches; complete timing/invalidation and cost-accounting design without activating production behavior. Preserve original comparison, add interpretation correction.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/timing-invalidation-cost-review-2026-10-13.md",
+    "docs/analysis/evidence/timing-invalidation-cost-review-2026-10-13/trace.json",
+    "docs/analysis/evidence/timing-invalidation-cost-review-2026-10-13/calculation-transcript.md",
+    "docs/analysis/entry-stop-comparison-2026-10-13.md",
+    "docs/governance/build_manifests/CH-timing-invalidation-cost-review-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-timing-invalidation-cost-review-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Historical demo broker calibration source manifest absent in both checkouts; declared profile/factory are a conditional historical sensitivity, not verified live execution."
+    },
+    {
+      "blocking": false,
+      "question": "Actual order type, quote side and carry missing; no net profitability or production activation claim."
+    }
+  ],
+  "rollback_boundary": "Revert this documentation/evidence commit only."
+}

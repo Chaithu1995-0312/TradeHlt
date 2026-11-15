@@ -1,0 +1,21 @@
+{
+  "baseline_version": "v2_htfcrt_2026_08",
+  "corpus": "data/mt5/XAUUSD_W2026-07-06-to-2026-08-07.csv",
+  "baseline_head": "764cff60e88996042d082758070a7c6fc5b57826",
+  "active_config_sha256": "3e4606692a68d6a38159231f745dd9c3ceb4cb88ddedad90bb9987cb9245de51",
+  "decision_neutral_trace_off_vs_on": false,
+  "arm_a_result": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\replay_day1_20261012\\active_config_trace\\arm_a\\results\\run_20261012_181350_XAUUSD__20260706..20260807_v2_htfcrt_2026_08_7de09f62",
+  "arm_b_result": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\replay_day1_20261012\\active_config_trace\\arm_b\\results\\run_20261012_181416_XAUUSD__20260706..20260807_v2_htfcrt_2026_08_7de09f62",
+  "trace_schema": "2.0.0",
+  "streams": {
+    "streams\\XAUUSD_bar_structure.jsonl": {
+      "rows": 2300,
+      "sha256": "30f295cb677c4a4ac9cb04808e42e6a7a0dac645af3f3269de17615bfb6dcea1"
+    },
+    "streams\\XAUUSD_crt_construction.jsonl": {
+      "rows": 2300,
+      "sha256": "9c00b2173fc228a6d7d03bdb6be6bb2fc17825de6e076abff8e484d6914fe305"
+    }
+  },
+  "departure_from_legacy_command": "Uses the actual active config in both arms; legacy v4 full-config arm is stale (missing backtest.timeframe). No repository config was edited."
+}

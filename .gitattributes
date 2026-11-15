@@ -1,0 +1,37 @@
+# Preserve byte-identical frozen research declarations across checkouts.
+docs/research/short-break-retest-v1/*.json text eol=lf
+docs/research/short-break-retest-v1/*.md text eol=lf
+
+# SBR executed measurement artifacts have byte-bound result-log hashes.
+docs/analysis/evidence/sbr-measurement-2026-10-13/*.json text eol=lf
+configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json text eol=lf
+
+# Preserve historical replay declaration/evidence byte hashes.
+docs/analysis/evidence/sbr-july-august-2026-historical/*.json text eol=lf
+
+# Higher-timeframe discovery evidence byte identities.
+docs/analysis/evidence/htf-range-discovery-2026-10-14/* text eol=lf
+
+# Immutable HTF RR-grid declaration byte hashes.
+docs/research/htf-rr-grid-v1/* text eol=lf
+
+# Feature decode evidence byte identities.
+docs/analysis/evidence/all-frame-feature-decode-2026-10-14/* text eol=lf
+
+# Frozen HTF source/input companion byte identities.
+docs/research/htf-source-input-v1/* text eol=lf
+
+# HTF RR adapter and replay evidence byte identities.
+docs/research/htf-rr-adapter-v1/* text eol=lf
+docs/analysis/evidence/htf-rr-grid-2026-10-14/* text eol=lf
+
+# Preserve the historical RR report byte checksum across checkouts.
+docs/analysis/htf-rr-grid-2026-10-14.md text eol=lf
+
+# Immutable prospective HTF validation declaration byte hashes.
+docs/research/htf-forward-validation-v1/* text eol=lf
+docs/analysis/htf-3r-5r-trace-2026-10-14.md text eol=lf
+docs/analysis/htf-reachable-rr-2026-10-14.md text eol=lf
+docs/analysis/evidence/htf-reachable-rr-2026-10-14/* text eol=lf
+docs/analysis/htf-july22-july30-features.html text eol=lf
+docs/analysis/evidence/htf-feature-comparison-2026-10-14/* text eol=lf

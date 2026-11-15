@@ -1,0 +1,147 @@
+{
+  "strategy_id": "SBR-XAUUSD-M15-V1",
+  "version": "1.0.0",
+  "status": "FROZEN_RESEARCH_DESIGN",
+  "created_utc": "2026-10-13T11:09:45.495306+00:00",
+  "authorization": "Freeze specification and predeclare validation",
+  "source_design": {
+    "path": "docs/analysis/live-candle-design-review-2026-10-13.md",
+    "sha256": "3276fa6bae1bf044564f671e73bd253641dda3b08d43926a00ad015f3e604a92",
+    "commit": "05e3e9e2ad70c7b76b998b64c3471e44aa168158"
+  },
+  "instrument": "XAUUSD",
+  "child_timeframe": "M15",
+  "parent_timeframe": "calendar_H4",
+  "direction": "SHORT_OR_NO_TRADE",
+  "clock": "MT5_SERVER_NY_DST; per-file clock admission, DST-aware UTC+3/+2, never fixed UTC+3 across the test",
+  "quote_basis": "OHLC_BID_PROXY; Ask=Bid+scenario spread",
+  "parent": {
+    "authority": "features.parent_candle.ParentCandleBuilder",
+    "completed_only": true,
+    "require_16_complete_children": true,
+    "context": "latest completed H4 P and its completed predecessor Pprev known at break decision",
+    "rejection": [
+      "P.high>Pprev.high",
+      "P.close<Pprev.high",
+      "P.close<P.open"
+    ],
+    "level": "Freeze L=P.low at qualifying break"
+  },
+  "entry": {
+    "break_conditions": [
+      "previous_M15_close>=L",
+      "break_M15_close<L"
+    ],
+    "break_is_not_entry": true,
+    "retest": [
+      "strictly later than break",
+      "high>=L",
+      "close<L",
+      "close<open",
+      "open-close>=spread+entry_slip+max(stop_slip,market_exit_slip)+2*commission"
+    ],
+    "availability": "retest timestamp+15min; next available M15 OPEN quote only; no fill HLC",
+    "recheck": [
+      "Bid<L",
+      "Ask<frozen_SL",
+      "SL-E>0",
+      "signal body>=fill-time full friction",
+      "legal size and ordinary risk budget"
+    ],
+    "failed_order": "cancel episode; at most one order per break; new crossing required to rearm",
+    "concurrency": "one position; while open no new candidate or queued retroactive signal",
+    "identity": "instrument+H4_reference_timestamp+break_timestamp+SHORT",
+    "sessions": "ALL recognized sessions admitted; analysis only"
+  },
+  "cancellation": {
+    "closed_reclaim": "close>=L; wick alone does not invalidate",
+    "expiry": "new completed H4 makes unfilled old-reference candidate stale",
+    "gap": "consecutive M15 open-label gap>120min cancels unfilled candidate/order, including weekends",
+    "precedence": "parent close/reclaim/gap before retest or admission; never erase open position on gap"
+  },
+  "stop": {
+    "anchor": "closed retest Bid high",
+    "atr_authority": "config_layer.crt_engine_v2.RangeDetector.compute_atr(period=14); simple mean of trailing TR; no Wilder substitution",
+    "formula": "SL_Ask=H_retest_Bid+spread_at_signal+0.2*ATR_retest",
+    "buffer_atr": 0.2,
+    "freeze": "at signal decision; no widening at fill or later",
+    "extra_atr_floor": null,
+    "price_grid": "unrounded research levels as prior replay; no broker price-grid legality claim"
+  },
+  "prices": {
+    "entry": "E=next_Bid-entry_slip",
+    "risk": "R=SL-E>0",
+    "loss": "cSL=stop_slip+2*commission+carry_reserve",
+    "profit_cost": "cTP=market_exit_slip+2*commission+carry_reserve",
+    "net_rr": 1.5,
+    "target": "Q=1.5*(R+cSL)+cTP; TP_Ask=E-Q",
+    "target_freeze": "quote admission under formula prescribed before entry",
+    "not_equal_to": "SEM-039 frozen opposite-range TP; no future achievable maximum"
+  },
+  "exit": {
+    "intrabar": "Ask-side SL/TP, fill candle included; SL-first same-bar ambiguity",
+    "stop_gap": "reference=max(Ask_open,SL); fill=reference+stop_slip",
+    "target": "TP+market_exit_slip, no favorable gap improvement",
+    "reclaim": "if still open after intrabar walk and closed Bid close>=L: market exit at next Ask+market_exit_slip",
+    "pending_exit_precedence": "hard SL/TP trigger at next quote before queued thesis market exit",
+    "partial": false,
+    "trailing": false,
+    "time_stop": null,
+    "administrative": "predeclared fold-cutoff liquidation only; otherwise report unresolved positions"
+  },
+  "risk": {
+    "contract_size": 100,
+    "usd_inr": 84,
+    "lot_min": 0.01,
+    "lot_step": 0.01,
+    "lot_max": 10,
+    "authority": "core.position_sizing.size_trade_lots",
+    "constraint": "lots*100*84*(R+cSL)<=INR risk budget; ordinary loss, not gap guarantee",
+    "accounts": [
+      {
+        "id": "baseline",
+        "capital": 100000,
+        "risk_fraction": 0.01,
+        "compounding": true
+      },
+      {
+        "id": "A",
+        "capital": 1000000,
+        "allocation": 100000,
+        "risk_budget": 30000,
+        "compounding": false,
+        "note": "30% allocation risk is a comparison assumption"
+      },
+      {
+        "id": "B",
+        "capital": 100000,
+        "allocation": 10000,
+        "risk_budget": 3000,
+        "compounding": false,
+        "note": "specified30% allocation risk"
+      }
+    ]
+  },
+  "cost": {
+    "reference": "configs/research/reviewed_lifecycle_20261013.json",
+    "reference_sha256": "90e31104cddd3925d7aa462710df93f9c91c1deabb2428de888ddbaab8da6b9a",
+    "commission_per_side": 0.04,
+    "carry_reserve": 0,
+    "reserve_basis": "reviewed intraday-conditional proxy, not overnight guarantee",
+    "swap_long": -0.5759,
+    "swap_short": 0.39793,
+    "swap_clock": "broker-midnight proxy; Wednesday triple; actual historical charges UNKNOWN",
+    "accounting": "spread/entry slip in entry; exit slip in exit; commission and signed carry once",
+    "zero_swap_robustness": true
+  },
+  "implementation": {
+    "status": "NOT_IMPLEMENTED",
+    "requirements": [
+      "register new canonical entry/target/exit semantics and explicit opt-in config",
+      "bind exact runner path/code commit without substituting existing CRT formation or target",
+      "seal executable measurement contract linked to this immutable prereg before holdout outcomes",
+      "pass causal, cost, sizing, corpus and clock admission checks"
+    ],
+    "production": "unchanged"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "status": "VALIDATED_DECLARATION_ONLY",
+  "checks": [
+    {
+      "check": "entry window lies after declaration UTC date",
+      "status": "PASS"
+    },
+    {
+      "check": "scored period disjoint from SBR including final grace",
+      "status": "PASS"
+    },
+    {
+      "check": "warmup entry cutoff and exit-only follow-up ordered",
+      "status": "PASS"
+    },
+    {
+      "check": "reporting blocks exactly partition entry window",
+      "status": "PASS"
+    },
+    {
+      "check": "all inherited rule values unchanged",
+      "status": "PASS"
+    },
+    {
+      "check": "30 primary hypotheses and270books",
+      "status": "PASS"
+    },
+    {
+      "check": "same RR accounts costs arms",
+      "status": "PASS"
+    },
+    {
+      "check": "family alpha and lower quantile consistent",
+      "status": "PASS"
+    },
+    {
+      "check": "no future data hash clock approval or outcome fabricated",
+      "status": "PASS"
+    },
+    {
+      "check": "prior freeze unchanged: docs/research/htf-rr-grid-v1/freeze.json",
+      "status": "PASS"
+    },
+    {
+      "check": "prior freeze unchanged: docs/research/short-break-retest-v1/freeze.json",
+      "status": "PASS"
+    },
+    {
+      "check": "prior freeze unchanged: docs/research/htf-source-input-v1/freeze.json",
+      "status": "PASS"
+    },
+    {
+      "check": "numerical producer/profile pins match admitted source",
+      "status": "PASS"
+    }
+  ],
+  "design_check_count": 13,
+  "freeze_sha256": "e4bbaf168443d2bbae61954f6457f144ff1071cdaad99d55505ca08d791c77d7",
+  "market_outcomes": 0,
+  "future_data_read": false,
+  "runner_status": "NOT_BOUND",
+  "economic_claims_allowed": false,
+  "test_scope": "Static design/hash/date/matrix/algebra checks only; no statistical power, runtime execution or economic success claim."
+}

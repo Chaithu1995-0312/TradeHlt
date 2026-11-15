@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="760" viewBox="0 0 1800 760">
+<rect width="1800" height="760" fill="#0b0f19" />
+<line x1="212.50" y1="190.31" x2="212.50" y2="368.06" stroke="#9ca3af" stroke-width="1" />
+<rect x="124.15" y="217.34" width="176.70" height="102.49" fill="#e5e7eb" stroke="#9ca3af" stroke-width="0.6" />
+<line x1="497.50" y1="179.56" x2="497.50" y2="421.18" stroke="#9ca3af" stroke-width="1" />
+<rect x="409.15" y="201.58" width="176.70" height="211.56" fill="#111827" stroke="#9ca3af" stroke-width="0.6" />
+<line x1="782.50" y1="391.54" x2="782.50" y2="639.32" stroke="#9ca3af" stroke-width="1" />
+<rect x="694.15" y="413.56" width="176.70" height="202.69" fill="#111827" stroke="#9ca3af" stroke-width="0.6" />
+<line x1="1067.50" y1="484.01" x2="1067.50" y2="720.00" stroke="#9ca3af" stroke-width="1" />
+<rect x="979.15" y="616.25" width="176.70" height="5.95" fill="#111827" stroke="#9ca3af" stroke-width="0.6" />
+<line x1="1352.50" y1="111.30" x2="1352.50" y2="687.02" stroke="#9ca3af" stroke-width="1" />
+<rect x="1264.15" y="138.54" width="176.70" height="483.77" fill="#e5e7eb" stroke="#9ca3af" stroke-width="0.6" />
+<line x1="1637.50" y1="54.00" x2="1637.50" y2="519.08" stroke="#9ca3af" stroke-width="1" />
+<rect x="1549.15" y="138.44" width="176.70" height="284.94" fill="#111827" stroke="#9ca3af" stroke-width="0.6" />
+<text x="6" y="58.00" fill="#9ca3af" font-family="monospace" font-size="11">4180.52</text>
+<text x="6" y="391.00" fill="#9ca3af" font-family="monospace" font-size="11">4148.61</text>
+<text x="6" y="724.00" fill="#9ca3af" font-family="monospace" font-size="11">4116.71</text>
+<text x="70" y="18" fill="#e5e7eb" font-family="monospace" font-size="16">XAUUSD H4 · candles through 23:00 broker</text>
+<text x="70" y="33" fill="#e5e7eb" font-family="monospace" font-size="16">Closed H4 candles only</text>
+<line x1="1637.50" x2="1637.50" y1="54" y2="720" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 5" opacity="0.65" /><text x="212.50" y="737" fill="#a3afc2" font-family="monospace" font-size="13" text-anchor="middle">06 20:00</text><text x="497.50" y="737" fill="#a3afc2" font-family="monospace" font-size="13" text-anchor="middle">07 00:00</text><text x="782.50" y="737" fill="#a3afc2" font-family="monospace" font-size="13" text-anchor="middle">07 04:00</text><text x="1067.50" y="737" fill="#a3afc2" font-family="monospace" font-size="13" text-anchor="middle">07 08:00</text><text x="1352.50" y="737" fill="#a3afc2" font-family="monospace" font-size="13" text-anchor="middle">07 12:00</text><text x="1637.50" y="737" fill="#a3afc2" font-family="monospace" font-size="13" text-anchor="middle">07 16:00</text></svg>

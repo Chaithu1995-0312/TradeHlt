@@ -1,0 +1,59 @@
+{
+  "change_id": "CH-short-break-retest-implementation-2026-10-13",
+  "objective": "Implement the frozen SBR-XAUUSD-M15-V1 and NO_TOUCH_CONTROL as an explicit research_custom path; validate synthetic causal fixtures and all 18 exposed-development cells plus two repeats. Preserve immutable preregistration and reserved forward blindness. No production or economic success authority.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "src/research/short_break_retest.py",
+    "src/research/short_break_retest_development.py",
+    "tests/research/test_short_break_retest.py",
+    "tests/test_semantic_registry.py",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/short_break_retest.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "docs/memory/runtime-memory.md",
+    "docs/analysis/short-break-retest-development-2026-10-13.md",
+    "docs/analysis/evidence/short-break-retest-development-2026-10-13/summary.json",
+    "configs/research/short_break_retest_v1.executable-binding.json",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/governance/geometry_semantic_adjudication_summary.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-short-break-retest-implementation-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-short-break-retest-implementation-2026-10-13.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/research/test_short_break_retest.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Actual historical quotes/slippage/swap remain declared proxies. E-MT-00/27-class E-MT-01 and executable economic seal remain separate blockers to any holdout/economic claim; this development CLI must refuse forward periods."
+    }
+  ],
+  "rollback_boundary": "Revert implementation, SEM-040 and DEX-10 declarations, research binding and tests together; retain historical frozen preregistration.",
+  "prebuild_authorities": [
+    "Frozen specification/plan/freeze byte hashes",
+    "ParentCandleBuilder calendar H4; RangeDetector.compute_atr14; candle_math.body_size",
+    "ComponentCostModel and ReviewedExecution.carry proxy; canonical position sizing and INR cashflow",
+    "L1/L2/L3 corpus_gate and CandleLoader clock admission",
+    "SEM-039 is a different target/formation policy and remains unchanged",
+    "Baseline required checks 147 passed before edits (sbr-prechange.log)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "change_id": "CH-sbr-forward-readiness-2026-10-13",
+  "objective": "Record the verified temporal/data-admission blocker to the requested frozen forward validation. Audit only: no forward candles exist yet at the checked date; preserve fixed windows and sealed source. Do not claim a forward run completed.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/sbr-forward-readiness-2026-10-13.md",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-sbr-forward-readiness-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-forward-readiness-2026-10-13.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Forward period starts2026-10-14 broker time, after current2026-10-13. Missing future corpus/hash/clock admissions block replay, not this readiness record."
+    }
+  ],
+  "rollback_boundary": "Revert readiness record/log together; frozen declarations and measurement seal unchanged.",
+  "baseline": "17 documentation checks passed before edits"
+}

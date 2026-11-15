@@ -1,0 +1,44 @@
+{
+  "change_id": "CH-htf-adapter-source-binding-2026-10-14",
+  "objective": "Complete source admission for the existing registered HTF oracle adapter by explicitly pinning its five governance package dependencies, rejecting origin/hash drift, and committing a rebuilt v2 attestation. Reconstruct all666frozen inputs/3330gates; no altered-target market outcomes or production activation.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "src/research/oracle/htf_fixed_rr.py",
+    "tests/research/test_htf_fixed_rr.py",
+    "docs/research/htf-rr-adapter-v1/source-binding.json",
+    "docs/research/htf-rr-adapter-v1/README.md",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/declaration.json",
+    "docs/analysis/evidence/htf-rr-grid-2026-10-14/validation.json",
+    "docs/governance/build_manifests/CH-htf-adapter-source-binding-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-adapter-source-binding-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "baseline": "46adaptertestsPASS before edit; exact five missing dependencies reproduced via actual imported module origins; prior pre-market full gate345passed8warnings.",
+  "prebuild_search": {
+    "chain": "htf_fixed_rr imports governance.measurement_basis; governance.__init__ eagerly imports orchestrator, which imports bitnet_governance_executor/reflection_buffer_advanced/shadow_promotion_gate. No governance initializer or numerical producer change needed.",
+    "authorities": "Existing htf-source-input-v1 verifier; v2 validate_source_extension; original RR spec/oracle basis unchanged."
+  },
+  "unknowns": [],
+  "rollback_boundary": "Revert the bounded source guard/tests and v2 attestation together; retain rejected attempt. Original source-input/RR freezes untouched.",
+  "additional_checks": [
+    "tests/research/test_htf_fixed_rr.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_measurement_basis.py",
+    "tests/test_reviewed_lifecycle.py"
+  ],
+  "acceptance": [
+    "Fresh-process admitted_inputs reconstructs666rows and3330gates against committed source",
+    "Unlisted source and changed loaded source hash reject",
+    "Adapter/source-binding only; original broader grid manifest remains incomplete"
+  ]
+}

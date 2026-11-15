@@ -1,0 +1,76 @@
+import sys,json,copy,logging,dataclasses
+from pathlib import Path
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+logging.disable(logging.CRITICAL)
+root=Path.cwd();out=root/'docs/research/htf-source-input-v1';vp=out/'verify.txt'
+ns={'__name__':'binding_tests'};exec(compile(vp.read_text(encoding='utf-8'),str(vp),'exec'),ns)
+b=ns['read_json'](out/'binding.json');u=ns['read_json'](root/b['candidate_file'])['entries'];tests=[]
+def fail(name,fn,fragment):
+ try:fn()
+ except ValueError as e:
+  assert fragment in str(e),(name,str(e))
+  tests.append(dict(probe=name,expected='REJECT',status='PASS',reason=str(e)))
+ else:raise AssertionError('Accepted mutation: '+name)
+positive=ns['verify'](root)
+tests.append(dict(probe='complete committed input reconstruction',expected='PASS',status='PASS'))
+mutations=[
+ ('drop candidate',lambda r:r.pop(),'candidate count'),
+ ('reorder candidates',lambda r:r.reverse(),'candidate inputs'),
+ ('inject future target',lambda r:r[0].update(target=9999),'candidate inputs'),
+ ('inject future outcome',lambda r:r[0].update(net_r=5),'candidate inputs'),
+ ('relative ATR substitution',lambda r:r[0]['features'].update(atr_abs=r[0]['features']['atr_abs']/r[0]['signal_ohlc']['close']),'candidate inputs'),
+ ('legacy momentum substitution',lambda r:r[0]['features'].update(momentum_atr=r[0]['features']['momentum_atr']*r[0]['signal_ohlc']['close']),'candidate inputs'),
+ ('numeric trend input injected',lambda r:r[0]['features'].update(trend_bias=1),'candidate inputs'),
+ ('boolean encoded as integer',lambda r:r[0]['features'].update(bullish=0),'candidate inputs'),
+ ('missing prior reference zero-filled',lambda r:r[0]['features'].update(previous_high=0),'candidate inputs'),
+ ('later availability',lambda r:r[0].update(signal_available_at='2027-01-01T00:00:00'),'candidate inputs'),
+ ('wrong signal timeframe',lambda r:r[0].update(timeframe='M15'),'candidate inputs'),
+ ('entry changed',lambda r:r[0].update(entry=r[0]['entry']+.01),'candidate inputs'),
+ ('stop changed',lambda r:r[0].update(stop=r[0]['stop']-.01),'candidate inputs'),
+ ('risk distance changed',lambda r:r[0].update(ordinary_loss_price=1),'candidate inputs')]
+for name,mut,fragment in mutations:
+ rows=copy.deepcopy(u);mut(rows);fail(name,lambda rows=rows:ns['verify_rows'](rows,b),fragment)
+for name,mut in [
+ ('79-feature binding substituted',lambda c:c['diagnostic_schema'].update(version='9.0',dimension=79)),
+ ('feature order changed',lambda c:c['diagnostic_schema']['names'].reverse()),
+ ('target grid altered',lambda c:c.update(target_grid=[5,10])),
+ ('risk source changed',lambda c:c.update(account_spec='unbound.json')),
+ ('source hash edited',lambda c:c['source_sha256_lf'].update({'src/features/candle_math.py':'0'*64}))]:
+ c=copy.deepcopy(b);mut(c);fail(name,lambda c=c:ns['verify'](root,binding=c,rebuild=False),'binding fingerprint')
+fail('uncommitted shared checkout excluded',lambda:ns['verify_sources'](Path(r'D:\Tradelatest'),b),'source drift')
+fail('foreign executable origin',lambda:ns['verify_origins'](root,{'features.candle_math':NS(__file__=r'D:\Tradelatest\src\features\candle_math.py')}),'foreign module origin')
+original_read=Path.read_bytes
+for name,relative,fragment in [
+ ('executable source changed','src/features/candle_math.py','source drift'),
+ ('active config changed','configs/production/v2_htfcrt_2026_08.json','source drift'),
+ ('raw corpus changed',b['data']['path'],'corpus bytes')]:
+ target=(root/relative).resolve()
+ def altered(p,target=target):
+  data=original_read(p);return data+b' ' if p.resolve()==target else data
+ with patch.object(Path,'read_bytes',altered):fail(name,lambda:ns['verify_sources'](root,b),fragment)
+target=(root/b['admission_matrix_file']).resolve()
+def changed_matrix(p):
+ raw=original_read(p);return raw+b' ' if p.resolve()==target else raw
+with patch.object(Path,'read_bytes',changed_matrix),patch.dict(ns,{'verify_sources':lambda root,binding:None}):
+ fail('admission matrix bytes changed',lambda:ns['verify'](root,rebuild=False),'admission matrix bytes')
+from data_ingestion.ohlcv_schema import require_reviewed_clock
+clock=require_reviewed_clock(root/b['data']['path'])
+for name,changed in [('clock review removed',dataclasses.replace(clock,user_reviewed=False)),('clock timezone changed',dataclasses.replace(clock,timezone='UTC'))]:
+ with patch('data_ingestion.ohlcv_schema.require_reviewed_clock',return_value=changed):
+  fail(name,lambda:ns['reconstruct'](root,b),'clock identity')
+with patch('platform.python_version',return_value='9.9.9'):
+ fail('numeric runtime changed',lambda:ns['verify'](root,rebuild=False),'runtime version')
+target=(root/'src/features/candle_math.py').resolve()
+def crlf(p):
+ raw=original_read(p)
+ return raw.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n') if p.resolve()==target else raw
+with patch.object(Path,'read_bytes',crlf):
+ ns['verify_sources'](root,b)
+tests.append(dict(probe='declared source CRLF normalization',expected='PASS',status='PASS'))
+hash_only=ns['verify'](root,rebuild=False)
+assert hash_only['status']=='HASH_ONLY_NOT_REPLAY_ADMISSION' and not hash_only['reconstructed']
+tests.append(dict(probe='hash-only mode cannot admit replay',expected='PASS',status='PASS'))
+doc=dict(status='INPUT_IDENTITY_VALIDATED',scope='Source and candidate/admission inputs only',positive_reconstruction=positive,probes=tests,probe_count=len(tests),negative_rejections=sum(t['expected']=='REJECT' for t in tests),native_strategy_repair='NOT_PART_OF_THIS_IDENTITY',schema9_admission='EXCLUDED_FROM_FROZEN_V1',oracle_adapter_implemented=False,market_grid='NOT_RUN',economic_claims_allowed=False)
+(out/'validation.json').write_bytes((json.dumps(doc,indent=2)+'\n').encode())
+print(json.dumps(dict(status=doc['status'],probe_count=len(tests),negative_rejections=doc['negative_rejections'],positive=positive),indent=2))

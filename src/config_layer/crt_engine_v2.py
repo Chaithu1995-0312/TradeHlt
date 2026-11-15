@@ -3437,6 +3437,13 @@ class CRTEngine:
                 "entry_semantics='resting_order' is not supported with decider='resolver' "
                 "(mode C founds its RETEST outside the engine's RETEST commit)"
             )
+        self.reviewed_execution = reviewed_execution
+        if entry_semantics == 'reviewed_next_quote':
+            if (reviewed_execution is None or sl_anchor != 'sweep_extreme'
+                    or target_policy != 'structural_tp2' or decider != 'engine' or retest_stop_guard):
+                raise ValueError('reviewed_next_quote requires explicit policy, sweep_extreme, structural_tp2, engine decider and retest_stop_guard=False')
+        elif reviewed_execution is not None:
+            raise ValueError('reviewed_execution only belongs to reviewed_next_quote')
         self.entry_semantics = entry_semantics
         self._retest_stop_guard = retest_stop_guard
         # Mode C only: {bar timestamp (isoformat) -> founding row}. None until set_founding_map.
@@ -4256,8 +4263,20 @@ class CRTEngine:
             "action":       "NONE",
         }
 
+        # SEM-039 checks CLOSED validity/expiry before retest, approval or clock handling.
+        if self.reviewed_execution is not None:
+            _reviewed_reason = self.reviewed_execution.pre_bar(self, candle)
+            if _reviewed_reason:
+                action.update(action="REVIEWED_SETUP_ENDED", reason=_reviewed_reason,
+                              state_after=self.state.current_state.name)
+                return self._baseline_trace_finish(action)
+
         # ── Reset check ───────────────────────────────────────
-        should_reset, reset_reason = self.reset_lg.should_reset(self.state, candle, htf_candle_id)
+        if self.reviewed_execution is not None and self.reviewed_execution.setup is not None:
+            # Deliberate TRS-03 divergence: this hypothesis owns its frozen invalidation.
+            should_reset, reset_reason = False, ""
+        else:
+            should_reset, reset_reason = self.reset_lg.should_reset(self.state, candle, htf_candle_id)
         if should_reset:
             if self.state.active_trade and self.state.active_trade.status == "OPEN":
                 self.log.warning("Active trade aborted on reset.")
@@ -4582,7 +4601,19 @@ class CRTEngine:
                     else:
                         trade = self.executor.build_trade(self.state, self.risk)
                     if trade is None:
+                        if self.reviewed_execution is not None:
+                            self.reviewed_execution.record(
+                                self, candle, "REJECTED", self.executor.last_build_attempt.reason)
+                            self.reviewed_execution.setup = None
                         self._reject_failed_build(candle, _effective_S, action)
+                        return self._baseline_trace_finish(action)
+                    if self.reviewed_execution is not None:
+                        _ready = self.reviewed_execution.submit(
+                            self, candle, trade, _effective_S, _shadow_ctx, _shadow_disp_br)
+                        action.update(action="ORDER_READY" if _ready else "TRADE_BUILD_REJECTED",
+                                      reason="await_next_quote" if _ready else "reviewed_admission",
+                                      live_metrics=self.get_live_metrics(),
+                                      state_after=self.state.current_state.name)
                         return self._baseline_trace_finish(action)
                     self.sm.try_retest_to_execution(self.state, candle, self.ev_log)
 

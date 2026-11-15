@@ -1,0 +1,58 @@
+{
+  "status": "PREDECLARED_DESCRIPTIVE_EXPLORATION",
+  "economic_claims_allowed": false,
+  "source_head": "5b4c2ba2f18a7c407abbf2a5210bd2d65994ad75",
+  "dataset": "data/mt5/XAUUSD_W2026-07-06-to-2026-08-07.csv",
+  "dataset_sha256": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+  "population": "Engine displacement episodes whose decision bar is July 7 through August 6 inclusive; existing month already inspected, no untouched holdout. July 6 input history; August 7 may supply exit tail.",
+  "signal_source": "Recorded frozen run arm_b events, timestamp-joined to canonical candle source; verify normalized events match arm_a. Use recorded engine states, not resolver labels.",
+  "entries": [
+    "displacement_confirmation",
+    "retest_confirmation",
+    "soft_score_approval_before_session_filter"
+  ],
+  "soft_score_evidence": "A recorded off_session FILTER_REJECTED in the approved branch proves the score passed, but the full trade was rejected. Do not label as production approval.",
+  "stops": [
+    "displacement",
+    "sweep_extreme"
+  ],
+  "stop_source": "ExecutionEngine.stop_price with saved sweep/displacement and current decision ATR; initial stop fixed, minimum distance 0.2 ATR, no trail.",
+  "fill": "Next candle open plus directionally adverse half-spread and 0.05*decision ATR. Require next bar exactly 15 minutes after signal bar; no retrospective fills across gaps.",
+  "kernel_clock": "Signal.entry_index is the closed decision bar information cutoff; next-open fill bar is the first forward bar, included in full. Availability is decision bar timestamp +15 minutes. No next bar high/low enters selection or price planning.",
+  "cost": "Synthetic deterministic expected backtest settings: full spread =0.0002*fill reference open, slippage=0.05*decision ATR on each leg (mean of configured uniform [0,0.1ATR]); frozen at entry. Entry costs embedded in filled entry; exit costs deducted once. Commission and swap unmeasured, excluded explicitly. Not broker net profit.",
+  "target": "One full-position exit at target planned for exactly 1.5 net reward/net ordinary-stop loss under declared costs; no partial exits. No structural target existence gate; target reachability is measured, not assumed.",
+  "horizon": "40 forward observed candles from each next-open fill; different entry timings have shifted horizons. Report actual elapsed time and >15 minute gaps. Strictly later-bar stop then original-target touches within this horizon only; same-bar order ambiguous.",
+  "exit": "Canonical forward_walk intrabar_fixed, SL-first, gap-aware stop fill. Also observable_only to flag unidentifiable same-bar SL/TP order. Timeout at last close. No favorable TP gap fill.",
+  "accounts": [
+    {
+      "name": "A",
+      "capital_inr": 1000000,
+      "allocation_inr": 100000,
+      "allocation_risk": 0.3,
+      "assumption": "30% assumed for larger account as in prior design"
+    },
+    {
+      "name": "B",
+      "capital_inr": 100000,
+      "allocation_inr": 10000,
+      "allocation_risk": 0.3
+    }
+  ],
+  "sizing": "Canonical size_trade_lots with risk budget=30% allocation, distance=entry-to-effective-stop plus exit costs, contract100, FX84, lotstep/min0.01, max10. Fixed budgets, no compounding. Skip below minimum; do not round up.",
+  "portfolio": "One position per candidate/account. Skip a new entry whose fill precedes or equals the previous exit bar close. No pyramiding; keep independent opportunity outcomes separately. No affordability claim without leverage/margin.",
+  "metrics": [
+    "stage coverage",
+    "skips with reasons",
+    "TP/SL/timeouts",
+    "ambiguity",
+    "MFE/MAE",
+    "stop then original target later",
+    "net money under assumptions",
+    "realized drawdown",
+    "ordinary budget exposure",
+    "actual loss including gaps",
+    "matched-episode comparisons"
+  ],
+  "selection": "Report every combination without choosing parameters from this month or claiming a profitable strategy; paired comparisons restricted to episodes that reached each relevant stage.",
+  "production": "No trading code or production configuration changes. Existing session gate retained in production; hypothetical variants intentionally bypass downstream gates."
+}

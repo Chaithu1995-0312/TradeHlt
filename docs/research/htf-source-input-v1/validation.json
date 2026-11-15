@@ -1,0 +1,219 @@
+{
+  "status": "INPUT_IDENTITY_VALIDATED",
+  "scope": "Source and candidate/admission inputs only",
+  "positive_reconstruction": {
+    "status": "INPUT_BINDING_PASS",
+    "candidate_count": 666,
+    "candidate_rows_sha256": "823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a",
+    "source_commit": "d3394da943876331347b355a029dcaf5580fc3b0",
+    "reconstructed": true,
+    "admission_gate_count": 3330,
+    "runtime_origin_count": 122,
+    "oracle_adapter_implemented": false,
+    "economic_claims_allowed": false
+  },
+  "probes": [
+    {
+      "probe": "complete committed input reconstruction",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "probe": "drop candidate",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate count changed"
+    },
+    {
+      "probe": "reorder candidates",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "inject future target",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "inject future outcome",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "relative ATR substitution",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "legacy momentum substitution",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "numeric trend input injected",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "boolean encoded as integer",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "missing prior reference zero-filled",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "later availability",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "wrong signal timeframe",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "entry changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "stop changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "risk distance changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "candidate inputs changed/reordered"
+    },
+    {
+      "probe": "79-feature binding substituted",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "trusted binding fingerprint changed"
+    },
+    {
+      "probe": "feature order changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "trusted binding fingerprint changed"
+    },
+    {
+      "probe": "target grid altered",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "trusted binding fingerprint changed"
+    },
+    {
+      "probe": "risk source changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "trusted binding fingerprint changed"
+    },
+    {
+      "probe": "source hash edited",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "trusted binding fingerprint changed"
+    },
+    {
+      "probe": "uncommitted shared checkout excluded",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "source drift: configs/data_provenance/ohlcv_clock_registry.json"
+    },
+    {
+      "probe": "foreign executable origin",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "foreign module origin: features.candle_math"
+    },
+    {
+      "probe": "executable source changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "source drift: src/features/candle_math.py"
+    },
+    {
+      "probe": "active config changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "source drift: configs/production/v2_htfcrt_2026_08.json"
+    },
+    {
+      "probe": "raw corpus changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "corpus bytes changed"
+    },
+    {
+      "probe": "admission matrix bytes changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "admission matrix bytes changed"
+    },
+    {
+      "probe": "clock review removed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "clock identity changed: user_reviewed"
+    },
+    {
+      "probe": "clock timezone changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "clock identity changed: timezone"
+    },
+    {
+      "probe": "numeric runtime changed",
+      "expected": "REJECT",
+      "status": "PASS",
+      "reason": "numeric runtime version changed"
+    },
+    {
+      "probe": "declared source CRLF normalization",
+      "expected": "PASS",
+      "status": "PASS"
+    },
+    {
+      "probe": "hash-only mode cannot admit replay",
+      "expected": "PASS",
+      "status": "PASS"
+    }
+  ],
+  "probe_count": 31,
+  "negative_rejections": 28,
+  "native_strategy_repair": "NOT_PART_OF_THIS_IDENTITY",
+  "schema9_admission": "EXCLUDED_FROM_FROZEN_V1",
+  "oracle_adapter_implemented": false,
+  "market_grid": "NOT_RUN",
+  "economic_claims_allowed": false,
+  "hash_only_result": {
+    "status": "HASH_ONLY_NOT_REPLAY_ADMISSION",
+    "candidate_count": 666,
+    "candidate_rows_sha256": "823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a",
+    "source_commit": "d3394da943876331347b355a029dcaf5580fc3b0",
+    "reconstructed": false,
+    "admission_gate_count": null,
+    "runtime_origin_count": 0,
+    "oracle_adapter_implemented": false,
+    "economic_claims_allowed": false
+  },
+  "validation_runs": "30 full rejection/reconstruction checks plus focused hash-only admission check; probes.txt reproduces all31"
+}

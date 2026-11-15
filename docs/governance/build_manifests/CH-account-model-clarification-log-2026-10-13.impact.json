@@ -1,0 +1,19 @@
+{
+  "change_id": "CH-account-model-clarification-log-2026-10-13",
+  "objective": "Persist mandatory log for source-verified account/cost-model explanation. No configuration or behavior changes.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-account-model-clarification-log-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-account-model-clarification-log-2026-10-13.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert this log entry and manifests together."
+}

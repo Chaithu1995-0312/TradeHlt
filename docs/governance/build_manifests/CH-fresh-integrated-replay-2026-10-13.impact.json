@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-fresh-integrated-replay-2026-10-13",
+  "objective": "Capture current read-only broker evidence and run the existing integrated BacktestRunner; report reviewed timing/invalidation design coverage separately. No production redesign claimed.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY",
+    "CORPUS_AUTHORITY_CHANGE"
+  ],
+  "affected_files": [
+    "docs/analysis/fresh-integrated-replay-2026-10-13.md",
+    "docs/analysis/evidence/fresh-integrated-replay-2026-10-13/summary.json",
+    "docs/analysis/evidence/fresh-integrated-replay-2026-10-13/calculation-transcript.md",
+    "docs/analysis/evidence/fresh-integrated-replay-2026-10-13/replay-contract.json",
+    "docs/governance/build_manifests/CH-fresh-integrated-replay-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-fresh-integrated-replay-2026-10-13.completion.json",
+    "assistant_project.md",
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "docs/governance/dataset_identity_registry.json",
+    "docs/governance/datasets/XAUUSD_MT5_FRESH_20260921_20261012.json",
+    "docs/governance/CORPUS_AUTHORITY.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_corpus_authority_decisions.py",
+    "tests/test_current_findings.py",
+    "tests/test_dataset_registry.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_xauusd_phase1_frozen_candidate.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Human approved broker-server clock in this chat. The final input was confirmed unchanged. Market-entry/protective-SL/market-exit slippage remains unmeasured separately; report proxy sensitivity only."
+    }
+  ],
+  "rollback_boundary": "Revert documentation and new corpus/clock binding together; keep existing binding records and production configuration unchanged."
+}

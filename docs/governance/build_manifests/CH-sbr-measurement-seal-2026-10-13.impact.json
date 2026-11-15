@@ -1,0 +1,62 @@
+{
+  "change_id": "CH-sbr-measurement-seal-2026-10-13",
+  "objective": "Complete executable SBR E-MT-00 and all27 E-MT-01 failure-class adaptations using traced admitted development and nonzero synthetic paths. Implement frozen day-block net gates; seal separate MC instance and append a canonical result line. Immutable strategy/prereg unchanged; no reserved data reads, tuning or production activation.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "classification_note": "Research measurement decision/write path changes, no trading-rule changes. Uses the existing measurement_result_log API/schema to append a result; does not change the JSONL claim catalog, result-log surface semantics, ontology or frozen schema.",
+  "affected_files": [
+    "src/research/measurement/sbr_validation.py",
+    "src/research/measurement/sbr_fixtures.py",
+    "src/research/measurement/sbr_probes.py",
+    "src/research/measurement/sbr_seal.py",
+    "tests/research/test_sbr_measurement.py",
+    "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json",
+    "configs/research/measurement_result_log.jsonl",
+    ".gitattributes",
+    "docs/analysis/short-break-retest-measurement-2026-10-13.md",
+    "docs/current-findings.md",
+    "docs/memory/governance-memory.md",
+    "assistant_project.md",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/population_fingerprint.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/feature_parity.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/cashflow_rederive.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/cost_exit_fixtures.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/mt00.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/source_binding.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/seal.json",
+    "docs/governance/build_manifests/CH-sbr-measurement-seal-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-measurement-seal-2026-10-13.completion.json",
+    "docs/governance/MEASUREMENT_CONTRACT.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_measurement_contract.py",
+    "tests/test_measurement_result_log.py",
+    "tests/research/test_sbr_measurement.py",
+    "tests/research/test_short_break_retest.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Future candles and per-file clock/hash admissions not available/read; they block forward-economic conclusions, not synthetic/exposed pipeline conformance sealing. Historical quote/slippage/funding remain declared proxies."
+    }
+  ],
+  "rollback_boundary": "Revert new measurement modules/contracts/reports and scoped attributes together; retain append-only historical result line with an explicit superseding correction if a seal is invalidated. Never alter frozen SBR v1.",
+  "prebuild_authorities": [
+    "Frozen SBR specification/plan/MC/hash and SEM-040/DEX-10",
+    "MEASUREMENT_CONTRACT E0-E4 and27-class immutable matrix",
+    "Existing generic research.measurement.mt00 runner and canonical measurement_result_log API",
+    "Native SBR replay and development binding c38192d",
+    "Candle/ATR/lot/INR authorities called, not redefined",
+    "Prechange scoped floor:129 passed,3 existing failures (MC-VCRT schema and2 prior F083 artifact-hash audits)"
+  ]
+}

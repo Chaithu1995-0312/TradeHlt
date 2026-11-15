@@ -1,0 +1,62 @@
+{
+  "change_id": "CH-sbr-july-august-historical-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-historical-data-inventory-log-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-historical-data-inventory-log-2026-10-13.completion.json",
+    "docs/analysis/sbr-july-august-2026-historical.md",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/declaration.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/summary.json",
+    "docs/governance/build_manifests/CH-sbr-july-august-historical-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-july-august-historical-2026-10-13.completion.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/00_SBR_BASE_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/01_SBR_BASE_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/02_SBR_BASE_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/03_SBR_SPREAD_011_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/04_SBR_SPREAD_011_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/05_SBR_SPREAD_011_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/06_SBR_JOINT_TAIL_PROXY_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/07_SBR_JOINT_TAIL_PROXY_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/08_SBR_JOINT_TAIL_PROXY_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/09_NO_TOUCH_CONTROL_BASE_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/10_NO_TOUCH_CONTROL_BASE_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/11_NO_TOUCH_CONTROL_BASE_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/12_NO_TOUCH_CONTROL_SPREAD_011_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/13_NO_TOUCH_CONTROL_SPREAD_011_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/14_NO_TOUCH_CONTROL_SPREAD_011_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/15_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/16_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_A.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/17_NO_TOUCH_CONTROL_JOINT_TAIL_PROXY_B.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/18_SBR_BASE_baseline.json",
+    "docs/analysis/evidence/sbr-july-august-2026-historical/19_NO_TOUCH_CONTROL_BASE_baseline.json",
+    ".gitattributes"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "historical_execution_completed": true,
+  "forward_execution_completed": false,
+  "forward_status": "UNTESTED",
+  "cells": 18,
+  "repeats_identical": 2,
+  "saved_fingerprints_verified": 20,
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "351f38efd121+ee6a2f115cc3",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 3.19s"
+  },
+  "validation_problems": []
+}

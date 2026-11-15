@@ -1,0 +1,73 @@
+{
+  "change_id": "CH-crt-replay-match-2026-10-12",
+  "objective": "Complete the behavior-preserving resolver migration design and capture a one-month TradingView candle alignment evidence pack before runtime implementation.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/implementation_plan/crt-resolver-parity-and-narrated-replay-2026-10-12.md",
+    "docs/analysis/evidence/tradingview-2026-10-12/README.md",
+    "docs/analysis/evidence/tradingview-2026-10-12/capture-index.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/candle-comparison.csv",
+    "docs/governance/build_manifests/CH-crt-replay-match-2026-10-12.impact.json",
+    "docs/governance/build_manifests/CH-crt-replay-match-2026-10-12.completion.json",
+    "assistant_project.md",
+    "docs/analysis/evidence/tradingview-2026-10-12/15_m15_legible_00.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/15_m15_legible_00.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/16_m15_legible_01.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/16_m15_legible_01.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/17_m15_legible_02.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/17_m15_legible_02.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/18_m15_legible_03.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/18_m15_legible_03.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/19_m15_legible_04.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/19_m15_legible_04.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/20_m15_legible_05.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/20_m15_legible_05.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/21_m15_legible_06.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/21_m15_legible_06.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/22_m15_legible_07.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/22_m15_legible_07.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/23_m15_legible_08.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/23_m15_legible_08.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/24_m15_legible_09.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/24_m15_legible_09.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/25_m15_legible_10.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/25_m15_legible_10.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/26_m15_legible_11.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/26_m15_legible_11.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/27_m15_legible_12.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/27_m15_legible_12.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/28_m15_legible_13.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/28_m15_legible_13.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/29_m15_legible_14.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/29_m15_legible_14.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/30_m15_legible_15.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/30_m15_legible_15.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/31_m15_legible_16.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/31_m15_legible_16.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/32_m15_legible_17.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/32_m15_legible_17.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/33_m15_legible_18.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/33_m15_legible_18.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/34_m15_legible_19.png",
+    "docs/analysis/evidence/tradingview-2026-10-12/34_m15_legible_19.json",
+    "docs/analysis/evidence/tradingview-2026-10-12/.gitattributes"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Cause of the 18 session-opening OHLC differences between the saved engine corpus and TradingView; retain both feeds and adjudicate before semantic correctness claims."
+    },
+    {
+      "blocking": false,
+      "question": "Prospective replay narration and engine/resolver trace comparison have not yet been executed; this change provides the design and historical capture inputs."
+    }
+  ],
+  "rollback_boundary": "Revert only this documentation/evidence commit; runtime, configs, original branch/index, and prior screenshot packs are unchanged."
+}

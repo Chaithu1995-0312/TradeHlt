@@ -1,0 +1,323 @@
+{
+  "authority": {
+    "economic_admissible": false,
+    "note": "Separate executable SBR conformance contract linked to immutable prereg freeze25e957b78008ba2c1fbc55c7b6d20fd4ad54a659c8377951ea9f0666cfba146c. Historical F-xxx are not economic closure. Checks seal measurement machinery; no primary forward sample observed, so economic claims remain blocked.",
+    "requires_mt00_pass": true
+  },
+  "contract_id": "MC-SBR-XAUUSD-M15-EXEC-V1",
+  "costs": {
+    "code_entrypoint": "research.short_break_retest:ShortBreakRetest.settle; core.execution_costs; core.position_sizing",
+    "components": [
+      {
+        "applied_on": "entry",
+        "bps_or_formula": "All3 frozen scenarios in validation-plan; entry Bid-entry_slip, Ask=Bid+spread; no second spread haircut",
+        "name": "spread_and_entry_slip"
+      },
+      {
+        "applied_on": "exit",
+        "bps_or_formula": "positive adverse allowance in executable exit fill; target/reclaim/admin pay market allowance",
+        "name": "protective_or_market_exit_slip"
+      },
+      {
+        "applied_on": "round_trip",
+        "bps_or_formula": "0.04USD/oz per side, round-trip0.08, charged once",
+        "name": "commission"
+      },
+      {
+        "applied_on": "funding_interval",
+        "bps_or_formula": "current-rate broker-midnight proxy, short+0.39793/oz/night, Wed triple; zero-credit robustness required; actual charges UNKNOWN",
+        "name": "swap"
+      }
+    ],
+    "cost_model_id": "SBR_DECLARED_COMPONENT_PROXY_V1",
+    "gross_vs_net": {
+      "promotable": "net_only",
+      "report_gross": true,
+      "report_net": true
+    },
+    "success_gate_uses": "net"
+  },
+  "created_utc": "2026-10-13T11:09:45.495306+00:00",
+  "evidence_artifacts": {
+    "code_commit": null,
+    "contract_path": "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json",
+    "cost_exit_fixture_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/cost_exit_fixtures.json",
+    "data_snapshot_ids": [],
+    "feature_parity_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/feature_parity.json",
+    "label_rederive_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/cashflow_rederive.json",
+    "metric_compute_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json",
+    "mt00_report_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/mt00.json",
+    "mt01_mutation_coverage_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json",
+    "population_fingerprint_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/population_fingerprint.json",
+    "split_manifest_path": "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json"
+  },
+  "exits": {
+    "code_entrypoint": "research.short_break_retest:ShortBreakRetest.on_quote/on_close/settle",
+    "exit_family": "intrabar_fixed_sl_tp",
+    "exit_model_id": "SBR_FIXED_NET_RR_RECLAIM_V1",
+    "intrabar_rule": "Ask-side, SL-first ties, adverse gaps, fill bar included; SL/TP precede queued closed-reclaim exit",
+    "not_equal_to": [
+      "legacy approval-bar execution",
+      "SEM-039 frozen structural TP",
+      "future maximum target",
+      "limit-style zero target slippage"
+    ],
+    "parameters": {
+      "cutoff_exit": "first executable quote at/after fixed fold end within grace",
+      "net_rr": 1.5,
+      "partial": false,
+      "sl_buffer_atr": 0.2,
+      "specification": "specification.json",
+      "thesis_exit": "closed reclaim then next quote",
+      "trailing": false
+    }
+  },
+  "experiment_id": "E-SBR-XAUUSD-M15-V1",
+  "features": {
+    "builder_entrypoints": [
+      "features.parent_candle:ParentCandleBuilder",
+      "config_layer.crt_engine_v2:RangeDetector.compute_atr"
+    ],
+    "feature_ids": [
+      "FM-001",
+      "FM-074",
+      "FM-085",
+      "FM-086",
+      "FM-087",
+      "FM-088"
+    ],
+    "feature_set_id": "FS-SBR-XAUUSD-M15-V1",
+    "forbidden_aliases": [
+      "future_max_achievable_TP",
+      "resolver_or_engine_state_as_independent_truth",
+      "SEM-039 structural target as fixed-net-RR target"
+    ],
+    "formula_authority": "market_ontology",
+    "name_binding": {
+      "atr_absolute": {
+        "fm_id": "FM-074",
+        "formula_ref": "RangeDetector.compute_atr(period14), trailing mean TR",
+        "not_equal_to": [
+          "FM-041 close-relative ATR",
+          "Wilder ATR without parity"
+        ],
+        "units": "USD/oz"
+      },
+      "body": {
+        "fm_id": "FM-001",
+        "formula_ref": "canonical absolute body, signed bearish predicate separately specified",
+        "not_equal_to": [
+          "future return",
+          "expected profit"
+        ],
+        "units": "USD/oz"
+      },
+      "close": {
+        "fm_id": "FM-088",
+        "formula_ref": "admitted closed Bid close",
+        "not_equal_to": [
+          "future fill-bar close"
+        ],
+        "units": "USD/oz"
+      },
+      "high": {
+        "fm_id": "FM-086",
+        "formula_ref": "admitted closed Bid high",
+        "not_equal_to": [],
+        "units": "USD/oz"
+      },
+      "low": {
+        "fm_id": "FM-087",
+        "formula_ref": "admitted closed Bid low",
+        "not_equal_to": [],
+        "units": "USD/oz"
+      },
+      "open": {
+        "fm_id": "FM-085",
+        "formula_ref": "admitted closed Bid open",
+        "not_equal_to": [],
+        "units": "USD/oz"
+      }
+    },
+    "point_in_time_rule": "Closed OHLC/ATR only; calendar H4 projection emits completed16-child parents; the retest is strictly later than the break. Next quote only OPEN plus declared spread/slip; future HLC perturbations cannot change admission. Conditions and equality handling are frozen in specification.json; new entry semantics require registration before implementation."
+  },
+  "labels": {
+    "derivation_authority": "cashflow_ledger",
+    "horizon_bars": null,
+    "label_family": "cashflow",
+    "rederive_protocol": {
+      "enabled": true,
+      "matcher": "spec+corpus+account+cost+fold+break+fill timestamp+SHORT",
+      "min_agreement": 1,
+      "on_fail": "BLOCK_EXPERIMENT"
+    },
+    "sign_convention": "profit positive; short move E-exit_fill",
+    "stream_fields_banned_for_economic_claims": [
+      "opportunities.outcome",
+      "opportunities.rr",
+      "trade.rr_achieved",
+      "future_max_reach_without_stop"
+    ],
+    "y_definition": "netR=canonical net INR cashflow/(lots*100*84*(R+cSL)); price fills include spread/slips; only commissions and signed carry charged separately. Report full eligibility audit and daily clusters as declared plan."
+  },
+  "metrics": {
+    "authority_ladder": {
+      "info_not_value": true,
+      "insufficient_not_harmful": true,
+      "value_not_authority": true
+    },
+    "economic_metrics": [
+      "mean_net_R",
+      "daily SBR-control netR difference",
+      "net INR",
+      "PF",
+      "drawdown including marked equity",
+      "zero-swap expectancy",
+      "deflated Sharpe diagnostic,18local trials; full historical search count UNKNOWN"
+    ],
+    "forbidden_metric_substitutions": [
+      "gross_as_success",
+      "body_exceeds_cost_as_edge",
+      "detections_as_trade_count",
+      "zero_fills_as_profitability",
+      "cash_loss_reduced_by_unused_budget_as_edge",
+      "best_account_or_cost_cell_as_primary"
+    ],
+    "information_metrics": [
+      "body/friction ratio and setup geometry descriptive only",
+      "conditional fill/rejection rates; session labels descriptive only"
+    ],
+    "kill_criteria": "UNTESTED if unavailable; UNTRUSTED if trust/integrity fails; INSUFFICIENT if counts/precision/robustness inadequate; HARMFUL only trusted adequate data with95% upper bound net expectancy<0.",
+    "multiplicity": {
+      "control": "hierarchical_stage_gate",
+      "n_variants_preregistered": 18
+    },
+    "success_gate": "All conjunctions in immutable validation-plan.success_gate; primary pooled one-sided95% day-block lower bounds>0 for expectancy and incremental daily R, positive both folds and spread robustness, minimum100fills/30days; no post-hoc selection."
+  },
+  "pipeline_identity": {
+    "active_version_file": "configs/production/ACTIVE_VERSION (unchanged, not activation authority)",
+    "config_version_source": "Frozen SBR preregistration; exact executable code commit=93d52427e3476f6b10e970856ed84ab4e843581b; full hashes in feature_parity/source_binding; ACTIVE_VERSION is only ingestion authority",
+    "dataset_integrity_level": "L1_L2_L3",
+    "engine_gate_mode": "research_custom",
+    "expected_engines": [
+      "ShortBreakRetest"
+    ],
+    "feature_flags": {
+      "conformance_only": true,
+      "holdout_fetched": false,
+      "implementation_exists": true,
+      "session_filter": false,
+      "strategy_active": false,
+      "use_bitnet": false,
+      "use_fusion": false
+    },
+    "modules_explicitly_out_of_path": [
+      "src/config_layer/crt_engine_v2.py (CRT setup/target methods; ATR only participates)",
+      "src/core/engine_runner.py (fusion/BitNet behavior unused)"
+    ],
+    "modules_in_path": [
+      "src/research/short_break_retest.py",
+      "src/research/short_break_retest_development.py",
+      "src/features/parent_candle.py",
+      "src/features/candle_math.py",
+      "src/core/execution_costs.py",
+      "src/core/position_sizing.py",
+      "src/research/measurement/sbr_validation.py",
+      "src/data_ingestion/corpus_gate.py"
+    ]
+  },
+  "population": {
+    "calendar_window": {
+      "end": "2027-01-01 00:00:00",
+      "start": "2026-10-14 00:00:00",
+      "timezone": "approved broker server calendar with US DST transitions"
+    },
+    "detection_vs_trade": "hybrid_explicit",
+    "exclusion_rule": "Warmup, prior exposed/live development data and rejected detections are not OOS trades. No future-target labels. Every reject/unfilled/censor stays in audit. Any missing cutoff liquidation quote blocks success.",
+    "inclusion_rule": "Exactly frozen SBR and NO_TOUCH_CONTROL policies, all sessions, next-quote execution, one position, fixed cost/account cells. Success counts executed settled SBR baseline trades only.",
+    "instruments": [
+      "XAUUSD"
+    ],
+    "n_declared_min": 100,
+    "population_hash_inputs": [
+      "strategy_id",
+      "specification_sha256",
+      "validation_plan_sha256",
+      "corpus_sha256",
+      "code_commit",
+      "account_id",
+      "cost_scenario_id",
+      "fold_id",
+      "H4_reference_timestamp",
+      "break_timestamp",
+      "decision_available_at",
+      "fill_at",
+      "side",
+      "terminal_status"
+    ],
+    "timeframe": "M15",
+    "unit_of_analysis": "trade_decision"
+  },
+  "prohibited_substitutions": [
+    {
+      "forbidden": "counting detections as fills",
+      "historical_class": "FC-POP-DETECTION-AS-TRADE",
+      "surface": "population"
+    },
+    {
+      "forbidden": "using forming/future bars or Wilder ATR silently",
+      "historical_class": "FC-FEATURE-LOOKAHEAD-CENTER",
+      "surface": "features"
+    },
+    {
+      "forbidden": "using stream outcome or future maximum reach",
+      "historical_class": "FC-LABEL-STREAM-INCONSISTENT",
+      "surface": "labels"
+    },
+    {
+      "forbidden": "zero slip/free carry or charging spread twice",
+      "historical_class": "FC-COST-MODEL-SUBSTITUTION",
+      "surface": "costs"
+    },
+    {
+      "forbidden": "substituting a different exit kernel",
+      "historical_class": "FC-EXIT-PROXY-NOT-GOVERNING",
+      "surface": "exits"
+    },
+    {
+      "forbidden": "changing dates or leaking cross-fold outcomes",
+      "historical_class": "FC-SPLIT-OVERLAP-LEAKAGE",
+      "surface": "splits"
+    },
+    {
+      "forbidden": "gross or detection count as net success",
+      "historical_class": "FC-METRIC-STAT-AS-ECON",
+      "surface": "metrics"
+    },
+    {
+      "forbidden": "claiming full fusion for custom standalone path",
+      "historical_class": "FC-ENGINE-GATE-OFF-SUBSTITUTION",
+      "surface": "pipeline"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "splits": {
+    "embargo": "No training/OOS tuning. Development ends before2026-10-13; observed Oct13 quarantined; forward startsOct14. Warm200 past bars provide features only.",
+    "n_folds_or_windows": 2,
+    "oos_fraction_or_dates": "F1[2026-10-14,2026-11-16); F2[2026-11-16,2027-01-01), broker DST-aware",
+    "overlap_policy": "allow_with_block_bootstrap",
+    "purge": "No positions/candidates carried across folds; previous fold administrative exit at first next-window quote precedes any next-fold entry; no after-cutoff HLC read for liquidation.",
+    "scheme": "single_holdout_chronologic",
+    "seed": 20261013
+  },
+  "trust_status": {
+    "economic_claims_allowed": false,
+    "failing_probes": [],
+    "mt00": "PASS",
+    "mt01_matrix_coverage": "COMPLETE",
+    "open_risks_non_blocking": [
+      "Conformance seal only; forward data/clock admissions not yet available, primary sample untested.",
+      "Declared Bid/Ask/slippage/current swap proxies; no actual-fill or historical funding guarantee."
+    ]
+  }
+}

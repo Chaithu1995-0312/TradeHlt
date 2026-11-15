@@ -1,0 +1,84 @@
+{
+  "study_id": "EXPLORATORY-XAUUSD-H4-H8-RANGES-20261014",
+  "status": "EXPOSED_DEVELOPMENT_DISCOVERY",
+  "user_intent": "Find profitable LONGs and feature ranges; strategy decisions on H4/H8, M15 arithmetic; also SHORT range comparisons",
+  "corpus": "data/mt5/XAUUSD_W2026-07-06-to-2026-08-07.csv",
+  "sha256": "dcaf88a76b927d530924be4dc1f8dda4fcba431725099a8db4f1dfd806e8a78b",
+  "expected_rows": 2300,
+  "start": "2026-07-16T00:00:00",
+  "end_exclusive": "2026-08-08T00:00:00",
+  "aggregation": {
+    "H4": "ParentCandleBuilder H4, exact16 M15 labels required",
+    "H8": "Two adjacent complete H4s;00/08/16 broker calendar; canonical parent_candle._aggregate; no production H8 claim",
+    "incomplete": "exclude, never fill missing children",
+    "ATR14": "RangeDetector.compute_atr over trailing complete same-timeframe parents, >=15 parents; history prior to scoring available; no M15 ATR substitution"
+  },
+  "candidate_labels": "Every eligible closed H4/H8 signal candle in both directions, independent overlapping candidate labels; no portfolio return from summed labels",
+  "entry": "First available M15 OPEN at/after parent close, <=120minute delay; never current parent close fill",
+  "stop": "Signal parent low-0.2 parentATR LONG Bid stop; signal parent high+0.2 parentATR+spread SHORT Ask stop. Canonical ExecutionEngine.stop_price arithmetic adapter, no CRT displacement claim.",
+  "target": "At quote admission netordinaryRR1.5: distance1.5*(R+stop_slip+2commission)+market_slip+2commission; canonical fixed_r_target plus ReviewedExecution.plan check; planned RR tolerance1e-10; zero funding reserve explicitly conditional",
+  "exit": "M15 OPEN hard SL/TP first, then intrabar SL-first; canonical ReviewedExecution manage/exit_fill; no favorable TP gap; include entry candle; fixedSLTP, no reclaim/time/trail exit; unresolved at file end retained",
+  "carry": "Canonical ReviewedExecution.carry, saved long/short proxy, Wednesday triple; actual July/August historical charges UNKNOWN; show zero-credit sensitivity",
+  "context": "Previous adjacent complete SAME timeframe parent high/low; absent/gapped context missing, not invented",
+  "features": [
+    "FM-001 body",
+    "FM-002 candle_range",
+    "FM-010 body_ratio",
+    "FM-011 upper_wick_ratio",
+    "FM-012 lower_wick_ratio",
+    "FM-020 clipped body/ATR strength",
+    "FM-031 close-change/ATR momentum",
+    "FM-074 absolute ATR14 context",
+    "signal candle side",
+    "previous range high/low; breakout/sweep-reclaim tags"
+  ],
+  "families": {
+    "BREAKOUT": "LONG bullish close>previous.high; SHORT bearish close<previous.low; body>=fullfriction",
+    "SWEEP_RECLAIM": "LONG bullish low<previous.low and close>previous.low; SHORT bearish high>previous.high and close<previous.high; body>=fullfriction",
+    "control": "ALL_DIRECTION: all candidates, each direction independently"
+  },
+  "portfolio": "One position per cell, fresh HTF signals while flat; no immediate reversal or forced alternation; skip signal if its availability <= prior exit availability; account risk re-evaluated from realized capital; include both directions for each range family",
+  "cost_scenarios": "BASE,SPREAD_011,JOINT_TAIL_PROXY from immutable SBR plan; no changes",
+  "accounts": "baseline current-equity1%, A fixed30k, B fixed3k from immutable SBR spec; allocation not margin cap",
+  "discovery_budget": {
+    "features_and_cuts": {
+      "body_ratio": [
+        0.33,
+        0.66
+      ],
+      "rejection_wick_ratio": [
+        0.2,
+        0.5
+      ],
+      "body_strength": [
+        0.5,
+        1
+      ],
+      "momentum_atr": [
+        0
+      ]
+    },
+    "operators": [
+      "<=",
+      ">="
+    ],
+    "rules_per_timeframe_direction": 14,
+    "total_univariate_rules": 56,
+    "minimum_settled_candidate_labels": 12,
+    "selection": "Highest same-sample mean netR among declared cuts; ties larger count then lexical ID; no repeat tuning or window extensions",
+    "selected_rule_followup": "Once-only nonoverlapping LONG and SHORT portfolio replay per timeframe, same exposed period; resubstitution only, no OOS/production/edge claim"
+  },
+  "feature_ranges": "For every timeframe/direction/outcome include min,q10,q25,median,q75,q90,max and sample counts; compare net winners vs losers; censor separately",
+  "validation": "Synthetic quote-side/cost/gap/open-before-intrabar fixtures; HTF prefix causality; feature prefix invariance; independent cash rederive; existing canonical implementation tests; no new measurement seal or forward validation claim",
+  "forward": "Original SBR frozen declarations and data untouched",
+  "economic_claims_allowed": false,
+  "portfolio_arms": [
+    "BREAKOUT_BOTH",
+    "SWEEP_RECLAIM_BOTH",
+    "ALL_LONG_CONTROL",
+    "ALL_SHORT_CONTROL"
+  ],
+  "portfolio_cells": 72,
+  "selected_rule_portfolio_cells": 18,
+  "simultaneous_opposite_signals": "Skip both when two directions qualify at identical quote availability; no hindsight priority"
+}

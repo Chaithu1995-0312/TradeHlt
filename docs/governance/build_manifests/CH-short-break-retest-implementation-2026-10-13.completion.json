@@ -1,0 +1,106 @@
+{
+  "change_id": "CH-short-break-retest-implementation-2026-10-13",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "SEMANTIC_REGISTRY_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "src/research/short_break_retest.py",
+    "src/research/short_break_retest_development.py",
+    "tests/research/test_short_break_retest.py",
+    "tests/test_semantic_registry.py",
+    "configs/formulas/market_ontology.yaml",
+    "configs/formulas/concept_contracts.yaml",
+    "configs/formulas/representation_registry/short_break_retest.yaml",
+    "docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "docs/memory/runtime-memory.md",
+    "docs/analysis/short-break-retest-development-2026-10-13.md",
+    "docs/analysis/evidence/short-break-retest-development-2026-10-13/summary.json",
+    "configs/research/short_break_retest_v1.executable-binding.json",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "docs/governance/geometry_semantic_adjudication_summary.json",
+    "assistant_project.md",
+    "docs/governance/build_manifests/CH-short-break-retest-implementation-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-short-break-retest-implementation-2026-10-13.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/research/test_short_break_retest.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "scope": "Frozen SBR research adapter and exposed-development validation only; not forward/economic completion.",
+  "baseline": {
+    "required_checks": "147 passed,8 warnings,286.06s",
+    "recorded_full_floor": "840 passed,4 skipped,11 failed (unchanged source baseline from prior admission-stop comparison completion)"
+  },
+  "focused_validation": {
+    "strategy_and_semantics": "90 passed,9.86s;66 strategy fixtures and24 semantic registry tests",
+    "semantic_validators": "validate_all()==[]; validate_semantic_registry()==[]",
+    "development_cells": 18,
+    "exact_repeats": 2,
+    "independent_batch_formation_matches": true,
+    "economic_claims_allowed": false,
+    "mt00": "UNRUN",
+    "mt01": "UNRUN",
+    "forward_data": "NOT_READ",
+    "grounding": {
+      "SEM-040": "GROUNDED",
+      "DEX-10": "GROUNDED",
+      "short_break_retest:ShortBreakRetest": "GROUNDED"
+    }
+  },
+  "full_floor": {
+    "passed": 840,
+    "skipped": 4,
+    "failed": 11,
+    "warnings": 35,
+    "duration_seconds": 648.45,
+    "failures": [
+      "tests/governance/test_archive_manifests.py::test_repository_archive_ledger_is_clean",
+      "tests/governance/test_schema_version_registry.py::test_schema_version_symbol_census_is_fully_accounted_for",
+      "tests/test_session_log.py::test_session_log_entry_count_is_bounded",
+      "tests/test_model_paths_literals.py::test_no_new_unauthorized_models_path_literals",
+      "tests/test_model_paths_literals.py::test_debt_is_exact_match_ratchet",
+      "tests/test_model_paths_literals.py::test_scanner_cli_exits_zero",
+      "tests/test_script_registry.py::test_grandfather_paths_match_stubs",
+      "tests/test_script_registry.py::test_grandfather_ratchet_live_universe",
+      "tests/test_measurement_result_log.py::test_every_scanned_instance_is_f083_honest",
+      "tests/test_measurement_result_log.py::test_unrun_needs_no_result_line",
+      "tests/test_corpus_read_lint.py::test_floor_is_green"
+    ],
+    "exact_failure_set_matches_baseline": true,
+    "disposition": "Whole floor remains RED on recorded pre-existing failures; no unrelated debt repaired."
+  },
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "fcea14f18eeb+d25da23222f0",
+    "required_checks": [
+      "tests/test_construction_protocol.py",
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_geometry_census.py",
+      "tests/test_semantic_grounding.py",
+      "tests/test_semantic_registry.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n148 passed, 8 warnings in 218.12s (0:03:38)"
+  },
+  "validation_problems": []
+}

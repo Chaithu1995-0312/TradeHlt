@@ -1,0 +1,2943 @@
+{
+  "data": {
+    "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "rows": 1469,
+    "evaluation_rows": 1009,
+    "preceding_context_rows": 460,
+    "engine_warmup_candles": 78,
+    "evaluation_start": "2026-09-28",
+    "clock": "User approved MT5_SERVER_NY_DST; broker labels UTC+3 for period"
+  },
+  "profile": {
+    "min_net_rr": 1.5,
+    "quote_basis": "OHLC_BID_PROXY",
+    "market_exit_slippage": 0.09,
+    "carry_reserve": 0.0,
+    "carry_reserve_basis": "ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE",
+    "swap_triple_weekday": 2,
+    "cost": {
+      "half_spread": 0.045,
+      "commission": 0.04,
+      "entry_slippage": 0.09,
+      "stop_slippage": 0.09,
+      "swap_long_per_night": -0.5759,
+      "swap_short_per_night": 0.39793,
+      "instrument": "XAUUSD",
+      "source": "October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy",
+      "status": "MEASURED",
+      "entry_slippage_basis": "PROXY_FROM_STOP"
+    }
+  },
+  "parity": {
+    "reviewed_repeat_with_observers": "PASS",
+    "legacy_trades_and_events_vs_5f26e23": "PASS",
+    "trade_excluded_metadata": [
+      "run_id",
+      "execution_intent_id",
+      "execution_trace.decision_trace_id"
+    ],
+    "event_excluded_metadata": [
+      "run_id",
+      "identity_status",
+      "decision_trace_id",
+      "artifact_timestamp"
+    ]
+  },
+  "arms": {
+    "fresh_final": {
+      "run_path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\reviewed_lifecycle_20261013\\fresh_final_acceptance\\results\\run_20261013_054640_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "summary": {
+        "instrument": "XAUUSD",
+        "total_candles": 1469,
+        "gap_resets": 3,
+        "total_setups": 2,
+        "approved_trades": 1,
+        "rejected_trades": 1,
+        "approval_rate": 0.5,
+        "win_rate": 0.0,
+        "avg_rr_net": -1.0,
+        "total_pnl_rr_raw": -0.6426,
+        "total_pnl_rr_net": -1.0,
+        "max_drawdown_rr": 1.0,
+        "max_drawdown_pct": 0.0099,
+        "max_win_streak": 0,
+        "max_loss_streak": 1,
+        "tp1_hits": 0,
+        "tp2_hits": 0,
+        "avg_trade_duration": 0.0,
+        "rejection_reasons": {
+          "trade_build_rejected:structural_tp2_too_close": 1
+        },
+        "state_distribution": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "monthly_pnl": {
+          "2026-10": -1.0
+        },
+        "capital_curve": {
+          "initial_capital": 100000.0,
+          "final_capital": 99012.88,
+          "total_return_pct": -0.0099,
+          "max_drawdown_pct": 0.0099,
+          "current_drawdown_pct": 0.0099,
+          "peak_capital": 100000.0,
+          "equity_curve_len": 2
+        },
+        "distribution": {
+          "session_breakdown": {
+            "LONDON": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0,
+              "avg_rr": -1.0
+            }
+          },
+          "day_of_week_breakdown": {
+            "Monday": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0
+            }
+          },
+          "best_hour_utc": 8,
+          "worst_hour_utc": 8,
+          "rolling_win_rate": [],
+          "loss_clustering_score": 0.0,
+          "score_outcome_corr": 0.0,
+          "best_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "worst_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "cost_analysis": {
+            "total_slippage_pips": 18.0,
+            "total_spread_pips": 9.0,
+            "avg_cost_per_trade": 27.0,
+            "raw_vs_net_pnl_rr_delta": 0.3574
+          },
+          "goal_report": {
+            "enabled": true,
+            "enforced": false,
+            "goal_id": "G001",
+            "decision": "FAIL",
+            "criteria": [
+              {
+                "name": "trades_per_month_min",
+                "comparator": ">=",
+                "target": 20.0,
+                "actual": 1.987747,
+                "gap": -18.012253,
+                "status": "FAIL"
+              },
+              {
+                "name": "trades_per_month_max",
+                "comparator": "<=",
+                "target": 80.0,
+                "actual": 1.987747,
+                "gap": 78.012253,
+                "status": "PASS"
+              },
+              {
+                "name": "avg_rr_min",
+                "comparator": ">=",
+                "target": 2.0,
+                "actual": -1.0,
+                "gap": -3.0,
+                "status": "FAIL"
+              },
+              {
+                "name": "win_rate_min",
+                "comparator": ">=",
+                "target": 0.35,
+                "actual": 0.0,
+                "gap": -0.35,
+                "status": "FAIL"
+              },
+              {
+                "name": "max_drawdown_pct_max",
+                "comparator": "<=",
+                "target": 0.1,
+                "actual": 0.009871,
+                "gap": 0.090129,
+                "status": "PASS"
+              },
+              {
+                "name": "expectancy_r_min",
+                "comparator": ">=",
+                "target": 0.2,
+                "actual": -1.0,
+                "gap": -1.2,
+                "status": "FAIL"
+              }
+            ]
+          },
+          "metrics_v2": {
+            "rr": {
+              "avg_realized_rr": -1.0,
+              "avg_planned_rr": 27.872872,
+              "median_rr": -1.0,
+              "rr_p10": -1.0,
+              "rr_p50": -1.0,
+              "rr_p90": -1.0
+            },
+            "concentration": {
+              "largest_winner_rr": 0.0,
+              "largest_loser_rr": -1.0,
+              "top5_win_contribution_pct": null
+            },
+            "distribution": {
+              "trades_per_week": 0.457454,
+              "trades_per_month": 1.987747,
+              "trades_per_session": {
+                "LONDON": 1
+              },
+              "median_duration": 0.0
+            },
+            "survival": {
+              "median_capture_ratio": -0.187846,
+              "median_giveback": 1.187846,
+              "median_bars_to_peak": 1.0,
+              "mfe_rr_p50": 5.323496,
+              "mfe_rr_p90": 5.323496,
+              "mae_rr_p50": -8.31101,
+              "mae_rr_p90": -8.31101
+            },
+            "efficiency": {
+              "median_time_efficiency": null,
+              "time_efficiency_p90": null,
+              "median_adverse_efficiency": 1.561194
+            }
+          },
+          "feature_drift": {
+            "n_samples": 1,
+            "n_total": 1,
+            "n_drift_detected": 0,
+            "status": "insufficient_data (need 30)"
+          }
+        },
+        "total_return_pct": -0.009871,
+        "annualized_return_pct": -0.210715,
+        "profit_factor": 0.0,
+        "return_to_max_dd": -1.0,
+        "trades_per_month": 1.9877,
+        "gross_win_rr": 0,
+        "gross_loss_rr": -1.0,
+        "funnel_counts": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "config_version": "v2_htfcrt_2026_08",
+        "htf_candles_per_range": 16,
+        "htf_clock_basis": "count",
+        "htf_reset_exempt_sweep": false,
+        "sl_anchor": "sweep_extreme",
+        "session_window_basis": "broker_static",
+        "target_policy": "structural_tp2",
+        "trade_ttl_candles": null,
+        "entry_semantics": "reviewed_next_quote",
+        "retest_stop_guard": false,
+        "corpus_start": "2026-09-21 01:00:00",
+        "corpus_end": "2026-10-12 23:00:00",
+        "run_id": "run_20261013_054640",
+        "cost_model_id": "reviewed_component_proxy_v1",
+        "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+        "risk_denominator_id": "net_ordinary_loss_price",
+        "walk_kernel": "reviewed_fixed_structural",
+        "fill_model_id": "next_open_bidask_proxy",
+        "quote_basis": "OHLC_BID_PROXY",
+        "net_basis": "DECLARED_COMPONENT_PROXY",
+        "actual_broker_costs": "UNKNOWN",
+        "exit_schedule": "FULL_STRUCTURAL_TARGET_FIXED_STOP",
+        "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+        "dataset_hash": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+        "artifact_timestamp": "2026-10-13T05:46:47.889066+00:00",
+        "identity_status": "VERIFIED"
+      },
+      "trades": [
+        {
+          "trade_id": "CRT-0001",
+          "instrument": "XAUUSD",
+          "direction": "LONG",
+          "entry_raw": "4184.64",
+          "entry_fill": "4184.820000000001",
+          "sl": "4184.010714285714",
+          "tp1": "4202.18",
+          "tp2": "4202.18",
+          "exit_fill": "4183.920714285714",
+          "exit_reason": "STOPPED",
+          "opened_at": "2026-10-12T08:30:00",
+          "closed_at": "2026-10-12T08:30:00",
+          "duration_candles": "0",
+          "pnl_pips_raw": "-62.9",
+          "pnl_pips_net": "-97.9",
+          "pnl_rr_raw": "-0.6426",
+          "pnl_rr_net": "-1.0",
+          "slippage_pips": "18.0",
+          "spread_pips": "9.0",
+          "capital_before": "100000.0",
+          "capital_after": "99012.88",
+          "position_size": "0.12",
+          "risk_score": "0.5039",
+          "session": "1.0",
+          "day_of_week": "0",
+          "hour_of_day": "8.0",
+          "htf_id": "XAUUSD-HTF-000088",
+          "candle_idx": "1411",
+          "open": "4187.64013671875",
+          "high": "4188.81005859375",
+          "low": "4183.64013671875",
+          "close": "4184.6298828125",
+          "volume": "5557.0",
+          "volume_ratio": "0.8274517059326172",
+          "double_sweep": "0.0",
+          "ema_fast": "4195.4677734375",
+          "ema_slow": "4198.978515625",
+          "ema_spread": "-2749.681884765625",
+          "trend_bias": "-1.0",
+          "trend_strength_z": "-0.900397539138794",
+          "momentum_score": "-2357.490966796875",
+          "atr": "0.0012767812004312873",
+          "volatility_ratio": "0.9676470756530762",
+          "rsi_14": "15.0846586227417",
+          "macd_line": "-1.9142193794250488",
+          "macd_signal": "0.8489919304847717",
+          "macd_hist_raw": "-2.763211250305176",
+          "macd_hist_z": "-2.653843641281128",
+          "sweep_detected": "0.0",
+          "liquidity_sweep": "0.0",
+          "break_of_structure": "-1.0",
+          "swing_high": "0.0",
+          "swing_low": "0.0",
+          "higher_high": "0.0",
+          "lower_low": "1.0",
+          "body_size": "3.009999990463257",
+          "candle_range": "5.170000076293945",
+          "body_ratio": "0.582205057144165",
+          "volatility_regime": "0.0",
+          "disp_strength": "0.5633690357208252",
+          "retest_depth": "0.0",
+          "candles_since_sweep": "16.0",
+          "liquidity_distance": "3.1743316650390625",
+          "liquidity_pressure_score": "0.20450438559055328",
+          "volume_spike": "0.0",
+          "order_block_distance": "0.9843116402626038",
+          "fvg_distance": "0.6540551781654358",
+          "breaker_distance": "0.997524082660675",
+          "mitigation_block_distance": "0.9902911186218262",
+          "pdh_distance": "0.9996243119239807",
+          "pdl_distance": "1.0",
+          "eqh_distance": "0.0",
+          "eql_distance": "-0.02993757650256157",
+          "change_of_character": "0.0",
+          "live_atr": "5.34285714",
+          "live_ema_fast": "4185.27908136",
+          "live_ema_slow": "4189.26214749",
+          "cached_retest_depth": "0.476844",
+          "cached_body_ratio": "0.872754",
+          "cached_disp_strength": "1.153286",
+          "cached_session": "UNKNOWN",
+          "cached_double_sweep": "0",
+          "bitnet_score_at_entry": "0.0",
+          "bitnet_decision_at_entry": "",
+          "config_version": "v2_htfcrt_2026_08",
+          "shadow_used": "0",
+          "cost_model_id": "reviewed_component_proxy_v1",
+          "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+          "risk_denominator_id": "net_ordinary_loss_price",
+          "walk_kernel": "reviewed_fixed_structural",
+          "reference_level": "sweep_extreme",
+          "fill_model_id": "next_open_bidask_proxy",
+          "tie_break": "production",
+          "sl_refloored": "0",
+          "candidate_id": "CAND-1319",
+          "execution_intent_id": "058921a93f154064b39ac2c198718fe3",
+          "execution_trace": "{\"actual_broker_fill\": null, \"actual_broker_slippage\": null, \"actual_swap_charged\": null, \"approval_at\": \"2026-10-12T08:15:00\", \"ask\": 4184.7300000000005, \"bid\": 4184.64, \"candidate_id\": \"CAND-1319\", \"carry_reserve\": 0.0, \"carry_reserve_basis\": \"ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE\", \"commission_price\": 0.08, \"commission_round_trip\": 0.08, \"cost_params_hash\": \"873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493\", \"cost_source\": {\"components\": {\"commission\": 0.04, \"entry_slippage\": 0.09, \"half_spread\": 0.045, \"stop_slippage\": 0.09, \"swap_long_per_night\": -0.5759, \"swap_short_per_night\": 0.39793}, \"cost_model_id\": \"component_measured.v1\", \"entry_slippage_basis\": \"PROXY_FROM_STOP\", \"instrument\": \"XAUUSD\", \"ontology_id\": \"SEM-015\", \"source\": \"October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy\", \"status\": \"MEASURED\"}, \"decision_available_at\": \"2026-10-12T08:30:00\", \"decision_trace_id\": \"lt_20261013_054641_XAUUSD:XAUUSD:2026-10-12T08:15:00\", \"entry\": 4184.820000000001, \"entry_reference\": 4184.7300000000005, \"entry_slippage\": 0.09, \"exit\": {\"fill\": 4183.920714285714, \"kind\": \"SL_HIT\", \"reference\": 4184.010714285714, \"slippage\": 0.09}, \"fill_at\": \"2026-10-12T08:30:00\", \"fill_session\": \"LONDON\", \"gross_move_price\": -0.6292857142861976, \"lots\": 0.12, \"market_exit_slippage\": 0.09, \"net_move_price\": -0.9792857142866341, \"ordinary_loss\": 0.9792857142864886, \"ordinary_stop_exposure_inr\": 987.1200000007805, \"planned_net_rr\": 17.553610503268064, \"quote_basis\": \"OHLC_BID_PROXY\", \"realized_net_r\": -1.0000000000001485, \"risk_budget_inr\": 1000.0, \"setup_id\": \"976c6e88024d8ea9d137\", \"signal_close\": 4184.63, \"signal_to_quote_move\": 0.010000000000218279, \"stop\": 4184.010714285714, \"swap_basis\": \"CURRENT_RATE_BROKER_MIDNIGHT_PROXY\", \"swap_signed_price\": 0.0, \"swap_weighted_nights\": 0, \"target\": 4202.18, \"target_profit\": 17.189999999999674}",
+          "run_id": "run_20261013_054640",
+          "identity_status": "VERIFIED",
+          "stress_selected_entry_overlay_inr": -1763.280000000487
+        }
+      ],
+      "config_file_sha256": "06fe1f0de8bdcaf58d1436b32308fd71efb955c1e650e38965b7335556981bdd",
+      "artifacts": {
+        "reviewed_lifecycle_audit.json": "c1e92d8c879078b0c51749620dab55da9265ec22d38cc19a96a8be99f41911fb",
+        "run_identity.json": "65cf331c05eb015fe20445d8d9174a3d28fb82f5095a783dab656866ae156f97",
+        "run_manifest.json": "6ab3911e41c5f8820d0a27ff11b6c721cda37d014444deaa5cfd0f067bce752f",
+        "XAUUSD_crt_telemetry.jsonl": "f5b55845efa4c9cbd1c55b6970822fd3f3e398861ee088784fb0bb0177e73abb",
+        "XAUUSD_events.jsonl": "6b336eb7e68db1180541d545d9e02dc842c1aa779e408331d58f6bb3352c81f8",
+        "XAUUSD_report.txt": "96b5247d66308e7166efca1115dd72564d7217319569ba084fd4f1428cbbe2b9",
+        "XAUUSD_summary.json": "d55701041ce61b07235a45a921c26e7422780045c2df3b1c799627d73fd00f2f",
+        "XAUUSD_trades.csv": "dea39bc621d383ecf17b1e485fada4aee361ac0638864bef15965463dc33b3a7"
+      },
+      "lifecycle_counts": {
+        "FORMED:new_sweep_displacement": 10,
+        "INVALIDATED:closed_structural_breach": 6,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)": 1,
+        "WICK_BREACH:diagnostic_only": 5,
+        "REJECTED:structural_tp2_too_close": 1,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)": 1,
+        "SUBMITTED:await_downstream_gates": 1,
+        "ADMITTED:downstream_gates_passed": 1,
+        "FILLED:next_executable_quote": 1
+      },
+      "lifecycle_audit": [
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T03:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4367.455571428571,
+          "frozen_target": 4339.29,
+          "frozen_atr": 6.527857142856972
+        },
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T22:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-24T04:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4302.1377142857145,
+          "frozen_target": 4282.65,
+          "frozen_atr": 6.938571428571387
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-25T13:00:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-25T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4316.159142857143,
+          "frozen_target": 4270.91,
+          "frozen_atr": 9.295714285714244
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-28T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-28T17:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4173.673857142858,
+          "frozen_target": 4140.7,
+          "frozen_atr": 11.669285714285706
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:30:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T19:00:00",
+          "status": "REJECTED",
+          "reason": "structural_tp2_too_close"
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-09-29T21:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4144.2405714285715,
+          "frozen_target": 4175.19,
+          "frozen_atr": 8.547142857142912
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-10-01T03:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-01T04:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4137.921857142857,
+          "frozen_target": 4160.43,
+          "frozen_atr": 5.04071428571446
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T04:00:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T05:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4154.466714285714,
+          "frozen_target": 4135.72,
+          "frozen_atr": 7.133571428571421
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T09:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-05T14:30:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4171.640428571429,
+          "frozen_target": 4125.83,
+          "frozen_atr": 5.952142857142917
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-06T14:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-09T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4167.254428571428,
+          "frozen_target": 4198.69,
+          "frozen_atr": 6.37785714285701
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-12T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T02:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4184.010714285714,
+          "frozen_target": 4202.18,
+          "frozen_atr": 3.9464285714287013
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "SUBMITTED",
+          "reason": "await_downstream_gates",
+          "plan": {
+            "entry": 4184.81,
+            "entry_reference": 4184.72,
+            "bid": 4184.63,
+            "ask": 4184.72,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9692857142862703,
+            "target_profit": 17.199999999999893,
+            "planned_net_rr": 17.74502579217836,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0
+          },
+          "available_at": "2026-10-12T08:30:00"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "ADMITTED",
+          "reason": "downstream_gates_passed"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:30:00",
+          "status": "FILLED",
+          "reason": "next_executable_quote",
+          "execution": {
+            "setup_id": "976c6e88024d8ea9d137",
+            "entry": 4184.820000000001,
+            "entry_reference": 4184.7300000000005,
+            "bid": 4184.64,
+            "ask": 4184.7300000000005,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9792857142864886,
+            "target_profit": 17.189999999999674,
+            "planned_net_rr": 17.553610503268064,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0,
+            "lots": 0.12,
+            "risk_budget_inr": 1000.0,
+            "ordinary_stop_exposure_inr": 987.1200000007805,
+            "decision_trace_id": "lt_20261013_054641_XAUUSD:XAUUSD:2026-10-12T08:15:00",
+            "approval_at": "2026-10-12T08:15:00",
+            "decision_available_at": "2026-10-12T08:30:00",
+            "fill_at": "2026-10-12T08:30:00",
+            "quote_basis": "OHLC_BID_PROXY",
+            "actual_broker_fill": null,
+            "actual_broker_slippage": null,
+            "cost_source": {
+              "cost_model_id": "component_measured.v1",
+              "ontology_id": "SEM-015",
+              "instrument": "XAUUSD",
+              "status": "MEASURED",
+              "source": "October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy",
+              "entry_slippage_basis": "PROXY_FROM_STOP",
+              "components": {
+                "half_spread": 0.045,
+                "commission": 0.04,
+                "entry_slippage": 0.09,
+                "stop_slippage": 0.09,
+                "swap_long_per_night": -0.5759,
+                "swap_short_per_night": 0.39793
+              }
+            },
+            "market_exit_slippage": 0.09,
+            "cost_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+            "carry_reserve_basis": "ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE",
+            "signal_close": 4184.63,
+            "signal_to_quote_move": 0.010000000000218279,
+            "candidate_id": "CAND-1319"
+          }
+        }
+      ],
+      "reconciled": true
+    },
+    "account_b": {
+      "run_path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\reviewed_lifecycle_20261013\\account_b_acceptance\\results\\run_20261013_054641_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "summary": {
+        "instrument": "XAUUSD",
+        "total_candles": 1469,
+        "gap_resets": 3,
+        "total_setups": 2,
+        "approved_trades": 1,
+        "rejected_trades": 1,
+        "approval_rate": 0.5,
+        "win_rate": 0.0,
+        "avg_rr_net": -1.0,
+        "total_pnl_rr_raw": -0.6426,
+        "total_pnl_rr_net": -1.0,
+        "max_drawdown_rr": 1.0,
+        "max_drawdown_pct": 0.0296,
+        "max_win_streak": 0,
+        "max_loss_streak": 1,
+        "tp1_hits": 0,
+        "tp2_hits": 0,
+        "avg_trade_duration": 0.0,
+        "rejection_reasons": {
+          "trade_build_rejected:structural_tp2_too_close": 1
+        },
+        "state_distribution": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "monthly_pnl": {
+          "2026-10": -1.0
+        },
+        "capital_curve": {
+          "initial_capital": 100000.0,
+          "final_capital": 97038.64,
+          "total_return_pct": -0.0296,
+          "max_drawdown_pct": 0.0296,
+          "current_drawdown_pct": 0.0296,
+          "peak_capital": 100000.0,
+          "equity_curve_len": 2
+        },
+        "distribution": {
+          "session_breakdown": {
+            "LONDON": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0,
+              "avg_rr": -1.0
+            }
+          },
+          "day_of_week_breakdown": {
+            "Monday": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0
+            }
+          },
+          "best_hour_utc": 8,
+          "worst_hour_utc": 8,
+          "rolling_win_rate": [],
+          "loss_clustering_score": 0.0,
+          "score_outcome_corr": 0.0,
+          "best_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "worst_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "cost_analysis": {
+            "total_slippage_pips": 18.0,
+            "total_spread_pips": 9.0,
+            "avg_cost_per_trade": 27.0,
+            "raw_vs_net_pnl_rr_delta": 0.3574
+          },
+          "goal_report": {
+            "enabled": true,
+            "enforced": false,
+            "goal_id": "G001",
+            "decision": "FAIL",
+            "criteria": [
+              {
+                "name": "trades_per_month_min",
+                "comparator": ">=",
+                "target": 20.0,
+                "actual": 1.987747,
+                "gap": -18.012253,
+                "status": "FAIL"
+              },
+              {
+                "name": "trades_per_month_max",
+                "comparator": "<=",
+                "target": 80.0,
+                "actual": 1.987747,
+                "gap": 78.012253,
+                "status": "PASS"
+              },
+              {
+                "name": "avg_rr_min",
+                "comparator": ">=",
+                "target": 2.0,
+                "actual": -1.0,
+                "gap": -3.0,
+                "status": "FAIL"
+              },
+              {
+                "name": "win_rate_min",
+                "comparator": ">=",
+                "target": 0.35,
+                "actual": 0.0,
+                "gap": -0.35,
+                "status": "FAIL"
+              },
+              {
+                "name": "max_drawdown_pct_max",
+                "comparator": "<=",
+                "target": 0.1,
+                "actual": 0.029614,
+                "gap": 0.070386,
+                "status": "PASS"
+              },
+              {
+                "name": "expectancy_r_min",
+                "comparator": ">=",
+                "target": 0.2,
+                "actual": -1.0,
+                "gap": -1.2,
+                "status": "FAIL"
+              }
+            ]
+          },
+          "metrics_v2": {
+            "rr": {
+              "avg_realized_rr": -1.0,
+              "avg_planned_rr": 27.872872,
+              "median_rr": -1.0,
+              "rr_p10": -1.0,
+              "rr_p50": -1.0,
+              "rr_p90": -1.0
+            },
+            "concentration": {
+              "largest_winner_rr": 0.0,
+              "largest_loser_rr": -1.0,
+              "top5_win_contribution_pct": null
+            },
+            "distribution": {
+              "trades_per_week": 0.457454,
+              "trades_per_month": 1.987747,
+              "trades_per_session": {
+                "LONDON": 1
+              },
+              "median_duration": 0.0
+            },
+            "survival": {
+              "median_capture_ratio": -0.187846,
+              "median_giveback": 1.187846,
+              "median_bars_to_peak": 1.0,
+              "mfe_rr_p50": 5.323496,
+              "mfe_rr_p90": 5.323496,
+              "mae_rr_p50": -8.31101,
+              "mae_rr_p90": -8.31101
+            },
+            "efficiency": {
+              "median_time_efficiency": null,
+              "time_efficiency_p90": null,
+              "median_adverse_efficiency": 1.561194
+            }
+          },
+          "feature_drift": {
+            "n_samples": 1,
+            "n_total": 1,
+            "n_drift_detected": 0,
+            "status": "insufficient_data (need 30)"
+          }
+        },
+        "total_return_pct": -0.029614,
+        "annualized_return_pct": -0.511806,
+        "profit_factor": 0.0,
+        "return_to_max_dd": -1.0,
+        "trades_per_month": 1.9877,
+        "gross_win_rr": 0,
+        "gross_loss_rr": -1.0,
+        "funnel_counts": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "config_version": "v2_htfcrt_2026_08",
+        "htf_candles_per_range": 16,
+        "htf_clock_basis": "count",
+        "htf_reset_exempt_sweep": false,
+        "sl_anchor": "sweep_extreme",
+        "session_window_basis": "broker_static",
+        "target_policy": "structural_tp2",
+        "trade_ttl_candles": null,
+        "entry_semantics": "reviewed_next_quote",
+        "retest_stop_guard": false,
+        "corpus_start": "2026-09-21 01:00:00",
+        "corpus_end": "2026-10-12 23:00:00",
+        "run_id": "run_20261013_054641",
+        "cost_model_id": "reviewed_component_proxy_v1",
+        "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+        "risk_denominator_id": "net_ordinary_loss_price",
+        "walk_kernel": "reviewed_fixed_structural",
+        "fill_model_id": "next_open_bidask_proxy",
+        "quote_basis": "OHLC_BID_PROXY",
+        "net_basis": "DECLARED_COMPONENT_PROXY",
+        "actual_broker_costs": "UNKNOWN",
+        "exit_schedule": "FULL_STRUCTURAL_TARGET_FIXED_STOP",
+        "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+        "dataset_hash": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+        "artifact_timestamp": "2026-10-13T05:46:48.455552+00:00",
+        "identity_status": "VERIFIED"
+      },
+      "trades": [
+        {
+          "trade_id": "CRT-0001",
+          "instrument": "XAUUSD",
+          "direction": "LONG",
+          "entry_raw": "4184.64",
+          "entry_fill": "4184.820000000001",
+          "sl": "4184.010714285714",
+          "tp1": "4202.18",
+          "tp2": "4202.18",
+          "exit_fill": "4183.920714285714",
+          "exit_reason": "STOPPED",
+          "opened_at": "2026-10-12T08:30:00",
+          "closed_at": "2026-10-12T08:30:00",
+          "duration_candles": "0",
+          "pnl_pips_raw": "-62.9",
+          "pnl_pips_net": "-97.9",
+          "pnl_rr_raw": "-0.6426",
+          "pnl_rr_net": "-1.0",
+          "slippage_pips": "18.0",
+          "spread_pips": "9.0",
+          "capital_before": "100000.0",
+          "capital_after": "97038.64",
+          "position_size": "0.36",
+          "risk_score": "0.5039",
+          "session": "1.0",
+          "day_of_week": "0",
+          "hour_of_day": "8.0",
+          "htf_id": "XAUUSD-HTF-000088",
+          "candle_idx": "1411",
+          "open": "4187.64013671875",
+          "high": "4188.81005859375",
+          "low": "4183.64013671875",
+          "close": "4184.6298828125",
+          "volume": "5557.0",
+          "volume_ratio": "0.8274517059326172",
+          "double_sweep": "0.0",
+          "ema_fast": "4195.4677734375",
+          "ema_slow": "4198.978515625",
+          "ema_spread": "-2749.681884765625",
+          "trend_bias": "-1.0",
+          "trend_strength_z": "-0.900397539138794",
+          "momentum_score": "-2357.490966796875",
+          "atr": "0.0012767812004312873",
+          "volatility_ratio": "0.9676470756530762",
+          "rsi_14": "15.0846586227417",
+          "macd_line": "-1.9142193794250488",
+          "macd_signal": "0.8489919304847717",
+          "macd_hist_raw": "-2.763211250305176",
+          "macd_hist_z": "-2.653843641281128",
+          "sweep_detected": "0.0",
+          "liquidity_sweep": "0.0",
+          "break_of_structure": "-1.0",
+          "swing_high": "0.0",
+          "swing_low": "0.0",
+          "higher_high": "0.0",
+          "lower_low": "1.0",
+          "body_size": "3.009999990463257",
+          "candle_range": "5.170000076293945",
+          "body_ratio": "0.582205057144165",
+          "volatility_regime": "0.0",
+          "disp_strength": "0.5633690357208252",
+          "retest_depth": "0.0",
+          "candles_since_sweep": "16.0",
+          "liquidity_distance": "3.1743316650390625",
+          "liquidity_pressure_score": "0.20450438559055328",
+          "volume_spike": "0.0",
+          "order_block_distance": "0.9843116402626038",
+          "fvg_distance": "0.6540551781654358",
+          "breaker_distance": "0.997524082660675",
+          "mitigation_block_distance": "0.9902911186218262",
+          "pdh_distance": "0.9996243119239807",
+          "pdl_distance": "1.0",
+          "eqh_distance": "0.0",
+          "eql_distance": "-0.02993757650256157",
+          "change_of_character": "0.0",
+          "live_atr": "5.34285714",
+          "live_ema_fast": "4185.27908136",
+          "live_ema_slow": "4189.26214749",
+          "cached_retest_depth": "0.476844",
+          "cached_body_ratio": "0.872754",
+          "cached_disp_strength": "1.153286",
+          "cached_session": "UNKNOWN",
+          "cached_double_sweep": "0",
+          "bitnet_score_at_entry": "0.0",
+          "bitnet_decision_at_entry": "",
+          "config_version": "v2_htfcrt_2026_08",
+          "shadow_used": "0",
+          "cost_model_id": "reviewed_component_proxy_v1",
+          "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+          "risk_denominator_id": "net_ordinary_loss_price",
+          "walk_kernel": "reviewed_fixed_structural",
+          "reference_level": "sweep_extreme",
+          "fill_model_id": "next_open_bidask_proxy",
+          "tie_break": "production",
+          "sl_refloored": "0",
+          "candidate_id": "CAND-1319",
+          "execution_intent_id": "970be1c94a284f04a142c2b3524cfbd9",
+          "execution_trace": "{\"actual_broker_fill\": null, \"actual_broker_slippage\": null, \"actual_swap_charged\": null, \"approval_at\": \"2026-10-12T08:15:00\", \"ask\": 4184.7300000000005, \"bid\": 4184.64, \"candidate_id\": \"CAND-1319\", \"carry_reserve\": 0.0, \"carry_reserve_basis\": \"ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE\", \"commission_price\": 0.08, \"commission_round_trip\": 0.08, \"cost_params_hash\": \"873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493\", \"cost_source\": {\"components\": {\"commission\": 0.04, \"entry_slippage\": 0.09, \"half_spread\": 0.045, \"stop_slippage\": 0.09, \"swap_long_per_night\": -0.5759, \"swap_short_per_night\": 0.39793}, \"cost_model_id\": \"component_measured.v1\", \"entry_slippage_basis\": \"PROXY_FROM_STOP\", \"instrument\": \"XAUUSD\", \"ontology_id\": \"SEM-015\", \"source\": \"October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy\", \"status\": \"MEASURED\"}, \"decision_available_at\": \"2026-10-12T08:30:00\", \"decision_trace_id\": \"lt_20261013_054641_XAUUSD:XAUUSD:2026-10-12T08:15:00\", \"entry\": 4184.820000000001, \"entry_reference\": 4184.7300000000005, \"entry_slippage\": 0.09, \"exit\": {\"fill\": 4183.920714285714, \"kind\": \"SL_HIT\", \"reference\": 4184.010714285714, \"slippage\": 0.09}, \"fill_at\": \"2026-10-12T08:30:00\", \"fill_session\": \"LONDON\", \"gross_move_price\": -0.6292857142861976, \"lots\": 0.36, \"market_exit_slippage\": 0.09, \"net_move_price\": -0.9792857142866341, \"ordinary_loss\": 0.9792857142864886, \"ordinary_stop_exposure_inr\": 2961.3600000023416, \"planned_net_rr\": 17.553610503268064, \"quote_basis\": \"OHLC_BID_PROXY\", \"realized_net_r\": -1.0000000000001485, \"risk_budget_inr\": 3000.0, \"setup_id\": \"976c6e88024d8ea9d137\", \"signal_close\": 4184.63, \"signal_to_quote_move\": 0.010000000000218279, \"stop\": 4184.010714285714, \"swap_basis\": \"CURRENT_RATE_BROKER_MIDNIGHT_PROXY\", \"swap_signed_price\": 0.0, \"swap_weighted_nights\": 0, \"target\": 4202.18, \"target_profit\": 17.189999999999674}",
+          "run_id": "run_20261013_054641",
+          "identity_status": "VERIFIED",
+          "stress_selected_entry_overlay_inr": -5289.840000001462
+        }
+      ],
+      "config_file_sha256": "9564e03d34de5e153a085387a886ba7bcbe5aaf43d5bc99c80fa33dbe23f597a",
+      "artifacts": {
+        "reviewed_lifecycle_audit.json": "788df98476daf1a65fd10349d04865165118825132f1b8a419316abe4f1ea0da",
+        "run_identity.json": "2417a871b18b58c0d4206eb3b1f120d659831c2f7e71c0a9a12473abe9eca41e",
+        "run_manifest.json": "74d22ce03e7772c1bd1daa399b27c2e25b69513b935dd35b169af9e548e6253a",
+        "XAUUSD_crt_telemetry.jsonl": "630d90446831adb64ead70961aaaf135131653cda8bfe06dabeaed7dd64e9c18",
+        "XAUUSD_events.jsonl": "e5d1cab799e7cf0f7ee93ca5e9cf0b0ebb412a84adf5a57efa1495b98da87021",
+        "XAUUSD_report.txt": "e70e1046aff82daac7505ff650639e111b02541717257cba3de5f0dc32606ef8",
+        "XAUUSD_summary.json": "4efe392ae8f843464fdc4016ee507d953b99ca6bfa9a22278e72f49f7d31adbe",
+        "XAUUSD_trades.csv": "06f0343e7d58a07820cc0e1bc8d6a4f95201402cab5d983db4572b16381b7f5b"
+      },
+      "lifecycle_counts": {
+        "FORMED:new_sweep_displacement": 10,
+        "INVALIDATED:closed_structural_breach": 6,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)": 1,
+        "WICK_BREACH:diagnostic_only": 5,
+        "REJECTED:structural_tp2_too_close": 1,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)": 1,
+        "SUBMITTED:await_downstream_gates": 1,
+        "ADMITTED:downstream_gates_passed": 1,
+        "FILLED:next_executable_quote": 1
+      },
+      "lifecycle_audit": [
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T03:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4367.455571428571,
+          "frozen_target": 4339.29,
+          "frozen_atr": 6.527857142856972
+        },
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T22:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-24T04:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4302.1377142857145,
+          "frozen_target": 4282.65,
+          "frozen_atr": 6.938571428571387
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-25T13:00:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-25T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4316.159142857143,
+          "frozen_target": 4270.91,
+          "frozen_atr": 9.295714285714244
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-28T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-28T17:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4173.673857142858,
+          "frozen_target": 4140.7,
+          "frozen_atr": 11.669285714285706
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:30:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T19:00:00",
+          "status": "REJECTED",
+          "reason": "structural_tp2_too_close"
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-09-29T21:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4144.2405714285715,
+          "frozen_target": 4175.19,
+          "frozen_atr": 8.547142857142912
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-10-01T03:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-01T04:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4137.921857142857,
+          "frozen_target": 4160.43,
+          "frozen_atr": 5.04071428571446
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T04:00:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T05:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4154.466714285714,
+          "frozen_target": 4135.72,
+          "frozen_atr": 7.133571428571421
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T09:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-05T14:30:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4171.640428571429,
+          "frozen_target": 4125.83,
+          "frozen_atr": 5.952142857142917
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-06T14:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-09T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4167.254428571428,
+          "frozen_target": 4198.69,
+          "frozen_atr": 6.37785714285701
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-12T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T02:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4184.010714285714,
+          "frozen_target": 4202.18,
+          "frozen_atr": 3.9464285714287013
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "SUBMITTED",
+          "reason": "await_downstream_gates",
+          "plan": {
+            "entry": 4184.81,
+            "entry_reference": 4184.72,
+            "bid": 4184.63,
+            "ask": 4184.72,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9692857142862703,
+            "target_profit": 17.199999999999893,
+            "planned_net_rr": 17.74502579217836,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0
+          },
+          "available_at": "2026-10-12T08:30:00"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "ADMITTED",
+          "reason": "downstream_gates_passed"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:30:00",
+          "status": "FILLED",
+          "reason": "next_executable_quote",
+          "execution": {
+            "setup_id": "976c6e88024d8ea9d137",
+            "entry": 4184.820000000001,
+            "entry_reference": 4184.7300000000005,
+            "bid": 4184.64,
+            "ask": 4184.7300000000005,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9792857142864886,
+            "target_profit": 17.189999999999674,
+            "planned_net_rr": 17.553610503268064,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0,
+            "lots": 0.36,
+            "risk_budget_inr": 3000.0,
+            "ordinary_stop_exposure_inr": 2961.3600000023416,
+            "decision_trace_id": "lt_20261013_054641_XAUUSD:XAUUSD:2026-10-12T08:15:00",
+            "approval_at": "2026-10-12T08:15:00",
+            "decision_available_at": "2026-10-12T08:30:00",
+            "fill_at": "2026-10-12T08:30:00",
+            "quote_basis": "OHLC_BID_PROXY",
+            "actual_broker_fill": null,
+            "actual_broker_slippage": null,
+            "cost_source": {
+              "cost_model_id": "component_measured.v1",
+              "ontology_id": "SEM-015",
+              "instrument": "XAUUSD",
+              "status": "MEASURED",
+              "source": "October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy",
+              "entry_slippage_basis": "PROXY_FROM_STOP",
+              "components": {
+                "half_spread": 0.045,
+                "commission": 0.04,
+                "entry_slippage": 0.09,
+                "stop_slippage": 0.09,
+                "swap_long_per_night": -0.5759,
+                "swap_short_per_night": 0.39793
+              }
+            },
+            "market_exit_slippage": 0.09,
+            "cost_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+            "carry_reserve_basis": "ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE",
+            "signal_close": 4184.63,
+            "signal_to_quote_move": 0.010000000000218279,
+            "candidate_id": "CAND-1319"
+          }
+        }
+      ],
+      "reconciled": true
+    },
+    "fresh_repeat": {
+      "run_path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\reviewed_lifecycle_20261013\\fresh_repeat_acceptance\\results\\run_20261013_054641_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "summary": {
+        "instrument": "XAUUSD",
+        "total_candles": 1469,
+        "gap_resets": 3,
+        "total_setups": 2,
+        "approved_trades": 1,
+        "rejected_trades": 1,
+        "approval_rate": 0.5,
+        "win_rate": 0.0,
+        "avg_rr_net": -1.0,
+        "total_pnl_rr_raw": -0.6426,
+        "total_pnl_rr_net": -1.0,
+        "max_drawdown_rr": 1.0,
+        "max_drawdown_pct": 0.0099,
+        "max_win_streak": 0,
+        "max_loss_streak": 1,
+        "tp1_hits": 0,
+        "tp2_hits": 0,
+        "avg_trade_duration": 0.0,
+        "rejection_reasons": {
+          "trade_build_rejected:structural_tp2_too_close": 1
+        },
+        "state_distribution": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "monthly_pnl": {
+          "2026-10": -1.0
+        },
+        "capital_curve": {
+          "initial_capital": 100000.0,
+          "final_capital": 99012.88,
+          "total_return_pct": -0.0099,
+          "max_drawdown_pct": 0.0099,
+          "current_drawdown_pct": 0.0099,
+          "peak_capital": 100000.0,
+          "equity_curve_len": 2
+        },
+        "distribution": {
+          "session_breakdown": {
+            "LONDON": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0,
+              "avg_rr": -1.0
+            }
+          },
+          "day_of_week_breakdown": {
+            "Monday": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0
+            }
+          },
+          "best_hour_utc": 8,
+          "worst_hour_utc": 8,
+          "rolling_win_rate": [],
+          "loss_clustering_score": 0.0,
+          "score_outcome_corr": 0.0,
+          "best_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "worst_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "cost_analysis": {
+            "total_slippage_pips": 18.0,
+            "total_spread_pips": 9.0,
+            "avg_cost_per_trade": 27.0,
+            "raw_vs_net_pnl_rr_delta": 0.3574
+          },
+          "goal_report": {
+            "enabled": true,
+            "enforced": false,
+            "goal_id": "G001",
+            "decision": "FAIL",
+            "criteria": [
+              {
+                "name": "trades_per_month_min",
+                "comparator": ">=",
+                "target": 20.0,
+                "actual": 1.987747,
+                "gap": -18.012253,
+                "status": "FAIL"
+              },
+              {
+                "name": "trades_per_month_max",
+                "comparator": "<=",
+                "target": 80.0,
+                "actual": 1.987747,
+                "gap": 78.012253,
+                "status": "PASS"
+              },
+              {
+                "name": "avg_rr_min",
+                "comparator": ">=",
+                "target": 2.0,
+                "actual": -1.0,
+                "gap": -3.0,
+                "status": "FAIL"
+              },
+              {
+                "name": "win_rate_min",
+                "comparator": ">=",
+                "target": 0.35,
+                "actual": 0.0,
+                "gap": -0.35,
+                "status": "FAIL"
+              },
+              {
+                "name": "max_drawdown_pct_max",
+                "comparator": "<=",
+                "target": 0.1,
+                "actual": 0.009871,
+                "gap": 0.090129,
+                "status": "PASS"
+              },
+              {
+                "name": "expectancy_r_min",
+                "comparator": ">=",
+                "target": 0.2,
+                "actual": -1.0,
+                "gap": -1.2,
+                "status": "FAIL"
+              }
+            ]
+          },
+          "metrics_v2": {
+            "rr": {
+              "avg_realized_rr": -1.0,
+              "avg_planned_rr": 27.872872,
+              "median_rr": -1.0,
+              "rr_p10": -1.0,
+              "rr_p50": -1.0,
+              "rr_p90": -1.0
+            },
+            "concentration": {
+              "largest_winner_rr": 0.0,
+              "largest_loser_rr": -1.0,
+              "top5_win_contribution_pct": null
+            },
+            "distribution": {
+              "trades_per_week": 0.457454,
+              "trades_per_month": 1.987747,
+              "trades_per_session": {
+                "LONDON": 1
+              },
+              "median_duration": 0.0
+            },
+            "survival": {
+              "median_capture_ratio": -0.187846,
+              "median_giveback": 1.187846,
+              "median_bars_to_peak": 1.0,
+              "mfe_rr_p50": 5.323496,
+              "mfe_rr_p90": 5.323496,
+              "mae_rr_p50": -8.31101,
+              "mae_rr_p90": -8.31101
+            },
+            "efficiency": {
+              "median_time_efficiency": null,
+              "time_efficiency_p90": null,
+              "median_adverse_efficiency": 1.561194
+            }
+          },
+          "feature_drift": {
+            "n_samples": 1,
+            "n_total": 1,
+            "n_drift_detected": 0,
+            "status": "insufficient_data (need 30)"
+          }
+        },
+        "total_return_pct": -0.009871,
+        "annualized_return_pct": -0.210715,
+        "profit_factor": 0.0,
+        "return_to_max_dd": -1.0,
+        "trades_per_month": 1.9877,
+        "gross_win_rr": 0,
+        "gross_loss_rr": -1.0,
+        "funnel_counts": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "config_version": "v2_htfcrt_2026_08",
+        "htf_candles_per_range": 16,
+        "htf_clock_basis": "count",
+        "htf_reset_exempt_sweep": false,
+        "sl_anchor": "sweep_extreme",
+        "session_window_basis": "broker_static",
+        "target_policy": "structural_tp2",
+        "trade_ttl_candles": null,
+        "entry_semantics": "reviewed_next_quote",
+        "retest_stop_guard": false,
+        "corpus_start": "2026-09-21 01:00:00",
+        "corpus_end": "2026-10-12 23:00:00",
+        "run_id": "run_20261013_054641",
+        "cost_model_id": "reviewed_component_proxy_v1",
+        "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+        "risk_denominator_id": "net_ordinary_loss_price",
+        "walk_kernel": "reviewed_fixed_structural",
+        "fill_model_id": "next_open_bidask_proxy",
+        "quote_basis": "OHLC_BID_PROXY",
+        "net_basis": "DECLARED_COMPONENT_PROXY",
+        "actual_broker_costs": "UNKNOWN",
+        "exit_schedule": "FULL_STRUCTURAL_TARGET_FIXED_STOP",
+        "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+        "dataset_hash": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+        "artifact_timestamp": "2026-10-13T05:46:49.760926+00:00",
+        "identity_status": "VERIFIED"
+      },
+      "trades": [
+        {
+          "trade_id": "CRT-0001",
+          "instrument": "XAUUSD",
+          "direction": "LONG",
+          "entry_raw": "4184.64",
+          "entry_fill": "4184.820000000001",
+          "sl": "4184.010714285714",
+          "tp1": "4202.18",
+          "tp2": "4202.18",
+          "exit_fill": "4183.920714285714",
+          "exit_reason": "STOPPED",
+          "opened_at": "2026-10-12T08:30:00",
+          "closed_at": "2026-10-12T08:30:00",
+          "duration_candles": "0",
+          "pnl_pips_raw": "-62.9",
+          "pnl_pips_net": "-97.9",
+          "pnl_rr_raw": "-0.6426",
+          "pnl_rr_net": "-1.0",
+          "slippage_pips": "18.0",
+          "spread_pips": "9.0",
+          "capital_before": "100000.0",
+          "capital_after": "99012.88",
+          "position_size": "0.12",
+          "risk_score": "0.5039",
+          "session": "1.0",
+          "day_of_week": "0",
+          "hour_of_day": "8.0",
+          "htf_id": "XAUUSD-HTF-000088",
+          "candle_idx": "1411",
+          "open": "4187.64013671875",
+          "high": "4188.81005859375",
+          "low": "4183.64013671875",
+          "close": "4184.6298828125",
+          "volume": "5557.0",
+          "volume_ratio": "0.8274517059326172",
+          "double_sweep": "0.0",
+          "ema_fast": "4195.4677734375",
+          "ema_slow": "4198.978515625",
+          "ema_spread": "-2749.681884765625",
+          "trend_bias": "-1.0",
+          "trend_strength_z": "-0.900397539138794",
+          "momentum_score": "-2357.490966796875",
+          "atr": "0.0012767812004312873",
+          "volatility_ratio": "0.9676470756530762",
+          "rsi_14": "15.0846586227417",
+          "macd_line": "-1.9142193794250488",
+          "macd_signal": "0.8489919304847717",
+          "macd_hist_raw": "-2.763211250305176",
+          "macd_hist_z": "-2.653843641281128",
+          "sweep_detected": "0.0",
+          "liquidity_sweep": "0.0",
+          "break_of_structure": "-1.0",
+          "swing_high": "0.0",
+          "swing_low": "0.0",
+          "higher_high": "0.0",
+          "lower_low": "1.0",
+          "body_size": "3.009999990463257",
+          "candle_range": "5.170000076293945",
+          "body_ratio": "0.582205057144165",
+          "volatility_regime": "0.0",
+          "disp_strength": "0.5633690357208252",
+          "retest_depth": "0.0",
+          "candles_since_sweep": "16.0",
+          "liquidity_distance": "3.1743316650390625",
+          "liquidity_pressure_score": "0.20450438559055328",
+          "volume_spike": "0.0",
+          "order_block_distance": "0.9843116402626038",
+          "fvg_distance": "0.6540551781654358",
+          "breaker_distance": "0.997524082660675",
+          "mitigation_block_distance": "0.9902911186218262",
+          "pdh_distance": "0.9996243119239807",
+          "pdl_distance": "1.0",
+          "eqh_distance": "0.0",
+          "eql_distance": "-0.02993757650256157",
+          "change_of_character": "0.0",
+          "live_atr": "5.34285714",
+          "live_ema_fast": "4185.27908136",
+          "live_ema_slow": "4189.26214749",
+          "cached_retest_depth": "0.476844",
+          "cached_body_ratio": "0.872754",
+          "cached_disp_strength": "1.153286",
+          "cached_session": "UNKNOWN",
+          "cached_double_sweep": "0",
+          "bitnet_score_at_entry": "0.0",
+          "bitnet_decision_at_entry": "",
+          "config_version": "v2_htfcrt_2026_08",
+          "shadow_used": "0",
+          "cost_model_id": "reviewed_component_proxy_v1",
+          "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+          "risk_denominator_id": "net_ordinary_loss_price",
+          "walk_kernel": "reviewed_fixed_structural",
+          "reference_level": "sweep_extreme",
+          "fill_model_id": "next_open_bidask_proxy",
+          "tie_break": "production",
+          "sl_refloored": "0",
+          "candidate_id": "CAND-1319",
+          "execution_intent_id": "4bb1c1146f57456c9e9024972ebbf187",
+          "execution_trace": "{\"actual_broker_fill\": null, \"actual_broker_slippage\": null, \"actual_swap_charged\": null, \"approval_at\": \"2026-10-12T08:15:00\", \"ask\": 4184.7300000000005, \"bid\": 4184.64, \"candidate_id\": \"CAND-1319\", \"carry_reserve\": 0.0, \"carry_reserve_basis\": \"ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE\", \"commission_price\": 0.08, \"commission_round_trip\": 0.08, \"cost_params_hash\": \"873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493\", \"cost_source\": {\"components\": {\"commission\": 0.04, \"entry_slippage\": 0.09, \"half_spread\": 0.045, \"stop_slippage\": 0.09, \"swap_long_per_night\": -0.5759, \"swap_short_per_night\": 0.39793}, \"cost_model_id\": \"component_measured.v1\", \"entry_slippage_basis\": \"PROXY_FROM_STOP\", \"instrument\": \"XAUUSD\", \"ontology_id\": \"SEM-015\", \"source\": \"October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy\", \"status\": \"MEASURED\"}, \"decision_available_at\": \"2026-10-12T08:30:00\", \"decision_trace_id\": \"lt_20261013_054641_XAUUSD:XAUUSD:2026-10-12T08:15:00\", \"entry\": 4184.820000000001, \"entry_reference\": 4184.7300000000005, \"entry_slippage\": 0.09, \"exit\": {\"fill\": 4183.920714285714, \"kind\": \"SL_HIT\", \"reference\": 4184.010714285714, \"slippage\": 0.09}, \"fill_at\": \"2026-10-12T08:30:00\", \"fill_session\": \"LONDON\", \"gross_move_price\": -0.6292857142861976, \"lots\": 0.12, \"market_exit_slippage\": 0.09, \"net_move_price\": -0.9792857142866341, \"ordinary_loss\": 0.9792857142864886, \"ordinary_stop_exposure_inr\": 987.1200000007805, \"planned_net_rr\": 17.553610503268064, \"quote_basis\": \"OHLC_BID_PROXY\", \"realized_net_r\": -1.0000000000001485, \"risk_budget_inr\": 1000.0, \"setup_id\": \"976c6e88024d8ea9d137\", \"signal_close\": 4184.63, \"signal_to_quote_move\": 0.010000000000218279, \"stop\": 4184.010714285714, \"swap_basis\": \"CURRENT_RATE_BROKER_MIDNIGHT_PROXY\", \"swap_signed_price\": 0.0, \"swap_weighted_nights\": 0, \"target\": 4202.18, \"target_profit\": 17.189999999999674}",
+          "run_id": "run_20261013_054641",
+          "identity_status": "VERIFIED",
+          "stress_selected_entry_overlay_inr": -1763.280000000487
+        }
+      ],
+      "config_file_sha256": "77cdb489011f7dd8e66b5e7b8d415f2c89916e40617c47ff8e9a35b6fc17e7c9",
+      "artifacts": {
+        "reviewed_lifecycle_audit.json": "c1e92d8c879078b0c51749620dab55da9265ec22d38cc19a96a8be99f41911fb",
+        "run_identity.json": "aca404df46c8b76db5a6c89270b26b156d7b2509a9c2ec8eae0f7d1fa6ed2e2a",
+        "run_manifest.json": "51c065e97afae904511dc59cb612ca363ab60ad3c87441cf735ee24b1eeaf796",
+        "XAUUSD_crt_telemetry.jsonl": "630d90446831adb64ead70961aaaf135131653cda8bfe06dabeaed7dd64e9c18",
+        "XAUUSD_events.jsonl": "297574bd67139f0577ef78267fea9a9fb3fef6d2c5d04c5d16ada70e3b6446f8",
+        "XAUUSD_report.txt": "e1cbc1382d7afa4e16f7edff1593228964ddfd35600495bd0d0decd043a34c68",
+        "XAUUSD_summary.json": "66d4c9e04fa55398555b1ebceadbe9ea1993bf0cc50f033ecd73595ad7ab91eb",
+        "XAUUSD_trades.csv": "aefc5e894ddaab07c96468cb68394ee60441fcdd1abb3af9230cc11eb05225e8"
+      },
+      "lifecycle_counts": {
+        "FORMED:new_sweep_displacement": 10,
+        "INVALIDATED:closed_structural_breach": 6,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)": 1,
+        "WICK_BREACH:diagnostic_only": 5,
+        "REJECTED:structural_tp2_too_close": 1,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)": 1,
+        "SUBMITTED:await_downstream_gates": 1,
+        "ADMITTED:downstream_gates_passed": 1,
+        "FILLED:next_executable_quote": 1
+      },
+      "lifecycle_audit": [
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T03:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4367.455571428571,
+          "frozen_target": 4339.29,
+          "frozen_atr": 6.527857142856972
+        },
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T22:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-24T04:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4302.1377142857145,
+          "frozen_target": 4282.65,
+          "frozen_atr": 6.938571428571387
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-25T13:00:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-25T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4316.159142857143,
+          "frozen_target": 4270.91,
+          "frozen_atr": 9.295714285714244
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-28T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-28T17:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4173.673857142858,
+          "frozen_target": 4140.7,
+          "frozen_atr": 11.669285714285706
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:30:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T19:00:00",
+          "status": "REJECTED",
+          "reason": "structural_tp2_too_close"
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-09-29T21:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4144.2405714285715,
+          "frozen_target": 4175.19,
+          "frozen_atr": 8.547142857142912
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-10-01T03:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-01T04:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4137.921857142857,
+          "frozen_target": 4160.43,
+          "frozen_atr": 5.04071428571446
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T04:00:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T05:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4154.466714285714,
+          "frozen_target": 4135.72,
+          "frozen_atr": 7.133571428571421
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T09:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-05T14:30:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4171.640428571429,
+          "frozen_target": 4125.83,
+          "frozen_atr": 5.952142857142917
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-06T14:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-09T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4167.254428571428,
+          "frozen_target": 4198.69,
+          "frozen_atr": 6.37785714285701
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-12T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T02:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4184.010714285714,
+          "frozen_target": 4202.18,
+          "frozen_atr": 3.9464285714287013
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "SUBMITTED",
+          "reason": "await_downstream_gates",
+          "plan": {
+            "entry": 4184.81,
+            "entry_reference": 4184.72,
+            "bid": 4184.63,
+            "ask": 4184.72,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9692857142862703,
+            "target_profit": 17.199999999999893,
+            "planned_net_rr": 17.74502579217836,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0
+          },
+          "available_at": "2026-10-12T08:30:00"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "ADMITTED",
+          "reason": "downstream_gates_passed"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:30:00",
+          "status": "FILLED",
+          "reason": "next_executable_quote",
+          "execution": {
+            "setup_id": "976c6e88024d8ea9d137",
+            "entry": 4184.820000000001,
+            "entry_reference": 4184.7300000000005,
+            "bid": 4184.64,
+            "ask": 4184.7300000000005,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9792857142864886,
+            "target_profit": 17.189999999999674,
+            "planned_net_rr": 17.553610503268064,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0,
+            "lots": 0.12,
+            "risk_budget_inr": 1000.0,
+            "ordinary_stop_exposure_inr": 987.1200000007805,
+            "decision_trace_id": "lt_20261013_054641_XAUUSD:XAUUSD:2026-10-12T08:15:00",
+            "approval_at": "2026-10-12T08:15:00",
+            "decision_available_at": "2026-10-12T08:30:00",
+            "fill_at": "2026-10-12T08:30:00",
+            "quote_basis": "OHLC_BID_PROXY",
+            "actual_broker_fill": null,
+            "actual_broker_slippage": null,
+            "cost_source": {
+              "cost_model_id": "component_measured.v1",
+              "ontology_id": "SEM-015",
+              "instrument": "XAUUSD",
+              "status": "MEASURED",
+              "source": "October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy",
+              "entry_slippage_basis": "PROXY_FROM_STOP",
+              "components": {
+                "half_spread": 0.045,
+                "commission": 0.04,
+                "entry_slippage": 0.09,
+                "stop_slippage": 0.09,
+                "swap_long_per_night": -0.5759,
+                "swap_short_per_night": 0.39793
+              }
+            },
+            "market_exit_slippage": 0.09,
+            "cost_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+            "carry_reserve_basis": "ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE",
+            "signal_close": 4184.63,
+            "signal_to_quote_move": 0.010000000000218279,
+            "candidate_id": "CAND-1319"
+          }
+        }
+      ],
+      "reconciled": true
+    },
+    "account_a": {
+      "run_path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\reviewed_lifecycle_20261013\\account_a_acceptance\\results\\run_20261013_054702_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "summary": {
+        "instrument": "XAUUSD",
+        "total_candles": 1469,
+        "gap_resets": 3,
+        "total_setups": 2,
+        "approved_trades": 1,
+        "rejected_trades": 1,
+        "approval_rate": 0.5,
+        "win_rate": 0.0,
+        "avg_rr_net": -1.0,
+        "total_pnl_rr_raw": -0.6426,
+        "total_pnl_rr_net": -1.0,
+        "max_drawdown_rr": 1.0,
+        "max_drawdown_pct": 0.0299,
+        "max_win_streak": 0,
+        "max_loss_streak": 1,
+        "tp1_hits": 0,
+        "tp2_hits": 0,
+        "avg_trade_duration": 0.0,
+        "rejection_reasons": {
+          "trade_build_rejected:structural_tp2_too_close": 1
+        },
+        "state_distribution": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "monthly_pnl": {
+          "2026-10": -1.0
+        },
+        "capital_curve": {
+          "initial_capital": 1000000.0,
+          "final_capital": 970057.36,
+          "total_return_pct": -0.0299,
+          "max_drawdown_pct": 0.0299,
+          "current_drawdown_pct": 0.0299,
+          "peak_capital": 1000000.0,
+          "equity_curve_len": 2
+        },
+        "distribution": {
+          "session_breakdown": {
+            "LONDON": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0,
+              "avg_rr": -1.0
+            }
+          },
+          "day_of_week_breakdown": {
+            "Monday": {
+              "trades": 1,
+              "win_rate": 0.0,
+              "pnl_rr": -1.0
+            }
+          },
+          "best_hour_utc": 8,
+          "worst_hour_utc": 8,
+          "rolling_win_rate": [],
+          "loss_clustering_score": 0.0,
+          "score_outcome_corr": 0.0,
+          "best_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "worst_trade": {
+            "id": "CRT-0001",
+            "rr": -1.0000000000001488,
+            "session": "LONDON",
+            "opened_at": "2026-10-12T08:30:00"
+          },
+          "cost_analysis": {
+            "total_slippage_pips": 18.0,
+            "total_spread_pips": 9.0,
+            "avg_cost_per_trade": 27.0,
+            "raw_vs_net_pnl_rr_delta": 0.3574
+          },
+          "goal_report": {
+            "enabled": true,
+            "enforced": false,
+            "goal_id": "G001",
+            "decision": "FAIL",
+            "criteria": [
+              {
+                "name": "trades_per_month_min",
+                "comparator": ">=",
+                "target": 20.0,
+                "actual": 1.987747,
+                "gap": -18.012253,
+                "status": "FAIL"
+              },
+              {
+                "name": "trades_per_month_max",
+                "comparator": "<=",
+                "target": 80.0,
+                "actual": 1.987747,
+                "gap": 78.012253,
+                "status": "PASS"
+              },
+              {
+                "name": "avg_rr_min",
+                "comparator": ">=",
+                "target": 2.0,
+                "actual": -1.0,
+                "gap": -3.0,
+                "status": "FAIL"
+              },
+              {
+                "name": "win_rate_min",
+                "comparator": ">=",
+                "target": 0.35,
+                "actual": 0.0,
+                "gap": -0.35,
+                "status": "FAIL"
+              },
+              {
+                "name": "max_drawdown_pct_max",
+                "comparator": "<=",
+                "target": 0.1,
+                "actual": 0.029943,
+                "gap": 0.070057,
+                "status": "PASS"
+              },
+              {
+                "name": "expectancy_r_min",
+                "comparator": ">=",
+                "target": 0.2,
+                "actual": -1.0,
+                "gap": -1.2,
+                "status": "FAIL"
+              }
+            ]
+          },
+          "metrics_v2": {
+            "rr": {
+              "avg_realized_rr": -1.0,
+              "avg_planned_rr": 27.872872,
+              "median_rr": -1.0,
+              "rr_p10": -1.0,
+              "rr_p50": -1.0,
+              "rr_p90": -1.0
+            },
+            "concentration": {
+              "largest_winner_rr": 0.0,
+              "largest_loser_rr": -1.0,
+              "top5_win_contribution_pct": null
+            },
+            "distribution": {
+              "trades_per_week": 0.457454,
+              "trades_per_month": 1.987747,
+              "trades_per_session": {
+                "LONDON": 1
+              },
+              "median_duration": 0.0
+            },
+            "survival": {
+              "median_capture_ratio": -0.187846,
+              "median_giveback": 1.187846,
+              "median_bars_to_peak": 1.0,
+              "mfe_rr_p50": 5.323496,
+              "mfe_rr_p90": 5.323496,
+              "mae_rr_p50": -8.31101,
+              "mae_rr_p90": -8.31101
+            },
+            "efficiency": {
+              "median_time_efficiency": null,
+              "time_efficiency_p90": null,
+              "median_adverse_efficiency": 1.561194
+            }
+          },
+          "feature_drift": {
+            "n_samples": 1,
+            "n_total": 1,
+            "n_drift_detected": 0,
+            "status": "insufficient_data (need 30)"
+          }
+        },
+        "total_return_pct": -0.029943,
+        "annualized_return_pct": -0.515739,
+        "profit_factor": 0.0,
+        "return_to_max_dd": -1.0,
+        "trades_per_month": 1.9877,
+        "gross_win_rr": 0,
+        "gross_loss_rr": -1.0,
+        "funnel_counts": {
+          "RANGE": 376,
+          "SWEEP": 259,
+          "DISPLACEMENT": 51,
+          "EXPANSION": 701,
+          "RETEST": 3,
+          "EXECUTION": 1
+        },
+        "config_version": "v2_htfcrt_2026_08",
+        "htf_candles_per_range": 16,
+        "htf_clock_basis": "count",
+        "htf_reset_exempt_sweep": false,
+        "sl_anchor": "sweep_extreme",
+        "session_window_basis": "broker_static",
+        "target_policy": "structural_tp2",
+        "trade_ttl_candles": null,
+        "entry_semantics": "reviewed_next_quote",
+        "retest_stop_guard": false,
+        "corpus_start": "2026-09-21 01:00:00",
+        "corpus_end": "2026-10-12 23:00:00",
+        "run_id": "run_20261013_054702",
+        "cost_model_id": "reviewed_component_proxy_v1",
+        "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+        "risk_denominator_id": "net_ordinary_loss_price",
+        "walk_kernel": "reviewed_fixed_structural",
+        "fill_model_id": "next_open_bidask_proxy",
+        "quote_basis": "OHLC_BID_PROXY",
+        "net_basis": "DECLARED_COMPONENT_PROXY",
+        "actual_broker_costs": "UNKNOWN",
+        "exit_schedule": "FULL_STRUCTURAL_TARGET_FIXED_STOP",
+        "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+        "dataset_hash": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+        "artifact_timestamp": "2026-10-13T05:47:09.791183+00:00",
+        "identity_status": "VERIFIED"
+      },
+      "trades": [
+        {
+          "trade_id": "CRT-0001",
+          "instrument": "XAUUSD",
+          "direction": "LONG",
+          "entry_raw": "4184.64",
+          "entry_fill": "4184.820000000001",
+          "sl": "4184.010714285714",
+          "tp1": "4202.18",
+          "tp2": "4202.18",
+          "exit_fill": "4183.920714285714",
+          "exit_reason": "STOPPED",
+          "opened_at": "2026-10-12T08:30:00",
+          "closed_at": "2026-10-12T08:30:00",
+          "duration_candles": "0",
+          "pnl_pips_raw": "-62.9",
+          "pnl_pips_net": "-97.9",
+          "pnl_rr_raw": "-0.6426",
+          "pnl_rr_net": "-1.0",
+          "slippage_pips": "18.0",
+          "spread_pips": "9.0",
+          "capital_before": "1000000.0",
+          "capital_after": "970057.36",
+          "position_size": "3.64",
+          "risk_score": "0.5039",
+          "session": "1.0",
+          "day_of_week": "0",
+          "hour_of_day": "8.0",
+          "htf_id": "XAUUSD-HTF-000088",
+          "candle_idx": "1411",
+          "open": "4187.64013671875",
+          "high": "4188.81005859375",
+          "low": "4183.64013671875",
+          "close": "4184.6298828125",
+          "volume": "5557.0",
+          "volume_ratio": "0.8274517059326172",
+          "double_sweep": "0.0",
+          "ema_fast": "4195.4677734375",
+          "ema_slow": "4198.978515625",
+          "ema_spread": "-2749.681884765625",
+          "trend_bias": "-1.0",
+          "trend_strength_z": "-0.900397539138794",
+          "momentum_score": "-2357.490966796875",
+          "atr": "0.0012767812004312873",
+          "volatility_ratio": "0.9676470756530762",
+          "rsi_14": "15.0846586227417",
+          "macd_line": "-1.9142193794250488",
+          "macd_signal": "0.8489919304847717",
+          "macd_hist_raw": "-2.763211250305176",
+          "macd_hist_z": "-2.653843641281128",
+          "sweep_detected": "0.0",
+          "liquidity_sweep": "0.0",
+          "break_of_structure": "-1.0",
+          "swing_high": "0.0",
+          "swing_low": "0.0",
+          "higher_high": "0.0",
+          "lower_low": "1.0",
+          "body_size": "3.009999990463257",
+          "candle_range": "5.170000076293945",
+          "body_ratio": "0.582205057144165",
+          "volatility_regime": "0.0",
+          "disp_strength": "0.5633690357208252",
+          "retest_depth": "0.0",
+          "candles_since_sweep": "16.0",
+          "liquidity_distance": "3.1743316650390625",
+          "liquidity_pressure_score": "0.20450438559055328",
+          "volume_spike": "0.0",
+          "order_block_distance": "0.9843116402626038",
+          "fvg_distance": "0.6540551781654358",
+          "breaker_distance": "0.997524082660675",
+          "mitigation_block_distance": "0.9902911186218262",
+          "pdh_distance": "0.9996243119239807",
+          "pdl_distance": "1.0",
+          "eqh_distance": "0.0",
+          "eql_distance": "-0.02993757650256157",
+          "change_of_character": "0.0",
+          "live_atr": "5.34285714",
+          "live_ema_fast": "4185.27908136",
+          "live_ema_slow": "4189.26214749",
+          "cached_retest_depth": "0.476844",
+          "cached_body_ratio": "0.872754",
+          "cached_disp_strength": "1.153286",
+          "cached_session": "UNKNOWN",
+          "cached_double_sweep": "0",
+          "bitnet_score_at_entry": "0.0",
+          "bitnet_decision_at_entry": "",
+          "config_version": "v2_htfcrt_2026_08",
+          "shadow_used": "0",
+          "cost_model_id": "reviewed_component_proxy_v1",
+          "cost_model_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+          "risk_denominator_id": "net_ordinary_loss_price",
+          "walk_kernel": "reviewed_fixed_structural",
+          "reference_level": "sweep_extreme",
+          "fill_model_id": "next_open_bidask_proxy",
+          "tie_break": "production",
+          "sl_refloored": "0",
+          "candidate_id": "CAND-1319",
+          "execution_intent_id": "8d87fad4b538467b9bf9ba3de8e4b8ef",
+          "execution_trace": "{\"actual_broker_fill\": null, \"actual_broker_slippage\": null, \"actual_swap_charged\": null, \"approval_at\": \"2026-10-12T08:15:00\", \"ask\": 4184.7300000000005, \"bid\": 4184.64, \"candidate_id\": \"CAND-1319\", \"carry_reserve\": 0.0, \"carry_reserve_basis\": \"ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE\", \"commission_price\": 0.08, \"commission_round_trip\": 0.08, \"cost_params_hash\": \"873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493\", \"cost_source\": {\"components\": {\"commission\": 0.04, \"entry_slippage\": 0.09, \"half_spread\": 0.045, \"stop_slippage\": 0.09, \"swap_long_per_night\": -0.5759, \"swap_short_per_night\": 0.39793}, \"cost_model_id\": \"component_measured.v1\", \"entry_slippage_basis\": \"PROXY_FROM_STOP\", \"instrument\": \"XAUUSD\", \"ontology_id\": \"SEM-015\", \"source\": \"October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy\", \"status\": \"MEASURED\"}, \"decision_available_at\": \"2026-10-12T08:30:00\", \"decision_trace_id\": \"lt_20261013_054702_XAUUSD:XAUUSD:2026-10-12T08:15:00\", \"entry\": 4184.820000000001, \"entry_reference\": 4184.7300000000005, \"entry_slippage\": 0.09, \"exit\": {\"fill\": 4183.920714285714, \"kind\": \"SL_HIT\", \"reference\": 4184.010714285714, \"slippage\": 0.09}, \"fill_at\": \"2026-10-12T08:30:00\", \"fill_session\": \"LONDON\", \"gross_move_price\": -0.6292857142861976, \"lots\": 3.64, \"market_exit_slippage\": 0.09, \"net_move_price\": -0.9792857142866341, \"ordinary_loss\": 0.9792857142864886, \"ordinary_stop_exposure_inr\": 29942.640000023675, \"planned_net_rr\": 17.553610503268064, \"quote_basis\": \"OHLC_BID_PROXY\", \"realized_net_r\": -1.0000000000001485, \"risk_budget_inr\": 30000.0, \"setup_id\": \"976c6e88024d8ea9d137\", \"signal_close\": 4184.63, \"signal_to_quote_move\": 0.010000000000218279, \"stop\": 4184.010714285714, \"swap_basis\": \"CURRENT_RATE_BROKER_MIDNIGHT_PROXY\", \"swap_signed_price\": 0.0, \"swap_weighted_nights\": 0, \"target\": 4202.18, \"target_profit\": 17.189999999999674}",
+          "run_id": "run_20261013_054702",
+          "identity_status": "VERIFIED",
+          "stress_selected_entry_overlay_inr": -53486.16000001478
+        }
+      ],
+      "config_file_sha256": "f5c445476f8ecc0f6fb55a2aea225f1fd3a8894a308ebadaa7f8fb967bbd2d57",
+      "artifacts": {
+        "reviewed_lifecycle_audit.json": "2ecdecc972c6c22b8d3234dd78bfe522eb5fe59e87a9a3ce1175d4967a320a7a",
+        "run_identity.json": "81ee5b939b714e050579063db4cc0ea69c52ecd632baaafdb53b6c976c2a8ba7",
+        "run_manifest.json": "1c35e637775a1586a94233b504c5d353ad1ea93fab16d18fb4d0e7814227a4c5",
+        "XAUUSD_crt_telemetry.jsonl": "38f2b009ad79c222c61a53deaa573b749640342dde553a7ee49b75ae094284e8",
+        "XAUUSD_events.jsonl": "eea8c4224c2900a2c61b428bccf29f94beaaeadfa98ff899d9fb2539099a140a",
+        "XAUUSD_report.txt": "fb218c3108b8699dffc06eed397fe36ae18b90ba2664e3d3f8640d1078538009",
+        "XAUUSD_summary.json": "18ce21c78c1858d0e75f88b9e14bec8f39f4d17d90acb65e1ca3f1f0a12a657c",
+        "XAUUSD_trades.csv": "2719a79be68f5ac24441d7692af4800eaf17a159be96f5e9f593a2c18e3bf027"
+      },
+      "lifecycle_counts": {
+        "FORMED:new_sweep_displacement": 10,
+        "INVALIDATED:closed_structural_breach": 6,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)": 1,
+        "WICK_BREACH:diagnostic_only": 5,
+        "REJECTED:structural_tp2_too_close": 1,
+        "GAP_RESET:Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)": 1,
+        "SUBMITTED:await_downstream_gates": 1,
+        "ADMITTED:downstream_gates_passed": 1,
+        "FILLED:next_executable_quote": 1
+      },
+      "lifecycle_audit": [
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T03:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4367.455571428571,
+          "frozen_target": 4339.29,
+          "frozen_atr": 6.527857142856972
+        },
+        {
+          "setup_id": "03a4aca2dc276bf1139c",
+          "timestamp": "2026-09-22T22:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-24T04:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4302.1377142857145,
+          "frozen_target": 4282.65,
+          "frozen_atr": 6.938571428571387
+        },
+        {
+          "setup_id": "9864bc835048a50a6d7e",
+          "timestamp": "2026-09-25T13:00:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-25T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4316.159142857143,
+          "frozen_target": 4270.91,
+          "frozen_atr": 9.295714285714244
+        },
+        {
+          "setup_id": "23abd4502e38b59f8b5e",
+          "timestamp": "2026-09-28T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-09-28 01:00 \u2192 2026-09-28 01:00)"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-28T17:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4173.673857142858,
+          "frozen_target": 4140.7,
+          "frozen_atr": 11.669285714285706
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T17:30:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "ff6352eef8bebe376763",
+          "timestamp": "2026-09-29T19:00:00",
+          "status": "REJECTED",
+          "reason": "structural_tp2_too_close"
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-09-29T21:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4144.2405714285715,
+          "frozen_target": 4175.19,
+          "frozen_atr": 8.547142857142912
+        },
+        {
+          "setup_id": "2101c5c4d5d9d58d8691",
+          "timestamp": "2026-10-01T03:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-01T04:00:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4137.921857142857,
+          "frozen_target": 4160.43,
+          "frozen_atr": 5.04071428571446
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T04:00:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "10789abc2a4f0aac99ec",
+          "timestamp": "2026-10-02T18:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T05:45:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4154.466714285714,
+          "frozen_target": 4135.72,
+          "frozen_atr": 7.133571428571421
+        },
+        {
+          "setup_id": "2ff3c0bf53d3421efffa",
+          "timestamp": "2026-10-05T09:15:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-05T14:30:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4171.640428571429,
+          "frozen_target": 4125.83,
+          "frozen_atr": 5.952142857142917
+        },
+        {
+          "setup_id": "04efc2078ab81ddb181b",
+          "timestamp": "2026-10-06T14:30:00",
+          "status": "INVALIDATED",
+          "reason": "closed_structural_breach"
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-09T16:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4167.254428571428,
+          "frozen_target": 4198.69,
+          "frozen_atr": 6.37785714285701
+        },
+        {
+          "setup_id": "db66e0e7919e82bdb4c9",
+          "timestamp": "2026-10-12T01:00:00",
+          "status": "GAP_RESET",
+          "reason": "Session gap detected: 2955min > 120min (2026-10-12 01:00 \u2192 2026-10-12 01:00)"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T02:15:00",
+          "status": "FORMED",
+          "reason": "new_sweep_displacement",
+          "frozen_stop": 4184.010714285714,
+          "frozen_target": 4202.18,
+          "frozen_atr": 3.9464285714287013
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "WICK_BREACH",
+          "reason": "diagnostic_only"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "SUBMITTED",
+          "reason": "await_downstream_gates",
+          "plan": {
+            "entry": 4184.81,
+            "entry_reference": 4184.72,
+            "bid": 4184.63,
+            "ask": 4184.72,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9692857142862703,
+            "target_profit": 17.199999999999893,
+            "planned_net_rr": 17.74502579217836,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0
+          },
+          "available_at": "2026-10-12T08:30:00"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:15:00",
+          "status": "ADMITTED",
+          "reason": "downstream_gates_passed"
+        },
+        {
+          "setup_id": "976c6e88024d8ea9d137",
+          "timestamp": "2026-10-12T08:30:00",
+          "status": "FILLED",
+          "reason": "next_executable_quote",
+          "execution": {
+            "setup_id": "976c6e88024d8ea9d137",
+            "entry": 4184.820000000001,
+            "entry_reference": 4184.7300000000005,
+            "bid": 4184.64,
+            "ask": 4184.7300000000005,
+            "stop": 4184.010714285714,
+            "target": 4202.18,
+            "ordinary_loss": 0.9792857142864886,
+            "target_profit": 17.189999999999674,
+            "planned_net_rr": 17.553610503268064,
+            "entry_slippage": 0.09,
+            "commission_round_trip": 0.08,
+            "carry_reserve": 0.0,
+            "lots": 3.64,
+            "risk_budget_inr": 30000.0,
+            "ordinary_stop_exposure_inr": 29942.640000023675,
+            "decision_trace_id": "lt_20261013_054702_XAUUSD:XAUUSD:2026-10-12T08:15:00",
+            "approval_at": "2026-10-12T08:15:00",
+            "decision_available_at": "2026-10-12T08:30:00",
+            "fill_at": "2026-10-12T08:30:00",
+            "quote_basis": "OHLC_BID_PROXY",
+            "actual_broker_fill": null,
+            "actual_broker_slippage": null,
+            "cost_source": {
+              "cost_model_id": "component_measured.v1",
+              "ontology_id": "SEM-015",
+              "instrument": "XAUUSD",
+              "status": "MEASURED",
+              "source": "October12 capture f1f353a9897085002b13dcf83532bbede402d9b5f7e0255e1d87d6faa187b024; historical Aug6 entry STOP median proxy for market/protective/market-target exits; current swap proxy",
+              "entry_slippage_basis": "PROXY_FROM_STOP",
+              "components": {
+                "half_spread": 0.045,
+                "commission": 0.04,
+                "entry_slippage": 0.09,
+                "stop_slippage": 0.09,
+                "swap_long_per_night": -0.5759,
+                "swap_short_per_night": 0.39793
+              }
+            },
+            "market_exit_slippage": 0.09,
+            "cost_params_hash": "873ce43306781160dd99b573bf963fe42954d161ec04f28a955eb532e4cf3493",
+            "carry_reserve_basis": "ZERO_INTRADAY_ALLOWANCE_NOT_OVERNIGHT_GUARANTEE",
+            "signal_close": 4184.63,
+            "signal_to_quote_move": 0.010000000000218279,
+            "candidate_id": "CAND-1319"
+          }
+        }
+      ],
+      "reconciled": true
+    },
+    "legacy_control": {
+      "run_path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\reviewed_lifecycle_20261013\\legacy_control_acceptance\\results\\run_20261013_054702_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "summary": {
+        "instrument": "XAUUSD",
+        "total_candles": 1469,
+        "gap_resets": 3,
+        "total_setups": 2,
+        "approved_trades": 2,
+        "rejected_trades": 0,
+        "approval_rate": 1.0,
+        "win_rate": 1.0,
+        "avg_rr_net": 1.0157,
+        "total_pnl_rr_raw": 1.8997,
+        "total_pnl_rr_net": 2.0313,
+        "max_drawdown_rr": 0.0,
+        "max_drawdown_pct": 0.0,
+        "max_win_streak": 2,
+        "max_loss_streak": 0,
+        "tp1_hits": 2,
+        "tp2_hits": 1,
+        "avg_trade_duration": 2.0,
+        "rejection_reasons": {},
+        "state_distribution": {
+          "RANGE": 550,
+          "SWEEP": 374,
+          "DISPLACEMENT": 26,
+          "EXPANSION": 437,
+          "RETEST": 2,
+          "EXECUTION": 2
+        },
+        "monthly_pnl": {
+          "2026-09": 0.8529,
+          "2026-10": 1.1784
+        },
+        "capital_curve": {
+          "initial_capital": 100000.0,
+          "final_capital": 101823.09,
+          "total_return_pct": 0.0182,
+          "max_drawdown_pct": 0.0,
+          "current_drawdown_pct": 0.0,
+          "peak_capital": 101823.09,
+          "equity_curve_len": 3
+        },
+        "distribution": {
+          "session_breakdown": {
+            "OFF_SESSION": {
+              "trades": 2,
+              "win_rate": 1.0,
+              "pnl_rr": 2.0313,
+              "avg_rr": 1.0157
+            }
+          },
+          "day_of_week_breakdown": {
+            "Tuesday": {
+              "trades": 1,
+              "win_rate": 1.0,
+              "pnl_rr": 0.8529
+            },
+            "Monday": {
+              "trades": 1,
+              "win_rate": 1.0,
+              "pnl_rr": 1.1784
+            }
+          },
+          "best_hour_utc": 18,
+          "worst_hour_utc": 19,
+          "rolling_win_rate": [],
+          "loss_clustering_score": 0.0,
+          "score_outcome_corr": 0.0,
+          "best_trade": {
+            "id": "CRT-0002",
+            "rr": 1.178410818729351,
+            "session": "OFF_SESSION",
+            "opened_at": "2026-10-05T18:00:00"
+          },
+          "worst_trade": {
+            "id": "CRT-0001",
+            "rr": 0.8529205206058987,
+            "session": "OFF_SESSION",
+            "opened_at": "2026-09-29T19:00:00"
+          },
+          "cost_analysis": {
+            "total_slippage_pips": 111.77,
+            "total_spread_pips": 165.68,
+            "avg_cost_per_trade": 138.73,
+            "raw_vs_net_pnl_rr_delta": -0.1316
+          },
+          "goal_report": {
+            "enabled": true,
+            "enforced": false,
+            "goal_id": "G001",
+            "decision": "FAIL",
+            "criteria": [
+              {
+                "name": "trades_per_month_min",
+                "comparator": ">=",
+                "target": 20.0,
+                "actual": 3.975494,
+                "gap": -16.024506,
+                "status": "FAIL"
+              },
+              {
+                "name": "trades_per_month_max",
+                "comparator": "<=",
+                "target": 80.0,
+                "actual": 3.975494,
+                "gap": 76.024506,
+                "status": "PASS"
+              },
+              {
+                "name": "avg_rr_min",
+                "comparator": ">=",
+                "target": 2.0,
+                "actual": 1.015666,
+                "gap": -0.984334,
+                "status": "FAIL"
+              },
+              {
+                "name": "win_rate_min",
+                "comparator": ">=",
+                "target": 0.35,
+                "actual": 1.0,
+                "gap": 0.65,
+                "status": "PASS"
+              },
+              {
+                "name": "max_drawdown_pct_max",
+                "comparator": "<=",
+                "target": 0.1,
+                "actual": 0.0,
+                "gap": 0.1,
+                "status": "PASS"
+              },
+              {
+                "name": "expectancy_r_min",
+                "comparator": ">=",
+                "target": 0.2,
+                "actual": 1.015666,
+                "gap": 0.815666,
+                "status": "PASS"
+              }
+            ]
+          },
+          "metrics_v2": {
+            "rr": {
+              "avg_realized_rr": 1.015666,
+              "avg_planned_rr": 1.112489,
+              "median_rr": 1.015666,
+              "rr_p10": 0.88547,
+              "rr_p50": 1.015666,
+              "rr_p90": 1.145862
+            },
+            "concentration": {
+              "largest_winner_rr": 1.178411,
+              "largest_loser_rr": 0.0,
+              "top5_win_contribution_pct": 1.0
+            },
+            "distribution": {
+              "trades_per_week": 0.914908,
+              "trades_per_month": 3.975494,
+              "trades_per_session": {
+                "OFF_SESSION": 2
+              },
+              "median_duration": 2.0
+            },
+            "survival": {
+              "median_capture_ratio": 0.307645,
+              "median_giveback": 0.692355,
+              "median_bars_to_peak": 1.5,
+              "mfe_rr_p50": 4.249922,
+              "mfe_rr_p90": 5.765588,
+              "mae_rr_p50": 0.0,
+              "mae_rr_p90": 0.0
+            },
+            "efficiency": {
+              "median_time_efficiency": 0.75,
+              "time_efficiency_p90": 0.95,
+              "median_adverse_efficiency": 0.0
+            }
+          },
+          "feature_drift": {
+            "n_samples": 2,
+            "n_total": 2,
+            "n_drift_detected": 0,
+            "status": "insufficient_data (need 30)"
+          }
+        },
+        "total_return_pct": 0.018231,
+        "annualized_return_pct": 0.538708,
+        "profit_factor": 999.0,
+        "return_to_max_dd": 0.0,
+        "trades_per_month": 3.9755,
+        "gross_win_rr": 2.0313,
+        "gross_loss_rr": 0,
+        "funnel_counts": {
+          "RANGE": 550,
+          "SWEEP": 374,
+          "DISPLACEMENT": 26,
+          "EXPANSION": 437,
+          "RETEST": 2,
+          "EXECUTION": 2
+        },
+        "config_version": "v2_htfcrt_2026_08",
+        "htf_candles_per_range": 16,
+        "htf_clock_basis": "count",
+        "htf_reset_exempt_sweep": false,
+        "sl_anchor": "displacement",
+        "session_window_basis": "broker_static",
+        "target_policy": "fixed_r",
+        "trade_ttl_candles": null,
+        "entry_semantics": "approval_bar_legacy",
+        "retest_stop_guard": false,
+        "corpus_start": "2026-09-21 01:00:00",
+        "corpus_end": "2026-10-12 23:00:00",
+        "run_id": "run_20261013_054702",
+        "cost_model_id": "backtest_g1g2_v2",
+        "cost_model_params_hash": "8239f7adde53080c",
+        "risk_denominator_id": "entry_fill_to_sl__v1",
+        "config_hash": "7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613",
+        "dataset_hash": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+        "artifact_timestamp": "2026-10-13T05:47:10.287985+00:00",
+        "identity_status": "VERIFIED"
+      },
+      "trades": [
+        {
+          "trade_id": "CRT-0001",
+          "instrument": "XAUUSD",
+          "direction": "SHORT",
+          "entry_raw": "4158.3",
+          "entry_fill": "4158.09554177898",
+          "sl": "4160.033256064695",
+          "tp1": "4157.043428571429",
+          "tp2": "4156.6245714285715",
+          "exit_fill": "4156.442825501623",
+          "exit_reason": "TP1_TP2",
+          "opened_at": "2026-09-29T19:00:00",
+          "closed_at": "2026-09-29T19:30:00",
+          "duration_candles": "2",
+          "pnl_pips_raw": "146.6",
+          "pnl_pips_net": "165.3",
+          "pnl_rr_raw": "0.7566",
+          "pnl_rr_net": "0.8529",
+          "slippage_pips": "64.28",
+          "spread_pips": "82.95",
+          "capital_before": "100000.0",
+          "capital_after": "100832.97",
+          "position_size": "0.06",
+          "risk_score": "0.411",
+          "session": "2.0",
+          "day_of_week": "1",
+          "hour_of_day": "19.0",
+          "htf_id": "XAUUSD-HTF-000039",
+          "candle_idx": "625",
+          "open": "4158.31005859375",
+          "high": "4158.97021484375",
+          "low": "4150.5",
+          "close": "4150.5498046875",
+          "volume": "8505.0",
+          "volume_ratio": "0.8061878681182861",
+          "double_sweep": "0.0",
+          "ema_fast": "4158.00830078125",
+          "ema_slow": "4156.7216796875",
+          "ema_spread": "551.1839599609375",
+          "trend_bias": "1.0",
+          "trend_strength_z": "0.6159286499023438",
+          "momentum_score": "-3320.07275390625",
+          "atr": "0.0023342862259596586",
+          "volatility_ratio": "0.8742258548736572",
+          "rsi_14": "45.88767623901367",
+          "macd_line": "2.683769702911377",
+          "macd_signal": "4.330768585205078",
+          "macd_hist_raw": "-1.6469987630844116",
+          "macd_hist_z": "-2.7033255100250244",
+          "sweep_detected": "0.0",
+          "liquidity_sweep": "0.0",
+          "break_of_structure": "0.0",
+          "swing_high": "0.0",
+          "swing_low": "0.0",
+          "higher_high": "0.0",
+          "lower_low": "0.0",
+          "body_size": "7.760000228881836",
+          "candle_range": "8.470000267028809",
+          "body_ratio": "0.9161747097969055",
+          "volatility_regime": "2.0",
+          "disp_strength": "0.8009436726570129",
+          "retest_depth": "0.7698039412498474",
+          "candles_since_sweep": "3.0",
+          "liquidity_distance": "0.26422882080078125",
+          "liquidity_pressure_score": "0.8762407302856445",
+          "volume_spike": "0.0",
+          "order_block_distance": "0.7050753235816956",
+          "fvg_distance": "0.9352725148200989",
+          "breaker_distance": "0.0",
+          "mitigation_block_distance": "0.9960117936134338",
+          "pdh_distance": "1.0",
+          "pdl_distance": "0.9994470477104187",
+          "eqh_distance": "-0.16767320036888123",
+          "eql_distance": "0.25824663043022156",
+          "change_of_character": "0.0",
+          "live_atr": "9.68857143",
+          "live_ema_fast": "4151.34328086",
+          "live_ema_slow": "4154.36645791",
+          "cached_retest_depth": "0.066007",
+          "cached_body_ratio": "0.95333",
+          "cached_disp_strength": "1.982623",
+          "cached_session": "UNKNOWN",
+          "cached_double_sweep": "0",
+          "bitnet_score_at_entry": "0.0",
+          "bitnet_decision_at_entry": "",
+          "config_version": "v2_htfcrt_2026_08",
+          "shadow_used": "0",
+          "cost_model_id": "backtest_g1g2_v2",
+          "cost_model_params_hash": "8239f7adde53080c",
+          "risk_denominator_id": "entry_fill_to_sl__v1",
+          "walk_kernel": "backtest_ledger",
+          "reference_level": "displacement_extreme",
+          "fill_model_id": "engine_intrabar",
+          "tie_break": "production",
+          "sl_refloored": "1",
+          "candidate_id": "CAND-455",
+          "execution_intent_id": "1ee33c29780d4f9b9527bba3cde27ae1",
+          "run_id": "run_20261013_054702",
+          "identity_status": "VERIFIED"
+        },
+        {
+          "trade_id": "CRT-0002",
+          "instrument": "XAUUSD",
+          "direction": "SHORT",
+          "entry_raw": "4147.1",
+          "entry_fill": "4147.261606470104",
+          "sl": "4157.264142857143",
+          "tp1": "4131.853785714286",
+          "tp2": "4126.771714285715",
+          "exit_fill": "4135.474509376883",
+          "exit_reason": "TP1_BE_STOP",
+          "opened_at": "2026-10-05T18:00:00",
+          "closed_at": "2026-10-05T18:30:00",
+          "duration_candles": "2",
+          "pnl_pips_raw": "1143.5",
+          "pnl_pips_net": "1178.7",
+          "pnl_rr_raw": "1.1432",
+          "pnl_rr_net": "1.1784",
+          "slippage_pips": "47.49",
+          "spread_pips": "82.73",
+          "capital_before": "100832.97",
+          "capital_after": "101823.09",
+          "position_size": "0.01",
+          "risk_score": "0.3203",
+          "session": "2.0",
+          "day_of_week": "0",
+          "hour_of_day": "18.0",
+          "htf_id": "XAUUSD-HTF-000061",
+          "candle_idx": "989",
+          "open": "4147.10009765625",
+          "high": "4148.35986328125",
+          "low": "4138.0400390625",
+          "close": "4138.27978515625",
+          "volume": "8446.0",
+          "volume_ratio": "1.1095638275146484",
+          "double_sweep": "0.0",
+          "ema_fast": "4144.04541015625",
+          "ema_slow": "4149.1484375",
+          "ema_spread": "-2302.738525390625",
+          "trend_bias": "-1.0",
+          "trend_strength_z": "-1.7225534915924072",
+          "momentum_score": "-3980.0205078125",
+          "atr": "0.0022160690277814865",
+          "volatility_ratio": "1.1253212690353394",
+          "rsi_14": "38.00944900512695",
+          "macd_line": "-4.3188276290893555",
+          "macd_signal": "-2.554751396179199",
+          "macd_hist_raw": "-1.7640762329101562",
+          "macd_hist_z": "-0.8347119092941284",
+          "sweep_detected": "0.0",
+          "liquidity_sweep": "0.0",
+          "break_of_structure": "0.0",
+          "swing_high": "0.0",
+          "swing_low": "1.0",
+          "higher_high": "0.0",
+          "lower_low": "0.0",
+          "body_size": "8.819999694824219",
+          "candle_range": "10.319999694824219",
+          "body_ratio": "0.854651153087616",
+          "volatility_regime": "2.0",
+          "disp_strength": "0.9617571830749512",
+          "retest_depth": "0.6286762356758118",
+          "candles_since_sweep": "7.0",
+          "liquidity_distance": "0.746942937374115",
+          "liquidity_pressure_score": "0.6883406043052673",
+          "volume_spike": "0.0",
+          "order_block_distance": "0.8591201901435852",
+          "fvg_distance": "0.9411423802375793",
+          "breaker_distance": "0.8753222227096558",
+          "mitigation_block_distance": "0.0",
+          "pdh_distance": "1.0",
+          "pdl_distance": "0.8913506269454956",
+          "eqh_distance": "0.9979559779167175",
+          "eql_distance": "0.0",
+          "change_of_character": "0.0",
+          "live_atr": "9.17071429",
+          "live_ema_fast": "4139.00203471",
+          "live_ema_slow": "4140.57940654",
+          "cached_retest_depth": "0.604323",
+          "cached_body_ratio": "0.676845",
+          "cached_disp_strength": "1.662487",
+          "cached_session": "UNKNOWN",
+          "cached_double_sweep": "0",
+          "bitnet_score_at_entry": "0.0",
+          "bitnet_decision_at_entry": "",
+          "config_version": "v2_htfcrt_2026_08",
+          "shadow_used": "0",
+          "cost_model_id": "backtest_g1g2_v2",
+          "cost_model_params_hash": "8239f7adde53080c",
+          "risk_denominator_id": "entry_fill_to_sl__v1",
+          "walk_kernel": "backtest_ledger",
+          "reference_level": "displacement_extreme",
+          "fill_model_id": "engine_intrabar",
+          "tie_break": "production",
+          "sl_refloored": "0",
+          "candidate_id": "CAND-866",
+          "execution_intent_id": "cef6dad116404b15b61b02ecd6986619",
+          "run_id": "run_20261013_054702",
+          "identity_status": "VERIFIED"
+        }
+      ],
+      "config_file_sha256": "8e51778da43cf08088d943478fe059103fdf8eeddb2f9bdd510f1ba0612a7596",
+      "artifacts": {
+        "run_identity.json": "26e43dcc6a8ffbb3342e405f5c010137eeb989b9e07f25e9f6dc22eae55394fc",
+        "run_manifest.json": "da5d6adfd83afe87b81b87be57df4e32a4eb65434c290d1489327e4d76aae905",
+        "XAUUSD_crt_telemetry.jsonl": "ed4262d73ac145e884d340b0c06abcdc4a78f205a0ad69e8b5aea916cf6abe43",
+        "XAUUSD_events.jsonl": "414f5060a578edbda8869b449eb01703879df9581f60bdbdc41d6c9fcf7c5f46",
+        "XAUUSD_report.txt": "b1ad7c76106dfdcf8102f0e3b170ef71efe10dcbc795d636db904d0bba75c5ba",
+        "XAUUSD_summary.json": "25b801719e0e6d48a94cd320dbd68d72453f4b95fa411541036aee1ee0164741",
+        "XAUUSD_trades.csv": "b47225c5b6504cf2f208593bed5a2271bdd0e38e2764a145bfc9a421dad6ce5e"
+      },
+      "reconciled": false
+    }
+  },
+  "source_sha256": {
+    "src\\config_layer\\crt_engine_v2.py": "eff54e03c468a5d68edd1198b23a5390962ec56d54376c1a3c2af298518c481b",
+    "src\\config_layer\\reviewed_lifecycle.py": "1b8042ead8d9fcddab56deda4541518ce480bd1cb9e6b873ac1a4b060978dd48",
+    "src\\runtime\\backtest_v2.py": "452343135067cae9cb68b7275906e0290a2b287eb79ba0bb48c33b3d2c131237",
+    "src\\core\\execution_costs.py": "e352653a71a2ee17490996943966f03b810908d7b39f4ada6cc669920c645ee0",
+    "src\\research\\costs.py": "0bec74b6c85fba1ce05cc0632c18d8787692df86f3bccf626c230c8d1852030f",
+    "src\\core\\position_sizing.py": "e9c228ca7b723c0cab0227956e75baa5cc6d3ffb10dfdbb7baf3eee891c26064"
+  },
+  "assertions": [
+    "Nonzero genuine native CRT/BacktestRunner fills in the first predeclared fresh period; no broader search needed.",
+    "Same filled SL in engine, journal and sizing; planned net ordinary RR>=1.5; floored lots fit net ordinary risk budget.",
+    "Net ledger cashflow independently reconciles using canonical contract/FX math.",
+    "Trace observer and legacy controls pass after stated metadata exclusions.",
+    "Two losing trades do not establish strategy quality or live broker costs."
+  ],
+  "post_replay_cosmetic_cleanup": {
+    "file": "src\\core\\execution_costs.py",
+    "change": "Remove trailing blank line only; AST equality asserted",
+    "replay_sha256": "cd57cab0d55410195bc8dd1e11ca503b40d845233a600ab9ed8d3567ebd2349e",
+    "committed_sha256": "41e21ee614b853de6bb06489701132e6b78aa6bbcc34da339ecac7f77fa550b4"
+  }
+}

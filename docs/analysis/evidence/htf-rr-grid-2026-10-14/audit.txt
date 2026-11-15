@@ -1,0 +1,175 @@
+"""Post-run ledger audit; no new hypotheses, exits or outcome replay."""
+import json,sys,math,hashlib
+from pathlib import Path
+from datetime import datetime,timedelta
+from collections import Counter,defaultdict
+ROOT=Path.cwd();OUT=ROOT/"docs/analysis/evidence/htf-rr-grid-2026-10-14"
+sys.path.insert(0,str(ROOT/"src"))
+from analytics.metrics_oracle import recompute,planned_rr
+from core.position_sizing import size_trade_lots,usd_quote_pnl_inr
+from config_layer.crt_engine_v2 import Direction
+from research.oracle.htf_fixed_rr import policy_from
+from runtime.backtest_v2 import CandleLoader
+
+def read(p):return json.loads(Path(p).read_text(encoding="utf-8"))
+def near(a,b,tol=1e-6):assert abs(a-b)<=tol,(a,b,tol)
+binding=read(ROOT/"docs/research/htf-rr-adapter-v1/source-binding.json")["input_binding"]
+for name in ("src/analytics/metrics_oracle.py","src/core/position_sizing.py","src/config_layer/reviewed_lifecycle.py"):
+ raw=(ROOT/name).read_bytes().replace(b"\r\n",b"\n")
+ assert hashlib.sha256(raw).hexdigest()==binding["source_sha256_lf"][name]
+SPEC=read(ROOT/binding["account_spec"])
+ACCOUNTS={a["id"]:a for a in SPEC["risk"]["accounts"]}
+SCENARIOS={s["id"]:s for s in read(ROOT/binding["cost_plan"])["cost_scenarios"]}
+POLICIES={name:policy_from(ROOT,s) for name,s in SCENARIOS.items()}
+BARS=list(CandleLoader(str(ROOT/binding["data"]["path"]),"XAUUSD").stream())
+assert len(BARS)==2300
+LOOK={b.timestamp.isoformat():i for i,b in enumerate(BARS)}
+ROWS=read(OUT/"paired.json")["rows"];BOOKS=read(OUT/"portfolios.json")["rows"]
+FROZEN={r["id"]:r for r in read(ROOT/binding["candidate_file"])["entries"]}
+MATRIX={r["id"]:r["arms"] for r in read(ROOT/binding["admission_matrix_file"])["rows"]}
+BYID={(r["RR"],r["id"]):r for r in ROWS}
+assert len(ROWS)==len(BYID)==1998 and len(BOOKS)==270
+settled=0;owners=Counter();ledger_checks=0
+for r in ROWS:
+ f=FROZEN[r["id"]]
+ for k in binding["record_keys"]:assert r[k]==f[k],(r["id"],k)
+ assert r["source_commit"]==binding["source_commit"]
+ assert r["input_fingerprint"]==binding["candidate_rows_sha256"]
+ pol=POLICIES[r["cost"]];d=1 if r["direction"]=="LONG" else -1
+ direction=Direction.LONG if d==1 else Direction.SHORT
+ ei=LOOK[r["entry_at"]]
+ assert datetime.fromisoformat(r["signal_available_at"])<=BARS[ei].timestamp
+ E=pol.prices(BARS[ei].open,direction)[0];near(E,r["entry"],1e-8)
+ pol.setup=type(pol.setup)(**pol.setup.__dict__) if pol.setup is not None else None
+ from config_layer.reviewed_lifecycle import FrozenSetup
+ pol.setup=FrozenSetup(r["id"],None,None,direction,r["stop"],r["target"],r["features"]["atr_abs"])
+ plan,reason=pol.plan(BARS[ei].open,direction)
+ assert plan is not None and reason in (None,"net_rr_below_min")
+ near(plan["ordinary_loss"],r["ordinary_loss_price"],1e-8)
+ near(plan["planned_net_rr"],r["RR"],1e-10)
+ assert d*(r["entry"]-r["stop"])>0 and d*(r["target"]-r["entry"])>0
+ if r["status"]=="UNRESOLVED":
+  assert r["exit_index"] is None and r["net_ordinary_r"] is None
+  continue
+ assert r["status"]=="SETTLED";settled+=1;owners[r["event_owner"]]+=1
+ j=r["exit_index"];bar=BARS[j];assert j>=ei and r["exit_at"]==bar.timestamp.isoformat()
+ available=bar.timestamp+(timedelta(minutes=15) if r["exit_phase"]=="INTRABAR_OHLC" else timedelta(0))
+ assert available.isoformat()==r["exit_available_at"]
+ bidref=r["exit_reference"]-(SCENARIOS[r["cost"]]["spread"] if d==-1 else 0)
+ from types import SimpleNamespace
+ fill,reference,slip=pol.exit_fill(SimpleNamespace(direction=direction),bidref,r["exit_kind"])
+ near(fill,r["exit_fill"],1e-8);near(reference,r["exit_reference"],1e-8);near(slip,r["exit_slip"],1e-10)
+ nights,carry=pol.carry(BARS[ei].timestamp,bar.timestamp,direction)
+ assert nights==r["weighted_nights"];near(carry,r["carry_price"],1e-10)
+ gross=d*(fill-E);fees=2*SCENARIOS[r["cost"]]["commission_per_side"]
+ near(gross-fees+carry,r["net_price"],1e-8)
+ near(r["net_price"]/plan["ordinary_loss"],r["net_ordinary_r"],1e-10)
+ near(r["net_price"]/abs(E-r["stop"]),r["net_raw_r"],1e-10)
+ near(r["net_price"]-max(carry,0),r["zero_credit_net_price"],1e-8)
+ for k,val in (("gross_after_slippage_price",gross),("commission_price",fees),("signed_carry_price",carry),("net_price",gross-fees+carry)):
+  near(r["ledger"][k],val,1e-8)
+ if r["event_owner"]=="multi_tp_walk+reference_walk":
+  assert r["native_rr_gross"] is not None and j>ei and r["oracle_steps"]>0
+  near(r["native_rr_gross"],r["raw_trigger_r"],1e-6)
+ else:assert r["native_rr_gross"] is None
+ assert r["duration_bars"]==j-ei+1
+ if r["ambiguous_candles"]:
+  assert r["exit_kind"]=="SL_HIT" and r["ordinary_r_band"] is not None
+  near(r["ordinary_r_band"][0],r["net_ordinary_r"],1e-10)
+ for aid,a in ACCOUNTS.items():
+  budget=a["capital"]*a["risk_fraction"] if a.get("compounding") else a["risk_budget"]
+  lots,reject=size_trade_lots(budget,84,r["ordinary_loss_price"],100,.01,.01,10)
+  got=r["legal_initial_accounts"][aid]
+  assert got["lots"]==lots and got["reject"]==reject
+  if lots is not None:near(got["net_inr"],usd_quote_pnl_inr(r["net_price"],100,lots,84))
+ ledger_checks+=1
+
+audits=[];trade_instances=0;overruns=[];keys=set()
+for b in BOOKS:
+ key=(b["RR"],b["timeframe"],b["cost"],b["account"],b["arm"])
+ assert key not in keys;keys.add(key)
+ account=ACCOUNTS[b["account"]];capital=float(account["capital"]);equity=[capital]
+ busy=None;rr=[];zero=0;mean_duration=[];local_excess=[]
+ for t in b["trades"]:
+  r=BYID[(b["RR"],t["label_id"])];trade_instances+=1
+  assert r["status"]=="SETTLED"
+  for k in ("entry_at","entry","stop","target","exit_at","exit_available_at","exit_fill","exit_kind"):
+   assert t[k]==r[k],(key,k)
+  assert t["direction"]==r["direction"]
+  if busy is not None:assert t["entry_at"]>busy
+  near(t["capital_before"],capital)
+  budget=capital*account["risk_fraction"] if account.get("compounding") else account["risk_budget"]
+  near(t["risk_budget"],budget)
+  lots,reject=size_trade_lots(budget,84,r["ordinary_loss_price"],100,.01,.01,10)
+  assert reject is None and lots==t["lots"]
+  exposure=usd_quote_pnl_inr(r["ordinary_loss_price"],100,lots,84)
+  near(exposure,t["planned_exposure"]);assert exposure<=budget+1e-6
+  pnl=usd_quote_pnl_inr(r["net_price"],100,lots,84)
+  near(pnl,t["net_inr"]);capital+=pnl;equity.append(capital);near(capital,t["capital_after"])
+  near(t["net_r"],r["net_ordinary_r"],1e-10);rr.append(t["net_r"])
+  no_credit=usd_quote_pnl_inr(r["zero_credit_net_price"],100,lots,84)
+  near(no_credit,t["net_without_swap_credit_inr"]);zero+=no_credit
+  excess=max(0,-pnl-budget);near(excess,t["budget_excess_inr"])
+  if excess>1e-6:
+   causes=[]
+   if r["carry_price"]<0:causes.append("negative_funding")
+   d=1 if r["direction"]=="LONG" else -1
+   if r["exit_phase"]=="OPEN" and r["exit_kind"]=="SL_HIT" and d*(r["exit_reference"]-r["stop"])<-1e-8:causes.append("adverse_stop_gap")
+   assert causes,(key,t)
+   overruns.append(dict(book=list(key),label_id=r["id"],excess_inr=excess,causes=causes))
+   local_excess.append(excess)
+  mean_duration.append(r["duration_bars"]);busy=t["exit_available_at"]
+ near(capital,b["capital_end"]);near(capital-account["capital"],b["net_inr"]);near(zero,b["net_without_swap_credit_inr"])
+ assert len(rr)==b["fills"]==b["settled_trades"]
+ metrics=recompute(rr,equity_curve=equity,initial_capital=account["capital"],final_capital=capital)
+ near(metrics.max_drawdown_pct,b["realized_max_drawdown"],1e-10)
+ assert sum(x>0 for x in rr)==b["wins"]
+ if rr:near(metrics.expectancy_mean,b["mean_net_r"],1e-10)
+ assert len(local_excess)==b["actual_budget_overrun_count"]
+ near(max(local_excess+[0]),b["max_actual_budget_excess_inr"])
+ signals=defaultdict(list)
+ for r in ROWS:
+  if r["RR"]==b["RR"] and r["timeframe"]==b["timeframe"] and r["cost"]==b["cost"] and MATRIX[r["id"]][b["arm"]]:
+   signals[r["entry_at"]].append(r)
+ fills={t["entry_at"]:t for t in b["trades"]};rejects={r["at"]:r for r in b["rejects"]}
+ u=b["unresolved"];busy=None;terminal=False;skip=Counter()
+ for at,items in sorted(signals.items()):
+  if terminal:skip["eligible_candidates_after_unresolved"]+=len(items);continue
+  if busy is not None and at<=busy:skip["occupied_candidates"]+=len(items);continue
+  if at in fills:
+   assert len(items)==1 and fills[at]["label_id"]==items[0]["id"]
+   busy=fills[at]["exit_available_at"];skip["settled_entries"]+=1
+  elif u is not None and at==u["entry_at"]:
+   r=items[0];assert len(items)==1 and r["id"]==u["label_id"]
+   if busy is not None:assert at>busy
+   budget=capital*account["risk_fraction"] if account.get("compounding") else account["risk_budget"]
+   lots,reject=size_trade_lots(budget,84,r["ordinary_loss_price"],100,.01,.01,10)
+   assert lots==u["lots"] and reject is None
+   near(u["planned_exposure"],usd_quote_pnl_inr(r["ordinary_loss_price"],100,lots,84))
+   terminal=True;skip["unresolved_entries"]+=1
+  else:
+   assert at in rejects,(key,at,"unexplained eligible signal")
+   skip["rejected_candidates"]+=len(items)
+   if len(items)>1:assert rejects[at]["reason"]=="OPPOSITE_SIGNAL_CONFLICT"
+ total=sum(len(x) for x in signals.values())
+ assert sum(skip.values())==total,(key,skip,total)
+ contributions=b["direction_contributions"]
+ for side in ("LONG","SHORT"):
+  ts=[t for t in b["trades"] if t["direction"]==side]
+  assert contributions[side]["settled"]==len(ts) and contributions[side]["wins"]==sum(t["net_inr"]>0 for t in ts)
+  near(contributions[side]["net_inr"],sum(t["net_inr"] for t in ts))
+ audits.append(dict(key=list(key),settled=b["fills"],win_rate=metrics.win_rate,profit_factor_ordinary_r=metrics.profit_factor,
+  pf_no_losses_sentinel=bool(rr and all(x>0 for x in rr)),mean_net_ordinary_r=metrics.expectancy_mean if rr else None,
+  realized_max_drawdown=metrics.max_drawdown_pct,settled_net_inr=b["net_inr"],net_without_positive_carry_inr=zero,
+  unresolved=bool(u),eligible_candidates=total,signal_accounting=dict(skip),
+  actual_budget_overruns=len(local_excess),unresolved_geometry={k:BYID[(b["RR"],u["label_id"])][k] for k in ("direction","entry","stop","target")} if u else None))
+result=dict(status="PASS",paired_records=1998,settled_outcome_ledgers=settled,portfolio_books=270,settled_portfolio_trade_instances=trade_instances,
+ source_commit=binding["source_commit"],candidate_fingerprint=binding["candidate_rows_sha256"],event_owner_counts=dict(owners),
+ verified="All frozen inputs/target geometry, quote-side fills, costs/carry once, risk normalization, causal times, ordinary lots, cash/capital, occupancy and censoring; metrics oracle reused",
+ actual_budget_overrun_instances=len(overruns),distinct_overrun_labels=len({(r["book"][0],r["label_id"]) for r in overruns}),overrun_causes=dict(Counter(c for r in overruns for c in r["causes"])),
+ overruns=overruns,books=audits,profit_factor_basis="Ordinary net R;999 sentinel means no loss; empty ledger0. No annualization.",
+ full_population_RR_ranking_allowed=False,economic_claims_allowed=False)
+result["audit_method_sha256"]=hashlib.sha256((OUT/"audit.txt").read_bytes()).hexdigest()
+p=OUT/"metrics-audit.json";assert not p.exists()
+p.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n",encoding="utf-8",newline="\n")
+print(json.dumps({k:result[k] for k in ("status","settled_outcome_ledgers","settled_portfolio_trade_instances","portfolio_books","actual_budget_overrun_instances","overrun_causes")}),flush=True)

@@ -1,0 +1,119 @@
+{
+  "change_id": "CH-sbr-measurement-seal-2026-10-13",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "src/research/measurement/sbr_validation.py",
+    "src/research/measurement/sbr_fixtures.py",
+    "src/research/measurement/sbr_probes.py",
+    "src/research/measurement/sbr_seal.py",
+    "tests/research/test_sbr_measurement.py",
+    "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json",
+    "configs/research/measurement_result_log.jsonl",
+    ".gitattributes",
+    "docs/analysis/short-break-retest-measurement-2026-10-13.md",
+    "docs/current-findings.md",
+    "docs/memory/governance-memory.md",
+    "assistant_project.md",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/population_fingerprint.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/feature_parity.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/cashflow_rederive.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/cost_exit_fixtures.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/mt00.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/source_binding.json",
+    "docs/analysis/evidence/sbr-measurement-2026-10-13/seal.json",
+    "docs/governance/build_manifests/CH-sbr-measurement-seal-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-sbr-measurement-seal-2026-10-13.completion.json",
+    "docs/governance/MEASUREMENT_CONTRACT.md"
+  ],
+  "checks_executed": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_measurement_contract.py",
+    "tests/test_measurement_result_log.py",
+    "tests/research/test_sbr_measurement.py",
+    "tests/research/test_short_break_retest.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "source_commit": "93d52427e3476f6b10e970856ed84ab4e843581b",
+  "scope": "Measurement machinery and conformance seal only; actual forward market verdict UNTESTED",
+  "prechange_baseline": {
+    "passed": 129,
+    "failed": 3,
+    "warnings": 6,
+    "duration_seconds": 200.94,
+    "failures": [
+      "tests/test_measurement_contract.py::test_mc_instances_validate_schema_and_cannot_claim_economics_while_unrun",
+      "tests/test_measurement_result_log.py::test_every_scanned_instance_is_f083_honest",
+      "tests/test_measurement_result_log.py::test_unrun_needs_no_result_line"
+    ]
+  },
+  "focused_before_seal": {
+    "matrix_pairs": "All27 clean-green/mutant-red passed in initial test run",
+    "initial_tests": "57 passed,1 failed (duplicate error-message assertion),293.98s",
+    "after_diagnostic_clarification": "29 passed,29 deselected,8.39s"
+  },
+  "validation_result": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "93d52427e347+c5bae13518f1",
+    "required_checks": [
+      "tests/test_current_findings.py",
+      "tests/test_doc_citations.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_geometry_census.py",
+      "tests/test_topic_docs.py"
+    ],
+    "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n72 passed, 4 warnings in 165.06s (0:02:45)"
+  },
+  "validation_problems": [],
+  "post_seal_integrity": {
+    "clean": "PASS",
+    "tamper_cases": [
+      "configs/research/measurement_contracts/instances/MC-SBR-XAUUSD-M15-EXEC-V1.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/cashflow_rederive.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/cost_exit_fixtures.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/feature_parity.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/metrics.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/mt00.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/mt01.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/population_fingerprint.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/source_binding.json",
+      "docs/analysis/evidence/sbr-measurement-2026-10-13/split_manifest.json",
+      "committed_source",
+      "append_log_extra_source_binding"
+    ],
+    "all_tamper_cases_rejected": true,
+    "probe_count": 40,
+    "mt00": "PASS",
+    "mt01_classes": 27,
+    "mt01": "COMPLETE",
+    "canonical_new_instance_audit": "PASS",
+    "primary_forward_rows": 0,
+    "forward_data": "NOT_READ"
+  },
+  "postchange_registry_floor": {
+    "passed": 57,
+    "failed": 3,
+    "warnings": 2,
+    "duration_seconds": 23.2,
+    "failures": [
+      "tests/test_measurement_contract.py::test_mc_instances_validate_schema_and_cannot_claim_economics_while_unrun",
+      "tests/test_measurement_result_log.py::test_every_scanned_instance_is_f083_honest",
+      "tests/test_measurement_result_log.py::test_unrun_needs_no_result_line"
+    ],
+    "exact_failure_set_matches_baseline": true,
+    "new_SBR_instance_schema_and_canonical_audit": "PASS",
+    "disposition": "Unrelated historical MC-VCRT schema and existing result-log artifact hashes left unchanged."
+  },
+  "post_seal_focused_tests": "10 passed,114 deselected,5.21s; sealed contract, frozen surfaces, duplicate guard and tracing restoration"
+}

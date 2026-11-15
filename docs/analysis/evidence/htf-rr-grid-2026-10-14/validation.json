@@ -1,0 +1,140 @@
+{
+  "phase": "ADAPTER_AND_HISTORICAL_GRID",
+  "baseline": "246passed0failed",
+  "status": "PASS",
+  "returncode": 0,
+  "required_checks": [
+    "tests/governance/test_concept_contracts.py",
+    "tests/governance/test_representation_registry.py",
+    "tests/research/test_htf_fixed_rr.py",
+    "tests/research/test_multi_tp_walk_parity.py",
+    "tests/test_construction_protocol.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_identity_store.py",
+    "tests/test_measurement_basis.py",
+    "tests/test_reviewed_lifecycle.py",
+    "tests/test_semantic_grounding.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_topic_docs.py"
+  ],
+  "output_tail": "........................................................................ [ 20%]\n........................................................................ [ 41%]\n........................................................................ [ 62%]\n........................................................................ [ 83%]\n.........................................................                [100%]\n============================== warnings summary ===============================\ntests/test_current_findings.py::test_nonterminal_findings_are_fresh\n  C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\tests\\test_current_findings.py:217: StaleFindingWarning: 25 stale finding(s) \u2014 re-verify and bump Revalidate-by, or mark SUPERSEDED/RETIRED: F-016 (revalidate-by 2026-09-09), F-017 (revalidate-by 2026-09-09), F-018 (revalidate-by 2026-09-10), F-019 (revalidate-by 2026-09-25), F-020 (revalidate-by 2026-09-10), F-021 (revalidate-by 2026-09-25), F-022 (revalidate-by 2026-09-11), F-023 (revalidate-by 2026-09-25), F-024 (revalidate-by 2026-09-11), F-025 (revalidate-by 2026-09-11), F-026 (revalidate-by 2026-09-11), F-027 (revalidate-by 2026-09-11), F-028 (revalidate-by 2026-09-12), F-029 (revalidate-by 2026-09-13), F-031 (revalidate-by 2026-09-15), F-030 (revalidate-by 2026-09-15), F-032 (revalidate-by 2026-09-16), F-033 (revalidate-by 2026-09-16), F-034 (revalidate-by 2026-09-16), F-035 (revalidate-by 2026-09-17), F-036 (revalidate-by 2026-09-22), F-039 (revalidate-by 2026-09-24), F-041 (revalidate-by 2026-09-25), F-051 (revalidate-by 2026-10-09), F-052 (revalidate-by 2026-10-09)\n    warnings.warn(\n\ntests/test_feature_math_lint.py::test_universe_reconciliation_with_census\ntests/test_geometry_census.py::test_geometry_census_is_fresh\ntests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\ntests/test_semantic_grounding.py::test_unknown_claim_kind_is_unanswerable\ntests/test_semantic_grounding.py::test_unknown_claim_kind_is_unanswerable\ntests/test_semantic_grounding.py::test_cli_ground_unknown_exits_nonzero\ntests/test_semantic_grounding.py::test_cli_ground_unknown_exits_nonzero\n  <unknown>:5: SyntaxWarning: invalid escape sequence '\\T'\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n345 passed, 8 warnings in 214.37s (0:03:34)\n",
+  "market_grid": "COMPLETE_EXPOSED_HISTORICAL_GRID",
+  "economic_claims_allowed": false,
+  "registered_outcomes": [
+    {
+      "key": "htf_fixed_rr.native_rr_gross",
+      "status": "GROUNDED"
+    },
+    {
+      "key": "htf_fixed_rr.net_raw_r",
+      "status": "GROUNDED"
+    },
+    {
+      "key": "htf_fixed_rr.net_ordinary_r",
+      "status": "GROUNDED"
+    }
+  ],
+  "final_source_guard_check": "56adaptertestsPASS",
+  "attested_source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+  "admission_attempts": [
+    {
+      "source_commit": "dd52c22ecfe215c7dc7725443f5e4626f5b319fd",
+      "status": "REJECTED_BEFORE_OUTCOMES",
+      "reason": "unpinned executable origins",
+      "missing_sources": [
+        "src/governance/__init__.py",
+        "src/governance/bitnet_governance_executor.py",
+        "src/governance/orchestrator.py",
+        "src/governance/reflection_buffer_advanced.py",
+        "src/governance/shadow_promotion_gate.py"
+      ],
+      "market_outcomes": 0
+    },
+    {
+      "status": "INPUT_BINDING_PASS",
+      "reconstructed": true,
+      "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+      "candidate_count": 666,
+      "admission_decisions": 3330,
+      "candidate_fingerprint": "823607a26823e1f665b3ec124ddbe89da81baaabf0c38dfa085b6fff4c30781a",
+      "source_pins": 160,
+      "market_outcomes": 0,
+      "economic_claims_allowed": false
+    }
+  ],
+  "source_binding_checks": {
+    "targets": [
+      "tests/research/test_htf_fixed_rr.py",
+      "tests/research/test_multi_tp_walk_parity.py",
+      "tests/test_measurement_basis.py",
+      "tests/test_reviewed_lifecycle.py"
+    ],
+    "result": "151passed",
+    "adapter_tests": 56,
+    "pre_edit_adapter_tests": 46
+  },
+  "source_admission": "PASS",
+  "execution_attempts": [
+    {
+      "started_at_utc": "2026-10-14T04:40:24.537662+00:00",
+      "status": "FAILED",
+      "driver": "method.txt",
+      "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+      "error": "AttributeError(\"'list' object has no attribute 'items'\")",
+      "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 15, in <module>\n  File \"C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\docs\\analysis\\evidence\\htf-rr-grid-2026-10-14\\method.txt\", line 70, in <module>\n    labels15,books15=run(1.5)\n                     ^^^^^^^^\n  File \"C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\docs\\analysis\\evidence\\htf-rr-grid-2026-10-14\\method.txt\", line 60, in run\n    for aid,a in ACCOUNTS.items():\n                 ^^^^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'items'\n",
+      "elapsed_seconds": 17.312
+    },
+    {
+      "started_at_utc": "2026-10-14T04:44:03.830586+00:00",
+      "status": "COMPLETE_EXPOSED_HISTORICAL_GRID",
+      "driver": "method.txt",
+      "driver_sha256": "beb8383aadbdd6ac197303bc8a3cb5fa6ebd061a4f9ecdcaefca2e28fbd39f1c",
+      "checkout_commit": "1ed38130065fea0bb1a9c0401fa2eef080f48d5d",
+      "source_commit": "ca1aeec9215ae51254f60dfee036916439c3757d",
+      "elapsed_seconds": 18.109
+    }
+  ],
+  "parity": "PASS_666_LABELS_90_BOOKS",
+  "paired_records": 1998,
+  "portfolio_books": 270,
+  "artifact_sha256": {
+    "audit.txt": "13fa2c66b905ed1ddc4450a48f7f2823f7d204d01e89d9b3653f4565132e849b",
+    "declaration.json": "0285bb4c0d28a8b3695a9c1aad924eb9aa1c7d278999edf51b9b24c8082d664d",
+    "method.txt": "beb8383aadbdd6ac197303bc8a3cb5fa6ebd061a4f9ecdcaefca2e28fbd39f1c",
+    "metrics-audit.json": "6e916f438aebd4105346f31ec75567de161e02a0541acb925a17a23db5731cd9",
+    "paired.json": "7d8ae2a75a378047cfd8a5f4e0e2fdd11c7e375e787e61517f9eaf2507b78897",
+    "parity.json": "a39d0b90b0153a3329647f843fd099909874c8ddc9240121dc3c0c5a168df16c",
+    "portfolios.json": "d75833f26e59b3d091d546593ab452dc5a574de9ab15d1f75617a8269e471569",
+    "report-build.txt": "faa52b7dc316065c062cf43d2b494ffdbee3b83a2a1fa6ec04a7992528484d01",
+    "summary.json": "89e58ecdd795f4b52745e8db62d21240bf25dcc6ba7359d6b3a9061e73cd63d3"
+  },
+  "trace_and_metrics_audit": {
+    "status": "PASS",
+    "settled_outcome_ledgers": 1905,
+    "settled_portfolio_trade_instances": 2080,
+    "portfolio_books": 270,
+    "actual_budget_overrun_instances": 95,
+    "overrun_causes": {
+      "negative_funding": 78,
+      "adverse_stop_gap": 17
+    }
+  },
+  "report_sha256": "3a818fc0419966fe1102e63eb448a77e616432519a003381c8fdb8179c021d29",
+  "previous_source_guard_check": "46focusedtestsPASS",
+  "post_market_extra_checks": {
+    "targets": [
+      "tests/governance/test_concept_contracts.py",
+      "tests/governance/test_representation_registry.py",
+      "tests/research/test_htf_fixed_rr.py",
+      "tests/research/test_multi_tp_walk_parity.py",
+      "tests/test_measurement_basis.py",
+      "tests/test_reviewed_lifecycle.py"
+    ],
+    "result": "173 passed in18.17s"
+  },
+  "construction_completion_file": "docs/governance/build_manifests/CH-htf-oracle-adapter-v1.completion.json"
+}

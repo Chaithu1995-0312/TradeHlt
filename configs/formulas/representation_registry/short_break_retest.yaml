@@ -1,0 +1,15 @@
+schema: representation_registry/v1
+producer_id: short_break_retest
+schema_version: "short_break_retest/1"
+representations:
+  ShortBreakRetest:
+    concept_id: DEX-10
+    encoding: "streaming quote/close research policy, no production wiring"
+    parameterization: {arm: SBR, quote_basis: OHLC_BID_PROXY, stop_atr_buffer: 0.2, net_rr: 1.5, tie_break: stop_first}
+    absence: "No settled result while unresolved"
+  ShortBreakRetest.NO_TOUCH_CONTROL:
+    concept_id: DEX-10
+    encoding: "same policy with retest-touch requirement alone removed"
+    parameterization: {arm: NO_TOUCH_CONTROL, quote_basis: OHLC_BID_PROXY, stop_atr_buffer: 0.2, net_rr: 1.5, tie_break: stop_first}
+    absence: "No settled result while unresolved"
+unmapped: {}

@@ -1,0 +1,286 @@
+"""Reproducible exposed HTF discovery orchestration. Canonical math only; no production installation."""
+import sys,json,math,hashlib,subprocess
+from pathlib import Path
+from types import SimpleNamespace as NS
+from datetime import datetime,timedelta
+from collections import Counter,defaultdict
+import numpy as np
+sys.path.insert(0,str(Path.cwd()/'src'))
+from runtime.backtest_v2 import CandleLoader
+from data_ingestion.corpus_gate import admit_corpus
+from data_ingestion.ohlcv_schema import require_reviewed_clock
+from features.parent_candle import ParentCandleBuilder,_aggregate
+from features import candle_math as cm
+from features.formula_registry import compute_composition,compute_derived,load_ontology
+from structure.predicates import swept_high,swept_low
+from config_layer.crt_engine_v2 import Candle,Direction,ExecutionEngine,RangeDetector
+from config_layer.reviewed_lifecycle import ReviewedExecution,FrozenSetup
+from core.position_sizing import size_trade_lots,usd_quote_pnl_inr
+from semantics.trading.target import fixed_r_target
+from semantics.types import Bias
+from research.short_break_retest import frozen_package,sha256
+from research.measurement.sbr_seal import verify_seal
+ROOT=Path.cwd();OUT=ROOT/'docs/analysis/evidence/htf-range-discovery-2026-10-14'
+DECL=json.loads((OUT/'declaration.json').read_text())
+assert not (OUT/'results.json').exists(),'append-only study output'
+SPEC,PLAN=frozen_package(ROOT)
+SOURCE_SEAL=verify_seal(ROOT)
+P=ROOT/DECL['corpus'];assert sha256(P)==DECL['sha256']
+CLOCK=require_reviewed_clock(P);ADMISSION=admit_corpus(P,'XAUUSD',enforce=True,write_report=False)
+assert ADMISSION.bound and not ADMISSION.rewritten
+BARS=list(CandleLoader(str(P),'XAUUSD').stream());assert len(BARS)==DECL['expected_rows']
+print('CORPUS',P,'ROWS',len(BARS),flush=True)
+LOOK={b.timestamp:i for i,b in enumerate(BARS)}
+START=datetime.fromisoformat(DECL['start']);END=datetime.fromisoformat(DECL['end_exclusive'])
+BAR=timedelta(minutes=15);ONTO=load_ontology()
+SCENARIOS={s['id']:s for s in PLAN['cost_scenarios']}
+ACCOUNTS={a['id']:a for a in SPEC['risk']['accounts']}
+PROFILE=json.loads((ROOT/'configs/research/reviewed_lifecycle_20261013.json').read_text())
+STOPPER=ExecutionEngine(NS(sl_atr_buffer=.2),sl_anchor='displacement',target_policy='fixed_r')
+def dump(name,value):
+ p=OUT/name;assert not p.exists(),name
+ p.write_bytes((json.dumps(value,indent=2,default=str,allow_nan=False)+'\n').encode())
+def cash(move,lots):
+ return usd_quote_pnl_inr(move,100,lots,84)
+def aggregate(bars):
+ present={b.timestamp for b in bars};builder=ParentCandleBuilder('H4');h4=[]
+ for b in bars:
+  if builder.push(b):
+   c=builder.parent_candle
+   if all(c.timestamp+i*BAR in present for i in range(16)):
+    h4.append((c,b.timestamp))
+ h8=[]
+ for i,(c,at) in enumerate(h4):
+  if c.timestamp.hour%8==0 and i+1<len(h4) and h4[i+1][0].timestamp==c.timestamp+timedelta(hours=4):
+   h8.append((_aggregate([c,h4[i+1][0]],c.timestamp,len(h8)),h4[i+1][1]))
+ return {'H4':h4,'H8':h8}
+PARENTS=aggregate(BARS)
+def features(rows,i,hours):
+ c,available=rows[i]
+ atr=RangeDetector.compute_atr(None,[p[0] for p in rows[max(0,i-199):i+1]],14)
+ o,h,l,cl=c.open,c.high,c.low,c.close
+ prev=rows[i-1][0]
+ adjacent=prev.timestamp+timedelta(hours=hours)==c.timestamp
+ body=cm.body_size(o,cl)
+ f=dict(body=body,candle_range=cm.candle_range(h,l),atr_abs=atr,
+  body_ratio=compute_composition('body_ratio',o,h,l,cl,ontology=ONTO),
+  upper_wick_ratio=compute_composition('upper_wick_ratio',o,h,l,cl,ontology=ONTO),
+  lower_wick_ratio=compute_composition('lower_wick_ratio',o,h,l,cl,ontology=ONTO),
+  body_strength=compute_derived('disp_strength',body_size=body,atr=atr/cl,close=cl,clip_low=0,clip_high=3),
+  momentum_atr=compute_derived('momentum_score_atr',close_delta=cl-prev.close,atr=atr/cl,close=cl),
+  bullish=cl>o,bearish=cl<o,previous_adjacent=adjacent,
+  previous_high=prev.high if adjacent else None,previous_low=prev.low if adjacent else None)
+ f['long_breakout']=adjacent and cl>prev.high and cl>o
+ f['short_breakout']=adjacent and cl<prev.low and cl<o
+ f['long_sweep_reclaim']=adjacent and swept_low(l,cl,prev.low) and cl>o
+ f['short_sweep_reclaim']=adjacent and swept_high(h,cl,prev.high) and cl<o
+ return f
+SIGNALS=[]
+for tf,rows in PARENTS.items():
+ hours=int(tf[1:])
+ for i,(c,available) in enumerate(rows):
+  if i<14 or c.timestamp<START or available>=END:continue
+  if available-(c.timestamp+timedelta(hours=hours))>timedelta(minutes=120):continue
+  f=features(rows,i,hours)
+  SIGNALS.append(dict(id=tf+':'+c.timestamp.isoformat(),tf=tf,candle=c,available=available,features=f))
+def policy(cost):
+ s=SCENARIOS[cost];p=json.loads(json.dumps(PROFILE))
+ p['market_exit_slippage']=s['market_exit_slip']
+ p['cost'].update(half_spread=s['spread']/2,commission=s['commission_per_side'],entry_slippage=s['entry_slip'],stop_slippage=s['stop_slip'])
+ return ReviewedExecution(p)
+def walk(pol,direction,E,stop,target,ei,bars):
+ d=1 if direction==Direction.LONG else -1
+ trade=NS(direction=direction,sl_price=stop,tp2_price=target,entry_price=E,
+  execution={},status='OPEN',open_candle_index=ei,closed_at=None,pnl=0.)
+ engine=NS(state=NS(active_trade=trade),trade_ttl_candles=None)
+ ambiguous=0
+ for j in range(ei,len(bars)):
+  b=bars[j]
+  offset=2*pol.cost.half_spread if d==-1 else 0
+  q=b.open+offset
+  kind='SL_HIT' if d*(q-stop)<=0 else ('TP_MARKET' if d*(q-target)>=0 else None)
+  phase='OPEN'
+  if kind:
+   ref=(min(q,stop) if d==1 else max(q,stop)) if kind=='SL_HIT' else target
+   fill,quote,slip=pol.exit_fill(trade,ref-offset,kind)
+   trade.execution['exit']=dict(kind=kind,reference=quote,fill=fill,slippage=slip)
+  else:
+   lo,hi=b.low+offset,b.high+offset
+   slhit=lo<=stop if d==1 else hi>=stop
+   tphit=hi>=target if d==1 else lo<=target
+   ambiguous+=int(slhit and tphit)
+   if pol.manage(engine,b)=='UNCHANGED':continue
+   kind=trade.execution['exit']['kind'];phase='INTRABAR_OHLC'
+  x=trade.execution['exit']
+  nights,carry=pol.carry(bars[ei].timestamp,b.timestamp,direction)
+  px=d*(x['fill']-E)-2*pol.cost.commission+carry
+  return dict(status='SETTLED',exit_index=j,exit_at=b.timestamp.isoformat(),
+   exit_available_at=(b.timestamp if phase=='OPEN' else b.timestamp+BAR).isoformat(),
+   exit_kind=kind,exit_phase=phase,exit_reference=x['reference'],exit_fill=x['fill'],
+   exit_slip=x['slippage'],carry_price=carry,weighted_nights=nights,net_price=px,
+   zero_credit_net_price=px-max(carry,0),ambiguous_candles=ambiguous)
+ return dict(status='UNRESOLVED',exit_index=None,ambiguous_candles=ambiguous)
+LABELS=[]
+for signal in SIGNALS:
+ c=signal['candle'];ei=LOOK[signal['available']]
+ for direction in [Direction.LONG,Direction.SHORT]:
+  d=1 if direction==Direction.LONG else -1
+  for cost,s in SCENARIOS.items():
+   pol=policy(cost)
+   E,reference,ask=pol.prices(BARS[ei].open,direction)
+   stop=STOPPER.stop_price(NS(direction=direction,displacement_candle=c,atr_abs=signal['features']['atr_abs']))
+   if d==-1:stop+=s['spread']
+   R=d*(E-stop)
+   row=dict(id=signal['id']+':'+direction.value+':'+cost,signal_id=signal['id'],
+    timeframe=signal['tf'],direction=direction.value,cost=cost,signal_at=c.timestamp.isoformat(),
+    signal_available_at=signal['available'].isoformat(),entry_at=BARS[ei].timestamp.isoformat(),
+    features=signal['features'],entry=E,stop=stop,signal_ohlc=dict(open=c.open,high=c.high,low=c.low,close=c.close))
+   if R<=0:
+    row.update(status='REJECTED_GEOMETRY');LABELS.append(row);continue
+   fees=2*s['commission_per_side'];loss=R+s['stop_slip']+fees
+   distance=1.5*loss+s['market_exit_slip']+fees
+   target=fixed_r_target(E,stop,ordinal=2,r_multiple=distance/R,
+    direction=Bias.LONG if d==1 else Bias.SHORT,plan_bar=ei,target_policy="fixed_r").price
+   pol.setup=FrozenSetup(row['id'],c.timestamp,c.timestamp,direction,stop,target,signal['features']['atr_abs'])
+   plan,reason=pol.plan(BARS[ei].open,direction)
+   if reason and not (reason=='net_rr_below_min' and plan['planned_net_rr']>=1.5-1e-10):
+    row.update(status='REJECTED_GEOMETRY',reason=reason);LABELS.append(row);continue
+   row.update(target=target,ordinary_loss_price=loss,planned_net_rr=plan['planned_net_rr'])
+   result=walk(pol,direction,E,stop,target,ei,BARS);row.update(result)
+   row['legal_initial_accounts']={}
+   for aid,a in ACCOUNTS.items():
+    budget=a['capital']*a['risk_fraction'] if a.get('compounding') else a['risk_budget']
+    lots,reject=size_trade_lots(budget,84,loss,100,.01,.01,10)
+    row['legal_initial_accounts'][aid]=dict(lots=lots,reject=reject,
+     net_inr=cash(row['net_price'],lots) if lots is not None and row['status']=='SETTLED' else None)
+   if row['status']=='SETTLED':row['net_r']=row['net_price']/loss
+   LABELS.append(row)
+print('HTF', {k:len(v) for k,v in PARENTS.items()},'SIGNALS',len(SIGNALS),'LABELS',len(LABELS),flush=True)
+# Prefix causality: earlier emitted parents/features must agree without future inputs.
+probe=[]
+for cut in [300,700,1200,1700]:
+ partial=aggregate(BARS[:cut])
+ for tf,rows in partial.items():
+  full=PARENTS[tf]
+  for i,(c,available) in enumerate(rows):
+   fc,fa=full[i]
+   assert (c.open,c.high,c.low,c.close,c.volume,available)==(fc.open,fc.high,fc.low,fc.close,fc.volume,fa)
+   if i>=14:assert features(rows,i,int(tf[1:]))==features(full,i,int(tf[1:]))
+  probe.append(dict(cut=cut,timeframe=tf,closed_parents=len(rows),pass_=True))
+# Explicit quote/intrabar witnesses for both sides.
+pol=policy('BASE');z=datetime(2026,1,5,8)
+fixtures=[]
+for direction,opened,hi,lo,expected in [
+ (Direction.LONG,100,102,98,'SL_HIT'),(Direction.LONG,102,103,98,'TP_MARKET'),
+ (Direction.LONG,98,103,97,'SL_HIT'),(Direction.SHORT,100,102,97,'SL_HIT'),
+ (Direction.SHORT,97,102,96,'TP_MARKET')]:
+ long=direction==Direction.LONG
+ E=100.18 if long else 99.91;stop=99 if long else 101.09;tp=101.5 if long else 98.5
+ result=walk(pol,direction,E,stop,tp,0,[Candle(z,opened,hi,lo,opened,index=0)])
+ assert result['exit_kind']==expected
+ if long and opened==98:assert abs(result['exit_fill']-97.91)<1e-7
+ if long and opened==102:assert result['exit_phase']=='OPEN' and abs(result['exit_fill']-101.41)<1e-7
+ fixtures.append(dict(direction=direction.value,open=opened,expected=expected,result=result,pass_=True))
+FEATURES=['body','candle_range','atr_abs','body_ratio','upper_wick_ratio','lower_wick_ratio','body_strength','momentum_atr']
+def stats(rows,field):
+ a=np.asarray([r['features'][field] for r in rows],dtype=float)
+ if not len(a):return dict(n=0)
+ q=np.quantile(a,[0,.1,.25,.5,.75,.9,1])
+ return dict(n=len(a),**{k:float(v) for k,v in zip(['min','q10','q25','median','q75','q90','max'],q)})
+ranges=[]
+for tf in ['H4','H8']:
+ for direction in ['LONG','SHORT']:
+  group=[r for r in LABELS if r['timeframe']==tf and r['direction']==direction and r['cost']=='BASE']
+  for status in ['WIN','LOSS','UNRESOLVED']:
+   picked=[r for r in group if (r['status']=='UNRESOLVED' if status=='UNRESOLVED' else r['status']=='SETTLED' and (r['net_r']>0 if status=='WIN' else r['net_r']<=0))]
+   ranges.append(dict(timeframe=tf,direction=direction,outcome=status,count=len(picked),features={f:stats(picked,f) for f in FEATURES}))
+RULES=[];SELECTED={}
+for tf in ['H4','H8']:
+ for direction in ['LONG','SHORT']:
+  pool=[r for r in LABELS if r['timeframe']==tf and r['direction']==direction and r['cost']=='BASE' and r['status']=='SETTLED']
+  reject='lower_wick_ratio' if direction=='LONG' else 'upper_wick_ratio'
+  cuts={'body_ratio':[.33,.66],reject:[.2,.5],'body_strength':[.5,1.],'momentum_atr':[0.]}
+  local=[]
+  for f,values in cuts.items():
+   for threshold in values:
+    for op in ['<=','>=']:
+     picked=[r for r in pool if (r['features'][f]<=threshold if op=='<=' else r['features'][f]>=threshold)]
+     rule=dict(timeframe=tf,direction=direction,feature=f,operator=op,threshold=threshold,
+      id=tf+':'+direction+':'+f+op+str(threshold),n=len(picked),
+      wins=sum(r['net_r']>0 for r in picked),
+      mean_net_r=float(np.mean([r['net_r'] for r in picked])) if picked else None)
+     rule['eligible_selection']=len(picked)>=12
+     local.append(rule);RULES.append(rule)
+  valid=[x for x in local if x['eligible_selection']]
+  SELECTED[(tf,direction)]=sorted(valid,key=lambda x:(-x['mean_net_r'],-x['n'],x['id']))[0] if valid else None
+def qualifies(r,arm):
+ f=r['features'];side=r['direction'].lower()
+ if arm=='ALL_LONG_CONTROL':return side=='long'
+ if arm=='ALL_SHORT_CONTROL':return side=='short'
+ if arm=='SELECTED_FEATURE':
+  rule=SELECTED[(r['timeframe'],r['direction'])]
+  if rule is None:return False
+  val=f[rule['feature']]
+  return val<=rule['threshold'] if rule['operator']=='<=' else val>=rule['threshold']
+ tag=side+('_breakout' if arm=='BREAKOUT_BOTH' else '_sweep_reclaim')
+ return f[tag] and f['body']>=SCENARIOS[r['cost']]['full_friction']
+PORTFOLIOS=[]
+for tf in ['H4','H8']:
+ for cost in SCENARIOS:
+  pool=[r for r in LABELS if r['timeframe']==tf and r['cost']==cost and r['status'] in ('SETTLED','UNRESOLVED')]
+  for arm in DECL['portfolio_arms']+['SELECTED_FEATURE']:
+   signals=defaultdict(list)
+   for r in pool:
+    if qualifies(r,arm):signals[r['entry_at']].append(r)
+   for aid,a in ACCOUNTS.items():
+    capital=float(a['capital']);peak=capital;dd=0.;busy=None;trades=[];rejects=[];unresolved=None
+    for at,items in sorted(signals.items()):
+     if busy is not None and at<=busy:continue
+     if len(items)>1:
+      rejects.append(dict(at=at,reason='OPPOSITE_SIGNAL_CONFLICT'));continue
+     r=items[0];loss=r['ordinary_loss_price']
+     budget=capital*a['risk_fraction'] if a.get('compounding') else a['risk_budget']
+     if capital<=0 or budget>capital:
+      rejects.append(dict(at=at,reason='INSOLVENT_OR_RISK_EXCEEDS_CAPITAL'));continue
+     lots,reason=size_trade_lots(budget,84,loss,100,.01,.01,10)
+     if reason:rejects.append(dict(at=at,reason=reason));continue
+     risk=cash(loss,lots);assert risk<=budget+1e-7
+     if r['status']=='UNRESOLVED':
+      unresolved=dict(label_id=r['id'],entry_at=at,lots=lots,planned_exposure=risk);break
+     pnl=cash(r['net_price'],lots);before=capital;capital+=pnl
+     direct=((1 if r['direction']=='LONG' else -1)*(r['exit_fill']-r['entry'])-2*SCENARIOS[cost]['commission_per_side']+r['carry_price'])*lots*100*84
+     assert abs(pnl-direct)<1e-7
+     trades.append(dict(label_id=r['id'],direction=r['direction'],entry_at=at,entry=r['entry'],stop=r['stop'],target=r['target'],
+      exit_at=r['exit_at'],exit_available_at=r['exit_available_at'],exit_fill=r['exit_fill'],exit_kind=r['exit_kind'],
+      lots=lots,risk_budget=budget,planned_exposure=risk,net_inr=pnl,net_r=r['net_r'],
+      net_without_swap_credit_inr=cash(r['zero_credit_net_price'],lots),capital_before=before,capital_after=capital))
+     busy=r['exit_available_at'];peak=max(peak,capital);dd=max(dd,(peak-capital)/peak)
+    n=len(trades);wins=sum(t['net_inr']>0 for t in trades)
+    PORTFOLIOS.append(dict(timeframe=tf,cost=cost,arm=arm,account=aid,fills=n,wins=wins,
+     net_inr=capital-a['capital'],capital_end=capital,realized_max_drawdown=dd,
+     mean_net_r=float(np.mean([t['net_r'] for t in trades])) if n else None,
+     net_without_swap_credit_inr=sum(t['net_without_swap_credit_inr'] for t in trades),
+     unresolved=unresolved,rejects=rejects,trades=trades))
+assert len(RULES)==56 and len(PORTFOLIOS)==90
+source_paths=['src/features/parent_candle.py','src/features/calendar_periods.py','src/features/candle_math.py','src/features/derived_math.py','src/config_layer/crt_engine_v2.py','src/config_layer/reviewed_lifecycle.py','src/core/position_sizing.py','src/semantics/trading/target.py','src/structure/predicates.py']
+result=dict(study_id=DECL['study_id'],scope='EXPOSED_DISCOVERY_AND_RESUBSTITUTION_ONLY',economic_claims_allowed=False,
+ corpus=str(P),rows=len(BARS),admission=ADMISSION.report,clock=CLOCK.to_json(),
+ declaration_sha256=sha256(OUT/'declaration.json'),method_sha256=sha256(OUT/'method.txt'),
+ source_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+ source_sha256={p:hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in source_paths},
+ complete_parent_counts={k:len(v) for k,v in PARENTS.items()},signal_count=len(SIGNALS),
+ labels=LABELS,discovery_rules=RULES,selected_rules=list(SELECTED.values()),portfolios=PORTFOLIOS,
+ economic_interpretation='Same-sample selected profitability is a discovered hypothesis, not independent validation',
+ original_sbr_seal=SOURCE_SEAL)
+dump('results.json',result);dump('feature-ranges.json',dict(basis='BASE overlapping candidate labels; outcomes separate from pre-entry features',ranges=ranges))
+dump('validation.json',dict(prefix_probes=probe,execution_fixtures=fixtures,
+ candidate_count=len(LABELS),portfolio_cells=len(PORTFOLIOS),bounded_discovery_rules=len(RULES),
+ independent_cash_and_risk='PASS',status='PASS',initial_attempts=[dict(status='FAILED_BEFORE_OUTCOME_OUTPUT',reason='TRS-06 ordinal1 requires intent; used single terminal fixed_r ordinal2 target identity instead; no economic parameters changed')],new_measurement_seal='NOT_PERFORMED',original_sbr_seal_after=verify_seal(ROOT)))
+print('SELECTED',json.dumps(list(SELECTED.values())),flush=True)
+for tf in ['H4','H8']:
+ for d in ['LONG','SHORT']:
+  rows=[r for r in LABELS if r['timeframe']==tf and r['direction']==d and r['cost']=='BASE']
+  print('LABELS',tf,d,dict(Counter(r['status'] for r in rows)),'wins',sum(r.get('net_r',0)>0 for r in rows),flush=True)
+for p in PORTFOLIOS:
+ if p['cost']=='BASE':
+  print('PORTFOLIO',p['timeframe'],p['arm'],p['account'],p['fills'],round(p['net_inr'],2),'unresolved',bool(p['unresolved']),flush=True)

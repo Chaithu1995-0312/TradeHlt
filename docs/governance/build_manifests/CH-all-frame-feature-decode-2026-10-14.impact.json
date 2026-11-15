@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-all-frame-feature-decode-2026-10-14",
+  "objective": "Calculate existing canonical feature ranges at entry in previously measured profitable and losing H4/H8 candidate zones. Decode pinned code-supported candle intervals and existing strategy modules without new thresholds, geometry, outcomes or changes to frozen RR design.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    ".gitattributes",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/declaration.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/method.txt",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/coverage.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/schema-decoder.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/entry-contexts.jsonl",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/feature-ranges.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/strategy-decode.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/shared-schema-inventory.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/strategy-matches.json",
+    "docs/analysis/evidence/all-frame-feature-decode-2026-10-14/validation.json",
+    "docs/analysis/all-frame-feature-decode-2026-10-14.md",
+    "docs/governance/build_manifests/CH-all-frame-feature-decode-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-all-frame-feature-decode-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "Macro-vector warmup may be unavailable. Shared checkout edits excluded. Existing tags exposed/overlapping. Strategy input/unit gaps reported, not repaired."
+    }
+  ],
+  "rollback_boundary": "Revert analysis/log/manifests together; no production or frozen declarations changed.",
+  "scope_amendment": "Add static-only inventory of uncommitted shared schema9.0; not used for calculations. Pin analysis artifact LF bytes."
+}

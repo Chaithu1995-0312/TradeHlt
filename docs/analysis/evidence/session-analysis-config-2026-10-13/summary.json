@@ -1,0 +1,179 @@
+{
+  "change": "User-authorized removal of known-session time veto through existing global allowed_sessions config.",
+  "before_sessions": [
+    "london",
+    "new_york",
+    "overlap"
+  ],
+  "after_sessions": [
+    "asia",
+    "london",
+    "new_york",
+    "overlap",
+    "off_session",
+    "closed"
+  ],
+  "symbol_overrides": {},
+  "config_only_semantic_delta": true,
+  "unchanged_source_hashes": {
+    "src/config_layer/crt_engine_v2.py": "61868bf6f2c8cc4e5d0c77a3f638e5d8159ea4d0412e71cc2965730e11fea61b",
+    "src/runtime/backtest_v2.py": "68f452960d49bf6f4830f1cfb0711b4e759b77c4f057370b43a4c1f97c6c9b6c",
+    "src/features/feature_pipeline.py": "220575f5ab5ad7f49c0f7a975a99415b6712f058df01055e190ec4a014afd382",
+    "src/features/crt_state_resolver.py": "d2606a2d6aeb7dddfc490264f0aebfd4e942ab077463f3968f63374444216078",
+    "src/research/costs.py": "aa5398a0c46fd1f63350126be45bbf5da17069c9989374da03e8806a23301bcd"
+  },
+  "before_config_sha256": "3e4606692a68d6a38159231f745dd9c3ceb4cb88ddedad90bb9987cb9245de51",
+  "after_config_sha256": "e637a411aad769776774c552637595eb7599112c5c17154b3284835a87ebbcb4",
+  "params_hash_unchanged": true,
+  "dataset_sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+  "total_rows": 1469,
+  "evaluation_rows": 1009,
+  "baseline_tests": "50 passed before change",
+  "adapter_known_ordinals_all_pass": true,
+  "unknown_ordinal_still_rejected": true,
+  "all_1469_feature_vectors_unchanged": true,
+  "observer_off_on_events_equal": true,
+  "observer_off_on_telemetry_equal": true,
+  "observer_off_on_trade_values_equal": true,
+  "observer_off_on_summaries_equal": true,
+  "metadata_normalization": {
+    "events": [
+      "run_id",
+      "identity_status"
+    ],
+    "telemetry": [
+      "run_id"
+    ],
+    "trades": [
+      "run_id",
+      "execution_intent_id"
+    ],
+    "summaries": [
+      "run_id",
+      "artifact_timestamp"
+    ]
+  },
+  "execution_intent_id_basis": "journal.trade_identity_v1_0.generate_trade_id uses uuid4; source verified metadata only.",
+  "arms": {
+    "control": {
+      "path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\session_analysis_20261013\\arms\\control\\results\\run_20261013_041411_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "approved_trades": 0,
+      "reported_total_pnl_rr_net": 0.0,
+      "capital_curve": {
+        "initial_capital": 100000.0,
+        "final_capital": 100000.0,
+        "total_return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "current_drawdown_pct": 0.0,
+        "peak_capital": 100000.0,
+        "equity_curve_len": 1
+      }
+    },
+    "all_sessions_off": {
+      "path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\session_analysis_20261013\\arms\\all_sessions_off\\results\\run_20261013_041432_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "approved_trades": 2,
+      "reported_total_pnl_rr_net": 2.0313,
+      "capital_curve": {
+        "initial_capital": 100000.0,
+        "final_capital": 101823.09,
+        "total_return_pct": 0.0182,
+        "max_drawdown_pct": 0.0,
+        "current_drawdown_pct": 0.0,
+        "peak_capital": 101823.09,
+        "equity_curve_len": 3
+      }
+    },
+    "all_sessions_on": {
+      "path": "C:\\Users\\Hi\\.codex\\worktrees\\crt-replay-match-design\\Tradelatest\\results\\research\\session_analysis_20261013\\arms\\all_sessions_on\\results\\run_20261013_041446_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62",
+      "approved_trades": 2,
+      "reported_total_pnl_rr_net": 2.0313,
+      "capital_curve": {
+        "initial_capital": 100000.0,
+        "final_capital": 101823.09,
+        "total_return_pct": 0.0182,
+        "max_drawdown_pct": 0.0,
+        "current_drawdown_pct": 0.0,
+        "peak_capital": 101823.09,
+        "equity_curve_len": 3
+      }
+    }
+  },
+  "trades": [
+    {
+      "trade_id": "CRT-0001",
+      "direction": "SHORT",
+      "opened_at": "2026-09-29T19:00:00",
+      "closed_at": "2026-09-29T19:30:00",
+      "entry_raw": "4158.3",
+      "entry_fill": "4158.09554177898",
+      "sl": "4160.033256064695",
+      "tp1": "4157.043428571429",
+      "tp2": "4156.6245714285715",
+      "exit_fill": "4156.442825501623",
+      "exit_reason": "TP1_TP2",
+      "position_size": "0.06",
+      "session": "2.0",
+      "hour_of_day": "19.0",
+      "capital_before": "100000.0",
+      "capital_after": "100832.97",
+      "pnl_rr_raw": "0.7566",
+      "pnl_rr_net": "0.8529",
+      "filter_window_label": "OFF_SESSION",
+      "engine_open_event_stop": 4159.1377142857145,
+      "reported_pnl_inr": "832.97"
+    },
+    {
+      "trade_id": "CRT-0002",
+      "direction": "SHORT",
+      "opened_at": "2026-10-05T18:00:00",
+      "closed_at": "2026-10-05T18:30:00",
+      "entry_raw": "4147.1",
+      "entry_fill": "4147.261606470104",
+      "sl": "4157.264142857143",
+      "tp1": "4131.853785714286",
+      "tp2": "4126.771714285715",
+      "exit_fill": "4135.474509376883",
+      "exit_reason": "TP1_BE_STOP",
+      "position_size": "0.01",
+      "session": "2.0",
+      "hour_of_day": "18.0",
+      "capital_before": "100832.97",
+      "capital_after": "101823.09",
+      "pnl_rr_raw": "1.1432",
+      "pnl_rr_net": "1.1784",
+      "filter_window_label": "OFF_SESSION",
+      "engine_open_event_stop": 4157.264142857143,
+      "reported_pnl_inr": "990.12"
+    }
+  ],
+  "groups": {
+    "('2.0', 'OFF_SESSION', '19.0')": {
+      "n": 1,
+      "reported_pnl_inr": "832.97"
+    },
+    "('2.0', 'OFF_SESSION', '18.0')": {
+      "n": 1,
+      "reported_pnl_inr": "990.12"
+    }
+  },
+  "limits": [
+    "Reported money uses the unchanged legacy G1/G2 synthetic ledger, not freshly calibrated broker net returns.",
+    "Both filled rows have net R greater than raw R; preserve both fields and require cost/fill reconciliation before a profitability claim.",
+    "First journal stop differs from engine event stop due to its existing ATR minimum widening.",
+    "Reviewed next-quote timing, persistent frozen-sweep invalidation and netRR>=1.5 admission remain unimplemented. October5 setup was already invalid under that reviewed proposal.",
+    "Session score components still participate as before; this setting removes the explicit session whitelist veto only.",
+    "Only two trades; no best-hour/session conclusion.",
+    "Active config changed only in this isolated attached worktree; shared original checkout and running services were not deployed."
+  ],
+  "artifact_hashes": {
+    "results/research/session_analysis_20261013/arms/control/results/run_20261013_041411_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl": "500e594075d0f196d3931b4dad66fd00d897dfb917fcae8e2d2f541d89830281",
+    "results/research/session_analysis_20261013/arms/control/results/run_20261013_041411_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_summary.json": "bb509f948a6942f5a75536a19c3119fb5ebb8c63c76a41a02c2ad2f8f9f71476",
+    "results/research/session_analysis_20261013/arms/all_sessions_off/results/run_20261013_041432_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl": "e2a3a1cc026b0d4ef66d23a373e2fcab450be3bc2c4cdf2d826f95b8c7b145c9",
+    "results/research/session_analysis_20261013/arms/all_sessions_off/results/run_20261013_041432_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_summary.json": "9c47cbbf6caabc9fc3f09cd903541b9810498c06a77786a36b178668bca7d90e",
+    "results/research/session_analysis_20261013/arms/all_sessions_on/results/run_20261013_041446_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_events.jsonl": "a0da2af5f54cd578b9a6169c8ad2169d916b378a18e706aef1ab82bdf38668d4",
+    "results/research/session_analysis_20261013/arms/all_sessions_on/results/run_20261013_041446_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_summary.json": "28a7ef6548e28e732e9bb942a373f6003ba1770d3df2fd537b99a0f187317daa",
+    "results/research/session_analysis_20261013/arms/all_sessions_on/results/run_20261013_041446_XAUUSD__20260921..20261012_v2_htfcrt_2026_08_7de09f62/XAUUSD_trades.csv": "bddae04b11927dfc86f0520d0ff07c5ff0dfca7fb3f07d7507c07d768024bef1",
+    "results/research/session_analysis_20261013/streams/XAUUSD_crt_construction.jsonl": "d816a81065d4a81d8206c58cc12f3c0382cace39a760629e4c5ff764a672b04f",
+    "results/research/session_analysis_20261013/control_streams/XAUUSD_crt_construction.jsonl": "591f9b5ec2509a4f475f49730e3df33d22c2745b09613eb55aad1a9d53e051e9"
+  }
+}

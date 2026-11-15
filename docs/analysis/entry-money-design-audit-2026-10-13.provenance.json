@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-13",
+  "scope": "Current uncommitted D:/Tradelatest source inspection; independent of frozen July replay",
+  "source_root": "D:/Tradelatest",
+  "active_version": "v2_htfcrt_2026_08",
+  "file_sha256": {
+    "configs/production/v2_htfcrt_2026_08.json": "35859dc9d2c5328b3d29f1d9639725b86aca9f0f223805838b17870a8c5482ac",
+    "src/config_layer/crt_engine_v2.py": "0e14cea95b4e903c67d1e359cde4df18e91bdff6042c9fc0260f4780fa25db07",
+    "src/features/crt_state_resolver.py": "22489778274cb61aee1fb35e06d4e7b3f1f388e0f1adc7d787a38102d9a6de98",
+    "src/config_layer/retest_geometry.py": "8b7ec1e88c838bb09aa00376dc4de1d611e6ae6a160da813270b90fdd8504c3a",
+    "src/config_layer/parent_crt.py": "e8e4db6b51cd9b2e9371adaa48f6166d9e99a5177383a9a1d5fb946489e49380",
+    "src/runtime/backtest_v2.py": "132a7460082d2656ca05264d7ca37df89ee18b9625d23a1bd39765335d40a1fe",
+    "src/core/position_sizing.py": "e9c228ca7b723c0cab0227956e75baa5cc6d3ffb10dfdbb7baf3eee891c26064",
+    "src/config_layer/execution_planner.py": "b61b58cbe2bc0d32ac4f6ee29546c979658bbabfdc1f2d781a0b2925d751bcb8",
+    "src/runtime/live_engine_hook.py": "d0eae34c1099a9d1f4e54a3047151efc2a585f4252cc6ffa78f1874afc415131",
+    "src/core/ultron_risk_gate.py": "7f862b65ee65e8e3dac73db1fc36fbeb854c894938f3f8d3d1b2d625b03e5ede",
+    "HtmlArtifacts\\accountmonitor.html": "868a1f265f22bbf2ad308e2fb5e5e3db2b16bfba413dbd862635947a4c67b81d",
+    "HtmlArtifacts\\canonical_feature_atlas.html": "503b334061657aabfdeec177efbd87722ae0af884ccca55032715acac6c7b115",
+    "HtmlArtifacts\\crt_resolver_arch.html": "0bf50be25b7a230ae40f4ee5a6f9db0ef38e5e56759fb9efb9fc8ec911272acb",
+    "HtmlArtifacts\\crt_state_arch.html": "5058030fdea81c254bcdc5046422f5c67c7b00100cea129061c49bd628add4b6",
+    "HtmlArtifacts\\fm_id_values.html": "b16ad3ad88ca6eae3b49aebe489683186643db1a86eab5dc1400ac16b376b4c7",
+    "HtmlArtifacts\\parent_crt_track_arch.html": "8b5e3eca9f4bd99ab10e2681b89f77f6033f55bd4c34cf59175e8111af4c0ac2"
+  },
+  "arithmetic_checks": [
+    {
+      "budget_inr": 1000,
+      "stop_price_distance": 5,
+      "lots": 0.02,
+      "stop_exposure_inr": 840,
+      "reason": null
+    },
+    {
+      "budget_inr": 3000,
+      "stop_price_distance": 5,
+      "lots": 0.07,
+      "stop_exposure_inr": 2940,
+      "reason": null
+    },
+    {
+      "budget_inr": 10000,
+      "stop_price_distance": 5,
+      "lots": 0.23,
+      "stop_exposure_inr": 9660.000000000002,
+      "reason": null
+    },
+    {
+      "budget_inr": 30000,
+      "stop_price_distance": 5,
+      "lots": 0.71,
+      "stop_exposure_inr": 29820,
+      "reason": null
+    },
+    {
+      "budget_inr": 100,
+      "stop_price_distance": 5,
+      "lots": null,
+      "stop_exposure_inr": null,
+      "reason": "size_below_min_lot"
+    },
+    {
+      "direction": 1,
+      "entry_fill": 4000.6,
+      "exit_fill": 3999.2999999999997,
+      "net_price_move": -1.300000000000182,
+      "spread_effect": -0.8,
+      "note": "Executed original journal assignment nodes; illustrative fixed slips, not a backtest"
+    },
+    {
+      "direction": -1,
+      "entry_fill": 4000.2000000000003,
+      "exit_fill": 3999.9,
+      "net_price_move": 0.3000000000001819,
+      "spread_effect": 0.8,
+      "note": "Executed original journal assignment nodes; illustrative fixed slips, not a backtest"
+    }
+  ],
+  "verification_method": "AST extraction/execution of original floor_to_lot_step and size_trade_lots; original TradeJournal entry/exit assignment nodes with fixed illustrative slip magnitudes. No backtest run.",
+  "semantic_grounding": {
+    "MKT_E04": {
+      "status": "GROUNDED",
+      "contract_status": "ACCEPTED",
+      "divergences": []
+    },
+    "feature_pipeline_retest_depth": {
+      "status": "UNKNOWN",
+      "reason": "unmapped measurement; retest semantics PROPOSED; config-selectable FM-021/FM-095 identity"
+    }
+  },
+  "html_files_inspected": 6,
+  "broken_local_hrefs_in_accountmonitor": 7,
+  "original_html_unchanged": true
+}

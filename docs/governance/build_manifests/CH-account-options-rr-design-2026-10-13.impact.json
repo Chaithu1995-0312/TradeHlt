@@ -1,0 +1,30 @@
+{
+  "change_id": "CH-account-options-rr-design-2026-10-13",
+  "objective": "Extend the source-linked design discussion with both user account options, gross versus net minimum 1.5R mathematics, causal entry and stop comparison design, cost-aware sizing examples, margin feasibility and partial-exit accounting. No production activation or historical profitability claim.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "docs/analysis/entry-money-design-audit-2026-10-13.md",
+    "docs/analysis/account-options-rr-design-2026-10-13.calculations.json",
+    "docs/governance/build_manifests/CH-account-options-rr-design-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-account-options-rr-design-2026-10-13.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "30%-of-allocation risk is assumed for the larger account for comparison pending optional clarification; current 1%-account calculations are also provided. No policy is activated."
+    },
+    {
+      "blocking": false,
+      "question": "Broker leverage/margin, commission and realised costs are unknown; example entry 4000, stop3995, ATR10 and constant spread .8 are explicit hypotheses, not market observations."
+    }
+  ],
+  "rollback_boundary": "Revert this documentation commit only; shared trading source, production settings and existing HTML files remain unchanged."
+}

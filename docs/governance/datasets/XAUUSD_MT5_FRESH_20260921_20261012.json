@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "XAUUSD_MT5_FRESH_20260921_20261012",
+  "symbol": "XAUUSD",
+  "source_family": "mt5",
+  "clock_basis": "broker_local",
+  "volume_semantic": "TICK_VOLUME_APPROXIMATE",
+  "is_synthetic": false,
+  "decision_status": "UNRESOLVED",
+  "parent_timeframe_source": "derived_h4",
+  "canonical_artifact": {
+    "timeframe": "M15",
+    "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+    "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+    "source": "native_fetch",
+    "admitted": true,
+    "rows": 1469,
+    "start": "2026-09-21T01:00:00",
+    "end": "2026-10-12T23:00:00",
+    "phase1_binding_ref": null
+  },
+  "timeframes": {
+    "M15": {
+      "role": "canonical_artifact",
+      "source": "native_fetch",
+      "admitted": true,
+      "path": "data/mt5/XAUUSD_W2026-09-21-to-2026-10-12.csv",
+      "sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "rows": 1469,
+      "start": "2026-09-21T01:00:00",
+      "end": "2026-10-12T23:00:00",
+      "producer": null,
+      "rule": "M15",
+      "parent": null,
+      "parent_sha256": null,
+      "derivation": null
+    },
+    "H1": {
+      "role": "projection",
+      "source": null,
+      "admitted": false,
+      "path": null,
+      "sha256": null,
+      "rows": null,
+      "start": null,
+      "end": null,
+      "producer": "features.parent_candle.ParentCandleBuilder",
+      "rule": "H1",
+      "parent": "M15",
+      "parent_sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "derivation": "direct"
+    },
+    "H4": {
+      "role": "projection",
+      "source": null,
+      "admitted": false,
+      "path": null,
+      "sha256": null,
+      "rows": null,
+      "start": null,
+      "end": null,
+      "producer": "features.parent_candle.ParentCandleBuilder",
+      "rule": "H4",
+      "parent": "M15",
+      "parent_sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "derivation": "direct"
+    },
+    "D1": {
+      "role": "projection",
+      "source": null,
+      "admitted": false,
+      "path": null,
+      "sha256": null,
+      "rows": null,
+      "start": null,
+      "end": null,
+      "producer": "features.parent_candle.ParentCandleBuilder",
+      "rule": "D1",
+      "parent": "M15",
+      "parent_sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "derivation": "direct"
+    },
+    "W1": {
+      "role": "projection",
+      "source": null,
+      "admitted": false,
+      "path": null,
+      "sha256": null,
+      "rows": null,
+      "start": null,
+      "end": null,
+      "producer": "features.parent_candle.ParentCandleBuilder",
+      "rule": "W1",
+      "parent": "M15",
+      "parent_sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "derivation": "direct"
+    },
+    "MN1": {
+      "role": "projection",
+      "source": null,
+      "admitted": false,
+      "path": null,
+      "sha256": null,
+      "rows": null,
+      "start": null,
+      "end": null,
+      "producer": "features.parent_candle.ParentCandleBuilder",
+      "rule": "MN1",
+      "parent": "M15",
+      "parent_sha256": "ce0f63f02064a8b4e07cd38a40400d718c697d5fb37392b68cdfecae34cc137e",
+      "derivation": "direct"
+    }
+  },
+  "forensic_paths": [
+    "data/mt5/fresh_integrated_20261013/XAUUSD_M15.csv",
+    "data/mt5/fresh_integrated_20261013/refetch/XAUUSD_M15.csv",
+    "data/mt5/fresh_integrated_20261013/confirmation/XAUUSD_M15.csv"
+  ],
+  "load_policy": {
+    "require_hash_match": true,
+    "unbound_instruments": "path_passthrough",
+    "reject_forensic_as_canonical": true
+  },
+  "explicitly_not": [
+    "AUTHORITATIVE",
+    "VALIDATED",
+    "ECONOMICALLY_ADMISSIBLE",
+    "APPROVED"
+  ],
+  "notes": [
+    "Research replay binding, not dataset approval or production promotion. Evaluation: September28 through October12 23:00 broker-label open; preceding460bars are startup context.",
+    "Native MT5 capture via existing fetcher; user explicitly approved broker-server clock on2026-10-13. Final1469-row closed-bar input confirmed unchanged on subsequent fetch. Initial cache/refetch revisions preserved in acquisition audit.",
+    "Fresh means later than the July/August comparison, not untouched by every repository experiment."
+  ],
+  "legacy_rewrite_target": false
+}

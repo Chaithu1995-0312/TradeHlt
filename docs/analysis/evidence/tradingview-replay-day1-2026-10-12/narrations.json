@@ -1,0 +1,356 @@
+{
+  "scope": "Ten retrospective as-of readings: first disagreement, reset, and morning/afternoon/end-of-day context. Labels remain visible. Not independent sealed predictions or semantic-correctness verdicts.",
+  "readings": [
+    {
+      "timestamp": "2026-07-07T04:30:00",
+      "available_at": "2026-07-07T04:45:00",
+      "narration": "A strong upward rebound closes at 4142.20 after the 04:15 candle reached 4125.77. The rebound has not reclaimed the engine's remembered sweep level, 4152.06. The engine therefore remains in SWEEP: its recorded close-above-sweep check fails. The resolver reports DISPLACEMENT on a predicate match. This is an identified compatibility disagreement; the chart alone does not settle which displacement definition should govern.",
+      "engine_state": "SWEEP",
+      "resolver_state": "DISPLACEMENT",
+      "governing_observed_check": [
+        {
+          "evaluation_order": 1,
+          "guard_id": "G_SWEEP_DISP_AWAY_LONG",
+          "guard_name": "long_displacement_closes_above_sweep",
+          "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+          "from_state": "SWEEP",
+          "candidate_to_state": "DISPLACEMENT",
+          "operands": [
+            {
+              "name": "close",
+              "runtime_value": 4142.2,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.close",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "close",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "sweep_price",
+              "runtime_value": 4152.06,
+              "source_class": "STATE_MEMORY",
+              "source_name": "sweep_event.price",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": null,
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            }
+          ],
+          "operator": "close > sweep.price when LONG",
+          "thresholds": [],
+          "result": false,
+          "short_circuit_status": "FAIL_RETURN",
+          "failure_reason": "long_close_not_above_sweep"
+        }
+      ],
+      "semantic_adjudication": "UNRESOLVED; compatibility difference documented"
+    },
+    {
+      "timestamp": "2026-07-07T04:45:00",
+      "available_at": "2026-07-07T05:00:00",
+      "narration": "Price reaches 4146.30 but closes at 4142.01, slightly below its 4142.20 open. The rebound stalls below 4152.06. The engine rejects a new long displacement because the candle is not bullish. The resolver keeps DISPLACEMENT through sticky_hold_no_match. Its displayed state is retained memory, not evidence that this candle freshly established displacement.",
+      "engine_state": "SWEEP",
+      "resolver_state": "DISPLACEMENT",
+      "governing_observed_check": [
+        {
+          "evaluation_order": 1,
+          "guard_id": "G_SWEEP_DISP_DIR_LONG",
+          "guard_name": "long_displacement_must_be_bullish",
+          "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+          "from_state": "SWEEP",
+          "candidate_to_state": "DISPLACEMENT",
+          "operands": [
+            {
+              "name": "close",
+              "runtime_value": 4142.01,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.close",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "close",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "open",
+              "runtime_value": 4142.2,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.open",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "open",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            }
+          ],
+          "operator": "close > open when LONG",
+          "thresholds": [],
+          "result": false,
+          "short_circuit_status": "FAIL_RETURN",
+          "failure_reason": "long_displacement_not_bullish"
+        }
+      ],
+      "semantic_adjudication": "UNRESOLVED; compatibility difference documented"
+    },
+    {
+      "timestamp": "2026-07-07T05:00:00",
+      "available_at": "2026-07-07T05:15:00",
+      "narration": "The candle closes slightly higher at 4142.54, still below the engine's 4152.06 sweep reference. The engine's close-above-sweep check fails again. The resolver retains DISPLACEMENT through sticky_protects_range_match. A small upward candle and a held displacement label are separate observations.",
+      "engine_state": "SWEEP",
+      "resolver_state": "DISPLACEMENT",
+      "governing_observed_check": [
+        {
+          "evaluation_order": 1,
+          "guard_id": "G_SWEEP_DISP_AWAY_LONG",
+          "guard_name": "long_displacement_closes_above_sweep",
+          "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+          "from_state": "SWEEP",
+          "candidate_to_state": "DISPLACEMENT",
+          "operands": [
+            {
+              "name": "close",
+              "runtime_value": 4142.54,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.close",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "close",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "sweep_price",
+              "runtime_value": 4152.06,
+              "source_class": "STATE_MEMORY",
+              "source_name": "sweep_event.price",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": null,
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            }
+          ],
+          "operator": "close > sweep.price when LONG",
+          "thresholds": [],
+          "result": false,
+          "short_circuit_status": "FAIL_RETURN",
+          "failure_reason": "long_close_not_above_sweep"
+        }
+      ],
+      "semantic_adjudication": "UNRESOLVED; compatibility difference documented"
+    },
+    {
+      "timestamp": "2026-07-07T05:15:00",
+      "available_at": "2026-07-07T05:30:00",
+      "narration": "The candle closes lower at 4140.69 versus its 4142.54 open. Price remains below the remembered sweep reference. The engine's bullish-direction check fails, leaving SWEEP. The resolver holds DISPLACEMENT through sticky_hold_no_match. The five-bar disagreement includes memory behavior, not just the strength of the first rebound.",
+      "engine_state": "SWEEP",
+      "resolver_state": "DISPLACEMENT",
+      "governing_observed_check": [
+        {
+          "evaluation_order": 1,
+          "guard_id": "G_SWEEP_DISP_DIR_LONG",
+          "guard_name": "long_displacement_must_be_bullish",
+          "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+          "from_state": "SWEEP",
+          "candidate_to_state": "DISPLACEMENT",
+          "operands": [
+            {
+              "name": "close",
+              "runtime_value": 4140.69,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.close",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "close",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "open",
+              "runtime_value": 4142.54,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.open",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "open",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            }
+          ],
+          "operator": "close > open when LONG",
+          "thresholds": [],
+          "result": false,
+          "short_circuit_status": "FAIL_RETURN",
+          "failure_reason": "long_displacement_not_bullish"
+        }
+      ],
+      "semantic_adjudication": "UNRESOLVED; compatibility difference documented"
+    },
+    {
+      "timestamp": "2026-07-07T05:30:00",
+      "available_at": "2026-07-07T05:45:00",
+      "narration": "Another lower close, 4139.51 versus a 4140.69 open, continues the stall. The engine again rejects the long-direction check and stays in SWEEP. The resolver protects its DISPLACEMENT state against a RANGE match. This remains a compatibility difference pending rule adjudication.",
+      "engine_state": "SWEEP",
+      "resolver_state": "DISPLACEMENT",
+      "governing_observed_check": [
+        {
+          "evaluation_order": 1,
+          "guard_id": "G_SWEEP_DISP_DIR_LONG",
+          "guard_name": "long_displacement_must_be_bullish",
+          "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+          "from_state": "SWEEP",
+          "candidate_to_state": "DISPLACEMENT",
+          "operands": [
+            {
+              "name": "close",
+              "runtime_value": 4139.51,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.close",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "close",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "open",
+              "runtime_value": 4140.69,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.open",
+              "source_location": "crt_engine_v2.StateMachine.try_sweep_to_displacement",
+              "feature_id": "open",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            }
+          ],
+          "operator": "close > open when LONG",
+          "thresholds": [],
+          "result": false,
+          "short_circuit_status": "FAIL_RETURN",
+          "failure_reason": "long_displacement_not_bullish"
+        }
+      ],
+      "semantic_adjudication": "UNRESOLVED; compatibility difference documented"
+    },
+    {
+      "timestamp": "2026-07-07T05:45:00",
+      "available_at": "2026-07-07T06:00:00",
+      "narration": "Both observed labels now read RANGE. The engine trace records a count-based HTF reset. This renewed agreement does not establish that the preceding five candles satisfied the same displacement rules.",
+      "engine_state": "RANGE",
+      "resolver_state": "RANGE",
+      "governing_observed_check": [
+        {
+          "evaluation_order": 1,
+          "guard_id": "G_RANGE_SWEEP_DETECT",
+          "guard_name": "detect_sweep",
+          "source_location": "crt_engine_v2.CRTEngine.process_candle:RANGE",
+          "from_state": "RANGE",
+          "candidate_to_state": "SWEEP",
+          "operands": [
+            {
+              "name": "high",
+              "runtime_value": 4139.75,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.high",
+              "source_location": "process_candle:RANGE",
+              "feature_id": "high",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "low",
+              "runtime_value": 4131.45,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.low",
+              "source_location": "process_candle:RANGE",
+              "feature_id": "low",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "close",
+              "runtime_value": 4136.69,
+              "source_class": "RAW_OHLC",
+              "source_name": "candle.close",
+              "source_location": "process_candle:RANGE",
+              "feature_id": "close",
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "h_ref",
+              "runtime_value": 4165.28,
+              "source_class": "STATE_MEMORY",
+              "source_name": "active_range.h_ref",
+              "source_location": "process_candle:RANGE",
+              "feature_id": null,
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            },
+            {
+              "name": "l_ref",
+              "runtime_value": 4125.77,
+              "source_class": "STATE_MEMORY",
+              "source_name": "active_range.l_ref",
+              "source_location": "process_candle:RANGE",
+              "feature_id": null,
+              "formula_id": null,
+              "config_key": null,
+              "provenance_status": "PROVEN"
+            }
+          ],
+          "operator": "RangeDetector.detect_sweep(...)",
+          "thresholds": [],
+          "result": false,
+          "short_circuit_status": "NO_SWEEP",
+          "failure_reason": "no_sweep_detected"
+        }
+      ],
+      "semantic_adjudication": "UNRESOLVED; compatibility difference documented"
+    },
+    {
+      "timestamp": "2026-07-07T07:45:00",
+      "available_at": "2026-07-07T08:00:00",
+      "narration": "The morning decline continues: this candle closes at 4126.65, below its 4128.72 open. Price is near the recent lows rather than showing a sustained upward recovery. Both observed M15 labels are SWEEP; the current engine reference is 4124.44, different from the earlier 4152.06 memory. The labels describe retained state, not necessarily a fresh sweep on this candle.",
+      "engine_state": "SWEEP",
+      "resolver_state": "SWEEP",
+      "parent_state": "RANGE_C1",
+      "semantic_adjudication": "UNRESOLVED; chart reading recorded"
+    },
+    {
+      "timestamp": "2026-07-07T13:45:00",
+      "available_at": "2026-07-07T14:00:00",
+      "narration": "After the morning decline, price is moving sideways with short rebounds. This candle opens at 4135.66 and closes almost unchanged at 4135.73. Both observed M15 labels are RANGE. The parent label is MANIPULATION_C2 on completed H4 context. These describe separate timeframes and should not be merged into a single state name.",
+      "engine_state": "RANGE",
+      "resolver_state": "RANGE",
+      "parent_state": "MANIPULATION_C2",
+      "semantic_adjudication": "UNRESOLVED; chart reading recorded"
+    },
+    {
+      "timestamp": "2026-07-07T17:45:00",
+      "available_at": "2026-07-07T18:00:00",
+      "narration": "A strong afternoon rally reached 4180.52 at 16:30, followed by a sharp pullback. The selected candle closes at 4154.32, well below that peak. Both M15 labels read RANGE, while the completed-H4 parent reads DISTRIBUTION_C3. The chart records the rally and pullback; it does not make agreement on RANGE a correctness proof.",
+      "engine_state": "RANGE",
+      "resolver_state": "RANGE",
+      "parent_state": "DISTRIBUTION_C3",
+      "semantic_adjudication": "UNRESOLVED; chart reading recorded"
+    },
+    {
+      "timestamp": "2026-07-07T23:45:00",
+      "available_at": "2026-07-08T00:00:00",
+      "narration": "The afternoon rally failed to hold. A late selloff reached 4092.32 at 22:15; the final candle closes at 4105.80, below the day's 4166.38 opening price. Both M15 labels and the parent now read RANGE and RANGE_C1 respectively. Those observed labels must be read against their current reference windows, not interpreted as a claim that the entire day was visually flat.",
+      "engine_state": "RANGE",
+      "resolver_state": "RANGE",
+      "parent_state": "RANGE_C1",
+      "semantic_adjudication": "UNRESOLVED; chart reading recorded"
+    }
+  ]
+}

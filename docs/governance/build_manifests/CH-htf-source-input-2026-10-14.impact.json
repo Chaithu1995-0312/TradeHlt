@@ -1,0 +1,32 @@
+{
+  "change_id": "CH-htf-source-input-2026-10-14",
+  "objective": "Resolve frozen RR study source/input identity with exact committed source hashes, field and unit contracts, causal reconstruction of666 original inputs and fixed admission gates; fail closed on version/input/origin drift. No strategy behavior, production config, frozen RR declarations, new target outcomes or shared checkout edits.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "affected_files": [
+    "assistant_project.md",
+    ".gitattributes",
+    "docs/research/htf-source-input-v1/binding.json",
+    "docs/research/htf-source-input-v1/verify.txt",
+    "docs/research/htf-source-input-v1/admission-matrix.json",
+    "docs/research/htf-source-input-v1/validation.json",
+    "docs/research/htf-source-input-v1/README.md",
+    "docs/research/htf-source-input-v1/freeze.json",
+    "docs/research/htf-source-input-v1/probes.txt",
+    "docs/governance/build_manifests/CH-htf-source-input-2026-10-14.impact.json",
+    "docs/governance/build_manifests/CH-htf-source-input-2026-10-14.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [
+    {
+      "blocking": false,
+      "question": "The oracle lifecycle adapter is not implemented here. Shared schema9.0/79 is excluded from frozen-v1 input admission; native S1-S10 input/sizing issues remain a separate behavior-change task."
+    }
+  ],
+  "rollback_boundary": "Revert this companion identity package and its log/manifests together; all older freezes remain byte-unchanged."
+}

@@ -1,0 +1,42 @@
+{
+  "change_id": "CH-fresh-integrated-replay-2026-10-13",
+  "change_classes": [
+    "DOCUMENTATION_ONLY",
+    "CORPUS_AUTHORITY_CHANGE"
+  ],
+  "declared_files": [
+    "docs/analysis/fresh-integrated-replay-2026-10-13.md",
+    "docs/analysis/evidence/fresh-integrated-replay-2026-10-13/summary.json",
+    "docs/analysis/evidence/fresh-integrated-replay-2026-10-13/calculation-transcript.md",
+    "docs/analysis/evidence/fresh-integrated-replay-2026-10-13/replay-contract.json",
+    "docs/governance/build_manifests/CH-fresh-integrated-replay-2026-10-13.impact.json",
+    "docs/governance/build_manifests/CH-fresh-integrated-replay-2026-10-13.completion.json",
+    "assistant_project.md",
+    "configs/data_provenance/ohlcv_clock_registry.json",
+    "docs/governance/dataset_identity_registry.json",
+    "docs/governance/datasets/XAUUSD_MT5_FRESH_20260921_20261012.json",
+    "docs/governance/CORPUS_AUTHORITY.md"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_corpus_authority_decisions.py",
+    "tests/test_current_findings.py",
+    "tests/test_dataset_registry.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py",
+    "tests/test_xauusd_phase1_frozen_candidate.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "COMPLETE",
+  "completed_scope": "Read-only broker capture with per-leg provenance limits; frozen user-clock-approved dataset registration; full existing-path replay on later period; observer parity and causal rejected-setup diagnostics.",
+  "validation": [
+    "24 canonical cost/gap-fill tests passed;2 historic-manifest tests skipped; new manifest/output hashes explicitly verified.",
+    "Both integrated arms completed with zero fills; normalized event/telemetry/summary equality;1469 OHLCV snapshot matches and1009 evaluation rows asserted.",
+    "Required corpus/documentation completion checks passed; final check rerun includes the appended session log and readable report."
+  ],
+  "limits": [
+    "Approved lifecycle/next-quote/netRR design is not implemented by this change.",
+    "No nonzero-trade parity or profitability conclusion; no production source/config activation.",
+    "Construction baseline has one pre-existing session-log count failure."
+  ]
+}
