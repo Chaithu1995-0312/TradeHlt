@@ -50,6 +50,8 @@ _EMA_SPREAD_ATR = resolve_fm_callable("FM-030")
 
 _S04StatArb_KEYS = ("spread_atr_entry", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "base_confidence", "excess_step", "excess_cap", "rsi_confirm_buy", "rsi_confirm_sell", "rsi_step", "momentum_confirm", "momentum_step", "score_scale")
 
+_S04StatArb_KEYS = ("z_entry_threshold", "sl_atr_mult", "tp_rr_ratio", "min_confidence", "trend_filter")
+
 def _load_s4_cfg() -> dict:
     se = get_prod_section("strategy_engine")
     if "s04_stat_arb" not in se:
