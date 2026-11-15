@@ -369,3 +369,14 @@ Belief Update / ROI / Goal: none (mechanics).
 Open Questions: which side wins per conflicting branch; elegant-dubinsky is a June line whose merge would touch ACTIVE_VERSION and production configs.
 Next Step: user decides per branch; resolve one at a time, floor after each.
 ---
+
+
+---
+
+📝 SESSION LOG ENTRY
+Date: 2026-10-16 14:51 Asia/Calcutta
+Topic: Commit Claude checkpoint and continue B3 policy dispatch
+Decision/Output: Saved Claude's unfinished B3 as 3a79eca2 on codex/crt-b3-continuation. Implemented policy-priority dispatch, closed handlers, schema registration and tests. Focused checks: 680 passed, one unrelated schema-census failure. Governance before/after: 12 failed, passes 902 to 905, four skipped. B2/B3 BTCUSD events, ledger and telemetry matched in engine and resolver modes with stable input hashes. Completion remains BLOCKED by concurrent governed changes and census/adjudication checks; the continuation is a review snapshot, not an integration or runtime-eligibility claim.
+Belief Update / ROI / Goal: The YAML now controls actual constructor order; shared setup and execution behavior are preserved for the tested engine-compatible profile.
+Open Questions: Repository-wide governance/census closure and later combined-profile batches remain open; no unrelated artifacts were rewritten.
+Next Step: Review B3 before continuing the execution/input-contract work in B4.
