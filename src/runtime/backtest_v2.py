@@ -3483,6 +3483,44 @@ class BacktestRunner:
             )
             return None
 
+    def _run_provenance(self) -> dict:
+        """The manifest's `provenance` block.
+
+        code.git_head / code.tree_dirty: the same probes the layer trace header uses ("UNKNOWN" /
+        True when git cannot answer, so a failed probe never reads as clean).
+        cli_overrides: the options passed on the command line (empty for programmatic runs).
+        window: for a corpus cut by `data_ingestion.corpus_window` (its `.parent.json` sidecar
+        sits next to the file), the parent corpus identity and the selection rule; `sidecar_matches`
+        says whether the sidecar is bound to the bytes this run read. None when the run read a
+        whole corpus.
+        """
+        window = None
+        if self.csv_path:
+            sidecar = Path(self.csv_path).with_suffix(".parent.json")
+            if sidecar.exists():
+                try:
+                    meta = json.loads(sidecar.read_text(encoding="utf-8"))
+                    parent = meta.get("derived_from") or {}
+                    window = {
+                        "sidecar": str(sidecar),
+                        "sidecar_matches": (getattr(self, "corpus", None) is not None
+                                            and meta.get("derived_corpus_sha256") == self.corpus.sha256),
+                        "parent_corpus_identity": parent.get("corpus_identity"),
+                        "parent_dataset_id": meta.get("parent_dataset_id"),
+                        "parent_corpus_sha256": parent.get("corpus_sha256"),
+                        "parent_corpus_path": parent.get("corpus_path"),
+                        "window_start_utc": meta.get("window_start_utc"),
+                        "window_end_utc": meta.get("window_end_utc"),
+                        "selection_rule": meta.get("selection_rule"),
+                    }
+                except (OSError, ValueError) as exc:
+                    window = {"sidecar": str(sidecar), "error": f"unreadable sidecar: {exc}"}
+        return {
+            "code": {"git_head": self._layer_trace_code_sha(), "tree_dirty": self._layer_trace_tree_dirty()},
+            "cli_overrides": dict(self._overrides),
+            "window": window,
+        }
+
     def _layer_trace_corpus_rows(self) -> int:
         """Data rows in the corpus file (lines minus the header). -1 when there is no file or
         it cannot be read — a sentinel, so an unknown count never reads as an empty corpus."""
@@ -5570,6 +5608,9 @@ class BacktestRunner:
                 },
                 "identity": _identity,
                 "artifacts": dict(paths),
+                # 2026-11-16: what produced this run, in one place — the code it ran on, the
+                # command-line options, and (for a dated window) the full corpus it was cut from.
+                "provenance": self._run_provenance(),
             }
             _tel_candidate = writer.output_dir / f"{self.cfg.instrument}_crt_telemetry.jsonl"
             if _tel_candidate.exists():
@@ -6142,8 +6183,10 @@ def main():
                 htf_clock_basis=str(cfg.htf_clock_basis),
                 out_dir=Path(__file__).resolve().parents[2] / "data" / "slices",
                 selection_rule=(f"backtest_v2 --start {args.start} --end {args.end}; start pulled back "
-                                f"{cfg.warmup_candles} warmup bars and aligned down to the "
-                                f"{cfg.htf_candles_per_range}-bar HTF grid"),
+                                f"{cfg.warmup_candles} warmup bars"
+                                + (f" and aligned down to the {cfg.htf_candles_per_range}-bar HTF grid"
+                                   if str(cfg.htf_clock_basis) == "count"
+                                   else f" (htf_clock_basis={cfg.htf_clock_basis}: no grid alignment)")),
             )
         except (WindowError, DatasetAdmissionError, Phase1CandidateError, CorpusStoreError) as exc:
             ap.error(str(exc))

@@ -63,6 +63,36 @@ def test_negative_warmup_is_refused(tmp_path):
                       htf_bars=16, htf_clock_basis="calendar", out_dir=tmp_path, selection_rule="test")
 
 
+def _provenance_for(csv_path, corpus_sha, overrides):
+    from types import SimpleNamespace
+    from runtime.backtest_v2 import BacktestRunner
+    stub = SimpleNamespace(csv_path=str(csv_path), corpus=SimpleNamespace(sha256=corpus_sha), _overrides=overrides,
+                           _layer_trace_code_sha=lambda: "abc", _layer_trace_tree_dirty=lambda: False)
+    return BacktestRunner._run_provenance(stub)
+
+
+def test_run_provenance_names_the_window_parent(tmp_path):
+    # Catches: a windowed run whose manifest names only the slice, not the corpus it was cut from.
+    slice_csv = tmp_path / "XAUUSD_W2026-05-01-to-2026-05-02-r0.csv"
+    slice_csv.write_text("timestamp,open\n", encoding="utf-8")
+    slice_csv.with_suffix(".parent.json").write_text(json.dumps({
+        "derived_from": {"corpus_identity": "PARENT_ID", "corpus_sha256": "p" * 64, "corpus_path": "data/x.csv"},
+        "parent_dataset_id": "PARENT_ID", "derived_corpus_sha256": "s" * 64,
+        "window_start_utc": "a", "window_end_utc": "b", "selection_rule": "rule"}), encoding="utf-8")
+    p = _provenance_for(slice_csv, "s" * 64, {"--start": "2026-05-01"})
+    assert p["code"] == {"git_head": "abc", "tree_dirty": False}
+    assert p["cli_overrides"] == {"--start": "2026-05-01"}
+    assert p["window"]["parent_corpus_identity"] == "PARENT_ID" and p["window"]["sidecar_matches"] is True
+    # a sidecar bound to other bytes is reported, not trusted
+    assert _provenance_for(slice_csv, "x" * 64, {})["window"]["sidecar_matches"] is False
+
+
+def test_run_provenance_has_no_window_for_a_whole_corpus(tmp_path):
+    csv = tmp_path / "XAUUSD_M15.csv"
+    csv.write_text("timestamp,open\n", encoding="utf-8")
+    assert _provenance_for(csv, "s" * 64, {})["window"] is None
+
+
 def test_cli_needs_both_start_and_end(monkeypatch, capsys):
     # Catches: --start alone silently running the whole corpus.
     import sys

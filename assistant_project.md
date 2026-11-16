@@ -195,6 +195,16 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: with no time limit, D 
 Open Questions: the run identity names the slice's sha, not the parent corpus (the parent is only in the slice sidecar and the config dump); governance floor result pending at time of writing; nothing committed.
 Next Step: item 2, one run record naming config, code, data and parent corpus.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Committed 5bf64a68 (hook ran, floor 973 passed); run manifest gains a provenance block
+Decision/Output: (1) Commit 5bf64a68 on semanticos_impl, 12 files, made with the pre-commit hook running (no --no-verify): green floor 973 passed / 4 skipped in 12m42s. So item 3 (the hook) runs on this machine today; the earlier Python 3.14 failure did not reproduce. (2) backtest_v2 run_manifest.json gains `provenance` (BacktestRunner._run_provenance): code.git_head + code.tree_dirty (same probes as the layer trace header), cli_overrides, and window = parent corpus identity/sha/path + window range + selection rule read from the slice's .parent.json, with sidecar_matches = sidecar bound to the bytes the run read. Outside the CRT seal (seal covers identity + artifacts only). Real windowed run (2026-04-21..05-21): git_head 5bf64a68, tree_dirty true (other sessions' WIP in src/config_layer), parent XAUUSD_MT5_PHASE1_20260521 sha 4d73f5ce.., sidecar_matches true. CLI selection_rule now says "no grid alignment" under htf_clock_basis=calendar (it wrongly said "aligned to the 16-bar grid"; the dashboard's sentence still says that). 3 tests added to tests/test_corpus_window.py. backtest_v2.py hashes re-stamped again in market_ontology.yaml after checking the producers' AST and reference are unchanged; validator [].
+Belief Update / ROI / Goal: Goal: pass account D. Belief: a run can now be traced back to its code commit, its command, and the full corpus behind a window from one file. Knowledge ROI: medium. Action: item 4, one generated status page.
+Open Questions: run_ids still three per run (F-101, recorded not fixed); dashboard selection sentence has the same alignment wording error; tests for this change still running at time of writing.
+Next Step: commit this, then item 4.
+---
 📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
 Topic: Pinned research graph reproduction
