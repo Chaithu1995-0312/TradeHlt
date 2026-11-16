@@ -361,6 +361,7 @@ concepts:
     divergences:
       - {surface: "name 'mitigation'", current: "both the touch verb and this zone type", contract: "verb = zone_touch (MKT-E06); zone = ob_body_zone", disposition: RECORDED}
       - {surface: "features.smc.mitigation.find_active_mitigation_block (mitigation.py:53-63)", current: "returns None when the first outer touch bar also enters the body; the inner zone is then never reported, not even for one bar", contract: "zone exists from the bar of first outer touch, then TOUCHED", evidence: "the inner touch test scans the same bars as the outer touch test (verified 2026-10-02)", disposition: RECORDED}
+      - {surface: "features.smc.mitigation module docstring (mitigation.py:3-4)", current: "calls this zone the 'standard ICT/SMC refinement of the order block' and 'the standard teaching'", contract: "ob_body_zone is a repo-defined zone (REPO evidence only); no source establishes it as the standard meaning of 'mitigation block'", evidence: "UNVERIFIED claim; common ICT/SMC usage (LLM trained knowledge, not a repo source) ties 'mitigation block' to an order block formed at a failure swing (no new high/low before the break), a different construction the repo does not register; definitions vary between methods (recorded 2026-11-16)", disposition: RECORDED}
     version: 1
 
   MKT-Z06:
