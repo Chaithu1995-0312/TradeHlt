@@ -478,39 +478,21 @@ def prepare_launch(instrument: str, start: str, end: str, model_set: str,
                      section_name="backtest", consumer="backtest_lab")
     warmup, htf = int(bt["warmup_candles"]), int(bt["htf_candles_per_range"])
 
-    parent = _corpus_load(cp, instrument, sequence_check=False)
-    df = parent.frame()
-    day = df["timestamp"].astype(str).str.slice(0, 10)
-    inside = ((day >= d0.strftime("%Y-%m-%d")) & (day <= d1.strftime("%Y-%m-%d"))).to_numpy().nonzero()[0]
-    if len(inside) == 0:
-        raise LaunchError(f"no {instrument} bars between {start} and {end} "
-                          f"(corpus {df['timestamp'].iloc[0]} .. {df['timestamp'].iloc[-1]})")
-    first, last = int(inside[0]), int(inside[-1])
-    row0 = max(0, first - warmup)
-    if str(bt["htf_clock_basis"]) == "count":
-        # HTF periods count bars from the file's first row: start on the parent's grid
-        # (select_window.py: an unaligned slice re-tiled every period, 0 of 2 trades).
-        row0 = (row0 // htf) * htf
-    kept = df.iloc[row0: last + 1].copy()
-    out_rows = parent.to_source_rows(kept).reset_index(drop=True)
+    from data_ingestion.corpus_window import WindowError, derive_window
 
-    out = Path(out_dir) if out_dir else SLICES_DIR
-    out.mkdir(parents=True, exist_ok=True)
-    # <SYM>_W<from>-to-<to>.csv: never matches the corpus gate's legacy <SYM>_M15* rewrite.
-    path = out / f"{instrument}_W{d0:%Y-%m-%d}-to-{d1:%Y-%m-%d}-r{row0}.csv"
-    out_rows.to_csv(path, index=False)
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    path.with_suffix(".parent.json").write_text(json.dumps({
-        "derived_from": parent.provenance(),
-        "parent_dataset_id": parent.dataset_id,
-        "derived_corpus_sha256": sha,
-        "window_start_utc": str(kept["timestamp"].iloc[0]),
-        "window_end_utc": str(kept["timestamp"].iloc[-1]),
-        "selection_rule": (f"dashboard Backtest Lab period {start}..{end}; start pulled back "
-                           f"{warmup} warmup bars and aligned down to the {htf}-bar HTF grid"),
-        "clock_inherited_from": parent.sha256,
-        "rows": int(len(out_rows)),
-    }, indent=2, default=str), encoding="utf-8")
+    parent = _corpus_load(cp, instrument, sequence_check=False)
+    # One window rule for the dashboard and the backtest CLI (data_ingestion.corpus_window).
+    try:
+        cut = derive_window(
+            parent, instrument, d0, d1, warmup_bars=warmup, htf_bars=htf,
+            htf_clock_basis=str(bt["htf_clock_basis"]),
+            out_dir=Path(out_dir) if out_dir else SLICES_DIR,
+            selection_rule=(f"dashboard Backtest Lab period {start}..{end}; start pulled back "
+                            f"{warmup} warmup bars and aligned down to the {htf}-bar HTF grid"),
+        )
+    except WindowError as exc:
+        raise LaunchError(str(exc)) from exc
+    path, sha = cut["path"], cut["sha256"]
 
     days = (d1 - d0).days + 1
     warnings = []
@@ -522,9 +504,9 @@ def prepare_launch(instrument: str, start: str, end: str, model_set: str,
         # config (backtest_v2.py:5222-5233); None keeps the run identical to a plain CLI run.
         "job_args": {"csv": rel, "instrument": instrument, "scorer": model_set,
                      "sweep_age": None, "decay": None, "threshold": None},
-        "slice": {"path": rel, "rows": int(len(out_rows)), "sha256": sha,
-                  "first_utc": str(kept["timestamp"].iloc[0]), "last_utc": str(kept["timestamp"].iloc[-1]),
-                  "warmup_bars": first - row0, "period_days": days},
+        "slice": {"path": rel, "rows": cut["rows"], "sha256": sha,
+                  "first_utc": cut["first_utc"], "last_utc": cut["last_utc"],
+                  "warmup_bars": cut["warmup_bars"], "period_days": days},
         "strategy": act,
         "warnings": warnings,
         "requested_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

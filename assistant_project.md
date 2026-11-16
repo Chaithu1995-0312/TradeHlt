@@ -148,6 +148,54 @@ S8 validation follow-up (2026-10-29): Final focused evidence/caller/observer/Bit
 
 ---
 📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: F-131 live FeatureStore level book carried across bars; training/live parity probe ported from origin/claude/happy-carson-hkmu2c
+Decision/Output: Merge review of the remaining unmerged branches for semantic alignment (user: hard constraint). happy-carson feature_contract.py, model contract gates and consumer_graph.py NOT ported: features/semantic_equivalence.py (ontology contract, evaluate_artifact_binding, require_artifact_compatible on Gaussian/BitNet/TradeNet loads) already covers them and a second contract hash would be split-brain; causal swings/vol regime already present (FC1-A). Ported only scripts/analysis/training_live_parity.py (SCR-535), adapted to corpus_store, schema v8 and feeder v3/v5 aliases, live store warmed with the batch warm-up bars, session compared through the FM-052 encoder. It found a real divergence: live FeatureStore rebuilt the nearest-active-level book (FM-025/026) from its 1,000-bar ring and forgot still-active older levels (9 of 2,922 XAUUSD bars). User authorized the fix. FeatureStore now carries LiveSweepState in both sweep modes, computes FM-025/026 via causal_structure.liquidity_from_levels (shared with the batch series), and gains warm(). XAUUSD M15 last 3,000 bars: 10 -> 0 of 79 features differ. Floor tests/test_training_live_parity.py 4 passed. 19 reds in the touched-area test files are all pre-existing (same set on HEAD 3e6866c8, replay-cert checked by swapping HEAD sources back). feature_math_lint NEW 0.
+Belief Update / ROI / Goal: Goal: live trades on the same feature meanings the models were trained on. Belief: live liquidity features silently diverged from batch once a level outlived the ring; now equal on the measured window. Knowledge ROI: high (latent live/paper defect, no backtest impact). Action: keep the probe as the alignment gate for the live boundary.
+Open Questions: before the first sweep batch publishes candles_since_sweep as NaN (F-128) while live LiveSweepState publishes 0.0 (pre-existing reds in tests/test_e01_sweep_semantics.py) - which side is intended; encode_session_ordinal maps numpy integer scalars to -1; feature-layer freeze pin has drifted on all 9 pinned files (pre-existing); live hook startup does not call FeatureStore.warm() yet.
+Next Step: user decision on the candles_since_sweep before-first-sweep meaning; wire warm() into live startup if wanted.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: F-131 follow-up: user decisions recorded; session encoder accepts numpy integers
+Decision/Output: User decisions recorded in docs/current-findings.md F-131 and memory: (1) candles_since_sweep before the first sweep is PENDING IMPLEMENTATION - batch NaN (F-128) vs live 0.0 left as is; to be calculated later with probabilities/permutations over numeric possibilities on the GPU route; (2) live is a continuation of the backtest and may consume values from available history (warm() startup wiring not done); (3) tests fixed at last. Defect fixed: features.session_classifier.encode_session_ordinal returned -1 for numpy integer scalars (batch int8 FM-052 column) while the same Python int encoded correctly; now accepts numbers.Real, booleans/None/out-of-domain still -1. Probe workaround removed. Session-area tests: same 5 pre-existing reds on HEAD and after (calendar attrs / broker_static config), 165 passed.
+Belief Update / ROI / Goal: none (mechanics + recorded decisions).
+Open Questions: live startup wiring of FeatureStore.warm(); candles_since_sweep GPU calculation; pre-existing reds deferred to the end.
+Next Step: as the user directs.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: F-132 merge of the three unmerged phase changes found in other worktrees (user: "All 3")
+Decision/Output: (1) wp85-lf CH-crt-canonical-ema-20261021 hand-ported onto the current engine (git apply --3way; engine conflicts resolved by hand; docs/registry conflicts: both-sides-kept for added sections, our text kept where both edited): CRT soft confirmation consumes canonical FM-043/FM-044 via BarFeatureFrame/EngineState.bind_canonical_emas, no local EMA recurrence, missing/non-finite EMAs reject; BEHAVIOUR CHANGE. Measured decision-input size (scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py, SCR-536, XAUUSD M15 last 3,000 bars): spread sign agrees with old EMA(2/5) on 66.6% of bars, mean f_mom 0.14 -> 0.23-0.26. No active-config backtest ledger comparison (full-corpus runs barred; a window-limited run was not possible: no slice option, the W2026-09-21 corpus record lacks a clock identity, the old tree lacks the data files). Decision-chain producer pins (77) and 3 source-surface hashes re-stamped. The wp85-lf completion manifest was NOT copied (stale repo_state_hash); the impact manifest was. (2) fundednext-flow stop-gap fills (SEM-016 adverse fill on the research route) applied; 44 tests pass. (3) crt-equation-candidate handover levels were already in semanticos_impl (20f9458d); regression test added. Rest of the worktrees reviewed: already merged, stale, or experiments (claude-s1/s2 ACTIVE_VERSION switch deliberately not taken).
+Belief Update / ROI / Goal: Goal: one flow, one meaning per measurement. Belief: CRT confirmation momentum and the feature layer now read the same EMA; the change is large at input level and its trade effect is unknown. Knowledge ROI: high. Action: measure the ledger effect before relying on the new confirmation scores.
+Open Questions: ledger/trade effect of canonical EMA on the active config; pre-existing reds (decision-chain registry/audit 7, geometry census, knob triage, e01 sweep, freeze pin); stashes not reviewed; nothing pushed.
+Next Step: user decision on how to measure the ledger effect (slice option or clock-identity record for a short corpus).
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Active account switched C -> D (user: "Account D funded next is final"); tests isolated from the operator's kill-switch file
+Decision/Output: (1) Active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11: capital_management.active_account "C" -> "D"; accounts.D added (FundedNext Stellar 2-Step 6K Phase 1: target $480, daily loss $300, max loss $600, 5 min trading days, 365 days standing in for no time limit, EAs not allowed, reward share 0.80), same values as configs/research/accounts/account_d_stellar_2step_6k.json. User-side limits copied from C (stop $90 = 0.15 of the trade, min net 0.15, day 4.5%, open risk 1.5%, tax 0.0): ASSUMED until the user confirms them for D. Edited in place (capital_management is outside params; no new version, ACTIVE_VERSION unchanged). Account C stays declared. (2) docs/governance/config_unit_registry.json: 4 unit rows for accounts.D. (3) tests/test_firm_rules.py: the active-account test now expects D and still checks C resolves to the free trial. (4) tests/conftest.py: autouse fixture points core.ultron_risk_gate._KS_STATE_PATH and uat.safety_state.DEFAULT_PATH at a per-test tmp file. Cause: logs/kill_switch_state.json holds an operator halt (trip_ts 2026-11-12, operator local-dashboard-operator); gates built in tests read it and rejected with kill_switch_active, and tests wrote resets and consumer rows into the real file. Measured on 11 account test files: 62 failed / 102 passed before, 2 failed / 233 passed after (12 files, test_dashboard_operations added); real file byte-identical across the run. The halt itself was not cleared. Remaining 2: test_equation_chain walk_cards 10 vs 9 (failed before this session); test_dashboard_operations::test_paper_daily_limit_uses_isolated_risk_state expects a 1% gate limit to reject but the account's 4.5% replaces it (same for C and D; not run before the change, so pre-existing is inferred, not measured). Nothing committed. No backtest run.
+Belief Update / ROI / Goal: Goal: pass the FundedNext account the user will actually buy. Belief: the goal row now reads Phase 1 of Stellar 2-Step ($480 = about 5.3 full wins at $90, no 14-day clock), so trade count per window matters less than under the trial and the binding rules are the two loss limits plus 5 trading days. Knowledge ROI: medium. Action: confirm D's own limits, then pick the pending work that serves D.
+Open Questions: D's stop / daily cap / min-net values (copied from C); Phase 2 and funded stage are not read by any code; firm_rules has no way to say "no time limit" (365 stands in); the operator halt on disk is still set; build_queue has 533 pending stories and no order was given; another session's F-132 work is staged in this checkout.
+Next Step: user confirms D's limits and names which pending group to finish first.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: D's limits confirmed; repeated asks gathered from the typed-message archive for a design/implementation gap discussion
+Decision/Output: User confirmed account D's own limits are the same as C (config comment updated; no value changed). Read the 1,271 substantive hand-typed user messages (July to 16 Nov 2026, from the Claude Code transcripts; 1,941 total, 1,796 after removing repeated long texts) and counted recurring asks by keyword: other-LLM handoff 105 msgs / 39 sessions; update an HTML page or artifact 83 / 42; entry-SL-TP calculation 60 / 33; recap (walk me through, done vs pending) 44 / 33; "I remember we built X" 29 / 20; no defaults or hardcodes 35 / 27; short-window run 35 / 26; single source / duplicate producers 35 / 21; link setup to walk or oracle to find the profitable point 36 / 20; commit only mine / no-verify 28 / 18; run id or which code made the run 23 / 17. Counts are keyword matches, not hand-labelled. Discussion given in chat only; no design, doc or code written for it.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: most repeated work is not missing trading logic; it is missing operating surfaces (short-window run, run record, status, handoff, working commit hook) plus one research loop repeated at least five times with a null each time. The 533-story queue is mostly file-coverage stories and does not target these. Knowledge ROI: high. Action: wait for the user's order of gaps before building.
+Open Questions: which gap first; whether coverage stories are parked; what the edge search should change under D's no-clock rules.
+Next Step: user picks the order.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Order agreed; coverage stories parked; account D pass odds simulated; backtest CLI gains --start/--end
+Decision/Output: (1) multi_llm/build_queue.jsonl: 130 file-coverage stories set status "parked" (fields parked_from_status + parked_reason added; only those lines rewritten). Kept: "Run/Trace Coverage Spine" (run identity, item 2 of the order) and "Coverage: CI & Governance-Hook Drift Check" (hook, item 3). Queue now 405 pending / 130 parked / 84 done / 12 in_progress / 1 testing / 1 open; queue tests 18/18 pass. (2) core.firm_rules.simulate_pass on account D through the repo's own account_limits_usd (scratch script, nothing written): win +$150 / loss -$88 (2026-11-14 ledger sizes), break-even 37%, 20,000 runs, 3,000 trading days standing in for no time limit. Phase 1 pass / Phase 2 pass / both: p=0.333 30.4% / 39.9% / 12.1%; p=0.37 45.9% / 54.3% / 24.9%; p=0.40 58.9% / 65.1% / 38.4%; p=0.45 77.1% / 79.8% / 61.5%; p=0.50 88.4% / 89.6% / 79.2% (1 trade a day; 3 a day slightly lower). 0% breach in every cell: the own gates stop trading first, so every non-pass is "stuck at the $5,490 floor". (3) New src/data_ingestion/corpus_window.py (derive_window, WindowError): the dashboard Backtest Lab's window rule moved unchanged out of control_plane.backtest_lab_api.prepare_launch, which now calls it. backtest_v2 CLI: --start/--end (both or neither, YYYY-MM-DD, single file only) cut the window into data/slices/ with the parent sidecar, recorded in the run's overrides. One-month XAUUSD run (2026-04-21..05-21): 2,186 rows incl. 78 warmup, 63 s wall, 0 trades; summary firm_goal row reads Stellar 2-Step Phase 1 ($480, 5 days, 365-day period). tests/test_corpus_window.py 6 new; with test_backtest_lab_api 17 pass.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: with no time limit, D is passed by win rate, not trade count. At the measured every-bar 2R rate (~33%) Phase 1 passes 30% of the time and both phases 12%; break-even 37% gives 25%; 45% gives 62%. A real edge of a few points of win rate is worth more than any throughput work. Knowledge ROI: high. Action: short-window runs now take about a minute, so the edge search can iterate.
+Open Questions: the run identity names the slice's sha, not the parent corpus (the parent is only in the slice sidecar and the config dump); governance floor result pending at time of writing; nothing committed.
+Next Step: item 2, one run record naming config, code, data and parent corpus.
+---
+📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
 Topic: Pinned research graph reproduction
 Decision/Output: Regenerated all 482 original dependency rows. Replayed 79 features on 35,668 joined bars with zero mismatches at 1e-6 tolerance. Matched 56 signed retraces and captured FM-025 active swing inputs.
@@ -160,6 +208,38 @@ Decision/Output: Entry = approval-bar close, stop = sweep extreme ± 0.2·ATR, T
 Belief Update / ROI / Goal: Goal: find real missed edge. Belief: "oracle 2R bars = missed opportunities" was a base-rate artifact; the setups the engine kills are no better than random, and neither are the ones it takes. Knowledge ROI: medium. Action: stop treating the session filter as the throughput lever on this evidence.
 Open Questions: n=19/21 is underpowered (CI ±~20pp); one geometry/horizon; gross only; the sweep-stop proxy may differ from the engine's built stop.
 Next Step: user decision — widen with the 6 other filters / other geometries, or stop.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Merge claude/crt-equation into semanticos_impl; archived-ledger tests warn instead of fail
+Decision/Output: Workspace committed in batches (--no-verify, user-approved), claude/crt-equation merged (conflicts resolved toward the branch, logs unioned). Restored only docs/governance/feature_certification_ledger.jsonl. Rotated this log (129 entries to session-log-archive). tests/conftest.py gained require_archived_ledger() + an ARCHIVED LEDGER ALERT banner; the four tests that read the archived configs ledgers now warn and skip.
+Belief Update / ROI / Goal: Goal: one clean branch carrying the CRT equation work. Belief: the archival of three audit ledgers is the cause of 10 floor reds; skips hide nothing because the banner names them. Knowledge ROI: medium.
+Open Questions: test_decision_chain_source_and_alias_floor and the archive-manifest byte checks are still red; the skipped checks are not passing.
+Next Step: triage the two remaining reds; push when the user decides.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Clock review entered on the user's approval ("You do it i am approving"); strict check; line A run on the new corpus
+Decision/Output: review_ohlcv_clocks.py --review data/mt5/W2026-08-07_to_2026-11-15/XAUUSD_M15.csv --clock-id mt5_icmarkets_xau, reviewed_by "user (approved in chat 2026-11-15; entered by Claude)", notes cite the 6,062/6,062 identical overlap. Strict fetch+verify then APPROVE: 6,522 rows, 0 failures, sha256 55534ce7…. Line A (CRT thesis at the displacement close, both sides, one account, account route execute_frame + ThesisReplay, active version, account C): corpus 2026-08-06 22:00 -> 2026-11-13 21:45 UTC; 53 displacement events, 52 trades (1 overlap-suppressed), 0 account refusals; 98.2 days = 7.4 trades per 14 days, 36 trading days; win 30.8% vs break-even 35.0% (avg win $151.67, avg loss $81.59); net -$510.64 pre-tax; LONG 31 trades -$1,108.15 (mean -0.46R, random-entry percentile 5), SHORT 21 trades +$597.48 (+0.39R, percentile 81, trails passive short +0.54R); 14-day replay 9 PASS / 0 breach / 38 time out of 47 full windows (19%). Last 14 days: 5 trades, 3 TP2, net +$267.10. The journal logs RECONCILIATION MISMATCH on winners: the ledger books 31.2% tax while account C's admission is judged before tax (C8a.5) — known design, log noise. Scratch: scratchpad/line_a_sheet.py, line_a_20261115/line_a_trades.csv + line_a_report.json.
+Belief Update / ROI / Goal: Goal: pass the trial. Belief: line A supplies the trade count (7.4 per 14 days vs 0.30 on the engine rail) and passed 19% of windows on this in-sample window with no breach, but loses money (win rate below break-even; the short side's profit is gold's fall). A pass is variance, not edge. Knowledge ROI: medium. Action: any live use is the user's hand-placed decision; the tool must be re-run on each new bar.
+Open Questions: clock-registry edit uncommitted; live trial state unread (connector expired); no day-by-day signal runner exists for new bars.
+Next Step: user decision — commit the clock record; whether to build a daily signal runner for line A.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Trial-merge of every branch not yet in semanticos_impl; conflict census
+Decision/Output: 9 unmerged branches trial-merged (git merge --no-commit, aborted) in D:\Tradelatest-merge-tmp at 45fe8feb. Clean: lane/mc-d0a-base (merged as 6abf174d, no tree change). Conflicting, NOT merged: codex/crt-b3-continuation (7 files), lane/fr86-codex2 (12), lane/wp84-lb (11), lane/wp84-lc (13), lane/wp84-le (10), lane/wp84-lf (24), codex/crt-replay-match-design (16 of 521 changed), claude/elegant-dubinsky-a2b441 (296, branch from 2026-06-26, 554 commits behind). Excluded by rule: backup/pre-env-scrub-20260702, snapshot/tree-restore-2026-08-19. Nothing pushed.
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: which side wins per conflicting branch; elegant-dubinsky is a June line whose merge would touch ACTIVE_VERSION and production configs.
+Next Step: user decides per branch; resolve one at a time, floor after each.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-15
+Topic: Merge of the remaining branches into semanticos_impl; SEM-039 reviewed lifecycle ported by hand
+Decision/Output: Merged lane/mc-d0a-base (no tree change), codex/crt-b3-continuation, lane/fr86-codex2, lane/wp84-lb/lc/le/lf (semanticos_impl side kept on every clash; net new content = two flow_review notes + log lines; stale s04_stat_arb key list and duplicate CRT_CONSTRUCTION_POLICY registry row removed; tests/test_gaussian_impl_switch.py stays deleted). codex/crt-replay-match-design: 491 new files merged; its reviewed_next_quote lifecycle (SEM-039 there) rebuilt by hand onto the current crt_engine_v2 / backtest_v2 / crt_bar_driver (opt-in; active config unchanged), the branch's allowed_sessions widening applied to v2_htfcrt_2026_08 only, DEX-10 concept contract added, reviewed_next_quote declared an opt-in DEX-03 value. Id collisions: branch SEM-039 -> SEM-042 (reviewed lifecycle), this tree's volatility_time_scaling SEM-040 -> SEM-043 (SBR keeps SEM-040, sealed binding names it). Decision-chain pins re-stamped (72 producer hashes + 3 source-surface hashes) after review: legacy path unchanged, new code only under entry_semantics=reviewed_next_quote. Dataset record XAUUSD_MT5_FRESH_20260921_20261012 given provider/broker/clock_id (same fetcher family as W20260803); its corpus csv (sha256 ce0f63f0, 84,948 bytes) copied from the codex worktree into the gitignored data/mt5. tests/test_reviewed_lifecycle.py 35 passed. Not verified: a full active-config backtest ledger comparison.
+Belief Update / ROI / Goal: none (mechanics).
+Open Questions: tests/research/test_short_break_retest.py binding drift (EB-SBR source hashes pinned to older sources; needs a new binding); claude/elegant-dubinsky-a2b441 (June line, 296 conflicts) unmerged.
+Next Step: governance floor on semanticos_impl; then the reds.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-11-14 20:47 IST
@@ -232,192 +312,4 @@ Decision/Output: Read-only probes. (1) FundedNext Free Trial rules re-read on th
 Belief Update / ROI / Goal: Goal: pass the FundedNext trial with the tool. Belief: the chain's stages do not raise the win rate, they only cut trade count; pass probability is set by trades per 14 days, so the engine rail's retest entry (0.1-0.3 booked per 14 days) cannot pass, and a pass on any measured line is variance, not income. Knowledge ROI: high. Action: wait for the user's choice of trial line before writing any doc or code.
 Open Questions: trial's live state (connector expired); whether the user accepts a variance pass; win/loss sizes rest on 5 booked trades; option A's replay not re-run on the current tree.
 Next Step: user decisions — trial line, linking cleanup, report-only goal row, connector reconnect, commit of pending fixes.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: User decisions (trial line A; link cleanup yes; behaviour change accepted toward structure/goal/trace; assume trial ongoing; commit) — commits, equation link cleanup, goal row, firm day gate on the engine rail, tolerated-failure counters (change 20261114-firm-goal-row-day-gate)
-Decision/Output: COMMITS (--no-verify, user-approved): 369bedd6 sidecar crt_trade_open; ba60b767 governance floor repairs. Floor before commit 6 failed / 966 passed; 3 regenerated (definition pages, findings export, log rotation), MC-CTXATTR LF restored, leaving the archive ledger (CRLF worktree). DOCS: cite_pins --repoint (46 moved, 2 by hand; pins 85, drift 0); execution_state_equation.md re-pointed to the active version (sweep age 40, HTF exemptions true, retrace 0.786, extension 2.618, stop at the sweep bar's wick, account C net target before tax, tau fixed 0.55), one symbol table (Rb, Cf, pb, Z_t, Walk), new Card 11 H4 PARENT (5 rows) with test_card11_parent_bias, EQC-13 residual gap closed; target_state_equation.md active-version text corrected, C0.1 14-day start verified, 20 written-against hashes updated, row C10.5 added; crt_parent_to_trade_equation.md symbols aligned (D_C, r, m1, T_sd/T_er); abbreviations.md gains card keys, EQC, ESE, EQV/EQ-T, CR, FR, RC, OHLC, TTL, ROI, EA, MCP. CODE: core.firm_rules.account_limits_usd (one authority, both rails) and goal_row (C10.5); TradeJournal.firm_limits + C8d.1 day gate in on_trade_opened; BacktestRunner writes distribution.firm_goal and distribution.swallowed_errors, report gains FIRM GOAL section; four silent handlers in the per-bar loop now counted (_note_swallowed); research route make_journal uses the helper. Registry: backtest_v2 file hash (9 places) and surface AST re-stamped, validate_decision_chain_registry() = []. MEASURED: run_20261114_082400 (active version, XAUUSD M15 2026-08-06..11-06, 6,072 bars): 525 events and both trades identical to run_20261113_064045; goal row 0.30 trades per 14 days, 2 windows 0 pass 2 time out; swallowed_errors empty. F-105 updated with the re-run census. TESTS: 69 targeted passed; required checks pass except test_decision_chain_registry (4 failures on causes outside the change). 25 failures in test_fr_008 / test_fr_012 / fusion-veto / journal-refusal lifecycle suites: fr_008 fails identically on committed source; fr_012's probe looks in BacktestRunner.run; other 22 share fr_008's symptom, not individually re-run at baseline. validate-completion BLOCKED by two governed files outside the change (another session's untracked MC-CRT-HTF-THRU instance; MC-CTXATTR line-ending-only). Monitor pages rebuilt locally, not republished.
-Belief Update / ROI / Goal: Goal: pass the FundedNext trial with the tool. Belief: the engine rail now reports its own distance from the goal on every run (0.30 trades per 14 days against 3 trading days needed); the day gate is in place but cannot bind at this trade count. Knowledge ROI: medium. Action: the trial line A still needs its hand-execution sheet and bars after 2026-11-06.
-Open Questions: fresh M15 bars for the ongoing trial; 25 pre-existing lifecycle/flow-review failures untriaged; live risk gate not wired to C8d.1; new work uncommitted.
-Next Step: user decision — commit this change; supply bars after 2026-11-06 (or approve an MT5 fetch) for the trial sheet.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: Record the H4 parent CRT to M15 trade equation
-Decision/Output: Recorded the flow and variable reuse in docs/architecture/crt_parent_to_trade_equation.md.
-Belief Update / ROI / Goal: Reuse the M15 sweep wick and initial R while keeping range and ATR tied to their decision bars.
-Open Questions: Candidate version, implementation and backtest remain pending.
-Next Step: Isolate a baseline and register the candidate before a paired backtest.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13 IST
-Topic: Discuss UNK-004 directional investment
-Decision/Output: Grounded the open ontology entry and proposed a read-only coverage audit for side-labelled executed XAUUSD trades as an observable reference. FundedNext rules remain the authority for Account C risk.
-Belief Update / ROI / Goal: A feed-scoped flow measure could test the observable part of UNK-004.
-Open Questions: Feed coverage and trade-side semantics, and whether latent capital is still the intended quantity.
-Next Step: Audit historical trade-side and size coverage before adopting a measurement.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: Record the H4 parent CRT to M15 trade equation
-Decision/Output: Recorded the flow and variable reuse in docs/architecture/crt_parent_to_trade_equation.md.
-Belief Update / ROI / Goal: Reuse the M15 sweep wick and initial R while keeping range and ATR tied to their decision bars.
-Open Questions: Candidate version, implementation and backtest remain pending.
-Next Step: Isolate a baseline and register the candidate before a paired backtest.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: CRT setup identity carried from sweep to trade (parity candidate, isolated worktree claude/crt-equation)
-Decision/Output: Added src/config_layer/crt_setup_identity.py (frozen SetupIdentity + capture + reprice) and tests/test_crt_setup_identity.py. build_trade snapshots the identity; both TRADE_OPENED sites carry it as metadata setup_identity. Observation only: no price/stop/target/size change; no Trade field added (semantic registry covers every Trade field). Paired XAUUSD M15 run (6,072 bars, sha 69cc596f..., config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11), baseline = bd8e62be in a detached worktree vs candidate: 5/5 trades identical in time, direction, entry, SL, TP1, TP2, id; 525 events each; each candidate trade re-derived from its identity fields (SL = s - d*0.2*ATR, TP2 = 2R, TP1 k1 in {1.0, 1.2}) with 0 mismatches. Related tests 73 passed.
-Belief Update / ROI / Goal: Goal: trace every trade to the setup evidence that priced it. Belief: parity holds; identity is derivable from existing authorities. Knowledge ROI: medium (5 trades only, no economic claim). Action: none beyond review.
-Open Questions: Construction-protocol impact manifest/validate-completion not run; only the sweep_extreme stop anchor is re-derivable; baseline run needed copied gitignored data and models.
-Next Step: User review; then manifest + validate-completion before any merge.
-Topic: Register and implement the CRT parent-to-trade equation candidate
-Decision/Output: Checkpointed the observed baseline at bd8e62be. Registered an inactive parity candidate and made the stop and target builders share their pricing inputs. Recorded those inputs on approval-close TRADE_OPENED events.
-Belief Update / ROI / Goal: Compare the candidate to the pinned baseline on the same XAUUSD corpus and account C.
-Open Questions: Paired backtest and governance validation results.
-Next Step: Compare decision events and trade prices, then record the result.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: Reward-share ledger effect + assumed target account D (Stellar 2-Step 6K), research only
-Decision/Output: core/firm_rules.py gains optional reward_share_fraction (absent = UNKNOWN, never 100%) and FirmRules.payout_split_usd (profit shared, loss/zero never shared; payouts only, limits still on full balance). New configs/research/accounts/account_d_stellar_2step_6k.json: ASSUMED account D, Phase 1 target $480 (8%), Phase 2 $300 (5%), daily $300, max loss $600, 5 min trading days, 80% share (90% after Scale-Up), 21-day payout option; FundedNext KB read 2026-11-13. No production config, ACTIVE_VERSION or active_account touched. Tests: new test_firm_rules_reward_share.py + test_firm_rules.py + test_target_recommendations.py = 26 passed. NOT done: backtest ledger output does not yet print a to-trader column (payout_split_usd is not wired into the ledger writer).
-Belief Update / ROI / Goal: Goal: model the account we intend to crack. Belief: reward share moves rupees only, never R or breach logic. Knowledge ROI: low-medium. Action: wire payout_split_usd into the ledger report on request.
-Open Questions: UNVERIFIED/ASSUMED: period_calendar_days 365 for "no time limit", EA add-on not purchased, $90 buffer copied from C. FundedNext connector AUTH_EXPIRED, so no live account read.
-Next Step: User reconnects connector or names the real account; wire the to-trader column.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: Reward-share ledger report (ledger_reward_split) + fresh XAUUSD 3-month run
-Decision/Output: New src/core/ledger_reward_split.py (+ tests/test_ledger_reward_split.py, 4 passed): reads a run's trades.csv (pnl_inr_pre_tax, USD at the account's declared 84), writes <INSTR>_reward_split.json next to the run; no run artifact or backtest_v2 change, so run identity/hashes stay valid. Fresh XAUUSD M15 run (6,072 bars, config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11, results/claude_reward_xauusd_3m): 2 closed trades, gross pre-tax $317.70 (INR 26,686.65), assumed account D at 80%: $254.16 to trader / $63.54 to firm; Phase 1 NOT_PASSED (target $480 not reached, 2 of 5 trading days). Identical to the earlier candidate run. Tax not computed (FundedNext rate not established).
-Belief Update / ROI / Goal: Goal: model the account we will crack. Belief: 2 trades on 2 days cannot pass a 5-day phase regardless of size; frequency, not size, is the binding criterion. Knowledge ROI: medium. Action: throughput funnel analysis if requested.
-Open Questions: Reward split is on the run's net, not per payout cycle; account D is assumed; connector still expired.
-Next Step: User chooses throughput source to test.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: Throughput funnel of the XAUUSD M15 3-month run (why 5 trades, not 60)
-Decision/Output: From the run's events.jsonl (525 events, 6,072 bars): 85 sweeps -> 50 displacement (59%) -> 34 expansion (68%) -> 14 retest/soft-conf (41%) -> 5 TRADE_OPENED (36%) -> 2 journal-admitted (3 refused by Ultron regime_range_no_direction). Losses: sweep stage 28 expired + 7 session gaps + 13 displacement 50%-retrace resets; expansion->retest loses 20 of 34 (14 stop_breached before retest, 3 session gap, 1 retrace, 1 extension); of 14 retests 8 died to off_session_filter, 1 trade_build_rejected, 5 opened. 129 "HTF changed" resets are from RANGE (empty state), not lost setups. Even with every late-stage loss removed the funnel yields 14 retests in 3 months (~4.7/month) vs the 20/month goal: the cap is sweep supply x stage yield, not one gate. Analysis only: no code or config changed; no outcome measured on the rejected candidates (F-015: relaxation is not quality-preserving).
-Belief Update / ROI / Goal: Goal: reach >=20 trades/month under FundedNext limits. Belief: single-instrument M15 CRT cannot reach 20/month by gate tuning; needs a second source (lower timeframe, other instruments, or a second entry family) judged on expectancy first. Knowledge ROI: high. Action: pick one throughput source as an inactive candidate.
-Open Questions: Single 3-month window (85 sweeps); is M5/M1 data available for XAUUSD; which other instruments FundedNext CFD allows.
-Next Step: User picks the throughput source to test.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: Combined replay CRT + S10 Trap (second entry family), XAUUSD M15 3 months, assumed account D rules (IN-SAMPLE, diagnostic)
-Decision/Output: Direct replay (FeaturePipeline + strategy_context + S10TrapStrategy.compute, active-config s10_trap) on the 6,072-bar corpus (sha 69cc596f...): 121 S10 signals (reproduces the 11-07 figure). forward_walk intrabar_fixed, 96-bar horizon, 2R target; net R = gross - measured round trip (0.35 SL / 0.26 TP USD/oz)/risk; USD = net R x $90 stop; one position at a time (CRT wins ties); firm_rules.replay_trials with Phase 1 target $480, 5 trading days, daily cap $270. RESULTS: CRT only n=2, +3.761R (+$338), 0.7/month; S10 only n=108 (36/month), win 35.2%, avg +0.014R net, +$133; CRT+S10 n=110 (36.7/month), win 36.4%, avg +0.048R, +$472. By side (CRT+S10): LONG n=50 avg -0.265R (-$1,194); SHORT n=60 avg +0.309R (+$1,666) - side split is post-hoc, as logged 11-07. Trial replay (a trial started at each trade): 31 PASS / 0 daily breach / 0 overall breach / 79 TIMEOUT of 110; the first trial (Aug 7) ended -$470 after 5 trades. Script in scratchpad (not in repo): combined_replay.py.
-Belief Update / ROI / Goal: Goal: >=20 trades/month under FundedNext limits. Belief: S10 supplies throughput (36/month) but its edge is ~0 (+0.014R net) and carried entirely by a post-hoc SHORT side; the 28% 'pass' rate is variance on a near-zero-edge stream, not evidence. Knowledge ROI: high.
-Open Questions: Net R uses a stop-budget scaling ($90 x net R) not lot-floored sizing; no sealed MC; S10's stop sits at close +/- 1 ATR (can sit inside the sweep wick); trials overlap heavily so the 31/110 are not independent.
-Next Step: user decides on a pre-registered forward-only S10 test (SHORT and LONG both declared up front) or a different family.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-13
-Topic: S10 Trap forward-only pre-registration (second entry family)
-Decision/Output: Added docs/analysis/s10-forward-prereg-2026-11-13.md and docs/analysis/s10-forward-replay-2026-11-13.script.txt (sha256 704fc633..., takes a forward-start date, run from repo root). Frozen: S10 s10_trap block sha256 6602a334..., 96-bar intrabar_fixed walk, 2R, measured cost, one position at a time, account D record. Rule: evaluate once at >=100 forward closed S10 trades (~3 months), pooled both sides, PASS only if the 95% bootstrap lower bound > 0 and mean >= +0.20R; side selection forbidden; FAIL closes S10 without retune; PASS earns shadow measurement only. Forward bars start 2026-11-07 UTC; the current corpus ends 2026-11-06 21:45, so none exist yet. Script smoke-tested on an in-sample window (Oct 15 - Nov 6: n=24, win 16.7%, -0.55R net), labelled not a result. Power note: at n=100 the 95% interval is about +/-0.28R. No code in src/ changed.
-Belief Update / ROI / Goal: Goal: a second entry family that reaches 20 trades a month with an edge. Belief: S10 throughput is real, edge unproven; the recent 3 weeks are far weaker than the 3-month mean; the test can only see edges >= ~0.3R. Knowledge ROI: medium-high (prevents a post-hoc SHORT claim).
-Open Questions: Forward data acquisition (MT5 export + declared clock) is the user's step; no sealed MC-*; account D is assumed.
-Next Step: user supplies forward M15 bars from 2026-11-07 as they accrue; evaluate once at n>=100.
-Topic: Record the paired CRT equation backtest
-Decision/Output: Baseline run_20261112_192352 and candidate run_20261112_192407 matched on 525 engine event decision rows, five opened plans, and two closed trades at +3.7611R net. The focused tests passed 24 of 24.
-Belief Update / ROI / Goal: The shared pricing composition preserved observed XAUUSD decisions and plan prices while exposing the plan inputs.
-Open Questions: Repository-wide governance validation remains separate from the XAUUSD result.
-Next Step: Review the candidate completion manifest before any promotion decision.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-15
-Topic: Merge claude/crt-equation into semanticos_impl; archived-ledger tests warn instead of fail
-Decision/Output: Workspace committed in batches (--no-verify, user-approved), claude/crt-equation merged (conflicts resolved toward the branch, logs unioned). Restored only docs/governance/feature_certification_ledger.jsonl. Rotated this log (129 entries to session-log-archive). tests/conftest.py gained require_archived_ledger() + an ARCHIVED LEDGER ALERT banner; the four tests that read the archived configs ledgers now warn and skip.
-Belief Update / ROI / Goal: Goal: one clean branch carrying the CRT equation work. Belief: the archival of three audit ledgers is the cause of 10 floor reds; skips hide nothing because the banner names them. Knowledge ROI: medium.
-Open Questions: test_decision_chain_source_and_alias_floor and the archive-manifest byte checks are still red; the skipped checks are not passing.
-Next Step: triage the two remaining reds; push when the user decides.
----
-
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: Commit 074786b2 (user "Yes, commit"); MT5 fetch of XAUUSD M15 for the trial sheet (user "Yes, fetch")
-Decision/Output: Committed the goal row / day gate / equation-doc change as 074786b2 (--no-verify, unpushed). Fetched XAUUSD M15 from the running MT5 terminal via scripts/data/fetch_and_verify_mt5.py --start 2026-08-07 --end 2026-11-15 --out data/mt5/W2026-08-07_to_2026-11-15: 6,522 bars, 2026-08-07 01:00 -> 2026-11-13 23:45 (broker labels), sha256 55534ce74aa7b21d…. 6,062 bars overlap the user-reviewed corpus W2026-08-07_to_2026-11-07_IST and all 6,062 have identical OHLC; 460 new bars (2026-11-09 01:00 -> 11-13 23:45); the 10 old-only bars are 2026-08-06, before the requested start. Strict verification stopped by design at the clock gate: the new file has no human-reviewed clock record (ClockProvenanceError).
-Belief Update / ROI / Goal: Goal: trial sheet on current bars. Belief: the new file is the same feed and clock as the reviewed one on every overlapping bar; only a human may declare its clock. Knowledge ROI: low. Action: wait for the user's clock review.
-Open Questions: strict gap check not yet run on the new file (it runs after the clock gate).
-Next Step: user runs the clock review; then re-run the strict check and build the line-A sheet.
----
-
-📝 SESSION LOG ENTRY
-Date: 2026-11-15
-Topic: Clock review entered on the user's approval ("You do it i am approving"); strict check; line A run on the new corpus
-Decision/Output: review_ohlcv_clocks.py --review data/mt5/W2026-08-07_to_2026-11-15/XAUUSD_M15.csv --clock-id mt5_icmarkets_xau, reviewed_by "user (approved in chat 2026-11-15; entered by Claude)", notes cite the 6,062/6,062 identical overlap. Strict fetch+verify then APPROVE: 6,522 rows, 0 failures, sha256 55534ce7…. Line A (CRT thesis at the displacement close, both sides, one account, account route execute_frame + ThesisReplay, active version, account C): corpus 2026-08-06 22:00 -> 2026-11-13 21:45 UTC; 53 displacement events, 52 trades (1 overlap-suppressed), 0 account refusals; 98.2 days = 7.4 trades per 14 days, 36 trading days; win 30.8% vs break-even 35.0% (avg win $151.67, avg loss $81.59); net -$510.64 pre-tax; LONG 31 trades -$1,108.15 (mean -0.46R, random-entry percentile 5), SHORT 21 trades +$597.48 (+0.39R, percentile 81, trails passive short +0.54R); 14-day replay 9 PASS / 0 breach / 38 time out of 47 full windows (19%). Last 14 days: 5 trades, 3 TP2, net +$267.10. The journal logs RECONCILIATION MISMATCH on winners: the ledger books 31.2% tax while account C's admission is judged before tax (C8a.5) — known design, log noise. Scratch: scratchpad/line_a_sheet.py, line_a_20261115/line_a_trades.csv + line_a_report.json.
-Belief Update / ROI / Goal: Goal: pass the trial. Belief: line A supplies the trade count (7.4 per 14 days vs 0.30 on the engine rail) and passed 19% of windows on this in-sample window with no breach, but loses money (win rate below break-even; the short side's profit is gold's fall). A pass is variance, not edge. Knowledge ROI: medium. Action: any live use is the user's hand-placed decision; the tool must be re-run on each new bar.
-Open Questions: clock-registry edit uncommitted; live trial state unread (connector expired); no day-by-day signal runner exists for new bars.
-Next Step: user decision — commit the clock record; whether to build a daily signal runner for line A.
----
-📝 SESSION LOG ENTRY
-Date: 2026-10-03 12:00
-Topic: rotate_session_log.py — never overwrite an existing archive
-Decision/Output: rotate() overwrote a same-date-range archive via write_text (observed 2026-10-02_to_2026-10-02). Added _free_archive_path (stem.md, stem-2.md, stem-3.md ...) + _write_archive_exclusive (open mode "x", retries on FileExistsError so concurrent sessions cannot clobber). --dry-run prints the resolved name. Test test_rotate_twice_same_date_range_never_overwrites_archive (tmp dir, two rotations into one range, both archives keep their entries); red on old rotator, green on new. tests/test_session_log.py 6 passed. Governance --all: 11 red = 6 known + 5 worktree-only (archive_manifests CRLF hash pins, epistemic Certain, active_models r4, measurement_result_log x2) — all 52 pass in base checkout. Work done on branch fix/rotate-session-log-no-overwrite (worktree; base-checkout edits blocked by hook, reverted).
-Belief Update / ROI / Goal: Goal: never-delete rule enforced mechanically in the rotator. Belief: none new. Knowledge ROI: low. Action: merge branch into semanticos_impl.
-Open Questions: session-log-part2-2026-10-02_to_2026-10-02.md was a manual workaround — leave as-is (renaming = churn).
-Next Step: user merges/cherry-picks fix/rotate-session-log-no-overwrite.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-15
-Topic: Trial-merge of every branch not yet in semanticos_impl; conflict census
-Decision/Output: 9 unmerged branches trial-merged (git merge --no-commit, aborted) in D:\Tradelatest-merge-tmp at 45fe8feb. Clean: lane/mc-d0a-base (merged as 6abf174d, no tree change). Conflicting, NOT merged: codex/crt-b3-continuation (7 files), lane/fr86-codex2 (12), lane/wp84-lb (11), lane/wp84-lc (13), lane/wp84-le (10), lane/wp84-lf (24), codex/crt-replay-match-design (16 of 521 changed), claude/elegant-dubinsky-a2b441 (296, branch from 2026-06-26, 554 commits behind). Excluded by rule: backup/pre-env-scrub-20260702, snapshot/tree-restore-2026-08-19. Nothing pushed.
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: which side wins per conflicting branch; elegant-dubinsky is a June line whose merge would touch ACTIVE_VERSION and production configs.
-Next Step: user decides per branch; resolve one at a time, floor after each.
----
-
-
----
-
-📝 SESSION LOG ENTRY
-Date: 2026-10-16 14:51 Asia/Calcutta
-Topic: Commit Claude checkpoint and continue B3 policy dispatch
-Decision/Output: Saved Claude's unfinished B3 as 3a79eca2 on codex/crt-b3-continuation. Implemented policy-priority dispatch, closed handlers, schema registration and tests. Focused checks: 680 passed, one unrelated schema-census failure. Governance before/after: 12 failed, passes 902 to 905, four skipped. B2/B3 BTCUSD events, ledger and telemetry matched in engine and resolver modes with stable input hashes. Completion remains BLOCKED by concurrent governed changes and census/adjudication checks; the continuation is a review snapshot, not an integration or runtime-eligibility claim.
-Belief Update / ROI / Goal: The YAML now controls actual constructor order; shared setup and execution behavior are preserved for the tested engine-compatible profile.
-Open Questions: Repository-wide governance/census closure and later combined-profile batches remain open; no unrelated artifacts were rewritten.
-Next Step: Review B3 before continuing the execution/input-contract work in B4.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-15
-Topic: Merge of the remaining branches into semanticos_impl; SEM-039 reviewed lifecycle ported by hand
-Decision/Output: Merged lane/mc-d0a-base (no tree change), codex/crt-b3-continuation, lane/fr86-codex2, lane/wp84-lb/lc/le/lf (semanticos_impl side kept on every clash; net new content = two flow_review notes + log lines; stale s04_stat_arb key list and duplicate CRT_CONSTRUCTION_POLICY registry row removed; tests/test_gaussian_impl_switch.py stays deleted). codex/crt-replay-match-design: 491 new files merged; its reviewed_next_quote lifecycle (SEM-039 there) rebuilt by hand onto the current crt_engine_v2 / backtest_v2 / crt_bar_driver (opt-in; active config unchanged), the branch's allowed_sessions widening applied to v2_htfcrt_2026_08 only, DEX-10 concept contract added, reviewed_next_quote declared an opt-in DEX-03 value. Id collisions: branch SEM-039 -> SEM-042 (reviewed lifecycle), this tree's volatility_time_scaling SEM-040 -> SEM-043 (SBR keeps SEM-040, sealed binding names it). Decision-chain pins re-stamped (72 producer hashes + 3 source-surface hashes) after review: legacy path unchanged, new code only under entry_semantics=reviewed_next_quote. Dataset record XAUUSD_MT5_FRESH_20260921_20261012 given provider/broker/clock_id (same fetcher family as W20260803); its corpus csv (sha256 ce0f63f0, 84,948 bytes) copied from the codex worktree into the gitignored data/mt5. tests/test_reviewed_lifecycle.py 35 passed. Not verified: a full active-config backtest ledger comparison.
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: tests/research/test_short_break_retest.py binding drift (EB-SBR source hashes pinned to older sources; needs a new binding); claude/elegant-dubinsky-a2b441 (June line, 296 conflicts) unmerged.
-Next Step: governance floor on semanticos_impl; then the reds.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: F-131 live FeatureStore level book carried across bars; training/live parity probe ported from origin/claude/happy-carson-hkmu2c
-Decision/Output: Merge review of the remaining unmerged branches for semantic alignment (user: hard constraint). happy-carson feature_contract.py, model contract gates and consumer_graph.py NOT ported: features/semantic_equivalence.py (ontology contract, evaluate_artifact_binding, require_artifact_compatible on Gaussian/BitNet/TradeNet loads) already covers them and a second contract hash would be split-brain; causal swings/vol regime already present (FC1-A). Ported only scripts/analysis/training_live_parity.py (SCR-535), adapted to corpus_store, schema v8 and feeder v3/v5 aliases, live store warmed with the batch warm-up bars, session compared through the FM-052 encoder. It found a real divergence: live FeatureStore rebuilt the nearest-active-level book (FM-025/026) from its 1,000-bar ring and forgot still-active older levels (9 of 2,922 XAUUSD bars). User authorized the fix. FeatureStore now carries LiveSweepState in both sweep modes, computes FM-025/026 via causal_structure.liquidity_from_levels (shared with the batch series), and gains warm(). XAUUSD M15 last 3,000 bars: 10 -> 0 of 79 features differ. Floor tests/test_training_live_parity.py 4 passed. 19 reds in the touched-area test files are all pre-existing (same set on HEAD 3e6866c8, replay-cert checked by swapping HEAD sources back). feature_math_lint NEW 0.
-Belief Update / ROI / Goal: Goal: live trades on the same feature meanings the models were trained on. Belief: live liquidity features silently diverged from batch once a level outlived the ring; now equal on the measured window. Knowledge ROI: high (latent live/paper defect, no backtest impact). Action: keep the probe as the alignment gate for the live boundary.
-Open Questions: before the first sweep batch publishes candles_since_sweep as NaN (F-128) while live LiveSweepState publishes 0.0 (pre-existing reds in tests/test_e01_sweep_semantics.py) - which side is intended; encode_session_ordinal maps numpy integer scalars to -1; feature-layer freeze pin has drifted on all 9 pinned files (pre-existing); live hook startup does not call FeatureStore.warm() yet.
-Next Step: user decision on the candles_since_sweep before-first-sweep meaning; wire warm() into live startup if wanted.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: F-131 follow-up: user decisions recorded; session encoder accepts numpy integers
-Decision/Output: User decisions recorded in docs/current-findings.md F-131 and memory: (1) candles_since_sweep before the first sweep is PENDING IMPLEMENTATION - batch NaN (F-128) vs live 0.0 left as is; to be calculated later with probabilities/permutations over numeric possibilities on the GPU route; (2) live is a continuation of the backtest and may consume values from available history (warm() startup wiring not done); (3) tests fixed at last. Defect fixed: features.session_classifier.encode_session_ordinal returned -1 for numpy integer scalars (batch int8 FM-052 column) while the same Python int encoded correctly; now accepts numbers.Real, booleans/None/out-of-domain still -1. Probe workaround removed. Session-area tests: same 5 pre-existing reds on HEAD and after (calendar attrs / broker_static config), 165 passed.
-Belief Update / ROI / Goal: none (mechanics + recorded decisions).
-Open Questions: live startup wiring of FeatureStore.warm(); candles_since_sweep GPU calculation; pre-existing reds deferred to the end.
-Next Step: as the user directs.
----
-
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-16 (IST)
-Topic: F-132 merge of the three unmerged phase changes found in other worktrees (user: "All 3")
-Decision/Output: (1) wp85-lf CH-crt-canonical-ema-20261021 hand-ported onto the current engine (git apply --3way; engine conflicts resolved by hand; docs/registry conflicts: both-sides-kept for added sections, our text kept where both edited): CRT soft confirmation consumes canonical FM-043/FM-044 via BarFeatureFrame/EngineState.bind_canonical_emas, no local EMA recurrence, missing/non-finite EMAs reject; BEHAVIOUR CHANGE. Measured decision-input size (scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py, SCR-536, XAUUSD M15 last 3,000 bars): spread sign agrees with old EMA(2/5) on 66.6% of bars, mean f_mom 0.14 -> 0.23-0.26. No active-config backtest ledger comparison (full-corpus runs barred; a window-limited run was not possible: no slice option, the W2026-09-21 corpus record lacks a clock identity, the old tree lacks the data files). Decision-chain producer pins (77) and 3 source-surface hashes re-stamped. The wp85-lf completion manifest was NOT copied (stale repo_state_hash); the impact manifest was. (2) fundednext-flow stop-gap fills (SEM-016 adverse fill on the research route) applied; 44 tests pass. (3) crt-equation-candidate handover levels were already in semanticos_impl (20f9458d); regression test added. Rest of the worktrees reviewed: already merged, stale, or experiments (claude-s1/s2 ACTIVE_VERSION switch deliberately not taken).
-Belief Update / ROI / Goal: Goal: one flow, one meaning per measurement. Belief: CRT confirmation momentum and the feature layer now read the same EMA; the change is large at input level and its trade effect is unknown. Knowledge ROI: high. Action: measure the ledger effect before relying on the new confirmation scores.
-Open Questions: ledger/trade effect of canonical EMA on the active config; pre-existing reds (decision-chain registry/audit 7, geometry census, knob triage, e01 sweep, freeze pin); stashes not reviewed; nothing pushed.
-Next Step: user decision on how to measure the ledger effect (slice option or clock-identity record for a short corpus).
 ---

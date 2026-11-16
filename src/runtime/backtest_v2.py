@@ -6018,6 +6018,12 @@ def main():
     ap.add_argument("--csv", required=True)
     ap.add_argument("--instrument", default="AUTO")
     ap.add_argument("--output", default="results")
+    # 2026-11-16: run a dated window of --csv (YYYY-MM-DD, canonical-UTC days, both inclusive).
+    # The window is cut by data_ingestion.corpus_window (the same rule as the dashboard's
+    # Backtest Lab): warmup bars before --start, aligned to the HTF grid, written to data/slices/
+    # with a parent sidecar. Both or neither.
+    ap.add_argument("--start", default=None, help="first day of the window (YYYY-MM-DD)")
+    ap.add_argument("--end", default=None, help="last day of the window (YYYY-MM-DD)")
     # CLI args below OVERRIDE the JSON production config; pass None to use JSON value
     ap.add_argument("--htf",          type=int,   default=None)
     ap.add_argument("--warmup",       type=int,   default=None)
@@ -6115,6 +6121,40 @@ def main():
         _cli_overrides["--config"] = args.config
         import config_layer.production_config as _pc
         _pc.PROD_VERSION = f"CUSTOM:{Path(args.config).name}"
+
+    if (args.start is None) != (args.end is None):
+        ap.error("--start and --end go together")
+    if args.start is not None:
+        if _batch_mode:
+            ap.error("--start/--end need one corpus file, not a directory or --instrument ALL")
+        from data_ingestion.corpus_store import CorpusStoreError, load as _load_corpus
+        from data_ingestion.corpus_window import WindowError, derive_window
+        try:
+            _d0 = datetime.strptime(args.start, "%Y-%m-%d")
+            _d1 = datetime.strptime(args.end, "%Y-%m-%d")
+        except ValueError:
+            ap.error("--start/--end must be YYYY-MM-DD")
+        try:
+            _parent = _load_corpus(str(csv_path), _instr_hint, sequence_check=False)
+            _cut = derive_window(
+                _parent, _instr_hint, _d0, _d1,
+                warmup_bars=int(cfg.warmup_candles), htf_bars=int(cfg.htf_candles_per_range),
+                htf_clock_basis=str(cfg.htf_clock_basis),
+                out_dir=Path(__file__).resolve().parents[2] / "data" / "slices",
+                selection_rule=(f"backtest_v2 --start {args.start} --end {args.end}; start pulled back "
+                                f"{cfg.warmup_candles} warmup bars and aligned down to the "
+                                f"{cfg.htf_candles_per_range}-bar HTF grid"),
+            )
+        except (WindowError, DatasetAdmissionError, Phase1CandidateError, CorpusStoreError) as exc:
+            ap.error(str(exc))
+        bt_log.info("window %s..%s of %s -> %s (%d rows, %d warmup, first %s, last %s)",
+                    args.start, args.end, csv_path, _cut["path"], _cut["rows"], _cut["warmup_bars"],
+                    _cut["first_utc"], _cut["last_utc"])
+        print(f"[window] {args.start}..{args.end}: {_cut['rows']} rows ({_cut['warmup_bars']} warmup) "
+              f"{_cut['first_utc']} .. {_cut['last_utc']} -> {_cut['path']}")
+        _cli_overrides["--start"], _cli_overrides["--end"] = args.start, args.end
+        _cli_overrides["window_parent"] = str(csv_path)
+        csv_path = Path(_cut["path"])
 
     if _batch_mode:
         # Multi-instrument mode

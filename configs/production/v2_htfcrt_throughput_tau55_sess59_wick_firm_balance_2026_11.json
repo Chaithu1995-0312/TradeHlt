@@ -1344,7 +1344,8 @@
     "per_trade_investment_pct": 0.1,
     "sizing_mode": "fixed_investment_inr",
     "_comment_user_account_rules_2026_10_17": "User decision 2026-10-17 (supersedes the 2026-09-19 single-account lock and the earlier '20 percent max sl' wording). Two INR accounts, same rules: invest 10% of capital per trade; max stop loss = 30% of the trade (= 3% of capital); min target = 30% of the trade NET of taxes and round-trip costs. A (10,00,000): invest 1,00,000, max SL 30,000, min net target 30,000. B (1,00,000): invest 10,000, max SL 3,000, min net target 3,000. The flat keys above stay account B (the account every existing consumer sizes against; backtest/portfolio initial_capital = 100000). Risk keys aligned to 3% of capital: capital_management.max_risk_per_trade_pct/inr, backtest.risk_pct_per_trade, portfolio.risk_pct, execution_planner.risk_percent, ultron_risk_gate.max_risk_per_trade_pct. NOT YET ENFORCED BY CODE: per-account selection, the 10% investment (backtest does not read per_trade_investment_*), and the min-net-target rule (needs a cost + tax model; tax rate not stated yet). ultron_risk_gate.max_daily_loss_pct stays 3.0, so one full-size loss reaches the daily limit.",
-    "active_account": "C",
+    "active_account": "D",
+    "_comment_active_account_2026_11_16": "User decision 2026-11-16 ('Account D funded next is final'): the active account is D, the FundedNext Stellar 2-Step 6K. Account C (the free trial) stays declared for history and for tests that pin it. Earlier work sized for C keeps its meaning; the user decides any conflict.",
     "accounts": {
       "A": {
         "label": "10 lakh",
@@ -1379,6 +1380,37 @@
         },
         "source": "FundedNext MCP read 2026-11-02 (get_free_trial_overview): starting balance 6000, max daily loss 300 (5%), max loss 600 (10%), profit target 300 (5%), trial ends 2026-11-14. Capital = 6000 USD x usd_to_inr_rate 84.",
         "_comment": "User decision 2026-11-02 (per-account limits; A and B unchanged): invest 10% ($600); a full stop loses 1.5% of capital = $90 all-in (0.15 of the trade); min net target $90 after costs and the kept 31.2% tax; risk gate stops the day at 4.5% (3 full losses = $270, under FundedNext's $300) and allows one full-size trade open at a time (1.5%). NOT enforced by any code here: FundedNext's 10% ($600) overall loss and its daily-limit measurement basis/reset time; the uat.kill_switch rupee limits (9,000/day, 25,000/week) stay account-B values and are stricter for C."
+      },
+      "D": {
+        "label": "FundedNext Stellar 2-Step 6K, Phase 1 (assumed terms, not purchased)",
+        "total_capital_inr": 504000,
+        "max_sl_fraction_of_trade": 0.15,
+        "min_net_target_fraction_of_trade": 0.15,
+        "max_daily_loss_pct": 4.5,
+        "max_portfolio_risk_pct": 1.5,
+        "tax_rate_on_profit": 0.0,
+        "firm_rules": {
+          "firm": "FundedNext",
+          "program": "Stellar 2-Step (assumed) - Phase 1",
+          "initial_balance_usd": 6000,
+          "profit_target_usd": 480,
+          "daily_loss_limit_usd": 300,
+          "max_loss_usd": 600,
+          "max_loss_buffer_usd": 90,
+          "min_trading_days": 5,
+          "period_calendar_days": 365,
+          "day_calendar": "fx_metals",
+          "automated_orders_allowed": false,
+          "reward_share_fraction": 0.80,
+          "_source": "Same values as configs/research/accounts/account_d_stellar_2step_6k.json (FundedNext knowledge base read 2026-11-13, Stellar 2-Step articles 8021071, 17255124, 8020768): Phase 1 target 8% ($480), 5% daily loss ($300), 10% max loss ($600), 5 minimum trading days, 80% reward share on funded payouts. UNVERIFIED / ASSUMED: period_calendar_days 365 stands in for 'no time limit'; automated_orders_allowed false = the EA Add-On is not assumed purchased; max_loss_buffer_usd 90 is the user-side one-stop margin, not a firm rule."
+        },
+        "_phases": {
+          "phase_1": {"profit_target_usd": 480, "min_trading_days": 5},
+          "phase_2": {"profit_target_usd": 300, "min_trading_days": 5},
+          "funded": {"reward_share_first": 0.80, "reward_share_after_scale_up": 0.90}
+        },
+        "source": "configs/research/accounts/account_d_stellar_2step_6k.json. Capital = 6000 USD x usd_to_inr_rate 84. No login: the account is not purchased yet.",
+        "_comment": "User decision 2026-11-16: account D is the final target account. The user-side limits are copied from account C because the balance and both firm loss limits are the same: a full stop loses 1.5% of capital = $90 all-in, minimum net target $90 judged before tax, day stops at 4.5% (3 full losses = $270, under the firm's $300), one full-size trade open (1.5%). The user confirmed these copied values for D on 2026-11-16 ('same'). firm_rules holds Phase 1 only; Phase 2 and the funded stage are recorded under _phases and no code reads them."
       }
     },
     "max_sl_fraction_of_trade": 0.3,

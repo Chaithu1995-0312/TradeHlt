@@ -198,17 +198,23 @@ def _active_config():
     return json.loads((root / f"{(root / 'ACTIVE_VERSION').read_text().strip()}.json").read_bytes())
 
 
-def test_account_limits_usd_is_account_c_and_none_without_firm_rules():
+def test_account_limits_usd_is_the_active_account_and_none_without_firm_rules():
     from core.firm_rules import account_limits_usd
     cfg = _active_config()
+    # Active account is D since 2026-11-16 (user: "Account D funded next is final").
     lim = account_limits_usd(cfg["capital_management"], cfg["ultron_risk_gate"], consumer="test")
-    assert lim["account_id"] == "C" and lim["firm"].program == "Free Trial"
+    assert lim["account_id"] == "D" and lim["firm"].program.startswith("Stellar 2-Step")
+    assert lim["firm"].profit_target_usd == 480 and lim["firm"].min_trading_days == 5
     assert lim["stop_budget_usd"] == pytest.approx(90.0) and lim["own_daily_cap_usd"] == pytest.approx(270.0)
+    # account C stays declared and still resolves to the free trial
+    cm_c = {**cfg["capital_management"], "active_account": "C"}
+    lim_c = account_limits_usd(cm_c, cfg["ultron_risk_gate"], consumer="test")
+    assert lim_c["account_id"] == "C" and lim_c["firm"].program == "Free Trial"
     cm_b = {**cfg["capital_management"], "active_account": "B"}
     assert account_limits_usd(cm_b, cfg["ultron_risk_gate"], consumer="test") is None
     # an own cap above the firm's daily limit stops the run instead of being used
     cm_bad = json.loads(json.dumps(cfg["capital_management"]))
-    cm_bad["accounts"]["C"]["max_daily_loss_pct"] = 5.52
+    cm_bad["accounts"]["D"]["max_daily_loss_pct"] = 5.52
     with pytest.raises(ValueError, match="daily"):
         account_limits_usd(cm_bad, cfg["ultron_risk_gate"], consumer="test")
 

@@ -17113,7 +17113,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::CapitalCurve.apply_trade
       citation: "src/runtime/backtest_v2.py:918"
       ast_sha256: "469770753a553e2754a5852caa72a54a2f385850698183d97f02ba49152dd998"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - self
       - pnl_per_unit
@@ -17208,7 +17208,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::TradeJournal.on_trade_closed
       citation: "src/runtime/backtest_v2.py:1665"
       ast_sha256: "e6242a3151240fc6b35fcd08cf781fd61ca2799e00d5bc948437974a6e6d7a61"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - self
       - trade
@@ -19236,7 +19236,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::run_backtest
       citation: "src/runtime/backtest_v2.py:5842"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - config
       - csv_path
@@ -19733,7 +19733,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::TradeJournal.to_csv_rows
       citation: "src/runtime/backtest_v2.py:1867"
       ast_sha256: "5bb8855cbd7f1ecfb7b6eb846e23849e00db63f82f16a568b2696688496714fe"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - self
       source_definition: "def to_csv_rows(self) -> list[dict]:\n        rows = []\n        for r in self.closed:\n            row = {\n                \"trade_id\":          r.trade_id,\n                \"instrument\":        r.instrument,\n                \"direction\":         r.direction,\n                \"entry_raw\":         r.entry_price_raw,\n                \"entry_fill\":        r.entry_price_fill,\n                \"sl\":                r.sl_price,\n                \"tp1\":               r.tp1_price,\n                \"tp2\":               r.tp2_price,\n                \"exit_fill\":         r.exit_price_fill,\n                \"exit_reason\":       r.exit_reason,\n                \"opened_at\":         r.opened_at.isoformat() if r.opened_at else \"\",\n                \"closed_at\":         r.closed_at.isoformat() if r.closed_at else \"\",\n                \"duration_candles\":  r.duration_candles,\n                \"pnl_pips_raw\":      round(r.pnl_pips_raw, 1),\n                \"pnl_pips_net\":      round(r.pnl_pips_net, 1),\n                \"pnl_rr_raw\":        round(r.pnl_rr_raw, 4),\n                \"pnl_rr_net\":        round(r.pnl_rr_net, 4),\n                \"slippage_pips\":     round(r.slippage_pips, 2),\n                \"spread_pips\":       round(r.spread_pips, 2),\n                \"cost_basis\":        r.cost_basis,\n                \"exit_order\":        r.exit_order,\n                \"commission_pips\":   round(r.commission_pips, 2),\n                \"pnl_inr_pre_tax\":   round(r.pnl_inr_pre_tax, 2),\n                \"tax_inr\":           round(r.tax_inr, 2),\n                \"pnl_inr_net\":       round(r.pnl_inr_net, 2),\n                \"admission_net_inr\": (\"\" if r.admission_net_inr is None\n                                      else round(r.admission_net_inr, 2)),\n                \"nights_held\":       r.nights_held,\n                \"carry_status\":      r.carry_status,\n                \"pnl_rr_after_tax\":  round(r.pnl_rr_after_tax, 4),\n                \"reconciliation_status\": r.reconciliation_status,\n                \"reconciliation_diff_inr\": (\"\" if r.reconciliation_diff_inr is None\n                                            else round(r.reconciliation_diff_inr, 4)),\n                \"capital_before\":    round(r.capital_before, 2),\n                \"capital_after\":     round(r.capital_after, 2),\n                \"position_size\":     round(r.position_size, 2),\n                \"risk_score\":        round(r.risk_score, 4),\n                \"session\":           r.session,\n                \"day_of_week\":       r.day_of_week,\n                \"hour_of_day\":       r.hour_of_day,\n                \"htf_id\":            r.htf_id,\n                \"candle_idx\":        r.candle_open,\n            }\n            # ── Universe-A canonical features (35-dim, timestamp-keyed batch) ──\n            row.update(r.features)\n\n            # ── [Zero-Feature WARNING] ────────────────────────────────────────\n            # If the timestamp-keyed batch lookup missed (wrong ts format or\n            # CSV column mismatch), every canonical feature will be 0.0.\n            # Detecting this here surfaces the problem in the log rather than\n            # silently writing a useless all-zero row.\n            _zero_count = sum(1 for v in r.features.values() if v == 0.0)\n            _invalid_join = (set(r.features) != set(CANONICAL_FEATURES)\n                             or any(not math.isfinite(float(v)) for v in r.features.values()))\n            if _invalid_join:\n                self.log.warning(\n                    \"ZERO FEATURES | trade=%s candle_open=%d \"\n                    \"zero_count=%d/%d — batch timestamp lookup likely missed. \"\n                    \"live_atr=%.6g (should be non-zero if engine is healthy).\",\n                    r.trade_id, r.candle_open,\n                    _zero_count, len(r.features),\n                    r.live_atr,\n                )\n\n            # ── Universe-B live audit columns (always from engine state) ─────\n            # These are guaranteed non-zero whenever a trade fires because they\n            # come directly from CRTEngine.get_live_metrics(), not a batch array.\n            # live_atr lets you cross-check: sl_distance ≈ sl_atr_buffer × live_atr.\n            row[\"live_atr\"]             = round(r.live_atr,             8)\n            row[\"live_ema_fast\"]        = round(r.live_ema_fast,        8)\n            row[\"live_ema_slow\"]        = round(r.live_ema_slow,        8)\n            row[\"cached_retest_depth\"]  = round(r.cached_retest_depth,  6)\n            row[\"cached_body_ratio\"]    = round(r.cached_body_ratio,    6)\n            row[\"cached_disp_strength\"] = round(r.cached_disp_strength, 6)\n            row[\"cached_session\"]       = r.cached_session\n            row[\"cached_double_sweep\"]  = int(r.cached_double_sweep)\n            # ── BitNet adaptive-threshold audit ──────────────────────────────\n            row[\"bitnet_score_at_entry\"]    = round(r.bitnet_score_at_entry, 6)\n            row[\"bitnet_decision_at_entry\"] = r.bitnet_decision_at_entry\n            row[\"config_version\"]       = r.config_version\n            row[\"shadow_used\"]          = int(r.shadow_used)\n            row[\"cost_model_id\"]        = r.cost_model_id\n            row[\"cost_model_params_hash\"] = r.cost_model_params_hash\n            row[\"risk_denominator_id\"]  = r.risk_denominator_id\n            # ── [CH-measurement-basis-declaration] ───────────────────────────\n            row[\"walk_kernel\"]          = r.walk_kernel\n            row[\"reference_level\"]      = r.reference_level\n            row[\"fill_model_id\"]        = r.fill_model_id\n            row[\"tie_break\"]            = r.tie_break\n            row[\"sl_refloored\"]         = int(r.sl_refloored)\n            # ── [Phase 3] Closed identity chain — trailing additive columns ─────\n            # Appended AFTER every pre-existing column (incl. the feature block), so a\n            # positional reader sees zero shifts; by-header readers pick them up by name.\n            row[\"candidate_id\"]        = r.candidate_id\n            row[\"execution_intent_id\"] = r.execution_intent_id\n            rows.append(row)\n        return rows"
@@ -20057,7 +20057,7 @@ decision_chain_formulas:
       reference: src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size
       citation: "src/runtime/backtest_v2.py:5445"
       ast_sha256: "3b35196868f284376556428dcf0d80db5f6ca6b669d2fe5b299059a885dfa9e9"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - cfg
       - timestamps
@@ -24980,7 +24980,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::run_backtest
       citation: "src/runtime/backtest_v2.py:5842"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - config
       - csv_path
@@ -25095,7 +25095,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::run_backtest
       citation: "src/runtime/backtest_v2.py:5842"
       ast_sha256: "e6f17f24567f62df61f41f7cb49c53b335d544161c6960926e7f7e48b2374413"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - config
       - csv_path
@@ -26175,7 +26175,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::TradeJournal.to_csv_rows
       citation: "src/runtime/backtest_v2.py:1867"
       ast_sha256: "5bb8855cbd7f1ecfb7b6eb846e23849e00db63f82f16a568b2696688496714fe"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - self
       source_definition_ref: FM-180
@@ -27135,7 +27135,7 @@ decision_chain_thresholds:
       reference: src/runtime/backtest_v2.py::_validate_gap_reset_vs_bar_size
       citation: "src/runtime/backtest_v2.py:5445"
       ast_sha256: "3b35196868f284376556428dcf0d80db5f6ca6b669d2fe5b299059a885dfa9e9"
-      file_sha256: "718952385ba2438ebc496516603884e3e8f9bbfd27a79b036773d853c531ea7c"
+      file_sha256: "110d9faf44256561076ba7ed282e1470e50ac91653a0d7ce11fbcd35460e7207"
       source_inputs:
       - cfg
       - timestamps
@@ -28048,7 +28048,7 @@ decision_chain_source_surface:
   src/core/ultron_risk_gate.py: 47c9e86df411f24bcf85ee1ed6de4bc2524c75d32ebf960d0c6502b9d92a1ff3
   src/core/gate_intelligence.py: 38045e6b0d1784a83380eb4dccb594b9924ee6747f4ba99cc74d5856583817ed
   src/config_layer/execution_planner.py: be66838ebad513e7483a41df910786bc4aaf869d162082d1111e462b7d0afd28
-  src/runtime/backtest_v2.py: 6c7667692c7dc1b73e58f4f0d6c54449be6139d32ab91d17a826e3d91e5a7c25
+  src/runtime/backtest_v2.py: c2911f71051daa1caab52697daeb472b6d8ec8128a64a5cca08021f7e20aadd1
   src/runtime/live_engine_hook.py: 5d47399bba75033cedce40aeb5a64309a8fa492dece847b31cf18360296ffbaf
 
 decision_chain_proof_contract:

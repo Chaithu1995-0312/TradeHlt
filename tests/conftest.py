@@ -59,6 +59,28 @@ def _declare_synthetic_corpus_clocks(tmp_path_factory):
     )
 
 
+@pytest.fixture(autouse=True)
+def _isolate_safety_state_file(tmp_path, monkeypatch):
+    """Tests never read or write the operator's real kill-switch file.
+
+    `logs/kill_switch_state.json` is live safety state: an operator halt set from the dashboard
+    stays on disk until the operator clears it. Without this fixture a gate built in a test
+    read that file (so every approval test failed while a halt was set) and wrote consumer
+    rows and resets into it. Each test gets its own empty state file; a test that passes
+    `safety_state_path` explicitly is unaffected.
+    """
+    path = tmp_path / "kill_switch_state.json"
+    import core.ultron_risk_gate as _gate
+    monkeypatch.setattr(_gate, "_KS_STATE_PATH", path)
+    try:
+        import uat.safety_state as _safety
+    except ImportError:
+        _safety = None
+    if _safety is not None and hasattr(_safety, "DEFAULT_PATH"):
+        monkeypatch.setattr(_safety, "DEFAULT_PATH", path)
+    yield
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _mock_unreviewed_real_corpus_clocks():
     """Mock clock for REAL corpora that tests read but a human has not reviewed yet.
