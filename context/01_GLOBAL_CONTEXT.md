@@ -46,6 +46,32 @@ trades/month with negative expectancy (Program 1 closed, F-019→F-027), so the 
 today is to *quantify the gap to G001*, not to block. Full topic:
 [`docs/topics/goal-layer.md`](../topics/goal-layer.md). Schema: `src/config_layer/goal_schema.py`.
 
+### 1.2 Account goal (user, 2026-10-30)
+
+**Find a rule that grows account B after costs and tax, proven on data the rule never saw.**
+
+| Term | Value | Source |
+|---|---|---|
+| Account B | ₹1,00,000; ₹10,000 per trade; no compounding | `capital_management`, `backtest.use_compounding` |
+| Maximum loss at the stop | ₹3,000 (0.3 × ₹10,000), stop exit cost included; smaller positions can lose less | `max_sl_fraction_of_trade` |
+| Target | TP2 is the only target; 2R is the current fixed-R configuration, not enforced by the TP2-only guard | `require_tp2_final`, `setup.target_policy`, `legacy_tp2_multiple` |
+| Tax | 31.2% on each winning trade | `tax_rate_on_profit` |
+| Admission | a TP2 win must net ≥ ₹3,000 after cost and tax | `min_net_target_fraction_of_trade`, `execution_state_equation.md` §13.1 |
+
+**Win rate needed.** For the illustrative full-risk 2R case, every loss is ₹3,000 and a win before fees keeps 2 × ₹3,000 × 0.688 = ₹4,128. Break-even is ₹3,000 ÷ (₹3,000 + ₹4,128) = **42.0875%**; positive expectancy requires a higher win rate, and costs raise this threshold when other terms stay fixed. This is conditional on those payoff assumptions, not a universal threshold for cash-capped spot positions. Evidence must identify actual payoffs, costs and tax assumptions on held-out or forward data with at least 30 trades, never only on the data the rule was found in.
+
+**Worked check (BTCUSDT, 2026-10-30).** ACCUMULATION-FVG-WICK-001 won 34.1% of 293 trades over 2 years: +₹21,000 before tax, −₹1,66,200 after, before any fee. These are full-risk illustrations, not funded spot results. The FM search's shuffled-training-label test gives p=0.359 for the best training gross mean R; it does not test whether patterns beat the 42.1% threshold on later months. The separate report lists 376 patterns clearing its train and holdout threshold with holdout n≥10; these overlapping, searched groups are descriptive results, not independent confirmations. Evidence: `results/research/accumulation_equation_link_20261030/`, `results/research/accumulation_fm_patterns_20261030/`.
+
+**Forward chronology.** The original contract declares forward start 2026-10-09 but was frozen on 2026-10-20. October 9–19 can only be called unseen historical validation if its exclusion from exploration is demonstrated; it is not automatically prospective after-freeze evidence. Keep the later TP2-only exit policy distinct from the original frozen label ruler. No completed forward-test result is claimed here.
+
+**Search stopping policy (user, 2026-10-30).** Close a rule that fails the two-year study rather than re-search it on a longer history; wait for forward data. This controls research effort and repeated selection. It is not proof that more history cannot reveal different conditional outcomes or that no edge exists.
+
+**Bug sweep in service of this goal (2026-10-30).** Before trusting any result against this goal, the money path is swept for semantic bugs. Trace: [`flow_review/SWEEP_2026-10-30.md`](../../flow_review/SWEEP_2026-10-30.md).
+
+**Known economic gaps:**
+- G001 above asks for win rate ≥ 0.35 at avg RR ≥ 2.0. At 2R that loses money after the 31.2% tax, so G001 sits below this goal's break-even.
+- The user selected **Binance BTCUSDT spot**, so ₹10,000 is the cash allocation, not leveraged margin. The older BTC study's margin-based sizing is not spot evidence. On that cash allocation, ₹3,000 net requires a 43.6047% rise before fees under the configured tax/conversion basis. The best observed rise across complete 40-bar H4 horizons was 30.3554%; the [feasibility bound](../analysis/btc-spot-feasibility-20261030.md) is not an admission count or strategy win rate. Cash-allocation enforcement, historical BTC costs and quote conversion still need an explicit executable spot route; this documentation does not activate one.
+
 **Interpreters are measured against this goal, never asserted.** Any future interpreter (P&F,
 Wyckoff, Market Profile, Order Flow) must satisfy the frozen Interpreter Contract
 (`src/interpreters/contract.py`) and is measured by bridging to a research `Hypothesis`

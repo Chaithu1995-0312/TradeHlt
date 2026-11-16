@@ -205,6 +205,16 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: a run can now be trace
 Open Questions: run_ids still three per run (F-101, recorded not fixed); dashboard selection sentence has the same alignment wording error; tests for this change still running at time of writing.
 Next Step: commit this, then item 4.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Item 4 — the generated status file (context/02_CURRENT_STATE.md) shows account, queue status and latest runs; regenerated after a month stale
+Decision/Output: Committed 747aa276 (provenance block; hook floor 973 passed). Extended scripts/context/build_context.py (the Compile generator) instead of a new page: 02_CURRENT_STATE now adds the active account and its firm rules (read from the active config), queue counts by status plus every in_progress/testing/open story, and the newest 5 backtest runs under results/ (run id, bars, trades, config, git head, dirty, window parent; from run_manifest.json). Fixed: "Recent SESSION LOG" took the last 5 blocks by file position, but assistant_project.md is not in date order (merged worktrees leave 11-14/11-15 blocks below 11-16 ones), so it showed 11-14 entries; now sorted by the Date field (stable). Labelled NEXT_10_STEPS as queue order, not checked against code. Regenerated all context/*.md (last built 2026-10-18: named v2_htfcrt_2026_08 and branch lane/wp85-la). Context/handoff/pack tests 18 pass.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: one Compile now answers "where are we" (account, active work, latest runs) without re-deriving it each session. NEXT_10_STEPS still lists July stories (STORY-2.x/3.x) that are likely done; the queue's own statuses are stale, so the list is only as good as the queue. Knowledge ROI: medium. Action: item 5 (one candle-to-sized-trade path under D) after the user's go.
+Open Questions: whether to audit the July pending stories against code so NEXT_10 is real; the 5 newest runs carry no git head (made before provenance existed).
+Next Step: commit, then item 5.
+---
 📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
 Topic: Pinned research graph reproduction

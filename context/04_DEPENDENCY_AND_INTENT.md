@@ -38,15 +38,15 @@ Unverified quantities do not acquire a proof through this digest.
 | Expansion | SP-013 | boolean and optional price distances | UNVERIFIED | src/config_layer/expansion_geometry.py::evaluate_displacement_to_expansion |
 | Retest | SP-003 | boolean and depth prices | EQUAL | src/config_layer/retest_geometry.py::evaluate_retest_geometry |
 | Reset | SP-012 | boolean and reason | UNVERIFIED | src/config_layer/reset_geometry.py::evaluate_retrace_extension |
-| Confirmation | FM-145 | boolean, reason, dimensionless score | UNVERIFIED | src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve_with_soft_conf |
+| Confirmation | FM-243 | boolean, reason, dimensionless score | UNVERIFIED | src/config_layer/crt_engine_v2.py::UltronRiskEngine.approve_with_soft_conf |
 | Intent | SP-014 | categorical intent | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine._derive_trade_intent |
-| Stop | FM-146 | price or absence | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.stop_price |
-| Targets | FM-147 | price pair | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade |
-| Trail | FM-148 | price | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade |
-| RR | FM-150 | dimensionless reward/risk | UNVERIFIED | src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1 |
-| Size | FM-151 | broker lots or absence | UNVERIFIED | src/core/position_sizing.py::size_trade_lots |
+| Stop | FM-244 | price or absence | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.stop_price |
+| Targets | FM-245 | price pair | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.build_trade |
+| Trail | FM-246 | price | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade |
+| RR | FM-248 | dimensionless reward/risk | UNVERIFIED | src/config_layer/crt_engine_v2.py::Trade.risk_reward_tp1 |
+| Size | FM-249 | broker lots or absence | UNVERIFIED | src/core/position_sizing.py::size_trade_lots |
 | Cost | SEM-015 | round-trip price per unit | UNVERIFIED | src/research/costs.py::ComponentCostModel.cost_price |
-| P&L | FM-149 | price per unit | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade |
+| P&L | FM-247 | price per unit | UNVERIFIED | src/config_layer/crt_engine_v2.py::ExecutionEngine.update_trade |
 
 ## Registered threshold catalog
 
@@ -91,9 +91,9 @@ All search ranges remain UNDECLARED. No grid is authorized.
 | legacy_backtest.signal.short_cutoff | FM-218 | FM-175 | model score | -0.5 |
 | planner.entry.sweep_offset | FM-219 | FM-176 | ATR multiples | 0.1 |
 | planner.intent.breakout.body_min | FM-220 | FM-177 | body/range fraction | 0.6 |
-| planner.intent.pullback.lower | FM-221 | FM-177 | fraction | 0.3 |
+| planner.intent.pullback.lower | FM-221 | FM-177 | absolute ATR multiples of EMA distance | 0.3 |
 | planner.intent.pullback.recency | FM-222 | FM-177 | bars | 5 |
-| planner.intent.pullback.upper | FM-223 | FM-177 | fraction | 0.7 |
+| planner.intent.pullback.upper | FM-223 | FM-177 | absolute ATR multiples of EMA distance | 0.7 |
 | telemetry.age_drift.notice | FM-224 | FM-178 | relative age difference | 0.1 |
 | telemetry.age_drift.warning | FM-225 | FM-178 | relative age difference | 0.25 |
 | telemetry.dwell.minimum_sample | FM-226 | FM-179 | episodes | 10 |

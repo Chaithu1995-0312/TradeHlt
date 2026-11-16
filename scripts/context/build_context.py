@@ -117,12 +117,100 @@ def _recent_session_entries(n: int) -> list[dict]:
     blocks = [b for b in re.split(r"^---\s*$", text, flags=re.MULTILINE)
               if "SESSION LOG ENTRY" in b]
     out: list[dict] = []
-    for b in blocks[-n:]:
+    for b in blocks:
         def _field(label: str) -> str:
             m = re.search(rf"^{label}:\s*(.+)$", b, flags=re.MULTILINE)
             return m.group(1).strip() if m else ""
         out.append({"date": _field("Date"), "topic": _field("Topic"),
                     "next": _field("Next Step")})
+    # The log is not in date order (merged worktrees append older blocks below newer ones), so
+    # take the newest n by the Date field: day, then a clock time when one is written. The sort
+    # is stable, so same-day entries without a time keep their file order.
+    def _key(e: dict) -> tuple:
+        d = e["date"]
+        t = re.search(r"\b(\d{1,2}:\d{2})\b", d)
+        return (d[:10], t.group(1).zfill(5) if t else "")
+    return sorted(out, key=_key)[-n:]
+
+
+_RESULTS = _REPO_ROOT / "results"
+_RECENT_RUNS = 5          # newest backtest runs (by run folder name) to surface
+
+
+def _active_config_path() -> Path | None:
+    version = _read(_ACTIVE_VERSION).strip()
+    p = _REPO_ROOT / "configs" / "production" / f"{version}.json"
+    return p if version and p.exists() else None
+
+
+def _active_account_lines() -> list[str]:
+    """The active account and the firm rules it is judged by, read from the active config."""
+    p = _active_config_path()
+    if p is None:
+        return ["[active config not found]"]
+    cm = json.loads(p.read_text(encoding="utf-8")).get("capital_management") or {}
+    acc_id = cm.get("active_account")
+    acc = (cm.get("accounts") or {}).get(acc_id) if acc_id else None
+    if not acc:
+        return [f"- **active account:** `{acc_id}` [not declared under capital_management.accounts]"]
+    lines = [f"- **active account:** `{acc_id}` — {acc.get('label', '')}",
+             f"- **capital:** {acc.get('total_capital_inr')} INR"]
+    fr = acc.get("firm_rules")
+    if fr:
+        lines.append(f"- **firm rules:** {fr.get('firm')} {fr.get('program')}: target ${fr.get('profit_target_usd')}, "
+                     f"daily loss ${fr.get('daily_loss_limit_usd')}, max loss ${fr.get('max_loss_usd')}, "
+                     f"min trading days {fr.get('min_trading_days')}, period {fr.get('period_calendar_days')} days")
+    own = {k: acc[k] for k in ("max_sl_fraction_of_trade", "max_daily_loss_pct", "max_portfolio_risk_pct")
+           if k in acc}
+    if own:
+        lines.append("- **own limits:** " + ", ".join(f"{k} {v}" for k, v in own.items()))
+    return lines
+
+
+def _queue_counts() -> dict:
+    text = _read(_QUEUE)
+    counts: dict = {}
+    active: list[dict] = []
+    for ln in text.splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            counts[r.get("status")] = counts.get(r.get("status"), 0) + 1
+            if r.get("status") in ("in_progress", "testing", "open"):
+                active.append(r)
+    return {"counts": dict(sorted(counts.items(), key=lambda kv: str(kv[0]))), "active": active}
+
+
+def _recent_runs(n: int) -> list[dict]:
+    """Newest backtest runs under results/ (run_* folders at the top level or one folder down,
+    ordered by folder name = run id) from their run manifests. results/ is not tracked, so this
+    section reflects the machine that compiled it."""
+    if not _RESULTS.is_dir():
+        return []
+    found = [p for pattern in ("run_*", "*/run_*") for p in _RESULTS.glob(pattern)
+             if (p / "run_manifest.json").is_file()]
+    out = []
+    for d in sorted(found, key=lambda p: (p.name, p.as_posix()), reverse=True)[:n]:
+        try:
+            m = json.loads((d / "run_manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        corpus = m.get("corpus") or {}
+        prov = m.get("provenance") or {}
+        window = prov.get("window") or {}
+        code = prov.get("code") or {}
+        trades = None
+        summ = d / f"{m.get('instrument', '')}_summary.json"
+        if summ.is_file():
+            try:
+                trades = json.loads(summ.read_text(encoding="utf-8")).get("approved_trades")
+            except (OSError, ValueError):
+                trades = None
+        out.append({"run_id": m.get("run_id"), "instrument": m.get("instrument"),
+                    "config": (m.get("fingerprint") or {}).get("config_version"),
+                    "start": str(corpus.get("start", ""))[:10], "end": str(corpus.get("end", ""))[:10],
+                    "trades": trades, "git": (code.get("git_head") or "")[:8] or "not recorded",
+                    "dirty": code.get("tree_dirty"),
+                    "parent": window.get("parent_corpus_identity")})
     return out
 
 
@@ -166,12 +254,38 @@ def _render_global() -> str:
 def _render_current_state() -> str:
     active = _read(_ACTIVE_VERSION).strip() or "[ACTIVE_VERSION not found]"
     branch = _git_branch()
-    parts = [_header("02 · Current State", [_ACTIVE_VERSION, _SESSION_LOG, _QUEUE])]
+    cfg_path = _active_config_path()
+    parts = [_header("02 · Current State",
+                     [_ACTIVE_VERSION] + ([cfg_path] if cfg_path else []) + [_SESSION_LOG, _QUEUE])]
     parts.append(
         "## Runtime truth (Tier 0)\n\n"
         f"- **ACTIVE_VERSION:** `{active}`  (branch-scoped — see CLAUDE.md §4.0)\n"
         f"- **git branch:** `{branch}`\n"
     )
+    parts.append("## Account the goal is judged on\n\n" + "\n".join(_active_account_lines()))
+
+    q = _queue_counts()
+    if q["counts"]:
+        lines = ["## Queue status (multi_llm/build_queue.jsonl)", "",
+                 "- " + ", ".join(f"{k}: {v}" for k, v in q["counts"].items())]
+        if q["active"]:
+            lines += ["", "In progress / testing / open:", ""]
+            lines += [f"- `{r['id']}` [{r.get('status')}] {r.get('title', '')}" for r in q["active"]]
+        parts.append("\n".join(lines))
+
+    runs = _recent_runs(_RECENT_RUNS)
+    lines = [f"## Latest backtest runs (newest {_RECENT_RUNS} run folders under results/; results/ is not tracked)", "",
+             "git / dirty read `not recorded` / `None` for runs made before the manifest's provenance "
+             "block (2026-11-16).", ""]
+    if runs:
+        lines += ["| run | instrument | bars from | to | trades | config | git | dirty | window of |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for r in runs:
+            lines.append(f"| {r['run_id']} | {r['instrument']} | {r['start']} | {r['end']} | {r['trades']} | "
+                         f"{r['config']} | {r['git']} | {r['dirty']} | {r['parent'] or 'whole corpus'} |")
+    else:
+        lines.append("[no run manifests under results/]")
+    parts.append("\n".join(lines))
 
     entries = _recent_session_entries(_SESSION_ENTRIES)
     if entries:
@@ -186,7 +300,9 @@ def _render_current_state() -> str:
 
     pending = _queue_pending(_NEXT_STEPS)
     if pending:
-        lines = [f"## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)", ""]
+        lines = [f"## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)", "",
+                 "The first pending stories in queue order. Status is as recorded in the queue; "
+                 "it is not checked against the code.", ""]
         for r in pending:
             conf = f" · conf {r['confidence']}%" if r.get("confidence") is not None else ""
             lines.append(f"- `{r['id']}` (Epic {r.get('epic')}) {r.get('title','')}{conf}")
