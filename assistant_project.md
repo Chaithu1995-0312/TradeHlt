@@ -401,3 +401,13 @@ Belief Update / ROI / Goal: Goal: live trades on the same feature meanings the m
 Open Questions: before the first sweep batch publishes candles_since_sweep as NaN (F-128) while live LiveSweepState publishes 0.0 (pre-existing reds in tests/test_e01_sweep_semantics.py) - which side is intended; encode_session_ordinal maps numpy integer scalars to -1; feature-layer freeze pin has drifted on all 9 pinned files (pre-existing); live hook startup does not call FeatureStore.warm() yet.
 Next Step: user decision on the candles_since_sweep before-first-sweep meaning; wire warm() into live startup if wanted.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: F-131 follow-up: user decisions recorded; session encoder accepts numpy integers
+Decision/Output: User decisions recorded in docs/current-findings.md F-131 and memory: (1) candles_since_sweep before the first sweep is PENDING IMPLEMENTATION - batch NaN (F-128) vs live 0.0 left as is; to be calculated later with probabilities/permutations over numeric possibilities on the GPU route; (2) live is a continuation of the backtest and may consume values from available history (warm() startup wiring not done); (3) tests fixed at last. Defect fixed: features.session_classifier.encode_session_ordinal returned -1 for numpy integer scalars (batch int8 FM-052 column) while the same Python int encoded correctly; now accepts numbers.Real, booleans/None/out-of-domain still -1. Probe workaround removed. Session-area tests: same 5 pre-existing reds on HEAD and after (calendar attrs / broker_static config), 165 passed.
+Belief Update / ROI / Goal: none (mechanics + recorded decisions).
+Open Questions: live startup wiring of FeatureStore.warm(); candles_since_sweep GPU calculation; pre-existing reds deferred to the end.
+Next Step: as the user directs.
+---

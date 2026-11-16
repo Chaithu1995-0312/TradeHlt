@@ -44,6 +44,7 @@ Bounds are half-open `[start, end)`, matching v3.0's `hour < end` convention.
 """
 from __future__ import annotations
 
+import numbers
 from datetime import time
 from enum import IntEnum
 from typing import Mapping, Optional, Sequence
@@ -112,9 +113,11 @@ def encode_session_ordinal(session) -> int:
     Returns -1 for unknown/None, preserving the v3.0 `feature_schema.encode_session_ordinal`
     sentinel so existing callers keep their error handling.
     """
-    if isinstance(session, bool):
+    if isinstance(session, bool) or type(session).__name__ == "bool_":   # Python / numpy booleans
         return -1
-    if isinstance(session, (int, float)) and not isinstance(session, bool):
+    # numbers.Real (not just int/float): a numpy integer such as the batch pipeline's int8 FM-052
+    # column carries the same ordinal and must encode the same (it returned -1 before, 2026-11-16).
+    if isinstance(session, numbers.Real):
         iv = int(session)
         return iv if iv in SESSION_ORDINAL_TO_NAME else -1
     name = canonical_session_name(session)

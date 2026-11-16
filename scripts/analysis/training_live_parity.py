@@ -74,9 +74,7 @@ def live_frame(batch: pd.DataFrame, warm: list, max_history: int) -> pd.DataFram
 def _numeric(name: str, values) -> np.ndarray:
     if name in CATEGORICAL:
         from features.session_classifier import encode_session_ordinal
-        # .item(): numpy integer scalars are not `int`, and the encoder maps them to -1.
-        return np.array([float(encode_session_ordinal(v.item() if hasattr(v, "item") else v))
-                         for v in values])
+        return np.array([float(encode_session_ordinal(v)) for v in values])
     return pd.to_numeric(pd.Series(values), errors="raise").to_numpy(float)
 
 
