@@ -120,3 +120,7 @@ preventing runtime exception-class contamination. Census/adjudication regenerati
 includes one independently reviewed canonical body-ratio call moved to the constructor;
 historical decisions remain preserved. Full production certification and migration
 remain open; see the B6c completion audit for executed gates and shared-tree ownership.
+
+## Canonical EMA consumption (2026-10-21)
+
+CRT soft confirmation consumes each bar's FM-043/FM-044 values through BarFeatureFrame. FeaturePipeline owns calculation and periods (active 9/21); EngineState only copies the current values and clears them when unavailable. Missing/invalid measurements reject confirmation. CRTConfig.ema_fast/ema_slow are retained compatibility fields with no runtime EMA calculation. ATR ownership remains separate.

@@ -164,7 +164,9 @@ def bar_features_for_test(**overrides) -> dict:
     """A bar's canonical intent features (EPIC-84 A3b: process_candle requires them). The values
     are exactly what the removed engine fallbacks supplied (no sweep, 99 bars since, 0 momentum),
     so tests that never exercised intent keep their inputs; override to exercise it."""
-    feats = {"sweep_detected": 0, "candles_since_sweep": 99, "momentum_score": 0.0}
+    # Explicit synthetic canonical measurements; tests can override their direction.
+    feats = {"sweep_detected": 0, "candles_since_sweep": 99, "momentum_score": 0.0,
+             "ema_fast": 101.0, "ema_slow": 100.0}
     feats.update(overrides)
     return feats
 

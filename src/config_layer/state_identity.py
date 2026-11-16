@@ -236,8 +236,8 @@ class CRTConfig:
     conf_weights:       tuple   # body, mom, dist, disp
     conf_floor:         float   # C is clamped to [floor, 1.0]
     weak_link_weight:   float   # penalty for weakest of body/mom
-    ema_fast:           int   # EMA period for fast momentum
-    ema_slow:           int   # EMA period for slow momentum
+    ema_fast:           int   # Retired compatibility field; canonical feature EMA is consumed.
+    ema_slow:           int   # Retired compatibility field; feature_pipeline owns spans.
 
     # ── Tiered execution thresholds ──────────────────────────────
     tier_1_threshold:   float   # full risk

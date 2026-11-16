@@ -214,6 +214,21 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 
 ## Findings (non-terminal)
 
+### F-132 · Three phase changes from other worktrees merged: CRT consumes canonical EMAs (behaviour change), research stop fills gap through the stop, handover level evidence confirmed present
+- Type: ARCHITECTURE
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Certain
+- Validated: 2026-11-16
+- Revalidate-by: 2027-02-14
+- Evidence: `src/config_layer/crt_engine_v2.py` (`EngineState.bind_canonical_emas`, `UltronRiskEngine.compute_soft_confirmation`, `approve_with_soft_conf`, `CRTEngine.process_candle`); `src/features/bar_feature_frame.py` (`BAR_FEATURE_KEYS`); `tests/test_crt_canonical_ema.py`; `tests/test_soft_conf_ema_probe.py`; `src/research/strategy_execution.py` (`_STOP_GAP_FILL`, `execute_frame`, `scanner_attribution`); `tests/test_research_execution.py`; `tests/test_crt_replay_commit.py`; probe `scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py` (SCR-536); change record `docs/governance/build_manifests/CH-crt-canonical-ema-20261021.impact.json`.
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+User asked (2026-11-16) for all three uncommitted phase changes found in other worktrees to be merged into `semanticos_impl`. (1) **Canonical EMA (wp85-lf, `CH-crt-canonical-ema-20261021`, user-authorized 2026-10-21): BEHAVIOUR CHANGE.** The CRT soft-confirmation momentum used its own EMA(2/5) (`crt_engine.ema_fast/ema_slow`); it now copies the pipeline's canonical FM-043/FM-044 for the current bar (active spans 9/21) through `BarFeatureFrame`, performs no EMA update, and a missing or non-finite value clears the previous pair and rejects confirmation. `crt_engine.ema_fast/ema_slow` are retired compatibility fields. Hand-ported onto the current engine (SEM-042, F-067 C6.5). Size of the input change, XAUUSD M15 last 3,000 bars (2,922 rows, 2026-04-08 to 2026-05-21): the sign of the fast-slow spread agrees with the old engine EMA on only 66.6% of bars (976 LONG / 977 SHORT bars flip), mean f_mom rises from 0.138 (LONG) / 0.144 (SHORT) to 0.228 / 0.259, mean absolute f_mom change 0.20-0.22. This is the decision input only; NO active-config backtest ledger comparison was run (full-corpus runs are barred for disk space), so the effect on trades is UNMEASURED; the F-067 0/17 tier-flip result described the old implementation and is not parity evidence. (2) **Research stop-gap fills (fundednext-flow, 2026-11-10):** the account research route walks stops with the SEM-016 adverse-fill model (`gapped_stop`, `fill_model_id=sem016_adverse`, ordinary stop slippage still charged once by the cost model); two new regression tests (gap open booked for LONG and SHORT; scanner attribution with and without a gap). Research route only. (3) **Handover level evidence (crt-equation-candidate, 2026-11-13):** `construction_handover_levels` (swept boundary, sweep wick, retest reference, range edge) was already in `semanticos_impl` (`20f9458d`); only a regression test was added. No G001, no promotion, ACTIVE_VERSION unchanged. Pre-existing reds reported not fixed: the decision-chain registry and audit reds, geometry census freshness, knob triage catalog pins, the e01 sweep tests, the drifted feature-layer freeze pin.
+
 ### F-131 · The live FeatureStore forgot still-active liquidity levels older than its OHLCV ring; it now carries the level book, and live equals batch on every canonical feature
 - Type: ARCHITECTURE
 - Family: —
@@ -1084,7 +1099,7 @@ Scope: `backtest.htf_reset_exempt_displacement` is strictly required and false o
 
 **2026-10-13 policy update:** The user authorized session as analysis rather than a hard trading-hours filter. The active engine_runner.allowed_sessions now includes every recognized session, including OFF_SESSION/CLOSED, with no symbol override. This does not correct or relabel the timestamp basis documented by F-066. Existing score components remain unchanged. [Config/replay evidence](analysis/session-analysis-config-2026-10-13.md).
 
-### F-067 · Soft-confirmation `update_emas` fires twice per candle during the RETEST window — compresses the fast/slow spread in a trend (α_eff=2α−α²), NOT the "overly sensitive" inflation an earlier bug-trace claimed; measured, not fixed
+### F-067 · Soft-confirmation `update_emas` fires twice per candle during the RETEST window — compresses the fast/slow spread in a trend (α_eff=2α−α²), NOT the "overly sensitive" inflation an earlier bug-trace claimed; historically measured; canonical EMA adoption removes the duplicate path
 - Type:          ARCHITECTURE
 - Family:        RF-CRT-STRUCTURE
 - Contract:      UNKNOWN
@@ -1097,6 +1112,7 @@ Scope: `backtest.htf_reset_exempt_displacement` is strictly required and false o
 - Reversal:      "Double EMA update = `EMA(EMA(close))`, makes momentum overly sensitive, causes MORE false approvals (Medium odds)" -> "Double application = effective α=2α−α² (a DIFFERENT closed-form quantity, not nested composition), COMPRESSES the trend spread, makes `f_mom` UNDER-state momentum, making approval HARDER, not easier — the received characterization had the mechanism and the direction both backwards."
 - Owner:         claude
 - Note:          **No code fix in this pass — OBSERVATION_ONLY by user decision ("measure first, fix after").** The finding validates the mechanism and measures its magnitude on the only available XAUUSD evidence; it does NOT decide whether to remove the duplicate call at `crt_engine_v2.py:2998` — that is a separate BEHAVIOR_CHANGE_AUTHORIZED turn, gated the same way F-068 below was. n=17 is thin (XAUUSD is throughput-starved, F-035/F-045-class corpus limits apply) — the 0-flip / ledger-neutral result is a property of THIS corpus and this config's tier thresholds, not a general economic claim; a different instrument or a threshold near one of the observed S-values could flip. Authority: research/architecture only (§6.5) — grants no fix authority, no activation, no production-behavior claim. **FIXED 2026-11-11** (user decision, target_state_equation.md C6.5): the second `update_emas` call in the confirmation window was removed (`src/config_layer/crt_engine_v2.py`, `process_candle`); the EMAs now update once per bar. Measured impact recorded in `docs/architecture/execution_state_equation.md` 14.8.
+- Update 2026-10-21: User authorized CRT adoption of canonical FM-043/FM-044 (active pipeline spans 9/21). BarFeatureFrame transports those values; EngineState binds them each bar and has no EMA recurrence. Missing/non-finite inputs clear prior values and reject confirmation. The legacy crt_engine.ema_fast/ema_slow fields remain config-load compatibility only. This changes both the source history and periods: the historical 0/17-flip result above does not establish ledger parity or economic benefit for this migration. Current regressions: tests/test_crt_canonical_ema.py. Change record: docs/governance/build_manifests/CH-crt-canonical-ema-20261021.impact.json. Baseline before edits: 3 failures, 171 passed, 1 skipped (two stale geometry/adjudication floors and a 39-versus-79 historical trace artifact).
 
 ### F-068 · Shadow-memory TTL off-by-one — the `[DEADLOCK FIX]` reset fall-through meant a configured TTL of N yielded only N−1 usable bars; fixed
 - Type:          ARCHITECTURE

@@ -234,8 +234,8 @@ Consumed by `src/config_layer/crt_engine_v2.py`.
 | `conf_weights`              | list[float]    | `[0.35, 0.35, 0.15, 0.15]`                                          |
 | `conf_floor`                | float          | `0.20`                                                              |
 | `weak_link_weight`          | float          | `0.30`                                                              |
-| `ema_fast`                  | int            | `2`                                                                 |
-| `ema_slow`                  | int            | `5`                                                                 |
+| `ema_fast`                  | int            | `2` — retired compatibility key; CRT consumes canonical FM-043 |
+| `ema_slow`                  | int            | `5` — retired compatibility key; CRT consumes canonical FM-044 |
 | `tier_1_threshold`          | float          | `0.75`                                                              |
 | `tier_2_threshold`          | float          | `0.30`                                                              |
 | `soft_conf_max_candles`     | int            | `3`                                                                 |
@@ -760,7 +760,7 @@ SQLite-like trade store for live mode: `path`, `wal_mode`, `timeout`.
 | `rsi_period` | `features/feature_pipeline.py` | `feature_pipeline.rsi_period` | `14` | Authority — live feature input; §6.5 EXCEPTION 2026-07-18, parity-proven |
 | `rsi_overbought` / `rsi_oversold` | `features/feature_pipeline.py` | `feature_pipeline.rsi_overbought` / `.rsi_oversold` | `70` / `30` | Authority — live |
 | `atr_period` | `features/feature_pipeline.py` | `feature_pipeline.atr_period` | `14` | Authority — live; FM-041 registered identity |
-| `ema_fast_span` / `ema_slow_span` | `features/feature_pipeline.py` | `feature_pipeline.ema_fast_span` / `.ema_slow_span` | `9` / `21` | Authority — 38-dim vector EMA (distinct from `crt_engine.ema_fast/slow` = 2/5, the soft-confirmation EMA) |
+| `ema_fast_span` / `ema_slow_span` | `features/feature_pipeline.py` | `feature_pipeline.ema_fast_span` / `.ema_slow_span` | `9` / `21` | Authority — canonical EMA pair, also consumed by CRT soft confirmation; `crt_engine.ema_fast/slow` are retired compatibility keys |
 | `macd_fast/slow/signal` | `features/feature_pipeline.py` | `feature_pipeline.macd_*` | `12` / `26` / `9` | Authority — live |
 | `bb_period` / `bb_std` | `features/feature_pipeline.py` | `feature_pipeline.bb_period` / `.bb_std` | `20` / `2.0` | Authority — live |
 | `swing_window` | `features/feature_pipeline.py` | `feature_pipeline.swing_window` | `2` | Authority — **highest blast radius**; sets the FC1-A causal publication delay, not just pivot width. Changing it invalidates every artifact certified against the old value |

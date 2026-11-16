@@ -160,9 +160,9 @@ def test_aac3_legend_omits_states_not_present():
     assert "EXECUTION" not in leg["crt_color_tokens"]
 
 
-def test_aac3b_legend_separates_pipeline_and_crt_emas():
+def test_aac3b_legend_identifies_canonical_crt_emas():
     guard = _legend(["RANGE"])["ema_label_guard"]
-    assert "FM-043" in guard and "crt_live_ema_fast" in guard and "DISTINCT" in guard
+    assert "FM-043" in guard and "crt_live_ema_fast" in guard and "copy canonical" in guard
 
 
 def test_legend_declares_a1_a2_layers_absent():

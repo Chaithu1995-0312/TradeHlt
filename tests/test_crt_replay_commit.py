@@ -39,6 +39,15 @@ def test_commit_preserves_one_live_context_and_enters_canonical_confirmation(rea
     assert st.displacement_candle is host.candle_buffer[1] and st.retest_candle is bar
     assert [event.event for event in st.event_log] == ["STATE_TRANSITION", "BEGIN_SOFT_CONF"]
     assert st.event_log[-1].metadata["construction_handover"] == packet.to_dict()
+    # Linked level observation (crt-equation candidate): same handover id, the hashed payload unchanged.
+    levels = st.event_log[-1].metadata["construction_handover_levels"]
+    locked = packet.to_dict()["payload"]["locked"]
+    assert levels["handover_id"] == packet.handover_id
+    assert levels["swept_range_boundary"] == locked["sweep"]["founding_reference"]
+    assert levels["sweep_wick"] == locked["sweep"]["price"]
+    edge = locked["range"]["l_ref" if locked["direction"] == "LONG" else "h_ref"]
+    assert levels["retest_range_edge"] == (edge if levels["retest_reference"] == "swept_edge" else None)
+    assert "construction_handover_levels" not in packet.to_dict()
     validate_handover_lock(host)
 
 

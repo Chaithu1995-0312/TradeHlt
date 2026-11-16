@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-crt-canonical-ema-20261021",
+  "date_utc": "2026-10-21",
+  "objective": "CRT soft confirmation consumes the current bar's canonical FeaturePipeline EMA pair (active spans 9/21) instead of maintaining an independent double-updated 2/5 EMA pair. Missing or invalid canonical values cannot approve confirmation. ATR ownership and formulas remain unchanged.",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "MODEL_INPUT_CHANGE",
+    "DEAD_CODE_REMOVAL"
+  ],
+  "affected_files": [
+    "src/features/bar_feature_frame.py",
+    "src/features/feature_pipeline.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/state_identity.py",
+    "src/runtime/backtest_v2.py",
+    "src/charts/chart_series.py",
+    "tests/helpers/crt_config.py",
+    "tests/test_soft_conf_ema_probe.py",
+    "tests/test_chart_series.py",
+    "tests/test_crt_canonical_ema.py",
+    "configs/formulas/market_ontology.yaml",
+    "active_models.yaml",
+    "docs/reference/config-reference.md",
+    "docs/memory/engine-memory.md",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "assistant_project.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/build_manifests/CH-crt-canonical-ema-20261021.impact.json",
+    "docs/governance/build_manifests/CH-crt-canonical-ema-20261021.completion.json"
+  ],
+  "affected_feature_ids": [
+    "FM-043",
+    "FM-044"
+  ],
+  "affected_models": [
+    "crt"
+  ],
+  "required_checks_ack": [
+    "tests/test_feature_math_lint.py",
+    "tests/test_geometry_census.py",
+    "tests/test_current_findings.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_feature_lineage.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert canonical EMA transport, CRT binding, tests, ontology/registry/documentation sync, and regenerated census together. No config promotion or ATR changes.",
+  "authority_granted": "User agreed feature pipeline owns EMA calculation and CRT consumes it, then selected adoption of the canonical pair: 'Adlot with canonical'.",
+  "production_behavior_changed": "YES: BEHAVIOR_CHANGE_AUTHORIZED. The EMA input history and spans change; historical ledgers are evidence, not a parity acceptance gate. No economic improvement claim.",
+  "legacy_config": "CRTConfig.ema_fast/ema_slow remain compatibility-only fields for config loading; they no longer select the engine's EMA values. Only feature_pipeline EMA spans control the source.",
+  "pre_build_search": [
+    "configs/formulas/market_ontology.yaml FM-043/FM-044 and CRT double-update behavior",
+    "src/features/registry/__init__.py and feature_schema.py",
+    "src/features/bar_feature_frame.py",
+    "src/features/feature_pipeline.py compute_canonical_ema_features",
+    "src/config_layer/crt_engine_v2.py EngineState.update_emas/process_candle/compute_soft_confirmation",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_semantic_adjudication.jsonl",
+    "active_models.yaml CRT thresholds and feature lineage",
+    "configs/production/ACTIVE_VERSION and v2_htfcrt_2026_08.json"
+  ]
+}

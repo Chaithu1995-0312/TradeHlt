@@ -121,6 +121,24 @@ def test_real_journal_tp2_only_cost_tax_budget_and_no_overlap(config,direction):
     assert report['economic_claims_allowed'] is False
 
 
+@pytest.mark.parametrize('direction,opening,sign',[('LONG',1970.,1),('SHORT',2030.,-1)])
+def test_account_backtest_books_gap_open_and_charges_stop_cost_once(config,direction,opening,sign):
+    data = rows(direction)[:2]
+    data[1].update(open=opening,high=opening+2,low=opening-2,close=opening)
+    journal = make_journal(config,'XAUUSD')
+
+    report = execute_frame(
+        data,Signals(direction),journal,instrument='XAUUSD',direction=direction,
+        timeframe='M15',start=data[0]['timestamp'],ttl=None,
+    )
+
+    trade, = report['trades']
+    assert trade['exit_reason'] == 'STOPPED'
+    assert trade['exit_price_fill'] == pytest.approx(opening - sign * journal.cost_model.exit_leg_price('stop'))
+    assert trade['gapped_stop'] is True
+    assert trade['fill_model_id'] == 'sem016_adverse'
+
+
 def test_account_refusal_does_not_block_later_setup(config):
     data=rows();strategy=Signals(reject_first=True)
     report=execute_frame(data,strategy,make_journal(config,'XAUUSD'),instrument='XAUUSD',direction='LONG',timeframe='M15',start=data[0]['timestamp'],ttl=None)
@@ -335,9 +353,12 @@ def test_holdout_verdict_follows_the_preregistered_rule():
     assert holdout_verdict(report([1.0,-1.2]*20),policy)['verdict']=='FAIL'
 
 
-def test_scanner_attribution_resolves_clock_rewalks_and_splits_by_agreement(config,tmp_path,monkeypatch):
+@pytest.mark.parametrize('gap',[False,True])
+def test_scanner_attribution_resolves_clock_rewalks_and_splits_by_agreement(config,tmp_path,monkeypatch,gap):
     from src.research import strategy_execution as worker
     data=rows()
+    if gap:
+        data[1].update(open=1970.,low=1968.)
     for i,row in enumerate(data):row['_research_position']=i
     scanner=tmp_path/'logs'/'opportunities.jsonl';scanner.parent.mkdir()
     lines=[{'type':'run_header'}]
@@ -359,7 +380,12 @@ def test_scanner_attribution_resolves_clock_rewalks_and_splits_by_agreement(conf
     assert report['counters']['duplicate_detections']==1
     assert set(report['groups'])=={'strategy_agrees','strategy_silent'}
     assert report['groups']['strategy_agrees']['statistics']['trades']==1
-    assert report['detections'][0]['exit_kind']=='TP_HIT' and report['scanner']['stored_outcome_disagreements']==2
+    first = report['detections'][0]
+    assert first['exit_kind'] == ('SL_HIT' if gap else 'TP_HIT')
+    assert first['gross_r'] == pytest.approx(-3.0 if gap else 2.0)
+    assert first['gapped_stop'] is gap
+    assert first['fill_model_id'] == 'sem016_adverse'
+    assert report['scanner']['stored_outcome_disagreements'] == (1 if gap else 2)
     # STORY-87.1: the detection records the corpus bar it was matched to, not the scanner's shifted clock.
     assert report['detections'][0]['bar_time']['decision_bar']=={'position':0,'bar_open_utc':'2026-03-02 10:00:00','bar_close_utc':'2026-03-02 10:15:00'}
     assert report['detections'][0]['bar_time']['exit_bar']['position']==report['detections'][0]['bars']

@@ -27,7 +27,7 @@ _TRADE_FIELDS = (
     "trade_id", "exit_reason", "entry_price_raw", "sl_price", "tp2_price", "strategy_stop_price", "effective_stop_price",
     "position_size", "pnl_rr_raw", "pnl_rr_net", "pnl_rr_after_tax", "pnl_inr_pre_tax", "tax_inr", "pnl_inr_net",
     "admission_net_inr", "slippage_pips", "spread_pips", "commission_pips", "nights_held", "carry_status",
-    "cost_basis", "capital_before", "capital_after", "reconciliation_status",
+    "cost_basis", "capital_before", "capital_after", "reconciliation_status", "fill_model_id", "gapped_stop",
 )
 _REQUIRED = {"schema", "kind", "execution_id", "trial", "bar_time", "account_admission", "missing"}
 

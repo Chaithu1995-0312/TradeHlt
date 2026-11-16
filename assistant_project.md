@@ -411,3 +411,13 @@ Belief Update / ROI / Goal: none (mechanics + recorded decisions).
 Open Questions: live startup wiring of FeatureStore.warm(); candles_since_sweep GPU calculation; pre-existing reds deferred to the end.
 Next Step: as the user directs.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: F-132 merge of the three unmerged phase changes found in other worktrees (user: "All 3")
+Decision/Output: (1) wp85-lf CH-crt-canonical-ema-20261021 hand-ported onto the current engine (git apply --3way; engine conflicts resolved by hand; docs/registry conflicts: both-sides-kept for added sections, our text kept where both edited): CRT soft confirmation consumes canonical FM-043/FM-044 via BarFeatureFrame/EngineState.bind_canonical_emas, no local EMA recurrence, missing/non-finite EMAs reject; BEHAVIOUR CHANGE. Measured decision-input size (scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py, SCR-536, XAUUSD M15 last 3,000 bars): spread sign agrees with old EMA(2/5) on 66.6% of bars, mean f_mom 0.14 -> 0.23-0.26. No active-config backtest ledger comparison (full-corpus runs barred; a window-limited run was not possible: no slice option, the W2026-09-21 corpus record lacks a clock identity, the old tree lacks the data files). Decision-chain producer pins (77) and 3 source-surface hashes re-stamped. The wp85-lf completion manifest was NOT copied (stale repo_state_hash); the impact manifest was. (2) fundednext-flow stop-gap fills (SEM-016 adverse fill on the research route) applied; 44 tests pass. (3) crt-equation-candidate handover levels were already in semanticos_impl (20f9458d); regression test added. Rest of the worktrees reviewed: already merged, stale, or experiments (claude-s1/s2 ACTIVE_VERSION switch deliberately not taken).
+Belief Update / ROI / Goal: Goal: one flow, one meaning per measurement. Belief: CRT confirmation momentum and the feature layer now read the same EMA; the change is large at input level and its trade effect is unknown. Knowledge ROI: high. Action: measure the ledger effect before relying on the new confirmation scores.
+Open Questions: ledger/trade effect of canonical EMA on the active config; pre-existing reds (decision-chain registry/audit 7, geometry census, knob triage, e01 sweep, freeze pin); stashes not reviewed; nothing pushed.
+Next Step: user decision on how to measure the ledger effect (slice option or clock-identity record for a short corpus).
+---

@@ -398,3 +398,7 @@ wins — fix this file, never the other way around.
 ## Configuration-required combined construction (2026-10-20)
 
 Before candle processing, `setup.construction_route` selects the construction path. `shared_native` installs `CRTConstructor(strict_founding_v1)` plus `SharedCRTStateResolver` on one engine/context through both production factories and `CRTBarDriver`. It is automatic in `BacktestRunner`, with the existing full-feed run binding, and refuses incompatible mode/entry settings or a missing required adapter. The active profile uses approval-bar-close entry with its retest stop guard; risk and execution gates remain downstream. The separate historical `legacy` route must be explicitly declared.
+
+## CRT confirmation EMA ownership (2026-10-21)
+
+FeaturePipeline.compute_canonical_ema_features -> BarFeatureFrame -> CRTEngine.process_candle -> EngineState.bind_canonical_emas -> UltronRiskEngine.compute_soft_confirmation. CRT consumes the current canonical FM-043/FM-044 pair, including its source history and pipeline-configured spans (active 9/21); it performs no EMA update. Missing/non-finite values clear the previous pair and cannot approve confirmation. The CRT EMA config fields remain compatibility-only. This is a user-authorized behavior change; historical confirmation outcomes require remeasurement before reuse.

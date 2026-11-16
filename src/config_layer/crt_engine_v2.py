@@ -320,9 +320,9 @@ class EngineState:
     # [EPIC-84 A3b] the current bar's canonical feature mapping, set by process_candle every bar
     # (None only before the first bar). The RETEST cache copies the intent keys from it.
     bar_features:         Optional[dict] = None
-    # EMA state for momentum smoothing (initialised on first candle)
-    ema_fast_val:         float = 0.0
-    ema_slow_val:         float = 0.0
+    # Current bar's canonical FM-043/FM-044 values; None means unavailable.
+    ema_fast_val:         Optional[float] = None
+    ema_slow_val:         Optional[float] = None
     # Phase 0b telemetry context (set from backtest loop; read by reset_to_range)
     htf_remaining_candles: int  = 0
     # CH-timeframe-ssot-v2: length of the HTF window in bars (backtest.htf_candles_per_range), set by the
@@ -341,15 +341,18 @@ class EngineState:
     # _expansion_entry_idx/_ts, _shadow_htf_alignment) moved to SetupContext, with their
     # comments and defaults; install_setup_delegation keeps them readable and writable here.
 
-    def update_emas(self, close: float, *, fast: int, slow: int) -> None:
-        """Standard EMA update. α = 2/(N+1). Seeds from first close."""
-        if self.ema_fast_val == 0.0:
-            self.ema_fast_val = self.ema_slow_val = close
+    def bind_canonical_emas(self, features: Optional[dict]) -> None:
+        """Copy this bar's FM-043/FM-044; never calculate or carry forward an EMA."""
+        self.ema_fast_val = self.ema_slow_val = None
+        if features is None:
             return
-        alpha_f = 2.0 / (fast + 1)
-        alpha_s = 2.0 / (slow + 1)
-        self.ema_fast_val = close * alpha_f + self.ema_fast_val * (1.0 - alpha_f)
-        self.ema_slow_val = close * alpha_s + self.ema_slow_val * (1.0 - alpha_s)
+        try:
+            fast = float(features["ema_fast"])
+            slow = float(features["ema_slow"])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return
+        if math.isfinite(fast) and math.isfinite(slow):
+            self.ema_fast_val, self.ema_slow_val = fast, slow
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -2246,7 +2249,8 @@ class StateMachine:
             )
             _ema_aligned = (
                 (state.ema_fast_val > state.ema_slow_val) == (getattr(state.direction, "value", None) == "LONG")
-                if getattr(state.direction, "value", None) in ("LONG", "SHORT") else False
+                if (getattr(state.direction, "value", None) in ("LONG", "SHORT")
+                    and state.ema_fast_val is not None and state.ema_slow_val is not None) else False
             )
             _dir_con = (
                 (candle.close > candle.open) == (getattr(state.direction, "value", None) == "LONG")
@@ -2525,6 +2529,10 @@ class UltronRiskEngine:
 
         C = 0.7 × linear_blend + 0.3 × min(f_body, f_mom)  [Weak-Link Penalty]
         """
+        if state.ema_fast_val is None or state.ema_slow_val is None:
+            raise ValueError("Soft confirmation requires this bar's canonical EMA values")
+        if not all(math.isfinite(v) for v in (state.ema_fast_val, state.ema_slow_val)):
+            raise ValueError("Soft confirmation requires finite canonical EMA values")
         w_body, w_mom, w_dist, w_disp = self.config.conf_weights
         if (not all(math.isfinite(w) and w >= 0 for w in self.config.conf_weights)
                 or not math.isclose(sum(self.config.conf_weights), 1.0)
@@ -2601,6 +2609,11 @@ class UltronRiskEngine:
         Tier 1: S ≥ tier_1_threshold → full risk
         Tier 2: S ≥ tier_2_threshold → half risk
         """
+        # Missing canonical measurements must not produce a confirmation score.
+        if (state.ema_fast_val is None or state.ema_slow_val is None
+                or not all(math.isfinite(v) for v in (state.ema_fast_val, state.ema_slow_val))):
+            self.log.warning("Confirmation REJECTED: current canonical EMA values unavailable")
+            return False, RejectReason.LOW_SCORE, 0.0
         # Hard gates (unchanged)
         if not math.isfinite(conf_candle.body_ratio):
             return False, RejectReason.LOW_SCORE, 0.0
@@ -4224,6 +4237,7 @@ class CRTEngine:
         # [EPIC-84 A3b] this bar's canonical features (required argument; None = the caller has
         # no feature row for this bar, which rejects any RETEST on it -- never a fallback value).
         self.state.bar_features = bar_features
+        self.state.bind_canonical_emas(bar_features)
         # Drop the previous bar's build attempt before any early return.
         self.executor.last_build_attempt = None
         # Optional baseline trace: capture state_before (no behavior change when None/disabled).
@@ -4259,13 +4273,6 @@ class CRTEngine:
 
         self.state.atr_abs, self.state.atr_observation = self.detector.compute_atr_with_provenance(
             self.candle_buffer, self.config.atr_period)
-
-        # Keep EMA state warm every candle — ready when confirmation window opens
-        self.state.update_emas(
-            candle.close,
-            fast=self.config.ema_fast,
-            slow=self.config.ema_slow,
-        )
 
         action = {
             "candle":       candle.timestamp,
@@ -4380,11 +4387,9 @@ class CRTEngine:
                     return self._baseline_trace_finish(action)
 
             self.state.soft_conf_candles += 1
-            # target_state_equation.md C6.5 (user 2026-11-11, F-067): the EMAs were updated a second
-            # time here on every confirmation bar, after the unconditional update at the top of
-            # process_candle, so f_mom read EMA(EMA(close)) (effective alpha 2a - a^2). They are now
-            # updated once per bar, by that top-of-bar call only.
-
+            # target_state_equation.md C6.5 (F-067): the soft-confirmation EMAs are no longer carried
+            # here at all. They are this bar's canonical FM-043/FM-044 copied once at the top of
+            # process_candle (bind_canonical_emas); nothing updates them on a confirmation bar.
             # ── Evaluate geometric fusion score on this candle ──
             approved, reason, final_S = self.risk.approve_with_soft_conf(
                 self.state, candle
@@ -4711,16 +4716,15 @@ class CRTEngine:
         """
         Return the engine's current live indicator state for execution auditing.
 
-        These values are DISTINCT from Universe-A (FeaturePipeline) canonical
-        features and serve a different purpose:
+        EMA values are copies of the current FeaturePipeline canonical features.
+        ATR and cached geometry retain their separate execution meanings:
 
           live_atr        – raw price-unit ATR used to size SL/TP at entry.
                             Cross-checking this against sl_price and tp1_price
                             in the CSV immediately verifies position sizing.
-          live_ema_fast/slow – EMA-2 / EMA-5 from the soft-confirmation manifold.
-                            These are the *actual momentum signals* that drove the
-                            RETEST → EXECUTION approval, not the EMA-9/EMA-21
-                            reported in the canonical feature vector.
+          live_ema_fast/slow – canonical FM-043/FM-044 values from this bar
+                            (active spans 9/21), also used by soft confirmation.
+                            None when the current bar has no valid feature row.
           cached_*        – geometry features computed by StateMachine at RETEST.
                             These are the exact feature values that passed
                             UltronRiskEngine.approve_with_soft_conf() — i.e. the

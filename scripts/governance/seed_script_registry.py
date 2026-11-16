@@ -498,6 +498,23 @@ OVERLAYS: list[dict[str, Any]] = [
         ),
     },
     {
+        "path": "scripts/analysis/crt_canonical_ema_f_mom_delta_probe.py",
+        "category": "DIAGNOSTIC",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "ttl_days": 180,
+        "purpose": (
+            "OBSERVATION_ONLY (F-132): on the same XAUUSD M15 bars, compares the CRT soft-confirmation "
+            "momentum input f_mom under the old engine EMA(2/5) and the canonical FM-043/FM-044 (9/21) "
+            "that CRT now consumes; prints sign agreement and f_mom distributions. Writes nothing."
+        ),
+        "task_refs": ["F-132", "CH-crt-canonical-ema-20261021", "SITS"],
+        "notes": (
+            "wontfix:reason=one-shot measurement of the canonical-EMA adoption; no extract until a "
+            "second consumer needs it"
+        ),
+    },
+    {
         "path": "scripts/research/crt_range_rebuild_probe.py",
         "category": "DIAGNOSTIC",
         "lifecycle": "ACTIVE",

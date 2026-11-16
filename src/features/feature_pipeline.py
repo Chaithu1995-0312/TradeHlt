@@ -1062,9 +1062,9 @@ class FeaturePipeline:
         """Compute ema_fast, ema_slow, ema_spread, momentum_score.
 
         Spans are config-driven (feature_pipeline.ema_fast_span/ema_slow_span,
-        CLAUDE.md Section 6.5 exception 2026-07-18). NOTE: unrelated to
-        crt_engine.ema_fast/ema_slow (a different EMA pair, soft-confirmation logic,
-        default 2/5) -- same bare names, different modules, do not conflate.
+        CLAUDE.md Section 6.5 exception 2026-07-18). CRT soft confirmation consumes
+        these canonical values through BarFeatureFrame. The legacy
+        crt_engine.ema_fast/ema_slow config fields no longer control an EMA.
 
         `ema_spread` / `momentum_score` emit ONE of two registered identities, selected by
         `feature_pipeline.normalization_basis` (2026-07-22, program

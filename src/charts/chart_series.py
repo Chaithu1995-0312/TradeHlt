@@ -333,9 +333,9 @@ def build_legend(series: ChartSeries) -> dict:
         # A-AC3b: these names collide across modules; the legend states the distinction
         # even though A0 draws no EMA, so a later A2 pass cannot quietly conflate them.
         "ema_label_guard": (
-            "FM-043/FM-044 (pipeline ema_fast/ema_slow, spans 9/21) are DISTINCT from "
-            "crt_live_ema_fast/slow (CRTConfig ema_fast/ema_slow, spans ~2/5). A0 draws "
-            "neither."
+            "crt_live_ema_fast/slow copy canonical FM-043/FM-044 "
+            "(pipeline ema_fast/ema_slow; spans owned by feature_pipeline, active 9/21). "
+            "A0 draws neither."
         ),
     }
 

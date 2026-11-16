@@ -1,20 +1,9 @@
-"""
-Soft-confirmation double-EMA-update floor.
+"""Historical soft-confirmation probe evidence.
 
-Behavioral tests for the OBSERVATION_ONLY probe at
-scripts/analysis/soft_conf_ema_double_update_probe.py, per the "measure first, fix after"
-decision on the CRT soft-conf EMA defect (crt_engine_v2.py:2617 + :2976 both fire
-update_emas on the same candle close during the RETEST/soft-confirmation window).
-
-These tests exercise the REAL `EngineState.update_emas` / `UltronRiskEngine.
-compute_soft_confirmation` (unpatched — imported straight from src) to prove the
-mechanism (double-application == effective alpha = 2a - a**2, compresses spread in a
-monotone trend), and cross-check the probe's pure reimplementation of the confirmation
-arithmetic against the real function for exact (byte-for-byte) agreement — a test that
-CAN fail if the probe's formula transcription ever drifts from crt_engine_v2.py:1900-1939.
-
-Per E-001 (a test that cannot fail is not enforcement): test 2 and test 3 below assert
-concrete numeric values / exact equality, not just "no exception raised".
+The local EMA recurrence was retired on 2026-10-21 when CRT adopted canonical
+FM-043/FM-044. Its former mechanism tests are replaced by the consumption and
+missing-input regressions in test_crt_canonical_ema.py. The optional probe/artifact
+checks below retain historical score-arithmetic evidence.
 """
 from __future__ import annotations
 from tests.helpers.crt_config import crt_config_for_test
@@ -55,83 +44,10 @@ def _ts(i: int) -> datetime:
     return datetime(2026, 1, 1, tzinfo=timezone.utc).replace(minute=(i * 15) % 60, hour=(i // 4) % 24)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 1. The closed-form mechanism, independent of the probe: applying
-#    EngineState.update_emas (the REAL src function) twice on the same close
-#    is equivalent to one update at effective alpha = 2a - a**2.
-# ─────────────────────────────────────────────────────────────────────────────
+def test_legacy_ema_recurrence_is_retired():
+    """The live state cannot originate a second EMA trajectory."""
+    assert not hasattr(EngineState, "update_emas")
 
-@pytest.mark.parametrize("fast,slow", [(2, 5), (3, 8), (5, 20)])
-def test_double_update_equals_closed_form_alpha(fast, slow):
-    a_f = 2.0 / (fast + 1)
-    a_s = 2.0 / (slow + 1)
-    alpha_eff_f = 2 * a_f - a_f ** 2
-    alpha_eff_s = 2 * a_s - a_s ** 2
-
-    state = EngineState()
-    state.current_candle_index = 1
-    state.update_emas(100.0, fast=fast, slow=slow)  # seed
-    state.current_candle_index = 2
-    close = 105.0
-    state.update_emas(close, fast=fast, slow=slow)  # 1st application this candle
-    state.update_emas(close, fast=fast, slow=slow)  # 2nd application, SAME candle/close
-
-    expected_fast = close * alpha_eff_f + 100.0 * (1.0 - alpha_eff_f)
-    expected_slow = close * alpha_eff_s + 100.0 * (1.0 - alpha_eff_s)
-
-    assert state.ema_fast_val == pytest.approx(expected_fast, abs=1e-12)
-    assert state.ema_slow_val == pytest.approx(expected_slow, abs=1e-12)
-
-
-def test_alpha_eff_888_and_555_for_production_ema_periods():
-    """The production config's ema_fast=2/ema_slow=5 (configs/production/v2_multi_2026_04.json)
-    gives the specific effective spans cited in the finding: fast span 2 -> 1.25, slow span
-    5 -> 2.6 under double-application."""
-    a_f, a_s = 2.0 / 3, 2.0 / 6
-    alpha_eff_f = 2 * a_f - a_f ** 2
-    alpha_eff_s = 2 * a_s - a_s ** 2
-    assert alpha_eff_f == pytest.approx(8.0 / 9, abs=1e-12)
-    assert alpha_eff_s == pytest.approx(5.0 / 9, abs=1e-12)
-    span_f = 2.0 / alpha_eff_f - 1.0
-    span_s = 2.0 / alpha_eff_s - 1.0
-    assert span_f == pytest.approx(1.25, abs=1e-9)
-    assert span_s == pytest.approx(2.6, abs=1e-9)
-
-
-def test_double_update_compresses_spread_in_monotone_trend():
-    """A strictly monotone-increasing close series: the double-update spread must be
-    SMALLER in magnitude than the single-update spread (compression, not the
-    'overly sensitive' inflation the received bug-trace claimed)."""
-    fast, slow = 2, 5
-    closes = [100.0 + 0.5 * i for i in range(30)]
-
-    single = EngineState()
-    double = EngineState()
-    for i, c in enumerate(closes):
-        single.current_candle_index = i
-        double.current_candle_index = i
-        single.update_emas(c, fast=fast, slow=slow)
-        double.update_emas(c, fast=fast, slow=slow)
-        double.update_emas(c, fast=fast, slow=slow)  # second application, same close
-
-    spread_single = single.ema_fast_val - single.ema_slow_val
-    spread_double = double.ema_fast_val - double.ema_slow_val
-
-    assert spread_single > 0  # sanity: series is trending up, fast should lead slow
-    assert spread_double > 0
-    assert spread_double < spread_single  # COMPRESSION, not inflation
-    ratio = spread_double / spread_single
-    # Empirically observed on the XAUUSD corpus (n=10 trend evals): 0.4673.
-    # Analytic asymptote for this alpha pair on a linear ramp is close to but not
-    # identical to the corpus figure (finite-window transient) — assert a band.
-    assert 0.35 < ratio < 0.60
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 2. Self-consistency: the probe's pure reimplementation of the confirmation
-#    arithmetic (mirroring crt_engine_v2.py:1900-1939) must reproduce the REAL
-#    UltronRiskEngine.compute_soft_confirmation exactly, given identical EMA inputs.
-# ─────────────────────────────────────────────────────────────────────────────
 
 def _make_fixture(direction=Direction.LONG, atr=2.0, ema_fast=101.0, ema_slow=100.0):
     cfg = crt_config_for_test()

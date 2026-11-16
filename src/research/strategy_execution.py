@@ -9,11 +9,17 @@ import json
 import math
 from pathlib import Path
 
+from research.measurement.forward_walk import AdverseFill
+
 from src.control_plane.research_execution import (
     ROOT, OUTPUT, WINDOWS, _hash, _token, _folder, _claim_path, _plan_method,
     _source_hashes, _config, account_context, priced_specs, require_holdout_window, _write,
     plan_timeframe, project_source,
 )
+
+# The journal and scanner cost model already charge ordinary stop slippage.
+_STOP_GAP_FILL = AdverseFill(stop_slippage=0.0, model_gaps=True)
+_FILL_MODEL_ID = 'sem016_adverse'
 
 
 def _cost_model(specs, instrument):
@@ -255,7 +261,8 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         future = bars[position+1:]
         horizon = min(ttl,len(future)) if ttl is not None else len(future)
         outcome = multi_tp_walk(entry,side.lower(),journal.open_trade.sl_price,tp,tp,future,
-            partial_fraction=0.0,trail_fraction=None,tie_break='production',max_forward=horizon,entry_index=position)
+            partial_fraction=0.0,trail_fraction=None,tie_break='production',max_forward=horizon,
+            adverse_fill=_STOP_GAP_FILL,entry_index=position)
         end = position + outcome.duration_candles
         exit_row = price_rows[end]
         exit_ts = exit_row['timestamp'].to_pydatetime() if hasattr(exit_row['timestamp'],'to_pydatetime') else exit_row['timestamp']
@@ -265,6 +272,7 @@ def execute_frame(rows, strategy, journal, *, instrument, direction, timeframe, 
         # Keep both authorities visible: proposed strategy geometry and booked risk floor.
         decision = {'position':position,**bar_times(timestamp,timeframe)}
         geometry[position] = {'strategy_stop_price':strategy_stop,'effective_stop_price':effective_stop,
+            'fill_model_id':_FILL_MODEL_ID,'gapped_stop':outcome.gapped_stop,
             'account_admission':attempts[position],
             'bar_time':{'timeframe':timeframe,'clock_id':clock_id,'decision_bar':decision,
                         'fill_bar':{**decision,'fill_at':'decision_bar_close'},
@@ -576,7 +584,8 @@ def scanner_attribution(plan, rows, price_rows, strategy, config, *, instrument,
             continue
         horizon = min(ttl, len(future)) if ttl is not None else len(future)
         outcome = multi_tp_walk(entry,direction.lower(),sl,tp,tp,future,partial_fraction=0.0,trail_fraction=None,
-                                tie_break='production',max_forward=horizon,entry_index=position)
+                                tie_break='production',max_forward=horizon,adverse_fill=_STOP_GAP_FILL,
+                                entry_index=position)
         model = _cost_model(priced_specs(specs, instrument, max(entry, sl, tp)), instrument)
         cost = model.cost_price(exit_kind=outcome.exit_kind, direction=direction.lower())
         net = outcome.rr_gross - cost / outcome.risk_distance
@@ -592,6 +601,7 @@ def scanner_attribution(plan, rows, price_rows, strategy, config, *, instrument,
                                          'exit_bar': {'position': position + outcome.duration_candles, **bar_times(exit_ts, timeframe)}},
                             'group': group, 'entry': entry, 'sl': sl, 'tp': tp,
                             'exit_kind': outcome.exit_kind, 'stored_outcome': record['stored_outcome'],
+                            'fill_model_id': _FILL_MODEL_ID, 'gapped_stop': outcome.gapped_stop,
                             'gross_r': round(outcome.rr_gross, 6), 'net_r': round(net, 6), 'bars': outcome.duration_candles})
     summary = {name: {'statistics': _group_stats(items), 'mean_gross_r': round(sum(i['gross'] for i in items)/len(items), 6)}
                for name, items in sorted(groups.items())}

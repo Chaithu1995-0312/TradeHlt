@@ -439,8 +439,8 @@ crt:
       news_blackout_minutes:       { type: int,    default: 15  }
       max_spread_pct:              { type: float,  default: 0.05 }
       shadow_advisory_only:        { type: bool,   default: false }
-      ema_fast:                    { type: int,    default: 2   }
-      ema_slow:                    { type: int,    default: 5   }
+      ema_fast:                    { type: int,    default: 2   } # Retired compatibility key; pipeline FM-043 consumed.
+      ema_slow:                    { type: int,    default: 5   } # Retired compatibility key; pipeline FM-044 consumed.
       session_windows:
         LONDON:  [07:00, 10:00]
         NEWYORK: [13:00, 16:00]
@@ -1304,8 +1304,8 @@ feature_lineage:
   - {index: 4, name: volume, ohlcv: "v", formula: "RAW passthrough", provenance: {file: src/features/feature_pipeline.py, line: null}, crt_state: null, consumers: {crt: false, ema_momentum_kernel: false, feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "zone:0.2_nonpivotal", role: unused}
   - {index: 5, name: volume_ratio, ohlcv: "v", formula: "vol/vol_ma20 (FX range proxy)", provenance: {file: src/features/feature_pipeline.py, line: 202}, crt_state: null, consumers: {crt: false, ema_momentum_kernel: false, feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "zone:0.2_nonpivotal", role: unused}
   - {index: 6, name: double_sweep, ohlcv: "h,l,c", formula: "both +/- liquidity_sweep in 5-bar window", provenance: {file: src/features/feature_pipeline.py, line: 537}, crt_state: "RETEST", consumers: {crt: "soft sweep-bonus", ema_momentum_kernel: false, feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "crt:0.4", role: advisory}
-  - {index: 7, name: ema_fast, ohlcv: "c", formula: "EWM(close, span=9)", provenance: {file: src/features/feature_pipeline.py, line: 486}, crt_state: null, consumers: {crt: "CRT uses own EMA(2,5)", ema_momentum_kernel: "momentum vote", feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "ema_momentum_kernel:0.2", role: advisory}
-  - {index: 8, name: ema_slow, ohlcv: "c", formula: "EWM(close, span=21)", provenance: {file: src/features/feature_pipeline.py, line: 487}, crt_state: null, consumers: {crt: false, ema_momentum_kernel: "momentum vote", feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "ema_momentum_kernel:0.2", role: advisory}
+  - {index: 7, name: ema_fast, ohlcv: "c", formula: "EWM(close, span=9)", provenance: {file: src/features/feature_pipeline.py, line: 486}, crt_state: null, consumers: {crt: "canonical FM-043 soft-confirmation momentum", ema_momentum_kernel: "momentum vote", feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "ema_momentum_kernel:0.2", role: advisory}
+  - {index: 8, name: ema_slow, ohlcv: "c", formula: "EWM(close, span=21)", provenance: {file: src/features/feature_pipeline.py, line: 487}, crt_state: null, consumers: {crt: "canonical FM-044 soft-confirmation momentum", ema_momentum_kernel: "momentum vote", feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "ema_momentum_kernel:0.2", role: advisory}
   - {index: 9, name: ema_spread, ohlcv: "c", formula: "(ema_fast-ema_slow)/atr", provenance: {file: src/features/feature_pipeline.py, line: 491}, crt_state: null, consumers: {crt: false, ema_momentum_kernel: false, feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "regime_routing", role: advisory}
   - {index: 10, name: trend_bias, ohlcv: "c", formula: "sign(ema_fast-ema_slow)", provenance: {file: src/features/feature_pipeline.py, line: 506}, crt_state: null, consumers: {crt: false, ema_momentum_kernel: false, feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "regime_routing", role: advisory}
   - {index: 11, name: trend_strength_z, ohlcv: "c", formula: "zscore(rollmean(slope(ma20),10),50)", provenance: {file: src/features/feature_pipeline.py, line: 296}, crt_state: null, consumers: {crt: false, ema_momentum_kernel: false, feature_cluster_similarity: "full_vector (non-pivotal, F-036)", rr: false}, fusion_weight: "zone:0.2_nonpivotal", role: unused}

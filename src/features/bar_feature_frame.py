@@ -1,11 +1,12 @@
 """Canonical per-bar features for the CRT engine's trade intent (EPIC-84 A3b).
 
-`CRTEngine.process_candle(..., bar_features=...)` needs, for every bar, the three canonical
-features its trade-intent reads at RETEST and cannot compute itself:
+`CRTEngine.process_candle(..., bar_features=...)` needs, for every bar, the canonical
+features its trade-intent and soft confirmation consume:
 
     sweep_detected       canonical slot 20 (the pipeline's own liquidity sweep fired on the bar)
     candles_since_sweep  canonical slot 35, FM-065 (bars since that sweep)
     momentum_score       canonical slot 12 (signed close-to-close move / ATR)
+    ema_fast / ema_slow   canonical slots 7/8, FM-043/FM-044 (confirmation momentum)
 
 This module is the ONE place that turns a FeaturePipeline frame into that per-bar mapping
 ("run the layer, never re-implement it"): the backtest, the research adapters and the scripts all
@@ -19,7 +20,9 @@ from typing import Mapping, Optional
 from features.feature_schema import FEATURE_INDEX_MAP
 
 #: The canonical keys the CRT engine's intent contract takes from the bar (order is irrelevant).
-BAR_FEATURE_KEYS: tuple[str, ...] = ("sweep_detected", "candles_since_sweep", "momentum_score")
+BAR_FEATURE_KEYS: tuple[str, ...] = (
+    "sweep_detected", "candles_since_sweep", "momentum_score", "ema_fast", "ema_slow",
+)
 _IDX = {k: FEATURE_INDEX_MAP[k] for k in BAR_FEATURE_KEYS}
 _TS_FMT = "%Y-%m-%d %H:%M:%S"
 

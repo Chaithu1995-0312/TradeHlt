@@ -752,8 +752,8 @@ class TradeRecord:
     # post-hoc batch features.  live_atr cross-checks SL/TP sizing; cached_*
     # fields are the decision inputs that passed UltronRiskEngine.approve().
     live_atr:               float = 0.0   # raw price-unit ATR used for SL/TP
-    live_ema_fast:          float = 0.0   # EMA-2 (soft-confirmation momentum)
-    live_ema_slow:          float = 0.0   # EMA-5 (soft-confirmation momentum)
+    live_ema_fast:          float = 0.0   # Canonical FM-043 at entry (soft-confirmation momentum)
+    live_ema_slow:          float = 0.0   # Canonical FM-044 at entry (soft-confirmation momentum)
     cached_retest_depth:    float = 0.0   # retrace depth at RETEST confirmation
     cached_body_ratio:      float = 0.0   # displacement candle body_ratio
     cached_disp_strength:   float = 0.0   # displacement / ATR ratio
@@ -3674,7 +3674,7 @@ class BacktestRunner:
                 getattr(self, "_resolver_extra_arrays", None))
 
     def _bar_features_for(self, candle: Candle) -> Optional[dict]:
-        """[EPIC-84 A3b] The CRT engine's per-bar canonical features (intent keys only).
+        """[EPIC-84 A3b] The CRT engine's per-bar canonical intent and EMA features.
 
         A run with no feature frame at all is refused (never a silent zero-trade run). A bar
         with no row returns None: the engine then rejects a RETEST on that bar (user rule D7).
