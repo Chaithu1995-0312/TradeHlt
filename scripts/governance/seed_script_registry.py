@@ -514,6 +514,23 @@ OVERLAYS: list[dict[str, Any]] = [
             "second consumer needs it"
         ),
     },
+    # 2026-11-16: hand-execution sheet for the active account (automated orders are not allowed).
+    {
+        "path": "scripts/live/hand_execution_sheet.py",
+        "category": "DIAGNOSTIC",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "EXTRACTED_TO_SRC",
+        "logic_in_script": False,
+        "dest_modules": ["src/research/hand_execution.py"],
+        "purpose": (
+            "Prints the hand-execution sheet for one finished backtest_v2 run: the trade the engine "
+            "path left open on the last closed bar (direction, entry reference, stop, TP2 read from "
+            "the run's TRADE_OPENED event), lots from core.position_sizing.size_trade_lots for the "
+            "active account, and core.firm_rules.admission on the account's current equity and "
+            "today's closed result. Places no order; writes only when --out is given."
+        ),
+        "task_refs": ["SITS"],
+    },
     {
         "path": "scripts/research/crt_range_rebuild_probe.py",
         "category": "DIAGNOSTIC",

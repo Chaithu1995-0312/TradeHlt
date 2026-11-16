@@ -235,6 +235,26 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: backtest results are f
 Open Questions: whether the live rail should apply the same pause (behaviour change, needs the user).
 Next Step: item 5.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Item 5 started — read-only map of where a candle becomes a sized trade, per rail (discussion only)
+Decision/Output: 72083e76 landed (F-008; floor 973 passed). Mapped by grep/read, no code or doc written. SAME on every rail: lot size (core.position_sizing.size_trade_lots, 6 callers), account limits (AccountRules.from_capital_management), minimum net target (evaluate_net_target in the backtest journal :1614 and UltronRiskGate :580). DIFFERENT: (1) stop — CRT engine build_trade uses crt_engine.sl_anchor=sweep_extreme; the live planner's compute_crt_levels uses execution_planner.live_sl_anchor=current_bar (current bar low/high +- 0.2 ATR); the matching switch crt_engine_stop exists but is not selected. (2) firm day gate (core.firm_rules.daily_gate) — backtest journal :1651 and research route strategy_execution :133 only; no call in ultron_risk_gate / live_engine_hook / live_rail_orchestrator. (3) the $600 overall floor (firm_rules.admission, C8d.2) is applied only inside the trial replay, at admission on no rail. (4) drift pause — backtest only (F-008). (5) four producers price a trade: crt_engine_v2.build_trade, execution_planner.plan, reviewed_lifecycle.plan (only under entry_semantics=reviewed_next_quote; active is approval_bar_close), strategies/base_strategy. F-103 (live has no CRT state machine) not re-verified today.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: sizing and account rules are already one path; what is not one path is the stop, the firm gates and the trade object itself. Account D bans automated orders, so the live deliverable is a hand-execution instruction from the engine rail, not the live planner. Knowledge ROI: high. Action: user confirms the proposed single path before any code.
+Open Questions: confirm engine rail as the one path; overall-floor gate at admission; what the hand-execution sheet must carry.
+Next Step: user decision.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Hand-execution sheet from the engine path (user: "Hand execution continue")
+Decision/Output: New src/research/hand_execution.py + thin CLI scripts/live/hand_execution_sheet.py (SCR-537; stubs 536 -> 537, 0 ids renumbered). The sheet reads ONE finished backtest_v2 run: a TRADE_OPENED is an order only when the journal did not refuse it (TRADE_ADMISSION_REJECTED), no later TRADE_* close names it, it opened on the last bar walked, and the data is not behind now. Entry reference, stop and TP2 are read from the event, never recomputed. Lots = core.position_sizing.size_trade_lots on AccountRules.max_sl_inr and stop distance + stop_round_trip_cost_per_unit (same call as the journal / Ultron / live hook). Gates = core.firm_rules.admission (own daily cap, then the $600 floor + $90 buffer) on equity and today's closed result supplied by the user; not supplied -> "NOT CHECKED", action PLACE_IF_GATES_PASS, never PASS. Places no order. DEVIATION from my proposal: the overall-floor check went into the sheet, not into the backtest journal, because firm_rules.admission states the overall limit belongs to one trial's balance and a multi-month backtest spans many; in the journal it would stop every trade after one drawdown. Measured: on run_20261112_143020 (XAUUSD 2026-08-06..11-06, active config) sheet lots equal the journal's on both closed trades (CRT-0003 0.27, CRT-0004 0.06; loss at stop $88.90 / $85.79 against $90); that run ends with no open trade -> NO_TRADE, engine state EXPANSION since 11-02. tests/test_hand_execution.py 7 pass (order, refused, closed, running, stale data, daily cap boundary -180 pass / -181 refuse, floor 5490, gates not given, missing manifest). Observation from the same run: of 5 engine TRADE_OPENED in 3 months the journal refused 3 (1 decision:low_score, 2 ultron_gate:regime_range_no_direction).
+Belief Update / ROI / Goal: Goal: pass account D. Belief: the engine path can now hand the user one sized, gated order with no second pricing path involved. It cannot yet do so on today's bars: the newest admitted XAUUSD corpus ends 2026-11-06. Knowledge ROI: high. Action: fresh bars (MT5 fetch + a clock record) are the next blocker for real use.
+Open Questions: fetching bars up to the latest closed bar and admitting them; 3 of 5 engine trades refused by gates in that window (worth a look given trade count); entry is the confirmation bar's close, so a hand fill happens one bar later at a different price.
+Next Step: commit; then the fresh-bars step on the user's go.
+---
 📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
 Topic: Pinned research graph reproduction
