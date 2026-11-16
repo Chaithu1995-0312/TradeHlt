@@ -102,6 +102,14 @@ class LiveSweepState:
     last_event: int | None = None
     _up: list = field(default_factory=list)
     _down: list = field(default_factory=list)
+    _nearest: tuple = (float("nan"), float("nan"))
+
+    def nearest_active(self) -> tuple:
+        """FM-140 / FM-141 (upper, lower) after the last `step`; NaN for a side with no ACTIVE level.
+        Read BEFORE stepping a bar to get the levels known when that bar opened (the shift(1) the
+        batch FM-025 distance uses). Carried state, so it never forgets a level the OHLC buffer
+        has dropped (F-131)."""
+        return self._nearest
 
     def step(self, highs: Sequence[float], lows: Sequence[float], close: float,
              swing_high: bool, swing_low: bool) -> dict:
@@ -120,6 +128,7 @@ class LiveSweepState:
         self._down = (self._down + [down])[-self.window:]
         if up or down:
             self.last_event = i
+        self._nearest = _nearest_of(self.book)
         return {
             "liquidity_sweep": 1.0 if up else (-1.0 if down else 0.0),           # FM-090
             "sweep_detected": 1.0 if (up or down) else 0.0,                       # FM-091
@@ -168,6 +177,12 @@ def swing_level_sweeps(high: Sequence[float], low: Sequence[float], close: Seque
     return up, down
 
 
+def _nearest_of(book: LevelBook) -> tuple:
+    """Nearest ACTIVE level on each side: lowest upper price, highest lower price (NaN if none)."""
+    ups, downs = book.active_prices(UPPER), book.active_prices(LOWER)
+    return (min(ups) if ups else float("nan"), max(downs) if downs else float("nan"))
+
+
 def _publish_swings(book: LevelBook, i: int, h, lo, sh, sl, k: int) -> None:
     """Add the swing_pivot(k) levels published at bar i (FC1-A: pivot at i-k, available at i)."""
     if sh[i] == 1 and i - k >= 0:
@@ -198,9 +213,5 @@ def nearest_active_levels(high: Sequence[float], low: Sequence[float], close: Se
     for i in range(n):
         _publish_swings(book, i, h, lo, sh, sl, k)
         book.step(i, h[i], lo[i], c[i])
-        ups, downs = book.active_prices(UPPER), book.active_prices(LOWER)
-        if ups:
-            upper[i] = min(ups)
-        if downs:
-            lower[i] = max(downs)
+        upper[i], lower[i] = _nearest_of(book)
     return upper, lower

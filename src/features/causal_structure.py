@@ -52,6 +52,24 @@ def _resolve_double_sweep_window(w: int | None) -> int:
     return resolve_double_sweep_window()
 
 
+def liquidity_from_levels(close: float, atr: float, upper: float, lower: float,
+                          *, decay_coeff: float) -> tuple[float, float]:
+    """FM-025 liquidity_distance and FM-026 liquidity_pressure_score for one bar, from the nearest
+    ACTIVE level on each side as known when the bar opened (NaN side = no level). The one
+    per-bar form: the batch series below and the live FeatureStore (carried level book, F-131)
+    both call it, so they cannot compute the distance differently."""
+    levels = [float(v) for v in (upper, lower) if v == v]
+    d = float(_FM_CAUSAL["FM-025"](float(close), float(atr), *levels))
+    return d, float(_FM_CAUSAL["FM-026"](d, decay_coeff=decay_coeff))
+
+
+def liquidity_features_from_levels(close: float, atr: float, upper: float, lower: float,
+                                   *, decay_coeff: float) -> Dict[str, float]:
+    """The two canonical keys for one bar (live FeatureStore, F-131), via `liquidity_from_levels`."""
+    d, p = liquidity_from_levels(close, atr, upper, lower, decay_coeff=decay_coeff)
+    return {"liquidity_distance": d, "liquidity_pressure_score": p}
+
+
 def _centered_flags(high: np.ndarray, low: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
     """Centered pivot flags (may use future relative to each index — batch definition)."""
     n = len(high)
@@ -191,13 +209,8 @@ def causal_structure_series(
     liq_dist = np.full(n, np.nan, dtype=np.float64)
     liq_press = np.full(n, np.nan, dtype=np.float64)
     for i in range(n):
-        levels = []
-        for v in (act_ref_h[i], act_ref_l[i]):
-            if v == v:
-                levels.append(float(v))
-        d = float(_FM_CAUSAL["FM-025"](float(close[i]), float(atr[i]), *levels))
-        liq_dist[i] = d
-        liq_press[i] = float(_FM_CAUSAL["FM-026"](d, decay_coeff=decay_coeff))
+        liq_dist[i], liq_press[i] = liquidity_from_levels(
+            close[i], atr[i], act_ref_h[i], act_ref_l[i], decay_coeff=decay_coeff)
 
     # FM-121..123 on the raw NaN last-price arrays, before the 0-fill of the underscore internals.
     from features.structure_sequence import swing_sequence_states

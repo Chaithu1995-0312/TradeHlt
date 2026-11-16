@@ -72,10 +72,16 @@ class FeatureStore:
         # liquidity_sweep / sweep_detected / double_sweep / candles_since_sweep from it (FM-090..093).
         from features.feature_pipeline import SWEEP_E01_LIFECYCLE, resolve_sweep_semantics, resolve_swing_window
         self._sweep_semantics = resolve_sweep_semantics()
-        self._e01 = None
-        if self._sweep_semantics == SWEEP_E01_LIFECYCLE:
-            from features.level_lifecycle import LiveSweepState
-            self._e01 = LiveSweepState(k=resolve_swing_window(), window=_ds_window)
+        # F-131: the level book is carried across bars in BOTH sweep modes. FM-025/026
+        # (liquidity_distance / pressure) need the nearest still-ACTIVE level, and a level can stay
+        # active far longer than the max_history OHLCV ring; rebuilding the book from the ring
+        # forgot such levels, so live disagreed with batch. The sweep keys (FM-090..093) are taken
+        # from this state only in "e01_lifecycle" mode.
+        from features.level_lifecycle import LiveSweepState
+        from features.feature_pipeline import resolve_liquidity_decay_coeff
+        self._levels = LiveSweepState(k=resolve_swing_window(), window=_ds_window)
+        self._e01 = self._levels if self._sweep_semantics == SWEEP_E01_LIFECYCLE else None
+        self._liq_decay = resolve_liquidity_decay_coeff()
 
     def process(
         self,
@@ -117,6 +123,20 @@ class FeatureStore:
         )
         self._history.append(frame)
         return frame
+
+    def warm(self, bars: List[Dict[str, float]]) -> int:
+        """Replay closed bars that precede the first bar `process` will see, so the structure
+        state (OHLCV ring, carried level book, sweep history) starts where a batch run over the
+        same bars would. Emits nothing and records no FeatureFrame. Each bar needs high/low/close;
+        `atr` is optional (it only feeds the distance of the bar itself, which is discarded).
+        Returns the number of bars replayed. F-131: without this, a store started mid-history
+        has no levels formed before its first bar, while batch does."""
+        for bar in bars:
+            scratch: Dict[str, Any] = {"atr": bar.get("atr", float("nan"))}
+            self._apply_causal_structure(scratch, bar)
+            if "liquidity_sweep" in scratch:
+                self._liquidity_sweep_history.append(int(scratch["liquidity_sweep"]))
+        return len(bars)
 
     def get_history(self, lookback: int) -> List[FeatureFrame]:
         """Return last N frames (most recent last)."""
@@ -168,10 +188,17 @@ class FeatureStore:
                 if key.startswith("_"):
                     continue
                 d[key] = val
+            # FM-025/026 from the carried book as it stood when this bar opened (F-131), through
+            # the same per-bar helper the batch series uses.
+            from features.causal_structure import liquidity_features_from_levels
+            _up, _dn = self._levels.nearest_active()
+            d.update(liquidity_features_from_levels(
+                closes[-1], atrs[-1], _up, _dn, decay_coeff=self._liq_decay))
+            _sweeps = self._levels.step(highs, lows, closes[-1],
+                                        struct.get("swing_high") == 1.0, struct.get("swing_low") == 1.0)
             if self._e01 is not None:
                 # FM-090..093 from the carried lifecycle (features.level_lifecycle owns the math).
-                d.update(self._e01.step(highs, lows, closes[-1],
-                                        struct.get("swing_high") == 1.0, struct.get("swing_low") == 1.0))
+                d.update(_sweeps)
         except Exception as exc:
             logger.warning("FeatureStore: causal structure failed (%s); leaving feeder values", exc)
 

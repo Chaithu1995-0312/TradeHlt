@@ -391,3 +391,13 @@ Belief Update / ROI / Goal: none (mechanics).
 Open Questions: tests/research/test_short_break_retest.py binding drift (EB-SBR source hashes pinned to older sources; needs a new binding); claude/elegant-dubinsky-a2b441 (June line, 296 conflicts) unmerged.
 Next Step: governance floor on semanticos_impl; then the reds.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: F-131 live FeatureStore level book carried across bars; training/live parity probe ported from origin/claude/happy-carson-hkmu2c
+Decision/Output: Merge review of the remaining unmerged branches for semantic alignment (user: hard constraint). happy-carson feature_contract.py, model contract gates and consumer_graph.py NOT ported: features/semantic_equivalence.py (ontology contract, evaluate_artifact_binding, require_artifact_compatible on Gaussian/BitNet/TradeNet loads) already covers them and a second contract hash would be split-brain; causal swings/vol regime already present (FC1-A). Ported only scripts/analysis/training_live_parity.py (SCR-535), adapted to corpus_store, schema v8 and feeder v3/v5 aliases, live store warmed with the batch warm-up bars, session compared through the FM-052 encoder. It found a real divergence: live FeatureStore rebuilt the nearest-active-level book (FM-025/026) from its 1,000-bar ring and forgot still-active older levels (9 of 2,922 XAUUSD bars). User authorized the fix. FeatureStore now carries LiveSweepState in both sweep modes, computes FM-025/026 via causal_structure.liquidity_from_levels (shared with the batch series), and gains warm(). XAUUSD M15 last 3,000 bars: 10 -> 0 of 79 features differ. Floor tests/test_training_live_parity.py 4 passed. 19 reds in the touched-area test files are all pre-existing (same set on HEAD 3e6866c8, replay-cert checked by swapping HEAD sources back). feature_math_lint NEW 0.
+Belief Update / ROI / Goal: Goal: live trades on the same feature meanings the models were trained on. Belief: live liquidity features silently diverged from batch once a level outlived the ring; now equal on the measured window. Knowledge ROI: high (latent live/paper defect, no backtest impact). Action: keep the probe as the alignment gate for the live boundary.
+Open Questions: before the first sweep batch publishes candles_since_sweep as NaN (F-128) while live LiveSweepState publishes 0.0 (pre-existing reds in tests/test_e01_sweep_semantics.py) - which side is intended; encode_session_ordinal maps numpy integer scalars to -1; feature-layer freeze pin has drifted on all 9 pinned files (pre-existing); live hook startup does not call FeatureStore.warm() yet.
+Next Step: user decision on the candles_since_sweep before-first-sweep meaning; wire warm() into live startup if wanted.
+---

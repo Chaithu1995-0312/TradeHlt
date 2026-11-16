@@ -6,7 +6,7 @@
 > This is the **canonical authority** the feature-expansion program (plan
 > `d-tradelatest-reports-ohlcv-lineage…`) defers to. Link, don't inline.
 >
-> Created: 2026-06-27 · Updated: 2026-10-27 · Status: living
+> Created: 2026-06-27 · Updated: 2026-11-16 · Status: living
 >
 > **Intent authority (higher than this topic for *why* engines exist):**  
 > [`docs/governance/MODEL_INTENT_AUTHORITY_REGISTER.md`](../governance/MODEL_INTENT_AUTHORITY_REGISTER.md)
@@ -445,6 +445,7 @@ Sits at the engine-scoring layer of [`docs/architecture/signal-flow.md`](../arch
 
 ## Discussion (filled in-session)
 
+- **2026-11-16 (F-131, live level book):** The live `FeatureStore` now carries the MKT-L01 level book across bars (`LiveSweepState`, both sweep modes) and measures FM-025/026 liquidity distance/pressure from it through `causal_structure.liquidity_from_levels`, the same per-bar helper the batch series uses. Before, it rebuilt the book from its `max_history` OHLCV ring and forgot still-active levels older than the ring. `FeatureStore.warm()` replays bars before the first processed bar. Probe `scripts/analysis/training_live_parity.py` (XAUUSD M15, 2,922 rows): 0 of 79 canonical features differ. Floor: `tests/test_training_live_parity.py`. Backtest unaffected.
 - **2026-10-27 (zone session model projection):** Zone input extraction uses the canonical session owner's name-to-ordinal map only when the model requests `session`. Rules retain named labels; numeric values, selected feature order and other fields keep existing behavior. This corrects the audited live-hook/FeatureStore join without changing canonical values, model artifacts or activation. Regression: `tests/test_zone_session_projection.py`.
 
 - **2026-10-27 (FR-243):** Canonical schema generation rejects duplicate vector names, and `SchemaObject` stores immutable model descriptors with detached list-shaped reads. Caller/read-view mutation cannot change declared features or stale the checksum; inconsistent descriptor dimensions raise. Model contracts retain their own names/order/dimension; no vector requirement is added to named rules or non-vector identities. Existing canonical identities/hashes remain unchanged. Regression: `tests/flow_review/test_fr_243.py`.

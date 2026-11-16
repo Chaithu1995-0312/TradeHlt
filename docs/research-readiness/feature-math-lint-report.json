@@ -11,7 +11,7 @@
       }
     ]
   },
-  "generated_at": "2026-11-11T12:24:36.097288+00:00",
+  "generated_at": "2026-11-16T03:47:48.245119+00:00",
   "known_present": [
     "d0c0f828c14df5f7"
   ],
@@ -235,7 +235,7 @@
     "dimensional_new_violations": 0,
     "dimensional_stale_pins": 0,
     "known_present": 1,
-    "modules_scanned": 148,
+    "modules_scanned": 153,
     "new_violations": 0,
     "registered_count": 157,
     "retired": 9,

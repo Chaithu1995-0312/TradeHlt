@@ -480,6 +480,24 @@ OVERLAYS: list[dict[str, Any]] = [
         ),
     },
     {
+        "path": "scripts/analysis/training_live_parity.py",
+        "category": "DIAGNOSTIC",
+        "lifecycle": "ACTIVE",
+        "implementation_status": "LOGIC_IN_SCRIPT",
+        "ttl_days": 180,
+        "purpose": (
+            "OBSERVATION_ONLY training/live parity probe (F-131): feeds batch FeaturePipeline rows "
+            "through live_engine_hook -> FeatureStore (warmed with the batch warm-up bars) and "
+            "reports every canonical feature that differs; exits 1 on any mismatch. Writes only --out."
+        ),
+        "task_refs": ["F-131", "SITS"],
+        "tests": ["tests/test_training_live_parity.py"],
+        "notes": (
+            "wontfix:reason=measurement instrument for the live boundary; run_parity is imported by "
+            "its floor test, no runtime consumer"
+        ),
+    },
+    {
         "path": "scripts/research/crt_range_rebuild_probe.py",
         "category": "DIAGNOSTIC",
         "lifecycle": "ACTIVE",

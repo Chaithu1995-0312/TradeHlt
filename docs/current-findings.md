@@ -214,6 +214,21 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 
 ## Findings (non-terminal)
 
+### F-131 · The live FeatureStore forgot still-active liquidity levels older than its OHLCV ring; it now carries the level book, and live equals batch on every canonical feature
+- Type: ARCHITECTURE
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Certain
+- Validated: 2026-11-16
+- Revalidate-by: 2027-02-14
+- Evidence: `src/core/feature_store.py` (`FeatureStore.__init__` carried `LiveSweepState`, `_apply_causal_structure`, `warm`); `src/features/level_lifecycle.py` (`LiveSweepState.nearest_active`, `_nearest_of`); `src/features/causal_structure.py` (`liquidity_from_levels`, `liquidity_features_from_levels`); probe `scripts/analysis/training_live_parity.py` (SCR-535); floor `tests/test_training_live_parity.py`.
+- Supersedes: —
+- Reversal: "Live FeatureStore re-derives the same causal structure from OHLCV history" (`FeaturePipeline.compute_liquidity_distance` docstring) -> it did not for FM-025/026: live rebuilt the nearest-active-level book from the `max_history` ring (1,000 bars on the active config), while batch keeps every level from the start of history until it is swept or broken.
+- Owner: user
+
+Found by porting the training/live parity probe from `origin/claude/happy-carson-hkmu2c` (2026-10-11), adapted to the corpus SSOT, schema v8 and the feeder's declared v3/v5 field aliases. XAUUSD M15, last 3,000 bars of `data/mt5/XAUUSD_M15.csv` (2026-04-08 03:30 to 2026-05-21 20:45 UTC, 2,922 compared rows), real live boundary (`live_engine_hook._build_ohlcv_and_auxiliary` -> `FeatureStore`). Before: 10 of 79 canonical features differed. 31 of the 40 `liquidity_distance` / `liquidity_pressure_score` mismatches, and all early-row structure mismatches, were the probe starting the live store at the first post-warm-up bar while batch built its book from bar 0; the other 9 were the defect (example: 2026-04-28 05:15, batch nearest support 4644.20, live none, because the level formed more than 1,000 bars earlier). The two `session` differences in the original probe were an encoding artifact (batch FM-052 ordinal vs live name, one-to-one on every bar) that the original probe silently skipped by coercing labels to NaN. Fix: the store carries one `LiveSweepState` level book across bars in both sweep modes and computes FM-025/026 from it through the same per-bar helper as the batch series; `FeatureStore.warm()` replays bars that precede the first processed bar. After: 0 of 79 features differ on the same 2,922 rows. Synthetic floor proves the ring-only form disagrees (non-vacuity) and the carried form matches batch with a 30-bar ring. Backtests are unaffected (they use the batch pipeline); the change reaches only the live/paper rail, which has no production loop (F-073). Not changed, reported: before the first sweep, batch publishes `candles_since_sweep` as unavailable (NaN, F-128) while live `LiveSweepState` publishes 0.0 (pre-existing reds `tests/test_e01_sweep_semantics.py`); `features.session_classifier.encode_session_ordinal` maps numpy integer scalars to -1. No authority, no G001, ACTIVE_VERSION unchanged.
+
 ### F-130 · The CRT thesis entered at its displacement close carries no direction beyond gold's drift (XAUUSD M15, 18 months, account C)
 - Type: ECONOMIC
 - Family: — (CRT spine entry object on the account route; not a registered research family)
