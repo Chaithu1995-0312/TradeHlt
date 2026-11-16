@@ -225,6 +225,16 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: none of the 21 not-don
 Open Questions: park the 21 not-done July stories; scope F-008 to the live rail.
 Next Step: user decisions, then item 5.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: User: keep the 21 not-done July stories pending; scope F-008 to the live rail ("fix it")
+Decision/Output: Queue unchanged (21 stay pending with their NOT_DONE verdicts). F-008 corrected in docs/current-findings.md and the CLAUDE.md Truths Index: "drift detected but not acted on" now reads "not acted on by the LIVE rail; the backtest pauses entries on HARD drift when feature_monitor.drift_regime_pause_enabled (true on active)". Evidence re-pointed: live_engine_hook.py:615 was stale -> :1106; added backtest_v2.py:4805 (hard_drift_veto + cooldown, :4758). Reversal field records CORRECTED old -> new; Validated 2026-11-16. Checked both rails read retest_depth/body_ratio/disp_strength, all in the 79-slot canonical vector. data/findings.jsonl re-exported (131); findings/citation/context/epistemic tests 47 pass. docs/intent_alignment_audit.md still says "F-008 drift unacted": point-in-time audit, left as history.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: backtest results are filtered by a drift pause that the live rail does not apply, so a backtest trade set is not the trade set live would take on the same bars. Knowledge ROI: medium. Action: carry into item 5 (one candle-to-sized-trade path).
+Open Questions: whether the live rail should apply the same pause (behaviour change, needs the user).
+Next Step: item 5.
+---
 📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
 Topic: Pinned research graph reproduction

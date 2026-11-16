@@ -55,16 +55,16 @@ git / dirty read `not recorded` / `None` for runs made before the manifest's pro
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-11-16 (IST)** — Active account switched C -> D (user: "Account D funded next is final"); tests isolated from the operator's kill-switch file
-  - next: user confirms D's limits and names which pending group to finish first.
-- **2026-11-16 (IST)** — D's limits confirmed; repeated asks gathered from the typed-message archive for a design/implementation gap discussion
-  - next: user picks the order.
 - **2026-11-16 (IST)** — Order agreed; coverage stories parked; account D pass odds simulated; backtest CLI gains --start/--end
   - next: item 2, one run record naming config, code, data and parent corpus.
 - **2026-11-16 (IST)** — Committed 5bf64a68 (hook ran, floor 973 passed); run manifest gains a provenance block
   - next: commit this, then item 4.
 - **2026-11-16 (IST)** — Item 4 — the generated status file (context/02_CURRENT_STATE.md) shows account, queue status and latest runs; regenerated after a month stale
   - next: commit, then item 5.
+- **2026-11-16 (IST)** — Audit of the 34 July-era pending stories (epics 2-9) against the code
+  - next: user decisions, then item 5.
+- **2026-11-16 (IST)** — User: keep the 21 not-done July stories pending; scope F-008 to the live rail ("fix it")
+  - next: item 5.
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 

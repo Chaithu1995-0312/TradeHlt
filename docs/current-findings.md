@@ -403,17 +403,17 @@ Scope: `backtest.htf_reset_exempt_displacement` is strictly required and false o
 - Owner:         user
 - Note:          SUPERSEDED 2026-06-11 — this finding is branch-inaccurate on `patch`. BOTH cited evidences are FALSE on the `patch` working tree: configs/production/ACTIVE_VERSION reads "v2_multi_2026_04 - deepdeektry" (NOT v4), and configs/promotion_log.jsonl contains NO v4_multi_2026_06 PROMOTED entry (only v2 PROMOTED rows through 2026-05-06, then two PROMOTION_FAILED). Git confirms ACTIVE_VERSION on `patch` went v1_multi_2026_03 (5897209) -> "v2_multi_2026_04 - deepdeektry" (eb64269) directly — v4 was NEVER active here and was NOT reverted. Root cause: v4_multi_2026_06.json requires CRTConfig fields (tp3_enabled, tp3_atr_multiplier, score_component_weights) absent from this pre-TP3 engine (src/config_layer/crt_engine_v2.py — zero matches), so v4 was promoted on a NEWER code line; loading it on `patch` raises "ConfigBuilder: unknown override key(s)". v4 self-documents this at configs/research/research_config_spine.json:37. F-007 holds ONLY on the TP3 code line, not on `patch`. See F-016. (Per docs/architecture/pipeline-linkage-spine-as-hypothesis.md §8.)
 
-### F-008 · Concept drift is detected but NOT acted on
+### F-008 · Concept drift is detected but NOT acted on — on the live rail only; the backtest pauses entries on HARD drift
 - Type:          RISK
 - Family:        — (not a market object; see docs/governance/research_family_registry.json)
 - Contract:      UNKNOWN
 - Status:        VALIDATED
 - Confidence:    Certain
-- Validated:     2026-06-02
+- Validated:     2026-11-16
 - Revalidate-by: 2026-11-29
-- Evidence:      src/runtime/live_engine_hook.py:615 (HARD drift -> logger.error "Trade signal unreliable", trade proceeds; no block/size-down/gate)
+- Evidence:      src/runtime/live_engine_hook.py:1106 (live: HARD drift -> logger.error "Trade signal unreliable", trade proceeds; no block/size-down/gate); src/runtime/backtest_v2.py:4805 (backtest: HARD drift with feature_monitor.drift_regime_pause_enabled -> "hard_drift_veto" rejection and a cooldown that rejects "drift_cooldown" for drift_cooldown bars, :4758)
 - Supersedes:    —
-- Reversal:      —
+- Reversal:      CORRECTED 2026-11-16: "detected but not acted on" (unscoped) -> "not acted on by the live rail". The original evidence cited only the live hook; backtest_v2 acts on HARD drift when feature_monitor.drift_regime_pause_enabled, which is true on the active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11. The live-rail conclusion is unchanged. Both rails read the same three inputs (retest_depth, body_ratio, disp_strength), all present in the canonical vector.
 - Owner:         claude
 
 ### F-009 · Per-instrument doctrine validated; global/multi configs underperform

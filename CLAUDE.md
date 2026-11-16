@@ -484,7 +484,7 @@ which is **authoritative on conflict**. This table is enforced ↔ the living do
 | F-004 | ARCH | BitNet is a hard-reject gate (score < 0.55) WHEN `use_bitnet` is enabled (score persisted; only the *adaptive* threshold is dormant) — but `use_bitnet:false` on active `v2_multi_2026_04`, so INERT on the active patch | Certain |
 | F-005 | ARCH | TradeNet v2 is BUILT but unwired — the fusion neural slot is a permanent stub | Certain |
 | F-006 | GOV | `config_integrity` is a REAL check but ORPHANED — it gates nothing at runtime | Certain |
-| F-008 | RISK | Concept drift is DETECTED but NOT acted on (no block / size-down) | Certain |
+| F-008 | RISK | Concept drift is DETECTED but NOT acted on by the LIVE rail (no block / size-down); the backtest pauses entries on HARD drift when `feature_monitor.drift_regime_pause_enabled` (true on active) — scope CORRECTED 2026-11-16 | Certain |
 | F-009 | GOV | Per-instrument doctrine validated; global / multi configs underperform | Likely |
 | F-010 | RISK | Headline ROI is BACKTEST-only; live PnL (ExecutionPlanner + UltronRiskGate) UNVERIFIED *(OPEN)* | Likely |
 | F-011 | ECON | OOS persistence is real but small; persistence ≠ discrimination *(DURABLE)* | Likely |
