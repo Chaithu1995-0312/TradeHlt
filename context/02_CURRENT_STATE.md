@@ -22,7 +22,7 @@
 
 ## Queue status (multi_llm/build_queue.jsonl)
 
-- done: 84, in_progress: 12, open: 1, parked: 130, pending: 405, testing: 1
+- done: 92, in_progress: 12, open: 1, parked: 130, pending: 396, superseded: 1, testing: 1
 
 In progress / testing / open:
 
@@ -55,8 +55,6 @@ git / dirty read `not recorded` / `None` for runs made before the manifest's pro
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-11-16 (IST)** — F-132 merge of the three unmerged phase changes found in other worktrees (user: "All 3")
-  - next: user decision on how to measure the ledger effect (slice option or clock-identity record for a short corpus).
 - **2026-11-16 (IST)** — Active account switched C -> D (user: "Account D funded next is final"); tests isolated from the operator's kill-switch file
   - next: user confirms D's limits and names which pending group to finish first.
 - **2026-11-16 (IST)** — D's limits confirmed; repeated asks gathered from the typed-message archive for a design/implementation gap discussion
@@ -65,18 +63,20 @@ git / dirty read `not recorded` / `None` for runs made before the manifest's pro
   - next: item 2, one run record naming config, code, data and parent corpus.
 - **2026-11-16 (IST)** — Committed 5bf64a68 (hook ran, floor 973 passed); run manifest gains a provenance block
   - next: commit this, then item 4.
+- **2026-11-16 (IST)** — Item 4 — the generated status file (context/02_CURRENT_STATE.md) shows account, queue status and latest runs; regenerated after a month stale
+  - next: commit, then item 5.
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 
 The first pending stories in queue order. Status is as recorded in the queue; it is not checked against the code.
 
-- `STORY-2.1` (Epic 2) Wire `capital_management` into UltronRiskGate · conf 85%
-- `STORY-2.2` (Epic 2) Remove `data_ingestion` Config Section · conf 95%
-- `STORY-2.3` (Epic 2) Wire or Remove `gate_intelligence` · conf 60%
-- `STORY-2.4` (Epic 2) Verify StrategyOrchestrator Invocation · conf 75%
-- `STORY-2.5` (Epic 2) Wire `regime_fusion_weights` into FusionEngine · conf 70%
-- `STORY-3.1` (Epic 3) Registry Schema + Python Module · conf 90%
-- `STORY-3.2` (Epic 3) Seed Registry from Codebase · conf 85%
-- `STORY-3.3` (Epic 3) CLI Query Tool · conf 90%
-- `STORY-3.4` (Epic 3) Registry Report Generator · conf 85%
 - `STORY-3.5` (Epic 3) Findings Applier Module · conf 75%
+- `STORY-3.6` (Epic 3) Validate Finding Directives via Backtest · conf 70%
+- `STORY-4.1` (Epic 4) Create `TradingDomain` Abstract Base Class · conf 90%
+- `STORY-4.2` (Epic 4) Implement `CryptoSpotDomain` · conf 85%
+- `STORY-4.3` (Epic 4) Implement `ForexDomain` (Dormant â†’ Extant) · conf 70%
+- `STORY-4.4` (Epic 4) Create Domain Stubs · conf 95%
+- `STORY-5.1` (Epic 5) Create `TradingStyle` Abstract Base Class · conf 90%
+- `STORY-5.2` (Epic 5) Classify 10 Existing Strategies Under Styles · conf 75%
+- `STORY-5.3` (Epic 5) Add TrendFollowing Style + MA_Cross Strategy · conf 80%
+- `STORY-5.4` (Epic 5) Style-Scoped Engine Completeness Check · conf 60%

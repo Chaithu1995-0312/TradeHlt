@@ -215,6 +215,16 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: one Compile now answer
 Open Questions: whether to audit the July pending stories against code so NEXT_10 is real; the 5 newest runs carry no git head (made before provenance existed).
 Next Step: commit, then item 5.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Audit of the 34 July-era pending stories (epics 2-9) against the code
+Decision/Output: Committed c7a9be53 (status file). Audited the 34 stories still pending in epics 2-9 of multi_llm/build_queue.jsonl. Their acceptance criteria only check the story record itself, so each was judged on whether the work it names exists in source. Verdicts written onto each story as audit_2026_11_16 {verdict, evidence}: DONE 8 (2.1 Ultron reads capital_management via AccountRules; 2.3 gate_intelligence wired on the live rail, defects = F-113; 2.4 StrategyOrchestrator runs in backtest since F-126 and EngineRunner reads consensus; 2.5 FusionEngine reads regime_fusion_weights; 3.1-3.4 framework registry, seed, query, report exist) -> status done. SUPERSEDED 1 (2.2: data_ingestion section is now read by historical_fetcher and dashboard_api; removing it would break them) -> status superseded. NOT_DONE 21 (3.5-3.6, 4.1-4.4 domain layer, 5.1-5.4 styles, 6.1-6.5 n8n, 7.1-7.3 Claude gate, 8.2 PortfolioAllocator, 9.3-9.4): files they create do not exist; left pending. UNCLEAR 4 (8.1 no Ultron enable flag exists, Ultron is live-rail only per F-103; 8.3 see below; 9.1/9.2 no checkable condition): left pending. Status file regenerated; NEXT_10_STEPS now starts at STORY-3.5.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: none of the 21 not-done stories touches the account D trade path; they are architecture ideas from July (domain classes, style classes, n8n, Claude gate). Possible TruthConflict: F-008 says drift is detected but not acted on, citing the live hook only; backtest_v2 now pauses entries on HARD drift (feature_monitor.drift_regime_pause_enabled true on the active config) while the live hook still only logs. Not edited; scoping a VALIDATED finding needs the user. Knowledge ROI: medium. Action: user decides whether to park the 21 and whether F-008 gets a rail scope.
+Open Questions: park the 21 not-done July stories; scope F-008 to the live rail.
+Next Step: user decisions, then item 5.
+---
 📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
 Topic: Pinned research graph reproduction
