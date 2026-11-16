@@ -105,7 +105,10 @@ no closing fill, realised PnL or `TRADE_STOPPED`/`TRADE_TP2` outcome. The handov
 requires matching identity, opening bar/time, OPEN status and zero realised/partial
 PnL; it cannot cancel an older or partly realised position. Under the user's
 2026-10-31 EQV-01 choice, actual EngineRunner fusion vetoes use the same refusal
-event and reset; the `admission_reason` retains the `engine_runner:` prefix. The
+event and reset; the `admission_reason` retains the `engine_runner:` prefix. On a
+fusion veto the metadata also carries an optional `gate_values` (2026-11-16,
+observation only): the scalar outputs the gate reported plus its two `dual_votes`;
+the key is absent when the gate raised instead of answering. The
 configured explicit bypass remains a pass. Coverage: `tests/test_journal_refusal_lifecycle.py`,
 `tests/test_fusion_veto_lifecycle.py`.
 

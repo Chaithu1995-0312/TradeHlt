@@ -597,6 +597,12 @@ class EngineRunner:
             "regime": (gate_result or {}).get("regime"),
             "selected_engine": ((gate_result or {}).get("selected") or {}).get("engine"),
             "reject_stage": reject_stage,
+            # 2026-11-16 (observation only): the two dual-engine votes the regime gate chose
+            # between, so a refusal such as regime_range_no_direction carries its own numbers.
+            # None when the refusal happened before the dual engines ran.
+            "dual_votes": ({name: {"score": vote.get("score"), "direction": vote.get("direction")}
+                            for name, vote in dual_results.items() if isinstance(vote, dict)}
+                           if dual_results else None),
         }
 
     # ------------------------------------------------------------------

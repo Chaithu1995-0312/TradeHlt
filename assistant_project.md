@@ -195,8 +195,6 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: with no time limit, D 
 Open Questions: the run identity names the slice's sha, not the parent corpus (the parent is only in the slice sidecar and the config dump); governance floor result pending at time of writing; nothing committed.
 Next Step: item 2, one run record naming config, code, data and parent corpus.
 ---
-
----
 📝 SESSION LOG ENTRY
 Date: 2026-11-16 (IST)
 Topic: Committed 5bf64a68 (hook ran, floor 973 passed); run manifest gains a provenance block
@@ -204,8 +202,6 @@ Decision/Output: (1) Commit 5bf64a68 on semanticos_impl, 12 files, made with the
 Belief Update / ROI / Goal: Goal: pass account D. Belief: a run can now be traced back to its code commit, its command, and the full corpus behind a window from one file. Knowledge ROI: medium. Action: item 4, one generated status page.
 Open Questions: run_ids still three per run (F-101, recorded not fixed); dashboard selection sentence has the same alignment wording error; tests for this change still running at time of writing.
 Next Step: commit this, then item 4.
----
-
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-11-16 (IST)
@@ -215,8 +211,6 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: one Compile now answer
 Open Questions: whether to audit the July pending stories against code so NEXT_10 is real; the 5 newest runs carry no git head (made before provenance existed).
 Next Step: commit, then item 5.
 ---
-
----
 📝 SESSION LOG ENTRY
 Date: 2026-11-16 (IST)
 Topic: Audit of the 34 July-era pending stories (epics 2-9) against the code
@@ -224,8 +218,6 @@ Decision/Output: Committed c7a9be53 (status file). Audited the 34 stories still 
 Belief Update / ROI / Goal: Goal: pass account D. Belief: none of the 21 not-done stories touches the account D trade path; they are architecture ideas from July (domain classes, style classes, n8n, Claude gate). Possible TruthConflict: F-008 says drift is detected but not acted on, citing the live hook only; backtest_v2 now pauses entries on HARD drift (feature_monitor.drift_regime_pause_enabled true on the active config) while the live hook still only logs. Not edited; scoping a VALIDATED finding needs the user. Knowledge ROI: medium. Action: user decides whether to park the 21 and whether F-008 gets a rail scope.
 Open Questions: park the 21 not-done July stories; scope F-008 to the live rail.
 Next Step: user decisions, then item 5.
----
-
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-11-16 (IST)
@@ -235,8 +227,6 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: backtest results are f
 Open Questions: whether the live rail should apply the same pause (behaviour change, needs the user).
 Next Step: item 5.
 ---
-
----
 📝 SESSION LOG ENTRY
 Date: 2026-11-16 (IST)
 Topic: Item 5 started — read-only map of where a candle becomes a sized trade, per rail (discussion only)
@@ -245,8 +235,6 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: sizing and account rul
 Open Questions: confirm engine rail as the one path; overall-floor gate at admission; what the hand-execution sheet must carry.
 Next Step: user decision.
 ---
-
----
 📝 SESSION LOG ENTRY
 Date: 2026-11-16 (IST)
 Topic: Hand-execution sheet from the engine path (user: "Hand execution continue")
@@ -254,6 +242,47 @@ Decision/Output: New src/research/hand_execution.py + thin CLI scripts/live/hand
 Belief Update / ROI / Goal: Goal: pass account D. Belief: the engine path can now hand the user one sized, gated order with no second pricing path involved. It cannot yet do so on today's bars: the newest admitted XAUUSD corpus ends 2026-11-06. Knowledge ROI: high. Action: fresh bars (MT5 fetch + a clock record) are the next blocker for real use.
 Open Questions: fetching bars up to the latest closed bar and admitting them; 3 of 5 engine trades refused by gates in that window (worth a look given trade count); entry is the confirmation bar's close, so a hand fill happens one bar later at a different price.
 Next Step: commit; then the fresh-bars step on the user's go.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Which FM values run_20261112_143020 recorded (read-only census of the run's files)
+Decision/Output: 81acbe3f landed (hand-execution sheet; floor 973 passed). Census of run_20261112_143020 (XAUUSD M15 2026-08-06..11-06, active config), names mapped to FM ids through features.registry.load_ontology (285 FM ids registered). Recorded: (a) per bar, logs/bar_structure/run_20261112_143020/XAUUSD_bar_structure.jsonl, 6,072 rows (78 WARMUP + 5,994 LIVE): all 79 canonical vector slots under `features`, plus atr_abs, CRT / parent / HTF / objective state and SMC zone prices; (b) per engine event, XAUUSD_events.jsonl: displacement_retrace (FM-027 name), displacement_atr_ratio (FM-028), body_ratio, momentum_score, session, double_sweep, sweep_detected, candles_since_sweep at 21 state transitions, 14 soft-confirmation starts and 5 trade opens; (c) per closed trade, XAUUSD_trades.csv, 2 rows: the 79 slots at entry + live_atr / live_ema_fast / live_ema_slow + cached_*; (d) telemetry: soft-confirmation score, threshold and decision distance for 14 evaluations. Not recorded as values: 204 of 285 ids by name (52 decision-chain formulas, 52 thresholds, 32 source inputs such as bid/ask, 37 derived metrics, 13 rolling indicators, 11 structural states, 7 other). The 3 journal refusals carry only a reason string; the gate values behind them (decision score, regime governor) are not in the run. Name-level caveat, not re-verified today: on this config the slots named ema_spread / momentum_score, the four sweep slots and retest_depth carry the unit-corrected / lifecycle identities (F-114, F-117), so a name-to-id map reads their legacy ids.
+Belief Update / ROI / Goal: Goal: pass account D. Belief: the run already holds every vector slot for every bar, so "what did the features say when a trade won or was refused" is answerable from files that exist; what is missing is the decision-side numbers at the gates. Knowledge ROI: medium. Action: user chooses a monitor view or recording the gate values.
+Open Questions: which view the user wants to monitor; whether to record gate values at refusal.
+Next Step: user decision.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Continued Codex 11-16 session: common trading-concept meanings compared with the repo's actual detection rules (read-only)
+Decision/Output: Compared the ontology (`configs/formulas/market_ontology.yaml`) and `src/features/smc/*.py` against Codex's concept table. Matches the common meaning: body/range/wicks/ratios (FM-001..012), OB (last opposite candle before a break event), FVG (3-candle gap), breaker (OB closed through and polarity flipped), rejection block (wick of a confirmed swing), PDH/PDL (last closed D1 parent), EQH/EQL (2 swings within 0.1 x absolute ATR among the last 8). Differs from the common meaning, no defect claimed: FM-055/056 higher_high/lower_low = the bar's high/low beyond the latest confirmed swing (an excursion, not a pivot sequence); FM-057 BOS / FM-083 CHoCH are STATES that hold while the close is beyond the swing, whereas the zone finders use break EVENTS (`_find_break_events`), and CHoCH is defined against the EMA trend_bias, not the swing structure; FM-021 retest_depth measures distance to ema_fast, not to the retested level; FM-020 disp_strength has no direction while the CRT DISPLACEMENT state does (F-074); the mitigation block = the OB body zone after the outer zone is touched, and the docstring calls that "standard" but this is UNVERIFIED (common ICT usage ties it to a failure swing). Active config: sweep_semantics=e01_lifecycle, double_sweep = both sides within 5 bars. No edits to code or config.
+Belief Update / ROI / Goal: Goal: know what each FM field actually detects before trusting it in an entry rule. Belief: the zone detectors follow common SMC definitions; the structure-label names (HH/LL/BOS/CHoCH/retest) suggest more than the code does. [CORRECTED 2026-11-16: these were already documented, in the ontology `semantics.description` of FM-055/056/057/083/021/020 and as RECORDED divergences in `concept_contracts.yaml` for retest, displacement and the mitigation name; the only undocumented gap was the "standard" claim in the mitigation.py docstring, recorded in the next entry.] Knowledge ROI: medium. Action: decide whether to rename or document those fields; no behaviour change without authorization.
+Open Questions: Should HH/LL/BOS/CHoCH get pivot-sequence/event identities, or should only their documentation change?
+Next Step: User decision; any change goes through the construction protocol as a new registered FM plus a version bump (no flags).
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Recorded the gaps between the common concept meanings and the repo definitions (user: "Document the gaps")
+Decision/Output: Checked existing records before writing. Already documented, so left unchanged: HH/LL (FM-055/056 descriptions: "not a newly confirmed higher-high sequence"), BOS (FM-057: location state, distinct from a break event), CHoCH (FM-083: against-EMA-bias proxy, distinct from swing-sequence CHoCH), retest_depth (FM-021 note plus the MKT-Z06 divergence), displacement name (MKT-E04 divergence), mitigation name (MKT-Z05 divergence). Newly recorded: one MKT-Z05 `ob_body_zone` divergence in `configs/formulas/concept_contracts.yaml`. The `mitigation.py:3-4` docstring calls the zone the "standard ICT/SMC" meaning; that claim is UNVERIFIED, and common usage ties a mitigation block to a failure-swing order block, which the repo does not register. Code is not edited (semantic-os rule C: fixing is a separate change). Regenerated `HtmlArtifacts/mkt_semantic_formulas.html` with `build_definition_pages.py --write`; the diff is only this divergence. Checks: validate_all() == []; MKT-Z05 grounds; GREEN_FLOOR 972 passed / 1 failed (the stale page, then fixed; test_definition_pages 11/11).
+Belief Update / ROI / Goal: Goal: trust FM names only as far as the records support them. Belief: the repo already separated most of these names from their common meanings; my earlier summary overstated the gap (corrected at source in the previous entry). Knowledge ROI: low-medium. Action: no renames needed; the docstring wording is optional cleanup.
+Open Questions: Should the mitigation.py docstring drop the word "standard"? (code-comment change, separate approval)
+Next Step: User decision on the docstring; commit the explicit paths only (concept_contracts.yaml, mkt_semantic_formulas.html, assistant_project.md), and only if asked.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: User asked for the next step after the concept-gap record
+Decision/Output: No code or config change. Re-read the end of the Codex rollout (`rollout-2026-11-16T17-52-30-01a1e44f…`): it ends on the common-meaning table and states no further plan, so the audit thread has no open item of its own. State of this session's work: three files modified and uncommitted (`configs/formulas/concept_contracts.yaml`, `HtmlArtifacts/mkt_semantic_formulas.html`, `assistant_project.md`); `src/features/smc/mitigation.py` untouched. Recommended order given to the user: (1) commit those three paths, (2) optional docstring reword, as a separate approved change.
+Belief Update / ROI / Goal: Goal: close this thread without leaving uncommitted records beside other sessions' work. Belief: the name-vs-meaning audit is finished; further naming work has low ROI. Knowledge ROI: low. Action: commit, then stop on this thread.
+Open Questions: Commit now? Reword the mitigation.py docstring?
+Next Step: User decision.
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-16 (IST)
+Topic: Commit of the working tree (user: no other sessions are working) + check for bugs
+Decision/Output: Reviewed every uncommitted change before staging. (1) An unlogged code change was in the tree, the follow-up to the earlier "record gate values at refusal" question: `CRTEngine.reject_unbooked_trade` takes an optional `gate_values` and writes it on the `TRADE_ADMISSION_REJECTED` event; `EngineRunner` adds `dual_votes` (score and direction of the two dual-engine votes) to its result; `BacktestRunner` passes the gate's scalar outputs plus `dual_votes` on a fusion veto. Observation only: no decision reads the new keys, `gate_values` defaults to None and the key is absent when the gate raised. The ontology `file_sha256` pins for the three files were already re-pointed and match the files on disk (sha256 checked). Doc sync: `docs/architecture/event-taxonomy.md` now names the optional `gate_values` key. (2) Tests: `tests/test_journal_refusal_lifecycle.py` + `tests/test_fusion_veto_lifecycle.py` give 22 failed; the same 22 fail with the three source files reverted to HEAD (stash, run, pop; diff restored and re-checked), so the red is pre-existing and not caused by this change. Symptom: the full-run fixtures open 0 trades under ACTIVE_VERSION `v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11`, so the refusal path they assert on is never reached; which config change caused it is UNVERIFIED. `tests/test_engine_runner_dual_gate.py` + `tests/test_engine_runner_rr_fusion.py` pass. Consequence: the new `gate_values` recording has no passing end-to-end test today. (3) Commit batches: A = refusal gate values (3 src files, ontology pins, event-taxonomy, this log); B = concept-gap record (concept_contracts.yaml, mkt_semantic_formulas.html); C = second-low forward records (3 files under userinvestigation/second_low_algo). Not staged: 5 files that show as modified with no content difference (line endings only), `.playwright-mcp/`, `.codex-remote-attachments/`, and 5 untracked parquet result files.
+Belief Update / ROI / Goal: Goal: pass account D; know why the gate refuses. Belief: refusals can now carry the gate's own numbers, but the tests that would prove it end to end are red for an unrelated, older reason. Knowledge ROI: medium. Action: repair those 22 tests next (find why the fixture no longer opens a trade), then add one assertion on `gate_values`.
+Log rotation (same turn): the first commit attempt was refused by the floor (`test_session_log_entry_count_is_bounded`, 31 entries > cap 30; everything else 972 passed); `rotate_session_log.py` moved the 11 oldest entries to `docs/analysis/session-log-archive/session-log-2026-11-14_to_2026-11-15.md` (dry-run first), then the commit was retried.
+Open Questions: Repair the 22 refusal tests? Reword the mitigation.py docstring?
+Next Step: User decision.
 ---
 📝 SESSION LOG ENTRY
 Date: 2026-11-15 01:38 IST
@@ -284,92 +313,4 @@ Decision/Output: review_ohlcv_clocks.py --review data/mt5/W2026-08-07_to_2026-11
 Belief Update / ROI / Goal: Goal: pass the trial. Belief: line A supplies the trade count (7.4 per 14 days vs 0.30 on the engine rail) and passed 19% of windows on this in-sample window with no breach, but loses money (win rate below break-even; the short side's profit is gold's fall). A pass is variance, not edge. Knowledge ROI: medium. Action: any live use is the user's hand-placed decision; the tool must be re-run on each new bar.
 Open Questions: clock-registry edit uncommitted; live trial state unread (connector expired); no day-by-day signal runner exists for new bars.
 Next Step: user decision — commit the clock record; whether to build a daily signal runner for line A.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-15
-Topic: Trial-merge of every branch not yet in semanticos_impl; conflict census
-Decision/Output: 9 unmerged branches trial-merged (git merge --no-commit, aborted) in D:\Tradelatest-merge-tmp at 45fe8feb. Clean: lane/mc-d0a-base (merged as 6abf174d, no tree change). Conflicting, NOT merged: codex/crt-b3-continuation (7 files), lane/fr86-codex2 (12), lane/wp84-lb (11), lane/wp84-lc (13), lane/wp84-le (10), lane/wp84-lf (24), codex/crt-replay-match-design (16 of 521 changed), claude/elegant-dubinsky-a2b441 (296, branch from 2026-06-26, 554 commits behind). Excluded by rule: backup/pre-env-scrub-20260702, snapshot/tree-restore-2026-08-19. Nothing pushed.
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: which side wins per conflicting branch; elegant-dubinsky is a June line whose merge would touch ACTIVE_VERSION and production configs.
-Next Step: user decides per branch; resolve one at a time, floor after each.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-15
-Topic: Merge of the remaining branches into semanticos_impl; SEM-039 reviewed lifecycle ported by hand
-Decision/Output: Merged lane/mc-d0a-base (no tree change), codex/crt-b3-continuation, lane/fr86-codex2, lane/wp84-lb/lc/le/lf (semanticos_impl side kept on every clash; net new content = two flow_review notes + log lines; stale s04_stat_arb key list and duplicate CRT_CONSTRUCTION_POLICY registry row removed; tests/test_gaussian_impl_switch.py stays deleted). codex/crt-replay-match-design: 491 new files merged; its reviewed_next_quote lifecycle (SEM-039 there) rebuilt by hand onto the current crt_engine_v2 / backtest_v2 / crt_bar_driver (opt-in; active config unchanged), the branch's allowed_sessions widening applied to v2_htfcrt_2026_08 only, DEX-10 concept contract added, reviewed_next_quote declared an opt-in DEX-03 value. Id collisions: branch SEM-039 -> SEM-042 (reviewed lifecycle), this tree's volatility_time_scaling SEM-040 -> SEM-043 (SBR keeps SEM-040, sealed binding names it). Decision-chain pins re-stamped (72 producer hashes + 3 source-surface hashes) after review: legacy path unchanged, new code only under entry_semantics=reviewed_next_quote. Dataset record XAUUSD_MT5_FRESH_20260921_20261012 given provider/broker/clock_id (same fetcher family as W20260803); its corpus csv (sha256 ce0f63f0, 84,948 bytes) copied from the codex worktree into the gitignored data/mt5. tests/test_reviewed_lifecycle.py 35 passed. Not verified: a full active-config backtest ledger comparison.
-Belief Update / ROI / Goal: none (mechanics).
-Open Questions: tests/research/test_short_break_retest.py binding drift (EB-SBR source hashes pinned to older sources; needs a new binding); claude/elegant-dubinsky-a2b441 (June line, 296 conflicts) unmerged.
-Next Step: governance floor on semanticos_impl; then the reds.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14 20:47 IST
-Topic: FM dependency graph reconciliation
-Decision/Output: Accepted verified 37-reference baseline; exported 422 dependency rows, 52 parameter links and 8 audited exclusions. All 32 edge-omitted owners are declared; 24 decision producers located; 47 policies loaded and 5 retired roles refused.
-Belief Update / ROI / Goal: Owner absence in an edge table is not missing implementation. Static graph is acyclic; numeric pipeline execution remains incomplete.
-Open Questions: Consistent historical/current execution identity and complete producer state/input contracts.
-Next Step: Resolve those execution contracts before claiming runtime coverage.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14 13:59 IST
-Topic: FM-025 definition resolved
-Decision/Output: Updated FM-025 to revision 3 using previous-bar active swing levels only. Removed BOS from current equation inputs: 36 bindings and 1 explicit exclusion. Engine code unchanged.
-Belief Update / ROI / Goal: Focused checks passed; three broader repository checks remain red. Definition resolved; trading edge unproven.
-Open Questions: None for this reference choice.
-Next Step: Freeze source and verify recorded exits before fitting.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14 13:40 IST
-Topic: Resolve equation inputs
-Decision/Output: Bound 36 of 37 references and attached 8,848 recorded FM values. Applied learned modeling principles to the design; no pretrained market records or fitted coefficients were added.
-Belief Update / ROI / Goal: Source bindings are explicit; semantic acceptance and predictive validation remain separate.
-Open Questions: FM-025 active swing levels only, or a separately defined BOS reference?
-Next Step: Settle that definition and verify producer parity before fitting.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14 02:57 IST
-Topic: CRT/FM equation and FundedNext tool design
-Decision/Output: Saved the design, glossary, 285-ID inventory and 482 dependency references in Downloads/CRT-FM-equation-2026-11-14/design-v2. Reconciled four booked trades. No engine changes or model fit.
-Belief Update / ROI / Goal: Equation structure is defined; a profitable edge and trial-pass probability remain unproven.
-Open Questions: Live account status, broker clock, current costs and missing FM observations.
-Next Step: Pin source, reproduce booked exits, then replay 17 valid admission-rejected plans.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: Killed-setup geometry sweep, clean-2R lifecycle decode, and parent CRT × M15 stage × FM stability scan (2-yr XAUUSD run_20261113_075126; scratchpad scripts, no repo code changed)
-Decision/Output: (1) 15 geometries on the 56 soft-conf setups: off_session-killed vs random flips sign with stop definition (sweep ≈ control; displacement stop 45.5% vs ~29%, n=11; 1×ATR below control) — noise. (2) Clean 2R (TP2 before SL, 1×ATR stop, gross): 23,648/71,142 = 33.2%, median 6 bars to TP2; every H4 parent state / bias / HTF state / M15 stage 30–35%; 87.2% of winners have no H4 bias, 46.8% no same-dir setup in prior 32 bars. (3) FM scan: 67 FM values × 2 directions × 15 lifecycle contexts = 1,514 tests, 6 time folds, 40-bar horizon; sign-stable in all folds 53 vs ~47 expected by chance; only 3 with every fold |AUC−0.5| ≥ 0.02, best AUC 0.558 (mitigation_block_distance, short, H4 C2 + M15 EXPANSION, n=2,084). Base long 34.7% / short 29.9% (drift).
-Belief Update / ROI / Goal: Goal: an FM-conditioned lifecycle rule worth building. Belief: no FM value, alone inside any parent/stage context, stably separates clean 2R winners — consistent with F-086/F-097. Knowledge ROI: medium (closes single-feature × lifecycle conditioning on this window). Action: do not wire any of these into the engine.
-Open Questions: only single-feature rank tests; no interactions; 1×ATR proxy stop; gross; in-sample; units overlap.
-Next Step: user decision.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: Combination model — 67 FM values + 17 parent-CRT/M15-stage fields -> P(clean 2R), walk-forward (2-yr XAUUSD, scratchpad fm_model_walkforward.py; no repo code changed)
-Decision/Output: Expanding walk-forward over 6 time folds (5 test folds, 40-bar embargo), 1×ATR stop, 2R, 40 bars, gross; circular-shift permutation null (2,000 shifts). OOS AUC: long trees 0.518 (p=0.016), long logistic 0.514 (p=0.044), short trees 0.535 (p=0.0005), short logistic 0.529 (p=0.002). Top 10% by score: long 37.4% win / +0.132R (base 34.7% / +0.071R); short 34.2% / +0.033R (base 30.4% / −0.068R). Per-fold top-decile mean R negative in 2 of 5 folds for trees in both directions; top 1% not better than top 10%. Ran on CPU (~3 min): no local CUDA (torch 2.14.0+cpu, no nvidia-smi); Kaggle T4 not used — workload too small to need it and it would require uploading the corpus.
-Belief Update / ROI / Goal: Goal: a stable FM-conditioned entry rule. Belief: combinations carry real but very small information (Authority-Ladder rung 1), not stable per fold and not shown to clear costs — consistent with F-086 (information exists, value does not). Knowledge ROI: medium. Action: do not wire a model into the engine on this evidence.
-Open Questions: net of measured cost untested; proxy stop not the engine's; model hyperparameters untuned (deliberately); 2026-08..11 window unspent for this model.
-Next Step: user decision — net-of-cost check + one-shot test on the 2026 window, or stop.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: AST + run-trace audit of the H4 parent -> M15 CRT -> trade chain (read-only; scratchpad chain_ast_audit.py / chain_trace_audit.py; no repo code changed)
-Decision/Output: (1) validate_decision_chain_registry(): 0 errors over the 12 pinned files. (2) 31 expected call links: 25 direct in the AST; 6 not matched by name and resolved by reading source (predicates imported under `_swept_high/_swept_low/_directional_impulse` aliases at parent_crt.py:50-53; driver -> ParentCRTFeed.push -> on_parent_close at parent_crt_feed.py:147; process_candle -> constructor.step (crt_engine_v2.py:4336) -> _range_sweep_founding -> detect_sweep / try_range_to_sweep at crt_constructor.py:250/306). process_candle receives parent_state/parent_objective/bar_features from CRTBarDriver.process (crt_bar_driver.py:404). (3) Broad-except census: iter_steps has 22 broad handlers; per-bar loop (backtest_v2.py:4137-5090) has 9 — 2 fail-closed (FR-012 :4601, FR-008 :4743), 1 documented fail-open with bare pass (:4683 orchestrator consensus), 1 counted (:4440), 5 silent on trade-record annotation (:4247, :5000, :5067 pass; :4873, :4922 debug). EngineRunner.run :904 falls back from fusion.evaluate to compute() on any exception (warning only). (4) Trace, runs run_20261113_075126 (2-yr) and run_20261113_064045 (3-mo): 0 illegal transitions, 0 continuity breaks in events, timestamps/candle_index monotone, all events VERIFIED with one run id and one package hash, every BEGIN_SOFT_CONF has one decision (56 and 14), every TRADE_OPENED has a terminal event, ledger rows = opened − admission-rejected (4 and 2), 0 ledger geometry violations. Sidecar state breaks (101 / 13 bars) all coincide with a RESET event on that bar (session gap or HTF change). (5) DEFECT in the sidecar label: `crt_trade_open = bool(state.active_trade)` (bar_structure_snapshot.py:644) stays true after a trade closes because the engine never clears active_trade (stated at crt_engine_v2.py:3755); 15,088 of 35,668 live bars read "open" with status STOPPED / STOPPED_STRUCTURAL / TP2 against 4 ledger trades lasting 1-5 bars. Engine decisions check status in (OPEN, TP1), so decisions are not affected; the comment "null when flat" at :645-646 is wrong.
-Belief Update / ROI / Goal: Goal: a trustworthy chain trace. Belief: chain wiring, pins and event trace are clean; the per-bar sidecar's trade-open flag is not usable as-is. Knowledge ROI: medium. Action: do not read crt_trade_open without also checking crt_trade_status.
-Open Questions: name-based call graph cannot see aliased imports or dispatch tables, so the "never referenced" list is unverified; F-105's remaining-count wording not yet updated with this census; :4683 has no failure counter (F-126 class).
-Next Step: user decision on fixing the sidecar flag and updating F-105.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: Fix sidecar `crt_trade_open` (user: "Fix defect")
-Decision/Output: src/runtime/bar_structure_snapshot.py `_crt_block`: `crt_trade_open` is now `active_trade is not None and status in ("OPEN", "TP1")` (the engine's own liveness test) instead of `bool(active_trade)`; the wrong "null when flat" comment is replaced — the other crt_trade_* fields still keep the last trade's geometry and closed status. Tests added in tests/test_bar_structure_snapshot.py (6 statuses + never-built case); file 19 passed. Related suites: 96 passed, 9 failed in tests/test_strategy_order_boundary.py — the same 9 fail with the committed file restored, so pre-existing and unrelated. Applied to the existing 2-year sidecar by status, the flag would read open on 25 bars (was 15,088 of 35,668). Observation-only output: no decision path reads this flag. Existing sidecar files are not regenerated.
-Belief Update / ROI / Goal: Goal: a trustworthy per-bar trace. Belief: the trade-open flag now matches the engine's liveness rule. Knowledge ROI: low-medium. Action: none further.
-Open Questions: the 17 admission-rejected trades still read open for their single bar (engine state at snapshot time); 9 pre-existing order-boundary failures untriaged; F-105 wording not updated; nothing committed.
-Next Step: user decision on commit.
----
-📝 SESSION LOG ENTRY
-Date: 2026-11-14
-Topic: Design discussion (chat only, no design files) — complete H4 parent -> M15 -> trade -> account -> FundedNext chain, abbreviations, and the pass-probability goal
-Decision/Output: Read-only probes. (1) FundedNext Free Trial rules re-read on the help page (article 8902893): target 5%, 3 trading days, 14 calendar days from the first trade, daily loss 5% reset after server midnight, max loss 10%, EAs not permitted, one trial at a time and another after it is disabled, reward = 5% CFD coupon valid 14 days. Account tools of the FundedNext connector returned AUTH_EXPIRED; live trial state not read. (2) Chain already documented across crt_parent_to_trade_equation.md, execution_state_equation.md (Cards 1-9) and target_state_equation.md (Cards 0, 10); goal functions exist in src/core/firm_rules.py (FirmRules, daily_gate, admission, trial_status, replay_trials, simulate_pass). (3) Linking gaps: no card for the H4 parent's three-candle equations; execution_state_equation.md:373-375 marks range-half, parent-bias and session rows UNREGISTERED; cite_pins.check reports 48 of 79 pins drifted on this branch (crt_engine_v2 39, backtest_v2 8, engine_runner 1; tests/test_equation_citation_pins.py fails, test_equation_cards + test_firm_rules 34 passed); target_state_equation.md:5 and execution_state_equation.md:255,278 still name v2_htfcrt_2026_08 as active; symbols R, C, D, A, S carry two meanings across the three docs; abbreviations.md lacks EQC, ESE, CR, EQV, EQ, RC, FR, TTL, ROI, OHLC, MCP; backtest_v2.py never imports firm_rules (day gate and pass replay only on the research route). (4) Stage counts per 14 days (2026 window / 2024-25 window): sweeps 12.9 / 11.6, displacement 7.6 / 7.0, expansion 5.2 / 4.6, retest 2.1 / 1.4, opened 0.76 / 0.53, booked 0.30 / 0.10. (5) simulate_pass, 100,000 runs, seed 20261114, ledger sizes win +$150 / loss -$88 (break-even win rate 0.370): trades in 14 days 3/5/10/20/30 -> pass 3.5/11.0/27.1/34.3/38.2% at p=0.333; 4.9/14.5/35.7/46.1/51.4% at p=0.37; 9.0/24.2/55.3/70.7/77.0% at p=0.45; 12.4/31.3/67.4/82.8/87.8% at p=0.50; 0 breaches. Options put to the user: A trade count on the built displacement-close line (recorded 39 of 234 windows pass, 0 breach, not re-run today), B loosen late engine gates (ceiling 1.4-2.1 setups per 14 days), C edge on new bars only, D change stop/target size (breaks the $90 / 2R rules; not simulated).
-Belief Update / ROI / Goal: Goal: pass the FundedNext trial with the tool. Belief: the chain's stages do not raise the win rate, they only cut trade count; pass probability is set by trades per 14 days, so the engine rail's retest entry (0.1-0.3 booked per 14 days) cannot pass, and a pass on any measured line is variance, not income. Knowledge ROI: high. Action: wait for the user's choice of trial line before writing any doc or code.
-Open Questions: trial's live state (connector expired); whether the user accepts a variance pass; win/loss sizes rest on 5 booked trades; option A's replay not re-run on the current tree.
-Next Step: user decisions — trial line, linking cleanup, report-only goal row, connector reconnect, commit of pending fixes.
 ---

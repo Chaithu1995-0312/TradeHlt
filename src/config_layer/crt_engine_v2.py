@@ -4772,12 +4772,16 @@ class CRTEngine:
         }
 
 
-    def reject_unbooked_trade(self, trade_id: str, candle: Candle, *, reason: str) -> None:
+    def reject_unbooked_trade(self, trade_id: str, candle: Candle, *, reason: str,
+                              gate_values: Optional[dict] = None) -> None:
         """Release a newborn intent refused by its execution rail's journal.
 
         The caller must have a recorded admission refusal and no admitted row. This
         is not an exit: no realised PnL or closing fill is created. An older or partly
         realised position cannot be cancelled through this handover operation.
+
+        ``gate_values`` (observation only): the numbers the refusing gate itself reported,
+        recorded on the event next to the reason. They change nothing about the refusal.
         """
         trade = self.state.active_trade
         if trade is None or trade.id != trade_id:
@@ -4794,7 +4798,8 @@ class CRTEngine:
             "TRADE_ADMISSION_REJECTED", candle,
             state_from=self.state.current_state.name,
             reason=f"Journal refused trade {trade.id}: {reason}",
-            metadata={"id": trade.id, "admission_reason": reason, "pnl_booked": False},
+            metadata={"id": trade.id, "admission_reason": reason, "pnl_booked": False,
+                      **({"gate_values": dict(gate_values)} if gate_values else {})},
         )
         trade.status = "REJECTED"
         self.state.active_trade = None

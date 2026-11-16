@@ -5036,8 +5036,18 @@ class BacktestRunner:
                         raise RuntimeError("Fusion veto cannot discard an admitted position")
                     if len(journal.rejections) <= _fusion_rejections_before:
                         raise RuntimeError("Fusion veto has no fresh journal refusal")
+                    # 2026-11-16 (observation only): what the gate itself reported for this
+                    # refusal — its scalar outputs (score, threshold, regime, ...) and the two
+                    # dual-engine votes. None when the gate raised instead of answering.
+                    _gate_values = None
+                    if isinstance(_er_result, dict):
+                        _gate_values = {k: v for k, v in _er_result.items()
+                                        if v is None or isinstance(v, (bool, int, float, str))}
+                        if isinstance(_er_result.get("dual_votes"), dict):
+                            _gate_values["dual_votes"] = _er_result["dual_votes"]
                     engine.reject_unbooked_trade(
                         result["trade_id"], candle, reason=journal.rejections[-1].reason,
+                        gate_values=_gate_values,
                     )
 
                 if not _p5_rejected and not _drift_vetoed and not _engine_vetoed:
