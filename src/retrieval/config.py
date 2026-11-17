@@ -130,6 +130,15 @@ class RetrievalConfig:
     index_batch_size: int
     monitor_window: int
 
+    # ── LLM session sources (outside the repo) ──────────────────────────
+    # Sessions are point-in-time records (truth_class HISTORICAL).
+    session_sources: list[Path] = field(default_factory=lambda: [
+        Path(r"C:\Users\Hi\.claude"),
+        Path(r"C:\Users\Hi\.codex"),
+    ])
+    session_chunk_max_chars: int = 1500
+    session_context_turns: int = 2
+
     # ── derived paths ──────────────────────────────────────────────────────
 
     def chunks_jsonl(self) -> Path:
@@ -266,4 +275,6 @@ def build_default_config() -> RetrievalConfig:
             cfg.candidate_n = max(1, int(os.environ["RAG_CANDIDATE_N"]))
         except ValueError:
             pass
+    if os.environ.get("RAG_SESSION_SOURCES"):
+        cfg.session_sources = [Path(p.strip()) for p in os.environ["RAG_SESSION_SOURCES"].split(",") if p.strip()]
     return cfg

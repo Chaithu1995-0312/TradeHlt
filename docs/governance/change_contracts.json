@@ -306,6 +306,35 @@
       ],
       "rollback_boundary": "Delete the research gpu package and its parity test and revert this class together. Do not edit the frozen CPU vectors.",
       "completion_criteria": "Declared tolerance holds on every frozen vector, including steps and the journal initial stop; frozen sha256 unchanged; economic_claims_allowed false; float64 only; no production config or engine edit."
+    },
+    "SESSION_RAG_CHANGE": {
+      "description": "Ingest LLM sessions (claude, codex) into the truth-tier retrieval pipeline so prior conversations are RAG-queryable. Sessions are classified HISTORICAL (point-in-time record, kept not truth). No production configuration, formula, gate, promotion, or runtime decision-path changes.",
+      "authorities_to_inspect": [
+        "src/retrieval/config.py",
+        "src/retrieval/corpus.py",
+        "src/retrieval/chunking.py",
+        "src/retrieval/truth_tier.py",
+        "src/retrieval/index_store.py",
+        "src/retrieval/retriever.py",
+        "src/retrieval/claude_integration.py"
+      ],
+      "artifacts_to_update": [
+        "src/retrieval/session_corpus.py",
+        "src/retrieval/session_chunking.py",
+        "src/retrieval/truth_tier.py",
+        "src/retrieval/config.py",
+        "src/retrieval/retriever.py",
+        "src/retrieval/claude_integration.py",
+        "tests/test_retrieval_sessions.py",
+        "tests/test_retrieval_session_truth_tier.py",
+        "docs/governance/build_manifests/"
+      ],
+      "required_checks": [
+        "tests/test_construction_protocol.py",
+        "tests/test_retrieval_pipeline.py"
+      ],
+      "rollback_boundary": "Remove session_corpus.py/session_chunking.py, revert retrieval config/truth_tier/retriever/claude_integration edits, delete session tests and any session index under data/rag/. No production surfaces touched.",
+      "completion_criteria": "Sessions from C:\\\\Users\\\\Hi\\\\.claude and C:\\\\Users\\\\Hi\\\\.codex are discovered, chunked per turn, indexed under data/rag/, and queryable via the retrieval pipeline with source_filter (claude/codex); required checks pass; session log updated per CLAUDE.md §6."
     }
   }
 }

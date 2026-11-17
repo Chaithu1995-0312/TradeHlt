@@ -1,0 +1,25 @@
+{
+  "change_id": "CH-session-rag-ingest-20261117",
+  "objective": "Ingest LLM sessions (claude, codex) into the truth-tier retrieval pipeline so prior conversations are RAG-queryable. Sessions are classified HISTORICAL (point-in-time record, kept not truth). No production configuration, formula, gate, promotion, or runtime decision-path changes.",
+  "change_classes": [
+    "SESSION_RAG_CHANGE"
+  ],
+  "affected_files": [
+    "src/retrieval/session_corpus.py",
+    "src/retrieval/session_chunking.py",
+    "src/retrieval/truth_tier.py",
+    "src/retrieval/config.py",
+    "src/retrieval/retriever.py",
+    "src/retrieval/claude_integration.py",
+    "tests/test_retrieval_sessions.py",
+    "tests/test_retrieval_session_truth_tier.py",
+    "docs/governance/build_manifests/CH-session-rag-ingest-20261117.impact.json",
+    "docs/governance/build_manifests/CH-session-rag-ingest-20261117.completion.json"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_retrieval_pipeline.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove session_corpus.py/session_chunking.py, revert retrieval config/truth_tier/retriever/claude_integration edits, delete session tests and any session index under data/rag/. No production surfaces touched."
+}

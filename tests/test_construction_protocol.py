@@ -67,7 +67,7 @@ def _completion(tmp_path, tool, **overrides):
 
 def test_contracts_registry_wellformed(tool):
     c = json.loads(_CONTRACTS.read_text(encoding="utf-8"))["change_classes"]
-    assert len(c) == 24
+    assert len(c) == 25
     assert "CI_COVERAGE_CHANGE" in c
     assert "CONTROL_PLANE_OBSERVABILITY_CHANGE" in c
     assert "FRONTEND_PRESENTATION_CHANGE" in c
