@@ -92,13 +92,17 @@ def test_sequence_states_persist_and_do_not_invent_sideways():
     hl, lh, side = swing_sequence_states(sh, sl, last_h, last_l)
     assert hl.tolist() == [0, 0, 0, 0, 0, 0, 0, 0]
     assert lh.tolist() == [0, 0, 0, 0, 0, 0, 0, 0]
-    # unknown until both pairs exist; the expanding pair (HH + LL) is sideways
-    assert side.tolist() == [0, 0, 0, 0, 0, 0, 0, 1]
-    # equals are not higher
+    # unknown until both pairs exist; the expanding pair (HH + LL) is NOT sideways (schema v12.0, FM-314)
+    assert side.tolist() == [0, 0, 0, 0, 0, 0, 0, 0]
+    # equals are not higher; a higher high with flat lows is not range-bound either
     last_l_eq = last_l.copy()
     last_l_eq[7] = 10
     hl_eq, _, side_eq = swing_sequence_states(sh, sl, last_h, last_l_eq)
-    assert hl_eq[7] == 0 and side_eq[7] == 1
+    assert hl_eq[7] == 0 and side_eq[7] == 0
+    # flat highs and flat lows are range-bound
+    last_h_flat = np.array([np.nan, np.nan, 20, 20, 20, 20, 20, 20], dtype=float)
+    _, _, side_flat = swing_sequence_states(sh, sl, last_h_flat, last_l_eq)
+    assert side_flat[7] == 1
     # a real higher low persists after the confirmation bar
     last_l_up = last_l.copy()
     last_l_up[7] = 12

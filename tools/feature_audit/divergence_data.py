@@ -91,7 +91,7 @@ TRUNK = {
     "ema_slow":         ("trend", "FM-044", es, "EMA of the close, span 21, seeded with the first close."),
     "ema_spread":       ("trend", "FM-030", (ef - es) / (atr_rel32 * c), "Fast minus slow EMA, in ATRs (price-unit ATR)."),
     "trend_bias":       ("trend", "FM-054", np.sign(ef - es), "+1 when the fast EMA is above the slow, −1 below, 0 equal."),
-    "trend_strength_z": ("trend", "FM-064", zroll(sma(slope, CFG["trend_strength_window"]), CFG["zscore_window"]),
+    "ma_slope_z": ("trend", "FM-064", zroll(sma(slope, CFG["trend_strength_window"]), CFG["zscore_window"]),
                          "Average 20-bar-MA slope over 10 bars, z-scored over 50 bars."),
     "atr":              ("volatility", "FM-041", atr_rel, "Simple average of true range over 14 bars, divided by the close."),
     "volatility_ratio": ("volatility", "FM-024", (h - l) / (atr_rel32 * c), "This bar's range in ATRs."),

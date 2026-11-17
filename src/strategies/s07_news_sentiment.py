@@ -21,7 +21,7 @@ Two-layer design:
 
 Confidence:
   base = 0.55
-  + 0.15 if trend_strength_z > 0.7
+  + 0.15 if ma_slope_z > 0.7
   + 0.10 if momentum_score confirms direction
   + 0.10 if break_of_structure is nonzero (either direction)
   + 0.05 if volume_ratio > 1.2
@@ -157,7 +157,7 @@ class S07NewsSentiment(BaseStrategy):
 
         # Layer 2: zone-confirmed trend
         trend = self._trend(features)
-        trend_strength_z = self._x(features, "trend_strength_z")
+        ma_slope_z = self._x(features, "ma_slope_z")
         momentum = self._x(features, "momentum_score")
         bos = self._bos(features) != 0
         volume_ratio = self._x(features, "volume_ratio")
@@ -176,7 +176,7 @@ class S07NewsSentiment(BaseStrategy):
             return no_trade("RANGING", "ZONE_PROXIMITY_BELOW_MINIMUM")
 
         confidence = float(cfg["base_confidence"])
-        if trend_strength_z > float(cfg["trend_strength_min"]):
+        if ma_slope_z > float(cfg["trend_strength_min"]):
             confidence += float(cfg["trend_step"])
         if signal == "BUY" and momentum > float(cfg["momentum_min"]):
             confidence += float(cfg["momentum_step"])
@@ -212,7 +212,7 @@ class S07NewsSentiment(BaseStrategy):
 
         sl_inr = self._calc_sl_inr(close, sl, lot)
         tp_inr = self._calc_tp_inr(close, tp, lot)
-        score = min(zone_prox * trend_strength_z, 1.0) if trend_strength_z > 0 else zone_prox
+        score = min(zone_prox * ma_slope_z, 1.0) if ma_slope_z > 0 else zone_prox
 
         result = StrategyResult(
             score=score,

@@ -93,7 +93,7 @@ def test_transitive_downstream_of_atr(mods):
     # feature_dag_layers.py touches candle_range/macd_hist_raw/macd_hist_z/
     # displacement_atr_ratio only, never volatility_regime's deps).
     for expected in ("ema_spread", "momentum_score", "disp_strength", "volatility_ratio",
-                     "retest_depth", "liquidity_distance", "liquidity_pressure_score"):
+                     "retest_depth", "liquidity_distance", "liquidity_proximity_score"):
         assert expected in ds, f"{expected} missing from atr's transitive downstream"
     assert "atr" not in ds
     assert "volatility_regime" not in ds, (

@@ -1,4 +1,4 @@
-"""Liquidity group on XAUUSD H4 (UTC via declared clock): FM-025 liquidity_distance, FM-026 liquidity_pressure_score.
+"""Liquidity group on XAUUSD H4 (UTC via declared clock): FM-025 liquidity_distance, FM-026 liquidity_proximity_score.
 Trunk + branches merged into divergence_h4.json."""
 import sys, os, re, json, logging
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,7 +63,7 @@ pct = lambda k: f"{k:,} of {NE:,} bars ({k / NE * 100:.0f}%)"
 
 TRUNK = {
     "liquidity_distance": ("FM-025", dist, "Distance from the close to the nearest of: the last swing high, the last swing low, and the level of the last break of structure, in ATRs."),
-    "liquidity_pressure_score": ("FM-026", press, f"exp({DECAY:g} × liquidity_distance), clipped to [0, 1]; a missing distance counts as {SENT:g}. Closer to a level = nearer 1."),
+    "liquidity_proximity_score": ("FM-026", press, f"exp({DECAY:g} × liquidity_distance), clipped to [0, 1]; a missing distance counts as {SENT:g}. Closer to a level = nearer 1."),
 }
 for col, (fm, mine_full, plain) in TRUNK.items():
     mine = mine_full[ROWS].astype(float); pipe = enr[col].to_numpy(float)
@@ -87,7 +87,7 @@ def add(col, b, alt_rows=None, mask_rows=None):
 snap = AP.active_levels_before_bar(h, l, c, sh, sl, K)
 dist_a = np.array([nearest(snap[i], i) / atr_px[i] if (atr_px[i] > 0 and snap[i]) else np.nan for i in range(n)])
 press_a = np.clip(np.exp(DECAY * np.where(np.isnan(dist_a), SENT, dist_a)), 0.0, 1.0)
-p_trunk = enr["liquidity_pressure_score"].to_numpy(float); p_br = press_a[ROWS]
+p_trunk = enr["liquidity_proximity_score"].to_numpy(float); p_br = press_a[ROWS]
 d_cls = (p_br > COMPRESSED) != (p_trunk > COMPRESSED)
 n_levels = np.array([len(snap[i]) for i in range(n)])[ROWS]
 # How often the trunk's nearest level is one that is no longer active (already swept or closed through)
@@ -97,7 +97,7 @@ for r, i in enumerate(ROWS):
     if not cands or not (atr_px[i] > 0): continue
     best = min(cands, key=lambda x: abs(c[i] - x))
     if not any(abs(best - a) < 1e-9 for a in snap[i]): stale += 1
-add("liquidity_pressure_score", {"id": "liquidity-active-levels", "kind": "definition",
+add("liquidity_proximity_score", {"id": "liquidity-active-levels", "kind": "definition",
     "title": "Measure to levels still untaken (active swing levels, as the sweep features use)",
     "formula": "nearest of all swing levels not yet swept or closed through, known before the bar opens; same exp decay",
     "stats": {"'Compressed' (pressure > 0.7) differs": pct(int(d_cls.sum())),

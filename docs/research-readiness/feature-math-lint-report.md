@@ -1,8 +1,8 @@
 # Feature-Math Ownership Lint
 
-_Generated 2026-11-16T21:15:16.218327+00:00 by `scripts/analysis/feature_math_lint.py` (read-only)._
+_Generated 2026-11-17T05:11:08.016294+00:00 by `scripts/analysis/feature_math_lint.py` (read-only)._
 
-**Modules scanned** 155 · **registered features** 167 · **derivations found** 1 (NEW 0 · pins 1 · retired 9 · stale-pins 0)
+**Modules scanned** 155 · **registered features** 168 · **derivations found** 1 (NEW 0 · pins 1 · retired 9 · stale-pins 0)
 
 ## NEW violations (must be empty — fix by routing through the registry)
 

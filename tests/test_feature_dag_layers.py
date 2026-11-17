@@ -88,8 +88,8 @@ def test_ontology_crosscheck_only_known_rollups(dag):
         "order_block_distance", "fvg_distance", "breaker_distance", "mitigation_block_distance",
         "pdh_distance", "pdl_distance", "eqh_distance", "eql_distance",
         # F-107 / schema v6.0 (raw/z split): ontology FM-064 v2 declares the non-canonical
-        # intermediate trend_strength_raw; the DAG rolls it up to close -- same rollup class.
-        "trend_strength_z",
+        # intermediate ma_slope_raw; the DAG rolls it up to close -- same rollup class.
+        "ma_slope_z",
     }
     unexpected = [x["feature"] for x in dag["ontology_crosscheck"] if x["feature"] not in allowed]
     assert not unexpected, f"new ontology<->DAG edge divergence on registered features: {unexpected}"

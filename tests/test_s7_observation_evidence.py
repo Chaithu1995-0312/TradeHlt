@@ -20,7 +20,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(s,"_get_lot_size",lambda _:0.01)
     monkeypatch.setattr(s,"_calc_sl_inr",lambda *args:1.0)
     monkeypatch.setattr(s,"_calc_tp_inr",lambda *args:1.5)
-    f=dict(volatility_ratio=1.,spread_pct=.0002,trend_bias=1.,trend_strength_z=0.,
+    f=dict(volatility_ratio=1.,spread_pct=.0002,trend_bias=1.,ma_slope_z=0.,
            momentum_score=0.,break_of_structure=0.,volume_ratio=1.,atr=5/2600.)
     f.update({f"{k}_zone_side":0. for k in ZONE_KINDS})
     f.update(fvg_zone_side=1.,fvg_zone_low=2595.,fvg_zone_high=2600.5)
@@ -121,7 +121,7 @@ def test_unsigned_bos_bonus_preserved(setup,bos):
 @pytest.mark.parametrize("strength,score",[(-1.,1.),(0.,1.),(.000001,.000001),(.8,.8),(2.,1.)])
 def test_unresolved_score_policy_preserved(setup,strength,score):
     s,f,c=setup
-    assert s.compute({**f,"trend_strength_z":strength},c).score==pytest.approx(score)
+    assert s.compute({**f,"ma_slope_z":strength},c).score==pytest.approx(score)
 
 
 def test_strict_numeric_absence_still_raises(setup):

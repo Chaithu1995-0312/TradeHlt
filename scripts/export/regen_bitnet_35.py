@@ -31,7 +31,7 @@ FEATURE_ORDER = [
     "open", "high", "low", "close", "volume",
     "volume_ratio", "double_sweep",
     "ema_fast", "ema_slow", "ema_spread",
-    "trend_bias", "trend_strength_z",
+    "trend_bias", "ma_slope_z",
     "momentum_score",
     "atr", "volatility_ratio",
     "rsi_14",

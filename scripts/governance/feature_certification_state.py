@@ -158,7 +158,7 @@ def _intended_quantities(dag: dict) -> dict[str, str]:
             "feature_pipeline.py:615-631 (compute_context) + features/session_classifier.py"
         ),
         # M13B: nested rolling of close — SMA10(diff(SMA20(close)))
-        "trend_strength_z": (
+        "ma_slope_z": (
             "signed float64 nested trailing rolling metric over close at canonical idx 11: "
             "SMA20(close) window=20/min_periods=20, then one-bar first difference of that SMA, "
             "then SMA10 of the slope window=10/min_periods=10; no normalization, clipping, fill, "

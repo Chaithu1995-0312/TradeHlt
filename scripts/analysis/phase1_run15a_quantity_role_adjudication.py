@@ -603,7 +603,7 @@ def adjudicate_ast(q: dict) -> dict:
 
     # Pipeline intermediates that DO feed other pipeline columns in the same module.
     # ma_200 is deliberately NOT in this set (T-13 2026-07-20): it has zero consumers —
-    # ma_20 feeds price_vs_ma20_z / ma_slope_20 -> trend_strength_z; ma_50 feeds price_vs_ma50_z;
+    # ma_20 feeds price_vs_ma20_z / ma_slope_20 -> ma_slope_z; ma_50 feeds price_vs_ma50_z;
     # ma_200 is computed and dropped on the floor. See dedicated branch below.
     if name in (
         "atr_14_raw",
@@ -656,7 +656,7 @@ def adjudicate_ast(q: dict) -> dict:
             notes=(
                 "Computed in FeaturePipeline (ma_periods includes 200) but not a "
                 "CANONICAL_FEATURES member and has ZERO consumers — unlike ma_20 "
-                "(price_vs_ma20_z / ma_slope_20 -> trend_strength_z) and ma_50 "
+                "(price_vs_ma20_z / ma_slope_20 -> ma_slope_z) and ma_50 "
                 "(price_vs_ma50_z). Does not drive finalize() drop (dropna uses "
                 "CANONICAL_FEATURES only). Corrected T-13 2026-07-20; prior claim "
                 "'downstream pipeline features within same module' was false."

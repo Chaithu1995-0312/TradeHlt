@@ -113,13 +113,13 @@ S7 news sentiment:
 ```
 veto: volatility_ratio ≥ news_vol_ratio  ∨  spread_pct > max_spread
 BUY ⇔ trend=bullish ∧ zone_strength ≥ zone_min;  SELL ⇔ trend=bearish ∧ zone_strength ≥ zone_min
-conf = 0.55 + 0.15·[trend_strength_z>0.7] + 0.10·[momentum >0.3 BUY | <−0.3 SELL] + 0.10·bos + 0.05·[volume_ratio>1.2]
-score = min(zone_strength·trend_strength_z, 1) if trend_strength_z>0 else zone_strength ;  intent PULLBACK
+conf = 0.55 + 0.15·[ma_slope_z>0.7] + 0.10·[momentum >0.3 BUY | <−0.3 SELL] + 0.10·bos + 0.05·[volume_ratio>1.2]
+score = min(zone_strength·ma_slope_z, 1) if ma_slope_z>0 else zone_strength ;  intent PULLBACK
 ```
 S8 ML ensemble:
 ```
 ensemble = bitnet_weight·bitnet({body_ratio,retest_depth,disp_strength,atr,candles_since_sweep,double_sweep}) + feature_weight·feature_score
-feature_score = Σ w_i·s_i,  s = {|rsi−50|/50, min(|momentum|,1), macd_hist_z, volume_ratio, trend_strength_z}
+feature_score = Σ w_i·s_i,  s = {|rsi−50|/50, min(|momentum|,1), macd_hist_z, volume_ratio, ma_slope_z}
 trade ⇔ ensemble ≥ min_score ∧ vote_signal ≠ None ;  conf = 0.50 + 0.50·ensemble ;  score = ensemble
 ```
 

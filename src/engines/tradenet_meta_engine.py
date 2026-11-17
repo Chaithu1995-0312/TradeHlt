@@ -154,7 +154,7 @@ class TradeNetMetaEngine:
             trap_prob   = float(getattr(ms, "trap_probability",  _trap_d) if ms else _trap_d)
             state_pers  = float(getattr(ms, "state_persistence", _pers_d) if ms else _pers_d)
 
-            liq_pressure = float(features.get("liquidity_pressure_score", P["default_liquidity_pressure"]))
+            liq_pressure = float(features.get("liquidity_proximity_score", P["default_liquidity_pressure"]))
 
             # ── Capital Quality composite ─────────────────────────────────────
             # Weights (config: tradenet_meta_blend.cq_weights) sum to ~1.0 net of penalty terms:

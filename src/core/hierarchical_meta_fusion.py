@@ -5,7 +5,7 @@ hierarchical_meta_fusion.py
 
 Layers (weighted):
     1. Zone Intelligence     (feature_cluster_similarity score, passed flag)
-    2. Liquidity Intelligence (liquidity_pressure_score, liquidity_distance)
+    2. Liquidity Intelligence (liquidity_proximity_score, liquidity_distance)
     3. RR Intelligence       (rr engine score + expected_rr)
     4. Replay Intelligence   (historical_winrate, cluster_stability, replay_density)
     5. Market-State Intel    (cluster_confidence, state_persistence, trap_probability)
@@ -201,7 +201,7 @@ class HierarchicalMetaFusion:
         zone_conf  = P["zone_conf_passed"] if zone_result.get("passed") else P["zone_conf_failed"]
 
         # ── Layer 2: Liquidity Intelligence ───────────────────────────────────
-        liq_pressure = float(features.get("liquidity_pressure_score", P["default_liquidity_pressure"]))
+        liq_pressure = float(features.get("liquidity_proximity_score", P["default_liquidity_pressure"]))
         liq_dist     = float(features.get("liquidity_distance",       P["default_liquidity_distance"]))
         # High pressure = near liquidity = elevated sweep risk → lowers opportunity
         liq_score    = max(0.0, 1.0 - liq_pressure * P["liq_pressure_weight"])

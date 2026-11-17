@@ -1,4 +1,4 @@
-"""Swing-sequence states — FM-121 higher_low, FM-122 lower_high, FM-123 sideways.
+"""Swing-sequence states — FM-121 higher_low, FM-122 lower_high, FM-314 sideways (schema v12.0).
 
 These classify an already-published causal swing series. They are not the one-bar pierce
 events FM-055 higher_high / FM-056 lower_low (this bar's extreme versus the previous
@@ -8,6 +8,9 @@ On a confirmation bar the new price is last_swing_*_price (the pivot). The previ
 is that series shifted one bar. The comparison is strict. The result stays until the next
 confirmation of the same kind. Before the second swing of a side the state is 0. sideways
 is 0 until both sides have two published swings; an unknown sequence is not called sideways.
+From schema v12.0 sideways means range-bound: the latest swing high is not above, and the latest swing low
+is not below, the one before it. Flat and narrowing ranges are sideways; an uptrend, a downtrend and an
+expanding range (higher high with lower low) are not. FM-123 also counted the expanding range.
 """
 from __future__ import annotations
 
@@ -81,8 +84,7 @@ def swing_sequence_states(swing_high, swing_low, last_swing_high_price, last_swi
         if highs_known and seq_lh:
             lower_high[i] = 1
         if highs_known and lows_known:
-            up = seq_hh and bool(higher_low[i])
-            down = bool(lower_high[i]) and seq_ll
-            if not up and not down:
+            # FM-314: neither side extends beyond its previous swing (no higher high, no lower low).
+            if not seq_hh and not seq_ll:
                 sideways[i] = 1
     return higher_low, lower_high, sideways

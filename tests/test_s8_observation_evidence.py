@@ -22,7 +22,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(s,"_calc_tp_inr",lambda *a:2.)
     monkeypatch.setattr(mod,"_BITNET_AVAILABLE",False)
     f=dict(atr=.001,rsi_14=25.,momentum_score=.9,macd_hist_z=.5,macd_hist_raw=-.1,
-        volume_ratio=2.,trend_strength_z=1.,trend_bias=1.,body_ratio=.5,
+        volume_ratio=2.,ma_slope_z=1.,trend_bias=1.,body_ratio=.5,
         retest_depth=.2,disp_strength=.7,candles_since_sweep=3.,double_sweep=0.)
     c=dict(close=2600.,timestamp="2026-07-30T10:00:00Z")
     return s,f,c
@@ -158,7 +158,7 @@ def test_countertrend_vote_does_not_prove_breakout(setup):
 def test_z_representation_atr_dependence_and_abstentions_preserved(setup):
     s,f,c=setup
     f.update(rsi_14=50.,momentum_score=0.,trend_bias=0.,macd_hist_raw=.1,
-        macd_hist_z=-.001,volume_ratio=0.,trend_strength_z=0.)
+        macd_hist_z=-.001,volume_ratio=0.,ma_slope_z=0.)
     assert s._vote_signal(f)=="SELL"
     assert s._feature_score(f,.001,s._cfg_s8)==pytest.approx(.2)
     assert s._feature_score(f,.1,s._cfg_s8)==pytest.approx(.019933598925)

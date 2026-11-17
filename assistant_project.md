@@ -345,3 +345,13 @@ Belief Update / ROI / Goal: Goal: land schema 11.0 without touching another sess
 Open Questions: finish / park the session-RAG files, or commit with the hook skipped?
 Next Step: user decision.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-17 (IST)
+Topic: Schema 12.0 - audit of active FM entries against common trading meaning; two renames and one re-rule (F-134)
+Decision/Output: Audit of 164 active FM entries found about 9 not aligned. User approved plan: `trend_strength_z` -> `ma_slope_z` (FM-064) and `liquidity_pressure_score` -> `liquidity_proximity_score` (FM-026), values unchanged, old names decode through `SCHEMA_V11_ALIASES`; `sideways` = range-bound, FM-314 (FM-123 retired from the vector). By-position check on 2,922 XAUUSD bars against committed 11.0: only slot 74 differs; sideways 42.3% -> 22.3% (583 bars 1 -> 0, none 0 -> 1). `atr` rename (FM-041, ATR/close under an ATR name) deferred: about 230 files and the key means absolute ATR on the CRT-engine rail.
+Belief Update / ROI / Goal: Goal: slots that mean what their names say. Belief: renames are cheap where the token is unique and expensive where one word is used for two quantities. Knowledge ROI: high. Action: floor run, then commit explicit paths.
+Open Questions: do the `atr` rename as its own change, or leave it documented?
+Next Step: floor result, commit, user decision on `atr`.
+---

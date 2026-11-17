@@ -406,7 +406,7 @@ def test_normalized_features_mean_std():
         # it is the un-normalized macd_line - macd_signal, and asserting z-score properties on it
         # would re-assert the exact conflation the split removed.
         "macd_hist_z",
-        "trend_strength_z",
+        "ma_slope_z",
     ]
 
     for col in cols:

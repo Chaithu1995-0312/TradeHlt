@@ -45,7 +45,7 @@ def measure(df: pd.DataFrame, cfg: dict, basis: str) -> dict:
 
     arms = {
         "legacy_regime": dual,
-        "z_confirm_regime": {**dual, "regime_trend_confirmation": "trend_strength_z",
+        "z_confirm_regime": {**dual, "regime_trend_confirmation": "ma_slope_z",
                              "regime_trend_strength_z_threshold": 1.5},
     }
     regimes = {k: {"trend": 0, "range": 0, "neutral": 0} for k in arms}

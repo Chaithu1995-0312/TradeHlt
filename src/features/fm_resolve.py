@@ -330,13 +330,13 @@ def bind_phase3c_causal_structure_callables() -> dict[str, Callable[..., float]]
     Phase-3c: causal_structure FM-025 / FM-026 (liquidity distance + pressure).
 
     Identity-equal to ``derived_math.liquidity_distance`` /
-    ``derived_math.liquidity_pressure_score``. Safe to call at module import of
+    ``derived_math.liquidity_proximity_score``. Safe to call at module import of
     causal_structure (live FeatureStore online path).
     """
     from features import derived_math as _dm
 
     assert_registry_identity("FM-025", _dm.liquidity_distance)
-    assert_registry_identity("FM-026", _dm.liquidity_pressure_score)
+    assert_registry_identity("FM-026", _dm.liquidity_proximity_score)
     out: dict[str, Callable[..., float]] = {
         "FM-025": resolve_fm_callable("FM-025"),
         "FM-026": resolve_fm_callable("FM-026"),

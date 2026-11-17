@@ -1,5 +1,11 @@
 # Feature Memory (navigation)
 
+> 2026-11-17 schema 12.0 (F-134, user: a name must carry the common meaning of what it holds):
+> `trend_strength_z` is `ma_slope_z` (FM-064, signed MA-slope z-score), `liquidity_pressure_score` is
+> `liquidity_proximity_score` (FM-026), both values unchanged and decoded from the old names through
+> `SCHEMA_V11_ALIASES`; `sideways` is FM-314 range-bound (FM-123 also counted an expanding range).
+> Slot `atr` (FM-041) is still ATR/close under an ATR name; deferred, see F-134.
+
 > 2026-11-17 schema 11.0 (F-133, user: common meaning is a hard constraint on a slot's name):
 > `higher_high` / `lower_low` are FM-304 / FM-305 (swing-sequence states), `break_of_structure`
 > is FM-308 and `change_of_character` is FM-309 (one structure break, FM-306, classified against

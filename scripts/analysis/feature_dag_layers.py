@@ -15,7 +15,7 @@ L0..L6 (the bottom-up certification order):
   L1 rolling indicators  atr/rsi/ema/macd + causal swing publication
   L2 direct derived      body_ratio/volatility_ratio/disp_strength/ema_spread/momentum/...
   L3 structural / event  HH/LL/BOS/sweep/retest/liquidity_distance
-  L4 composite / context trend_strength_z/volatility_regime/liquidity_pressure/session
+  L4 composite / context ma_slope_z/volatility_regime/liquidity_pressure/session
   L5 temporal market-reality  (compression/expansion/... — none in the current canonical vector)
   L6 models / thresholds / decisions  (not features)
 
@@ -137,7 +137,7 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "liquidity_distance": (["close", "atr", "swing_high", "swing_low", "break_of_structure"], 3, "FM-025"),
     "displacement_retrace": (["close", "open"], 3, "FM-027"),
     # L4 composite / context
-    "liquidity_pressure_score": (["liquidity_distance"], 4, "FM-026"),
+    "liquidity_proximity_score": (["liquidity_distance"], 4, "FM-026"),
     # M14B: production ranks absolute atr_14 = SMA14(TR(high,low,close));
     # NOT published relative atr (FM-041 = atr_14_raw/close, a DIFFERENT quantity).
     # 2026-07-19: edge tightened from the structural roots [close, high, low] to the direct
@@ -146,7 +146,7 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     # M14B's conclusion is UNCHANGED -- true_range IS the absolute chain; only the granularity
     # of the recorded edge changed. atr_14 = SMA(14) of true_range.
     "volatility_regime":        (["true_range"], 4, "FM-050"),
-    "trend_strength_z":           (["close"], 4, "FM-064"),
+    "ma_slope_z":           (["close"], 4, "FM-064"),
     # Item-2 (2026-07-19): registered as temporal_context FM-052/FM-051. `session` derives from
     # hour_of_day (not timestamp directly) — matches feature_pipeline.compute_context and keeps the
     # ontology<->DAG crosscheck divergence-free.

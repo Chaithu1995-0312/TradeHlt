@@ -279,7 +279,7 @@
   "src/core/engine_runner.py:206": {
    "text": "def detect_regime(features: dict, cfg: dict) -> str:",
    "before": "",
-   "after": "# NOTE (2026-07-31): local named `ema_spread_abs`, NOT `trend_strength_z` — this is abs(ema_spread),"
+   "after": "# NOTE (2026-07-31): local named `ema_spread_abs`, NOT `ma_slope_z` — this is abs(ema_spread),"
   },
   "src/core/engine_runner.py:227": {
    "text": "def breakout_engine(features: dict, cfg: dict) -> dict:",

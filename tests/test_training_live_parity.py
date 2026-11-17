@@ -20,7 +20,7 @@ from features.feature_schema import CANONICAL_FEATURES
 from tests.test_fc1a_swing_causal import _synthetic
 
 ROOT = Path(__file__).resolve().parents[1]
-LIQ = ("liquidity_distance", "liquidity_pressure_score")
+LIQ = ("liquidity_distance", "liquidity_proximity_score")
 ATR = 0.01
 
 

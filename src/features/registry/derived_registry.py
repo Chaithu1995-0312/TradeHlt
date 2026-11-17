@@ -33,7 +33,7 @@ DERIVED: dict[str, Callable] = {
     "derived_math.momentum_score":           derived_math.momentum_score,
     "derived_math.volatility_ratio":         derived_math.volatility_ratio,
     "derived_math.liquidity_distance":       derived_math.liquidity_distance,
-    "derived_math.liquidity_pressure_score": derived_math.liquidity_pressure_score,
+    "derived_math.liquidity_proximity_score": derived_math.liquidity_proximity_score,
     # F-050 remediation CH-001: the two formerly name-colliding CRT quantities, now first-class.
     "derived_math.displacement_retrace":     derived_math.displacement_retrace,
     "derived_math.displacement_atr_ratio":   derived_math.displacement_atr_ratio,

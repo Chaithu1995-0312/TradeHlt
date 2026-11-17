@@ -221,7 +221,7 @@ NEUTRAL_FEATURES = {
     "wick_size": 0.0010, "pattern_score": 0.5,
     "session": "london", "hour_of_day": 10.0,
     "macd_line": 0.0, "macd_signal": 0.0, "macd_hist": 0.0,
-    "zone_strength": 0.5, "trend_strength_z": 0.5,
+    "zone_strength": 0.5, "ma_slope_z": 0.5,
     "volatility_ratio": 1.0, "volatility_regime": "RANGING",
     "spread_pct": 0.0001,
 }

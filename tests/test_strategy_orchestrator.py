@@ -89,7 +89,7 @@ NEUTRAL_FEATURES = {
     "wick_size": 0.0010, "pattern_score": 0.5,
     "session": 1.0, "hour_of_day": 10.0,
     "macd_line": 0.0, "macd_signal": 0.0, "macd_hist_z": 0.0,
-    "zone_strength": 0.5, "trend_strength_z": 0.5,
+    "zone_strength": 0.5, "ma_slope_z": 0.5,
     "volatility_ratio": 1.0, "volatility_regime": 0.0,
     "spread_pct": 0.0001,
 }
@@ -101,7 +101,7 @@ BULL_CANDLE = {
 
 BULL_FEATURES = {
     **NEUTRAL_FEATURES,
-    "trend_bias": 1.0, "trend_strength_z": 0.80,
+    "trend_bias": 1.0, "ma_slope_z": 0.80,
     "sweep_detected": True, "break_of_structure": 1.0,
     "higher_high": True, "last_swing_high_price": 1.1010, "swing_high": 1.0,
     "disp_strength": 0.80, "body_ratio": 0.70,
@@ -382,7 +382,7 @@ def test_fuse_strategy_results_conflict():
      NEUTRAL_CANDLE),
     (S07NewsSentiment,
      {**NEUTRAL_FEATURES, "trend_bias": 1.0, "zone_strength": 0.70,
-      "trend_strength_z": 0.75, "momentum_score": 0.45, "break_of_structure": 1.0,
+      "ma_slope_z": 0.75, "momentum_score": 0.45, "break_of_structure": 1.0,
       "volume_ratio": 1.3},
      NEUTRAL_CANDLE),
     (S10TrapStrategy,

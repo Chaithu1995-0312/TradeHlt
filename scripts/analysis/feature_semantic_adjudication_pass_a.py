@@ -181,7 +181,7 @@ def target_a(df: pd.DataFrame) -> dict:
         "sweep_detected",
         "double_sweep",
         "liquidity_distance",
-        "liquidity_pressure_score",
+        "liquidity_proximity_score",
     ]
     # retest chain depends on liquidity_sweep → centered swings
     via_retest = ["retest_depth", "candles_since_sweep"]

@@ -7,7 +7,7 @@ never silently diverge (F-046 extended to normalized metrics, 2026-07-06).
 
 The five ATR-normalized metrics (disp_strength, retest_depth, ema_spread, momentum_score,
 volatility_ratio) are parity_verified against the pipeline column. liquidity_distance /
-liquidity_pressure_score are lifecycle=registered (pipeline-column parity deferred — structural
+liquidity_proximity_score are lifecycle=registered (pipeline-column parity deferred — structural
 level resolution); they carry scalar self-consistency tests only.
 """
 from __future__ import annotations
@@ -133,7 +133,7 @@ def test_liquidity_distance_nearest_level():
 
 
 def test_liquidity_pressure_score_bounds():
-    assert dm.liquidity_pressure_score(0.0, decay_coeff=-0.5) == pytest.approx(1.0)      # exp(0)
-    assert np.isnan(dm.liquidity_pressure_score(float("nan"), decay_coeff=-0.5))
+    assert dm.liquidity_proximity_score(0.0, decay_coeff=-0.5) == pytest.approx(1.0)      # exp(0)
+    assert np.isnan(dm.liquidity_proximity_score(float("nan"), decay_coeff=-0.5))
     with pytest.raises(TypeError):
-        dm.liquidity_pressure_score(1.0)
+        dm.liquidity_proximity_score(1.0)

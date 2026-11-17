@@ -251,8 +251,12 @@ _SLOT_IDENTITY = {
     "retest_depth": "FM-311",
     "mitigation_block_distance": "FM-312",
     "mitigation_block_present": "FM-313",
+    # schema v12.0 (names: same id, value unchanged; sideways: new range-bound rule)
+    "ma_slope_z": "FM-064",
+    "liquidity_proximity_score": "FM-026",
+    "sideways": "FM-314",
 }
-_RETIRED_FROM_VECTOR = ("FM-055", "FM-056", "FM-057", "FM-083", "FM-021", "FM-095", "FM-078", "FM-100")
+_RETIRED_FROM_VECTOR = ("FM-055", "FM-056", "FM-057", "FM-083", "FM-021", "FM-095", "FM-078", "FM-100", "FM-123")
 
 
 def _entries():
@@ -270,7 +274,7 @@ def _entries():
 
 def test_aligned_slots_are_bound_to_the_aligned_identities():
     from features.feature_schema import FEATURE_INDEX_MAP, SCHEMA_VERSION
-    assert SCHEMA_VERSION == "11.0"
+    assert SCHEMA_VERSION == "12.0"
     entries = _entries()
     for slot, fm_id in _SLOT_IDENTITY.items():
         name, spec = entries[fm_id]
@@ -295,3 +299,50 @@ def test_each_vector_slot_has_exactly_one_bound_identity():
     for slot in _SLOT_IDENTITY:
         assert bound.get(slot) == [_SLOT_IDENTITY[slot]], (slot, bound.get(slot))
     assert set(_SLOT_IDENTITY) <= set(CANONICAL_FEATURES)
+
+
+# ── schema v12.0: sideways = range-bound ────────────────────────────────────────────────────
+
+def _sideways(highs, lows):
+    """Run swing_sequence_states on a hand-written pivot list. highs/lows: (bar, price) pairs."""
+    from features.structure_sequence import swing_sequence_states
+    n = 12
+    sh = np.zeros(n, dtype=np.int8)
+    sl = np.zeros(n, dtype=np.int8)
+    lh = np.full(n, np.nan)
+    ll = np.full(n, np.nan)
+    for bar, price in highs:
+        sh[bar] = 1
+    for bar, price in lows:
+        sl[bar] = 1
+    cur = np.nan
+    hmap = dict(highs)
+    for i in range(n):
+        cur = hmap.get(i, cur)
+        lh[i] = cur
+    cur = np.nan
+    lmap = dict(lows)
+    for i in range(n):
+        cur = lmap.get(i, cur)
+        ll[i] = cur
+    return swing_sequence_states(sh, sl, lh, ll)[2]
+
+
+def test_sideways_flat_and_narrowing_ranges_are_sideways():
+    flat = _sideways([(2, 10.0), (6, 10.0)], [(3, 5.0), (7, 5.0)])
+    narrowing = _sideways([(2, 10.0), (6, 9.0)], [(3, 5.0), (7, 6.0)])
+    assert flat[-1] == 1
+    assert narrowing[-1] == 1
+
+
+def test_sideways_is_not_a_trend_and_not_an_expanding_range():
+    uptrend = _sideways([(2, 10.0), (6, 11.0)], [(3, 5.0), (7, 6.0)])
+    downtrend = _sideways([(2, 10.0), (6, 9.0)], [(3, 5.0), (7, 4.0)])
+    expanding = _sideways([(2, 10.0), (6, 11.0)], [(3, 5.0), (7, 4.0)])
+    assert uptrend[-1] == 0
+    assert downtrend[-1] == 0
+    assert expanding[-1] == 0  # FM-123 called this sideways; a widening range is not range-bound
+
+
+def test_sideways_unknown_structure_is_zero():
+    assert _sideways([(2, 10.0)], [(3, 5.0)]).sum() == 0

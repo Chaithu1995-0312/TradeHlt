@@ -11,7 +11,7 @@
       }
     ]
   },
-  "generated_at": "2026-11-16T21:15:16.218327+00:00",
+  "generated_at": "2026-11-17T05:11:08.016294+00:00",
   "known_present": [
     "d0c0f828c14df5f7"
   ],
@@ -137,7 +137,7 @@
     "last_swing_low_price",
     "level_retest_flag",
     "liquidity_distance",
-    "liquidity_pressure_score",
+    "liquidity_proximity_score",
     "liquidity_sweep",
     "liquidity_sweep_e01",
     "lower_high",
@@ -145,6 +145,8 @@
     "lower_low_sequence",
     "lower_wick",
     "lower_wick_ratio",
+    "ma_slope_raw",
+    "ma_slope_z",
     "macd_hist_raw",
     "macd_hist_z",
     "macd_line",
@@ -203,6 +205,7 @@
     "setup_reset_rule",
     "shooting_star",
     "sideways",
+    "sideways_range_bound",
     "spread_points_derived",
     "spread_price",
     "structure_bias",
@@ -221,8 +224,6 @@
     "total_wick",
     "trailing_price_change_moments",
     "trend_bias",
-    "trend_strength_raw",
-    "trend_strength_z",
     "true_range",
     "upper_wick",
     "upper_wick_ratio",
@@ -247,7 +248,7 @@
     "known_present": 1,
     "modules_scanned": 155,
     "new_violations": 0,
-    "registered_count": 167,
+    "registered_count": 168,
     "retired": 9,
     "stale_pins": 0,
     "structural_shape_violations": 0,

@@ -51,7 +51,7 @@ _GOV = _ROOT / "docs" / "governance"
 _FC1A_STRUCTURE = frozenset({
     "double_sweep", "sweep_detected", "liquidity_sweep", "break_of_structure",
     "swing_high", "swing_low", "higher_high", "lower_low",
-    "liquidity_distance", "liquidity_pressure_score",
+    "liquidity_distance", "liquidity_proximity_score",
 })
 _FC1A_RETEST_SECONDARIES = frozenset({"retest_depth", "candles_since_sweep"})
 
@@ -299,7 +299,7 @@ def _closure_status(row: dict) -> dict:
     geom_like = row["name"] in {
         "body_size", "wick_size", "body_ratio", "disp_strength", "retest_depth",
         "ema_spread", "momentum_score", "volatility_ratio",
-        "liquidity_distance", "liquidity_pressure_score",
+        "liquidity_distance", "liquidity_proximity_score",
     }
     if geom_like:
         out["ontology"] = "IN_SCOPE_HIT" if row.get("ontology_hit") else "IN_SCOPE_MISS"
@@ -500,7 +500,7 @@ def run_audit() -> dict:
     families = {
         "ohlcv_raw": ["open", "high", "low", "close", "volume"],
         "volume_derived": ["volume_ratio", "volume_spike"],
-        "ema_trend": ["ema_fast", "ema_slow", "ema_spread", "trend_bias", "trend_strength_z", "momentum_score"],
+        "ema_trend": ["ema_fast", "ema_slow", "ema_spread", "trend_bias", "ma_slope_z", "momentum_score"],
         "volatility": ["atr", "volatility_ratio", "volatility_regime"],
         "momentum_indicators": ["rsi_14", "macd_line", "macd_signal", "macd_hist"],
         "structure_fc1a": sorted(_FC1A_STRUCTURE),

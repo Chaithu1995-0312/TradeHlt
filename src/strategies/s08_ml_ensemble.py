@@ -19,7 +19,7 @@ Two-tier design with optional BitNet inference:
       momentum_score = min(|momentum_score|, 1)
       macd_score     = |tanh(macd_hist_z / (relative_atr * macd_atr_scale))|
       volume_score   = min(volume_ratio / volume_score_scale, 1)
-      trend_score    = min(|trend_strength_z|, 1)
+      trend_score    = min(|ma_slope_z|, 1)
 
     Weighted sum feeds the optional blend, then the ensemble is clipped to [0, 1].
     The MACD z-score/relative-ATR policy is retained pending SB-07 resolution.
@@ -278,7 +278,7 @@ class S08MLEnsemble(BaseStrategy):
         momentum = self._x(features, "momentum_score")
         macd_hist = self._x(features, "macd_hist_z")
         volume_ratio = self._x(features, "volume_ratio")
-        trend_strength_z = self._x(features, "trend_strength_z")
+        ma_slope_z = self._x(features, "ma_slope_z")
 
         rsi_score = abs(rsi - 50.0) / 50.0  # structural: RSI midpoint and half-range (the scale is 0..100)
         mom_score = min(abs(momentum), 1.0)
@@ -286,7 +286,7 @@ class S08MLEnsemble(BaseStrategy):
         # This is not raw MACD/price-ATR normalization; do not change representation here.
         macd_score = abs(math.tanh(macd_hist / (atr * float(cfg["macd_atr_scale"])))) if atr > 0 else 0.0
         vol_score = min(volume_ratio / float(cfg["volume_score_scale"]), 1.0)
-        trend_score = min(abs(trend_strength_z), 1.0)
+        trend_score = min(abs(ma_slope_z), 1.0)
 
         return (w_rsi * rsi_score + w_mom * mom_score + w_macd * macd_score
                 + w_vol * vol_score + w_trend * trend_score)

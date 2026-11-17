@@ -27,6 +27,7 @@ from features.feature_schema import (
     SCHEMA_V2_FEATURE_DIM,
     SCHEMA_V3_ALIASES,
     SCHEMA_V5_ALIASES,
+    SCHEMA_V11_ALIASES,
 )
 from features.registry import _ITERATED_SECTIONS, load_ontology
 
@@ -57,7 +58,7 @@ BEHAVIOR_FIELDS = (
 # or an alias table is not execution evidence.
 SOURCE_EVIDENCE = "source"
 
-_READ_ALIASES = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES}
+_READ_ALIASES = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES, **SCHEMA_V11_ALIASES}
 
 _REPO = Path(__file__).resolve().parents[2]
 _BRANCH_PATH = _REPO / "configs" / "formulas" / "feature_consumer_branches_v1.json"

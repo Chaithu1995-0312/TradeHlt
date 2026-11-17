@@ -42,7 +42,7 @@ _HOOK_REQ_FROM_PIPELINE = (
     "ema_slow",
     "ema_spread",
     "trend_bias",
-    "trend_strength_z",
+    "ma_slope_z",
     "momentum_score",
     "volatility_ratio",
     "volume_ratio",
@@ -67,7 +67,7 @@ _HOOK_REQ_FROM_PIPELINE = (
 # Schema v5 remainder the existing hook auxiliary does NOT emit (landmine, not a new F-id).
 _V5_HOOK_GAP = (
     "liquidity_distance",
-    "liquidity_pressure_score",
+    "liquidity_proximity_score",
     "volume_spike",
     "order_block_distance",
     "fvg_distance",

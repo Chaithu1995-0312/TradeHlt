@@ -179,7 +179,7 @@ def test_every_contract_entry_carries_a_substantive_reason(name):
 _VECTOR_ONLY_CONTRACT = {
     "higher_low": ("FM-121", 72, "HigherLow"),
     "lower_high": ("FM-122", 73, "LowerHigh"),
-    "sideways": ("FM-123", 74, "Sideways"),
+    "sideways": ("FM-314", 74, "Sideways"),
 }
 
 
@@ -196,7 +196,7 @@ def test_the_naive_invariant_is_false_in_both_directions():
     assert vector_bound - vocab == set(_VECTOR_ONLY_CONTRACT)
     assert vocab - vector_bound == set(_NON_VECTOR_SUPPLY_CONTRACT)
     for name, (fm_id, index, _) in _VECTOR_ONLY_CONTRACT.items():
-        spec = r._encoder.spec(name)
+        spec = r._encoder.input_spec(name)
         assert (spec.fm_id, spec.vector_index) == (fm_id, index)
 
 

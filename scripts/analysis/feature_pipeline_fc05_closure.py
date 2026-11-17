@@ -102,7 +102,7 @@ DEPS: dict[str, dict] = {
         "pit_local": "CAUSAL_DERIVED",
         "avail": "t",
     },
-    "trend_strength_z": {
+    "ma_slope_z": {
         "src": ["close"],
         "deps": [],
         "lookback": 30,
@@ -231,7 +231,7 @@ DEPS: dict[str, dict] = {
         "pit_local": "INHERITS_SWING",
         "avail": "uses last_swing.shift(1) but last_swing itself non-causal",
     },
-    "liquidity_pressure_score": {
+    "liquidity_proximity_score": {
         "src": ["close"],
         "deps": ["liquidity_distance"],
         "lookback": 2,

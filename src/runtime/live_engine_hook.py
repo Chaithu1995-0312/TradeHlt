@@ -668,7 +668,7 @@ def _build_ohlcv_and_auxiliary(trade_data: dict) -> tuple[dict, dict]:
         "ema_spread":           _req(trade_data, "ema_spread"),
         "session":              _derive_session(trade_data),
         "trend_bias":           _req(trade_data, "trend_bias"),
-        "trend_strength_z":       _req(trade_data, "trend_strength_z"),
+        "ma_slope_z":       _req(trade_data, "ma_slope_z"),
         "momentum_score":       _req(trade_data, "momentum_score"),
         "volatility_ratio":     _req(trade_data, "volatility_ratio"),
         # Volume
@@ -723,7 +723,7 @@ def _build_ohlcv_and_auxiliary(trade_data: dict) -> tuple[dict, dict]:
         # indistinguishable from a real zero one.
         "volume_spike":              _req(trade_data, "volume_spike"),
         "liquidity_distance":        _req(trade_data, "liquidity_distance"),
-        "liquidity_pressure_score":  _req(trade_data, "liquidity_pressure_score"),
+        "liquidity_proximity_score":  _req(trade_data, "liquidity_proximity_score"),
         "order_block_distance":      _req(trade_data, "order_block_distance"),
         "fvg_distance":              _req(trade_data, "fvg_distance"),
         "breaker_distance":          _req(trade_data, "breaker_distance"),

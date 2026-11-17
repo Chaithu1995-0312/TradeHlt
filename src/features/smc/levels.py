@@ -9,7 +9,7 @@ EQH/EQL: 2+ confirmed swing highs (or lows) within a small ATR-scaled tolerance 
 the standard SMC "resting liquidity pool" reading (the market treats near-equal highs/lows as a
 single larger liquidity target, not independent levels). `market_reality_v1.yaml` never named
 this dimension explicitly, but it is exactly the kind of resting-liquidity structure
-`liquidity_pressure_score`/`liquidity_distance` (FM-025/026) already approximate at the single-
+`liquidity_proximity_score`/`liquidity_distance` (FM-025/026) already approximate at the single-
 swing level — EQH/EQL extends that to CLUSTERS of swings.
 """
 

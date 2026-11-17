@@ -83,7 +83,7 @@ source_contract:
     - retest_depth        # EMA9 proximity; NAME COLLISION w/ crt_engine_v2 (search §11)
     - candles_since_retest # resets on SWEEP event, not retest (probes §8)
     - liquidity_distance
-    - liquidity_pressure_score  # monotonic transform of liquidity_distance; missing->10.0
+    - liquidity_proximity_score  # monotonic transform of liquidity_distance; missing->10.0
     - volume_spike        # adaptive q75 threshold INCLUDES current obs (probes §9)
 
 # ---------------------------------------------------------------------------
@@ -218,8 +218,8 @@ dimensions:
 
   liquidity:
     <<: *dimension_defaults
-    evidence: [liquidity_sweep, liquidity_distance, liquidity_pressure_score, sweep_detected, double_sweep]
-    notes: "liquidity_sweep is signed; sweep_detected loses direction. liquidity_pressure_score is a monotonic transform of liquidity_distance."
+    evidence: [liquidity_sweep, liquidity_distance, liquidity_proximity_score, sweep_detected, double_sweep]
+    notes: "liquidity_sweep is signed; sweep_detected loses direction. liquidity_proximity_score is a monotonic transform of liquidity_distance."
 
   auction_balance:
     <<: *dimension_defaults

@@ -2,7 +2,7 @@
 
 1. DEFAULT PARITY   — with `regime_trend_confirmation` absent or "none", detect_regime is
                       byte-identical to the pre-change behaviour (the key is tunability, not authority).
-2. z-CONFIRM ARM    — "trend_strength_z" additionally requires |z| > thr AND sign(z) == sign(ema_spread);
+2. z-CONFIRM ARM    — "ma_slope_z" additionally requires |z| > thr AND sign(z) == sign(ema_spread);
                       a missing z fails closed to not-trend.
 3. STRICTNESS       — an unrecognised mode raises; no silent fall-through (§6.5).
 4. ACTIVATION PINS  — the active config selects the corrected arm on BOTH switches, and the Decision-4
@@ -31,10 +31,10 @@ def test_default_and_none_are_byte_identical():
 
 
 def test_z_confirmation_requires_magnitude_and_sign_agreement():
-    cfg = {**BASE, "regime_trend_confirmation": "trend_strength_z", "regime_trend_strength_z_threshold": 1.5}
-    assert detect_regime({**TREND, "trend_strength_z": 2.0}, cfg) == "trend"
-    assert detect_regime({**TREND, "trend_strength_z": 1.0}, cfg) != "trend"      # below threshold
-    assert detect_regime({**TREND, "trend_strength_z": -2.0}, cfg) != "trend"     # sign disagrees with spread
+    cfg = {**BASE, "regime_trend_confirmation": "ma_slope_z", "regime_trend_strength_z_threshold": 1.5}
+    assert detect_regime({**TREND, "ma_slope_z": 2.0}, cfg) == "trend"
+    assert detect_regime({**TREND, "ma_slope_z": 1.0}, cfg) != "trend"      # below threshold
+    assert detect_regime({**TREND, "ma_slope_z": -2.0}, cfg) != "trend"     # sign disagrees with spread
     assert detect_regime(TREND, cfg) != "trend"                                   # missing z fails closed
 
 

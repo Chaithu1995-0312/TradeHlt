@@ -106,19 +106,19 @@ def test_trend_label_is_refused_not_read_as_neutral():
 
 def test_s12_buy_toward_equal_highs_and_sell_toward_pdl():
     up = make("S12").compute(feats(trend_bias=1.0, eqh_present=1.0, eqh_distance=0.4,
-                                   liquidity_pressure_score=0.8, liquidity_distance=0.5), CANDLE)
+                                   liquidity_proximity_score=0.8, liquidity_distance=0.5), CANDLE)
     dn = make("S12").compute(feats(trend_bias=-1.0, pdl_distance=0.4,
-                                   liquidity_pressure_score=0.8, liquidity_distance=2.0), CANDLE)
+                                   liquidity_proximity_score=0.8, liquidity_distance=2.0), CANDLE)
     assert up.signal == "BUY" and up.intent == "LIQ_SWEEP"
     assert dn.signal == "SELL" and dn.confidence < up.confidence   # no near-liquidity bonus
 
 
 @pytest.mark.parametrize("kw", [
-    dict(trend_bias=1.0, eqh_present=1.0, eqh_distance=0.4, liquidity_pressure_score=0.2),   # weak pressure
-    dict(trend_bias=1.0, eqh_present=0.0, eqh_distance=0.4, liquidity_pressure_score=0.8),   # no equal highs
-    dict(trend_bias=1.0, eqh_present=1.0, eqh_distance=0.95, liquidity_pressure_score=0.8),  # out of reach
-    dict(trend_bias=-1.0, eqh_present=1.0, eqh_distance=0.4, liquidity_pressure_score=0.8),  # wrong side
-    dict(trend_bias=0.0, eqh_present=1.0, eqh_distance=0.4, liquidity_pressure_score=0.8),   # no trend
+    dict(trend_bias=1.0, eqh_present=1.0, eqh_distance=0.4, liquidity_proximity_score=0.2),   # weak pressure
+    dict(trend_bias=1.0, eqh_present=0.0, eqh_distance=0.4, liquidity_proximity_score=0.8),   # no equal highs
+    dict(trend_bias=1.0, eqh_present=1.0, eqh_distance=0.95, liquidity_proximity_score=0.8),  # out of reach
+    dict(trend_bias=-1.0, eqh_present=1.0, eqh_distance=0.4, liquidity_proximity_score=0.8),  # wrong side
+    dict(trend_bias=0.0, eqh_present=1.0, eqh_distance=0.4, liquidity_proximity_score=0.8),   # no trend
 ])
 def test_s12_rejects(kw):
     assert make("S12").compute(feats(**kw), CANDLE).signal == "NO_TRADE"

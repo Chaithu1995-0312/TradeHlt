@@ -39,6 +39,7 @@ from features.feature_schema import (
     CANONICAL_FEATURES,
     SCHEMA_V3_ALIASES,
     SCHEMA_V5_ALIASES,
+    SCHEMA_V11_ALIASES,
 )
 
 
@@ -47,7 +48,7 @@ class SchemaResolutionError(ValueError):
 
 
 # Every declared read-side rename (v3->v4 and <=v5->v6). feature_schema is the only alias authority.
-_READ_ALIASES: dict[str, str] = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES}
+_READ_ALIASES: dict[str, str] = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES, **SCHEMA_V11_ALIASES}
 
 # Live name -> the v3 name that maps onto it (inverse of SCHEMA_V3_ALIASES only; canonical_38_v3
 # trained names are pinned to the removed rr_trained v3 mapping by tests/test_model_runners_schema_resolver.py).

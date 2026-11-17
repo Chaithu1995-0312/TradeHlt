@@ -24,7 +24,7 @@ SPECIAL = {
     "sweep_detected": ("LEAKING", "from liquidity_sweep", 2),
     "double_sweep": ("LEAKING", "from liquidity_sweep", 2),
     "liquidity_distance": ("LEAKING", "uses last_swing prices", 2),
-    "liquidity_pressure_score": ("LEAKING", "from liquidity_distance", 2),
+    "liquidity_proximity_score": ("LEAKING", "from liquidity_distance", 2),
     "retest_depth": (
         "FORMULA_AUTHORITY_AMBIGUOUS",
         "FM-021 pipeline; BitNet may alias FM-027",

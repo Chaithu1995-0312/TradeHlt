@@ -55,16 +55,16 @@ git / dirty read `not recorded` / `None` for runs made before the manifest's pro
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-11-16 (IST)** — Recorded the gaps between the common concept meanings and the repo definitions (user: "Document the gaps")
-  - next: User decision on the docstring; commit the explicit paths only (concept_contracts.yaml, mkt_semantic_formulas.html, assistant_project.md), and only if asked.
-- **2026-11-16 (IST)** — User asked for the next step after the concept-gap record
-  - next: User decision.
 - **2026-11-16 (IST)** — Commit of the working tree (user: no other sessions are working) + check for bugs
   - next: User decision.
 - **2026-11-16 (IST)** — User asked whether the codebase is semantically equivalent to the common ("trained") trading-concept meanings
   - next: superseded by the next entry.
 - **2026-11-17 (IST)** — Schema 11.0: seven vector slots carry the common meaning of their names (user: semantic equivalence is a hard constraint, no parity needed, one update, go ahead with all rules) — F-133
   - next: user decision on committing while the other session's files are red; then a short XAUUSD window backtest on schema 11.0.
+- **2026-11-17 (IST)** — User said "Continue"; recheck of the commit blocker
+  - next: user decision.
+- **2026-11-17 (IST)** — Schema 12.0 - audit of active FM entries against common trading meaning; two renames and one re-rule (F-134)
+  - next: floor result, commit, user decision on `atr`.
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 

@@ -152,7 +152,7 @@ def test_liquidity_without_a_reference_has_no_synthetic_distance_or_pressure():
     series = causal_structure_series(values+1, values-1, values, np.full(10, .01),
                                     k=1, double_sweep_window=3, sweep_semantics='e01_lifecycle')
     assert np.isnan(series['liquidity_distance']).all()
-    assert np.isnan(series['liquidity_pressure_score']).all()
+    assert np.isnan(series['liquidity_proximity_score']).all()
     assert np.isnan(series['_last_swing_high_price']).all()
 
 

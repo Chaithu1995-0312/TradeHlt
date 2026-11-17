@@ -9,11 +9,11 @@ Trades with the trend toward resting liquidity (equal highs/lows, previous-day h
   eql_distance / pdl_distance: positive while close is ABOVE the level (level below price).
   up_sources   = [eqh_present = 1 and 0 < eqh_distance <= reach] + [0 < pdh_distance <= reach]
   down_sources = [eql_present = 1 and 0 < eql_distance <= reach] + [0 < pdl_distance <= reach]
-  BUY  <=> trend_bias = +1 and up_sources >= 1 and liquidity_pressure_score >= pressure_min
-  SELL <=> trend_bias = -1 and down_sources >= 1 and liquidity_pressure_score >= pressure_min
+  BUY  <=> trend_bias = +1 and up_sources >= 1 and liquidity_proximity_score >= pressure_min
+  SELL <=> trend_bias = -1 and down_sources >= 1 and liquidity_proximity_score >= pressure_min
   confidence = base_confidence + source_step * sources + pressure_step * [liquidity_distance <= near_liquidity]
 
-Slots read (schema 8): eqh_{present,distance}, eql_{present,distance}, pdh_distance, pdl_distance, liquidity_distance, liquidity_pressure_score
+Slots read (schema 8): eqh_{present,distance}, eql_{present,distance}, pdh_distance, pdl_distance, liquidity_distance, liquidity_proximity_score
 Config section: strategy_engine.s12_liquidity_magnet in production JSON (strict, no defaults).
 Registered 2026-10-21 (user: strategies that consume the schema slots no strategy read).
 No authority: the strategy consensus weight is 0.0 (Authority Ladder, CLAUDE.md 6.5).
@@ -65,7 +65,7 @@ class S12LiquidityMagnet(BaseStrategy):
             return self._no_trade("UNKNOWN")
         f = lambda k: self._x(features, k)   # noqa: E731  (strict: a missing schema slot raises)
         trend = self._trend(features)
-        if trend == 0 or f("liquidity_pressure_score") < float(cfg["pressure_min"]):
+        if trend == 0 or f("liquidity_proximity_score") < float(cfg["pressure_min"]):
             return self._no_trade("RANGING")
         reach = float(cfg["reach"])
         if trend == 1:
@@ -84,6 +84,6 @@ class S12LiquidityMagnet(BaseStrategy):
             return self._no_trade("RANGING")
         return self._finalize(
             signal="BUY" if trend == 1 else "SELL", intent="LIQ_SWEEP", regime="TRENDING",
-            confidence=confidence, score=min(f("liquidity_pressure_score"), 1.0), close=close, atr=atr,
+            confidence=confidence, score=min(f("liquidity_proximity_score"), 1.0), close=close, atr=atr,
             sl_mult=float(cfg["sl_atr_mult"]), tp_rr=float(cfg["tp_rr_ratio"]),
         )

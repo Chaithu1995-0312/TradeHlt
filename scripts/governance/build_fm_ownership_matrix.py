@@ -63,7 +63,7 @@ _PARITY_TESTS: dict[str, list[str]] = {
         "tests/features/test_liquidity_distance.py",
         "tests/test_fm_resolution_phase3.py",
     ],
-    "liquidity_pressure_score": [
+    "liquidity_proximity_score": [
         "tests/features/test_liquidity_distance.py",
         "tests/test_fm_resolution_phase3.py",
     ],
@@ -224,7 +224,7 @@ def _semantic_status(name: str, tests: list[str]) -> str:
         "displacement_atr_ratio",
         "disp_strength_atr_rescale",
         "liquidity_distance",
-        "liquidity_pressure_score",
+        "liquidity_proximity_score",
     ):
         return "SCALAR_PARITY"
     return "PARITY_FLOOR_PRESENT"

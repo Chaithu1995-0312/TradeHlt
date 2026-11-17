@@ -484,6 +484,7 @@ which is **authoritative on conflict**. This table is enforced ↔ the living do
 | F-131 | ARCH | The live FeatureStore rebuilt the nearest-active-level book from its 1,000-bar OHLCV ring, so it forgot still-active liquidity levels older than that and FM-025/026 disagreed with batch (9 of 2,922 XAUUSD bars). It now carries the level book across bars (`LiveSweepState`) and `warm()` replays earlier bars; ported training/live parity probe: 0 of 79 canonical features differ. Live/paper rail only; backtest unaffected. No authority | Certain |
 | F-132 | ARCH | Three worktree phase changes merged. **BEHAVIOUR CHANGE:** CRT soft confirmation now consumes canonical FM-043/FM-044 (9/21) instead of its own EMA(2/5) (user-authorized 2026-10-21); the decision input moves materially (spread sign agrees with the old EMA on 66.6% of 2,922 XAUUSD bars, mean f_mom 0.14 -> 0.23-0.26); trade effect UNMEASURED (no ledger run). Research stop fills gap through the stop (SEM-016); handover level evidence was already present. No authority | Certain |
 | F-133 | ARCH | Seven vector slots carry the common meaning of their names (schema 11.0, 79 slots, names unchanged): `higher_high`/`lower_low` = swing-sequence states (FM-304/305), `break_of_structure` = break continuing the structure (FM-308), `change_of_character` = break against it (FM-309, MKT-E13), `retest_depth` = distance to the broken level (FM-311), `mitigation_block_*` = failure-swing order block (FM-312/313, MKT-Z07). Earlier readings retired from the vector, definitions kept. S10 re-pointed to the sweep direction. XAUUSD slice counts only; resolver predicates and trades not re-measured; no authority | Certain |
+| F-134 | ARCH | Schema 12.0 (79 slots, order unchanged): `trend_strength_z` -> `ma_slope_z` and `liquidity_pressure_score` -> `liquidity_proximity_score` (renames, values bit-identical, old names decode via `SCHEMA_V11_ALIASES`); `sideways` = range-bound (FM-314, 42.3% -> 22.3% of XAUUSD slice bars). Slot `atr` still a percentage under an ATR name, deferred (~230 files). Counts only; no backtest; no authority | Certain |
 
 ### Closure & Authority Index (thin, always-loaded)
 
@@ -535,6 +536,21 @@ Related (not in this index's minimum set; see its own program): OHLCV layer audi
 ## Findings — full record (non-terminal)
 
 ## Findings (non-terminal)
+
+### F-134 · Two vector slots were renamed to what they hold and `sideways` now means range-bound (schema 12.0); the `atr` slot is still a percentage under an ATR name
+- Type: ARCHITECTURE
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Certain
+- Validated: 2026-11-17
+- Revalidate-by: 2027-02-15
+- Evidence: `src/features/feature_schema.py` (`SCHEMA_VERSION`, `SCHEMA_V11_ALIASES`); `src/features/structure_sequence.py` (`swing_sequence_states`); `src/features/feature_pipeline.py` (`compute_trend_features`, `compute_liquidity_distance`); `configs/formulas/market_ontology.yaml` (FM-064, FM-084, FM-026, FM-123, FM-314); `tests/test_structure_events.py`; `tests/test_card_identities.py`
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+User decision (2026-11-17): a name must carry the common trading meaning of the thing it holds, so a review of every active FM entry found the slots whose names promise more than the rule computes, and the user approved fixing the vector ones. Schema moved 11.0 -> 12.0, 79 slots, order unchanged, name-order hashes changed. **Renamed, value unchanged:** `trend_strength_z` -> `ma_slope_z` (FM-064; a signed z-score of the 20-bar moving-average slope is not an unsigned trend STRENGTH such as ADX), its raw stage `trend_strength_raw` -> `ma_slope_raw` (FM-084), and `liquidity_pressure_score` -> `liquidity_proximity_score` (FM-026; there is no standard indicator called liquidity pressure). Same ids and vector indices; the old names decode through `SCHEMA_V11_ALIASES`. **Re-ruled:** `sideways` (slot 74) is now FM-314 range-bound: both swing pairs known and the latest swing high is not above, and the latest swing low is not below, the previous ones; flat and narrowing ranges count. FM-123 also counted an expanding range (higher high with lower low) as sideways and is retired from the vector. **Measured (last 3,000 rows of `data/mt5/XAUUSD_M15.csv`, 2,922 after warmup; counts, not an edge claim):** compared by position against the committed 11.0 code, slot 74 is the only one that differs; the two renamed slots are bit-identical. Sideways falls from 42.3% to 22.3% of bars; 583 bars moved 1 -> 0, none moved 0 -> 1. **Not done / limits:** (1) slot `atr` (FM-041) still holds ATR divided by close, a percentage, built from a simple average, so the name carries a different quantity; the true ATR is FM-074. Renaming it touches about 230 files and the string means absolute ATR on the CRT-engine rail and relative ATR on the pipeline rail, so it was deferred and needs its own change; (2) the config key `trend_strength_window` and the regime key `regime_trend_strength_z_threshold` keep their old names; (3) frozen evidence artifacts (FC1 contract, dependency graph, certification records) keep the names of their vintage; (4) readers that tested `sideways` now see the narrower rule and were not re-measured; (5) no backtest was run, so the effect on trades is UNMEASURED; (6) every model artifact was already stale on older schemas and stays stale; (7) the common meanings are the model's trained knowledge, not a cited document. No G001, no authority.
 
 ### F-133 · Seven vector slots now carry the common trading meaning of their names (schema 11.0); the earlier readings are retired from the vector, and the trap strategy reads the sweep direction
 - Type: ARCHITECTURE

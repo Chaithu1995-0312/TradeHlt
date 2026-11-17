@@ -467,7 +467,7 @@ class UATRunner:
             "candle_range": 0.0010,
             "session": 1.0, "hour_of_day": 10.0,
             "macd_line": 0.0, "macd_signal": 0.0, "macd_hist_z": 0.0,
-            "trend_strength_z": 0.5,
+            "ma_slope_z": 0.5,
             "volatility_ratio": 1.0, "volatility_regime": 0.0,
             "spread_pct": 0.0001,
         }

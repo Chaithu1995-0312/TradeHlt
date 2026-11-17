@@ -28,7 +28,7 @@ DEFAULT_DIMENSION_SOURCES: dict[str, list[str]] = {
     ],
     "liquidity_state": [
         "liquidity_distance",
-        "liquidity_pressure_score",
+        "liquidity_proximity_score",
     ],
     "volatility_state": [
         "volatility_regime",
@@ -40,7 +40,7 @@ DEFAULT_DIMENSION_SOURCES: dict[str, list[str]] = {
         "hour_of_day",
     ],
     "trend_state": [
-        "trend_strength_z",
+        "ma_slope_z",
         "trend_bias",
         "ema_fast",
         "ema_slow",
@@ -69,7 +69,7 @@ HOW_LABEL_SPEC: dict[str, dict[str, Any]] = {
     "liquidity_state": {
         "label_field": "liquidity_band_label",
         "primary_feature": "liquidity_distance",
-        "continuous_twins": ["liquidity_distance", "liquidity_pressure_score"],
+        "continuous_twins": ["liquidity_distance", "liquidity_proximity_score"],
     },
     "volatility_state": {
         "label_field": "volatility_band_label",
@@ -83,8 +83,8 @@ HOW_LABEL_SPEC: dict[str, dict[str, Any]] = {
     },
     "trend_state": {
         "label_field": "trend_band_label",
-        "primary_feature": "trend_strength_z",
-        "continuous_twins": ["trend_strength_z", "trend_bias"],
+        "primary_feature": "ma_slope_z",
+        "continuous_twins": ["ma_slope_z", "trend_bias"],
     },
     "candle_quality_state": {
         "label_field": "candle_quality_label",

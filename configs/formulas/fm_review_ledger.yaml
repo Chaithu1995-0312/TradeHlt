@@ -86,6 +86,11 @@ known_name_overlaps:
   name: lower_low
   note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-056 is the retired one-bar pierce key; FM-305 lower_low_sequence is active with vector_key lower_low.'
 - ids:
+  - FM-123
+  - FM-314
+  name: sideways
+  note: 'Schema v12.0 (2026-11-17, common-meaning alignment): FM-123 is the retired key (it also counted an expanding range as sideways); FM-314 sideways_range_bound is active with vector_key sideways.'
+- ids:
   - FM-057
   - FM-308
   name: break_of_structure
@@ -893,7 +898,7 @@ records:
   exact_name: trend_strength_raw
   normalized: trend_strength_raw
   submitted_formula: NOT_RECORDED
-  semantic: CANONICAL_NAME
+  semantic: ALIAS_OF_EXISTING
   bound_id: FM-084
 - id: R1-GEM-FM-085
   round: 1
@@ -4256,7 +4261,7 @@ records:
   exact_name: trend_strength_z
   normalized: trend_strength_z
   submitted_formula: NOT_RECORDED
-  semantic: CANONICAL_NAME
+  semantic: ALIAS_OF_EXISTING
   bound_id: FM-064
 - id: R1-DSK-FM-065
   round: 1
@@ -7708,7 +7713,7 @@ records:
   exact_name: liquidity_proximity_score
   normalized: liquidity_proximity_score
   submitted_formula: clip(exp(decay * liquidity_distance), 0, 1)
-  semantic: ALIAS_OF_EXISTING
+  semantic: CANONICAL_NAME
   bound_id: FM-026
 - id: R2-GRK-FM-027
   round: 2
@@ -12299,7 +12304,7 @@ records:
   normalized: trend_strength_raw
   submitted_formula: 'SMA(<feature_pipeline.trend_strength_window>) of diff(SMA(<feature_pipeline.ma_periods[0]>)
     of close) # defaults 10, 20'
-  semantic: CANONICAL_NAME
+  semantic: ALIAS_OF_EXISTING
   bound_id: FM-084
 - id: R3-DSK-FM-085
   round: 3
@@ -13079,7 +13084,7 @@ records:
   exact_name: liquidity_proximity_score
   normalized: liquidity_proximity_score
   submitted_formula: null
-  semantic: ALIAS_OF_EXISTING
+  semantic: CANONICAL_NAME
   bound_id: FM-026
 - id: R3-GRK-FM-027
   round: 3
@@ -13599,7 +13604,7 @@ records:
   exact_name: trend_strength_raw
   normalized: trend_strength_raw
   submitted_formula: null
-  semantic: CANONICAL_NAME
+  semantic: ALIAS_OF_EXISTING
   bound_id: FM-084
 - id: R3-GRK-FM-085
   round: 3

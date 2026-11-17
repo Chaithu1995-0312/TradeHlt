@@ -338,8 +338,8 @@ def regime_for(features: dict) -> str:
     try:
         atr = float(features.get("atr", _TP["regime_default_atr"]) or 0.0)
         # The runtime classifier reads ``trend_score``; our canonical schema
-        # uses ``trend_strength_z`` (signed). Use |trend_strength_z| as proxy.
-        trend_score = abs(float(features.get("trend_strength_z", _TP["regime_default_trend"]) or 0.0))
+        # uses ``ma_slope_z`` (signed). Use |ma_slope_z| as proxy.
+        trend_score = abs(float(features.get("ma_slope_z", _TP["regime_default_trend"]) or 0.0))
     except (TypeError, ValueError):
         return "RANGING"
     if atr > _ATR_HIGH:

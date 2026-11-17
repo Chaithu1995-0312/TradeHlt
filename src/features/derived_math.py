@@ -259,7 +259,7 @@ def disp_strength_atr_rescale(disp_strength: float, atr: float) -> float:
     return math.nan
 
 
-def liquidity_pressure_score(
+def liquidity_proximity_score(
     distance: float,
     *, decay_coeff: float,
 ) -> float:
@@ -268,7 +268,7 @@ def liquidity_pressure_score(
     injects its declared coefficient. Missing/nonfinite distance is unavailable.
     """
     if not math.isfinite(decay_coeff):
-        raise ValueError("liquidity_pressure_score: decay_coeff must be finite")
+        raise ValueError("liquidity_proximity_score: decay_coeff must be finite")
     if not math.isfinite(distance):
         return math.nan
     val = math.exp(decay_coeff * distance)

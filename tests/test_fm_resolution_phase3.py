@@ -106,22 +106,22 @@ def test_phase3a_fm010_float_parity_with_body_ratio():
 
 def test_phase3c_fm025_fm026_identity():
     assert_registry_identity("FM-025", _dm.liquidity_distance)
-    assert_registry_identity("FM-026", _dm.liquidity_pressure_score)
+    assert_registry_identity("FM-026", _dm.liquidity_proximity_score)
     assert resolve_fm_callable("FM-025") is _dm.liquidity_distance
-    assert resolve_fm_callable("FM-026") is _dm.liquidity_pressure_score
+    assert resolve_fm_callable("FM-026") is _dm.liquidity_proximity_score
 
 
 def test_bind_phase3c_causal_structure_callables():
     bound = bind_phase3c_causal_structure_callables()
     assert set(bound) == PHASE3C_CAUSAL_STRUCTURE_FM_IDS
     assert bound["FM-025"] is _dm.liquidity_distance
-    assert bound["FM-026"] is _dm.liquidity_pressure_score
+    assert bound["FM-026"] is _dm.liquidity_proximity_score
 
 
 def test_causal_structure_module_binds_liquidity_fms():
     assert set(_FM_CAUSAL) == PHASE3C_CAUSAL_STRUCTURE_FM_IDS
     assert _FM_CAUSAL["FM-025"] is _dm.liquidity_distance
-    assert _FM_CAUSAL["FM-026"] is _dm.liquidity_pressure_score
+    assert _FM_CAUSAL["FM-026"] is _dm.liquidity_proximity_score
 
 
 def test_phase3c_liquidity_float_parity():
@@ -129,4 +129,4 @@ def test_phase3c_liquidity_float_parity():
     d = _FM_CAUSAL["FM-025"](100.0, 0.01, 101.0, 98.0)
     assert d == pytest.approx(_dm.liquidity_distance(100.0, 0.01, 101.0, 98.0))
     p = _FM_CAUSAL["FM-026"](d)
-    assert p == pytest.approx(_dm.liquidity_pressure_score(d))
+    assert p == pytest.approx(_dm.liquidity_proximity_score(d))

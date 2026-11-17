@@ -34,7 +34,7 @@ Edge Cases:
       retest_depth) emit NaN during the 14-bar ATR warmup; finalize()
       drops those rows cleanly.
     - Warmup NaNs: finalize() drops all NaN rows. Empirically ~78 rows for the 48
-      canonical columns (schema v6.0), driven by the rolling(50) z-score stacked on trend_strength_raw/
+      canonical columns (schema v6.0), driven by the rolling(50) z-score stacked on ma_slope_raw/
       macd_hist_raw. NOT driven by ma_200: that column has a 199-row NaN tail but is not
       a canonical feature, so it never reaches finalize()'s dropna subset.
       Callers must ensure sufficient history.
@@ -296,13 +296,13 @@ def required_warmup_rows(cfg: Optional[dict] = None) -> int:
     """THE single source of truth for the canonical feature warmup (rows `finalize()` drops).
 
     `finalize()` excludes only this leading history prefix and rejects later
-    nonfinite canonical values. On the active configuration ``trend_strength_z``
+    nonfinite canonical values. On the active configuration ``ma_slope_z``
     sets the floor through a four-stage rolling chain:
 
         ma_20          = close.rolling(ma_periods[0]).mean()      first valid @ ma_periods[0] - 1
         ma_slope_20    = ma_20.diff()                             first valid @ ma_periods[0]
-        trend_strength_raw = ma_slope_20.rolling(trend_window).mean()  first valid @ + trend_window - 1
-        trend_strength_z   = .rolling(zscore_window).mean()/.std()     first valid @ + zscore_window - 1
+        ma_slope_raw = ma_slope_20.rolling(trend_window).mean()  first valid @ + trend_window - 1
+        ma_slope_z   = .rolling(zscore_window).mean()/.std()     first valid @ + zscore_window - 1
 
     The first VALID index is therefore ``(ma_periods[0] - 1) + 1 + (trend_window - 1) +
     (zscore_window - 1)``, and rows ``0..first_valid-1`` are dropped — so the DROP COUNT equals
@@ -370,11 +370,11 @@ NORMALIZE_COLS: list = []
 # emitted `macd_hist` was the z-score, not the `macd_line - macd_signal` its ontology formula
 # declared (FM-049's note warned about exactly this).
 # v6.0 (CH-schema-v6-normalization-identity) moved the remaining four here for the same reason:
-# `trend_strength` (canonical index 11, now `trend_strength_z`), plus the three non-canonical
+# `trend_strength` (canonical index 11, now `ma_slope_z`), plus the three non-canonical
 # `bb_width` / `price_vs_ma20` / `price_vs_ma50`. Each raw stage keeps its own `_raw` name.
 NORMALIZE_TO_NEW_COL = {
     "macd_hist_raw": "macd_hist_z",
-    "trend_strength_raw": "trend_strength_z",   # FM-084 -> FM-064 (canonical index 11)
+    "ma_slope_raw": "ma_slope_z",   # FM-084 -> FM-064 (canonical index 11)
     "bb_width_raw": "bb_width_z",
     "price_vs_ma20_raw": "price_vs_ma20_z",
     "price_vs_ma50_raw": "price_vs_ma50_z",
@@ -716,7 +716,7 @@ class FeaturePipeline:
         df["price_vs_ma20_raw"] = df["close"] - df["ma_20"]
         df["price_vs_ma50_raw"] = df["close"] - df["ma_50"]
         df["ma_slope_20"] = df["ma_20"].diff()
-        df["trend_strength_raw"] = df["ma_slope_20"].rolling(_trend_window).mean()   # FM-084
+        df["ma_slope_raw"] = df["ma_slope_20"].rolling(_trend_window).mean()   # FM-084
 
         self.df = df
 
@@ -1283,7 +1283,7 @@ class FeaturePipeline:
         Populates:
           liquidity_distance       — abs(close - nearest_level) / (atr * close);
                                      NaN when atr=0 or no level available
-          liquidity_pressure_score — exp(-0.5 * liquidity_distance), clipped [0, 1];
+          liquidity_proximity_score — exp(-0.5 * liquidity_distance), clipped [0, 1];
                                      higher = price is closer to a sweep zone
 
         Live safety note (FC1-A):
@@ -1321,7 +1321,7 @@ class FeaturePipeline:
 
         # Pressure score: exp(decay × distance) → high score when price near liquidity.
         # A missing level/distance cannot become an invented distance or pressure.
-        df["liquidity_pressure_score"] = (
+        df["liquidity_proximity_score"] = (
             np.exp(
                 self._fp_cfg["liquidity_decay_coeff"]
                 * df["liquidity_distance"]
@@ -1600,7 +1600,7 @@ class FeaturePipeline:
         # CORRECTED 2026-07-18: the old rationale here ("ma_200(200) + z-score(50) +
         # swing edges(4) = ~300") was never load-bearing — ma_200 is NOT a canonical
         # column, so its 199-row NaN tail never reached this dropna. MEASURED canonical
-        # warmup is 78 rows (rolling(50) z-score stacked on trend_strength_raw/macd_hist_raw),
+        # warmup is 78 rows (rolling(50) z-score stacked on ma_slope_raw/macd_hist_raw),
         # constant across dataset sizes (verified at 3,949 / 47,275 / 50,169 rows).
         # 300 is therefore a deliberately generous ceiling, NOT a derived sum.
         # T-16 (2026-07-23): that measured 78 now has a DERIVED source —

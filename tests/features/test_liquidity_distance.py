@@ -7,7 +7,7 @@ and CANONICAL_FEATURE_DIM=38 schema assertion (Part 1).
 Covers:
     1. liquidity_distance uses .shift(1) — no lookahead
     2. liquidity_distance >= 0 always
-    3. liquidity_pressure_score ∈ [0, 1] always
+    3. liquidity_proximity_score ∈ [0, 1] always
     4. NaN when atr=0 (dropped by finalize())
     5. CANONICAL_FEATURE_DIM == 39 after schema change (v4.0; 38 at v3.0)
     6. volume_spike uses rolling percentile threshold (adaptive, not fixed 1.5)
@@ -83,7 +83,7 @@ def _run_liquidity_distance(df: "pd.DataFrame") -> "pd.DataFrame":
     nearest = pd.concat([dist_high, dist_low, dist_bos], axis=1).min(axis=1)
     df = df.copy()
     df["liquidity_distance"] = nearest.clip(lower=0.0).astype(np.float32)
-    df["liquidity_pressure_score"] = (
+    df["liquidity_proximity_score"] = (
         np.exp(-0.5 * df["liquidity_distance"].fillna(10.0))
     ).clip(0.0, 1.0).astype(np.float32)
     return df
@@ -131,13 +131,13 @@ def test_value_range():
     assert (non_nan >= 0).all(), "liquidity_distance has negative values"
 
 
-# ── Test 3: liquidity_pressure_score ∈ [0, 1] ────────────────────────────────
+# ── Test 3: liquidity_proximity_score ∈ [0, 1] ────────────────────────────────
 
 def test_pressure_score_range():
     df = _run_liquidity_distance(_make_minimal_df(60))
-    ps = df["liquidity_pressure_score"].dropna()
+    ps = df["liquidity_proximity_score"].dropna()
     assert (ps >= 0.0).all() and (ps <= 1.0).all(), (
-        f"liquidity_pressure_score out of [0,1]: min={ps.min():.4f} max={ps.max():.4f}"
+        f"liquidity_proximity_score out of [0,1]: min={ps.min():.4f} max={ps.max():.4f}"
     )
 
 
@@ -164,7 +164,7 @@ def test_canonical_dim():
         f"Expected len(CANONICAL_FEATURES)=79, got {len(CANONICAL_FEATURES)}"
     )
     # Check the three new features are present
-    for feat in ("liquidity_distance", "liquidity_pressure_score", "volume_spike"):
+    for feat in ("liquidity_distance", "liquidity_proximity_score", "volume_spike"):
         assert feat in CANONICAL_FEATURES, f"New feature '{feat}' not in CANONICAL_FEATURES"
 
 

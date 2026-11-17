@@ -11,11 +11,11 @@ WHAT IT DOES (and what it does NOT)
 -----------------------------------
 Renames two names wherever they appear inside a `feature_order` list, at any nesting depth:
 
-    trend_strength       -> trend_strength_z        pure relabel: the stored statistics were always
+    trend_strength       -> ma_slope_z        pure relabel: the stored statistics were always
                                                     the z-scored distribution, because <=v5.0's
                                                     compute_normalization overwrote trend_strength
                                                     in place. The trained numbers describe
-                                                    trend_strength_z exactly.
+                                                    ma_slope_z exactly.
     candles_since_retest -> candles_since_sweep     pure relabel: the pipeline column always counted
                                                     bars since the last liquidity sweep.
 
@@ -50,7 +50,7 @@ _ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
 RENAMES = {
-    "trend_strength": "trend_strength_z",
+    "trend_strength": "ma_slope_z",
     "candles_since_retest": "candles_since_sweep",
 }
 
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
                                   "sigma, ordering or zone geometry changed — asserted by the script.",
             "renames": {k: v for k, v in RENAMES.items() if k in counter},
             "_renames_note": {
-                "trend_strength->trend_strength_z": "The stored statistics always described the "
+                "trend_strength->ma_slope_z": "The stored statistics always described the "
                                                     "z-scored distribution: <=v5.0's "
                                                     "compute_normalization overwrote trend_strength "
                                                     "in place, so the trained numbers are the "

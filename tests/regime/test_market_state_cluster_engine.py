@@ -68,7 +68,7 @@ def _base_features(**overrides) -> dict:
         "break_of_structure":        0.0,
         "disp_strength":             0.0,
         "liquidity_distance":        5.0,
-        "liquidity_pressure_score":  0.2,
+        "liquidity_proximity_score":  0.2,
         "volume_spike":              0.0,
         "atr":                       0.001,
         "retest_depth":              0.3,

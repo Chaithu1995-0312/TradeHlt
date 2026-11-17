@@ -171,7 +171,7 @@ LINEAGE: dict[str, dict] = {
         "pit_class": "CAUSAL_DERIVED",
         "consumers": ["FeaturePipeline vector", "Gaussian/BitNet inputs"],
     },
-    "trend_strength_z": {
+    "ma_slope_z": {
         "source_ohlcv": ["close"],
         "formula": "rolling mean of ma_20.diff()",
         "formula_id": "DERIVED-TREND",
@@ -481,11 +481,11 @@ LINEAGE: dict[str, dict] = {
         "consumers": ["FeaturePipeline vector index 35"],
         "note": "FC1-A 2026-07-11",
     },
-    "liquidity_pressure_score": {
+    "liquidity_proximity_score": {
         "source_ohlcv": ["high", "low", "close"],
         "formula": "clip(exp(-0.5 * liquidity_distance), 0, 1)",
         "formula_id": "FM-026/LIQ",
-        "impl": "feature_pipeline + derived_math.liquidity_pressure_score",
+        "impl": "feature_pipeline + derived_math.liquidity_proximity_score",
         "impl_refs": ["src/features/feature_pipeline.py", "src/features/derived_math.py"],
         "pit": "derived from causal liquidity_distance",
         "pit_class": "STRUCTURE_WITH_CAUSAL_SWING",

@@ -40,7 +40,7 @@ _bull_flag = StorySpec(
         "uptrend", "bull_flag", "trend_pullback", "momentum_increasing", "target_hit"),
     expected_crt_states=_GOLDEN_CRT,
     expected_feature_signature=(
-        "ema_fast", "ema_slow", "disp_strength", "retest_depth", "body_ratio", "trend_strength_z",
+        "ema_fast", "ema_slow", "disp_strength", "retest_depth", "body_ratio", "ma_slope_z",
         "momentum_score"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",
@@ -78,7 +78,7 @@ _bear_flag = StorySpec(
         "downtrend", "bear_flag", "trend_pullback", "momentum_decreasing", "target_hit"),
     expected_crt_states=_GOLDEN_CRT,
     expected_feature_signature=(
-        "ema_fast", "ema_slow", "disp_strength", "retest_depth", "body_ratio", "trend_strength_z",
+        "ema_fast", "ema_slow", "disp_strength", "retest_depth", "body_ratio", "ma_slope_z",
         "momentum_score"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",

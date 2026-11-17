@@ -105,9 +105,9 @@ def main() -> int:
                     "how_provenance_required": False,
                     "fm_id": "FM-025",
                 },
-                "liquidity_pressure_score": {
+                "liquidity_proximity_score": {
                     "authority_class": "DETERMINISTIC_DERIVED_WHAT",
-                    "source_feature": "liquidity_pressure_score",
+                    "source_feature": "liquidity_proximity_score",
                     "value_kind": "CONTINUOUS_VALUE",
                     "how_provenance_required": False,
                     "fm_id": "FM-026",
@@ -117,7 +117,7 @@ def main() -> int:
                     "optional": True,
                     "value_kind": "CATEGORICAL_LABEL",
                     "how_provenance_required": True,
-                    "continuous_twins_required": ["liquidity_distance", "liquidity_pressure_score"],
+                    "continuous_twins_required": ["liquidity_distance", "liquidity_proximity_score"],
                 },
             },
         },
@@ -187,9 +187,9 @@ def main() -> int:
         "MSD-TREND": {
             "dimension_authority_class": "MIXED_WHAT_FIELDS",
             "fields": {
-                "trend_strength_z": {
+                "ma_slope_z": {
                     "authority_class": "DETERMINISTIC_DERIVED_WHAT",
-                    "source_feature": "trend_strength_z",
+                    "source_feature": "ma_slope_z",
                     "value_kind": "CONTINUOUS_VALUE",
                     "how_provenance_required": False,
                 },
@@ -220,7 +220,7 @@ def main() -> int:
                     "optional": True,
                     "value_kind": "CATEGORICAL_LABEL",
                     "how_provenance_required": True,
-                    "continuous_twins_required": ["trend_strength_z", "trend_bias"],
+                    "continuous_twins_required": ["ma_slope_z", "trend_bias"],
                 },
             },
         },

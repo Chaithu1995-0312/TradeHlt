@@ -60,13 +60,13 @@ IMPL_PATHS = [
 FEATUREISH_NAMES = {
     "open", "high", "low", "close", "volume", "volume_ratio", "volume_spike",
     "double_sweep", "ema_fast", "ema_slow", "ema_spread", "trend_bias",
-    "trend_strength_z", "momentum_score", "atr", "atr_14", "volatility_ratio",
+    "ma_slope_z", "momentum_score", "atr", "atr_14", "volatility_ratio",
     "rsi_14", "macd_line", "macd_signal", "macd_hist", "sweep_detected",
     "liquidity_sweep", "break_of_structure", "swing_high", "swing_low",
     "higher_high", "lower_low", "body_size", "wick_size", "body_ratio",
     "volatility_regime", "session", "hour_of_day", "disp_strength",
     "retest_depth", "candles_since_sweep", "liquidity_distance",
-    "liquidity_pressure_score", "displacement_retrace", "displacement_atr_ratio",
+    "liquidity_proximity_score", "displacement_retrace", "displacement_atr_ratio",
     "volume_range_proxy", "last_swing_high", "last_swing_low",
     "last_swing_high_price", "last_swing_low_price", "retest_flag",
     "true_range", "body", "upper_wick", "lower_wick", "candle_range",
@@ -464,7 +464,7 @@ def build_quantities_from_authorities() -> list[dict]:
     add(id="Q-MACD-S", names=["macd_signal"], source_fields=["close"], formula="EMA9 of macd_line", parameters={}, temporal="t", normalization=None, fallback=None, units="price", impl=["FeaturePipeline"], class_="UNIQUE_CANONICAL_CANDIDATE", evidence=[])
     add(id="Q-MACD-H", names=["macd_hist"], source_fields=["close"], formula="macd_line-macd_signal", parameters={}, temporal="t", normalization=None, fallback=None, units="price", impl=["FeaturePipeline"], class_="UNIQUE_CANONICAL_CANDIDATE", evidence=[])
     add(id="Q-TREND-BIAS", names=["trend_bias"], source_fields=["close"], formula="sign(ema_fast-ema_slow)", parameters={}, temporal="t", normalization=None, fallback=None, units="sign", impl=["FeaturePipeline"], class_="UNIQUE_CANONICAL_CANDIDATE", evidence=[])
-    add(id="Q-TREND-STR", names=["trend_strength_z"], source_fields=["close"], formula="ma slope / atr style", parameters={"ma": 20}, temporal="t", normalization=None, fallback=None, units="ratio", impl=["FeaturePipeline"], class_="UNIQUE_CANONICAL_CANDIDATE", evidence=[])
+    add(id="Q-TREND-STR", names=["ma_slope_z"], source_fields=["close"], formula="ma slope / atr style", parameters={"ma": 20}, temporal="t", normalization=None, fallback=None, units="ratio", impl=["FeaturePipeline"], class_="UNIQUE_CANONICAL_CANDIDATE", evidence=[])
     add(id="Q-VOLATILITY-RATIO", names=["volatility_ratio"], source_fields=["high", "low", "close"], formula="atr / close or related", parameters={}, temporal="t", normalization=None, fallback=None, units="ratio", impl=["FeaturePipeline"], class_="UNIQUE_CANONICAL_CANDIDATE", evidence=[])
 
     # Swings temporal family
@@ -499,7 +499,7 @@ def build_quantities_from_authorities() -> list[dict]:
     for n in (
         "higher_high", "lower_low", "break_of_structure", "liquidity_sweep",
         "sweep_detected", "double_sweep", "liquidity_distance",
-        "liquidity_pressure_score", "candles_since_sweep",
+        "liquidity_proximity_score", "candles_since_sweep",
     ):
         add(
             id=f"Q-STRUCT-{n.upper()}",

@@ -43,7 +43,7 @@ _FEATURE_KEYS = (
     "break_of_structure",
     "disp_strength",
     "liquidity_distance",
-    "liquidity_pressure_score",
+    "liquidity_proximity_score",
     "volume_spike",
     "atr",
     "candles_since_sweep",
@@ -137,7 +137,7 @@ class MarketStateClusterEngine:
         features       : canonical feature dict. Required keys (no fallback):
                          volatility_ratio, sweep_detected, double_sweep,
                          break_of_structure, disp_strength, liquidity_distance,
-                         liquidity_pressure_score, volume_spike, atr,
+                         liquidity_proximity_score, volume_spike, atr,
                          candles_since_sweep. A missing key raises
                          ConfigKeyMissingError. retest_depth is not read.
         cluster_stats  : ClusterStats object from ReplayMemoryEngine (optional).
@@ -196,7 +196,7 @@ class MarketStateClusterEngine:
         bos                  = float(feat["break_of_structure"])
         disp_strength        = float(feat["disp_strength"])
         liquidity_dist       = float(feat["liquidity_distance"])
-        liquidity_pressure   = float(feat["liquidity_pressure_score"])
+        liquidity_pressure   = float(feat["liquidity_proximity_score"])
         vol_spike            = float(feat["volume_spike"])
         atr                  = float(feat["atr"])
         candles_since_sweep = float(feat["candles_since_sweep"])

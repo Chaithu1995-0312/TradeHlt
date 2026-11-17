@@ -244,7 +244,7 @@
       "surface_name": "gaussian_feature_schema",
       "vector_order": [
         "open", "high", "low", "close", "volume", "volume_ratio", "double_sweep",
-        "ema_fast", "ema_slow", "ema_spread", "trend_bias", "trend_strength_z",
+        "ema_fast", "ema_slow", "ema_spread", "trend_bias", "ma_slope_z",
         "momentum_score", "atr", "volatility_ratio", "rsi_14", "macd_line",
         "macd_signal", "macd_hist_raw", "macd_hist_z", "sweep_detected",
         "liquidity_sweep", "break_of_structure", "swing_high", "swing_low",
@@ -268,7 +268,7 @@
       "surface_name": "tradenet_feature_names",
       "vector_order": [
         "open", "high", "low", "close", "volume", "volume_ratio", "double_sweep",
-        "ema_fast", "ema_slow", "ema_spread", "trend_bias", "trend_strength_z",
+        "ema_fast", "ema_slow", "ema_spread", "trend_bias", "ma_slope_z",
         "momentum_score", "atr", "volatility_ratio", "rsi_14", "macd_line",
         "macd_signal", "macd_hist_raw", "macd_hist_z", "sweep_detected",
         "liquidity_sweep", "break_of_structure", "swing_high", "swing_low",

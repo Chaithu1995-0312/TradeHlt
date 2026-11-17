@@ -44,7 +44,7 @@ NF = len(FEATURES)
 # Feature taxonomy (for the "where the edge lives" verdict — descriptive only, NOT used to gate)
 GEOMETRY = {"sweep_detected","liquidity_sweep","break_of_structure","swing_high","swing_low",
             "higher_high","lower_low","body_size","wick_size","body_ratio","disp_strength",
-            "retest_depth","candles_since_sweep","liquidity_distance","liquidity_pressure_score"}
+            "retest_depth","candles_since_sweep","liquidity_distance","liquidity_proximity_score"}
 PRICE = {"open","high","low","close","volume"}
 def _family(f): return "geometry" if f in GEOMETRY else ("price" if f in PRICE else "state")
 

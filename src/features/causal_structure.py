@@ -54,7 +54,7 @@ def _resolve_double_sweep_window(w: int | None) -> int:
 
 def liquidity_from_levels(close: float, atr: float, upper: float, lower: float,
                           *, decay_coeff: float) -> tuple[float, float]:
-    """FM-025 liquidity_distance and FM-026 liquidity_pressure_score for one bar, from the nearest
+    """FM-025 liquidity_distance and FM-026 liquidity_proximity_score for one bar, from the nearest
     ACTIVE level on each side as known when the bar opened (NaN side = no level). The one
     per-bar form: the batch series below and the live FeatureStore (carried level book, F-131)
     both call it, so they cannot compute the distance differently."""
@@ -67,7 +67,7 @@ def liquidity_features_from_levels(close: float, atr: float, upper: float, lower
                                    *, decay_coeff: float) -> Dict[str, float]:
     """The two canonical keys for one bar (live FeatureStore, F-131), via `liquidity_from_levels`."""
     d, p = liquidity_from_levels(close, atr, upper, lower, decay_coeff=decay_coeff)
-    return {"liquidity_distance": d, "liquidity_pressure_score": p}
+    return {"liquidity_distance": d, "liquidity_proximity_score": p}
 
 
 def _centered_flags(high: np.ndarray, low: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
@@ -236,7 +236,7 @@ def causal_structure_series(
         "sweep_detected": sweep_detected.astype(np.float64),
         "double_sweep": double_sweep.astype(np.float64),
         "liquidity_distance": liq_dist,
-        "liquidity_pressure_score": liq_press,
+        "liquidity_proximity_score": liq_press,
         # Internal refs (not CANONICAL_FEATURES — FeatureStore must not inject these)
         "_last_swing_high_price": last_h.copy(),
         "_last_swing_low_price": last_l.copy(),

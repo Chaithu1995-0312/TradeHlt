@@ -30,7 +30,7 @@ FIELD_AUTHORITY: dict[str, dict[str, str]] = {
     },
     "liquidity_state": {
         "liquidity_distance": "DETERMINISTIC_DERIVED_WHAT",
-        "liquidity_pressure_score": "DETERMINISTIC_DERIVED_WHAT",
+        "liquidity_proximity_score": "DETERMINISTIC_DERIVED_WHAT",
         "liquidity_band_label": AUTHORITY_HOW,
     },
     "volatility_state": {
@@ -45,7 +45,7 @@ FIELD_AUTHORITY: dict[str, dict[str, str]] = {
         "session_policy_label": AUTHORITY_HOW,
     },
     "trend_state": {
-        "trend_strength_z": "DETERMINISTIC_DERIVED_WHAT",
+        "ma_slope_z": "DETERMINISTIC_DERIVED_WHAT",
         "trend_bias": "DETERMINISTIC_DERIVED_WHAT",
         "ema_fast": "DETERMINISTIC_DERIVED_WHAT",
         "ema_slow": "DETERMINISTIC_DERIVED_WHAT",

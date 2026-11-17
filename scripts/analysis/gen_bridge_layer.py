@@ -271,13 +271,13 @@ CONCEPTS: list[dict] = [
             "ATR-normalized distance from current close to the nearest such level, plus a bounded "
             "pressure score derived from that distance.",
         "feature_representation":
-            "FM-025 liquidity_distance (idx 36), FM-026 liquidity_pressure_score (idx 37), "
+            "FM-025 liquidity_distance (idx 36), FM-026 liquidity_proximity_score (idx 37), "
             "FM-058 liquidity_sweep (idx 21), FM-059 sweep_detected (idx 20), FM-060 double_sweep (idx 6)",
         "state_representation":
             "liquidity_sweep {-1 SellSideSweep, 0 NoSweep, 1 BuySideSweep}; sweep_detected "
             "{0 NoSweep, 1 SweepDetected}; double_sweep {0 NoDoubleSweep, 1 DoubleSweep}",
         "authority_module":
-            "features.derived_math.liquidity_distance / liquidity_pressure_score; "
+            "features.derived_math.liquidity_distance / liquidity_proximity_score; "
             "features.feature_pipeline.compute_canonical_structure_features",
         "storage_representation":
             "vector indices 6, 20, 21, 36, 37; taxonomy.category = Liquidity",
@@ -287,7 +287,7 @@ CONCEPTS: list[dict] = [
         "status": "present",
         "fm_ids": ["FM-025", "FM-026", "FM-058", "FM-059", "FM-060"],
         "notes":
-            "liquidity_distance carries a 10.0 NaN sentinel feeding liquidity_pressure_score's "
+            "liquidity_distance carries a 10.0 NaN sentinel feeding liquidity_proximity_score's "
             "exp decay (nan_sentinel=10.0, decay_coeff=-0.5).",
     },
     {

@@ -103,7 +103,7 @@ _TEST_TARGETS: dict[str, list[str]] = {
     "momentum_score": ["tests/test_derived_math.py"],
     "volatility_ratio": ["tests/test_derived_math.py"],
     "liquidity_distance": ["tests/features/test_liquidity_distance.py"],
-    "liquidity_pressure_score": ["tests/features/test_liquidity_distance.py"],
+    "liquidity_proximity_score": ["tests/features/test_liquidity_distance.py"],
     "ema_spread_atr": [
         "tests/test_b2a_feature_candidate_certification.py",
         "tests/test_fm030_031_implementation_validation.py",

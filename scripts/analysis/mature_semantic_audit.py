@@ -49,7 +49,7 @@ PRIMITIVE_COLS = ["body_size", "candle_range", "body_ratio",
 
 DERIVED_COLS = ["atr", "atr_14", "atr_14_raw", "true_range", "rsi_14", "rsi_state",
                 "ema_fast", "ema_slow", "ema_spread", "macd_line", "macd_signal",
-                "macd_hist_raw", "macd_hist_z", "momentum_score", "trend_strength_z",
+                "macd_hist_raw", "macd_hist_z", "momentum_score", "ma_slope_z",
                 "volatility_ratio", "range_size", "disp_strength",
                 "volume_ratio", "volume_spike", "volume_ma20", "volume_range_proxy"]
 

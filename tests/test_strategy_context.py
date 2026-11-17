@@ -201,7 +201,7 @@ def test_s7_needs_a_quote_spread():
                                                   max_spread_pct=0.0005, zone_proximity_min=0.5, sl_atr_mult=1.0,
                                                   tp_rr_ratio=2.0, min_confidence=0.55))
     zone = {**no_zones(), "fvg_zone_side": 1.0, "fvg_zone_high": 2600.5, "fvg_zone_low": 2595.0}
-    feats = _f(trend_bias=1.0, volatility_ratio=1.0, trend_strength_z=0.8, **zone)
+    feats = _f(trend_bias=1.0, volatility_ratio=1.0, ma_slope_z=0.8, **zone)
     assert s7.compute(feats, _candle()).signal == "NO_TRADE"                     # no quote: missing, not 0
     assert s7.compute({**feats, "spread_pct": 0.0002}, _candle()).signal == "BUY"
     assert s7.compute({**feats, "spread_pct": 0.001}, _candle()).signal == "NO_TRADE"   # too wide

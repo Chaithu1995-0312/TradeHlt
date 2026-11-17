@@ -45,7 +45,7 @@ PROD_STRUCTURE = [
     "sweep_detected",
     "double_sweep",
     "liquidity_distance",
-    "liquidity_pressure_score",
+    "liquidity_proximity_score",
 ]
 
 
@@ -245,10 +245,10 @@ def test_online_causal_matches_batch_on_history():
         series["liquidity_distance"][finite], batch_ld[finite],
         rtol=1e-4, atol=1e-4, err_msg="liquidity_distance",
     )
-    batch_lp = p.df["liquidity_pressure_score"].to_numpy(dtype=np.float64)
+    batch_lp = p.df["liquidity_proximity_score"].to_numpy(dtype=np.float64)
     np.testing.assert_allclose(
-        series["liquidity_pressure_score"][finite], batch_lp[finite],
-        rtol=1e-4, atol=1e-4, err_msg="liquidity_pressure_score",
+        series["liquidity_proximity_score"][finite], batch_lp[finite],
+        rtol=1e-4, atol=1e-4, err_msg="liquidity_proximity_score",
     )
 
 
@@ -282,7 +282,7 @@ def test_feature_store_overwrites_zero_structure_with_causal():
             "body_ratio": 0.5,
             "volume_ratio": 1.0,
             "trend_bias": 0.0,
-            "trend_strength_z": 0.0,
+            "ma_slope_z": 0.0,
             "momentum_score": 0.0,
             "volatility_ratio": 1.0,
             "rsi_14": 50.0,
@@ -295,7 +295,7 @@ def test_feature_store_overwrites_zero_structure_with_causal():
             "retest_depth": 0.0,
             "candles_since_sweep": 0,
             "liquidity_distance": 0.0,
-            "liquidity_pressure_score": 0.0,
+            "liquidity_proximity_score": 0.0,
             "volume_spike": 0,
         }
         # fill any remaining canonical keys with 0

@@ -35,7 +35,7 @@ from features import feature_schema as FS  # noqa: E402
 EXCLUDE = ["open", "high", "low", "close", "volume", "ema_fast", "ema_slow", "macd_line", "macd_signal",
            "macd_hist_raw", "body_size", "candle_range"]
 FEATS = [f for f in FS.CANONICAL_FEATURES if f not in EXCLUDE]
-SHOW = ["lower_wick_ratio", "body_ratio", "pin_lower", "hammer", "rsi_14", "trend_strength_z", "trend_bias",
+SHOW = ["lower_wick_ratio", "body_ratio", "pin_lower", "hammer", "rsi_14", "ma_slope_z", "trend_bias",
         "volatility_ratio", "pdl_distance", "liquidity_distance", "break_of_structure", "hour_of_day"]
 
 g = runpy.run_path(str(ROOT / "scripts/research/xau_1009_prereg_h4_lowerwick_3r.py"), run_name="__frozen__")

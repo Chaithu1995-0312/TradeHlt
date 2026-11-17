@@ -215,7 +215,7 @@ def test_market_state_missing_feature_and_replay():
     features = {
         "volatility_ratio": 1.0, "sweep_detected": 0.0, "double_sweep": 0.0,
         "break_of_structure": 0.0, "disp_strength": 0.0, "liquidity_distance": 1.0,
-        "liquidity_pressure_score": 0.0, "volume_spike": 0.0, "atr": 0.1,
+        "liquidity_proximity_score": 0.0, "volume_spike": 0.0, "atr": 0.1,
         "candles_since_sweep": 1.0,
     }
     broken = dict(features)

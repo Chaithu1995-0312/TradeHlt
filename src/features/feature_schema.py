@@ -3,7 +3,7 @@
 #
 # Schema v3.0 adds 3 features at indices 35-37:
 #   Index 35: liquidity_distance       — ATR-normalised distance to nearest liquidity level
-#   Index 36: liquidity_pressure_score — composite proximity/directional score [0, 1]
+#   Index 36: liquidity_proximity_score — composite proximity/directional score [0, 1]
 #   Index 37: volume_spike             — promoted from internal, int8 {0, 1}
 #
 # Models trained on schema v2.0 have n_features=35.
@@ -163,8 +163,18 @@ SCHEMA_V3_ALIASES: dict = {
 # the value under the new one (proved by a by-position vector comparison over the XAUUSD M15
 # corpus), so decoding needs no transformation, only relabelling.
 SCHEMA_V5_ALIASES: dict = {
-    "trend_strength": "trend_strength_z",         # the emitted value was always the rolling z-score
+    "trend_strength": "ma_slope_z",         # the emitted value was always the rolling z-score
     "candles_since_retest": "candles_since_sweep",  # always counted bars since the last liquidity sweep
+}
+
+# Read-side aliases: <=v11.0 name -> v12.0 canonical name. Same contract as SCHEMA_V5_ALIASES: for DECODING
+# records written before the v12.0 rename only; NEVER emit these names. Pure renames, the value under the old
+# name is the value under the new one (checked by position on the XAUUSD M15 slice). The names stated what the
+# slot was not: a signed moving-average slope z-score is not a trend STRENGTH, and the score is a proximity
+# score, not a "pressure".
+SCHEMA_V11_ALIASES: dict = {
+    "trend_strength_z": "ma_slope_z",
+    "liquidity_pressure_score": "liquidity_proximity_score",
 }
 
 # v2.0 backward-compat sentinel — model loaders that stored 35 features slice to this.
@@ -362,12 +372,12 @@ class SchemaObject:
 
 # ── Schema versioning (required by model_registry.py and training/trainer.py) ──
 
-SCHEMA_VERSION: str = "11.0"  # Common-meaning alignment: 79 slots; higher_high/lower_low, break_of_structure, change_of_character, retest_depth and mitigation_block_* carry FM-304/305/308/309/311/312/313.
+SCHEMA_VERSION: str = "12.0"  # Name alignment: 79 slots; atr kept; trend_strength_z -> ma_slope_z, liquidity_pressure_score -> liquidity_proximity_score (renames, values unchanged); sideways = range-bound FM-314.
 
 # TradeNet — uses full canonical vector (n_features computed dynamically from CANONICAL_FEATURES).
 TRADENET_SCHEMA = SchemaObject(
     name="tradenet",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v11.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v12.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )
@@ -375,7 +385,7 @@ TRADENET_SCHEMA = SchemaObject(
 # Gaussian NB — uses full canonical vector.
 GAUSSIAN_SCHEMA = SchemaObject(
     name="gaussian",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v11.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v12.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )

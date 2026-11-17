@@ -40,7 +40,7 @@ import pandas as pd  # noqa: E402
 
 from features.derived_math import (  # noqa: E402
     liquidity_distance as dm_liquidity_distance,
-    liquidity_pressure_score as dm_liquidity_pressure_score,
+    liquidity_proximity_score as dm_liquidity_pressure_score,
 )
 from features.feature_pipeline import FeaturePipeline, SWING_WINDOW  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURES, FEATURE_INDEX_MAP  # noqa: E402
@@ -64,7 +64,7 @@ CONTAMINATED_10 = (
     "higher_high",             # idx 24
     "lower_low",               # idx 25
     "liquidity_distance",      # idx 35
-    "liquidity_pressure_score",  # idx 36
+    "liquidity_proximity_score",  # idx 36
 )
 CONTAMINATED_IDX = [FEATURE_INDEX_MAP[n] for n in CONTAMINATED_10]
 _DOUBLE_SWEEP_WINDOW = 5
@@ -168,7 +168,7 @@ def rederive_causal_structure_chain(df: pd.DataFrame) -> dict[str, pd.Series]:
         "sweep_detected": sweep_detected.astype(np.int8),
         "double_sweep": double_sweep.astype(np.int8),
         "liquidity_distance": pd.Series(liq_dist, index=df.index),
-        "liquidity_pressure_score": pd.Series(liq_press, index=df.index),
+        "liquidity_proximity_score": pd.Series(liq_press, index=df.index),
     }
 
 
@@ -480,7 +480,7 @@ def probe_B3_live_contract() -> dict:
         "does_NOT_compute": [
             "swing_high", "swing_low", "higher_high", "lower_low",
             "break_of_structure", "sweep_detected", "liquidity_distance",
-            "liquidity_pressure_score",
+            "liquidity_proximity_score",
         ],
         "snippet_lines": [],
     }
@@ -532,7 +532,7 @@ def probe_B3_live_contract() -> dict:
     # If liquidity_sweep also defaults 0, double_sweep stays 0.
     live_zero_when_omitted = True
     for feat in CONTAMINATED_10:
-        if feat in ("liquidity_distance", "liquidity_pressure_score"):
+        if feat in ("liquidity_distance", "liquidity_proximity_score"):
             # not in _build_ohlcv_and_auxiliary at all → FeatureStore schema may
             # fail OR keys absent; either way not batch-centered values
             continue

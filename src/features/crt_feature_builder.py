@@ -13,7 +13,7 @@ passes instead of raising:
   * `macd_hist`  -> `macd_hist_raw` (macd_line - macd_signal, the DECLARED FM-049 formula)
                  +  `macd_hist_z`   (the feeder's legacy `macd_hist`, which WAS the z-score)
   * `wick_size`  -> `candle_range`  (pure key rename; the value was already high - low)
-  * ADDED the v3.0 tail it never carried: liquidity_distance, liquidity_pressure_score,
+  * ADDED the v3.0 tail it never carried: liquidity_distance, liquidity_proximity_score,
     volume_spike — the actual reason it would AssertionError against any post-v2 schema.
   * ADDED the v5.0 tail (2026-08-15): order_block_distance, fvg_distance, breaker_distance,
     mitigation_block_distance, pdh_distance, pdl_distance, eqh_distance, eql_distance,
@@ -140,7 +140,7 @@ def build_bitnet_features(trade: dict, candle: dict, state: dict) -> dict:
             "encode an unknown label as a real reading."
         )
     features["trend_bias"]         = TREND_MAP[_trend_key]
-    features["trend_strength_z"]     = float(_require(state, "trend_strength_z", "state"))
+    features["ma_slope_z"]     = float(_require(state, "ma_slope_z", "state"))
 
     # --------------------------
     # Momentum
@@ -254,7 +254,7 @@ def build_bitnet_features(trade: dict, candle: dict, state: dict) -> dict:
     # market-state dict) like every other derived structural feature above; this builder is a
     # TRANSCRIBER, it does not compute liquidity geometry.
     features["liquidity_distance"]       = float(_require(state, "liquidity_distance", "state"))
-    features["liquidity_pressure_score"] = float(_require(state, "liquidity_pressure_score", "state"))
+    features["liquidity_proximity_score"] = float(_require(state, "liquidity_proximity_score", "state"))
     features["volume_spike"]             = float(_require(candle, "volume_spike", "candle"))
 
     # --------------------------

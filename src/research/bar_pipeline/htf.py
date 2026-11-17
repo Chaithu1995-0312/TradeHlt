@@ -27,7 +27,7 @@ from research.resample import bucket_floor, resample
 # (price-unit ATR), the stop-buffer unit of the fixed-RR oracle.
 HTF_FEATURE_COLUMNS = (
     "atr_14_raw", "atr", "body_size", "body_ratio", "candle_range", "upper_wick_ratio",
-    "lower_wick_ratio", "trend_strength_z", "volatility_regime",
+    "lower_wick_ratio", "ma_slope_z", "volatility_regime",
 )
 
 

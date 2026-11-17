@@ -116,13 +116,13 @@ def compute_heuristics(
                      + CONV["h2_spike_weight"] * m["volume_spike"])
     agree = np.where(_sign(m["ema_spread"]) == _sign(m["momentum_score"]), 1.0,
                      CONV["h3_disagree_factor"])
-    h["h3"] = _sigmoid(m["trend_strength_z"] / CONV["h3_divisor"]) * agree
+    h["h3"] = _sigmoid(m["ma_slope_z"] / CONV["h3_divisor"]) * agree
     h["h4"] = (_sigmoid(m["macd_hist_z"] / CONV["h4_divisor"])
                * (0.5 + 0.5 * _sign(m["macd_hist_raw"]) * _sign(m["rsi_14"] - 50.0)))
     h["h5"] = _bell(m["volatility_ratio"], CONV["h5_center"], CONV["h5_width"])
     h["h6"] = (1.0 + (2 * m["higher_high"] - 1 + 2 * m["lower_low"] - 1
                       + 2 * m["break_of_structure"] - 1 + 2 * m["change_of_character"] - 1) / 4.0) / 2.0
-    h["h7"] = _clamp(m["liquidity_pressure_score"]
+    h["h7"] = _clamp(m["liquidity_proximity_score"]
                      * (1.0 + m["sweep_detected"] + 0.5 * m["double_sweep"]) / 1.5)
 
     absd = m[list(SMC_DISTANCE_COLS)].abs()
