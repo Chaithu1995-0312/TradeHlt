@@ -1575,7 +1575,7 @@ Scope note: 100% of inventoried `src/`, `scripts/`, `tests/`, `tools/` (py/js/ts
 | `tests/test_bitnet_r25_kill_test.py` | `TestTestsBitnetR25Kill` | Pytest coverage for test_ece_perfect_and_worst, test_r25_strong_signal_earns_pass, test_r25_no_signal_overall_does_not_earn_r3, test_thresholds_pre_registered_immutable_keys. |
 | `tests/test_bitnet_registry_governance.py` | `TestTestsBitnetRegistryGovernance` | Pytest coverage for test_registry_file_is_catalogued_not_empty, test_dual_schema_fork_is_explicit, test_composition_default_resolves_to_legacy_model_json, test_assert_serve_allo... |
 | `tests/test_blind_label_harness.py` | `TestTestsBlindLabelHarness` | Pytest coverage for test_html_leaks_no_answer_value, test_html_never_references_manifest, test_html_has_no_feature_column_names, test_context_window_never_reaches_past_target. |
-| `tests/test_boundary_hypothesis_eval.py` | `TestTestsBoundaryHypothesisEval` | Pytest coverage for test_boundary_enrichment_when_disp_has_low_margin. |
+| `tests/research/test_boundary_hypothesis_eval.py` | `TestTestsBoundaryHypothesisEval` | Pytest coverage for test_boundary_enrichment_when_disp_has_low_margin. |
 | `tests/test_breakout_disp_threshold.py` | `TestTestsBreakoutDispThreshold` | Pytest coverage for test_config_defaults_are_1_5_noop, test_resolver_global_override_caseinsensitive_fallback, test_crt_intent_honors_threshold_and_static_caller_unchanged, test... |
 | `tests/test_btcusdt_crt_v3_handover.py` | `TestTestsBtcusdtCrtV3` | Pytest module defining TestClassifySweep, TestWickBonus, TestBTCUSDTReplayGroundTruth. |
 | `tests/test_calendar_periods.py` | `TestTestsCalendarPeriods` | Pytest coverage for test_hour_grid_table_matches_resample_exactly, test_period_key_agrees_with_bucket_floor, test_all_period_rules_is_exhaustive_and_sorted_hour_grid_first, test... |
@@ -1636,7 +1636,7 @@ Scope note: 100% of inventoried `src/`, `scripts/`, `tests/`, `tools/` (py/js/ts
 | `tests/test_crt_states_yaml_transition_parity.py` | `TestTestsCrtStatesYamlTransition` | Pytest coverage for test_state_identity_sets_match, test_every_yaml_state_is_a_real_crtstate, test_edge_sets_match_modulo_declared_allowances, test_no_stale_allowances. |
 | `tests/test_crt_threshold_authority_census.py` | `TestTestsCrtThresholdAuthorityCensus` | Pytest coverage for test_tool_is_importable_and_runnable, test_active_version_is_expected, test_authority_counts_match_measured_census, test_pinned_undeclared_set_is_exactly_two... |
 | `tests/test_crt_threshold_refs.py` | `TestTestsCrtThresholdRefs` | Pytest coverage for test_thresholds_block_is_byte_identical_to_pre_phase_d, test_validator_accepts_the_real_file_clean, test_every_thresholds_key_has_exactly_one_refs_entry, tes... |
-| `tests/test_crt_zone_crosstab.py` | `TestTestsCrtZoneCrosstab` | Pytest coverage for test_crosstab_counts_lift_and_entries. |
+| `tests/research/test_crt_zone_crosstab.py` | `TestTestsCrtZoneCrosstab` | Pytest coverage for test_crosstab_counts_lift_and_entries. |
 | `tests/test_current_findings.py` | `TestTestsCurrentFindings` | Pytest coverage for test_findings_doc_exists_and_is_dated, test_findings_have_required_fields, test_revalidation_window_respects_status_ceiling, test_nonterminal_findings_are_fr... |
 | `tests/test_dataset_integrity.py` | `TestTestsDatasetIntegrity` | Pytest coverage for test_clean_dataset_approves, test_small_gap_reports_only_warn, test_duplicate_timestamp_raises, test_out_of_order_timestamp_raises. |
 | `tests/test_dataset_registry.py` | `TestTestsDatasetRegistry` | Pytest coverage for test_registry_index_and_record_shape, test_bound_dataset_star_projections, test_mn1_is_not_child_of_w1, test_projection_is_not_a_file_resolve. |
@@ -1646,7 +1646,7 @@ Scope note: 100% of inventoried `src/`, `scripts/`, `tests/`, `tools/` (py/js/ts
 | `tests/test_discussion.py` | `TestTestsDiscussion` | Pytest coverage for test_full_lists_all_turns, test_rewind_hides_later_turns, test_rewind_unknown_turn, test_digest_and_determinism. |
 | `tests/test_disp_strength_filter.py` | `TestTestsDispStrengthFilter` | Pytest module defining TestDispStrengthFilter, TestCRTConfigDispStrengthField. |
 | `tests/test_displacement_origin_kill.py` | `TestTestsDisplacementOriginKill` | Pytest coverage for test_long_kill_fires_when_close_is_below_the_displacement_origin, test_short_kill_fires_when_close_is_above_the_displacement_origin, test_a_wick_through_the_... |
-| `tests/test_displacement_zone_event_study.py` | `TestTestsDisplacementZoneEventStudy` | Pytest coverage for test_find_displacement_starts_and_rare_entry_before. |
+| `tests/research/test_displacement_zone_event_study.py` | `TestTestsDisplacementZoneEventStudy` | Pytest coverage for test_find_displacement_starts_and_rare_entry_before. |
 | `tests/test_doc_citations.py` | `TestTestsCitations` | Pytest coverage for test_mapped_docs_exist, test_active_models_citations_are_covered, test_every_code_citation_resolves. |
 | `tests/test_dot_graph_context.py` | `TestTestsDotGraphContext` | Pytest coverage for test_file_to_module_basic, test_file_to_module_package_init, test_file_to_module_non_src_returns_none, test_resolve_flow_picks_runtime. |
 | `tests/test_duckdb_query.py` | `TestDuckdbQueryViews` | Pytest coverage for DuckDB view helpers over Parquet projections. |
@@ -1817,9 +1817,9 @@ Scope note: 100% of inventoried `src/`, `scripts/`, `tests/`, `tools/` (py/js/ts
 | `tests/test_promotion_engine_overrides.py` | `TestTestsPromotionEngineOverrides` | Pytest coverage for test_legacy_config_hash_is_params_only_and_unchanged, test_config_hash_full_present_and_covers_overrides, test_no_override_entry_is_backward_compatible, test... |
 | `tests/test_provenance_ledger.py` | `TestTestsProvenanceLedger` | Pytest coverage for test_derived_without_a_derivation_block_is_rejected, test_derived_naming_an_unregistered_rule_is_rejected, test_derived_with_a_wrong_rule_version_is_rejected... |
 | `tests/test_query_trace.py` | `TestTestsQueryTrace` | Pytest coverage for test_list_shows_crt_construction, test_sql_counts_live_rows, test_default_report_is_descriptive, test_events_discover_excludes_foreign_populations. |
-| `tests/test_rare_zone_context_filter_eval.py` | `TestTestsRareZoneContextFilter` | Pytest coverage for test_context_precision_sweep_beats_range. |
-| `tests/test_rare_zone_detection_eval.py` | `TestTestsRareZoneDetectionEval` | Pytest coverage for test_precision_recall_synthetic, test_evaluate_all_includes_baselines. |
-| `tests/test_rare_zone_fa_characterization.py` | `TestTestsRareZoneFaCharacterization` | Pytest coverage for test_classify_range_to_sweep_and_tp_disp, test_characterize_partitions_fa_by_zone. |
+| `tests/research/test_rare_zone_context_filter_eval.py` | `TestTestsRareZoneContextFilter` | Pytest coverage for test_context_precision_sweep_beats_range. |
+| `tests/research/test_rare_zone_detection_eval.py` | `TestTestsRareZoneDetectionEval` | Pytest coverage for test_precision_recall_synthetic, test_evaluate_all_includes_baselines. |
+| `tests/research/test_rare_zone_fa_characterization.py` | `TestTestsRareZoneFaCharacterization` | Pytest coverage for test_classify_range_to_sweep_and_tp_disp, test_characterize_partitions_fa_by_zone. |
 | `tests/test_reachability_golden.py` | `TestTestsReachabilityGolden` | Pytest coverage for test_config_summary_matches_committed_report, test_registry_summary_matches_golden. |
 | `tests/test_reasoning_capabilities.py` | `TestTestsReasoningCapabilities` | Pytest coverage for test_map_file_shape, test_completeness_every_model_accounted_for, test_overlap_is_declared_never_silent, test_no_capability_asserted_orthogonal_without_evide... |
 | `tests/test_regime_classifier.py` | `TestTestsRegimeClassifier` | Pytest coverage for test_classify_high_volatility, test_classify_high_volatility_overrides_trending, test_classify_trending, test_classify_ranging_default. |

@@ -1,10 +1,10 @@
 # TESTING.md
 
-> pytest-based test suite for Tradelatest. 411 `.py` files (415 incl. 4 fixture `.json` files)
-> across 25 directories (counted 2026-08-07, excluding `__pycache__`; was "116 / 15" — the prior
-> count included only source at the time and had drifted as the suite grew; a naive count including
-> `__pycache__` compiled-bytecode cache reaches ~1,248 files/54 dirs, which is not a meaningful
-> figure for this claim).
+> pytest-based test suite for Tradelatest. 1,207 test module files (`test_*.py` / `*_test.py`,
+> excluding `__pycache__`), 556 of them directly in `tests/` (counted 2026-11-17 on the working
+> tree, after the first reorganization batch; module files, not collected test cases).
+> CORRECTED 2026-11-17: the earlier "411 `.py` files across 25 directories" (counted 2026-08-07)
+> had drifted. Placement rules and folder map: [`tests/README.md`](../../tests/README.md).
 
 ---
 
@@ -43,9 +43,14 @@ From `pyproject.toml`:
 
 ```toml
 [tool.pytest.ini_options]
-pythonpath = ["src", "scripts"]
-testpaths  = ["tests"]
+pythonpath = ["src", "scripts", "."]
+testpaths = ["tests"]
+markers = [...]   # unit, contract, research_integrity, market_network, broker_mt5_ro,
+                  # exec_dry_run, ui_playwright, shadow_economic, capital_micro, slow, measurement
 ```
+
+`"."` puts the repository root on the path, so tests can import shared helpers as
+`from tests.helpers import ...`. There is no `--strict-markers` (by design).
 
 This means:
 
@@ -54,7 +59,16 @@ This means:
 
 ### `tests/conftest.py`
 
-Adds `src/` to `sys.path` explicitly (belt-and-braces alongside the pyproject setting). No fixtures or markers are declared at the conftest level — fixtures live inside individual test files or use `pytest.mark.parametrize` inline.
+Adds `src/` to `sys.path` explicitly (belt-and-braces alongside the pyproject setting) and holds the suite-wide policy:
+
+* `collect_ignore` — two `tests/inout/` modules whose code has not shipped.
+* `--run-measurement` option + `pytest_collection_modifyitems` — tests marked `measurement` are skipped unless that option or `-m measurement` is given. No other marker is excluded automatically.
+* autouse fixtures — `_declare_synthetic_corpus_clocks` and `_mock_unreviewed_real_corpus_clocks` (in-process corpus clock declarations, never persisted) and `_isolate_safety_state_file` (each test gets its own kill-switch state file).
+* `canonical_vectors` fixture (`tests/fixtures/test_vectors.json`) and `require_archived_ledger` (warn + skip when an archived ledger is absent, with a summary banner).
+
+`tests/flow_review/`, `tests/flow_review_agent/`, `tests/harness/` and `tests/mt5_analytics/` have their own `conftest.py`.
+
+CORRECTED 2026-11-17: this section previously said the root conftest declares no fixtures.
 
 ---
 
@@ -207,7 +221,7 @@ def test_all_pipeline_tools_registered():
 
 ## 7. Writing a New Test
 
-1. Place it in `tests/` at the top level, or inside a subpackage folder that matches the module under test (`tests/inout/` for `src/inout/*`).
+1. Place it in the subsystem folder that owns the behaviour it asserts (`tests/research/` for `src/research/*`, `tests/inout/` for `src/inout/*`) — not at the top level. Rules: [`tests/README.md`](../../tests/README.md). Check that no other test file has the same file name.
 2. File name: `test_<subject>.py`.
 3. Function name: `test_<behaviour>()` — imperative, describes what is asserted.
 4. Import from `src/` packages directly (no `src.` prefix):
@@ -223,7 +237,12 @@ def test_all_pipeline_tools_registered():
 
 ## 8. CI / Regression
 
-There is no CI configuration in the repo today. `tests/test_fusion_and_validator_regression.py` functions as an implicit regression gate — run it before any promotion.
+CORRECTED 2026-11-17 (this section said there was no CI): CI lives in `.github/workflows/`.
+
+* `governance.yml` runs `scripts/maintenance/check_governance_invariants.py --all` — the curated `GREEN_FLOOR` list, the same one the pre-commit hook runs. It includes the whole `tests/governance/` and `tests/semantics/` folders, so moving a test into those folders adds it to the gate.
+* `erp-test-harness.yml` runs `pytest -q -m "not slow"` on `tests/harness` plus named `tests/research/` files; `python-coverage.yml` measures coverage on a similar selection.
+
+The whole suite is not a gate (known failures; over an hour). `tests/test_fusion_and_validator_regression.py` remains a useful pre-promotion check.
 
 Recommended pre-promotion check:
 ```bash
