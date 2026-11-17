@@ -63,6 +63,12 @@ class RetrievalConfig:
             worst.
         symbol_boost: Additive boost for an exact Python symbol match.
         heading_boost: Additive boost for a section-heading match.
+        hybrid_alpha: Optional dense path (VectorStore.hybrid_search) only --
+            weight of semantic vs keyword score (0=keyword only, 1=semantic
+            only). Removed in 7518e3ea while VectorStore still read it
+            (FRC-401); restored at the value that ran before.
+        structural_boost: Optional dense path only -- additive boost for a
+            heading/symbol match in VectorStore._structural_boost.
         truth_class_weights: Multiplicative weight per truth class.
         non_live_penalty: Multiplier applied to SUPERSEDED / RETIRED / KILLED /
             FROZEN / CONFLICTED chunks. Demoted, never dropped -- 6.2 rule 4
@@ -91,6 +97,10 @@ class RetrievalConfig:
     exact_id_boost: float
     symbol_boost: float
     heading_boost: float
+
+    # ── optional dense path (VectorStore.hybrid_search) ───────────────────
+    hybrid_alpha: float
+    structural_boost: float
 
     # ── truth-tier ranking ─────────────────────────────────────────────────
     truth_class_weights: dict[str, float]
@@ -172,6 +182,8 @@ def build_default_config() -> RetrievalConfig:
         exact_id_boost=4.0,
         symbol_boost=2.5,
         heading_boost=1.5,
+        hybrid_alpha=0.7,
+        structural_boost=1.5,
         truth_class_weights={
             "CURRENT": 1.25,
             "RECORDED": 1.20,
