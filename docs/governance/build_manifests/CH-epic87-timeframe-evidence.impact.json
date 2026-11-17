@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-epic87-timeframe-evidence",
+  "objective": "Project admitted research bars through the canonical market-calendar builder and retain the bar bounds and first availability for EPIC-87.",
+  "change_classes": ["RESEARCH_EXECUTION_CHANGE"],
+  "affected_files": [
+    "src/research/timeframe_ladder/parity.py",
+    "tests/research/test_epic87_timeframes.py",
+    "assistant_project.md"
+  ],
+  "authorities_inspected": [
+    "src/data_ingestion/corpus_store.py",
+    "src/data_ingestion/dataset_registry.py",
+    "src/features/market_calendar.py",
+    "src/features/calendar_periods.py",
+    "src/features/parent_candle.py",
+    "src/research/timeframe_ladder/parity.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/research/test_epic87_timeframes.py"
+  ],
+  "unknowns": [
+    {"blocking": false, "detail": "A declared broker clock is required for M5 exploration. The selected holdout is unavailable for the current M5 file."},
+    {"blocking": false, "detail": "The joined corpus and grid runner are upstream work. This projection consumes the existing AdmittedCorpus interface and can be verified on synthetic data."}
+  ],
+  "rollback_boundary": "Revert only the research projection, its tests and its governance records."
+}

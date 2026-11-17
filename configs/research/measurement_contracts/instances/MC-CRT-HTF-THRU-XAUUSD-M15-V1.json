@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "MC-CRT-HTF-THRU-XAUUSD-M15-V1",
+  "experiment_id": "H-CRT-WF",
+  "created_utc": "2026-11-12T21:19:29Z",
+  "authority": {
+    "economic_admissible": false,
+    "requires_mt00_pass": true,
+    "note": "Sealed for E-MT-00 on the frozen FILE configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json (whole-file SHA-256 fa520d084e2486a826116e75682657502315ea8b98fabf7771d2c088135fd994). The shared params hash 7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613 also appears on unrelated production files (including v2_multi_2026_04.json) and MUST NOT be used as this path's identity; pin the exact filename, the whole-file digest, dataset_hash, cost_model_id, and run_id. This is not MC-CRT-SB and not a v2_multi_2026_04 / ACTIVE_VERSION measurement: cost_model_id is backtest_component_v1 (backtest.cost_basis=measured_component from instrument_specs.XAUUSD.round_trip_cost), not CM-XAUUSD-LEGACY-12BPS-UNCALIBRATED; exits are crt_engine.exit_model=intrabar_touch on the BacktestRunner / src/runtime/backtest_v2.py ledger with setup.target_policy=fixed_r, backtest.sl_anchor=sweep_extreme, setup.entry_semantics=approval_bar_close, and execution_planner.partial_tp_breakeven_enabled=false (whole position exits at the fixed-R target or the stop; TP1 is not an event). The wick-version comment on this file records a fixed 2x risk target; that statement is locked by the file digest, not re-derived here. capital_management.active_account is C in this file; account D is not part of this contract. Do not copy any broker login into this document. Walk-forward windows are preregistered: tune/confirm W2024-05-22_to_2025-11-23, validate W2025-11-24_to_2026-05-21, hold out W2026-08-07_to_2026-11-07_IST (corpus data/mt5/W2026-08-07_to_2026-11-07_IST/XAUUSD_M15.csv, dataset_hash 69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71, 6072 rows, 2026-08-06T18:30:00+00:00 to 2026-11-06T21:45:00+00:00). Do not retune on the holdout. The 12 Nov run_20261112_143020 is a holdout diagnostic only (2 approved trades, production_eligible=false, tax reconciliation MISMATCH); it is INSUFFICIENT, not a proven edge, and is not a walk-forward execution. Holdout corpus admission was IDENTITY_ONLY with sequence_checked=false, so dataset_integrity_level is custom, not L1_L2_L3. population_fingerprint, split_manifest, and label re-derive artifacts are declared but not yet produced; an honest first E-MT-00 run is expected to FAIL or be PARTIAL until those exist. economic_admissible is false. Sealing this JSON grants comparability only: never promotion, never fusion weight, never Ultron or ACTIVE_VERSION change, never G001, never a Sentinel hook, never live orders. economic_claims_allowed remains false until mt00==PASS AND mt01_matrix_coverage==COMPLETE AND schema v1.0.0 AND no blocking failures. The runner must not set economic_claims_allowed true. No FundedNext, MT5, or TradeLatest order is authorized by this contract."
+  },
+  "population": {
+    "unit_of_analysis": "trade_decision",
+    "instruments": [
+      "XAUUSD"
+    ],
+    "timeframe": "M15",
+    "calendar_window": {
+      "start": "2024-05-22 01:00:00",
+      "end": "2026-11-06 21:45:00",
+      "timezone": "UTC"
+    },
+    "inclusion_rule": "Independent unit = one approved TRADE_OPENED / journaled trade produced by the frozen FILE configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json (whole-file SHA-256 fa520d084e2486a826116e75682657502315ea8b98fabf7771d2c088135fd994) on construction_route=shared_native, via src/runtime/backtest_v2.py and CRTEngine, under the three preregistered walk-forward windows. Count the trade ledger, not RANGE/SWEEP/DISPLACEMENT/RETEST/EXECUTION detections.",
+    "exclusion_rule": "Exclude rejected setups; detections counted as trades; any run whose only identity is the shared params hash 7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613; retune or parameter search on the Aug-Nov 2026 holdout; live or broker orders; Sentinel consumption; account D overlay; StrategyOrchestrator consensus rows (weight_strategy_consensus=0). The May-Aug 2026 gap between validate and holdout is not a tuning window.",
+    "n_declared_min": 30,
+    "detection_vs_trade": "trade_ledger",
+    "population_hash_inputs": [
+      "instrument",
+      "trade_id",
+      "entry_ts",
+      "side",
+      "corpus_path",
+      "corpus_sha256",
+      "config_file",
+      "config_file_sha256",
+      "cost_model_id",
+      "cost_model_params_hash",
+      "run_id",
+      "window_id",
+      "construction_route"
+    ]
+  },
+  "features": {
+    "feature_set_id": "FS-CRT-HTF-THRU-XAUUSD-M15-V1",
+    "feature_ids": [],
+    "formula_authority": "experiment_local_declared",
+    "point_in_time_rule": "Decision time t = approval-bar close (setup.entry_semantics=approval_bar_close) on the frozen file. Features are whatever that file's FeaturePipeline and CRT path emit at t. feature_ids are deliberately empty at seal because they have not been re-extracted from the file in this gate; they will be locked in the population fingerprint. The 12 Nov crt_run_binding.components.features hash 462470d9a4c03653914e2339a39c02cf1739bc90981d2a8caab34be687e6f4fc is a binding of that holdout run only, not a substitute for a sealed feature list. No future bars beyond what the frozen file already publishes.",
+    "name_binding": {},
+    "forbidden_aliases": [
+      "opportunities.outcome",
+      "opportunities.rr_achieved",
+      "trade.rr_achieved_as_y",
+      "shared_params_hash_as_file_identity"
+    ],
+    "builder_entrypoints": [
+      "src/features/feature_pipeline.py:FeaturePipeline",
+      "src/config_layer/crt_engine_v2.py:CRTEngine.process_candle"
+    ]
+  },
+  "labels": {
+    "label_family": "forward_walk_economic",
+    "y_definition": "y_R = net R-multiple of the approved trade under exit_model_id=EX-CRT-HTF-THRU-INTRABAR-TOUCH-FIXED-R-V1 and cost_model_id=backtest_component_v1 (params hash from the 12 Nov holdout run: a86409bce799dcc3; risk_denominator_id=entry_fill_to_sl__v1). y_win = 1 if y_R>0 else 0. Labels are produced by the backtest_v2 / TradeJournal ledger (intrabar_touch), NOT by src/research/measurement/forward_walk.py and NEVER by opportunities.outcome or trade.rr_achieved stream fields. Tax is part of the booked ledger (capital_management.tax_rate_on_profit and tax_basis=net_profit_india_fy); the 12 Nov tax reconciliation MISMATCH is an open risk, not evidence.",
+    "derivation_authority": "forward_walk.other",
+    "stream_fields_banned_for_economic_claims": [
+      "opportunities.outcome",
+      "opportunities.rr",
+      "opportunities.rr_achieved",
+      "trade.rr_achieved",
+      "trade.outcome"
+    ],
+    "rederive_protocol": {
+      "enabled": true,
+      "matcher": "trade_id+entry_ts+side",
+      "min_agreement": 0.99,
+      "on_fail": "BLOCK_EXPERIMENT"
+    },
+    "horizon_bars": null,
+    "sign_convention": "LONG positive when price rises; SHORT positive when price falls; R = pnl / initial_risk after declared costs"
+  },
+  "costs": {
+    "cost_model_id": "backtest_component_v1",
+    "components": [
+      {
+        "name": "half_spread",
+        "bps_or_formula": "instrument_specs.XAUUSD.round_trip_cost.half_spread = 0.045 USD/oz per leg (MEASURED, F-082/SEM-015)",
+        "applied_on": "round_trip"
+      },
+      {
+        "name": "commission",
+        "bps_or_formula": "instrument_specs.XAUUSD.round_trip_cost.commission = 0.04 USD/oz (MEASURED)",
+        "applied_on": "round_trip"
+      },
+      {
+        "name": "entry_slippage",
+        "bps_or_formula": "instrument_specs.XAUUSD.round_trip_cost.entry_slippage = 0.09 USD/oz (PROXY_FROM_STOP)",
+        "applied_on": "entry"
+      },
+      {
+        "name": "stop_slippage",
+        "bps_or_formula": "instrument_specs.XAUUSD.round_trip_cost.stop_slippage = 0.09 USD/oz on stop exits only; target limit exits book no slippage; close-priced exits book market slippage (backtest.cost_basis=measured_component, src/runtime/backtest_v2.py)",
+        "applied_on": "exit"
+      },
+      {
+        "name": "overnight_swap",
+        "bps_or_formula": "swap_long_per_night=-1.07151 and swap_short_per_night=-0.46917 USD/oz/night; triple on weekday 2 (rates as declared in the frozen file; history of broker changes was not read)",
+        "applied_on": "funding_interval"
+      }
+    ],
+    "gross_vs_net": {
+      "report_gross": true,
+      "report_net": true,
+      "promotable": "net_only"
+    },
+    "success_gate_uses": "net",
+    "code_entrypoint": "src/runtime/backtest_v2.py"
+  },
+  "exits": {
+    "exit_model_id": "EX-CRT-HTF-THRU-INTRABAR-TOUCH-FIXED-R-V1",
+    "exit_family": "intrabar_fixed_sl_tp",
+    "parameters": {
+      "exit_model": "intrabar_touch",
+      "target_policy": "fixed_r",
+      "sl_anchor": "sweep_extreme",
+      "entry_semantics": "approval_bar_close",
+      "partial_tp_breakeven_enabled": 0,
+      "trade_ttl_candles_declared": "null_in_frozen_file_means_no_ttl",
+      "source": "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json"
+    },
+    "intrabar_rule": "BacktestRunner / src/runtime/backtest_v2.py using crt_engine.exit_model=intrabar_touch: stop anchored at sweep_extreme; whole position exits at the frozen file's fixed-R target or the stop; TP1 is not an event (execution_planner.partial_tp_breakeven_enabled=false). This is not src/research/measurement/forward_walk.py and not a stream-outcome exit.",
+    "not_equal_to": [
+      "opportunities.outcome",
+      "src/research/measurement/forward_walk.py",
+      "EX-CRT-SB-INTRABAR-V1",
+      "live ExecutionPlanner without declaration",
+      "info_only_no_exit",
+      "close_only_exit"
+    ],
+    "code_entrypoint": "src/runtime/backtest_v2.py"
+  },
+  "splits": {
+    "scheme": "walk_forward",
+    "embargo": "96 M15 bars (24h) between last decision of a prior window and first decision of the next",
+    "purge": "drop trades whose exit horizon overlaps the next window start timestamp",
+    "n_folds_or_windows": 3,
+    "overlap_policy": "forbid_overlapping_labels",
+    "seed": 20261113,
+    "oos_fraction_or_dates": "Window 1 tune/confirm: W2024-05-22_to_2025-11-23. Window 2 validate: W2025-11-24_to_2026-05-21. Window 3 holdout (no retune): W2026-08-07_to_2026-11-07_IST / data/mt5/W2026-08-07_to_2026-11-07_IST/XAUUSD_M15.csv dataset_hash=69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71. Exact per-window hashes for windows 1-2 are locked in split_manifest when that artifact is produced; they are not invented here. The 12 Nov run is not a completed walk-forward."
+  },
+  "metrics": {
+    "information_metrics": [
+      "n_trades",
+      "win_rate",
+      "funnel_counts_RANGE_to_TRADE_OPENED"
+    ],
+    "economic_metrics": [
+      "net_expectancy_R",
+      "profit_factor",
+      "max_drawdown_R",
+      "trades_per_month",
+      "net_vs_buy_and_hold",
+      "net_vs_cash"
+    ],
+    "success_gate": "Holdout (window 3) n>=30 AND net_expectancy_R>0 AND profit_factor>1 AND beats pre-registered buy-and-hold and cash on the same windows, net of backtest_component_v1. Diagnostic only until mt00+mt01 seal. Does NOT promote. Does NOT set production_eligible. n=2 on the 12 Nov holdout is INSUFFICIENT, not a pass, and not a profit claim.",
+    "kill_criteria": "KILL economic claim if: (1) n<30 (INSUFFICIENT, not harmful); (2) y used a stream outcome; (3) detections counted as trades; (4) identity pinned only by the shared params hash 7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613; (5) Aug-Nov 2026 holdout used to retune; (6) legacy 12bps or any other cost model substituted for backtest_component_v1; (7) account D or Sentinel hook treated as this measurement; (8) economic claims before mt00+mt01. A new thesis requires a new MC id. This contract is not edited to fit an observed outcome.",
+    "multiplicity": {
+      "n_variants_preregistered": 1,
+      "control": "none_single_test"
+    },
+    "authority_ladder": {
+      "info_not_value": true,
+      "value_not_authority": true,
+      "insufficient_not_harmful": true
+    },
+    "forbidden_metric_substitutions": [
+      "p_value_as_edge",
+      "gross_as_success",
+      "n_detections_as_n_trades",
+      "in_sample_as_oos",
+      "holdout_retune",
+      "shared_params_hash_as_config_identity",
+      "n2_holdout_as_proven_edge",
+      "legacy_12bps_as_measured_component"
+    ]
+  },
+  "pipeline_identity": {
+    "config_version_source": "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json whole-file SHA-256 fa520d084e2486a826116e75682657502315ea8b98fabf7771d2c088135fd994 (NOT configs/production/ACTIVE_VERSION; NOT params hash 7de09f6233b712f0136fc1bf1d2a51322b5b7c65395c75b035d0f96db689d613)",
+    "active_version_file": "configs/production/ACTIVE_VERSION",
+    "engine_gate_mode": "gate_on_fusion",
+    "expected_engines": [
+      "crt",
+      "gaussian",
+      "zone_gate",
+      "rr"
+    ],
+    "modules_in_path": [
+      "src/runtime/backtest_v2.py",
+      "src/config_layer/crt_engine_v2.py",
+      "src/config_layer/state_identity.py",
+      "src/features/feature_pipeline.py",
+      "src/core/engine_runner.py",
+      "src/core/fusion_engine.py",
+      "src/core/decision_engine.py",
+      "src/research/costs.py"
+    ],
+    "modules_explicitly_out_of_path": [
+      "src/strategies/strategy_orchestrator.py (weight_strategy_consensus 0; not the entry generator)",
+      "src/training/trade_net_v2.py",
+      "src/bitnet/*",
+      "src/config_layer/rr/rr_fusion.py (engine_runner.rr_fusion.enabled false)",
+      "src/execution/loop.py",
+      "src/runtime/live_engine_hook.py (no live orders)",
+      "oss_lab/*",
+      "mt5_analytics/* (broker honesty sidecar, not this entry generator)",
+      "tools/tv_forensic/*",
+      "configs/research/accounts/account_d_stellar_2step_6k.json (account D overlay is a later hypothesis, not this file)"
+    ],
+    "dataset_integrity_level": "custom",
+    "feature_flags": {
+      "engine_gate_enabled": true,
+      "rr_fusion.enabled": false,
+      "ultron_gate_enabled": false,
+      "construction_route": "shared_native",
+      "target_policy": "fixed_r",
+      "sl_anchor": "sweep_extreme",
+      "entry_semantics": "approval_bar_close",
+      "session_window_basis": "broker_static",
+      "htf_clock_basis": "calendar",
+      "htf_reset_exempt_sweep": true,
+      "htf_reset_exempt_displacement": true,
+      "htf_candles_per_range": 16,
+      "decision_threshold_min": 0.55,
+      "decision_threshold_max": 0.55,
+      "cost_basis": "measured_component",
+      "active_account": "C",
+      "partial_tp_breakeven_enabled": false,
+      "sequence_checked_on_holdout_corpus": false,
+      "holdout_admission": "IDENTITY_ONLY"
+    }
+  },
+  "prohibited_substitutions": [
+    {
+      "surface": "population",
+      "forbidden": "Count RANGE/SWEEP/DISPLACEMENT/RETEST/EXECUTION detections as trades, or treat the 12 Nov n=2 holdout as the walk-forward population",
+      "historical_class": "FC-POP-DETECTION-AS-TRADE"
+    },
+    {
+      "surface": "features",
+      "forbidden": "Invent a feature-id list, or treat the holdout features-component hash as a sealed feature set",
+      "historical_class": "FC-FEATURE-NAME-COLLISION"
+    },
+    {
+      "surface": "labels",
+      "forbidden": "Use opportunities.outcome / rr_achieved or claim src/research/measurement/forward_walk.py produced these labels",
+      "historical_class": "FC-LABEL-STREAM-INCONSISTENT"
+    },
+    {
+      "surface": "costs",
+      "forbidden": "Substitute CM-XAUUSD-LEGACY-12BPS-UNCALIBRATED or any other model for backtest_component_v1 / measured_component",
+      "historical_class": "FC-COST-MODEL-SUBSTITUTION"
+    },
+    {
+      "surface": "exits",
+      "forbidden": "Substitute stream outcome, close-only, or EX-CRT-SB-INTRABAR-V1 for intrabar_touch + fixed_r + sweep_extreme",
+      "historical_class": "FC-EXIT-PROXY-NOT-GOVERNING"
+    },
+    {
+      "surface": "splits",
+      "forbidden": "Retune on the Aug-Nov 2026 holdout, or treat the single 12 Nov window as a completed walk-forward",
+      "historical_class": "FC-SPLIT-OVERLAP-LEAKAGE"
+    },
+    {
+      "surface": "metrics",
+      "forbidden": "Treat n=2, 100% win rate, or +3.76R net on the holdout as a proven edge or a profit claim",
+      "historical_class": "FC-METRIC-STAT-AS-ECON"
+    },
+    {
+      "surface": "pipeline",
+      "forbidden": "Pin identity only by the shared params hash, or claim ACTIVE_VERSION / v2_multi_2026_04 is this path",
+      "historical_class": "FC-ENGINE-GATE-OFF-SUBSTITUTION"
+    },
+    {
+      "surface": "pipeline",
+      "forbidden": "Count StrategyOrchestrator, TradeNet, BitNet, live hook, account D, or a Sentinel hook as this measured path",
+      "historical_class": "FC-ENGINE-ORPHAN-SIDECAR"
+    }
+  ],
+  "evidence_artifacts": {
+    "contract_path": "configs/research/measurement_contracts/instances/MC-CRT-HTF-THRU-XAUUSD-M15-V1.json",
+    "population_fingerprint_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/population_fingerprint.json",
+    "feature_parity_path": null,
+    "label_rederive_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/label_rederive.json",
+    "cost_exit_fixture_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/cost_exit_fixture.json",
+    "split_manifest_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/split_manifest.json",
+    "metric_compute_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/metrics.json",
+    "mt00_report_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/mt00.json",
+    "mt01_mutation_coverage_path": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/mt01.json",
+    "code_commit": null,
+    "data_snapshot_ids": [
+      "sha256:69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71"
+    ]
+  },
+  "trust_status": {
+    "mt00": "UNRUN",
+    "mt01_matrix_coverage": "UNRUN",
+    "economic_claims_allowed": false,
+    "failing_probes": [],
+    "open_risks_non_blocking": [
+      "Holdout corpus sequence_checked=false, admission=IDENTITY_ONLY",
+      "12 Nov tax reconciliation MISMATCH",
+      "12 Nov n=2 is INSUFFICIENT, production_eligible=false",
+      "Shared params hash is not a unique file identity",
+      "Windows 1-2 dataset hashes are not yet bound",
+      "population_fingerprint and split_manifest not yet produced",
+      "E-MT-01 unrun; economic claims remain disallowed",
+      "fusion_engine.enable_llm is true in the frozen file; this gate makes no LLM call"
+    ]
+  }
+}

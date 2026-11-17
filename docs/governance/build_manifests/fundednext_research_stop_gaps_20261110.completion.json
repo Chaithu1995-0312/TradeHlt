@@ -1,0 +1,37 @@
+{
+  "change_id": "fundednext_research_stop_gaps_20261110",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "declared_files": [
+    "src/research/strategy_execution.py",
+    "src/research/route_evidence.py",
+    "tests/test_research_execution.py",
+    "assistant_project.md",
+    "docs/governance/build_manifests/fundednext_research_stop_gaps_20261110.impact.json",
+    "docs/governance/build_manifests/fundednext_research_stop_gaps_20261110.completion.json"
+  ],
+  "checks_executed": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py",
+    "tests/test_route_evidence.py"
+  ],
+  "repo_state_hash": "d4a50a9bada9+b6a8266f8e7d",
+  "completion_status": "BLOCKED",
+  "blocking_checks": [
+    "tests/test_runtime_boundary.py::test_kernel_does_not_import_research"
+  ],
+  "verification": "Required suite: 97 passed, 1 skipped, 1 failed. The failure flags pre-existing imports in unchanged modules. Focused research/evidence suite: 50 passed, 1 local-data skip.",
+  "construction_floor": {
+    "passed": 138,
+    "failed": 2,
+    "warnings": 4,
+    "failures": [
+      "tests/test_formula_registry.py::test_decision_chain_source_and_alias_floor",
+      "tests/test_active_models_registry.py::test_identity_r4_artifact_when_uses_trained_checkpoint"
+    ]
+  }
+}

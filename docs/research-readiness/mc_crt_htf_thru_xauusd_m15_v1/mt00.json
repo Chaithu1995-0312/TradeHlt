@@ -1,0 +1,136 @@
+{
+  "authority": "research",
+  "contract_id": "MC-CRT-HTF-THRU-XAUUSD-M15-V1",
+  "counts": {
+    "FAIL": 2,
+    "INCONCLUSIVE": 3,
+    "PASS": 11
+  },
+  "economic_claims_allowed": false,
+  "failing_probes": [
+    "E1-02-DECLARED-ARTIFACTS-RESOLVE",
+    "E1-03-POPULATION-FINGERPRINT"
+  ],
+  "inconclusive_probes": [
+    "E1-05-FINGERPRINT-DIGEST-COMPOSITION",
+    "E2-02-OUT-OF-PATH-NOT-IMPORTED",
+    "E2-04-METRIC-GATE-TRACE"
+  ],
+  "note": "E-MT-00 clean-path only. mt00 PASS is ONE of four E4 clauses; E-MT-01 matrix coverage is a separate program and economic admissibility is not granted here.",
+  "probes": [
+    {
+      "detail": "instance schema_version '1.0.0' vs frozen const '1.0.0'",
+      "outcome": "PASS",
+      "probe_id": "E0-01-SCHEMA-VERSION",
+      "stage": "E0",
+      "witness": "1.0.0"
+    },
+    {
+      "detail": "all top-level required keys present",
+      "outcome": "PASS",
+      "probe_id": "E0-02-TOP-LEVEL-REQUIRED",
+      "stage": "E0",
+      "witness": ""
+    },
+    {
+      "detail": "all seven surfaces carry their required fields",
+      "outcome": "PASS",
+      "probe_id": "E0-03-SEVEN-SURFACES-POPULATED",
+      "stage": "E0",
+      "witness": ""
+    },
+    {
+      "detail": "authority.economic_admissible=False (must be false on a sealed, unrun contract)",
+      "outcome": "PASS",
+      "probe_id": "E0-04-NOT-PRE-SEALED-ADMISSIBLE",
+      "stage": "E0",
+      "witness": "False"
+    },
+    {
+      "detail": "9 substitutions covering ['costs', 'exits', 'features', 'labels', 'metrics', 'pipeline', 'population', 'splits']",
+      "outcome": "PASS",
+      "probe_id": "E0-05-PROHIBITED-SUBSTITUTIONS",
+      "stage": "E0",
+      "witness": ""
+    },
+    {
+      "detail": "contract_id 'MC-CRT-HTF-THRU-XAUUSD-M15-V1' vs filename stem 'MC-CRT-HTF-THRU-XAUUSD-M15-V1'",
+      "outcome": "PASS",
+      "probe_id": "E0-06-CONTRACT-ID-BINDS-FILE",
+      "stage": "E0",
+      "witness": "MC-CRT-HTF-THRU-XAUUSD-M15-V1"
+    },
+    {
+      "detail": "evidence_artifacts.contract_path='configs/research/measurement_contracts/instances/MC-CRT-HTF-THRU-XAUUSD-M15-V1.json' vs actual 'configs/research/measurement_contracts/instances/MC-CRT-HTF-THRU-XAUUSD-M15-V1.json'",
+      "outcome": "PASS",
+      "probe_id": "E1-01-CONTRACT-SELF-REFERENCE",
+      "stage": "E1",
+      "witness": "configs/research/measurement_contracts/instances/MC-CRT-HTF-THRU-XAUUSD-M15-V1.json"
+    },
+    {
+      "detail": "declared but absent: ['cost_exit_fixture_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/cost_exit_fixture.json', 'label_rederive_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/label_rederive.json', 'metric_compute_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/metrics.json', 'population_fingerprint_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/population_fingerprint.json']; declared but unparseable: []",
+      "outcome": "FAIL",
+      "probe_id": "E1-02-DECLARED-ARTIFACTS-RESOLVE",
+      "stage": "E1",
+      "witness": "cost_exit_fixture_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/cost_exit_fixture.json,label_rederive_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/label_rederive.json,metric_compute_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/metrics.json,population_fingerprint_path=docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/population_fingerprint.json"
+    },
+    {
+      "detail": "declared fingerprint absent: docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/population_fingerprint.json",
+      "outcome": "FAIL",
+      "probe_id": "E1-03-POPULATION-FINGERPRINT",
+      "stage": "E1",
+      "witness": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/population_fingerprint.json"
+    },
+    {
+      "detail": "the fingerprint's key LIST is checked against the contract (E1-03); whether the digest mixed each of those keys is not verifiable from the artifact and needs re-derivation",
+      "outcome": "INCONCLUSIVE",
+      "probe_id": "E1-05-FINGERPRINT-DIGEST-COMPOSITION",
+      "stage": "E1",
+      "witness": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/population_fingerprint.json"
+    },
+    {
+      "detail": "mt01_matrix_coverage='UNRUN' and the coverage report is absent \u2014 consistent either way while UNRUN",
+      "outcome": "PASS",
+      "probe_id": "E1-06-TRUST-REPORTS",
+      "stage": "E1",
+      "witness": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/mt01.json"
+    },
+    {
+      "detail": "scheme='walk_forward', manifest carries 25 field(s)",
+      "outcome": "PASS",
+      "probe_id": "E1-04-SPLIT-MANIFEST",
+      "stage": "E1",
+      "witness": "docs/research-readiness/mc_crt_htf_thru_xauusd_m15_v1/split_manifest.json"
+    },
+    {
+      "detail": "every module_in_path is on disk",
+      "outcome": "PASS",
+      "probe_id": "E2-01-DECLARED-MODULES-EXIST",
+      "stage": "E2",
+      "witness": ""
+    },
+    {
+      "detail": "2 structural out-of-path declarations hold; 8 are qualified or glob-shaped and assert BEHAVIOURAL inertness, which an import scan cannot decide: ['src/strategies/strategy_orchestrator.py (weight_strategy_consensus 0; not the entry generator)', 'src/bitnet/*', 'src/config_layer/rr/rr_fusion.py (engine_runner.rr_fusion.enabled false)', 'src/runtime/live_engine_hook.py (no live orders)', 'oss_lab/*', 'mt5_analytics/* (broker honesty sidecar, not this entry generator)', 'tools/tv_forensic/*', 'configs/research/accounts/account_d_stellar_2step_6k.json (account D overlay is a later hypothesis, not this file)']",
+      "outcome": "INCONCLUSIVE",
+      "probe_id": "E2-02-OUT-OF-PATH-NOT-IMPORTED",
+      "stage": "E2",
+      "witness": ""
+    },
+    {
+      "detail": "pipeline_identity.dataset_integrity_level='custom'",
+      "outcome": "PASS",
+      "probe_id": "E2-03-DATASET-INTEGRITY-DECLARED",
+      "stage": "E2",
+      "witness": "custom"
+    },
+    {
+      "detail": "8 forbidden metric substitutions are declared; confirming the success gate consumed only declared metrics requires re-executing the experiment under trace, which this clean-path runner does not do",
+      "outcome": "INCONCLUSIVE",
+      "probe_id": "E2-04-METRIC-GATE-TRACE",
+      "stage": "E2",
+      "witness": "p_value_as_edge,gross_as_success,n_detections_as_n_trades"
+    }
+  ],
+  "schema": "mt00_report/1",
+  "status": "FAIL"
+}

@@ -1,0 +1,47 @@
+{
+  "change_id": "fundednext_research_stop_gaps_20261110",
+  "objective": "Book observed bar-open gaps through a stop in the existing research worker and scanner attribution, with ordinary stop costs charged once.",
+  "change_classes": [
+    "RESEARCH_EXECUTION_CHANGE"
+  ],
+  "affected_files": [
+    "src/research/strategy_execution.py",
+    "src/research/route_evidence.py",
+    "tests/test_research_execution.py",
+    "assistant_project.md"
+  ],
+  "authorities_inspected": [
+    "configs/formulas/market_ontology.yaml",
+    "src/features/formula_registry.py",
+    "docs/governance/geometry_census.jsonl",
+    "active_models.yaml",
+    "configs/production/ACTIVE_VERSION",
+    "src/strategies/strategy_orchestrator.py",
+    "src/features/feature_pipeline.py",
+    "src/data_ingestion/corpus_store.py",
+    "src/research/measurement/forward_walk.py",
+    "src/research/oracle/multi_tp_walk.py",
+    "src/research/oracle/labeler.py",
+    "src/research/costs.py",
+    "src/runtime/backtest_v2.py",
+    "src/core/position_sizing.py",
+    "src/control_plane/jobs.py",
+    "src/control_plane/research_execution.py",
+    "src/identity/tokens.py",
+    "src/research/route_evidence.py"
+  ],
+  "required_checks_ack": [
+    "tests/test_construction_protocol.py",
+    "tests/test_runtime_boundary.py",
+    "tests/test_cost_reconciliation.py",
+    "tests/test_control_plane_jobs.py",
+    "tests/test_research_execution.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Revert only the research-route wiring, evidence fields, regression cases and session record in the isolated checkout.",
+  "design_decisions": [
+    "Reuse the registered SEM-016 behavior via AdverseFill and the shared exit walker. Set walker slippage to zero because the journal or scanner cost model already applies the measured stop cost.",
+    "Stamp the existing sem016_adverse fill-model identifier and preserve gap status in report and evidence rows. Legacy evidence keeps unknown fields null.",
+    "This branch does not feed the running EPIC-87 study. Saved results retain their original source hashes and fill policy."
+  ]
+}

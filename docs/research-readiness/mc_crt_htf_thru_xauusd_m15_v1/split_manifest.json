@@ -1,0 +1,189 @@
+{
+  "artifact": "split_manifest",
+  "contract_id": "MC-CRT-HTF-THRU-XAUUSD-M15-V1",
+  "experiment_id": "H-CRT-WF",
+  "contract_path": "configs/research/measurement_contracts/instances/MC-CRT-HTF-THRU-XAUUSD-M15-V1.json",
+  "contract_file_sha256": "5d8a26638cb7e5e314a22c2b20bd7195abd80fcf0194e17365227efd427a23ea",
+  "frozen_config_file": "configs/production/v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11.json",
+  "frozen_config_file_sha256": "fa520d084e2486a826116e75682657502315ea8b98fabf7771d2c088135fd994",
+  "produced_utc": "2026-11-12T21:43:37Z",
+  "producer": "staging script build_fp_split.py (no official trade-ledger split producer exists in src/research/measurement; corpus identity via official data_ingestion.corpus_store.load). Governance: docs/governance/MEASUREMENT_CONTRACT.md E1 split_manifest = fold boundaries + purge/embargo empties.",
+  "scope": "WINDOW_IDENTITY_ONLY",
+  "declared_split": {
+    "scheme": "walk_forward",
+    "n_folds_or_windows": 3,
+    "seed": 20261113,
+    "embargo": "96 M15 bars (24h) between last decision of a prior window and first decision of the next",
+    "purge": "drop trades whose exit horizon overlaps the next window start timestamp",
+    "overlap_policy": "forbid_overlapping_labels"
+  },
+  "windows": [
+    {
+      "window_id": "W1",
+      "window_name": "W2024-05-22_to_2025-11-23",
+      "role": "tune_confirm",
+      "declared_corpus_path": "data/mt5/W2024-05-22_to_2025-11-23/XAUUSD_M15.csv",
+      "physical_locations": {
+        "worktree": null,
+        "main_checkout": {
+          "abs_path": "D:\\Tradelatest\\data\\mt5\\W2024-05-22_to_2025-11-23\\XAUUSD_M15.csv",
+          "bytes": 2052055,
+          "sha256_hashlib": "f3f4b7eaa3e4db19d48cd7e76feb553ec71ce1f162b4cebfdc98c8f57619c056"
+        }
+      },
+      "raw_file": {
+        "rows": 35746,
+        "first_ts_as_written": "2024-05-22 01:00:00",
+        "last_ts_as_written": "2025-11-24 01:45:00",
+        "timestamp_note": "cells as written in the file (broker/source clock), not canonical UTC"
+      },
+      "status": "FILE_HASHED_LOADER_REFUSED",
+      "corpus_sha256": "f3f4b7eaa3e4db19d48cd7e76feb553ec71ce1f162b4cebfdc98c8f57619c056",
+      "sha256_source": "hashlib whole-file",
+      "rows": 35746,
+      "first_ts_utc": null,
+      "last_ts_utc": null,
+      "loader_error": "ClockProvenanceError: Clock provenance UNREVIEWED for D:/Tradelatest/data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD_M15.csv (no record).",
+      "identity_authority": "data_ingestion.corpus_store.load(sequence_check=False) REFUSED; canonical UTC bounds unresolved",
+      "parent_sidecar": {
+        "path": "D:\\Tradelatest\\data\\mt5\\W2024-05-22_to_2025-11-23\\XAUUSD_M15.parent.json",
+        "derived_corpus_sha256": "f3f4b7eaa3e4db19d48cd7e76feb553ec71ce1f162b4cebfdc98c8f57619c056",
+        "rows": 35746,
+        "eval_start": "2024-05-21 22:00:00+00:00",
+        "eval_end_exclusive": "2025-11-24 00:00:00+00:00",
+        "parent_corpus_sha256": "878c894288ec00e28767c24370eca0700307c088b2948b5d452443f3bf6aaf94",
+        "parent_sequence_checked": true,
+        "derived_sha_matches_file": true,
+        "rows_match_file": true
+      }
+    },
+    {
+      "window_id": "W2",
+      "window_name": "W2025-11-24_to_2026-05-21",
+      "role": "validate",
+      "declared_corpus_path": "data/mt5/W2025-11-24_to_2026-05-21/XAUUSD_M15.csv",
+      "physical_locations": {
+        "worktree": null,
+        "main_checkout": {
+          "abs_path": "D:\\Tradelatest\\data\\mt5\\W2025-11-24_to_2026-05-21\\XAUUSD_M15.csv",
+          "bytes": 663780,
+          "sha256_hashlib": "c37a1ed4e4701e2c3f6ebef1786572a6b390465d9efd175331be43b858ac1c3f"
+        }
+      },
+      "raw_file": {
+        "rows": 11533,
+        "first_ts_as_written": "2025-11-24 01:00:00",
+        "last_ts_as_written": "2026-05-21 23:45:00",
+        "timestamp_note": "cells as written in the file (broker/source clock), not canonical UTC"
+      },
+      "status": "FILE_HASHED_LOADER_REFUSED",
+      "corpus_sha256": "c37a1ed4e4701e2c3f6ebef1786572a6b390465d9efd175331be43b858ac1c3f",
+      "sha256_source": "hashlib whole-file",
+      "rows": 11533,
+      "first_ts_utc": null,
+      "last_ts_utc": null,
+      "loader_error": "ClockProvenanceError: Clock provenance UNREVIEWED for D:/Tradelatest/data/mt5/W2025-11-24_to_2026-05-21/XAUUSD_M15.csv (no record).",
+      "identity_authority": "data_ingestion.corpus_store.load(sequence_check=False) REFUSED; canonical UTC bounds unresolved",
+      "parent_sidecar": null
+    },
+    {
+      "window_id": "W3",
+      "window_name": "W2026-08-07_to_2026-11-07_IST",
+      "role": "holdout_no_retune",
+      "declared_corpus_path": "data/mt5/W2026-08-07_to_2026-11-07_IST/XAUUSD_M15.csv",
+      "physical_locations": {
+        "worktree": {
+          "abs_path": "D:\\Tradelatest-claude-crt-equation\\data\\mt5\\W2026-08-07_to_2026-11-07_IST\\XAUUSD_M15.csv",
+          "bytes": 351011,
+          "sha256_hashlib": "69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71"
+        },
+        "main_checkout": {
+          "abs_path": "D:\\Tradelatest\\data\\mt5\\W2026-08-07_to_2026-11-07_IST\\XAUUSD_M15.csv",
+          "bytes": 351011,
+          "sha256_hashlib": "69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71"
+        }
+      },
+      "raw_file": {
+        "rows": 6072,
+        "first_ts_as_written": "2026-08-06 21:30:00",
+        "last_ts_as_written": "2026-11-06 23:45:00",
+        "timestamp_note": "cells as written in the file (broker/source clock), not canonical UTC"
+      },
+      "status": "FILE_IDENTITY_LOCKED",
+      "read_from": "D:\\Tradelatest-claude-crt-equation\\data\\mt5\\W2026-08-07_to_2026-11-07_IST\\XAUUSD_M15.csv",
+      "corpus_sha256": "69cc596fd09d91e96a46961e5eedd1530eb3bfc3bc83b47964a052bdf3881c71",
+      "sha256_matches_hashlib": true,
+      "rows": 6072,
+      "first_ts_utc": "2026-08-06 18:30:00",
+      "last_ts_utc": "2026-11-06 21:45:00",
+      "first_ts_source": "2026-08-06 21:30:00",
+      "last_ts_source": "2026-11-06 23:45:00",
+      "clock_id": "mt5_icmarkets_xau",
+      "clock_origin": "registry",
+      "dataset_id": null,
+      "bound": false,
+      "rewritten": false,
+      "admission": "IDENTITY_ONLY",
+      "sequence_checked": false,
+      "identity_authority": "data_ingestion.corpus_store.load(sequence_check=False)",
+      "parent_sidecar": null
+    }
+  ],
+  "inter_window_bar_boundaries_utc": [],
+  "inter_window_bar_boundaries_source_clock": [
+    {
+      "from": "W1",
+      "to": "W2",
+      "clock": "source cells as written",
+      "last_bar_source": "2025-11-24 01:45:00",
+      "next_first_bar_source": "2025-11-24 01:00:00",
+      "gap_m15_bars_source_clock": -3,
+      "n_shared_timestamps": 4,
+      "shared_timestamps": [
+        "2025-11-24 01:00:00",
+        "2025-11-24 01:15:00",
+        "2025-11-24 01:30:00",
+        "2025-11-24 01:45:00"
+      ],
+      "shared_rows_identical": true,
+      "file_level_bar_overlap": true
+    },
+    {
+      "from": "W2",
+      "to": "W3",
+      "clock": "source cells as written",
+      "last_bar_source": "2026-05-21 23:45:00",
+      "next_first_bar_source": "2026-08-06 21:30:00",
+      "gap_m15_bars_source_clock": 7383,
+      "n_shared_timestamps": 0,
+      "shared_timestamps": [],
+      "shared_rows_identical": true,
+      "file_level_bar_overlap": false
+    }
+  ],
+  "calendar_note": "W1 first bar as written 2024-05-22 01:00:00 is source clock; W1 parent sidecar gives eval_start 2024-05-21 22:00:00+00:00 UTC. The contract's population.calendar_window.start '2024-05-22 01:00:00' labelled UTC appears to be the source-clock cell; recorded here, contract NOT amended.",
+  "findings": [
+    "W1->W2: 4 M15 bars appear in BOTH window files (source-clock cells 2025-11-24 01:00:00..2025-11-24 01:45:00, rows identical=True). The declared 96-bar decision embargo must absorb these; overlap_policy forbid_overlapping_labels cannot be confirmed until ledgers exist.",
+    "W1: canonical-UTC bounds unresolved - official corpus_store.load refused (ClockProvenanceError: Clock provenance UNREVIEWED for D:/Tradelatest/data/mt5/XAUUSD_M15_2024-05-22_to_2026-10-06/XAUUSD...). Whole-file sha256 and row count are hashlib/raw facts.",
+    "W2: canonical-UTC bounds unresolved - official corpus_store.load refused (ClockProvenanceError: Clock provenance UNREVIEWED for D:/Tradelatest/data/mt5/W2025-11-24_to_2026-05-21/XAUUSD_M15.csv (...). Whole-file sha256 and row count are hashlib/raw facts.",
+    "W1: file exists only under the MAIN checkout D:/Tradelatest, not in the worktree data/mt5.",
+    "W2: file exists only under the MAIN checkout D:/Tradelatest, not in the worktree data/mt5."
+  ],
+  "may_aug_2026_gap_is_tuning_window": false,
+  "embargo_purge_status": "NOT_EVALUATED_PENDING_TRADE_LEDGERS",
+  "embargo_purge_note": "Embargo (96 M15 bars between last decision of a window and first decision of the next) and purge (exit horizon overlapping next window start) are DECISION/TRADE-level rules. No walk-forward trade ledger exists for windows 1-2 on this frozen file, so the purge/embargo empty sets cannot be computed. Only file-level bar boundaries are recorded above.",
+  "trade_ledgers": {
+    "W1": null,
+    "W2": null,
+    "W3": {
+      "run_id": "run_20261112_143020",
+      "kind": "holdout_diagnostic_only",
+      "note": "2 approved trades; production_eligible=false; tax reconciliation MISMATCH; INSUFFICIENT. Not a completed walk-forward window execution."
+    }
+  },
+  "per_window_trade_counts": "NOT_RECORDED (no ledgers for W1-W2; n_train/n_holdout style counts are not invented)",
+  "walk_forward_completed": false,
+  "holdout_retuned": false,
+  "w3_dataset_hash_matches_contract": true,
+  "economic_claims_allowed": false
+}

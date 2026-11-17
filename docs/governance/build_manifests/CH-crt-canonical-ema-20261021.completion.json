@@ -1,0 +1,104 @@
+{
+  "change_id": "CH-crt-canonical-ema-20261021",
+  "change_classes": [
+    "RUNTIME_DECISION_PATH_CHANGE",
+    "MODEL_INPUT_CHANGE",
+    "DEAD_CODE_REMOVAL"
+  ],
+  "declared_files": [
+    "src/features/bar_feature_frame.py",
+    "src/features/feature_pipeline.py",
+    "src/config_layer/crt_engine_v2.py",
+    "src/config_layer/state_identity.py",
+    "src/runtime/backtest_v2.py",
+    "src/charts/chart_series.py",
+    "tests/helpers/crt_config.py",
+    "tests/test_soft_conf_ema_probe.py",
+    "tests/test_chart_series.py",
+    "tests/test_crt_canonical_ema.py",
+    "configs/formulas/market_ontology.yaml",
+    "active_models.yaml",
+    "docs/reference/config-reference.md",
+    "docs/memory/engine-memory.md",
+    "docs/architecture/signal-flow.md",
+    "docs/current-findings.md",
+    "CLAUDE.md",
+    "assistant_project.md",
+    "docs/governance/geometry_census.jsonl",
+    "docs/governance/geometry_census_summary.json",
+    "docs/governance/build_manifests/CH-crt-canonical-ema-20261021.impact.json",
+    "docs/governance/build_manifests/CH-crt-canonical-ema-20261021.completion.json"
+  ],
+  "checks_executed": [
+    "tests/config_layer/test_instrument_overrides.py",
+    "tests/test_active_models_registry.py",
+    "tests/test_chart_series.py",
+    "tests/test_config_reachability.py",
+    "tests/test_crt_baseline_trace.py",
+    "tests/test_crt_canonical_ema.py",
+    "tests/test_crt_constructor.py",
+    "tests/test_crt_intent_a3b.py",
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_entry_chain.py",
+    "tests/test_feature_lineage.py",
+    "tests/test_feature_math_lint.py",
+    "tests/test_feature_rolling_indicators.py",
+    "tests/test_geometry_census.py",
+    "tests/test_reachability_golden.py",
+    "tests/test_semantic_registry.py",
+    "tests/test_session_log.py",
+    "tests/test_soft_conf_ema_probe.py"
+  ],
+  "repo_state_hash": "d7348c821486+2dd0a1660b4b",
+  "completion_status": "INCOMPLETE",
+  "baseline": {
+    "failed": 3,
+    "passed": 171,
+    "skipped": 1,
+    "failures": [
+      "tests/test_geometry_census.py::test_geometry_census_is_fresh",
+      "tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census",
+      "tests/test_crt_baseline_trace.py::test_artifact_invariants_if_present"
+    ]
+  },
+  "targeted_regressions": {
+    "failed": 1,
+    "passed": 142,
+    "skipped": 1,
+    "failure": "tests/test_crt_baseline_trace.py::test_artifact_invariants_if_present (pre-existing: historical artifact has 39 features, current schema has 79)"
+  },
+  "behavior_change_authorized": true,
+  "economic_impact": "UNMEASURED",
+  "census_policy": "Do not regenerate/adjudicate 45 unrelated pre-existing new derivations or rewrite historical evidence to make this EMA change green.",
+  "validation_detail": {
+    "undeclared_changed_files": [],
+    "script_declared": [],
+    "repo_state_hash_now": "d7348c821486+2dd0a1660b4b",
+    "required_checks": [
+      "tests/test_active_models_registry.py",
+      "tests/test_current_findings.py",
+      "tests/test_feature_lineage.py",
+      "tests/test_feature_math_lint.py",
+      "tests/test_geometry_census.py"
+    ],
+    "checks_result": "FAILED tests/test_geometry_census.py::test_geometry_census_is_fresh - Asserti...\nFAILED tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\n2 failed, 99 passed, 6 warnings in 231.73s (0:03:51)"
+  },
+  "validation_problems": [
+    "required checks FAILED: FAILED tests/test_geometry_census.py::test_geometry_census_is_fresh - Asserti...\nFAILED tests/test_geometry_census.py::test_adjudication_closed_against_fresh_census\n2 failed, 99 passed, 6 warnings in 231.73s (0:03:51)"
+  ],
+  "findings_recheck": {
+    "passed": 11,
+    "failed": 0
+  },
+  "documentation_config_checks": {
+    "passed": 32,
+    "failed": 2,
+    "failures": [
+      "tests/test_session_log.py::test_session_log_entry_count_is_bounded",
+      "tests/test_reachability_golden.py::test_config_summary_matches_committed_report"
+    ],
+    "baseline_verification": "Original HEAD has 285 session entries against cap 30 (now 286 with this task). Config analyzer rerun in memory with every changed source restored to HEAD text reproduced exactly the current summary: READ_AND_USED=420, READ_BUT_INERT=37, METADATA=8, SHADOW_ONLY=21, TOOLING_ONLY=14; committed golden is 419/35/8/21/12. Thus both failures predate this change."
+  },
+  "resolved_during_validation": "The new regression test was registered with intent-to-add to satisfy the findings git-index evidence rule; all findings checks then passed."
+}
