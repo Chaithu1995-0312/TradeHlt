@@ -316,3 +316,53 @@ Belief Update / ROI / Goal: Goal: pass account D. Belief: none of the 21 not-don
 Open Questions: park the 21 not-done July stories; scope F-008 to the live rail.
 Next Step: user decisions, then item 5.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-17 (IST)
+Topic: Design discussion -- one authority for walk/first-touch/time-to-target (forward_walk, multi_tp_walk, timing_reconstructor, ZONE-X)
+Decision/Output: Discussion only, nothing written but this entry. Census: forward_walk imported by 70 files, multi_tp_walk by 38; semantics/trading/outcome.py (TRS-08) already wraps both; reference_walker and gpu/barrier are deliberate twins. Re-implemented walks that import neither kernel: src/replay/timing_reconstructor.py (callers early_invalidation_ab, early_invalidation_exectrade_ab, build_pattern_library; its test is in GREEN_FLOOR), scripts/research/opportunity_scanner.py _simulate, scripts/research/zone_x_o4_gap_study.py stop/target loop; more candidates not read (tools/h4_long_holdout, xau_1009 scripts, excel trace walk_plan_outcome, state_entry/evaluate _walk_synthetic). horizon_excursion has reached_2r but only bars_to_first_1r. DOC_DRIFT found, not fixed: timing_reconstructor docstring says opportunity_scanner shares it; the scanner has its own _simulate (:60). Proposed: one level-touch function beside horizon_excursion, a bar-window time layer (F-098 open time, F-120 UTC), optional print refinement, timing exposed through TRS-08, copies migrated to wrappers with parity proof, old bodies archived.
+Belief Update / ROI / Goal: Goal: one walk authority so research and validation cannot drift. Belief: the kernels already exist and are certified; the drift is in three-plus private copies and in the missing first-touch-time output. Knowledge ROI: medium. Action: wait for user decisions.
+Open Questions: kernels touched or not; migration scope; timing_reconstructor trailing parity; print data source (none found).
+Next Step: user answers the design decisions.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: One walk authority implemented (forward_walk.py) + three walk copies migrated + CLAUDE.md §3.5 lookup
+Decision/Output: User approved the recommended design. forward_walk.py: bar loop moved unchanged into _walk; new walk_prices (explicit price levels, returns PriceWalk: outcome, stop_level, exit_price, gapped), level_touches (exit-agnostic first touch of any R level; bar, index, gap, order vs -1R stop), touch_window (bar -> elapsed window), refine_with_prints (exact time from prints, None = unresolved); horizon_excursion is now a view over level_touches. TRS-08 measure_outcome gains optional touch_levels_r -> Outcome.touches (not identity-bearing). Migrated to walk_prices/level_touches: src/replay/timing_reconstructor.py simulate_with_timing, scripts/research/opportunity_scanner.py _simulate, scripts/research/zone_x_o4_gap_study.py first_passage_stop_events; pre-edit copies (== HEAD) in archive/retired_walk_copies_2026-11-18 with MANIFEST.csv rows + ARCHIVE_INDEX entry. DOC_DRIFT fixed: timing_reconstructor docstring claimed the scanner shared it (CORRECTED); stop_policy.py "three unrelated ratchets" -> two. New tests/research/test_level_touches.py (17, incl. AST guard that the three callers use walk_prices). Validation: XAUUSD M15 3,000-bar golden (2024-05-22..2024-07-05) 0 diffs on 29,390 forward_walk outputs (5 modes), 5,878 horizon labels, 5,878 scanner, 5,878 timing, 2,499 ZONE-X events; full corpus 47,275 bars vs archived originals: 94,428 timing + 94,428 scanner + 39,445 ZONE-X stop events, 0 diffs. Floor: 971 passed / 2 failed (archive ledger -> fixed, now green; findings export = another session's uncommitted docs/current-findings.md edit, not touched). 5 tests/replay cluster failures import none of the changed files. Cross-check: level_touches 2R == horizon reached_2r 5,878/5,878; multi_tp_walk TP2 exit bar == first 2R touch 679/933 -- 253 are TP1 and 2R on the same bar (CORRECTED 2026-11-18: "production books TP2 only after the TP1 bar" -> that is the 50%-partial walk; production has been TP2-final since 2026-10-29, partial_tp_breakeven_enabled false on the active config, so the cross-check used the wrong walk), 1 is a float tie (high 2335.15 == entry+2*risk but high-entry < 2*risk). Nothing committed.
+Belief Update / ROI / Goal: Goal: research and validation that cannot drift. Belief: the walk logic now has one owner; "time to 2R" is a bar window from OHLC, and the first 2R touch is not the same event as the production TP2 fill. Knowledge ROI: medium. Action: report; user decides the float-tie form and the remaining copies.
+Open Questions: excursion vs price comparison at exact ties (changing it moves horizon_excursion labels); TRS-08 contract YAML does not mention `touches`; other private walks not migrated (tools/h4_long_holdout, xau_1009_* scripts, walk_plan_outcome, state_entry/evaluate._walk_synthetic); no print/tick corpus for refine_with_prints.
+Next Step: user decision on the open questions; commit when asked.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: Align level_touches with production TP2 fills (TP2-final, stop first, price comparison)
+Decision/Output: E-001 correction: the earlier "253 TP1+2R same-bar cases are intended production behaviour" was wrong. Active config v2_htfcrt_throughput_tau55_sess59_wick_firm_balance_2026_11 has partial_tp_breakeven_enabled false (user 2026-10-29, require_tp2_final in every config): no TP1 event, original stop, whole position exits at TP2 or the stop; engine stop-first on a shared bar (crt_engine_v2.py _intrabar_trigger_price, update_trade). The cross-check had used multi_tp_walk's default 50% partial. Changes: level_touches compares bar high/low to the level PRICE (the engine's hi >= tp2), compare="excursion" kept only for horizon_excursion and timing_reconstructor so their labels stay bit-identical; LevelTouch.production_fill (touched, no stop on that bar or earlier); forward_walk docstring + CLAUDE.md §3.5 now name production as multi_tp_walk(partial_fraction=0) == walk_prices(tp=TP2), the partial walk as pre-2026-10-29 / research. Earlier log entry marked CORRECTED. Validation, XAUUSD M15 47,275 bars, 94,428 entries (1-ATR-range stop, 2R target, 40 bars): level_touches production_fill bar == multi_tp_walk(partial 0) == walk_prices TP2 fill on 94,428/94,428 (30,567 fills). Slice golden still 0 diffs (forward_walk 29,390, horizon 5,878, scanner, timing, ZONE-X); full-file migrated-copy parity still 0 diffs. Tests 203 passed (20 in test_level_touches incl. the real 2335.15 tie). Archive ledger re-hashed, verify ok. Nothing committed.
+Belief Update / ROI / Goal: Goal: time-to-2R research that measures the trade production actually takes. Belief: production TP2 fill bar = first price touch of TP2 with no stop on that bar or before; the 50%-partial walk is history. Knowledge ROI: high (a wrong production model was caught before it entered any finding). Action: report; flag F-088 wording.
+Open Questions: F-088 (CLAUDE.md index + current-findings) still describes production as "closes 50% at TP1" -- superseded by the 2026-10-29 decision; changing a finding needs user approval (§6.2). TRS-08 contract YAML does not mention touches. Remaining private walks not migrated.
+Next Step: user decision on F-088 wording; commit when asked.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: F-088 updated: production object superseded by the 2026-10-29 TP2-final decision (user-approved)
+Decision/Output: docs/current-findings.md F-088: title tagged [PRODUCTION OBJECT SUPERSEDED 2026-10-29], Note gains "CORRECTED 2026-11-18: 50% at TP1 + trailed runner -> production only until 2026-10-29"; evidence = active config partial_tp_breakeven_enabled false, core.position_sizing.require_tp2_final + tests/test_tp2_final_all_configs.py, ExecutionEngine.update_trade / CRTEngine._intrabar_trigger_price, and the 2026-11-18 94,428/94,428 fill-bar agreement (multi_tp_walk partial 0 == walk_prices tp=2R == level_touches production_fill). History kept: pre-2026-10-29 results were on a narrower object than the production of their time; multi_tp_walk with a partial stays the model of that object. Status/Confidence unchanged (VALIDATED/Certain). CLAUDE.md F-088 index row carries the same CORRECTED note. data/findings.jsonl regenerated (134 findings; it now also carries another session's uncommitted current-findings.md edits). tests/research/test_level_touches.py marked intent-to-add (git add -N) so the citation resolves in the git index; no content staged, nothing committed. Floors: test_current_findings + test_findings_export 17 passed. Pre-existing, not mine: test_research_family_registry (F-096..F-135 unbound), test_measurement_contract (MC-CTXATTR-XAUUSD-M15-V1.json, modified by another session, fails schema).
+Belief Update / ROI / Goal: Goal: findings that describe the production the account actually trades. Belief: a TP2-target forward_walk / walk_prices result is now production's exit object; the 50%-partial model is history. Knowledge ROI: medium. Action: report.
+Open Questions: docs/reference/config-reference.md and docs/topics/execution-planning.md (F-088's naming-trap surfaces) do not mention TP2-final -- DOC_DRIFT, not edited; TRS-08 contract does not mention touches.
+Next Step: user decision; commit when asked.
+---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 (IST)
+Topic: DOC_DRIFT fixed in F-088's two doc surfaces (user-approved)
+Decision/Output: docs/reference/config-reference.md "What this key implies about measurement" rewritten: production is TP2-final (key false since 2026-10-29) = multi_tp_walk(partial_fraction=0) == walk_prices(tp=TP2), fill bar = level_touches production_fill; the partial/half-way object kept as history (F-087 audit wording past tense). docs/topics/execution-planning.md intro rewritten the same way (current object first, history kept), Updated -> 2026-11-18, Discussion entry added. Docs only. tests/test_topic_docs, test_doc_citations, research/test_stop_policy, test_tp2_final_all_configs: 85 passed.
+Belief Update / ROI / Goal: none beyond the F-088 entry above (docs synchronised to it).
+Open Questions: TRS-08 contract does not mention touches; remaining private walks not migrated; nothing committed.
+Next Step: commit when asked.
+---

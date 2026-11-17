@@ -272,3 +272,9 @@ Tracks migration batches that move/copy files into `archive/` instead of deletin
 - Purpose: Retire src/config_layer/crt_setup_identity.py and its test. handover_id stays the single setup identity (user decision); the module's `swept_level` field was mislabeled (it equals the sweep wick, SweepEvent.price).
 - Manifest: archive/retired_crt_setup_identity_2026-11-13/MANIFEST.csv
 - Deletes: none (archived, live copies removed)
+
+## retired_walk_copies_2026-11-18
+- When (UTC): 2026-11-18
+- Purpose: One walk authority. Pre-edit copies of src/replay/timing_reconstructor.py, scripts/research/opportunity_scanner.py and scripts/research/zone_x_o4_gap_study.py, whose private bar loops now call research.measurement.forward_walk (walk_prices / level_touches). Full-corpus parity 0 differences.
+- Manifest: archive/retired_walk_copies_2026-11-18/MANIFEST.csv
+- Deletes: none (live files edited in place)

@@ -14,12 +14,37 @@ entry bar itself is never visible, so a hypothesis cannot leak its own bar's out
 The conservative tie-break matches the backtest: if a single bar touches both the
 trailing stop and TP, the stop (SL) wins — unless the stop has already trailed past TP,
 in which case price must have crossed TP first, so TP is honoured.
+
+ONE WALK AUTHORITY (2026-11-17)
+-------------------------------
+This module is the single place that walks OHLC bars after an entry. Entry points:
+
+  * `forward_walk(signal, ...)`         one stop, one target, levels from ATR multiples.
+  * `walk_prices(direction, entry, sl, tp, ...)`  the same walk with explicit price levels;
+                                         also returns the stop in force at the exit, the
+                                         exit price and whether the stop gapped.
+  * `level_touches(...)`                exit-agnostic first touch of any R level (e.g. 2R),
+                                         with its order against the stop level and whether a
+                                         production target order there would have filled.
+  * `touch_window(...)`                 the elapsed-time window of a bar-level touch.
+  * `refine_with_prints(...)`           the exact time of a touch from timestamped prints.
+  * `horizon_excursion(...)`            exit-agnostic MFE/MAE labels (a view over
+                                         `level_touches`).
+
+Production since 2026-10-29 (user decision; `require_tp2_final` in every config) is
+TP2-final: TP1 is not an event, the original stop stays, the whole position exits at TP2
+or the stop, stop first on a shared bar. That is `research.oracle.multi_tp_walk` with
+`partial_fraction=0`, equivalently `walk_prices(..., tp=TP2)`, and its TP2 fill bar is
+`level_touches(...).levels[k].bar` where `production_fill` is True. `multi_tp_walk` with a
+partial (TP1 half, trailed runner) is the pre-2026-10-29 production / a research arm.
+Do not write another bar loop: call one of these.
 """
 
 from __future__ import annotations
 
 import dataclasses
-from typing import Sequence
+from datetime import datetime, timedelta
+from typing import Optional, Sequence
 
 from research.contracts import Outcome, Signal
 
@@ -52,14 +77,15 @@ class AdverseFill:
             )
 
 
-def _stop_fill_price(bar, stop: float, direction: str, adverse: "AdverseFill | None") -> float:
-    """Price at which a triggered stop actually fills.
+def _stop_fill(bar, stop: float, direction: str, adverse: "AdverseFill | None") -> tuple[float, bool]:
+    """Price at which a triggered stop actually fills, and whether it gapped through.
 
-    Returns `stop` unchanged when `adverse` is None — the historical behaviour, and
-    the reason the default path stays bit-identical.
+    Returns `(stop, False)` when `adverse` is None — the historical behaviour, and
+    the reason the default path stays bit-identical. `gapped` is only ever True when
+    gaps are modelled: the bar opened at or beyond the stop and filled at that open.
     """
     if adverse is None:
-        return stop
+        return stop, False
     if adverse.model_gaps:
         open_ = getattr(bar, "open", None)
         if open_ is None:
@@ -71,10 +97,34 @@ def _stop_fill_price(bar, stop: float, direction: str, adverse: "AdverseFill | N
             )
         open_ = float(open_)
         if direction == "long" and open_ <= stop:
-            return open_
+            return open_, True
         if direction == "short" and open_ >= stop:
-            return open_
-    return stop - adverse.stop_slippage if direction == "long" else stop + adverse.stop_slippage
+            return open_, True
+    fill = stop - adverse.stop_slippage if direction == "long" else stop + adverse.stop_slippage
+    return fill, False
+
+
+def _stop_fill_price(bar, stop: float, direction: str, adverse: "AdverseFill | None") -> float:
+    """Price at which a triggered stop actually fills (see `_stop_fill`)."""
+    return _stop_fill(bar, stop, direction, adverse)[0]
+
+
+@dataclasses.dataclass(frozen=True)
+class PriceWalk:
+    """A walk result plus the price facts the R-rounded `Outcome` cannot carry.
+
+    stop_level  the stop in force when the walk ended (the trailed level under
+                exit_model="trailing", otherwise the fixed stop).
+    exit_price  the price the position closed at: the stop fill, the target, or the
+                last close on TIMEOUT. None only when no bar was walked.
+    gapped      the exit was a stop that filled at a bar open beyond the stop
+                (only possible with `AdverseFill(model_gaps=True)`).
+    """
+
+    outcome: Outcome
+    stop_level: float
+    exit_price: Optional[float]
+    gapped: bool = False
 
 
 def signal_geometry(signal: Signal) -> tuple[float, float, float, float]:
@@ -139,10 +189,58 @@ def forward_walk(
             level +/- `stop_slippage`. TP is never adjusted: a resting limit order does not
             fill better than its level.
     """
-    direction = signal.direction
-    entry = signal.entry
     risk_distance, reward_distance, sl, tp = signal_geometry(signal)
+    return _walk(signal, signal.direction, signal.entry, risk_distance, reward_distance, sl, tp,
+                 future, max_forward=max_forward, trail_mult=trail_mult, exit_model=exit_model,
+                 adverse_fill=adverse_fill, tie_break=tie_break).outcome
 
+
+def walk_prices(
+    direction: str,
+    entry: float,
+    sl: float,
+    tp: float,
+    future: Sequence,
+    *,
+    entry_index: int,
+    risk_distance: Optional[float] = None,
+    max_forward: int = 40,
+    trail_mult: float = 0.5,
+    exit_model: str = "intrabar_fixed",
+    adverse_fill: "AdverseFill | None" = None,
+    tie_break: str = "production",
+    instrument: str = "",
+    timestamp: Optional[datetime] = None,
+) -> PriceWalk:
+    """`forward_walk` with explicit stop and target PRICES instead of ATR multiples.
+
+    Use this when the caller already holds price levels (a recorded opportunity, a
+    study whose barriers are anchor +/- k*sigma). The levels are used exactly as given,
+    so no rounding is introduced by converting them to multiples and back.
+
+    risk_distance defaults to |entry - sl| (the 1R unit). The reward used for a target
+    exit is the signed (tp - entry) for a long and (entry - tp) for a short.
+    Every rule (tie-break, trailing, close_only, adverse fill, no-lookahead) is the
+    forward_walk rule: this is the same loop.
+    """
+    if direction not in ("long", "short"):
+        raise ValueError(f"walk_prices: bad direction '{direction}'")
+    risk = abs(entry - sl) if risk_distance is None else float(risk_distance)
+    if risk <= 0:
+        raise ValueError(f"walk_prices: non-positive risk_distance ({risk})")
+    reward = (tp - entry) if direction == "long" else (entry - tp)
+    signal = Signal(instrument, timestamp or datetime(1970, 1, 1), int(entry_index), direction,
+                    float(entry), 1.0, reward / risk, risk)
+    return _walk(signal, direction, entry, risk, reward, sl, tp, future,
+                 max_forward=max_forward, trail_mult=trail_mult, exit_model=exit_model,
+                 adverse_fill=adverse_fill, tie_break=tie_break)
+
+
+def _walk(signal: Signal, direction: str, entry: float, risk_distance: float,
+          reward_distance: float, sl: float, tp: float, future: Sequence, *,
+          max_forward: int, trail_mult: float, exit_model: str,
+          adverse_fill: "AdverseFill | None", tie_break: str) -> PriceWalk:
+    """The bar loop behind `forward_walk` and `walk_prices` (moved unchanged)."""
     if exit_model not in ("intrabar_fixed", "trailing", "close_only"):
         raise ValueError(f"forward_walk: bad exit_model '{exit_model}'")
     if tie_break not in ("production", "observable_only"):
@@ -210,15 +308,16 @@ def forward_walk(
 
         if observable and sl_hit and tp_hit:
             # Competing touches: order unobservable. Report both branches; invent no winner.
-            fill = _stop_fill_price(bar, trail_stop, direction, adverse_fill)
+            fill, gapped = _stop_fill(bar, trail_stop, direction, adverse_fill)
             rr_sl = ((fill - entry) if direction == "long" else (entry - fill)) / risk_distance
             rr_tp = reward_distance / risk_distance
             lo_rr, hi_rr = min(rr_sl, rr_tp), max(rr_sl, rr_tp)
             sl_is_min = rr_sl <= rr_tp
             base = _result(signal, "SL_HIT" if sl_is_min else "TP_HIT", lo_rr, mfe, mae,
                            duration, time_to_tp, duration if sl_is_min else None, risk_distance)
-            return dataclasses.replace(base, ambiguous=True,
-                                       rr_band=(round(lo_rr, 4), round(hi_rr, 4)))
+            return PriceWalk(dataclasses.replace(base, ambiguous=True,
+                                                 rr_band=(round(lo_rr, 4), round(hi_rr, 4))),
+                             trail_stop, fill if sl_is_min else tp, gapped and sl_is_min)
 
         if sl_hit:
             # If the trail has moved past TP, price crossed TP first — honour TP.
@@ -228,27 +327,28 @@ def forward_walk(
             )
             if trail_past_tp:
                 rr = reward_distance / risk_distance
-                return _result(signal, "TP_HIT", rr, mfe, mae, duration,
-                               time_to_tp, None, risk_distance)
-            fill = _stop_fill_price(bar, trail_stop, direction, adverse_fill)
+                return PriceWalk(_result(signal, "TP_HIT", rr, mfe, mae, duration,
+                                         time_to_tp, None, risk_distance), trail_stop, tp)
+            fill, gapped = _stop_fill(bar, trail_stop, direction, adverse_fill)
             rr = ((fill - entry) if direction == "long" else (entry - fill)) / risk_distance
-            return _result(signal, "SL_HIT", rr, mfe, mae, duration,
-                           time_to_tp, duration, risk_distance)
+            return PriceWalk(_result(signal, "SL_HIT", rr, mfe, mae, duration,
+                                     time_to_tp, duration, risk_distance), trail_stop, fill, gapped)
 
         if tp_hit:
             rr = reward_distance / risk_distance
-            return _result(signal, "TP_HIT", rr, mfe, mae, duration,
-                           time_to_tp, None, risk_distance)
+            return PriceWalk(_result(signal, "TP_HIT", rr, mfe, mae, duration,
+                                     time_to_tp, None, risk_distance), trail_stop, tp)
 
     # Timeout: mark-to-last-close.
     if not bars:
         unrealized = 0.0
+        last_close = None
     else:
         last_close = float(bars[-1].close)
         unrealized = (last_close - entry) if direction == "long" else (entry - last_close)
     rr = unrealized / risk_distance
-    return _result(signal, "TIMEOUT", rr, mfe, mae, duration,
-                   time_to_tp, None, risk_distance)
+    return PriceWalk(_result(signal, "TIMEOUT", rr, mfe, mae, duration,
+                             time_to_tp, None, risk_distance), trail_stop, last_close)
 
 
 def forward_walk_oco(
@@ -382,36 +482,13 @@ def horizon_excursion(signal: Signal, future: Sequence, *, max_forward: int = 40
 
     Returns mfe_r, mae_r, reached_{0.5,1,1.5,2,3}r, favorable_first (+1R before −0.5R adverse),
     and bars_to_first_1r (1-based bar index of the first +1R, or None)."""
-    direction = signal.direction
-    entry = signal.entry
     risk = signal.sl_atr_mult * signal.atr
-    if risk <= 0:
-        raise ValueError(f"horizon_excursion: non-positive risk_distance ({risk})")
-    if direction not in ("long", "short"):
-        raise ValueError(f"horizon_excursion: bad direction '{direction}'")
-
-    mfe = 0.0
-    mae = 0.0
-    bars_to_first_1r: int | None = None
-    first_adverse_05_bar: int | None = None
-    for i, bar in enumerate(list(future)[:max_forward]):
-        if not hasattr(bar, "index") or bar.index <= signal.entry_index:
-            raise ValueError(
-                f"horizon_excursion lookahead: bar index {getattr(bar, 'index', None)} "
-                f"<= entry_index {signal.entry_index}")
-        high, low = float(bar.high), float(bar.low)
-        if direction == "long":
-            fav, adv = high - entry, low - entry
-        else:
-            fav, adv = entry - low, entry - high
-        if fav > mfe:
-            mfe = fav
-        if adv < mae:
-            mae = adv
-        if bars_to_first_1r is None and fav >= risk:          # mfe_r >= 1.0
-            bars_to_first_1r = i + 1
-        if first_adverse_05_bar is None and adv <= -0.5 * risk:  # mae_r <= -0.5
-            first_adverse_05_bar = i + 1
+    t = level_touches(signal.direction, signal.entry, risk, future, (1.0, -0.5),
+                      entry_index=signal.entry_index, max_forward=max_forward,
+                      stop_r=None, caller="horizon_excursion", compare="excursion")
+    mfe, mae = t.mfe, t.mae
+    bars_to_first_1r = t.levels[0].bar
+    first_adverse_05_bar = t.levels[1].bar
 
     mfe_r, mae_r = mfe / risk, mae / risk
     favorable_first = bars_to_first_1r is not None and (
@@ -422,6 +499,219 @@ def horizon_excursion(signal: Signal, future: Sequence, *, max_forward: int = 40
         "reached_1_5r": mfe_r >= 1.5, "reached_2r": mfe_r >= 2.0, "reached_3r": mfe_r >= 3.0,
         "favorable_first": favorable_first, "bars_to_first_1r": bars_to_first_1r,
     }
+
+
+#: `LevelTouch.order` values: where the level's first touch falls against the stop's.
+BEFORE_STOP = "before_stop"
+SAME_BAR_AS_STOP = "same_bar_as_stop"   # OHLC cannot say which came first
+AFTER_STOP = "after_stop"
+NO_STOP_TOUCH = "no_stop_touch"         # the stop level was never touched in the horizon
+NO_STOP_LEVEL = "no_stop_level"         # called with stop_r=None
+NOT_TOUCHED = "not_touched"             # the level itself was never touched
+
+
+@dataclasses.dataclass(frozen=True)
+class LevelTouch:
+    """First touch of one R level by the bar extremes, exit-agnostic.
+
+    level_r  the level in R. Positive = favourable side, negative = adverse side.
+    price    entry +/- level_r * risk (telemetry; the test is on excursion, see below).
+    bar      1-based bar after entry of the first touch, None if never touched.
+    index    that bar's `.index` in the source series, None if never touched.
+    gapped   the touching bar OPENED at or beyond the level (None when the bar has no
+             `.open`; False when never touched).
+    order    BEFORE_STOP / SAME_BAR_AS_STOP / AFTER_STOP against the stop level's own
+             first touch, or NOT_TOUCHED / NO_STOP_TOUCH / NO_STOP_LEVEL.
+    production_fill
+             a production target order resting at this level would have filled on `bar`:
+             touched, and no stop touch on that bar or earlier (the engine checks the stop
+             first on a shared bar, `CRTEngine._intrabar_trigger_price`). With TP1 partial
+             off (every config since 2026-10-29) the TP2 fill bar is exactly this bar.
+    """
+
+    level_r: float
+    price: float
+    bar: Optional[int]
+    index: Optional[int]
+    gapped: Optional[bool]
+    order: str
+    production_fill: bool = False
+
+
+@dataclasses.dataclass(frozen=True)
+class Touches:
+    """`level_touches` result: each level's first touch, the stop's, and MFE/MAE (price units)."""
+
+    levels: tuple
+    stop: Optional[LevelTouch]
+    mfe: float
+    mae: float
+    bars_walked: int
+
+
+def level_touches(
+    direction: str,
+    entry: float,
+    risk_distance: float,
+    future: Sequence,
+    levels_r: Sequence[float],
+    *,
+    entry_index: int,
+    max_forward: int = 40,
+    stop_r: Optional[float] = -1.0,
+    caller: str = "level_touches",
+    compare: str = "price",
+) -> Touches:
+    """First bar on which price reached each R level, ignoring every exit.
+
+    This is the bar-resolution answer to "how long did it take to reach 2R". The level
+    price is entry +/- level_r * risk. compare="price" (default) tests the bar extreme
+    against that price, inclusive (high >= price for a long's favourable level) -- the
+    production comparison (`CRTEngine._intrabar_trigger_price`: hi >= tp2, lo <= sl).
+    compare="excursion" tests (high - entry) >= level_r * risk instead; it differs only
+    at exact floating-point ties and exists solely so `horizon_excursion`'s labels stay
+    bit-identical. Use the default for anything new.
+
+    OHLC does not say WHEN inside a bar the touch happened, nor whether the stop came
+    first when both are touched in one bar. So each level carries `order` against the
+    stop level (`stop_r`, default -1R; None skips it). Convert a touch bar to elapsed
+    time with `touch_window`; resolve the exact time with `refine_with_prints`.
+
+    Walks at most `max_forward` bars. Same no-lookahead guard as `forward_walk`.
+    """
+    if risk_distance <= 0:
+        raise ValueError(f"{caller}: non-positive risk_distance ({risk_distance})")
+    if direction not in ("long", "short"):
+        raise ValueError(f"{caller}: bad direction '{direction}'")
+    if stop_r is not None and stop_r >= 0:
+        raise ValueError(f"{caller}: stop_r must be negative (got {stop_r})")
+    if compare not in ("price", "excursion"):
+        raise ValueError(f"{caller}: bad compare '{compare}'")
+    levels = tuple(float(x) for x in levels_r)
+    sign = 1.0 if direction == "long" else -1.0
+    by_price = compare == "price"
+    prices = tuple(entry + sign * lvl * risk_distance for lvl in levels)
+    stop_price = None if stop_r is None else entry + sign * stop_r * risk_distance
+
+    def _reached(lvl: float, price: float, target: float, fav: float, adv: float,
+                 high: float, low: float) -> bool:
+        if not by_price:
+            return fav >= target if lvl >= 0 else adv <= target
+        # favourable side of a long / adverse side of a short is "up"
+        up = (lvl >= 0) == (direction == "long")
+        return high >= price if up else low <= price
+
+    first_bar: list = [None] * len(levels)
+    first_index: list = [None] * len(levels)
+    first_gap: list = [False] * len(levels)
+    stop_bar = stop_index = None
+    stop_gap: Optional[bool] = False
+    mfe = 0.0
+    mae = 0.0
+    bars = list(future)[:max_forward]
+    for i, bar in enumerate(bars):
+        if not hasattr(bar, "index") or bar.index <= entry_index:
+            raise ValueError(
+                f"{caller} lookahead: bar index {getattr(bar, 'index', None)} "
+                f"<= entry_index {entry_index}")
+        high, low = float(bar.high), float(bar.low)
+        if direction == "long":
+            fav, adv = high - entry, low - entry
+        else:
+            fav, adv = entry - low, entry - high
+        if fav > mfe:
+            mfe = fav
+        if adv < mae:
+            mae = adv
+        open_ = getattr(bar, "open", None)
+        open_exc = None if open_ is None else sign * (float(open_) - entry)
+        for k, lvl in enumerate(levels):
+            if first_bar[k] is not None:
+                continue
+            target = lvl * risk_distance
+            if _reached(lvl, prices[k], target, fav, adv, high, low):
+                first_bar[k] = i + 1
+                first_index[k] = int(bar.index)
+                if open_ is None:
+                    first_gap[k] = None
+                elif by_price:
+                    first_gap[k] = _reached(lvl, prices[k], target, open_exc, open_exc,
+                                            float(open_), float(open_))
+                else:
+                    first_gap[k] = open_exc >= target if lvl >= 0 else open_exc <= target
+        if stop_r is not None and stop_bar is None and _reached(
+                stop_r, stop_price, stop_r * risk_distance, fav, adv, high, low):
+            stop_bar, stop_index = i + 1, int(bar.index)
+            stop_gap = None if open_ is None else _reached(
+                stop_r, stop_price, stop_r * risk_distance, open_exc, open_exc,
+                float(open_), float(open_))
+
+    def _order(b: Optional[int]) -> str:
+        if stop_r is None:
+            return NO_STOP_LEVEL
+        if b is None:
+            return NOT_TOUCHED
+        if stop_bar is None:
+            return NO_STOP_TOUCH
+        if b < stop_bar:
+            return BEFORE_STOP
+        return SAME_BAR_AS_STOP if b == stop_bar else AFTER_STOP
+
+    def _fill(b: Optional[int]) -> bool:
+        return b is not None and (stop_bar is None or b < stop_bar)
+
+    out = tuple(
+        LevelTouch(lvl, prices[k], first_bar[k], first_index[k], first_gap[k],
+                   _order(first_bar[k]), _fill(first_bar[k]))
+        for k, lvl in enumerate(levels))
+    stop = None
+    if stop_r is not None:
+        stop = LevelTouch(float(stop_r), stop_price, stop_bar, stop_index, stop_gap,
+                          NO_STOP_LEVEL, stop_bar is not None)
+    return Touches(out, stop, mfe, mae, len(bars))
+
+
+def touch_window(entry_time: datetime, touch_bar_open: datetime,
+                 bar_length: timedelta) -> tuple[timedelta, timedelta]:
+    """Elapsed time from entry to a bar-level touch, as the (earliest, latest) window.
+
+    With OHLC the touch happened somewhere inside the touching bar, so the honest answer
+    is the bar's span: from its open to its close (open + bar_length). `entry_time` is
+    when the position was opened (normally the entry bar's close). Bar open times are
+    the MT5 bar time (F-098) in canonical UTC (F-120); pass the corpus's own timestamps.
+    """
+    if bar_length <= timedelta(0):
+        raise ValueError(f"touch_window: non-positive bar_length ({bar_length})")
+    if touch_bar_open < entry_time:
+        raise ValueError(
+            f"touch_window: touch bar opens {touch_bar_open} before entry {entry_time}")
+    earliest = touch_bar_open - entry_time
+    return earliest, earliest + bar_length
+
+
+def refine_with_prints(prints: Sequence, direction: str, level_price: float,
+                       window_start: datetime, window_end: datetime, *,
+                       favorable: bool = True) -> Optional[datetime]:
+    """Exact time of a touch from timestamped trade prints, or None (UNRESOLVED).
+
+    `prints` are (timestamp, price) pairs in time order. Returns the timestamp of the
+    first print inside [window_start, window_end) at or through `level_price`
+    (favourable: >= for a long, <= for a short; adverse: the reverse). None means the
+    prints do not resolve it -- not that the level was untouched: bar data already
+    says it was. Coverage of the window by the prints is the caller's responsibility.
+    """
+    if direction not in ("long", "short"):
+        raise ValueError(f"refine_with_prints: bad direction '{direction}'")
+    up = (direction == "long") == favorable
+    for ts, price in prints:
+        if ts < window_start:
+            continue
+        if ts >= window_end:
+            break
+        p = float(price)
+        if (up and p >= level_price) or (not up and p <= level_price):
+            return ts
+    return None
 
 
 def _result(signal: Signal, outcome: str, rr: float, mfe: float, mae: float,

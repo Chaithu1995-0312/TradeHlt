@@ -3,7 +3,7 @@
 > **Topic-visibility unit.** How an accepted decision becomes a concrete trade plan (entry, and
 > the scaffolding for SL/TP/RR/TTL). The step between "yes, trade" and "here's the order."
 >
-> Created: 2026-06-01 · Updated: 2026-10-19 · Status: living
+> Created: 2026-06-01 · Updated: 2026-11-18 · Status: living
 
 ## In plain language
 Once the decision engine says "execute," the **execution planner** turns that decision into a
@@ -12,15 +12,19 @@ position-size hint, and produce a trace. It is intentionally *not* the scorer �
 decision outputs. One important nuance hidden in the name: the planner does **not** itself set
 SL/TP/RR — those are injected downstream by `live_engine_hook` via `compute_crt_levels()`.
 
-**The trade object is two-target with a partial exit — and one config key lies about it.**
-Downstream of the planner, production does not run a single stop and a single target. On the
-TP1 transition, `ExecutionEngine.update_trade` ([`src/config_layer/crt_engine_v2.py`](../../src/config_layer/crt_engine_v2.py))
-closes `partial_tp_fraction` (0.5) of the position and reassigns the stop to the **half-way
-point** between entry and TP1, letting the remainder run to TP2. The governing config key is
-named `partial_tp_breakeven_enabled` — **it does not move the stop to breakeven**; the half-way
-point is already in profit. Key name and behaviour disagree, and the code is what runs. See
-ontology node `SEM-017`, finding **F-088**, and
-[`config-reference.md`](../reference/config-reference.md) for why the key is retained-as-named.
+**The trade object is TP2-final (since 2026-10-29).** Downstream of the planner, production runs
+one fixed stop and one target, TP2: `partial_tp_breakeven_enabled` is `false` in every config
+(user decision 2026-10-29, enforced by `core.position_sizing.require_tp2_final` and
+`tests/test_tp2_final_all_configs.py`). TP1 is not an event — `ExecutionEngine.update_trade`
+([`src/config_layer/crt_engine_v2.py`](../../src/config_layer/crt_engine_v2.py)) books the whole
+position at TP2 or the original stop, and `_intrabar_trigger_price` checks the stop first on a
+shared bar. To measure it, use `multi_tp_walk(..., partial_fraction=0)` ≡ `walk_prices(..., tp=TP2)`
+(CLAUDE.md §3.5; F-088 CORRECTED 2026-11-18).
+*History:* before 2026-10-29 the key was `true`: on the TP1 transition the engine closed
+`partial_tp_fraction` (0.5) and moved the stop to the **half-way point** between entry and TP1
+(not breakeven, despite the key's name), letting the rest run to TP2 — ontology node `SEM-017`,
+finding **F-088**; [`config-reference.md`](../reference/config-reference.md) explains why the key
+is retained-as-named.
 
 ## Code covered
 - [`src/config_layer/execution_planner.py:137`](../../src/config_layer/execution_planner.py) — `ExecutionPlannerV1_2`. Constructor merges caller config over `DEFAULT_CONFIG` ([`:155`](../../src/config_layer/execution_planner.py)). Public entry `plan(engine_result, features, context)` ([`:164`](../../src/config_layer/execution_planner.py)): required `engine_result` keys `decision/direction(1|-1)/confidence/regime`; required `context` keys `symbol/signal/score`; raises `ValueError` on missing feature keys or invalid prices. Returns `{decision, execution_id, trade_intent, entry_price, gate result, trace}`.
@@ -102,3 +106,4 @@ Spine step 4 of 5: `… → DecisionEngine → ExecutionPlannerV1_2 → UltronRi
     - The live gate's own 209 approvals are −0.130 R.
     - Registered as F-113.
 - **2026-10-19 — frozen CPU exit vectors have an array parity path.** `src/research/gpu/exit_parity.py` transcribes the confirmed-position gross exit (position step on torch float64, ledger prices and the journal stop floor left in Python) and compares all 30 frozen vectors. The fixture is not rewritten. `economic_claims_allowed` stays false. This does not change the planner, the engine, or production config. The design picture is [`HtmlArtifacts/gpu_exit_parity_design.html`](../../HtmlArtifacts/gpu_exit_parity_design.html). CUDA execution of these vectors is still unmeasured.
+- **2026-11-18 — the trade object described here was stale (F-088 CORRECTED).** The intro still described the two-target, 50%-partial, half-way-trail object; production has been TP2-final since 2026-10-29 (partial off in every config). Rewritten: current object first, the partial object kept as history. Measured the same day on XAUUSD M15 (47,275 bars, 94,428 entries, 2R target): `multi_tp_walk(partial_fraction=0)`, `walk_prices(tp=2R)` and `level_touches(...).production_fill` give the same TP2 fill bar on every entry. Docs only; no code or config changed by this entry.

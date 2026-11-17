@@ -41,6 +41,7 @@ if str(_SRC) not in sys.path:
 
 from features.feature_pipeline import FeaturePipeline  # noqa: E402
 from features.feature_schema import CANONICAL_FEATURES  # noqa: E402
+from research.measurement.forward_walk import walk_prices  # noqa: E402
 
 logger = logging.getLogger("OpportunityScanner")
 
@@ -72,88 +73,32 @@ def _simulate(direction: str, entry: float, sl: float, tp: float,
 
     Conservative tie-break: if a single bar touches both TP and trail,
     trail (SL) wins — matches existing backtest convention.
+
+    The walk is the one walk authority (research.measurement.forward_walk.walk_prices,
+    exit_model="trailing"); the original bar loop is archived at
+    archive/retired_walk_copies_2026-11-18/scripts/research/opportunity_scanner.py.
     """
-    trail_dist = trail_mult * risk_distance
-    trail_stop = sl    # starts at original SL price
-    peak = entry       # most favorable price seen
-    mfe = 0.0
-    mae = 0.0
-    duration = 0
-
-    for i, bar in enumerate(forward_bars.itertuples(index=False)):
-        high = float(bar.high)
-        low  = float(bar.low)
-
-        if direction == "long":
-            peak = max(peak, high)
-            if peak >= entry + trail_dist:          # trail activated
-                trail_stop = max(trail_stop, peak - trail_dist)
-            unrealized_hi = high - entry
-            unrealized_lo = low  - entry
-            sl_hit = low  <= trail_stop
-            tp_hit = high >= tp
-        else:                                        # short
-            peak = min(peak, low)
-            if peak <= entry - trail_dist:          # trail activated
-                trail_stop = min(trail_stop, peak + trail_dist)
-            unrealized_hi = entry - low
-            unrealized_lo = entry - high
-            sl_hit = high >= trail_stop
-            tp_hit = low  <= tp
-
-        if unrealized_hi > mfe:
-            mfe = unrealized_hi
-        if unrealized_lo < mae:
-            mae = unrealized_lo
-        duration = i + 1
-
-        if sl_hit:
-            # If trail_stop has moved past TP, price must have crossed TP first
-            # before coming back to hit the trail — honour TP.
-            if (direction == "long"  and trail_stop >= tp) or \
-               (direction == "short" and trail_stop <= tp):
-                rr = (tp - entry) / risk_distance if direction == "long" \
-                     else (entry - tp) / risk_distance
-                return {
-                    "outcome": "TP_HIT",
-                    "rr_achieved": float(round(rr, 4)),
-                    "duration_candles": duration,
-                    "mfe": float(round(mfe, 6)),
-                    "mae": float(round(mae, 6)),
-                }
-            rr = (trail_stop - entry) / risk_distance if direction == "long" \
-                 else (entry - trail_stop) / risk_distance
-            return {
-                "outcome": "SL_HIT",
-                "rr_achieved": float(round(rr, 4)),
-                "duration_candles": duration,
-                "mfe": float(round(mfe, 6)),
-                "mae": float(round(mae, 6)),
-            }
-        if tp_hit:
-            rr = (tp - entry) / risk_distance if direction == "long" \
-                 else (entry - tp) / risk_distance
-            return {
-                "outcome": "TP_HIT",
-                "rr_achieved": float(round(rr, 4)),
-                "duration_candles": duration,
-                "mfe": float(round(mfe, 6)),
-                "mae": float(round(mae, 6)),
-            }
-
-    if len(forward_bars) == 0:
-        unrealized = 0.0
-    else:
-        last_close = float(forward_bars.iloc[-1]["close"])
-        unrealized = (last_close - entry) if direction == "long" else (entry - last_close)
-    rr = unrealized / risk_distance if risk_distance > 0 else 0.0
+    bars = [_ScanBar(float(b.high), float(b.low), float(b.close), k + 1)
+            for k, b in enumerate(forward_bars.itertuples(index=False))]
+    oc = walk_prices(direction, entry, sl, tp, bars, entry_index=0,
+                     risk_distance=risk_distance, max_forward=len(bars),
+                     trail_mult=trail_mult, exit_model="trailing").outcome
     return {
-        "outcome": "TIMEOUT",
-        "rr_achieved": float(round(rr, 4)),
-        "duration_candles": duration,
-        "mfe": float(round(mfe, 6)),
-        "mae": float(round(mae, 6)),
+        "outcome": oc.outcome,
+        "rr_achieved": float(oc.rr_achieved),
+        "duration_candles": oc.duration_candles,
+        "mfe": float(oc.mfe),
+        "mae": float(oc.mae),
     }
+
+
+class _ScanBar:
+    """(high, low, close) with the 1-based step as `.index`, the shape the walk reads."""
+
+    __slots__ = ("high", "low", "close", "index")
+
+    def __init__(self, high: float, low: float, close: float, index: int) -> None:
+        self.high, self.low, self.close, self.index = high, low, close, index
 
 
 def scan(csv_path: Path, instrument: str, *, tp_atr_mult: float = 2.0,

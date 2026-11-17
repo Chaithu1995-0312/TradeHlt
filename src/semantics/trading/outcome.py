@@ -16,7 +16,7 @@ from typing import Mapping, Optional, Sequence
 
 from research.contracts import Signal
 from research.costs import ComponentCostModel, CostModel
-from research.measurement.forward_walk import forward_walk
+from research.measurement.forward_walk import Touches, forward_walk, level_touches
 from research.oracle.multi_tp_walk import is_stop_exit, multi_tp_walk
 
 from semantics.identity import parameterization_id
@@ -34,6 +34,11 @@ class Outcome:
     """TRS-08. walk_params is frozen. net_r is None on a gross basis.
 
     cost is the TRS-07 charge actually subtracted. It is None on a gross basis.
+
+    touches is the exit-agnostic first touch of each requested R level on the same
+    future bars (`forward_walk.level_touches`, stop level -1R). It is None unless the
+    caller asked for levels. It is a measurement on the bars, not part of R, so it is
+    not identity-bearing.
     """
 
     concept_id: str
@@ -47,6 +52,7 @@ class Outcome:
     walk_params: Mapping[str, object]
     exit_bar: int
     cost: Optional[Cost] = None
+    touches: Optional[Touches] = None
 
 
 def _identity_params(walk_params: Mapping[str, object]) -> dict:
@@ -159,12 +165,16 @@ def measure_outcome(
     cost_model: object = None,
     cost_source: Optional[str] = None,
     plan_bar: Optional[int] = None,
+    touch_levels_r: Optional[Sequence[float]] = None,
 ) -> Optional[Outcome]:
     """Refuse a gross outcome that carries a cost, and a net outcome that does not (I-15).
 
     A net charge is computed after the walk, from the exit the walk actually took.
     walk_params are passed through as the walk's keyword arguments, original objects
     included. They are not filled with the walk's own defaults.
+
+    touch_levels_r (e.g. (1.0, 2.0)) also records when each R level was first touched
+    on the same bars, over the walk's horizon (walk_params max_forward, default 40).
     """
     if walk not in _WALKS:
         raise ValueError(f"TRS-08 walk {walk!r} is outside {_WALKS}")
@@ -222,7 +232,13 @@ def measure_outcome(
         bearing.append("cost_source")
         net = gross - charged.cost_r
     pid = parameterization_id(OUTCOME, params, bearing)
+    touches = None
+    if touch_levels_r is not None:
+        touches = level_touches(
+            side, float(entry), risk, future, touch_levels_r, entry_index=entry_index,
+            max_forward=int(call.get("max_forward", 40)), stop_r=-1.0,
+        )
     return Outcome(
         OUTCOME, pid, exit_bar, gross, net, walk, basis, model_name,
-        MappingProxyType(dict(walk_params)), exit_bar, charged,
+        MappingProxyType(dict(walk_params)), exit_bar, charged, touches,
     )

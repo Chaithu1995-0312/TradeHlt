@@ -4,11 +4,12 @@ timing_reconstructor.py
 Deterministic forward-walk that augments the opportunity/trade outcome
 simulation with first-crossing TIMING for favorable R-levels.
 
-This is the canonical, pure core for the Pattern Timing Library (measure-first,
-no new model). It is shared by two callers so they cannot drift apart:
-
-  - scripts/research/opportunity_scanner.py  (emits timing on every new scan)
-  - offline backfill of existing logs/**/opportunities.jsonl (no re-scan needed)
+This is the core for the Pattern Timing Library (measure-first, no new model):
+offline backfill of existing logs/**/opportunities.jsonl (no re-scan needed), used by
+scripts/analysis/build_pattern_library.py and the two early_invalidation_* scripts.
+CORRECTED 2026-11-18: this docstring said opportunity_scanner.py also called this core;
+it never did (it had its own _simulate). Both now walk through the one walk authority,
+research.measurement.forward_walk (walk_prices + level_touches), so they cannot drift.
 
 Design contract (matches CLAUDE.md invariants):
   - No lookahead: we only ever read candles AT or AFTER entry; the favorable
@@ -40,12 +41,22 @@ from data_ingestion.ohlcv_schema import (
     require_ohlcv_columns, require_reviewed_clock, resolve_ohlcv_headers,
 )
 from utils.parquet_store import iter_records
+from research.measurement.forward_walk import level_touches, walk_prices
 
 # Favorable R-levels we time (matches the falsification-gate experiment).
 R_LEVELS: Tuple[float, ...] = (0.25, 0.5, 1.0)
 
 # A forward bar is (high, low, close).
 Bar = Tuple[float, float, float]
+
+
+class _IndexedBar:
+    """(high, low, close) with the 1-based step as `.index`, the shape the walk reads."""
+
+    __slots__ = ("high", "low", "close", "index")
+
+    def __init__(self, high: float, low: float, close: float, index: int) -> None:
+        self.high, self.low, self.close, self.index = high, low, close, index
 
 
 def _result(outcome: str, rr: float, duration: int, mfe: float, mae: float,
@@ -75,8 +86,9 @@ def simulate_with_timing(direction: str, entry: float, sl: float, tp: float,
     """Forward-walk a single trade with a trailing stop, returning the legacy
     outcome dict PLUS first-crossing timing for each favorable R-level.
 
-    Mirrors scripts/research/opportunity_scanner.py:_simulate exactly for the
-    legacy keys; adds time_to_* on top.
+    The legacy keys are forward_walk's trailing walk (walk_prices); time_to_* come from
+    level_touches. risk_distance must be > 0 (ValueError otherwise; every caller
+    already skips risk_distance <= 0).
 
     Parameters
     ----------
@@ -86,85 +98,36 @@ def simulate_with_timing(direction: str, entry: float, sl: float, tp: float,
     risk_distance : float          |entry - sl| in price units (the 1R unit)
     trail_mult : float             trailing distance as a multiple of risk_distance
     """
-    trail_dist = trail_mult * risk_distance
-    trail_stop = sl          # starts at original SL price
-    peak = entry             # most favorable price seen
-    mfe = 0.0
-    mae = 0.0
-    duration = 0
+    # The walk is the one walk authority (forward_walk.walk_prices, trailing); this module
+    # no longer carries its own bar loop. Original:
+    # archive/retired_walk_copies_2026-11-18/src/replay/timing_reconstructor.py.
+    walk_bars = [_IndexedBar(float(b[0]), float(b[1]), float(b[2]), k + 1)
+                 for k, b in enumerate(bars)]
+    walked = walk_prices(direction, entry, sl, tp, walk_bars, entry_index=0,
+                         risk_distance=risk_distance, max_forward=len(walk_bars),
+                         trail_mult=trail_mult, exit_model="trailing")
+    oc = walked.outcome
+    duration = oc.duration_candles
+
+    # time_to_* = first bar (up to the exit bar) whose favourable excursion reaches the
+    # level: level_touches over the bars the trade lived. Conservative same-bar rule for
+    # TIMING credit: when the exit bar is a stop still at a LOSS/breakeven (trail not in
+    # profit), the intra-bar order is ambiguous, so "stop first" wins and a level first
+    # reached on that bar is not credited. A trail in profit proves the run happened.
+    losing_stop_exit = oc.outcome == "SL_HIT" and (
+        (direction == "long" and walked.stop_level <= entry) or
+        (direction == "short" and walked.stop_level >= entry)
+    )
     time_to: Dict[float, Optional[int]] = {lvl: None for lvl in r_levels}
-
-    for i, bar in enumerate(bars):
-        high = float(bar[0])
-        low = float(bar[1])
-        step = i + 1
-
-        if direction == "long":
-            peak = max(peak, high)
-            if peak >= entry + trail_dist:                 # trail activated
-                trail_stop = max(trail_stop, peak - trail_dist)
-            unrealized_hi = high - entry
-            unrealized_lo = low - entry
-            sl_hit = low <= trail_stop
-            tp_hit = high >= tp
-            fav_r = (high - entry) / risk_distance if risk_distance > 0 else 0.0
-        else:                                              # short
-            peak = min(peak, low)
-            if peak <= entry - trail_dist:                 # trail activated
-                trail_stop = min(trail_stop, peak + trail_dist)
-            unrealized_hi = entry - low
-            unrealized_lo = entry - high
-            sl_hit = high >= trail_stop
-            tp_hit = low <= tp
-            fav_r = (entry - low) / risk_distance if risk_distance > 0 else 0.0
-
-        if unrealized_hi > mfe:
-            mfe = unrealized_hi
-        if unrealized_lo < mae:
-            mae = unrealized_lo
-        duration = step
-
-        # Conservative same-bar tie-break for TIMING credit. We only suppress a
-        # favorable level crossing when this bar exits via a stop that is still
-        # at a LOSS/breakeven (trail not yet in profit) — there the intra-bar
-        # order is genuinely ambiguous, so "stop first" wins (no favorable
-        # credit). If the trail has moved into profit, the favorable run
-        # demonstrably already happened, so the crossing is credited.
-        tp_via_trail = sl_hit and (
-            (direction == "long" and trail_stop >= tp) or
-            (direction == "short" and trail_stop <= tp)
-        )
-        losing_stop_exit = sl_hit and not tp_via_trail and (
-            (direction == "long" and trail_stop <= entry) or
-            (direction == "short" and trail_stop >= entry)
-        )
-        if not losing_stop_exit:
-            for lvl in r_levels:
-                if time_to[lvl] is None and fav_r >= lvl:
-                    time_to[lvl] = step
-
-        if sl_hit:
-            if tp_via_trail:
-                rr = ((tp - entry) / risk_distance if direction == "long"
-                      else (entry - tp) / risk_distance)
-                return _result("TP_HIT", rr, duration, mfe, mae, time_to, r_levels)
-            rr = ((trail_stop - entry) / risk_distance if direction == "long"
-                  else (entry - trail_stop) / risk_distance)
-            return _result("SL_HIT", rr, duration, mfe, mae, time_to, r_levels)
-        if tp_hit:
-            rr = ((tp - entry) / risk_distance if direction == "long"
-                  else (entry - tp) / risk_distance)
-            return _result("TP_HIT", rr, duration, mfe, mae, time_to, r_levels)
-
-    # Forward window exhausted without TP/SL — TIMEOUT, mark-to-last-close.
-    if not bars:
-        unrealized = 0.0
-    else:
-        last_close = float(bars[-1][2])
-        unrealized = ((last_close - entry) if direction == "long"
-                      else (entry - last_close))
-    rr = unrealized / risk_distance if risk_distance > 0 else 0.0
-    return _result("TIMEOUT", rr, duration, mfe, mae, time_to, r_levels)
+    if duration > 0:
+        touched = level_touches(direction, entry, risk_distance, walk_bars[:duration],
+                                tuple(r_levels), entry_index=0, max_forward=duration,
+                                stop_r=None, caller="simulate_with_timing",
+                                compare="excursion")  # legacy labels: parity-proven form
+        for lt in touched.levels:
+            if lt.bar is not None and not (losing_stop_exit and lt.bar == duration):
+                time_to[lt.level_r] = lt.bar
+    return _result(oc.outcome, oc.rr_achieved, duration, oc.mfe, oc.mae, time_to, r_levels)
 
 
 # ─────────────────────────────────────────────────────────────────────────

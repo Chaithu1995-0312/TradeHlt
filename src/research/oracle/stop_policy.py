@@ -5,9 +5,10 @@ WHY THIS EXISTS
 Production has exactly ONE dynamic stop: on the TP1 transition it moves the stop to the
 half-way point (SEM-017). Whether that helps has never been measured in either direction,
 and the rest of the class -- ratchets, breakeven rules, time-based tightening -- does not
-exist for the two-target object at all. Three unrelated ratchets live elsewhere in the
-repository (`forward_walk` exit_model="trailing", `replay/timing_reconstructor`, and the
-one `path/ambiguity_census` notes is absent under intrabar_fixed) and not one of them
+exist for the two-target object at all. Two unrelated ratchets live elsewhere in the
+repository (`forward_walk` exit_model="trailing" -- which `replay/timing_reconstructor`
+and `opportunity_scanner` now call instead of carrying their own copy, 2026-11-18 -- and
+the one `path/ambiguity_census` notes is absent under intrabar_fixed) and not one of them
 drives a trade with a partial fill and a runner.
 
 THE CAUSALITY RULE, AND WHY IT IS NOT NEGOTIABLE

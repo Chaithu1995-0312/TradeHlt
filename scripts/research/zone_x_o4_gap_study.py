@@ -51,6 +51,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from research.provenance import sha256_file as _sha256  # noqa: E402 — research-framework Phase 4 dedup
+from research.measurement.forward_walk import AdverseFill, walk_prices  # noqa: E402 — one walk authority
 
 # ── v0.8 frozen constants (cited, not renegotiated) ───────────────────────────
 L = 12
@@ -161,6 +162,18 @@ class StopEvent:
     prev_close_resolve: float
 
 
+class _ZBar:
+    """One forward bar in the shape the walk reads."""
+
+    __slots__ = ("open", "high", "low", "close", "index")
+
+    def __init__(self, open_: float, high: float, low: float, close: float, index: int) -> None:
+        self.open, self.high, self.low, self.close, self.index = open_, high, low, close, index
+
+
+_GAP_FILL = AdverseFill(stop_slippage=0.0, model_gaps=True)
+
+
 def first_passage_stop_events(
     o: np.ndarray,
     h: np.ndarray,
@@ -185,81 +198,46 @@ def first_passage_stop_events(
     short_stop = A + M_NOM * sigma
     short_tgt = A - K * sigma
 
+    # Walk forward bars [a_idx+1, a_idx+H] through the one walk authority
+    # (forward_walk.walk_prices). Fill model = SEM-016 AdverseFill(model_gaps=True,
+    # no slippage): a bar opening at/through the stop fills at that open, else at the
+    # barrier; stop first when stop and target share a bar (v0.8 §5.3 = the walk's
+    # production tie-break). The original loop is archived at
+    # archive/retired_walk_copies_2026-11-18/scripts/research/zone_x_o4_gap_study.py.
+    future = [_ZBar(float(o[a_idx + j]), float(h[a_idx + j]), float(l[a_idx + j]),
+                    float(c[a_idx + j]), a_idx + j) for j in range(1, H + 1)]
     events: list[StopEvent] = []
-    # walk forward bars [a_idx+1, a_idx+H]
-    long_done = False
-    short_done = False
-    for j in range(1, H + 1):
+    for side, stop, tgt in (("long", long_stop, long_tgt), ("short", short_stop, short_tgt)):
+        walked = walk_prices(side, A, stop, tgt, future, entry_index=a_idx, max_forward=H,
+                             adverse_fill=_GAP_FILL)
+        if walked.outcome.outcome != "SL_HIT":
+            continue  # target (a win) or horizon end: not a stop event
+        j = walked.outcome.duration_candles
         i = a_idx + j
-        # gap vs prev close
         prev_c = float(c[i - 1])
         op = float(o[i])
-        hi = float(h[i])
-        lo = float(l[i])
-        bar_gaps = abs(op - prev_c) > EPS_GAP_USD
-
-        if not long_done:
-            # gap-through stop: open already at/through stop
-            long_gap_thru = op <= long_stop
-            hit_stop = long_gap_thru or (lo <= long_stop)
-            hit_tgt = hi >= long_tgt
-            # v0.8 §5.3: if both stop and target on same bar, stop first
-            if hit_stop:
-                fill = op if long_gap_thru else long_stop
-                realized = (A - fill) / sigma
-                events.append(
-                    StopEvent(
-                        split=split,
-                        side="long",
-                        t=t,
-                        anchor_ts=str(ts[a_idx]),
-                        sigma=sigma,
-                        nominal_m=M_NOM,
-                        realized_m=float(realized),
-                        gap_through=bool(long_gap_thru),
-                        gap_on_resolve_bar=bool(bar_gaps),
-                        resolve_bar_offset=j,
-                        fill_price=float(fill),
-                        barrier=float(long_stop),
-                        open_resolve=op,
-                        prev_close_resolve=prev_c,
-                    )
-                )
-                long_done = True
-            elif hit_tgt:
-                long_done = True  # win — not a stop event
-
-        if not short_done:
-            short_gap_thru = op >= short_stop
-            hit_stop = short_gap_thru or (hi >= short_stop)
-            hit_tgt = lo <= short_tgt
-            if hit_stop:
-                fill = op if short_gap_thru else short_stop
-                realized = (fill - A) / sigma
-                events.append(
-                    StopEvent(
-                        split=split,
-                        side="short",
-                        t=t,
-                        anchor_ts=str(ts[a_idx]),
-                        sigma=sigma,
-                        nominal_m=M_NOM,
-                        realized_m=float(realized),
-                        gap_through=bool(short_gap_thru),
-                        gap_on_resolve_bar=bool(bar_gaps),
-                        resolve_bar_offset=j,
-                        fill_price=float(fill),
-                        barrier=float(short_stop),
-                        open_resolve=op,
-                        prev_close_resolve=prev_c,
-                    )
-                )
-                short_done = True
-            elif hit_tgt:
-                short_done = True
-
-        if long_done and short_done:
-            break
+        fill = walked.exit_price
+        realized = (A - fill) / sigma if side == "long" else (fill - A) / sigma
+        events.append(
+            StopEvent(
+                split=split,
+                side=side,
+                t=t,
+                anchor_ts=str(ts[a_idx]),
+                sigma=sigma,
+                nominal_m=M_NOM,
+                realized_m=float(realized),
+                gap_through=bool(walked.gapped),
+                gap_on_resolve_bar=bool(abs(op - prev_c) > EPS_GAP_USD),
+                resolve_bar_offset=j,
+                fill_price=float(fill),
+                barrier=float(stop),
+                open_resolve=op,
+                prev_close_resolve=prev_c,
+            )
+        )
+    # Same order as a bar-by-bar walk of both sides: by resolve bar, long before short.
+    events.sort(key=lambda e: (e.resolve_bar_offset, 0 if e.side == "long" else 1))
     return events
 
 

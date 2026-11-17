@@ -184,12 +184,15 @@ The half-way semantics are pinned by a mechanical guard in
 session cannot resolve the divergence in the **wrong** direction — i.e. changing the behaviour
 to match the name — without a test failing.
 
-**What this key implies about measurement.** Because production trades a two-target,
-partial-exit, trailing object, a single-TP research kernel does not model it.
-`src/research/measurement/forward_walk.py` models one TP with no partial and no trail;
-`src/research/oracle/multi_tp_walk.py` is the kernel that expresses the production object
-(F-088). Audited by F-087: the half-way trail is the worst point estimate in a 12-arm grid on
-the geometry production actually runs, but sub-noise — **not** an instruction to disable it.
+**What this key implies about measurement.** With the key `false` (every config since
+2026-10-29) production is **TP2-final**: one fixed stop, one target at TP2, stop first on a
+shared bar. A single-target walk with its target at TP2 and the original stop IS that object:
+`research.oracle.multi_tp_walk(..., partial_fraction=0)` ≡ `forward_walk.walk_prices(..., tp=TP2)`,
+and its fill bar is `level_touches(...).levels[k]` with `production_fill` True (same fill bar on
+94,428/94,428 XAUUSD M15 entries, 2026-11-18; F-088 CORRECTED). Lookup: CLAUDE.md §3.5.
+*History (key `true`, before 2026-10-29):* production traded the two-target, partial-exit,
+trailing object, which only `multi_tp_walk` with a partial expresses (F-088). Audited by F-087:
+the half-way trail was the worst point estimate in a 12-arm grid on that geometry, but sub-noise.
 
 ---
 
