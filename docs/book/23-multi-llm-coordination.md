@@ -98,7 +98,7 @@ itself.
 - `src/multi_llm/` — the code layer: `context_pack.py`, `discussion.py`, `tokens.py`, `turn_ledger.py`.
 - `ChatGpt  workflow/OrchestartedPrompts/` — plain-text/markdown prompt-stage artifacts (the rest of
   that directory is largely `.docx` illustrative material, not an authoritative source).
-- `tests/test_context_compiler.py`, `tests/test_handoff_state.py` — the enforcement floors.
+- `tests/multi_llm/test_context_compiler.py`, `tests/test_handoff_state.py` — the enforcement floors.
 
 ## Unresolved questions
 

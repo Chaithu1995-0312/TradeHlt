@@ -1,6 +1,6 @@
 """FRC-028: unrecognized LLM intent uses the unclassified confidence fallback.
 
-Contract: tests/test_agent_intent_router.py describes unclassified as confidence=0.0.
+Contract: tests/agent/test_agent_intent_router.py describes unclassified as confidence=0.0.
 """
 import sys
 from types import ModuleType

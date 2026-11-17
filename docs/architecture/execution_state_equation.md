@@ -229,7 +229,7 @@ Script: `scripts/analysis/equation_validation.py` (SCR-520). `run` executes the 
 
 | ID | Term | Issue | Evidence | Category | Mandatory | Status |
 |---|---|---|---|---|---|---|
-| EQV-01 | EQ-T09 | Historical issue: fusion-vetoed CRT-0001 remained in EXECUTION for 26 bars and later produced a virtual stop, blocking new setups. User decision 2026-10-31: cancel immediately. Actual EngineRunner REJECT/REJECTED/HOLD or fail-closed exception now hands the fresh refusal to `reject_unbooked_trade`, releasing the newborn intent and resetting RANGE without an exit/PnL. Actual admitted positions and the explicit configured bypass are preserved. Later setup sequences may intentionally differ from historical gate-on/off parity. | `tests/test_fusion_veto_lifecycle.py`; `TRADE_ADMISSION_REJECTED`; `veto_mode=cancel_unbooked` | USER AUTHORIZED 2026-10-31 | YES (decision implemented) | FIXED |
+| EQV-01 | EQ-T09 | Historical issue: fusion-vetoed CRT-0001 remained in EXECUTION for 26 bars and later produced a virtual stop, blocking new setups. User decision 2026-10-31: cancel immediately. Actual EngineRunner REJECT/REJECTED/HOLD or fail-closed exception now hands the fresh refusal to `reject_unbooked_trade`, releasing the newborn intent and resetting RANGE without an exit/PnL. Actual admitted positions and the explicit configured bypass are preserved. Later setup sequences may intentionally differ from historical gate-on/off parity. | `tests/core/test_fusion_veto_lifecycle.py`; `TRADE_ADMISSION_REJECTED`; `veto_mode=cancel_unbooked` | USER AUTHORIZED 2026-10-31 | YES (decision implemented) | FIXED |
 | EQV-02 | EQ-T01 | The L0 trace row's note says `rows≈UNKNOWN`, while the same row's `corpus_rows` field correctly holds 3,578. The note text is stale. | `layer_trace` L0 row (`backtest_v2.py:3406`) | CONFIRMED DEFECT | YES | OPEN |
 | EQV-03 | EQ-T11/T12/T13 | Not reached: 0 recorded trades in this window, and the trade-level checks are not written yet (`TODO`). Needs a window that records trades. | `equation_validation.json` | TEST / CONTRACT GAP | YES | OPEN |
 | EQV-04 | EQ-T08 | Strategy signals have no trace layer, so they cannot be checked from run artifacts. | `layer_trace` layers present: L0, L1, L3–L7 | TEST / CONTRACT GAP | YES | OPEN |
@@ -623,7 +623,7 @@ Not changed: entry/stop/target geometry, sizing (the [FIX-SL] floor and lots now
 2. `update_trade`: TP2 > STOP > TP1 on that trigger; a trigger through TP2 books TP2 from either status (FR-016).
 3. Structural kill: `absolute` replaces the fill; `after_resting_fills` fires only when nothing filled (or TP1 filled — then it pre-empts the trail).
 4. TTL last, only when nothing else fired.
-Fusion-veto cancellation of newborn unbooked intents is covered separately by EQV-01 and `tests/test_fusion_veto_lifecycle.py`. Reset / TTL / gap-reset interplay with an already-admitted open position remains outside this exit-parity check (EQC-07).
+Fusion-veto cancellation of newborn unbooked intents is covered separately by EQV-01 and `tests/core/test_fusion_veto_lifecycle.py`. Reset / TTL / gap-reset interplay with an already-admitted open position remains outside this exit-parity check (EQC-07).
 
 **Fixed in the kernel:** with the partial off it still closed the whole trade at TP1 (pre-TP2-final rule) and only allowed TP2 from the TP1 phase. Now TP1 is not an event with the partial off, and TP2 fires from either status. The walker now refuses a ledger partial setting that differs from the engine's (`CRTExitPolicy`).
 

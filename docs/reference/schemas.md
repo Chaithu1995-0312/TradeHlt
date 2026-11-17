@@ -959,7 +959,7 @@ block, and now resolves all 6 model families' artifact hashes through
 where it pinned `models/zone_registry.json` (the v3 rollback artifact) instead of the
 config-declared `zone_registry_path` (`models/zone_registry_v4_2026_07.json`), and a second
 where its `ROOT_DIR` (needed as `src/` for imports) was reused as the repo-root for file
-paths, silently nulling `config_sha256` and the registry counts. Guard: `tests/test_stack_version.py`.
+paths, silently nulling `config_sha256` and the registry counts. Guard: `tests/config_layer/test_stack_version.py`.
 
 ### 9.8 `data/script_registry.jsonl` (SITS — seeded; edit stubs/overlays, not the file)
 

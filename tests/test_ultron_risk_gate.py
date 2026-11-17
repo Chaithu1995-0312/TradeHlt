@@ -447,7 +447,7 @@ def test_reject_hint_size_zero():
 
 # ── 8b. SIZING BRIDGE (D11, 2026-09-30) ──────────────────────────────────────
 # core.position_sizing.size_trade_lots is exercised directly in
-# tests/test_position_sizing.py; these cover its wiring INTO UltronRiskGate.
+# tests/core/test_position_sizing.py; these cover its wiring INTO UltronRiskGate.
 
 def test_reject_size_below_broker_min_lot():
     """A risk budget too small to buy even lot_min -> reject, never rounded up."""

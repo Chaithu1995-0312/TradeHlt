@@ -28,7 +28,7 @@ flip every candle, and always falls back to `RANGING` on error.
 - **Validated by:** deterministic classification + `RANGING` exception fallback; cooldown guard; `test_regime_classifier.py` covers detection, cooldown, and routing.
 
 ## Tests
-- [`tests/test_regime_classifier.py`](../../tests/test_regime_classifier.py) — regime detection (each class), cooldown guard, custom thresholds, exception → RANGING, ConfigRouter profile routing + unknown→SAFE.
+- [`tests/regime/test_regime_classifier.py`](../../tests/test_regime_classifier.py) — regime detection (each class), cooldown guard, custom thresholds, exception → RANGING, ConfigRouter profile routing + unknown→SAFE.
 
 ## Fits in architecture
 Sits at the front of the scoring stage ([`signal-flow.md`](../architecture/signal-flow.md)) feeding

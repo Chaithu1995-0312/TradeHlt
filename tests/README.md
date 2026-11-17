@@ -19,7 +19,8 @@ test runs. The two are independent.
 4. Keep finding / story / FR / FRC identifiers in file names and docstrings.
 5. Keep fixture data next to the test that uses it unless several folders share it
    (`tests/fixtures/`, `tests/golden/`). Shared helper code lives in `tests/helpers/`.
-6. Many older tests still sit directly in `tests/`. They are being moved in reviewed batches;
+6. 324 older tests still sit directly in `tests/` (2026-11-18; reasons per module in
+   `docs/implementation_plan/test-organization-migration-record.md`). They are being moved in reviewed batches;
    do not add new tests at the top level.
 
 There are no `__init__.py` files in most folders, so pytest imports each test by its **file

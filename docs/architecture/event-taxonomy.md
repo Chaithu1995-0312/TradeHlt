@@ -109,8 +109,8 @@ event and reset; the `admission_reason` retains the `engine_runner:` prefix. On 
 fusion veto the metadata also carries an optional `gate_values` (2026-11-16,
 observation only): the scalar outputs the gate reported plus its two `dual_votes`;
 the key is absent when the gate raised instead of answering. The
-configured explicit bypass remains a pass. Coverage: `tests/test_journal_refusal_lifecycle.py`,
-`tests/test_fusion_veto_lifecycle.py`.
+configured explicit bypass remains a pass. Coverage: `tests/runtime/test_journal_refusal_lifecycle.py`,
+`tests/core/test_fusion_veto_lifecycle.py`.
 
 ### Mermaid
 

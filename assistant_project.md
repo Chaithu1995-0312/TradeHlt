@@ -366,3 +366,13 @@ Belief Update / ROI / Goal: none beyond the F-088 entry above (docs synchronised
 Open Questions: TRS-08 contract does not mention touches; remaining private walks not migrated; nothing committed.
 Next Step: commit when asked.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-18 01:05 IST
+Topic: Test organization P2 — 232 root test modules moved into subsystem folders
+Decision/Output: Per docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md P2. Inventory of all 556 root modules (5 agent slices) -> plan: 245 MOVE, 311 RETAIN (221 path cited by a machine-read/governed file, 38 owner folder tests/governance/ = whole-folder GREEN_FLOOR, 30 repo-wide, 22 exact path in GREEN_FLOOR/GOVERNED_FILES). 7 MOVE modules held back because another session had uncommitted edits in them or in a file naming them (test_crt_constructor, test_crt_replay_admission, test_crt_shared_resolver, test_crt_shared_trace, test_crt_strict_founding, test_entry_chain, test_tp1_partial_ledger). Applied: 238 git mv into 31 folders, then 6 put back at the root because another session was committing them at their root paths (test_gen_call_flows, test_crt_canonical_ema, test_crt_transition_timing, test_firm_rules_reward_share, test_gross_r_equation, test_ledger_reward_split); 232 moves committed; 111 __file__ path anchors deepened one level in the moved files; imports of moved modules rewritten to tests.<folder>.<module>; tests/<file>.py path strings rewritten in tests and 28 living docs (CLAUDE.md one line, active_models.yaml, docs/current-findings.md, topics, reference). History not rewritten. Root modules left: 324. Validation: whole-suite collection 12,935 -> 12,935, 0 differences keyed by file name; the 262 touched modules (4,453 tests) before/after: no pass -> fail; 82 fail -> pass, all in CRT replay / entry-chain / fusion-veto / journal / TP1-ledger modules another session edited between the runs. Doc/context/invariant checks 30/30. Migration record has the full old -> new table and rollback.
+Belief Update / ROI / Goal: Goal: a test tree where a module's folder names its owner, so selection by subsystem is possible. Belief: a move only stays safe when hidden consumers (GREEN_FLOOR exact paths, governed citations, whole-folder gates) are checked per module; 311 of 556 have such a consumer today. Knowledge ROI: medium. Action: P3 next; the 13 held modules after the other session commits; the 38 governance-owned modules need an owner decision.
+Open Questions: should the 38 governance-owned tests join tests/governance/ (adds them to GREEN_FLOOR)? Repoint the 221 machine-read citations so those modules can move?
+Next Step: P3 dispositions for tests/Claude/, tests/Grok/, tests/manual/; then P5 closure.
+---

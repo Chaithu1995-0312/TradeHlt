@@ -39,8 +39,8 @@ relative to what the market has been offering.
 
 ## Tests
 - [`tests/test_engine_runner_rr_fusion.py`](../../tests/test_engine_runner_rr_fusion.py) — runner→fusion RR path.
-- [`tests/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — fusion regression + validator.
-- [`tests/test_analyze_fusion_shadow.py`](../../tests/test_analyze_fusion_shadow.py) — shadow-fusion analysis.
+- [`tests/core/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — fusion regression + validator.
+- [`tests/runtime/test_analyze_fusion_shadow.py`](../../tests/test_analyze_fusion_shadow.py) — shadow-fusion analysis.
 - [`tests/test_engine_runner_dual_gate.py`](../../tests/test_engine_runner_dual_gate.py) — dual-gate path.
 
 ## Fits in architecture

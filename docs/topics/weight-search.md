@@ -28,7 +28,7 @@ never trades.
 - **Validated by:** per-candidate backtest + PnL/drawdown guardrails before acceptance; weights renormalized + bounds-clipped. **Gap:** no dedicated test file (see Discussion).
 
 ## Tests
-- _None yet_ — `tests/test_regime_weight_searcher.py` does not exist. `tests/test_regime_classifier.py` covers the *consumer* (router), not this searcher.
+- _None yet_ — `tests/test_regime_weight_searcher.py` does not exist. `tests/regime/test_regime_classifier.py` covers the *consumer* (router), not this searcher.
 
 ## Fits in architecture
 The offline producer of the per-regime weights that [`regime-classifier.md`](regime-classifier.md) +

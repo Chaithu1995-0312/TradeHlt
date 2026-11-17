@@ -15,7 +15,7 @@ cache instead of the CSV safe:
     raises; it does not silently fall back to stale Parquet bytes.
 
 Runs against the real canonical XAUUSD corpus (skipped if absent), matching the
-skip convention already used by `tests/test_corpus_gate.py`.
+skip convention already used by `tests/data_ingestion/test_corpus_gate.py`.
 """
 from __future__ import annotations
 

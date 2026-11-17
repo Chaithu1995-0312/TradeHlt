@@ -29,8 +29,8 @@ step that drops PnL or blows out drawdown. Output is three ranked config tiers (
 - **Validated by:** the bounded-mutation contract — every step clipped to `PARAM_BOUNDS` + `MAX_PARAM_CHANGE`; guardrail rejection on PnL/drawdown regression; deterministic (LLM only suggests, never executes).
 
 ## Tests
-- [`tests/test_expansion_engine.py`](../../tests/test_expansion_engine.py) — mutate/bounds/max-change, scoring, guardrail rejection, tier classification, full loop with early termination.
-- [`tests/test_expansion_governance_bridge.py`](../../tests/test_expansion_governance_bridge.py) — governance integration (viability filter, forward-test).
+- [`tests/expansion/test_expansion_engine.py`](../../tests/test_expansion_engine.py) — mutate/bounds/max-change, scoring, guardrail rejection, tier classification, full loop with early termination.
+- [`tests/expansion/test_expansion_governance_bridge.py`](../../tests/test_expansion_governance_bridge.py) — governance integration (viability filter, forward-test).
 
 ## Fits in architecture
 A research/tuning feeder that produces candidate configs for the governance promotion path

@@ -372,7 +372,7 @@ The REPL drives `AgentCore.turn(user_input)`. Every turn does: `IntentRouter →
    ```
 3. Add the intent → tool sequence to `PLAN_REGISTRY` in `src/agent/plan_compiler.py`.
 4. Update `src/agent/prompts/intent_patterns.json` with regex patterns for the new intent.
-5. Add a test in `tests/test_agent_tool_registry.py` and, if the intent is new, a plan-compiler test in `tests/test_agent_plan_compiler.py`.
+5. Add a test in `tests/agent/test_agent_tool_registry.py` and, if the intent is new, a plan-compiler test in `tests/agent/test_agent_plan_compiler.py`.
 6. For write tools: add the tool name to `agent.write_tools_enabled` in the production config (see `docs/CONFIG_REFERENCE.md`).
 
 ---

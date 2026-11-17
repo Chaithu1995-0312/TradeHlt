@@ -31,10 +31,10 @@ is no automated live re-training loop (per F-001, that capability is unfunded).
 - **Validated by:** the Phase-5 hard gate (corr ≥ 0.10, cal-error ≤ 0.25, CV-stable, ≥30 val samples); GOV-3 promotion margin; dataset_validator pre-checks. Distinct from config promotion ([`promotion-governance.md`](promotion-governance.md)).
 
 ## Tests
-- [`tests/test_train_pipeline.py`](../../tests/test_train_pipeline.py) — pipeline with mock data.
-- [`tests/test_gaussian_update_pipeline.py`](../../tests/test_gaussian_update_pipeline.py) — 8-step flow + gate.
-- [`tests/test_phase5_calibration.py`](../../tests/test_phase5_calibration.py) — gate logic / hard-fail paths.
-- [`tests/test_trainer.py`](../../tests/test_trainer.py), [`tests/test_evaluator.py`](../../tests/test_evaluator.py) — fit/predict, CV, eval margin.
+- [`tests/training/test_train_pipeline.py`](../../tests/test_train_pipeline.py) — pipeline with mock data.
+- [`tests/training/test_gaussian_update_pipeline.py`](../../tests/test_gaussian_update_pipeline.py) — 8-step flow + gate.
+- [`tests/training/test_phase5_calibration.py`](../../tests/test_phase5_calibration.py) — gate logic / hard-fail paths.
+- [`tests/training/test_trainer.py`](../../tests/test_trainer.py), [`tests/training/test_evaluator.py`](../../tests/test_evaluator.py) — fit/predict, CV, eval margin.
 
 ## Fits in architecture
 The offline counterpart to the runtime spine: it produces the models that [`scoring-engines.md`](scoring-engines.md)

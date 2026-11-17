@@ -38,7 +38,7 @@ _RANGES = [1.0, 1.2, 0.8, 2.0, 0.5, 3.0, 1.1, 0.9, 2.5, 0.7,
 def _with_fixed_states(states: list):
     """Patch RegimeLabeler.label_series to return an exact, hand-specified state sequence,
     so the Markov transition/projection math can be tested independently of the ATR-tercile
-    classifier's own behavior (already covered by tests/test_regime_observer.py)."""
+    classifier's own behavior (already covered by tests/interpreters/test_regime_observer.py)."""
     return patch.object(RegimeLabeler, "label_series", lambda self, candles: list(states))
 
 

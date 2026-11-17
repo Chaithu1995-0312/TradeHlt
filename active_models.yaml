@@ -580,7 +580,7 @@ ema_momentum_kernel:
                                          # the live knobs are the fixed EmaMomentumKernel slot and
                                          # fusion_engine.weight_ema_momentum_kernel
     telemetry: []               # no dedicated stream; scored inside the fusion path (see engine_runner)
-    tests: [tests/test_ema_momentum_kernel_slot.py, tests/test_gaussian_update_pipeline.py,
+    tests: [tests/engines/test_ema_momentum_kernel_slot.py, tests/training/test_gaussian_update_pipeline.py,
             tests/test_gaussian_live_parameterization.py]
     topics: [docs/topics/model-intent-and-feature-ownership.md]
     framework_ids: [IMPL-002, IMPL-003]   # heuristic runtime + trained ML artifact
@@ -780,7 +780,7 @@ feature_cluster_similarity:
   reachability:
     config_sections: [engine_runner]               # engine_runner.feature_cluster_similarity nested knobs + feature_cluster_similarity_registry_path
     telemetry: []
-    tests: [tests/test_zone_gate.py, tests/test_zone_gate_top_k.py, tests/test_zone_label_audit.py]
+    tests: [tests/test_zone_gate.py, tests/engines/test_zone_gate_top_k.py, tests/research/test_zone_label_audit.py]
     topics: [docs/topics/model-intent-and-feature-ownership.md]
     framework_ids: [IMPL-004]
 

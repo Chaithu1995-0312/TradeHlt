@@ -228,7 +228,7 @@ def test_full_stop_never_loses_more_than_the_fixed_budget():
 
 
 def test_ultron_sizes_with_the_stop_round_trip_cost():
-    from tests.test_net_target_rule import _PORT, _gate, _trade as _ultron_trade
+    from tests.core.test_net_target_rule import _PORT, _gate, _trade as _ultron_trade
     r = _gate().evaluate(_ultron_trade(stop_loss=1995.15, take_profit_2=2030.0), dict(_PORT))
     assert r["decision"] == "approve", r
     assert r["final_position_size"] == pytest.approx(0.06)   # 0.07 without the stop cost

@@ -33,7 +33,7 @@ The factory remains paper-only, with the selected backtest account balance.
 planner execution. Offline sealed corpus bindings remain unchanged; open live
 streams do not claim a sealed historical run. Paper model values do not certify
 broker fills, restart recovery, economic performance or F-010 closure.
-The boundary and deterministic checks are in `tests/test_strategy_order_boundary.py`.
+The boundary and deterministic checks are in `tests/runtime/test_strategy_order_boundary.py`.
 
 ### TP2-only submission (2026-11-04)
 
@@ -97,7 +97,7 @@ This does not add automatic SL/TP simulation, broker reconciliation, restart rec
 partial closes or a CLI settlement importer. Receipt idempotency is in memory. The
 existing mark-to-market path has not been certified in INR by this change; the report
 deliberately exposes booked balance rather than claiming verified equity or returns.
-Synthetic integration coverage lives in `tests/test_paper_happy_flow.py`: controlled
+Synthetic integration coverage lives in `tests/runtime/test_paper_happy_flow.py`: controlled
 feeder/signals and outcome values exercise the actual paper order manager, portfolio
 adapter, audit and report. It does not prove a real candle generated an approved signal
 through all four engines. `economic_claims_allowed` remains false; F-010 remains open.
@@ -159,8 +159,8 @@ references; successful preflight does not guarantee execution.
 - **Validated by:** kill-switch pre-check (blocks on tripped state), the human `OverrideHandler` gate (`AUTO_EXECUTE=False` default), dry-run modes on both bridges, and drift detection at [`src/runtime/live_engine_hook.py:676`](../../src/runtime/live_engine_hook.py) (`_drift_severity` — logged, per F-008). **Gap:** no end-to-end live-PnL replay yet (F-010 OPEN).
 
 ## Tests
-- [`tests/test_live_integration.py`](../../tests/test_live_integration.py) — Telegram/MT5 bridge modes, lot clamping, `register_trade_outcome` + kill-switch trip, hook singletons.
-- [`tests/test_execution_loop.py`](../../tests/test_execution_loop.py) — AlertManager routing, OverrideHandler decisions, ExecutionLoop guards (pause / allocator-reject / risk-block / override-skip / happy path).
+- [`tests/live/test_live_integration.py`](../../tests/test_live_integration.py) — Telegram/MT5 bridge modes, lot clamping, `register_trade_outcome` + kill-switch trip, hook singletons.
+- [`tests/execution/test_execution_loop.py`](../../tests/test_execution_loop.py) — AlertManager routing, OverrideHandler decisions, ExecutionLoop guards (pause / allocator-reject / risk-block / override-skip / happy path).
 
 ## Fits in architecture
 The live tail of the spine ([`signal-flow.md`](../architecture/signal-flow.md)): same
@@ -172,6 +172,6 @@ unverified) and F-008 (drift not acted on) both live here.
 - **Risks:** 2026-06-05 — live PnL unverified (F-010): the planner + Ultron arm is only exercised here, so backtest ROI does not yet imply live ROI.
 - **Blockers:** 2026-06-05 — `live_engine_hook` uses module-level singletons (lazy `_get_*`), a known decoupling blocker (Trd-M3); complicates isolated testing.
 - **Need more info:** 2026-06-05 — inout execution pipeline archived 2026-05-02 (`archive/inout_legacy/`); only fetchers remain live. Confirm no caller still imports the archived controllers.
-- **2026-10-15 — live SL anchor (CH-live-sl-anchor):** the live stop sat beyond the CURRENT bar's low/high while the backtest's sits beyond the displacement candle (or sweep wick). New strict key `execution_planner.live_sl_anchor`: `current_bar` (legacy, active) or `crt_engine_stop`, where `LiveRailFeeder` drives a shadow `CRTEngine` through `runtime/crt_bar_driver.CRTBarDriver` (the same driver `BacktestRunner.run` now uses) and the hook takes `ExecutionEngine.stop_price`; no setup in the plan's direction → reject `sl_anchor_unavailable:*`. Parity: full XAUUSD backtest identical before/after the driver extraction (events/telemetry/summary; trades differ only in per-run minted ids); live shadow == batch-fed driver on 200 real bars (`tests/test_live_sl_anchor.py`, slow). Not activated; enabling it limits live trades to bars inside a CRT setup (3 of 400 bars carried a stop on one probe slice).
-- **2026-11-09 — demo adapter daily-loss day:** `src/research/mt5_demo.py` counted the day's losses and trades by UTC date while prop-firm limits reset at broker server midnight. It now rolls the day on the bound server clock (`_server_day`); `tests/test_mt5_demo.py` pins both DST seasons. The fixture now pins account B, which cleared 23 failures left from the switch to account C. The live-rail day (above) is still UTC.
+- **2026-10-15 — live SL anchor (CH-live-sl-anchor):** the live stop sat beyond the CURRENT bar's low/high while the backtest's sits beyond the displacement candle (or sweep wick). New strict key `execution_planner.live_sl_anchor`: `current_bar` (legacy, active) or `crt_engine_stop`, where `LiveRailFeeder` drives a shadow `CRTEngine` through `runtime/crt_bar_driver.CRTBarDriver` (the same driver `BacktestRunner.run` now uses) and the hook takes `ExecutionEngine.stop_price`; no setup in the plan's direction → reject `sl_anchor_unavailable:*`. Parity: full XAUUSD backtest identical before/after the driver extraction (events/telemetry/summary; trades differ only in per-run minted ids); live shadow == batch-fed driver on 200 real bars (`tests/runtime/test_live_sl_anchor.py`, slow). Not activated; enabling it limits live trades to bars inside a CRT setup (3 of 400 bars carried a stop on one probe slice).
+- **2026-11-09 — demo adapter daily-loss day:** `src/research/mt5_demo.py` counted the day's losses and trades by UTC date while prop-firm limits reset at broker server midnight. It now rolls the day on the bound server clock (`_server_day`); `tests/research/test_mt5_demo.py` pins both DST seasons. The fixture now pins account B, which cleared 23 failures left from the switch to account C. The live-rail day (above) is still UTC.
 - **2026-09-03 — spine citation pass:** named 15 previously unreferenced spine paths under Code covered (path existence on the GCMC spine join; not a behavior claim, not G001, not a file:line citation. Source still wins.).

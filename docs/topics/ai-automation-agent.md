@@ -41,11 +41,11 @@ halt for a `y/N` confirm** and are path-guarded. Advisory automation — never s
 - **Validated by:** specialist allowlists; `PLAN_REGISTRY` seeds; Executor fences; promotion still APPROVE-only.
 
 ## Tests
-- [`tests/test_grok_agentic_ai.py`](../../tests/test_grok_agentic_ai.py) — brand, specialists, goals, ops tools, recipes.
-- [`tests/test_agent_intent_router.py`](../../tests/test_agent_intent_router.py) — regex/LLM classification.
-- [`tests/test_agent_plan_compiler.py`](../../tests/test_agent_plan_compiler.py) — PLAN_REGISTRY determinism.
-- [`tests/test_agent_tool_registry.py`](../../tests/test_agent_tool_registry.py) — registration + write flags.
-- [`tests/test_agent_executor_confirm.py`](../../tests/test_agent_executor_confirm.py) — confirm-gate, path-guard.
+- [`tests/agent/test_grok_agentic_ai.py`](../../tests/test_grok_agentic_ai.py) — brand, specialists, goals, ops tools, recipes.
+- [`tests/agent/test_agent_intent_router.py`](../../tests/test_agent_intent_router.py) — regex/LLM classification.
+- [`tests/agent/test_agent_plan_compiler.py`](../../tests/test_agent_plan_compiler.py) — PLAN_REGISTRY determinism.
+- [`tests/agent/test_agent_tool_registry.py`](../../tests/test_agent_tool_registry.py) — registration + write flags.
+- [`tests/agent/test_agent_executor_confirm.py`](../../tests/test_agent_executor_confirm.py) — confirm-gate, path-guard.
 
 ## Fits in architecture
 An async "feeder" beside the spine ([`signal-flow.md`](../architecture/signal-flow.md)): it *invokes*

@@ -1,6 +1,6 @@
 """Topic-doc alignment — the enforceable floor for the topic-visibility layer.
 
-Mirrors tests/test_control_plane_doc_alignment.py: read-a-doc-and-assert. Checks only the
+Mirrors tests/control_plane/test_control_plane_doc_alignment.py: read-a-doc-and-assert. Checks only the
 mechanical contract (date header + required section headings) per CLAUDE.md §6.1 — it does NOT
 verify that the narrated code matches the source (that's the per-response Sync mandate's job).
 """

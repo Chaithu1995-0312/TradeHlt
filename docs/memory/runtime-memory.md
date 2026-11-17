@@ -56,7 +56,7 @@ an identified externally priced `PaperSettlement`, confirms the paper close thro
 `OrderManager.close`, books the supplied INR outcome in `UltronLiveAdapter` and emits
 `TRADE_CLOSED`. `paper_report` includes pending audit retries and remaining exposure.
 Dry-run paper only; idempotency is in-process, not restart recovery. Controlled-signal
-integration is covered by `tests/test_paper_happy_flow.py`; no real-market acceptance,
+integration is covered by `tests/runtime/test_paper_happy_flow.py`; no real-market acceptance,
 economic certification or F-010 closure. See `docs/topics/live-execution.md` for limits.
 
 | Exit | Artifact |
@@ -93,7 +93,7 @@ intent and reset through the existing state-machine authority, without a fill or
 The user's EQV-01 choice (2026-10-31) applies the same guarded cancellation to actual
 EngineRunner fusion vetoes, including fail-closed errors. A configured bypass remains
 a pass; drift and phase-5 policies are unchanged by this fusion-only change.
-Integration coverage: `tests/test_backtest_admission_trace.py`, `tests/test_journal_refusal_lifecycle.py`, `tests/test_fusion_veto_lifecycle.py`; runner timeframe propagation
+Integration coverage: `tests/runtime/test_backtest_admission_trace.py`, `tests/runtime/test_journal_refusal_lifecycle.py`, `tests/core/test_fusion_veto_lifecycle.py`; runner timeframe propagation
 and unknown-timeframe refusal: `tests/flow_review/test_fr_055.py`.
 
 1. **No lookahead** in stream consumers — generator + integrity conjunction.  
@@ -157,7 +157,7 @@ trace config/profile, exposes identity_evidence through chart_api, and retains
 explicit legacy evidence. UNVERIFIED bound identities cannot join or render a
 certified track. No default route switch or production approval; founding/live
 consumers and global closure remain separate. See run-identity-governance.md and
-tests/test_crt_artifact_binding.py for the bounded contract.
+tests/charts/test_crt_artifact_binding.py for the bounded contract.
 
 ## Confirmation-close research entry (2026-10-19)
 
@@ -222,4 +222,4 @@ is still unmeasured.
 
 ## Required combined-route configuration (2026-10-20)
 
-`setup.construction_route` is now a required production setting. The active profile selects `shared_native`; production factories and the shared driver install the strict constructor/resolver automatically. Missing/invalid settings, conflicting replay selection and runtime binding loss fail closed. Historical profiles explicitly retain `legacy`. Source authority: `config_layer.setup.validate_construction_route`, `CRTEngine.configure_construction_route`, `CRTBarDriver.build_engine`, `BacktestRunner`; tests: `tests/test_crt_route_constraint.py` and the configured full-run case in `tests/test_crt_replay_runner.py`. Route validation is separate from profitable/live execution certification.
+`setup.construction_route` is now a required production setting. The active profile selects `shared_native`; production factories and the shared driver install the strict constructor/resolver automatically. Missing/invalid settings, conflicting replay selection and runtime binding loss fail closed. Historical profiles explicitly retain `legacy`. Source authority: `config_layer.setup.validate_construction_route`, `CRTEngine.configure_construction_route`, `CRTBarDriver.build_engine`, `BacktestRunner`; tests: `tests/config_layer/test_crt_route_constraint.py` and the configured full-run case in `tests/test_crt_replay_runner.py`. Route validation is separate from profitable/live execution certification.

@@ -39,10 +39,10 @@ G001*, not to block 100% of runs.
 - **Validated by:** the config_hash is unaffected (it covers only `params`), so the goal section is governance-neutral; goal enforcement (when on) flows through the existing `ValidationReport` APPROVE/REJECT gate — no parallel authority.
 
 ## Tests
-- [`tests/test_goal_schema.py`](../../tests/test_goal_schema.py) — parse, partial goal, **absent-section fail-soft (F-018)**, malformed fail-fast, real-config G001 load.
-- [`tests/test_goal_validator.py`](../../tests/test_goal_validator.py) — PASS/FAIL per criterion, gap-sign convention, SKIP-not-FAIL, disabled no-op, enforced flag.
-- [`tests/test_goal_metrics.py`](../../tests/test_goal_metrics.py) — span-derived `trades_per_month`, additive `goal_report` telemetry, advisory (never gates).
-- [`tests/test_resample_completeness.py`](../../tests/test_resample_completeness.py) — GUARD: HTF data-completeness is already enforced by the M15 gap gate + native-HTF gap analysis, so no new validator was added to the frozen `dataset_integrity.py`.
+- [`tests/config_layer/test_goal_schema.py`](../../tests/test_goal_schema.py) — parse, partial goal, **absent-section fail-soft (F-018)**, malformed fail-fast, real-config G001 load.
+- [`tests/config_layer/test_goal_validator.py`](../../tests/test_goal_validator.py) — PASS/FAIL per criterion, gap-sign convention, SKIP-not-FAIL, disabled no-op, enforced flag.
+- [`tests/runtime/test_goal_metrics.py`](../../tests/test_goal_metrics.py) — span-derived `trades_per_month`, additive `goal_report` telemetry, advisory (never gates).
+- [`tests/research/test_resample_completeness.py`](../../tests/test_resample_completeness.py) — GUARD: HTF data-completeness is already enforced by the M15 gap gate + native-HTF gap analysis, so no new validator was added to the frozen `dataset_integrity.py`.
 
 ## Fits in architecture
 Layer 0 / economic objective, above the data→engines→fusion→risk→execution spine. See

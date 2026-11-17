@@ -29,7 +29,7 @@ so today it's dormant scaffolding for a future multi-signal live mode (distinct 
 - **Validated by:** `UltronRiskGate` as final authority in the pipeline; human override default-on (no silent auto-execute); `test_execution_loop.py` exercises every guard/branch with mocks.
 
 ## Tests
-- [`tests/test_execution_loop.py`](../../tests/test_execution_loop.py) — AlertManager routing, OverrideHandler decisions, ExecutionLoop guards (paused / allocator-reject / risk-block / override-skip / happy path / max_ticks).
+- [`tests/execution/test_execution_loop.py`](../../tests/test_execution_loop.py) — AlertManager routing, OverrideHandler decisions, ExecutionLoop guards (paused / allocator-reject / risk-block / override-skip / happy path / max_ticks).
 
 ## Fits in architecture
 The multi-signal counterpart to the single-candle live path ([`live-execution.md`](live-execution.md)).

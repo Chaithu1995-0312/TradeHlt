@@ -31,7 +31,7 @@ Each line is one JSON object with exactly these fields:
     {"path": "configs/production/v2_multi_2026_04.json", "line": null, "symbol": "session_calendar", "type": "config"}
   ],
   "findings": ["F-019", "F-020"],
-  "tests": ["tests/test_dataset_integrity.py"],
+  "tests": ["tests/data_ingestion/test_dataset_integrity.py"],
   "status": "implicit",
   "created": "2026-06-16T00:00:00Z",
   "last_validated": "2026-06-16T00:00:00Z",

@@ -1,8 +1,8 @@
 # TESTING.md
 
-> pytest-based test suite for Tradelatest. 1,207 test module files (`test_*.py` / `*_test.py`,
-> excluding `__pycache__`), 556 of them directly in `tests/` (counted 2026-11-17 on the working
-> tree, after the first reorganization batch; module files, not collected test cases).
+> pytest-based test suite for Tradelatest. 1,208 test module files (`test_*.py` / `*_test.py`,
+> excluding `__pycache__`), 324 of them directly in `tests/` (counted 2026-11-18 on the working
+> tree, after the P2 reorganization batch; module files, not collected test cases).
 > CORRECTED 2026-11-17: the earlier "411 `.py` files across 25 directories" (counted 2026-08-07)
 > had drifted. Placement rules and folder map: [`tests/README.md`](../../tests/README.md).
 
@@ -242,12 +242,12 @@ CORRECTED 2026-11-17 (this section said there was no CI): CI lives in `.github/w
 * `governance.yml` runs `scripts/maintenance/check_governance_invariants.py --all` — the curated `GREEN_FLOOR` list, the same one the pre-commit hook runs. It includes the whole `tests/governance/` and `tests/semantics/` folders, so moving a test into those folders adds it to the gate.
 * `erp-test-harness.yml` runs `pytest -q -m "not slow"` on `tests/harness` plus named `tests/research/` files; `python-coverage.yml` measures coverage on a similar selection.
 
-The whole suite is not a gate (known failures; over an hour). `tests/test_fusion_and_validator_regression.py` remains a useful pre-promotion check.
+The whole suite is not a gate (known failures; over an hour). `tests/core/test_fusion_and_validator_regression.py` remains a useful pre-promotion check.
 
 Recommended pre-promotion check:
 ```bash
-pytest tests/test_fusion_and_validator_regression.py \
+pytest tests/core/test_fusion_and_validator_regression.py \
        tests/test_shadow_promotion_gate.py \
        tests/test_schema_contracts.py \
-       tests/test_backtest_payload_integrity.py -v
+       tests/runtime/test_backtest_payload_integrity.py -v
 ```

@@ -32,7 +32,7 @@ multi-signal ranking loop, which is not currently wired in.
 - **Validated by:** sequential gates (portfolio-capacity → correlation → policy → trim-to-cap); `test_portfolio_allocator.py` (25 tests) covers all four sub-modules.
 
 ## Tests
-- [`tests/test_portfolio_allocator.py`](../../tests/test_portfolio_allocator.py) — ExposureTracker, CorrelationEngine (groups/majors/fallback), CapitalPolicy (reductions/cap), PortfolioAllocator (ALLOCATE/REJECT/trim).
+- [`tests/portfolio/test_portfolio_allocator.py`](../../tests/test_portfolio_allocator.py) — ExposureTracker, CorrelationEngine (groups/majors/fallback), CapitalPolicy (reductions/cap), PortfolioAllocator (ALLOCATE/REJECT/trim).
 
 ## Fits in architecture
 A risk-layer sibling to [`ultron-risk-gate.md`](ultron-risk-gate.md): Ultron is the *live per-trade*

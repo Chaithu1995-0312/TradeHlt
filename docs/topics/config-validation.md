@@ -34,7 +34,7 @@ per-instrument backtest, computes a fitness score, and applies **hard gates** (m
 - **Validated by:** hard gates are pass/fail (a single breach → REJECT); the report is the audit artifact promotion checks (`decision == "APPROVE"`).
 
 ## Tests
-- [`tests/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — validator regression alongside fusion.
+- [`tests/core/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — validator regression alongside fusion.
 
 ## Fits in architecture
 The gate between the research/tuning loop and production. Upstream: tuner checkpoints / candidate params. Downstream: `PromotionManager` (only an APPROVE report promotes). See [`promotion-governance.md`](promotion-governance.md), [`docs/reference/governance.md`](../reference/governance.md), [`docs/reference/config-reference.md`](../reference/config-reference.md).

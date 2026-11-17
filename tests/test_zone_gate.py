@@ -9,7 +9,7 @@ removed class, three behind hard ``@pytest.mark.skip`` for removed APIs
 (``runner.bitnet``, the old ``EngineRunner`` ctor, ``feature_cluster_similarity.compute``). The
 only executing test exercised ``unified_replay_harness._derive_symbol_from_data_path``,
 which is not ZoneGate code at all; it now lives in
-``tests/test_unified_replay_harness.py``. The file could therefore never go red.
+``tests/runtime/test_unified_replay_harness.py``. The file could therefore never go red.
 
 Rewritten to cover the surface that actually exists, and deliberately scoped to the
 gaps the sibling zone tests leave open:

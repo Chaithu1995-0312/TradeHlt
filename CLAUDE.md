@@ -204,7 +204,7 @@ maturity) · `script_census.py` (SITS registration) · `config_reachability.py`.
 | `active_models.yaml` (v2.1) | hand-maintained, source-verified | — | `tests/test_active_models_registry.py` + `tests/test_crt_state_invariants.py` |
 | `data/jsonl_claim_catalog.jsonl` | [`docs/governance/jsonl_claim_catalog.yaml`](docs/governance/jsonl_claim_catalog.yaml) (the CC-*/STR-* CAN/CANNOT vocabulary; **advisory**) | `python -m governance.jsonl_claim_catalog` | `tests/test_jsonl_claim_catalog.py` |
 | `configs/research/measurement_result_log.jsonl` (committed audit, append-only) | hand-appended by `src/governance/measurement_result_log.py`; **not** generated | — | `tests/test_measurement_result_log.py` |
-| `context/*.md` (Portable Mind) | canonical docs (the `Compile` trigger) | `python scripts/context/build_context.py` | `tests/test_context_compiler.py` |
+| `context/*.md` (Portable Mind) | canonical docs (the `Compile` trigger) | `python scripts/context/build_context.py` | `tests/multi_llm/test_context_compiler.py` |
 
 Schemas: [`docs/reference/schemas.md §9.4–9.8`](docs/reference/schemas.md). Tier separation: PRIMARY (findings doc, seed scripts, stubs/overlays, `active_models.yaml`) → GENERATED (`data/*.jsonl`) → RUNTIME (`logs/*.jsonl` event streams). Never hand-edit a GENERATED artifact.
 

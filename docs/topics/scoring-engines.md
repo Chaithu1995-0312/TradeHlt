@@ -37,10 +37,10 @@ the runner rejects** rather than fusing a partial set.
 - **Validated by:** the four-engine completeness guard (`engine_runner.py:857 · missing_engines`); per-engine fail-fast (EmaMomentumKernel) / fail-open (ML Gaussian, feature-cluster gate) doctrine; signal-audit records every engine score.
 
 ## Tests
-- [`tests/test_ema_momentum_kernel_slot.py`](../../tests/test_ema_momentum_kernel_slot.py) — heuristic↔ML selector, 38-dim schema contract, direction mirroring for shorts.
+- [`tests/engines/test_ema_momentum_kernel_slot.py`](../../tests/test_ema_momentum_kernel_slot.py) — heuristic↔ML selector, 38-dim schema contract, direction mirroring for shorts.
 - [`tests/test_zone_gate.py`](../../tests/test_zone_gate.py) — zone-gate invocation, canonical-input validation, schema migration.
 - [`tests/test_engine_runner_rr_fusion.py`](../../tests/test_engine_runner_rr_fusion.py) — CandleCommitment + optional legacy rr_fusion enhancement layer.
-- [`tests/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — missing-engine detection + regime-weight resolution.
+- [`tests/core/test_fusion_and_validator_regression.py`](../../tests/test_fusion_and_validator_regression.py) — missing-engine detection + regime-weight resolution.
 
 ## Fits in architecture
 The scoring stage of the spine: `EngineRunner → FusionEngine → DecisionEngine → ExecutionPlannerV1_2 → UltronRiskGate` ([`signal-flow.md`](../architecture/signal-flow.md) Steps 3–4). These three engines + CRT are the inputs to fusion; the runner is the completeness authority.

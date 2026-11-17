@@ -12,7 +12,7 @@ from research import route_evidence as ev
 from research import route_results_page as page
 from research.trade_trace import record as rec
 from research.trade_trace import route_adapter as adapter
-from tests.test_route_evidence import _report
+from tests.research.test_route_evidence import _report
 from tests.test_research_execution import config  # noqa: F401  (config is a fixture)
 
 CONTROLS = {'schema': 'route_controls_v1', 'status': 'COMPLETED', 'reason': None,

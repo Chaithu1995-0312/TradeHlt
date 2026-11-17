@@ -22,7 +22,7 @@ LLM sees its run's small dependency neighbourhood (~16–54 edges), not the whol
 
 Derivation: `flow_context` manifest ∩ AST import graph (`gen_code_map.build_graph()`) →
 `flow_graphs/<flow>.dot`. The generator validates every listed module against the real graph, so a
-manifest can never silently drift from the code. `tests/test_flow_manifests.py` enforces this and
+manifest can never silently drift from the code. `tests/analysis/test_flow_manifests.py` enforces this and
 byte-identical regeneration.
 
 ## Resolver + fallback chain

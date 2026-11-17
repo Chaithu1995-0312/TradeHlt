@@ -280,16 +280,16 @@ pytest --cov=src --cov-report=term-missing
 # Domain-specific
 pytest tests/test_engine_runner_*.py
 pytest tests/test_ultron_*.py
-pytest tests/test_agent_plan_compiler.py -v
+pytest tests/agent/test_agent_plan_compiler.py -v
 pytest tests/test_execution_planner.py
 pytest tests/test_shadow_promotion_gate.py
-pytest tests/test_fusion_and_validator_regression.py tests/test_schema_contracts.py -v
+pytest tests/core/test_fusion_and_validator_regression.py tests/test_schema_contracts.py -v
 pytest tests/features/test_feature_schema_registry.py tests/replay/test_replay_memory_engine.py -v
 pytest tests/replay/test_timing_reconstructor.py -q
 pytest tests/inout/
 
 # Pre-promotion regression pack
-python -m pytest tests/test_finalize_survivorship.py tests/test_execution_contract_v1.py tests/test_p4_observability.py -v
+python -m pytest tests/features/test_finalize_survivorship.py tests/test_execution_contract_v1.py tests/test_p4_observability.py -v
 ```
 
 ---

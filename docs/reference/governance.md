@@ -348,7 +348,7 @@ Portfolio validation is typically run before any promotion that changes cross-ma
    ```
 6. Smoke-test immediately:
    ```bash
-   pytest tests/test_fusion_and_validator_regression.py tests/test_schema_contracts.py -v
+   pytest tests/core/test_fusion_and_validator_regression.py tests/test_schema_contracts.py -v
    ```
 
 ### 8.2 Restrictions
@@ -365,7 +365,7 @@ Before running `PromotionManager`:
 
 - `ConfigValidator.validate()` returns `decision=="APPROVE"` with `hard_failures==[]`.
 - `score_std_dev <= max_score_std_dev` across instruments tested.
-- `tests/test_fusion_and_validator_regression.py` passes.
+- `tests/core/test_fusion_and_validator_regression.py` passes.
 - `tests/test_schema_contracts.py` passes (feature schema stable).
 - `tests/test_shadow_promotion_gate.py` passes if you will use `ShadowPromotionGate`.
 - `python src/runtime/baseline_capture.py --label pre_<version>` snapshotted.

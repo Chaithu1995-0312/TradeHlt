@@ -1,6 +1,6 @@
 """Findings export contract — data/findings.jsonl is a faithful GENERATED derived view.
 
-Mirrors tests/test_context_compiler.py (build-twice determinism, GENERATED-not-hand-edited
+Mirrors tests/multi_llm/test_context_compiler.py (build-twice determinism, GENERATED-not-hand-edited
 guard) for the machine-readable findings export (CLAUDE.md §6.2 derived-view rule):
 docs/current-findings.md stays the single authoritative store; this floor proves the JSONL
 never drifts from it and was never hand-edited.

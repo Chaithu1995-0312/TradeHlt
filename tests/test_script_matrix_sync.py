@@ -1,6 +1,6 @@
 """Script-matrix <-> registry id-set guard (SITS).
 
-Mirrors tests/test_cli_matrix_sync.py. Asserts docs/reference/script-matrix.md lists
+Mirrors tests/control_plane/test_cli_matrix_sync.py. Asserts docs/reference/script-matrix.md lists
 exactly the SCR ids present in PRIMARY stubs (or seeded data/). Regenerate:
 
     python scripts/governance/seed_script_registry.py
