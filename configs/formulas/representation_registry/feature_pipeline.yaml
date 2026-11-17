@@ -1,11 +1,11 @@
-# REP shard — producer: feature_pipeline (CANONICAL_FEATURES, schema 9.0, 79 slots).
+# REP shard — producer: feature_pipeline (CANONICAL_FEATURES, schema 11.0, 79 slots).
 # A representation never defines meaning; it points to a concept in concept_contracts.yaml (I-2).
 # Every slot appears exactly once: in `representations`, `raw_observations`, or the shrink-only
 # `unmapped` ratchet (a slot leaves `unmapped` only by gaining a representation).
 
 schema: representation_registry/v1
 producer_id: feature_pipeline
-schema_version: "9.0"
+schema_version: "11.0"
 
 representations:
 
@@ -44,11 +44,11 @@ representations:
 
   break_of_structure:
     slot: 22
-    concept_id: MKT-C01
-    encoding: signed_int {-1 BELOW_LAST_SWING_LOW, 0 INSIDE, +1 ABOVE_LAST_SWING_HIGH}
-    parameterization: {k: "feature_pipeline.swing_window"}
-    divergence_ref: "MKT-C01 FM-057 slot"
-    absence: "0 also when no swing exists (UNDEFINED conflated with INSIDE, I-7)"
+    concept_id: MKT-E02
+    encoding: "signed_event {-1,0,+1} (FM-308, only events whose sign equals the previous event's; reversals are slot 47)"
+    parameterization: {k: "feature_pipeline.swing_window", consumption: onset}
+    absence: "0 also when no swing or no earlier event exists (I-7)"
+    note: "schema v11.0. Until then this slot was FM-057 (MKT-C01 structural_position), now the non-vector close_beyond_swing column."
 
   swing_high:
     slot: 23
@@ -64,20 +64,6 @@ representations:
     parameterization: {founding: swing_pivot, k: "feature_pipeline.swing_window"}
     absence: "0 = no level formed this bar"
 
-  higher_high:
-    slot: 25
-    concept_id: MKT-E08
-    encoding: bool_int8 (UPPER side)
-    parameterization: {founding: swing_pivot}
-    absence: "0 also when no swing reference exists yet (divergence, I-7)"
-
-  lower_low:
-    slot: 26
-    concept_id: MKT-E08
-    encoding: bool_int8 (LOWER side)
-    parameterization: {founding: swing_pivot}
-    absence: "0 also when no swing reference exists yet (divergence, I-7)"
-
   session:
     slot: 31
     concept_id: MKT-C06
@@ -89,11 +75,11 @@ representations:
 
   change_of_character:
     slot: 47
-    concept_id: MKT-C07
-    encoding: signed_int {-1,0,1}
-    parameterization: {}
-    divergence_ref: "MKT-C07 name"
-    absence: "0 also when an input is undefined (I-7)"
+    concept_id: MKT-E13
+    encoding: signed_event {-1,0,+1} (FM-309)
+    parameterization: {k: "feature_pipeline.swing_window", consumption: onset, comparison: latest_strictly_prior_event}
+    absence: "0 also on the first structure_break, which the contract calls UNDEFINED (recorded MKT-E13 divergence, I-7)"
+    note: "schema v11.0. Until then this slot was FM-083 (MKT-C07 break_against_momentum)."
 
   # Schema 7.0 (2026-10-08, CH-feature-semantic-fixes-v7, F-117): the presence the *_distance
   # slots below in `unmapped` lack (I-7). Each flag is decided by the finder its distance measures to.
@@ -117,8 +103,8 @@ representations:
     absence: "n/a — this slot IS the presence for breaker_distance"
   mitigation_block_present:
     slot: 51
-    concept_id: MKT-Z05
-    encoding: presence_flag {0,1} (1 while a live mitigation block exists in the trailing smc_max_window)
+    concept_id: MKT-Z07
+    encoding: presence_flag {0,1} (1 while a live failure-swing mitigation block exists in the trailing smc_max_window; FM-313)
     parameterization: {k: "feature_pipeline.swing_window"}
     absence: "n/a — this slot IS the presence for mitigation_block_distance"
   eqh_present:
@@ -264,7 +250,7 @@ unmapped:
   volatility_regime: "categorical measurement"
   hour_of_day: "clock measurement"
   disp_strength: "impulse measurement (MKT-E05 family)"
-  retest_depth: "measurement; NOT the CRT retest band MKT-Z06 (a different EMA-band quantity, recorded as a MKT-Z06 divergence); identity-bearing on sweep_semantics: latest_unconsumed = FM-021 (gate FM-061), e01_lifecycle = FM-095 (gate FM-094)"
+  retest_depth: "measurement (FM-311, schema v11.0): distance from the close to the level the latest structure_break closed beyond, on bars where price is back at it (gate FM-310); no concept for a level retest yet. NOT the CRT retest band MKT-Z06"
   candles_since_sweep: "count since MKT-E01{swing_pivot} — measurement concept not in slice 1"
   liquidity_distance: "distance to MKT-L01 — measurement concept not in slice 1"
   liquidity_pressure_score: "transform of liquidity_distance"
@@ -272,14 +258,16 @@ unmapped:
   order_block_distance: "distance to MKT-Z03; presence missing (I-7)"
   fvg_distance: "distance to MKT-Z02; presence missing (I-7)"
   breaker_distance: "distance to MKT-Z04; presence missing (I-7)"
-  mitigation_block_distance: "distance to MKT-Z05; presence missing (I-7)"
+  mitigation_block_distance: "distance to MKT-Z07 (FM-312, schema v11.0); presence is slot 51"
   pdh_distance: "distance to MKT-L01{prior_day,UPPER}; presence missing (I-7)"
   pdl_distance: "distance to MKT-L01{prior_day,LOWER}; presence missing (I-7)"
   eqh_distance: "distance to MKT-L01{equal_cluster,UPPER}; presence missing (I-7)"
   eql_distance: "distance to MKT-L01{equal_cluster,LOWER}; presence missing (I-7)"
   morning_star: "card candle-geometry flag (FM-120); no slice-1 concept yet"
-  higher_low: "swing-sequence state (FM-121); distinct from the higher_high pierce"
-  lower_high: "swing-sequence state (FM-122); distinct from the lower_low pierce"
+  higher_high: "swing-sequence state (FM-304, schema v11.0); the one-bar pierce FM-055 (MKT-E08) left the vector; no concept for a swing-sequence state yet"
+  lower_low: "swing-sequence state (FM-305, schema v11.0); the one-bar pierce FM-056 (MKT-E08) left the vector; no concept for a swing-sequence state yet"
+  higher_low: "swing-sequence state (FM-121); same rule family as higher_high (FM-304)"
+  lower_high: "swing-sequence state (FM-122); same rule family as lower_low (FM-305)"
   sideways: "swing-sequence state (FM-123); 0 until both sides are known"
   rejection_bull_present: "live bullish rejection block (FM-124); no slice-1 concept"
   rejection_bear_present: "live bearish rejection block (FM-125); no slice-1 concept"

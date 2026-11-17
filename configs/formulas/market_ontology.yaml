@@ -3343,7 +3343,7 @@ derived_metrics:
     clip:
     - 0.0
     - 1.0
-    active: true
+    active: false
     replaces: FM-021
     config_key: feature_pipeline.sweep_semantics
     migration_class: FORMULA_CORRECTION
@@ -3375,8 +3375,8 @@ derived_metrics:
       produced_by: feature_pipeline.compute_canonical_temporal_features
       consumed_by:
       - UNKNOWN
-      vector_key: retest_depth
-      vector_index: 34
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -3409,6 +3409,7 @@ derived_metrics:
     prior_contract_revision: {"version": 2, "formula": "clip(abs(close - ema_fast) / (atr * close), <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) if retest_flag_e01==1 and atr>0 and close>0 else 0.0. Emitted at vector slot retest_depth only when <feature_pipeline.sweep_semantics> == 'e01_lifecycle'; historical latest-level mode selects FM-021.", "lifecycle": "registered", "scope": "Preserved historical contract; not certification of the current revision."}
     definition_hash: "9e0435661465a86b64e3c97d6eb57bad7a1cc75dc96af4c489ced554475ddc10"
     implementation_revision_20261103: {"prior": {"version": 3, "formula": "If the admitted E01-lifecycle retest flag (FM-094) is 0, emit the declared no-retest encoding 0; if flag is 1 and price-unit ATR, close and EMA are finite/admitted, clip(abs(close-ema_fast)/(atr*close), configured bounds); otherwise unavailable, not zero", "units": "dimensionless under the stated formula and price-unit ATR", "normalization": "exactly the stated formula; no alias or implicit unit conversion"}, "reason": "User-authorized CERT structural/semantic fixes; equality remains UNVERIFIED"}
+    retirement_scope: retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-311 retest_depth_level. Definition retained; no longer emitted by the pipeline. Its gate FM-094 retest_flag_e01 is still emitted.
   ema_spread:
     id: FM-022
     aliases:
@@ -4619,12 +4620,12 @@ derived_metrics:
     version: 2
     lifecycle: registered
     formula: tanh(sign * (close - mitigation_zone_edge) / atr); 0.0 if no live mitigation block or atr<=0
-    impl: features.smc.mitigation.mitigation_block_distance
+    impl: features.smc.ob_body_zone.ob_body_zone_distance
     depends_on:
     - close
     - atr
     - mitigation_zone_edge
-    active: true
+    active: false
     aliases:
     - mitigation_block_distance_score
     - tanh_signed_atr_distance_to_mitigation_block
@@ -4657,8 +4658,8 @@ derived_metrics:
       produced_by: features.feature_pipeline.compute_smc_features
       consumed_by:
       - UNKNOWN
-      vector_key: mitigation_block_distance
-      vector_index: 42
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -4687,6 +4688,7 @@ derived_metrics:
       or average-cluster selector.
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+    retirement_scope: retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-312 mitigation_block_failure_swing_distance. Implementation moved unchanged to features.smc.ob_body_zone (concept MKT-Z05 ob_body_zone).
   pdh_distance:
     id: FM-079
     version: 2
@@ -5194,13 +5196,13 @@ derived_metrics:
     version: 1
     lifecycle: registered
     formula: 1.0 if a live mitigation block exists as of the bar (find_active_mitigation_block) else 0.0
-    impl: features.smc.mitigation.mitigation_block_present
+    impl: features.smc.ob_body_zone.ob_body_zone_present
     depends_on:
     - open
     - high
     - low
     - close
-    active: true
+    active: false
     aliases:
     - has_active_mitigation_block
     - active_mitigation_block_present
@@ -5233,8 +5235,8 @@ derived_metrics:
       produced_by: features.feature_pipeline.compute_smc_features
       consumed_by:
       - UNKNOWN
-      vector_key: mitigation_block_present
-      vector_index: 51
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -5263,6 +5265,7 @@ derived_metrics:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+    retirement_scope: retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-313 mitigation_block_failure_swing_present. Implementation moved unchanged to features.smc.ob_body_zone (concept MKT-Z05 ob_body_zone).
   eqh_present:
     id: FM-101
     version: 1
@@ -8993,6 +8996,235 @@ derived_metrics:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+  retest_depth_level:
+    id: FM-311
+    version: 1
+    lifecycle: registered
+    formula: If level_retest_flag (FM-310) is 0, emit known no-retest 0; if 1, clip(abs(close - L) / (atr * close),
+      <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) where L is the swing level
+      the latest structure_break_event closed beyond.
+    config_keys:
+    - feature_pipeline.retest_depth_clip_low
+    - feature_pipeline.retest_depth_clip_high
+    impl: derived_math.retest_depth_level
+    states: []
+    depends_on:
+    - close
+    - atr
+    - level_retest_flag
+    clip:
+    - 0.0
+    - 1.0
+    active: true
+    taxonomy:
+      category: Retest
+      knowledge_class: Derived
+    semantics:
+      description: How far the close sits from the broken swing level, in price-ATR units, on bars where price is back
+        at that level; 0.0 otherwise.
+      why_it_exists: The slot named retest_depth measured distance to the fast EMA after a sweep (FM-021 / FM-095) until
+        schema v11.0. The common meaning of a retest refers to the broken level.
+      interpretation:
+        high: Close is far from the broken level (up to the clip).
+        low: Close is on the broken level, or there is no retest on this bar.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Retest depth: how far price is from the level it broke and came back to.'
+        concept: level retest (no MKT id)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 4
+      produced_by: feature_pipeline.compute_canonical_temporal_features
+      consumed_by:
+      - UNKNOWN
+      vector_key: retest_depth
+      vector_index: 34
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - close
+    - atr
+    - level_retest_flag
+    lookback: identity-bearing feature_pipeline.retest_depth_clip_low, feature_pipeline.retest_depth_clip_high
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-095
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17). The caller resolves price ATR as atr * close (FM-074 atr_absolute);
+      the scalar takes it as one argument.
+  mitigation_block_failure_swing_distance:
+    id: FM-312
+    version: 1
+    lifecycle: registered
+    formula: tanh(sign * (close - zone_edge) / atr); 0.0 if no live mitigation block or atr<=0. The zone is the full
+      range of the last candle closing in the break's direction at or before the broken swing, for a structure break
+      whose pullback did not trade beyond the swing preceding it (failure swing); live until price trades back into
+      it once.
+    impl: features.smc.mitigation.mitigation_block_distance
+    states: []
+    depends_on:
+    - close
+    - atr
+    - mitigation_zone_edge
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description: Signed tanh-compressed ATR distance to the live failure-swing mitigation block; 0.0 when none.
+      why_it_exists: The slots named mitigation_block_* carried the body of a touched order block (FM-078 / FM-100,
+        concept MKT-Z05 ob_body_zone) until schema v11.0. In common usage a mitigation block is the order block of a
+        failure swing; a failed structure after a stop run is a breaker.
+      interpretation:
+        high: Price is beyond the zone on its favourable side.
+        low: Price is through the zone; 0.0 also means no live block.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Mitigation block: the order block of a failure swing (the swing did not take the prior high/low
+          before structure broke).'
+        concept: mitigation block (no MKT id; MKT-Z05 is ob_body_zone)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 4
+      produced_by: features.feature_pipeline.compute_smc_features
+      consumed_by:
+      - UNKNOWN
+      vector_key: mitigation_block_distance
+      vector_index: 42
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - close
+    - atr
+    - mitigation_zone_edge
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: dimensionless under the stated formula and price-unit ATR
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: Most recent eligible finder result; EQH/EQL uses most recent cluster member, not a nearest-ahead
+      or average-cluster selector.
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-078
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17). Founded on the same break events as the order block and breaker
+      (features.smc.order_block._find_break_events).
+  mitigation_block_failure_swing_present:
+    id: FM-313
+    version: 1
+    lifecycle: registered
+    formula: 1.0 if a live failure-swing mitigation block exists as of the bar (features.smc.mitigation.find_active_mitigation_block)
+      else 0.0
+    impl: features.smc.mitigation.mitigation_block_present
+    states: []
+    depends_on:
+    - open
+    - high
+    - low
+    - close
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Derived
+    semantics:
+      description: Whether a live failure-swing mitigation block exists at this bar.
+      why_it_exists: Separates 'no zone' from 'price on the zone edge', which the distance reports identically as 0.0.
+      interpretation:
+        high: 1.0 — a mitigation block is live.
+        low: 0.0 — none.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: Mitigation block present.
+        concept: mitigation block (no MKT id; MKT-Z05 is ob_body_zone)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 4
+      produced_by: features.feature_pipeline.compute_smc_features
+      consumed_by:
+      - UNKNOWN
+      vector_key: mitigation_block_present
+      vector_index: 51
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - open
+    - high
+    - low
+    - close
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: dimensionless under the stated formula and price-unit ATR
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: finite numeric observation; validity and reason carried separately
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-100
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17).
 rolling_indicators:
   bb_upper:
     id: FM-147
@@ -11307,7 +11539,7 @@ structural_states:
     - high
     - last_swing_high_price
     bounds: '{0, 1}'
-    active: true
+    active: false
     taxonomy:
       category: MarketStructure
       knowledge_class: Structural
@@ -11335,8 +11567,8 @@ structural_states:
       produced_by: feature_pipeline.compute_structure_liquidity
       consumed_by:
       - UNKNOWN
-      vector_key: higher_high
-      vector_index: 25
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -11363,6 +11595,7 @@ structural_states:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+    retirement_scope: retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-304 higher_high_sequence. Still computed as the non-vector column high_beyond_swing_high.
   lower_low:
     id: FM-056
     aliases:
@@ -11386,7 +11619,7 @@ structural_states:
     - low
     - last_swing_low_price
     bounds: '{0, 1}'
-    active: true
+    active: false
     taxonomy:
       category: MarketStructure
       knowledge_class: Structural
@@ -11414,8 +11647,8 @@ structural_states:
       produced_by: feature_pipeline.compute_structure_liquidity
       consumed_by:
       - UNKNOWN
-      vector_key: lower_low
-      vector_index: 26
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -11442,6 +11675,7 @@ structural_states:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+    retirement_scope: retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-305 lower_low_sequence. Still computed as the non-vector column low_beyond_swing_low.
   break_of_structure:
     id: FM-057
     aliases:
@@ -11464,7 +11698,7 @@ structural_states:
     - last_swing_high_price
     - last_swing_low_price
     bounds: '{-1, 0, 1}'
-    active: true
+    active: false
     taxonomy:
       category: MarketStructure
       knowledge_class: Structural
@@ -11496,8 +11730,8 @@ structural_states:
       produced_by: feature_pipeline.compute_structure_liquidity
       consumed_by:
       - UNKNOWN
-      vector_key: break_of_structure
-      vector_index: 22
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -11525,6 +11759,7 @@ structural_states:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+    retirement_scope: 'retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-308 break_of_structure_event. Still computed as the non-vector column close_beyond_swing: it is the input of FM-306.'
   liquidity_sweep:
     id: FM-058
     aliases:
@@ -12646,7 +12881,7 @@ structural_states:
     - break_of_structure
     - trend_bias
     bounds: '{-1, 0, 1}'
-    active: true
+    active: false
     aliases:
     - counter_trend_bos
     - counter_trend_bos_signal
@@ -12698,8 +12933,8 @@ structural_states:
       produced_by: features.feature_pipeline.compute_smc_features
       consumed_by:
       - UNKNOWN
-      vector_key: change_of_character
-      vector_index: 47
+      vector_key: []
+      vector_index: []
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
     semantic_equality: UNVERIFIED
@@ -12726,6 +12961,7 @@ structural_states:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+    retirement_scope: retired from the vector at schema v11.0 (2026-11-17, user-authorized common-meaning alignment); the slot carries FM-309 change_of_character_structure. Still used by the meaning plane as MKT-C07 break_against_momentum (features.smc.choch).
   higher_low:
     id: FM-121
     aliases:
@@ -13091,6 +13327,575 @@ structural_states:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
+  higher_high_sequence:
+    id: FM-304
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: On a causal swing_high confirmation, last_swing_high_price > the same series one bar earlier (strict).
+      1 persists until the next swing high that is not strictly higher. 0 before the second swing high. Equals are 0.
+    impl: features.structure_sequence.swing_sequence_extreme_states
+    depends_on:
+    - swing_high
+    - last_swing_high_price
+    bounds: '{0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: The latest two confirmed swing highs form a higher high, and that reading is still the latest one.
+      why_it_exists: An uptrend is read as successive higher swing highs and higher swing lows. The slot named higher_high
+        carried a one-bar pierce (FM-055) until schema v11.0.
+      interpretation:
+        high: 1 — the last confirmed swing high is strictly above the one before it.
+        low: 0 — fewer than two swing highs, or the latest pair is not a higher high.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Higher high: a swing high above the previous swing high.'
+        concept: structure sequence (no MKT id)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 3
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: higher_high
+      vector_index: 25
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - swing_high
+    - last_swing_high_price
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-055
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17). Same rule family and implementation module as FM-121..123. The
+      one-bar pierce is FM-055 (retired from the vector).
+    states:
+    - name: NoHigherHigh
+      value: 0
+      condition: fewer than two confirmed swing highs, or the latest pair is not strictly higher
+      description: No higher-high sequence is established.
+    - name: HigherHigh
+      value: 1
+      condition: latest confirmed swing high price > previous confirmed swing high price
+      description: Swing highs are stepping up. The flag stays until a later swing high breaks that.
+  lower_low_sequence:
+    id: FM-305
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: On a causal swing_low confirmation, last_swing_low_price < the same series one bar earlier (strict). 1
+      persists until the next swing low that is not strictly lower. 0 before the second swing low. Equals are 0.
+    impl: features.structure_sequence.swing_sequence_extreme_states
+    depends_on:
+    - swing_low
+    - last_swing_low_price
+    bounds: '{0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: The latest two confirmed swing lows form a lower low, and that reading is still the latest one.
+      why_it_exists: A downtrend is read as successive lower swing lows and lower swing highs. The slot named lower_low
+        carried a one-bar pierce (FM-056) until schema v11.0.
+      interpretation:
+        high: 1 — the last confirmed swing low is strictly below the one before it.
+        low: 0 — fewer than two swing lows, or the latest pair is not a lower low.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Lower low: a swing low below the previous swing low.'
+        concept: structure sequence (no MKT id)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 3
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: lower_low
+      vector_index: 26
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - swing_low
+    - last_swing_low_price
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-056
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17). Same rule family and implementation module as FM-121..123. The
+      one-bar pierce is FM-056 (retired from the vector).
+    states:
+    - name: NoLowerLow
+      value: 0
+      condition: fewer than two confirmed swing lows, or the latest pair is not strictly lower
+      description: No lower-low sequence is established.
+    - name: LowerLow
+      value: 1
+      condition: latest confirmed swing low price < previous confirmed swing low price
+      description: Swing lows are stepping down. The flag stays until a later swing low breaks that.
+  structure_break_event:
+    id: FM-306
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: +1 / -1 on the bar where break_of_structure (FM-057 close-beyond-swing position) becomes +1 / -1 and differs
+      from the previous bar's position; else 0. The broken level is the swing price that bar's position was compared
+      with.
+    impl: features.structure_events.structure_break_events
+    depends_on:
+    - break_of_structure
+    bounds: '{-1, 0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: 'The bar on which price first closes beyond the most recent confirmed swing level: a transition,
+        not a state.'
+      why_it_exists: Break of structure and change of character are both readings of one event. The event is registered
+        once so the two cannot be founded on different break definitions.
+      interpretation:
+        high: +1 — the close moved above the last confirmed swing high on this bar.
+        low: -1 — the close moved below the last confirmed swing low on this bar; 0 means no event.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Structure break: price closes beyond a prior swing high or low.'
+        concept: MKT-E02 structure_break
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 3
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: []
+      vector_index: []
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - break_of_structure
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    note: 'Non-vector frame column `structure_break_event`. Same transition rule as features.smc.order_block._find_break_events
+      (tests/test_structure_events.py pins the two). A level re-crossed after the close returned inside fires again:
+      `once_per_level` consumption is PROPOSED in MKT-E02, not implemented.'
+    states:
+    - name: BearishBreakEvent
+      value: -1
+      condition: position became -1 on this bar
+      description: Close moved below the last swing low.
+    - name: NoBreakEvent
+      value: 0
+      condition: position unchanged, or returned to 0
+      description: No structure break on this bar.
+    - name: BullishBreakEvent
+      value: 1
+      condition: position became +1 on this bar
+      description: Close moved above the last swing high.
+  structure_bias:
+    id: FM-307
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: Sign of the latest structure_break_event at or before the bar; 0 before the first event.
+    impl: features.structure_events.classify_structure_events
+    depends_on:
+    - structure_break_event
+    bounds: '{-1, 0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: 'Direction of the most recent structure break: the structure a later break continues or reverses.'
+      why_it_exists: Classifying a break as continuation or reversal needs the structure before it. That structure is
+        a registered quantity, not a private variable of the classifier.
+      interpretation:
+        high: +1 — the latest break was upward.
+        low: -1 — the latest break was downward; 0 means no break has happened yet.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Market structure direction: bullish after an upward break, bearish after a downward break.'
+        concept: MKT-C02 structural_trend (PROPOSED)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 4
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: []
+      vector_index: []
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - structure_break_event
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    note: Non-vector frame column `structure_bias`. Not trend_bias (FM-054), which is the sign of the EMA spread.
+    states:
+    - name: BearishStructure
+      value: -1
+      condition: latest structure_break_event is -1
+      description: Structure is bearish.
+    - name: NoStructure
+      value: 0
+      condition: no structure_break_event yet
+      description: No break has founded a structure.
+    - name: BullishStructure
+      value: 1
+      condition: latest structure_break_event is +1
+      description: Structure is bullish.
+  break_of_structure_event:
+    id: FM-308
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: structure_break_event when its sign equals structure_bias as of the previous event; else 0. The first event
+      (no structure before it) is 0.
+    impl: features.structure_events.classify_structure_events
+    depends_on:
+    - structure_break_event
+    - structure_bias
+    bounds: '{-1, 0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: 'A structure break in the direction of the structure before it: continuation.'
+      why_it_exists: 'The slot named break_of_structure carried a location state (FM-057: close beyond the swing, on
+        every bar that stays beyond) until schema v11.0. The common meaning is a one-time event.'
+      interpretation:
+        high: +1 — an upward break while the structure was already bullish.
+        low: -1 — a downward break while the structure was already bearish; 0 means no continuation break on this bar.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Break of structure (BOS): price closes beyond a swing in the direction of the prevailing structure,
+          a continuation.'
+        concept: MKT-E02 structure_break, continuation side
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 5
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: break_of_structure
+      vector_index: 22
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - structure_break_event
+    - structure_bias
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-057
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17). State names kept from FM-057 so resolver and shape predicates
+      still validate; they now read a one-bar event, not a location. A reversal break is change_of_character (FM-309),
+      never both.
+    states:
+    - name: BearishBreak
+      value: -1
+      condition: downward structure_break_event with bearish structure before it
+      description: Bearish continuation break on this bar.
+    - name: NoBreak
+      value: 0
+      condition: no event, a reversal event, or the first event
+      description: No continuation break on this bar.
+    - name: BullishBreak
+      value: 1
+      condition: upward structure_break_event with bullish structure before it
+      description: Bullish continuation break on this bar.
+  change_of_character_structure:
+    id: FM-309
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: structure_break_event when its sign is opposite structure_bias as of the previous event; else 0. The first
+      event (no structure before it) is 0.
+    impl: features.structure_events.classify_structure_events
+    depends_on:
+    - structure_break_event
+    - structure_bias
+    bounds: '{-1, 0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: 'A structure break against the structure before it: the first break of a possible reversal.'
+      why_it_exists: The slot named change_of_character carried a break against the EMA trend (FM-083) until schema
+        v11.0. The common meaning compares the break with the swing structure, not with a moving average.
+      interpretation:
+        high: +1 — an upward break while the structure was bearish.
+        low: -1 — a downward break while the structure was bullish; 0 means no reversal break on this bar.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Change of character (CHoCH): the first break against the prevailing structure.'
+        concept: MKT-E13 choch_previous_break
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 5
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: change_of_character
+      vector_index: 47
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - structure_break_event
+    - structure_bias
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    replaces: FM-083
+    migration_class: SEMANTIC_ALIGNMENT
+    requires:
+    - retrain_inactive_artifacts
+    selected_by: schema v11.0 vector; unconditional (no config switch)
+    note: CH-common-meaning-alignment-v11 (2026-11-17). Implements MKT-E13 (previous-break reversal). MKT-E14 (reversal
+      against a confirmed swing sequence) has no producer; MKT-E03 is their OR. The break against EMA momentum is FM-083
+      / MKT-C07 (retired from the vector, still used by the meaning plane).
+    states:
+    - name: BearishCHoCH
+      value: -1
+      condition: downward structure_break_event with bullish structure before it
+      description: Bearish change of character on this bar.
+    - name: NoCHoCH
+      value: 0
+      condition: no event, a continuation event, or the first event
+      description: No change of character on this bar.
+    - name: BullishCHoCH
+      value: 1
+      condition: upward structure_break_event with bearish structure before it
+      description: Bullish change of character on this bar.
+  level_retest_flag:
+    id: FM-310
+    version: 1
+    lifecycle: registered
+    computation_class: structural_state
+    formula: '1 when the latest structure_break_event happened 1..<feature_pipeline.retest_lookback> bars earlier, this
+      bar has no event, and price is back at the broken level L within <feature_pipeline.retest_atr_band_mult> x price
+      ATR (atr * close): up break low <= L + band and close >= L - band; down break high >= L - band and close <= L
+      + band. Else 0.'
+    impl: features.structure_events.level_retest
+    depends_on:
+    - structure_break_event
+    - high
+    - low
+    - close
+    - atr
+    bounds: '{0, 1}'
+    active: true
+    taxonomy:
+      category: MarketStructure
+      knowledge_class: Structural
+    semantics:
+      description: Price has come back to the swing level the latest structure break closed beyond.
+      why_it_exists: A retest is a return to a broken level. The earlier gate (FM-061 / FM-094) asked for a recent sweep
+        and a close near the fast EMA, which is a different object.
+      interpretation:
+        high: 1 — price is back at the broken level within the band.
+        low: 0 — no recent break, the break bar itself, or price is away from the level.
+      domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
+        fill or demonstrated trading edge.
+      common_meaning:
+        equivalence: ALIGNED
+        statement: 'Retest: price returns to a broken level or zone.'
+        concept: level retest (no MKT id; MKT-Z06 is the CRT episode band, a different object)
+        source: 'Common ICT/SMC and price-action usage as the model''s trained knowledge, not a cited document; usage
+          varies between methods (user decision 2026-11-17: common meaning is a hard constraint on these slots).'
+    lineage:
+      derivation_depth: 5
+      produced_by: feature_pipeline.compute_structure_liquidity
+      consumed_by:
+      - UNKNOWN
+      vector_key: []
+      vector_index: []
+    semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
+    implementation_conformance: NOT_YET_VERIFIED
+    semantic_equality: UNVERIFIED
+    economic_validation: NOT_ESTABLISHED
+    source_inputs:
+    - structure_break_event
+    - high
+    - low
+    - close
+    - atr
+    lookback: current observation and the explicitly declared dependency/reference history
+    warmup: all required dependency windows/references available; otherwise unavailable
+    timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
+    units: declared categorical encoding
+    normalization: exactly the stated formula; no alias or implicit unit conversion
+    encoding: states as declared
+    missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
+      categorical zero remains distinct; legacy numeric sentinels require accompanying validity
+    edge_cases: require finite valid OHLC/reference and positive denominator where used; preserve declared side, inclusivity,
+      clipping, source basis and object lifecycle
+    causal_availability: available_at <= decision time; pivot origin is not publication time; no future reference/calibration
+      and no assumed source-clock offset
+    measurement_basis:
+      price: declared source/chart mode; no Bid/Ask/Last substitution
+      volume: declared source quantity/count, never inferred from a column name
+      clock: admitted source clock/calendar; unknown/conflicting clock refused
+    reference_selection: the named formula/dependency reference; not an inferred market-order book
+    lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
+      when stateful
+    note: Non-vector frame column `level_retest_flag`. The CRT state resolver still reads retest_flag_e01 (FM-094),
+      governed by the CRT contracts; that name is a recorded divergence from this meaning.
+    states:
+    - name: NoLevelRetest
+      value: 0
+      condition: no retest of the broken level on this bar
+      description: Price is not back at the level.
+    - name: LevelRetest
+      value: 1
+      condition: price is back at the broken level within the band
+      description: Retest in progress.
 indicator_identities:
   atr:
     id:                 IND-001
@@ -17693,7 +18498,7 @@ decision_chain_formulas:
       reference: src/features/feature_pipeline.py::FeaturePipeline.compute_volume_features
       citation: "src/features/feature_pipeline.py:577"
       ast_sha256: "6bf5f3fa0797791a20446dda3e3278f59bbb92178eb0d091ffd08842c50445c3"
-      file_sha256: "2862da2aea71589dbf5dea77ccb2661e7314df6286a1714b2ef45fa2727119b5"
+      file_sha256: "962e5e29daabf023293d9d9983532f7d7e335405c4e0b9959f49dc415413de62"
       source_inputs:
       - self
       source_definition: "def compute_volume_features(self) -> None:\n        df = self.df\n\n        raw_vol = pd.to_numeric(df[\"volume\"], errors=\"coerce\")\n        # Optional sibling. A joined MT5 tick-count series stays on this name.\n        # It is not copied onto `volume`, and it is not a canonical slot.\n        # volume_ratio / volume_spike below bind to source `volume` only.\n        if \"mt5_tick_count\" in df.columns:\n            df[\"mt5_tick_count\"] = pd.to_numeric(df[\"mt5_tick_count\"], errors=\"coerce\")\n        # Input integrity already refused missing volume. Diagnose actual zeros\n        # without turning missing observations into synthetic zero volume.\n        vol_is_dead = bool(raw_vol.notna().all() and raw_vol.eq(0).all())\n\n        # Always emit explicit proxy identity (formula: high - low).\n        proxy = df[\"high\"] - df[\"low\"]\n        df[\"volume_range_proxy\"] = proxy.astype(np.float64)\n\n        if vol_is_dead:\n            logger.info(\n                \"compute_volume_features: volume column is all-zero/NaN — \"\n                \"preserving source volume identity; emitting volume_range_proxy \"\n                \"(high-low) as FEAT-VOLUME_RANGE_PROXY (no same-name substitution).\"\n            )\n\n        # volume_ratio / volume_spike bind to SOURCE volume only (FEAT-VOLUME family).\n        # Window: config feature_pipeline.volume_ma_window (Tier 3 BEHAVIORAL).\n        _vol_win = self._fp_cfg[\"volume_ma_window\"]\n        df[\"volume_ma20\"] = raw_vol.rolling(_vol_win).mean()\n        df[\"volume_ratio\"] = np.where(\n            df[\"volume_ma20\"] > 0,\n            raw_vol / df[\"volume_ma20\"],\n            np.nan,\n        )\n        # Proxy-derived ratio available only under an explicit name (not volume_ratio).\n        proxy_ma20 = proxy.rolling(_vol_win).mean()\n        bound_tick_count = (df.attrs.get('volume_basis') == 'MT5_BAR_TICK_COUNT'\n                            and df.attrs.get('source_binding_verified') is True)\n        df[\"volume_ratio_valid\"] = df[\"volume_ma20\"].gt(0) & df[\"volume_ma20\"].notna() & bound_tick_count\n        df[\"volume_range_proxy_ratio\"] = np.where(\n            proxy_ma20 > 0,\n            proxy / proxy_ma20,\n            np.nan,\n        )\n\n        # No fixed-rule seed: the adaptive producer owns volume_spike. Unready\n        # ratios are unavailable and cannot seed its trailing distribution.\n\n        self.df = df"
@@ -17778,7 +18583,7 @@ decision_chain_formulas:
       reference: src/features/feature_pipeline.py::FeaturePipeline.compute_canonical_price_features
       citation: "src/features/feature_pipeline.py:984"
       ast_sha256: "48c562aec732b162021cc40f28e46c0580fbf68b2ad5f147c115281d4da16627"
-      file_sha256: "2862da2aea71589dbf5dea77ccb2661e7314df6286a1714b2ef45fa2727119b5"
+      file_sha256: "962e5e29daabf023293d9d9983532f7d7e335405c4e0b9959f49dc415413de62"
       source_inputs:
       - self
       source_definition: "def compute_canonical_price_features(self) -> None:\n        \"\"\"Compute body_ratio, candle_range, body_size, price_position from OHLC.\n\n        Canonical definitions live in src/features/candle_math.py (body_size,\n        candle_range, body_ratio). These vectorized numpy forms MUST equal the scalar\n        primitives — enforced by tests/test_candle_math.py (parity battery).\n\n        v4.0: the column formerly named `wick_size` is now `candle_range`. Pure rename, zero math\n        change — it always held `high - low`, never a wick magnitude (those are upper_wick /\n        lower_wick). The ontology already declared FM-002 `candle_range` with\n        `misnomer_alias: wick_size`; the vector now agrees with the ontology.\n        \"\"\"\n        df = self.df\n\n        df[\"body_size\"] = (df[\"close\"] - df[\"open\"]).abs()         # == candle_math.body_size\n        df[\"candle_range\"] = df[\"high\"] - df[\"low\"]                 # == candle_math.candle_range\n\n        df[\"body_ratio\"] = np.where(                               # == candle_math.body_ratio\n            df[\"candle_range\"] > 0,\n            df[\"body_size\"] / df[\"candle_range\"],\n            np.nan\n        ).astype(np.float32)\n\n        df[\"price_position\"] = np.where(\n            df[\"candle_range\"] > 0,\n            (df[\"close\"] - df[\"low\"]) / df[\"candle_range\"],\n            np.nan  # no position fraction is observed when the range is zero\n        ).astype(np.float32)"

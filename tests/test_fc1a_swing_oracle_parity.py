@@ -126,9 +126,9 @@ def test_oracle_matches_pipeline_production_swings():
         "swing_low",
         "last_swing_high_price",
         "last_swing_low_price",
-        "higher_high",
-        "lower_low",
-        "break_of_structure",
+        "high_beyond_swing_high",
+        "low_beyond_swing_low",
+        "close_beyond_swing",
         "liquidity_sweep",
     ]
     assert_frame_close(pipe, ora, prod_cols)
@@ -173,9 +173,9 @@ def test_oracle_prefix_invariance_interior():
         "swing_high",
         "swing_low",
         "liquidity_sweep",
-        "higher_high",
-        "lower_low",
-        "break_of_structure",
+        "high_beyond_swing_high",
+        "low_beyond_swing_low",
+        "close_beyond_swing",
     ):
         a = pref[col].iloc[k : prefix_n - k].to_numpy()
         b = full[col].iloc[k : prefix_n - k].to_numpy()
@@ -192,7 +192,7 @@ def _scenario_frame(k: int) -> tuple[pd.DataFrame, dict]:
       - swing HIGH pivot at index P (high=110), neighbors strictly lower
       - after causal delay (P+k), last_swing_high_price publishes 110
       - SWEEP bar: high>110, close<=110  → liquidity_sweep=+1
-      - later BOS bar: close>110         → break_of_structure=+1
+      - later BOS bar: close>110         → close_beyond_swing=+1
       - swing LOW pivot for non-identical high/low flags
     """
     n = 100
@@ -294,10 +294,10 @@ def test_scenario_buy_side_sweep_and_bullish_bos():
     assert int(ora["liquidity_sweep"].iloc[m["sweep_i"]]) == 1, (
         "buy-side sweep: high>ref and close<=ref"
     )
-    assert int(ora["break_of_structure"].iloc[m["sweep_i"]]) == 0, (
+    assert int(ora["close_beyond_swing"].iloc[m["sweep_i"]]) == 0, (
         "sweep bar must not also be same-side BOS"
     )
-    assert int(ora["break_of_structure"].iloc[m["bos_i"]]) == 1
+    assert int(ora["close_beyond_swing"].iloc[m["bos_i"]]) == 1
     assert int(ora["liquidity_sweep"].iloc[m["bos_i"]]) == 0, (
         "BOS bar closes outside — not a sweep"
     )
@@ -319,13 +319,13 @@ def test_scenario_pipeline_matches_oracle_events():
             "last_swing_high_price",
             "last_swing_low_price",
             "liquidity_sweep",
-            "break_of_structure",
-            "higher_high",
-            "lower_low",
+            "close_beyond_swing",
+            "high_beyond_swing_high",
+            "low_beyond_swing_low",
         ],
     )
     assert int(pipe["liquidity_sweep"].iloc[m["sweep_i"]]) == 1
-    assert int(pipe["break_of_structure"].iloc[m["bos_i"]]) == 1
+    assert int(pipe["close_beyond_swing"].iloc[m["bos_i"]]) == 1
 
 
 def test_scenario_sell_side_sweep():
@@ -376,7 +376,7 @@ def test_scenario_sell_side_sweep():
     pipe = _pipeline_structure(df)
     assert int(ora["liquidity_sweep"].iloc[sweep_i]) == -1
     assert int(pipe["liquidity_sweep"].iloc[sweep_i]) == -1
-    assert int(pipe["break_of_structure"].iloc[sweep_i]) == 0
+    assert int(pipe["close_beyond_swing"].iloc[sweep_i]) == 0
 
 
 def test_oracle_requires_explicit_k():

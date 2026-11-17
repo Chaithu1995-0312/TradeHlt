@@ -14,6 +14,39 @@ from __future__ import annotations
 import numpy as np
 
 
+def swing_sequence_extreme_states(swing_high, swing_low, last_swing_high_price, last_swing_low_price):
+    """FM-304 higher_high_sequence / FM-305 lower_low_sequence (schema v11.0).
+
+    Return int8 arrays (higher_high, lower_low), each 0 or 1, never NaN. Same rule as
+    FM-121 / FM-122 on the other pair: on a causal swing-high confirmation the new pivot price
+    is compared (strict) with the previous one, and the reading stays until the next swing high;
+    likewise for swing lows. 0 before the second swing of that side."""
+    sh = np.asarray(swing_high)
+    sl = np.asarray(swing_low)
+    last_h = np.asarray(last_swing_high_price, dtype=float)
+    last_l = np.asarray(last_swing_low_price, dtype=float)
+    n = len(sl)
+    if not (len(sh) == len(last_h) == len(last_l) == n):
+        raise ValueError("swing_sequence_extreme_states: arrays must share one length")
+    higher_high = np.zeros(n, dtype=np.int8)
+    lower_low = np.zeros(n, dtype=np.int8)
+    seq_hh = seq_ll = False
+    for i in range(n):
+        if i > 0 and sh[i] == 1:
+            new, old = last_h[i], last_h[i - 1]
+            if np.isfinite(new) and np.isfinite(old):
+                seq_hh = bool(new > old)
+        if i > 0 and sl[i] == 1:
+            new, old = last_l[i], last_l[i - 1]
+            if np.isfinite(new) and np.isfinite(old):
+                seq_ll = bool(new < old)
+        if seq_hh:
+            higher_high[i] = 1
+        if seq_ll:
+            lower_low[i] = 1
+    return higher_high, lower_low
+
+
 def swing_sequence_states(swing_high, swing_low, last_swing_high_price, last_swing_low_price):
     """Return int8 arrays (higher_low, lower_high, sideways), each 0 or 1, never NaN."""
     sh = np.asarray(swing_high)

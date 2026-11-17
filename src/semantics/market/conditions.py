@@ -1,6 +1,7 @@
 """Market CONDITIONS: per-bar truths that persist until a defined market change.
 
-    MKT-C01 structural_position     = FM-057 break_of_structure (what that slot actually measures)
+    MKT-C01 structural_position     = FM-057 close-beyond-swing state (non-vector from schema
+                                      v11.0; the break_of_structure slot is now the event FM-308)
     MKT-C03 momentum_bias           = FM-054 trend_bias (EMA momentum sign, not structure)
     MKT-C04 two_sided_sweep{k,W}    = MKT-E01 events of both sides within W (contract v2; the
                                       double_sweep slot's FM-060 rule is a recorded divergence)
@@ -81,7 +82,9 @@ def structural_position(highs: Sequence[float], lows: Sequence[float], closes: S
     s = _series(highs, lows, closes, k=k)
     ref_h, ref_l = _refs_as_of_previous(s)
     vals = []
-    for i, b in enumerate(s["break_of_structure"]):
+    # FM-057 is the non-vector `_close_beyond_swing` key from schema v11.0; the
+    # `break_of_structure` key now carries the classified event (FM-308).
+    for i, b in enumerate(s["_close_beyond_swing"]):
         if np.isnan(ref_h[i]) and np.isnan(ref_l[i]):   # causal_structure encodes "no swing yet" as NaN
             vals.append(None)
         else:

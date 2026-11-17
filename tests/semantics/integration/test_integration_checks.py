@@ -230,7 +230,6 @@ def _c7_inputs(ohlc):
     import pandas as pd
 
     from features.causal_structure import causal_structure_series
-    from features.smc.choch import change_of_character
     from semantics.market.conditions import momentum_bias, session
     from semantics.registry import active_config_value as cfg
 
@@ -249,10 +248,12 @@ def _c7_inputs(ohlc):
                    windows=cfg("feature_pipeline.session_windows_utc")).values
     features = {}
     for i, t in enumerate(ts):
-        slot = {k: float(s[k][i]) for k in ("break_of_structure", "double_sweep", "swing_high", "swing_low",
-                                              "higher_high", "lower_low", "liquidity_sweep", "sweep_detected")}
+        # Schema v11.0: break_of_structure / change_of_character are the classified break event
+        # (FM-308 / FM-309) straight from the twin; higher_high / lower_low are unmapped states.
+        slot = {k: float(s[k][i]) for k in ("break_of_structure", "change_of_character", "double_sweep",
+                                              "swing_high", "swing_low", "higher_high", "lower_low",
+                                              "liquidity_sweep", "sweep_detected")}
         slot["trend_bias"], slot["session"] = float(mom[i]), float(sess[i])
-        slot["change_of_character"] = float(change_of_character(slot["break_of_structure"], slot["trend_bias"]))
         features[t] = slot
     bars = [{"bar": 100 + i, "candle": {"timestamp": t}} for i, t in enumerate(ts)]
     return bars, features, history
@@ -287,15 +288,15 @@ def test_c7_tie_and_absence_are_recorded_and_a_broken_level_is_not_sweepable():
     broken = _at(rows, "MKT-E01", 111, "liquidity_sweep")[0]
     assert broken.verdict == UNEXPLAINED and broken.note == NOTE_BROKEN
     assert _at(rows, "MKT-E01", 112, "sweep_detected")[0].verdict == AGREE
-    assert _at(rows, "MKT-C01", 100, "break_of_structure")[0].divergence_ref == attribute(concepts, "MKT-C01", "FM-057")
-    assert _at(rows, "MKT-C01", 113, "break_of_structure")[0].verdict == AGREE
     assert _at(rows, "MKT-L01", 105, "swing_high")[0].verdict == AGREE
     assert _at(rows, "MKT-L01", 108, "swing_low")[0].verdict == AGREE
-    assert _at(rows, "MKT-E08", 109, "higher_high")[0].verdict == AGREE
-    assert _at(rows, "MKT-E08", 113, "lower_low")[0].verdict == AGREE
+    # Schema v11.0: slot 22 is the continuation side of MKT-E02 and slot 47 is MKT-E13; MKT-C01 and
+    # MKT-E08 no longer have a vector slot (higher_high / lower_low are unmapped sequence states).
+    assert not [r for r in rows if r.concept_id in ("MKT-C01", "MKT-E08")]
+    assert not [r for r in rows if r.concept_id in ("MKT-E02", "MKT-E13") and r.verdict == UNEXPLAINED]
     for cid in ("MKT-C03", "MKT-C06"):     # every bar agrees: one summary row each, no per-bar rows
         assert [(r.verdict, r.bar) for r in rows if r.concept_id == cid] == [(AGREE, None)]
-    assert not [r for r in rows if r.concept_id == "MKT-C07" and r.verdict == UNEXPLAINED]
+    assert not [r for r in rows if r.concept_id == "MKT-C07"]
 
 
 def test_c7_two_sided_bar_is_the_recorded_encoding_divergence_and_a_swept_level_is_consumed():
@@ -349,11 +350,11 @@ def test_c7_a_wrong_slot_value_is_unexplained():
     def wrong(features, history):
         t = history["timestamp"][12]
         features[t] = dict(features[t], sweep_detected=0.0, session=features[t]["session"] + 1,
-                           change_of_character=1.0)   # contract: no break on bar 12 -> 0
+                           change_of_character=1.0)   # contract: no reversal break on bar 12 -> 0
 
     rows = [r for r in _rows(_TIE, wrong) if r.bar == 112]
     assert {(r.concept_id, r.verdict) for r in rows} >= {
-        ("MKT-E01", UNEXPLAINED), ("MKT-C06", UNEXPLAINED), ("MKT-C07", UNEXPLAINED)}
+        ("MKT-E01", UNEXPLAINED), ("MKT-C06", UNEXPLAINED), ("MKT-E13", UNEXPLAINED)}
 
 
 def test_c7_without_the_feature_frame_says_so_and_levels_reach_d4():
@@ -363,8 +364,9 @@ def test_c7_without_the_feature_frame_says_so_and_levels_reach_d4():
     rows = _rows(_TIE)
     levels = {i["concept_id"]: i["level"]
               for i in d_levels(load_concept_contracts()["concepts"], load_representation_shards(), rows)}
-    # MKT-C07 stays D2 here: this fixture has no break against momentum (covered in the wrong-slot test)
-    assert all(levels[c] == "D4" for c in ("MKT-C01", "MKT-C03", "MKT-C04", "MKT-C06", "MKT-E01", "MKT-E08", "MKT-L01"))
+    # Schema v11.0: MKT-C01 / MKT-E08 / MKT-C07 have no vector slot any more, and this fixture has no
+    # classified break (the wrong-slot test covers MKT-E13), so they are not asserted here.
+    assert all(levels[c] == "D4" for c in ("MKT-C03", "MKT-C04", "MKT-C06", "MKT-E01", "MKT-L01"))
     assert {g["mechanism"] for g in inventory(rows) if g["concept_id"] == "MKT-E01"} >= {
         "inclusive tie: close equals the latest swing level"}
 

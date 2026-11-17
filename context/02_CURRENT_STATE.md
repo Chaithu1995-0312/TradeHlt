@@ -55,16 +55,16 @@ git / dirty read `not recorded` / `None` for runs made before the manifest's pro
 
 ## Recent SESSION LOG (last 5)
 
-- **2026-11-16 (IST)** — Order agreed; coverage stories parked; account D pass odds simulated; backtest CLI gains --start/--end
-  - next: item 2, one run record naming config, code, data and parent corpus.
-- **2026-11-16 (IST)** — Committed 5bf64a68 (hook ran, floor 973 passed); run manifest gains a provenance block
-  - next: commit this, then item 4.
-- **2026-11-16 (IST)** — Item 4 — the generated status file (context/02_CURRENT_STATE.md) shows account, queue status and latest runs; regenerated after a month stale
-  - next: commit, then item 5.
-- **2026-11-16 (IST)** — Audit of the 34 July-era pending stories (epics 2-9) against the code
-  - next: user decisions, then item 5.
-- **2026-11-16 (IST)** — User: keep the 21 not-done July stories pending; scope F-008 to the live rail ("fix it")
-  - next: item 5.
+- **2026-11-16 (IST)** — Recorded the gaps between the common concept meanings and the repo definitions (user: "Document the gaps")
+  - next: User decision on the docstring; commit the explicit paths only (concept_contracts.yaml, mkt_semantic_formulas.html, assistant_project.md), and only if asked.
+- **2026-11-16 (IST)** — User asked for the next step after the concept-gap record
+  - next: User decision.
+- **2026-11-16 (IST)** — Commit of the working tree (user: no other sessions are working) + check for bugs
+  - next: User decision.
+- **2026-11-16 (IST)** — User asked whether the codebase is semantically equivalent to the common ("trained") trading-concept meanings
+  - next: superseded by the next entry.
+- **2026-11-17 (IST)** — Schema 11.0: seven vector slots carry the common meaning of their names (user: semantic equivalence is a hard constraint, no parity needed, one update, go ahead with all rules) — F-133
+  - next: user decision on committing while the other session's files are red; then a short XAUUSD window backtest on schema 11.0.
 
 ## NEXT_10_STEPS (from multi_llm/build_queue.jsonl)
 

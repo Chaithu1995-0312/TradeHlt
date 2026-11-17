@@ -3,7 +3,7 @@
 <!-- research-nav:start -->
 <nav aria-label="Research navigation" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0;padding:7px 14px;background:#1f2937;color:#d1d5db;font:13px/1.45 system-ui,'Segoe UI',sans-serif;border-bottom:1px solid #374151;position:relative;z-index:50"><span><span style="color:#9ca3af">Start pages:</span> <a href="system_flow_atlas.html" style="color:#93c5fd;text-decoration:none">Flow atlas</a> · <a href="ui_review_hub.html" style="color:#93c5fd;text-decoration:none">Review hub</a> · <a href="alignment_tracker.html" style="color:#93c5fd;text-decoration:none">Alignment desk</a> · <a href="research_ui_navigation.html" style="color:#93c5fd;text-decoration:none">All research pages</a></span><span><span style="color:#9ca3af">Route “Is this feature defined correctly?” · step 6 of 6:</span> <a href="fm_formula_hardcoded_constants.html" style="color:#93c5fd;text-decoration:none">← FM formula constants</a> · <a href="research_ui_navigation.html" style="color:#93c5fd;text-decoration:none">End of route: back to all research pages →</a></span></nav>
 <!-- research-nav:end -->
-<main><h1>MKT semantic formulas and rules</h1><p class="gen">Generated from <code>configs/formulas/concept_contracts.yaml</code> by <code>scripts/governance/build_definition_pages.py</code>. Do not edit this page by hand: change the source, then run <code>python scripts/governance/build_definition_pages.py --write</code>. <code>tests/governance/test_definition_pages.py</code> fails while the page and its sources disagree.</p><p>38 identities · 36 accepted · 2 proposed</p><p>Rule text is the contract's <code>rule</code> field, verbatim. ACCEPTED describes the meaning contract; it does not prove an implemented producer or a live signal exists.</p><div class="bar"><input id="q" placeholder="Search" aria-label="Search"><select id="sect" aria-label="Section"><option value="">All sections</option><option value="MARKET">MARKET</option></select><select id="flag" aria-label="Status"><option value="">Status: all</option><option value="ACCEPTED">ACCEPTED</option><option value="PROPOSED">PROPOSED</option></select><span id="count" class="muted"></span></div><div class="scroll"><table><thead><tr><th>MKT ID</th><th>Name / definition</th><th>Status</th><th>Formula / canonical rule</th><th>Inputs</th><th>Parameters</th><th>Availability / absence</th><th>Authority</th></tr></thead><tbody><tr id="MKT-C01" data-section="MARKET" data-flag="ACCEPTED"><td><code>MKT-C01</code></td><td><code>structural_position</code><small>CONDITION</small>Where the close sits relative to the most recent confirmed swing high and swing low.</td><td>ACCEPTED</td><td><pre>ABOVE_LAST_SWING_HIGH if close &gt; last confirmed swing high (as of t-1); BELOW_LAST_SWING_LOW if close &lt; last confirmed swing low; else INSIDE.</pre></td><td>MKT-L01, GP-02</td><td><pre>{
+<main><h1>MKT semantic formulas and rules</h1><p class="gen">Generated from <code>configs/formulas/concept_contracts.yaml</code> by <code>scripts/governance/build_definition_pages.py</code>. Do not edit this page by hand: change the source, then run <code>python scripts/governance/build_definition_pages.py --write</code>. <code>tests/governance/test_definition_pages.py</code> fails while the page and its sources disagree.</p><p>39 identities · 37 accepted · 2 proposed</p><p>Rule text is the contract's <code>rule</code> field, verbatim. ACCEPTED describes the meaning contract; it does not prove an implemented producer or a live signal exists.</p><div class="bar"><input id="q" placeholder="Search" aria-label="Search"><select id="sect" aria-label="Section"><option value="">All sections</option><option value="MARKET">MARKET</option></select><select id="flag" aria-label="Status"><option value="">Status: all</option><option value="ACCEPTED">ACCEPTED</option><option value="PROPOSED">PROPOSED</option></select><span id="count" class="muted"></span></div><div class="scroll"><table><thead><tr><th>MKT ID</th><th>Name / definition</th><th>Status</th><th>Formula / canonical rule</th><th>Inputs</th><th>Parameters</th><th>Availability / absence</th><th>Authority</th></tr></thead><tbody><tr id="MKT-C01" data-section="MARKET" data-flag="ACCEPTED"><td><code>MKT-C01</code></td><td><code>structural_position</code><small>CONDITION</small>Where the close sits relative to the most recent confirmed swing high and swing low.</td><td>ACCEPTED</td><td><pre>ABOVE_LAST_SWING_HIGH if close &gt; last confirmed swing high (as of t-1); BELOW_LAST_SWING_LOW if close &lt; last confirmed swing low; else INSIDE.</pre></td><td>MKT-L01, GP-02</td><td><pre>{
  &quot;k&quot;: {
   &quot;default_ref&quot;: &quot;feature_pipeline.swing_window&quot;,
   &quot;domain&quot;: &quot;int&quot;,
@@ -26,7 +26,9 @@
   {
    &quot;contract&quot;: &quot;condition + UNDEFINED&quot;,
    &quot;current&quot;: &quot;named &#x27;break&#x27; (an event) but measures this condition; 0 when no swing exists&quot;,
+   &quot;decided_in&quot;: &quot;2026-11-17 schema v11.0 (user: common meaning is a hard constraint)&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;resolution&quot;: &quot;slot 22 no longer carries this condition (it is FM-308); FM-057 stays this condition as the non-vector close_beyond_swing column&quot;,
    &quot;surface&quot;: &quot;FM-057 break_of_structure slot 22&quot;
   }
  ],
@@ -239,7 +241,9 @@
   {
    &quot;contract&quot;: &quot;alias break_against_momentum; &#x27;choch&#x27; reserved for MKT-E03 (ACCEPTED OR of MKT-E13/MKT-E14, 2026-10-16)&quot;,
    &quot;current&quot;: &quot;suggests the conventional structure-reversal CHoCH&quot;,
+   &quot;decided_in&quot;: &quot;2026-11-17 schema v11.0 (user: common meaning is a hard constraint)&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;resolution&quot;: &quot;the change_of_character slot is FM-309 (MKT-E13); FM-083 is retired from the vector and remains this condition&quot;,
    &quot;surface&quot;: &quot;name change_of_character / CHoCH&quot;
   },
   {
@@ -431,10 +435,12 @@
    &quot;USER_DECISION&quot;
   ],
   &quot;lineage&quot;: [
-   &quot;FM-057&quot;
+   &quot;FM-057&quot;,
+   &quot;FM-306&quot;
   ],
   &quot;sources&quot;: [
    &quot;src/features/smc/order_block.py&quot;,
+   &quot;src/features/structure_events.py&quot;,
    &quot;configs/formulas/market_ontology.yaml&quot;
   ]
  },
@@ -442,7 +448,9 @@
   {
    &quot;contract&quot;: &quot;that slot represents MKT-C01; this event has no representation yet&quot;,
    &quot;current&quot;: &quot;non-zero on every bar beyond the level (37.75% of XAUUSD bars, 26% first-of-run)&quot;,
+   &quot;decided_in&quot;: &quot;2026-11-17 schema v11.0 (user: common meaning is a hard constraint)&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;resolution&quot;: &quot;the event is FM-306 structure_break_event (non-vector column); slot 22 is FM-308, the events that agree with the previous event, and slot 47 is FM-309 (MKT-E13). FM-057 is the non-vector close_beyond_swing column&quot;,
    &quot;surface&quot;: &quot;FM-057 break_of_structure slot&quot;
   },
   {
@@ -683,20 +691,30 @@
   &quot;domain&quot;: &quot;int&quot;,
   &quot;identity_bearing&quot;: true
  }
-}</pre></td><td>No current MKT-E02 event = no event. With a current event but no earlier comparable event, eligibility is UNDEFINED (insufficient history), not false.<small>bar_close; never before any referenced input available_at</small></td><td><details><summary>Authority · 0 divergence(s)</summary><pre>{
+}</pre></td><td>No current MKT-E02 event = no event. With a current event but no earlier comparable event, eligibility is UNDEFINED (insufficient history), not false.<small>bar_close; never before any referenced input available_at</small></td><td><details><summary>Authority · 1 divergence(s)</summary><pre>{
  &quot;authority&quot;: {
   &quot;evidence&quot;: [
    &quot;USER_DECISION&quot;,
    &quot;REPO&quot;
   ],
-  &quot;lineage&quot;: [],
+  &quot;lineage&quot;: [
+   &quot;FM-309&quot;
+  ],
   &quot;sources&quot;: [
    &quot;docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md&quot;,
    &quot;src/semantics/market/events.py&quot;,
-   &quot;src/features/structure_sequence.py&quot;
+   &quot;src/features/structure_sequence.py&quot;,
+   &quot;src/features/structure_events.py&quot;
   ]
  },
- &quot;divergences&quot;: [],
+ &quot;divergences&quot;: [
+  {
+   &quot;contract&quot;: &quot;UNDEFINED (insufficient history), not false&quot;,
+   &quot;current&quot;: &quot;0 on the first structure_break, where no earlier event exists&quot;,
+   &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;surface&quot;: &quot;feature_pipeline change_of_character slot 47 (FM-309)&quot;
+  }
+ ],
  &quot;lifecycle&quot;: null
 }</pre></details></td></tr><tr id="MKT-E14" data-section="MARKET" data-flag="ACCEPTED"><td><code>MKT-E14</code></td><td><code>choch_swing_sequence</code><small>EVENT</small>A structure_break opposing an established strict confirmed HH/HL or LH/LL swing sequence.</td><td>ACCEPTED</td><td><pre>Use only pivots already published by t-1 under the same swing_pivot(k), timeframe and clock; freeze this snapshot before evaluating the break at t. Let H0,H1 be the preceding and latest confirmed high prices and L0,L1 the preceding and latest confirmed low prices. UP iff H1&gt;H0 and L1&gt;L0; DOWN iff H1&lt;H0 and L1&lt;L0. Emit -1 iff UP and the current MKT-E02 event is bearish; emit +1 iff DOWN and that event is bullish. The current MKT-E02 break uses the latest confirmed opposite-side swing reference from t-1. Equal prices or a mixed sequence establish neither trend. Carry comparisons until another pivot of that side confirms. FM-055/FM-056 one-bar pierces are not sequence inputs. Same-bar confirmations cannot rewrite the pre-break sequence.</pre></td><td>MKT-E02, MKT-L01</td><td><pre>{
  &quot;comparison&quot;: {
@@ -1237,7 +1255,7 @@
    &quot;MKT-E06&quot;: &quot;TOUCHED&quot;
   }
  }
-}</pre></details></td></tr><tr id="MKT-Z05" data-section="MARKET" data-flag="ACCEPTED"><td><code>MKT-Z05</code></td><td><code>ob_body_zone</code><small>ZONE</small>The body-only inner zone of an order block whose outer zone has already been touched (today&#x27;s &#x27;mitigation block&#x27;).</td><td>ACCEPTED</td><td><pre>features.smc.mitigation.find_active_mitigation_block.</pre></td><td>MKT-Z03, GP-05</td><td><pre>{
+}</pre></details></td></tr><tr id="MKT-Z05" data-section="MARKET" data-flag="ACCEPTED"><td><code>MKT-Z05</code></td><td><code>ob_body_zone</code><small>ZONE</small>The body-only inner zone of an order block whose outer zone has already been touched. It filled the mitigation_block_* vector slots until schema v11.0; the common &#x27;mitigation block&#x27; is MKT-Z07.</td><td>ACCEPTED</td><td><pre>features.smc.ob_body_zone.find_active_ob_body_zone.</pre></td><td>MKT-Z03, GP-05</td><td><pre>{
  &quot;k&quot;: {
   &quot;domain&quot;: &quot;int&quot;,
   &quot;identity_bearing&quot;: true
@@ -1248,17 +1266,21 @@
    &quot;REPO&quot;
   ],
   &quot;lineage&quot;: [
-   &quot;F-076&quot;
+   &quot;F-076&quot;,
+   &quot;FM-078&quot;,
+   &quot;FM-100&quot;
   ],
   &quot;sources&quot;: [
-   &quot;src/features/smc/mitigation.py&quot;
+   &quot;src/features/smc/ob_body_zone.py&quot;
   ]
  },
  &quot;divergences&quot;: [
   {
    &quot;contract&quot;: &quot;verb = zone_touch (MKT-E06); zone = ob_body_zone&quot;,
    &quot;current&quot;: &quot;both the touch verb and this zone type&quot;,
+   &quot;decided_in&quot;: &quot;2026-11-17 schema v11.0 (user: common meaning is a hard constraint)&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;resolution&quot;: &quot;code renamed to features.smc.ob_body_zone; the mitigation_block_* slots carry MKT-Z07 (FM-312 / FM-313)&quot;,
    &quot;surface&quot;: &quot;name &#x27;mitigation&#x27;&quot;
   },
   {
@@ -1266,13 +1288,15 @@
    &quot;current&quot;: &quot;returns None when the first outer touch bar also enters the body; the inner zone is then never reported, not even for one bar&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
    &quot;evidence&quot;: &quot;the inner touch test scans the same bars as the outer touch test (verified 2026-10-02)&quot;,
-   &quot;surface&quot;: &quot;features.smc.mitigation.find_active_mitigation_block (mitigation.py:53-63)&quot;
+   &quot;surface&quot;: &quot;features.smc.ob_body_zone.find_active_ob_body_zone (ob_body_zone.py:45-54)&quot;
   },
   {
    &quot;contract&quot;: &quot;ob_body_zone is a repo-defined zone (REPO evidence only); no source establishes it as the standard meaning of &#x27;mitigation block&#x27;&quot;,
    &quot;current&quot;: &quot;calls this zone the &#x27;standard ICT/SMC refinement of the order block&#x27; and &#x27;the standard teaching&#x27;&quot;,
+   &quot;decided_in&quot;: &quot;2026-11-17 schema v11.0 (user: common meaning is a hard constraint)&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
    &quot;evidence&quot;: &quot;UNVERIFIED claim; common ICT/SMC usage (LLM trained knowledge, not a repo source) ties &#x27;mitigation block&#x27; to an order block formed at a failure swing (no new high/low before the break), a different construction the repo does not register; definitions vary between methods (recorded 2026-11-16)&quot;,
+   &quot;resolution&quot;: &quot;features.smc.mitigation now implements the failure-swing mitigation block (MKT-Z07) and states its source as trained knowledge; the body-zone code moved to features.smc.ob_body_zone without the &#x27;standard&#x27; claim&quot;,
    &quot;surface&quot;: &quot;features.smc.mitigation module docstring (mitigation.py:3-4)&quot;
   }
  ],
@@ -1327,8 +1351,10 @@
   {
    &quot;contract&quot;: &quot;frozen-range band from the swept boundary&quot;,
    &quot;current&quot;: &quot;EMA-band retest after a recent sweep; a different quantity&quot;,
+   &quot;decided_in&quot;: &quot;2026-11-17 schema v11.0 (user: common meaning is a hard constraint)&quot;,
    &quot;disposition&quot;: &quot;RECORDED&quot;,
    &quot;note&quot;: &quot;Not this concept. Not renamed to make names agree.&quot;,
+   &quot;resolution&quot;: &quot;the retest_depth slot is FM-311 (distance to the level the latest structure_break closed beyond, gate FM-310); still not this concept. retest_flag / retest_flag_e01 (FM-061 / FM-094) keep the sweep-and-EMA rule for the CRT state resolver&quot;,
    &quot;surface&quot;: &quot;src/features/feature_pipeline.py retest_flag / retest_depth (FM-061/FM-094, FM-021/FM-095)&quot;
   },
   {
@@ -1340,4 +1366,47 @@
   }
  ],
  &quot;lifecycle&quot;: null
+}</pre></details></td></tr><tr id="MKT-Z07" data-section="MARKET" data-flag="ACCEPTED"><td><code>MKT-Z07</code></td><td><code>mitigation_block</code><small>ZONE</small>The order block of a failure swing: structure broke after a pullback that did not take the prior swing, and the last candle closing in the break&#x27;s direction at or before the broken swing becomes a zone with flipped role.</td><td>ACCEPTED</td><td><pre>For a structure_break at bar b that closed beyond confirmed swing S: let P be the opposite-side swing preceding S. Failure swing iff no bar strictly between S and b traded to or beyond P (up break: min low &gt; P; down break: max high &lt; P). Zone = full range of the last candle closing in the break&#x27;s direction at or before S; bullish (support) for an up break, bearish (resistance) for a down break. If the pullback took P the structure is the breaker case (MKT-Z04), not this zone. features.smc.mitigation.find_active_mitigation_block.</pre></td><td>MKT-E02, MKT-L01, GP-05</td><td><pre>{
+ &quot;k&quot;: {
+  &quot;domain&quot;: &quot;int&quot;,
+  &quot;identity_bearing&quot;: true
+ }
+}</pre></td><td>present:false. Swings needed to tell a failure swing from a stop run not in view = no zone.<small>bar of the structure_break</small></td><td><details><summary>Authority · 2 divergence(s)</summary><pre>{
+ &quot;authority&quot;: {
+  &quot;evidence&quot;: [
+   &quot;USER_DECISION&quot;
+  ],
+  &quot;lineage&quot;: [
+   &quot;FM-312&quot;,
+   &quot;FM-313&quot;
+  ],
+  &quot;sources&quot;: [
+   &quot;src/features/smc/mitigation.py&quot;,
+   &quot;tests/test_structure_events.py&quot;
+  ]
+ },
+ &quot;divergences&quot;: [
+  {
+   &quot;contract&quot;: &quot;the rule as written here is what the repo registers under this name&quot;,
+   &quot;current&quot;: &quot;common ICT/SMC usage as the model&#x27;s trained knowledge; no cited document; usage varies between methods&quot;,
+   &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;surface&quot;: &quot;source of the rule&quot;
+  },
+  {
+   &quot;contract&quot;: &quot;absence = present:false (slot 51)&quot;,
+   &quot;current&quot;: &quot;0.0 both when no zone exists and when price is on the edge&quot;,
+   &quot;disposition&quot;: &quot;RECORDED&quot;,
+   &quot;surface&quot;: &quot;feature_pipeline mitigation_block_distance slot 42&quot;
+  }
+ ],
+ &quot;lifecycle&quot;: {
+  &quot;states&quot;: [
+   &quot;ACTIVE&quot;,
+   &quot;TOUCHED&quot;
+  ],
+  &quot;terminal_authority&quot;: &quot;MARKET&quot;,
+  &quot;transitions&quot;: {
+   &quot;MKT-E06&quot;: &quot;TOUCHED&quot;
+  }
+ }
 }</pre></details></td></tr></tbody></table></div></main><script>(()=>{const q=document.getElementById('q'),s=document.getElementById('sect'),f=document.getElementById('flag'),c=document.getElementById('count'),rows=[...document.querySelectorAll('tbody tr')];function go(){const t=(q.value||'').toLowerCase();let n=0;for(const r of rows){const ok=(!t||r.textContent.toLowerCase().includes(t))&&(!s||!s.value||r.dataset.section===s.value)&&(!f||!f.value||r.dataset.flag===f.value);r.hidden=!ok;if(ok)n++}c.textContent=n+' of '+rows.length+' rows shown'}for(const e of [q,s,f])if(e)e.addEventListener('input',go);go()})()</script></body></html>

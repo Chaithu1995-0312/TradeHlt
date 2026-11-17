@@ -12,16 +12,22 @@ Pattern taxonomy:
 
 Detection logic:
   Bull Trap (SELL signal):
-    1. higher_high=True AND sweep_detected=True  (price swept above swing_high)
+    1. liquidity_sweep > 0  (upper sweep: price traded above a swing high and closed back below it)
     2. Close < swing_high  (reversal — price returned inside range)
     3. body_ratio >= reversal_body_ratio  (strong reversal candle)
     4. candles_since_sweep <= max_candles_since_sweep  (fresh signal)
 
   Bear Trap (BUY signal):
-    1. lower_low=True AND sweep_detected=True  (price swept below swing_low)
+    1. liquidity_sweep < 0  (lower sweep: price traded below a swing low and closed back above it)
     2. Close > swing_low  (reversal — price returned inside range)
     3. body_ratio >= reversal_body_ratio
     4. candles_since_sweep <= max_candles_since_sweep
+
+  Schema v11.0 (2026-11-17): the side of the trap is read from the sweep direction
+  (`liquidity_sweep`, MKT-E01), which is what "price swept above the swing high" means. Before,
+  it was read from `higher_high` / `lower_low`, which then meant "this bar traded beyond the
+  last swing" (FM-055 / FM-056). Those slots now mean a higher swing high / lower swing low in
+  the swing sequence (FM-304 / FM-305), which is a different thing and not this strategy's rule.
 
 Confidence scoring:
   base = 0.55
@@ -113,9 +119,11 @@ class S10TrapStrategy(BaseStrategy):
         if not sweep:
             return self._no_trade("UNKNOWN")
 
-        higher_high = bool(self._x(features, "higher_high"))
-        lower_low = bool(self._x(features, "lower_low"))
-        liquidity_sweep = bool(self._x(features, "liquidity_sweep"))
+        # Sweep direction (MKT-E01): +1 = an upper level was swept, -1 = a lower level.
+        sweep_side = self._x(features, "liquidity_sweep")
+        swept_high = sweep_side > 0
+        swept_low = sweep_side < 0
+        liquidity_sweep = bool(sweep_side)
         double_sweep = bool(self._x(features, "double_sweep"))
         body_ratio = self._x(features, "body_ratio")
         disp_strength = self._x(features, "disp_strength")
@@ -145,11 +153,11 @@ class S10TrapStrategy(BaseStrategy):
         intent: str = "TRAP"
 
         # Bull trap: swept high but closed back below it → SELL
-        if higher_high and swing_high > 0.0 and close < swing_high:
+        if swept_high and swing_high > 0.0 and close < swing_high:
             signal = "SELL"
 
         # Bear trap: swept low but closed back above it → BUY
-        elif lower_low and swing_low > 0.0 and close > swing_low:
+        elif swept_low and swing_low > 0.0 and close > swing_low:
             signal = "BUY"
 
         if signal is None:

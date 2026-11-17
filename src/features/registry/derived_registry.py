@@ -13,6 +13,7 @@ from features.smc import breaker as _smc_breaker
 from features.smc import fvg as _smc_fvg
 from features.smc import levels as _smc_levels
 from features.smc import mitigation as _smc_mitigation
+from features.smc import ob_body_zone as _smc_ob_body_zone
 from features.reward_bracket import reward_risk_clears
 from features import mt5_measurements as _mt5_measurements
 from features import strategy_context as _strategy_context
@@ -26,6 +27,8 @@ DERIVED: dict[str, Callable] = {
     "features.mt5_measurements.spread_points": _mt5_measurements.spread_points,
     "derived_math.disp_strength":            derived_math.disp_strength,
     "derived_math.retest_depth":             derived_math.retest_depth,
+    # FM-311 (schema v11.0): distance from the close to the broken swing level, price ATR.
+    "derived_math.retest_depth_level":       derived_math.retest_depth_level,
     "derived_math.ema_spread":               derived_math.ema_spread,
     "derived_math.momentum_score":           derived_math.momentum_score,
     "derived_math.volatility_ratio":         derived_math.volatility_ratio,
@@ -69,6 +72,10 @@ DERIVED: dict[str, Callable] = {
     "features.smc.fvg.fvg_present":                   _smc_fvg.fvg_present,
     "features.smc.breaker.breaker_present":           _smc_breaker.breaker_present,
     "features.smc.mitigation.mitigation_block_present": _smc_mitigation.mitigation_block_present,
+    # FM-078 / FM-100: the body zone of a touched order block. Retired from the vector at
+    # schema v11.0, when the mitigation_block_* slots became the failure-swing block (FM-312/313).
+    "features.smc.ob_body_zone.ob_body_zone_distance": _smc_ob_body_zone.ob_body_zone_distance,
+    "features.smc.ob_body_zone.ob_body_zone_present":  _smc_ob_body_zone.ob_body_zone_present,
     "features.smc.levels.eqh_eql_present":            _smc_levels.eqh_eql_present,
     # FM-103..FM-119 (2026-10-08, CH-candle-pattern-observations-v8, schema v8.0): candle-pattern
     # observations. Per-bar scalar identities; the pipeline's vectorized mirror

@@ -725,19 +725,53 @@ def _cmp_every_bar(series: str, what: str):
     return cmp
 
 
+def _structure_event_series(cs) -> tuple:
+    """(continuation, reversal) signed series from the contract position (MKT-C01): a MKT-E02 event is
+    the bar where the position changes to ABOVE/BELOW (`events.structure_breaks`, consumption onset);
+    it continues or reverses the previous event (MKT-E13). The first event is neither."""
+    cached = getattr(cs, "_structure_events", None)
+    if cached is None:
+        cont, rev = [], []
+        prev_pos, last = None, 0
+        for v in cs.position:
+            event = int(v) if (v is not None and int(v) != 0 and v != prev_pos) else 0
+            prev_pos = v
+            c = r = 0
+            if event != 0:
+                if last != 0:
+                    if event == last:
+                        c = event
+                    else:
+                        r = event
+                last = event
+            cont.append(c)
+            rev.append(r)
+        cached = (tuple(cont), tuple(rev))
+        cs._structure_events = cached
+    return cached
+
+
+def _cmp_structure_event(which: int, what: str):
+    """Schema v11.0: slot 22 is the continuation side of MKT-E02 (FM-308), slot 47 is MKT-E13 (FM-309)."""
+    def cmp(ctx, cs, i, bar, key, cid, slot):
+        v, want = int(slot[key]), _structure_event_series(cs)[which][i]
+        if v == want:
+            return [_row(cid, bar, AGREE, key, v, want, what)] if v else []
+        return [_row(cid, bar, UNEXPLAINED, key, v, want, f"{what} differs")]
+    return cmp
+
+
 # representation key -> (concept the comparator is written for, comparator)
 _SLOT_COMPARATORS = {
-    "break_of_structure": ("MKT-C01", _cmp_position),
+    "break_of_structure": ("MKT-E02", _cmp_structure_event(0, "structure break continuing the previous break")),
     "trend_bias": ("MKT-C03", _cmp_every_bar("momentum", "momentum bias")),
     "double_sweep": ("MKT-C04", _cmp_two_sided),
     "session": ("MKT-C06", _cmp_every_bar("session", "session ordinal")),
-    "change_of_character": ("MKT-C07", _cmp_against_momentum),
+    "change_of_character": ("MKT-E13", _cmp_structure_event(1, "structure break against the previous break")),
     "swing_high": ("MKT-L01", _cmp_formation(UPPER)),
     "swing_low": ("MKT-L01", _cmp_formation(LOWER)),
     "liquidity_sweep": ("MKT-E01", _cmp_liquidity_sweep),
     "sweep_detected": ("MKT-E01", _cmp_sweep_detected),
-    "higher_high": ("MKT-E08", _cmp_pierce(UPPER)),
-    "lower_low": ("MKT-E08", _cmp_pierce(LOWER)),
 }
 
 

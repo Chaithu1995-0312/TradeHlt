@@ -1,5 +1,14 @@
 # Feature Memory (navigation)
 
+> 2026-11-17 schema 11.0 (F-133, user: common meaning is a hard constraint on a slot's name):
+> `higher_high` / `lower_low` are FM-304 / FM-305 (swing-sequence states), `break_of_structure`
+> is FM-308 and `change_of_character` is FM-309 (one structure break, FM-306, classified against
+> `structure_bias` FM-307), `retest_depth` is FM-311 (gate FM-310), `mitigation_block_*` is
+> FM-312 / FM-313 (failure-swing order block). Same 79 names and order. Retired from the vector,
+> definitions kept: FM-055/056/057/083/095/078/100; FM-057 is the non-vector `close_beyond_swing`
+> column and the body zone lives in `features.smc.ob_body_zone`. New entries carry
+> `semantics.common_meaning`; `tests/test_structure_events.py` pins rules and slot binding.
+
 > 2026-11-02 residual semantic fixes: FM-154/182/167/243 declarations advance to v2;
 > no new FM identity or vector slot. Model artifact compatibility stays separate from
 > registry selection and source fingerprints. Named rule sessions remain approved;

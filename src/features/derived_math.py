@@ -75,6 +75,26 @@ def retest_depth(
     return math.nan
 
 
+def retest_depth_level(
+    close: float, level: float, atr_price: float,
+    *, clip_low: float = 0.0, clip_high: float = 1.0,
+) -> float:
+    """
+    FM-311 retest depth (schema v11.0): clip(|close - level| / atr_price, clip_low, clip_high).
+
+    `level` is the swing price the latest structure break closed beyond; `atr_price` is the
+    price-unit ATR (FM-074 atr_absolute), resolved by the caller. Unavailable (NaN) when an
+    input is not finite or the ATR is not positive. The stateful gate (FM-310: price is back
+    at the level) lives in `features.structure_events.level_retest`; this is the math on a
+    retest bar. Clip defaults mirror `feature_pipeline.retest_depth_clip_low/high`.
+    """
+    if not all(math.isfinite(v) for v in (close, level, atr_price, clip_low, clip_high)):
+        return math.nan
+    if atr_price > 0:
+        return min(clip_high, max(clip_low, abs(close - level) / atr_price))
+    return math.nan
+
+
 def ema_spread(ema_fast: float, ema_slow: float, atr: float) -> float:
     """EMA spread: (ema_fast - ema_slow) / atr, NaN when ATR unavailable. (feature_pipeline.py:869-873)"""
     if not all(math.isfinite(v) for v in (ema_fast, ema_slow, atr)):

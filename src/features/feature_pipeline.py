@@ -888,35 +888,53 @@ class FeaturePipeline:
         ref_high = df["last_swing_high_price"].shift(1)
         ref_low  = df["last_swing_low_price"].shift(1)
 
-        # Bullish structure: current HIGH exceeds previous swing high
-        df["higher_high"] = (df["high"] > ref_high).astype(np.int8)
-        # Bearish structure: current LOW undercuts previous swing low — must use LOW/ref_low
-        df["lower_low"]   = (df["low"]  < ref_low).astype(np.int8)
-
-        # Guard against copy-paste regression
-        if df["higher_high"].equals(df["lower_low"]):
-            raise AssertionError(
-                "compute_structure_liquidity: higher_high and lower_low are "
-                "bit-for-bit identical — column reference bug detected."
-            )
-
-        # FM-121..123: swing-sequence states. Not the pierce columns above. Raw last-swing
-        # prices (NaN until the first confirmation) are the inputs; do not fill them first.
-        from features.structure_sequence import swing_sequence_states
-        _hl, _lh, _side = swing_sequence_states(
+        # Schema v11.0 (2026-11-17, user-authorized semantic alignment): the higher_high /
+        # lower_low slots carry the swing-SEQUENCE states FM-304 / FM-305 (latest confirmed
+        # swing high above the one before it; latest confirmed swing low below the one before
+        # it), the same rule family as FM-121..123. The earlier one-bar pierce readings
+        # (FM-055 / FM-056: this bar's high/low beyond the previous published swing) are
+        # retired from the vector. Raw last-swing prices (NaN until the first confirmation)
+        # are the inputs; do not fill them first.
+        from features.structure_sequence import swing_sequence_extreme_states, swing_sequence_states
+        _seq_args = (
             df["swing_high"].to_numpy(),
             df["swing_low"].to_numpy(),
             df["last_swing_high_price"].to_numpy(),
             df["last_swing_low_price"].to_numpy(),
         )
+        _hh, _ll = swing_sequence_extreme_states(*_seq_args)
+        df["higher_high"] = _hh
+        df["lower_low"] = _ll
+        _hl, _lh, _side = swing_sequence_states(*_seq_args)
         df["higher_low"] = _hl
         df["lower_high"] = _lh
         df["sideways"] = _side
 
-        df["break_of_structure"] = np.where(
+        # FM-055 / FM-056 one-bar pierce readings (this bar's high / low beyond the previous
+        # published swing): non-vector columns from schema v11.0, under names that say what
+        # they measure. NaN references compare False.
+        df["high_beyond_swing_high"] = (df["high"] > ref_high).astype(np.int8)
+        df["low_beyond_swing_low"] = (df["low"] < ref_low).astype(np.int8)
+
+        # FM-057 close-beyond-swing location state: a non-vector column from schema v11.0.
+        # It is the input of the structure break event below, and nothing else.
+        df["close_beyond_swing"] = np.where(
             df["close"] > ref_high,  1,
             np.where(df["close"] < ref_low, -1, 0)
         ).astype(np.int8)
+
+        # FM-306..309: one break-event definition (features.structure_events), classified
+        # against the structure before it. break_of_structure (slot 22) is the event that
+        # continues the structure; change_of_character (slot 47) is the event against it.
+        from features.structure_events import classify_structure_events, structure_break_events
+        _ev, _ev_level = structure_break_events(
+            df["close_beyond_swing"].to_numpy(), ref_high.to_numpy(), ref_low.to_numpy())
+        _bias, _bos, _choch = classify_structure_events(_ev)
+        df["structure_break_event"] = _ev
+        df["structure_break_level"] = _ev_level
+        df["structure_bias"] = _bias
+        df["break_of_structure"] = _bos
+        df["change_of_character"] = _choch.astype(np.float32)
 
         sweep_high = (df["high"] > ref_high) & (df["close"] <= ref_high)
         sweep_low  = (df["low"]  < ref_low)  & (df["close"] >= ref_low)
@@ -1212,18 +1230,27 @@ class FeaturePipeline:
         # the backtest loop uses (see backtest_v2.py:1500-1530). ATR-warmup rows are
         # still cleanly dropped via the NaN fallbacks in disp_strength / ema_spread
         # / momentum_score, so no invalid warm-up samples leak through.
-        df["retest_depth"] = np.where(
-            df["retest_flag"] == 0, 0.0,
-            np.where(
-                (df["retest_flag"] == 1) & (df["atr"] > 0) & (df["close"] > 0)
-                & np.isfinite(df["atr"]) & np.isfinite(df["close"]) & np.isfinite(df["ema_fast"]),
-                (df["close"] - df["ema_fast"]).abs() / (df["atr"] * df["close"]), np.nan),
-        ).astype(np.float32)
-        # TUNABLE STRUCTURAL — bounds are part of FM-021's registered formula.
-        df["retest_depth"] = df["retest_depth"].clip(
-            lower=self._fp_cfg["retest_depth_clip_low"],
-            upper=self._fp_cfg["retest_depth_clip_high"],
-        ).astype(np.float32)
+        #
+        # Schema v11.0 (2026-11-17, user-authorized semantic alignment): the retest_depth slot
+        # is FM-311 — distance from the close to the swing level the latest structure break
+        # closed beyond, in price ATR (FM-074 atr * close), on bars where price is back at
+        # that level (FM-310 level_retest_flag). The earlier reading (FM-021 / FM-095: distance
+        # to the fast EMA after a sweep) is retired from the vector; its gate `retest_flag`
+        # (FM-061 / FM-094) stays as the non-vector column the CRT state resolver reads.
+        # Window, band and clip are the existing feature_pipeline.retest_* keys.
+        from features.structure_events import level_retest
+        _atr_price = (df["atr"] * df["close"]).where((df["atr"] > 0) & (df["close"] > 0), np.nan)
+        _lr_flag, _lr_depth = level_retest(
+            df["high"].to_numpy(), df["low"].to_numpy(), df["close"].to_numpy(),
+            _atr_price.to_numpy(),
+            df["structure_break_event"].to_numpy(), df["structure_break_level"].to_numpy(),
+            lookback=int(self._fp_cfg["retest_lookback"]),
+            band_mult=float(self._fp_cfg["retest_atr_band_mult"]),
+            clip_low=float(self._fp_cfg["retest_depth_clip_low"]),
+            clip_high=float(self._fp_cfg["retest_depth_clip_high"]),
+        )
+        df["level_retest_flag"] = _lr_flag
+        df["retest_depth"] = _lr_depth.astype(np.float32)
 
         # Count bars since the last liquidity sweep (the event that SET UP the
         # retest), not since the retest_flag itself.  Previously this used
@@ -1244,7 +1271,7 @@ class FeaturePipeline:
         df["candles_since_sweep"] = bars_since_sweep.where(sweep_groups > 0).astype(np.float64)
 
         df["candles_since_sweep_valid"] = sweep_groups.gt(0)
-        df["retest_depth_valid"] = (df["retest_flag"] == 1) & df["atr"].gt(0) & df["close"].gt(0)
+        df["retest_depth_valid"] = (df["level_retest_flag"] == 1) & df["atr"].gt(0) & df["close"].gt(0)
 
     def compute_liquidity_distance(self) -> None:
         """
@@ -1357,10 +1384,10 @@ class FeaturePipeline:
         already-adversarially-tested pure functions verbatim is safer than a second, unverified
         vectorized reimplementation of the same OB/FVG/breaker/mitigation geometry.
 
-        `change_of_character` is the one exception — it is a pure per-row algebraic combination
-        of the ALREADY-COMPUTED `break_of_structure`/`trend_bias` columns (see
-        `features.smc.choch`'s module doc on why this does not reopen the ontology's BOS/CHoCH
-        detection-state-machine exclusion) and is vectorized normally alongside the loop.
+        `change_of_character` is not computed here from schema v11.0: it is FM-309, classified
+        from the structure break event in `compute_structure_liquidity`
+        (`features.structure_events`). `mitigation_block_*` is the failure-swing order block
+        (FM-312 / FM-313) from the same version.
 
         No lookahead: the Candle window and D1 builder are built incrementally in chronological
         row order, so row i only ever sees candles/D1-closes from rows < i (`ParentCandleBuilder`
@@ -1369,7 +1396,6 @@ class FeaturePipeline:
         from config_layer.crt_engine_v2 import Candle
         from features.parent_candle import ParentCandleBuilder
         from features.smc.breaker import breaker_distance, breaker_present
-        from features.smc.choch import change_of_character
         from features.smc.fvg import fvg_distance, fvg_present
         from features.smc.levels import eqh_eql_distance, eqh_eql_present, pdh_pdl_distance
         from features.smc.mitigation import mitigation_block_distance, mitigation_block_present
@@ -1515,12 +1541,10 @@ class FeaturePipeline:
             df[name + "_distance_direct_atr"] = values
             df[name + "_distance_direct_atr_valid"] = np.isfinite(values)
 
-        # change_of_character: vectorized, pure algebra over already-computed columns.
-        df["change_of_character"] = [
-            change_of_character(float(b), float(t))
-            for b, t in zip(df["break_of_structure"].to_numpy(), df["trend_bias"].to_numpy())
-        ]
-        df["change_of_character"] = df["change_of_character"].astype(np.float32)
+        # change_of_character (slot 47) is FM-309 from schema v11.0 and is written by
+        # compute_structure_liquidity together with break_of_structure (one event, classified
+        # once). The earlier reading (FM-083: close beyond the swing against trend_bias,
+        # `features.smc.choch`) is retired from the vector.
 
         self.df = df
 

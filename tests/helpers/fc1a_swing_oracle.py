@@ -43,7 +43,12 @@ def fc1a_oracle(
       last_swing_high_price_centered_batch, last_swing_low_price_centered_batch,
       swing_high, swing_low,                     # production = causal delayed
       last_swing_high_price, last_swing_low_price,
-      higher_high, lower_low, break_of_structure, liquidity_sweep
+      high_beyond_swing_high, low_beyond_swing_low, close_beyond_swing, liquidity_sweep
+
+    Schema v11.0: the three structure columns are the retired-from-the-vector readings FM-055 /
+    FM-056 / FM-057 under their non-vector pipeline column names. The vector slots named
+    higher_high / lower_low / break_of_structure now carry FM-304 / FM-305 / FM-308
+    (tests/test_structure_events.py).
     """
     k = require_k(k)
     w = 2 * k + 1
@@ -90,9 +95,9 @@ def fc1a_oracle(
             "swing_low": sl,
             "last_swing_high_price": last_h,
             "last_swing_low_price": last_l,
-            "higher_high": higher_high,
-            "lower_low": lower_low,
-            "break_of_structure": bos,
+            "high_beyond_swing_high": higher_high,
+            "low_beyond_swing_low": lower_low,
+            "close_beyond_swing": bos,
             "liquidity_sweep": sweep,
         }
     )

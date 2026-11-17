@@ -109,7 +109,11 @@ def test_centered_batch_preserved_byte_stable_vs_math():
 
 
 def test_no_hybrid_graph_structure_uses_causal_refs():
-    """higher_high/BOS/sweep must match re-derive from causal last prices only."""
+    """Structure states must re-derive from the causal swing series only.
+
+    Schema v11.0: higher_high / lower_low are the swing-sequence states FM-304 / FM-305 (not the
+    one-bar pierce FM-055 / FM-056); the close-beyond-swing state FM-057 is the non-vector
+    `close_beyond_swing` column."""
     df = _synthetic(300)
     p = FeaturePipeline(df.copy())
     p.compute_price_features()
@@ -118,10 +122,14 @@ def test_no_hybrid_graph_structure_uses_causal_refs():
     d = p.df
     ref_h = d["last_swing_high_price_causal"].shift(1)
     ref_l = d["last_swing_low_price_causal"].shift(1)
-    hh = (d["high"] > ref_h).fillna(False).astype(np.int8)
-    ll = (d["low"] < ref_l).fillna(False).astype(np.int8)
-    assert d["higher_high"].astype(np.int8).equals(hh.astype(np.int8))
-    assert d["lower_low"].astype(np.int8).equals(ll.astype(np.int8))
+    from features.structure_sequence import swing_sequence_extreme_states
+    hh, ll = swing_sequence_extreme_states(
+        d["swing_high_causal_confirmed"].to_numpy(), d["swing_low_causal_confirmed"].to_numpy(),
+        d["last_swing_high_price_causal"].to_numpy(), d["last_swing_low_price_causal"].to_numpy())
+    assert np.array_equal(d["higher_high"].to_numpy(), hh)
+    assert np.array_equal(d["lower_low"].to_numpy(), ll)
+    beyond = np.where(d["close"] > ref_h, 1, np.where(d["close"] < ref_l, -1, 0))
+    assert np.array_equal(d["close_beyond_swing"].to_numpy(), beyond)
     # production last prices equal causal
     assert d["last_swing_high_price"].equals(d["last_swing_high_price_causal"])
 

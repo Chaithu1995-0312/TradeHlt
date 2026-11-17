@@ -19,7 +19,7 @@ from typing import Optional, Sequence
 
 from features.smc.breaker import find_active_breaker
 from features.smc.fvg import _find_fvg_events
-from features.smc.mitigation import find_active_mitigation_block
+from features.smc.ob_body_zone import find_active_ob_body_zone
 from features.smc.order_block import _find_break_events, _origin_candle
 
 from semantics import geometry as gp
@@ -246,12 +246,12 @@ def breaker_views(bars: Sequence[Bar], *, k: int) -> tuple[MarketZone, ...]:
 
 
 def mitigation_views(bars: Sequence[Bar], *, k: int) -> tuple[MarketZone, ...]:
-    """MKT-Z05. Calls `find_active_mitigation_block` on each prefix.
+    """MKT-Z05. Calls `find_active_ob_body_zone` on each prefix.
 
     A bar that touches the outer zone and the inner body on the same bar is not returned by
     the finder, so this view stays absent for that case.
     """
     return _finder_views(
-        bars, k=k, concept_id=OB_BODY, finder=find_active_mitigation_block,
+        bars, k=k, concept_id=OB_BODY, finder=find_active_ob_body_zone,
         initial=ZoneStatus.ACTIVE, touched=ZoneStatus.TOUCHED,
     )

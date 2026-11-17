@@ -45,7 +45,9 @@ def piped() -> pd.DataFrame:
     # scalar parity lives in tests/test_fm030_031_normalization_basis.py.
     from config_layer.production_config import get_prod_section
     from features.market_calendar import UTC_CALENDAR
-    fp = FeaturePipeline(df, calendar=UTC_CALENDAR, cfg={**get_prod_section("feature_pipeline"), "normalization_basis": "atr_relative"},
+    # retest_lookback spans the whole battery so the single hand-placed break below stays in view.
+    fp = FeaturePipeline(df, calendar=UTC_CALENDAR, cfg={**get_prod_section("feature_pipeline"), "normalization_basis": "atr_relative",
+                                                         "retest_lookback": len(df)},
                          timeframe="M1")   # the battery is one bar per MINUTE (CH-timeframe-ssot-v1)
     fp.compute_canonical_price_features()          # body_size, wick_size, body_ratio
     fp.df["atr_14_raw"] = (fp.df["high"] - fp.df["low"]).clip(lower=0.5)  # positive absolute ATR proxy
@@ -53,6 +55,12 @@ def piped() -> pd.DataFrame:
     fp.compute_canonical_ema_features()            # ema_fast, ema_slow, ema_spread, momentum_score
     fp.df["retest_flag"] = 1
     fp.df["liquidity_sweep"] = 0
+    # Schema v11.0: retest_depth is FM-311, founded on a structure break (FM-306). Place one
+    # upward break on the first bar at that bar's close, so later bars can retest that level.
+    fp.df["structure_break_event"] = 0
+    fp.df["structure_break_level"] = np.nan
+    fp.df.loc[fp.df.index[0], "structure_break_event"] = 1
+    fp.df.loc[fp.df.index[0], "structure_break_level"] = float(fp.df["close"].iloc[0])
     fp.compute_canonical_temporal_features()       # disp_strength, retest_depth
     return fp.df
 
@@ -64,9 +72,18 @@ def test_disp_strength_matches_pipeline(piped):
 
 
 def test_retest_depth_matches_pipeline(piped):
+    """FM-311 (schema v11.0): on a level-retest bar the slot is the registered scalar over the
+    broken level and the price ATR (atr * close); on every other bar it is 0.0."""
+    level = float(piped["close"].iloc[0])
+    flagged = 0
     for _, r in piped.iterrows():
-        assert r["retest_depth"] == pytest.approx(
-            dm.retest_depth(r["close"], r["ema_fast"], r["atr"]), rel=1e-5, abs=1e-6)
+        if r["level_retest_flag"] == 1:
+            flagged += 1
+            assert r["retest_depth"] == pytest.approx(
+                dm.retest_depth_level(r["close"], level, r["atr"] * r["close"]), rel=1e-5, abs=1e-6)
+        else:
+            assert r["retest_depth"] == 0.0
+    assert flagged > 0   # the battery must exercise the retest branch
 
 
 def test_ema_spread_matches_pipeline(piped):

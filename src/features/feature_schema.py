@@ -362,12 +362,12 @@ class SchemaObject:
 
 # ── Schema versioning (required by model_registry.py and training/trainer.py) ──
 
-SCHEMA_VERSION: str = "10.0"  # FM structural alignment: 79 slots, corrected identities/units, validity and source contracts.
+SCHEMA_VERSION: str = "11.0"  # Common-meaning alignment: 79 slots; higher_high/lower_low, break_of_structure, change_of_character, retest_depth and mitigation_block_* carry FM-304/305/308/309/311/312/313.
 
 # TradeNet — uses full canonical vector (n_features computed dynamically from CANONICAL_FEATURES).
 TRADENET_SCHEMA = SchemaObject(
     name="tradenet",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v10.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v11.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )
@@ -375,7 +375,7 @@ TRADENET_SCHEMA = SchemaObject(
 # Gaussian NB — uses full canonical vector.
 GAUSSIAN_SCHEMA = SchemaObject(
     name="gaussian",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v10.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v11.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )

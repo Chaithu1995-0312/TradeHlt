@@ -115,7 +115,9 @@ def test_retest_identity_differs_between_modes():
     raw = _synthetic(400)
     e01, legacy = _structure_stage(raw, SWEEP_E01_LIFECYCLE), _structure_stage(raw, SWEEP_LEGACY)
     assert (e01["retest_flag"] != legacy["retest_flag"]).any()
-    assert (e01["retest_depth"] != legacy["retest_depth"]).any()
+    # Schema v11.0: retest_depth is FM-311 (distance to the broken structure level, gate FM-310);
+    # it no longer reads the sweep-mode retest flag, so it is the same in both modes.
+    assert e01["retest_depth"].equals(legacy["retest_depth"])
 
 
 @pytest.mark.parametrize("mode", [SWEEP_E01_LIFECYCLE, SWEEP_LEGACY])

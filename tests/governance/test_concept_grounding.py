@@ -111,13 +111,16 @@ def test_v19_proposed_ids_are_never_bound_in_semantics_code():
     assert validate_proposed_unbound_source('"""mentions MKT-E03 in prose"""\n', {"MKT-E03"}, name="x.py") == []
 
 
-@pytest.mark.parametrize("token, expected", [
-    ("choch", "MKT-E03"), ("choch_previous_break", "MKT-E13"),
-    ("choch_swing_sequence", "MKT-E14"),
+# Schema v11.0: MKT-E13 gained its producer (the change_of_character slot, FM-309). The OR
+# (MKT-E03) and the swing-sequence variant (MKT-E14) still have none.
+@pytest.mark.parametrize("token, expected, producers", [
+    ("choch", "MKT-E03", []),
+    ("choch_previous_break", "MKT-E13", ["feature_pipeline:change_of_character"]),
+    ("choch_swing_sequence", "MKT-E14", []),
 ])
-def test_distinct_choch_contracts_ground_without_producer(grounder, token, expected):
+def test_distinct_choch_contracts_ground_with_their_declared_producers(grounder, token, expected, producers):
     hit = grounder.ground("CONCEPT", token)
     assert hit.status == GROUNDED and hit.record_id == expected
     assert hit.payload["status"] == "ACCEPTED"
-    assert hit.payload["representations"] == []
+    assert hit.payload["representations"] == producers
     assert not any("PROPOSED:" in note for note in hit.caveats)

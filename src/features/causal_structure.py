@@ -157,17 +157,21 @@ def causal_structure_series(
     ref_h[0] = np.nan
     ref_l[0] = np.nan
 
-    # Match feature_pipeline: comparisons with NaN refs are False
-    higher_high = np.where(~np.isnan(ref_h) & (high > ref_h), 1, 0).astype(np.int8)
-    lower_low = np.where(~np.isnan(ref_l) & (low < ref_l), 1, 0).astype(np.int8)
-
-    # break_of_structure: np.where(close > ref_high, 1, np.where(close < ref_low, -1, 0))
-    bos = np.zeros(n, dtype=np.int8)
+    # Schema v11.0: FM-057 close-beyond-swing location state (NaN refs compare False). It is
+    # the input of the structure break event; the vector slots are classified from the event.
+    beyond = np.zeros(n, dtype=np.int8)
     for i in range(n):
         if not np.isnan(ref_h[i]) and close[i] > ref_h[i]:
-            bos[i] = 1
+            beyond[i] = 1
         elif not np.isnan(ref_l[i]) and close[i] < ref_l[i]:
-            bos[i] = -1
+            beyond[i] = -1
+    # FM-055 / FM-056 one-bar pierce readings (non-vector from schema v11.0).
+    pierce_high = np.where(~np.isnan(ref_h) & (high > ref_h), 1, 0).astype(np.int8)
+    pierce_low = np.where(~np.isnan(ref_l) & (low < ref_l), 1, 0).astype(np.int8)
+    # FM-306..309 through the one shared implementation (features.structure_events).
+    from features.structure_events import classify_structure_events, structure_break_events
+    _ev, _ev_level = structure_break_events(beyond, ref_h, ref_l)
+    _bias, bos, choch = classify_structure_events(_ev)
 
     sweep = np.zeros(n, dtype=np.int8)
     for i in range(n):
@@ -213,8 +217,10 @@ def causal_structure_series(
             close[i], atr[i], act_ref_h[i], act_ref_l[i], decay_coeff=decay_coeff)
 
     # FM-121..123 on the raw NaN last-price arrays, before the 0-fill of the underscore internals.
-    from features.structure_sequence import swing_sequence_states
+    # FM-304 / FM-305 (schema v11.0) are the same rule family on the other pair.
+    from features.structure_sequence import swing_sequence_extreme_states, swing_sequence_states
     seq_hl, seq_lh, seq_side = swing_sequence_states(sh, sl, last_h, last_l)
+    higher_high, lower_low = swing_sequence_extreme_states(sh, sl, last_h, last_l)
 
     return {
         "swing_high": sh.astype(np.float64),
@@ -225,6 +231,7 @@ def causal_structure_series(
         "lower_high": seq_lh.astype(np.float64),
         "sideways": seq_side.astype(np.float64),
         "break_of_structure": bos.astype(np.float64),
+        "change_of_character": choch.astype(np.float64),
         "liquidity_sweep": sweep.astype(np.float64),
         "sweep_detected": sweep_detected.astype(np.float64),
         "double_sweep": double_sweep.astype(np.float64),
@@ -233,6 +240,13 @@ def causal_structure_series(
         # Internal refs (not CANONICAL_FEATURES — FeatureStore must not inject these)
         "_last_swing_high_price": last_h.copy(),
         "_last_swing_low_price": last_l.copy(),
+        # FM-057 location state (non-vector from schema v11.0) and FM-306/307, for the
+        # meaning plane (MKT-C01 structural_position / MKT-E02 structure_break).
+        "_close_beyond_swing": beyond.astype(np.float64),
+        "_high_beyond_swing_high": pierce_high.astype(np.float64),
+        "_low_beyond_swing_low": pierce_low.astype(np.float64),
+        "_structure_break_event": _ev.astype(np.float64),
+        "_structure_bias": _bias.astype(np.float64),
         "_sweep_upper": up_ev.astype(np.float64),
         "_sweep_lower": down_ev.astype(np.float64),
     }

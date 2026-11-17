@@ -1,66 +1,97 @@
-"""features.smc.mitigation — Mitigation Block.
+"""features.smc.mitigation — Mitigation Block (failure-swing order block), schema v11.0.
 
-Definition (standard ICT/SMC refinement of the order block): once an order block's OUTER zone
-(full high/low range) has been touched, the standard teaching is that the CANDLE BODY
-(open/close range — narrower than the full wick range) is the deeper, stronger reaction level
-on a subsequent return. The "mitigation block" is this inner body-only zone of the SAME origin
-candle `order_block.find_active_order_block` already identifies — this module does not
-re-detect origins, it derives the tighter zone from the active OB's origin candle and reports
-distance to it once the outer zone has already been touched at least once (before that, the
-outer OB zone at `order_block.py` is the operative level; the two are deliberately DIFFERENT
-distances, not aliases of each other).
+Rule (FM-312 distance, FM-313 presence; concept MKT-Z05 `mitigation_block`):
+
+  Bullish: price closes above a confirmed swing high H (an up break event). Between H and
+  that break, price did NOT trade below the swing low that preceded H (a failure swing: the
+  pullback made a higher low, no stop run). The zone is the full range of the last up-close
+  candle at or before H. It is support until price trades back into it once.
+
+  Bearish: the mirror. Price closes below a confirmed swing low S; between S and the break,
+  price did not trade above the swing high that preceded S. The zone is the last down-close
+  candle at or before S, resistance until touched once.
+
+When the pullback DID take the prior swing (a stop run), the failed structure is the breaker
+case (`features.smc.breaker`), not a mitigation block.
+
+Source of the rule: common ICT/SMC usage as the model's trained knowledge, not a cited
+document (recorded in `configs/formulas/concept_contracts.yaml`, MKT-Z05). Usage varies
+between methods; this is the version the repo registers.
+
+The quantity this module computed before schema v11.0 (the body of a touched order block)
+is `features.smc.ob_body_zone` (FM-078 / FM-100, retired from the vector).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Sequence
 
-from features.smc._geometry import Zone, is_mitigated, signed_atr_distance
-from features.smc.order_block import _find_break_events, _origin_candle
+from features.smc._geometry import (
+    Zone, collect_causal_swings, detect_causal_swings, is_mitigated, signed_atr_distance,
+)
+from features.smc.order_block import _find_break_events
 
 if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
+
+
+def _failure_swing_zone(bars: "Sequence[Candle]", break_pos: int, bullish: bool, k: int) -> Optional[Zone]:
+    """The mitigation-block zone founded by the break event at `break_pos`, or None when the
+    swing it broke was not a failure swing (or the swings needed to tell are not in view)."""
+    before = bars[:break_pos]
+    last_high, last_low = detect_causal_swings(before, k)
+    broken = last_high if bullish else last_low
+    if broken is None:
+        return None
+    pivot_pos = next((j for j in range(break_pos - 1, -1, -1) if bars[j].index == broken.index), None)
+    if pivot_pos is None:
+        return None
+    # The opposite swing that preceded the broken one.
+    prior = next(
+        (s for s in collect_causal_swings(before, k, "low" if bullish else "high")
+         if s.index < broken.index),
+        None,
+    )
+    if prior is None:
+        return None
+    leg = bars[pivot_pos + 1:break_pos]
+    if not leg:
+        return None
+    if bullish:
+        if min(b.low for b in leg) <= prior.price:
+            return None   # the pullback took the prior low: breaker case
+    else:
+        if max(b.high for b in leg) >= prior.price:
+            return None   # the pullback took the prior high: breaker case
+    for j in range(pivot_pos, -1, -1):
+        c = bars[j]
+        if (bullish and c.close > c.open) or ((not bullish) and c.close < c.open):
+            return Zone(high=c.high, low=c.low, formed_at_index=c.index, bullish=bullish)
+    return None
 
 
 def find_active_mitigation_block(
     window: "Sequence[Candle]", k: int,
     break_events: Optional[list[tuple[int, bool]]] = None,
 ) -> Optional[Zone]:
-    """The body-only inner zone of the most recent OB origin whose OUTER zone has already been
-    touched at least once (mitigation "in progress") and whose INNER (body) zone has not yet
-    itself been fully entered. Pure; only inspects `window`.
+    """The most recent mitigation block not yet traded back into, as of `window[-1]`. Pure;
+    only inspects `window`.
 
-    `break_events` is an optional PRECOMPUTED `_find_break_events(window, k)` result. It exists
-    only so a caller that needs several of the three break-event families on the SAME window
-    (order block / breaker / mitigation block) can pay for that scan once instead of three
-    times — `_find_break_events` is pure, so passing its own output back in is by construction
-    identical to recomputing it. Omitting it (the default) reproduces the original behaviour
-    bit-for-bit; `tests/test_smc_break_event_memo.py` pins that equivalence.
+    `break_events` is an optional precomputed `_find_break_events(window, k)` result, so a
+    caller that needs several break-event families on the same window pays for that scan
+    once (`tests/test_smc_break_event_memo.py`).
     """
     bars = list(window)
     if not bars:
         return None
     events = _find_break_events(bars, k) if break_events is None else break_events
     for break_pos, bullish in reversed(events):
-        origin_pos = _origin_candle(bars, break_pos, bullish)
-        if origin_pos is None:
+        zone = _failure_swing_zone(bars, break_pos, bullish, k)
+        if zone is None:
             continue
-        origin = bars[origin_pos]
-        outer = Zone(high=origin.high, low=origin.low, formed_at_index=origin.index, bullish=bullish)
-        # Scan from the CONFIRMING BREAK, not the origin — see order_block.py's identical
-        # fix: the break candle itself almost always overlaps the origin's range.
-        later = bars[break_pos + 1:]
-        outer_touched = any(is_mitigated(outer, b) for b in later)
-        if not outer_touched:
-            continue   # outer zone not yet touched -> mitigation block not yet "live"
-        body_high = max(origin.open, origin.close)
-        body_low = min(origin.open, origin.close)
-        if body_high <= body_low:
-            continue   # degenerate (doji with open==close) -- no usable inner zone
-        inner = Zone(high=body_high, low=body_low, formed_at_index=origin.index, bullish=bullish)
-        inner_touched = any(is_mitigated(inner, b) for b in later)
-        if not inner_touched:
-            return inner
+        if any(is_mitigated(zone, b) for b in bars[break_pos + 1:]):
+            continue
+        return zone
     return None
 
 
@@ -68,7 +99,7 @@ def mitigation_block_present(
     window: "Sequence[Candle]", k: int,
     break_events: Optional[list[tuple[int, bool]]] = None,
 ) -> float:
-    """FM-100 (schema v7.0): 1.0 if a live mitigation block exists as of `window[-1]`, else 0.0
+    """FM-313: 1.0 if a mitigation block exists as of `window[-1]`, else 0.0
     (mitigation_block_distance reports "none" and "on the edge" identically as 0.0)."""
     return 1.0 if find_active_mitigation_block(window, k, break_events) is not None else 0.0
 
@@ -77,8 +108,8 @@ def mitigation_block_distance(
     window: "Sequence[Candle]", k: int, atr: float,
     break_events: Optional[list[tuple[int, bool]]] = None,
 ) -> float:
-    """Signed, ATR-normalized, tanh-bounded distance from `window[-1].close` to the nearest
-    live mitigation block's near edge. `0.0` if none exists."""
+    """FM-312: signed, ATR-normalized, tanh-bounded distance from `window[-1].close` to the
+    mitigation block's near edge. `0.0` if none exists."""
     zone = find_active_mitigation_block(window, k, break_events)
     if zone is None:
         return 0.0

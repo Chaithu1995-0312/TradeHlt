@@ -72,10 +72,39 @@ known_name_overlaps:
     FM-093 active with vector_key candles_since_sweep.'
 - ids:
   - FM-021
-  - FM-095
+  - FM-311
   name: retest_depth
-  note: 'Config-selected arms of one vector slot (feature_pipeline.sweep_semantics, F-112/F-117): FM-021 legacy,
-    FM-095 active with vector_key retest_depth.'
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-021 is the retired legacy key (distance to the fast EMA after a sweep); FM-311 retest_depth_level is active with vector_key retest_depth. FM-095 lost the vector key.'
+- ids:
+  - FM-055
+  - FM-304
+  name: higher_high
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-055 is the retired one-bar pierce key; FM-304 higher_high_sequence is active with vector_key higher_high.'
+- ids:
+  - FM-056
+  - FM-305
+  name: lower_low
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-056 is the retired one-bar pierce key; FM-305 lower_low_sequence is active with vector_key lower_low.'
+- ids:
+  - FM-057
+  - FM-308
+  name: break_of_structure
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-057 is the close-beyond-swing state key (non-vector column close_beyond_swing); FM-308 break_of_structure_event is active with vector_key break_of_structure.'
+- ids:
+  - FM-083
+  - FM-309
+  name: change_of_character
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-083 is the retired break-against-EMA-trend key; FM-309 change_of_character_structure is active with vector_key change_of_character.'
+- ids:
+  - FM-078
+  - FM-312
+  name: mitigation_block_distance
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-078 is the retired order-block body-zone key; FM-312 is active with vector_key mitigation_block_distance.'
+- ids:
+  - FM-100
+  - FM-313
+  name: mitigation_block_present
+  note: 'Schema v11.0 (2026-11-17, common-meaning alignment): FM-100 is the retired order-block body-zone key; FM-313 is active with vector_key mitigation_block_present.'
 rounds:
 - round: 1
   date: null

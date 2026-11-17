@@ -550,3 +550,5 @@ A Phase 3 design that invents a key, omits a PK component, drops RESET, or treat
 No F-id registered. Preservation rules are design law, not a market conclusion.
 
 CORRECTED 2026-11-02 FEATURE_CANONICAL active 10.0: 79 slots; FM semantic identities, MT5 basis, missingness and formula corrections. Historical versions remain readable, not output-parity gates.
+
+CORRECTED 2026-11-17 FEATURE_CANONICAL active 11.0: 79 slots, names and order unchanged; seven slots carry common-meaning identities (FM-304/305/308/309/311/312/313). Historical versions remain readable, not output-parity gates.

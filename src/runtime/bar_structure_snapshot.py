@@ -95,7 +95,6 @@ from typing import Any, Optional
 
 from features.parent_candle import ParentCandleBuilder
 from features.smc.breaker import breaker_distance, find_active_breaker
-from features.smc.choch import change_of_character
 from features.smc.fvg import find_active_fvg, fvg_distance
 from features.smc.levels import eqh_eql_distance, eqh_eql_present, pdh_pdl_distance
 from features.smc.mitigation import find_active_mitigation_block, mitigation_block_distance
@@ -835,24 +834,23 @@ class BarStructureEmitter:
         return out
 
     def _choch_block(self, bos: Optional[float], tb: Optional[float]) -> "OrderedDict[str, Any]":
-        """CHoCH is JOINED from the canonical pipeline columns, never re-derived here.
+        """Echo of the two pipeline columns the caller supplied; no CHoCH is derived here.
 
-        `change_of_character` (`smc/choch.py:20`) is pure algebra over `break_of_structure`
-        (FM-057) and `trend_bias` (FM-054), both canonical pipeline columns. When the caller
-        cannot supply them the value is null and `choch_basis` says so — it is NOT silently
-        computed from a locally-invented BOS, which would fork from the canonical feature and
-        reopen the ontology's BOS/CHoCH detection-state-machine exclusion
-        (`market_ontology.yaml:32`).
+        Until schema v11.0 this block recomputed FM-083 (`smc/choch.py`) from the
+        `break_of_structure` slot (then the FM-057 location state) and `trend_bias`. From
+        v11.0 that slot is the classified break event FM-308 and FM-057 is not a vector slot,
+        so the FM-083 algebra has no valid input here: `choch_value` is null and `choch_basis`
+        says why. The canonical change of character is the `change_of_character` vector slot
+        (FM-309), already carried in the record's `features` block.
         """
         out: "OrderedDict[str, Any]" = OrderedDict()
+        out["choch_value"] = None
         if bos is None or tb is None:
-            out["choch_value"] = None
             out["choch_basis"] = "UNAVAILABLE_NO_PIPELINE_COLUMNS"
             out["break_of_structure"] = None
             out["trend_bias"] = None
         else:
-            out["choch_value"] = float(change_of_character(float(bos), float(tb)))
-            out["choch_basis"] = "PIPELINE_FM057_FM054"
+            out["choch_basis"] = "UNAVAILABLE_FM057_NOT_A_VECTOR_SLOT_SINCE_SCHEMA_V11"
             out["break_of_structure"] = float(bos)
             out["trend_bias"] = float(tb)
         return out

@@ -27,9 +27,8 @@ from features.smc.breaker import find_active_breaker, breaker_distance      # no
 from features.smc.choch import change_of_character                         # noqa: E402
 from features.smc.fvg import find_active_fvg, fvg_distance                 # noqa: E402
 from features.smc.levels import eqh_eql_distance, pdh_pdl_distance         # noqa: E402
-from features.smc.mitigation import (                                       # noqa: E402
-    find_active_mitigation_block, mitigation_block_distance,
-)
+from features.smc.mitigation import mitigation_block_distance              # noqa: E402
+from features.smc.ob_body_zone import find_active_ob_body_zone             # noqa: E402
 from features.smc.order_block import find_active_order_block, order_block_distance  # noqa: E402
 
 
@@ -219,19 +218,21 @@ def test_breaker_distance_zero_when_no_breaker():
     assert breaker_distance(bars, k=2, atr=1.0) == 0.0
 
 
-# ── mitigation.py ─────────────────────────────────────────────────────────────────
-def test_mitigation_block_requires_outer_zone_touched_first():
+# ── ob_body_zone.py (FM-078 / FM-100; the `mitigation_block_*` slots until schema v11.0) ──
+# The failure-swing mitigation block (FM-312 / FM-313) is tested in tests/test_structure_events.py.
+# ── body zone ─────────────────────────────────────────────────────────────────
+def test_ob_body_zone_requires_outer_zone_touched_first():
     bars, t = _swing_setup()
     bars.append(_c(_day(t), 103, 104, 100, 101, t)); t += 1   # OB origin, body=[101,103]
     bars.append(_c(_day(t), 101, 112, 101, 111, t)); t += 1
     bars.append(_c(_day(t), 111, 113, 110, 112, t)); t += 1
     bars.append(_c(_day(t), 112, 114, 111, 113, t)); t += 1
-    # not yet touched -> no mitigation block live
-    assert find_active_mitigation_block(bars, k=2) is None
+    # not yet touched -> no body zone live
+    assert find_active_ob_body_zone(bars, k=2) is None
     # touch ONLY the outer zone's edge sliver [100,104] \ [101,103] -- a candle confined to
     # [100.2, 100.8] overlaps the outer zone but stays entirely below the inner body [101,103].
     bars.append(_c(_day(t), 100.7, 100.8, 100.2, 100.5, t)); t += 1
-    mb = find_active_mitigation_block(bars, k=2)
+    mb = find_active_ob_body_zone(bars, k=2)
     assert mb is not None
     assert mb.low == 101 and mb.high == 103
 

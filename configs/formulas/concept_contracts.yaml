@@ -349,21 +349,39 @@ concepts:
     layer: MARKET
     kind: ZONE
     status: ACCEPTED
-    definition: "The body-only inner zone of an order block whose outer zone has already been touched (today's 'mitigation block')."
+    definition: "The body-only inner zone of an order block whose outer zone has already been touched. It filled the mitigation_block_* vector slots until schema v11.0; the common 'mitigation block' is MKT-Z07."
     identity: {reference: order_block, timeframe: bar, clock: bar_close, availability_rule: "bar of first outer touch"}
     parameterization: {k: {domain: int, identity_bearing: true}}
     inputs: [MKT-Z03, GP-05]
-    rule: "features.smc.mitigation.find_active_mitigation_block."
+    rule: "features.smc.ob_body_zone.find_active_ob_body_zone."
     units: {unit: price, normalization_basis: none}
     lifecycle: {states: [ACTIVE, TOUCHED], transitions: {MKT-E06: TOUCHED}, terminal_authority: MARKET}
     absence: "present:false."
-    authority: {evidence: [REPO], sources: [src/features/smc/mitigation.py], lineage: [F-076]}
+    authority: {evidence: [REPO], sources: [src/features/smc/ob_body_zone.py], lineage: [F-076, FM-078, FM-100]}
     divergences:
-      - {surface: "name 'mitigation'", current: "both the touch verb and this zone type", contract: "verb = zone_touch (MKT-E06); zone = ob_body_zone", disposition: RECORDED}
-      - {surface: "features.smc.mitigation.find_active_mitigation_block (mitigation.py:53-63)", current: "returns None when the first outer touch bar also enters the body; the inner zone is then never reported, not even for one bar", contract: "zone exists from the bar of first outer touch, then TOUCHED", evidence: "the inner touch test scans the same bars as the outer touch test (verified 2026-10-02)", disposition: RECORDED}
-      - {surface: "features.smc.mitigation module docstring (mitigation.py:3-4)", current: "calls this zone the 'standard ICT/SMC refinement of the order block' and 'the standard teaching'", contract: "ob_body_zone is a repo-defined zone (REPO evidence only); no source establishes it as the standard meaning of 'mitigation block'", evidence: "UNVERIFIED claim; common ICT/SMC usage (LLM trained knowledge, not a repo source) ties 'mitigation block' to an order block formed at a failure swing (no new high/low before the break), a different construction the repo does not register; definitions vary between methods (recorded 2026-11-16)", disposition: RECORDED}
+      - {surface: "name 'mitigation'", current: "both the touch verb and this zone type", contract: "verb = zone_touch (MKT-E06); zone = ob_body_zone", disposition: RECORDED, decided_in: "2026-11-17 schema v11.0 (user: common meaning is a hard constraint)", resolution: "code renamed to features.smc.ob_body_zone; the mitigation_block_* slots carry MKT-Z07 (FM-312 / FM-313)"}
+      - {surface: "features.smc.ob_body_zone.find_active_ob_body_zone (ob_body_zone.py:45-54)", current: "returns None when the first outer touch bar also enters the body; the inner zone is then never reported, not even for one bar", contract: "zone exists from the bar of first outer touch, then TOUCHED", evidence: "the inner touch test scans the same bars as the outer touch test (verified 2026-10-02)", disposition: RECORDED}
+      - {surface: "features.smc.mitigation module docstring (mitigation.py:3-4)", current: "calls this zone the 'standard ICT/SMC refinement of the order block' and 'the standard teaching'", contract: "ob_body_zone is a repo-defined zone (REPO evidence only); no source establishes it as the standard meaning of 'mitigation block'", evidence: "UNVERIFIED claim; common ICT/SMC usage (LLM trained knowledge, not a repo source) ties 'mitigation block' to an order block formed at a failure swing (no new high/low before the break), a different construction the repo does not register; definitions vary between methods (recorded 2026-11-16)", disposition: RECORDED, decided_in: "2026-11-17 schema v11.0 (user: common meaning is a hard constraint)", resolution: "features.smc.mitigation now implements the failure-swing mitigation block (MKT-Z07) and states its source as trained knowledge; the body-zone code moved to features.smc.ob_body_zone without the 'standard' claim"}
     version: 1
 
+  MKT-Z07:
+    canonical_name: mitigation_block
+    layer: MARKET
+    kind: ZONE
+    status: ACCEPTED
+    definition: "The order block of a failure swing: structure broke after a pullback that did not take the prior swing, and the last candle closing in the break's direction at or before the broken swing becomes a zone with flipped role."
+    identity: {reference: "MKT-E02 structure_break and the swing it broke", timeframe: bar, clock: bar_close, availability_rule: "bar of the structure_break"}
+    parameterization: {k: {domain: int, identity_bearing: true}}
+    inputs: [MKT-E02, MKT-L01, GP-05]
+    rule: "For a structure_break at bar b that closed beyond confirmed swing S: let P be the opposite-side swing preceding S. Failure swing iff no bar strictly between S and b traded to or beyond P (up break: min low > P; down break: max high < P). Zone = full range of the last candle closing in the break's direction at or before S; bullish (support) for an up break, bearish (resistance) for a down break. If the pullback took P the structure is the breaker case (MKT-Z04), not this zone. features.smc.mitigation.find_active_mitigation_block."
+    units: {unit: price, normalization_basis: none}
+    lifecycle: {states: [ACTIVE, TOUCHED], transitions: {MKT-E06: TOUCHED}, terminal_authority: MARKET}
+    absence: "present:false. Swings needed to tell a failure swing from a stop run not in view = no zone."
+    authority: {evidence: [USER_DECISION], sources: [src/features/smc/mitigation.py, tests/test_structure_events.py], lineage: [FM-312, FM-313]}
+    divergences:
+      - {surface: "source of the rule", current: "common ICT/SMC usage as the model's trained knowledge; no cited document; usage varies between methods", contract: "the rule as written here is what the repo registers under this name", disposition: RECORDED}
+      - {surface: "feature_pipeline mitigation_block_distance slot 42", current: "0.0 both when no zone exists and when price is on the edge", contract: "absence = present:false (slot 51)", disposition: RECORDED}
+    version: 1
   MKT-Z06:
     canonical_name: retest_band
     layer: MARKET
@@ -386,7 +404,7 @@ concepts:
     authority: {evidence: [REPO, USER_DECISION], sources: [src/config_layer/retest_geometry.py], lineage: [SP-003]}
     divergences:
       - {surface: "src/research/visual_crt/retest.py:49 (detect_pool_retest)", current: "anchors on the swept POOL with an impulse-for-range-size substitution", contract: "anchor = the episode's frozen range boundary", disposition: RECORDED, note: "A different founding (SPP visual pool), kept separate on purpose: unifying would move F-081 Arm B evidence."}
-      - {surface: "src/features/feature_pipeline.py retest_flag / retest_depth (FM-061/FM-094, FM-021/FM-095)", current: "EMA-band retest after a recent sweep; a different quantity", contract: "frozen-range band from the swept boundary", disposition: RECORDED, note: "Not this concept. Not renamed to make names agree."}
+      - {surface: "src/features/feature_pipeline.py retest_flag / retest_depth (FM-061/FM-094, FM-021/FM-095)", current: "EMA-band retest after a recent sweep; a different quantity", contract: "frozen-range band from the swept boundary", disposition: RECORDED, note: "Not this concept. Not renamed to make names agree.", decided_in: "2026-11-17 schema v11.0 (user: common meaning is a hard constraint)", resolution: "the retest_depth slot is FM-311 (distance to the level the latest structure_break closed beyond, gate FM-310); still not this concept. retest_flag / retest_flag_e01 (FM-061 / FM-094) keep the sweep-and-EMA rule for the CRT state resolver"}
       - {surface: "src/features/crt_state_resolver.py _retest_entry_allowed", current: "calls retest_geometry with atr_abs = feature-vector atr x close (FM-074)", contract: "atr_abs from the engine's own ATR producer (SMA of true range, state.atr_abs)", disposition: RECORDED, note: "Same units, different ATR producer; not claimed equivalent. The combined constructor uses the engine producer."}
     version: 2
 
@@ -432,9 +450,9 @@ concepts:
     units: {domain: event, sign_convention: "+1 = UPPER (bullish break)"}
     lifecycle: null
     absence: "No break = no event; undefined position = no event."
-    authority: {evidence: [REPO, USER_DECISION], sources: [src/features/smc/order_block.py, configs/formulas/market_ontology.yaml], lineage: [FM-057]}
+    authority: {evidence: [REPO, USER_DECISION], sources: [src/features/smc/order_block.py, src/features/structure_events.py, configs/formulas/market_ontology.yaml], lineage: [FM-057, FM-306]}
     divergences:
-      - {surface: "FM-057 break_of_structure slot", current: "non-zero on every bar beyond the level (37.75% of XAUUSD bars, 26% first-of-run)", contract: "that slot represents MKT-C01; this event has no representation yet", disposition: RECORDED}
+      - {surface: "FM-057 break_of_structure slot", current: "non-zero on every bar beyond the level (37.75% of XAUUSD bars, 26% first-of-run)", contract: "that slot represents MKT-C01; this event has no representation yet", disposition: RECORDED, decided_in: "2026-11-17 schema v11.0 (user: common meaning is a hard constraint)", resolution: "the event is FM-306 structure_break_event (non-vector column); slot 22 is FM-308, the events that agree with the previous event, and slot 47 is FM-309 (MKT-E13). FM-057 is the non-vector close_beyond_swing column"}
       - {surface: "market_ontology.yaml:40 scope", current: "ontology excludes BOS/CHoCH/pivot detection state machines", contract: "ontology scope v2 owns these semantics (deferred change id)", disposition: RECORDED}
     version: 1
 
@@ -534,8 +552,14 @@ concepts:
       - docs/governance/SEMANTIC_OS_V2_MEANING_PLANE.md
       - src/semantics/market/events.py
       - src/features/structure_sequence.py
-      lineage: []
-    divergences: []
+      - src/features/structure_events.py
+      lineage:
+      - FM-309
+    divergences:
+    - surface: feature_pipeline change_of_character slot 47 (FM-309)
+      current: 0 on the first structure_break, where no earlier event exists
+      contract: UNDEFINED (insufficient history), not false
+      disposition: RECORDED
     version: 1
   MKT-E14:
     canonical_name: choch_swing_sequence
@@ -770,7 +794,7 @@ concepts:
     absence: "No confirmed swing yet = UNDEFINED (distinct from INSIDE)."
     authority: {evidence: [REPO, USER_DECISION], sources: [src/features/causal_structure.py], lineage: [FM-057]}
     divergences:
-      - {surface: "FM-057 break_of_structure slot 22", current: "named 'break' (an event) but measures this condition; 0 when no swing exists", contract: "condition + UNDEFINED", disposition: RECORDED}
+      - {surface: "FM-057 break_of_structure slot 22", current: "named 'break' (an event) but measures this condition; 0 when no swing exists", contract: "condition + UNDEFINED", disposition: RECORDED, decided_in: "2026-11-17 schema v11.0 (user: common meaning is a hard constraint)", resolution: "slot 22 no longer carries this condition (it is FM-308); FM-057 stays this condition as the non-vector close_beyond_swing column"}
     version: 1
 
   MKT-C02:
@@ -891,7 +915,7 @@ concepts:
     absence: "UNDEFINED if either input is UNDEFINED."
     authority: {evidence: [REPO], sources: [src/features/smc/choch.py, configs/formulas/market_ontology.yaml], lineage: [FM-083]}
     divergences:
-      - {surface: "name change_of_character / CHoCH", current: "suggests the conventional structure-reversal CHoCH", contract: "alias break_against_momentum; 'choch' reserved for MKT-E03 (ACCEPTED OR of MKT-E13/MKT-E14, 2026-10-16)", disposition: RECORDED}
+      - {surface: "name change_of_character / CHoCH", current: "suggests the conventional structure-reversal CHoCH", contract: "alias break_against_momentum; 'choch' reserved for MKT-E03 (ACCEPTED OR of MKT-E13/MKT-E14, 2026-10-16)", disposition: RECORDED, decided_in: "2026-11-17 schema v11.0 (user: common meaning is a hard constraint)", resolution: "the change_of_character slot is FM-309 (MKT-E13); FM-083 is retired from the vector and remains this condition"}
       - {surface: "input is MKT-C01 (a condition)", current: "inherits BOS re-firing (runs ~2 bars)", contract: "recorded", disposition: RECORDED}
     version: 2
   # ═══════════════════════════════ MARKET — EPISODE ═══════════════════════════════
