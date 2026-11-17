@@ -1,0 +1,22 @@
+{
+  "change_id": "CH-lookup-assertion-classes-20261117",
+  "objective": "Register lookup assertion classes and deterministic decomposition facets as documentation-owned assessment authorities; atomize all existing candidate obligations with parent lineage and explicit applicability. Do not freeze the denominator or certify semantic content.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "change_class_rationale": "Documentation and audit data only, no market-ontology concepts, JSONL CC claim classes, runtime registries, scripts, tests or code changed. This registry governs the candidate assessment artifacts, not SemanticGrounder admission.",
+  "affected_files": [
+    "docs/governance/llm_lookup_assertion_classes.json",
+    "docs/governance/llm_lookup_assertion_classes.md",
+    "docs/analysis/llm_lookup_atoms_20261117/README.md",
+    "docs/analysis/llm_lookup_atoms_20261117/decomposition_rules.json",
+    "docs/analysis/llm_lookup_atoms_20261117/atoms.jsonl",
+    "docs/analysis/llm_lookup_atoms_20261117/parent_coverage.jsonl",
+    "docs/analysis/llm_lookup_atoms_20261117/assessment_manifest.json",
+    "docs/analysis/llm_lookup_atoms_20261117/generation.md",
+    "docs/governance/build_manifests/CH-lookup-assertion-classes-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-assertion-classes-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Remove only the new assertion-class documents, atomization directory, this change's manifests and its appended session entry. Preserve original inventory, source and concurrent changes."
+}

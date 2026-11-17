@@ -1,0 +1,34 @@
+{
+  "change_id": "CH-lookup-assertion-classes-20261117",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/governance/llm_lookup_assertion_classes.json",
+    "docs/governance/llm_lookup_assertion_classes.md",
+    "docs/analysis/llm_lookup_atoms_20261117/README.md",
+    "docs/analysis/llm_lookup_atoms_20261117/decomposition_rules.json",
+    "docs/analysis/llm_lookup_atoms_20261117/atoms.jsonl",
+    "docs/analysis/llm_lookup_atoms_20261117/parent_coverage.jsonl",
+    "docs/analysis/llm_lookup_atoms_20261117/assessment_manifest.json",
+    "docs/analysis/llm_lookup_atoms_20261117/generation.md",
+    "docs/governance/build_manifests/CH-lookup-assertion-classes-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-assertion-classes-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "impact_validation": "APPROVED",
+  "structural_validation": "PASS; eight negative controls rejected; 26,254 parents, 104,085 unique atoms, 104,447 lineage links.",
+  "scope": "Declarative lookup class registration and requirement atomization only. Denominator NOT_FROZEN; semantic assessment NOT_ASSESSED. No runtime or agent bootloader changes.",
+  "documentation_validation": "Required documentation checks executed by validate-completion; no required-check failures reported.",
+  "completion_validation": "BLOCKED: undeclared existing governed changes and DOCUMENTATION_ONLY behavior-surface guard.",
+  "validation_observed_repo_state": "903b16c45220+136ada728941",
+  "independent_artifact_audit": "PASS: input/output/registry/rule hashes, all parents, exact facets, class and status constraints, reverse lineage and measured counts.",
+  "source_drift": "One source changed since original inventory: docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md. Original snapshot retained."
+}

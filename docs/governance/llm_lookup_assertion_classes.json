@@ -1,0 +1,277 @@
+{
+  "schema": "lookup-assertion-classes/v1",
+  "version": 1,
+  "authority": "docs/governance/llm_lookup_assertion_classes.md",
+  "scope": "Declarative lookup assessment registry; no SemanticGrounder, CC, FM, market concept or runtime registration.",
+  "classes": {
+    "LA-AUTHORITY": {
+      "evidence_method": "Resolve the accepted authority and decision lineage.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-STATUS": {
+      "evidence_method": "Read declared status and reconcile with activation/acceptance evidence.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-SCOPE": {
+      "evidence_method": "Establish the explicitly bounded claim scope.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-DEFINITION": {
+      "evidence_method": "Verify the accepted definition entails this component.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-IMPLEMENTATION": {
+      "evidence_method": "Inspect the exact producer/adapters and execute relevant behavior checks.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-RELATION": {
+      "evidence_method": "Resolve both endpoints and relation; verify actual reachability.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-DOMAIN": {
+      "evidence_method": "Bind this proof-domain component to definition and actual inputs.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-EQUIVALENCE": {
+      "evidence_method": "Prove exact Phi equality over the complete declared domain; require negative controls and applicable executed coverage.",
+      "mapping_method": "EXACT_PHI_EQUIVALENCE",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Sample parity, hashes, registry lookup and caller attestations alone cannot prove equality."
+    },
+    "LA-EVIDENCE": {
+      "evidence_method": "Resolve actual execution/proof records with method, scope and hashes.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-POLICY": {
+      "evidence_method": "Establish the accepted trigger and permitted or prohibited conclusion.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-DESIGN": {
+      "evidence_method": "Bind an accepted design requirement to symbols and evidence.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-DEBT": {
+      "evidence_method": "Identify unresolved component and its required remedy.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    },
+    "LA-COVERAGE": {
+      "evidence_method": "Independently reconcile completeness of the specified finite set.",
+      "mapping_method": "AUTHORITY_TO_COMPONENT_ENTAILMENT",
+      "checks": {
+        "discovery": "REQUIRED",
+        "meaning": "REQUIRED",
+        "mapping": "REQUIRED",
+        "composition": "REQUIRED",
+        "freshness": "REQUIRED"
+      },
+      "required_evidence": [
+        "authority_reference",
+        "source_hashes",
+        "method",
+        "scope_or_domain",
+        "result"
+      ],
+      "limits": "Reference existence alone is insufficient; verify this predicate's entailment. Set-valued slots require complete member inventories."
+    }
+  },
+  "states": [
+    "NOT_ASSESSED",
+    "BLOCKED",
+    "FAILED",
+    "VERIFIED",
+    "NOT_APPLICABLE_WITH_DECISION"
+  ],
+  "applicability": {
+    "default": "REQUIRED",
+    "not_applicable_requires": [
+      "independent_reviewer",
+      "reason",
+      "source_reference",
+      "scope",
+      "decision_hash"
+    ],
+    "unbound_mapping": "Do not assert an unregistered binding. Retain conditional equality obligation pending independent applicability review.",
+    "non_executable": "Use the class entailment method for all five checks; no invented Phi proof.",
+    "deprecated_or_inactive": "Preserve historical-scope obligations; status cannot erase a question."
+  },
+  "sgr": "Missing thresholds/weights remain blocking for mapping admission. This registry does not set them.",
+  "scope_limits": "Classes define evidence requirements; object values and applicability remain unassessed."
+}

@@ -1,0 +1,16 @@
+{
+  "change_id": "CH-llm-lookup-closure-design-20261117",
+  "objective": "Prepare a documentation-only design and future shared agent instruction contract for 100 percent evidenced lookup closure. Do not replace CLAUDE.md or AGENTS.md and do not implement semantic machinery.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "docs/implementation_plan/llm-lookup-closure-contract-2026-11-17.md",
+    "docs/governance/build_manifests/CH-llm-lookup-closure-design-20261117.impact.json",
+    "docs/governance/build_manifests/CH-llm-lookup-closure-design-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "design_parameters": "Artifact-type SGR thresholds and weights require later registration. They do not block drafting; they block future mapping admission when absent.",
+  "concurrent_workspace_boundary": "Existing staged and unstaged changes are outside this task. The global completion validator may reject the dirty workspace; do not broaden this manifest to claim those changes.",
+  "rollback_boundary": "Remove only this task's new document and manifests and its appended session entry; preserve all pre-existing work."
+}

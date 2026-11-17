@@ -1,0 +1,64 @@
+{
+  "change_id": "CH-lookup-set-expansion-20261117",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/llm_lookup_expansion_20261117/README.md",
+    "docs/analysis/llm_lookup_expansion_20261117/review.md",
+    "docs/analysis/llm_lookup_expansion_20261117/template_review.json",
+    "docs/analysis/llm_lookup_expansion_20261117/amended_rules.json",
+    "docs/analysis/llm_lookup_expansion_20261117/amendments.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/parent_amendments.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/set_requirements.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/members.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/member_obligations.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/manifest.json",
+    "docs/analysis/llm_lookup_expansion_20261117/generation.md",
+    "docs/governance/build_manifests/CH-lookup-set-expansion-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-set-expansion-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "impact_validation": "APPROVED",
+  "scope": "Documentation-owned template review and bounded set expansion only. Original snapshots retained. No source code, agent bootloader, runtime/config registry or test edits.",
+  "semantic_verification": "NOT_ASSESSED",
+  "denominator_status": "NOT_FROZEN",
+  "lookup_closure": "UNMEASURED",
+  "validation_observed_repo_state": "903b16c45220+8f40d5deb60b",
+  "documentation_validation": "Required documentation checks executed by construction_protocol validate-completion; no required-check failures reported.",
+  "completion_validation": "BLOCKED by undeclared pre-existing governed changes and DOCUMENTATION_ONLY behavior-surface guard.",
+  "template_review": {
+    "groups": 55,
+    "amended_groups": 36,
+    "independent_signoff": "PENDING",
+    "parent_instance_signoff": "PENDING"
+  },
+  "expansion": {
+    "effective_requirement_atoms": 130285,
+    "set_requirements": 74258,
+    "expanded_sets": 18558,
+    "member_observations": 64255,
+    "unresolved_sets": 53524,
+    "empty_declared_projections": 2164,
+    "source_blocked_sets": 12
+  },
+  "structural_validation": "PASS; eight negative controls rejected.",
+  "separate_artifact_audit": {
+    "result": "PASS",
+    "source_observations_checked": 64255,
+    "ast_observations_checked": 52170,
+    "declared_projection_membership": "ALL_ENUMERATED_PROJECTIONS_MATCH",
+    "scope": "Separate implementation in the same session; not independent semantic signoff."
+  },
+  "source_drift": [
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md"
+  ],
+  "source_path_reconciliation": "No added or removed src Python paths relative to original inventory; sources remain a content-hashed non-atomic snapshot."
+}

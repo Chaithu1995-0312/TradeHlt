@@ -1,0 +1,31 @@
+{
+  "change_id": "CH-lookup-set-expansion-20261117",
+  "objective": "Review all 55 candidate decomposition template groups, repair omitted acceptance and tuple relationships, and expand set requirements with hashed source observations and explicit completeness residuals. Preserve original snapshots; do not freeze or certify lookup closure.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "change_class_rationale": "Documentation-owned audit artifacts only. No runtime, instruction bootloader, code, tests, config or semantic identities changed.",
+  "affected_files": [
+    "docs/analysis/llm_lookup_expansion_20261117/README.md",
+    "docs/analysis/llm_lookup_expansion_20261117/review.md",
+    "docs/analysis/llm_lookup_expansion_20261117/template_review.json",
+    "docs/analysis/llm_lookup_expansion_20261117/amended_rules.json",
+    "docs/analysis/llm_lookup_expansion_20261117/amendments.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/parent_amendments.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/set_requirements.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/members.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/member_obligations.jsonl",
+    "docs/analysis/llm_lookup_expansion_20261117/manifest.json",
+    "docs/analysis/llm_lookup_expansion_20261117/generation.md",
+    "docs/governance/build_manifests/CH-lookup-set-expansion-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-set-expansion-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this new expansion directory, this change's manifests and appended session entry. Preserve all prior snapshots and concurrent changes."
+}

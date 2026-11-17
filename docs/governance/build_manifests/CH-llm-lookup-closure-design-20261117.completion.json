@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-llm-lookup-closure-design-20261117",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": [
+    "docs/implementation_plan/llm-lookup-closure-contract-2026-11-17.md",
+    "docs/governance/build_manifests/CH-llm-lookup-closure-design-20261117.impact.json",
+    "docs/governance/build_manifests/CH-llm-lookup-closure-design-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "documentation_checks_result": "17 passed, 1 warning (43 stale finding dates); targeted run exit 0.",
+  "impact_validation_result": "APPROVED",
+  "completion_validation_result": "BLOCKED: undeclared existing governed changes and DOCUMENTATION_ONLY behavior-surface guard. No required-check failure was reported by validate-completion.",
+  "validation_observed_repo_state": "903b16c45220+f4f154a3faf1",
+  "state_binding_note": "Observed before final audit-metadata/session-log updates; no current whole-workspace completion certification claimed.",
+  "scope": "Documentation artifact only; no semantic infrastructure implementation or instruction-file replacement.",
+  "workspace_limit": "Pre-existing concurrent source/config/test changes are not declared as this task's work. Whole-workspace validation is expected to identify them."
+}

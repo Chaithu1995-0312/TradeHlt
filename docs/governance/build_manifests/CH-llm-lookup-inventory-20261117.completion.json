@@ -1,0 +1,36 @@
+{
+  "change_id": "CH-llm-lookup-inventory-20261117",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/implementation_plan/llm-lookup-closure-review-2026-11-17.md",
+    "docs/analysis/llm_lookup_inventory_20261117/README.md",
+    "docs/analysis/llm_lookup_inventory_20261117/generation.md",
+    "docs/analysis/llm_lookup_inventory_20261117/universe.jsonl",
+    "docs/analysis/llm_lookup_inventory_20261117/assertions.jsonl",
+    "docs/analysis/llm_lookup_inventory_20261117/snapshot.json",
+    "docs/governance/build_manifests/CH-llm-lookup-inventory-20261117.impact.json",
+    "docs/governance/build_manifests/CH-llm-lookup-inventory-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "impact_validation": "APPROVED",
+  "documentation_checks": "17 passed, 1 warning (43 stale finding dates).",
+  "completion_validation": "BLOCKED by undeclared pre-existing governed changes and DOCUMENTATION_ONLY behavior-surface guard; no required-check failure reported.",
+  "validation_observed_repo_state": "903b16c45220+39e91de82d79",
+  "candidate_inventory_counts": {
+    "subjects": 11264,
+    "assertion_obligations": 26254,
+    "source_hashes": 1386
+  },
+  "inventory_diagnostics": "No source hash changes detected during extraction, no AST parse errors. Candidate denominator and all assertions remain unassessed; no closure percentage claimed.",
+  "scope": "Contract review and candidate assertion inventory only. No runtime, config, concept mapping or instruction-file changes. Existing source changes remain outside this task.",
+  "inventory_integrity": "PASS: unique IDs, subject references, row counts, output hashes and unassessed states checked independently."
+}

@@ -1,0 +1,43 @@
+{
+  "change_id": "CH-lookup-representation-v2-20261117",
+  "objective": "Resolve nine representation-schema deferrals with typed, finite source-bound records; retain a content-addressed source archive, reconcile original subjects without dropping obligations, and obtain separate representation/snapshot review before seeking semantic completeness approval. Preserve the initial seal and address a pre-admission schema repair via a new sealed profile overlay; keep all runtime source bytes unchanged from its retained parent.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "change_class_rationale": "Assessment documentation, JSON schemas, conformance data and a retained source archive only. No runtime source, production config, semantic concepts, tests or bootloader instructions edited.",
+  "affected_files": [
+    "docs/analysis/llm_lookup_representation_v2_20261117/README.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_contract.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_decisions.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/representation_schema.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/external_vocab_registry.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/conformance_source.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/source_snapshot.zip",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_manifest.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/source_snapshot_v2_1.zip",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_manifest_v2_1.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/active_snapshot.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_reconciliation.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/subject_reconciliation.jsonl",
+    "docs/analysis/llm_lookup_representation_v2_20261117/snapshot_indexes.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/domains_v2.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/universe_contracts_v2.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/collection_bindings_v2.jsonl",
+    "docs/analysis/llm_lookup_representation_v2_20261117/conformance_records.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/validation.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/review_packet.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/review_decisions.json",
+    "docs/analysis/llm_lookup_representation_v2_20261117/generation.md",
+    "docs/analysis/llm_lookup_representation_v2_20261117/manifest.json",
+    "docs/governance/build_manifests/CH-lookup-representation-v2-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-representation-v2-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this versioned representation/snapshot package, its manifests and appended session log. Preserve prior packets and all concurrent work. Sealed snapshot bytes are never overwritten; revisions use a new package."
+}

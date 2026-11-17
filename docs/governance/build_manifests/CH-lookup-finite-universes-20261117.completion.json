@@ -1,0 +1,89 @@
+{
+  "change_id": "CH-lookup-finite-universes-20261117",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/llm_lookup_universes_20261117/README.md",
+    "docs/analysis/llm_lookup_universes_20261117/universe_contracts.json",
+    "docs/analysis/llm_lookup_universes_20261117/source_manifest.json",
+    "docs/analysis/llm_lookup_universes_20261117/domains.json",
+    "docs/analysis/llm_lookup_universes_20261117/anchors.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/family_coverage.json",
+    "docs/analysis/llm_lookup_universes_20261117/collection_bindings.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/review_packet.md",
+    "docs/analysis/llm_lookup_universes_20261117/review_decisions.json",
+    "docs/analysis/llm_lookup_universes_20261117/applicability_decisions.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/manifest.json",
+    "docs/analysis/llm_lookup_universes_20261117/generation.md",
+    "docs/analysis/llm_lookup_universes_20261117/validation.json",
+    "docs/governance/build_manifests/CH-lookup-finite-universes-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-finite-universes-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "impact_validation": "APPROVED",
+  "scope": "Documentation-owned finite source carriers and independent review only. Semantic membership and lookup closure are not certified.",
+  "denominator_status": "NOT_FROZEN",
+  "lookup_closure": "UNMEASURED",
+  "work_product_status": "REVIEWED_CANDIDATE_PACKET",
+  "independent_reviewer_task": "/root/independent_universe_review",
+  "review_file_sha256": "41d4458d56e19d64a15b6cd5b2474d773defe273e083ce1d8ec068ed1c6204e9",
+  "canonical_review_sha256": "41a17c7eabfc0b1b6c11cab0f87b14c5fb62c66f4bece4240f48a90107b22a0a",
+  "decision_application_sha256": "ba3a279f094da66edc41eaffcd377cf61cca9a458a10fb9dc14d80bac608029a",
+  "counts": {
+    "families": 48,
+    "finite_carrier_approved": 39,
+    "finite_carrier_deferred": 9,
+    "semantic_completeness_deferred": 48,
+    "applicability_strata": 129,
+    "collections_required": 74258,
+    "collections_not_applicable": 0,
+    "collections_removed": 0
+  },
+  "validation": {
+    "packet_structural_controls": 8,
+    "independent_controls": 8,
+    "application_controls": 6,
+    "decision_hashes_verified": 177,
+    "reviewed_input_hashes_verified": 22,
+    "result": "PASS for structural provenance and obligation retention only"
+  },
+  "source_freshness": {
+    "scope": "Pinned historical packet only. Full current-source replay not certified.",
+    "current_drift": [
+      "src/retrieval/config.py",
+      "tests/flow_review/test_frc_401.py"
+    ],
+    "original_subject_context_drift": [
+      "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md"
+    ],
+    "root_check_started_at_utc": "2026-11-17T10:41:16.277354+00:00"
+  },
+  "semantic_membership": "NOT_ASSESSED",
+  "completion_validation": "BLOCKED: existing undeclared config/source/test changes and DOCUMENTATION_ONLY behavior-surface guard. No COMPLETE claim.",
+  "artifact_sha256": {
+    "docs/analysis/llm_lookup_universes_20261117/README.md": "346c77c88ccfc679ffd15d7862ec71e289d2eef235b895d0024204f1341d463b",
+    "docs/analysis/llm_lookup_universes_20261117/universe_contracts.json": "1927af52b04b30198d0fb1121f7df71427ef0c2ce37dd38c2b1fbd7acac76396",
+    "docs/analysis/llm_lookup_universes_20261117/source_manifest.json": "9fe13bee86cf5485752a3934109d7858d600275fec2a69ad5aaae3a03df85280",
+    "docs/analysis/llm_lookup_universes_20261117/domains.json": "7f7f6e4f6b8ce8e3dbebbca8550b895ae38b5caac88ec59677e17d45dfe800a9",
+    "docs/analysis/llm_lookup_universes_20261117/anchors.jsonl": "c471bf234af157a97c66090832191656387ae709e6b3e8155eb7abba4557d182",
+    "docs/analysis/llm_lookup_universes_20261117/family_coverage.json": "d7bbdcea55d2eee60039921731f07584f04533273eb4dbf384ff1326933fb41b",
+    "docs/analysis/llm_lookup_universes_20261117/collection_bindings.jsonl": "f75ef0f7ee3ddc966e69d31d5ab8ae745dabeee74373d29bf47b68d53de5e87c",
+    "docs/analysis/llm_lookup_universes_20261117/review_packet.md": "08eb0bab3629aed69f085553fdabf517293f4b2322be418d4398a884bed875e0",
+    "docs/analysis/llm_lookup_universes_20261117/review_decisions.json": "41d4458d56e19d64a15b6cd5b2474d773defe273e083ce1d8ec068ed1c6204e9",
+    "docs/analysis/llm_lookup_universes_20261117/applicability_decisions.jsonl": "ba3a279f094da66edc41eaffcd377cf61cca9a458a10fb9dc14d80bac608029a",
+    "docs/analysis/llm_lookup_universes_20261117/manifest.json": "ed85a3e05c9a94fa31559b25d496f54fcb9058b00a6faba44e65347e07ae0998",
+    "docs/analysis/llm_lookup_universes_20261117/generation.md": "99b435e700f5c3ad8b90f9b9da8a1f5f29eede9f9be1a05795586314101baf28",
+    "docs/analysis/llm_lookup_universes_20261117/validation.json": "01f459dfde9a97380f5e001d7de93d0e7170be8c0893acdcfdfddd8be2eb57df"
+  },
+  "validation_observed_repo_state": "83664397a924+21c87ffff826",
+  "documentation_validation": "17 passed, 1 warning in 5.55s; required documentation targets executed by construction_protocol.validate_completion.",
+  "independent_review_scope": "Separate reviewer; first historical full-source replay passed. Later concurrent drift invalidated current-source replay; decisions preserved for pinned packet only."
+}

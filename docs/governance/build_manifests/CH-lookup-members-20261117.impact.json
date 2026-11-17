@@ -1,0 +1,37 @@
+{
+  "change_id": "CH-lookup-members-20261117",
+  "objective": "Enumerate snapshot-bound members and code witnesses, attach proofs and omissions, seek separate scoped completeness review, and maintain the user-requested HTML task-lifecycle tracker. No denominator freeze or runtime truth promotion.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "change_class_rationale": "Audit documentation/data only; no runtime source, configs, accepted market meanings, bootloader or production gate edits. No verified receipts or Phi admission capabilities are issued.",
+  "affected_files": [
+    "docs/analysis/llm_lookup_members_20261117/README.md",
+    "docs/analysis/llm_lookup_members_20261117/membership_methods.json",
+    "docs/analysis/llm_lookup_members_20261117/source_members.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/syntax_witnesses.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/collection_coverage.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/source_scope_proofs.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/family_summary.json",
+    "docs/analysis/llm_lookup_members_20261117/omission_debts.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/pilot_annotations.json",
+    "docs/analysis/llm_lookup_members_20261117/pilot_source_coverage.json",
+    "docs/analysis/llm_lookup_members_20261117/execution_evidence.json",
+    "docs/analysis/llm_lookup_members_20261117/validation.json",
+    "docs/analysis/llm_lookup_members_20261117/review_packet.md",
+    "docs/analysis/llm_lookup_members_20261117/review_decisions.json",
+    "docs/analysis/llm_lookup_members_20261117/generation.md",
+    "docs/analysis/llm_lookup_members_20261117/manifest.json",
+    "docs/governance/build_manifests/CH-lookup-members-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-members-20261117.completion.json",
+    "assistant_project.md",
+    "docs/analysis/llm-lookup-closure-progress-2026-11-17.html"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this versioned member/review packet, its manifests and its appended log. Preserve immutable archives, previous packets and concurrent changes."
+}

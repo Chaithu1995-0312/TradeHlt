@@ -1,0 +1,27 @@
+{
+  "change_id": "CH-lookup-call-sites-20261117",
+  "objective": "Continue T08 with a retained-snapshot AST call/import inventory, explicit lexical-name candidate indices, module collection proofs and unresolved caller/dynamic-dispatch debts; update the HTML lifecycle after independent scoped review.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "change_class_rationale": "Versioned assessment documentation only. Python replay recipe is documentation, not an installed script. No runtime/config/bootloader edits, accepted semantic mappings, Phi claims or denominator freeze.",
+  "affected_files": [
+    "docs/analysis/llm_lookup_calls_20261117/README.md",
+    "docs/analysis/llm_lookup_calls_20261117/generation.md",
+    "docs/analysis/llm_lookup_calls_20261117/call_sites.jsonl",
+    "docs/analysis/llm_lookup_calls_20261117/import_sites.jsonl",
+    "docs/analysis/llm_lookup_calls_20261117/name_index.json",
+    "docs/analysis/llm_lookup_calls_20261117/module_proofs.jsonl",
+    "docs/analysis/llm_lookup_calls_20261117/collection_coverage.jsonl",
+    "docs/analysis/llm_lookup_calls_20261117/omission_debts.jsonl",
+    "docs/analysis/llm_lookup_calls_20261117/validation.json",
+    "docs/analysis/llm_lookup_calls_20261117/summary.json",
+    "docs/analysis/llm_lookup_calls_20261117/manifest.json",
+    "docs/analysis/llm_lookup_calls_20261117/review_decisions.json",
+    "docs/analysis/llm-lookup-closure-progress-2026-11-17.html",
+    "docs/governance/build_manifests/CH-lookup-call-sites-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-call-sites-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "rollback_boundary": "Only this new audit packet, its change manifests, its HTML event and appended session entry. Preserve prior sealed packets and concurrent work."
+}

@@ -1,0 +1,33 @@
+{
+  "change_id": "CH-lookup-finite-universes-20261117",
+  "objective": "Define and enumerate finite candidate universes for unresolved lookup collection families; preserve semantic residuals and seek separately authored completeness and applicability decisions. Do not freeze, shrink or score the denominator.",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "change_class_rationale": "Documentation-owned lookup assessment contracts, finite-source inventories and review artifacts only; no runtime, semantic concept, bootloader, config, source or test changes.",
+  "affected_files": [
+    "docs/analysis/llm_lookup_universes_20261117/README.md",
+    "docs/analysis/llm_lookup_universes_20261117/universe_contracts.json",
+    "docs/analysis/llm_lookup_universes_20261117/source_manifest.json",
+    "docs/analysis/llm_lookup_universes_20261117/domains.json",
+    "docs/analysis/llm_lookup_universes_20261117/anchors.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/family_coverage.json",
+    "docs/analysis/llm_lookup_universes_20261117/collection_bindings.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/review_packet.md",
+    "docs/analysis/llm_lookup_universes_20261117/review_decisions.json",
+    "docs/analysis/llm_lookup_universes_20261117/applicability_decisions.jsonl",
+    "docs/analysis/llm_lookup_universes_20261117/manifest.json",
+    "docs/analysis/llm_lookup_universes_20261117/generation.md",
+    "docs/analysis/llm_lookup_universes_20261117/validation.json",
+    "docs/governance/build_manifests/CH-lookup-finite-universes-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-finite-universes-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "unknowns": [],
+  "rollback_boundary": "Remove only this new universe/review directory, this change's manifests and its appended session log. Preserve all prior snapshots and concurrent changes."
+}

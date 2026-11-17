@@ -1,0 +1,20 @@
+{
+  "change_id": "CH-llm-lookup-inventory-20261117",
+  "objective": "Review the draft lookup closure contract and generate a source-bound candidate universe and required-assertion inventory. Documentation and audit artifacts only; no semantic mappings certified and no runtime or instruction files edited.",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "affected_files": [
+    "docs/implementation_plan/llm-lookup-closure-review-2026-11-17.md",
+    "docs/analysis/llm_lookup_inventory_20261117/README.md",
+    "docs/analysis/llm_lookup_inventory_20261117/generation.md",
+    "docs/analysis/llm_lookup_inventory_20261117/universe.jsonl",
+    "docs/analysis/llm_lookup_inventory_20261117/assertions.jsonl",
+    "docs/analysis/llm_lookup_inventory_20261117/snapshot.json",
+    "docs/governance/build_manifests/CH-llm-lookup-inventory-20261117.impact.json",
+    "docs/governance/build_manifests/CH-llm-lookup-inventory-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "required_checks_ack": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "unknowns": [],
+  "limits": "The candidate denominator is not a reviewed repository-wide denominator. Dynamic reachability, prose atoms and external semantics remain explicit scope gaps. Existing concurrent code changes are outside this task.",
+  "rollback_boundary": "Remove only this review, inventory artifact directory and change manifests, and this task's appended log entry. Preserve pre-existing changes."
+}

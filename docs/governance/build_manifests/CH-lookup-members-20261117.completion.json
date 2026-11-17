@@ -1,0 +1,134 @@
+{
+  "change_id": "CH-lookup-members-20261117",
+  "change_classes": [
+    "DOCUMENTATION_ONLY"
+  ],
+  "declared_files": [
+    "docs/analysis/llm_lookup_members_20261117/README.md",
+    "docs/analysis/llm_lookup_members_20261117/membership_methods.json",
+    "docs/analysis/llm_lookup_members_20261117/source_members.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/syntax_witnesses.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/collection_coverage.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/source_scope_proofs.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/family_summary.json",
+    "docs/analysis/llm_lookup_members_20261117/omission_debts.jsonl",
+    "docs/analysis/llm_lookup_members_20261117/pilot_annotations.json",
+    "docs/analysis/llm_lookup_members_20261117/pilot_source_coverage.json",
+    "docs/analysis/llm_lookup_members_20261117/execution_evidence.json",
+    "docs/analysis/llm_lookup_members_20261117/validation.json",
+    "docs/analysis/llm_lookup_members_20261117/review_packet.md",
+    "docs/analysis/llm_lookup_members_20261117/review_decisions.json",
+    "docs/analysis/llm_lookup_members_20261117/generation.md",
+    "docs/analysis/llm_lookup_members_20261117/manifest.json",
+    "docs/governance/build_manifests/CH-lookup-members-20261117.impact.json",
+    "docs/governance/build_manifests/CH-lookup-members-20261117.completion.json",
+    "assistant_project.md",
+    "docs/analysis/llm-lookup-closure-progress-2026-11-17.html"
+  ],
+  "checks_executed": [
+    "tests/test_current_findings.py",
+    "tests/test_doc_citations.py",
+    "tests/test_topic_docs.py"
+  ],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "scope": "Documentation assessment and HTML lifecycle tracker; no runtime/bootloader changes by this task. Independent decision is recorded separately.",
+  "denominator_status": "NOT_FROZEN",
+  "lookup_closure": "UNMEASURED",
+  "impact_validation": "APPROVED",
+  "construction_validation": {
+    "passed": false,
+    "problems": [
+      "UNDECLARED governed surfaces changed: ['configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json', 'src/config_layer/crt_entry_margin.py', 'src/config_layer/crt_transition_timing.py', 'src/config_layer/expansion_geometry.py']",
+      "DOCUMENTATION_ONLY manifest but behavior surfaces changed: ['src/config_layer/expansion_geometry.py', 'configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json', 'src/config_layer/crt_entry_margin.py', 'src/config_layer/crt_transition_timing.py']"
+    ],
+    "detail": {
+      "undeclared_changed_files": [
+        "configs/research/measurement_contracts/instances/MC-CTXATTR-XAUUSD-M15-V1.json",
+        "src/config_layer/crt_entry_margin.py",
+        "src/config_layer/crt_transition_timing.py",
+        "src/config_layer/expansion_geometry.py"
+      ],
+      "script_declared": [],
+      "repo_state_hash_now": "dbaf9211c25d+ecc2dbe859fc",
+      "required_checks": [
+        "tests/test_current_findings.py",
+        "tests/test_doc_citations.py",
+        "tests/test_topic_docs.py"
+      ],
+      "checks_result": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n17 passed, 1 warning in 9.21s"
+    }
+  },
+  "html_validation": {
+    "desktop_mobile_browser_smoke": "PASS",
+    "filter_search": "PASS",
+    "audit_export": "PASS",
+    "evidence_links": "PASS",
+    "page_errors": [],
+    "final_task_statuses": {
+      "done": 9,
+      "in_progress": 1,
+      "pending": 4
+    },
+    "review_task_status": "DONE",
+    "full_semantic_completeness": "DEFER_ALL_48"
+  },
+  "work_product_status": "INITIAL_MEMBER_BATCH_REVIEWED_AND_HTML_UPDATED",
+  "independent_review": {
+    "review_file_sha256": "4b677536f3495e19ba3a37511e5e780371c010575ab0cdd8619ef365df5ef15f",
+    "canonical_review_sha256": "eee60129e0ef8f11762a1cd72b13269864987bdf9d7d911e1c167554263134e1",
+    "verified_decision_hashes": 58,
+    "verified_input_hashes": 20,
+    "summary": {
+      "families": 48,
+      "source_projection_approve": 11,
+      "source_projection_defer": 37,
+      "unchanged_original_question_completeness_defer": 48,
+      "required_collections": 74258,
+      "source_records_checked": 6307,
+      "syntax_witnesses_checked": 24360,
+      "source_component_proofs_checked": 21857,
+      "omission_items": 120,
+      "pilot_units": 31,
+      "pilot_proposed_fragments": 108,
+      "pilot_typed_explicit_normative_requirements": 47,
+      "bounded_execution_cases": 9,
+      "verified_truth_rows": 0,
+      "denominator_status": "NOT_FROZEN",
+      "lookup_closure": "UNMEASURED"
+    },
+    "independent_general_controls": 14,
+    "independent_pilot_controls": 9,
+    "scope": "Bounded declaration/lexical/normative/observational projections; no original semantic family approved."
+  },
+  "remaining_semantic_blockers": [
+    "Every unchanged original semantic family remains incomplete or unproved; selected declaration/lexical projections cannot replace it.",
+    "Actual producers, readers, aliases, defaults, globals/closures/state/effects, runtime activation and dynamic/generated instances require evidence.",
+    "Per-term grounding, controlled atomic predicates, qualifier graphs, accepted sentence boundaries and the rest of the prose corpus remain unenumerated.",
+    "Typed requirement-to-symbol/identity/reader/evidence bindings, accepted history and full execution/Phi evidence remain open.",
+    "CI/workflow/hook/strategy and unavailable historical source scopes require retention before absence/currentness claims.",
+    "Any nonempty receipt issuer/admission profile requires separate review; no PAID, REVIEWED, VERIFIED or accepted-external capability is created."
+  ],
+  "execution_evidence_limit": "blocking_unknown dict repr order changes under sorted-JSON persistence; boolean and structured unknown payload reproduce, byte-identical diagnostic order is not approved.",
+  "artifact_sha256": {
+    "docs/analysis/llm_lookup_members_20261117/README.md": "da0e9deaf699eaae914c5b9902e52459d09db43d7f1a2aacae7110dea7096f06",
+    "docs/analysis/llm_lookup_members_20261117/membership_methods.json": "6298884191cb55934c3bb3f0c3f2f9fb80790221372e8d518a2503ecc19197d6",
+    "docs/analysis/llm_lookup_members_20261117/source_members.jsonl": "23f0406d638a70773d3ce3f9b48d459613dd1388858890deff210e217816d762",
+    "docs/analysis/llm_lookup_members_20261117/syntax_witnesses.jsonl": "03d084e1a1973cd6c45d8c5b437c0163830a4461d30efe9b8199d5f32c6b1f9b",
+    "docs/analysis/llm_lookup_members_20261117/collection_coverage.jsonl": "ce860f28202a4f8c6d56beda6f861679bf77d75898599ec315f77d5fd5d98a50",
+    "docs/analysis/llm_lookup_members_20261117/source_scope_proofs.jsonl": "1c22042130e5208c1118e89cd676c6f1d090ce0b16a089928beeb9f7bf1dc858",
+    "docs/analysis/llm_lookup_members_20261117/family_summary.json": "5ac672eebb4ed5bcef73e0519d0902a6525ef97bcd89c94296bb9ce0290187d0",
+    "docs/analysis/llm_lookup_members_20261117/omission_debts.jsonl": "d1a609a4dbaa8aa87f62b4a1479a5ae379ca0dc703d59008f66464c365825fe3",
+    "docs/analysis/llm_lookup_members_20261117/pilot_annotations.json": "b50fc06d4bdc62e746957ac625e7df41540e9b4be55246fd33a7099dda3352ef",
+    "docs/analysis/llm_lookup_members_20261117/pilot_source_coverage.json": "2b9edf523ee90a7768a5e25a706e07866daa9555d572d894d4569af1562f6858",
+    "docs/analysis/llm_lookup_members_20261117/execution_evidence.json": "6b6cc079b7bddf897a0fc2b518bd026e6c3711fa5bb51e914c4dc2d7422c906c",
+    "docs/analysis/llm_lookup_members_20261117/validation.json": "3550797a6ee023c9a7d15d17aa778bdacd632ef62e97649afae7db83dc3b7d1c",
+    "docs/analysis/llm_lookup_members_20261117/review_packet.md": "9bfa9da7886167a8eecd245f74793303ea4e366aab7e7999b3d7b1d5e270e9ac",
+    "docs/analysis/llm_lookup_members_20261117/review_decisions.json": "4b677536f3495e19ba3a37511e5e780371c010575ab0cdd8619ef365df5ef15f",
+    "docs/analysis/llm_lookup_members_20261117/generation.md": "6d0cad58592c198cde1aef03a6a3550f36fb3fa6ead98de3d37033922e67be66",
+    "docs/analysis/llm_lookup_members_20261117/manifest.json": "c84985e4f4c90f23379a6a45be0649c06414690b6bf9a229bc81bdf1eb553aff",
+    "docs/governance/build_manifests/CH-lookup-members-20261117.impact.json": "c36722ad67234274ce413f09dbea75bc415c6256de65a6f7731226c4b80b99e2",
+    "assistant_project.md": "259b0d65aeb9600b702f904c9ecd345efa2037a41fa4903f2605e929de9b669b",
+    "docs/analysis/llm-lookup-closure-progress-2026-11-17.html": "07a537fdeec0b02beb8de65bead2f47a7d48ac30d6915fec06489ba9aaac5bc5"
+  }
+}
