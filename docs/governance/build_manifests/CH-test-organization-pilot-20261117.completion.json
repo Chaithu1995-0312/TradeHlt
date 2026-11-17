@@ -1,0 +1,28 @@
+{
+  "change_id": "CH-test-organization-pilot-20261117",
+  "change_classes": ["DOCUMENTATION_ONLY"],
+  "declared_files": [
+    "tests/research/test_rare_zone_context_filter_eval.py",
+    "tests/research/test_rare_zone_detection_eval.py",
+    "tests/research/test_rare_zone_fa_characterization.py",
+    "tests/research/test_boundary_hypothesis_eval.py",
+    "tests/research/test_displacement_zone_event_study.py",
+    "tests/research/test_crt_zone_crosstab.py",
+    "tests/README.md",
+    "docs/reference/testing.md",
+    "docs/CODEBASE_SEMANTIC_NAMES.md",
+    "docs/implementation_plan/test-organization-implementation-plan-2026-11-17.md",
+    "docs/implementation_plan/test-organization-migration-record.md",
+    "docs/governance/build_manifests/CH-test-organization-pilot-20261117.impact.json",
+    "docs/governance/build_manifests/CH-test-organization-pilot-20261117.completion.json",
+    "assistant_project.md"
+  ],
+  "checks_executed": ["tests/test_current_findings.py", "tests/test_doc_citations.py", "tests/test_topic_docs.py"],
+  "repo_state_hash": "PENDING",
+  "completion_status": "BLOCKED",
+  "documentation_checks_result": "17 passed, 1 warning; targeted run exit 0.",
+  "pilot_parity_result": "8 collected / 8 passed before and after; node IDs identical after tests/ -> tests/research/ prefix normalization.",
+  "impact_validation_result": "APPROVED",
+  "completion_validation_result": "BLOCKED: undeclared governed and behavior surfaces changed by other concurrent work (src/, configs/, scripts/analysis/). Not this task's changes.",
+  "workspace_limit": "Pre-existing concurrent source/config/test changes are not declared as this task's work. Whole-workspace validation is expected to identify them."
+}
