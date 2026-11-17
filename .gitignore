@@ -98,3 +98,7 @@ scripts (*).zip
 /H-SECONDLOW-002_Complete_Package/results/
 /src/logs/
 /src/runtime/results/
+
+# --- Playwright MCP browser output (2026-11-18) ---
+# Ignoring does not untrack files already committed under it.
+/.playwright-mcp/
