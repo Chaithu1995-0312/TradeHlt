@@ -107,7 +107,7 @@ class S15StructureMomentum(BaseStrategy):
             hist["atr"].clear()
             hist["momentum_score"].clear()
         hist["ts"] = ts
-        hist["atr"].append(f("atr"))
+        hist["atr"].append(f("atr_relative"))
         hist["momentum_score"].append(f("momentum_score"))
         if len(hist["atr"]) < self._band_bars():
             return self._no_trade("RANGING")
@@ -115,7 +115,7 @@ class S15StructureMomentum(BaseStrategy):
             self._magnitude_code("body_commitment", f("body_ratio")),
             self._magnitude_code("momentum_magnitude", f("momentum_score"), list(hist["momentum_score"]),
                                  as_of_index=len(hist["momentum_score"]) - 1, window=self._band_bars()),
-            self._magnitude_code("atr_magnitude", f("atr"), list(hist["atr"]),
+            self._magnitude_code("atr_magnitude", f("atr_relative"), list(hist["atr"]),
                                  as_of_index=len(hist["atr"]) - 1, window=self._band_bars()),
         )
         mins = (int(cfg["min_body_band"]), int(cfg["min_momentum_band"]), int(cfg["min_atr_band"]))

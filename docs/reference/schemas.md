@@ -1652,10 +1652,10 @@ is not authenticity, position closure or production approval.
 
 ## FM structural alignment — 2026-11-02
 
-Current feature schema: 12.0, 79 vector slots (12.0 on 2026-11-17 renamed two slots and re-ruled sideways, F-134; 10.0 -> 11.0 on 2026-11-17 changed the rule of seven slots to the common meaning of their names, F-133; names and order unchanged). Meaning/definition hashes are required in addition to width/name order. MT5_BAR_TICK_COUNT is FM-089 v2; Last-deal volume, real bar volume, point spread and price spread remain distinct. Historical models are not automatically compatible.
+Current feature schema: 13.0, 79 vector slots (13.0 on 2026-11-17 renamed `atr` to `atr_relative`, F-135; 12.0 on 2026-11-17 renamed two slots and re-ruled sideways, F-134; 10.0 -> 11.0 on 2026-11-17 changed the rule of seven slots to the common meaning of their names, F-133; names and order unchanged). Meaning/definition hashes are required in addition to width/name order. MT5_BAR_TICK_COUNT is FM-089 v2; Last-deal volume, real bar volume, point spread and price spread remain distinct. Historical models are not automatically compatible.
 ### CRT setup handover extension
 
-Current feature schema is `12.0` with 79 slots. Same width does not preserve old
+Current feature schema is `13.0` with 79 slots. Same width does not preserve old
 measurement meaning or model compatibility. Current CRT setup handover schema is
 `1.1`: its sweep record includes the frozen founding reference and range size;
 old packets without those measurements require explicit historical handling.

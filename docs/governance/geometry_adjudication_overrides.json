@@ -4,6 +4,84 @@
   "match_key": "occurrence_id plus exact source_identity",
   "description": "PRIMARY stable-ID decisions: preserved existing source-reviewed classifications plus explicit reviewed amendments. Derived outputs are never used as an input to regeneration. Unreviewed expressions fail closed.",
   "records": {
+  "GEO-O-02a48ecfb1f6": {
+    "source_identity": {
+      "file": "src/features/feature_pipeline.py",
+      "enclosing_qualname": "FeaturePipeline.compute_canonical_temporal_features",
+      "target_symbol": "disp_strength",
+      "feature_candidate": "DIV(BODY,?)",
+      "rhs_fingerprint": "1d66cdc410e2"
+    },
+    "classification": {
+      "semantic_relation": "CANONICAL_EQUIVALENT",
+      "semantic_family_id": "FAM-17-FM020-DISPSTR",
+      "implementation_variant": "V-vectorized-clip",
+      "zero_range_policy": "nan_fallback",
+      "runtime_reachable": "YES",
+      "decision_reachable": "YES",
+      "research_reachable": "YES",
+      "training_reachable": "YES",
+      "artifact_reachable": "YES",
+      "test_only": "NO",
+      "reachability_evidence": "FeaturePipeline.run() feeds backtest vectors + training datasets; G5-RESOLVED: artifacts embed canonical features (rr_model/zone_registry per F-044/F-041)",
+      "evidence": "FM-020 vectorized; parity-bound",
+      "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+      "contradiction_status": "",
+      "gate5_followup": ""
+    }
+  },
+  "GEO-O-37780d39eb1b": {
+    "source_identity": {
+      "file": "tests/test_gate_intelligence.py",
+      "enclosing_qualname": "TestVolAtrBasisF109.test_absolute_scores_the_real_range_to_atr_ratio",
+      "target_symbol": "r",
+      "feature_candidate": "DIV(RANGE,?)",
+      "rhs_fingerprint": "61f3b48d31da"
+    },
+    "classification": {
+      "semantic_relation": "TEST_ORACLE",
+      "semantic_family_id": "-",
+      "implementation_variant": "V-test-fixture",
+      "zero_range_policy": "n/a",
+      "runtime_reachable": "NO",
+      "decision_reachable": "NO",
+      "research_reachable": "NO",
+      "training_reachable": "NO",
+      "artifact_reachable": "NO",
+      "test_only": "YES",
+      "reachability_evidence": "test/demo context only",
+      "evidence": "F2 / (atr*close) oracle for the F-109 absolute vol-atr basis test (auto Gate-2B stub 2026-10-01)",
+      "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+      "contradiction_status": "",
+      "gate5_followup": ""
+    }
+  },
+  "GEO-O-f3cc2c61502f": {
+    "source_identity": {
+      "file": "src/features/feature_pipeline.py",
+      "enclosing_qualname": "FeaturePipeline.compute_canonical_volatility_features",
+      "target_symbol": "volatility_ratio",
+      "feature_candidate": "DIV(RANGE,?)",
+      "rhs_fingerprint": "d6d11248a641"
+    },
+    "classification": {
+      "semantic_relation": "CANONICAL_EQUIVALENT",
+      "semantic_family_id": "FAM-18-FM024-VOLRATIO",
+      "implementation_variant": "V-vectorized-finite-unavailable",
+      "zero_range_policy": "missing/nonfinite input or nonpositive price-unit ATR -> unavailable; no neutral one",
+      "runtime_reachable": "YES",
+      "decision_reachable": "UNKNOWN",
+      "research_reachable": "UNKNOWN",
+      "training_reachable": "UNKNOWN",
+      "artifact_reachable": "UNKNOWN",
+      "test_only": "NO",
+      "reachability_evidence": "Current FeaturePipeline.run publishes the canonical column; actual downstream decision/training/export activation requires Gate-5 evidence.",
+      "evidence": "FM-024 version 2: (H-L)/(relative ATR * close). Independent units/domain tests in tests/test_feature_readiness.py and tests/test_derived_math.py; only finite admitted inputs and positive denominator define a measurement. Historical fallback-one occurrence retained.",
+      "hypothesis_comparison": "HYPOTHESIS_CONFIRMED",
+      "contradiction_status": "PRESERVED_HISTORICAL_FALLBACK_ONE_VARIANT",
+      "gate5_followup": "Gate-5: establish actual consumer/model/artifact bindings and input-version compatibility before deployment or equality claims."
+    }
+  },
   "GEO-O-0ce26a78dd5b": {
     "source_identity": {
       "file": "tests/test_equation_cards.py",

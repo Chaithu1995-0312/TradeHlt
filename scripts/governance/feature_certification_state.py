@@ -73,7 +73,7 @@ def _intended_quantities(dag: dict) -> dict[str, str]:
     # rolling indicators as descriptive IND-* / leaves; B0/B1 adjudicated ATR/RSI).
     curated = {
         "true_range": "max(high-low, |high-prev_close|, |low-prev_close|) — absolute-price true range",
-        "atr": "SMA(14) of true_range, close-relative (atr_14_raw/close) — NOT Wilder, NOT absolute (IND-001, B0/B1 F3)",
+        "atr_relative": "SMA(14) of true_range, close-relative (atr_14_raw/close) — NOT Wilder, NOT absolute (IND-001, B0/B1 F3)",
         "rsi_14": "SMA(14) gain/loss, Wilder ratio form, clipped [0,100] (IND-002, B0/B1 F4)",
         "ema_fast": "EWM(span=9, adjust=False) of close",
         "ema_slow": "EWM(span=21, adjust=False) of close",

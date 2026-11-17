@@ -31,7 +31,7 @@ _fade_short = StorySpec(
     expected_market_states=(
         "range", "ranging_trend", "compression", "session_asian", "target_hit"),
     expected_crt_states=("RANGE",),
-    expected_feature_signature=("swing_high", "swing_low", "atr", "volatility_regime"),
+    expected_feature_signature=("swing_high", "swing_low", "atr_relative", "volatility_regime"),
     expected_engine_signature={"crt": "low", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",
     expected_rr_min=1.3,  # realized R = tp_mult/sl_mult = 2.0/1.5 (wider stop on a mean-revert fade)
@@ -61,7 +61,7 @@ _fade_long = StorySpec(
     expected_market_states=(
         "range", "ranging_trend", "compression", "session_asian", "target_hit"),
     expected_crt_states=("RANGE",),
-    expected_feature_signature=("swing_high", "swing_low", "atr", "volatility_regime"),
+    expected_feature_signature=("swing_high", "swing_low", "atr_relative", "volatility_regime"),
     expected_engine_signature={"crt": "low", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",
     expected_rr_min=1.3,  # realized R = tp_mult/sl_mult = 2.0/1.5 (wider stop on a mean-revert fade)

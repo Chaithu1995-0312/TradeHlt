@@ -79,7 +79,7 @@ def test_continuous_features_partition_the_vector(enc):
         "ema_spread",
         "momentum_score",
         "body_ratio",
-        "atr",
+        "atr_relative",
         "retest_depth",
         "disp_strength",
         "close",

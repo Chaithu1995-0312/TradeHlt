@@ -14,7 +14,7 @@ def test_grid_uses_swing_prices_with_canonical_flags(grid, candle):
     features = {"swing_high": np.int8(1), "swing_low": np.int8(0),
                 "last_swing_high_price": 2700.0,
                 "last_swing_low_price": 2600.0,
-                "atr": 8.0 / candle["close"], "volatility_regime": np.int8(1),
+                "atr_relative": 8.0 / candle["close"], "volatility_regime": np.int8(1),
                 "volume_ratio": 1.0,
                 "pin_lower": 0.0, "hammer": 0.0, "pin_upper": 0.0, "shooting_star": 0.0}
     features.update({f"{k}_zone_side": 0.0 for k in _ZONE_KINDS})

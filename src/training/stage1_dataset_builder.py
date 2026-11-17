@@ -336,7 +336,7 @@ def regime_for(features: dict) -> str:
     live-trading cooldown — each training record must be labeled independently.
     """
     try:
-        atr = float(features.get("atr", _TP["regime_default_atr"]) or 0.0)
+        atr = float(features.get("atr_relative", _TP["regime_default_atr"]) or 0.0)
         # The runtime classifier reads ``trend_score``; our canonical schema
         # uses ``ma_slope_z`` (signed). Use |ma_slope_z| as proxy.
         trend_score = abs(float(features.get("ma_slope_z", _TP["regime_default_trend"]) or 0.0))

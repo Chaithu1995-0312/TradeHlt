@@ -191,7 +191,7 @@ def test_canonical_dim_is_39_and_target_slots_pinned():
     # unchanged by v4 (all precede the index-18 split)
     assert idx["ema_spread"] == 9
     assert idx["momentum_score"] == 12
-    assert idx["atr"] == 13
+    assert idx["atr_relative"] == 13
     assert idx["rsi_14"] == 15
     # moved by v4
     assert idx["macd_hist_raw"] == 18 and idx["macd_hist_z"] == 19   # the split
@@ -212,10 +212,10 @@ def test_legacy_formula_strings_pinned():
     """
     ont = fr.load_ontology()
     assert ont["derived_metrics"]["ema_spread"]["formula"].startswith(
-        "(ema_fast - ema_slow) / atr if atr>0 else nan"
+        "(ema_fast - ema_slow) / atr_relative if atr_relative>0 else nan"
     )
     assert ont["derived_metrics"]["momentum_score"]["formula"].startswith(
-        "close_delta / atr if atr>0 else nan"
+        "close_delta / atr_relative if atr_relative>0 else nan"
     )
     # registry impls still resolve; no problems introduced
     assert fr.validate_registry(ont) == []
@@ -245,9 +245,9 @@ def test_ontology_machine_readable_identity_fields():
 
 def test_indicator_identities_declare_sma_not_wilder():
     ont = fr.load_ontology()
-    assert ont["indicator_identities"]["atr"]["smoothing_method"] == "SMA"
+    assert ont["indicator_identities"]["atr_relative"]["smoothing_method"] == "SMA"
     assert ont["indicator_identities"]["rsi_14"]["smoothing_method"] == "SMA"
-    assert ont["indicator_identities"]["atr"]["output"] == "close_relative"
+    assert ont["indicator_identities"]["atr_relative"]["output"] == "close_relative"
 
 
 def test_migration_candidates_are_proposed_and_inactive():
@@ -257,7 +257,7 @@ def test_migration_candidates_are_proposed_and_inactive():
         e = ont["migration_candidates"][name]
         assert e["id"] == fmid and e["replaces"] == rep
         assert e["active"] is False and e["status"] == "proposed_correction"
-        assert "atr * close" in e["formula"]   # divides by ABSOLUTE atr
+        assert "atr_relative * close" in e["formula"]   # divides by ABSOLUTE atr
 
 
 def test_rsi_docstring_no_longer_falsely_claims_wilder():

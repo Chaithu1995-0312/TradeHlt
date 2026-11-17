@@ -52,7 +52,7 @@ def _base_features(**overrides) -> dict:
         "close": 100.0,
         "high":  102.0,
         "low":   98.0,
-        "atr":   2.0,
+        "atr_relative":   2.0,
         "body_ratio":           0.8,
         "disp_strength":        2.2,
         "sweep_detected":       False,
@@ -177,7 +177,7 @@ def test_liq_sweep_entry_offset_uses_absolute_atr_not_ratio():
     gate-tuning concern orthogonal to the arithmetic this test checks."""
     p = _planner()
 
-    f_long = _base_features(atr=0.02, close=100.0, low=98.0, high=102.0)
+    f_long = _base_features(atr_relative=0.02, close=100.0, low=98.0, high=102.0)
     entry_type, price, _reason = p._compute_entry("LIQ_SWEEP", f_long, direction=1)
     assert entry_type == "LIMIT"
     expected_long = 98.0 + 0.1 * (0.02 * 100.0)  # low + 0.1 * atr_abs == 98.2
@@ -186,7 +186,7 @@ def test_liq_sweep_entry_offset_uses_absolute_atr_not_ratio():
     # float tolerance of the correct 98.2, and implausibly close to `low` for a 4-point range.
     assert price != pytest.approx(98.0 + 0.1 * 0.02, abs=1e-9)
 
-    f_short = _base_features(atr=0.02, close=100.0, low=98.0, high=102.0)
+    f_short = _base_features(atr_relative=0.02, close=100.0, low=98.0, high=102.0)
     entry_type_s, price_s, _reason_s = p._compute_entry("LIQ_SWEEP", f_short, direction=-1)
     assert entry_type_s == "LIMIT"
     expected_short = 102.0 - 0.1 * (0.02 * 100.0)  # high - 0.1 * atr_abs == 101.8
@@ -248,10 +248,10 @@ def test_reject_engine_decision_hold():
 def test_reject_missing_required_feature():
     p = _planner()
     f = _base_features()
-    del f["atr"]
+    del f["atr_relative"]
     r = p.plan(_engine(1), f, _context())
     assert r["decision"] == "reject_invalid"
-    assert "atr" in r["trace"]["error"]
+    assert "atr_relative" in r["trace"]["error"]
 
 def test_reject_multiple_missing_features():
     p = _planner()
@@ -274,7 +274,7 @@ def test_reject_invalid_close_negative():
 
 def test_reject_invalid_atr_zero():
     p = _planner()
-    r = p.plan(_engine(1), _base_features(atr=0.0), _context())
+    r = p.plan(_engine(1), _base_features(atr_relative=0.0), _context())
     assert r["decision"] == "reject_invalid"
     assert "invalid_atr" in r["trace"]["error"]
 

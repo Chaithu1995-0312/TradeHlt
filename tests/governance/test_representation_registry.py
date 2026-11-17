@@ -16,7 +16,7 @@ from semantics.registry import (
 # Today's unmapped lists. Growth fails V-11. Removal fails the equality pin.
 _FEATURE_UNMAPPED = (
     "volume_ratio", "ema_fast", "ema_slow", "ema_spread", "ma_slope_z",
-    "momentum_score", "atr", "volatility_ratio", "rsi_14", "macd_line", "macd_signal",
+    "momentum_score", "atr_relative", "volatility_ratio", "rsi_14", "macd_line", "macd_signal",
     "macd_hist_raw", "macd_hist_z", "body_size", "candle_range", "body_ratio",
     "volatility_regime", "hour_of_day", "disp_strength", "retest_depth",
     "candles_since_sweep", "liquidity_distance", "liquidity_proximity_score", "volume_spike",

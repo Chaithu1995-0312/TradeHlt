@@ -44,7 +44,7 @@ class CrtScoreAdapter:
         keys = (
             "body_ratio",
             "disp_strength",
-            "atr",
+            "atr_relative",
             "retest_depth",
             "double_sweep",
             "candles_since_sweep",
@@ -54,7 +54,7 @@ class CrtScoreAdapter:
         feat = {
             "body_ratio": float(bar.features["body_ratio"]),
             "disp_strength": float(bar.features["disp_strength"]),
-            "atr": float(bar.features["atr"]),
+            "atr_relative": float(bar.features["atr_relative"]),
             "retest_depth": float(bar.features["retest_depth"]),
             "double_sweep": float(bar.features["double_sweep"]),
             "candles_since_sweep": float(bar.features["candles_since_sweep"]),

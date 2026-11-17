@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from features.feature_pipeline import FeaturePipeline  # noqa: E402
-from features.feature_schema import CANONICAL_FEATURES, SCHEMA_V3_ALIASES, SCHEMA_V5_ALIASES, SCHEMA_V11_ALIASES  # noqa: E402
+from features.feature_schema import CANONICAL_FEATURES, SCHEMA_V3_ALIASES, SCHEMA_V5_ALIASES, SCHEMA_V11_ALIASES, SCHEMA_V12_ALIASES  # noqa: E402
 
 CATEGORICAL = ("session",)
 REL_TOL, ABS_TOL = 1e-6, 1e-9
@@ -59,7 +59,7 @@ def live_frame(batch: pd.DataFrame, warm: list, max_history: int) -> pd.DataFram
 
     store = FeatureStore(max_history=max_history)
     store.warm(warm)
-    feeder_names = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES, **SCHEMA_V11_ALIASES}
+    feeder_names = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES, **SCHEMA_V11_ALIASES, **SCHEMA_V12_ALIASES}
     rows = []
     for i, rec in enumerate(batch.to_dict("records")):
         for legacy, canonical in feeder_names.items():

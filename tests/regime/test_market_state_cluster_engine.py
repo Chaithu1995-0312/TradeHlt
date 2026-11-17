@@ -70,7 +70,7 @@ def _base_features(**overrides) -> dict:
         "liquidity_distance":        5.0,
         "liquidity_proximity_score":  0.2,
         "volume_spike":              0.0,
-        "atr":                       0.001,
+        "atr_relative":                       0.001,
         "retest_depth":              0.3,
         "candles_since_sweep":      5.0,
     }

@@ -11,7 +11,7 @@
       }
     ]
   },
-  "generated_at": "2026-11-17T05:11:08.016294+00:00",
+  "generated_at": "2026-11-17T07:50:56.433003+00:00",
   "known_present": [
     "d0c0f828c14df5f7"
   ],
@@ -68,9 +68,9 @@
   ],
   "registered_names": [
     "active_zone_bounds",
-    "atr",
     "atr_absolute",
     "atr_magnitude",
+    "atr_relative",
     "bb_lower",
     "bb_upper",
     "body_commitment",

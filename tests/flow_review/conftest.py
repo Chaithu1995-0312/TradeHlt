@@ -204,7 +204,7 @@ def candle():
 
 @pytest.fixture
 def scalp_features():
-    return {"atr": 8.0 / 2602.0, "hour_of_day": 12.0,
+    return {"atr_relative": 8.0 / 2602.0, "hour_of_day": 12.0,
             "spread_pct": 0.0001, "volatility_ratio": 1.0,
             "macd_hist_z": 1.0, "macd_hist_raw": 0.001,
             "momentum_score": 0.9, "body_ratio": 0.8,

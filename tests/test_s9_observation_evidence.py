@@ -27,7 +27,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(s, "_calc_sl_inr", lambda *a: 1.)
     monkeypatch.setattr(s, "_calc_tp_inr", lambda *a: 1.8)
     f = {name: 0. for name in (*LONG_ARM, *SHORT_ARM)}
-    f.update(hammer=1., atr=5/2600, trend_bias=0., momentum_score=0., volume_ratio=1.)
+    f.update(hammer=1., atr_relative=5/2600, trend_bias=0., momentum_score=0., volume_ratio=1.)
     c = dict(close=2600., timestamp="2026-07-30T10:00:00Z")
     return s, f, c, weights
 
@@ -61,14 +61,14 @@ def test_missing_timestamp_preserves_eligibility(setup):
 @pytest.mark.parametrize("cause,reason", [
     ("pattern", "PATTERN_SCORE_BELOW_MINIMUM"), ("tie", "TIED_PATTERN_SCORES"),
     ("confidence", "CONFIDENCE_BELOW_MINIMUM"), ("price", "INVALID_PRICE_OR_ATR"),
-    ("atr", "INVALID_PRICE_OR_ATR"), ("sizing", "SIZING_REJECTED")])
+    ("atr_relative", "INVALID_PRICE_OR_ATR"), ("sizing", "SIZING_REJECTED")])
 def test_rejection_evidence_survives_json_and_audit(setup, monkeypatch, cause, reason):
     s, f, c, _ = setup
     if cause == "pattern": f["hammer"] = 0.
     elif cause == "tie": f["shooting_star"] = 1.
     elif cause == "confidence": s._cfg_s9 = {**s._cfg_s9, "min_confidence": .9}
     elif cause == "price": c["close"] = 0.
-    elif cause == "atr": f["atr"] = 0.
+    elif cause == "atr_relative": f["atr_relative"] = 0.
     else: monkeypatch.setattr(s, "_get_lot_size", lambda _: 0.)
     r = s.compute(f, c)
     assert r.signal == "NO_TRADE" and r.reason == reason

@@ -22,7 +22,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(strategy,"_calc_tp_inr",lambda *args:1.5)
     features=dict(macd_hist_raw=0.001,macd_hist_z=-99.0,momentum_score=0.9,
                   hour_of_day=10.0,spread_pct=0.0001,volatility_ratio=1.0,
-                  body_ratio=0.3,volume_ratio=1.0,atr=0.001)
+                  body_ratio=0.3,volume_ratio=1.0,atr_relative=0.001)
     candle=dict(close=2600.0,timestamp="2026-01-02T10:00:00Z")
     return strategy,features,candle
 

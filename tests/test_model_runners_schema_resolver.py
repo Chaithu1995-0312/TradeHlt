@@ -134,7 +134,7 @@ def test_unknown_schema_id_raises_rather_than_defaulting():
 def test_missing_live_feature_raises_never_zero_fills():
     s = resolve_named("canonical_39")
     feats = _full_features()
-    del feats["atr"]
+    del feats["atr_relative"]
     with pytest.raises(SchemaResolutionError, match="No zero-fill"):
         s.build_vector(feats)
 
@@ -154,13 +154,13 @@ def test_unresolvable_trained_name_raises():
 def test_v3_alias_names_resolve_to_live_names():
     assert resolve_trained_name("macd_hist") == "macd_hist_z"
     assert resolve_trained_name("wick_size") == "candle_range"
-    assert resolve_trained_name("atr") == "atr"
+    assert resolve_trained_name("atr_relative") == "atr_relative"
 
 
 def test_declared_schema_with_duplicate_resolution_is_rejected():
     """Two trained names collapsing onto one live slot would drop a dimension."""
     with pytest.raises(SchemaResolutionError, match="duplicate live"):
-        resolve_declared(["atr", "macd_hist_z", "macd_hist"])
+        resolve_declared(["atr_relative", "macd_hist_z", "macd_hist"])
 
 
 def test_declared_empty_schema_rejected():
@@ -189,7 +189,7 @@ def test_build_vector_drops_only_the_v4_only_feature():
 def test_identify_registered_matches_known_generation():
     s = resolve_named("legacy_38_env")
     assert identify_registered(s.live_names) == "legacy_38_env"
-    assert identify_registered(["atr", "close"]) is None
+    assert identify_registered(["atr_relative", "close"]) is None
 
 
 # ── manifest stamp (A8) ──────────────────────────────────────────────────────
@@ -206,7 +206,7 @@ def test_resolved_schema_rejects_length_mismatch_at_construction():
     with pytest.raises(SchemaResolutionError, match="length mismatch"):
         ResolvedSchema(
             schema_id="bad",
-            trained_names=("atr", "close"),
-            live_names=("atr",),
+            trained_names=("atr_relative", "close"),
+            live_names=("atr_relative",),
             source="registry",
         )

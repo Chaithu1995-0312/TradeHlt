@@ -60,7 +60,7 @@ source_contract:
     - trend_bias
     - trend_strength
     - momentum_score      # NOTE: scales with price level — dimensional mix (probes §6)
-    - atr                 # close-relative (atr_14_raw / close)
+    - atr_relative                 # close-relative (atr_14_raw / close)
     - volatility_ratio
     - rsi_14              # SMA gains/losses, NOT Wilder (probes §8)
     - macd_line
@@ -123,7 +123,7 @@ warmup:
 temporal_derivations:
   atr_slope:
     enabled: false
-    source_features: [atr]
+    source_features: [atr_relative]
     horizon: SHORT
     status: unresolved_placeholder
     blockers:
@@ -131,7 +131,7 @@ temporal_derivations:
       - "DERIVABLE_FROM_38_HISTORY (search §8) but no producer exists; formula must be code-owned."
   volatility_shock:
     enabled: false
-    source_features: [atr]
+    source_features: [atr_relative]
     horizon: FAST
     status: unresolved_placeholder
     blockers:
@@ -207,7 +207,7 @@ dimensions:
 
   volatility_level:
     <<: *dimension_defaults
-    evidence: [atr, volatility_ratio, volatility_regime]
+    evidence: [atr_relative, volatility_ratio, volatility_regime]
 
   volatility_dynamics:
     <<: *dimension_defaults

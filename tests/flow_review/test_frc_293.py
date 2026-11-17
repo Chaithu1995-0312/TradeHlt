@@ -14,7 +14,7 @@ def test_contract(sandbox, monkeypatch):
     n = 100
     df = pd.DataFrame({"timestamp": pd.date_range("2026-01-01", periods=n, freq="15min"),
         "open": [100.] * n, "close": [100.] * n, "high": [100.] * n, "low": [100.] * n,
-        "volume": [1.] * n, "atr": [.01] * n, "retest_depth": [.2] * n, "marker": list(range(n))})
+        "volume": [1.] * n, "atr_relative": [.01] * n, "retest_depth": [.2] * n, "marker": list(range(n))})
     df.loc[1, "high"] = 100.5
     df.loc[2, "low"] = 98.
     path = sandbox / "bars.csv"

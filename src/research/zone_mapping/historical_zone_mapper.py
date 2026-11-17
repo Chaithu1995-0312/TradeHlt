@@ -202,7 +202,7 @@ def build_neutral_feature_dict(**overrides: Any) -> dict:
             "ema_slow": 100.0,
             "ema_spread": 0.2,
             "momentum_score": 0.1,
-            "atr": 0.5,
+            "atr_relative": 0.5,
             "volatility_ratio": 1.0,
             "rsi_14": 50.0,
             "body_ratio": 0.5,

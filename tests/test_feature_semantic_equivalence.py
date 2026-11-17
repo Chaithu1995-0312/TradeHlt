@@ -28,7 +28,7 @@ _SOURCE = [{"path": "tests/test_feature_semantic_equivalence.py", "lines": "1", 
 _FROZEN_PREFIX = [
     "open", "high", "low", "close", "volume", "volume_ratio", "double_sweep",
     "ema_fast", "ema_slow", "ema_spread", "trend_bias", "ma_slope_z",
-    "momentum_score", "atr", "volatility_ratio", "rsi_14", "macd_line",
+    "momentum_score", "atr_relative", "volatility_ratio", "rsi_14", "macd_line",
     "macd_signal", "macd_hist_raw", "macd_hist_z", "sweep_detected",
     "liquidity_sweep", "break_of_structure", "swing_high", "swing_low",
     "higher_high", "lower_low", "body_size", "candle_range", "body_ratio",

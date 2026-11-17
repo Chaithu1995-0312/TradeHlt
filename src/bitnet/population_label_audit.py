@@ -226,7 +226,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
 
     for i in range(i0, i1):
         row = feat_df.iloc[i]
-        atr = float(row.get("atr", 0.0) or 0.0)
+        atr = float(row.get("atr_relative", 0.0) or 0.0)
         if atr <= 0:
             n_atr_fail += 1
             continue
@@ -306,7 +306,7 @@ def audit_csv(csv_path: str | Path, cfg: Optional[AuditConfig] = None) -> Dict[s
     labels_in_order: List[float] = []
     for i in range(i0, i1):
         row = feat_df.iloc[i]
-        atr = float(row.get("atr", 0.0) or 0.0)
+        atr = float(row.get("atr_relative", 0.0) or 0.0)
         if atr <= 0:
             continue
         retest = float(row.get("retest_depth", 0.0) or 0.0)

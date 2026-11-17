@@ -218,7 +218,7 @@ class ShapeStatisticsBuilder:
         raw_low = work["low"].to_numpy(dtype=np.float64)
         raw_close = work["close"].to_numpy(dtype=np.float64)
         # ATR in absolute price units at the signal bar (PIT: the bar's own value).
-        atr_abs = (df["atr"].to_numpy(dtype=np.float64)
+        atr_abs = (df["atr_relative"].to_numpy(dtype=np.float64)
                    * df["close"].to_numpy(dtype=np.float64))
 
         # ── per-bar shape + forward path, explicit exclusions only ───────────

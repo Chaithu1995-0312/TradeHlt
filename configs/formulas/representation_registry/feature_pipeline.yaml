@@ -237,7 +237,7 @@ unmapped:
   ema_spread: "measurement; FM-022 dimensional mix (F-061)"
   ma_slope_z: "measurement"
   momentum_score: "measurement; FM-023 dimensional mix (F-061)"
-  atr: "measurement (close-relative, FM-041)"
+  atr_relative: "measurement (close-relative, FM-041)"
   volatility_ratio: "measurement"
   rsi_14: "measurement"
   macd_line: "measurement"

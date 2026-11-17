@@ -110,7 +110,7 @@ def prepare_fm030_series(raw, *, horizon: int):
 
     close = df["close"].to_numpy(dtype=_np.float64)
     fm030 = df["ema_spread"].to_numpy(dtype=_np.float64) / close
-    atr_abs = df["atr"].to_numpy(dtype=_np.float64) * close
+    atr_abs = df["atr_relative"].to_numpy(dtype=_np.float64) * close
     raw_close = work["close"].to_numpy(dtype=_np.float64)
     years = _pd.to_datetime(work["timestamp"]).dt.year.to_numpy()[pos]
 

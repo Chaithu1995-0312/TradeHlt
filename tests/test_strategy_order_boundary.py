@@ -207,7 +207,7 @@ def test_future_or_invalid_feature_frames_refused(boundary):
     boundary.provider(runner, boundary.bars[0])
     key = boundary.bars[0].timestamp.strftime('%Y-%m-%d %H:%M:%S')
     invalid = boundary.vectors[:1].copy()
-    invalid[0, list(CANONICAL_FEATURES).index('atr')] = np.nan
+    invalid[0, list(CANONICAL_FEATURES).index('atr_relative')] = np.nan
     with pytest.raises(ValueError, match='invalid measurements'):
         install_feature_frame(runner, boundary.bars[0], (invalid, {key: 0}, {}, {}))
     with pytest.raises(ValueError, match='row indices'):

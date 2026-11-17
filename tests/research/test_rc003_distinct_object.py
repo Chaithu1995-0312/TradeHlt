@@ -372,7 +372,7 @@ def test_resolve_end_to_end_populates_a_declared_resolution_site() -> None:
 
     fv = {
         "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.5,
-        "atr": 0.001, "body_ratio": 0.5, "candle_range": 2.0,
+        "atr_relative": 0.001, "body_ratio": 0.5, "candle_range": 2.0,
         "liquidity_sweep": 0.0, "sweep_detected": 0.0, "break_of_structure": 0.0,
         "displacement_flag": 0.0, "double_sweep": 0.0, "higher_high": 0.0,
         "lower_low": 0.0, "retest_flag": 0.0, "swing_high": 0.0, "swing_low": 0.0,

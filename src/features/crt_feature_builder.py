@@ -120,7 +120,7 @@ def build_bitnet_features(trade: dict, candle: dict, state: dict) -> dict:
     # `ema_fast - ema_slow` was a name collision with the canonical
     # (fast - slow)/atr definition. Dead builder (F-046: 0 callers) routed to
     # canonical math like its geometry block, so it cannot diverge if revived.
-    _atr_for_spread = float(_require(candle, "atr", "candle"))
+    _atr_for_spread = float(_require(candle, "atr_relative", "candle"))
     features["ema_spread"]         = derived_math.ema_spread(
         features["ema_fast"], features["ema_slow"], _atr_for_spread
     ) if _atr_for_spread > 0 else 0.0
@@ -150,7 +150,7 @@ def build_bitnet_features(trade: dict, candle: dict, state: dict) -> dict:
     # --------------------------
     # Volatility
     # --------------------------
-    features["atr"]                = float(_require(candle, "atr", "candle"))
+    features["atr_relative"]       = float(_require(candle, "atr_relative", "candle"))
     features["volatility_ratio"]   = float(_require(state, "volatility_ratio", "state"))
 
     # --------------------------

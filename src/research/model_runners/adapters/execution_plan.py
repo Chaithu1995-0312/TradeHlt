@@ -48,7 +48,7 @@ from research.model_runners.require_config import require_key, require_section
 from research.model_runners.substrate import BarContext, require_feature_keys
 
 # Features the composition itself reads (the planner validates its own set).
-_REQUIRED_FEATURES = ("high", "low", "atr")
+_REQUIRED_FEATURES = ("high", "low", "atr_relative")
 
 _DUAL_KEYS = (
     "trend_strength_threshold",
@@ -287,10 +287,10 @@ class ExecutionPlanAdapter:
             raise KeyError("executing plan missing 'trade_intent'")
         intent = str(trade_plan["trade_intent"]).upper()
         tp1_mult, tp2_mult = self._tp_multipliers(intent)
-        # F-072: compute_crt_levels requires price-unit ATR; feats["atr"] (FM-041) is
+        # F-072: compute_crt_levels requires price-unit ATR; feats["atr_relative"] (FM-041) is
         # close-relative (atr_14_raw/close). Recover the registered absolute form
         # (FM-074, atr_absolute == atr_14_raw) the same way execution_planner.py does.
-        atr_abs = feats["atr"] * feats["close"]
+        atr_abs = feats["atr_relative"] * feats["close"]
         crt = compute_crt_levels(
             entry=float(trade_plan["entry_price"]),
             direction=int(trade_plan["direction"]),

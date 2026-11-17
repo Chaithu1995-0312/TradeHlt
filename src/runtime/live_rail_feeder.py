@@ -37,7 +37,7 @@ CRT_SHADOW_KEY = "crt_shadow_stop"
 
 # Hook `_req` names that are NOT hook-derived from OHLCV (those the feeder must supply).
 _HOOK_REQ_FROM_PIPELINE = (
-    "atr",
+    "atr_relative",
     "ema_fast",
     "ema_slow",
     "ema_spread",

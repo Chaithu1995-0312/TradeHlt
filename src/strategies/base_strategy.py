@@ -367,7 +367,7 @@ class BaseStrategy(ABC):
         Using the relative value as a distance put a gold stop ~$0.0007 from entry (F-115).
         Ratio denominators against other canonical features must keep the relative ``atr``.
         """
-        return BaseStrategy._x(features, "atr") * close
+        return BaseStrategy._x(features, "atr_relative") * close
 
     @staticmethod
     def _x(features: dict, key: str) -> float:

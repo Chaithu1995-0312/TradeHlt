@@ -28,7 +28,7 @@ def _inputs() -> tuple[dict, dict, dict]:
     trade = {"entry": 2318.21, "sl": 2317.45, "tp": 2319.34}
     candle = {
         "open": 2318.24, "high": 2319.92, "low": 2317.81, "close": 2319.29, "volume": 1692.0,
-        "volume_ratio": 1.1986, "ema_fast": 2319.94, "ema_slow": 2320.39, "atr": 0.00093,
+        "volume_ratio": 1.1986, "ema_fast": 2319.94, "ema_slow": 2320.39, "atr_relative": 0.00093,
         "rsi_14": 48.16, "macd_line": -0.5796, "macd_signal": -0.5832,
         # DELIBERATELY not equal to (macd_line - macd_signal) == 0.0036. If the builder ever
         # recomputes the difference locally instead of transcribing, the value it produces will
@@ -143,7 +143,7 @@ def test_sparse_state_raises_instead_of_zero_filling() -> None:
         build_bitnet_features(trade, candle, {})
 
 
-@pytest.mark.parametrize("missing", ["volume_ratio", "ema_fast", "atr", "rsi_14", "session"])
+@pytest.mark.parametrize("missing", ["volume_ratio", "ema_fast", "atr_relative", "rsi_14", "session"])
 def test_each_missing_candle_key_raises_and_names_itself(missing) -> None:
     """Every strict read names the offending key — a raise you cannot act on is barely better
     than a silent default."""

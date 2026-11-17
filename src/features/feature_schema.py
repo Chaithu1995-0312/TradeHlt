@@ -177,6 +177,13 @@ SCHEMA_V11_ALIASES: dict = {
     "liquidity_pressure_score": "liquidity_proximity_score",
 }
 
+# Read-side aliases: <=v12.0 name -> v13.0 canonical name. Same contract as SCHEMA_V11_ALIASES: for DECODING
+# records written before the v13.0 rename only; NEVER emit this name. The value under `atr` was always ATR divided
+# by close (FM-041), so decoding is relabelling. The bare word atr means price-unit ATR (FM-074) from v13.0 on.
+SCHEMA_V12_ALIASES: dict = {
+    "atr": "atr_relative",
+}
+
 # v2.0 backward-compat sentinel — model loaders that stored 35 features slice to this.
 SCHEMA_V2_FEATURE_DIM: int = 35
 
@@ -372,12 +379,12 @@ class SchemaObject:
 
 # ── Schema versioning (required by model_registry.py and training/trainer.py) ──
 
-SCHEMA_VERSION: str = "12.0"  # Name alignment: 79 slots; atr kept; trend_strength_z -> ma_slope_z, liquidity_pressure_score -> liquidity_proximity_score (renames, values unchanged); sideways = range-bound FM-314.
+SCHEMA_VERSION: str = "13.0"  # Name alignment: 79 slots; atr -> atr_relative (FM-041, ATR/close; value unchanged); bare atr means price-unit ATR.
 
 # TradeNet — uses full canonical vector (n_features computed dynamically from CANONICAL_FEATURES).
 TRADENET_SCHEMA = SchemaObject(
     name="tradenet",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v12.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v13.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )
@@ -385,7 +392,7 @@ TRADENET_SCHEMA = SchemaObject(
 # Gaussian NB — uses full canonical vector.
 GAUSSIAN_SCHEMA = SchemaObject(
     name="gaussian",
-    n_features=len(CANONICAL_FEATURES),   # 79 (schema v12.0)
+    n_features=len(CANONICAL_FEATURES),   # 79 (schema v13.0)
     version="3.0",
     features=list(CANONICAL_FEATURES),
 )

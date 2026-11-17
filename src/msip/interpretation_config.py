@@ -32,7 +32,7 @@ DEFAULT_DIMENSION_SOURCES: dict[str, list[str]] = {
     ],
     "volatility_state": [
         "volatility_regime",
-        "atr",
+        "atr_relative",
         "volatility_ratio",
     ],
     "session_state": [
@@ -74,7 +74,7 @@ HOW_LABEL_SPEC: dict[str, dict[str, Any]] = {
     "volatility_state": {
         "label_field": "volatility_band_label",
         "primary_feature": "volatility_ratio",
-        "continuous_twins": ["atr", "volatility_ratio", "volatility_regime"],
+        "continuous_twins": ["atr_relative", "volatility_ratio", "volatility_regime"],
     },
     "session_state": {
         "label_field": "session_policy_label",

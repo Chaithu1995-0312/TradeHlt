@@ -73,7 +73,7 @@ def test_active_config_default_is_legacy_basis(base_cfg):
 
 def test_legacy_arm_reproduces_legacy_formula(raw, base_cfg):
     out = _run(raw, base_cfg, "atr_relative")
-    atr = out["atr"].to_numpy(np.float64)
+    atr = out["atr_relative"].to_numpy(np.float64)
     expect_spread = (out["ema_fast"].to_numpy(np.float64) - out["ema_slow"].to_numpy(np.float64)) / atr
     ok = np.isfinite(expect_spread) & np.isfinite(out["ema_spread"].to_numpy(np.float64))
     assert ok.sum() > 100
@@ -138,8 +138,8 @@ def test_unrecognised_basis_raises(raw, base_cfg):
 @pytest.mark.parametrize(
     "col,scalar,args",
     [
-        ("ema_spread", dm.ema_spread_atr, ("ema_fast", "ema_slow", "atr", "close")),
-        ("momentum_score", dm.momentum_score_atr, ("close_delta", "atr", "close")),
+        ("ema_spread", dm.ema_spread_atr, ("ema_fast", "ema_slow", "atr_relative", "close")),
+        ("momentum_score", dm.momentum_score_atr, ("close_delta", "atr_relative", "close")),
     ],
 )
 def test_scalar_matches_pipeline_under_atr_absolute(raw, base_cfg, col, scalar, args):

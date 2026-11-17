@@ -120,7 +120,7 @@ class S04StatArb(BaseStrategy):
 
         ema_fast = self._x(features, "ema_fast")
         ema_slow = self._x(features, "ema_slow")
-        atr = self._x(features, "atr")
+        atr = self._x(features, "atr_relative")
         close = float(candle["close"])
         atr_px = self._atr_price(features, close)   # price-unit ATR for SL/TP
 

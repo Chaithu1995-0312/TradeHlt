@@ -59,7 +59,7 @@ def _disp_resolver(*, direction: int = 1) -> CRTStateResolver:
 
 def _disp_raw(*, move: float = 2.5, body_ratio: float = 0.8, candle_range: float = 3.5,
              close: float = 2000.0, atr_rel: float = 0.001) -> dict:
-    return {"open": close - move, "close": close, "atr": atr_rel,
+    return {"open": close - move, "close": close, "atr_relative": atr_rel,
             "body_ratio": body_ratio, "candle_range": candle_range}
 
 
@@ -126,32 +126,32 @@ def _exp_resolver(direction: int = 1, disp_close: float = 2000.0) -> CRTStateRes
 def test_expansion_admitted_on_directional_extension():
     # LONG: bullish bar, close beyond disp_close, distance ≥ 0.2·atr_abs.
     r = _exp_resolver()
-    assert r._expansion_entry_allowed({"open": 2004.0, "close": 2005.0, "atr": 0.001}) is True
+    assert r._expansion_entry_allowed({"open": 2004.0, "close": 2005.0, "atr_relative": 0.001}) is True
 
 
 def test_expansion_rejected_when_close_not_beyond_disp():
     # close ≤ disp_close for a LONG → engine :1334 reject.
     r = _exp_resolver()
-    assert r._expansion_entry_allowed({"open": 1998.0, "close": 1999.5, "atr": 0.001}) is False
+    assert r._expansion_entry_allowed({"open": 1998.0, "close": 1999.5, "atr_relative": 0.001}) is False
 
 
 def test_expansion_rejected_when_distance_below_atr_floor():
     # abs(close-disp_close)=0.1 < expansion_atr_min_distance·atr_abs (0.2·2.0=0.4) → engine :1380.
     r = _exp_resolver()
-    assert r._expansion_entry_allowed({"open": 2000.05, "close": 2000.1, "atr": 0.001}) is False
+    assert r._expansion_entry_allowed({"open": 2000.05, "close": 2000.1, "atr_relative": 0.001}) is False
 
 
 def test_expansion_never_entered_cold_from_range():
     # Engine never enters EXPANSION from RANGE.
     r = _resolver("RANGE")
-    assert r._expansion_entry_allowed({"open": 2004.0, "close": 2005.0, "atr": 0.001}) is False
+    assert r._expansion_entry_allowed({"open": 2004.0, "close": 2005.0, "atr_relative": 0.001}) is False
 
 
 def test_expansion_shadow_resume_from_sweep_with_pending():
     # SHADOW/SWEEP + pending displacement → shadow resume (engine skips strength check).
     r = _resolver("SWEEP")
     r._memory.pending_displacement_active = True
-    assert r._expansion_entry_allowed({"open": 2000.0, "close": 2000.0, "atr": 0.001}) is True
+    assert r._expansion_entry_allowed({"open": 2000.0, "close": 2000.0, "atr_relative": 0.001}) is True
 
 
 # ── RETEST gate (funnel + retest_depth_max) ───────────────────────────────────────────────────

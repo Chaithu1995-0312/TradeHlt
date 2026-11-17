@@ -3157,15 +3157,15 @@ derived_metrics:
     - normalized_body_strength_clipped
     version: 2
     lifecycle: parity_verified
-    formula: 'clip(body_size / (atr * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>)
-      if atr>0 and close>0 else nan  # defaults 0.0, 3.0'
+    formula: 'clip(body_size / (atr_relative * close), <feature_pipeline.disp_strength_clip_low>, <feature_pipeline.disp_strength_clip_high>)
+      if atr_relative>0 and close>0 else nan  # defaults 0.0, 3.0'
     config_keys:
     - feature_pipeline.disp_strength_clip_low
     - feature_pipeline.disp_strength_clip_high
     impl: derived_math.disp_strength
     depends_on:
     - body_size
-    - atr
+    - atr_relative
     - close
     clip:
     - 0.0
@@ -3173,7 +3173,7 @@ derived_metrics:
     active: true
     source_of_truth: feature_pipeline.py:950
     note: 'Body size normalized by ATR-scaled price. The former naming collision with scoring_engine.py''s local
-      `disp_strength = move/atr` was adjudicated 2026-07-11 (GD-004 closure): a DISTINCT third quantity, registered
+      `disp_strength = move/atr_relative` was adjudicated 2026-07-11 (GD-004 closure): a DISTINCT third quantity, registered
       as FM-029 disp_strength_atr_rescale. This entry is the FEATURE-VECTOR definition (CANONICAL_FEATURES).
 
       '
@@ -3203,12 +3203,12 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - body_size
-    - atr
+    - atr_relative
     - close
     lookback: identity-bearing feature_pipeline.disp_strength_clip_low, feature_pipeline.disp_strength_clip_high
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    units: "dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR"
+    units: "dimensionless; atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close is price-unit ATR"
     normalization: exactly the stated formula; no alias or implicit unit conversion
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
@@ -3240,7 +3240,7 @@ derived_metrics:
     - retest_gated_clipped_ema_distance_in_absolute_atr
     version: 3
     lifecycle: registered
-    formula: "If admitted legacy FM-061 flag is 0, emit known no-retest 0; if flag is 1, finite close-relative atr (FM-041)>0, close>0 and finite EMA, clip(abs(close-ema_fast)/(atr*close), configured bounds); otherwise unavailable"
+    formula: "If admitted legacy FM-061 flag is 0, emit known no-retest 0; if flag is 1, finite close-relative atr_relative (FM-041)>0, close>0 and finite EMA, clip(abs(close-ema_fast)/(atr_relative*close), configured bounds); otherwise unavailable"
     config_keys:
     - feature_pipeline.retest_depth_clip_low
     - feature_pipeline.retest_depth_clip_high
@@ -3248,7 +3248,7 @@ derived_metrics:
     depends_on:
     - close
     - ema_fast
-    - atr
+    - atr_relative
     - retest_flag
     clip:
     - 0.0
@@ -3292,12 +3292,12 @@ derived_metrics:
     source_inputs:
     - close
     - ema_fast
-    - atr
+    - atr_relative
     - retest_flag
     lookback: identity-bearing feature_pipeline.retest_depth_clip_low, feature_pipeline.retest_depth_clip_high
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    units: "dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR"
+    units: "dimensionless; atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close is price-unit ATR"
     normalization: exactly the stated formula; no alias or implicit unit conversion
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
@@ -3330,7 +3330,7 @@ derived_metrics:
     - retest_depth_e01_clipped
     version: 4
     lifecycle: registered
-    formula: "If admitted E01 FM-094 flag is 0, emit known no-retest 0; if flag is 1, finite close-relative atr (FM-041)>0, close>0 and finite EMA, clip(abs(close-ema_fast)/(atr*close), configured bounds); otherwise unavailable"
+    formula: "If admitted E01 FM-094 flag is 0, emit known no-retest 0; if flag is 1, finite close-relative atr_relative (FM-041)>0, close>0 and finite EMA, clip(abs(close-ema_fast)/(atr_relative*close), configured bounds); otherwise unavailable"
     config_keys:
     - feature_pipeline.retest_depth_clip_low
     - feature_pipeline.retest_depth_clip_high
@@ -3338,7 +3338,7 @@ derived_metrics:
     depends_on:
     - close
     - ema_fast
-    - atr
+    - atr_relative
     - retest_flag_e01
     clip:
     - 0.0
@@ -3384,12 +3384,12 @@ derived_metrics:
     source_inputs:
     - close
     - ema_fast
-    - atr
+    - atr_relative
     - retest_flag_e01
     lookback: identity-bearing feature_pipeline.retest_depth_clip_low, feature_pipeline.retest_depth_clip_high
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    units: "dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR"
+    units: "dimensionless; atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close is price-unit ATR"
     normalization: exactly the stated formula; no alias or implicit unit conversion
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
@@ -3422,13 +3422,13 @@ derived_metrics:
     - fast_slow_ema_spread_over_close_relative_atr
     version: 1
     lifecycle: parity_verified
-    formula: '(ema_fast - ema_slow) / atr if atr>0 else nan   # emitted only when <feature_pipeline.normalization_basis>
+    formula: '(ema_fast - ema_slow) / atr_relative if atr_relative>0 else nan   # emitted only when <feature_pipeline.normalization_basis>
       == ''atr_relative'' (the default); ''atr_absolute'' selects FM-030 instead'
     impl: derived_math.ema_spread
     depends_on:
     - ema_fast
     - ema_slow
-    - atr
+    - atr_relative
     active: false
     source_of_truth: feature_pipeline.py:869
     semantic_version: 1.0-legacy-price-scaled
@@ -3436,7 +3436,7 @@ derived_metrics:
     normalization_basis: atr_relative
     temporal_semantics: same_bar
     known_issue: 'DIMENSIONAL MIX (B1/F1, fresh-reproduced 2026-07-12): numerator (ema_fast-ema_slow) is absolute
-      price; denominator `atr` is dimensionless (close-relative) -> the quantity SCALES with price level (probe:
+      price; denominator `atr_relative` is dimensionless (close-relative) -> the quantity SCALES with price level (probe:
       median ratio 100x at 100x price). Corrected identity = FM-030 ema_spread_atr. DECISION-SURFACE COST MEASURED
       2026-07-22 (F-061): because the emitted magnitude equals the corrected value times `close`, the engine_runner.dual_engine
       thresholds tuned for a dimensionless O(1) quantity (trend_strength_threshold 0.15 / momentum_threshold 0.3)
@@ -3480,7 +3480,7 @@ derived_metrics:
     source_inputs:
     - ema_fast
     - ema_slow
-    - atr
+    - atr_relative
     lookback: identity-bearing feature_pipeline.normalization_basis
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -3513,12 +3513,12 @@ derived_metrics:
     - momentum_atr_relative
     version: 1
     lifecycle: parity_verified
-    formula: 'close_delta / atr if atr>0 else nan   # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis>
+    formula: 'close_delta / atr_relative if atr_relative>0 else nan   # close_delta = close.diff(); emitted only when <feature_pipeline.normalization_basis>
       == ''atr_relative'' (the default); ''atr_absolute'' selects FM-031 instead'
     impl: derived_math.momentum_score
     depends_on:
     - close_delta
-    - atr
+    - atr_relative
     active: false
     source_of_truth: feature_pipeline.py:875
     semantic_version: 1.0-legacy-price-scaled
@@ -3526,7 +3526,7 @@ derived_metrics:
     normalization_basis: atr_relative
     temporal_semantics: same_bar_delta
     known_issue: 'Same dimensional mix as FM-022 (B1/F2, fresh-reproduced 2026-07-12): close_delta (absolute price)
-      / dimensionless atr -> SCALES with price level (probe: 100x ratio). Corrected = FM-031. DECISION-SURFACE COST
+      / dimensionless atr_relative -> SCALES with price level (probe: 100x ratio). Corrected = FM-031. DECISION-SURFACE COST
       MEASURED 2026-07-22 (F-061) — see FM-022''s known_issue; momentum_score is the sharper case: `tanh(momentum_score)`
       in heuristic_gaussian_engine.py saturates on 98.8% (BNB) / 99.9% (BTC) of bars, and gate_intelligence.py''s
       REVERSAL score `1 - min(1, |mom|)` collapses to a constant 0.0 on crypto.
@@ -3565,7 +3565,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close_delta
-    - atr
+    - atr_relative
     lookback: identity-bearing feature_pipeline.normalization_basis
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -3597,13 +3597,13 @@ derived_metrics:
     - fast_slow_ema_spread_in_absolute_atr
     version: 3
     lifecycle: parity_verified
-    formula: '(ema_fast - ema_slow) / (atr * close) if atr>0 and close>0 else nan   # emitted only when <feature_pipeline.normalization_basis>
+    formula: '(ema_fast - ema_slow) / (atr_relative * close) if atr_relative>0 and close>0 else nan   # emitted only when <feature_pipeline.normalization_basis>
       == ''atr_absolute''; the default ''atr_relative'' selects FM-022 instead'
     impl: derived_math.ema_spread_atr
     depends_on:
     - ema_fast
     - ema_slow
-    - atr
+    - atr_relative
     - close
     active: true
     source_of_truth: feature_pipeline.py:compute_canonical_ema_features (atr_absolute arm)
@@ -3626,7 +3626,7 @@ derived_metrics:
       category: Trend
       knowledge_class: Derived
     semantics:
-      description: EMA separation divided by ABSOLUTE ATR (atr * close) — the scale-invariant form of FM-022.
+      description: EMA separation divided by ABSOLUTE ATR (atr_relative * close) — the scale-invariant form of FM-022.
       why_it_exists: Corrects FM-022's dimensional mix so trend strength is comparable across instruments and price
         epochs. Selected under the current structural-alignment configuration.
       interpretation:
@@ -3649,12 +3649,12 @@ derived_metrics:
     source_inputs:
     - ema_fast
     - ema_slow
-    - atr
+    - atr_relative
     - close
     lookback: identity-bearing feature_pipeline.normalization_basis
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    normalization: "atr argument is FM-041 close-relative ATR; denominator atr*close reconstructs pipeline FM-074 price ATR, not engine ATR"
+    normalization: "atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close reconstructs pipeline FM-074 price ATR, not engine ATR"
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
       valid categorical zero remains distinct; legacy numeric sentinels require accompanying validity
@@ -3685,13 +3685,13 @@ derived_metrics:
     - momentum_atr_absolute
     version: 3
     lifecycle: parity_verified
-    formula: 'close_delta / (atr * close) if atr>0 and close>0 else nan   # close_delta = close.diff(); emitted
+    formula: 'close_delta / (atr_relative * close) if atr_relative>0 and close>0 else nan   # close_delta = close.diff(); emitted
       only when <feature_pipeline.normalization_basis> == ''atr_absolute''; the default ''atr_relative'' selects
       FM-023 instead'
     impl: derived_math.momentum_score_atr
     depends_on:
     - close_delta
-    - atr
+    - atr_relative
     - close
     active: true
     source_of_truth: feature_pipeline.py:compute_canonical_ema_features (atr_absolute arm)
@@ -3713,7 +3713,7 @@ derived_metrics:
       category: Momentum
       knowledge_class: Derived
     semantics:
-      description: One-bar price change divided by ABSOLUTE ATR (atr * close) — the scale-invariant form of FM-023.
+      description: One-bar price change divided by ABSOLUTE ATR (atr_relative * close) — the scale-invariant form of FM-023.
       why_it_exists: Corrects FM-023's dimensional mix so momentum is comparable across instruments; removes the
         tanh saturation F-061 measured. Selected under the current structural-alignment configuration.
       interpretation:
@@ -3735,12 +3735,12 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close_delta
-    - atr
+    - atr_relative
     - close
     lookback: identity-bearing feature_pipeline.normalization_basis
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    normalization: "atr argument is FM-041 close-relative ATR; denominator atr*close reconstructs pipeline FM-074 price ATR, not engine ATR"
+    normalization: "atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close reconstructs pipeline FM-074 price ATR, not engine ATR"
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
       valid categorical zero remains distinct; legacy numeric sentinels require accompanying validity
@@ -3770,11 +3770,11 @@ derived_metrics:
     - range_normalized_by_atr_and_close
     version: 3
     lifecycle: registered
-    formula: "(high-low)/(atr*close), with finite inputs, close-relative atr (FM-041)>0 and close>0; otherwise unavailable"
+    formula: "(high-low)/(atr_relative*close), with finite inputs, close-relative atr_relative (FM-041)>0 and close>0; otherwise unavailable"
     impl: derived_math.volatility_ratio
     depends_on:
     - candle_range
-    - atr
+    - atr_relative
     - close
     active: true
     source_of_truth: feature_pipeline.py:821
@@ -3805,12 +3805,12 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - candle_range
-    - atr
+    - atr_relative
     - close
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    units: "dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR"
+    units: "dimensionless; atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close is price-unit ATR"
     normalization: exactly the stated formula; no alias or implicit unit conversion
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
@@ -3843,12 +3843,12 @@ derived_metrics:
     - nearest_level_distance_over_atr_close
     version: 2
     lifecycle: registered
-    formula: min over levels of abs(close - level) / (atr * close), clipped >= 0; nan if atr*close<=0 or no finite
+    formula: min over levels of abs(close - level) / (atr_relative * close), clipped >= 0; nan if atr_relative*close<=0 or no finite
       level
     impl: derived_math.liquidity_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - ref_high
     - ref_low
     - bos_level
@@ -3888,14 +3888,14 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - ref_high
     - ref_low
     - bos_level
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    units: "dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR"
+    units: "dimensionless; atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close is price-unit ATR"
     normalization: exactly the stated formula; no alias or implicit unit conversion
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference;
@@ -4179,7 +4179,7 @@ derived_metrics:
     - range_to_atr_absolute
     version: 3
     lifecycle: registered
-    formula: "candle_range/atr with finite inputs and atr>0; otherwise unavailable, never fabricated zero"
+    formula: "candle_range/atr_relative with finite inputs and atr_relative>0; otherwise unavailable, never fabricated zero"
     impl: derived_math.displacement_atr_ratio
     depends_on:
     - candle_range
@@ -4190,8 +4190,8 @@ derived_metrics:
       disp_strength on the cached-features/telemetry path; registration separates the identities. Rename deferred
       to CH-002 with FM-027. DEPENDENCY CORRECTED 2026-07-31 (Semantic Layer Certification Audit, Tier 1 item 5):
       both real callers (crt_engine_v2.py:1548, crt_gaussian_scorer.py:208-211) pass `state.atr_abs` (ABSOLUTE price,
-      SMA of FM-040 true_range) as the `atr` argument, NOT the close-relative FM-041 `atr` (atr_14_raw/close). `depends_on`
-      previously named FM-041 `atr`, matching the same declaration-drift class FM-050 fixed 2026-07-19 (crt_engine_v2.py''s
+      SMA of FM-040 true_range) as the `atr_relative` argument, NOT the close-relative FM-041 `atr_relative` (atr_14_raw/close). `depends_on`
+      previously named FM-041 `atr_relative`, matching the same declaration-drift class FM-050 fixed 2026-07-19 (crt_engine_v2.py''s
       own runtime trace metadata mislabeled `state.atr_abs` as `formula_id: FM-041` at 4 sites; corrected same turn).
       RE-POINTED 2026-08-09 (F-072): `state.atr_abs` now has a first-class identity, FM-074 `atr_absolute` — registered
       after this same gap (there was previously no id for the bare absolute-ATR intermediate) let an equivalent
@@ -4275,14 +4275,14 @@ derived_metrics:
     - normalized_displacement_strength
     version: 2
     lifecycle: registered
-    formula: "disp_strength/atr with finite inputs and atr>0; otherwise unavailable, never fabricated zero"
+    formula: "disp_strength/atr_relative with finite inputs and atr_relative>0; otherwise unavailable, never fabricated zero"
     impl: derived_math.disp_strength_atr_rescale
     depends_on:
     - disp_strength
-    - atr
+    - atr_relative
     active: false
     source_of_truth: scoring_engine.py:31
-    note: "Historical rescaling identity, not current production-score conformance. The inspected engines.scoring_engine.compute_scores consumes its supplied normalized move directly. Prior characterization: AS-WIRED quantity of scoring_engine.compute_scores: the sole caller (crt_engine.py:23) passes the FM-020 feature as `move` and the close-relative pipeline atr, so the value is FM-020/atr_rel == body_size*close/atr_14_raw^2. HYPOTHESIS (deferred, FU-CRT-MOVE-MISWIRE): the signature (`move`, `atr`) suggests a raw-move/FM-028-like input was intended \u2014 fixing the call site is a gate-ON fusion BEHAVIOR change, out of identity-closure scope. Characterization (docs/governance/gd004_disp_rescale_probe-2026-07-11.json, BNBUSDT 29,922 bars): saturates s_breakout's min(x/2,1) at 1.0 on 97.5% of bars; equals FM-020 2.08% (zero-disp bars only), equals FM-028 0.00%. Impact bounded: backtests gate-OFF (F-037), run() never executes (F-048).\n"
+    note: "Historical rescaling identity, not current production-score conformance. The inspected engines.scoring_engine.compute_scores consumes its supplied normalized move directly. Prior characterization: AS-WIRED quantity of scoring_engine.compute_scores: the sole caller (crt_engine.py:23) passes the FM-020 feature as `move` and the close-relative pipeline atr_relative, so the value is FM-020/atr_rel == body_size*close/atr_14_raw^2. HYPOTHESIS (deferred, FU-CRT-MOVE-MISWIRE): the signature (`move`, `atr_relative`) suggests a raw-move/FM-028-like input was intended \u2014 fixing the call site is a gate-ON fusion BEHAVIOR change, out of identity-closure scope. Characterization (docs/governance/gd004_disp_rescale_probe-2026-07-11.json, BNBUSDT 29,922 bars): saturates s_breakout's min(x/2,1) at 1.0 on 97.5% of bars; equals FM-020 2.08% (zero-disp bars only), equals FM-028 0.00%. Impact bounded: backtests gate-OFF (F-037), run() never executes (F-048).\n"
     taxonomy:
       category: Volatility
       knowledge_class: Derived
@@ -4313,7 +4313,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - disp_strength
-    - atr
+    - atr_relative
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -4409,11 +4409,11 @@ derived_metrics:
     id: FM-075
     version: 2
     lifecycle: registered
-    formula: tanh(sign * (close - order_block_zone_edge) / atr); 0.0 if no active OB or atr<=0
+    formula: tanh(sign * (close - order_block_zone_edge) / atr_relative); 0.0 if no active OB or atr_relative<=0
     impl: features.smc.order_block.order_block_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - order_block_zone_edge
     active: true
     aliases:
@@ -4455,7 +4455,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - order_block_zone_edge
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4481,11 +4481,11 @@ derived_metrics:
     id: FM-076
     version: 2
     lifecycle: registered
-    formula: tanh(sign * (close - fvg_zone_edge) / atr); 0.0 if no active FVG or atr<=0
+    formula: tanh(sign * (close - fvg_zone_edge) / atr_relative); 0.0 if no active FVG or atr_relative<=0
     impl: features.smc.fvg.fvg_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - fvg_zone_edge
     active: true
     aliases:
@@ -4527,7 +4527,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - fvg_zone_edge
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4553,11 +4553,11 @@ derived_metrics:
     id: FM-077
     version: 2
     lifecycle: registered
-    formula: tanh(sign * (close - breaker_zone_edge) / atr); 0.0 if no active breaker or atr<=0
+    formula: tanh(sign * (close - breaker_zone_edge) / atr_relative); 0.0 if no active breaker or atr_relative<=0
     impl: features.smc.breaker.breaker_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - breaker_zone_edge
     active: true
     aliases:
@@ -4599,7 +4599,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - breaker_zone_edge
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4625,11 +4625,11 @@ derived_metrics:
     id: FM-078
     version: 2
     lifecycle: registered
-    formula: tanh(sign * (close - mitigation_zone_edge) / atr); 0.0 if no live mitigation block or atr<=0
+    formula: tanh(sign * (close - mitigation_zone_edge) / atr_relative); 0.0 if no live mitigation block or atr_relative<=0
     impl: features.smc.ob_body_zone.ob_body_zone_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - mitigation_zone_edge
     active: false
     aliases:
@@ -4672,7 +4672,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - mitigation_zone_edge
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4699,11 +4699,11 @@ derived_metrics:
     id: FM-079
     version: 2
     lifecycle: registered
-    formula: tanh(-(close - prev_day_high) / atr); 0.0 if no closed D1 parent yet or atr<=0
+    formula: tanh(-(close - prev_day_high) / atr_relative); 0.0 if no closed D1 parent yet or atr_relative<=0
     impl: features.smc.levels.pdh_pdl_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - prev_day_high
     active: true
     aliases:
@@ -4746,7 +4746,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - prev_day_high
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4772,11 +4772,11 @@ derived_metrics:
     id: FM-080
     version: 2
     lifecycle: registered
-    formula: tanh((close - prev_day_low) / atr); 0.0 if no closed D1 parent yet or atr<=0
+    formula: tanh((close - prev_day_low) / atr_relative); 0.0 if no closed D1 parent yet or atr_relative<=0
     impl: features.smc.levels.pdh_pdl_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - prev_day_low
     active: true
     aliases:
@@ -4817,7 +4817,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - prev_day_low
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4843,11 +4843,11 @@ derived_metrics:
     id: FM-081
     version: 2
     lifecycle: registered
-    formula: tanh(-(close - eqh_level) / atr); 0.0 if no equal-highs cluster found or atr<=0
+    formula: tanh(-(close - eqh_level) / atr_relative); 0.0 if no equal-highs cluster found or atr_relative<=0
     impl: features.smc.levels.eqh_eql_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - eqh_level
     active: true
     aliases:
@@ -4891,7 +4891,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - eqh_level
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -4917,11 +4917,11 @@ derived_metrics:
     id: FM-082
     version: 2
     lifecycle: registered
-    formula: tanh((close - eql_level) / atr); 0.0 if no equal-lows cluster found or atr<=0
+    formula: tanh((close - eql_level) / atr_relative); 0.0 if no equal-lows cluster found or atr_relative<=0
     impl: features.smc.levels.eqh_eql_distance
     depends_on:
     - close
-    - atr
+    - atr_relative
     - eql_level
     active: true
     aliases:
@@ -4963,7 +4963,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - eql_level
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -5281,7 +5281,7 @@ derived_metrics:
     depends_on:
     - high
     - low
-    - atr
+    - atr_relative
     active: true
     aliases:
     - has_active_equal_highs
@@ -5323,7 +5323,7 @@ derived_metrics:
     source_inputs:
     - high
     - low
-    - atr
+    - atr_relative
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -5352,7 +5352,7 @@ derived_metrics:
     depends_on:
     - high
     - low
-    - atr
+    - atr_relative
     active: true
     aliases:
     - has_active_equal_lows
@@ -5394,7 +5394,7 @@ derived_metrics:
     source_inputs:
     - high
     - low
-    - atr
+    - atr_relative
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -6873,14 +6873,14 @@ derived_metrics:
     id: FM-126
     version: 1
     lifecycle: registered
-    formula: signed_atr_distance(close, bullish_rejection_body_bottom, atr, favorable_sign=1); 0.0 when no block
+    formula: signed_atr_distance(close, bullish_rejection_body_bottom, atr_relative, favorable_sign=1); 0.0 when no block
     impl: features.smc.rejection.rejection_bull_distance
     depends_on:
     - open
     - high
     - low
     - close
-    - atr
+    - atr_relative
     active: true
     aliases:
     - bullish_rejection_distance_score
@@ -6916,7 +6916,7 @@ derived_metrics:
     - high
     - low
     - close
-    - atr
+    - atr_relative
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -6940,14 +6940,14 @@ derived_metrics:
     id: FM-127
     version: 1
     lifecycle: registered
-    formula: signed_atr_distance(close, bearish_rejection_body_top, atr, favorable_sign=-1); 0.0 when no block
+    formula: signed_atr_distance(close, bearish_rejection_body_top, atr_relative, favorable_sign=-1); 0.0 when no block
     impl: features.smc.rejection.rejection_bear_distance
     depends_on:
     - open
     - high
     - low
     - close
-    - atr
+    - atr_relative
     active: true
     aliases:
     - bearish_rejection_distance_score
@@ -6983,7 +6983,7 @@ derived_metrics:
     - high
     - low
     - close
-    - atr
+    - atr_relative
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -8151,7 +8151,7 @@ derived_metrics:
     impl: features.smc.levels.eqh_level
     depends_on:
     - high
-    - atr
+    - atr_absolute
     units: symbol price
     active: true
     taxonomy:
@@ -8183,7 +8183,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - high
-    - atr
+    - atr_absolute
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -8212,7 +8212,7 @@ derived_metrics:
     impl: features.smc.levels.eql_level
     depends_on:
     - low
-    - atr
+    - atr_absolute
     units: symbol price
     active: true
     taxonomy:
@@ -8244,7 +8244,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - low
-    - atr
+    - atr_absolute
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -9006,7 +9006,7 @@ derived_metrics:
     id: FM-311
     version: 1
     lifecycle: registered
-    formula: If level_retest_flag (FM-310) is 0, emit known no-retest 0; if 1, clip(abs(close - L) / (atr * close),
+    formula: If level_retest_flag (FM-310) is 0, emit known no-retest 0; if 1, clip(abs(close - L) / (atr_relative * close),
       <feature_pipeline.retest_depth_clip_low>, <feature_pipeline.retest_depth_clip_high>) where L is the swing level
       the latest structure_break_event closed beyond.
     config_keys:
@@ -9016,7 +9016,7 @@ derived_metrics:
     states: []
     depends_on:
     - close
-    - atr
+    - atr_relative
     - level_retest_flag
     clip:
     - 0.0
@@ -9054,12 +9054,12 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - level_retest_flag
     lookback: identity-bearing feature_pipeline.retest_depth_clip_low, feature_pipeline.retest_depth_clip_high
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
-    units: dimensionless; atr argument is FM-041 close-relative ATR; denominator atr*close is price-unit ATR
+    units: dimensionless; atr_relative argument is FM-041 close-relative ATR; denominator atr_relative*close is price-unit ATR
     normalization: exactly the stated formula; no alias or implicit unit conversion
     encoding: finite numeric observation; validity and reason carried separately
     missing_value_policy: unavailable with reason for missing/nonfinite dependency, warmup or absent reference; valid
@@ -9080,13 +9080,13 @@ derived_metrics:
     requires:
     - retrain_inactive_artifacts
     selected_by: schema v11.0 vector; unconditional (no config switch)
-    note: CH-common-meaning-alignment-v11 (2026-11-17). The caller resolves price ATR as atr * close (FM-074 atr_absolute);
+    note: CH-common-meaning-alignment-v11 (2026-11-17). The caller resolves price ATR as atr_relative * close (FM-074 atr_absolute);
       the scalar takes it as one argument.
   mitigation_block_failure_swing_distance:
     id: FM-312
     version: 1
     lifecycle: registered
-    formula: tanh(sign * (close - zone_edge) / atr); 0.0 if no live mitigation block or atr<=0. The zone is the full
+    formula: tanh(sign * (close - zone_edge) / atr_relative); 0.0 if no live mitigation block or atr_relative<=0. The zone is the full
       range of the last candle closing in the break's direction at or before the broken swing, for a structure break
       whose pullback did not trade beyond the swing preceding it (failure swing); live until price trades back into
       it once.
@@ -9094,7 +9094,7 @@ derived_metrics:
     states: []
     depends_on:
     - close
-    - atr
+    - atr_relative
     - mitigation_zone_edge
     active: true
     taxonomy:
@@ -9130,7 +9130,7 @@ derived_metrics:
     economic_validation: NOT_ESTABLISHED
     source_inputs:
     - close
-    - atr
+    - atr_relative
     - mitigation_zone_edge
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
@@ -9410,18 +9410,17 @@ rolling_indicators:
     reference_selection: the named formula/dependency reference; not an inferred market-order book
     lifecycle_contract: one publication per completed observation/event; retain founding identity and expiry/consumption
       when stateful
-  atr:
+  atr_relative:
     id: FM-041
     aliases:
     - atr_close_relative
-    - atr_relative
     - average_true_range_close_relative
     - close_relative_atr
     - close_relative_atr_sma
     - close_relative_average_true_range_atr
     - close_relative_sma_true_range
     - sma_true_range_over_close
-    version: 1
+    version: 2
     lifecycle: registered
     computation_class: rolling
     formula: 'SMA(<feature_pipeline.atr_period>) of true_range, close-relative: atr_14_raw / close (atr_14_raw =
@@ -9435,6 +9434,7 @@ rolling_indicators:
     normalization_basis: close
     units: dimensionless
     active: true
+    note_rename_20261117: 'RENAMED 2026-11-17 `atr` -> `atr_relative` (schema v12.0, user-authorized common-meaning alignment). Same id, same vector index, same value (ATR divided by close, dimensionless). The bare word atr means price-unit ATR (FM-074 atr_absolute); it is deliberately not an alias of this entry, so a reader that still asks a canonical dict for atr fails instead of reading the wrong scale. Old records decode through SCHEMA_V12_ALIASES.'
     supersedes_descriptive: IND-001
     taxonomy:
       category: Volatility
@@ -9457,7 +9457,7 @@ rolling_indicators:
       produced_by: feature_pipeline.compute_canonical_volatility_features
       consumed_by:
       - UNKNOWN
-      vector_key: atr
+      vector_key: atr_relative
       vector_index: 13
     semantic_contract_version: FM-STRUCTURAL-ALIGNMENT-V1
     implementation_conformance: NOT_YET_VERIFIED
@@ -9510,13 +9510,13 @@ rolling_indicators:
       knowledge_class: Statistical
     semantics:
       description: Simple moving average of true_range over the configured period, in absolute price units — the
-        pre-division intermediate that FM-041 `atr` derives from (atr_14_raw / close = FM-041).
+        pre-division intermediate that FM-041 `atr_relative` derives from (atr_14_raw / close = FM-041).
       why_it_exists: 'Registered 2026-08-09 (F-072) to close a gap the ontology had already diagnosed in its own
         words at FM-028''s note below: "No first-class FM id exists for the bare absolute-ATR intermediate." That
         gap let the same defect recur three times under three different local names before this node existed: the
         FM-050 volatility_regime runtime-metadata mislabel (2026-07-19, 4 sites, corrected), the FM-028 displacement_atr_ratio
         depends_on correction (2026-07-31), and F-072 (2026-08-09) — compute_crt_levels (gate_intelligence.py:24-84)
-        requires price-unit ATR for SL/TP geometry but received the close-relative FM-041 `atr` at up to 3 call
+        requires price-unit ATR for SL/TP geometry but received the close-relative FM-041 `atr_relative` at up to 3 call
         sites, producing a ~2000x SL error on XAUUSD. This node does not change any runtime value — it names a quantity
         that was already being computed twice, independently, under two different local identifiers (see source_of_truth),
         and gives every future consumer a single registered name to depend on instead of re-deriving or mislabeling
@@ -10404,10 +10404,10 @@ rolling_indicators:
     lookback_config_key: feature_pipeline.volatility_percentile_window
     bounds: '{0, 1, 2}'
     active: true
-    note: 'DEPENDENCY IS ABSOLUTE atr_14, NOT the close-relative FM-041 `atr`. compute_volatility_regime ranks df["atr_14"]
-      (== atr_14_raw == SMA(14) of true_range, absolute price units); FM-041 `atr` is atr_14_raw / close (close-relative,
+    note: 'DEPENDENCY IS ABSOLUTE atr_14, NOT the close-relative FM-041 `atr_relative`. compute_volatility_regime ranks df["atr_14"]
+      (== atr_14_raw == SMA(14) of true_range, absolute price units); FM-041 `atr_relative` is atr_14_raw / close (close-relative,
       canonical index 13). Different quantities -- hence depends_on FM-074 atr_absolute (the registered absolute
-      form), NOT `atr`. Corrected 2026-07-19 after an initial entry wrongly declared depends_on [atr]; matches the
+      form), NOT `atr_relative`. Corrected 2026-07-19 after an initial entry wrongly declared depends_on [atr_relative]; matches the
       M14B analysis recorded at scripts/analysis/feature_dag_layers.py:123-124. RE-POINTED 2026-08-09 (F-072): depends_on
       previously pointed at true_range (FM-040), the absolute form''s ancestor, because no first-class id existed
       for the absolute form itself. FM-074 `atr_absolute` now registers that quantity directly; depends_on points
@@ -10430,7 +10430,7 @@ rolling_indicators:
         high: Bucket 2 — currently among the most volatile third of the trailing window.
         low: Bucket 0 — among the quietest third.
         caveat: 'Local and RELATIVE, not a latent regime state: it ranks ATR against the trailing window only. Depends
-          on ABSOLUTE atr_14, not the close-relative FM-041 `atr`.'
+          on ABSOLUTE atr_14, not the close-relative FM-041 `atr_relative`.'
       domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
         fill or demonstrated trading edge.
     states:
@@ -12309,7 +12309,7 @@ structural_states:
     lifecycle: registered
     computation_class: structural_state
     formula: 'rolling_any(liquidity_sweep != 0, <feature_pipeline.retest_lookback>) and abs(close - ema_fast) <=
-      <feature_pipeline.retest_atr_band_mult> * atr * close -> int8 {0, 1}  # defaults 10, 1.0'
+      <feature_pipeline.retest_atr_band_mult> * atr_relative * close -> int8 {0, 1}  # defaults 10, 1.0'
     config_keys:
     - feature_pipeline.retest_lookback
     - feature_pipeline.retest_atr_band_mult
@@ -12318,7 +12318,7 @@ structural_states:
     - liquidity_sweep
     - close
     - ema_fast
-    - atr
+    - atr_relative
     lookback: 10
     bounds: '{0, 1}'
     active: false
@@ -12344,7 +12344,7 @@ structural_states:
       description: No active retest. FM-021 retest_depth emits 0.0 on these bars.
     - name: RetestActive
       value: 1
-      condition: sweep within retest_lookback bars AND |close - ema_fast| <= retest_atr_band_mult * atr * close
+      condition: sweep within retest_lookback bars AND |close - ema_fast| <= retest_atr_band_mult * atr_relative * close
       description: Price has returned to the fast-EMA reference after taking liquidity — FM-021 retest_depth is
         meaningful here.
     lineage:
@@ -12362,7 +12362,7 @@ structural_states:
     - liquidity_sweep
     - close
     - ema_fast
-    - atr
+    - atr_relative
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
     units: declared categorical encoding
@@ -12396,7 +12396,7 @@ structural_states:
     lifecycle: registered
     computation_class: structural_state
     formula: rolling_any(liquidity_sweep_e01 != 0, <feature_pipeline.retest_lookback>) and abs(close - ema_fast)
-      <= <feature_pipeline.retest_atr_band_mult> * atr * close -> int8 {0, 1}. Emitted only when <feature_pipeline.sweep_semantics>
+      <= <feature_pipeline.retest_atr_band_mult> * atr_relative * close -> int8 {0, 1}. Emitted only when <feature_pipeline.sweep_semantics>
       == 'e01_lifecycle'; historical latest-level mode selects FM-061.
     config_keys:
     - feature_pipeline.retest_lookback
@@ -12406,7 +12406,7 @@ structural_states:
     - liquidity_sweep_e01
     - close
     - ema_fast
-    - atr
+    - atr_relative
     lookback: 10
     bounds: '{0, 1}'
     active: true
@@ -12440,7 +12440,7 @@ structural_states:
       description: No active retest. FM-095 emits 0.0 on these bars.
     - name: RetestActive
       value: 1
-      condition: MKT-E01 event within retest_lookback bars AND |close - ema_fast| <= retest_atr_band_mult * atr
+      condition: MKT-E01 event within retest_lookback bars AND |close - ema_fast| <= retest_atr_band_mult * atr_relative
         * close
       description: FM-095 is meaningful here.
     lineage:
@@ -12458,7 +12458,7 @@ structural_states:
     - liquidity_sweep_e01
     - close
     - ema_fast
-    - atr
+    - atr_relative
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
     units: declared categorical encoding
@@ -12578,14 +12578,14 @@ structural_states:
     version: 2
     lifecycle: registered
     computation_class: structural_state
-    formula: 'body_size > candle_range * <feature_pipeline.displacement_strong_body_mult> and atr > 0 -> int8 {0,
+    formula: 'body_size > candle_range * <feature_pipeline.displacement_strong_body_mult> and atr_relative > 0 -> int8 {0,
       1}  # default 0.6'
     config_key: feature_pipeline.displacement_strong_body_mult
     impl: feature_pipeline.compute_canonical_structure_features
     depends_on:
     - body_size
     - candle_range
-    - atr
+    - atr_relative
     bounds: '{0, 1}'
     active: true
     taxonomy:
@@ -12604,11 +12604,11 @@ structural_states:
     states:
     - name: NoDisplacement
       value: 0
-      condition: body_size <= candle_range * displacement_strong_body_mult, or atr <= 0
+      condition: body_size <= candle_range * displacement_strong_body_mult, or atr_relative <= 0
       description: The bar is not body-dominated — no displacement marker.
     - name: Displacement
       value: 1
-      condition: body_size > candle_range * displacement_strong_body_mult and atr > 0
+      condition: body_size > candle_range * displacement_strong_body_mult and atr_relative > 0
       description: Body-dominated candle — a conviction move by the configured cut.
     lineage:
       derivation_depth: 3
@@ -12624,7 +12624,7 @@ structural_states:
     source_inputs:
     - body_size
     - candle_range
-    - atr
+    - atr_relative
     lookback: identity-bearing feature_pipeline.displacement_strong_body_mult
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -12742,10 +12742,10 @@ structural_states:
     formula: bin(midrank(current value in a full trailing window ending at the completed decision bar), band_edges)
     impl: features.magnitude_states.MagnitudeStateEncoder
     depends_on:
-    - atr
+    - atr_relative
     bounds: '{0, 1, 2}'
     active: true
-    source_feature: atr
+    source_feature: atr_relative
     source_transform: series_percentile
     band_edges:
     - 0.33
@@ -12761,7 +12761,7 @@ structural_states:
       interpretation:
         high: HighAtrMagnitude — ATR is in the upper tercile of the provided series.
         low: LowAtrMagnitude — ATR is in the lower tercile of the provided series.
-        caveat: Bands the canonical vector atr (close-relative). Absolute event ATR (price units) is a different
+        caveat: Bands the canonical vector atr_relative (close-relative). Absolute event ATR (price units) is a different
           quantity; do not conflate. Requires series_context for classify; single-value path without series is fail-closed
           X_.
       domain_claim_limit: Measurement/policy only; not calibrated probability, observed institutional intent, executable
@@ -12769,15 +12769,15 @@ structural_states:
     states:
     - name: LowAtrMagnitude
       value: 0
-      condition: percentile_rank(atr) < band_edges[0]
+      condition: percentile_rank(atr_relative) < band_edges[0]
       description: Relatively quiet ATR vs the series used for ranking.
     - name: MediumAtrMagnitude
       value: 1
-      condition: band_edges[0] <= percentile_rank(atr) < band_edges[1]
+      condition: band_edges[0] <= percentile_rank(atr_relative) < band_edges[1]
       description: Mid-tercile relative ATR intensity.
     - name: HighAtrMagnitude
       value: 2
-      condition: percentile_rank(atr) >= band_edges[1]
+      condition: percentile_rank(atr_relative) >= band_edges[1]
       description: Elevated relative ATR vs the ranking series.
     lineage:
       derivation_depth: 3
@@ -12791,7 +12791,7 @@ structural_states:
     semantic_equality: UNVERIFIED
     economic_validation: NOT_ESTABLISHED
     source_inputs:
-    - atr
+    - atr_relative
     lookback: feature_pipeline.volatility_percentile_window
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -13924,7 +13924,7 @@ structural_states:
     computation_class: structural_state
     formula: '1 when the latest structure_break_event happened 1..<feature_pipeline.retest_lookback> bars earlier, this
       bar has no event, and price is back at the broken level L within <feature_pipeline.retest_atr_band_mult> x price
-      ATR (atr * close): up break low <= L + band and close >= L - band; down break high >= L - band and close <= L
+      ATR (atr_relative * close): up break low <= L + band and close >= L - band; down break high >= L - band and close <= L
       + band. Else 0.'
     impl: features.structure_events.level_retest
     depends_on:
@@ -13932,7 +13932,7 @@ structural_states:
     - high
     - low
     - close
-    - atr
+    - atr_relative
     bounds: '{0, 1}'
     active: true
     taxonomy:
@@ -13969,7 +13969,7 @@ structural_states:
     - high
     - low
     - close
-    - atr
+    - atr_relative
     lookback: current observation and the explicitly declared dependency/reference history
     warmup: all required dependency windows/references available; otherwise unavailable
     timing: completed-bar close or named event publication; raw source fields retain native source and receipt timestamps
@@ -14001,20 +14001,20 @@ structural_states:
       condition: price is back at the broken level within the band
       description: Retest in progress.
 indicator_identities:
-  atr:
+  atr_relative:
     id:                 IND-001
     versioning_status:  clarified_descriptive       # runtime math UNCHANGED (identity clarification only)
-    vector_key:         atr                          # CANONICAL_FEATURES index 13
+    vector_key:         atr_relative                          # CANONICAL_FEATURES index 13
     smoothing_method:   SMA                          # simple rolling mean of True Range (NOT Wilder RMA)
     lookback:           14
     true_range:         "max(high-low, |high-prev_close|, |low-prev_close|)"
     output:             close_relative               # atr_14_raw / close
     normalization_basis: close
     units:              dimensionless
-    computation_authority: "feature_pipeline.py compute_indicators (atr_14_raw) + compute_canonical_volatility_features (atr)"
+    computation_authority: "feature_pipeline.py compute_indicators (atr_14_raw) + compute_canonical_volatility_features (atr_relative)"
     false_claims_corrected: >
       (2026-07-12) B1/F3 fresh-reproduced: production ATR == SMA-of-TR (maxdiff 0.0 vs SMA, 0.118 vs
-      Wilder). The identity `atr` is close-relative SMA-TR — NOT Wilder ATR and NOT absolute-price ATR.
+      Wilder). The identity `atr_relative` is close-relative SMA-TR — NOT Wilder ATR and NOT absolute-price ATR.
       Do not silently substitute Wilder smoothing (would change trained-artifact inputs + gate thresholds).
   rsi_14:
     id:                 IND-002
@@ -14062,10 +14062,10 @@ migration_candidates:
     status:             proposed_correction
     active:             false
     semantic_version:   "2.0-atr-absolute"
-    formula:            "(ema_fast - ema_slow) / (atr * close) if atr>0 and close>0 else nan"
-    units:              dimensionless                 # divides by ABSOLUTE atr (atr*close) -> scale-invariant
+    formula:            "(ema_fast - ema_slow) / (atr_relative * close) if atr_relative>0 and close>0 else nan"
+    units:              dimensionless                 # divides by ABSOLUTE atr_relative (atr_relative*close) -> scale-invariant
     normalization_basis: atr_absolute
-    depends_on:         [ema_fast, ema_slow, atr, close]
+    depends_on:         [ema_fast, ema_slow, atr_relative, close]
     migration_class:    FORMULA_CORRECTION
     requires:           [retrain_inactive_artifacts, recalibrate_active_thresholds]
     proof:              "scale-invariance verified in tests/test_b0b1_feature_semantic_migration.py"
@@ -14075,10 +14075,10 @@ migration_candidates:
     status:             proposed_correction
     active:             false
     semantic_version:   "2.0-atr-absolute"
-    formula:            "close_delta / (atr * close) if atr>0 and close>0 else nan"
+    formula:            "close_delta / (atr_relative * close) if atr_relative>0 and close>0 else nan"
     units:              dimensionless
     normalization_basis: atr_absolute
-    depends_on:         [close_delta, atr, close]
+    depends_on:         [close_delta, atr_relative, close]
     migration_class:    FORMULA_CORRECTION
     requires:           [retrain_inactive_artifacts, recalibrate_active_thresholds]
     proof:              "scale-invariance verified in tests/test_b0b1_feature_semantic_migration.py"
@@ -16512,7 +16512,7 @@ structural_predicates:
     validation_rules:
       - "Direction is inherited from SP-001, never recomputed — re-deriving it from the impulse bar reintroduces the unsigned-energy defect F-074 closed."
       - "Magnitude gates (body_ratio_min, atr_min_displacement, atr_multiplier_min) are SEPARATE parameters applied by the caller; they are not part of the direction contract."
-      - "ATR passed to any magnitude gate MUST be price-unit absolute ATR (FM-074 atr_absolute), never the close-relative canonical atr (FM-041) — passing the relative form silently shrinks every threshold (the F-072 defect class)."
+      - "ATR passed to any magnitude gate MUST be price-unit absolute ATR (FM-074 atr_absolute), never the close-relative canonical atr_relative (FM-041) — passing the relative form silently shrinks every threshold (the F-072 defect class)."
     confidence:             Certain
     evidence:               ["F-074", "src/config_layer/crt_engine_v2.py:1083", "src/config_layer/parent_crt.py:162", "src/research/visual_crt/geometry.py:162", "F-072", "FM-074"]
     origin:                 "SK-0 (CH-structural-kernel, 2026-08-18) — census of duplicated CRT geometry; F-074 user-authorized 2026-08-13."
@@ -16575,7 +16575,7 @@ structural_predicates:
     transitions:            ["SWEEP -> DISPLACEMENT"]
     validation_rules:
       - "Thresholds are config-owned (CRTConfig); none has a default at the call boundary."
-      - "A must be price-unit ATR (FM-074), never the close-relative canonical atr (FM-041) — the F-072 class."
+      - "A must be price-unit ATR (FM-074), never the close-relative canonical atr_relative (FM-041) — the F-072 class."
       - "Gate (4) is implied by gate (1) while atr_multiplier_min <= atr_min_displacement, because R = H - L >= |C - O| >= atr_min_displacement * A (1.0 vs 1.2 today); it binds only if atr_min_displacement drops below atr_multiplier_min (target_state_equation.md C2.7, kept)."
       - "The age test is strict on the expiry side: an age equal to max_sweep_age_candles still passes (sweep_age_exceeded uses >)."
     confidence:             Certain
@@ -18602,7 +18602,7 @@ decision_chain_formulas:
       reference: src/features/feature_pipeline.py::FeaturePipeline.compute_volume_features
       citation: "src/features/feature_pipeline.py:577"
       ast_sha256: "6bf5f3fa0797791a20446dda3e3278f59bbb92178eb0d091ffd08842c50445c3"
-      file_sha256: "378715a79f8b7bc51ebe4027b5618ebeeb10c19954f712980713d1856be753ea"
+      file_sha256: "2303aa2af6c9a95f34975e3c0d9819c449caf5b11137b1f0dd89b39cbd2ac182"
       source_inputs:
       - self
       source_definition: "def compute_volume_features(self) -> None:\n        df = self.df\n\n        raw_vol = pd.to_numeric(df[\"volume\"], errors=\"coerce\")\n        # Optional sibling. A joined MT5 tick-count series stays on this name.\n        # It is not copied onto `volume`, and it is not a canonical slot.\n        # volume_ratio / volume_spike below bind to source `volume` only.\n        if \"mt5_tick_count\" in df.columns:\n            df[\"mt5_tick_count\"] = pd.to_numeric(df[\"mt5_tick_count\"], errors=\"coerce\")\n        # Input integrity already refused missing volume. Diagnose actual zeros\n        # without turning missing observations into synthetic zero volume.\n        vol_is_dead = bool(raw_vol.notna().all() and raw_vol.eq(0).all())\n\n        # Always emit explicit proxy identity (formula: high - low).\n        proxy = df[\"high\"] - df[\"low\"]\n        df[\"volume_range_proxy\"] = proxy.astype(np.float64)\n\n        if vol_is_dead:\n            logger.info(\n                \"compute_volume_features: volume column is all-zero/NaN — \"\n                \"preserving source volume identity; emitting volume_range_proxy \"\n                \"(high-low) as FEAT-VOLUME_RANGE_PROXY (no same-name substitution).\"\n            )\n\n        # volume_ratio / volume_spike bind to SOURCE volume only (FEAT-VOLUME family).\n        # Window: config feature_pipeline.volume_ma_window (Tier 3 BEHAVIORAL).\n        _vol_win = self._fp_cfg[\"volume_ma_window\"]\n        df[\"volume_ma20\"] = raw_vol.rolling(_vol_win).mean()\n        df[\"volume_ratio\"] = np.where(\n            df[\"volume_ma20\"] > 0,\n            raw_vol / df[\"volume_ma20\"],\n            np.nan,\n        )\n        # Proxy-derived ratio available only under an explicit name (not volume_ratio).\n        proxy_ma20 = proxy.rolling(_vol_win).mean()\n        bound_tick_count = (df.attrs.get('volume_basis') == 'MT5_BAR_TICK_COUNT'\n                            and df.attrs.get('source_binding_verified') is True)\n        df[\"volume_ratio_valid\"] = df[\"volume_ma20\"].gt(0) & df[\"volume_ma20\"].notna() & bound_tick_count\n        df[\"volume_range_proxy_ratio\"] = np.where(\n            proxy_ma20 > 0,\n            proxy / proxy_ma20,\n            np.nan,\n        )\n\n        # No fixed-rule seed: the adaptive producer owns volume_spike. Unready\n        # ratios are unavailable and cannot seed its trailing distribution.\n\n        self.df = df"
@@ -18687,7 +18687,7 @@ decision_chain_formulas:
       reference: src/features/feature_pipeline.py::FeaturePipeline.compute_canonical_price_features
       citation: "src/features/feature_pipeline.py:984"
       ast_sha256: "48c562aec732b162021cc40f28e46c0580fbf68b2ad5f147c115281d4da16627"
-      file_sha256: "378715a79f8b7bc51ebe4027b5618ebeeb10c19954f712980713d1856be753ea"
+      file_sha256: "2303aa2af6c9a95f34975e3c0d9819c449caf5b11137b1f0dd89b39cbd2ac182"
       source_inputs:
       - self
       source_definition: "def compute_canonical_price_features(self) -> None:\n        \"\"\"Compute body_ratio, candle_range, body_size, price_position from OHLC.\n\n        Canonical definitions live in src/features/candle_math.py (body_size,\n        candle_range, body_ratio). These vectorized numpy forms MUST equal the scalar\n        primitives — enforced by tests/test_candle_math.py (parity battery).\n\n        v4.0: the column formerly named `wick_size` is now `candle_range`. Pure rename, zero math\n        change — it always held `high - low`, never a wick magnitude (those are upper_wick /\n        lower_wick). The ontology already declared FM-002 `candle_range` with\n        `misnomer_alias: wick_size`; the vector now agrees with the ontology.\n        \"\"\"\n        df = self.df\n\n        df[\"body_size\"] = (df[\"close\"] - df[\"open\"]).abs()         # == candle_math.body_size\n        df[\"candle_range\"] = df[\"high\"] - df[\"low\"]                 # == candle_math.candle_range\n\n        df[\"body_ratio\"] = np.where(                               # == candle_math.body_ratio\n            df[\"candle_range\"] > 0,\n            df[\"body_size\"] / df[\"candle_range\"],\n            np.nan\n        ).astype(np.float32)\n\n        df[\"price_position\"] = np.where(\n            df[\"candle_range\"] > 0,\n            (df[\"close\"] - df[\"low\"]) / df[\"candle_range\"],\n            np.nan  # no position fraction is observed when the range is zero\n        ).astype(np.float32)"
@@ -19248,7 +19248,7 @@ decision_chain_formulas:
       reference: src/core/gate_intelligence.py::compute_crt_levels
       citation: "src/core/gate_intelligence.py:26"
       ast_sha256: "3e93c7c59796c978615ca251bdbcd306bce8d24044be2a8fac89087b90d1b980"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - entry
       - direction
@@ -19749,7 +19749,7 @@ decision_chain_formulas:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -19857,8 +19857,8 @@ decision_chain_formulas:
       output: return / declared side effects
       reference: src/core/gate_intelligence.py::GateIntelligence._liquidity_score
       citation: "src/core/gate_intelligence.py:340"
-      ast_sha256: "c77533a5f054110fbc5c1b54c274e0839ae9a2a873862c4b8d2360fc4f8f0cc2"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "15b181dd999e21d2865008057f49d1a80b1b63231062a7f4790df9727e9ab8b7"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -19955,7 +19955,7 @@ decision_chain_formulas:
       reference: src/core/gate_intelligence.py::GateIntelligence._structure_score
       citation: "src/core/gate_intelligence.py:366"
       ast_sha256: "53ca71c3ade39f20d0ee273ce8d8266b38a745c8f2402b62937f7080d86a9c87"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -20050,8 +20050,8 @@ decision_chain_formulas:
       output: return / declared side effects
       reference: src/core/gate_intelligence.py::GateIntelligence._vol_score
       citation: "src/core/gate_intelligence.py:314"
-      ast_sha256: "a4ef43f6df462c0e6e6ffaa90303cf2b87c85f3e16c6e0161ea1825d55b6a56f"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "6e6d97e5ad1fddc906f575c2ba278d5ee793530d8765f334dc80c4f20dd794ee"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -20242,8 +20242,8 @@ decision_chain_formulas:
       output: return / declared side effects
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._compute_entry
       citation: "src/config_layer/execution_planner.py:463"
-      ast_sha256: "1a2400def33355a33b80f686a3b8c79345ecc0e875016ff47dcafdfdb1e01e19"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      ast_sha256: "ea6d4c18bcbb2a48bcd6543065352a99cf08a78775bc0d65eead8e4f8d184a7d"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - intent
@@ -20342,7 +20342,7 @@ decision_chain_formulas:
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent
       citation: "src/config_layer/execution_planner.py:377"
       ast_sha256: "395093d506a9fa54c2bfddba6c76d1334ff1c0d29ded150059d7393cad2c0835"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - features
@@ -23977,7 +23977,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24096,7 +24096,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24215,7 +24215,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24334,7 +24334,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24453,7 +24453,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24572,7 +24572,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24691,7 +24691,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24810,7 +24810,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._intent_score
       citation: "src/core/gate_intelligence.py:267"
       ast_sha256: "ed74cd7183a964cd20afcf23df431211343013f14f7830a855a45f6ac5feb88b"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -24928,8 +24928,8 @@ decision_chain_thresholds:
       output: 'literal parameter: gate.liquidity.sweep_weight'
       reference: src/core/gate_intelligence.py::GateIntelligence._liquidity_score
       citation: "src/core/gate_intelligence.py:340"
-      ast_sha256: "c77533a5f054110fbc5c1b54c274e0839ae9a2a873862c4b8d2360fc4f8f0cc2"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "15b181dd999e21d2865008057f49d1a80b1b63231062a7f4790df9727e9ab8b7"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25047,8 +25047,8 @@ decision_chain_thresholds:
       output: 'literal parameter: gate.liquidity.volume_saturation'
       reference: src/core/gate_intelligence.py::GateIntelligence._liquidity_score
       citation: "src/core/gate_intelligence.py:340"
-      ast_sha256: "c77533a5f054110fbc5c1b54c274e0839ae9a2a873862c4b8d2360fc4f8f0cc2"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "15b181dd999e21d2865008057f49d1a80b1b63231062a7f4790df9727e9ab8b7"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25167,8 +25167,8 @@ decision_chain_thresholds:
       output: 'literal parameter: gate.liquidity.volume_weight'
       reference: src/core/gate_intelligence.py::GateIntelligence._liquidity_score
       citation: "src/core/gate_intelligence.py:340"
-      ast_sha256: "c77533a5f054110fbc5c1b54c274e0839ae9a2a873862c4b8d2360fc4f8f0cc2"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "15b181dd999e21d2865008057f49d1a80b1b63231062a7f4790df9727e9ab8b7"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25291,7 +25291,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._structure_score
       citation: "src/core/gate_intelligence.py:366"
       ast_sha256: "53ca71c3ade39f20d0ee273ce8d8266b38a745c8f2402b62937f7080d86a9c87"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25410,7 +25410,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._structure_score
       citation: "src/core/gate_intelligence.py:366"
       ast_sha256: "53ca71c3ade39f20d0ee273ce8d8266b38a745c8f2402b62937f7080d86a9c87"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25529,7 +25529,7 @@ decision_chain_thresholds:
       reference: src/core/gate_intelligence.py::GateIntelligence._structure_score
       citation: "src/core/gate_intelligence.py:366"
       ast_sha256: "53ca71c3ade39f20d0ee273ce8d8266b38a745c8f2402b62937f7080d86a9c87"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25647,8 +25647,8 @@ decision_chain_thresholds:
       output: 'literal parameter: gate.volatility.decay_width'
       reference: src/core/gate_intelligence.py::GateIntelligence._vol_score
       citation: "src/core/gate_intelligence.py:314"
-      ast_sha256: "a4ef43f6df462c0e6e6ffaa90303cf2b87c85f3e16c6e0161ea1825d55b6a56f"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "6e6d97e5ad1fddc906f575c2ba278d5ee793530d8765f334dc80c4f20dd794ee"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -25766,8 +25766,8 @@ decision_chain_thresholds:
       output: 'literal parameter: gate.volatility.peak'
       reference: src/core/gate_intelligence.py::GateIntelligence._vol_score
       citation: "src/core/gate_intelligence.py:314"
-      ast_sha256: "a4ef43f6df462c0e6e6ffaa90303cf2b87c85f3e16c6e0161ea1825d55b6a56f"
-      file_sha256: "c51f0f017dcf936da5fc593c63193a669fa80b58977a414d330b7c762a4be6a3"
+      ast_sha256: "6e6d97e5ad1fddc906f575c2ba278d5ee793530d8765f334dc80c4f20dd794ee"
+      file_sha256: "69edf60d83084139c05449387dae2cafc672e1373a633735d994bb3f64d7d1c8"
       source_inputs:
       - self
       - features
@@ -26119,8 +26119,8 @@ decision_chain_thresholds:
       output: 'literal parameter: planner.entry.sweep_offset'
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._compute_entry
       citation: "src/config_layer/execution_planner.py:463"
-      ast_sha256: "1a2400def33355a33b80f686a3b8c79345ecc0e875016ff47dcafdfdb1e01e19"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      ast_sha256: "ea6d4c18bcbb2a48bcd6543065352a99cf08a78775bc0d65eead8e4f8d184a7d"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - intent
@@ -26244,7 +26244,7 @@ decision_chain_thresholds:
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent
       citation: "src/config_layer/execution_planner.py:377"
       ast_sha256: "395093d506a9fa54c2bfddba6c76d1334ff1c0d29ded150059d7393cad2c0835"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - features
@@ -26363,7 +26363,7 @@ decision_chain_thresholds:
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent
       citation: "src/config_layer/execution_planner.py:377"
       ast_sha256: "395093d506a9fa54c2bfddba6c76d1334ff1c0d29ded150059d7393cad2c0835"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - features
@@ -26482,7 +26482,7 @@ decision_chain_thresholds:
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent
       citation: "src/config_layer/execution_planner.py:377"
       ast_sha256: "395093d506a9fa54c2bfddba6c76d1334ff1c0d29ded150059d7393cad2c0835"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - features
@@ -26601,7 +26601,7 @@ decision_chain_thresholds:
       reference: src/config_layer/execution_planner.py::ExecutionPlannerV1_2._derive_intent
       citation: "src/config_layer/execution_planner.py:377"
       ast_sha256: "395093d506a9fa54c2bfddba6c76d1334ff1c0d29ded150059d7393cad2c0835"
-      file_sha256: "e8020723a54ab63ad524468be02dcbb0c1335420e1bd6086fd9e76733cc35eff"
+      file_sha256: "3394b9d718e333e6f0baddce63c214f460f312e4941d7c7e7e8ac10d0114a59c"
       source_inputs:
       - self
       - features
@@ -28955,10 +28955,10 @@ decision_chain_source_surface:
   src/config_layer/reset_geometry.py: 6fc0d5161104a80c22038810133e0616539fbad86f6afbc0df4f00fb02d114cb
   src/core/position_sizing.py: 0244d1433b69bea340aa4f918fdeb5b938d96428fdefab9d0902819d8d854317
   src/core/ultron_risk_gate.py: 47c9e86df411f24bcf85ee1ed6de4bc2524c75d32ebf960d0c6502b9d92a1ff3
-  src/core/gate_intelligence.py: 38045e6b0d1784a83380eb4dccb594b9924ee6747f4ba99cc74d5856583817ed
-  src/config_layer/execution_planner.py: be66838ebad513e7483a41df910786bc4aaf869d162082d1111e462b7d0afd28
+  src/core/gate_intelligence.py: 95017dae47b502d83482016542fe3d7469beb6e9e7e4403769d0ce824434fcad
+  src/config_layer/execution_planner.py: 82ce5f381129334f1b48419890fcb71871ccadc7ee4ff11f7be4073c8a969d47
   src/runtime/backtest_v2.py: cda46c80b53ce4d61e356468a3a4d6d89e11ff2bd8f2a4e8c142be81100e1641
-  src/runtime/live_engine_hook.py: dee6e9a9091a3e037d5deac4018c18ab420f0c454777ccb6884e3d896c24ef00
+  src/runtime/live_engine_hook.py: 1d2dd3a29102b4436c3fd13ccadf31cba48ea64939cef8f8b896418a8b5c3328
 
 decision_chain_proof_contract:
   schema: decision_chain_dual_proof/v1

@@ -68,7 +68,7 @@ def piped() -> pd.DataFrame:
 def test_disp_strength_matches_pipeline(piped):
     for _, r in piped.iterrows():
         assert r["disp_strength"] == pytest.approx(
-            dm.disp_strength(r["body_size"], r["atr"], r["close"]), rel=1e-5, abs=1e-6)
+            dm.disp_strength(r["body_size"], r["atr_relative"], r["close"]), rel=1e-5, abs=1e-6)
 
 
 def test_retest_depth_matches_pipeline(piped):
@@ -80,7 +80,7 @@ def test_retest_depth_matches_pipeline(piped):
         if r["level_retest_flag"] == 1:
             flagged += 1
             assert r["retest_depth"] == pytest.approx(
-                dm.retest_depth_level(r["close"], level, r["atr"] * r["close"]), rel=1e-5, abs=1e-6)
+                dm.retest_depth_level(r["close"], level, r["atr_relative"] * r["close"]), rel=1e-5, abs=1e-6)
         else:
             assert r["retest_depth"] == 0.0
     assert flagged > 0   # the battery must exercise the retest branch
@@ -89,7 +89,7 @@ def test_retest_depth_matches_pipeline(piped):
 def test_ema_spread_matches_pipeline(piped):
     for _, r in piped.iterrows():
         assert r["ema_spread"] == pytest.approx(
-            dm.ema_spread(r["ema_fast"], r["ema_slow"], r["atr"]), rel=1e-5, abs=1e-6)
+            dm.ema_spread(r["ema_fast"], r["ema_slow"], r["atr_relative"]), rel=1e-5, abs=1e-6)
 
 
 def test_momentum_score_matches_pipeline(piped):
@@ -98,13 +98,13 @@ def test_momentum_score_matches_pipeline(piped):
         if i == 0:
             continue  # first diff is NaN (pipeline drops it via NaN → warmup)
         assert r["momentum_score"] == pytest.approx(
-            dm.momentum_score(close_delta.iloc[i], r["atr"]), rel=1e-5, abs=1e-6)
+            dm.momentum_score(close_delta.iloc[i], r["atr_relative"]), rel=1e-5, abs=1e-6)
 
 
 def test_volatility_ratio_matches_pipeline(piped):
     for _, r in piped.iterrows():
         assert r["volatility_ratio"] == pytest.approx(
-            dm.volatility_ratio(r["high"], r["low"], r["atr"], r["close"]), rel=1e-5, abs=1e-6)
+            dm.volatility_ratio(r["high"], r["low"], r["atr_relative"], r["close"]), rel=1e-5, abs=1e-6)
 
 
 # ── Fallback discipline (mirrors the pipeline sentinels exactly) ──────────────────────────

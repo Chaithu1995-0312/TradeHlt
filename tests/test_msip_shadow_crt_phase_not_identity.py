@@ -17,7 +17,7 @@ def _feats():
         "liquidity_distance": 0.5,
         "liquidity_proximity_score": 0.1,
         "volatility_regime": 1,
-        "atr": 0.01,
+        "atr_relative": 0.01,
         "volatility_ratio": 1.1,
         "session": 1,
         "hour_of_day": 11,

@@ -160,7 +160,7 @@ def test_legacy_lot_never_exceeds_risk_cap(sl_pips):
 # ── F-115 (b): price-distance ATR is atr_absolute (FM-074) = relative atr * close ──
 
 def test_atr_price_is_relative_atr_times_close():
-    assert BaseStrategy._atr_price({"atr": 0.0015}, 2000.0) == pytest.approx(3.0)
+    assert BaseStrategy._atr_price({"atr_relative": 0.0015}, 2000.0) == pytest.approx(3.0)
     # 2026-10-21 (no defaults in code): a missing atr slot raises instead of reading as 0.0
     from strategies.base_strategy import MissingStrategyInput
     with pytest.raises(MissingStrategyInput):
@@ -173,7 +173,7 @@ def test_s6_gold_stop_is_dollars_not_fractions_of_a_cent():
     s = S06Scalping(pair="XAUUSD", timeframe="M15")
     price = 2400.0
     atr_rel = 0.002  # close-relative canonical ATR ~ $4.8
-    feats = {"atr": atr_rel, "macd_hist_z": 3.0, "macd_hist_raw": 0.001, "momentum_score": 0.9, "body_ratio": 0.8,
+    feats = {"atr_relative": atr_rel, "macd_hist_z": 3.0, "macd_hist_raw": 0.001, "momentum_score": 0.9, "body_ratio": 0.8,
              "volume_ratio": 1.5, "hour_of_day": 10, "volatility_ratio": 1.0, "spread_pct": 0.0001}
     candle = {"open": price - 1, "high": price + 1, "low": price - 2, "close": price,
               "volume": 100, "timestamp": 0}

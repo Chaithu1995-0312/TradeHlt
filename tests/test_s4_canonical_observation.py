@@ -20,7 +20,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.01)
     monkeypatch.setattr(strategy, "_calc_sl_inr", lambda *args: 1.0)
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 1.5)
-    features = dict(ema_fast=2606.0, ema_slow=2600.0, atr=2.0 / 2600.0,
+    features = dict(ema_fast=2606.0, ema_slow=2600.0, atr_relative=2.0 / 2600.0,
                     rsi_14=50.0, momentum_score=0.5, ema_spread=999.0)
     candle = dict(close=2600.0, timestamp="2026-01-02T10:00:00Z")
     return strategy, features, candle
@@ -96,7 +96,7 @@ def test_vetoes_retain_bar_and_reason_in_json_and_saved_audit(setup, monkeypatch
         strategy.compute(features, candle)
         features = {**features,"ema_fast":2605.0}
         candle = {**candle,"timestamp":"2026-01-02T10:15:00Z"}
-    if cause == "invalid": features["atr"] = 0.0
+    if cause == "invalid": features["atr_relative"] = 0.0
     elif cause == "gap": candle["timestamp"] = "2026-01-02T11:00:00Z"
     elif cause == "below": features["ema_fast"] = 2602.0
     elif cause == "widening": features["ema_fast"] = 2607.0
@@ -148,7 +148,7 @@ def test_momentum_bonus_is_extension_evidence_and_excess_scaling_is_continuous(s
 def test_atr_growth_can_contract_the_ratio_with_unchanged_emas(setup):
     strategy,features,candle = setup
     strategy.compute(features,candle)
-    result = advance(setup,ema_fast=2606.0,atr=2.4/2600.0)
+    result = advance(setup,ema_fast=2606.0,atr_relative=2.4/2600.0)
     assert result.signal == "SELL"
     assert strategy._prev_spread == 2.5
 
@@ -172,7 +172,7 @@ def test_exact_entry_boundary_does_not_signal(setup):
 def test_invalid_bar_does_not_advance_state(setup):
     strategy,features,candle = setup
     strategy.compute(features,candle)
-    rejected = advance(setup,atr=0.0)
+    rejected = advance(setup,atr_relative=0.0)
     assert rejected.reason == "INVALID_PRICE_ATR_OR_EMA"
     assert strategy._prev_spread == 3.0
     assert strategy._prev_ts == candle["timestamp"]

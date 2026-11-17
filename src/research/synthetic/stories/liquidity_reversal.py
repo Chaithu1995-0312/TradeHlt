@@ -47,7 +47,7 @@ _anchor = StorySpec(
     expected_crt_states=_GOLDEN_CRT,
     expected_feature_signature=(
         "liquidity_sweep", "sweep_detected", "disp_strength", "retest_depth", "body_ratio",
-        "atr", "momentum_score"),
+        "atr_relative", "momentum_score"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",
     expected_rr_min=2.0,
@@ -88,7 +88,7 @@ _buyside_short = StorySpec(
     expected_crt_states=_GOLDEN_CRT,
     expected_feature_signature=(
         "liquidity_sweep", "sweep_detected", "disp_strength", "retest_depth", "body_ratio",
-        "atr", "momentum_score"),
+        "atr_relative", "momentum_score"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",
     expected_rr_min=2.0,
@@ -128,7 +128,7 @@ _stop_hunt_long = StorySpec(
     expected_crt_states=_GOLDEN_CRT,
     expected_feature_signature=(
         "double_sweep", "liquidity_sweep", "sweep_detected", "disp_strength", "retest_depth",
-        "body_ratio", "atr"),
+        "body_ratio", "atr_relative"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TP_HIT",
     expected_rr_min=2.0,

@@ -501,7 +501,7 @@ def run_audit() -> dict:
         "ohlcv_raw": ["open", "high", "low", "close", "volume"],
         "volume_derived": ["volume_ratio", "volume_spike"],
         "ema_trend": ["ema_fast", "ema_slow", "ema_spread", "trend_bias", "ma_slope_z", "momentum_score"],
-        "volatility": ["atr", "volatility_ratio", "volatility_regime"],
+        "volatility": ["atr_relative", "volatility_ratio", "volatility_regime"],
         "momentum_indicators": ["rsi_14", "macd_line", "macd_signal", "macd_hist"],
         "structure_fc1a": sorted(_FC1A_STRUCTURE),
         "retest_secondaries": sorted(_FC1A_RETEST_SECONDARIES),

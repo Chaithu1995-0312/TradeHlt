@@ -263,11 +263,11 @@ def test_unresolved_continuous_listed_not_banded(builder, enc):
     ctx = builder.build(_zero_states(enc))
     assert len(ctx.unresolved_continuous) == len(enc.continuous_features)
     assert "body_ratio" in ctx.unresolved_continuous
-    assert "atr" in ctx.unresolved_continuous
+    assert "atr_relative" in ctx.unresolved_continuous
     # These continuous features must NOT appear as fabricated context states
     flat_feats = {f for feats in ctx.dimensions.values() for f in feats}
     assert "body_ratio" not in flat_feats
-    assert "atr" not in flat_feats
+    assert "atr_relative" not in flat_feats
 
 
 def test_to_dict_contract_shape(builder, enc):

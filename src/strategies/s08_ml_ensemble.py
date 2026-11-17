@@ -161,7 +161,7 @@ class S08MLEnsemble(BaseStrategy):
             return rejected
 
         close = float(candle["close"])
-        atr = self._x(features, "atr")
+        atr = self._x(features, "atr_relative")
         atr_px = self._atr_price(features, close)   # price-unit ATR for SL; score/BitNet keep relative `atr`
         if close <= 0.0 or atr <= 0.0:
             return no_trade("UNKNOWN", "INVALID_PRICE_OR_ATR")

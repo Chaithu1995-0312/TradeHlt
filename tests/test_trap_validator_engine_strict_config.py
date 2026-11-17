@@ -28,7 +28,7 @@ _ER_CFG = {"min_atr": 0.0005, "allowed_sessions": ["asia", "london", "new_york"]
 _VALID_INPUT = {
     "_data_integrity": "real",
     "close": 1.2910, "high": 1.3010, "low": 1.2890, "open": 1.2920,
-    "volume": 100.0, "atr": 0.0010, "ema_fast": 1.29, "ema_slow": 1.28,
+    "volume": 100.0, "atr_relative": 0.0010, "ema_fast": 1.29, "ema_slow": 1.28,
     "session": "asia",
 }
 

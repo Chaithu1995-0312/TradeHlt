@@ -12,7 +12,7 @@ TRAJECTORY_FEATURE_IDS: tuple[str, ...] = (
     "disp_strength",
     "retest_depth",
     "rsi_14",
-    "atr",
+    "atr_relative",
     "volatility_ratio",
     "volume_ratio",
     "trend_bias",

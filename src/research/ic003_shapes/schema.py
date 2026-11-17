@@ -27,5 +27,5 @@ KEY_FEATURE_NAMES: tuple[str, ...] = (
     "body_ratio",
     "disp_strength",
     "rsi_14",
-    "atr",
+    "atr_relative",
 )

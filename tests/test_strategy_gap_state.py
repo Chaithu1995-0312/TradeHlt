@@ -31,7 +31,7 @@ def _at(minutes: int) -> str:
 
 # ── S6: a cross is only between two adjacent bars ────────────────────────────
 
-_S6_BASE = {**{k: 0.0 for k in _CF}, "atr": 0.002, "body_ratio": 0.8, "volume_ratio": 1.5,
+_S6_BASE = {**{k: 0.0 for k in _CF}, "atr_relative": 0.002, "body_ratio": 0.8, "volume_ratio": 1.5,
             "hour_of_day": 10, "volatility_ratio": 1.0, "spread_pct": 0.0001}
 
 

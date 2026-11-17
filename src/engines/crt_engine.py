@@ -43,7 +43,7 @@ def compute(trade_id: str, features: dict, context: dict) -> dict:
         result = compute_scores(
             body_ratio=float(features["body_ratio"]),
             move=float(features["disp_strength"]),
-            atr=float(features["atr"]),
+            atr=float(features["atr_relative"]),
             retest_depth=float(features["retest_depth"]),
             candles_since_sweep=int(_candles_since_sweep),
             sweep_detected=bool(_sweep_detected),

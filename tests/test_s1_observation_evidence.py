@@ -17,7 +17,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 2.0)
     monkeypatch.setattr(crt_engine, "compute", lambda *args: {"score": 0.8})
     features = dict(session="london", trend_bias=1.0, break_of_structure=1.0,
-                    sweep_detected=0.0, retest_depth=0.5, atr=0.001)
+                    sweep_detected=0.0, retest_depth=0.5, atr_relative=0.001)
     candle = dict(close=2600.0, timestamp="2026-01-02T01:00:00Z")
     return strategy, features, candle
 
@@ -105,7 +105,7 @@ def test_metadata_correction_preserves_direction_and_geometry(
                     sweep_detected=sweep, retest_depth=depth)
     result = strategy.compute(features, candle)
     cfg = strategy._cfg_s1
-    distance = candle["close"] * features["atr"] * cfg["sl_atr_mult"]
+    distance = candle["close"] * features["atr_relative"] * cfg["sl_atr_mult"]
     direction = 1 if signal == "BUY" else -1
     assert (result.signal, result.intent, result.score) == (signal, intent, 0.8)
     assert result.sl == pytest.approx(candle["close"] - direction * distance)

@@ -55,7 +55,7 @@ _REQUIRED_FEATURE_KEYS: tuple[str, ...] = (
     "close",
     "high",
     "low",
-    "atr",
+    "atr_relative",
     "body_ratio",
     "disp_strength",
     "sweep_detected",
@@ -362,7 +362,7 @@ class ExecutionPlannerV1_2:
         close = features["close"]
         high = features["high"]
         low = features["low"]
-        atr = features["atr"]
+        atr = features["atr_relative"]
 
         if close is None or not math.isfinite(float(close)) or float(close) <= 0:
             return f"invalid_close: {close}"
@@ -470,7 +470,7 @@ class ExecutionPlannerV1_2:
         Returns (entry_type, entry_price, reason).
         """
         close = float(features["close"])
-        atr = float(features["atr"])
+        atr = float(features["atr_relative"])
         # F-072: `atr` (FM-041) is close-relative (atr_14_raw/close); every price-unit offset
         # below needs the absolute form (FM-074, `atr_absolute` = atr_14_raw). No absolute-ATR
         # key is in _REQUIRED_FEATURE_KEYS, so recover it the registered way: FM-074 == FM-041 * close.
@@ -520,7 +520,7 @@ if __name__ == "__main__":
         "close": 100.0,
         "high": 102.0,
         "low": 98.0,
-        "atr": 2.0,
+        "atr_relative": 2.0,
         "body_ratio": 0.8,
         "disp_strength": 2.2,
         "sweep_detected": False,

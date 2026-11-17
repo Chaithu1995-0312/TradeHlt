@@ -35,7 +35,7 @@ FIELD_AUTHORITY: dict[str, dict[str, str]] = {
     },
     "volatility_state": {
         "volatility_regime": "DETERMINISTIC_DERIVED_WHAT",
-        "atr": "DETERMINISTIC_DERIVED_WHAT",
+        "atr_relative": "DETERMINISTIC_DERIVED_WHAT",
         "volatility_ratio": "DETERMINISTIC_DERIVED_WHAT",
         "volatility_band_label": AUTHORITY_HOW,
     },

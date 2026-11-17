@@ -30,11 +30,11 @@ def test_reads_recognise_every_feature_access_form():
     module = _builder()
     fn = ast.parse(
         "def compute(self, features, candle):\n"
-        "    a = self._x(features, 'rsi_14'); b = f('atr'); c = features.get('trend_bias')\n"
+        "    a = self._x(features, 'rsi_14'); b = f('atr_relative'); c = features.get('trend_bias')\n"
         "    d = features['close']; e = candle['open']; g = cfg['min_score']; h = cfg.get('edge')\n"
     ).body[0]
     feats, cfgs = module._reads(fn)
-    assert feats == {"rsi_14", "atr", "trend_bias", "close", "open"}
+    assert feats == {"rsi_14", "atr_relative", "trend_bias", "close", "open"}
     assert cfgs == {"min_score", "edge"}
 
 

@@ -65,20 +65,20 @@ layers:
 # ── Market states (38) — id · layer · crt_state_map · feature_signature (real 38 names only) ──────
 market_states:
   # structure layer — the CRT skeleton (the ONLY layer with non-null crt_state_map)
-  - {id: range,               layer: structure, crt_state_map: RANGE,          feature_signature: [swing_high, swing_low, atr, volatility_regime]}
+  - {id: range,               layer: structure, crt_state_map: RANGE,          feature_signature: [swing_high, swing_low, atr_relative, volatility_regime]}
   - {id: shadow_pending,      layer: structure, crt_state_map: SHADOW_PENDING, feature_signature: [sweep_detected, disp_strength]}
   - {id: sweep,               layer: structure, crt_state_map: SWEEP,          feature_signature: [sweep_detected, liquidity_sweep, candle_range, body_ratio]}
-  - {id: displacement,        layer: structure, crt_state_map: DISPLACEMENT,   feature_signature: [disp_strength, body_ratio, body_size, atr, momentum_score]}
+  - {id: displacement,        layer: structure, crt_state_map: DISPLACEMENT,   feature_signature: [disp_strength, body_ratio, body_size, atr_relative, momentum_score]}
   - {id: break_of_structure,  layer: structure, crt_state_map: DISPLACEMENT,   feature_signature: [break_of_structure, higher_high, lower_low, disp_strength]}
-  - {id: expansion,           layer: structure, crt_state_map: EXPANSION,      feature_signature: [disp_strength, atr, volatility_ratio, body_ratio]}
+  - {id: expansion,           layer: structure, crt_state_map: EXPANSION,      feature_signature: [disp_strength, atr_relative, volatility_ratio, body_ratio]}
   - {id: retest,              layer: structure, crt_state_map: RETEST,         feature_signature: [retest_depth, candles_since_sweep, body_ratio, ema_fast]}
   - {id: execution,           layer: structure, crt_state_map: EXECUTION,      feature_signature: [retest_depth, candles_since_sweep, body_ratio, momentum_score]}
-  - {id: resolution,          layer: structure, crt_state_map: RESOLUTION,     feature_signature: [close, atr, disp_strength]}
-  - {id: expired,             layer: structure, crt_state_map: EXPIRED,        feature_signature: [candles_since_sweep, atr]}
+  - {id: resolution,          layer: structure, crt_state_map: RESOLUTION,     feature_signature: [close, atr_relative, disp_strength]}
+  - {id: expired,             layer: structure, crt_state_map: EXPIRED,        feature_signature: [candles_since_sweep, atr_relative]}
   # trend layer (semantic-only)
   - {id: uptrend,             layer: trend,     crt_state_map: null, feature_signature: [ema_fast, ema_slow, ema_spread, ma_slope_z, trend_bias, higher_high]}
   - {id: downtrend,           layer: trend,     crt_state_map: null, feature_signature: [ema_fast, ema_slow, ema_spread, ma_slope_z, trend_bias, lower_low]}
-  - {id: ranging_trend,       layer: trend,     crt_state_map: null, feature_signature: [ema_spread, ma_slope_z, atr]}
+  - {id: ranging_trend,       layer: trend,     crt_state_map: null, feature_signature: [ema_spread, ma_slope_z, atr_relative]}
   - {id: trend_pullback,      layer: trend,     crt_state_map: null, feature_signature: [ema_fast, ema_slow, retest_depth, body_ratio, momentum_score]}
   - {id: trend_exhaustion,    layer: trend,     crt_state_map: null, feature_signature: [rsi_14, momentum_score, macd_hist_z, ma_slope_z]}
   # liquidity layer (semantic-only)
@@ -88,13 +88,13 @@ market_states:
   - {id: double_sweep,        layer: liquidity, crt_state_map: null, feature_signature: [double_sweep, liquidity_sweep, sweep_detected]}
   - {id: stop_hunt,           layer: liquidity, crt_state_map: null, feature_signature: [liquidity_sweep, sweep_detected, candle_range, volume_spike]}
   # volatility layer (semantic-only)
-  - {id: compression,         layer: volatility, crt_state_map: null, feature_signature: [volatility_ratio, volatility_regime, atr, body_ratio]}
-  - {id: expansion_vol,       layer: volatility, crt_state_map: null, feature_signature: [volatility_ratio, atr, disp_strength, body_size]}
-  - {id: volatility_spike,    layer: volatility, crt_state_map: null, feature_signature: [volatility_ratio, volume_spike, atr]}
+  - {id: compression,         layer: volatility, crt_state_map: null, feature_signature: [volatility_ratio, volatility_regime, atr_relative, body_ratio]}
+  - {id: expansion_vol,       layer: volatility, crt_state_map: null, feature_signature: [volatility_ratio, atr_relative, disp_strength, body_size]}
+  - {id: volatility_spike,    layer: volatility, crt_state_map: null, feature_signature: [volatility_ratio, volume_spike, atr_relative]}
   # pattern layer (semantic-only)
   - {id: bull_flag,           layer: pattern,   crt_state_map: null, feature_signature: [ema_fast, ema_slow, body_ratio, retest_depth, ma_slope_z]}
   - {id: bear_flag,           layer: pattern,   crt_state_map: null, feature_signature: [ema_fast, ema_slow, body_ratio, retest_depth, ma_slope_z]}
-  - {id: ascending_triangle,  layer: pattern,   crt_state_map: null, feature_signature: [swing_high, higher_high, break_of_structure, atr]}
+  - {id: ascending_triangle,  layer: pattern,   crt_state_map: null, feature_signature: [swing_high, higher_high, break_of_structure, atr_relative]}
   - {id: double_top,          layer: pattern,   crt_state_map: null, feature_signature: [swing_high, higher_high, rsi_14]}
   - {id: double_bottom,       layer: pattern,   crt_state_map: null, feature_signature: [swing_low, lower_low, rsi_14]}
   - {id: failed_breakout,     layer: pattern,   crt_state_map: null, feature_signature: [break_of_structure, liquidity_sweep, sweep_detected, retest_depth]}
@@ -109,7 +109,7 @@ market_states:
   # outcome layer (semantic-only result labels)
   - {id: target_hit,          layer: outcome,   crt_state_map: null, feature_signature: [close, high, low]}
   - {id: stop_hit,            layer: outcome,   crt_state_map: null, feature_signature: [close, low, high]}
-  - {id: timeout_exit,        layer: outcome,   crt_state_map: null, feature_signature: [close, atr]}
+  - {id: timeout_exit,        layer: outcome,   crt_state_map: null, feature_signature: [close, atr_relative]}
 
 # ── Story families (12 defined; 4 active) ────────────────────────────────────────────────────────
 # `canonical_state_sequence` lists STRUCTURE-layer states in order; a story's ordered distinct
@@ -120,7 +120,7 @@ families:
     description: "Resting liquidity is swept, price reverses and reclaims — the CRT golden path."
     outcome_bias: either
     canonical_state_sequence: [range, sweep, displacement, expansion, retest, execution, resolution]
-    key_features: [liquidity_sweep, sweep_detected, disp_strength, retest_depth, body_ratio, atr]
+    key_features: [liquidity_sweep, sweep_detected, disp_strength, retest_depth, body_ratio, atr_relative]
 
   - id: trend_continuation
     status: active
@@ -134,14 +134,14 @@ families:
     description: "Balanced range; edges fade back to the mean. CRT-quiescent (a family the skeleton does not deeply model), except a failed-break sweep that returns to range."
     outcome_bias: either
     canonical_state_sequence: [range, sweep, range]
-    key_features: [swing_high, swing_low, atr, volatility_regime, rsi_14]
+    key_features: [swing_high, swing_low, atr_relative, volatility_regime, rsi_14]
 
   - id: breakout
     status: active
     description: "Compression resolves; range boundary breaks and expands, then retests and continues."
     outcome_bias: either
     canonical_state_sequence: [range, sweep, expansion, retest, execution, resolution]
-    key_features: [break_of_structure, disp_strength, body_ratio, atr, volume_spike]
+    key_features: [break_of_structure, disp_strength, body_ratio, atr_relative, volume_spike]
 
   # planned (metadata-only; no stories in Phase A)
   - {id: trend_reversal,        status: planned, description: "trend exhaustion into structural reversal"}

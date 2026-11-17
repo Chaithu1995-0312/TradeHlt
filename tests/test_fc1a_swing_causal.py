@@ -211,7 +211,7 @@ def test_online_causal_matches_batch_on_history():
     p.compute_canonical_volatility_features()
     p.compute_structure_liquidity()  # already done
     # atr column from volatility features
-    if "atr" not in p.df.columns:
+    if "atr_relative" not in p.df.columns:
         pytest.skip("atr not available on partial pipeline")
     # liquidity/sweep features need atr + canonical EMAs + the structure graph (canonical order)
     p.compute_canonical_ema_features()
@@ -221,7 +221,7 @@ def test_online_causal_matches_batch_on_history():
         p.df["high"].to_numpy(),
         p.df["low"].to_numpy(),
         p.df["close"].to_numpy(),
-        p.df["atr"].to_numpy(),
+        p.df["atr_relative"].to_numpy(),
     )
     # Full 10-column closure parity (audit A6): int flags exact...
     int_cols = [
@@ -265,7 +265,7 @@ def test_feature_store_overwrites_zero_structure_with_causal():
             "volume": float(row["volume"]),
         }
         aux = {
-            "atr": 0.01,
+            "atr_relative": 0.01,
             "ema_fast": float(row["close"]),
             "ema_slow": float(row["close"]),
             "session": 1,

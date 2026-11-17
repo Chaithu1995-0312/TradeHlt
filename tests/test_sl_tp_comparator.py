@@ -45,7 +45,7 @@ _BASE_CFG = {
 
 def _breakout_features(**ov):
     f = {
-        "close": 100.0, "high": 102.0, "low": 98.0, "atr": 2.0,
+        "close": 100.0, "high": 102.0, "low": 98.0, "atr_relative": 2.0,
         "body_ratio": 0.8, "disp_strength": 2.2,
         "sweep_detected": False, "double_sweep": False,
         "retest_depth": 0.1, "candles_since_sweep": 10,
@@ -215,7 +215,7 @@ class TestComputeLegacyLevels:
         assert result["tp1"] == pytest.approx(102.4)
 
     def test_zero_atr_risk_dist_is_zero(self):
-        f = _breakout_features(atr=0.0)
+        f = _breakout_features(atr_relative=0.0)
         result = compute_legacy_levels(100.0, 1, f, _BASE_CFG)
         assert result["risk_dist"] == 0.0
         assert result["rr"] == 0.0

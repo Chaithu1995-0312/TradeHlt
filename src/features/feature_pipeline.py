@@ -1032,7 +1032,7 @@ class FeaturePipeline:
         """Compute atr, range_size, volatility_ratio."""
         df = self.df
 
-        df["atr"] = np.where(
+        df["atr_relative"] = np.where(
             (df["close"] > 0) & np.isfinite(df["close"]) & np.isfinite(df["atr_14_raw"]),
             df["atr_14_raw"] / df["close"],
             np.nan
@@ -1050,9 +1050,9 @@ class FeaturePipeline:
         ).astype(np.float32)
 
         df["volatility_ratio"] = np.where(
-            (df["atr"] > 0) & (df["close"] > 0) & np.isfinite(df["atr"])
+            (df["atr_relative"] > 0) & (df["close"] > 0) & np.isfinite(df["atr_relative"])
             & np.isfinite(df["close"]) & np.isfinite(df["high"]) & np.isfinite(df["low"]),
-            (df["high"] - df["low"]) / (df["atr"] * df["close"]),
+            (df["high"] - df["low"]) / (df["atr_relative"] * df["close"]),
             np.nan
         ).astype(np.float32)
 
@@ -1113,11 +1113,11 @@ class FeaturePipeline:
         # warmup rows instead of silently injecting 0.0 into training samples. Both arms share
         # this discipline, so warm-up drop semantics are basis-independent.
         if _basis == "atr_relative":
-            _denom = df["atr"]
-            _valid = df["atr"] > 0
+            _denom = df["atr_relative"]
+            _valid = df["atr_relative"] > 0
         else:  # "atr_absolute" -- validated in _resolve_feature_pipeline_cfg
-            _denom = df["atr"] * df["close"]
-            _valid = (df["atr"] > 0) & (df["close"] > 0)
+            _denom = df["atr_relative"] * df["close"]
+            _valid = (df["atr_relative"] > 0) & (df["close"] > 0)
 
         df["ema_spread"] = np.where(
             _valid,
@@ -1151,7 +1151,7 @@ class FeaturePipeline:
             df["candle_range"] * self._fp_cfg["displacement_strong_body_mult"]
         )
         df["displacement_flag"] = np.where(
-            strong_body & (df["atr"] > 0),
+            strong_body & (df["atr_relative"] > 0),
             1,
             0,
         ).astype(np.int8)
@@ -1170,7 +1170,7 @@ class FeaturePipeline:
             .astype(bool)
         )
         near_fast_ema = (df["close"] - df["ema_fast"]).abs() <= (
-            self._fp_cfg["retest_atr_band_mult"] * df["atr"] * df["close"]
+            self._fp_cfg["retest_atr_band_mult"] * df["atr_relative"] * df["close"]
         )
         df["retest_flag"] = (recent_sweep & near_fast_ema).astype(np.int8)
         if self._fp_cfg["sweep_semantics"] == "e01_lifecycle":
@@ -1212,8 +1212,8 @@ class FeaturePipeline:
         # np.nan fallbacks — finalize() drops these rows; 0.0 would silently
         # inject invalid samples during the ATR warmup period.
         df["disp_strength"] = np.where(
-            (df["atr"] > 0) & (df["close"] > 0),
-            df["body_size"] / (df["atr"] * df["close"]),
+            (df["atr_relative"] > 0) & (df["close"] > 0),
+            df["body_size"] / (df["atr_relative"] * df["close"]),
             np.nan,
         ).astype(np.float32)
         # TUNABLE STRUCTURAL — these bounds ARE part of FM-020's registered formula
@@ -1239,7 +1239,7 @@ class FeaturePipeline:
         # (FM-061 / FM-094) stays as the non-vector column the CRT state resolver reads.
         # Window, band and clip are the existing feature_pipeline.retest_* keys.
         from features.structure_events import level_retest
-        _atr_price = (df["atr"] * df["close"]).where((df["atr"] > 0) & (df["close"] > 0), np.nan)
+        _atr_price = (df["atr_relative"] * df["close"]).where((df["atr_relative"] > 0) & (df["close"] > 0), np.nan)
         _lr_flag, _lr_depth = level_retest(
             df["high"].to_numpy(), df["low"].to_numpy(), df["close"].to_numpy(),
             _atr_price.to_numpy(),
@@ -1271,7 +1271,7 @@ class FeaturePipeline:
         df["candles_since_sweep"] = bars_since_sweep.where(sweep_groups > 0).astype(np.float64)
 
         df["candles_since_sweep_valid"] = sweep_groups.gt(0)
-        df["retest_depth_valid"] = (df["level_retest_flag"] == 1) & df["atr"].gt(0) & df["close"].gt(0)
+        df["retest_depth_valid"] = (df["level_retest_flag"] == 1) & df["atr_relative"].gt(0) & df["close"].gt(0)
 
     def compute_liquidity_distance(self) -> None:
         """
@@ -1308,7 +1308,7 @@ class FeaturePipeline:
 
         # ATR in absolute price units (atr column is close-relative; multiply back).
         # Guard: atr_safe is NaN when atr is 0 or NaN — produces NaN distance.
-        atr_abs  = df["atr"] * df["close"]
+        atr_abs  = df["atr_relative"] * df["close"]
         atr_safe = atr_abs.where(atr_abs > 0, np.nan)
 
         # Candidate distances (non-negative, ATR-normalised)
@@ -1419,7 +1419,7 @@ class FeaturePipeline:
         # atr column is close-relative (normalization_basis governs this elsewhere); the SMC
         # primitives need ABSOLUTE (price-unit) ATR, same F-072/FM-074 atr_absolute pattern
         # `compute_liquidity_distance` already uses just above.
-        atr_abs = (df["atr"] * df["close"]).to_numpy()
+        atr_abs = (df["atr_relative"] * df["close"]).to_numpy()
         timestamps = df["timestamp"].to_numpy()
 
         ob_d = np.zeros(n, dtype=np.float32)
@@ -1629,7 +1629,7 @@ class FeaturePipeline:
             "trend_bias",
             "momentum_score",
             "ema_spread",
-            "atr",
+            "atr_relative",
             "liquidity_distance",       # v3.0
             "volume_spike",             # v3.0
         ]

@@ -21,7 +21,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(s,"_calc_sl_inr",lambda *args:1.0)
     monkeypatch.setattr(s,"_calc_tp_inr",lambda *args:1.5)
     f=dict(volatility_ratio=1.,spread_pct=.0002,trend_bias=1.,ma_slope_z=0.,
-           momentum_score=0.,break_of_structure=0.,volume_ratio=1.,atr=5/2600.)
+           momentum_score=0.,break_of_structure=0.,volume_ratio=1.,atr_relative=5/2600.)
     f.update({f"{k}_zone_side":0. for k in ZONE_KINDS})
     f.update(fvg_zone_side=1.,fvg_zone_low=2595.,fvg_zone_high=2600.5)
     c=dict(close=2600.,timestamp="2026-07-30T10:00:00Z")

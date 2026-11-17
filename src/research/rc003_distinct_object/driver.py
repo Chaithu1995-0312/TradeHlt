@@ -111,7 +111,7 @@ def build_populations(corpus: str | Path, instrument: str = "XAUUSD") -> Populat
     htf_ids = build_htf_id_timeline(n_raw, candles_per_htf=cph, instrument=instrument)[dropped:]
 
     cfg = load_prod_config_from_registry(get_active_version(), instrument)
-    atr_abs = enriched["atr"].to_numpy(float) * enriched["close"].to_numpy(float)
+    atr_abs = enriched["atr_relative"].to_numpy(float) * enriched["close"].to_numpy(float)
     rng = enriched["high"].to_numpy(float) - enriched["low"].to_numpy(float)
     body = np.abs(enriched["close"].to_numpy(float) - enriched["open"].to_numpy(float))
     with np.errstate(divide="ignore", invalid="ignore"):

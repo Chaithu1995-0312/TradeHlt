@@ -29,7 +29,7 @@ def _process(store, raw, start=0):
     for i, row in raw.iloc[start:].iterrows():
         ohlcv = {k: float(row[k]) for k in ("open", "high", "low", "close", "volume")}
         aux = {k: 0.0 for k in CANONICAL_FEATURES if k not in ohlcv}
-        aux.update(atr=ATR, session=1, volume_ratio=1.0)
+        aux.update(atr_relative=ATR, session=1, volume_ratio=1.0)
         frame = store.process(i, row["timestamp"], ohlcv, aux)
         for k in LIQ:
             out[k].append(float(frame.features[k]))

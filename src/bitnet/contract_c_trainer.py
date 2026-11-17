@@ -58,7 +58,7 @@ _KNOWN_FM: Dict[str, str] = {
     "wick_size": "FM-009",
     "disp_strength": "FM-020",
     "retest_depth": "FM-021",
-    "atr": "FM-041",
+    "atr_relative": "FM-041",
     "rsi_14": "FM-042",
     "ema_fast": "FM-043",
     "ema_slow": "FM-044",
@@ -219,7 +219,7 @@ def build_dataset_from_csv(
 
         for i in range(warmup, n - max_fwd):
             row = feat_df.iloc[i]
-            atr = float(row.get("atr", 0.0) or 0.0)
+            atr = float(row.get("atr_relative", 0.0) or 0.0)
             if atr <= 0:
                 continue
             retest = float(row.get("retest_depth", 0.0) or 0.0)

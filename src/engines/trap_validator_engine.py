@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 # Legacy session: "asia", "london", "new_york"
 CANONICAL_REQUIRED = [
     "close", "high", "low", "open", "volume",
-    "atr", "ema_fast", "ema_slow", "session",
+    "atr_relative", "ema_fast", "ema_slow", "session",
 ]
 # Optional CRT features (used by ZoneGate/CRT scoring but not required for gating)
 CRT_OPTIONAL = ["body_ratio", "disp_strength", "retest_depth"]
@@ -63,7 +63,7 @@ class TrapValidatorEngine:
             logger.warning(f"TrapValidator: missing fields {missing}")
             return {"score": 0.0, "reason": f"missing_fields:{missing}"}
 
-        atr = input_data["atr"]
+        atr = input_data["atr_relative"]
         session = input_data["session"]
 
         # --- Gate 2: ATR must be positive and meet minimum ---

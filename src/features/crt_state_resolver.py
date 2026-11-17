@@ -2136,7 +2136,7 @@ class CRTStateResolver:
         atr_abs in price units. When ``expansion_atr_is_relative`` is true
         (default), multiply by close.
         """
-        atr = raw.get("atr")
+        atr = raw.get("atr_relative")
         if atr is None:
             return None
         thr = self._config.get("thresholds", {})

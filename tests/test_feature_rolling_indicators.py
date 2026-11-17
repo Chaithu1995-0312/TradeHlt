@@ -34,7 +34,7 @@ from features.registry import load_ontology
 # The 11 indicators this file owns.
 _ROLLING_TARGETS = (
     "true_range",
-    "atr",
+    "atr_relative",
     "rsi_14",
     "ema_fast",
     "ema_slow",
@@ -207,9 +207,9 @@ def test_atr_parity(piped):
     out, cfg, raw = piped
     period = int(_require_cfg(cfg, "atr_period"))
     ref = pd.Series(_ref_atr(raw, period), index=raw.index)
-    mask = ref.notna() & out["atr"].notna()
+    mask = ref.notna() & out["atr_relative"].notna()
     np.testing.assert_allclose(
-        out.loc[mask, "atr"].to_numpy(dtype=float),
+        out.loc[mask, "atr_relative"].to_numpy(dtype=float),
         ref.loc[mask].to_numpy(dtype=float),
         rtol=1e-5,
         atol=1e-6,
@@ -344,7 +344,7 @@ def test_full_run_keeps_rolling_parity_on_surviving_rows():
     common = joined.index.intersection(ref_atr.dropna().index)
     assert len(common) > 100
     np.testing.assert_allclose(
-        joined.loc[common, "atr"].to_numpy(dtype=float),
+        joined.loc[common, "atr_relative"].to_numpy(dtype=float),
         ref_atr.loc[common].to_numpy(dtype=float),
         rtol=1e-5,
         atol=1e-6,

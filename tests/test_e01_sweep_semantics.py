@@ -45,7 +45,7 @@ def test_batch_pipeline_matches_the_causal_twin_in_e01_mode():
     raw = _synthetic(400)
     df = _structure_stage(raw, SWEEP_E01_LIFECYCLE)
     series = causal_structure_series(df["high"].to_numpy(), df["low"].to_numpy(), df["close"].to_numpy(),
-                                     df["atr"].to_numpy(), sweep_semantics=SWEEP_E01_LIFECYCLE)
+                                     df["atr_relative"].to_numpy(), sweep_semantics=SWEEP_E01_LIFECYCLE)
     for col in SLOTS:
         np.testing.assert_array_equal(series[col].astype(np.int8), df[col].to_numpy().astype(np.int8), err_msg=col)
     legacy = _structure_stage(raw, SWEEP_LEGACY)
@@ -79,7 +79,7 @@ def test_live_store_carries_the_lifecycle_and_matches_batch(monkeypatch):
     for i, row in raw.iterrows():
         ohlcv = {k: float(row[k]) for k in ("open", "high", "low", "close", "volume")}
         aux = {k: 0.0 for k in CANONICAL_FEATURES if k not in ohlcv}
-        aux.update(atr=0.01, session=1, volume_ratio=1.0)
+        aux.update(atr_relative=0.01, session=1, volume_ratio=1.0)
         frame = store.process(i, row["timestamp"], ohlcv, aux)
         for k in got:
             got[k].append(int(frame.features[k]))
@@ -98,7 +98,7 @@ def test_live_store_carries_the_lifecycle_and_matches_batch(monkeypatch):
 
 def _retest_rule(df, lookback, band_mult):
     recent = (df["liquidity_sweep"] != 0).rolling(window=lookback, min_periods=1).max().astype(bool)
-    near = (df["close"] - df["ema_fast"]).abs() <= band_mult * df["atr"] * df["close"]
+    near = (df["close"] - df["ema_fast"]).abs() <= band_mult * df["atr_relative"] * df["close"]
     return (recent & near).astype(np.int8).to_numpy()
 
 

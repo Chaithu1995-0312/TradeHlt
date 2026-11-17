@@ -45,7 +45,7 @@ _FEATURE_KEYS = (
     "liquidity_distance",
     "liquidity_proximity_score",
     "volume_spike",
-    "atr",
+    "atr_relative",
     "candles_since_sweep",
 )
 _REPLAY_KEYS = ("market_state_entropy", "transition_probability")
@@ -198,7 +198,7 @@ class MarketStateClusterEngine:
         liquidity_dist       = float(feat["liquidity_distance"])
         liquidity_pressure   = float(feat["liquidity_proximity_score"])
         vol_spike            = float(feat["volume_spike"])
-        atr                  = float(feat["atr"])
+        atr                  = float(feat["atr_relative"])
         candles_since_sweep = float(feat["candles_since_sweep"])
 
         # ── Extract cluster/replay statistics ─────────────────────────────────

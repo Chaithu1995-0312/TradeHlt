@@ -39,7 +39,7 @@ _breakout_long = StorySpec(
         "break_of_structure", "volatility_spike", "uptrend", "target_hit"),
     expected_crt_states=_BREAK_CRT,
     expected_feature_signature=(
-        "break_of_structure", "disp_strength", "body_ratio", "atr", "volume_spike"),
+        "break_of_structure", "disp_strength", "body_ratio", "atr_relative", "volume_spike"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "strong"},
     expected_outcome="TP_HIT",
     expected_rr_min=2.0,
@@ -74,7 +74,7 @@ _ascending_triangle = StorySpec(
         "ascending_triangle", "break_of_structure", "uptrend", "target_hit"),
     expected_crt_states=_BREAK_CRT,
     expected_feature_signature=(
-        "swing_high", "higher_high", "break_of_structure", "atr", "body_ratio"),
+        "swing_high", "higher_high", "break_of_structure", "atr_relative", "body_ratio"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "strong"},
     expected_outcome="TP_HIT",
     expected_rr_min=2.0,
@@ -108,7 +108,7 @@ _breakout_timeout = StorySpec(
         "range", "sweep", "expansion", "retest", "execution",
         "uptrend", "compression", "volatility_spike", "timeout_exit"),
     expected_crt_states=("RANGE", "SWEEP", "EXPANSION", "RETEST", "EXECUTION"),
-    expected_feature_signature=("disp_strength", "body_ratio", "atr", "volatility_ratio"),
+    expected_feature_signature=("disp_strength", "body_ratio", "atr_relative", "volatility_ratio"),
     expected_engine_signature={"crt": "high", "gaussian": "high", "zone": "high", "rr": "moderate"},
     expected_outcome="TIMEOUT",
 )

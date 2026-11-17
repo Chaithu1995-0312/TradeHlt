@@ -132,7 +132,7 @@ class FeatureStore:
         Returns the number of bars replayed. F-131: without this, a store started mid-history
         has no levels formed before its first bar, while batch does."""
         for bar in bars:
-            scratch: Dict[str, Any] = {"atr": bar.get("atr", float("nan"))}
+            scratch: Dict[str, Any] = {"atr_relative": bar.get("atr_relative", float("nan"))}
             self._apply_causal_structure(scratch, bar)
             if "liquidity_sweep" in scratch:
                 self._liquidity_sweep_history.append(int(scratch["liquidity_sweep"]))
@@ -155,14 +155,14 @@ class FeatureStore:
 
     def _ensure_required(self, d: Dict) -> None:
         """Check that raw required fields are present."""
-        required = {"open", "high", "low", "close", "volume", "atr", "ema_fast", "ema_slow", "session"}
+        required = {"open", "high", "low", "close", "volume", "atr_relative", "ema_fast", "ema_slow", "session"}
         missing = required - set(d.keys())
         if missing:
             raise ValueError(f"FeatureStore: missing required fields: {missing}")
 
     def _apply_causal_structure(self, d: Dict, ohlcv: Dict[str, float]) -> None:
         """Overwrite structure dims with FC1-A delayed-confirmed values from OHLCV history."""
-        atr = float(d.get("atr", 0.0) or 0.0)
+        atr = float(d.get("atr_relative", 0.0) or 0.0)
         self._ohlcv_hist.append(
             {
                 "high": float(ohlcv["high"]),

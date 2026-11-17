@@ -308,7 +308,7 @@ def test_engine_state_to_exp_requires_legal_from(tmp_path):
     r2._memory.displacement_candle_close = 2000.0
     r2._memory.displacement_direction = 1
     st2 = r2.resolve(
-        _base_features(open=1999.0, high=2000.0, low=1998.0, close=1999.5, atr=0.001),
+        _base_features(open=1999.0, high=2000.0, low=1998.0, close=1999.5, atr_relative=0.001),
         htf_id="HTF-1",
         engine_state_to="DISPLACEMENT>EXPANSION",
     )
@@ -369,7 +369,7 @@ def test_engine_state_to_promotes_disp_to_expansion(tmp_path):
     r._memory.displacement_direction = 1
     r._memory.displacement_candle_index = 5
     st = r.resolve(
-        _base_features(open=1999.0, high=2000.0, low=1998.0, close=1999.5, atr=0.001),
+        _base_features(open=1999.0, high=2000.0, low=1998.0, close=1999.5, atr_relative=0.001),
         htf_id="HTF-1",
         engine_state_to="EXPANSION",
     )

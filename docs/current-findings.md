@@ -214,6 +214,21 @@ invariants (no-lookahead, causal backtest) are design law and live in `goal.md`,
 
 ## Findings (non-terminal)
 
+### F-135 · The `atr` vector slot is renamed `atr_relative` (schema 13.0); the bare word `atr` now means price-unit ATR everywhere, and the live ZoneGate decodes value-preserving renames
+- Type: ARCHITECTURE
+- Family: —
+- Contract: UNKNOWN
+- Status: VALIDATED
+- Confidence: Certain
+- Validated: 2026-11-17
+- Revalidate-by: 2027-02-15
+- Evidence: `src/features/feature_schema.py` (`SCHEMA_VERSION`, `SCHEMA_V12_ALIASES`); `src/features/feature_pipeline.py` (`compute_canonical_volatility_features`); `src/engines/live_engine.py` (`_validate_feature_order`); `src/config_layer/execution_planner.py`; `src/strategies/base_strategy.py` (`_atr_price`); `configs/formulas/market_ontology.yaml` (FM-041, FM-074); `tests/test_atr_name_guard.py`
+- Supersedes: —
+- Reversal: —
+- Owner: user
+
+User decision (2026-11-17): FM-041 held ATR divided by close, a percentage, under the name `atr`, while the common meaning of ATR is a price-unit quantity (FM-074 `atr_absolute`). Schema moved 12.0 -> 13.0, 79 slots, order unchanged, name-order hashes changed. **Renamed, value unchanged:** `atr` -> `atr_relative` (FM-041, same id and index; checked by position on 2,922 XAUUSD bars against the committed 12.0 code, every slot identical). The old name decodes through `SCHEMA_V12_ALIASES` and is deliberately NOT an ontology alias, so a reader that still asks a canonical dict for `atr` fails (strict reads) instead of reading the wrong scale. **Readers re-pointed by rail, not by sweep:** pipeline/canonical readers (planner, gate intelligence, live feature store, live hook and feeder, strategies, engines, msip, regime cluster, training, research adapters) read `atr_relative`; CRT-engine, trade-record and BitNet legacy6 inputs keep `atr` because it is price-unit there. A shrink-only guard (`tests/test_atr_name_guard.py`) pins the 22 source files that may still use the literal key. `eqh_level`/`eql_level` depended on `atr` in the registry but are fed the price-unit ATR by their caller; corrected to `atr_absolute`. **Also found and fixed:** the live ZoneGate refuses to start when its trained registry names a feature the live schema lacks (`ZoneFeatureOrderError`). The local registry `models/zone_registry_v4_2026_07.json` (git-ignored) names `trend_strength_z`, `atr` and `liquidity_pressure_score`, so the 12.0 renames had already broken that load locally without a test noticing (the committed test passed only on a checkout without the model file); the gate now decodes value-preserving renames from `SCHEMA_V11_ALIASES`/`SCHEMA_V12_ALIASES` and still refuses every other absent name. **Not done / limits:** (1) the simple-average-versus-Wilder difference stays a recorded variant; (2) records written under the old key decode only where an alias map is wired (model schema resolvers, ZoneGate); trade-record comparators fail loudly on old records; (3) frozen evidence artifacts and the sealed `MC-CTXATTR` contract keep the names of their vintage; (4) tests: the files that name the slot were re-pointed and compared against a copy of the committed tree, with the remainder of the pre-existing red unchanged; no backtest was run, so the effect on trades is UNMEASURED; (5) the common meanings are the model's trained knowledge, not a cited document. No G001, no authority.
+
 ### F-134 · Two vector slots were renamed to what they hold and `sideways` now means range-bound (schema 12.0); the `atr` slot is still a percentage under an ATR name
 - Type: ARCHITECTURE
 - Family: —

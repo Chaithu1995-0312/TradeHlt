@@ -584,7 +584,7 @@ def _build_engine_input(trade_data: dict) -> dict:
         "low": low,
         "close": close,
         "volume": _require_ohlcv_value(trade_data, "volume"),
-        "atr": _require_feature_value(trade_data, "atr"),
+        "atr_relative": _require_feature_value(trade_data, "atr_relative"),
         "ema_fast": _require_feature_value(trade_data, "ema_fast"),
         "ema_slow": _require_feature_value(trade_data, "ema_slow"),
         "session": _derive_session(trade_data),
@@ -662,7 +662,7 @@ def _build_ohlcv_and_auxiliary(trade_data: dict) -> tuple[dict, dict]:
     _req = _require_feature_value  # every field below is mandatory (T-11, one uniform rule)
     auxiliary = {
         # EMA / trend
-        "atr":                  _req(trade_data, "atr"),
+        "atr_relative":         _req(trade_data, "atr_relative"),
         "ema_fast":             _req(trade_data, "ema_fast"),
         "ema_slow":             _req(trade_data, "ema_slow"),
         "ema_spread":           _req(trade_data, "ema_spread"),
@@ -1300,7 +1300,7 @@ class HookedLiveEngine(LiveEngine):
             _tp2_mult = float(_crt_cfg["tp2_atr_multiplier"])
             # F-072 / DM-001: canonical atr is close-relative (FM-041).
             # compute_crt_levels wants price-unit ATR (FM-074 == atr * close).
-            _atr_abs = float(engine_input["atr"]) * float(engine_input["close"])
+            _atr_abs = float(engine_input["atr_relative"]) * float(engine_input["close"])
             _crt = compute_crt_levels(
                 entry        = float(trade_plan["entry_price"]),
                 direction    = int(trade_plan["direction"]),

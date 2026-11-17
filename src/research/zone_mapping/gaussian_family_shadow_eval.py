@@ -295,7 +295,7 @@ def collect_gaussian_shadow_bars(
         delta = round(score_ml - score_h, 4)
         agreement = bool((score_ml >= AGREE_THR) == (score_h >= AGREE_THR))
 
-        atr_rel = _safe_float(feat.get("atr"), 0.0)
+        atr_rel = _safe_float(feat.get("atr_relative"), 0.0)
         close = float(candle.close)
         atr_price = atr_rel * close if atr_rel > 0 else 0.0
 

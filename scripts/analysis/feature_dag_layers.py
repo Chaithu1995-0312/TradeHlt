@@ -91,7 +91,7 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "total_wick": (["upper_wick", "lower_wick"], 0, "FM-005"),
     "true_range": (["high", "low", "close"], 0, "FM-040"),
     # L1 rolling indicators + causal swing publication (first-class registered, rolling_indicators)
-    "atr":         (["true_range"], 1, "FM-041"),
+    "atr_relative":         (["true_range"], 1, "FM-041"),
     "rsi_14":      (["close"], 1, "FM-042"),
     "ema_fast":    (["close"], 1, "FM-043"),
     "ema_slow":    (["close"], 1, "FM-044"),
@@ -101,10 +101,10 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "swing_low":   (["low"], 1, "FM-046"),
     # L2 direct derived
     "body_ratio":       (["body_size", "candle_range"], 2, "FM-010"),
-    "volatility_ratio": (["candle_range", "atr", "close"], 2, "FM-024"),
-    "disp_strength":    (["body_size", "atr", "close"], 2, "FM-020"),   # BUG-FIX: +body_size,+close
-    "ema_spread":       (["ema_fast", "ema_slow", "atr"], 2, "FM-022"),
-    "momentum_score":   (["close", "atr"], 2, "FM-023"),
+    "volatility_ratio": (["candle_range", "atr_relative", "close"], 2, "FM-024"),
+    "disp_strength":    (["body_size", "atr_relative", "close"], 2, "FM-020"),   # BUG-FIX: +body_size,+close
+    "ema_spread":       (["ema_fast", "ema_slow", "atr_relative"], 2, "FM-022"),
+    "momentum_score":   (["close", "atr_relative"], 2, "FM-023"),
     "volume_ratio":     (["volume"], 2, "FM-VOLR"),
     "volume_spike":     (["volume_ratio"], 2, "FM-VOLS"),
     "trend_bias":       (["ema_fast", "ema_slow"], 2, "FM-TRB"),
@@ -115,9 +115,9 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "macd_hist_raw":    (["macd_line", "macd_signal"], 2, "FM-049"),
     "macd_hist_z":      (["macd_hist_raw"], 2, "FM-053"),
     # L2 candidate / CRT-emitted derived identities (not in the 39-vector)
-    "ema_spread_atr":          (["ema_fast", "ema_slow", "atr", "close"], 2, "FM-030"),
-    "momentum_score_atr":      (["close", "atr"], 2, "FM-031"),
-    "disp_strength_atr_rescale": (["disp_strength", "atr"], 2, "FM-029"),
+    "ema_spread_atr":          (["ema_fast", "ema_slow", "atr_relative", "close"], 2, "FM-030"),
+    "momentum_score_atr":      (["close", "atr_relative"], 2, "FM-031"),
+    "disp_strength_atr_rescale": (["disp_strength", "atr_relative"], 2, "FM-029"),
     # FM-028 dep corrected 2026-07-31 (Semantic Layer Certification Audit, Tier 1 item 5): both
     # real callers (crt_engine_v2.py:1548, crt_gaussian_scorer.py:208-211) pass state.atr_abs
     # (ABSOLUTE ATR, an SMA of true_range) as the `atr` arg, not the close-relative FM-041 `atr`.
@@ -132,9 +132,9 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "double_sweep":       (["liquidity_sweep"], 3, None),                # BUG-FIX: single entry
     # M10 / F-054-RD: gated production composition — close is a direct executable dep
     # (near_fast_ema + FM-021 kernel); retest_flag is intermediate, NOT a DAG node.
-    "retest_depth":       (["liquidity_sweep", "ema_fast", "atr", "close"], 3, "FM-021"),
+    "retest_depth":       (["liquidity_sweep", "ema_fast", "atr_relative", "close"], 3, "FM-021"),
     "candles_since_sweep": (["liquidity_sweep"], 3, "FM-065"),
-    "liquidity_distance": (["close", "atr", "swing_high", "swing_low", "break_of_structure"], 3, "FM-025"),
+    "liquidity_distance": (["close", "atr_relative", "swing_high", "swing_low", "break_of_structure"], 3, "FM-025"),
     "displacement_retrace": (["close", "open"], 3, "FM-027"),
     # L4 composite / context
     "liquidity_proximity_score": (["liquidity_distance"], 4, "FM-026"),
@@ -157,14 +157,14 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     # features.smc-owned, not a DAG node) to [close, atr], the SAME pattern liquidity_distance
     # above already uses for its ref_high/ref_low/bos_level leaves; see `allowed` in
     # test_ontology_crosscheck_only_known_rollups for the corresponding whitelist entries.
-    "order_block_distance":      (["close", "atr"], 3, "FM-075"),
-    "fvg_distance":               (["close", "atr"], 3, "FM-076"),
-    "breaker_distance":           (["close", "atr"], 3, "FM-077"),
-    "mitigation_block_distance":  (["close", "atr"], 3, "FM-078"),
-    "pdh_distance":               (["close", "atr"], 3, "FM-079"),
-    "pdl_distance":               (["close", "atr"], 3, "FM-080"),
-    "eqh_distance":               (["close", "atr"], 3, "FM-081"),
-    "eql_distance":               (["close", "atr"], 3, "FM-082"),
+    "order_block_distance":      (["close", "atr_relative"], 3, "FM-075"),
+    "fvg_distance":               (["close", "atr_relative"], 3, "FM-076"),
+    "breaker_distance":           (["close", "atr_relative"], 3, "FM-077"),
+    "mitigation_block_distance":  (["close", "atr_relative"], 3, "FM-078"),
+    "pdh_distance":               (["close", "atr_relative"], 3, "FM-079"),
+    "pdl_distance":               (["close", "atr_relative"], 3, "FM-080"),
+    "eqh_distance":               (["close", "atr_relative"], 3, "FM-081"),
+    "eql_distance":               (["close", "atr_relative"], 3, "FM-082"),
     # change_of_character depends only on two ALREADY-registered DAG nodes -- no rollup needed.
     "change_of_character":        (["break_of_structure", "trend_bias"], 3, "FM-083"),
     # CH-feature-semantic-fixes-v7 (2026-10-08, schema v7.0): zone/cluster presence flags.
@@ -174,8 +174,8 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "fvg_present":                (["high", "low"], 3, "FM-098"),
     "breaker_present":            (["open", "high", "low", "close"], 3, "FM-099"),
     "mitigation_block_present":   (["open", "high", "low", "close"], 3, "FM-100"),
-    "eqh_present":                (["high", "low", "atr"], 3, "FM-101"),
-    "eql_present":                (["high", "low", "atr"], 3, "FM-102"),
+    "eqh_present":                (["high", "low", "atr_relative"], 3, "FM-101"),
+    "eql_present":                (["high", "low", "atr_relative"], 3, "FM-102"),
     # CH-candle-pattern-observations-v8 (2026-10-08, schema v8.0): candle-pattern observations
     # (features.candle_patterns). Edges == ontology depends_on (no rollup); the size gate reads
     # the price-unit ATR, FM-074 atr_absolute, registered here as its own L1 node.
@@ -207,8 +207,8 @@ _NODES: dict[str, tuple[list[str], int, str | None]] = {
     "sideways":                   (["swing_high", "swing_low", "last_swing_high_price", "last_swing_low_price"], 3, "FM-123"),
     "rejection_bull_present":     (["open", "high", "low", "close"], 3, "FM-124"),
     "rejection_bear_present":     (["open", "high", "low", "close"], 3, "FM-125"),
-    "rejection_bull_distance":    (["open", "high", "low", "close", "atr"], 3, "FM-126"),
-    "rejection_bear_distance":    (["open", "high", "low", "close", "atr"], 3, "FM-127"),
+    "rejection_bull_distance":    (["open", "high", "low", "close", "atr_relative"], 3, "FM-126"),
+    "rejection_bear_distance":    (["open", "high", "low", "close", "atr_relative"], 3, "FM-127"),
 }
 
 
@@ -332,7 +332,7 @@ def build_dag() -> dict:
         "topological_order": order,
         "ontology_crosscheck": xcheck,
         "bugfixes_applied": {
-            "disp_strength_body_size_close_edge": sorted(edges["disp_strength"]) == ["atr", "body_size", "close"],
+            "disp_strength_body_size_close_edge": sorted(edges["disp_strength"]) == ["atr_relative", "body_size", "close"],
             "double_sweep_single_entry": edges["double_sweep"] == ["liquidity_sweep"],
         },
         "nodes": nodes_out,

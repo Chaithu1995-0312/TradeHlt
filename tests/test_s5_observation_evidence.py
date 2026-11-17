@@ -22,7 +22,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(strategy,"_calc_sl_inr",lambda *args:1.0)
     monkeypatch.setattr(strategy,"_calc_tp_inr",lambda *args:1.2)
     features = dict(last_swing_low_price=2600.0,last_swing_high_price=2650.0,
-                    atr=2.0/2600.0,volume_ratio=1.0,volatility_regime=0.0,
+                    atr_relative=2.0/2600.0,volume_ratio=1.0,volatility_regime=0.0,
                     pin_lower=0.0,hammer=0.0,pin_upper=0.0,shooting_star=0.0,
                     trend_bias=-1.0,**{k+"_zone_side":0.0 for k in ZONE_KINDS})
     candle = dict(close=2600.0,timestamp="2026-01-02T10:00:00Z")
@@ -94,7 +94,7 @@ def test_no_eligible_zones_and_opposite_trend_still_allow_base_buy(setup):
 
 def test_sell_geometry_and_opposite_trend_policy_are_retained(setup):
     strategy,features,candle=setup
-    features.update(atr=2.0/2650.0,trend_bias=1.0)
+    features.update(atr_relative=2.0/2650.0,trend_bias=1.0)
     candle["close"]=2650.0
     result=strategy.compute(features,candle)
     assert result.signal=="SELL"

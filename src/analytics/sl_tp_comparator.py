@@ -135,7 +135,7 @@ def compute_legacy_levels(
     rr is the PLANNED RR (tp1 distance / sl distance), not always 1.0.
     """
     close        = float(features.get("close", entry))
-    atr          = float(features["atr"])
+    atr          = float(features["atr_relative"])
     intent       = derive_intent_from_features(features, direction, cfg)
     sl_mult      = float(require(cfg, "legacy_sl_atr_mult", section_name="analytics", consumer="sl_tp_comparator"))
     tp_mult_key  = _DEFAULT_LEGACY_TP_MULTS[intent]
@@ -378,7 +378,7 @@ class SLTPComparator:
             entry_fill = float(tr.get("entry_price_fill") or tr.get("entry_price_raw", 0.0))
             direction  = 1 if str(tr.get("direction", "LONG")).upper() == "LONG" else -1
             features   = tr.get("features", {})
-            atr        = float(features["atr"])
+            atr        = float(features["atr_relative"])
 
             # -- CRT result: directly from TradeRecord (no re-simulation) ------
             crt_exit_rr  = float(tr.get("pnl_rr_net") or tr.get("pnl_rr_raw", 0.0))

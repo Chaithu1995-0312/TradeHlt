@@ -35,7 +35,7 @@ def test_process_uses_real_pipeline_emas_and_ignores_legacy_periods(monkeypatch)
     raw = pd.DataFrame({
         "timestamp": [c.timestamp for c in candles],
         "open": 100.0, "high": 150.0, "low": 99.0,
-        "close": [100.0 + i for i in range(30)], "volume": 1.0, "atr": 0.01,
+        "close": [100.0 + i for i in range(30)], "volume": 1.0, "atr_relative": 0.01,
     })
     pipeline = FeaturePipeline(raw, calendar=UTC_CALENDAR)   # the frame is synthetic: no corpus calendar tag
     pipeline.compute_canonical_ema_features()

@@ -67,7 +67,7 @@ def make(sid: str):
 
 def feats(**kw) -> dict:
     """A schema-shaped feature dict: ATR is the close-relative slot (FM-041), trend numeric."""
-    base = {**_NEUTRAL, "atr": ATR_PRICE / CLOSE, "trend_bias": 0.0}
+    base = {**_NEUTRAL, "atr_relative": ATR_PRICE / CLOSE, "trend_bias": 0.0}
     base.update(kw)
     return base
 
@@ -301,7 +301,7 @@ def test_s17_rejects(kw, bar):
 
 @pytest.mark.parametrize("sid", sorted(CLS))
 def test_no_trade_without_price_atr(sid):
-    assert make(sid).compute({**_NEUTRAL, "atr": 0.0, "trend_bias": 1.0}, CANDLE).signal == "NO_TRADE"
+    assert make(sid).compute({**_NEUTRAL, "atr_relative": 0.0, "trend_bias": 1.0}, CANDLE).signal == "NO_TRADE"
 
 
 @pytest.mark.parametrize("sid", sorted(CLS))
@@ -346,9 +346,9 @@ def test_new_strategies_read_exactly_the_slots_nobody_else_read():
         if p.name[:3] in {"s11", "s12", "s13", "s14", "s15", "s16", "s17"}:
             continue
         old |= slots(p)
-    old.add("atr")
+    old.add("atr_relative")
     # the 48 slots no S1-S10 strategy reads are all covered by S11-S15 (S15 also reads atr /
     # body_ratio / momentum_score for its magnitude bands, and S2 reads inside_bar)
-    assert len(new - old) == 46 and new & old <= {"inside_bar", "atr", "body_ratio", "momentum_score", "macd_hist_raw"}, \
+    assert len(new - old) == 46 and new & old <= {"inside_bar", "atr_relative", "body_ratio", "momentum_score", "macd_hist_raw"}, \
         (sorted(new - old), sorted(new & old))
     assert len((new - old) | {"inside_bar", "macd_hist_raw"}) == 48

@@ -31,7 +31,7 @@ def test_failed_supply_is_visible_and_ohlc_is_retained(tmp_path, monkeypatch):
     features.update(dict.fromkeys(resolver._required_when_features, 0.0))
     missing = sorted(resolver._required_when_features - resolver._waived_when_features)[0]
     del features[missing]
-    features.update(open=100.0, high=102.0, low=98.0, close=101.0, atr=1.0)
+    features.update(open=100.0, high=102.0, low=98.0, close=101.0, atr_relative=1.0)
     previous = list(resolver._memory.ohlc_buffer)
     emitter.emit(bar_index=0, timestamp=datetime(2026, 1, 1, tzinfo=timezone.utc), htf_id="tiny-htf",
         engine_state_before="RANGE", engine_state_after="RANGE", engine_action=None,

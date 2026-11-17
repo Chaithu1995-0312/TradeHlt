@@ -121,7 +121,7 @@ class StrategyIntentBuilder:
         # The offset multiple is config (strategy_context.invalidation_atr_multiple).
         from strategies.base_strategy import BaseStrategy                 # type: ignore
         mult = BaseStrategy._ctx("invalidation_atr_multiple")
-        atr = BaseStrategy._x(features, "atr") * r.entry * mult
+        atr = BaseStrategy._x(features, "atr_relative") * r.entry * mult
         rules: List[InvalidationRule] = []
         if r.signal == "BUY":
             rules.append(InvalidationRule(

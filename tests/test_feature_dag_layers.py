@@ -99,9 +99,9 @@ def test_l0_l1_ordering_for_bottom_up(dag):
     """Sanity of the certification frontier: candle primitives (L0) below rolling indicators (L1)
     below direct-derived (L2); atr depends on true_range (both certifiable before ema_spread)."""
     layer = {n["name"]: n["layer"] for n in dag["nodes"]}
-    assert layer["true_range"] == 0 and layer["atr"] == 1
+    assert layer["true_range"] == 0 and layer["atr_relative"] == 1
     assert layer["ema_spread"] == 2 and layer["momentum_score"] == 2
     # the L2 pair sits strictly above their L1 ATR dependency in topo order
     topo = {n["name"]: n["topo_index"] for n in dag["nodes"]}
-    assert topo["true_range"] < topo["atr"] < topo["ema_spread"]
-    assert topo["atr"] < topo["momentum_score"]
+    assert topo["true_range"] < topo["atr_relative"] < topo["ema_spread"]
+    assert topo["atr_relative"] < topo["momentum_score"]

@@ -274,7 +274,7 @@ def _entries():
 
 def test_aligned_slots_are_bound_to_the_aligned_identities():
     from features.feature_schema import FEATURE_INDEX_MAP, SCHEMA_VERSION
-    assert SCHEMA_VERSION == "12.0"
+    assert SCHEMA_VERSION == "13.0"
     entries = _entries()
     for slot, fm_id in _SLOT_IDENTITY.items():
         name, spec = entries[fm_id]

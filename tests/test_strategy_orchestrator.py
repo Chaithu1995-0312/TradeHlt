@@ -74,7 +74,7 @@ from features.feature_schema import CANONICAL_FEATURES as _CF   # noqa: E402
 
 NEUTRAL_FEATURES = {
     **{_k: 0.0 for _k in _CF},
-    "atr": 0.0015, "rsi_14": 50.0, "trend_bias": 0.0,
+    "atr_relative": 0.0015, "rsi_14": 50.0, "trend_bias": 0.0,
     "sweep_detected": False, "break_of_structure": 0.0,
     "higher_high": False, "lower_low": False,
     "last_swing_high_price": 1.1050, "swing_high": 1.0, "last_swing_low_price": 1.0950, "swing_low": 1.0,

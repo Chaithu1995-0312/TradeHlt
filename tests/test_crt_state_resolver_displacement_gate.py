@@ -44,7 +44,7 @@ def _raw(candle_range: float, *, close: float = 2000.0, atr_rel: float = 0.001,
     return {
         "open": close - move,
         "close": close,
-        "atr": atr_rel,
+        "atr_relative": atr_rel,
         "body_ratio": body_ratio,
         "candle_range": candle_range,
     }

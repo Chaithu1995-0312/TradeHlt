@@ -17,7 +17,7 @@ from engines import crt_engine  # noqa: E402
 _WEIGHTS_CTX = {"score_component_weights": [0.35, 0.25, 0.20, 0.20]}
 
 _FEATURES = {
-    "body_ratio": 0.62, "disp_strength": 0.5, "atr": 0.004,
+    "body_ratio": 0.62, "disp_strength": 0.5, "atr_relative": 0.004,
     "retest_depth": 0.41, "double_sweep": False,
     "candles_since_sweep": 3, "sweep_detected": True,
 }

@@ -217,7 +217,7 @@ class GateIntelligence:
                     "reason": "UNSUPPORTED_INTENT_OR_DIRECTION"}
         try:
             for name in ('body_ratio','disp_strength','retest_depth','candles_since_sweep','momentum_score',
-                         'atr','close','high','low','ema_fast','ema_slow'):
+                         'atr_relative','close','high','low','ema_fast','ema_slow'):
                 if not math.isfinite(float(features[name])):
                     raise ValueError(f'{name}: finite input required')
             s_i = self._intent_score(features, intent)
@@ -320,7 +320,7 @@ class GateIntelligence:
             ratio >  1.0 : score = 1 - (r-1)/2   (decays 1→0 at ratio=3)
         Zero if atr <= 0 or bar range <= 0.
         """
-        atr = float(features["atr"])
+        atr = float(features["atr_relative"])
         if not math.isfinite(atr) or atr <= 0:
             raise ValueError('volatility score requires finite positive ATR')
         if self._vol_atr_basis != "absolute":
@@ -348,7 +348,7 @@ class GateIntelligence:
             vol / vol_ma20 / 2.0 → saturates at 1.0 when volume = 2× average
         """
         k = self._k
-        atr_abs = float(features["atr"]) * float(features["close"])
+        atr_abs = float(features["atr_relative"]) * float(features["close"])
         ratio = float(features["volume_ratio"])
         if not features.get("volume_ratio_valid", False) or not math.isfinite(ratio):
             raise ValueError("relative activity requires a valid measured-volume baseline")

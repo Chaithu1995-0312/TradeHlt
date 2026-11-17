@@ -349,10 +349,10 @@ def test_feature_math_calls_only_canonical_authorities():
     from scripts.analysis import feature_math_lint as lint
     path = ROOT / "src/research/short_break_retest.py"
     violations = lint._scan_module(path, lint._registered_names(lint.load_ontology()))
-    # The generic ownership classifier cannot resolve this existing class-method
-    # authority. Permit only this exact call, never an arithmetic ATR derivation.
-    assert [(v["name"], v["enclosing_qualname"]) for v in violations] == [
-        ("atr", "ShortBreakRetest.signal")]
+    # Since schema v13.0 the registered close-relative slot is `atr_relative`, so a local named `atr`
+    # (price units, from the class-method authority below) no longer collides with a registered
+    # quantity. The call itself is still pinned exactly, never an arithmetic ATR derivation.
+    assert [(v["name"], v["enclosing_qualname"]) for v in violations] == []
     tree = ast.parse(path.read_text())
     assignments = [n for n in ast.walk(tree) if isinstance(n, ast.Assign)
                    and any(isinstance(t, ast.Name) and t.id == "atr" for t in n.targets)]

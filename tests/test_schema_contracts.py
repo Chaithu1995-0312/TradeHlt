@@ -112,7 +112,7 @@ def test_validate_features_missing_key():
     from features.feature_schema import CANONICAL_FEATURES, validate_features
     import pytest
     features = {f: 0.0 for f in CANONICAL_FEATURES}
-    del features["atr"]
+    del features["atr_relative"]
     with pytest.raises(ValueError):
         validate_features(features)
 

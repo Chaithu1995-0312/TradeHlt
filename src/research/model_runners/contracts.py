@@ -149,7 +149,7 @@ MODEL_CATALOG: dict[str, ModelContract] = {
             {
                 "body_ratio",
                 "disp_strength",
-                "atr",
+                "atr_relative",
                 "retest_depth",
                 "double_sweep",
                 "candles_since_sweep",
@@ -204,7 +204,7 @@ MODEL_CATALOG: dict[str, ModelContract] = {
                 "body_ratio",
                 "retest_depth",
                 "disp_strength",
-                "atr",
+                "atr_relative",
                 "candles_since_sweep",
                 "double_sweep",
             }
@@ -447,7 +447,7 @@ MODEL_CATALOG: dict[str, ModelContract] = {
         input_mode="compose",
         spine_active=True,
         requires_artifact_cli=False,
-        required_feature_keys=frozenset({"high", "low", "atr"}),
+        required_feature_keys=frozenset({"high", "low", "atr_relative"}),
         phase=2,
         audit_status="CONDITIONAL",
         description=(

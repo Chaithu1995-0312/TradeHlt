@@ -21,7 +21,7 @@ def _features(**over):
         "liquidity_distance": 0.1,
         "liquidity_proximity_score": 0.2,
         "volatility_regime": 1,
-        "atr": 0.001,
+        "atr_relative": 0.001,
         "volatility_ratio": 1.0,
         "session": 1,
         "hour_of_day": 10,
@@ -93,7 +93,7 @@ def test_missing_feature_marks_partial():
     cfg = load_msip_shadow_config({"msip_shadow": default_experimental_section()})
     prov = ProvenanceContext(config_id=cfg.config_id, config_sha256=cfg.config_sha256)
     feats = _features()
-    del feats["atr"]
+    del feats["atr_relative"]
     vec = build_market_state(feats, cfg, prov)
     assert vec.status == "PARTIAL"
-    assert vec.dimensions["volatility_state"]["atr"] is None
+    assert vec.dimensions["volatility_state"]["atr_relative"] is None

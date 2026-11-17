@@ -25,7 +25,7 @@ def setup(monkeypatch):
                     last_swing_high_price=2595.0, last_swing_low_price=2580.0,
                     higher_high=1.0, lower_low=0.0, disp_strength=0.8,
                     momentum_score=1.0, ema_fast=2599.0, ema_slow=2590.0,
-                    atr=0.001)
+                    atr_relative=0.001)
     candle = dict(close=2600.0, timestamp="2026-01-02T01:00:00Z")
     return strategy, features, candle
 

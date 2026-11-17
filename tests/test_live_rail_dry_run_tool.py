@@ -85,7 +85,7 @@ def test_warm_history_calls_process_with_xor_off(tmp_path: Path) -> None:
     proc.assert_called_once()
     args, kwargs = proc.call_args
     assert args[0]["symbol"] == "XAUUSD"
-    assert "atr" in args[0]
+    assert "atr_relative" in args[0]
     assert kwargs.get("gaussian_model") is None
 
 

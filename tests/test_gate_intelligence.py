@@ -37,7 +37,7 @@ def _breakout_features() -> dict:
         "close":              100.0,
         "high":               102.0,
         "low":                98.0,
-        "atr":                0.02,
+        "atr_relative":                0.02,
         "volume_ratio":       1.5,
         "volume_ratio_valid": True,
         "retest_depth_valid": True,
@@ -253,21 +253,21 @@ class TestComponents:
 
     def test_vol_score_is_1_when_range_equals_atr(self):
         """bar_range == atr → ratio = 1.0 → vol_score = 1.0."""
-        f = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr": 0.02}
+        f = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr_relative": 0.02}
         r = _gate().decide(f, "BREAKOUT", 1)
         assert r["components"]["vol_score"] == pytest.approx(1.0)
 
     def test_vol_score_zero_on_zero_atr(self):
         """atr=0 must produce vol_score=0.0 without division error."""
-        f = {**_breakout_features(), "atr": 0.0}
+        f = {**_breakout_features(), "atr_relative": 0.0}
         r = _gate().decide(f, "BREAKOUT", 1)
         assert r["approved"] is False and r["final_score"] is None
 
     def test_vol_score_decreases_as_range_exceeds_3x_atr(self):
         """bar_range=3×atr → ratio=3 → score=0. bar_range=1×atr → score=1."""
         g = _gate()
-        f_normal = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr": 0.02}
-        f_wide   = {**_breakout_features(), "high": 106.0, "low": 100.0, "atr": 0.02}
+        f_normal = {**_breakout_features(), "high": 101.0, "low": 99.0, "atr_relative": 0.02}
+        f_wide   = {**_breakout_features(), "high": 106.0, "low": 100.0, "atr_relative": 0.02}
         r_n = g.decide(f_normal, "BREAKOUT", 1)
         r_w = g.decide(f_wide,   "BREAKOUT", 1)
         assert r_n["components"]["vol_score"] > r_w["components"]["vol_score"]
@@ -347,7 +347,7 @@ class TestComponents:
     def test_final_score_missing_optional_features(self):
         """Gate must not crash when optional feature keys are absent."""
         f = {
-            "close": 100.0, "high": 102.0, "low": 98.0, "atr": 2.0,
+            "close": 100.0, "high": 102.0, "low": 98.0, "atr_relative": 2.0,
             "body_ratio": 0.7, "disp_strength": 2.0,
             "sweep_detected": False, "double_sweep": False,
             "retest_depth": 0.5, "candles_since_sweep": 3,
@@ -383,7 +383,7 @@ class TestVolAtrBasisF109:
     @staticmethod
     def _gold_bar() -> dict:
         # XAUUSD-like: close 2330, range $3.00, relative atr 0.00109 (≈ $2.54 absolute)
-        return {"close": 2330.0, "high": 2331.5, "low": 2328.5, "atr": 0.00109}
+        return {"close": 2330.0, "high": 2331.5, "low": 2328.5, "atr_relative": 0.00109}
 
     def test_default_basis_is_legacy_relative(self):
         assert _gate()._vol_atr_basis == "absolute"
@@ -394,7 +394,7 @@ class TestVolAtrBasisF109:
 
     def test_absolute_scores_the_real_range_to_atr_ratio(self):
         f = self._gold_bar()
-        r = (f["high"] - f["low"]) / (f["atr"] * f["close"])  # ≈ 1.18 → tent ≈ 0.91
+        r = (f["high"] - f["low"]) / (f["atr_relative"] * f["close"])  # ≈ 1.18 → tent ≈ 0.91
         expected = 1.0 - (r - 1.0) / 2.0
         got = _gate({"gate_vol_atr_basis": "absolute"})._vol_score(f)
         assert got == pytest.approx(expected, abs=1e-12)

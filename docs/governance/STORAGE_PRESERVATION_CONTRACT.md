@@ -554,3 +554,5 @@ CORRECTED 2026-11-02 FEATURE_CANONICAL active 10.0: 79 slots; FM semantic identi
 CORRECTED 2026-11-17 FEATURE_CANONICAL active 11.0: 79 slots, names and order unchanged; seven slots carry common-meaning identities (FM-304/305/308/309/311/312/313). Historical versions remain readable, not output-parity gates.
 
 CORRECTED 2026-11-17 FEATURE_CANONICAL active 12.0: 79 slots, order unchanged; three slots renamed with values unchanged (trend_strength_z -> ma_slope_z, liquidity_pressure_score -> liquidity_proximity_score; names recorded in SCHEMA_V11_ALIASES) and sideways re-ruled to range-bound (FM-314). The name-order hashes changed. Historical versions remain readable, not output-parity gates.
+
+CORRECTED 2026-11-17 FEATURE_CANONICAL active 13.0: 79 slots, order unchanged; slot atr renamed atr_relative with the value unchanged (ATR divided by close, FM-041); the name atr decodes through SCHEMA_V12_ALIASES and from 13.0 means price-unit ATR (FM-074). The name-order hashes changed. Historical versions remain readable, not output-parity gates.

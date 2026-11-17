@@ -181,7 +181,7 @@ def test_regime_config_missing_key(key):
 def test_replay_record_missing_direction_is_rejected(caplog):
     from replay.replay_memory_engine import ReplayMemoryEngine
     eng = ReplayMemoryEngine.__new__(ReplayMemoryEngine)
-    rec = {"features": {"atr": 1.0}, "rr_achieved": 0.0}
+    rec = {"features": {"atr_relative": 1.0}, "rr_achieved": 0.0}
     with caplog.at_level(logging.INFO):
         assert eng._record_from(rec, 0.0) is None
     assert "config_key_missing:replay.record.direction" in caplog.text
@@ -215,14 +215,14 @@ def test_market_state_missing_feature_and_replay():
     features = {
         "volatility_ratio": 1.0, "sweep_detected": 0.0, "double_sweep": 0.0,
         "break_of_structure": 0.0, "disp_strength": 0.0, "liquidity_distance": 1.0,
-        "liquidity_proximity_score": 0.0, "volume_spike": 0.0, "atr": 0.1,
+        "liquidity_proximity_score": 0.0, "volume_spike": 0.0, "atr_relative": 0.1,
         "candles_since_sweep": 1.0,
     }
     broken = dict(features)
-    del broken["atr"]
+    del broken["atr_relative"]
     with pytest.raises(ConfigKeyMissingError) as ei:
         eng.classify(broken)
-    assert "atr" in ei.value.missing
+    assert "atr_relative" in ei.value.missing
     stats = SimpleNamespace(
         cluster_id=0, n_samples=50, win_rate=0.5, mean_rr=0.0, std_rr=0.5,
         trap_frequency=0.2, staleness_days=1.0,

@@ -60,11 +60,11 @@ def classify_disagreements(
     # D-OBS-ABSENT: dimension null while CRT used related local math
     if crt_used_local_math:
         vol = dims.get("volatility_state") or {}
-        if vol.get("atr") is None:
+        if vol.get("atr_relative") is None:
             out.append(
                 DisagreementRecord(
                     class_id="D-OBS-ABSENT",
-                    detail={"field": "atr", "reason": "null_while_crt_local_math"},
+                    detail={"field": "atr_relative", "reason": "null_while_crt_local_math"},
                     **base,
                 )
             )

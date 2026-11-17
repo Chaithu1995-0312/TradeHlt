@@ -135,7 +135,7 @@ def test_strategy_backtester_uses_schema_values_and_no_constants():
 # ── strategy migrations ──────────────────────────────────────────────────────
 
 def _f(**kw):
-    return {**_NEUTRAL, "atr": ATR / CLOSE, "trend_bias": 0.0, **kw}
+    return {**_NEUTRAL, "atr_relative": ATR / CLOSE, "trend_bias": 0.0, **kw}
 
 
 def _candle(ts="2026-04-01 10:00:00", o=2598.0, c=CLOSE):

@@ -222,8 +222,16 @@ class BitNetZoneGate:
             )
             return
 
-        from features.feature_schema import CANONICAL_FEATURE_ORDER
+        from features.feature_schema import (
+            CANONICAL_FEATURE_ORDER, SCHEMA_V11_ALIASES, SCHEMA_V12_ALIASES,
+        )
         live = set(CANONICAL_FEATURE_ORDER)
+        # Value-preserving renames only (schema v12.0 / v13.0: trend_strength_z -> ma_slope_z,
+        # liquidity_pressure_score -> liquidity_proximity_score, atr -> atr_relative). A registry
+        # trained under the old name scores the same numbers under the new one, so it is decoded,
+        # not refused. Every other absent name still fails closed (e.g. the v3 macd_hist/wick_size).
+        _renames = {**SCHEMA_V11_ALIASES, **SCHEMA_V12_ALIASES}
+        order = [n if n in live else _renames.get(n, n) for n in order]
         missing = [n for n in order if n not in live]
         if missing:
             raise ZoneFeatureOrderError(

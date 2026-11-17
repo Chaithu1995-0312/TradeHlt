@@ -23,7 +23,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 1.5)
     features = dict(rsi_14=25.0, trend_bias=0.0, bb_lower=2599.0, bb_upper=2640.0,
                     volume_ratio=1.0, inside_bar=0.0, pin_lower=0.0, hammer=0.0,
-                    pin_upper=0.0, shooting_star=0.0, atr=0.001)
+                    pin_upper=0.0, shooting_star=0.0, atr_relative=0.001)
     candle = dict(close=2600.0, timestamp="2026-01-02T01:00:00Z")
     return strategy, features, candle
 
@@ -55,7 +55,7 @@ def test_missing_time_never_becomes_processing_time(setup):
 @pytest.mark.parametrize("cause,reason", [
     ("context", "MISSING_BAND_CONTEXT"),
     ("price", "INVALID_PRICE_OR_ATR"),
-    ("atr", "INVALID_PRICE_OR_ATR"),
+    ("atr_relative", "INVALID_PRICE_OR_ATR"),
     ("eligibility", "NO_ELIGIBLE_REVERSION"),
     ("confidence", "CONFIDENCE_BELOW_MINIMUM"),
     ("sizing", "SIZING_REJECTED"),
@@ -67,8 +67,8 @@ def test_explicit_veto_evidence_survives_json_and_saved_audit(
         features.pop("bb_upper")
     elif cause == "price":
         candle["close"] = 0.0
-    elif cause == "atr":
-        features["atr"] = 0.0
+    elif cause == "atr_relative":
+        features["atr_relative"] = 0.0
     elif cause == "eligibility":
         features["rsi_14"] = 50.0
     elif cause == "confidence":

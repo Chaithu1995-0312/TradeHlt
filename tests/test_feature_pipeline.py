@@ -282,7 +282,7 @@ def test_retest_flag_uses_recent_sweep_not_bos():
         "break_of_structure": [0, 0, 0],
         "body_size": [0.8, 0.8, 0.8],
         "candle_range": [1.0, 1.0, 1.0],
-        "atr": [0.01, 0.01, 0.01],
+        "atr_relative": [0.01, 0.01, 0.01],
         "close": [100.0, 100.0, 100.0],
         "ema_fast": [100.0, 100.0, 100.0],
     })
@@ -304,7 +304,7 @@ def test_disp_strength_nonzero_without_bos():
         "break_of_structure": [0, 0, 0],
         "liquidity_sweep": [0, 0, 0],
         "body_size": [0.2, 0.4, 0.6],
-        "atr": [0.01, 0.01, 0.01],
+        "atr_relative": [0.01, 0.01, 0.01],
         "close": [100.0, 100.0, 100.0],
         "retest_flag": [0, 0, 0],
         "ema_fast": [100.0, 100.0, 100.0],
@@ -447,7 +447,7 @@ def test_validator_missing_feature():
     ❌ validate_features MUST raise ValueError when any feature is missing.
     """
     features = _make_canonical_features()
-    del features["atr"]  # remove one canonical feature
+    del features["atr_relative"]  # remove one canonical feature
 
     with pytest.raises(ValueError) as exc_info:
         validate_features(features, CANONICAL_FEATURES)
@@ -456,7 +456,7 @@ def test_validator_missing_feature():
     err = exc_info.value.args[0]
     assert isinstance(err, dict), "ValueError must carry a dict payload"
     assert err["error"] == "FEATURE_SCHEMA_VIOLATION"
-    assert "atr" in err["missing"], f"Expected 'atr' in missing, got: {err['missing']}"
+    assert "atr_relative" in err["missing"], f"Expected 'atr_relative' in missing, got: {err['missing']}"
     assert err["extra"] == [], f"Expected empty extra, got: {err['extra']}"
 
 

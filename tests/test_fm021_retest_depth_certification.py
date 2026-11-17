@@ -38,7 +38,7 @@ def test_dag_deps_include_close():
     spec.loader.exec_module(mod)
     dag = mod.build_dag()
     nd = next(n for n in dag["nodes"] if n["name"] == "retest_depth")
-    assert sorted(nd["deps"]) == ["atr", "close", "ema_fast", "liquidity_sweep"]
+    assert sorted(nd["deps"]) == ["atr_relative", "close", "ema_fast", "liquidity_sweep"]
     assert nd["formula_id"] == "FM-021"
     assert nd["in_canonical_vector"] is True
     # index 34 under schema v4.0 (was 33 pre-MACD-split; shifted +1, feature_schema.py:47-68).

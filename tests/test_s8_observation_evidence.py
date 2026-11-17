@@ -21,7 +21,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(s,"_calc_sl_inr",lambda *a:1.)
     monkeypatch.setattr(s,"_calc_tp_inr",lambda *a:2.)
     monkeypatch.setattr(mod,"_BITNET_AVAILABLE",False)
-    f=dict(atr=.001,rsi_14=25.,momentum_score=.9,macd_hist_z=.5,macd_hist_raw=-.1,
+    f=dict(atr_relative=.001,rsi_14=25.,momentum_score=.9,macd_hist_z=.5,macd_hist_raw=-.1,
         volume_ratio=2.,ma_slope_z=1.,trend_bias=1.,body_ratio=.5,
         retest_depth=.2,disp_strength=.7,candles_since_sweep=3.,double_sweep=0.)
     c=dict(close=2600.,timestamp="2026-07-30T10:00:00Z")
@@ -95,7 +95,7 @@ def test_success_packet_blend_and_saved_evidence(setup,monkeypatch,raw):
     monkeypatch.setattr(mod,"_BITNET_AVAILABLE",True)
     monkeypatch.setattr(mod,"_bitnet_score",lambda packet:seen.append(packet) or raw)
     r=s.compute(f,c);e=r.score_evidence
-    assert seen==[dict(body_ratio=.5,retest_depth=.2,disp_strength=.7,atr=.001,
+    assert seen==[dict(body_ratio=.5,retest_depth=.2,disp_strength=.7,atr_relative=.001,
         candles_since_sweep=3,double_sweep=0.)]
     assert e["model_status"]=="succeeded" and e["model_attempted"]
     assert (e["feature_score"],e["model_score"],r.score,r.confidence)==pytest.approx((.875,.8,.845,.9225))

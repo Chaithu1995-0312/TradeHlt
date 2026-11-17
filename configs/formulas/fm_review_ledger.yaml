@@ -450,7 +450,7 @@ records:
   exact_name: atr_relative
   normalized: atr_relative
   submitted_formula: NOT_RECORDED
-  semantic: ALIAS_OF_EXISTING
+  semantic: CANONICAL_NAME
   bound_id: FM-041
 - id: R1-GEM-FM-042
   round: 1
@@ -13164,7 +13164,7 @@ records:
   exact_name: atr_relative
   normalized: atr_relative
   submitted_formula: null
-  semantic: ALIAS_OF_EXISTING
+  semantic: CANONICAL_NAME
   bound_id: FM-041
 - id: R3-GRK-FM-042
   round: 3
@@ -14430,7 +14430,7 @@ records:
   normalized: atr_relative
   submitted_formula: null
   capture_note: Explicit individual FM-ID/name pair in partial Gemini summary. No CSV or per-entry formula supplied.
-  semantic: ALIAS_OF_EXISTING
+  semantic: CANONICAL_NAME
   bound_id: FM-041
 - id: R4-GEM-FM-042
   round: 4

@@ -164,6 +164,8 @@ def apply_crt_serve_aliases(features: Mapping[str, object]) -> Dict[str, object]
         out["disp_strength"] = features["displacement_atr_ratio"]
     if "atr_abs" in features and "atr" not in out:
         out["atr"] = features["atr_abs"]
+    if "atr_relative" in features and "atr" not in out:
+        out["atr"] = features["atr_relative"]   # legacy6 input name `atr` is the close-relative FM-041 (schema v12.0 rename)
     if "candles_since_retest_state" in features and "candles_since_sweep" not in out:
         out["candles_since_sweep"] = features["candles_since_retest_state"]
     return out

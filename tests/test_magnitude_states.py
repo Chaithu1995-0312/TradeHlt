@@ -100,11 +100,11 @@ def test_f061_no_fixed_absolute_momentum_edges_in_ontology(ont):
 def test_classify_features_full_map(mag):
     features = {
         "body_ratio": 0.80,
-        "atr": 0.004,
+        "atr_relative": 0.004,
         "momentum_score": 50.0,
     }
     series_context = {
-        "atr": [0.001, 0.002, 0.003, 0.004, 0.005],
+        "atr_relative": [0.001, 0.002, 0.003, 0.004, 0.005],
         "momentum_score": [0.0, 10.0, 20.0, 50.0, 100.0],
     }
     out = mag.classify_features(features, series_context=series_context, as_of_index=4, windows={"atr_magnitude": 5, "momentum_magnitude": 5})

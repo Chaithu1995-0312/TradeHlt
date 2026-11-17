@@ -13,9 +13,9 @@ SOURCES = {'strategy.py': 'source'}
 CATALOG = {'strategies': [{'id': 'S2', 'bindings': [
     {'fm_id': 'FM-A'}, {'fm_id': 'FM-MISSING'}, {'fm_id': 'FM-OLD'}]}],
     'formulas': [
-        {'id': 'FM-A', 'name': 'atr', 'vector_key': 'atr', 'selectable': True},
+        {'id': 'FM-A', 'name': 'atr_relative', 'vector_key': 'atr_relative', 'selectable': True},
         {'id': 'FM-MISSING', 'name': 'callable_only', 'selectable': True},
-        {'id': 'FM-OLD', 'name': 'atr', 'selectable': False}]}
+        {'id': 'FM-OLD', 'name': 'atr_relative', 'selectable': False}]}
 
 
 def report():
@@ -25,9 +25,9 @@ def report():
             'status': 'COMPLETED', 'account': {'economics_complete': True},
             'trades': [
                 {'trade_id': 'win', 'opened_at': '2026-11-01T23:45:00Z', 'pnl_rr_net': 2.,
-                 'features': {'atr': .001, 'unbound': 99}},
+                 'features': {'atr_relative': .001, 'unbound': 99}},
                 {'trade_id': 'loss', 'opened_at': '2026-11-02T00:00:00Z', 'pnl_rr_net': -1.,
-                 'features': {'atr': .004}}]}
+                 'features': {'atr_relative': .004}}]}
 
 
 def analyze(value=None, identity=IDENTITY, sources=SOURCES):
@@ -82,7 +82,7 @@ def test_empty_and_nonfinite_records_do_not_invent_evidence():
     assert result['statistics']['trades'] == 0 and not result['timing']
     value['trades'] = [{'pnl_rr_net': float('nan')}]
     assert analyze(value)['statistics']['trades'] == 0
-    assert pg.fm_snapshot({'atr': float('nan')}, CATALOG['strategies'][0], CATALOG['formulas'])[0]['value'] is None
+    assert pg.fm_snapshot({'atr_relative': float('nan')}, CATALOG['strategies'][0], CATALOG['formulas'])[0]['value'] is None
 
 
 @pytest.fixture

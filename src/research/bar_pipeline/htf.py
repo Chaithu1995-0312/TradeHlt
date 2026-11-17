@@ -26,7 +26,7 @@ from research.resample import bucket_floor, resample
 # FeaturePipeline output columns carried onto each HTF row. `atr_14_raw` is FM-074
 # (price-unit ATR), the stop-buffer unit of the fixed-RR oracle.
 HTF_FEATURE_COLUMNS = (
-    "atr_14_raw", "atr", "body_size", "body_ratio", "candle_range", "upper_wick_ratio",
+    "atr_14_raw", "atr_relative", "body_size", "body_ratio", "candle_range", "upper_wick_ratio",
     "lower_wick_ratio", "ma_slope_z", "volatility_regime",
 )
 

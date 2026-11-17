@@ -1,5 +1,9 @@
 # Feature Memory (navigation)
 
+> 2026-11-17 schema 13.0 (F-135): slot `atr` is `atr_relative` (FM-041, ATR/close, value unchanged);
+> the bare word `atr` means price-unit ATR (FM-074) and is not an alias of FM-041. Old name decodes via
+> `SCHEMA_V12_ALIASES`. `tests/test_atr_name_guard.py` pins the files that may still use the literal key.
+
 > 2026-11-17 schema 12.0 (F-134, user: a name must carry the common meaning of what it holds):
 > `trend_strength_z` is `ma_slope_z` (FM-064, signed MA-slope z-score), `liquidity_pressure_score` is
 > `liquidity_proximity_score` (FM-026), both values unchanged and decoded from the old names through

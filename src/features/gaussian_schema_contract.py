@@ -36,10 +36,11 @@ from features.feature_schema import (
     SCHEMA_V3_ALIASES,
     SCHEMA_V5_ALIASES,
     SCHEMA_V11_ALIASES,
+    SCHEMA_V12_ALIASES,
 )
 
 # Every declared read-side rename (v3->v4 and <=v5->v6); both are pure relabels.
-_READ_ALIASES: dict = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES, **SCHEMA_V11_ALIASES}
+_READ_ALIASES: dict = {**SCHEMA_V3_ALIASES, **SCHEMA_V5_ALIASES, **SCHEMA_V11_ALIASES, **SCHEMA_V12_ALIASES}
 
 
 class GaussianSchemaError(ValueError):

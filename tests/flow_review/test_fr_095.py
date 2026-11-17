@@ -29,7 +29,7 @@ def test_trace_metadata_matches_current_post_resolve_memory(tmp_path, monkeypatc
     resolver = emitter._resolver
     features = dict.fromkeys(CANONICAL_FEATURES, 0.0)
     features.update(dict.fromkeys(resolver._required_when_features, 0.0))
-    features.update(open=100.0, high=102.0, low=98.0, close=101.0, atr=1.0)
+    features.update(open=100.0, high=102.0, low=98.0, close=101.0, atr_relative=1.0)
     timestamp = datetime(2026, 1, 1, tzinfo=timezone.utc)
     index = resolver._memory.candle_index
     emitter.emit(bar_index=0, timestamp=timestamp, htf_id="tiny-htf", engine_state_before="RANGE",

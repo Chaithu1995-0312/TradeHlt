@@ -452,7 +452,7 @@ class UATRunner:
         from features.feature_schema import CANONICAL_FEATURES as _CF
         base = {
             **{_k: 0.0 for _k in _CF},
-            "atr": 0.0015, "rsi_14": 50.0, "trend_bias": 0.0,
+            "atr_relative": 0.0015, "rsi_14": 50.0, "trend_bias": 0.0,
             "sweep_detected": False, "break_of_structure": 0.0,
             "higher_high": False, "lower_low": False,
             "last_swing_high_price": 1.1050, "swing_high": 1.0, "last_swing_low_price": 1.0950, "swing_low": 1.0,
@@ -478,7 +478,7 @@ class UATRunner:
         return [
             # EC-01: zero ATR → all strategies should return NO_TRADE
             ("EC-01_zero_atr",
-             {**base, "atr": 0.0}, base_candle, "NO_TRADE"),
+             {**base, "atr_relative": 0.0}, base_candle, "NO_TRADE"),
             # EC-02: zero close → NO_TRADE
             ("EC-02_zero_close",
              base, {**base_candle, "close": 0.0}, "NO_TRADE"),
@@ -496,7 +496,7 @@ class UATRunner:
              {**base, "sweep_detected": True, "candles_since_sweep": 99}, base_candle, "ANY"),
             # EC-07: sl_inr would exceed 25K — lot sizer must cap it
             ("EC-07_sl_inr_cap",
-             {**base, "atr": 0.5, "trend_bias": 1.0,
+             {**base, "atr_relative": 0.5, "trend_bias": 1.0,
               "break_of_structure": 1.0, "volume_ratio": 1.5,
               "higher_high": True, "last_swing_high_price": 1.0990, "swing_high": 1.0,
               "disp_strength": 0.8, "momentum_score": 0.8},
