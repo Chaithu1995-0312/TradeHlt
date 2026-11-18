@@ -17,7 +17,7 @@ def setup(monkeypatch):
                excess_cap=0.2, rsi_confirm_buy=45.0, rsi_confirm_sell=55.0,
                rsi_step=0.05, momentum_confirm=0.2, momentum_step=0.05, score_scale=2.0)
     strategy = module.S04StatArb("XAUUSD", "M15", config=cfg)
-    monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.01)
+    monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.01)
     monkeypatch.setattr(strategy, "_calc_sl_inr", lambda *args: 1.0)
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 1.5)
     features = dict(ema_fast=2606.0, ema_slow=2600.0, atr_relative=2.0 / 2600.0,
@@ -101,7 +101,7 @@ def test_vetoes_retain_bar_and_reason_in_json_and_saved_audit(setup, monkeypatch
     elif cause == "below": features["ema_fast"] = 2602.0
     elif cause == "widening": features["ema_fast"] = 2607.0
     elif cause == "confidence": strategy._cfg_s4 = {**strategy._cfg_s4,"min_confidence":1.0}
-    elif cause == "sizing": monkeypatch.setattr(strategy,"_get_lot_size",lambda _:0.0)
+    elif cause == "sizing": monkeypatch.setattr(strategy,"_get_lot_size",lambda *a: 0.0)
     result = strategy.compute(features, candle)
     assert result.signal == "NO_TRADE"
     assert result.reason == reason

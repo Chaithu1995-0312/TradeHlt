@@ -17,7 +17,7 @@ def setup(monkeypatch):
              trend_strength_min=0.7,trend_step=0.15,momentum_min=0.3,momentum_step=0.1,
              bos_step=0.1,volume_ratio_min=1.2,volume_step=0.05)
     s=S07NewsSentiment("XAUUSD","M15",config=cfg)
-    monkeypatch.setattr(s,"_get_lot_size",lambda _:0.01)
+    monkeypatch.setattr(s,"_get_lot_size",lambda *a: 0.01)
     monkeypatch.setattr(s,"_calc_sl_inr",lambda *args:1.0)
     monkeypatch.setattr(s,"_calc_tp_inr",lambda *args:1.5)
     f=dict(volatility_ratio=1.,spread_pct=.0002,trend_bias=1.,ma_slope_z=0.,
@@ -72,7 +72,7 @@ def test_veto_evidence_survives_json_and_audit(setup,monkeypatch,cause,reason):
     elif cause=="price":
         c["close"]=0.
         monkeypatch.setattr("features.strategy_context.zone_proximity",lambda *args:1.)
-    else:monkeypatch.setattr(s,"_get_lot_size",lambda _:0.)
+    else:monkeypatch.setattr(s,"_get_lot_size",lambda *a: 0.)
     r=s.compute(f,c)
     assert r.signal=="NO_TRADE" and r.reason==reason
     assert r.ts=="2026-07-30T10:00:00+00:00"

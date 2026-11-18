@@ -23,7 +23,7 @@ def setup(monkeypatch):
         "pattern_weights_version": "test-v1", "pattern_weights": weights,
         "roi_fill_fraction_min": .4, "roi_fill_fraction_max": 1.})
     s = mod.S09PatternRecog("XAUUSD", "M15", config=cfg)
-    monkeypatch.setattr(s, "_get_lot_size", lambda _: .01)
+    monkeypatch.setattr(s, "_get_lot_size", lambda *a: .01)
     monkeypatch.setattr(s, "_calc_sl_inr", lambda *a: 1.)
     monkeypatch.setattr(s, "_calc_tp_inr", lambda *a: 1.8)
     f = {name: 0. for name in (*LONG_ARM, *SHORT_ARM)}
@@ -69,7 +69,7 @@ def test_rejection_evidence_survives_json_and_audit(setup, monkeypatch, cause, r
     elif cause == "confidence": s._cfg_s9 = {**s._cfg_s9, "min_confidence": .9}
     elif cause == "price": c["close"] = 0.
     elif cause == "atr_relative": f["atr_relative"] = 0.
-    else: monkeypatch.setattr(s, "_get_lot_size", lambda _: 0.)
+    else: monkeypatch.setattr(s, "_get_lot_size", lambda *a: 0.)
     r = s.compute(f, c)
     assert r.signal == "NO_TRADE" and r.reason == reason
     assert r.ts == "2026-07-30T10:00:00+00:00"

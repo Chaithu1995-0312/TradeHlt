@@ -17,7 +17,7 @@ def setup(monkeypatch):
              cross_step=0.15,body_ratio_min=0.6,body_step=0.1,volume_ratio_min=1.1,
              volume_step=0.05,score_scale=5.0)
     strategy=S06Scalping("XAUUSD","M15",config=cfg)
-    monkeypatch.setattr(strategy,"_get_lot_size",lambda _:0.01)
+    monkeypatch.setattr(strategy,"_get_lot_size",lambda *a: 0.01)
     monkeypatch.setattr(strategy,"_calc_sl_inr",lambda *args:1.0)
     monkeypatch.setattr(strategy,"_calc_tp_inr",lambda *args:1.5)
     features=dict(macd_hist_raw=0.001,macd_hist_z=-99.0,momentum_score=0.9,
@@ -64,7 +64,7 @@ def test_explicit_veto_reason_and_time_survive_json_and_saved_audit(setup,monkey
     elif cause=="signal": features["momentum_score"]=0.0
     elif cause=="price": candle["close"]=0.0
     elif cause=="confidence": strategy._cfg_s6={**strategy._cfg_s6,"min_confidence":1.0}
-    else: monkeypatch.setattr(strategy,"_get_lot_size",lambda _:0.0)
+    else: monkeypatch.setattr(strategy,"_get_lot_size",lambda *a: 0.0)
     result=strategy.compute(features,candle)
     assert result.signal=="NO_TRADE" and result.reason==reason
     assert result.ts=="2026-01-02T10:00:00+00:00"

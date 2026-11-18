@@ -18,7 +18,7 @@ def setup(monkeypatch):
                low_volume_step=0.1, inside_bar_step=0.05)
     strategy = S02MeanReversion("XAUUSD", "M15", config=cfg)
     # The adapter contract is isolated from account sizing, tested separately.
-    monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.01)
+    monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.01)
     monkeypatch.setattr(strategy, "_calc_sl_inr", lambda *args: 1.0)
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 1.5)
     features = dict(rsi_14=25.0, trend_bias=0.0, bb_lower=2599.0, bb_upper=2640.0,
@@ -74,7 +74,7 @@ def test_explicit_veto_evidence_survives_json_and_saved_audit(
     elif cause == "confidence":
         strategy._cfg_s2 = {**strategy._cfg_s2, "min_confidence": 1.0}
     else:
-        monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.0)
+        monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.0)
     result = strategy.compute(features, candle)
     assert result.signal == "NO_TRADE"
     assert result.reason == reason

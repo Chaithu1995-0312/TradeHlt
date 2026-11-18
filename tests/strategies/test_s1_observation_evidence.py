@@ -12,7 +12,7 @@ from strategies.strategy_result import StrategyResult
 def setup(monkeypatch):
     strategy = S01CRTWrapper("XAUUSD", "M15")
     # Hold account sizing and the score constant to isolate the adapter contract.
-    monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.01)
+    monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.01)
     monkeypatch.setattr(strategy, "_calc_sl_inr", lambda *args: 1.0)
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 2.0)
     monkeypatch.setattr(crt_engine, "compute", lambda *args: {"score": 0.8})
@@ -63,7 +63,7 @@ def test_no_trade_preserves_bar_and_distinguishes_failure(setup, monkeypatch, ca
     elif cause == "price":
         candle["close"] = 0.0
     elif cause == "sizing":
-        monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.0)
+        monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.0)
     elif cause == "returned_error":
         monkeypatch.setattr(crt_engine, "compute", lambda *args: {
             "score": 0.0, "reason": "missing body_ratio"})

@@ -18,7 +18,7 @@ def setup(monkeypatch):
                base_confidence=0.5, zone_proximity_threshold=0.6, zone_step=0.1,
                low_volume_ratio=0.9, low_volume_step=0.1, rejection_step=0.1)
     strategy = S05Grid("XAUUSD", "M15", config=cfg)
-    monkeypatch.setattr(strategy,"_get_lot_size",lambda _:0.01)
+    monkeypatch.setattr(strategy,"_get_lot_size",lambda *a: 0.01)
     monkeypatch.setattr(strategy,"_calc_sl_inr",lambda *args:1.0)
     monkeypatch.setattr(strategy,"_calc_tp_inr",lambda *args:1.2)
     features = dict(last_swing_low_price=2600.0,last_swing_high_price=2650.0,
@@ -70,7 +70,7 @@ def test_veto_evidence_survives_json_and_saved_audit(setup,monkeypatch,cause,rea
     elif cause=="zone": features.pop("order_block_zone_side")
     elif cause=="volatility": features["volatility_regime"]=2.0
     elif cause=="confidence": strategy._cfg_s5={**strategy._cfg_s5,"min_confidence":0.9}
-    else: monkeypatch.setattr(strategy,"_get_lot_size",lambda _:0.0)
+    else: monkeypatch.setattr(strategy,"_get_lot_size",lambda *a: 0.0)
     result=strategy.compute(features,candle)
     assert result.signal=="NO_TRADE" and result.reason==reason
     assert result.ts=="2026-01-02T10:00:00+00:00"

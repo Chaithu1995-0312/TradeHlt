@@ -18,7 +18,7 @@ def setup(monkeypatch):
                score_without_displacement=0.5)
     strategy = S03Breakout("XAUUSD", "M15", config=cfg)
     # Isolate the adapter: real account-risk sizing is covered by its own tests.
-    monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.01)
+    monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.01)
     monkeypatch.setattr(strategy, "_calc_sl_inr", lambda *args: 1.0)
     monkeypatch.setattr(strategy, "_calc_tp_inr", lambda *args: 2.5)
     features = dict(break_of_structure=1.0, volume_ratio=1.5, trend_bias=1.0,
@@ -79,7 +79,7 @@ def test_explicit_veto_retains_time_and_reason_through_saved_audit(
     elif cause == "confidence":
         strategy._cfg_s3 = {**strategy._cfg_s3, "min_confidence": 1.0}
     else:
-        monkeypatch.setattr(strategy, "_get_lot_size", lambda _: 0.0)
+        monkeypatch.setattr(strategy, "_get_lot_size", lambda *a: 0.0)
     result = strategy.compute(features, candle)
     assert result.signal == "NO_TRADE"
     assert result.reason == reason
