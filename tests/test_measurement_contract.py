@@ -29,7 +29,7 @@ PROFILE_DIR = ROOT / "configs" / "research" / "measurement_contracts"
 INSTANCE_DIR = PROFILE_DIR / "instances"
 SCHEMA = ROOT / "docs" / "governance" / "measurement_contract.schema.json"
 CHARTER = ROOT / "docs" / "governance" / "MEASUREMENT_CONTRACT.md"
-CLAUDE_MD = ROOT / "CLAUDE.md"
+TRUTHS_INDEX = ROOT / "docs" / "current-findings.md"  # Repository Truths Index (moved out of CLAUDE.md 2026-11-18)
 
 REQUIRED_PROFILE_IDS = {"MP-CRYPTO-MAJORS", "MP-FX-MAJORS", "MP-METALS-MT5"}
 
@@ -110,7 +110,7 @@ def _canonical(obj) -> str:
 
 
 def _claude_finding_ids() -> set[str]:
-    text = CLAUDE_MD.read_text(encoding="utf-8")
+    text = TRUTHS_INDEX.read_text(encoding="utf-8")
     return set(re.findall(r"^\|\s*(F-\d{3})\s*\|", text, flags=re.MULTILINE))
 
 

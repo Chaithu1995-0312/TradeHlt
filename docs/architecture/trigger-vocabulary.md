@@ -21,7 +21,7 @@ any trigger:
 1. You are already in `CLAUDE.md` — the first file every session loads. It pointed you
    here via §12.
 2. Run **Orient** (§2): read, *in this order* —
-   a. the **Repository Truths Index** in `CLAUDE.md` + the living [`docs/current-findings.md`](../current-findings.md) — the current validated conclusions / reversals / open questions, so you don't re-run settled work or trust a stale claim (`CLAUDE.md §6.2`);
+   a. the **Repository Truths Index** table at the top of the living [`docs/current-findings.md`](../current-findings.md#repository-truths-index) (moved out of `CLAUDE.md` 2026-11-18) — the current validated conclusions / reversals / open questions, so you don't re-run settled work or trust a stale claim (`CLAUDE.md §6.2`);
    b. the newest file in `docs/plans/*.md` — the active plan + the Trd-M0–M5
       status header at its top;
    c. the last 1–2 `📝 SESSION LOG ENTRY` blocks at the **tail** of `assistant_project.md`;

@@ -66,7 +66,7 @@ source B, evidence, impact, recommendation*.
 ### Step 4 — Synchronize all affected artifacts  *(§6.2 rule 6 + §6.3 + §6.4 + Findings Mandate)*
 A change is never made in isolation. After the source of truth is fixed, propagate the **same turn**:
 findings ([Findings Mandate](../current-findings.md)), citations (§6.3 / `tests/test_doc_citations.py`),
-topics (§6.4 / `tests/test_topic_docs.py`), the Repository Truths Index (CLAUDE.md §6.2), and any
+topics (§6.4 / `tests/test_topic_docs.py`), the Repository Truths Index (the table in `docs/current-findings.md`; CLAUDE.md §6.2), and any
 memory file carrying the claim. **Never delete** — mark `CORRECTED` / `SUPERSEDED` / `INVALIDATED_BY`
 and keep the row (§6.2 rule 4).
 

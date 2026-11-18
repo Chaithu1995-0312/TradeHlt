@@ -8,7 +8,7 @@ Parses docs/governance/research_family_registry.json and checks:
     while declaring zero mass, and cannot claim an answer without a contract)
   * ANSWERED_UNDER_CONTRACT requires a contract_hash that resolves to a real
     contract file — so no cell can claim authority before Phase B exists
-  * every finding in the CLAUDE.md 6.2 truths index is either bound to exactly
+  * every finding in the Repository Truths Index (docs/current-findings.md) is either bound to exactly
     one family cell or explicitly listed in excluded_claims (no silent drops)
   * no claim is owned by two families
   * provenance is present and honestly declares filesystem verification state
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "governance" / "research_family_registry.json"
-CLAUDE_MD = ROOT / "CLAUDE.md"
+TRUTHS_INDEX = ROOT / "docs" / "current-findings.md"  # Repository Truths Index (moved out of CLAUDE.md 2026-11-18)
 KNOWLEDGE_MAP = ROOT / "docs" / "knowledge-map.md"
 
 LAYERS = ("L0", "L1", "L2", "L3", "L4", "L5")
@@ -99,10 +99,10 @@ def _by_id(reg: dict) -> dict[str, dict]:
 
 
 def _claude_finding_ids() -> set[str]:
-    """Finding ids from the CLAUDE.md 6.2 Repository Truths Index table rows."""
-    text = CLAUDE_MD.read_text(encoding="utf-8")
+    """Finding ids from the Repository Truths Index table rows."""
+    text = TRUTHS_INDEX.read_text(encoding="utf-8")
     ids = set(re.findall(r"^\|\s*(F-\d{3})\s*\|", text, flags=re.MULTILINE))
-    assert ids, "could not parse any F-0NN rows from the CLAUDE.md truths index"
+    assert ids, f"could not parse any F-0NN rows from the truths index in {TRUTHS_INDEX}"
     return ids
 
 
@@ -254,7 +254,7 @@ def test_every_claim_id_is_well_formed_and_real():
     for claim, locs in _assigned_claims(reg).items():
         assert re.fullmatch(r"F-\d{3}", claim), f"malformed claim id {claim!r} at {locs}"
         assert claim in known, (
-            f"{claim} (at {locs}) is not in the CLAUDE.md truths index"
+            f"{claim} (at {locs}) is not in the Repository Truths Index"
         )
     for entry in reg.get("excluded_claims") or []:
         assert re.fullmatch(r"F-\d{3}", entry["claim"]), f"malformed: {entry}"

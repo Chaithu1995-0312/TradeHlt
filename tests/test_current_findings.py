@@ -6,7 +6,8 @@ knowledge-governance contract per CLAUDE.md §6.2:
   - VALIDATED/OPEN findings past their Revalidate-by date are reported as a governance WARNING,
     not a failure (user decision 2026-10-01: time passing is not a defect; the user re-verifies
     findings when a decision needs them);
-  - the CLAUDE.md "Repository Truths Index" and the living doc agree on the non-terminal F-ids.
+  - the "Repository Truths Index" table and the finding blocks agree on the non-terminal F-ids
+    (the table lives in docs/current-findings.md since 2026-11-18; it used to sit in CLAUDE.md).
 
 It checks the mechanical contract only — NOT that each conclusion still matches the source
 (that is the per-response Findings Mandate's job, §6.2).
@@ -25,7 +26,7 @@ from pathlib import Path
 import pytest
 
 _FINDINGS_DOC = Path("docs/current-findings.md")
-_CLAUDE_MD = Path("CLAUDE.md")
+_TRUTHS_INDEX = _FINDINGS_DOC  # "## Repository Truths Index" table (moved out of CLAUDE.md 2026-11-18)
 
 _CREATED_RE = re.compile(r"Created:\s*\d{4}-\d{2}-\d{2}")
 _UPDATED_RE = re.compile(r"Updated:\s*\d{4}-\d{2}-\d{2}")
@@ -42,7 +43,7 @@ _VALID_TYPE = {"ARCHITECTURE", "ECONOMIC", "GOVERNANCE", "OPERATIONAL", "RISK"}
 # Revalidation-window ceilings (Revalidate-by − Validated), in days, per status.
 _WINDOW_CEILING_DAYS = {"VALIDATED": 180, "OPEN": 180, "DURABLE": 400}
 
-# Index rows in CLAUDE.md look like a markdown table cell beginning with the F-id.
+# Index rows in the Repository Truths Index look like a markdown table cell beginning with the F-id.
 _INDEX_ROW_RE = re.compile(r"^\|\s*(F-\d{3})\s*\|", re.MULTILINE)
 
 # A committed-tree path token (optionally :line) inside a finding block. Restricted to the
@@ -223,21 +224,23 @@ def test_nonterminal_findings_are_fresh() -> None:
 
 
 def test_index_and_doc_agree_on_nonterminal_ids() -> None:
-    """Every non-terminal finding appears in the CLAUDE.md Repository Truths Index and vice-versa."""
+    """Every non-terminal finding appears in the Repository Truths Index and vice-versa."""
     blocks = _parse_findings()
     doc_nonterminal = {
         fid for fid, block in blocks.items() if _field(block, "Status") not in _TERMINAL_STATUS
     }
-    claude_text = _CLAUDE_MD.read_text(encoding="utf-8")
-    index_ids = set(_INDEX_ROW_RE.findall(claude_text))
+    index_text = _TRUTHS_INDEX.read_text(encoding="utf-8")
+    index_ids = set(_INDEX_ROW_RE.findall(index_text))
 
     missing_from_index = doc_nonterminal - index_ids
     missing_from_doc = index_ids - set(blocks)
     assert not missing_from_index, (
-        f"non-terminal findings absent from CLAUDE.md Repository Truths Index: {sorted(missing_from_index)}"
+        f"non-terminal findings absent from the Repository Truths Index table in "
+        f"{_TRUTHS_INDEX}: {sorted(missing_from_index)}"
     )
     assert not missing_from_doc, (
-        f"CLAUDE.md index rows with no matching finding in docs/current-findings.md: {sorted(missing_from_doc)}"
+        f"Repository Truths Index rows with no matching finding block in {_FINDINGS_DOC}: "
+        f"{sorted(missing_from_doc)}"
     )
 
 

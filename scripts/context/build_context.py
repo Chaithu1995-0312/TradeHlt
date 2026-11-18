@@ -317,9 +317,15 @@ def _render_findings() -> str:
     findings = _between(_read(_FINDINGS), "## Findings (non-terminal)",
                         ("## Terminal", "## Funding", "## Schema")) \
         or "[current-findings.md non-terminal section not found]"
-    truths = _between(_read(_CLAUDE_MD), "Repository Truths Index",
-                      ("## 6.3", "---\n\n## 6.3", "## 6.3")) \
-        or "[CLAUDE.md Repository Truths Index not found]"
+    # The index table moved from CLAUDE.md into the findings doc on 2026-11-18; the Closure &
+    # Authority Index stays in CLAUDE.md. Render both, as before.
+    index = _between(_read(_FINDINGS), "## Repository Truths Index",
+                     ("## Schema", "---")) \
+        or "[current-findings.md Repository Truths Index not found]"
+    closure = _between(_read(_CLAUDE_MD), "### Closure & Authority Index",
+                       ("## 6.3", "---\n\n## 6.3")) \
+        or "[CLAUDE.md Closure & Authority Index not found]"
+    truths = index.rstrip() + "\n\n" + closure
     parts = [_header("03 · Findings & Evidence", [_FINDINGS, _CLAUDE_MD])]
     parts.append("## Repository Truths Index (thin)\n\n" + truths)
     parts.append("## Findings — full record (non-terminal)\n\n" + findings)
