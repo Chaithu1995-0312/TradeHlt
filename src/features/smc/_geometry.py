@@ -43,7 +43,127 @@ class Zone:
     mitigated: bool = False
 
 
-def detect_causal_swings(window: "Sequence[Candle]", k: int) -> tuple[Optional[SwingPoint], Optional[SwingPoint]]:
+# --- swing scan kernels -------------------------------------------------------------------
+# Same scan as the pure-Python bodies below (kept as the fallback): candidate j runs from the
+# most recent confirmable bar backward; it is a swing high (low) when its high (low) is STRICTLY
+# beyond every other bar in [j-k, j+k]. numba (optional, extras "speed") compiles the loop;
+# without numba the kernel runs as plain Python over the same arrays with the same results.
+try:  # pragma: no cover - exercised by whichever backend is installed
+    import numpy as _np
+    from numba import njit as _njit
+    _HAVE_NUMBA = True
+except Exception:  # noqa: BLE001
+    _np = None
+    _HAVE_NUMBA = False
+
+    def _njit(*_a, **_k):
+        def _wrap(fn):
+            return fn
+        return _wrap
+
+
+@_njit(cache=True)
+def _swing_scan(vals, k, is_high, max_count):
+    """Window positions j (most recent first) of up to `max_count` confirmed swings."""
+    n = vals.shape[0]
+    out = []
+    j = n - 1 - k
+    while j >= k:
+        v = vals[j]
+        ok = True
+        for m in range(j - k, j + k + 1):
+            if m == j:
+                continue
+            if is_high:
+                if not (v > vals[m]):
+                    ok = False
+                    break
+            else:
+                if not (v < vals[m]):
+                    ok = False
+                    break
+        if ok:
+            out.append(j)
+            if len(out) >= max_count:
+                break
+        j -= 1
+    return out
+
+
+@_njit(cache=True)
+def _break_events_scan(high, low, close, k):
+    """One pass equal to the per-bar `detect_causal_swings(bars[:i], k)` loop: a swing's verdict
+    depends only on its own [j-k, j+k] bars, so the latest confirmed swing as of prefix `i` is the
+    newest j <= i-1-k that is a strict extreme. Returns (position, bullish) events, oldest first."""
+    n = close.shape[0]
+    pos_out = []
+    bull_out = []
+    last_h = -1
+    last_l = -1
+    prev = 0
+    for i in range(2 * k, n):
+        j = i - 1 - k
+        if j >= k:
+            hh = True
+            ll = True
+            for m in range(j - k, j + k + 1):
+                if m == j:
+                    continue
+                if not (high[j] > high[m]):
+                    hh = False
+                if not (low[j] < low[m]):
+                    ll = False
+            if hh:
+                last_h = j
+            if ll:
+                last_l = j
+        if last_h >= 0 and close[i] > high[last_h]:
+            pos = 1
+        elif last_l >= 0 and close[i] < low[last_l]:
+            pos = -1
+        else:
+            pos = 0
+        if i >= 2 * k + 1 and pos != 0 and pos != prev:
+            pos_out.append(i)
+            bull_out.append(pos == 1)
+        prev = pos
+    return pos_out, bull_out
+
+
+def break_events_fast(bars, k):
+    """`_find_break_events` result via the one-pass kernel, or None when numba is absent."""
+    if not _HAVE_NUMBA:
+        return None
+    n = len(bars)
+    if n < 2 * k + 1:
+        return []
+    pos, bull = _break_events_scan(
+        _np.array([b.high for b in bars], dtype=_np.float64),
+        _np.array([b.low for b in bars], dtype=_np.float64),
+        _np.array([b.close for b in bars], dtype=_np.float64), k)
+    return list(zip(pos, bull))
+
+
+_CHUNKS = (48, 160, 480)   # tail sizes tried before the whole window
+
+
+def _tail_scan(bars, k, is_high, max_count):
+    """Window positions of up to `max_count` confirmed swings, most recent first, scanning the
+    newest bars first. A swing's verdict only needs its own [j-k, j+k] neighbourhood, so a tail
+    scan yields exactly the newest swings of the full window; widen only if too few were found."""
+    n = len(bars)
+    attr = "high" if is_high else "low"
+    for c in _CHUNKS:
+        if c >= n:
+            break
+        base = n - c
+        found = _swing_scan(_np.array([getattr(b, attr) for b in bars[base:]], dtype=_np.float64), k, is_high, max_count)
+        if len(found) >= max_count:
+            return [base + j for j in found]
+    return list(_swing_scan(_np.array([getattr(b, attr) for b in bars], dtype=_np.float64), k, is_high, max_count))
+
+
+def _detect_causal_swings_py(window: "Sequence[Candle]", k: int) -> tuple[Optional[SwingPoint], Optional[SwingPoint]]:
     """Most recent CONFIRMED swing high and swing low visible in `window` (oldest-first,
     ending at the current bar). A candidate at local window-position `j` is confirmed once at
     least `k` later bars exist in `window` (so `j <= len(window) - 1 - k`), and is a strict
@@ -79,7 +199,7 @@ def detect_causal_swings(window: "Sequence[Candle]", k: int) -> tuple[Optional[S
     return last_high, last_low
 
 
-def collect_causal_swings(window: "Sequence[Candle]", k: int, kind: str, max_count: int = 8) -> list[SwingPoint]:
+def _collect_causal_swings_py(window: "Sequence[Candle]", k: int, kind: str, max_count: int = 8) -> list[SwingPoint]:
     """All CONFIRMED swings of `kind` ("high"|"low") visible in `window`, most-recent-first,
     up to `max_count`. Unlike `detect_causal_swings` (which returns only the single latest
     high AND low), this collects a short history of ONE kind — needed for equal-highs/lows
@@ -102,6 +222,44 @@ def collect_causal_swings(window: "Sequence[Candle]", k: int, kind: str, max_cou
         if len(out) >= max_count:
             break
     return out
+
+
+def detect_causal_swings(window: "Sequence[Candle]", k: int) -> tuple[Optional[SwingPoint], Optional[SwingPoint]]:
+    """Most recent CONFIRMED swing high and swing low visible in `window` (oldest-first,
+    ending at the current bar). A candidate at local window-position `j` is confirmed once at
+    least `k` later bars exist in `window` (so `j <= len(window) - 1 - k`), and is a strict
+    local extreme over `[j-k, j+k]`: higher (lower) than every other bar of the window; a tie
+    is not a swing (2026-10-21, MKT-L01).
+
+    Returns (None, None) components independently — a swing high may be confirmed while no
+    swing low is, or vice versa. Pure; only inspects `window`.
+    """
+    if not _HAVE_NUMBA:
+        return _detect_causal_swings_py(window, k)
+    bars = list(window)
+    if len(bars) < 2 * k + 1:
+        return None, None
+    hi = _tail_scan(bars, k, True, 1)
+    lo = _tail_scan(bars, k, False, 1)
+    last_high = SwingPoint(index=bars[hi[0]].index, price=bars[hi[0]].high, kind="high") if hi else None
+    last_low = SwingPoint(index=bars[lo[0]].index, price=bars[lo[0]].low, kind="low") if lo else None
+    return last_high, last_low
+
+
+def collect_causal_swings(window: "Sequence[Candle]", k: int, kind: str, max_count: int = 8) -> list[SwingPoint]:
+    """All CONFIRMED swings of `kind` ("high"|"low") visible in `window`, most-recent-first,
+    up to `max_count`. Unlike `detect_causal_swings` (which returns only the single latest
+    high AND low), this collects a short history of ONE kind — needed for equal-highs/lows
+    clustering, which requires comparing several recent swings to each other."""
+    if not _HAVE_NUMBA:
+        return _collect_causal_swings_py(window, k, kind, max_count)
+    bars = list(window)
+    if len(bars) < 2 * k + 1:
+        return []
+    is_high = kind == "high"
+    attr = "high" if is_high else "low"
+    return [SwingPoint(index=bars[j].index, price=getattr(bars[j], attr), kind=attr)
+            for j in _tail_scan(bars, k, is_high, max_count)]
 
 
 def signed_atr_distance(close: float, zone_edge: float, atr: float, *, favorable_sign: int) -> float:

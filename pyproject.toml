@@ -22,6 +22,9 @@ parquet = ["pyarrow", "duckdb"]
 # backend when it is absent, so an absent plotting stack changes the output FORMAT
 # and never the availability of the chart or its series/legend/pin artifacts.
 charts = ["mplfinance"]
+# Compiles the SMC swing / break-event scans (src/features/smc/_geometry.py); results are identical
+# to the pure-Python fallback that runs when numba is absent.
+speed = ["numba"]
 live_rail = ["websockets>=12"]
 # MT5-first analytics subsystem (mt5_analytics/). Foundation/kernel needs only
 # MetaTrader5 (behind an import guard); the rest support later phases (storage,

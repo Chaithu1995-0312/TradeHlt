@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional, Sequence
 
-from features.smc._geometry import Zone, detect_causal_swings, is_mitigated, signed_atr_distance
+from features.smc._geometry import Zone, break_events_fast, detect_causal_swings, is_mitigated, signed_atr_distance
 
 if TYPE_CHECKING:
     from config_layer.crt_engine_v2 import Candle
@@ -44,6 +44,9 @@ def _find_break_events(bars: "Sequence[Candle]", k: int) -> list[tuple[int, bool
     lookahead). A break EVENT is the bar where that position becomes +1/-1 and differs from
     the previous bar's position (MKT-E02: a transition, not a state). 2026-10-21 (user: bug
     fix, MKT-Z03 divergence): before, every bar beyond the swing re-fired a break."""
+    fast = break_events_fast(bars, k)
+    if fast is not None:
+        return fast
     events: list[tuple[int, bool]] = []
     n = len(bars)
     prev = 0
