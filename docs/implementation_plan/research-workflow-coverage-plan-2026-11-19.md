@@ -230,3 +230,9 @@ Registry counts:
 | 57 | 27 | 31 | 68 | 55 | 15 | 5 | 13 | 50 | 48 | 369 |
 
 2 of the 369 are on the envelope.
+
+### 8.1 Progress (2026-11-20)
+
+8 of the 369 are on the envelope after commit 5ed88e0f (the six zone-mapping `build_*` scripts).
+The remaining 61 W4 scripts have their own plan:
+[w4-backtest-envelope-migration-plan-2026-11-20.md](w4-backtest-envelope-migration-plan-2026-11-20.md).

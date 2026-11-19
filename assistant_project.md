@@ -396,3 +396,13 @@ Belief Update / ROI / Goal: Goal: green, committed research framework. Belief: r
 Open Questions: Kernel->research boundary (move costs/walk authority to a kernel-side package, or ratchet?); the 5 behaviour rulings in FAILING-TESTS.md.
 Next Step: user rulings; migrate W4 backtest probes onto the envelope.
 ---
+
+---
+📝 SESSION LOG ENTRY
+Date: 2026-11-20 (IST)
+Topic: W4 BacktestRunner study harness on 3-month historical windows; synthetic only in tests
+Decision/Output: src/research/study/backtest.py (backtest_window via data_ingestion.corpus_window.derive_window into the run folder; run_backtest records active/config version + pin). load_source refuses synthetic outside pytest (owner ruling). 23 W4 registry-only rows set (ONE_OFF / overrides). Kernel bridge (Phase 0) dropped: derive_window already exists.
+Belief Update / ROI / Goal: Goal: every W4 study on a governed 3-month window. Belief: no kernel change needed; real 3-month BacktestRunner run = 405.6 s, 5,865 rows (78 warmup), 740 KB. load_ontology deep-copies the ontology per call (124.6 s of a 178.6 s synthetic run). Knowledge ROI: high. Action: ontology cache fix needs owner approval (feature-layer freeze) before Wave 2.
+Open Questions: approve the load_ontology copy fix?; Wave 2 (20 BacktestRunner scripts) not started.
+Next Step: migrate Wave 2 scripts with backtest_window/run_backtest.
+---

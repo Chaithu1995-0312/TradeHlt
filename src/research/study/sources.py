@@ -10,10 +10,13 @@ Spec strings (one `--source` flag for every study):
   synthetic:seed=<int>,bars=<int>[,start=YYYY-MM-DD][,timeframe=M15]
                                               deterministic random-walk OHLCV for tests. Never a
                                               stand-in for evidence: its identity says SYNTHETIC.
+                                              Refused outside pytest (owner ruling 2026-11-20:
+                                              only tests use synthetic data).
 """
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -165,6 +168,11 @@ def load_source(spec: str, *, cfg: dict | None = None, root: Path | None = None)
     """Resolve one `--source` spec."""
     if spec.startswith("corpus:"):
         return load_corpus(spec, cfg=cfg, root=root)
+    if spec.startswith("synthetic:") and not os.environ.get("PYTEST_CURRENT_TEST"):
+        # Owner ruling 2026-11-20: only tests use synthetic data; research runs read history.
+        raise StudySourceError(
+            "synthetic bars are for tests; use corpus:<path>@YYYY-MM-DD..YYYY-MM-DD "
+            f"(at most {int((cfg or study_config())['max_window_months'])} months)")
     match = SYNTHETIC_SPEC.fullmatch(spec)
     if match is None:
         raise StudySourceError(

@@ -4,6 +4,45 @@
  "basis": "sum of JUnit test-case times per file::class (setup+call+teardown; excludes import/collection)",
  "rows": [
   {
+   "id": "tests/research/test_study_backtest.py::TestBacktestWindow",
+   "file": "tests/research/test_study_backtest.py",
+   "class": "TestBacktestWindow",
+   "seconds": 5.537,
+   "tests": 3,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "python": "3.12.14",
+   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+  },
+  {
+   "id": "tests/research/test_study_backtest.py::TestRunBacktestOnSynthetic",
+   "file": "tests/research/test_study_backtest.py",
+   "class": "TestRunBacktestOnSynthetic",
+   "seconds": 110.363,
+   "tests": 1,
+   "failed": 0,
+   "skipped": 0,
+   "slow": true,
+   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "python": "3.12.14",
+   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+  },
+  {
+   "id": "tests/research/test_study_backtest.py::TestSyntheticOnlyInTests",
+   "file": "tests/research/test_study_backtest.py",
+   "class": "TestSyntheticOnlyInTests",
+   "seconds": 0.011,
+   "tests": 2,
+   "failed": 0,
+   "skipped": 0,
+   "slow": false,
+   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "python": "3.12.14",
+   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+  },
+  {
    "id": "tests/research/test_study_envelope.py::TestConfig",
    "file": "tests/research/test_study_envelope.py",
    "class": "TestConfig",
@@ -72,27 +111,40 @@
    "id": "tests/research/test_study_migrated_scripts.py::TestSet2ProbeOnEnvelope",
    "file": "tests/research/test_study_migrated_scripts.py",
    "class": "TestSet2ProbeOnEnvelope",
-   "seconds": 13.976,
+   "seconds": 27.439,
    "tests": 1,
    "failed": 0,
    "skipped": 0,
    "slow": true,
-   "measured_utc": "2026-11-19T16:36:22+00:00",
+   "measured_utc": "2026-11-19T19:45:03+00:00",
    "python": "3.12.14",
-   "git_commit": "c19cc908d6e6c00cc8ed23cf5914e6b8bdd38055"
+   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
   },
   {
    "id": "tests/research/test_study_migrated_scripts.py::TestZoneCensusOnEnvelope",
    "file": "tests/research/test_study_migrated_scripts.py",
    "class": "TestZoneCensusOnEnvelope",
-   "seconds": 15.297,
+   "seconds": 19.386,
    "tests": 1,
    "failed": 0,
    "skipped": 0,
    "slow": true,
-   "measured_utc": "2026-11-19T16:36:22+00:00",
+   "measured_utc": "2026-11-19T19:45:03+00:00",
    "python": "3.12.14",
-   "git_commit": "c19cc908d6e6c00cc8ed23cf5914e6b8bdd38055"
+   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
+  },
+  {
+   "id": "tests/research/test_study_migrated_scripts.py::TestZoneMappingScriptsOnEnvelope",
+   "file": "tests/research/test_study_migrated_scripts.py",
+   "class": "TestZoneMappingScriptsOnEnvelope",
+   "seconds": 148.067,
+   "tests": 7,
+   "failed": 0,
+   "skipped": 0,
+   "slow": true,
+   "measured_utc": "2026-11-19T19:45:03+00:00",
+   "python": "3.12.14",
+   "git_commit": "5ed88e0f6c4151afb054578c5c3fb6d540201f05"
   },
   {
    "id": "tests/research/test_study_registry.py::TestClassifyRules",

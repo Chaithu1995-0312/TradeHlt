@@ -3,8 +3,7 @@
 
 Runs on the study envelope (src/research/study):
 
-    python scripts/research/build_zone_census.py --source corpus:data/XAUUSD_M15.csv@2026-06-01..2026-08-31
-    python scripts/research/build_zone_census.py --source synthetic:seed=1,bars=800
+    python scripts/research/build_zone_census.py --source corpus:data/mt5/XAUUSD_M15.csv@2026-02-01..2026-04-30
 
 Corpus windows are limited to max_window_months (configs/research/study_envelope.json). Output
 goes to results/studies/zone_census/<run_id>/ with study_manifest.json.

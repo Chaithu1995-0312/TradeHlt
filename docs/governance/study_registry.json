@@ -22,11 +22,11 @@
   "W10": 48,
   "W2": 27,
   "W3": 31,
-  "W4": 68,
+  "W4": 60,
   "W5": 55,
-  "W6": 15,
-  "W7": 5,
-  "W8": 13,
+  "W6": 20,
+  "W7": 6,
+  "W8": 15,
   "W9": 50
  },
  "rows": [
@@ -663,7 +663,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 54,
+   "lines": 53,
    "data_loading": [
     "study_envelope"
    ],
@@ -729,7 +729,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 59,
+   "lines": 58,
    "data_loading": [
     "study_envelope"
    ],
@@ -763,7 +763,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 54,
+   "lines": 53,
    "data_loading": [
     "study_envelope"
    ],
@@ -893,7 +893,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 56,
+   "lines": 55,
    "data_loading": [
     "study_envelope"
    ],
@@ -927,7 +927,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 56,
+   "lines": 55,
    "data_loading": [
     "study_envelope"
    ],
@@ -961,7 +961,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 52,
+   "lines": 51,
    "data_loading": [
     "study_envelope"
    ],
@@ -999,9 +999,9 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W7",
+   "notes": "Builds resampled data files: data preparation, not a backtest.",
+   "effective_workflow": "W7"
   },
   {
    "path": "scripts/research/build_rr_dataset_from_clean_labels.py",
@@ -1099,7 +1099,7 @@
    ],
    "sibling_scripts": [],
    "envelope": "ENVELOPE",
-   "lines": 52,
+   "lines": 51,
    "data_loading": [
     "study_envelope"
    ],
@@ -1235,9 +1235,9 @@
    "reads_source": false,
    "has_main": false,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W8",
+   "notes": "Library imported by crt_occupancy_feeder_smoke.py, not an entry script.",
+   "effective_workflow": "W8"
   },
   {
    "path": "scripts/research/crt_parity_classifier.py",
@@ -1312,9 +1312,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -1694,9 +1694,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Sibling of the parity sweep (imports crt_parity_sweep); not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -2298,9 +2298,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Finished study on a window longer than 3 months (6-month / 2-year / BTC full run); not migrated (owner rule: research windows are at most 3 months).",
    "effective_workflow": "W4"
   },
   {
@@ -2322,9 +2322,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Finished study on a window longer than 3 months (6-month / 2-year / BTC full run); not migrated (owner rule: research windows are at most 3 months).",
    "effective_workflow": "W4"
   },
   {
@@ -2740,9 +2740,9 @@
    "reads_logs": false,
    "reads_source": false,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -2775,9 +2775,9 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W6",
+   "notes": "Market-process information statistics, not a backtest.",
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/research/mc_cpr_l0_residual_harness.py",
@@ -2834,9 +2834,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Finished study on a window longer than 3 months (6-month / 2-year / BTC full run); not migrated (owner rule: research windows are at most 3 months).",
    "effective_workflow": "W4"
   },
   {
@@ -3033,9 +3033,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -3125,9 +3125,9 @@
    "reads_logs": false,
    "reads_source": false,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -3242,9 +3242,9 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W6",
+   "notes": "Market-process statistics (Program 2 / F-026, FROZEN), not a backtest.",
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/research/phase_s_selection_effect.py",
@@ -3330,9 +3330,9 @@
    "reads_source": false,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W8",
+   "notes": "Promotion dry run: governance tooling, not a study; stays off the envelope.",
+   "effective_workflow": "W8"
   },
   {
    "path": "scripts/research/qualify_carry.py",
@@ -5069,9 +5069,9 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W6",
+   "notes": "Market-process information statistics, not a backtest.",
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/research/tv_engine_odds.py",
@@ -5292,9 +5292,9 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -6573,9 +6573,9 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -7189,9 +7189,9 @@
    "reads_logs": true,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Finished study on a window longer than 3 months (6-month / 2-year / BTC full run); not migrated (owner rule: research windows are at most 3 months).",
    "effective_workflow": "W4"
   },
   {
@@ -7271,9 +7271,9 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Finished study on a window longer than 3 months (6-month / 2-year / BTC full run); not migrated (owner rule: research windows are at most 3 months).",
    "effective_workflow": "W4"
   },
   {
@@ -8370,9 +8370,9 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -9170,9 +9170,9 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Parity / A-B gate; owner ruling 2026-11-19: parity is ignored, not migrated.",
    "effective_workflow": "W4"
   },
   {
@@ -9198,9 +9198,9 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W6",
+   "notes": "Market-process statistics, not a backtest.",
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/analysis/process_diagnostics.py",
@@ -9226,9 +9226,9 @@
    "reads_source": true,
    "has_main": true,
    "status": "ACTIVE",
-   "workflow_override": null,
-   "notes": "",
-   "effective_workflow": "W4"
+   "workflow_override": "W6",
+   "notes": "Market-process statistics, not a backtest.",
+   "effective_workflow": "W6"
   },
   {
    "path": "scripts/analysis/purge_delay_scan.py",
@@ -10449,9 +10449,9 @@
    "reads_logs": false,
    "reads_source": true,
    "has_main": true,
-   "status": "ACTIVE",
+   "status": "ONE_OFF",
    "workflow_override": null,
-   "notes": "",
+   "notes": "Finished Phase-1 XAUUSD validation; not migrated.",
    "effective_workflow": "W4"
   },
   {

@@ -142,7 +142,7 @@ def study_parser(spec: StudySpec, description: Optional[str] = None) -> argparse
     p = argparse.ArgumentParser(description=description or spec.title)
     p.add_argument("--source", required=True,
                    help="corpus:<path>@YYYY-MM-DD..YYYY-MM-DD (at most max_window_months) "
-                        "or synthetic:seed=<n>,bars=<n>")
+                        "or, in tests only, synthetic:seed=<n>,bars=<n>")
     p.add_argument("--out", default=None, help="run folder (default <output_root>/<study_id>/<run_id>)")
     p.add_argument("--run-id", default=None, help="run id (default UTC stamp + random suffix)")
     return p

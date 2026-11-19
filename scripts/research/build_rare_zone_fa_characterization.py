@@ -4,7 +4,6 @@
 Runs on the study envelope (src/research/study):
 
     python scripts/research/build_rare_zone_fa_characterization.py --source corpus:data/mt5/XAUUSD_M15.csv@2026-02-01..2026-04-30
-    python scripts/research/build_rare_zone_fa_characterization.py --source synthetic:seed=1,bars=800
 
 Corpus windows are limited to max_window_months (configs/research/study_envelope.json). Output goes to
 results/studies/zone_rare_fa_characterization/<run_id>/ with study_manifest.json.
