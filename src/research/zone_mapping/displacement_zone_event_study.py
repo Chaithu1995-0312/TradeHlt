@@ -19,6 +19,7 @@ from typing import Any, Mapping, Optional, Sequence
 from research.zone_mapping.crt_zone_crosstab import (
     BarJointLabel,
     collect_crt_zone_joint_labels,
+    source_label,
 )
 
 RARE_ZONES = ("zone_1", "zone_4", "zone_5", "zone_6")
@@ -304,13 +305,14 @@ def event_study_to_markdown(es: Mapping[str, Any], *, title: str = "") -> str:
 def run_study_from_csv(
     csv_path: str,
     *,
+    calendar=None,
     instrument: str = "XAUUSD",
     half_window: int = DEFAULT_HALF_WINDOW,
 ) -> tuple[dict[str, Any], list[BarJointLabel]]:
-    labels = collect_crt_zone_joint_labels(csv_path, instrument=instrument)
+    labels = collect_crt_zone_joint_labels(csv_path, instrument=instrument, calendar=calendar)
     es = compute_displacement_zone_event_study(labels, half_window=half_window)
     es["meta"] = {
-        "csv_path": csv_path,
+        "csv_path": source_label(csv_path),
         "instrument": instrument,
         "half_window": half_window,
         "n_labels": len(labels),

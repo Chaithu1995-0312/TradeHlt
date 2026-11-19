@@ -155,6 +155,11 @@ def run_study(
     parser: Optional[argparse.ArgumentParser] = None,
 ) -> int:
     """Parse args, load the source, run `body` inside a run folder, write the manifest. Returns 0."""
+    for stream in (sys.stdout, sys.stderr):          # a cp1252 console must not turn a symbol into a FAILED run
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = parser or study_parser(spec)
     args = parser.parse_args(list(argv) if argv is not None else None)
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:6]

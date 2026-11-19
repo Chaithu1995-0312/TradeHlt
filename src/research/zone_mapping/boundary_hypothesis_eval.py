@@ -30,6 +30,7 @@ from typing import Any, Mapping, Optional, Sequence
 from research.zone_mapping.crt_zone_crosstab import (
     BarJointLabel,
     collect_crt_zone_joint_labels,
+    source_label,
 )
 from research.zone_mapping.displacement_zone_event_study import find_displacement_starts
 
@@ -522,11 +523,12 @@ def _fmt(x: Any) -> str:
         return str(x)
 
 
-def run_from_csv(csv_path: str, *, instrument: str = "XAUUSD") -> dict[str, Any]:
-    labels = collect_crt_zone_joint_labels(csv_path, instrument=instrument)
+def run_from_csv(csv_path: str, *, calendar=None,
+    instrument: str = "XAUUSD") -> dict[str, Any]:
+    labels = collect_crt_zone_joint_labels(csv_path, instrument=instrument, calendar=calendar)
     ev = evaluate_boundary_hypothesis(labels)
     ev["meta"] = {
-        "csv_path": csv_path,
+        "csv_path": source_label(csv_path),
         "instrument": instrument,
         "n_labels": len(labels),
     }

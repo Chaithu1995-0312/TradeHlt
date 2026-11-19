@@ -65,9 +65,15 @@ class BarJointLabel:
     margin_best_second: float = 0.0
 
 
+def source_label(source) -> str:
+    """Name of a labels source for result metadata: the csv path, or a marker for a loaded frame."""
+    return source if isinstance(source, str) else "<frame>"
+
+
 def collect_crt_zone_joint_labels(
-    csv_path: str,
+    csv_path,
     *,
+    calendar=None,
     instrument: str = "XAUUSD",
     warmup_candles: int = 50,
     htf_candles_per_range: int = 96,
@@ -76,9 +82,15 @@ def collect_crt_zone_joint_labels(
 ) -> list[BarJointLabel]:
     """
     Align CRT post-candle state with mapper best_zone_id on every post-init bar.
+
+    `csv_path` is a corpus csv path, or an OHLCV DataFrame already loaded (e.g. by the study
+    envelope); `calendar` is then passed to FeaturePipeline (None = taken from the frame).
     """
-    from data_ingestion.corpus_store import load as _corpus_load  # CH-corpus-ssot: the corpus SSOT
-    raw = _corpus_load(csv_path, sequence_check=False).frame()
+    if isinstance(csv_path, pd.DataFrame):
+        raw = csv_path.copy()
+    else:
+        from data_ingestion.corpus_store import load as _corpus_load  # CH-corpus-ssot: the corpus SSOT
+        raw = _corpus_load(csv_path, sequence_check=False).frame()
     raw.columns = [c.strip().lower() for c in raw.columns]
     if "timestamp" not in raw.columns:
         if "date" in raw.columns and "time" in raw.columns:
@@ -88,7 +100,7 @@ def collect_crt_zone_joint_labels(
         else:
             raise ValueError(f"No timestamp in {csv_path}")
 
-    pipeline = FeaturePipeline(raw)
+    pipeline = FeaturePipeline(raw, calendar=calendar) if calendar is not None else FeaturePipeline(raw)
     enriched, vectors = pipeline.run()
 
     from features.bar_feature_frame import BarFeatureFrame  # [EPIC-84 A3b]

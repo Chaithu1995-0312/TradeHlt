@@ -27,6 +27,7 @@ from typing import Any, Mapping, Optional, Sequence
 from research.zone_mapping.crt_zone_crosstab import (
     BarJointLabel,
     collect_crt_zone_joint_labels,
+    source_label,
 )
 from research.zone_mapping.displacement_zone_event_study import find_displacement_starts
 from research.zone_mapping.rare_zone_detection_eval import (
@@ -473,13 +474,14 @@ def _row(K: int, m: Mapping[str, Any]) -> str:
 def run_from_csv(
     csv_path: str,
     *,
+    calendar=None,
     instrument: str = "XAUUSD",
     K_values: Sequence[int] = DEFAULT_K_VALUES,
 ) -> dict[str, Any]:
-    labels = collect_crt_zone_joint_labels(csv_path, instrument=instrument)
+    labels = collect_crt_zone_joint_labels(csv_path, instrument=instrument, calendar=calendar)
     ev = evaluate_context_filter(labels, K_values=K_values)
     ev["meta"] = {
-        "csv_path": csv_path,
+        "csv_path": source_label(csv_path),
         "instrument": instrument,
         "n_labels": len(labels),
     }

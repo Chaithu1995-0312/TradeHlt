@@ -161,8 +161,32 @@ def authority_imports_in_source(src: str, rel: str) -> list[tuple[int, str]]:
     return sorted(set(found))
 
 
+EXCEPTIONS_RELPATH = "configs/governance/kernel_research_import_exceptions.json"
+
+
+def load_exceptions(repo: Path = _REPO) -> set[tuple[str, str]]:
+    """Recorded (file, module) kernel->research imports that predate the ratchet."""
+    path = repo / EXCEPTIONS_RELPATH
+    if not path.is_file():
+        return set()
+    rows = json.loads(path.read_text(encoding="utf-8")).get("exceptions", [])
+    return {(r["file"], r["module"]) for r in rows}
+
+
+def stale_exceptions(repo: Path = _REPO) -> list[tuple[str, str]]:
+    """Recorded exceptions whose import no longer exists (remove them: the ratchet only tightens)."""
+    live = {(v["file"], v["imports"]) for v in scan_all(repo)}
+    return sorted(load_exceptions(repo) - live)
+
+
 def scan(repo: Path = _REPO) -> list[dict]:
-    """Return [{file, line, imports}] for kernel modules importing research."""
+    """Kernel->research imports NOT covered by the recorded exception list."""
+    allowed = load_exceptions(repo)
+    return [v for v in scan_all(repo) if (v["file"], v["imports"]) not in allowed]
+
+
+def scan_all(repo: Path = _REPO) -> list[dict]:
+    """Return [{file, line, imports}] for every kernel module importing research."""
     violations: list[dict] = []
     src_root = repo / "src"
     if not src_root.exists():

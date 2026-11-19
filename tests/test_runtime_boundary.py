@@ -174,3 +174,17 @@ def test_authority_detector_allows_engine_imports():
 def test_authority_detector_ignores_prose_mentioning_promotion_manager():
     src = '"""This module must never import governance.promotion_manager."""\n'
     assert authority_imports_in_source(src, "src/research/x.py") == []
+
+
+# ── the exception ratchet ────────────────────────────────────────────────────
+def test_exception_list_has_no_stale_entries():
+    """An exception whose import was removed must be deleted: the ratchet only tightens."""
+    from scan_runtime_boundary import stale_exceptions
+    assert stale_exceptions() == []
+
+
+def test_new_kernel_research_import_is_not_covered_by_exceptions(tmp_path):
+    from scan_runtime_boundary import scan
+    (tmp_path / "src" / "core").mkdir(parents=True)
+    (tmp_path / "src" / "core" / "x.py").write_text("from research.costs import c\n", encoding="utf-8")
+    assert [v["imports"] for v in scan(tmp_path)] == ["research.costs"]

@@ -1,0 +1,102 @@
+{
+  "schema": "kernel_research_import_exceptions/1",
+  "recorded": "2026-11-20",
+  "rule": "Ratchet: an entry may only be removed, never added without owner approval. Moving the shared modules to a kernel-side package is the intended fix (needs a change plan: ~180 files cite them).",
+  "exceptions": [
+    {
+      "file": "src/charts/chart_series.py",
+      "module": "research.resample",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/control_plane/research_execution.py",
+      "module": "research.timeframe_build",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/core/position_sizing.py",
+      "module": "research.costs",
+      "reason": "cost model lives under research (CLAUDE.md 3.5 owner); kernel sizing/backtest/semantics consume it"
+    },
+    {
+      "file": "src/features/registry/research_registry.py",
+      "module": "research.passive_benchmark",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/governance/semantic_query.py",
+      "module": "research.probes.scriptmod",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/replay/timing_reconstructor.py",
+      "module": "research.measurement.forward_walk",
+      "reason": "canonical walk authority (CLAUDE.md 3.5)"
+    },
+    {
+      "file": "src/runtime/backtest_v2.py",
+      "module": "research.costs",
+      "reason": "cost model lives under research (CLAUDE.md 3.5 owner); kernel sizing/backtest/semantics consume it"
+    },
+    {
+      "file": "src/semantics/execution/carry.py",
+      "module": "research.costs",
+      "reason": "cost model lives under research (CLAUDE.md 3.5 owner); kernel sizing/backtest/semantics consume it"
+    },
+    {
+      "file": "src/semantics/execution/position.py",
+      "module": "research.oracle.multi_tp_walk",
+      "reason": "canonical multi-TP walk authority (CLAUDE.md 3.5)"
+    },
+    {
+      "file": "src/semantics/execution/result.py",
+      "module": "research.costs",
+      "reason": "cost model lives under research (CLAUDE.md 3.5 owner); kernel sizing/backtest/semantics consume it"
+    },
+    {
+      "file": "src/semantics/trading/cost.py",
+      "module": "research.costs",
+      "reason": "cost model lives under research (CLAUDE.md 3.5 owner); kernel sizing/backtest/semantics consume it"
+    },
+    {
+      "file": "src/semantics/trading/outcome.py",
+      "module": "research.contracts",
+      "reason": "Signal/Outcome contracts owned by research.contracts"
+    },
+    {
+      "file": "src/semantics/trading/outcome.py",
+      "module": "research.costs",
+      "reason": "cost model lives under research (CLAUDE.md 3.5 owner); kernel sizing/backtest/semantics consume it"
+    },
+    {
+      "file": "src/semantics/trading/outcome.py",
+      "module": "research.measurement.forward_walk",
+      "reason": "canonical walk authority (CLAUDE.md 3.5)"
+    },
+    {
+      "file": "src/semantics/trading/outcome.py",
+      "module": "research.oracle.multi_tp_walk",
+      "reason": "canonical multi-TP walk authority (CLAUDE.md 3.5)"
+    },
+    {
+      "file": "src/validation_access/ladder.py",
+      "module": "research.probes.scriptmod",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/validation_access/ladder.py",
+      "module": "research.synthetic.ontology",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/validation_access/ladder.py",
+      "module": "research.synthetic.story_builder",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    },
+    {
+      "file": "src/validation_access/ladder.py",
+      "module": "research.synthetic.story_registry",
+      "reason": "existing import recorded 2026-11-20; not yet reviewed"
+    }
+  ]
+}

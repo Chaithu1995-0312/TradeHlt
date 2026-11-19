@@ -1,73 +1,54 @@
 #!/usr/bin/env python3
-"""CLI: rare-zone entry as DISPLACEMENT event detector (precision/recall/baselines)."""
+"""CLI: Rare-zone to DISPLACEMENT detection evaluation.
+
+Runs on the study envelope (src/research/study):
+
+    python scripts/research/build_rare_zone_detection_eval.py --source corpus:data/mt5/XAUUSD_M15.csv@2026-02-01..2026-04-30
+    python scripts/research/build_rare_zone_detection_eval.py --source synthetic:seed=1,bars=800
+
+Corpus windows are limited to max_window_months (configs/research/study_envelope.json). Output goes to
+results/studies/zone_rare_detection/<run_id>/ with study_manifest.json.
+"""
 from __future__ import annotations
 
-import argparse
-import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+from research.study import StudySpec, run_study, study_parser  # noqa: E402
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--csv", default="data/mt5/XAUUSD_M15.csv")
-    ap.add_argument("--instrument", default="XAUUSD")
-    ap.add_argument("--K", default="1,2,3,5,10", help="Comma-separated horizons")
-    ap.add_argument("--random-trials", type=int, default=50)
-    ap.add_argument("--out-dir", default="results/zone_maps")
-    ap.add_argument("--stem", default="xauusd_phase1_rare_zone_detection_eval")
-    ap.add_argument("--no-guard-xauusd", action="store_true")
-    args = ap.parse_args()
+SPEC = StudySpec("zone_rare_detection", workflow="W5", title="Rare-zone to DISPLACEMENT detection evaluation.", family="zone_mapping")
 
-    csv_path = args.csv
-    if not args.no_guard_xauusd and args.instrument.upper() == "XAUUSD":
-        from data_ingestion.xauusd_phase1_candidate import guard_xauusd_csv_path
 
-        csv_path = str(guard_xauusd_csv_path(csv_path, "XAUUSD"))
+def body(run, data, args) -> dict:
+    inst = args.instrument or data.instrument
+    from research.zone_mapping.rare_zone_detection_eval import detection_eval_to_markdown, run_eval_from_csv
 
-    K_values = [int(x.strip()) for x in args.K.split(",") if x.strip()]
+    k_values = [int(x.strip()) for x in args.K.split(",") if x.strip()]
+    print(f"Evaluating rare-zone detection on {data.identity['spec']} K={k_values} …", flush=True)
+    ev = run_eval_from_csv(data.frame, instrument=inst, calendar=data.calendar,
+                           K_values=k_values, n_random_trials=args.random_trials)
+    ev["meta"]["source"] = data.identity
+    run.write_json(f"{args.stem}.json", ev)
+    run.write_text(f"{args.stem}.md", detection_eval_to_markdown(
+        ev, title=f"Rare-zone → DISPLACEMENT detection — {inst}"))
+    for k in k_values:
+        pack = ev["by_K"][str(k)]
+        r, rnd, p = pack["rare_zone_entry"], pack["random_timing"], pack["persistent_zone_entry"]
+        print(f"K={k}: rare P={r['precision']:.3f} R={r['recall']:.3f} | random P={rnd['precision_mean']:.3f} "
+              f"| persistent P={p['precision']:.3f} | ΔP_rand={pack['precision_delta_vs_random']:+.3f}")
+    return {"n_labels": ev["meta"]["n_labels"], "K": k_values}
 
-    from research.zone_mapping.rare_zone_detection_eval import (
-        detection_eval_to_markdown,
-        run_eval_from_csv,
-    )
 
-    print(f"Evaluating rare-zone detection on {csv_path} K={K_values} …", flush=True)
-    ev = run_eval_from_csv(
-        csv_path,
-        instrument=args.instrument,
-        K_values=K_values,
-        n_random_trials=args.random_trials,
-    )
-    out = Path(args.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    jp = out / f"{args.stem}.json"
-    mp = out / f"{args.stem}.md"
-    jp.write_text(json.dumps(ev, indent=2), encoding="utf-8")
-    mp.write_text(
-        detection_eval_to_markdown(
-            ev,
-            title=f"Rare-zone → DISPLACEMENT detection — {args.instrument}",
-        ),
-        encoding="utf-8",
-    )
-    print(f"wrote {jp}")
-    print(f"wrote {mp}")
-    for K in K_values:
-        pack = ev["by_K"][str(K)]
-        r = pack["rare_zone_entry"]
-        rnd = pack["random_timing"]
-        p = pack["persistent_zone_entry"]
-        print(
-            f"K={K}: rare P={r['precision']:.3f} R={r['recall']:.3f} "
-            f"| random P={rnd['precision_mean']:.3f} "
-            f"| persistent P={p['precision']:.3f} "
-            f"| ΔP_rand={pack['precision_delta_vs_random']:+.3f}"
-        )
-    return 0
+def main(argv=None) -> int:
+    parser = study_parser(SPEC)
+    parser.add_argument("--instrument", default=None, help="CRT config lookup key; default: the source instrument (a synthetic source needs one, e.g. XAUUSD)")
+    parser.add_argument("--K", default="1,2,3,5,10", help="comma-separated horizons")
+    parser.add_argument("--random-trials", type=int, default=50)
+    parser.add_argument("--stem", default="rare_zone_detection_eval", help="artifact file stem")
+    return run_study(SPEC, body, argv, parser)
 
 
 if __name__ == "__main__":

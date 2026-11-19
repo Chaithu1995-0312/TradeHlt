@@ -651,18 +651,21 @@
    "family": "zone_mapping",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "STATE"
    ],
    "research_packages": [
+    "provenance",
+    "study",
     "zone_mapping"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 64,
+   "envelope": "ENVELOPE",
+   "lines": 54,
    "data_loading": [
-    "phase1_candidate"
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -714,18 +717,21 @@
    "family": "zone_mapping",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "STATE"
    ],
    "research_packages": [
+    "provenance",
+    "study",
     "zone_mapping"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 78,
+   "envelope": "ENVELOPE",
+   "lines": 59,
    "data_loading": [
-    "phase1_candidate"
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -745,18 +751,21 @@
    "family": "zone_mapping",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "STATE"
    ],
    "research_packages": [
+    "provenance",
+    "study",
     "zone_mapping"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 66,
+   "envelope": "ENVELOPE",
+   "lines": 54,
    "data_loading": [
-    "phase1_candidate"
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -872,18 +881,21 @@
    "family": "zone_mapping",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "STATE"
    ],
    "research_packages": [
+    "provenance",
+    "study",
     "zone_mapping"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 68,
+   "envelope": "ENVELOPE",
+   "lines": 56,
    "data_loading": [
-    "phase1_candidate"
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -903,18 +915,21 @@
    "family": "zone_mapping",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "STATE"
    ],
    "research_packages": [
+    "provenance",
+    "study",
     "zone_mapping"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 75,
+   "envelope": "ENVELOPE",
+   "lines": 56,
    "data_loading": [
-    "phase1_candidate"
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
@@ -934,18 +949,21 @@
    "family": "zone_mapping",
    "stages": [
     "BACKTEST",
+    "COST",
     "FEATURES",
     "LOAD",
     "STATE"
    ],
    "research_packages": [
+    "provenance",
+    "study",
     "zone_mapping"
    ],
    "sibling_scripts": [],
-   "envelope": "LEGACY",
-   "lines": 66,
+   "envelope": "ENVELOPE",
+   "lines": 52,
    "data_loading": [
-    "phase1_candidate"
+    "study_envelope"
    ],
    "engine": [],
    "uses_ast": false,
