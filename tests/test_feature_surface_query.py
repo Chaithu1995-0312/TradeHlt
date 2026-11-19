@@ -32,7 +32,7 @@ def test_loads_39_vector_members(idx: FeatureSurfaceIndex):
     # smc-v1 program added 9 SMC primitives; was 38 under v3.0 before the 2026-07-22 MACD
     # histogram split shifted the tail +1 -- see features/feature_schema.py:47-68).
     vec = idx.list_vector()
-    assert len(vec) == 48
+    assert len(vec) == 79  # schema 13.0 width
     # `surface_status` echoes the STATIC feature_surface_closure_audit-2026-07-31.json
     # artifact's own self-declared status, scoped to the 39-feature/38-canonical surface IT
     # certified — correctly "CLOSED" for that boundary, and NOT a claim that the 9 new SMC
@@ -301,7 +301,7 @@ def test_supply_set_is_not_the_consumed_set(idx: FeatureSurfaceIndex):
     vec = idx.list_vector()
     supplied = [r for r in vec if (r.get("RESOLVER_BINDING") or {}).get("in_supply_set")]
     consumed = [r for r in vec if (r.get("RESOLVER_BINDING") or {}).get("required_when")]
-    assert len(supplied) == 48
+    assert len(supplied) == 79  # schema 13.0 width
     assert len(consumed) == 10   # the canonical subset; +3 non-vector = 13 total
     assert len(consumed) < len(supplied)
 

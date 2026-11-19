@@ -17,7 +17,7 @@ def setup(monkeypatch):
         macd_weight=.2,volume_weight=.15,trend_weight=.2,conf_base=.5,conf_scale=.5,
         volume_score_scale=2.,macd_atr_scale=.1,rsi_vote_buy=45.,rsi_vote_sell=55.)
     s=mod.S08MLEnsemble("XAUUSD","M15",config=cfg)
-    monkeypatch.setattr(s,"_get_lot_size",lambda _: .01)
+    monkeypatch.setattr(s,"_get_lot_size",lambda *a: .01)
     monkeypatch.setattr(s,"_calc_sl_inr",lambda *a:1.)
     monkeypatch.setattr(s,"_calc_tp_inr",lambda *a:2.)
     monkeypatch.setattr(mod,"_BITNET_AVAILABLE",False)
@@ -65,7 +65,7 @@ def test_all_explicit_vetoes_survive_saved_evidence(setup,monkeypatch,cause,reas
         f.update(trend_bias=0.,rsi_14=50.,momentum_score=0.,macd_hist_z=0.)
         s._cfg_s8={**s._cfg_s8,"min_score":.3}
     elif cause=="confidence":s._cfg_s8={**s._cfg_s8,"min_confidence":1.}
-    else:monkeypatch.setattr(s,"_get_lot_size",lambda _:0.)
+    else:monkeypatch.setattr(s,"_get_lot_size",lambda *a: 0.)
     r=s.compute(f,c)
     assert r.signal=="NO_TRADE" and r.reason==reason
     assert r.ts=="2026-07-30T10:00:00+00:00"
@@ -95,7 +95,7 @@ def test_success_packet_blend_and_saved_evidence(setup,monkeypatch,raw):
     monkeypatch.setattr(mod,"_BITNET_AVAILABLE",True)
     monkeypatch.setattr(mod,"_bitnet_score",lambda packet:seen.append(packet) or raw)
     r=s.compute(f,c);e=r.score_evidence
-    assert seen==[dict(body_ratio=.5,retest_depth=.2,disp_strength=.7,atr_relative=.001,
+    assert seen==[dict(body_ratio=.5,retest_depth=.2,disp_strength=.7,atr=.001,
         candles_since_sweep=3,double_sweep=0.)]
     assert e["model_status"]=="succeeded" and e["model_attempted"]
     assert (e["feature_score"],e["model_score"],r.score,r.confidence)==pytest.approx((.875,.8,.845,.9225))

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from features.market_calendar import UTC_CALENDAR
 import pytest
 
 from config_layer.production_config import get_prod_section
@@ -95,7 +96,7 @@ def _synthetic(n: int = 600, seed: int = 11) -> pd.DataFrame:
 def _pipeline_pre_finalize(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Full stages through normalization + canonical vol/ema (no finalize)."""
     cfg = _fp_cfg()
-    fp = FeaturePipeline(df, cfg=cfg)
+    fp = FeaturePipeline(df, cfg=cfg, calendar=UTC_CALENDAR)
     fp.compute_price_features()
     fp.compute_volume_features()
     fp.compute_indicators()
@@ -333,7 +334,7 @@ def test_full_run_keeps_rolling_parity_on_surviving_rows():
     """After finalize(), timestamp-aligned rows still match pure-pandas refs."""
     raw = _synthetic(600)
     cfg = _fp_cfg()
-    piped_df, _ = FeaturePipeline(raw, cfg=cfg).run()
+    piped_df, _ = FeaturePipeline(raw, cfg=cfg, calendar=UTC_CALENDAR).run()
 
     period = int(_require_cfg(cfg, "atr_period"))
     ref_atr = pd.Series(_ref_atr(raw, period), index=raw.index)

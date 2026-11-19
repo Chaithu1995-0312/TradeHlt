@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from features.market_calendar import UTC_CALENDAR
 import pytest
 
 from config_layer.production_config import get_prod_section
@@ -103,7 +104,7 @@ def test_adaptive_volume_spike_parity_promote_stage():
     fixed = float(_require(cfg, "volume_spike_fixed_fallback"))
     df["volume_spike"] = (df["volume_ratio"] > fixed).astype(np.int8)
 
-    fp = FeaturePipeline(df, cfg=cfg)
+    fp = FeaturePipeline(df, cfg=cfg, calendar=UTC_CALENDAR)
     # Input already has volume_ratio; only promote adaptive overwrite
     fp.df = df.copy()
     fp.promote_volume_spike()
@@ -118,7 +119,7 @@ def test_adaptive_volume_spike_parity_full_pipeline():
     """Full run(): final volume_spike matches pure-pandas adaptive formula."""
     cfg = _fp_cfg()
     raw = _synthetic(600)
-    piped, _ = FeaturePipeline(raw, cfg=cfg).run()
+    piped, _ = FeaturePipeline(raw, cfg=cfg, calendar=UTC_CALENDAR).run()
 
     # Rebuild volume_ratio reference from source volume (same as pipeline)
     vol_win = int(_require(cfg, "volume_ma_window"))
@@ -145,6 +146,6 @@ def test_volume_spike_domain():
     entry = _ontology_volume_spike()
     domain = {int(s["value"]) for s in entry["states"]}
     raw = _synthetic(400)
-    piped, _ = FeaturePipeline(raw, cfg=_fp_cfg()).run()
+    piped, _ = FeaturePipeline(raw, cfg=_fp_cfg(), calendar=UTC_CALENDAR).run()
     vals = set(int(v) for v in piped["volume_spike"].unique())
     assert vals <= domain

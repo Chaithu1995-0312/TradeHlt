@@ -46,6 +46,7 @@ def _base_features(**overrides) -> dict:
         "higher_high": 0.0,
         "lower_low": 0.0,
         "retest_flag": 0.0,
+        "retest_flag_e01": 0.0,  # now a required resolver input (E01 lifecycle profile)
         "swing_high": 0.0,
         "swing_low": 0.0,
         "volume_spike": 0.0,

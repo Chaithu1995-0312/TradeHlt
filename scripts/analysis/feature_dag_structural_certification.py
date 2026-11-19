@@ -27,6 +27,7 @@ Usage: python scripts/analysis/feature_dag_structural_certification.py [--limit 
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import argparse
 import hashlib
 import json
@@ -167,7 +168,7 @@ def _legacy_fp_cfg() -> dict:
 
 
 def _run(raw):
-    feat, _ = FeaturePipeline(raw.copy(), cfg=_legacy_fp_cfg()).run()
+    feat, _ = FeaturePipeline(raw.copy(), cfg=_legacy_fp_cfg(), calendar=UTC_CALENDAR).run()
     return feat.set_index("timestamp")
 
 

@@ -16,6 +16,7 @@ Usage: python scripts/analysis/feature_dag_rolling_certification.py [--limit 800
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import argparse
 import hashlib
 import json
@@ -62,7 +63,7 @@ def _load(sym, limit):
 
 
 def _run(raw):
-    feat, _ = FeaturePipeline(raw.copy()).run()
+    feat, _ = FeaturePipeline(raw.copy(), calendar=UTC_CALENDAR).run()
     return feat.set_index("timestamp")
 
 

@@ -50,7 +50,7 @@ def test_canonical_39_is_the_live_schema():
     # Name kept for history ("canonical_39" predates v5.0); live dim is now 48
     # (CH-htfcrt-parent-candle-smc-v1, 2026-08-15).
     s = resolve_named("canonical_39")
-    assert s.dim == CANONICAL_FEATURE_DIM == 48
+    assert s.dim == CANONICAL_FEATURE_DIM == 79  # schema 13.0 width
     assert list(s.live_names) == list(CANONICAL_FEATURES)
     assert s.renames == {}
 

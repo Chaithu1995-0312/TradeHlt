@@ -25,6 +25,7 @@ change it).
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import hashlib
 import inspect
 import json
@@ -110,7 +111,7 @@ def pipeline_session_from_timestamps(timestamps, timeframe: str = "H1") -> np.nd
             "volume": 100.0,
         }
     )
-    fp = FeaturePipeline(df, timeframe=timeframe)
+    fp = FeaturePipeline(df, timeframe=timeframe, calendar=UTC_CALENDAR)
     fp.compute_context()
     return fp.df["session"].to_numpy()
 

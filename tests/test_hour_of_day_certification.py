@@ -1,6 +1,7 @@
 """Floor: M11 hour_of_day certification."""
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import hashlib
 import importlib.util
 import json
@@ -126,7 +127,7 @@ def test_compute_context_parity(probe):
             "volume": 100.0,
         }
     )
-    fp = FeaturePipeline(df, timeframe="H1")   # one bar per hour (CH-timeframe-ssot-v1)
+    fp = FeaturePipeline(df, timeframe="H1", calendar=UTC_CALENDAR)   # one bar per hour (CH-timeframe-ssot-v1)
     fp.compute_context()
     assert np.array_equal(
         fp.df["hour_of_day"].to_numpy(),

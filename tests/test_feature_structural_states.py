@@ -14,6 +14,7 @@ retest_flag) live in test_feature_structural_states_complex.py.
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -67,7 +68,7 @@ def _synthetic(n: int = 500, seed: int = 42) -> pd.DataFrame:
 def _run_pre_finalize(df: pd.DataFrame) -> tuple[FeaturePipeline, dict]:
     """Execute pipeline stages through canonical structure (no finalize drop)."""
     cfg = _fp_cfg()
-    fp = FeaturePipeline(df, cfg=cfg)
+    fp = FeaturePipeline(df, cfg=cfg, calendar=UTC_CALENDAR)
     fp.compute_price_features()
     fp.compute_volume_features()
     fp.compute_indicators()
@@ -117,7 +118,7 @@ def _run_trend_only(df: pd.DataFrame) -> pd.DataFrame:
     """EMA + trend_bias only — skip structure (monotone series can make both
     swing flags all-zero, which trips the pipeline's copy-paste guard)."""
     cfg = _fp_cfg()
-    fp = FeaturePipeline(df, cfg=cfg)
+    fp = FeaturePipeline(df, cfg=cfg, calendar=UTC_CALENDAR)
     fp.compute_price_features()
     fp.compute_volume_features()
     fp.compute_indicators()
@@ -276,7 +277,7 @@ def test_sweep_detected_is_nonzero_liquidity_sweep():
 def test_sweep_detected_forced_from_liquidity_sweep():
     """Inject liquidity_sweep values and re-run only the structure-features stage."""
     df = _synthetic(50)
-    fp = FeaturePipeline(df, cfg=_fp_cfg())
+    fp = FeaturePipeline(df, cfg=_fp_cfg(), calendar=UTC_CALENDAR)
     # Minimal columns required by compute_canonical_structure_features
     fp.df["liquidity_sweep"] = np.array(
         [0, 1, 0, -1, 0] + [0] * 45, dtype=np.int8
@@ -360,7 +361,7 @@ def test_displacement_flag_matches_body_fraction():
 
 def test_displacement_flag_forced_body_dominated():
     df = _synthetic(30)
-    fp = FeaturePipeline(df, cfg=_fp_cfg())
+    fp = FeaturePipeline(df, cfg=_fp_cfg(), calendar=UTC_CALENDAR)
     mult = _fp_cfg()["displacement_strong_body_mult"]
     # body dominates range
     fp.df["body_size"] = 10.0

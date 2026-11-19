@@ -23,7 +23,7 @@ import pytest
 from features import derived_math
 from features.registry import load_ontology
 from features.registry.derived_registry import compute_derived
-from engines.scoring_engine import compute_scores
+from engines.scoring_engine import _cfg, compute_scores
 
 # Grid spans the observed FM-020 range [0, 3], the probe's as-wired magnitudes (~10^2-10^3 via
 # close-relative atr ~0.001-0.03), and the guard edges (atr <= 0).
@@ -37,8 +37,12 @@ _ATR_GUARD = [0.0, -1.0, -0.0042]
 @pytest.mark.parametrize("move", _MOVE_GRID)
 @pytest.mark.parametrize("atr", _ATR_GRID + _ATR_GUARD)
 def test_fm029_scalar_parity_vs_old_inline(move, atr):
-    old = move / atr if atr > 0 else 0.0          # scoring_engine.py:31 pre-closure, verbatim
-    assert derived_math.disp_strength_atr_rescale(move, atr) == old
+    # Owner decision 2026-11-19: atr <= 0 is "unavailable" -> NaN (was 0.0 pre-closure).
+    got = derived_math.disp_strength_atr_rescale(move, atr)
+    if atr > 0:
+        assert got == move / atr                  # scoring_engine.py:31 pre-closure, verbatim
+    else:
+        assert math.isnan(got)
 
 
 def test_fm029_negative_move_passthrough():
@@ -55,11 +59,14 @@ def test_compute_scores_byte_identical(move, atr, sweep_detected, double_sweep):
     body_ratio, retest_depth, csr, lam = 0.62, 0.41, 3, 0.05
     weights = (0.35, 0.25, 0.20, 0.20)
 
-    # OLD formula, transcribed verbatim from pre-closure scoring_engine.compute_scores.
-    disp = move / atr if atr > 0 else 0.0
-    s_sweep = 0.0 if not sweep_detected else (1.0 if double_sweep else 0.7)
-    s_breakout = 0.5 * min(body_ratio, 1.0) + 0.5 * min(disp / 2.0, 1.0)
-    s_retest = math.exp(-((retest_depth - 0.5) ** 2) / 0.04)
+    # CURRENT formula (the retired FM-029 rescale is no longer applied): `move` is already the
+    # FM-020 displacement, so atr does not enter the score; constants come from config.
+    k = _cfg()
+    disp = move
+    s_sweep = 0.0 if not sweep_detected else (1.0 if double_sweep else float(k["sweep_single_score"]))
+    s_breakout = (float(k["breakout_body_weight"]) * min(body_ratio, 1.0)
+                  + float(k["breakout_disp_weight"]) * min(disp / float(k["breakout_disp_cap"]), 1.0))
+    s_retest = math.exp(-((retest_depth - float(k["retest_center"])) ** 2) / float(k["retest_variance"]))
     s_time = math.exp(-lam * max(0, csr))
     s_final = (weights[0] * s_sweep + weights[1] * s_breakout
                + weights[2] * s_retest + weights[3] * s_time)
@@ -87,8 +94,9 @@ def test_gd005_route_parity_vs_old_inline(wick_size, atr):
 def test_gd005_guard_convention_consistent():
     # The site only computes when atr > 0; the impl's atr<=0 -> 0.0 branch is never reached
     # there, so routing cannot change guard behavior. Freeze the impl convention anyway.
-    assert derived_math.displacement_atr_ratio(1.5, 0.0) == 0.0
-    assert derived_math.displacement_atr_ratio(1.5, -1.0) == 0.0
+    # Owner decision 2026-11-19: invalid ATR is "unavailable" (NaN), not 0.0.
+    assert math.isnan(derived_math.displacement_atr_ratio(1.5, 0.0))
+    assert math.isnan(derived_math.displacement_atr_ratio(1.5, -1.0))
 
 
 # ── FM-029 registration: ontology entry + registry dispatch ─────────────────────────────────
@@ -98,14 +106,14 @@ def test_fm029_registered_in_ontology():
     entry = ont["derived_metrics"]["disp_strength_atr_rescale"]
     assert entry["id"] == "FM-029"
     assert entry["impl"] == "derived_math.disp_strength_atr_rescale"
-    assert entry["depends_on"] == ["disp_strength", "atr"]
+    assert entry["depends_on"] == ["disp_strength", "atr_relative"]  # Schema 13.0 slot rename (F-135)
     assert entry["active"] is True
 
 
 def test_fm029_registry_dispatch():
     val = compute_derived("disp_strength_atr_rescale", disp_strength=0.518, atr=0.0042)
     assert val == pytest.approx(0.518 / 0.0042)
-    assert compute_derived("disp_strength_atr_rescale", disp_strength=0.518, atr=0.0) == 0.0
+    assert math.isnan(compute_derived("disp_strength_atr_rescale", disp_strength=0.518, atr=0.0))
 
 
 def test_fm029_distinct_from_fm020_and_fm028():

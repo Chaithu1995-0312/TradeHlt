@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from features.market_calendar import UTC_CALENDAR
 import pytest
 
 from features.feature_states import FeatureStateEncoder, X_PREFIX
@@ -137,7 +138,7 @@ def _synthetic(n: int = 400, seed: int = 7) -> pd.DataFrame:
 def test_contexts_from_a_real_pipeline_run(builder):
     from features.feature_pipeline import FeaturePipeline
 
-    _df, vectors = FeaturePipeline(_synthetic()).run()
+    _df, vectors = FeaturePipeline(_synthetic(), calendar=UTC_CALENDAR).run()
     assert len(vectors) > 100
 
     hashes = set()

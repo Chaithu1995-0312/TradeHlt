@@ -6,6 +6,7 @@ built from high/low/close only (NOT relative atr).
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import hashlib
 import inspect
 import json
@@ -142,7 +143,7 @@ def pipeline_volatility_regime(high, low, close) -> np.ndarray:
             )
         )
     # FeaturePipeline rejects NaN OHLCV — use finite series for pipeline path
-    fp = FeaturePipeline(pd.DataFrame(rows))
+    fp = FeaturePipeline(pd.DataFrame(rows), calendar=UTC_CALENDAR)
     fp.compute_price_features()
     fp.compute_indicators()
     fp.compute_volatility_regime()
@@ -292,8 +293,7 @@ def run_battery() -> dict:
                 "close": cl,
                 "volume": 1000.0,
             }
-        )
-    )
+        ), calendar=UTC_CALENDAR)
     fp.compute_price_features()
     fp.compute_indicators()
     atr_pipe = fp.df["atr_14"].to_numpy(dtype=np.float64)
@@ -431,8 +431,7 @@ def run_battery() -> dict:
                 "close": close,
                 "volume": 1000.0,
             }
-        )
-    )
+        ), calendar=UTC_CALENDAR)
     fp2.compute_price_features()
     fp2.compute_indicators()
     fp2.compute_volatility_regime()
@@ -454,8 +453,7 @@ def run_battery() -> dict:
                 "close": close[:120],
                 "volume": 1000.0,
             }
-        )
-    )
+        ), calendar=UTC_CALENDAR)
     fp3.compute_price_features()
     fp3.compute_indicators()
     fp3.compute_volatility_regime()

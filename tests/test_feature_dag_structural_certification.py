@@ -4,6 +4,7 @@ independent CAUSAL online oracle, with the inclusive sweep boundary exercised.
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import importlib.util
 import sys
 from pathlib import Path
@@ -175,7 +176,7 @@ def test_csr_runtime_production_path_uses_liquidity_sweep(probe, monkeypatch):
         return r
 
     monkeypatch.setattr(FeaturePipeline, "compute_canonical_temporal_features", spy)
-    FeaturePipeline(probe._synthetic().copy()).run()
+    FeaturePipeline(probe._synthetic().copy(), calendar=UTC_CALENDAR).run()
     assert cap["has_liq"], "RUNTIME: temporal features reached WITHOUT liquidity_sweep — fallback reachable in production!"
     assert cap["dtype"] == "int8"
     assert set(np.unique(cap["liq"])).issubset({-1, 0, 1}), "liquidity_sweep domain contract violated"
@@ -268,11 +269,11 @@ def test_ld_scale_invariance(probe):
     import numpy as np
     from features.feature_pipeline import FeaturePipeline
     raw = probe._synthetic()
-    f1, _ = FeaturePipeline(raw.copy()).run()
+    f1, _ = FeaturePipeline(raw.copy(), calendar=UTC_CALENDAR).run()
     scaled = raw.copy()
     for c in ("open", "high", "low", "close"):
         scaled[c] = scaled[c] * 100.0
-    f100, _ = FeaturePipeline(scaled).run()
+    f100, _ = FeaturePipeline(scaled, calendar=UTC_CALENDAR).run()
     a = f1.set_index("timestamp")["liquidity_distance"]
     b = f100.set_index("timestamp")["liquidity_distance"]
     sh = a.index.intersection(b.index)

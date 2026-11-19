@@ -36,7 +36,7 @@ LEGACY_PLANNER_VALUES_2026_09_28 = {
     "gate_weight_structure": 0.25,
     "gate_approval_threshold": 0.55,
     # gate_intelligence shape numbers (were literals in core/gate_intelligence.py)
-    "gate_vol_atr_basis": "legacy_relative",
+    "gate_vol_atr_basis": "absolute",
     "intent_breakout_body_weight": 0.5, "intent_breakout_disp_weight": 0.5, "intent_breakout_disp_scale": 3.0,
     "intent_pullback_depth_center": 0.5, "intent_pullback_depth_slope": 2.0, "intent_pullback_recency_bars": 10.0,
     "intent_pullback_depth_weight": 0.6, "intent_pullback_recency_weight": 0.4,

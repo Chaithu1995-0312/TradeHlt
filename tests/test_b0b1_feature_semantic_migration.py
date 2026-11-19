@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from features.market_calendar import UTC_CALENDAR
 import pytest
 
 from features.feature_pipeline import FeaturePipeline
@@ -40,7 +41,7 @@ def _run(df):
     # instead of inheriting whatever the active config selects.
     from config_layer.production_config import get_prod_section
     cfg = {**get_prod_section("feature_pipeline"), "normalization_basis": "atr_relative"}
-    enriched, _ = FeaturePipeline(df.copy(), cfg=cfg).run()
+    enriched, _ = FeaturePipeline(df.copy(), cfg=cfg, calendar=UTC_CALENDAR).run()
     return enriched
 
 

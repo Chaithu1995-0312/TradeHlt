@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from features.market_calendar import UTC_CALENDAR
 import pytest
 
 from config_layer.production_config import get_prod_section
@@ -87,7 +88,7 @@ def _synthetic(n: int = 600, seed: int = 3) -> pd.DataFrame:
 
 def _run_structure(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     cfg = _fp_cfg()
-    fp = FeaturePipeline(df, cfg=cfg)
+    fp = FeaturePipeline(df, cfg=cfg, calendar=UTC_CALENDAR)
     fp.compute_price_features()
     fp.compute_volume_features()
     fp.compute_indicators()

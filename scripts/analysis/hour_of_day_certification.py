@@ -6,6 +6,7 @@ No TZ conversion. Not session. PRODUCTION_BEHAVIOR_CHANGED = NO.
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import hashlib
 import json
 import sys
@@ -243,7 +244,7 @@ def run_battery() -> dict:
             )
         )
     df = pd.DataFrame(rows)
-    fp = FeaturePipeline(df, timeframe="H1")   # rows are one bar per hour (CH-timeframe-ssot-v1)
+    fp = FeaturePipeline(df, timeframe="H1", calendar=UTC_CALENDAR)   # rows are one bar per hour (CH-timeframe-ssot-v1)
     fp.compute_context()
     pipe_col = fp.df["hour_of_day"].to_numpy()
     ora_col = oracle_hour_of_day(fp.df["timestamp"].tolist())

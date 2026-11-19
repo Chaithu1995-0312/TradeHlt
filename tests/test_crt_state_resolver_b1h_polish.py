@@ -84,7 +84,7 @@ def test_engine_inject_shadow_pending_overrides_sweep():
     # pipeline outputs (non-canonical columns), and resolve() requires every
     # when:-named feature. Zeros are inert here: all three tests assert an
     # engine_state_to INJECTION result, which overrides the predicate path.
-    feats.update({"retest_flag": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
+    feats.update({"retest_flag": 0.0, "retest_flag_e01": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
     feats.update(
         {
             "open": 2000.0,
@@ -115,7 +115,7 @@ def test_engine_inject_sweep_to_exp_from_shadow():
     # pipeline outputs (non-canonical columns), and resolve() requires every
     # when:-named feature. Zeros are inert here: all three tests assert an
     # engine_state_to INJECTION result, which overrides the predicate path.
-    feats.update({"retest_flag": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
+    feats.update({"retest_flag": 0.0, "retest_flag_e01": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
     feats.update(
         {
             "open": 2000.0,
@@ -146,7 +146,7 @@ def test_engine_inject_disp_to_exp_still_works():
     # pipeline outputs (non-canonical columns), and resolve() requires every
     # when:-named feature. Zeros are inert here: all three tests assert an
     # engine_state_to INJECTION result, which overrides the predicate path.
-    feats.update({"retest_flag": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
+    feats.update({"retest_flag": 0.0, "retest_flag_e01": 0.0, "displacement_flag": 0.0, "rsi_state": 0.0})
     feats.update(
         {
             "open": 2000.0,

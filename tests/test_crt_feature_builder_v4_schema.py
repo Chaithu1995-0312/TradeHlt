@@ -49,6 +49,13 @@ def _inputs() -> tuple[dict, dict, dict]:
         "mitigation_block_distance": 0.0, "pdh_distance": 0.0, "pdl_distance": 0.0,
         "eqh_distance": 0.0, "eql_distance": 0.0, "change_of_character": 0.0,
     }
+    # Schema v7.0+ tails (presence flags, candle patterns, v9+ slots) are read through the same
+    # strict `_require`: supply every remaining canonical slot explicitly (0.0 = measured absent).
+    from features.candle_patterns import PATTERN_COLUMNS
+    from features.feature_schema import SCHEMA_V8_FEATURE_DIM
+    for _name in ("order_block_present", "fvg_present", "breaker_present", "mitigation_block_present",
+                  "eqh_present", "eql_present", *PATTERN_COLUMNS, *CANONICAL_FEATURES[SCHEMA_V8_FEATURE_DIM:]):
+        state.setdefault(_name, 0.0)
     return trade, candle, state
 
 

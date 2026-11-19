@@ -30,6 +30,7 @@ Usage: python scripts/analysis/pit_phaseC_feature_certification.py [--symbol BNB
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import argparse
 import ast
 import json
@@ -82,7 +83,7 @@ def _synthetic(n: int = 1200, seed: int = 11) -> pd.DataFrame:
 
 
 def _run_pipeline(raw: pd.DataFrame) -> pd.DataFrame:
-    feat_df, _vectors = FeaturePipeline(raw.copy()).run()
+    feat_df, _vectors = FeaturePipeline(raw.copy(), calendar=UTC_CALENDAR).run()
     ts_col = "timestamp" if "timestamp" in feat_df.columns else None
     if ts_col is None:
         raise RuntimeError("finalized frame lacks timestamp column")
@@ -132,7 +133,7 @@ def prefix_invariance(raw: pd.DataFrame, cuts: list[float], corpus_label: str) -
 # ── 2. warmup / missing-value census ────────────────────────────────────────
 
 def warmup_census(raw: pd.DataFrame) -> dict:
-    p = FeaturePipeline(raw.copy())
+    p = FeaturePipeline(raw.copy(), calendar=UTC_CALENDAR)
     feat_df, _ = p.run()
     pre = p.df  # pre-finalize frame retained by the pipeline instance
     out: dict[str, dict] = {}

@@ -46,6 +46,7 @@ Usage: python scripts/analysis/b2a_feature_candidate_certification.py [--limit 3
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 import argparse
 import hashlib
 import json
@@ -125,7 +126,7 @@ def _synthetic(n: int = 1200, seed: int = 11) -> pd.DataFrame:
 
 def _run_pipeline(raw: pd.DataFrame) -> pd.DataFrame:
     """Finalized frame (all columns retained) indexed by timestamp."""
-    feat_df, _vectors = FeaturePipeline(raw.copy()).run()
+    feat_df, _vectors = FeaturePipeline(raw.copy(), calendar=UTC_CALENDAR).run()
     if "timestamp" not in feat_df.columns:
         raise RuntimeError("finalized frame lacks timestamp column")
     return feat_df.set_index("timestamp")

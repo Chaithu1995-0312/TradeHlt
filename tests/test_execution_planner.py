@@ -52,7 +52,7 @@ def _base_features(**overrides) -> dict:
         "close": 100.0,
         "high":  102.0,
         "low":   98.0,
-        "atr_relative":   2.0,
+        "atr_relative":   0.02,  # relative ATR = 2.0 price units / close 100.0
         "body_ratio":           0.8,
         "disp_strength":        2.2,
         "sweep_detected":       False,
@@ -65,6 +65,9 @@ def _base_features(**overrides) -> dict:
         # Volume data — needed for liquidity_score to contribute
         "volume":               1200.0,
         "volume_ma20":          800.0,
+        "volume_ratio":         1.5,   # volume / volume_ma20 (now a required input)
+        "volume_ratio_valid":   True,
+        "sweep_lower_overshoot": 0.5, "sweep_upper_overshoot": 0.5,  # same-side sweep extents, price units
         "lowest_low_20":        95.0,
         "highest_high_20":      103.0,
         "lowest_low_5":         98.5,

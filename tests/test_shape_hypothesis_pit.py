@@ -9,6 +9,7 @@ Two guarantees the clean-substrate re-test depends on:
 """
 from __future__ import annotations
 
+from features.market_calendar import UTC_CALENDAR
 from collections import namedtuple
 
 import numpy as np
@@ -70,7 +71,7 @@ def _shape_names_from_prefix(raw: pd.DataFrame, upto: int) -> dict[int, str]:
     """Run the pipeline on raw[:upto] and return {raw_pos: shape.label} via the _pos join."""
     work = raw.iloc[:upto].reset_index(drop=True).copy()
     work["_pos"] = range(len(work))
-    df, vectors = FeaturePipeline(work).run()
+    df, vectors = FeaturePipeline(work, calendar=UTC_CALENDAR).run()
     pos = df["_pos"].to_numpy()
     clf = MarketShapeClassifier()
     return {int(pos[i]): clf.classify_vector(vectors[i]).label for i in range(len(pos))}

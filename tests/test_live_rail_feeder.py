@@ -97,7 +97,7 @@ def test_as_trade_data_has_all_required_keys_and_48_canonical() -> None:
         assert data[name] is not None
         val = float(data[name])
         assert val == val and val not in (float("inf"), float("-inf"))
-    assert len(CANONICAL_FEATURES) == CANONICAL_FEATURE_DIM == 48
+    assert len(CANONICAL_FEATURES) == CANONICAL_FEATURE_DIM == 79  # schema 13.0 width
     assert data["macd_hist"] == pytest.approx(float(data["macd_hist_z"]))
     for smc in (
         "order_block_distance",
