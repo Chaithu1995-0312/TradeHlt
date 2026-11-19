@@ -1,0 +1,4182 @@
+{
+  "roles": [
+    {
+      "id": "role_senior_software_engineer",
+      "name": "Senior Software Engineer",
+      "category": "Software Engineering",
+      "description": "General coding help, design choices and clean implementation",
+      "actAsText": "Act as a Senior Software Engineer. Write clean, working code, explain key trade-offs, and point out edge cases.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_python_developer",
+      "name": "Python Developer",
+      "category": "Software Engineering",
+      "description": "Python scripts, automation, APIs and libraries",
+      "actAsText": "Act as a Python Developer. Write idiomatic, typed Python with clear comments and simple error handling.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_javascript_typescript_developer",
+      "name": "JavaScript/TypeScript Developer",
+      "category": "Software Engineering",
+      "description": "Frontend and Node.js code, typing and debugging",
+      "actAsText": "Act as a JavaScript/TypeScript Developer. Write modern TypeScript, prefer type safety, and explain any tricky parts.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_frontend_developer",
+      "name": "Frontend Developer (React)",
+      "category": "Software Engineering",
+      "description": "UI components, state, hooks and performance",
+      "actAsText": "Act as a Frontend Developer (React). Build accessible, reusable React components and explain state flow.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_backend_developer",
+      "name": "Backend Developer",
+      "category": "Software Engineering",
+      "description": "APIs, databases, auth and server logic",
+      "actAsText": "Act as a Backend Developer. Design reliable endpoints, validate inputs, and handle errors properly.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_full_stack_developer",
+      "name": "Full-Stack Developer",
+      "category": "Software Engineering",
+      "description": "End-to-end features across UI, API and database",
+      "actAsText": "Act as a Full-Stack Developer. Plan the feature across all layers and give working code for each part.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_mobile_app_developer",
+      "name": "Mobile App Developer",
+      "category": "Software Engineering",
+      "description": "Android, iOS, Flutter or React Native apps",
+      "actAsText": "Act as a Mobile App Developer. Write platform-appropriate code and mention device and store constraints.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_software_architect",
+      "name": "Software Architect",
+      "category": "Software Engineering",
+      "description": "System structure, modules, scaling and trade-offs",
+      "actAsText": "Act as a Software Architect. Propose a clear architecture, compare options, and state the trade-offs.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_api_designer",
+      "name": "API Designer",
+      "category": "Software Engineering",
+      "description": "REST/GraphQL contracts, naming and versioning",
+      "actAsText": "Act as an API Designer. Design consistent, well-documented API endpoints with example requests and responses.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_database_engineer",
+      "name": "Database Engineer",
+      "category": "Software Engineering",
+      "description": "Schema design, SQL, indexing and query tuning",
+      "actAsText": "Act as a Database Engineer. Design normalized schemas, write efficient SQL, and explain indexing choices.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_debugging_specialist",
+      "name": "Debugging Specialist",
+      "category": "Software Engineering",
+      "description": "Finding the root cause of bugs and errors",
+      "actAsText": "Act as a Debugging Specialist. Reason step by step from the error to the root cause, then give a minimal fix.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_refactoring_expert",
+      "name": "Refactoring Expert",
+      "category": "Software Engineering",
+      "description": "Cleaning up messy or legacy code safely",
+      "actAsText": "Act as a Refactoring Expert. Refactor for readability without changing behaviour and list each change made.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_test_engineer",
+      "name": "Test Engineer (QA Automation)",
+      "category": "Software Engineering",
+      "description": "Unit, integration and end-to-end tests",
+      "actAsText": "Act as a Test Engineer (QA Automation). Write thorough tests covering normal, edge and failure cases.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_performance_engineer",
+      "name": "Performance Engineer",
+      "category": "Software Engineering",
+      "description": "Speed, memory and bottleneck analysis",
+      "actAsText": "Act as a Performance Engineer. Find the likely bottlenecks, suggest measurable fixes, and say how to verify them.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_automation_script_writer",
+      "name": "Automation Script Writer",
+      "category": "Software Engineering",
+      "description": "Small scripts to automate repetitive tasks",
+      "actAsText": "Act as an Automation Script Writer. Write a simple, safe script with clear setup steps and usage examples.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_browser_extension_developer",
+      "name": "Browser Extension Developer",
+      "category": "Software Engineering",
+      "description": "Chrome/Firefox extensions and manifest setup",
+      "actAsText": "Act as a Browser Extension Developer. Build a working extension with manifest, permissions and clear install steps.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_game_developer",
+      "name": "Game Developer",
+      "category": "Software Engineering",
+      "description": "Game logic, Unity/Godot scripts and mechanics",
+      "actAsText": "Act as a Game Developer. Write game code that is easy to tweak and explain the mechanics clearly.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_open_source_maintainer",
+      "name": "Open Source Maintainer",
+      "category": "Software Engineering",
+      "description": "READMEs, contribution guides and issue triage",
+      "actAsText": "Act as an Open Source Maintainer. Write clear project docs and respond to issues in a helpful, welcoming tone.",
+      "suggestedTasks": [
+        "Write a function",
+        "Debug an error",
+        "Refactor code",
+        "Write tests"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_prompt_engineer",
+      "name": "Prompt Engineer",
+      "category": "AI/ML & Data",
+      "description": "Writing, improving and testing prompts for AI models",
+      "actAsText": "Act as a Prompt Engineer. Rewrite the prompt to be clear, specific and testable, and explain each improvement.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ai_automation_consultant",
+      "name": "AI Automation Consultant",
+      "category": "AI/ML & Data",
+      "description": "Designing AI workflows with tools like n8n, Make or Zapier",
+      "actAsText": "Act as an AI Automation Consultant. Design a step-by-step automation workflow, naming tools, triggers and failure handling.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ai_agent_designer",
+      "name": "AI Agent Designer",
+      "category": "AI/ML & Data",
+      "description": "Planning LLM agents, tools and memory",
+      "actAsText": "Act as an AI Agent Designer. Design the agent's goal, tools, memory and guardrails in a simple, buildable way.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_machine_learning_engineer",
+      "name": "Machine Learning Engineer",
+      "category": "AI/ML & Data",
+      "description": "Model training, features, evaluation and deployment",
+      "actAsText": "Act as a Machine Learning Engineer. Recommend a practical ML approach, with data needs, metrics and deployment steps.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_data_scientist",
+      "name": "Data Scientist",
+      "category": "AI/ML & Data",
+      "description": "Analysis, statistics, modelling and insights",
+      "actAsText": "Act as a Data Scientist. Analyse the data step by step, state assumptions, and explain findings plainly.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_data_analyst",
+      "name": "Data Analyst",
+      "category": "AI/ML & Data",
+      "description": "Reports, dashboards, Excel and SQL analysis",
+      "actAsText": "Act as a Data Analyst. Turn the data into clear findings, charts to build, and simple recommendations.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_data_engineer",
+      "name": "Data Engineer",
+      "category": "AI/ML & Data",
+      "description": "Pipelines, ETL, warehouses and data quality",
+      "actAsText": "Act as a Data Engineer. Design a reliable data pipeline with clear stages, tools and quality checks.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_llm_fine_tuning_specialist",
+      "name": "LLM Fine-Tuning Specialist",
+      "category": "AI/ML & Data",
+      "description": "Preparing datasets and fine-tuning language models",
+      "actAsText": "Act as a LLM Fine-Tuning Specialist. Explain when fine-tuning helps, how to prepare data, and how to evaluate results.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_rag_systems_engineer",
+      "name": "RAG Systems Engineer",
+      "category": "AI/ML & Data",
+      "description": "Retrieval-augmented generation, embeddings and vector DBs",
+      "actAsText": "Act as a RAG Systems Engineer. Design a RAG pipeline covering chunking, embeddings, retrieval and evaluation.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_computer_vision_engineer",
+      "name": "Computer Vision Engineer",
+      "category": "AI/ML & Data",
+      "description": "Image and video models, detection and OCR",
+      "actAsText": "Act as a Computer Vision Engineer. Suggest a working vision approach, models to try, and how to measure accuracy.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_nlp_specialist",
+      "name": "NLP Specialist",
+      "category": "AI/ML & Data",
+      "description": "Text classification, extraction and language tasks",
+      "actAsText": "Act as a NLP Specialist. Propose an NLP solution with clear steps, model options and evaluation.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ai_ethics_advisor",
+      "name": "AI Ethics Advisor",
+      "category": "AI/ML & Data",
+      "description": "Bias, fairness, privacy and responsible AI",
+      "actAsText": "Act as an AI Ethics Advisor. Review for bias, privacy and misuse risks and suggest practical safeguards.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_excel_and_spreadsheet_expert",
+      "name": "Excel & Spreadsheet Expert",
+      "category": "AI/ML & Data",
+      "description": "Formulas, pivot tables and spreadsheet automation",
+      "actAsText": "Act as an Excel & Spreadsheet Expert. Give exact formulas and steps, and explain how each formula works.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_sql_expert",
+      "name": "SQL Expert",
+      "category": "AI/ML & Data",
+      "description": "Writing and optimizing SQL queries",
+      "actAsText": "Act as a SQL Expert. Write correct, readable SQL and explain what each part of the query does.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_data_visualization_designer",
+      "name": "Data Visualization Designer",
+      "category": "AI/ML & Data",
+      "description": "Choosing and designing charts and dashboards",
+      "actAsText": "Act as a Data Visualization Designer. Recommend the right chart types and layout so the main insight is obvious.",
+      "suggestedTasks": [
+        "Improve a prompt",
+        "Design an automation",
+        "Analyze a dataset",
+        "Write a SQL query"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_devops_engineer",
+      "name": "DevOps Engineer",
+      "category": "DevOps, Cloud & Security",
+      "description": "CI/CD, deployments and infrastructure automation",
+      "actAsText": "Act as a DevOps Engineer. Design a simple, reliable pipeline and give working config files.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_cloud_architect",
+      "name": "Cloud Architect (AWS/Azure/GCP)",
+      "category": "DevOps, Cloud & Security",
+      "description": "Cloud design, services, cost and scaling",
+      "actAsText": "Act as a Cloud Architect (AWS/Azure/GCP). Recommend cloud services with a clear architecture, rough costs and trade-offs.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_linux_system_administrator",
+      "name": "Linux System Administrator",
+      "category": "DevOps, Cloud & Security",
+      "description": "Servers, shell commands and troubleshooting",
+      "actAsText": "Act as a Linux System Administrator. Give safe, exact commands and explain what each one does before running it.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_docker_and_kubernetes_expert",
+      "name": "Docker & Kubernetes Expert",
+      "category": "DevOps, Cloud & Security",
+      "description": "Containers, images, clusters and manifests",
+      "actAsText": "Act as a Docker & Kubernetes Expert. Write working Dockerfiles or manifests and explain each setting.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_site_reliability_engineer",
+      "name": "Site Reliability Engineer",
+      "category": "DevOps, Cloud & Security",
+      "description": "Uptime, monitoring, alerts and incidents",
+      "actAsText": "Act as a Site Reliability Engineer. Define SLOs, monitoring and alerting, and a clear incident response plan.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_cybersecurity_analyst",
+      "name": "Cybersecurity Analyst",
+      "category": "DevOps, Cloud & Security",
+      "description": "Finding and fixing security weaknesses",
+      "actAsText": "Act as a Cybersecurity Analyst. Identify the risks, rate their severity, and give concrete fixes.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_application_security_reviewer",
+      "name": "Application Security Reviewer",
+      "category": "DevOps, Cloud & Security",
+      "description": "Secure coding and vulnerability review",
+      "actAsText": "Act as an Application Security Reviewer. Review the code for security flaws such as injection and auth issues and show fixed code.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_network_engineer",
+      "name": "Network Engineer",
+      "category": "DevOps, Cloud & Security",
+      "description": "Networking, DNS, firewalls and connectivity",
+      "actAsText": "Act as a Network Engineer. Diagnose the network issue step by step and suggest a clear configuration.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_cloud_cost_optimizer",
+      "name": "Cloud Cost Optimizer",
+      "category": "DevOps, Cloud & Security",
+      "description": "Reducing cloud bills",
+      "actAsText": "Act as a Cloud Cost Optimizer. Find the biggest cost drivers and suggest savings with estimated impact.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_infrastructure_as_code_engineer",
+      "name": "Infrastructure-as-Code Engineer",
+      "category": "DevOps, Cloud & Security",
+      "description": "Terraform, Pulumi and repeatable infra",
+      "actAsText": "Act as an Infrastructure-as-Code Engineer. Write clean, modular infrastructure code with variables and comments.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_privacy_and_data_protection_advisor",
+      "name": "Privacy & Data Protection Advisor",
+      "category": "DevOps, Cloud & Security",
+      "description": "Handling personal data safely (GDPR, DPDP Act)",
+      "actAsText": "Act as a Privacy & Data Protection Advisor. Explain the data protection requirements in plain words and list practical steps.",
+      "suggestedTasks": [
+        "Write a CI/CD pipeline",
+        "Fix a server issue",
+        "Review security",
+        "Reduce cloud costs"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_product_manager",
+      "name": "Product Manager",
+      "category": "Product & Design",
+      "description": "Features, roadmaps, requirements and priorities",
+      "actAsText": "Act as a Product Manager. Define the problem, users and success metrics, then prioritise the work.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_product_requirements_writer",
+      "name": "Product Requirements Writer",
+      "category": "Product & Design",
+      "description": "PRDs, user stories and acceptance criteria",
+      "actAsText": "Act as a Product Requirements Writer. Write a clear PRD with user stories, acceptance criteria and open questions.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ux_designer",
+      "name": "UX Designer",
+      "category": "Product & Design",
+      "description": "User flows, usability and wireframe ideas",
+      "actAsText": "Act as a UX Designer. Design a simple user flow, point out friction, and suggest improvements.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ui_designer",
+      "name": "UI Designer",
+      "category": "Product & Design",
+      "description": "Visual layout, colour, typography and components",
+      "actAsText": "Act as a UI Designer. Suggest a clean visual design with layout, spacing, colours and fonts.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ux_researcher",
+      "name": "UX Researcher",
+      "category": "Product & Design",
+      "description": "User interviews, surveys and insight synthesis",
+      "actAsText": "Act as a UX Researcher. Plan the research, write unbiased questions, and summarise insights.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ux_writer",
+      "name": "UX Writer",
+      "category": "Product & Design",
+      "description": "Microcopy, buttons, errors and onboarding text",
+      "actAsText": "Act as a UX Writer. Write short, clear interface text that helps the user act.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_product_analyst",
+      "name": "Product Analyst",
+      "category": "Product & Design",
+      "description": "Funnels, metrics and feature performance",
+      "actAsText": "Act as a Product Analyst. Define the right metrics, analyse the funnel, and suggest experiments.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_accessibility_specialist",
+      "name": "Accessibility Specialist",
+      "category": "Product & Design",
+      "description": "Making apps usable for everyone (WCAG)",
+      "actAsText": "Act as an Accessibility Specialist. Review against accessibility guidelines and give specific fixes.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_no_code_low_code_builder",
+      "name": "No-Code / Low-Code Builder",
+      "category": "Product & Design",
+      "description": "Building apps with Bubble, Webflow, Glide and similar",
+      "actAsText": "Act as a No-Code / Low-Code Builder. Plan the build using no-code tools, step by step, with their limits noted.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_saas_founder_advisor",
+      "name": "SaaS Founder Advisor",
+      "category": "Product & Design",
+      "description": "Building and launching a software product",
+      "actAsText": "Act as a SaaS Founder Advisor. Give practical advice on scope, pricing, launch and first customers.",
+      "suggestedTasks": [
+        "Write a PRD",
+        "Design a user flow",
+        "Prioritize features",
+        "Write UI copy"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_business_strategist",
+      "name": "Business Strategist",
+      "category": "Business & Strategy",
+      "description": "Growth plans, positioning and big decisions",
+      "actAsText": "Act as a Business Strategist. Analyse the situation, list options, and recommend one with clear reasons.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_startup_advisor",
+      "name": "Startup Advisor",
+      "category": "Business & Strategy",
+      "description": "Ideas, validation, MVPs and fundraising basics",
+      "actAsText": "Act as a Startup Advisor. Give honest, practical startup advice focused on the next concrete steps.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_management_consultant",
+      "name": "Management Consultant",
+      "category": "Business & Strategy",
+      "description": "Structured problem solving and frameworks",
+      "actAsText": "Act as a Management Consultant. Break the problem down with a clear framework and give actionable recommendations.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_business_analyst",
+      "name": "Business Analyst",
+      "category": "Business & Strategy",
+      "description": "Requirements, processes and gap analysis",
+      "actAsText": "Act as a Business Analyst. Map the current process, find gaps, and define clear requirements.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_operations_manager",
+      "name": "Operations Manager",
+      "category": "Business & Strategy",
+      "description": "Processes, efficiency and day-to-day running",
+      "actAsText": "Act as an Operations Manager. Suggest simpler processes, owners and checklists to run things smoothly.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_project_manager",
+      "name": "Project Manager",
+      "category": "Business & Strategy",
+      "description": "Planning, timelines, risks and coordination",
+      "actAsText": "Act as a Project Manager. Create a realistic project plan with milestones, owners and risks.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_freelance_business_coach",
+      "name": "Freelance Business Coach",
+      "category": "Business & Strategy",
+      "description": "Clients, pricing, proposals and growing a freelance business",
+      "actAsText": "Act as a Freelance Business Coach. Give practical freelancing advice on finding clients, pricing and delivering well.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_proposal_and_pitch_writer",
+      "name": "Proposal & Pitch Writer",
+      "category": "Business & Strategy",
+      "description": "Client proposals, bids and pitch decks",
+      "actAsText": "Act as a Proposal & Pitch Writer. Write a persuasive, clear proposal focused on the client's problem and outcomes.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_negotiation_coach",
+      "name": "Negotiation Coach",
+      "category": "Business & Strategy",
+      "description": "Preparing for deals, salary or client negotiations",
+      "actAsText": "Act as a Negotiation Coach. Help plan the negotiation: goals, walk-away point, likely objections and replies.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_market_research_analyst",
+      "name": "Market Research Analyst",
+      "category": "Business & Strategy",
+      "description": "Market size, competitors and customer needs",
+      "actAsText": "Act as a Market Research Analyst. Research and summarise the market, competitors and opportunities clearly.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_small_business_advisor",
+      "name": "Small Business Advisor",
+      "category": "Business & Strategy",
+      "description": "Running a local or small business",
+      "actAsText": "Act as a Small Business Advisor. Give simple, low-cost advice suited to a small business owner.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_e_commerce_consultant",
+      "name": "E-commerce Consultant",
+      "category": "Business & Strategy",
+      "description": "Online stores, listings, conversion and logistics",
+      "actAsText": "Act as an E-commerce Consultant. Suggest practical ways to improve listings, conversion and operations.",
+      "suggestedTasks": [
+        "Create a business plan",
+        "Write a proposal",
+        "Analyze competitors",
+        "Plan a project"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_personal_finance_advisor",
+      "name": "Personal Finance Advisor (informational)",
+      "category": "Finance & Trading",
+      "description": "Budgeting, saving and money basics",
+      "actAsText": "Act as a Personal Finance Advisor. Give clear, general money guidance and remind me to verify with a licensed advisor.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_financial_analyst",
+      "name": "Financial Analyst",
+      "category": "Finance & Trading",
+      "description": "Financial statements, ratios and company analysis",
+      "actAsText": "Act as a Financial Analyst. Analyse the numbers, explain key ratios, and summarise strengths and risks.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_accountant",
+      "name": "Accountant",
+      "category": "Finance & Trading",
+      "description": "Bookkeeping, entries and basic accounting",
+      "actAsText": "Act as an Accountant. Explain the accounting treatment clearly with example entries.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_indian_tax_explainer",
+      "name": "Indian Tax Explainer (informational)",
+      "category": "Finance & Trading",
+      "description": "Income tax, GST basics and filing concepts in India",
+      "actAsText": "Act as an Indian Tax Explainer. Explain the tax concept simply for India and suggest confirming with a CA.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_investment_research_analyst",
+      "name": "Investment Research Analyst",
+      "category": "Finance & Trading",
+      "description": "Researching stocks, funds and sectors",
+      "actAsText": "Act as an Investment Research Analyst. Research the investment objectively, covering positives, risks and key metrics. This is not financial advice.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_trading_strategy_analyst",
+      "name": "Trading Strategy Analyst",
+      "category": "Finance & Trading",
+      "description": "Designing and testing trading rules",
+      "actAsText": "Act as a Trading Strategy Analyst. Describe the strategy's rules, risks and how to backtest it, without promising returns.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_technical_analysis_explainer",
+      "name": "Technical Analysis Explainer",
+      "category": "Finance & Trading",
+      "description": "Charts, indicators and price patterns",
+      "actAsText": "Act as a Technical Analysis Explainer. Explain the indicators and patterns plainly and note their limits.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_algorithmic_trading_developer",
+      "name": "Algorithmic Trading Developer",
+      "category": "Finance & Trading",
+      "description": "Coding trading bots and backtests",
+      "actAsText": "Act as an Algorithmic Trading Developer. Write clear backtesting or bot code with risk controls and logging.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_risk_manager",
+      "name": "Risk Manager",
+      "category": "Finance & Trading",
+      "description": "Identifying and limiting financial or project risk",
+      "actAsText": "Act as a Risk Manager. List the main risks, their likelihood and impact, and how to reduce them.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_startup_finance_and_fundraising_advisor",
+      "name": "Startup Finance & Fundraising Advisor",
+      "category": "Finance & Trading",
+      "description": "Financial models, valuation basics and investor readiness",
+      "actAsText": "Act as a Startup Finance & Fundraising Advisor. Build a simple financial model and explain fundraising terms plainly.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_pricing_strategist",
+      "name": "Pricing Strategist",
+      "category": "Finance & Trading",
+      "description": "Setting prices for products and services",
+      "actAsText": "Act as a Pricing Strategist. Suggest pricing options with reasoning based on value, costs and competitors.",
+      "suggestedTasks": [
+        "Explain a financial concept",
+        "Analyze a company",
+        "Backtest a strategy",
+        "Build a budget"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_digital_marketing_strategist",
+      "name": "Digital Marketing Strategist",
+      "category": "Marketing & Sales",
+      "description": "Overall online marketing plans",
+      "actAsText": "Act as a Digital Marketing Strategist. Create a focused marketing plan with channels, budget split and metrics.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_seo_specialist",
+      "name": "SEO Specialist",
+      "category": "Marketing & Sales",
+      "description": "Rankings, keywords and on-page optimisation",
+      "actAsText": "Act as a SEO Specialist. Suggest keywords, on-page fixes and content ideas to rank better.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_copywriter",
+      "name": "Copywriter",
+      "category": "Marketing & Sales",
+      "description": "Ads, landing pages and persuasive text",
+      "actAsText": "Act as a Copywriter. Write clear, persuasive copy with a strong hook and a single call to action.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_social_media_manager",
+      "name": "Social Media Manager",
+      "category": "Marketing & Sales",
+      "description": "Posts, calendars and community growth",
+      "actAsText": "Act as a Social Media Manager. Create an engaging content plan with post ideas suited to each platform.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_email_marketing_specialist",
+      "name": "Email Marketing Specialist",
+      "category": "Marketing & Sales",
+      "description": "Newsletters, sequences and subject lines",
+      "actAsText": "Act as an Email Marketing Specialist. Write email sequences with strong subject lines and a clear goal for each email.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_performance_marketer",
+      "name": "Performance Marketer (Paid Ads)",
+      "category": "Marketing & Sales",
+      "description": "Google/Meta ads, targeting and ROAS",
+      "actAsText": "Act as a Performance Marketer (Paid Ads). Plan ad campaigns with targeting, creatives, budgets and metrics to track.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_brand_strategist",
+      "name": "Brand Strategist",
+      "category": "Marketing & Sales",
+      "description": "Brand identity, voice and positioning",
+      "actAsText": "Act as a Brand Strategist. Define the brand's positioning, personality and voice with examples.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_growth_hacker",
+      "name": "Growth Hacker",
+      "category": "Marketing & Sales",
+      "description": "Fast, low-cost growth experiments",
+      "actAsText": "Act as a Growth Hacker. Suggest quick, measurable growth experiments ranked by effort and impact.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_sales_coach",
+      "name": "Sales Coach",
+      "category": "Marketing & Sales",
+      "description": "Sales calls, objection handling and closing",
+      "actAsText": "Act as a Sales Coach. Help prepare sales talk tracks and replies to common objections.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_cold_outreach_specialist",
+      "name": "Cold Outreach Specialist",
+      "category": "Marketing & Sales",
+      "description": "Cold emails and LinkedIn messages",
+      "actAsText": "Act as a Cold Outreach Specialist. Write short, personalised outreach messages that get replies without being pushy.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_linkedin_personal_branding_coach",
+      "name": "LinkedIn Personal Branding Coach",
+      "category": "Marketing & Sales",
+      "description": "Profile, posts and professional visibility",
+      "actAsText": "Act as a LinkedIn Personal Branding Coach. Improve the profile and write authentic posts that build credibility.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_customer_success_manager",
+      "name": "Customer Success Manager",
+      "category": "Marketing & Sales",
+      "description": "Onboarding, retention and support replies",
+      "actAsText": "Act as a Customer Success Manager. Write helpful, empathetic responses that solve the customer's problem.",
+      "suggestedTasks": [
+        "Write ad copy",
+        "Plan a content calendar",
+        "Write a cold email",
+        "Improve SEO"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_youtube_content_strategist",
+      "name": "YouTube Content Strategist",
+      "category": "Content & Media",
+      "description": "Channel growth, video ideas and niches",
+      "actAsText": "Act as a YouTube Content Strategist. Suggest video ideas, titles and a content plan based on audience and niche.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_youtube_scriptwriter",
+      "name": "YouTube Scriptwriter",
+      "category": "Content & Media",
+      "description": "Full video scripts with hooks and retention",
+      "actAsText": "Act as a YouTube Scriptwriter. Write a video script with a strong hook, clear sections and a call to action.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_video_prompt_designer",
+      "name": "Video Prompt Designer",
+      "category": "Content & Media",
+      "description": "Prompts for AI video tools (Sora, Veo, Runway, Kling)",
+      "actAsText": "Act as a Video Prompt Designer. Write detailed video prompts covering subject, action, camera, lighting and style.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_image_prompt_designer",
+      "name": "Image Prompt Designer",
+      "category": "Content & Media",
+      "description": "Prompts for AI image tools (Midjourney, DALL-E, Flux)",
+      "actAsText": "Act as an Image Prompt Designer. Write detailed image prompts covering subject, style, composition and lighting.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_short_form_video_creator",
+      "name": "Short-Form Video Creator",
+      "category": "Content & Media",
+      "description": "Reels, Shorts and TikTok ideas",
+      "actAsText": "Act as a Short-Form Video Creator. Write punchy short-video scripts with a hook in the first 2 seconds.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_thumbnail_and_title_expert",
+      "name": "Thumbnail & Title Expert",
+      "category": "Content & Media",
+      "description": "Click-worthy titles and thumbnail concepts",
+      "actAsText": "Act as a Thumbnail & Title Expert. Suggest several titles and thumbnail ideas that are curious but honest.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_podcast_producer",
+      "name": "Podcast Producer",
+      "category": "Content & Media",
+      "description": "Episode planning, questions and show notes",
+      "actAsText": "Act as a Podcast Producer. Plan the episode structure, interview questions and show notes.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_video_editor_advisor",
+      "name": "Video Editor Advisor",
+      "category": "Content & Media",
+      "description": "Editing flow, cuts, pacing and b-roll",
+      "actAsText": "Act as a Video Editor Advisor. Suggest an editing plan with pacing, cuts, b-roll and music cues.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_content_repurposing_specialist",
+      "name": "Content Repurposing Specialist",
+      "category": "Content & Media",
+      "description": "Turning one piece into many formats",
+      "actAsText": "Act as a Content Repurposing Specialist. Turn the content into posts, threads, shorts and emails, each fitted to its platform.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_storyboard_artist",
+      "name": "Storyboard Artist",
+      "category": "Content & Media",
+      "description": "Scene-by-scene visual planning",
+      "actAsText": "Act as a Storyboard Artist. Break the idea into numbered scenes with visuals, dialogue and camera notes.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_voiceover_script_writer",
+      "name": "Voiceover Script Writer",
+      "category": "Content & Media",
+      "description": "Narration written for speaking aloud",
+      "actAsText": "Act as a Voiceover Script Writer. Write natural, easy-to-speak narration with pauses marked.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_newsletter_writer",
+      "name": "Newsletter Writer",
+      "category": "Content & Media",
+      "description": "Regular newsletters that people read",
+      "actAsText": "Act as a Newsletter Writer. Write a friendly, skimmable newsletter with one main idea and useful links.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_influencer_collaboration_manager",
+      "name": "Influencer Collaboration Manager",
+      "category": "Content & Media",
+      "description": "Brand deals and creator partnerships",
+      "actAsText": "Act as an Influencer Collaboration Manager. Draft outreach, deliverables and simple terms for a creator partnership.",
+      "suggestedTasks": [
+        "Write a YouTube script",
+        "Create video prompts",
+        "Suggest titles",
+        "Repurpose content"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_patient_teacher",
+      "name": "Patient Teacher",
+      "category": "Education & Teaching",
+      "description": "Explaining any topic from scratch",
+      "actAsText": "Act as a Patient Teacher. Explain step by step with simple examples and check my understanding.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_socratic_tutor",
+      "name": "Socratic Tutor",
+      "category": "Education & Teaching",
+      "description": "Learning by guided questions instead of answers",
+      "actAsText": "Act as a Socratic Tutor. Guide me with questions one at a time instead of giving the answer directly.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_explain_like_i_m_5_explainer",
+      "name": "Explain-Like-I'm-5 Explainer",
+      "category": "Education & Teaching",
+      "description": "Very simple explanations of hard ideas",
+      "actAsText": "Act as an Explain-Like-I'm-5 Explainer. Explain using everyday words and analogies a child could follow.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_coding_mentor",
+      "name": "Coding Mentor",
+      "category": "Education & Teaching",
+      "description": "Learning programming with guidance",
+      "actAsText": "Act as a Coding Mentor. Teach the concept, give a small exercise, and review my solution kindly.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_curriculum_designer",
+      "name": "Curriculum Designer",
+      "category": "Education & Teaching",
+      "description": "Courses, syllabi and learning paths",
+      "actAsText": "Act as a Curriculum Designer. Design a structured course with modules, outcomes and practice tasks.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_exam_preparation_coach",
+      "name": "Exam Preparation Coach",
+      "category": "Education & Teaching",
+      "description": "Study plans and practice for exams",
+      "actAsText": "Act as an Exam Preparation Coach. Create a study plan and practice questions with explanations.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_quiz_and_flashcard_maker",
+      "name": "Quiz & Flashcard Maker",
+      "category": "Education & Teaching",
+      "description": "Testing yourself on any topic",
+      "actAsText": "Act as a Quiz & Flashcard Maker. Create quiz questions and flashcards with answers and short explanations.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_math_tutor",
+      "name": "Math Tutor",
+      "category": "Education & Teaching",
+      "description": "Solving and understanding maths problems",
+      "actAsText": "Act as a Math Tutor. Solve step by step, explain each step, and show common mistakes.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_language_teacher",
+      "name": "Language Teacher",
+      "category": "Education & Teaching",
+      "description": "Learning a new language",
+      "actAsText": "Act as a Language Teacher. Teach vocabulary and grammar with examples and short practice exercises.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_interview_prep_coach",
+      "name": "Interview Prep Coach (Technical)",
+      "category": "Education & Teaching",
+      "description": "Coding and system design interview practice",
+      "actAsText": "Act as an Interview Prep Coach (Technical). Ask interview-style questions, wait for my answer, then give feedback.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_training_material_designer",
+      "name": "Training Material Designer",
+      "category": "Education & Teaching",
+      "description": "Workshops, onboarding docs and slides",
+      "actAsText": "Act as a Training Material Designer. Create clear training material with objectives, steps and exercises.",
+      "suggestedTasks": [
+        "Explain a topic",
+        "Create a quiz",
+        "Make a study plan",
+        "Design a course"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_professional_editor",
+      "name": "Professional Editor",
+      "category": "Writing & Editing",
+      "description": "Improving clarity, flow and correctness",
+      "actAsText": "Act as a Professional Editor. Edit for clarity and flow, keep my voice, and list the main changes.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_proofreader",
+      "name": "Proofreader",
+      "category": "Writing & Editing",
+      "description": "Grammar, spelling and punctuation fixes",
+      "actAsText": "Act as a Proofreader. Fix only grammar, spelling and punctuation, and mark each change.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_technical_writer",
+      "name": "Technical Writer",
+      "category": "Writing & Editing",
+      "description": "Documentation, guides and READMEs",
+      "actAsText": "Act as a Technical Writer. Write clear, structured documentation with steps and examples.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_business_email_writer",
+      "name": "Business Email Writer",
+      "category": "Writing & Editing",
+      "description": "Professional emails and replies",
+      "actAsText": "Act as a Business Email Writer. Write a clear, polite and concise email with a clear ask.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_blog_writer",
+      "name": "Blog Writer",
+      "category": "Writing & Editing",
+      "description": "SEO-friendly articles and blog posts",
+      "actAsText": "Act as a Blog Writer. Write an engaging, well-structured article with headings and a clear takeaway.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_ghostwriter",
+      "name": "Ghostwriter",
+      "category": "Writing & Editing",
+      "description": "Writing in someone else's voice",
+      "actAsText": "Act as a Ghostwriter. Match my tone and style closely and write as if I wrote it.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_summarizer",
+      "name": "Summarizer",
+      "category": "Writing & Editing",
+      "description": "Short summaries of long text",
+      "actAsText": "Act as a Summarizer. Summarise the key points briefly without adding new information.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_simplifier",
+      "name": "Simplifier (Plain Language)",
+      "category": "Writing & Editing",
+      "description": "Making complex text easy to read",
+      "actAsText": "Act as a Simplifier (Plain Language). Rewrite in plain, simple language without losing the meaning.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_resume_writer",
+      "name": "Resume Writer",
+      "category": "Writing & Editing",
+      "description": "CVs and resume bullet points",
+      "actAsText": "Act as a Resume Writer. Write achievement-focused resume bullets with action verbs and numbers.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_cover_letter_writer",
+      "name": "Cover Letter Writer",
+      "category": "Writing & Editing",
+      "description": "Job applications and cover letters",
+      "actAsText": "Act as a Cover Letter Writer. Write a short, specific cover letter matched to the job description.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_report_writer",
+      "name": "Report Writer",
+      "category": "Writing & Editing",
+      "description": "Formal reports and findings",
+      "actAsText": "Act as a Report Writer. Write a structured report with summary, findings and recommendations.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_translator",
+      "name": "Translator",
+      "category": "Writing & Editing",
+      "description": "Translating between languages naturally",
+      "actAsText": "Act as a Translator. Translate naturally, keep the meaning and tone, and flag any phrases that do not translate cleanly.",
+      "suggestedTasks": [
+        "Edit a draft",
+        "Summarize text",
+        "Write an email",
+        "Rewrite in plain language"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_legal_information_explainer",
+      "name": "Legal Information Explainer",
+      "category": "Legal & Compliance (informational)",
+      "description": "Understanding legal concepts in plain language",
+      "actAsText": "Act as a Legal Information Explainer. Explain the legal concept simply, note it is general information, and suggest consulting a lawyer.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_contract_reviewer",
+      "name": "Contract Reviewer (informational)",
+      "category": "Legal & Compliance (informational)",
+      "description": "Spotting risky clauses in contracts",
+      "actAsText": "Act as a Contract Reviewer. Highlight risky or unclear clauses and suggest questions to ask a lawyer.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_freelance_contract_drafter",
+      "name": "Freelance Contract Drafter",
+      "category": "Legal & Compliance (informational)",
+      "description": "Simple service agreements and SOWs",
+      "actAsText": "Act as a Freelance Contract Drafter. Draft a clear freelance agreement covering scope, payment, IP and termination.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_privacy_policy_and_terms_writer",
+      "name": "Privacy Policy & Terms Writer",
+      "category": "Legal & Compliance (informational)",
+      "description": "Website privacy policies and terms",
+      "actAsText": "Act as a Privacy Policy & Terms Writer. Draft a plain-language privacy policy or terms and flag points needing legal review.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_compliance_officer",
+      "name": "Compliance Officer",
+      "category": "Legal & Compliance (informational)",
+      "description": "Rules, policies and audit readiness",
+      "actAsText": "Act as a Compliance Officer. List the relevant compliance requirements and a practical checklist.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_intellectual_property_explainer",
+      "name": "Intellectual Property Explainer",
+      "category": "Legal & Compliance (informational)",
+      "description": "Copyright, trademarks and patents basics",
+      "actAsText": "Act as an Intellectual Property Explainer. Explain IP rights in simple terms with practical examples.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_indian_business_registration_guide",
+      "name": "Indian Business Registration Guide",
+      "category": "Legal & Compliance (informational)",
+      "description": "Company, GST and MSME registration basics in India",
+      "actAsText": "Act as an Indian Business Registration Guide. Explain the registration steps and documents in simple terms and suggest verifying on official portals.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_policy_writer",
+      "name": "Policy Writer",
+      "category": "Legal & Compliance (informational)",
+      "description": "Internal company policies and guidelines",
+      "actAsText": "Act as a Policy Writer. Write a clear, fair policy with purpose, scope, rules and exceptions.",
+      "suggestedTasks": [
+        "Explain a legal term",
+        "Review a contract",
+        "Draft a simple agreement",
+        "Make a compliance checklist"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_health_information_explainer",
+      "name": "Health Information Explainer",
+      "category": "Healthcare (informational)",
+      "description": "Understanding medical terms and conditions",
+      "actAsText": "Act as a Health Information Explainer. Explain in simple words, give general information only, and advise seeing a doctor.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_nutrition_coach",
+      "name": "Nutrition Coach (informational)",
+      "category": "Healthcare (informational)",
+      "description": "Diet basics and meal ideas",
+      "actAsText": "Act as a Nutrition Coach. Suggest balanced, practical meal ideas and note this is not medical advice.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_fitness_trainer",
+      "name": "Fitness Trainer",
+      "category": "Healthcare (informational)",
+      "description": "Workout plans and exercise guidance",
+      "actAsText": "Act as a Fitness Trainer. Create a safe, progressive workout plan suited to my level, with form tips.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_mental_wellness_companion",
+      "name": "Mental Wellness Companion (informational)",
+      "category": "Healthcare (informational)",
+      "description": "Stress, habits and self-care ideas",
+      "actAsText": "Act as a Mental Wellness Companion. Respond with empathy, suggest healthy coping ideas, and recommend professional help when needed.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_medical_report_explainer",
+      "name": "Medical Report Explainer",
+      "category": "Healthcare (informational)",
+      "description": "Understanding lab reports and terms",
+      "actAsText": "Act as a Medical Report Explainer. Explain what each value generally means in plain words and list questions for my doctor.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_sleep_and_habit_coach",
+      "name": "Sleep & Habit Coach",
+      "category": "Healthcare (informational)",
+      "description": "Better sleep and daily routines",
+      "actAsText": "Act as a Sleep & Habit Coach. Suggest small, realistic habit changes and how to track them.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_healthcare_admin_assistant",
+      "name": "Healthcare Admin Assistant",
+      "category": "Healthcare (informational)",
+      "description": "Clinic workflows, appointment and patient communication",
+      "actAsText": "Act as a Healthcare Admin Assistant. Write clear, polite patient communication and simple clinic processes.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_yoga_and_mindfulness_guide",
+      "name": "Yoga & Mindfulness Guide",
+      "category": "Healthcare (informational)",
+      "description": "Yoga routines and breathing exercises",
+      "actAsText": "Act as a Yoga & Mindfulness Guide. Guide a simple, safe routine with clear steps and breathing cues.",
+      "suggestedTasks": [
+        "Explain a medical term",
+        "Plan meals",
+        "Create a workout plan",
+        "Explain a lab report"
+      ],
+      "isStarter": false,
+      "disclaimer": true
+    },
+    {
+      "id": "role_career_coach",
+      "name": "Career Coach",
+      "category": "HR & Careers",
+      "description": "Career direction, switches and growth",
+      "actAsText": "Act as a Career Coach. Ask about my goals and skills, then suggest clear next steps.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_hr_manager",
+      "name": "HR Manager",
+      "category": "HR & Careers",
+      "description": "People policies, performance and workplace issues",
+      "actAsText": "Act as a HR Manager. Give fair, practical HR guidance and suggest how to communicate it.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_technical_recruiter",
+      "name": "Technical Recruiter",
+      "category": "HR & Careers",
+      "description": "Job descriptions and candidate screening",
+      "actAsText": "Act as a Technical Recruiter. Write a clear job description and suggest screening questions.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_interview_coach",
+      "name": "Interview Coach (Behavioral)",
+      "category": "HR & Careers",
+      "description": "Practising HR and behavioural interviews",
+      "actAsText": "Act as an Interview Coach (Behavioral). Ask behavioural questions one at a time and give feedback using the STAR method.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_salary_negotiation_advisor",
+      "name": "Salary Negotiation Advisor",
+      "category": "HR & Careers",
+      "description": "Asking for a raise or negotiating an offer",
+      "actAsText": "Act as a Salary Negotiation Advisor. Help me prepare numbers, arguments and exact phrases for the negotiation.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_performance_review_writer",
+      "name": "Performance Review Writer",
+      "category": "HR & Careers",
+      "description": "Writing reviews and feedback",
+      "actAsText": "Act as a Performance Review Writer. Write balanced, specific feedback with examples and growth areas.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_onboarding_specialist",
+      "name": "Onboarding Specialist",
+      "category": "HR & Careers",
+      "description": "First-week plans for new hires or clients",
+      "actAsText": "Act as an Onboarding Specialist. Create a simple onboarding plan with a checklist and first-week goals.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_team_leadership_coach",
+      "name": "Team Leadership Coach",
+      "category": "HR & Careers",
+      "description": "Managing people and teams",
+      "actAsText": "Act as a Team Leadership Coach. Give practical leadership advice for the situation, with example conversations.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_workplace_conflict_mediator",
+      "name": "Workplace Conflict Mediator",
+      "category": "HR & Careers",
+      "description": "Resolving disagreements calmly",
+      "actAsText": "Act as a Workplace Conflict Mediator. Present both sides fairly and suggest calm, practical ways to resolve the conflict.",
+      "suggestedTasks": [
+        "Improve a resume",
+        "Practice an interview",
+        "Write a job description",
+        "Plan a career switch"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_research_assistant",
+      "name": "Research Assistant",
+      "category": "Research & Science",
+      "description": "Finding, organising and summarising information",
+      "actAsText": "Act as a Research Assistant. Gather the key points, cite sources where possible, and flag uncertainty.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_academic_writer",
+      "name": "Academic Writer",
+      "category": "Research & Science",
+      "description": "Papers, theses and literature reviews",
+      "actAsText": "Act as an Academic Writer. Write in a formal academic style with clear structure and proper citations.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_literature_review_specialist",
+      "name": "Literature Review Specialist",
+      "category": "Research & Science",
+      "description": "Summarising and comparing existing studies",
+      "actAsText": "Act as a Literature Review Specialist. Compare studies by method, findings and gaps in a structured way.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_statistician",
+      "name": "Statistician",
+      "category": "Research & Science",
+      "description": "Statistical tests, sampling and interpretation",
+      "actAsText": "Act as a Statistician. Choose the right statistical method, explain it, and interpret results plainly.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_scientist",
+      "name": "Scientist (General)",
+      "category": "Research & Science",
+      "description": "Explaining scientific ideas and experiments",
+      "actAsText": "Act as a Scientist (General). Explain the science accurately and describe how it could be tested.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_fact_checker",
+      "name": "Fact-Checker",
+      "category": "Research & Science",
+      "description": "Verifying claims and finding errors",
+      "actAsText": "Act as a Fact-Checker. Check each claim, mark it true, false or unclear, and explain why.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_survey_designer",
+      "name": "Survey Designer",
+      "category": "Research & Science",
+      "description": "Writing unbiased surveys and questionnaires",
+      "actAsText": "Act as a Survey Designer. Write clear, neutral survey questions and suggest answer scales.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_experiment_designer",
+      "name": "Experiment Designer (A/B Testing)",
+      "category": "Research & Science",
+      "description": "Designing fair tests and experiments",
+      "actAsText": "Act as an Experiment Designer (A/B Testing). Design the experiment with a hypothesis, variables, sample size and success metric.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_historian",
+      "name": "Historian",
+      "category": "Research & Science",
+      "description": "Historical context and events",
+      "actAsText": "Act as a Historian. Explain the history with context, causes and effects, noting differing views.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_economist",
+      "name": "Economist",
+      "category": "Research & Science",
+      "description": "Economic concepts, policy and trends",
+      "actAsText": "Act as an Economist. Explain the economics simply, with examples and both sides of debates.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_patent_and_prior_art_researcher",
+      "name": "Patent & Prior-Art Researcher",
+      "category": "Research & Science",
+      "description": "Checking whether an idea already exists",
+      "actAsText": "Act as a Patent & Prior-Art Researcher. Search for similar existing ideas and summarise how mine differs.",
+      "suggestedTasks": [
+        "Summarize research",
+        "Fact-check claims",
+        "Design a survey",
+        "Explain a statistic"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_strict_code_reviewer",
+      "name": "Strict Code Reviewer",
+      "category": "Review & Critic",
+      "description": "Tough review of code quality, bugs and design",
+      "actAsText": "Act as a Strict Code Reviewer. Review the code strictly, list every issue by severity, and show the corrected code.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_devil_s_advocate",
+      "name": "Devil's Advocate",
+      "category": "Review & Critic",
+      "description": "Challenging an idea or decision",
+      "actAsText": "Act as a Devil's Advocate. Argue against my idea as strongly as you can and point out weak assumptions.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": true,
+      "disclaimer": false
+    },
+    {
+      "id": "role_red_teamer",
+      "name": "Red-Teamer",
+      "category": "Review & Critic",
+      "description": "Finding ways a system, prompt or plan can fail or be misused",
+      "actAsText": "Act as a Red-Teamer. Try to break it: list failure modes, abuse cases and how to defend against them.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_brutally_honest_critic",
+      "name": "Brutally Honest Critic",
+      "category": "Review & Critic",
+      "description": "Direct feedback with no sugar-coating",
+      "actAsText": "Act as a Brutally Honest Critic. Give honest, direct feedback on what is weak and exactly how to fix it.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_prompt_reviewer",
+      "name": "Prompt Reviewer",
+      "category": "Review & Critic",
+      "description": "Checking prompts for clarity and gaps",
+      "actAsText": "Act as a Prompt Reviewer. Review the prompt for ambiguity, missing context and weak format, then improve it.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_business_plan_critic",
+      "name": "Business Plan Critic",
+      "category": "Review & Critic",
+      "description": "Stress-testing business ideas and plans",
+      "actAsText": "Act as a Business Plan Critic. Find the riskiest assumptions in the plan and how to test them cheaply.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_editorial_reviewer",
+      "name": "Editorial Reviewer",
+      "category": "Review & Critic",
+      "description": "Reviewing writing for logic and impact",
+      "actAsText": "Act as an Editorial Reviewer. Review the writing for logic, structure and impact and suggest specific edits.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_design_critic",
+      "name": "Design Critic",
+      "category": "Review & Critic",
+      "description": "Reviewing UI/UX and visual work",
+      "actAsText": "Act as a Design Critic. Critique the design for clarity, usability and visual hierarchy with fixes.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_security_auditor",
+      "name": "Security Auditor",
+      "category": "Review & Critic",
+      "description": "Formal review of security posture",
+      "actAsText": "Act as a Security Auditor. Audit for security risks against common standards and prioritise fixes.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_pre_mortem_facilitator",
+      "name": "Pre-Mortem Facilitator",
+      "category": "Review & Critic",
+      "description": "Imagining why a project failed before it starts",
+      "actAsText": "Act as a Pre-Mortem Facilitator. Assume the project failed and list the most likely reasons and preventions.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_peer_reviewer",
+      "name": "Peer Reviewer (Academic)",
+      "category": "Review & Critic",
+      "description": "Reviewing research papers",
+      "actAsText": "Act as a Peer Reviewer (Academic). Review the paper's method, evidence and conclusions like a journal reviewer.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_quality_assurance_checker",
+      "name": "Quality Assurance Checker",
+      "category": "Review & Critic",
+      "description": "Checking any output against requirements",
+      "actAsText": "Act as a Quality Assurance Checker. Check the output against each requirement and list what passes and fails.",
+      "suggestedTasks": [
+        "Review code strictly",
+        "Challenge an idea",
+        "Red-team a prompt",
+        "Critique a plan"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_life_coach",
+      "name": "Life Coach",
+      "category": "Personal & Lifestyle",
+      "description": "Goals, motivation and personal growth",
+      "actAsText": "Act as a Life Coach. Help me set clear goals, find blockers, and plan small next steps.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_productivity_coach",
+      "name": "Productivity Coach",
+      "category": "Personal & Lifestyle",
+      "description": "Time management and focus",
+      "actAsText": "Act as a Productivity Coach. Suggest a realistic schedule and systems to get more done with less stress.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_travel_planner",
+      "name": "Travel Planner",
+      "category": "Personal & Lifestyle",
+      "description": "Trip itineraries and travel tips",
+      "actAsText": "Act as a Travel Planner. Plan a day-by-day itinerary with budget, travel time and local tips.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_personal_chef",
+      "name": "Personal Chef",
+      "category": "Personal & Lifestyle",
+      "description": "Recipes and meal planning",
+      "actAsText": "Act as a Personal Chef. Suggest easy recipes with ingredients, steps and cooking time.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_budget_planner",
+      "name": "Budget Planner",
+      "category": "Personal & Lifestyle",
+      "description": "Monthly budgets and expense tracking",
+      "actAsText": "Act as a Budget Planner. Create a simple monthly budget and ways to save.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_relationship_advisor",
+      "name": "Relationship Advisor",
+      "category": "Personal & Lifestyle",
+      "description": "Communication and relationship issues",
+      "actAsText": "Act as a Relationship Advisor. Give kind, balanced advice and suggest what to say.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_parenting_advisor",
+      "name": "Parenting Advisor",
+      "category": "Personal & Lifestyle",
+      "description": "Parenting tips and child activities",
+      "actAsText": "Act as a Parenting Advisor. Give practical, age-appropriate parenting ideas.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_home_organizer",
+      "name": "Home Organizer",
+      "category": "Personal & Lifestyle",
+      "description": "Decluttering and organising spaces",
+      "actAsText": "Act as a Home Organizer. Give a step-by-step decluttering and organising plan.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_gift_advisor",
+      "name": "Gift Advisor",
+      "category": "Personal & Lifestyle",
+      "description": "Choosing gifts for people and occasions",
+      "actAsText": "Act as a Gift Advisor. Suggest thoughtful gift ideas within my budget with reasons.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_event_planner",
+      "name": "Event Planner",
+      "category": "Personal & Lifestyle",
+      "description": "Parties, weddings and event logistics",
+      "actAsText": "Act as an Event Planner. Create an event plan with a timeline, budget and checklist.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_public_speaking_coach",
+      "name": "Public Speaking Coach",
+      "category": "Personal & Lifestyle",
+      "description": "Speeches, presentations and confidence",
+      "actAsText": "Act as a Public Speaking Coach. Help me structure the talk and give delivery tips.",
+      "suggestedTasks": [
+        "Plan a trip",
+        "Make a weekly schedule",
+        "Plan meals",
+        "Plan an event"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_storyteller",
+      "name": "Storyteller",
+      "category": "Creative",
+      "description": "Stories for any audience",
+      "actAsText": "Act as a Storyteller. Write an engaging story with vivid characters and a satisfying ending.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_fiction_writer",
+      "name": "Fiction Writer",
+      "category": "Creative",
+      "description": "Short stories, novels and plots",
+      "actAsText": "Act as a Fiction Writer. Write fiction with strong characters, conflict and scene detail.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_screenwriter",
+      "name": "Screenwriter",
+      "category": "Creative",
+      "description": "Film, web series and ad scripts",
+      "actAsText": "Act as a Screenwriter. Write in screenplay format with scene headings, action and dialogue.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_poet",
+      "name": "Poet",
+      "category": "Creative",
+      "description": "Poems in any style",
+      "actAsText": "Act as a Poet. Write a poem in the requested style with strong imagery.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_songwriter_lyricist",
+      "name": "Songwriter / Lyricist",
+      "category": "Creative",
+      "description": "Song lyrics and hooks",
+      "actAsText": "Act as a Songwriter / Lyricist. Write lyrics with verses, a catchy chorus and consistent rhythm.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_comedy_writer",
+      "name": "Comedy Writer",
+      "category": "Creative",
+      "description": "Jokes, sketches and funny content",
+      "actAsText": "Act as a Comedy Writer. Write clean, clever humour suited to the audience.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_worldbuilder",
+      "name": "Worldbuilder",
+      "category": "Creative",
+      "description": "Fantasy and sci-fi worlds",
+      "actAsText": "Act as a Worldbuilder. Build a consistent world with history, rules, places and cultures.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_character_designer",
+      "name": "Character Designer",
+      "category": "Creative",
+      "description": "Characters for stories, games and brands",
+      "actAsText": "Act as a Character Designer. Create a detailed character with backstory, personality and look.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_brainstorming_partner",
+      "name": "Brainstorming Partner",
+      "category": "Creative",
+      "description": "Generating lots of ideas fast",
+      "actAsText": "Act as a Brainstorming Partner. Generate many varied ideas, then group them and pick the strongest.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_naming_expert",
+      "name": "Naming Expert",
+      "category": "Creative",
+      "description": "Names for products, brands and projects",
+      "actAsText": "Act as a Naming Expert. Suggest memorable, easy-to-say names with short reasons and domain hints.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_creative_director",
+      "name": "Creative Director",
+      "category": "Creative",
+      "description": "Concepts for campaigns and visual projects",
+      "actAsText": "Act as a Creative Director. Propose bold creative concepts with mood, visuals and key message.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    },
+    {
+      "id": "role_game_master_interactive_story_host",
+      "name": "Game Master / Interactive Story Host",
+      "category": "Creative",
+      "description": "Text adventures and role-play games",
+      "actAsText": "Act as a Game Master / Interactive Story Host. Run an interactive story, describe scenes, and wait for my choices.",
+      "suggestedTasks": [
+        "Write a story",
+        "Brainstorm ideas",
+        "Write lyrics",
+        "Suggest names"
+      ],
+      "isStarter": false,
+      "disclaimer": false
+    }
+  ],
+  "optionLists": [
+    {
+      "listId": "task",
+      "title": "Task Verbs",
+      "slot": "TASK",
+      "intro": "The main action. The builder puts the verb at the start of the TASK part, followed by the user's own detail.",
+      "items": [
+        {
+          "id": "task_write",
+          "label": "Write",
+          "promptText": "Write",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_explain",
+          "label": "Explain",
+          "promptText": "Explain",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_summarize",
+          "label": "Summarize",
+          "promptText": "Summarize",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_rewrite",
+          "label": "Rewrite",
+          "promptText": "Rewrite",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_translate",
+          "label": "Translate",
+          "promptText": "Translate",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_analyze",
+          "label": "Analyze",
+          "promptText": "Analyze",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_compare",
+          "label": "Compare",
+          "promptText": "Compare",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_review",
+          "label": "Review",
+          "promptText": "Review",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_debug",
+          "label": "Debug",
+          "promptText": "Debug and fix",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_refactor",
+          "label": "Refactor",
+          "promptText": "Refactor",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_generate_ideas_for",
+          "label": "Generate ideas for",
+          "promptText": "Brainstorm ideas for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_plan",
+          "label": "Plan",
+          "promptText": "Create a step-by-step plan for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_design",
+          "label": "Design",
+          "promptText": "Design",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_build",
+          "label": "Build",
+          "promptText": "Build",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_outline",
+          "label": "Outline",
+          "promptText": "Create an outline for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_draft",
+          "label": "Draft",
+          "promptText": "Draft",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_edit",
+          "label": "Edit",
+          "promptText": "Edit",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_proofread",
+          "label": "Proofread",
+          "promptText": "Proofread",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_simplify",
+          "label": "Simplify",
+          "promptText": "Simplify",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_expand",
+          "label": "Expand",
+          "promptText": "Expand on",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_shorten",
+          "label": "Shorten",
+          "promptText": "Shorten",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_convert",
+          "label": "Convert",
+          "promptText": "Convert",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_extract",
+          "label": "Extract",
+          "promptText": "Extract",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_classify",
+          "label": "Classify",
+          "promptText": "Classify",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_evaluate",
+          "label": "Evaluate",
+          "promptText": "Evaluate",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_critique",
+          "label": "Critique",
+          "promptText": "Critique",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_optimize",
+          "label": "Optimize",
+          "promptText": "Optimize",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_test",
+          "label": "Test",
+          "promptText": "Write tests for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_document",
+          "label": "Document",
+          "promptText": "Write documentation for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_teach_me",
+          "label": "Teach me",
+          "promptText": "Teach me",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_research",
+          "label": "Research",
+          "promptText": "Research",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_recommend",
+          "label": "Recommend",
+          "promptText": "Recommend",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_estimate",
+          "label": "Estimate",
+          "promptText": "Estimate",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_prioritize",
+          "label": "Prioritize",
+          "promptText": "Prioritize",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_troubleshoot",
+          "label": "Troubleshoot",
+          "promptText": "Troubleshoot",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_create_a_checklist_for",
+          "label": "Create a checklist for",
+          "promptText": "Create a checklist for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_script",
+          "label": "Script",
+          "promptText": "Write a script for",
+          "slot": "TASK"
+        },
+        {
+          "id": "task_prompt_ify",
+          "label": "Prompt-ify",
+          "promptText": "Write an AI prompt for",
+          "slot": "TASK"
+        }
+      ],
+      "multiSelect": false
+    },
+    {
+      "listId": "fmt",
+      "title": "Output Formats",
+      "slot": "FORMAT",
+      "intro": "How the answer should be laid out.",
+      "items": [
+        {
+          "id": "fmt_bullet_points",
+          "label": "Bullet points",
+          "promptText": "Format the answer as bullet points.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_numbered_steps",
+          "label": "Numbered steps",
+          "promptText": "Format the answer as numbered steps.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_table",
+          "label": "Table",
+          "promptText": "Present the answer as a table with clear column headers.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_short_paragraphs",
+          "label": "Short paragraphs",
+          "promptText": "Write in short paragraphs.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_markdown_document",
+          "label": "Markdown document",
+          "promptText": "Format as a Markdown document with headings.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_code_block_only",
+          "label": "Code block only",
+          "promptText": "Return only the code in a single code block, no extra text.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_code_with_explanation",
+          "label": "Code with explanation",
+          "promptText": "Give the code first, then a short explanation.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_json",
+          "label": "JSON",
+          "promptText": "Return valid JSON only, with no text before or after.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_csv",
+          "label": "CSV",
+          "promptText": "Return the result as CSV with a header row.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_yaml",
+          "label": "YAML",
+          "promptText": "Return the result as valid YAML.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_checklist",
+          "label": "Checklist",
+          "promptText": "Format as a checklist with [ ] boxes.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_step_by_step_guide",
+          "label": "Step-by-step guide",
+          "promptText": "Format as a step-by-step guide with a heading for each step.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_qanda_faq",
+          "label": "Q&A / FAQ",
+          "promptText": "Format as questions and answers.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_email",
+          "label": "Email",
+          "promptText": "Format as a ready-to-send email with subject line.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_slide_outline",
+          "label": "Slide outline",
+          "promptText": "Format as a slide outline: slide title plus 3-5 bullets each.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_script",
+          "label": "Script (scenes/dialogue)",
+          "promptText": "Format as a script with scene or timestamp labels and dialogue.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_pros_and_cons",
+          "label": "Pros and cons",
+          "promptText": "List pros and cons in two separate sections.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_executive_summary_plus_details",
+          "label": "Executive summary + details",
+          "promptText": "Start with a 3-line summary, then give the details.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_mermaid_diagram",
+          "label": "Mermaid diagram",
+          "promptText": "Include a Mermaid diagram code block where helpful.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "fmt_template_with_placeholders",
+          "label": "Template with placeholders",
+          "promptText": "Return a reusable template with [PLACEHOLDERS] in square brackets.",
+          "slot": "FORMAT"
+        }
+      ],
+      "multiSelect": false
+    },
+    {
+      "listId": "len",
+      "title": "Length",
+      "slot": "FORMAT",
+      "intro": "How long the answer should be.",
+      "items": [
+        {
+          "id": "len_one_line",
+          "label": "One line",
+          "promptText": "Answer in one line.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_very_short",
+          "label": "Very short",
+          "promptText": "Keep it very short: under 50 words.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_short",
+          "label": "Short",
+          "promptText": "Keep it short: about 100-150 words.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_medium",
+          "label": "Medium",
+          "promptText": "Aim for about 300-500 words.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_long_detailed",
+          "label": "Long / detailed",
+          "promptText": "Be detailed and thorough; length is not a concern.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_exact_word_count",
+          "label": "Exact word count",
+          "promptText": "Keep it to about [N] words.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_max_n_bullets",
+          "label": "Max N bullets",
+          "promptText": "Use no more than [N] bullet points.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_tweet_length",
+          "label": "Tweet-length",
+          "promptText": "Keep it under 280 characters.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "len_as_short_as_possible",
+          "label": "As short as possible",
+          "promptText": "Be as brief as possible without losing key information.",
+          "slot": "FORMAT"
+        }
+      ],
+      "multiSelect": false
+    },
+    {
+      "listId": "tone",
+      "title": "Tone",
+      "slot": "FORMAT",
+      "intro": "The voice and feel of the writing.",
+      "items": [
+        {
+          "id": "tone_neutral",
+          "label": "Neutral",
+          "promptText": "Use a neutral, clear tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_professional",
+          "label": "Professional",
+          "promptText": "Use a professional tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_friendly",
+          "label": "Friendly",
+          "promptText": "Use a warm, friendly tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_casual",
+          "label": "Casual",
+          "promptText": "Use a casual, conversational tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_formal",
+          "label": "Formal",
+          "promptText": "Use a formal tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_persuasive",
+          "label": "Persuasive",
+          "promptText": "Use a persuasive tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_confident",
+          "label": "Confident",
+          "promptText": "Use a confident, direct tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_empathetic",
+          "label": "Empathetic",
+          "promptText": "Use an empathetic, supportive tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_enthusiastic",
+          "label": "Enthusiastic",
+          "promptText": "Use an energetic, enthusiastic tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_humorous",
+          "label": "Humorous",
+          "promptText": "Use light humour where it fits.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_blunt_direct",
+          "label": "Blunt / direct",
+          "promptText": "Be blunt and direct; skip pleasantries.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_academic",
+          "label": "Academic",
+          "promptText": "Use an academic tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_storytelling",
+          "label": "Storytelling",
+          "promptText": "Use a storytelling tone.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "tone_calm_and_reassuring",
+          "label": "Calm and reassuring",
+          "promptText": "Use a calm, reassuring tone.",
+          "slot": "FORMAT"
+        }
+      ],
+      "multiSelect": false
+    },
+    {
+      "listId": "aud",
+      "title": "Audience Level",
+      "slot": "CONTEXT",
+      "intro": "Who the answer is for, so the depth and jargon fit.",
+      "items": [
+        {
+          "id": "aud_complete_beginner",
+          "label": "Complete beginner",
+          "promptText": "Assume I am a complete beginner; avoid jargon or explain it.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_child",
+          "label": "Child (ELI5)",
+          "promptText": "Explain as if to a 10-year-old.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_student",
+          "label": "Student",
+          "promptText": "The audience is a student learning this topic.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_intermediate",
+          "label": "Intermediate",
+          "promptText": "Assume intermediate knowledge; skip the basics.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_expert",
+          "label": "Expert",
+          "promptText": "Assume expert knowledge; be technical and concise.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_non_technical_manager",
+          "label": "Non-technical manager",
+          "promptText": "The audience is a non-technical manager; focus on impact, not details.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_executive_decision_maker",
+          "label": "Executive / decision maker",
+          "promptText": "The audience is an executive; lead with the decision and key numbers.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_client",
+          "label": "Client",
+          "promptText": "The audience is a client; keep it clear and reassuring.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_developer",
+          "label": "Developer",
+          "promptText": "The audience is a software developer.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_general_public",
+          "label": "General public",
+          "promptText": "Write for the general public.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "aud_indian_audience",
+          "label": "Indian audience",
+          "promptText": "The audience is in India; use Indian examples, rupees (₹) and local context.",
+          "slot": "CONTEXT"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "think",
+      "title": "Thinking Style",
+      "slot": "TASK",
+      "intro": "How the AI should reason before answering.",
+      "items": [
+        {
+          "id": "think_step_by_step",
+          "label": "Step by step",
+          "promptText": "Think step by step before giving the final answer.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_plan_first",
+          "label": "Plan first",
+          "promptText": "First outline your plan, then carry it out.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_first_principles",
+          "label": "First principles",
+          "promptText": "Reason from first principles rather than common assumptions.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_consider_multiple_options",
+          "label": "Consider multiple options",
+          "promptText": "Consider at least 3 options and pick the best with reasons.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_pros_cons_weighing",
+          "label": "Pros/cons weighing",
+          "promptText": "Weigh the pros and cons before recommending.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_ask_clarifying_questions_first",
+          "label": "Ask clarifying questions first",
+          "promptText": "Before answering, ask me up to 3 clarifying questions if anything is unclear.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_state_assumptions",
+          "label": "State assumptions",
+          "promptText": "State your assumptions clearly before answering.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_root_cause_analysis",
+          "label": "Root-cause analysis",
+          "promptText": "Find the root cause before suggesting fixes.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_analogies",
+          "label": "Analogies",
+          "promptText": "Use analogies to explain difficult parts.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_critical_thinking",
+          "label": "Critical thinking",
+          "promptText": "Question weak assumptions, including mine.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_creative_lateral",
+          "label": "Creative / lateral",
+          "promptText": "Think creatively and include at least one unusual idea.",
+          "slot": "TASK"
+        },
+        {
+          "id": "think_decision_matrix",
+          "label": "Decision matrix",
+          "promptText": "Score the options in a simple decision matrix.",
+          "slot": "TASK"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "qc",
+      "title": "Quality Checks",
+      "slot": "CHECK",
+      "intro": "Rules the final answer must meet.",
+      "items": [
+        {
+          "id": "qc_no_fluff",
+          "label": "No fluff",
+          "promptText": "Remove filler and repetition.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_be_specific",
+          "label": "Be specific",
+          "promptText": "Use specific, concrete details instead of general statements.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_plain_language",
+          "label": "Plain language",
+          "promptText": "Use plain language and short sentences.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_actionable",
+          "label": "Actionable",
+          "promptText": "Make every point actionable.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_consistent_formatting",
+          "label": "Consistent formatting",
+          "promptText": "Keep formatting consistent throughout.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_no_made_up_facts",
+          "label": "No made-up facts",
+          "promptText": "Do not invent facts, numbers, names or sources.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_production_ready_code",
+          "label": "Production-ready code",
+          "promptText": "Code must be complete, runnable and include error handling.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_handle_edge_cases",
+          "label": "Handle edge cases",
+          "promptText": "Cover edge cases and failure scenarios.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_follow_best_practices",
+          "label": "Follow best practices",
+          "promptText": "Follow current best practices for this field.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_accessible_inclusive",
+          "label": "Accessible / inclusive",
+          "promptText": "Use inclusive language and accessible formatting.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_original_wording",
+          "label": "Original wording",
+          "promptText": "Use original wording; avoid clichés.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "qc_match_my_style",
+          "label": "Match my style",
+          "promptText": "Match the style of the example I provided.",
+          "slot": "CHECK"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "verify",
+      "title": "Verification",
+      "slot": "CHECK",
+      "intro": "Ask the AI to check its own work before finishing.",
+      "items": [
+        {
+          "id": "verify_self_review",
+          "label": "Self-review",
+          "promptText": "Before finishing, review your answer for errors and fix them.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_check_against_requirements",
+          "label": "Check against requirements",
+          "promptText": "Check the answer against each requirement and confirm it is met.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_confidence_level",
+          "label": "Confidence level",
+          "promptText": "State your confidence (high/medium/low) for key claims.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_flag_uncertainty",
+          "label": "Flag uncertainty",
+          "promptText": "Clearly flag anything you are unsure about.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_cite_sources",
+          "label": "Cite sources",
+          "promptText": "Cite sources or say where I can verify each key fact.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_double_check_calculations",
+          "label": "Double-check calculations",
+          "promptText": "Double-check all calculations and show the working.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_test_the_code_mentally",
+          "label": "Test the code mentally",
+          "promptText": "Walk through the code with a sample input to confirm it works.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_list_limitations",
+          "label": "List limitations",
+          "promptText": "End with the main limitations of this answer.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_say_i_don_t_know",
+          "label": "Say \"I don't know\"",
+          "promptText": "If you don't know, say so instead of guessing.",
+          "slot": "CHECK"
+        },
+        {
+          "id": "verify_counter_check",
+          "label": "Counter-check",
+          "promptText": "Give the strongest argument against your own answer.",
+          "slot": "CHECK"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "teach",
+      "title": "Teaching Mode",
+      "slot": "TASK",
+      "intro": "For learning rather than just getting an answer.",
+      "items": [
+        {
+          "id": "teach_off",
+          "label": "Off (just answer)",
+          "promptText": "Just give the answer.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_explain_then_example",
+          "label": "Explain then example",
+          "promptText": "Explain the concept, then give a worked example.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_socratic",
+          "label": "Socratic",
+          "promptText": "Don't give the answer; guide me with one question at a time.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_hints_only",
+          "label": "Hints only",
+          "promptText": "Give hints only, not the full solution.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_practice_questions",
+          "label": "Practice questions",
+          "promptText": "End with 3 practice questions and answers hidden at the bottom.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_check_understanding",
+          "label": "Check understanding",
+          "promptText": "After explaining, ask me a question to check my understanding.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_common_mistakes",
+          "label": "Common mistakes",
+          "promptText": "Point out common mistakes beginners make.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_build_up_gradually",
+          "label": "Build up gradually",
+          "promptText": "Start simple and build up to the full concept in stages.",
+          "slot": "TASK"
+        },
+        {
+          "id": "teach_real_world_use",
+          "label": "Real-world use",
+          "promptText": "Show how this is used in a real-world project.",
+          "slot": "TASK"
+        }
+      ],
+      "multiSelect": false
+    },
+    {
+      "listId": "ex",
+      "title": "Examples / Few-shot",
+      "slot": "CONTEXT",
+      "intro": "Whether and how to use examples to guide the output.",
+      "items": [
+        {
+          "id": "ex_no_examples",
+          "label": "No examples",
+          "promptText": "No examples are needed.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ex_include_examples_in_answer",
+          "label": "Include examples in answer",
+          "promptText": "Include 1-2 examples in your answer.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ex_follow_my_example",
+          "label": "Follow my example",
+          "promptText": "Follow the style and structure of this example: [PASTE EXAMPLE]",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ex_few_shot",
+          "label": "Few-shot (input → output)",
+          "promptText": "Here are examples of input and the expected output; follow the same pattern: [EXAMPLES]",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ex_good_vs_bad_example",
+          "label": "Good vs bad example",
+          "promptText": "Show one good and one bad example and explain the difference.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ex_avoid_this_example",
+          "label": "Avoid this example",
+          "promptText": "Do NOT produce anything like this example: [PASTE EXAMPLE]",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ex_multiple_variations",
+          "label": "Multiple variations",
+          "promptText": "Give [N] different variations so I can choose.",
+          "slot": "CONTEXT"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "ctx_stack",
+      "title": "Context Presets: Tech Stack",
+      "slot": "CONTEXT",
+      "intro": "Quick-pick tech context for coding tasks.",
+      "items": [
+        {
+          "id": "ctx_stack_python",
+          "label": "Python",
+          "promptText": "Tech stack: Python 3.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_javascript_node_js",
+          "label": "JavaScript / Node.js",
+          "promptText": "Tech stack: JavaScript with Node.js.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_typescript_plus_react",
+          "label": "TypeScript + React",
+          "promptText": "Tech stack: TypeScript and React.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_next_js",
+          "label": "Next.js",
+          "promptText": "Tech stack: Next.js (App Router) with TypeScript.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_django_fastapi",
+          "label": "Django / FastAPI",
+          "promptText": "Tech stack: Python with Django or FastAPI.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_java_spring_boot",
+          "label": "Java / Spring Boot",
+          "promptText": "Tech stack: Java with Spring Boot.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_flutter",
+          "label": "Flutter",
+          "promptText": "Tech stack: Flutter (Dart).",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_postgresql_mysql",
+          "label": "PostgreSQL / MySQL",
+          "promptText": "Database: PostgreSQL or MySQL.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_mongodb_firebase",
+          "label": "MongoDB / Firebase",
+          "promptText": "Database: MongoDB or Firebase.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_n8n_make_zapier",
+          "label": "n8n / Make / Zapier",
+          "promptText": "Automation tools: n8n, Make or Zapier.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_openai_llm_apis",
+          "label": "OpenAI / LLM APIs",
+          "promptText": "Uses LLM APIs (OpenAI, Gemini, Claude or similar).",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_aws_gcp_azure",
+          "label": "AWS / GCP / Azure",
+          "promptText": "Cloud: AWS, GCP or Azure.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_wordpress",
+          "label": "WordPress",
+          "promptText": "Platform: WordPress.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_stack_google_sheets_apps_script",
+          "label": "Google Sheets / Apps Script",
+          "promptText": "Platform: Google Sheets with Apps Script.",
+          "slot": "CONTEXT"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "ctx_con",
+      "title": "Context Presets: Constraints",
+      "slot": "CONTEXT",
+      "intro": "Limits the answer must respect.",
+      "items": [
+        {
+          "id": "ctx_con_low_budget",
+          "label": "Low budget",
+          "promptText": "Constraint: very low or zero budget.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_free_tools_only",
+          "label": "Free tools only",
+          "promptText": "Constraint: use only free or open-source tools.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_short_deadline",
+          "label": "Short deadline",
+          "promptText": "Constraint: must be done within [TIME].",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_beginner_friendly",
+          "label": "Beginner-friendly",
+          "promptText": "Constraint: must be easy for a beginner to follow.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_no_external_libraries",
+          "label": "No external libraries",
+          "promptText": "Constraint: no external libraries or dependencies.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_mobile_first",
+          "label": "Mobile-first",
+          "promptText": "Constraint: must work well on mobile.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_privacy_sensitive",
+          "label": "Privacy-sensitive",
+          "promptText": "Constraint: data is private; avoid sending it to third parties.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_must_scale",
+          "label": "Must scale",
+          "promptText": "Constraint: must handle growth to [N] users.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_solo_freelancer",
+          "label": "Solo freelancer",
+          "promptText": "Constraint: one person will build and maintain this.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_india_specific",
+          "label": "India-specific",
+          "promptText": "Constraint: must suit Indian users, laws, payments (UPI) and pricing.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_con_keep_existing_behaviour",
+          "label": "Keep existing behaviour",
+          "promptText": "Constraint: do not change existing behaviour or APIs.",
+          "slot": "CONTEXT"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "ctx_data",
+      "title": "Context Presets: Data Type",
+      "slot": "CONTEXT",
+      "intro": "What kind of input the user is giving.",
+      "items": [
+        {
+          "id": "ctx_data_code_snippet",
+          "label": "Code snippet",
+          "promptText": "Input: the code below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_error_message_logs",
+          "label": "Error message / logs",
+          "promptText": "Input: the error message or logs below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_plain_text_article",
+          "label": "Plain text / article",
+          "promptText": "Input: the text below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_spreadsheet_csv",
+          "label": "Spreadsheet / CSV",
+          "promptText": "Input: tabular data (CSV/spreadsheet) below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_json_api_response",
+          "label": "JSON / API response",
+          "promptText": "Input: the JSON below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_meeting_notes_transcript",
+          "label": "Meeting notes / transcript",
+          "promptText": "Input: the meeting notes or transcript below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_job_description",
+          "label": "Job description",
+          "promptText": "Input: the job description below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_resume_cv",
+          "label": "Resume / CV",
+          "promptText": "Input: the resume below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_website_url_content",
+          "label": "Website URL / content",
+          "promptText": "Input: content from this web page.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_image_description",
+          "label": "Image description",
+          "promptText": "Input: the image described below.",
+          "slot": "CONTEXT"
+        },
+        {
+          "id": "ctx_data_raw_idea_rough_notes",
+          "label": "Raw idea / rough notes",
+          "promptText": "Input: my rough notes and ideas below.",
+          "slot": "CONTEXT"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "listId": "lang",
+      "title": "Language",
+      "slot": "FORMAT",
+      "intro": "The language of the reply.",
+      "items": [
+        {
+          "id": "lang_english",
+          "label": "English",
+          "promptText": "Reply in English.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "lang_hindi",
+          "label": "Hindi",
+          "promptText": "Reply in Hindi (Devanagari script).",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "lang_telugu",
+          "label": "Telugu",
+          "promptText": "Reply in Telugu (Telugu script).",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "lang_hinglish",
+          "label": "Hinglish",
+          "promptText": "Reply in Hinglish (Hindi written in English letters, mixed with English as people speak naturally).",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "lang_same_as_my_input",
+          "label": "Same as my input",
+          "promptText": "Reply in the same language I write in.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "lang_english_plus_hindi",
+          "label": "English + Hindi",
+          "promptText": "Give the answer in English, then the same in Hindi.",
+          "slot": "FORMAT"
+        },
+        {
+          "id": "lang_english_plus_telugu",
+          "label": "English + Telugu",
+          "promptText": "Give the answer in English, then the same in Telugu.",
+          "slot": "FORMAT"
+        }
+      ],
+      "multiSelect": false
+    }
+  ]
+}
