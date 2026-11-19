@@ -35,7 +35,7 @@ def _base_features(**overrides) -> dict:
         "high": 101.0,
         "low": 99.0,
         "close": 100.5,
-        "atr": 0.001,
+        "atr_relative": 0.001,
         "body_ratio": 0.5,
         "candle_range": 2.0,
         "liquidity_sweep": 0.0,
@@ -258,7 +258,7 @@ def test_displacement_has_no_sticky_age_kill(tmp_path):
     st = r.resolve(
         _base_features(
             open=2000.0, high=2001.0, low=1999.0, close=2000.1,  # no expansion
-            atr=0.001, body_ratio=0.5, candle_range=2.0,
+            atr_relative=0.001, body_ratio=0.5, candle_range=2.0,
         ),
         htf_id="HTF-1",
     )
@@ -431,7 +431,7 @@ def test_funnel_sweep_to_displacement_bypasses_pipeline_flag(tmp_path):
     st2 = r.resolve(
         _base_features(
             open=1997.0, high=2001.0, low=1996.0, close=2000.0,
-            atr=0.001,
+            atr_relative=0.001,
             body_ratio=0.8,
             candle_range=5.0,
             displacement_flag=0.0,
@@ -445,7 +445,7 @@ def test_funnel_sweep_to_displacement_bypasses_pipeline_flag(tmp_path):
     st3 = r.resolve(
         _base_features(
             open=110.0, high=110.5, low=105.5, close=106.0,
-            atr=0.001,
+            atr_relative=0.001,
             body_ratio=0.8,
             candle_range=5.0,
             displacement_flag=0.0,

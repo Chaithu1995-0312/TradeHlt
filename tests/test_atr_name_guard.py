@@ -33,6 +33,7 @@ _BARE_ATR_ALLOWED = frozenset({
     "src/features/feature_schema.py",               # legacy v1 FEATURE_SCHEMA + SCHEMA_V12_ALIASES decode map
     "src/regime/regime_classifier.py",              # orphan signal schema (F-013)
     "src/research/btc_exit_fit/run.py",             # labels
+    "src/research/candidate_comparison/run.py",    # reviewed 2026-11-19: local output, direct FM-074 atr_14_raw; unit regression below
     "src/research/episodes/projectors/detection.py",  # trade record
     "src/research/exit_grid.py",                    # trade records
     "src/research/forensics.py",                    # trade records
@@ -122,3 +123,21 @@ def test_canonical_readers_fail_instead_of_defaulting_when_atr_relative_is_absen
     with pytest.raises(MissingStrategyInput):
         BaseStrategy._atr_price({"atr": 0.002, "close": 100.0}, 100.0)
     assert BaseStrategy._atr_price({"atr_relative": 0.002}, 100.0) == 0.002 * 100.0
+
+
+def test_candidate_comparison_output_atr_is_price_units_not_a_canonical_ratio():
+    """Review the allowed local key by actual geometry: ATR=5 at price=100, not 0.05."""
+    import pandas as pd
+    import pytest
+    from research.candidate_comparison.run import every_bar_rows
+    from research.oracle.labeler import Bar
+    stamp = pd.Timestamp("2026-01-05T12:00:00")
+    raw = pd.DataFrame({"timestamp": [stamp]})
+    bars = [Bar(high=101.0, low=99.0, close=100.0, open=100.0, index=0)]
+    rows = every_bar_rows(raw, bars, pd.Series([5.0], index=[stamp]), 0)
+    assert len(rows) == 2
+    for row in rows:
+        assert row["atr"] == 5.0
+        assert row["atr_source"] == "pipeline_atr_14_raw"
+        assert row["risk"] == pytest.approx(5.0)
+        assert abs(row["target"] - row["entry"]) == pytest.approx(10.0)

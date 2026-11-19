@@ -4,7 +4,7 @@ import pytest
 from config_layer.crt_constructor import CRTConstructor, PROFILE_STRICT_FOUNDING
 from config_layer.crt_engine_v2 import CRTState, Direction, SweepEvent
 from features.crt_construction_resolver import SharedCRTStateResolver, SharedResolverError
-from tests.helpers.crt_config import bar_features_for_test
+from tests.helpers.crt_config import approve_recording_score, bar_features_for_test
 from tests.test_crt_constructor import _engine, _bar, _candle, _range, _in_expansion
 
 
@@ -113,7 +113,9 @@ def _run_confirmation(*, adapted, strict, resting):
     st.displacement_candle.index = 9
     sweep = _candle(8, 92, 93, 89, 91)
     sweep.index = 8
-    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8)
+    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8,
+                                founding_reference=st.active_range.l_ref,
+                                founding_range_size=st.active_range.size)
     engine.candle_buffer = [_candle(11, 100, 101, 99, 100.5)]
     if strict:
         engine.constructor = CRTConstructor(engine, profile=PROFILE_STRICT_FOUNDING)
@@ -135,7 +137,7 @@ def _run_confirmation(*, adapted, strict, resting):
     if strict:
         assert st.construction_handover.to_dict()["payload"]["policy_id"] == step.policy_id
     engine._session_name_at = lambda candle: "LONDON"
-    engine.risk.approve_with_soft_conf = lambda *args: (True, None, 0.8)
+    approve_recording_score(engine)
     approved = engine.process_candle(_candle(13, 100, 101, 99, 100.5), "HTF-1",
                                       bar_features=bar_features_for_test())
     assert st.current_state == CRTState.EXECUTION

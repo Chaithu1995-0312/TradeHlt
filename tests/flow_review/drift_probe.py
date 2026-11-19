@@ -15,7 +15,8 @@ SOURCE = ROOT / "src/runtime/backtest_v2.py"
 def blocks():
     tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "BacktestRunner")
-    run = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "run")
+    # The per-bar loop is iter_steps; run() only wraps it (the gate moved when run was split).
+    run = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "iter_steps")
     for parent in ast.walk(run):
         body = getattr(parent, "body", None)
         if not isinstance(body, list):

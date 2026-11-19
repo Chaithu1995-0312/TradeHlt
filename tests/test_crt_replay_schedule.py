@@ -8,7 +8,7 @@ from config_layer.crt_engine_v2 import CRTState, Direction, SweepEvent
 from config_layer.crt_setup_handover import capture_handover, HandoverError, SetupHandover, _identity
 from tests.test_crt_strict_founding import _expansion
 from tests.test_crt_constructor import _candle
-from tests.helpers.crt_config import crt_engine_for_test, bar_features_for_test
+from tests.helpers.crt_config import approve_recording_score, crt_engine_for_test, bar_features_for_test
 
 
 @pytest.fixture
@@ -18,7 +18,9 @@ def scheduled():
     st.active_range.h_ref = 112.0
     sweep = _candle(8, 92, 93, 89, 91)
     sweep.index = 8
-    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8)
+    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8,
+                                founding_reference=st.active_range.l_ref,
+                                founding_range_size=st.active_range.size)
     st.displacement_candle.index = 9
     feed = [sweep, st.displacement_candle, bar]
     st.atr_abs, st.atr_observation = source.detector.compute_atr_with_provenance(feed, source.config.atr_period)
@@ -55,7 +57,7 @@ def test_selected_packet_commits_at_assigned_feed_bar_and_trade_path(scheduled, 
     result = host.process_candle(bar, "HTF-1", bar_features=bar_features_for_test())
     assert result["action"] == "RETEST_CONFIRMED"
     assert host.state.construction_handover == packet and host.state.current_state == CRTState.RETEST
-    host.risk.approve_with_soft_conf = lambda *args: (True, None, 0.8)
+    approve_recording_score(host)
     host._session_name_at = lambda candle: "LONDON"
     result = host.process_candle(_candle(12, 100, 101, 99, 100.5), "HTF-1", bar_features=bar_features_for_test())
     assert result["action"] == "TRADE_OPENED" and host.state.active_trade.status == "OPEN"
@@ -152,7 +154,7 @@ def test_busy_source_is_recorded_once_even_when_trade_management_returns_early(s
         mapping[record["payload"]["locked"]["retest"]["timestamp"]] = SetupHandover.from_dict(record)
     select(scheduled, mapping)
     host.process_candle(bar, "HTF-1", bar_features=bar_features_for_test())
-    host.risk.approve_with_soft_conf = lambda *args: (True, None, 0.8)
+    approve_recording_score(host)
     host._session_name_at = lambda candle: "LONDON"
     host.process_candle(_candle(12, 100, 101, 99, 100.5), "HTF-1", bar_features=bar_features_for_test())
     host.process_candle(_candle(13, 100, 101, 0, 100.5), "HTF-1", bar_features=bar_features_for_test())

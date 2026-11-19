@@ -13,6 +13,7 @@ import pytest
 
 from research.measurement.bootstrap import bootstrap_ci, seed_from_key
 from research.shape_statistics import BootstrapSpec, ShapeStatisticsBuilder, UNNAMED
+from features.market_calendar import UTC_CALENDAR
 
 
 def _synthetic(n: int = 420, seed: int = 11) -> pd.DataFrame:
@@ -25,8 +26,10 @@ def _synthetic(n: int = 420, seed: int = 11) -> pd.DataFrame:
     low = body_bot - rng.uniform(0.05, 0.8, n)
     volume = rng.uniform(100, 1000, n)
     ts = pd.date_range("2024-01-01", periods=n, freq="15min")
-    return pd.DataFrame({"timestamp": ts, "open": open_, "high": high, "low": low,
-                         "close": close, "volume": volume})
+    frame = pd.DataFrame({"timestamp": ts, "open": open_, "high": high, "low": low,
+                          "close": close, "volume": volume})
+    frame.attrs["instrument"] = "XAUUSD"  # explicit calendar binding for synthetic M15 bars
+    return frame
 
 
 @pytest.fixture(scope="module")
@@ -101,7 +104,7 @@ def test_statistics_are_computed_at_raw_positions_not_pipeline_rows(builder):
     df, vectors = FeaturePipeline(work).run()
     pos = df["_check_pos"].to_numpy(dtype=np.int64)
     close = work["close"].to_numpy(); high = work["high"].to_numpy(); low = work["low"].to_numpy()
-    atr_abs = df["atr"].to_numpy() * df["close"].to_numpy()
+    atr_abs = df["atr_relative"].to_numpy() * df["close"].to_numpy()
     clf = MarketShapeClassifier()
 
     triples = []

@@ -99,10 +99,11 @@ def test_model_subset_order_is_independent_of_named_rule_fields():
 
 
 def test_live_schema_identity_and_model_list_interfaces_are_preserved():
-    assert schema.SCHEMA_VERSION == "9.0"
+    # Re-pinned 2026-11-18 to schema 13.0 (F-133..F-135: renames + slot meanings; 79 slots, order unchanged).
+    assert schema.SCHEMA_VERSION == "13.0"
     assert schema.CANONICAL_FEATURE_DIM == len(schema.CANONICAL_FEATURES) == 79
-    assert schema.SCHEMA_HASH == "3883362033ca8cfcc5a263306dd6b5fe"
-    assert schema.FEATURE_ORDER_HASH == "79e6c8f97c5d956e"
+    assert schema.SCHEMA_HASH == "e8a765172b03d1f42aea83ee9d251113"
+    assert schema.FEATURE_ORDER_HASH == "6945b671f49f8cf7"
     for descriptor in (schema.GAUSSIAN_SCHEMA, schema.TRADENET_SCHEMA):
         assert descriptor.features == list(schema.CANONICAL_FEATURES)
         assert descriptor.feature_names == descriptor.get("features")

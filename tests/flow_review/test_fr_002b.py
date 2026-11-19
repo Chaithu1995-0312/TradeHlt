@@ -4,8 +4,10 @@ Same real bounded replay as FR-006b/FR-009 (cached by the bounded_orchestrator_c
 On BASE the orchestrator dict carried only the canonical swing_high/swing_low confirmation flags,
 so S5's grid range was <= 1 and it could never trade on this path.
 """
+import pytest
 
 
+@pytest.mark.slow  # real replay in a subprocess (up to 25 min); skip with -m "not slow"
 def test_backtest_caller_supplies_swing_prices(bounded_orchestrator_calls):
     first = bounded_orchestrator_calls["calls"][0]["features"]
     assert "last_swing_high_price" in first and "last_swing_low_price" in first, sorted(first)[:12]

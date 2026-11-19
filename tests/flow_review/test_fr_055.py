@@ -40,7 +40,8 @@ def test_runner_passes_timeframe_to_metrics_or_refuses_unknown(monkeypatch, tmp_
     runner._shared_construction_selected = False
     runner._configure_founding_source = lambda engine: None
     runner.log = Mock()
-    engine = SimpleNamespace(intrabar_exits=False, executor=SimpleNamespace(sl_anchor="displacement"))
+    engine = SimpleNamespace(intrabar_exits=False, executor=SimpleNamespace(sl_anchor="displacement"),
+                             reviewed_execution=None)  # SEM-042: iter_steps reads the engine's instance
     monkeypatch.setattr(backtest.CRTBarDriver, "build", classmethod(
         lambda cls, *args, **kwargs: SimpleNamespace(engine=engine, htf=None, parent_feed=None)))
     observed = []

@@ -12,7 +12,8 @@ def hook_case(tmp_path, monkeypatch):
     import config_layer.execution_planner as planner_mod
     data = dict(symbol="XAUUSD", timestamp=datetime(2026, 10, 24, tzinfo=timezone.utc),
                 open=100.0, high=102.0, low=98.0, close=100.0, volume=1.0,
-                atr=0.01, body_ratio=0.5, retest_depth=0.2, disp_strength=2.0,
+                # schema 13.0: atr = price units, atr_relative = ATR/close (F-135)
+                atr=1.0, atr_relative=0.01, body_ratio=0.5, retest_depth=0.2, disp_strength=2.0,
                 candles_since_sweep=1, sweep_detected=False, double_sweep=False,
                 account_balance=10000.0, total_open_risk_pct=0.0, trades_today=7,
                 daily_loss_pct=2.5, open_positions=0, positions={})
@@ -22,7 +23,7 @@ def hook_case(tmp_path, monkeypatch):
     monkeypatch.setattr(h, "_MONITOR_AVAILABLE", False)
     monkeypatch.setattr(h, "_get_regime_classifier", lambda: None)
     monkeypatch.setattr(h, "_regime_classifier", None)
-    monkeypatch.setattr(h, "_get_orchestrator", lambda **kw: None)
+    monkeypatch.setattr(h, "_get_orchestrator", lambda *a, **kw: None)
     monkeypatch.setattr(h, "_get_kill_switch", lambda: NS(is_tripped=lambda: True, trip_reason=lambda: "test"))
     cfg = dict(execution_planner={"live_sl_anchor": "current_bar",
                                  "precision_default": 2, "precision_overrides": {}},
@@ -38,7 +39,9 @@ def hook_case(tmp_path, monkeypatch):
     monkeypatch.setattr(h, "ExecutionPlannerV1_2", lambda config: NS(plan=lambda *a: dict(plan)))
     monkeypatch.setattr(h.AccountRules, "from_capital_management",
                         lambda *a, **kw: NS(max_sl_fraction_of_capital=0.01, max_sl_inr=100.0, account_id="tiny"))
-    monkeypatch.setattr(h, "get_prod_section", lambda section: {})
+    # TP2 is the final target in every config: the hook strict-reads this key as False (user 2026-10-29).
+    monkeypatch.setattr(h, "get_prod_section", lambda section: (
+        {"partial_tp_breakeven_enabled": False} if section == "execution_planner" else {}))
     monkeypatch.setattr(h, "instrument_spec", lambda *a, **kw: dict(contract_size=1.0, lot_step=0.01, lot_min=0.01, lot_max=5.0))
     monkeypatch.setattr(h, "size_trade_lots", lambda *a: (0.1, "ok"))
     monkeypatch.setattr(h, "_daily_reset_tracker", h._DailyResetTracker())

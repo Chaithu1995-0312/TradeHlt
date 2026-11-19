@@ -15,7 +15,9 @@ def test_run_server_rejects_nonloopback_binding(server_module, sandbox, monkeypa
 
     # Exercise real run_server, ControlPlaneServer.__init__, and start.
     # Intercept only the socket boundary: no listener or worker is launched.
-    monkeypatch.setattr(server_module, "ThreadingHTTPServer", capture_socket)
+    # start() builds ControlPlaneHTTPServer (a ThreadingHTTPServer subclass), so patching the base
+    # class name no longer intercepts it: the test then bound a real 0.0.0.0:8787 listener and hung.
+    monkeypatch.setattr(server_module, "ControlPlaneHTTPServer", capture_socket)
     try:
         server_module.run_server(host="0.0.0.0", port=8787)
     except (ValueError, PermissionError, KeyboardInterrupt):

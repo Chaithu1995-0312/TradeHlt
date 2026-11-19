@@ -85,8 +85,10 @@ def test_tp_hit_counters_count_blended_partial_reasons():
 
 def test_runner_captures_status_before_process_candle_and_passes_it():
     tree = ast.parse(_SRC.read_text(encoding="utf-8"))
+    # The per-bar loop (capture, shared driver, exit resolution) lives in `iter_steps`; `run` only
+    # wraps it since the iterator split (backtest_v2.py).
     run = next(n for n in ast.walk(tree)
-               if isinstance(n, ast.FunctionDef) and n.name == "run")
+               if isinstance(n, ast.FunctionDef) and n.name == "iter_steps")
     capture = call = resolve = None
     for node in ast.walk(run):
         if (isinstance(node, ast.Assign) and capture is None

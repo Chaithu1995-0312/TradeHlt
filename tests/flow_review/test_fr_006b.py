@@ -6,6 +6,7 @@ Replay evidence is conditional on the probe-only FR-014 n=16 isolation stub.
 import pytest
 
 
+@pytest.mark.slow  # real replay in a subprocess (up to 25 min); skip with -m "not slow"
 def test_backtest_caller_supplies_spread_pct(bounded_orchestrator_calls):
     payload = bounded_orchestrator_calls
     calls, configured_spread = payload["calls"], payload["configured_spread"]

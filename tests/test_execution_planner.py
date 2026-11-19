@@ -110,6 +110,7 @@ def test_pullback_long_approve():
     f = _base_features(
         sweep_detected=False,
         retest_depth=0.5,
+        retest_depth_valid=True,
         candles_since_sweep=3,
         momentum_score=0.5,
         body_ratio=0.3,
@@ -129,8 +130,9 @@ def test_pullback_short_approve():
     f = _base_features(
         sweep_detected=False,
         retest_depth=0.5,
+        retest_depth_valid=True,
         candles_since_sweep=3,
-        momentum_score=0.5,
+        momentum_score=-0.5,
         body_ratio=0.3,
         disp_strength=1.0,
         lowest_low_5=95.0,
@@ -403,6 +405,23 @@ def test_continuation_gate_score_is_deliberately_zero():
     g = GateIntelligence(DEFAULT_CONFIG)
     assert g._intent_score(_base_features(**_NO_PATTERN), "CONTINUATION") == 0.0
 
+
+@pytest.mark.parametrize("direction,fast,slow", [(1, 100.0, 99.0), (-1, 99.0, 100.0)])
+def test_continuation_remains_rejected_without_a_numeric_score(caplog, direction, fast, slow):
+    """Classifier identity grants no eligibility; logging unavailable score must not raise."""
+    import logging
+    with caplog.at_level(logging.INFO):
+        result = _planner(gate_approval_threshold=0.0).plan(
+            _engine(direction),
+            _base_features(**_NO_PATTERN, ema_fast=fast, ema_slow=slow), _context(),
+        )
+    assert result["decision"] == "reject_gate"
+    assert result["trade_intent"] == "CONTINUATION"
+    assert result["gate"]["approved"] is False
+    assert result["gate"]["final_score"] is None
+    assert result["gate"]["reason"] == "UNSUPPORTED_INTENT_OR_DIRECTION"
+    assert "score=None" in caplog.text
+
 def test_gate_reject_weak_signal():
     """Very high threshold forces gate rejection on an otherwise valid signal."""
     p = _planner(gate_approval_threshold=0.99)
@@ -424,6 +443,7 @@ def test_intent_classification_breakout():
 def test_intent_classification_pullback():
     f = _base_features(
         sweep_detected=False, retest_depth=0.5, candles_since_sweep=3,
+        retest_depth_valid=True,
         momentum_score=0.5, body_ratio=0.3, disp_strength=1.0,
     )
     p = _planner()
@@ -686,7 +706,10 @@ def test_legacy_unsigned_matches_pre_change_classifier_exhaustively():
 
 
 def test_live_configs_declare_legacy_unsigned():
-    """Activation of e01_direction_aligned is a separate user decision (pinned here)."""
+    """Historical node ID retained: validate declared modes and the current active E01 binding.
+
+    The old all-legacy pin is superseded; this check does not activate or modify configs.
+    """
     import json
     from pathlib import Path
     prod = Path(__file__).resolve().parents[1] / "configs" / "production"
@@ -697,7 +720,9 @@ def test_live_configs_declare_legacy_unsigned():
         if "ttl_continuation_sec" in ep:
             declared[p.stem] = ep.get("liq_sweep_semantics")
     assert active in declared
-    assert set(declared.values()) == {"legacy_unsigned"}, declared
+    from config_layer.execution_planner import LIQ_SWEEP_SEMANTICS
+    assert set(declared.values()) <= set(LIQ_SWEEP_SEMANTICS), declared
+    assert declared[active] == "e01_direction_aligned"
 
 
 # ── Runner ────────────────────────────────────────────────────────────────────

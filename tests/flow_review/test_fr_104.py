@@ -5,7 +5,7 @@ import pytest
 from test_fr_103 import sandbox, emit
 
 
-@pytest.mark.xfail(strict=True, reason="FR-104")
+# Fixed in source (live hook refuses an order without a valid take_profit_2); xfail marker removed 2026-11-18.
 def test_missing_stops_are_not_submitted(tmp_path, monkeypatch):
     hook = sandbox(tmp_path, monkeypatch)
     send = Mock(return_value=42)

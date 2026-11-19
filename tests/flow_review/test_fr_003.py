@@ -10,7 +10,8 @@ def test_current_adapter_supplies_reachable_grid_confirmations(grid, candle):
 
     row = {k: 0.0 for k in CANONICAL_FEATURES}
     row.update(last_swing_high_price=2700.0, last_swing_low_price=2600.0,
-               atr=8.0 / candle["close"], volume_ratio=0.8, volatility_regime=1.0)
+               # schema 13.0 canonical slot; a bare `atr` key is dropped by the adapter
+               atr_relative=8.0 / candle["close"], volume_ratio=0.8, volatility_regime=1.0)
     row.update({f"{k}_zone_side": 0.0 for k in ZONE_KINDS})
     plain = StrategyBacktester._row_to_features(pd.Series(row))
     assert "zone_strength" not in plain and "rejection_wick" not in plain

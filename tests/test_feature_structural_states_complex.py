@@ -190,7 +190,7 @@ def test_retest_flag_matches_lookback_and_band():
         .max()
         .astype(bool)
     )
-    near = (out["close"] - out["ema_fast"]).abs() <= (mult * out["atr"] * out["close"])
+    near = (out["close"] - out["ema_fast"]).abs() <= (mult * out["atr_relative"] * out["close"])
     expected = (recent & near).astype(np.int8)
     np.testing.assert_array_equal(out["retest_flag"].to_numpy(), expected.to_numpy())
 
@@ -209,7 +209,8 @@ def test_bos_and_sweep_match_ref_formulas_given_pipeline_swings():
         out["close"] > ref_high, 1,
         np.where(out["close"] < ref_low, -1, 0),
     ).astype(np.int8)
-    np.testing.assert_array_equal(out["break_of_structure"].to_numpy(), bos_exp)
+    # This test checks FM-057 location, not the later classified break EVENT slot.
+    np.testing.assert_array_equal(out["close_beyond_swing"].to_numpy(), bos_exp)
 
     sweep_hi = (out["high"] > ref_high) & (out["close"] <= ref_high)
     sweep_lo = (out["low"] < ref_low) & (out["close"] >= ref_low)

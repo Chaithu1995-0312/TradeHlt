@@ -16,7 +16,7 @@ def rail_case(tmp_path, monkeypatch, result=None):
     ctx = NS(cfg=cfg, feeder=NS(push=lambda bar: None, ready=lambda: True,
              as_trade_data=lambda *a: {}), risk=NS(preflight=lambda symbol: {"decision": "pass"},
              state=lambda: {}), hook=NS(process=lambda *a, **kw: result or {}),
-             orders=orders, port=None, breaker=NS(is_open=lambda: False))
+             orders=orders, port=None, breaker=NS(is_open=lambda: False), strategy=None)
     rail = LiveRailOrchestrator(ctx, report_path=tmp_path / "audit.jsonl")
     return rail, ctx
 

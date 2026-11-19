@@ -35,7 +35,11 @@ from features.feature_states import FeatureStateEncoder  # noqa: E402
 # them; they exist only if the caller supplies them. Derived, not hardcoded, so an ontology
 # change surfaces here rather than silently shrinking the L2 map.
 _ENCODER = FeatureStateEncoder()
-_NON_VECTOR = tuple(sorted(set(_ENCODER.stateful_features) - {s.name for s in _ENCODER._vector_bound}))
+_VECTOR_KEYS = set(_ENCODER.vector_bound_features)
+_VECTOR_IDENTITIES = {s.name for s in _ENCODER._vector_bound}
+# Transport keys select the current bound identity. A legacy identity with the same name
+# is not an additional caller input and must not overwrite that canonical fixture slot.
+_NON_VECTOR = tuple(sorted(set(_ENCODER.stateful_features) - _VECTOR_IDENTITIES - _VECTOR_KEYS))
 
 
 def _bar(i: int) -> dict[str, float]:
@@ -48,7 +52,7 @@ def _bar(i: int) -> dict[str, float]:
         "open": 2000.0 + i * 1.5 - 0.5,
         "high": 2000.0 + i * 1.5 + 2.0,
         "low": 2000.0 + i * 1.5 - 2.0,
-        "atr": 0.001,
+        "atr_relative": 0.001,
         "candle_range": 4.0,
         "body_ratio": 0.5 + 0.4 * phase,
         "volatility_regime": phase,
@@ -131,7 +135,9 @@ def test_metadata_does_not_advance_memory_on_its_own():
 def test_l2_map_contains_all_supplied_stateful_identities():
     """The full L2 map covers both canonical and explicitly supplied non-vector inputs."""
     md = CRTStateResolver(instrument="XAUUSD").resolve_metadata(_bar(3))
-    assert set(md.l2_map) == set(_ENCODER.stateful_features)
+    assert set(md.l2_map) == _VECTOR_KEYS | set(_NON_VECTOR)
+    for transport_key in _VECTOR_KEYS:
+        assert md.l2_map[transport_key] == _ENCODER.classify_input(transport_key, _bar(3)[transport_key])
 
 
 def test_l2_map_is_wider_than_classify_alone():
@@ -185,7 +191,7 @@ def test_projected_site_is_a_known_funnel_site_or_none():
 # name dies in `classify()` (and can never reach the supply check), a non-vector name is
 # exactly what the supply check exists for.
 def _enforceable_non_vector(r: CRTStateResolver) -> list[str]:
-    vector_bound = {s.name for s in _ENCODER._vector_bound}
+    vector_bound = _VECTOR_KEYS
     return sorted((r.required_when_features - r.waived_when_features) - vector_bound)
 
 
@@ -219,7 +225,7 @@ def test_supply_contract_can_report_instead_of_raising():
     assert md.supply_ok is False
     assert required[0] in md.missing_when
     # ...and evaluation still completed rather than dropping the row.
-    assert set(md.l2_map) == set(_ENCODER.stateful_features) - {required[0]}
+    assert set(md.l2_map) == (_VECTOR_KEYS | set(_NON_VECTOR)) - {required[0]}
 
 
 def test_supply_ok_when_fully_supplied():

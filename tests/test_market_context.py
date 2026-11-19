@@ -41,7 +41,35 @@ def test_dimensions_follow_vocabulary_order_and_membership(builder):
     # every stateful identity appears in exactly one dimension
     enc = FeatureStateEncoder()
     placed = [f for c in builder.dimensions for f in builder.features_of(c)]
-    assert sorted(placed) == sorted(enc.stateful_features)
+    expected = {
+        sf.vector_key if sf.vector_index is not None else sf.name
+        for sf in (enc.spec(name) for name in enc.stateful_features)
+        if sf.vector_index is not None or sf.name not in set(enc.vector_bound_features)
+    }
+    assert set(placed) == expected
+    assert len(placed) == len(expected)
+
+
+def test_context_metadata_follows_current_transport_identity_not_legacy_name(builder, enc):
+    ctx = builder.build(_zero_states(enc))
+    for key in enc.vector_bound_features:
+        spec = enc.input_spec(key)
+        record = ctx.dimension_records[spec.category].features[key]
+        assert record.vector_bound is True
+        assert record.fm_id == spec.fm_id
+    # These remain different registered meanings even when transported under the same key.
+    assert enc.input_spec("liquidity_sweep").fm_id != enc.spec("liquidity_sweep").fm_id
+    assert ctx.completeness_ratio == 1.0
+
+
+def test_legacy_name_collision_does_not_hide_an_invalid_declared_category():
+    from copy import deepcopy
+    from features.registry import load_ontology
+    ontology = deepcopy(load_ontology())
+    # double_sweep is a legacy identity colliding with the current E01 transport key.
+    ontology["structural_states"]["double_sweep"]["taxonomy"]["category"] = "UNREGISTERED"
+    with pytest.raises(ValueError, match="outside spec_schema.category_vocabulary"):
+        MarketContextBuilder(ontology=ontology)
 
 
 def test_expected_dimensions_exist(builder):

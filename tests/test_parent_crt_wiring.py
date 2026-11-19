@@ -28,11 +28,16 @@ def _candle(i: int, o: float, h: float, l: float, c: float) -> Candle:
 
 
 def test_backtest_run_constructs_feed_and_threads_parent_state():
-    src = inspect.getsource(BacktestRunner.run)
-    assert "ParentCRTFeed.from_prod_config" in src
-    assert "parent_state=parent_state" in src
-    assert "parent_feed.bias" in src
-    assert "parent_feed.push(candle)" in src
+    # The per-bar loop is BacktestRunner.iter_steps (run only wraps it) and the feed is owned by
+    # CRTBarDriver (build constructs it, advance pushes each bar, process threads its bias).
+    from runtime.crt_bar_driver import CRTBarDriver
+    assert "CRTBarDriver.build" in inspect.getsource(BacktestRunner.iter_steps)
+    assert "driver.process(" in inspect.getsource(BacktestRunner.iter_steps)
+    assert "ParentCRTFeed.from_prod_config" in inspect.getsource(CRTBarDriver.build)
+    assert "self.parent_feed.push(candle)" in inspect.getsource(CRTBarDriver.advance)
+    process_src = inspect.getsource(CRTBarDriver.process)
+    assert "parent_state=parent_state" in process_src
+    assert "parent_feed.bias" in process_src
 
 
 def _engine_at_soft_conf_long_discount() -> tuple[CRTEngine, Candle]:

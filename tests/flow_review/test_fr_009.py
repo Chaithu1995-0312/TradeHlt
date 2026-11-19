@@ -9,6 +9,7 @@ assembly is reproduced here. Tolerance allows float32 canonical-vector rounding.
 import pytest
 
 
+@pytest.mark.slow  # real replay in a subprocess (up to 25 min); skip with -m "not slow"
 def test_backtest_atr_dict_preserves_price_atr(bounded_orchestrator_calls):
     from strategies.base_strategy import BaseStrategy
 

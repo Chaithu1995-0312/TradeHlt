@@ -32,7 +32,7 @@ def clf(builder) -> MarketShapeClassifier:
 
 def _states(enc, **overrides: str) -> dict[str, str]:
     """All-zeros legal state mapping with named overrides."""
-    base = {n: enc.spec(n).value_to_state[0] for n in enc.vector_bound_features}
+    base = {n: enc.input_spec(n).value_to_state[0] for n in enc.vector_bound_features}
     for k, v in overrides.items():
         assert k in base, f"override {k} is not vector-bound"
         base[k] = v
@@ -204,7 +204,8 @@ def _synthetic(n: int = 400, seed: int = 7) -> pd.DataFrame:
 def test_survey_on_a_real_pipeline_run(clf):
     from features.feature_pipeline import FeaturePipeline
 
-    _df, vectors = FeaturePipeline(_synthetic()).run()
+    from features.market_calendar import UTC_CALENDAR
+    _df, vectors = FeaturePipeline(_synthetic(), calendar=UTC_CALENDAR).run()
     report = clf.survey(vectors)
     assert sum(report["by_label"].values()) == len(vectors)  # total function: every bar shaped
     assert len(report["by_shape_id"]) < len(vectors)          # shapes RECUR

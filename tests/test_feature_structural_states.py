@@ -193,8 +193,10 @@ def test_higher_high_lower_low_match_ontology_formula():
     hh_exp = (df["high"] > ref_high).astype(np.int8)
     ll_exp = (df["low"] < ref_low).astype(np.int8)
     # NaN ref compares False in pandas for `>` / `<` → 0; match pipeline
-    np.testing.assert_array_equal(df["higher_high"].to_numpy(), hh_exp.to_numpy())
-    np.testing.assert_array_equal(df["lower_low"].to_numpy(), ll_exp.to_numpy())
+    # FM-055/056 are retained as named non-vector pierce columns. The canonical
+    # higher_high/lower_low slots now carry confirmed swing-sequence identities.
+    np.testing.assert_array_equal(df["high_beyond_swing_high"].to_numpy(), hh_exp.to_numpy())
+    np.testing.assert_array_equal(df["low_beyond_swing_low"].to_numpy(), ll_exp.to_numpy())
     assert set(np.unique(df["higher_high"])) <= _state_values("higher_high")
     assert set(np.unique(df["lower_low"])) <= _state_values("lower_low")
 
@@ -255,8 +257,9 @@ def test_higher_high_triggers_on_breakout_after_range():
         )
     )
     fp, _ = _run_pre_finalize(pd.DataFrame(rows))
-    # At least one higher_high must fire once swing ref is established
-    assert int(fp.df["higher_high"].sum()) >= 1
+    # The current bar pierces a known high; it is not yet a confirmed next swing high.
+    assert int(fp.df["high_beyond_swing_high"].iloc[-1]) == 1
+    assert int(fp.df["swing_high"].iloc[-1]) == 0
 
 
 # ── FM-059 sweep_detected ────────────────────────────────────────────────────
@@ -282,9 +285,11 @@ def test_sweep_detected_forced_from_liquidity_sweep():
     fp.df["liquidity_sweep"] = np.array(
         [0, 1, 0, -1, 0] + [0] * 45, dtype=np.int8
     )
+    fp.df["_e01_sweep_upper"] = (fp.df["liquidity_sweep"] > 0).astype(np.int8)
+    fp.df["_e01_sweep_lower"] = (fp.df["liquidity_sweep"] < 0).astype(np.int8)
     fp.df["body_size"] = 1.0
     fp.df["candle_range"] = 2.0
-    fp.df["atr"] = 0.01
+    fp.df["atr_relative"] = 0.01
     fp.df["close"] = 100.0
     fp.df["ema_fast"] = 100.0
     fp.compute_canonical_structure_features()
@@ -354,7 +359,7 @@ def test_displacement_flag_matches_body_fraction():
     fp, _ = _run_pre_finalize(_synthetic(600))
     df = fp.df
     strong = df["body_size"] > (df["candle_range"] * mult)
-    expected = np.where(strong & (df["atr"] > 0), 1, 0).astype(np.int8)
+    expected = np.where(strong & (df["atr_relative"] > 0), 1, 0).astype(np.int8)
     np.testing.assert_array_equal(df["displacement_flag"].to_numpy(), expected)
     assert set(np.unique(df["displacement_flag"])) <= _state_values("displacement_flag")
 
@@ -366,8 +371,10 @@ def test_displacement_flag_forced_body_dominated():
     # body dominates range
     fp.df["body_size"] = 10.0
     fp.df["candle_range"] = 10.0 / (mult + 0.1)  # body > range * mult
-    fp.df["atr"] = 0.02
+    fp.df["atr_relative"] = 0.02
     fp.df["liquidity_sweep"] = 0
+    fp.df["_e01_sweep_upper"] = 0
+    fp.df["_e01_sweep_lower"] = 0
     fp.df["close"] = 100.0
     fp.df["ema_fast"] = 100.0
     fp.compute_canonical_structure_features()
@@ -382,6 +389,6 @@ def test_displacement_flag_forced_body_dominated():
     # atr <= 0 forces 0 even with strong body
     fp.df["body_size"] = 10.0
     fp.df["candle_range"] = 10.0
-    fp.df["atr"] = 0.0
+    fp.df["atr_relative"] = 0.0
     fp.compute_canonical_structure_features()
     assert (fp.df["displacement_flag"] == 0).all()

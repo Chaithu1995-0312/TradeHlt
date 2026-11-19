@@ -9,7 +9,7 @@ import pytest
 from test_fr_027 import isolate_imports
 
 
-@pytest.mark.xfail(strict=True, reason="FR-036")
+# Fixed in source (crt_engine_v2 rejects an incomplete BitNet cache); xfail marker removed 2026-11-18.
 @pytest.mark.parametrize("cache", [None, {"body_ratio": 0.8}], ids=["none", "incomplete"])
 def test_enabled_bitnet_does_not_approve_without_required_cache(tmp_path, monkeypatch, cache):
     isolate_imports(monkeypatch, tmp_path)

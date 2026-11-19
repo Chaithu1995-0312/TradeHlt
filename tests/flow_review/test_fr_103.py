@@ -1,6 +1,7 @@
 """FR-103: the isolated historical MT5 hook must use the plan direction."""
 import logging
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import Mock
@@ -30,11 +31,19 @@ def bridge(tmp_path, monkeypatch):
     fake = NS(
         TRADE_ACTION_DEAL=1, ORDER_TIME_GTC=0, ORDER_FILLING_IOC=1,
         TRADE_RETCODE_DONE=10009,
-        symbol_info_tick=lambda symbol: NS(ask=101.0, bid=100.0),
+        # send_order fails closed on a tick without a fresh broker clock, so the fake supplies one.
+        symbol_info_tick=lambda symbol: NS(ask=101.0, bid=100.0,
+                                           time_msc=datetime.now(timezone.utc).timestamp() * 1000),
         order_send=lambda request: requests.append(request) or NS(retcode=10009, order=42),
     )
     monkeypatch.setattr(mod, "_mt5", fake)
     monkeypatch.setattr(mod, "_MT5_AVAILABLE", True)
+    # send_order is @guarded_entry: it returns None unless the durable safety state is initialized and
+    # untripped. Use an isolated, initialized state so the test never touches logs/kill_switch_state.json.
+    from uat import safety_state
+    state_path = tmp_path / "kill_switch_state.json"
+    monkeypatch.setattr(safety_state, "DEFAULT_PATH", state_path)
+    safety_state.command("initialize", "fr103-test-initialize", reviewed=True, expected_revision=0, path=state_path)
     return mod.MT5Bridge(enabled=True, dry_run=False), requests
 
 

@@ -10,7 +10,7 @@ from config_layer.crt_constructor import (
 from config_layer.crt_setup_handover import HandoverError, SetupHandover, capture_handover, _identity
 from config_layer.crt_identity_schema import derive_constructor_id
 from config_layer.state_identity import CRTState
-from tests.helpers.crt_config import crt_engine_for_test
+from tests.helpers.crt_config import approve_recording_score, crt_engine_for_test
 from tests.test_crt_setup_handover import _committed
 
 
@@ -172,7 +172,7 @@ def test_confirmation_close_packet_admits_and_executes_without_relabeling(recipi
     validate_handover_lock(host)
     host.reset_lg.should_reset = lambda *args: (False, "")
     host._session_name_at = lambda candle: "LONDON"
-    host.risk.approve_with_soft_conf = lambda *args: (True,None,0.8)
+    approve_recording_score(host)
     approval = _candle(12,100.,101.,99.,100.75)
     result = host.process_candle(approval,"HTF-1",bar_features=bar_features_for_test())
     assert result["action"] == "TRADE_OPENED"

@@ -6,7 +6,7 @@ import pytest
 
 from config_layer.crt_engine_v2 import CRTState
 from config_layer.crt_setup_handover import HandoverError, SetupHandover, _identity, validate_handover_lock
-from tests.helpers.crt_config import bar_features_for_test
+from tests.helpers.crt_config import approve_recording_score, bar_features_for_test
 from tests.test_crt_replay_admission import recipient
 from tests.test_crt_constructor import _candle
 
@@ -58,7 +58,7 @@ def test_replay_uses_existing_approval_trade_and_event_services_without_legacy_m
     host.reset_lg.should_reset = lambda *args: (False, "")
     host._session_name_at = lambda candle: "LONDON"
     calls = []
-    host.risk.approve_with_soft_conf = lambda *args: calls.append(args) or (True, None, 0.8)
+    approve_recording_score(host, calls=calls)
     action = host.process_candle(_candle(12, 100, 101, 99, 100.5), "HTF-1",
                                  bar_features=bar_features_for_test())
     assert calls and action["action"] == "TRADE_OPENED"

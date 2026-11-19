@@ -19,7 +19,7 @@ def _frame_pipeline(tail=8):
     warmup = required_warmup_rows(cfg)
     frame = pd.DataFrame({name: np.ones(warmup + tail) for name in CANONICAL_FEATURES})
     frame['timestamp'] = pd.date_range('2026-01-01', periods=len(frame), freq='15min')
-    frame.loc[:warmup - 1, 'atr'] = np.nan
+    frame.loc[:warmup - 1, 'atr_relative'] = np.nan
     pipeline = FeaturePipeline.__new__(FeaturePipeline)
     pipeline.df, pipeline._fp_cfg = frame, cfg
     return pipeline, warmup
@@ -32,7 +32,7 @@ def test_only_derived_prefix_is_excluded_and_history_is_unchanged():
     frame = pipeline.finalize()
     assert frame['timestamp'].tolist() == expected_times
     assert len(original) == warmup + 8
-    assert original['atr'].iloc[:warmup].isna().all()
+    assert original['atr_relative'].iloc[:warmup].isna().all()
 
 
 @pytest.mark.parametrize('value', [np.nan, np.inf, -np.inf])
@@ -100,7 +100,9 @@ def test_resolver_supply_refuses_invalid_canonical_and_extra_values(column, valu
 def test_missing_sweep_dependency_cannot_substitute_a_retest_event():
     pipeline = FeaturePipeline.__new__(FeaturePipeline)
     pipeline._fp_cfg = dict(get_prod_section('feature_pipeline'))
-    pipeline.df = pd.DataFrame(dict(atr=[.01], close=[100.], body_size=[1.], ema_fast=[99.], retest_flag=[1]))
+    pipeline.df = pd.DataFrame(dict(atr_relative=[.01], close=[100.], high=[101.], low=[99.],
+        body_size=[1.], ema_fast=[99.], retest_flag=[1],
+        structure_break_event=[0], structure_break_level=[np.nan]))
     with pytest.raises(ValueError, match='liquidity_sweep dependency'):
         pipeline.compute_canonical_temporal_features()
 
@@ -195,8 +197,10 @@ def test_missing_gaussian_implementation_does_not_invent_a_model_score(monkeypat
 def test_event_age_zero_requires_a_founding_event_on_that_bar():
     pipeline = FeaturePipeline.__new__(FeaturePipeline)
     pipeline._fp_cfg = dict(get_prod_section('feature_pipeline'))
-    pipeline.df = pd.DataFrame(dict(atr=[.01]*5, close=[100.]*5, body_size=[1.]*5,
-        ema_fast=[99.]*5, retest_flag=[0]*5, liquidity_sweep=[0, 0, 1, 0, 0]))
+    pipeline.df = pd.DataFrame(dict(atr_relative=[.01]*5, close=[100.]*5, high=[101.]*5,
+        low=[99.]*5, body_size=[1.]*5, ema_fast=[99.]*5, retest_flag=[0]*5,
+        structure_break_event=[0]*5, structure_break_level=[np.nan]*5,
+        liquidity_sweep=[0, 0, 1, 0, 0]))
     pipeline.compute_canonical_temporal_features()
     age = pipeline.df['candles_since_sweep']
     assert age.iloc[:2].isna().all()
@@ -217,8 +221,9 @@ def test_scorer_refuses_unknown_event_age_instead_of_clamping_it_to_zero():
 def test_unavailable_sweep_flag_cannot_found_an_event(flag):
     pipeline = FeaturePipeline.__new__(FeaturePipeline)
     pipeline._fp_cfg = dict(get_prod_section('feature_pipeline'))
-    pipeline.df = pd.DataFrame(dict(atr=[.01], close=[100.], body_size=[1.],
-        ema_fast=[99.], retest_flag=[0], liquidity_sweep=[flag]))
+    pipeline.df = pd.DataFrame(dict(atr_relative=[.01], close=[100.], high=[101.], low=[99.],
+        body_size=[1.], ema_fast=[99.], retest_flag=[0], structure_break_event=[0],
+        structure_break_level=[np.nan], liquidity_sweep=[flag]))
     with pytest.raises(ValueError, match='no inferred founding'):
         pipeline.compute_canonical_temporal_features()
 

@@ -18,7 +18,7 @@ from features.feature_schema import CANONICAL_FEATURES
 from runtime.backtest_v2 import BacktestConfig, BacktestRunner, CandleLoader, ReportWriter
 from runtime.crt_bar_driver import CRTBarDriver
 from runtime.crt_replay_source import canonical_replay_candle
-from tests.helpers.crt_config import bar_features_for_test, crt_config_for_test
+from tests.helpers.crt_config import approve_recording_score, bar_features_for_test, crt_config_for_test
 from tests.test_crt_constructor import _candle, _in_expansion
 
 
@@ -139,7 +139,10 @@ def full_run(tmp_path, monkeypatch, request):
             source.state.active_range.htf_candle_id = source_driver.htf.current_htf_id
             sweep = next(old for old in source.candle_buffer if old.index == bar.index - 3)
             displacement = next(old for old in source.candle_buffer if old.index == bar.index - 2)
-            source.state.sweep_event = SweepEvent(Direction.LONG, sweep.low, sweep, candle_index=sweep.index)
+            source.state.sweep_event = SweepEvent(
+                Direction.LONG, sweep.low, sweep, candle_index=sweep.index,
+                founding_reference=source.state.active_range.l_ref,
+                founding_range_size=source.state.active_range.size)
             source.state.displacement_candle = displacement
             source.state._displacement_entry_idx = displacement.index
         result = source_driver.process(bar, bar_features_for_test())
@@ -160,7 +163,7 @@ def full_run(tmp_path, monkeypatch, request):
     def build(cls, *args, **kwargs):
         driver = real_build(*args, **kwargs)
         built.append(driver)
-        driver.engine.risk.approve_with_soft_conf = lambda *args: (True, None, 0.8)
+        approve_recording_score(driver.engine)
         advance, process = driver.advance, driver.process
 
         def observe_advance(bar):
@@ -349,6 +352,8 @@ def test_full_runner_refuses_incomplete_or_drifting_binding(full_run, kind):
                 elif kind == 'features':
                     fixture.runner._resolver_extra_arrays['changed_during_run'] = [0] * 28
                 elif kind == 'implementation':
+                    # A DIFFERENT implementation is the point: the drift guard compares the installed
+                    # approver's code, so it must not be the same helper the fixture installed.
                     fixture.built[0].engine.risk.approve_with_soft_conf = lambda *args: (True, None, 0.8)
                 elif kind == 'position_implementation':
                     original = fixture.built[0].engine.advance_position

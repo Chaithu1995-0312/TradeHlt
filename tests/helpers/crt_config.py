@@ -140,6 +140,22 @@ def reset_logic_for_test(cfg=None, **kw):
     return ResetLogic(cfg if cfg is not None else crt_config_for_test(), **{**base, **kw})
 
 
+def approve_recording_score(engine, result=(True, None, 0.8), calls=None):
+    """Stand in for ``engine.risk.approve_with_soft_conf`` the way the real method behaves: store the
+    structural score on ``state.risk_score`` (build_trade refuses a trade without it, fail-closed
+    ``RISK_SCORE_OR_POLICY_UNAVAILABLE``), then return ``result``. Only the confirmation verdict is
+    faked; the structural score is the real ``compute_score``. ``calls`` collects (state, candle)."""
+    real_score = engine.risk.compute_score
+
+    def _approve(state, candle, *args):
+        if calls is not None:
+            calls.append((state, candle))
+        state.risk_score = real_score(state)
+        return result
+
+    engine.risk.approve_with_soft_conf = _approve
+
+
 def retest_cache_for_test(**overrides) -> dict:
     """The six-key RETEST cache a real engine always writes before build_trade (EPIC-84 A3a:
     build_trade refuses a state without it). Zeroed geometry = intent "reversal", exactly what

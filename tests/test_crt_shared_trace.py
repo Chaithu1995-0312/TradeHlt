@@ -192,7 +192,9 @@ def test_real_strict_handover_identity_survives_into_service_bar_trace(tmp_path)
     st.displacement_candle.index = 9
     sweep = _candle(8, 92, 93, 89, 91)
     sweep.index = 8
-    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8)
+    st.sweep_event = SweepEvent(Direction.LONG, 89, sweep, candle_index=8,
+                                founding_reference=st.active_range.l_ref,
+                                founding_range_size=st.active_range.size)
     engine.candle_buffer = [_candle(11, 100, 101, 99, 100.5)]
     engine.constructor = CRTConstructor(engine, profile=PROFILE_STRICT_FOUNDING)
     engine.entry_semantics = "resting_order"
@@ -220,7 +222,8 @@ def test_backtest_builder_shared_only_needs_no_historical_ontology_file(tmp_path
                   schema_version=CURRENT_TRACE_SCHEMA_VERSION, comparison_mode="shared_only",
                   ontology_source=str(tmp_path / "absent-historical.yaml"))
     monkeypatch.setattr(ConstructionTraceConfig, "from_prod_config", classmethod(lambda cls: cfg))
-    runner = SimpleNamespace(cfg=SimpleNamespace(instrument="XAUUSD"), csv_path=None,
+    # The builder reads cfg.timeframe too; without it the construction error is swallowed and None returned.
+    runner = SimpleNamespace(cfg=SimpleNamespace(instrument="XAUUSD", timeframe="M15"), csv_path=None,
                              log=logging.getLogger("shared-trace-builder-test"),
                              _bar_structure_config_hash=lambda: "testhash")
     emitter = BacktestRunner._build_construction_trace_emitter(runner, "test-run")

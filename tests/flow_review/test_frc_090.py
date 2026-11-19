@@ -11,9 +11,9 @@ def test_ui_one_percent_reaches_config_as_fraction(sandbox, monkeypatch):
     from runtime import backtest_v2 as b
     # Isolate this row from FRC-087's unwanted CRT overrides.
     argv = render_command(command_map()["backtest.v2"], {
-        "csv": "synthetic.csv", "risk_pct": 1.0,
+        "csv": "synthetic.csv", "instrument": "XAUUSD", "risk_pct": 1.0,   # instrument is required and exact (FRC-088)
         "sweep_age": None, "decay": None, "threshold": None})
-    cfg = SimpleNamespace()
+    cfg = SimpleNamespace(instrument="XAUUSD")   # main() reads cfg.instrument before the preflight call
     monkeypatch.setattr(b, "load_prod_config_from_registry", lambda *args: object())
     monkeypatch.setattr(b.BacktestConfig, "from_prod_config", lambda **kw: cfg)
     def stop_before_dataset(*args):

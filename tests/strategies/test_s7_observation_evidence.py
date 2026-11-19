@@ -73,6 +73,12 @@ def test_veto_evidence_survives_json_and_audit(setup,monkeypatch,cause,reason):
         c["close"]=0.
         monkeypatch.setattr("features.strategy_context.zone_proximity",lambda *args:1.)
     else:monkeypatch.setattr(s,"_get_lot_size",lambda *a: 0.)
+    if cause == "vol_nan":
+        # Strict measured inputs fail before an observation can be constructed. Spread is
+        # an explicitly observed optional field and retains its separate NO_TRADE guard.
+        with pytest.raises(MissingStrategyInput, match="volatility_ratio: nonfinite"):
+            s.compute(f,c)
+        return
     r=s.compute(f,c)
     assert r.signal=="NO_TRADE" and r.reason==reason
     assert r.ts=="2026-07-30T10:00:00+00:00"
@@ -90,6 +96,10 @@ def test_veto_evidence_survives_json_and_audit(setup,monkeypatch,cause,reason):
 @pytest.mark.parametrize("value",[float("nan"),float("inf"),float("-inf")])
 def test_nonfinite_guard_observations_reject(setup,key,reason,value):
     s,f,c=setup
+    if key == "volatility_ratio":
+        with pytest.raises(MissingStrategyInput, match="volatility_ratio: nonfinite"):
+            s.compute({**f,key:value},c)
+        return
     assert s.compute({**f,key:value},c).reason==reason
 
 

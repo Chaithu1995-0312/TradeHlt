@@ -177,11 +177,16 @@ def test_dual_gate_neutral_low_confidence_rejects(monkeypatch):
     }
 
     out = runner.run(input_data, {"symbol": "AUDUSD"})
-    assert out["decision"] == "REJECT"
-    assert out["reason"].startswith("ultron_gate:")
+    # Owner decision 2026-11-18: the regime vote is information, not a veto. The thesis trade is
+    # approved on its own direction and the refused vote is recorded next to it.
+    assert out["decision"] == "Approved"
+    assert out["approved_by"] == "crt_thesis"
+    assert out["selected_direction"] == 1
+    assert out["regime_vote"]["status"] == "REFUSED"
+    assert out["regime_vote"]["reason"] == "neutral_low_confidence"
 
 
-def test_layered_flow_fusion_runs_before_dual_veto(monkeypatch):
+def test_layered_flow_fusion_runs_before_dual_vote(monkeypatch):
     monkeypatch.setattr(engine_runner, "crt_compute",
                         lambda trade_id, features, context: {"score": 0.1})
     monkeypatch.setattr(engine_runner, "score_zone_cluster", _stub_zone_gate)
@@ -200,5 +205,19 @@ def test_layered_flow_fusion_runs_before_dual_veto(monkeypatch):
     out = runner.run(input_data, {"symbol": "AUDUSD"})
     assert runner.fusion.called is True
     assert set(runner.fusion.last.keys()) == {"crt", "ema_momentum_kernel", "feature_cluster_similarity", "candle_commitment"}
-    assert out["decision"] == "REJECT"
+    assert out["regime_vote"]["status"] == "REFUSED"   # recorded, no longer a veto
 
+
+
+def test_vote_that_disagrees_with_the_thesis_is_recorded_not_blocking(monkeypatch):
+    monkeypatch.setattr(engine_runner, "crt_compute",
+                        lambda trade_id, features, context: {"score": 0.6})
+    monkeypatch.setattr(engine_runner, "score_zone_cluster", _stub_zone_gate)
+    runner = _make_runner()
+    features = {"direction": -1, "trend_bias": 1.0, "ema_spread": 0.9, "momentum_score": 0.8,
+                "volatility_ratio": 1.2, "sweep_detected": 0.0, "disp_strength": 0.4}
+    out = runner.run(features, {"symbol": "AUDUSD"})
+    assert out["regime_vote"]["status"] == "DISAGREES"
+    assert out["regime_vote"]["vote_direction"] == 1 and out["regime_vote"]["thesis_direction"] == -1
+    assert out["selected_direction"] == -1          # the thesis direction, not the vote's
+    assert out["approved_by"] == "crt_thesis"

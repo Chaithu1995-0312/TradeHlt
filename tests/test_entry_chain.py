@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
@@ -58,14 +59,23 @@ def _engine(entry_semantics="approval_bar_legacy", guard=False, disp=_DISP_VALID
                             htf_candle_id="HTF-1", session="LONDON")
     st.current_state = CRTState.EXPANSION
     st.direction = Direction.LONG
+    # founding_reference / founding_range_size: the frozen range edge and size the sweep score
+    # requires (crt_engine_v2.py score_sweep); the same pattern as test_crt_setup_handover.py.
     st.sweep_event = SweepEvent(direction=Direction.LONG, price=90.0,
-                                candle=_c(-3, 90.5, 91.0, 88.5, 90.5, t0))
+                                candle=_c(-3, 90.5, 91.0, 88.5, 90.5, t0),
+                                founding_reference=90.0, founding_range_size=20.0)
     st.displacement_candle = _c(-2, *disp, t0=t0)
     st.current_candle_index = 20
     st._expansion_entry_idx = 18
     eng.telemetry.on_candidate_opened("CAND-1", 18, t0.isoformat(), shadow=False)
     if approve is not None:
-        eng.risk.approve_with_soft_conf = lambda state, candle: approve
+        def _approve(state, candle):
+            # Like the real approve_with_soft_conf (crt_engine_v2.py), store the structural score on
+            # the state first: build_trade refuses (RISK_SCORE_OR_POLICY_UNAVAILABLE) without it.
+            # Only the soft-confirmation SCORE is replaced; the structural score is the real one.
+            state.risk_score = eng.risk.compute_score(state)
+            return approve
+        eng.risk.approve_with_soft_conf = _approve
     return eng
 
 
@@ -114,7 +124,11 @@ def _state(direction: Direction) -> EngineState:
 def test_stop_price_is_exactly_the_stop_build_trade_places(anchor, direction, expected):
     ex = execution_engine_for_test(crt_config_for_test(), sl_anchor=anchor)
     st = _state(direction)
-    trade = ex.build_trade(st, None)
+    # build_trade requires a structural score on the state and a risk engine (the policy); without
+    # them it refuses with RISK_SCORE_OR_POLICY_UNAVAILABLE. Only truthiness is read here, and the
+    # stop formula under test does not depend on either, so a minimal score stands in.
+    st.risk_score = SimpleNamespace(final=0.6, score_override=None)
+    trade = ex.build_trade(st, crt_engine_for_test().risk)
     assert trade is not None
     assert ex.stop_price(st) == trade.sl_price           # one authority: build_trade reads it
     assert ex.stop_price(st) == pytest.approx(expected)  # and it is the documented formula
@@ -363,7 +377,8 @@ def test_approval_close_opens_at_current_close_and_walks_only_later_candles(dire
     if direction == Direction.SHORT:
         eng.state.direction = Direction.SHORT
         eng.state.sweep_event = SweepEvent(Direction.SHORT, 110.0,
-            _c(-3, 109.5, 111.5, 109.0, 109.5))
+            _c(-3, 109.5, 111.5, 109.0, 109.5),
+            founding_reference=110.0, founding_range_size=20.0)
         eng.state.displacement_candle = _c(-2, 109.4, 109.7, 106.1, 106.4)
     retest = _c(0, *_RETEST_BAR) if direction == Direction.LONG else (
         _c(0, 107.7, 108.8, 107.0, 107.5))
@@ -396,7 +411,8 @@ def test_approval_close_zone_filter_uses_the_actual_entry(direction):
     eng = _engine("approval_bar_close", approve=_APPROVE)
     if direction == Direction.SHORT:
         eng.state.direction = Direction.SHORT
-        eng.state.sweep_event = SweepEvent(Direction.SHORT, 110.0, _c(-3,109.5,111.5,109.,109.5))
+        eng.state.sweep_event = SweepEvent(Direction.SHORT, 110.0, _c(-3,109.5,111.5,109.,109.5),
+                                           founding_reference=110.0, founding_range_size=20.0)
         eng.state.displacement_candle = _c(-2,109.4,109.7,106.1,106.4)
     retest = _c(0, *_RETEST_BAR) if direction == Direction.LONG else _c(0,107.7,108.8,107.,107.5)
     _step(eng, retest)
